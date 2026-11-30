@@ -508,18 +508,24 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OnLowDataWarning(const urnet::LowDataWarning& warning);
 
   // ---- the trial reminder (TrialReminder.hpp) --------------------------------
-  // Applies the sdk's reminder plan to the reminder kept in app_prefs.json,
-  // shows a kept one whose time has come, and waits for the next: on every
-  // state change of the tracker, at a sign-in, from its timer, and when
-  // Settings' switch changes. Never without a session.
+  // Applies the sdk's reminder plan: the family's notifications kept pending
+  // by the connection reminders' timer (reengage_), and a kept one whose time
+  // has come shown while the plan still names it: on every state change of
+  // the tracker, at a sign-in, at its time, and when Settings' switch changes.
+  // Never without a session.
   void ApplyTrialReminder();
+  // The timer handed the reminder back at its time.
+  void OnTrialReminderDue();
   // Posts the kept reminder under its sdk id, so a cancel withdraws it; false
   // without an application to post through.
   bool PostTrialReminder(const trial_reminder::Pending& pending);
-  // A sign-out: the departed network's reminder goes, kept or showing.
+  // Keeps `kept`, and the id that outlives the run when it changes.
+  void KeepTrialReminder(const trial_reminder::Kept& kept);
+  // A sign-out: the departed network's reminder goes, pending or showing.
   void DropTrialReminder();
-  sigc::connection trialReminderTimer_;
-  const trial_reminder::Settings trialReminderSettings_ = trial_reminder::DefaultSettings();
+  // what the app keeps for the reminder: the id scheduled last and the
+  // reminder pending in reengage_; the id of one that showed outlives the run
+  trial_reminder::Kept trialReminder_;
   // The payment failed notice's Pay with crypto: the upgrade sheet's crypto
   // payment for the yearly plan (UpgradeSheet::OpenCrypto), with the guest
   // fork of every purchase.

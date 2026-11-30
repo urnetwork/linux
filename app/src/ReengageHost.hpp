@@ -26,6 +26,13 @@
 // and tells the sdk which reminder it was. Linux asks no permission to
 // notify, so the sdk is always told the app may.
 //
+// The same timer is the app's one scheduler of local notifications: it keeps
+// the trial reminder too (TrialReminder.hpp), the sdk's other family, under
+// its own key (ApplyPlan). A connection reminders' plan never cancels it, it
+// is never asked of the re-engagement rules, its time hands it back to the
+// window (on_trial_reminder_due), connected or not, and a sign-out drops both
+// families.
+//
 // Connected. The window's reading, as the tray shows it (health::Proven of
 // the tray's reading, so a session started while the window was hidden
 // counts). The sdk records a connection, and plans the reminders from it,
@@ -128,6 +135,11 @@ class ReengageHost {
   void ReminderOpened(const Glib::VariantBase& target);
   // Settings' Connection reminders switch changed (the sdk has it already).
   void RemindersChanged(bool enabled);
+  // The other family's plan (the trial reminder's, the sdk's
+  // TrialReminderNotificationPlan): its keys cancelled, its notifications kept
+  // pending beside the connection reminders, theirs untouched. No plan changes
+  // nothing.
+  void ApplyPlan(const std::optional<urnet::LocalNotificationPlan>& plan);
   // The app begins to end: a connection still up is recorded, and nothing is
   // posted from here on.
   void Ending();
@@ -143,16 +155,21 @@ class ReengageHost {
   std::function<bool()> auto_connect_available;
   std::function<bool()> auto_connect_on;
   std::function<void()> on_turn_on_auto_connect;
+  // The trial reminder's time came (the other family): the window shows it
+  // while the sdk's plan still names it.
+  std::function<void()> on_trial_reminder_due;
   // Another of the window's sheets is up (the onboarding, a page's sheet):
   // neither the welcome back nor the offer opens over it. The welcome back is
   // asked at the window's next showing, the offer at the next connection.
   std::function<bool()> sheet_showing;
 
  private:
-  // A reminder kept pending: the sdk's key, its day and when it is due (unix
-  // ms, the sdk's daytime moment).
+  // A notification kept pending: the sdk's key, its kind (a connection
+  // reminder, or the trial reminder), a connection reminder's day, and when it
+  // is due (unix ms).
   struct Pending {
     std::string key;
+    std::string kind;
     int64_t day = 0;
     int64_t fireAtMillis = 0;
   };
@@ -161,12 +178,13 @@ class ReengageHost {
   void RecordConnected();
   // The reminders to keep pending with no connection now.
   void PlanReminders();
-  // Cancels the plan's keys and keeps its reminders (none while signed out or
-  // ending), then waits for the earliest.
+  // Cancels the plan's keys and keeps its notifications, of either family
+  // (none while signed out or ending), then waits for the earliest.
   void Schedule(const std::optional<urnet::LocalNotificationPlan>& plan);
   // The timer to the earliest pending reminder, at most recheckMillis away.
   void ArmTimer();
-  // The timer: the reminders due by the wall clock, asked of the sdk.
+  // The timer: the trial reminder due by the wall clock handed to the window,
+  // and the connection reminders due asked of the sdk.
   void OnTimer();
   // The sdk's reminder for each day in `days` in turn until one is handed
   // out, which is posted.

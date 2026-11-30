@@ -217,6 +217,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   reengage_.sheet_showing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible());
   };
+  // the same timer keeps the trial reminder, and hands it back at its time
+  reengage_.on_trial_reminder_due = [this] { OnTrialReminderDue(); };
   // URNW_ONBOARDING_PREVIEW=1 opens the onboarding flow over whatever is
   // showing, for design review without an account (no data behind it)
   if (const char* preview = g_getenv("URNW_ONBOARDING_PREVIEW"); preview && *preview) {
@@ -440,7 +442,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
 
   // The sdk's subscription state changed (after the changed handler above
-  // repainted Account): the trial reminder follows its plan.
+  // repainted Account): the trial reminder follows its plan, from the id of
+  // the one an earlier run showed.
+  trialReminder_ = trial_reminder::KeptFrom(prefs::ReadAll());
   balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
 
   // Auth-state transitions are marshaled onto the GTK loop and flip the view.
@@ -1387,7 +1391,6 @@ MainWindow::~MainWindow() {
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   slowRefreshTimer_.disconnect();
-  trialReminderTimer_.disconnect();  // its wait carries `this`
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
   host_.SetRowConnect(nullptr);   // and so does the row's start path
@@ -2763,9 +2766,6 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // app start land here
     balance_.SetWindowVisible(windowVisible_);
     balance_.Start();
-    // a trial reminder kept from an earlier run waits for its time again (the
-    // new tracker's plan leaves it as it is until the trial is known)
-    ApplyTrialReminder();
     // the network's crypto invoice controller, with the payment this device
     // saved before a quit (Account's "Payment in progress")
     host_.CryptoInvoice().SignIn();
@@ -2775,6 +2775,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // the re-engagement rules of this sign-in's space: the device's region,
     // the reminder plan, the welcome back once the window shows
     reengage_.SignedIn();
+    // the trial reminder's plan, once the timer it is kept by is signed in (the
+    // new tracker's plan leaves it as it is until the trial is known)
+    ApplyTrialReminder();
     // A new session invalidates every destination's cache; the one currently
     // on screen reloads now, the rest reload when they are next navigated to.
     if (accountPage_) accountPage_->Load();
@@ -3325,21 +3328,37 @@ void MainWindow::OpenTrialReminder() {
   shell_->Navigate("account");
 }
 
-// Linux has no scheduled notification: the reminder the sdk plans is kept in
-// app_prefs.json and shown from this app's own timer while it runs, the tray
-// included; one whose time passed while the app was not running shows once
-// the tracker knows the trial again. TrialReminder.hpp has the rules and the
-// limits.
+namespace {
+
+// The plan as the trial family's local notifications (the sdk's
+// TrialReminderNotificationPlan: its own kind and key); nullopt for none.
+std::optional<urnet::LocalNotificationPlan> TrialReminderNotifications(
+    const urnet::TrialReminderPlan& plan) {
+  try {
+    return urnet::trialReminderNotificationPlan(plan);
+  } catch (const std::exception& e) {
+    g_warning("trial reminder: the notification plan could not be read: %s", e.what());
+    return std::nullopt;
+  }
+}
+
+}  // namespace
+
+// Linux has no scheduled notification: the reminder the sdk plans is kept
+// pending by the connection reminders' timer while the app runs, the tray
+// included, and shown when it hands it back; one that never showed is planned
+// again at the next run. TrialReminder.hpp has the rules and the limits.
 void MainWindow::ApplyTrialReminder() {
-  trialReminderTimer_.disconnect();
   if (!host_.IsLoggedIn()) return;
   const bool enabled =
       prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault);
-  trial_reminder::Kept kept = trial_reminder::KeptFrom(prefs::ReadAll());
   const std::optional<urnet::TrialReminderPlan> plan =
-      balance_.ReminderPlan(enabled, kept.scheduledId);
+      balance_.ReminderPlan(enabled, trialReminder_.scheduledId);
   if (!plan) return;
-  const int64_t nowMillis = g_get_real_time() / 1000;
+  // The plan as the family's local notifications, kept by the connection
+  // reminders' timer under the family's own key (ReengageHost): a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reengage_.ApplyPlan(TrialReminderNotifications(*plan));
   const bool trialKnown = balance_.TrialKnown();
   if (plan->Action != trial_reminder::kActionNone) {
     trial_reminder::Plan step;
@@ -3362,36 +3381,30 @@ void MainWindow::ApplyTrialReminder() {
                     subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
                                                   trial.PriceCurrency));
     }
-    const trial_reminder::Step applied = trial_reminder::Apply(kept, step, title, body);
+    const trial_reminder::Step applied = trial_reminder::Apply(trialReminder_, step, title, body);
     if (!applied.withdrawId.empty()) {
       if (auto app = NotifyingApp()) app->withdraw_notification(applied.withdrawId);
     }
-    kept = applied.kept;
-    prefs::SetAll(trial_reminder::PrefsOf(kept));
+    KeepTrialReminder(applied.kept);
     g_message("trial reminder: %s", plan->Action.c_str());
-  } else if (trial_reminder::ShowsNow(kept, plan->Action, trialKnown, nowMillis)) {
+  } else if (trial_reminder::ShowsNow(trialReminder_, plan->Action, trialKnown)) {
     // its time has come and the sdk, knowing the trial, still plans it: once
-    if (PostTrialReminder(*kept.pending)) {
-      kept.pending->shown = true;
-      prefs::SetAll(trial_reminder::PrefsOf(kept));
+    if (PostTrialReminder(*trialReminder_.pending)) {
+      KeepTrialReminder(trial_reminder::AfterShown(trialReminder_));
     }
-  } else if (trial_reminder::Due(kept, nowMillis) && !trialKnown) {
+  } else if (trial_reminder::Due(trialReminder_) && !trialKnown) {
     // Due before the tracker knows the trial: the window may sit in the tray,
     // where the store reads balances only for a connect. One read lets the
     // tracker learn it, and its state comes back here.
     balance_.FetchNow();
   }
-  // the next look: at the kept reminder's time, or sooner
-  if (const std::optional<int64_t> wait =
-          trial_reminder::WaitMillis(kept, nowMillis, trialReminderSettings_)) {
-    const int64_t seconds = std::clamp<int64_t>((*wait + 999) / 1000, 1, G_MAXUINT);
-    trialReminderTimer_ = Glib::signal_timeout().connect_seconds(
-        [this]() -> bool {
-          ApplyTrialReminder();
-          return false;
-        },
-        static_cast<unsigned>(seconds));
-  }
+}
+
+void MainWindow::OnTrialReminderDue() {
+  const trial_reminder::Kept kept = trial_reminder::AtItsTime(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  ApplyTrialReminder();
 }
 
 // With the default action, a click opens Account (app.trial-reminder,
@@ -3407,16 +3420,22 @@ bool MainWindow::PostTrialReminder(const trial_reminder::Pending& pending) {
   return true;
 }
 
+void MainWindow::KeepTrialReminder(const trial_reminder::Kept& kept) {
+  const std::string before = trial_reminder::IdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = trial_reminder::IdAcrossRuns(trialReminder_);
+  if (after != before) prefs::Set(trial_reminder::kShownIdPrefKey, after);
+}
+
 void MainWindow::DropTrialReminder() {
-  trialReminderTimer_.disconnect();
-  const trial_reminder::Kept kept = trial_reminder::KeptFrom(prefs::ReadAll());
+  // the pending one went with the connection reminders' (ReengageHost's
+  // sign-out drops both families); the one on screen goes here
   if (auto app = NotifyingApp()) {
-    if (!kept.scheduledId.empty()) app->withdraw_notification(kept.scheduledId);
-    if (kept.pending && kept.pending->id != kept.scheduledId) {
-      app->withdraw_notification(kept.pending->id);
+    if (!trialReminder_.scheduledId.empty()) {
+      app->withdraw_notification(trialReminder_.scheduledId);
     }
   }
-  prefs::SetAll(trial_reminder::PrefsOf(trial_reminder::Kept{}));
+  KeepTrialReminder(trial_reminder::Kept{});
 }
 
 // ---- the device list (ManageDevicesSheet) ---------------------------------------

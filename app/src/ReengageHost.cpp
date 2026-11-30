@@ -116,8 +116,9 @@ void ReengageHost::SignedIn() {
 
 void ReengageHost::SignedOut() {
   signedIn_ = false;
-  // what is pending belongs to the account leaving; its state goes with the
-  // space's settings, so nothing is planned again until a sign-in
+  // what is pending, of both families, belongs to the account leaving; its
+  // state goes with the space's settings, so nothing is planned again until a
+  // sign-in
   pending_.clear();
   timer_.disconnect();
   WithdrawPosted();
@@ -192,6 +193,10 @@ void ReengageHost::RemindersChanged(bool enabled) {
   if (signedIn_ && !ending_) PlanReminders();
 }
 
+void ReengageHost::ApplyPlan(const std::optional<urnet::LocalNotificationPlan>& plan) {
+  Schedule(plan);
+}
+
 void ReengageHost::Ending() {
   if (ending_) return;
   // the connection ends with the app
@@ -241,13 +246,18 @@ void ReengageHost::Schedule(const std::optional<urnet::LocalNotificationPlan>& p
   if (plan->keys) {
     for (const std::string& key : *plan->keys) forget(key);
   }
-  // ...and each of its reminders kept under its key
+  // ...and each of its notifications kept under its key: a connection
+  // reminder, or the trial reminder (the other family)
   if (signedIn_ && !ending_ && plan->notifications) {
     for (const urnet::LocalNotification& notification : *plan->notifications) {
-      if (notification.kind != urnet::LocalNotificationKindReengageReminder) continue;
+      if (notification.kind != urnet::LocalNotificationKindReengageReminder &&
+          notification.kind != urnet::LocalNotificationKindTrialReminder) {
+        continue;
+      }
       forget(notification.key);
       Pending pending;
       pending.key = notification.key;
+      pending.kind = notification.kind;
       pending.day = notification.day;
       pending.fireAtMillis = notification.fire_at_unix_millis;
       pending_.push_back(std::move(pending));
@@ -280,9 +290,23 @@ void ReengageHost::ArmTimer() {
 void ReengageHost::OnTimer() {
   if (!signedIn_ || ending_) return;
   const int64_t nowMillis = WallClockMillis();
+  // the trial reminder's time: the window shows it, connected or not
+  const auto trialDue = [nowMillis](const Pending& pending) {
+    return pending.kind == urnet::LocalNotificationKindTrialReminder &&
+           pending.fireAtMillis <= nowMillis;
+  };
+  if (std::any_of(pending_.begin(), pending_.end(), trialDue)) {
+    pending_.erase(std::remove_if(pending_.begin(), pending_.end(), trialDue), pending_.end());
+    if (on_trial_reminder_due) on_trial_reminder_due();
+  }
+  // the connection reminders due
+  const auto reminderDue = [nowMillis](const Pending& pending) {
+    return pending.kind == urnet::LocalNotificationKindReengageReminder &&
+           pending.fireAtMillis <= nowMillis;
+  };
   std::vector<int64_t> dueDays;
   for (const Pending& pending : pending_) {
-    if (pending.fireAtMillis <= nowMillis) dueDays.push_back(pending.day);
+    if (reminderDue(pending)) dueDays.push_back(pending.day);
   }
   if (dueDays.empty()) {
     ArmTimer();
@@ -300,11 +324,7 @@ void ReengageHost::OnTimer() {
     timer_.disconnect();
     return;
   }
-  pending_.erase(std::remove_if(pending_.begin(), pending_.end(),
-                                [nowMillis](const Pending& pending) {
-                                  return pending.fireAtMillis <= nowMillis;
-                                }),
-                 pending_.end());
+  pending_.erase(std::remove_if(pending_.begin(), pending_.end(), reminderDue), pending_.end());
   // the later day first: the sdk hands out one reminder, never two
   std::sort(dueDays.begin(), dueDays.end(), std::greater<int64_t>());
   TakeDue(dueDays);
