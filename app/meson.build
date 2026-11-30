@@ -281,6 +281,10 @@ executable('urnetwork-gui',
     'src/DnsSheet.cpp',
     'src/SubscriptionBalance.cpp',
     'src/ClientEvents.cpp',
+    # in-app re-engagement: the connection reminder, the welcome-back sheet
+    # and the auto-connect offer, over the sdk's rules (ReengageHost.hpp)
+    'src/ReengageHost.cpp',
+    'src/WelcomeBackSheet.cpp',
     'src/OfferCard.cpp',
     'src/UsageBar.cpp',
     'src/RedeemCodeSheet.cpp',

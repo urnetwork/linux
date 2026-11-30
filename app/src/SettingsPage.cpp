@@ -987,6 +987,7 @@ void SettingsPage::Load() {
   // 1. Local state first: no round trips, correct with no session at all.
   ApplyLocalDeviceState();
   ApplyLaunchAtStartup();
+  ApplyReminders();
 
   // 2. No session: EVERY server-backed field lands on NoSession and we return.
   //    Nothing may sit on a dash or an unresolving spinner. This branch is the
@@ -1305,6 +1306,58 @@ void SettingsPage::OnLaunchAtStartupToggled() {
   ApplyLaunchAtStartup();
 }
 
+bool SettingsPage::LaunchAtStartupAvailable() {
+  return startup::Available(startup::PosixFiles(), StartupLocations());
+}
+
+bool SettingsPage::AutoConnectOn() {
+  return startup::Enabled(startup::PosixFiles(), StartupLocations()) &&
+         prefs::Get<bool>(prefs::kConnectOnLaunchKey, false);
+}
+
+void SettingsPage::TurnOnAutoConnect() {
+  // as the launch at startup switch links the entry, and the row then shows
+  // what the filesystem says
+  if (!startup::Set(startup::PosixFiles(), StartupLocations(), true)) {
+    g_warning("settings: launch on system startup could not be turned on from the offer");
+  }
+  ApplyLaunchAtStartup();
+  // as the connect on launch switch saves it, for the next launch only:
+  // nothing connects now
+  prefs::Set(prefs::kConnectOnLaunchKey, true);
+  ApplyConnectOnLaunch();
+}
+
+// The switch as the prefs have it, written under the echo guard.
+void SettingsPage::ApplyConnectOnLaunch() {
+  if (!connectOnLaunch_) return;
+  applyingConnectOnLaunch_ = true;
+  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  applyingConnectOnLaunch_ = false;
+}
+
+// The switch as the sdk has it, written under the echo guard; at its default
+// (on) and insensitive when the sdk made no rules for the space.
+void SettingsPage::ApplyReminders() {
+  if (!reminders_) return;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  applyingReminders_ = true;
+  reminders_->set_active(reengage ? reengage->getRemindersEnabled() : true);
+  applyingReminders_ = false;
+  reminders_->set_sensitive(reengage != nullptr);
+}
+
+// The user's switch: the sdk keeps it, and the window plans the reminders
+// again from it.
+void SettingsPage::OnRemindersToggled() {
+  if (applyingReminders_) return;
+  const bool on = reminders_->get_active();
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (!reengage) return;
+  reengage->setRemindersEnabled(on);
+  if (on_reminders_changed) on_reminders_changed(on);
+}
+
 void SettingsPage::ApplyUpdate(const UpdateChecker::Snapshot& snap) {
   if (!updateRow_) return;
   updateSnapshot_ = snap;
@@ -1508,17 +1561,19 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   // precedes what happens when a connection drops.
   //
   // A LOCAL preference, exactly like the updates auto-check row — no session
-  // gate, no FieldState, no echo guard, because this toggle is the only writer
-  // and nothing ever writes its state back. Read once by MainWindow's
-  // constructor; see prefs::kConnectOnLaunchKey.
+  // gate, no FieldState. Its other writer is the auto-connect offer's Turn on
+  // (TurnOnAutoConnect), which shows the saved value here again under the
+  // echo guard. Read once by MainWindow's constructor; see
+  // prefs::kConnectOnLaunchKey.
   connectOnLaunch_ = AddToggleRow(
       host, T_("conn_connect_on_launch", "Connect automatically when the app starts"),
       T_("conn_connect_on_launch_note",
          "Off by default. When on, URnetwork connects to your selected provider as "
          "soon as you open the app. This changes the next launch - it does not "
          "connect now."));
-  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  ApplyConnectOnLaunch();
   connectOnLaunch_->property_active().signal_changed().connect([this] {
+    if (applyingConnectOnLaunch_) return;
     // Persisted immediately (whole-file read-modify-write, so it cannot clobber
     // the keys beside it). DELIBERATELY nothing else: turning this ON must not
     // start a tunnel — it records a launch preference, and connecting now would
@@ -1542,6 +1597,18 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
     prefs::Set(slow_internet::kNotifyPrefKey, on);
     if (on_slow_internet_notify) on_slow_internet_notify(on);
   });
+
+  // Connection reminders (ReengageHost), on by default: a notification after
+  // 14 and 30 days without a connection, posted while the app runs. No
+  // session gate: the sdk keeps the switch with the network space's settings,
+  // signed in or not.
+  reminders_ = AddToggleRow(
+      host, T_("reengage_reminders_setting_title", "Connection reminders"),
+      T_("reengage_reminders_setting_description",
+         "A notification after 14 and 30 days without a connection, then nothing until you "
+         "connect again."));
+  ApplyReminders();
+  reminders_->property_active().signal_changed().connect([this] { OnRemindersToggled(); });
 
   // Row 1 — the kill switch. The shipped store key site_app_kill_switch_note
   // is DELIBERATELY not used: it is wrong twice (this is not browser-only, and

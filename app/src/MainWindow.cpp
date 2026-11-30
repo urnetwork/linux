@@ -158,7 +158,7 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 }  // namespace
 
-MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
+MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
   set_title("URnetwork");
   // The size the last run left, or the desktop default (windows shell parity:
   // 1120x820dip, min 400x480). The preview harness always opens at the default.
@@ -195,6 +195,27 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
   BuildInstantStep();
   BuildHome();
   BuildAuthPages();
+
+  // In-app re-engagement (ReengageHost): the welcome-back sheet's Connect is
+  // the Connect page's own press, its Something else the Support page's
+  // feedback form, and the offer's Turn on switches on Settings' Launch
+  // URnetwork on system startup and Connect automatically when the app starts
+  // through Settings, so both switches show it.
+  reengage_.on_connect = [this] {
+    if (shell_) shell_->Navigate("connect");
+    ToggleConnect(/*disconnect=*/false);
+  };
+  reengage_.on_open_feedback = [this] {
+    if (shell_) shell_->Navigate("support");
+  };
+  reengage_.auto_connect_available = [] { return SettingsPage::LaunchAtStartupAvailable(); };
+  reengage_.auto_connect_on = [] { return SettingsPage::AutoConnectOn(); };
+  reengage_.on_turn_on_auto_connect = [this] {
+    if (settingsPage_) settingsPage_->TurnOnAutoConnect();
+  };
+  reengage_.sheet_showing = [this] {
+    return sheetOpen_ || (onboarding_ && onboarding_->get_visible());
+  };
   // URNW_ONBOARDING_PREVIEW=1 opens the onboarding flow over whatever is
   // showing, for design review without an account (no data behind it)
   if (const char* preview = g_getenv("URNW_ONBOARDING_PREVIEW"); preview && *preview) {
@@ -276,6 +297,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
     ScheduleSlowRefresh();
     // a window back in front reads the network's proxies again
     ObserveProFeaturesFront();
+    // ...records a connection that is up, and the first showing signed in
+    // asks about the welcome back (ReengageHost)
+    reengage_.SetPresenting(windowVisible_);
     if (windowVisible_) {
       // The reading is RE-READ, never replayed, but not here: the queued
       // SetPresentationActive(true) above hands on the reading its own
@@ -2106,6 +2130,8 @@ void MainWindow::BuildHome() {
     }
   };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
+  // Connection reminders: the sdk has the switch; the reminders are planned again
+  settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   shell_->SetPage("settings", *settingsPage_);
@@ -2729,6 +2755,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // the Pro features controller of this sign-in, on the Api this process
     // holds, so it reads the proxies whether or not the tunnel is up
     OpenProFeatures();
+    // the re-engagement rules of this sign-in's space: the device's region,
+    // the reminder plan, the welcome back once the window shows
+    reengage_.SignedIn();
     // A new session invalidates every destination's cache; the one currently
     // on screen reloads now, the rest reload when they are next navigated to.
     if (accountPage_) accountPage_->Load();
@@ -2738,6 +2767,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     if (shell_ && shell_->on_navigate) shell_->on_navigate(shell_->CurrentTag());
     OpenOnboardingIfPending();
   } else {
+    // The leaving account's reminders, pending and posted, and its sheets go
+    // first, so the readings below record nothing for it (ReengageHost).
+    reengage_.SignedOut();
     // A signed-out window has no session at all: the DEFAULT reading, not a
     // bool poked into a copy of the last one. The leaving account's pending
     // tap goes with it (apple 63a7fe53).
@@ -2963,6 +2995,11 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
     trayHasStatus_ = signedIn_;
     on_tray_state(connected_, proven, status, signedIn_);
   }
+  // The re-engagement rules record a connection as the tray shows it (a
+  // session started while the window was hidden counts), and hold the
+  // welcome back and the reminder while a session is up or on its way
+  // (ReengageHost; ignored while signed out).
+  reengage_.ObserveSession(proven, connected_);
   // the slow-internet indicator shows only over a session that is up
   ApplySlowInternet();
   // and the client limit notice only while a connection is requested
@@ -3564,6 +3601,19 @@ void MainWindow::WithdrawSlowInternetNotice() {
   slowNotifyEnabled_ = false;
   ObserveSlowNotice();
 }
+
+// ---- in-app re-engagement (ReengageHost) ----------------------------------------
+
+void MainWindow::OnAutostartLaunch() { reengage_.AutostartLaunched(); }
+
+void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
+  reengage_.ReminderOpened(target);
+  // the reminder says one tap connects: the window opens where that tap is
+  if (signedIn_ && shell_) shell_->Navigate("connect");
+  present();
+}
+
+void MainWindow::NoteAppEnding() { reengage_.Ending(); }
 
 namespace {
 // the clock the balance store stamps its fetches with
