@@ -1,6 +1,6 @@
-// A count in front of a noun ("3 months of Pro, free", "14 days free, then ...", "23 words",
-// "5 providers") needs the noun's plural form for that count. These lines were looked up with
-// T_ from one fixed string, so Russian read "1 месяца" and English "1 days free"; the
+// A count in front of a noun ("14 days free, then ...", "23 words", "5 providers") needs the
+// noun's plural form for that count. These lines were looked up with T_ from one fixed
+// string, so Russian read "1 дня" and English "1 days free"; the
 // offer terms line also passed "{} days ..." where the catalog's msgid is "{0} days ...", so
 // it never matched a translation at all. They are plural catalog entries now, looked up with
 // TN_ and the catalog's exact msgid / msgid_plural. The surfaces need GTK and the SDK, so this
@@ -34,10 +34,6 @@ struct CountedCopy {
 };
 
 const CountedCopy kCounted[] = {
-    {"Onboarding.cpp", "offer_months_free_headline", "{} month of Pro, free",
-     "{} months of Pro, free"},
-    {"Onboarding.cpp", "offer_cta_start_trial_months_free", "Start free trial with {} month free",
-     "Start free trial with {} months free"},
     {"OfferCard.cpp", "offer_terms_first_year",
      "{0} day free, then {1} for your first year, then {2}/year. Cancel anytime.",
      "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime."},
@@ -87,12 +83,37 @@ UR_TEST(CountedCopyMatchesThePluralCatalogEntry) {
 
 UR_TEST(RussianCountedCopyHasEachNounForm) {
   const std::string catalog = ReadCountedSource("../po/ru.po");
-  UR_EXPECT_TRUE(catalog.find("msgstr[0] \"{} месяц Pro бесплатно\"\n"
-                              "msgstr[1] \"{} месяца Pro бесплатно\"\n"
-                              "msgstr[2] \"{} месяцев Pro бесплатно\"") != std::string::npos);
   UR_EXPECT_TRUE(catalog.find("msgstr[0] \"Это {} слово — сид-фраза состоит из 12 или 24 слов\"\n"
                               "msgstr[1] \"Это {} слова — сид-фраза состоит из 12 или 24 слов\"\n"
                               "msgstr[2] \"Это {} слов — сид-фраза состоит из 12 или 24 слов\"") !=
+                 std::string::npos);
+}
+
+// The welcome offer is 25% off the first year (onboarding25). The offer page called it "3
+// months of Pro, free" with a "Start free trial with 3 months free" button, which read as a
+// three-month trial, so its months copy was counted copy above. The page now states the
+// percent off under the "Welcome offer" eyebrow, and nothing counts months.
+UR_TEST(WelcomeOfferPageStatesThePercentOff) {
+  const std::string source = ReadCountedSource("Onboarding.cpp");
+  UR_EXPECT_TRUE(!source.empty());
+  UR_EXPECT_TRUE(source.find("offerEyebrow_->set_text(T_(\"welcome_offer_eyebrow\", \"Welcome offer\"))") !=
+                 std::string::npos);
+  UR_EXPECT_TRUE(
+      source.find("Format(T_(\"offer_percent_off_first_year\", \"{}% off your first year\"), offer.percentOff)") !=
+      std::string::npos);
+  UR_EXPECT_TRUE(source.find("T_(\"offer_cta_start_trial_percent_off\", \"Start free trial with {}% off your "
+                             "first year\")") != std::string::npos);
+  UR_EXPECT_TRUE(source.find("offer_months_free_headline") == std::string::npos);
+  UR_EXPECT_TRUE(source.find("offer_cta_start_trial_months_free") == std::string::npos);
+  UR_EXPECT_TRUE(source.find("offer.monthsFree") == std::string::npos);
+
+  const std::string catalog = ReadCountedSource("../po/en.po");
+  UR_EXPECT_TRUE(catalog.find("msgctxt \"offer_cta_start_trial_percent_off\"\n"
+                              "msgid \"Start free trial with {}% off your first year\"\n") !=
+                 std::string::npos);
+  UR_EXPECT_TRUE(catalog.find("msgctxt \"offer_months_free_headline\"") == std::string::npos);
+  const std::string russian = ReadCountedSource("../po/ru.po");
+  UR_EXPECT_TRUE(russian.find("msgstr \"Начать пробный период со скидкой {}% на первый год\"") !=
                  std::string::npos);
 }
 

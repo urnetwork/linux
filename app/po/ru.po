@@ -7966,13 +7966,10 @@ msgctxt "offer_available_until"
 msgid "Available until {}"
 msgstr "Доступно до {}"
 
-#. Onboarding offer screen: the single primary button. The number is the months the discount equals.
-msgctxt "offer_cta_start_trial_months_free"
-msgid "Start free trial with {} month free"
-msgid_plural "Start free trial with {} months free"
-msgstr[0] "Начать пробный период с {} бесплатным месяцем"
-msgstr[1] "Начать пробный период с {} бесплатными месяцами"
-msgstr[2] "Начать пробный период с {} бесплатными месяцами"
+#. Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old "3 months free" wording).
+msgctxt "offer_cta_start_trial_percent_off"
+msgid "Start free trial with {}% off your first year"
+msgstr "Начать пробный период со скидкой {}% на первый год"
 
 #. Plan card with the win-back offer (a returning subscriber's first month of the monthly plan at a discount): the billed first-month amount on the monthly card (most prominent line).
 msgctxt "offer_first_month_price"
@@ -7984,20 +7981,12 @@ msgctxt "offer_first_year_price"
 msgid "{} for your first year"
 msgstr "{} за первый год"
 
-#. Onboarding offer screen headline. The number is the months the discount equals.
-msgctxt "offer_months_free_headline"
-msgid "{} month of Pro, free"
-msgid_plural "{} months of Pro, free"
-msgstr[0] "{} месяц Pro бесплатно"
-msgstr[1] "{} месяца Pro бесплатно"
-msgstr[2] "{} месяцев Pro бесплатно"
-
 #. Win-back offer line on the monthly plan card and the account plan row. The number is the percent off the first month of the monthly plan.
 msgctxt "offer_percent_off_first_month"
 msgid "{}% off your first month"
 msgstr "Скидка {}% на первый месяц"
 
-#. Onboarding offer screen sub-line under the headline. The number is the percent off the first year.
+#. Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).
 msgctxt "offer_percent_off_first_year"
 msgid "{}% off your first year"
 msgstr "Скидка {}% на первый год"
@@ -11609,14 +11598,6 @@ msgctxt "site_offer_continue_free"
 msgid "Continue with the free plan"
 msgstr "Продолжить с бесплатным планом"
 
-#. Final offer screen: the one primary button. {months} is a whole number.
-msgctxt "site_offer_cta"
-msgid "Start free trial with {} month free"
-msgid_plural "Start free trial with {} months free"
-msgstr[0] "Начать пробный период с {} бесплатным месяцем"
-msgstr[1] "Начать пробный период с {} бесплатными месяцами"
-msgstr[2] "Начать пробный период с {} бесплатными месяцами"
-
 #. Trial timeline: a row label for day {day}.
 msgctxt "site_offer_day_n"
 msgid "Day {}"
@@ -11632,23 +11613,10 @@ msgctxt "site_offer_first_year"
 msgid "{} for your first year"
 msgstr "{} за первый год"
 
-#. Final offer screen: the headline. {months} is a whole number.
-msgctxt "site_offer_headline"
-msgid "{} month of Pro, free"
-msgid_plural "{} months of Pro, free"
-msgstr[0] "{} месяц Pro бесплатно"
-msgstr[1] "{} месяца Pro бесплатно"
-msgstr[2] "{} месяцев Pro бесплатно"
-
 #. Upgrade sheet: the welcome-offer line while the offer is active. {percent} whole number, {when} a local date and time.
 msgctxt "site_offer_sheet_line"
 msgid "Welcome offer: {0}% off your first year, until {1}"
 msgstr "Приветственное предложение: скидка {0}% на первый год до {1}"
-
-#. Final offer screen: the sub-line under the headline. {percent} is a whole number.
-msgctxt "site_offer_subline"
-msgid "{}% off your first year"
-msgstr "Скидка {}% на первый год"
 
 #. Final offer screen: the terms line under the buttons. {date} is a local date.
 msgctxt "site_offer_terms"

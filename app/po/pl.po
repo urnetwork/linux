@@ -7876,13 +7876,10 @@ msgctxt "offer_available_until"
 msgid "Available until {}"
 msgstr "Dostępna do {}"
 
-#. Onboarding offer screen: the single primary button. The number is the months the discount equals.
-msgctxt "offer_cta_start_trial_months_free"
-msgid "Start free trial with {} month free"
-msgid_plural "Start free trial with {} months free"
-msgstr[0] "Rozpocznij okres próbny z {} miesiącem gratis"
-msgstr[1] "Rozpocznij okres próbny z {} miesiącami gratis"
-msgstr[2] "Rozpocznij okres próbny z {} miesiącami gratis"
+#. Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old "3 months free" wording).
+msgctxt "offer_cta_start_trial_percent_off"
+msgid "Start free trial with {}% off your first year"
+msgstr "Rozpocznij okres próbny ze zniżką {}% na pierwszy rok"
 
 #. Plan card with the win-back offer (a returning subscriber's first month of the monthly plan at a discount): the billed first-month amount on the monthly card (most prominent line).
 msgctxt "offer_first_month_price"
@@ -7894,20 +7891,12 @@ msgctxt "offer_first_year_price"
 msgid "{} for your first year"
 msgstr "{} za pierwszy rok"
 
-#. Onboarding offer screen headline. The number is the months the discount equals.
-msgctxt "offer_months_free_headline"
-msgid "{} month of Pro, free"
-msgid_plural "{} months of Pro, free"
-msgstr[0] "{} miesiąc Pro za darmo"
-msgstr[1] "{} miesiące Pro za darmo"
-msgstr[2] "{} miesięcy Pro za darmo"
-
 #. Win-back offer line on the monthly plan card and the account plan row. The number is the percent off the first month of the monthly plan.
 msgctxt "offer_percent_off_first_month"
 msgid "{}% off your first month"
 msgstr "{}% zniżki na pierwszy miesiąc"
 
-#. Onboarding offer screen sub-line under the headline. The number is the percent off the first year.
+#. Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).
 msgctxt "offer_percent_off_first_year"
 msgid "{}% off your first year"
 msgstr "{}% zniżki na pierwszy rok"
