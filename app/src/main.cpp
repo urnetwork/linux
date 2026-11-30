@@ -29,6 +29,7 @@
 #include "BittensorKeyHost.hpp"
 #include "MainWindow.hpp"
 #include "QuitSequence.hpp"
+#include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
@@ -161,6 +162,8 @@ int main(int argc, char** argv) {
     if (window) window->SaveGeometry();  // a quit with the window up never closed it
     // a "Slow internet" notification must not outlive the app that posted it
     if (window) window->WithdrawSlowInternetNotice();
+    // a connection up now ends with the app, and no reminder posts after
+    if (window) window->NoteAppEnding();
     // nothing connects behind the ending; a disconnect still queued runs
     host->RefuseConnects();
     Glib::signal_timeout().connect_once([&] { applyQuitStep(quit.OnAnswerCap()); },
@@ -181,6 +184,9 @@ int main(int argc, char** argv) {
   const auto serve = [&](const urnw::instance::Launch& launch) {
     for (const std::string& uri : launch.uris) host->HandleDeepLink(uri);
     if (window && urnw::instance::ShowsWindow(launch.kind)) window->present();
+    // a login's launch shows only the tray, and posts a connection reminder
+    // that came due while the app was not running (ReengageHost)
+    if (window && launch.kind == urnw::instance::LaunchKind::Autostart) window->OnAutostartLaunch();
   };
   // A hidden window with no tray to bring it back (an autostart launch, or a
   // tray that went away) shows again, minimized, once the tray has had its
@@ -269,6 +275,14 @@ int main(int argc, char** argv) {
     app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
       if (window) window->OpenTrialReminder();
     });
+    // the connection reminder: a click shows the window on Connect, and the
+    // target says which reminder it was (ReengageHost)
+    app->add_action_with_parameter(
+        urnw::ReengageHost::kReminderAction,
+        Glib::VariantType(urnw::ReengageHost::kReminderTargetType),
+        [&](const Glib::VariantBase& target) {
+          if (window) window->OpenFromReengageReminder(target);
+        });
     tray->on_quit = [&] { endApp(/*teardown=*/true); };
     // the session ending, as an ending of its own (onSessionEnd)
     for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {

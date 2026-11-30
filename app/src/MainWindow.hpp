@@ -48,6 +48,7 @@
 #include "SlowInternet.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
+#include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
 #include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
@@ -121,6 +122,18 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The app is ending: the slow-internet notification goes with it, and none
   // is posted after.
   void WithdrawSlowInternetNotice();
+
+  // ---- in-app re-engagement (ReengageHost) ----------------------------------
+  // An autostart launch (main.cpp's serve): a connection reminder that came
+  // due while the app was not running is posted now.
+  void OnAutostartLaunch();
+  // The connection reminder's notification was clicked ("app." +
+  // ReengageHost::kReminderAction, registered in main.cpp, with its target):
+  // the window shows on Connect, and the sdk hears which reminder it was.
+  void OpenFromReengageReminder(const Glib::VariantBase& target);
+  // The app begins to end (main.cpp's endApp): a connection still up is
+  // recorded, and no reminder is posted after.
+  void NoteAppEnding();
 
  private:
   void BuildChrome();         // 48px title bar: 20px app icon + PP NeueBit wordmark
@@ -291,6 +304,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // subscription balance / plan / referral store (the pages' plan views, the
   // upgrade + redeem confirmation polling)
   SubscriptionBalanceStore balance_;
+  // The connection reminder, the welcome-back sheet and the auto-connect
+  // offer (ReengageHost), fed from the connect reading, the sign-ins and the
+  // window's showing.
+  ReengageHost reengage_;
   Gtk::Stack stack_;
 
   // The Pro celebration (ProCelebration.hpp): the overlay above the whole

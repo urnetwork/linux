@@ -81,3 +81,5 @@ src/BittensorKeyText.cpp
 src/BittensorKeyHost.cpp
 src/BittensorKeyScreen.cpp
 src/ClaimRelay.cpp
+src/ReengageHost.cpp
+src/WelcomeBackSheet.cpp

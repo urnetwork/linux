@@ -39,7 +39,9 @@
 namespace urnw::prefs {
 
 // Launch behaviour, owned by the Settings "Connect automatically when the app
-// starts" toggle and read once by MainWindow's constructor.
+// starts" toggle, which the auto-connect offer's Turn on also switches on
+// through the Settings page (SettingsPage::TurnOnAutoConnect), and read once
+// by MainWindow's constructor.
 //
 // DEFAULT FALSE, deliberately: a VPN that dials itself the moment it is opened
 // is a decision the user never made. It lives HERE rather than behind the

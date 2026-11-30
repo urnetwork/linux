@@ -41,6 +41,13 @@ class ClientEventQueue {
   void NewSession();
   int64_t Pending() const;
   std::string Session() const;
+  // The in-app re-engagement rules of `networkSpace` (the SDK network space's
+  // C handle), recording their events on this queue (sdk reengage_in_app.go).
+  // Made over the C ABI (urnet_new_reengage_in_app), as this facade makes the
+  // queue: the typed urnet::newReengageInApp takes the typed queue it does not
+  // use. The caller owns the returned C handle, 0 when the SDK made none
+  // (wrap it in urnet::ReengageInApp, which releases it).
+  uint64_t NewReengageInApp(uint64_t networkSpace) const;
 
   // ---- the facade: one method per SDK event constructor -------------------
   void OnboardingStepShown(const std::string& step, int64_t index, int64_t elapsedMs);
@@ -91,5 +98,12 @@ std::vector<std::string> DeviceLanguages();
 // from the local time zone, resolved through /etc/localtime when GLib only
 // knows it as "localtime" or an offset. Empty when unknown.
 std::string LocalTimeZoneId();
+// The device's region setting as an ISO 3166 country code ("US" for
+// en_US.UTF-8), from the first of LC_ALL, LC_MESSAGES and LANG that is set,
+// the order the C library reads them in. Empty when that names no territory
+// (C, POSIX, a language alone, a region that is not a country such as es_419).
+// Never from the network: the re-engagement items for one country read it
+// (urnet::ReengageInApp::setDeviceRegion).
+std::string DeviceRegion();
 
 }  // namespace urnw

@@ -663,6 +663,9 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // batches and sends the product events (ClientEvents.hpp)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), UR_APP_VERSION,
                                                  ClientEventLocale());
+    // ...and beside it the space's in-app re-engagement rules, which record
+    // on that queue (Reengage)
+    RenewReengageLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
@@ -697,6 +700,26 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     initializeError_ = e.what();
     return false;
   }
+}
+
+std::shared_ptr<urnet::ReengageInApp> SdkHost::Reengage() {
+  std::scoped_lock lock(reengageMutex_);
+  return reengage_;
+}
+
+void SdkHost::RenewReengageLocked() {
+  // requires mutex_ (networkSpace_). The previous space's rules go once their
+  // last caller lets go of them; their state stays in that space's dir.
+  std::shared_ptr<urnet::ReengageInApp> reengage;
+  if (networkSpace_ && events_) {
+    if (const uint64_t handle = events_->NewReengageInApp(networkSpace_->handle())) {
+      reengage = std::make_shared<urnet::ReengageInApp>(handle);
+    } else {
+      g_warning("sdkhost: the sdk made no re-engagement rules for this network space");
+    }
+  }
+  std::scoped_lock lock(reengageMutex_);
+  reengage_ = std::move(reengage);
 }
 
 bool SdkHost::IsLoggedIn() {
@@ -1105,6 +1128,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         api_->setByJwt(byJwt);
       }
       networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+      // the new space's re-engagement rules, over its own state (Reengage)
+      RenewReengageLocked();
       loggedIn = !localState_->getByClientJwt().empty();
       std::scoped_lock authLock(authStateMutex_);
       authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -6026,6 +6051,8 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
     if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
       api_->setByJwt(byJwt);
     }
+    // the re-engagement rules over the new handle, the same state (Reengage)
+    RenewReengageLocked();
     // a provider-only device takes the new space now
     ReconcileProviderAfterSpaceChange("private extender saved");
     // a main-loop read before the queue settles says what was saved
