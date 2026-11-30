@@ -198,8 +198,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
 
   // In-app re-engagement (ReengageHost): the welcome-back sheet's Connect is
   // the Connect page's own press, its Something else the Support page's
-  // feedback form, and the offer turns Settings' Launch URnetwork on system
-  // startup on through Settings, so its switch shows it.
+  // feedback form, and the offer's Turn on switches on Settings' Launch
+  // URnetwork on system startup and Connect automatically when the app starts
+  // through Settings, so both switches show it.
   reengage_.on_connect = [this] {
     if (shell_) shell_->Navigate("connect");
     ToggleConnect(/*disconnect=*/false);
@@ -207,10 +208,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   reengage_.on_open_feedback = [this] {
     if (shell_) shell_->Navigate("support");
   };
-  reengage_.launch_at_startup_available = [] { return SettingsPage::LaunchAtStartupAvailable(); };
-  reengage_.launch_at_startup_enabled = [] { return SettingsPage::LaunchAtStartupEnabled(); };
-  reengage_.on_turn_on_launch_at_startup = [this] {
-    if (settingsPage_) settingsPage_->TurnOnLaunchAtStartup();
+  reengage_.auto_connect_available = [] { return SettingsPage::LaunchAtStartupAvailable(); };
+  reengage_.auto_connect_on = [] { return SettingsPage::AutoConnectOn(); };
+  reengage_.on_turn_on_auto_connect = [this] {
+    if (settingsPage_) settingsPage_->TurnOnAutoConnect();
   };
   reengage_.sheet_showing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible());

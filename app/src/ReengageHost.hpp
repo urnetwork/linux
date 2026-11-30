@@ -1,8 +1,8 @@
 // In-app re-engagement on Linux (sdk reengage_in_app.go; the owner's go of
 // 2026-11-30): the local reminder after 14 and 30 days without a connection,
 // the welcome-back sheet on the first start after 30 quiet days, and the
-// one-time offer of Launch URnetwork on system startup after a successful
-// connection. Every rule is the sdk's (urnet::ReengageInApp, one per network
+// one-time offer to connect automatically after a successful connection.
+// Every rule is the sdk's (urnet::ReengageInApp, one per network
 // space, SdkHost::Reengage): this host schedules, posts and shows what it
 // decides, and tells it what happened. Nothing here turns anything on without
 // the user's tap, and nothing here disconnects.
@@ -42,11 +42,16 @@
 // with no session up or being made, a beat after it shows (the sdk answers
 // for 30 quiet days, at most once in 90).
 //
-// The offer. At a connection while the window shows, or when the window comes
-// to the front connected, the sdk says whether to offer Launch URnetwork on
-// system startup: only where the install has the daemon package's template
-// (not the Flatpak) and the setting is still off, once per device. Turn on
-// turns the Settings switch on; Not now and a close leave it off.
+// The offer. Linux connects automatically with two Settings switches on:
+// Launch URnetwork on system startup, so a sign-in starts the app, and
+// Connect automatically when the app starts, so that start connects. At a
+// connection while the window shows, or when the window comes to the front
+// connected, the sdk says whether to offer them (its kind is
+// launch_at_startup): only where launch at startup can be set (the daemon
+// package's template is there, so not in the Flatpak, where no sign-in launch
+// exists to offer), while they are not both on, once per device. Turn on
+// switches both on through Settings; Not now and a close leave them as they
+// are.
 //
 // Main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -132,11 +137,12 @@ class ReengageHost {
   std::function<void()> on_connect;
   // Something else on the sheet: the feedback form.
   std::function<void()> on_open_feedback;
-  // Launch URnetwork on system startup (Settings): whether this install can
-  // turn it on, whether it is on, and turning it on.
-  std::function<bool()> launch_at_startup_available;
-  std::function<bool()> launch_at_startup_enabled;
-  std::function<void()> on_turn_on_launch_at_startup;
+  // The offer's two switches (Settings): whether this install can offer them
+  // (launch at startup can be set), whether both are on, and the Turn on that
+  // switches both on.
+  std::function<bool()> auto_connect_available;
+  std::function<bool()> auto_connect_on;
+  std::function<void()> on_turn_on_auto_connect;
   // Another of the window's sheets is up (the onboarding, a page's sheet):
   // neither the welcome back nor the offer opens over it. The welcome back is
   // asked at the window's next showing, the offer at the next connection.

@@ -152,14 +152,19 @@ class SettingsPage : public Gtk::Box {
   // the reminders again (ReengageHost).
   std::function<void(bool on)> on_reminders_changed;
 
-  // Launch URnetwork on system startup, for the auto-connect offer
-  // (ReengageHost), the one door to it outside this page: whether this
-  // install can turn it on (the daemon package's template is there), whether
-  // a login starts the app now, and the offer's Turn on, which links the
-  // entry as the switch does and then shows what the filesystem says.
+  // The auto-connect offer (ReengageHost), the one door to two of these
+  // settings outside this page. Linux connects automatically with both on:
+  // Launch URnetwork on system startup, so a sign-in starts the app, and
+  // Connect automatically when the app starts, so that start connects.
+  // Whether this install can offer it: launch at startup can be set (the
+  // daemon package's template is there). Without it there is no sign-in
+  // launch to offer.
   static bool LaunchAtStartupAvailable();
-  static bool LaunchAtStartupEnabled();
-  void TurnOnLaunchAtStartup();
+  // Both are on already.
+  static bool AutoConnectOn();
+  // The offer's Turn on, the user's tap as each switch is: each turned on by
+  // its own switch's write, and both rows then show what was saved.
+  void TurnOnAutoConnect();
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
@@ -266,9 +271,14 @@ class SettingsPage : public Gtk::Box {
   void OpenLink(const std::string& url);
 
   // ---- Pane A: Connections -------------------------------------------------
-  // Local preference (prefs::kConnectOnLaunchKey), no echo guard: sole writer.
+  // Local preference (prefs::kConnectOnLaunchKey), written by its switch and
+  // by the offer's Turn on (TurnOnAutoConnect), which shows it here again
+  // under the echo guard.
   Gtk::Switch* connectOnLaunch_ = nullptr;
-  // Local preference (slow_internet::kNotifyPrefKey), the same: sole writer.
+  bool applyingConnectOnLaunch_ = false;  // echo guard
+  void ApplyConnectOnLaunch();
+  // Local preference (slow_internet::kNotifyPrefKey), no echo guard: its
+  // switch is the sole writer.
   Gtk::Switch* slowInternetNotify_ = nullptr;
   // Connection reminders: the sdk keeps the switch with the network space's
   // settings (urnet::ReengageInApp), on by default, so a sign-out turns it on

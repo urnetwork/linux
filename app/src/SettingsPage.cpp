@@ -1310,17 +1310,30 @@ bool SettingsPage::LaunchAtStartupAvailable() {
   return startup::Available(startup::PosixFiles(), StartupLocations());
 }
 
-bool SettingsPage::LaunchAtStartupEnabled() {
-  return startup::Enabled(startup::PosixFiles(), StartupLocations());
+bool SettingsPage::AutoConnectOn() {
+  return startup::Enabled(startup::PosixFiles(), StartupLocations()) &&
+         prefs::Get<bool>(prefs::kConnectOnLaunchKey, false);
 }
 
-// The offer's Turn on, the user's tap as the switch is: the same link, and the
-// row then shows what the filesystem says.
-void SettingsPage::TurnOnLaunchAtStartup() {
+void SettingsPage::TurnOnAutoConnect() {
+  // as the launch at startup switch links the entry, and the row then shows
+  // what the filesystem says
   if (!startup::Set(startup::PosixFiles(), StartupLocations(), true)) {
     g_warning("settings: launch on system startup could not be turned on from the offer");
   }
   ApplyLaunchAtStartup();
+  // as the connect on launch switch saves it, for the next launch only:
+  // nothing connects now
+  prefs::Set(prefs::kConnectOnLaunchKey, true);
+  ApplyConnectOnLaunch();
+}
+
+// The switch as the prefs have it, written under the echo guard.
+void SettingsPage::ApplyConnectOnLaunch() {
+  if (!connectOnLaunch_) return;
+  applyingConnectOnLaunch_ = true;
+  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  applyingConnectOnLaunch_ = false;
 }
 
 // The switch as the sdk has it, written under the echo guard; at its default
@@ -1548,17 +1561,19 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   // precedes what happens when a connection drops.
   //
   // A LOCAL preference, exactly like the updates auto-check row — no session
-  // gate, no FieldState, no echo guard, because this toggle is the only writer
-  // and nothing ever writes its state back. Read once by MainWindow's
-  // constructor; see prefs::kConnectOnLaunchKey.
+  // gate, no FieldState. Its other writer is the auto-connect offer's Turn on
+  // (TurnOnAutoConnect), which shows the saved value here again under the
+  // echo guard. Read once by MainWindow's constructor; see
+  // prefs::kConnectOnLaunchKey.
   connectOnLaunch_ = AddToggleRow(
       host, T_("conn_connect_on_launch", "Connect automatically when the app starts"),
       T_("conn_connect_on_launch_note",
          "Off by default. When on, URnetwork connects to your selected provider as "
          "soon as you open the app. This changes the next launch - it does not "
          "connect now."));
-  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  ApplyConnectOnLaunch();
   connectOnLaunch_->property_active().signal_changed().connect([this] {
+    if (applyingConnectOnLaunch_) return;
     // Persisted immediately (whole-file read-modify-write, so it cannot clobber
     // the keys beside it). DELIBERATELY nothing else: turning this ON must not
     // start a tunnel — it records a launch preference, and connecting now would

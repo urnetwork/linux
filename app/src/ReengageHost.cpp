@@ -425,19 +425,21 @@ void ReengageHost::MaybeOfferAutoConnect() {
   if ((welcomeBack_ && welcomeBack_->IsOpen()) || (sheet_showing && sheet_showing())) return;
   const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
   if (!reengage) return;
-  // the setting needs the daemon package's template (not in the Flatpak)
-  const bool available = launch_at_startup_available && launch_at_startup_available();
-  const bool alreadyOn = available && launch_at_startup_enabled && launch_at_startup_enabled();
+  // a sign-in launch needs the daemon package's template (not in the
+  // Flatpak); without one there is nothing to offer. On already: both
+  // switches are.
+  const bool available = auto_connect_available && auto_connect_available();
+  const bool alreadyOn = available && auto_connect_on && auto_connect_on();
   if (!reengage->shouldOfferAutoConnect(available, alreadyOn)) return;
 
   // the app's AdwMessageDialog idiom, its deprecation warnings silenced here
-  // only. Enter and Escape answer Not now: only Turn on turns it on.
+  // only. Enter and Escape answer Not now: only Turn on turns anything on.
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   GtkWidget* dialog = adw_message_dialog_new(
       GTK_WINDOW(window_.gobj()), T_("reengage_auto_connect_title", "Connect automatically?"),
-      T_("reengage_auto_connect_desktop",
-         "Launch URnetwork when you sign in, so it reconnects on its own if you left it "
-         "connected."));
+      T_("reengage_auto_connect_linux",
+         "Start URnetwork when you sign in, and have it connect automatically when it "
+         "starts."));
   adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "not_now", T_("not_now", "Not now"),
                                    "turn_on", T_("reengage_auto_connect_turn_on", "Turn on"),
                                    nullptr);
@@ -461,16 +463,16 @@ void ReengageHost::MaybeOfferAutoConnect() {
   autoConnectOffer_ = dialog;
   gtk_window_present(GTK_WINDOW(dialog));
   reengage->autoConnectOfferShown(urnet::ReengageAutoConnectLaunchAtStartup);
-  g_message("reengage: launch at startup is offered");
+  g_message("reengage: connecting automatically is offered");
 }
 
 void ReengageHost::OnAutoConnectResponse(const std::string& response) {
   autoConnectOffer_ = nullptr;
   const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
   if (response == "turn_on") {
-    g_message("reengage: launch at startup was turned on from the offer");
+    g_message("reengage: launch at startup and connect on launch were turned on from the offer");
     if (reengage) reengage->autoConnectOfferAccepted(urnet::ReengageAutoConnectLaunchAtStartup);
-    if (on_turn_on_launch_at_startup) on_turn_on_launch_at_startup();
+    if (on_turn_on_auto_connect) on_turn_on_auto_connect();
     return;
   }
   if (reengage) reengage->autoConnectOfferDismissed(urnet::ReengageAutoConnectLaunchAtStartup);
