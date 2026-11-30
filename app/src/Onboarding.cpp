@@ -557,6 +557,12 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
   checkout_->OpenCheckout(yearly);
 }
 
+void OnboardingWindow::OnBalanceChanged() {
+  // the sheet built in StartCheckout is not the main window's, so the
+  // window's fan-out reaches it only through here
+  if (checkout_) checkout_->OnBalanceChanged();
+}
+
 Gtk::Widget* OnboardingWindow::WrapPage(Gtk::Widget& page) {
   page.set_margin(24);
   page.set_margin_top(8);
