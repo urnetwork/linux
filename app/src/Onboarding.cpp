@@ -366,9 +366,11 @@ void OnboardingWindow::Open() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  offerDecisionRecorded_ = false;
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.ExperimentVariant(kOfferExperimentSurface));
+  RecordOfferDecision();
   bubbles_->SetCount(OnboardingStepCount(offerEnabled_));
   if (referralDone_) {
     referralDone_->set_label(offerEnabled_ ? T_("next", "Next") : T_("get_connected", "Get connected"));
@@ -400,11 +402,23 @@ void OnboardingWindow::Open() {
       if (welcomeOffer_) welcomeOffer_->set_visible(false);
       skip_->set_visible(OnboardingShowsSkip(step_, false));
     }
+    RecordOfferDecision();
     if (offerEnabled_ && !offerIssued_) IssueOffer();
     return true;
   }, 2000);
   if (offerEnabled_) IssueOffer();
   present();
+}
+
+void OnboardingWindow::RecordOfferDecision() {
+  // the flow's own decision (OpenOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !balance_.HasFetched()) return;
+  offerDecisionRecorded_ = true;
+  host_.events().OfferScreenEligible("intro_step", balance_.ExperimentId(kOfferExperimentSurface),
+                                     balance_.ExperimentVariant(kOfferExperimentSurface), true);
 }
 
 void OnboardingWindow::OpenAt(int step) {
