@@ -11,9 +11,11 @@
 // ur.io's:
 //   - a code with a line of its own reads as that line alone:
 //     already_subscribed, plan_unavailable and checkout_unavailable from the
-//     checkout session, incorrect_cvc from the card payment report (a yearly
-//     trial whose card failed the CVC check: no Pro, the card detached),
-//     no_customer and store_unavailable from the billing portal;
+//     checkout session, incorrect_cvc and card_declined from the card payment
+//     report (a yearly trial whose card failed the CVC check, or whose bank
+//     declined the trial's card check, a temporary authorization released at
+//     once: no Pro, the trial did not start), no_customer and
+//     store_unavailable from the billing portal;
 //   - invalid_request and start_failed read as the screen's own line alone (a
 //     request this app got wrong, or a start that did not happen and can be
 //     tried again);
@@ -34,6 +36,12 @@
 #include <string_view>
 
 namespace urnw {
+
+// The card payment report's refusal codes, by the sdk's text
+// (urnet::PurchaseErrorCodeIncorrectCvc and PurchaseErrorCodeCardDeclined,
+// asserted in UpgradeSheet.cpp).
+inline constexpr const char* kPurchaseErrorIncorrectCvc = "incorrect_cvc";
+inline constexpr const char* kPurchaseErrorCardDeclined = "card_declined";
 
 // A line a screen shows: a store key and its English (the gettext msgid).
 struct RefusalLine {
@@ -78,10 +86,16 @@ inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
              "Checkout isn't available right now. Please try again later."},
             std::string()};
   }
-  if (code == "incorrect_cvc") {
+  if (code == kPurchaseErrorIncorrectCvc) {
     return {{"checkout_error_incorrect_cvc",
              "Your card's security code (CVC) didn't match. Check the card details and try "
              "again."},
+            std::string()};
+  }
+  if (code == kPurchaseErrorCardDeclined) {
+    return {{"checkout_error_card_declined",
+             "Your card was declined when we checked it with your bank, so the free trial didn't "
+             "start. Try another card."},
             std::string()};
   }
   if (code == "no_customer") {

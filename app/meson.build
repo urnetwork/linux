@@ -846,6 +846,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CryptoPayTest.cpp',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
+    'tests/SubscriptionStateTest.cpp',
+    'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
     'tests/ReleaseNotesTest.cpp',
@@ -997,9 +999,14 @@ urnetwork_tests = executable('urnetwork-tests',
               # invoice and its host, the upgrade sheet, the onboarding, the
               # Account plan pane, the window, meson.build and the Flatpak
               # manifest the same way.
-              # PaymentPastDueTest reads the balance store, the window and the
-              # Account plan pane the same way, and every source for the wire's
-              # update_payment_url.
+              # PaymentPastDueTest reads the balance store, the window, the
+              # Account plan pane, the upgrade sheet's crypto payment and the
+              # payment-method row the same way, and every source for the
+              # wire's update_payment_url and payment_past_due.
+              # SubscriptionStateTest reads the balance store's tracker, the
+              # window and the Account plan pane the same way, and every source
+              # for the balance reads; TrialReminderTest reads the window's
+              # reminder, Settings and main.cpp the same way.
               # CardPaymentReportTest reads the upgrade sheet's card payment
               # report, refusal and web view session, the balance store's
               # confirmation stop and po/ the same way, and every source for

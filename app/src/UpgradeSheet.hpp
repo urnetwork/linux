@@ -8,7 +8,8 @@
 // up). The finished payment is also reported to the server by its Stripe id
 // (ReportCardPayment), so a late webhook no longer keeps a paid plan on Free.
 // The report is also how a refused card payment comes back (a yearly trial
-// whose card failed the CVC check, incorrect_cvc; CardPaymentReport.hpp): the
+// whose card failed the CVC check, incorrect_cvc, or whose bank declined the
+// trial's card check, card_declined; CardPaymentReport.hpp): the
 // attempt is over, the confirmation ends, and the sheet goes back to the
 // options with the refusal's line under the button, which reads Try again and
 // starts a new payment sheet or checkout session. It does so from waiting,
@@ -94,6 +95,12 @@ class UpgradeSheet : public Gtk::Window {
   // Account's "Payment in progress": the saved invoice, or the options when
   // there is none any more.
   void OpenInvoice();
+  // The payment failed notice's "Pay with crypto" (Account): the options on
+  // the yearly plan with a coin, the one this device chose last while the row
+  // offers it, else the coin a tap on the row's first coin tab chooses (the
+  // SDK's). A payment already going on is shown instead; Card stays while the
+  // server lists no coin, and while a refused card attempt's line shows.
+  void OpenCrypto();
   // The balance store's tier/offer changed: reprint the plan cards and the
   // read-only offer line (shown while the offer state is active).
   void ApplyPrices();

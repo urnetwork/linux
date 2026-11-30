@@ -33,6 +33,7 @@
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"      // reused as-is (the split-rule editor)
 #include "SupportContact.hpp"
+#include "TrialReminder.hpp"
 #include "Ui.hpp"
 #include "UpdateStatePresentation.hpp"
 #include "UrTheme.hpp"
@@ -1194,6 +1195,21 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   productUpdatesStateRow_ = state.root;
   ApplyFieldState(*productUpdatesState_, SettingsFieldState::NoSession);
   host.append(*state.root);
+
+  // Row 1b — the trial reminder (owner 2026-11-30), on by default: a local
+  // preference with this toggle its only writer, like the rows below. The
+  // window applies the sdk's reminder plan when it changes
+  // (MainWindow::ApplyTrialReminder): off cancels a reminder still to come.
+  trialReminder_ = AddToggleRow(
+      host, T_("settings_trial_reminder", "Trial reminder"),
+      T_("settings_trial_reminder_description", "Notify me 2 days before my free trial ends"));
+  trialReminder_->set_active(
+      prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault));
+  trialReminder_->property_active().signal_changed().connect([this] {
+    const bool on = trialReminder_->get_active();
+    prefs::Set(trial_reminder::kEnabledPrefKey, on);
+    if (on_trial_reminder) on_trial_reminder(on);
+  });
 
   // Row 2 — a LOCAL preference: no session gate, no FieldState, no echo guard
   // (this toggle is the only writer; nothing ever writes its state back).
