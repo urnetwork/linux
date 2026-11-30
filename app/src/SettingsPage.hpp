@@ -148,6 +148,9 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+  // "Trial reminder" changed (already saved): the window applies the sdk's
+  // reminder plan at once.
+  std::function<void(bool on)> on_trial_reminder;
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
@@ -223,6 +226,9 @@ class SettingsPage : public Gtk::Box {
   Gtk::Widget* productUpdatesStateRow_ = nullptr;  // hidden when the line is empty
   bool applyingPreference_ = false;  // echo guard: the load writes IsOn
   bool preferencesLoaded_ = false;   // the toggle is inert until the value is known
+  // Local preference (trial_reminder::kEnabledPrefKey), on by default: sole
+  // writer, no echo guard.
+  Gtk::Switch* trialReminder_ = nullptr;
   Gtk::Switch* autoCheckUpdates_ = nullptr;
   // Launch URnetwork on system startup (LaunchAtStartup.hpp): the user's
   // autostart entry, so no session gate and no pref; the row hides without

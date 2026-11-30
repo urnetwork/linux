@@ -28,6 +28,7 @@
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
 #include "StatusStripPresentation.hpp"
+#include "SubscriptionState.hpp"
 #include "Top200Binding.hpp"
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
@@ -335,8 +336,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
       // a one-time crypto year: due for renewal, and by when
       snapshot.cryptoTermNotice = balance_.CryptoTermNoticeDue();
       snapshot.cryptoTermRenewBy = LocalDateText(balance_.CryptoTermGraceEnd());
-      // a renewal whose payment did not go through, still being retried
-      snapshot.paymentPastDue = balance_.PaymentPastDue();
+      // the payment failed notice and the free trial's status, as the sdk's
+      // tracker decides them
+      snapshot.paymentFailed = balance_.PaymentFailed();
+      snapshot.trial = balance_.Trial();
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
       snapshot.timedOut = balance_.PurchaseConfirmationTimedOut();
@@ -411,6 +414,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
   // store only polls while the window is visible. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+
+  // The sdk's subscription state changed (after the changed handler above
+  // repainted Account): the trial reminder follows its plan.
+  balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
 
   // Auth-state transitions are marshaled onto the GTK loop and flip the view.
   host_.SetAuthStateHandler([this](bool loggedIn, uint64_t epoch) {
@@ -1356,6 +1363,7 @@ MainWindow::~MainWindow() {
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   slowRefreshTimer_.disconnect();
+  trialReminderTimer_.disconnect();  // its wait carries `this`
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
   host_.SetRowConnect(nullptr);   // and so does the row's start path
@@ -2022,6 +2030,8 @@ void MainWindow::BuildHome() {
   accountPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   // "Payment in progress": the saved crypto invoice, in the upgrade sheet
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
+  // the payment failed notice's Pay with crypto: the sheet's crypto payment
+  accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
   // the invoice's changes reach the row on the GTK loop
   cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] { ApplyCryptoInvoiceRow(); });
   shell_->SetPage("account", *accountPage_);
@@ -2106,6 +2116,8 @@ void MainWindow::BuildHome() {
     }
   };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
+  // "Trial reminder" changed (already saved): the sdk's plan for it, now
+  settingsPage_->on_trial_reminder = [this](bool) { ApplyTrialReminder(); };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   shell_->SetPage("settings", *settingsPage_);
@@ -2127,6 +2139,8 @@ void MainWindow::BuildHome() {
     if (tag == "account" && accountPage_) {
       accountPage_->Load();
       balance_.FetchNow();  // the plan pane is painted from the store's snapshot
+      // the plan pane shows the trial: the sdk's tracker reads the details again
+      balance_.RefreshSubscriptionState();
       // a crypto payment saved on this device shows as "Payment in progress"
       host_.CryptoInvoice().Resume();
     }
@@ -2723,6 +2737,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // app start land here
     balance_.SetWindowVisible(windowVisible_);
     balance_.Start();
+    // a trial reminder kept from an earlier run waits for its time again (the
+    // new tracker's plan leaves it as it is until the trial is known)
+    ApplyTrialReminder();
     // the network's crypto invoice controller, with the payment this device
     // saved before a quit (Account's "Payment in progress")
     host_.CryptoInvoice().SignIn();
@@ -2762,6 +2779,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     CancelBalanceCheck();
     ClearBalanceRecovery();
     balance_.Stop();
+    // the departed network's trial reminder goes with it, kept or showing
+    // (each network starts fresh)
+    DropTrialReminder();
     // the invoice controller ends with the session. A sign-out has already
     // cleared what it saved (SdkHost::Logout); a switch to a server this
     // device is not signed in to keeps the other server's saved invoice.
@@ -3244,6 +3264,122 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
                    }),
                    this);
   gtk_window_present(GTK_WINDOW(dialog));
+}
+
+// ---- the trial reminder (TrialReminder.hpp) ----------------------------------------
+
+// TrialReminder.hpp reads the sdk's actions by their text, and
+// SubscriptionState.hpp has the words of every reminder key the sdk names
+static_assert(std::string_view(urnet::TrialReminderActionNone) == trial_reminder::kActionNone);
+static_assert(std::string_view(urnet::TrialReminderActionSchedule) ==
+              trial_reminder::kActionSchedule);
+static_assert(std::string_view(urnet::TrialReminderActionCancel) == trial_reminder::kActionCancel);
+static_assert(std::string_view(urnet::TrialReminderTitle) == subscription_state::kReminderTitle.key);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBodyYearly).key) == urnet::TrialReminderBodyYearly);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBodyMonthly).key) == urnet::TrialReminderBodyMonthly);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBody).key) == urnet::TrialReminderBody);
+
+void MainWindow::OpenTrialReminder() {
+  present();
+  if (!host_.IsLoggedIn() || !shell_) return;
+  shell_->Navigate("account");
+}
+
+// Linux has no scheduled notification: the reminder the sdk plans is kept in
+// app_prefs.json and shown from this app's own timer while it runs, the tray
+// included; one whose time passed while the app was not running shows once
+// the tracker knows the trial again. TrialReminder.hpp has the rules and the
+// limits.
+void MainWindow::ApplyTrialReminder() {
+  trialReminderTimer_.disconnect();
+  if (!host_.IsLoggedIn()) return;
+  const bool enabled =
+      prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault);
+  trial_reminder::Kept kept = trial_reminder::KeptFrom(prefs::ReadAll());
+  const std::optional<urnet::TrialReminderPlan> plan =
+      balance_.ReminderPlan(enabled, kept.scheduledId);
+  if (!plan) return;
+  const int64_t nowMillis = g_get_real_time() / 1000;
+  const bool trialKnown = balance_.TrialKnown();
+  if (plan->Action != trial_reminder::kActionNone) {
+    trial_reminder::Plan step;
+    step.action = plan->Action;
+    step.cancelId = plan->CancelId;
+    std::string title;
+    std::string body;
+    if (plan->Reminder) {
+      const urnet::TrialReminder& reminder = *plan->Reminder;
+      step.reminderId = reminder.Id;
+      step.fireTimeMillis = reminder.FireTimeMillis;
+      // the words now, by the sdk's keys: the title with the day the trial
+      // ends, the body with the price the store charges then
+      const urnet::TrialStatus trial = reminder.Trial.value_or(urnet::TrialStatus{});
+      const subscription_state::Copy& titleCopy = subscription_state::kReminderTitle;
+      const subscription_state::Copy& bodyCopy =
+          subscription_state::ReminderBodyCopyFor(reminder.BodyKey);
+      title = Format(T_(titleCopy.key, titleCopy.english), LocalDate(trial.EndTimeMillis / 1000));
+      body = Format(T_(bodyCopy.key, bodyCopy.english),
+                    subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
+                                                  trial.PriceCurrency));
+    }
+    const trial_reminder::Step applied = trial_reminder::Apply(kept, step, title, body);
+    if (!applied.withdrawId.empty()) {
+      if (auto app = NotifyingApp()) app->withdraw_notification(applied.withdrawId);
+    }
+    kept = applied.kept;
+    prefs::SetAll(trial_reminder::PrefsOf(kept));
+    g_message("trial reminder: %s", plan->Action.c_str());
+  } else if (trial_reminder::ShowsNow(kept, plan->Action, trialKnown, nowMillis)) {
+    // its time has come and the sdk, knowing the trial, still plans it: once
+    if (PostTrialReminder(*kept.pending)) {
+      kept.pending->shown = true;
+      prefs::SetAll(trial_reminder::PrefsOf(kept));
+    }
+  } else if (trial_reminder::Due(kept, nowMillis) && !trialKnown) {
+    // Due before the tracker knows the trial: the window may sit in the tray,
+    // where the store reads balances only for a connect. One read lets the
+    // tracker learn it, and its state comes back here.
+    balance_.FetchNow();
+  }
+  // the next look: at the kept reminder's time, or sooner
+  if (const std::optional<int64_t> wait =
+          trial_reminder::WaitMillis(kept, nowMillis, trialReminderSettings_)) {
+    const int64_t seconds = std::clamp<int64_t>((*wait + 999) / 1000, 1, G_MAXUINT);
+    trialReminderTimer_ = Glib::signal_timeout().connect_seconds(
+        [this]() -> bool {
+          ApplyTrialReminder();
+          return false;
+        },
+        static_cast<unsigned>(seconds));
+  }
+}
+
+// With the default action, a click opens Account (app.trial-reminder,
+// OpenTrialReminder).
+bool MainWindow::PostTrialReminder(const trial_reminder::Pending& pending) {
+  auto app = NotifyingApp();
+  if (!app) return false;
+  auto notification = Gio::Notification::create(pending.title);
+  notification->set_body(pending.body);
+  notification->set_default_action(std::string("app.") + kTrialReminderAction);
+  app->send_notification(pending.id, notification);
+  g_message("trial reminder: shown");
+  return true;
+}
+
+void MainWindow::DropTrialReminder() {
+  trialReminderTimer_.disconnect();
+  const trial_reminder::Kept kept = trial_reminder::KeptFrom(prefs::ReadAll());
+  if (auto app = NotifyingApp()) {
+    if (!kept.scheduledId.empty()) app->withdraw_notification(kept.scheduledId);
+    if (kept.pending && kept.pending->id != kept.scheduledId) {
+      app->withdraw_notification(kept.pending->id);
+    }
+  }
+  prefs::SetAll(trial_reminder::PrefsOf(trial_reminder::Kept{}));
 }
 
 // ---- the device list (ManageDevicesSheet) ---------------------------------------
@@ -3768,6 +3904,22 @@ void MainWindow::OpenCryptoInvoice() {
     };
   }
   upgradeSheet_->OpenInvoice();
+}
+
+void MainWindow::OpenCryptoPayment() {
+  // no purchase for a legacy guest network, as in OpenUpgrade: the conversion
+  // first, then the crypto payment once a sign-in is added
+  if (balance_.IsGuest()) {
+    DivertGuestToConversion([this] { OpenCryptoPayment(); });
+    return;
+  }
+  if (!upgradeSheet_) {
+    upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
+    upgradeSheet_->on_guest_sign_in_required = [this] {
+      DivertGuestToConversion([this] { OpenUpgrade(); });
+    };
+  }
+  upgradeSheet_->OpenCrypto();
 }
 
 void MainWindow::ApplyCryptoInvoiceRow() {

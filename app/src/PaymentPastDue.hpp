@@ -1,23 +1,22 @@
-// The past-due notice of a renewal whose payment did not go through, and the
-// link its "Update payment method" opens, decided pure so
-// tests/PaymentPastDueTest.cpp pins them without GTK or the SDK.
+// The link the payment failed notice's "Update payment method" opens, built
+// pure so tests/PaymentPastDueTest.cpp pins it without GTK or the SDK.
 //
-// Stripe retries a declined renewal for about two weeks, then cancels the
-// subscription. While it retries, GET /subscription/balance carries
-// payment_past_due ({store, fail_time, update_payment_url}); the field is left
-// out when no renewal is failing, and by an older server. The notice shows
-// exactly while the latest balance carries it: there is no time rule and no
-// state of the app's own. A network with no email (a wallet or phone sign-in)
-// hears of the failed renewal only here.
+// Stripe retries a declined payment, a renewal's or a free trial's first
+// charge, for about two weeks, then cancels the subscription. While it
+// retries, GET /subscription/balance carries payment_past_due, and the notice
+// shows while the sdk's tracker reports it (urnet::SubscriptionStateTracker
+// PaymentFailed, from the balance alone: no time rule and no state of the
+// app's own). A network with no email (a wallet or phone sign-in) hears of the
+// failed payment only there.
 //
 // "Update payment method" opens ur.io's Manage Subscription in the browser,
 // signed in with a one-time auth code (POST /auth/code-create), the link
 // apple's manageSubscriptionOnWebURL(authCode:) builds. ur.io spends the code,
 // removes it from the address bar, and asks before it switches a browser that
 // is signed in to another network. Without a code the page asks the user to
-// sign in. The base is the constant below, never the wire's
-// update_payment_url (the same page today), so a sign-in code is never
-// attached to a url the server supplied.
+// sign in. The base is the constant below, never a url the server supplied
+// (the wire's update_payment_url, the notice's UpdatePaymentUrl: the same page
+// today), so a sign-in code is never attached to one.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -30,13 +29,6 @@ namespace urnw::past_due {
 // ur.io's Manage Subscription, whose "Update payment method" opens the store's
 // billing portal for the signed-in network
 inline constexpr const char* kManageSubscriptionUrl = "https://ur.io/app/subscription";
-
-// The notice shows: `result` (urnet::SubscriptionBalanceResult) carries
-// payment_past_due. The balance store maps the SDK's result through this alone.
-template <class BalanceResult>
-bool NoticeShows(const BalanceResult& result) {
-  return result.payment_past_due.has_value();
-}
 
 // `value` percent-encoded as one query value, byte for byte as apple encodes
 // the code (urlQueryAllowed without & = + # ?): an ascii letter or digit and

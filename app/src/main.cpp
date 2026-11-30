@@ -265,6 +265,10 @@ int main(int argc, char** argv) {
     app->add_action(urnw::BittensorKeyHost::kReminderAction, [&] {
       if (window) window->OpenEarningsKeyScreen();
     });
+    // the trial reminder: a click opens Account, where the plan and the trial show
+    app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
+      if (window) window->OpenTrialReminder();
+    });
     tray->on_quit = [&] { endApp(/*teardown=*/true); };
     // the session ending, as an ending of its own (onSessionEnd)
     for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {

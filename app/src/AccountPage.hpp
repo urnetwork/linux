@@ -134,9 +134,12 @@ struct AccountBalance {
   // the local date its grace ends, which the notice names.
   bool cryptoTermNotice = false;
   std::string cryptoTermRenewBy;
-  // The store is retrying a renewal whose payment did not go through
-  // (PaymentPastDue): the past-due notice with "Update payment method".
-  bool paymentPastDue = false;
+  // The payment failed notice, as the sdk's tracker decides it (the store's
+  // PaymentFailed): a free trial's first charge or a renewal its store is
+  // still retrying. nullopt for none.
+  std::optional<urnet::PaymentFailedNotice> paymentFailed;
+  // The free trial's status (the store's Trial), nullopt outside a trial.
+  std::optional<urnet::TrialStatus> trial;
   bool loaded = false;      // HasFetched: a snapshot has landed at least once
   bool confirming = false;  // IsPolling: the post-checkout confirmation poll
   bool timedOut = false;    // PurchaseConfirmationTimedOut (relayed for parity)
@@ -199,6 +202,10 @@ class AccountPage : public Gtk::Box {
   // "Payment in progress": the window opens the saved crypto invoice
   // (UpgradeSheet::OpenInvoice).
   std::function<void()> on_open_crypto_invoice;
+  // The payment failed notice's "Pay with crypto": the window opens the
+  // upgrade sheet's crypto payment for the yearly plan
+  // (UpgradeSheet::OpenCrypto).
+  std::function<void()> on_pay_with_crypto;
   // The signed-in network's crypto invoice, relayed by the window
   // (CryptoInvoiceHost): an unpaid one shows the "Payment in progress" row,
   // with the network it is paid on under it.
@@ -275,8 +282,12 @@ class AccountPage : public Gtk::Box {
   void SendPasswordReset();
   void ApplyResetRateLimit();
   void OpenCustomerPortal();
-  // The past-due notice's "Update payment method": a one-time auth code, then
-  // ur.io's Manage Subscription signed in with it (past_due::UpdatePaymentUrl).
+  // The payment failed notice's "Retry payment": the failing invoice's page
+  // the notice names (its RetryUrl), in the browser.
+  void OpenRetryPayment();
+  // The payment failed notice's "Update payment method": a one-time auth code,
+  // then ur.io's Manage Subscription signed in with it
+  // (past_due::UpdatePaymentUrl).
   void OpenUpdatePayment();
   // Opens the page in the browser with `authCode`, or without a code when it
   // is empty (it could not be created), and re-enables the action.
@@ -350,10 +361,18 @@ class AccountPage : public Gtk::Box {
   // the account the plan is on, the row under the plan value (ApplyPlanAccount)
   Gtk::Widget* planAccountRow_ = nullptr;
   Gtk::Label* planAccountLine_ = nullptr;
-  // a renewal whose payment did not go through: the past-due notice and its
-  // "Update payment method" (disabled while its auth code is in flight)
-  Gtk::Widget* paymentPastDueRow_ = nullptr;
+  // the free trial's status line, hidden outside a trial
+  Gtk::Widget* trialStatusRow_ = nullptr;
+  Gtk::Label* trialStatusLine_ = nullptr;
+  // a payment its store is still retrying: the payment failed notice, with
+  // "Retry payment" (while a page is on file), "Update payment method"
+  // (disabled while its auth code is in flight) and "Pay with crypto" (while
+  // the sdk offers it)
+  Gtk::Widget* paymentFailedRow_ = nullptr;
+  Gtk::Label* paymentFailedLine_ = nullptr;
+  Gtk::Button* retryPaymentButton_ = nullptr;
   Gtk::Button* updatePaymentButton_ = nullptr;
+  Gtk::Button* payWithCryptoButton_ = nullptr;
   // a one-time crypto year: the renewal notice with Renew, or "does not renew"
   Gtk::Widget* cryptoTermRow_ = nullptr;
   Gtk::Label* cryptoTermLine_ = nullptr;

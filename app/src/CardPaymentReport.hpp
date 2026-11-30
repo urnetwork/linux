@@ -8,9 +8,11 @@
 //   - an answer that carries an error is a refusal, whatever its status (the
 //     SDK's rule: the server's last word on the purchase, which every later
 //     report of it answers the same). Today that is a yearly trial whose card
-//     failed the CVC check (status invalid, error.code incorrect_cvc): the
-//     trial did not start, so no Pro, and the card was detached, so it is
-//     never charged. The balance never carries a refusal, so a confirmation
+//     failed the CVC check (status invalid, error.code incorrect_cvc), or
+//     whose bank declined the trial's card check, a temporary authorization
+//     released at once (error.code card_declined): the trial did not start,
+//     so no Pro, and the card is never charged. The balance never carries a
+//     refusal, so a confirmation
 //     left running would spend its budget and then say the payment has not
 //     arrived yet. The attempt is over instead: the sheet ends the
 //     confirmation and goes back to the options with the refusal's line

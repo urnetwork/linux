@@ -49,6 +49,7 @@
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
 #include "SubscriptionBalance.hpp"
+#include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
 
@@ -83,6 +84,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   // BittensorKeyHost::kReminderAction, registered in main.cpp). Signed out:
   // nothing.
   void OpenEarningsKeyScreen();
+  // The trial reminder's notification ("app." + kTrialReminderAction,
+  // registered in main.cpp): the window, on Account, where the plan and the
+  // trial show. Signed out: the window alone.
+  static constexpr const char* kTrialReminderAction = "trial-reminder";
+  void OpenTrialReminder();
   // Closing just hid the window to the tray: the first time ever, a
   // notification says the app is still running there (TrayPolicy.hpp).
   void NoteHiddenToTray();
@@ -483,6 +489,24 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the window shows, and a notification while it is out of the user's sight.
   // It only informs; nothing disconnects.
   void OnLowDataWarning(const urnet::LowDataWarning& warning);
+
+  // ---- the trial reminder (TrialReminder.hpp) --------------------------------
+  // Applies the sdk's reminder plan to the reminder kept in app_prefs.json,
+  // shows a kept one whose time has come, and waits for the next: on every
+  // state change of the tracker, at a sign-in, from its timer, and when
+  // Settings' switch changes. Never without a session.
+  void ApplyTrialReminder();
+  // Posts the kept reminder under its sdk id, so a cancel withdraws it; false
+  // without an application to post through.
+  bool PostTrialReminder(const trial_reminder::Pending& pending);
+  // A sign-out: the departed network's reminder goes, kept or showing.
+  void DropTrialReminder();
+  sigc::connection trialReminderTimer_;
+  const trial_reminder::Settings trialReminderSettings_ = trial_reminder::DefaultSettings();
+  // The payment failed notice's Pay with crypto: the upgrade sheet's crypto
+  // payment for the yearly plan (UpgradeSheet::OpenCrypto), with the guest
+  // fork of every purchase.
+  void OpenCryptoPayment();
 
   // ---- the device list (ManageDevicesSheet) ---------------------------------
   std::unique_ptr<ManageDevicesSheet> manageDevicesSheet_;

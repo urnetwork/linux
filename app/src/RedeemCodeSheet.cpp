@@ -10,8 +10,13 @@
 
 namespace urnw {
 
-// BalanceCodeRedeem.hpp reads a gift code's kind by its text
+// BalanceCodeRedeem.hpp reads a gift code's kind by its text, and the SDK's
+// outcomes for a discounted gift pack's refused year
 static_assert(std::string_view(urnet::BalanceCodeKindProGift) == kBalanceCodeKindProGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) ==
+              kBalanceCodeRedeemOutcomeOwnGift);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
+              kBalanceCodeRedeemOutcomeWelcomeOffer);
 
 namespace {
 // first 3 ... last 3 of a redeemed code's secret (mac TransferBalanceCodesView)
@@ -410,6 +415,23 @@ void RedeemCodeSheet::ShowRedeemOutcome(BalanceCodeRedeemNotice notice,
                                 : T_("invalid_balance_code", "Invalid balance code"));
       errorLabel_->set_visible(true);
       codeEntry_->add_css_class("error");
+      return;
+    case BalanceCodeRedeemNotice::OwnGift:
+      // A year of a discounted gift pack, on the account that bought the pack
+      // (owner 2026-11-30, "No self-redeem of discounted gifts"). Nothing was
+      // used up and the code is good for someone else: why, never "invalid",
+      // and the entry is not marked wrong.
+      errorLabel_->set_text(T_("gift_redeem_error_own_gift",
+                               "This gift can't be redeemed by the account that bought it. Share "
+                               "it with someone else."));
+      errorLabel_->set_visible(true);
+      return;
+    case BalanceCodeRedeemNotice::WelcomeOffer:
+      // ...and on an account that got the welcome offer
+      errorLabel_->set_text(T_("gift_redeem_error_welcome_offer",
+                               "This discounted gift can't be redeemed by an account that already "
+                               "got the welcome offer. Share it with someone else."));
+      errorLabel_->set_visible(true);
       return;
     case BalanceCodeRedeemNotice::Unknown:
       // No answer (or an empty one): the server may have COMMITTED the

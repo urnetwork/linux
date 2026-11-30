@@ -1867,6 +1867,11 @@ msgctxt "checkout_confirming_purchase"
 msgid "We're confirming your purchase. Your plan will update automatically."
 msgstr "Chúng tôi đang xác nhận giao dịch mua của bạn. Gói của bạn sẽ tự động được cập nhật."
 
+#. Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
+msgctxt "checkout_error_card_declined"
+msgid "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."
+msgstr "Thẻ của bạn đã bị từ chối khi chúng tôi kiểm tra với ngân hàng của bạn, nên thời gian dùng thử miễn phí chưa bắt đầu. Hãy thử thẻ khác."
+
 #. Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
 msgctxt "checkout_error_incorrect_cvc"
 msgid "Your card's security code (CVC) didn't match. Check the card details and try again."
@@ -6214,6 +6219,16 @@ msgctxt "gift_pro_redeemed_queued"
 msgid "Your gift year of Pro starts on {}, after your current Pro period."
 msgstr "Năm Pro bạn được tặng sẽ bắt đầu vào {}, sau khi kỳ Pro hiện tại của bạn kết thúc."
 
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_own_gift"
+msgid "This gift can't be redeemed by the account that bought it. Share it with someone else."
+msgstr "Không thể đổi quà tặng này bằng tài khoản đã mua nó. Hãy tặng cho người khác."
+
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_welcome_offer"
+msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
+msgstr "Không thể đổi quà tặng giảm giá này bằng tài khoản đã nhận ưu đãi chào mừng. Hãy tặng cho người khác."
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"
@@ -7819,6 +7834,11 @@ msgctxt "not_now"
 msgid "Not now"
 msgstr "Để sau"
 
+#. Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).
+msgctxt "notification_channel_trial_reminders"
+msgid "Trial reminders"
+msgstr "Nhắc nhở dùng thử"
+
 #. Settings
 msgctxt "notifications_label"
 msgid "Notifications"
@@ -8114,6 +8134,21 @@ msgstr "Việc xác nhận đang lâu hơn dự kiến. Gói của bạn sẽ t�
 msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "Chúng tôi đang xác nhận thanh toán của bạn. Gói của bạn sẽ tự động cập nhật — bạn không cần làm gì cả."
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
+msgctxt "payment_failed_pay_with_crypto"
+msgid "Pay with crypto"
+msgstr "Thanh toán bằng tiền mã hóa"
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.
+msgctxt "payment_failed_retry"
+msgid "Retry payment"
+msgstr "Thử thanh toán lại"
+
+#. In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.
+msgctxt "payment_failed_trial_notice"
+msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
+msgstr "Thời gian dùng thử miễn phí của bạn đã kết thúc, nhưng khoản thanh toán đầu tiên không thành công. Hãy thử thanh toán lại để giữ Pro."
 
 #. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
 msgctxt "payment_not_completed"
@@ -9984,6 +10019,16 @@ msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "Kết nối nhanh, số dư dữ liệu, nhà cung cấp trên quả địa cầu và các hợp đồng hàng đầu của bạn."
 
+#. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
+msgctxt "settings_trial_reminder"
+msgid "Trial reminder"
+msgstr "Nhắc nhở dùng thử"
+
+#. The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.
+msgctxt "settings_trial_reminder_description"
+msgid "Notify me 2 days before my free trial ends"
+msgstr "Thông báo cho tôi 2 ngày trước khi thời gian dùng thử miễn phí kết thúc"
+
 #. Call to action
 msgctxt "share"
 msgid "Share"
@@ -10392,6 +10437,11 @@ msgstr "Dữ liệu Pro của bạn trong chu kỳ này đã hết. Bạn vẫn 
 msgctxt "site_ext_setting_up"
 msgid "Setting up…"
 msgstr "Đang thiết lập…"
+
+#. ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.
+msgctxt "site_gift_discount_redeem_rule"
+msgid "Discounted packs of 2 or more gift years can't be redeemed by your own account, or by an account that got the welcome offer."
+msgstr "Các gói quà tặng giảm giá từ 2 năm trở lên không thể đổi bằng tài khoản của chính bạn hoặc tài khoản đã nhận ưu đãi chào mừng."
 
 #. Mobile app panel: install-the-native-app CTA
 msgctxt "site_install_app"
@@ -11848,6 +11898,46 @@ msgstr "không dùng"
 msgctxt "transports"
 msgid "Transports"
 msgstr "Phương thức truyền tải"
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body"
+msgid "UR Pro renews then. You can cancel anytime before then."
+msgstr "UR Pro sẽ được gia hạn vào ngày đó. Bạn có thể hủy bất cứ lúc nào trước thời điểm đó."
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_monthly"
+msgid "UR Pro then renews at {} per month. You can cancel anytime before then."
+msgstr "Sau đó, UR Pro sẽ được gia hạn với giá {} mỗi tháng. Bạn có thể hủy bất cứ lúc nào trước thời điểm đó."
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_yearly"
+msgid "UR Pro then renews at {} per year. You can cancel anytime before then."
+msgstr "Sau đó, UR Pro sẽ được gia hạn với giá {} mỗi năm. Bạn có thể hủy bất cứ lúc nào trước thời điểm đó."
+
+#. Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.
+msgctxt "trial_reminder_title"
+msgid "Your free trial ends {}"
+msgstr "Thời gian dùng thử miễn phí của bạn kết thúc vào {}"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.
+msgctxt "trial_status_no_renew"
+msgid "Free trial ends {}. It won't renew, so you won't be charged."
+msgstr "Thời gian dùng thử miễn phí kết thúc vào {}. Gói của bạn sẽ không được gia hạn nên bạn sẽ không bị tính phí."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.
+msgctxt "trial_status_renews"
+msgid "Free trial ends {}. Your plan renews then."
+msgstr "Thời gian dùng thử miễn phí kết thúc vào {}. Gói của bạn sẽ được gia hạn vào ngày đó."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.
+msgctxt "trial_status_then_monthly"
+msgid "Free trial ends {0}. Then {1} per month."
+msgstr "Thời gian dùng thử miễn phí kết thúc vào {0}. Sau đó là {1} mỗi tháng."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).
+msgctxt "trial_status_then_yearly"
+msgid "Free trial ends {0}. Then {1} per year."
+msgstr "Thời gian dùng thử miễn phí kết thúc vào {0}. Sau đó là {1} mỗi năm."
 
 #. Used in Shared/Views/Introduction/IntroductionView.swift.
 msgctxt "trusted_by_over_100_000_private_networks"
