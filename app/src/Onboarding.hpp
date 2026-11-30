@@ -61,6 +61,12 @@ class OnboardingWindow : public Gtk::Window {
   // The urnetwork://onboarding/offer destination: the offer page on its own
   // (no earlier pages; the link is the way out). Only while an offer is active.
   void OpenOffer();
+  // A balance or plan change, relayed by the owner (the store has one changed
+  // handler, MainWindow's): the flow's own checkout sheet moves on from
+  // "Processing payment" to its success, which reports purchase.completed,
+  // or to its timed-out state. Without it a purchase made from these pages
+  // never finished on screen.
+  void OnBalanceChanged();
   // the flow ended (skip, or Get connected): the owner clears the pending flag
   std::function<void()> on_finished;
   // the flow's checkout is for a legacy guest network, which buys nothing:

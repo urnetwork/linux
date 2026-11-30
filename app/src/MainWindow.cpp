@@ -307,6 +307,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
   // fan out to the upgrade sheet's states, the pages and the balance gate.
   balance_.SetChangedHandler([this] {
     if (upgradeSheet_) upgradeSheet_->OnBalanceChanged();
+    // the onboarding flow checks out through a sheet of its own, which the
+    // store would never reach otherwise: it spun on "Processing payment"
+    if (onboarding_) onboarding_->OnBalanceChanged();
     // a converted guest's purchase continues once the server stops reporting a guest
     guestUpgrade_.Poll(balance_.IsGuest());
     ApplyStatusStripDetails();  // the strip's Network field names a guest
