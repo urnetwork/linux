@@ -1870,6 +1870,11 @@ msgctxt "checkout_confirming_purchase"
 msgid "We're confirming your purchase. Your plan will update automatically."
 msgstr "हम आपकी खरीद की पुष्टि कर रहे हैं। आपका प्लान अपने आप अपडेट हो जाएगा।"
 
+#. Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
+msgctxt "checkout_error_card_declined"
+msgid "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."
+msgstr "जब हमने आपके बैंक से आपके कार्ड की जाँच की, तो उसे अस्वीकार कर दिया गया, इसलिए मुफ़्त ट्रायल शुरू नहीं हुआ। कोई दूसरा कार्ड आज़माएँ।"
+
 #. Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
 msgctxt "checkout_error_incorrect_cvc"
 msgid "Your card's security code (CVC) didn't match. Check the card details and try again."
@@ -6222,6 +6227,16 @@ msgctxt "gift_pro_redeemed_queued"
 msgid "Your gift year of Pro starts on {}, after your current Pro period."
 msgstr "उपहार में मिला Pro का साल आपकी मौजूदा Pro अवधि खत्म होने के बाद, {} से शुरू होगा।"
 
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_own_gift"
+msgid "This gift can't be redeemed by the account that bought it. Share it with someone else."
+msgstr "जिस खाते से यह उपहार खरीदा गया था, उससे इसे रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।"
+
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_welcome_offer"
+msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
+msgstr "जिस खाते को पहले ही स्वागत ऑफ़र मिल चुका है, उससे यह छूट वाला उपहार रिडीम नहीं किया जा सकता। इसे किसी और के साथ शेयर करें।"
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"
@@ -7835,6 +7850,11 @@ msgctxt "not_now"
 msgid "Not now"
 msgstr "अभी नहीं"
 
+#. Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).
+msgctxt "notification_channel_trial_reminders"
+msgid "Trial reminders"
+msgstr "ट्रायल रिमाइंडर"
+
 #. Settings
 msgctxt "notifications_label"
 msgid "Notifications"
@@ -8131,6 +8151,21 @@ msgstr "पुष्टि में उम्मीद से ज़्या�
 msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "हम अभी आपके भुगतान की पुष्टि कर रहे हैं। आपका प्लान अपने-आप अपडेट हो जाएगा — आपको कुछ करने की ज़रूरत नहीं है।"
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
+msgctxt "payment_failed_pay_with_crypto"
+msgid "Pay with crypto"
+msgstr "क्रिप्टो से भुगतान करें"
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.
+msgctxt "payment_failed_retry"
+msgid "Retry payment"
+msgstr "भुगतान का पुनः प्रयास करें"
+
+#. In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.
+msgctxt "payment_failed_trial_notice"
+msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
+msgstr "आपका मुफ़्त ट्रायल खत्म हो गया है, लेकिन पहला भुगतान पूरा नहीं हो सका। Pro बनाए रखने के लिए फिर से भुगतान करने की कोशिश करें।"
 
 #. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
 msgctxt "payment_not_completed"
@@ -10013,6 +10048,16 @@ msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "क्विक कनेक्ट, डेटा बैलेंस, ग्लोब पर प्रदाता और आपके शीर्ष कॉन्ट्रैक्ट।"
 
+#. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
+msgctxt "settings_trial_reminder"
+msgid "Trial reminder"
+msgstr "ट्रायल रिमाइंडर"
+
+#. The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.
+msgctxt "settings_trial_reminder_description"
+msgid "Notify me 2 days before my free trial ends"
+msgstr "मेरा मुफ़्त ट्रायल खत्म होने से 2 दिन पहले मुझे सूचित करें"
+
 #. Call to action
 msgctxt "share"
 msgid "Share"
@@ -10422,6 +10467,11 @@ msgstr "इस चक्र का आपका Pro डेटा खत्म �
 msgctxt "site_ext_setting_up"
 msgid "Setting up…"
 msgstr "सेट किया जा रहा है…"
+
+#. ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.
+msgctxt "site_gift_discount_redeem_rule"
+msgid "Discounted packs of 2 or more gift years can't be redeemed by your own account, or by an account that got the welcome offer."
+msgstr "2 या उससे ज़्यादा उपहार वर्षों वाले छूट पैक आपके अपने खाते से, या स्वागत ऑफ़र पा चुके किसी खाते से रिडीम नहीं किए जा सकते।"
 
 #. Mobile app panel: install-the-native-app CTA
 msgctxt "site_install_app"
@@ -11883,6 +11933,46 @@ msgstr "अप्रयुक्त"
 msgctxt "transports"
 msgid "Transports"
 msgstr "ट्रांसपोर्ट"
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body"
+msgid "UR Pro renews then. You can cancel anytime before then."
+msgstr "तब UR Pro नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।"
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_monthly"
+msgid "UR Pro then renews at {} per month. You can cancel anytime before then."
+msgstr "उसके बाद UR Pro हर महीने {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।"
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_yearly"
+msgid "UR Pro then renews at {} per year. You can cancel anytime before then."
+msgstr "उसके बाद UR Pro हर साल {} पर नवीनीकृत होगा। आप उससे पहले कभी भी रद्द कर सकते हैं।"
+
+#. Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.
+msgctxt "trial_reminder_title"
+msgid "Your free trial ends {}"
+msgstr "आपका मुफ़्त ट्रायल {} को खत्म होगा"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.
+msgctxt "trial_status_no_renew"
+msgid "Free trial ends {}. It won't renew, so you won't be charged."
+msgstr "मुफ़्त ट्रायल {} को खत्म होगा। आपकी योजना नवीनीकृत नहीं होगी, इसलिए आपसे कोई शुल्क नहीं लिया जाएगा।"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.
+msgctxt "trial_status_renews"
+msgid "Free trial ends {}. Your plan renews then."
+msgstr "मुफ़्त ट्रायल {} को खत्म होगा। तब आपकी योजना नवीनीकृत हो जाएगी।"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.
+msgctxt "trial_status_then_monthly"
+msgid "Free trial ends {0}. Then {1} per month."
+msgstr "मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर महीने {1}।"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).
+msgctxt "trial_status_then_yearly"
+msgid "Free trial ends {0}. Then {1} per year."
+msgstr "मुफ़्त ट्रायल {0} को खत्म होगा। उसके बाद हर साल {1}।"
 
 #. Used in Shared/Views/Introduction/IntroductionView.swift.
 msgctxt "trusted_by_over_100_000_private_networks"
