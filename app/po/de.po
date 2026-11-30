@@ -11568,13 +11568,6 @@ msgctxt "site_offer_continue_free"
 msgid "Continue with the free plan"
 msgstr "Mit dem kostenlosen Plan fortfahren"
 
-#. Final offer screen: the one primary button. {months} is a whole number.
-msgctxt "site_offer_cta"
-msgid "Start free trial with {} month free"
-msgid_plural "Start free trial with {} months free"
-msgstr[0] "Kostenlos testen mit {} Gratismonat"
-msgstr[1] "Kostenlos testen mit {} Gratismonaten"
-
 #. Trial timeline: a row label for day {day}.
 msgctxt "site_offer_day_n"
 msgid "Day {}"
@@ -11590,22 +11583,10 @@ msgctxt "site_offer_first_year"
 msgid "{} for your first year"
 msgstr "{} für dein erstes Jahr"
 
-#. Final offer screen: the headline. {months} is a whole number.
-msgctxt "site_offer_headline"
-msgid "{} month of Pro, free"
-msgid_plural "{} months of Pro, free"
-msgstr[0] "{} Monat Pro, gratis"
-msgstr[1] "{} Monate Pro, gratis"
-
 #. Upgrade sheet: the welcome-offer line while the offer is active. {percent} whole number, {when} a local date and time.
 msgctxt "site_offer_sheet_line"
 msgid "Welcome offer: {0}% off your first year, until {1}"
 msgstr "Willkommensangebot: {0}% Rabatt auf dein erstes Jahr, bis {1}"
-
-#. Final offer screen: the sub-line under the headline. {percent} is a whole number.
-msgctxt "site_offer_subline"
-msgid "{}% off your first year"
-msgstr "{}% Rabatt auf dein erstes Jahr"
 
 #. Final offer screen: the terms line under the buttons. {date} is a local date.
 msgctxt "site_offer_terms"
