@@ -8490,6 +8490,56 @@ msgctxt "processing_subscription_balance"
 msgid "Processing subscription balance..."
 msgstr "Traitement du solde de l'abonnement..."
 
+#. Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.
+msgctxt "product_updates_email_confirmed"
+msgid "Product updates go to {}."
+msgstr "Les nouveautés du produit sont envoyées à {}."
+
+#. Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).
+msgctxt "product_updates_email_consent"
+msgid "We'll email product news and tips to this address once you confirm it from the link we send. Unsubscribe anytime."
+msgstr "Nous enverrons les nouveautés et astuces du produit à cette adresse dès que tu l'auras confirmée grâce au lien que nous t'envoyons. Tu peux te désabonner à tout moment."
+
+#. Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.
+msgctxt "product_updates_email_empty"
+msgid "Enter your email address to turn this on."
+msgstr "Saisis ton adresse e-mail pour activer cette option."
+
+#. Account settings: the product-updates change did not reach the server, so nothing changed.
+msgctxt "product_updates_email_failed"
+msgid "Couldn't save. Check your connection and try again."
+msgstr "Échec de l'enregistrement. Vérifie ta connexion et réessaie."
+
+#. Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.
+msgctxt "product_updates_email_pending"
+msgid "Check {} and tap the link to confirm. Nothing is sent until you do."
+msgstr "Consulte {} et touche le lien pour confirmer. Rien n'est envoyé d'ici là."
+
+#. Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.
+msgctxt "product_updates_email_rate_limited"
+msgid "We've sent several links already. Try again later."
+msgstr "Nous avons déjà envoyé plusieurs liens. Réessaie plus tard."
+
+#. Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).
+msgctxt "product_updates_email_resend"
+msgid "Send the link again"
+msgstr "Renvoyer le lien"
+
+#. Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.
+msgctxt "product_updates_prompt_body"
+msgid "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it."
+msgstr "Ton compte n'a pas d'adresse e-mail. Ajoutes-en une dans les Paramètres pour recevoir les nouveautés et astuces du produit. Rien ne s'active sans ton choix."
+
+#. Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.
+msgctxt "product_updates_prompt_open"
+msgid "Open Settings"
+msgstr "Ouvrir les Paramètres"
+
+#. Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.
+msgctxt "product_updates_prompt_title"
+msgid "Get product news by email?"
+msgstr "Recevoir les nouveautés du produit par e-mail ?"
+
 #. Account Screen
 msgctxt "profile"
 msgid "Profile"
@@ -11445,6 +11495,26 @@ msgstr "Étape 1"
 msgctxt "step_two"
 msgid "Step 2"
 msgstr "Étape 2"
+
+#. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
+msgctxt "store_paywall_pay_crypto"
+msgid "Pay with crypto on ur.io"
+msgstr "Payer en cryptomonnaie sur ur.io"
+
+#. Google Play build, for an account Google Play bills in Russia: the second button, under Pay with crypto on ur.io. It opens the existing code redeem sheet, where a gift code adds a year of Pro.
+msgctxt "store_paywall_redeem_gift_code"
+msgid "Redeem a gift code"
+msgstr "Utiliser un code cadeau"
+
+#. Google Play build, in place of the plans (the onboarding plan step and Get Pro) for an account Google Play bills in Russia, above the two buttons: pay with crypto on ur.io, and redeem a gift code. Google waived the Play billing requirement for payments from users in Russia.
+msgctxt "store_paywall_russia"
+msgid "Google Play can't take payments in Russia."
+msgstr "Google Play ne peut pas accepter de paiements en Russie."
+
+#. Google Play build, in place of the plans (the onboarding plan step and Get Pro) where Google Play cannot sell Pro to this account: Play says billing is unavailable, lists no subscription, or bills the account in a country it cannot sell in (Iran, Belarus and others). An info line only: no payment link and no download link.
+msgctxt "store_paywall_unavailable"
+msgid "Pro isn't available through Google Play in your country."
+msgstr "Pro n'est pas disponible via Google Play dans votre pays."
 
 #. Points leaderboard: stat tile label and sort chip. Consecutive weeks (blocks) with points; a week whose points couldn't be awarded, or are still being awarded, doesn't break it.
 msgctxt "streak"
