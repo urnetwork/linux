@@ -9130,17 +9130,17 @@ msgctxt "reengage_auto_connect_apple"
 msgid "Turn on Connect On Demand, and URnetwork reconnects on its own after a restart or a network change, until you disconnect."
 msgstr "Zet ‘Verbind op aanvraag’ aan, dan maakt URnetwork na een herstart of netwerkwissel vanzelf weer verbinding, tot je de verbinding verbreekt."
 
-#. The Windows and Linux auto-connect offer: turn on the app's 'Launch URnetwork on system startup' setting. The app restores a connection that was on when it closed.
-msgctxt "reengage_auto_connect_desktop"
-msgid "Launch URnetwork when you sign in, so it reconnects on its own if you left it connected."
-msgstr "Start URnetwork bij het aanmelden, zodat het vanzelf weer verbinding maakt als je het verbonden liet."
+#. The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).
+msgctxt "reengage_auto_connect_linux"
+msgid "Start URnetwork when you sign in, and have it connect automatically when it starts."
+msgstr "Start URnetwork bij het aanmelden en laat het bij het starten automatisch verbinding maken."
 
 #. Title of the one-time offer, after a successful connection, to turn on the platform's automatic connection (never turned on without the user's tap).
 msgctxt "reengage_auto_connect_title"
 msgid "Connect automatically?"
 msgstr "Automatisch verbinden?"
 
-#. The auto-connect offer's button on Apple, Windows and Linux: turns the setting on.
+#. The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).
 msgctxt "reengage_auto_connect_turn_on"
 msgid "Turn on"
 msgstr "Inschakelen"
