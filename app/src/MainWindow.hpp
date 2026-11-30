@@ -555,6 +555,14 @@ class MainWindow : public Gtk::ApplicationWindow {
   // read again.
   void ObserveProFeaturesFront();
 
+  // ---- Settings in front of the user ------------------------------------------
+  // The window came to the front on Settings: its preferences are read again
+  // (SettingsPage::RefreshPreferences), since the product-updates address is
+  // confirmed from the mail, outside the app.
+  void ObserveSettingsFront();
+  // The window was in front of the user, as the last reading said.
+  bool settingsInFront_ = false;
+
   // ---- the slow-internet indicator (SlowInternet.hpp) -----------------------
   // The device's transport delay as SdkHost last published it. Its feed is
   // NOT gated on visibility: the tray and the notification follow it while

@@ -5,7 +5,8 @@
 // so the whole destination is one row species per list.
 //
 //   Pane A "General" — what the app DOES: the General group (product updates,
-//     automatic update checks, a check now with the last check's outcome) then
+//     with an email field for a network with no email login, automatic
+//     update checks, a check now with the last check's outcome) then
 //     the Connections group (kill switch + its
 //     two honesty disclosures, blocked locations, VLESS, app split rules, the
 //     VPN service row).
@@ -131,6 +132,18 @@ class SettingsPage : public Gtk::Box {
   void ShowBlockedLocationsSheet();
   void ShowExcludedExitLocationsSheet();
 
+  // The one-time product-updates prompt's Open Settings (ReengageHost), once
+  // the window has navigated here (so Load ran): the General pane opens at
+  // the product-updates row, the email field takes the focus when the read
+  // shows it, and a tick turned on in this visit records the prompt as where
+  // it was turned on. The next Load (a navigation, a sign-in or -out) ends
+  // the visit.
+  void ShowProductUpdatesFromPrompt();
+  // Settings came to the front of the user again: the preferences are read
+  // again, quietly, because an address is confirmed from the mail, outside
+  // the app.
+  void RefreshPreferences();
+
   // Feed slots the window's DrawerEvent dispatcher forwards (already
   // marshalled onto the GTK loop). RouteLocal keeps the kill switch honest
   // when it is changed from the connect surface; ProviderIdentities cascades
@@ -188,11 +201,32 @@ class SettingsPage : public Gtk::Box {
   // No round trips: client id off the device, kill switch off LocalState.
   // Runs at build time and on every Load().
   void ApplyLocalDeviceState();
-  void LoadPreferences();  // accountPreferencesGet -> the product-updates toggle
+  // accountPreferencesGet -> the product-updates row. Quiet (a re-read of a
+  // row on screen): no Loading line, and a failure leaves a row that shows
+  // an earlier read as it is.
+  void LoadPreferences(bool quiet = false);
   void LoadDeviceInfo();   // getNetworkClients -> this client's name + spec
 
   // ---- handlers ------------------------------------------------------------
   void OnProductUpdatesToggled();
+  // The tick of the row with the email field: on with the field's address
+  // (the sdk checks it first), or off.
+  void OnProductUpdatesEmailToggled();
+  // Sends the email row's change (urnet::newProductUpdatesSetArgs, with the
+  // consent's context) and rebuilds the row from the answer.
+  void SendProductUpdates(bool checked, const std::string& email);
+  // The one writer of the row from the sdk's view: the tick, and for a
+  // network with no email login the field, the confirmation's state line and
+  // its resend.
+  void ApplyProductUpdatesView(const urnet::ProductUpdatesView& view);
+  // What may change now: nothing while a change is in flight, and the field
+  // only while the tick is off (on, it shows the address on file).
+  void ApplyProductUpdatesSensitivity();
+  // The line under the field for a refusal (urnet::ProductUpdatesEmailError*);
+  // "" clears it.
+  void ShowProductUpdatesError(const std::string& code);
+  // Fills the field under its echo guard; what the user typed is replaced.
+  void FillProductUpdatesEmail(const std::string& email);
   void OnKillSwitchToggled();
   // The one writer for the "what is actually in force" line under the switch.
   // Deliberately never touches the switch: the switch is the request.
@@ -240,6 +274,35 @@ class SettingsPage : public Gtk::Box {
   Gtk::Widget* productUpdatesStateRow_ = nullptr;  // hidden when the line is empty
   bool applyingPreference_ = false;  // echo guard: the load writes IsOn
   bool preferencesLoaded_ = false;   // the toggle is inert until the value is known
+  // The email field's block under the tick (sdk product_updates_email.go),
+  // for a network with no email login (ProductUpdatesView.ShowsEmail), whose
+  // product updates have nowhere to go without an address: the field, the
+  // consent line under it, why the tick stayed off, and the confirmation's
+  // state with its resend. A network that signs in with an email keeps the
+  // plain tick and its behaviour.
+  Gtk::Widget* productUpdatesEmailRow_ = nullptr;
+  Gtk::Entry* productUpdatesEmail_ = nullptr;
+  // with the tick's label, the consent text the server records
+  // (urnet::ProductUpdatesConsentTextVersion): never reworded, hidden or
+  // trimmed while the field shows
+  Gtk::Label* productUpdatesConsent_ = nullptr;
+  Gtk::Label* productUpdatesError_ = nullptr;   // an alert, hidden when empty
+  Gtk::Label* productUpdatesStatus_ = nullptr;  // pending or confirmed, else hidden
+  Gtk::Button* productUpdatesResend_ = nullptr;  // with the pending line
+  urnet::ProductUpdatesView productUpdatesView_;  // the row as last built
+  bool productUpdatesUpdating_ = false;  // a change of the email row in flight
+  bool applyingProductUpdatesEmail_ = false;  // echo guard: a fill is no typing
+  // typed since the field was last filled: a re-read keeps it while the tick
+  // is off
+  bool productUpdatesEmailEdited_ = false;
+  // where a tick turned on now is recorded as turned on
+  // (urnet::ProductUpdatesSurface*): the prompt's, for the visit it opened
+  std::string productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  // the prompt's visit: the field takes the focus once a read shows it
+  bool focusProductUpdatesEmail_ = false;
+  // The email row's change outlives a reload of the page, so its answer lands
+  // in the row it changed: bumped by a sign-out and the destructor only.
+  std::shared_ptr<uint64_t> productUpdatesEpoch_ = std::make_shared<uint64_t>(0);
   Gtk::Switch* autoCheckUpdates_ = nullptr;
   // Launch URnetwork on system startup (LaunchAtStartup.hpp): the user's
   // autostart entry, so no session gate and no pref; the row hides without
