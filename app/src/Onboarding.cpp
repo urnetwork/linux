@@ -469,16 +469,15 @@ void OnboardingWindow::ApplyPrices() {
     welcomeOffer_->set_visible(showOffer);
     if (showOffer) welcomeOffer_->Update(offer, tier, kFreeTrialDays);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees)
+  // the final page always prints the offer's numbers (a page the holdout never sees);
+  // the headline states the offer itself, 25% off the first year ("3 months of
+  // Pro, free" read as a longer trial), under the welcome offer eyebrow
   if (offerEyebrow_) {
-    offerEyebrow_->set_text(
-        Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff));
+    offerEyebrow_->set_text(T_("welcome_offer_eyebrow", "Welcome offer"));
   }
   if (offerHeadline_) {
     offerHeadline_->set_text(
-        Format(TN_("offer_months_free_headline", "{} month of Pro, free", "{} months of Pro, free",
-                   static_cast<unsigned long>(offer.monthsFree)),
-               offer.monthsFree));
+        Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff));
   }
   if (offerPrice_) {
     offerPrice_->set_text(Format(T_("offer_first_year_price", "{} for your first year"),
@@ -778,10 +777,8 @@ Glib::ustring OnboardingWindow::OfferCtaLabel() const {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
   const OfferView& offer = balance_.Offer();
-  return Format(
-      TN_("offer_cta_start_trial_months_free", "Start free trial with {} month free",
-          "Start free trial with {} months free", static_cast<unsigned long>(offer.monthsFree)),
-      offer.monthsFree);
+  return Format(T_("offer_cta_start_trial_percent_off", "Start free trial with {}% off your first year"),
+                offer.percentOff);
 }
 
 // ---- page 2: your bandwidth

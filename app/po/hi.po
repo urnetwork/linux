@@ -7860,12 +7860,10 @@ msgctxt "offer_available_until"
 msgid "Available until {}"
 msgstr "{} तक उपलब्ध"
 
-#. Onboarding offer screen: the single primary button. The number is the months the discount equals.
-msgctxt "offer_cta_start_trial_months_free"
-msgid "Start free trial with {} month free"
-msgid_plural "Start free trial with {} months free"
-msgstr[0] "{} मुफ़्त महीने के साथ ट्रायल शुरू करें"
-msgstr[1] "{} मुफ़्त महीनों के साथ ट्रायल शुरू करें"
+#. Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old "3 months free" wording).
+msgctxt "offer_cta_start_trial_percent_off"
+msgid "Start free trial with {}% off your first year"
+msgstr "पहले साल पर {}% की छूट के साथ ट्रायल शुरू करें"
 
 #. Plan card with the win-back offer (a returning subscriber's first month of the monthly plan at a discount): the billed first-month amount on the monthly card (most prominent line).
 msgctxt "offer_first_month_price"
@@ -7877,19 +7875,12 @@ msgctxt "offer_first_year_price"
 msgid "{} for your first year"
 msgstr "पहले साल के लिए {}"
 
-#. Onboarding offer screen headline. The number is the months the discount equals.
-msgctxt "offer_months_free_headline"
-msgid "{} month of Pro, free"
-msgid_plural "{} months of Pro, free"
-msgstr[0] "Pro का {} महीना, मुफ़्त"
-msgstr[1] "Pro के {} महीने, मुफ़्त"
-
 #. Win-back offer line on the monthly plan card and the account plan row. The number is the percent off the first month of the monthly plan.
 msgctxt "offer_percent_off_first_month"
 msgid "{}% off your first month"
 msgstr "पहले महीने पर {}% की छूट"
 
-#. Onboarding offer screen sub-line under the headline. The number is the percent off the first year.
+#. Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).
 msgctxt "offer_percent_off_first_year"
 msgid "{}% off your first year"
 msgstr "पहले साल पर {}% की छूट"
