@@ -12135,6 +12135,11 @@ msgctxt "site_unique_exit_partial"
 msgid "Created {0} of {1}."
 msgstr "Se crearon {0} de {1}."
 
+#. Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use
+msgctxt "site_unique_exit_pending"
+msgid "Exit not confirmed yet. Traffic starts after its first check."
+msgstr "La salida aún no está confirmada. El tráfico empieza tras su primera comprobación."
+
 #. Create proxy: why choosing a unique exit IP opens the Pro upgrade
 msgctxt "site_unique_exit_pro_note"
 msgid "Unique exit IPs are part of UR Pro."
