@@ -33,6 +33,12 @@
 #include "Ui.hpp"
 
 namespace urnw {
+
+// ServerRefusalText.hpp reads the card payment report's refusal codes by the
+// sdk's text
+static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCardDeclined);
+
 namespace {
 
 constexpr const char* kStoreStripe = "stripe";
@@ -659,6 +665,24 @@ void UpgradeSheet::OpenInvoice() {
   present();
 }
 
+void UpgradeSheet::OpenCrypto() {
+  // a payment already going on is what it opens onto, never a second invoice
+  if (crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
+    OpenInvoice();
+    return;
+  }
+  // the options on the yearly plan, or the wait of a confirmation still running
+  Open();
+  // a coin already, or a refused card attempt's line showing with its Try
+  // again: as Open left it
+  if (state_ != State::Options || crypto_pay::IsCoin(method_) || !refusal_.empty()) return;
+  const std::string coin = methodRow_->FirstTabCoin();
+  if (coin.empty()) return;
+  SelectMethod(coin);
+  // chosen for this open: a balance read keeps it while it is offered
+  methodPicked_ = true;
+}
+
 void UpgradeSheet::StartCheckout() {
   // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
   if (state_ == State::Launching || !host_.IsLoggedIn()) return;
@@ -912,8 +936,9 @@ void UpgradeSheet::ReportCardPayment(bool paySheet) {
               return;
             case CardReportOutcome::Refused:
               // the server's last word on the purchase; today a yearly trial
-              // whose card failed the CVC check (incorrect_cvc): no Pro, and
-              // the card was detached, so nothing will land
+              // whose card failed the CVC check (incorrect_cvc), or whose bank
+              // declined the trial's card check (card_declined): no Pro, and
+              // nothing will land
               OnCardPaymentRefused(attempt, code, result->error->message);
               return;
             case CardReportOutcome::Confirming:
@@ -943,8 +968,8 @@ void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& cod
     EmitPurchase("failed", code.empty() ? std::string("refused") : code);
     purchaseEmitted_ = true;
   }
-  // the code's own line (incorrect_cvc), else the sheet's own line with the
-  // server's words under it (ServerRefusalText.hpp)
+  // the code's own line (incorrect_cvc, card_declined), else the sheet's own
+  // line with the server's words under it (ServerRefusalText.hpp)
   const ServerRefusalText refusal =
       ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);
   refusal_ = ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal);

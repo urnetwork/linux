@@ -1,7 +1,8 @@
 // What the upgrade sheet and Manage subscription say when the server refuses
 // (ServerRefusalText.hpp): a code with a line of its own reads as that line
-// alone (incorrect_cvc, the card payment report's refused trial card, among
-// them), invalid_request and start_failed as the screen's own line, and any
+// alone (incorrect_cvc and card_declined, the card payment report's refused
+// trial cards, among them), invalid_request and start_failed as the screen's
+// own line, and any
 // other code or none as the screen's own line with the server's words under
 // it. The screens word their refusals with it (UpgradeSheet.cpp and
 // AccountPage.cpp, read as text: they need GTK and the SDK).
@@ -89,6 +90,7 @@ const std::vector<CodeLine>& CodeLines() {
       CodeLine{"plan_unavailable", "site_payment_error_plan_unavailable"},
       CodeLine{"checkout_unavailable", "checkout_error_unavailable"},
       CodeLine{"incorrect_cvc", "checkout_error_incorrect_cvc"},
+      CodeLine{"card_declined", "checkout_error_card_declined"},
       CodeLine{"no_customer", "site_subscription_error_no_customer"},
       CodeLine{"store_unavailable", "site_subscription_error_store_unavailable"},
   };
@@ -124,6 +126,9 @@ UR_TEST(ServerRefusalText_CodesWithALineReadAlone) {
            Source{"incorrect_cvc",
                   "Your card's security code (CVC) didn't match. Check the card details and try "
                   "again."},
+           Source{"card_declined",
+                  "Your card was declined when we checked it with your bank, so the free trial "
+                  "didn't start. Try another card."},
            Source{"no_customer", "This network has no Stripe billing details."},
            Source{"store_unavailable",
                   "Stripe could not be reached just now. Try again in a moment."},

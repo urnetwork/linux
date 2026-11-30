@@ -65,6 +65,13 @@ UR_TEST(balanceCodeOutcomesMapToTheirNotices) {
                  BalanceCodeRedeemNotice::AlreadyRedeemed);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("invalid") == BalanceCodeRedeemNotice::Invalid);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("unknown") == BalanceCodeRedeemNotice::Unknown);
+  // a discounted gift pack's refused year: the buyer's own account, or one
+  // that got the welcome offer (owner 2026-11-30), never "invalid"
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("own_gift") == BalanceCodeRedeemNotice::OwnGift);
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("welcome_offer") ==
+                 BalanceCodeRedeemNotice::WelcomeOffer);
+  UR_EXPECT_TRUE(std::string(urnw::kBalanceCodeRedeemOutcomeOwnGift) == "own_gift");
+  UR_EXPECT_TRUE(std::string(urnw::kBalanceCodeRedeemOutcomeWelcomeOffer) == "welcome_offer");
   // an outcome this build does not know is never success or "invalid"
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("") == BalanceCodeRedeemNotice::Unknown);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("something_new") == BalanceCodeRedeemNotice::Unknown);
@@ -75,6 +82,8 @@ UR_TEST(balanceCodeOnlyACreditedRedeemSkipsTheCodeList) {
   // a refusal and a lost response both consult the redeemed-code list
   UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("invalid"));
   UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("unknown"));
+  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("own_gift"));
+  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("welcome_offer"));
 }
 
 UR_TEST(redeemSheetClassifiesWithTheSdkAndTheRedeemedCodeList) {
@@ -267,6 +276,40 @@ UR_TEST(balanceCodeAnswerAfterTheList) {
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("unknown", none, false) == Notice::Unknown);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("already_redeemed", none, false) ==
                  Notice::AlreadyRedeemed);
+  // a discounted gift pack's refused year keeps its reason after the list
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("own_gift", none, false) == Notice::OwnGift);
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("welcome_offer", none, false) ==
+                 Notice::WelcomeOffer);
+}
+
+// The sheet says why a discounted gift pack's year was refused, by the store's
+// keys (tests/CatalogLookupTest.cpp checks their English against the
+// catalog), and does not mark the entry wrong or read the balance: nothing was
+// used up, and the code is good for someone else. The outcomes' text is the
+// SDK's.
+UR_TEST(redeemSheetWordsTheGiftRefusals) {
+  const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
+  const size_t own = sheet.find("case BalanceCodeRedeemNotice::OwnGift:");
+  const size_t welcome = sheet.find("case BalanceCodeRedeemNotice::WelcomeOffer:");
+  const size_t unknown = sheet.find("case BalanceCodeRedeemNotice::Unknown:");
+  UR_EXPECT_TRUE(own != std::string::npos && welcome != std::string::npos &&
+                 unknown != std::string::npos && own < welcome && welcome < unknown);
+  if (own == std::string::npos || welcome == std::string::npos || unknown == std::string::npos ||
+      welcome < own || unknown < welcome) {
+    return;
+  }
+  const std::string ownCase = sheet.substr(own, welcome - own);
+  const std::string welcomeCase = sheet.substr(welcome, unknown - welcome);
+  UR_EXPECT_EQ(1, Count(ownCase, "T_(\"gift_redeem_error_own_gift\","));
+  UR_EXPECT_EQ(1, Count(welcomeCase, "T_(\"gift_redeem_error_welcome_offer\","));
+  for (const std::string& refusal : {ownCase, welcomeCase}) {
+    UR_EXPECT_EQ(1, Count(refusal, "errorLabel_->set_visible(true);"));
+    UR_EXPECT_EQ(0, Count(refusal, "add_css_class(\"error\")"));
+    UR_EXPECT_EQ(0, Count(refusal, "balance_.FetchNow();"));
+    UR_EXPECT_EQ(0, Count(refusal, "invalid_balance_code"));
+  }
+  UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) =="));
+  UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) =="));
 }
 
 // the queued line needs a queued year and a start date that reads

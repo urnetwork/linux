@@ -186,6 +186,15 @@ void PaymentMethodRow::Select(const std::string& method) {
   Sync();
 }
 
+std::string PaymentMethodRow::FirstTabCoin() const {
+  // the SDK's tabs in its order, each asked as a tap on it asks
+  for (const crypto_pay::PaymentTabView& tab : tabs_) {
+    const std::string coin = TabCoinFor(tab, lastChosen_.In(tab.id), remembered_);
+    if (crypto_pay::MethodOffered(tabs_, coin)) return coin;
+  }
+  return std::string();
+}
+
 void PaymentMethodRow::SetUnavailable(bool unavailable) { unavailable_->set_visible(unavailable); }
 
 void PaymentMethodRow::SetEnabled(bool enabled) {

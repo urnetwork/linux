@@ -75,6 +75,10 @@ class PaymentMethodRow : public Gtk::Box {
   // what a tap on a tab hands the SDK beside the coin chosen last there.
   void Select(const std::string& method);
   const std::string& Selected() const { return selected_; }
+  // The coin a tap on the first tab that has one to pay with now would choose
+  // (the SDK's cryptoPaymentTabCoin, asked as the tap asks it), or "" when no
+  // tab has one.
+  std::string FirstTabCoin() const;
   // "Temporarily unavailable" under the row.
   void SetUnavailable(bool unavailable);
   // Takes picks (true), or holds them while a start is in flight (false):

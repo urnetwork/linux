@@ -37,6 +37,7 @@
 #include "RuntimePaths.hpp"
 #include "ServerRefusalText.hpp"
 #include "SsoBridge.hpp"
+#include "SubscriptionState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -47,6 +48,19 @@
 #endif
 
 namespace urnw {
+
+// SubscriptionState.hpp has the words of every key the sdk's notice and
+// status line name
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageFirstCharge).key) ==
+              urnet::PaymentFailedMessageFirstCharge);
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageRenewal).key) == urnet::PaymentFailedMessageRenewal);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageNoRenew) != nullptr);
+
 namespace {
 
 // ---- key numbers (spec §0.3, §1.1, §4) --------------------------------------
@@ -2326,14 +2340,44 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   // ...and under it the account the plan is on (a guest shows none)
   ApplyPlanAccount();
 
+  // The free trial's status line, while the sdk's tracker reports a trial: its
+  // words by the sdk's key, with the day the trial ends as the app prints a
+  // date and the price the store charges then as the plan cards print one.
+  if (trialStatusRow_) {
+    const subscription_state::Copy* copy =
+        balance_.trial ? subscription_state::TrialStatusCopyFor(balance_.trial->MessageKey)
+                       : nullptr;
+    if (copy) {
+      const urnet::TrialStatus& trial = *balance_.trial;
+      trialStatusLine_->set_text(Format(
+          T_(copy->key, copy->english), LocalDate(trial.EndTimeMillis / 1000),
+          subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
+                                        trial.PriceCurrency)));
+    }
+    trialStatusRow_->set_visible(copy != nullptr);
+  }
+
   // the Stripe customer portal only manages a Stripe subscription: a free
   // network, or a store, crypto or gift subscription, got the portal's raw error
   if (portalRow_) portalRow_->set_visible(ShowsManageSubscription(balance_.subscriptionStoreFamily));
 
-  // A renewal whose payment did not go through, which its store is still
-  // retrying (past_due::NoticeShows): the notice with "Update payment method"
-  // shows exactly while the latest balance carries payment_past_due.
-  if (paymentPastDueRow_) paymentPastDueRow_->set_visible(balance_.paymentPastDue);
+  // The payment failed notice, exactly while the sdk's tracker reports one (a
+  // free trial's first charge or a renewal its store is still retrying): its
+  // words by the sdk's key. Retry payment while the notice has the failing
+  // invoice's page; without one, Update payment method is the primary action.
+  // Pay with crypto while the sdk offers it.
+  if (paymentFailedRow_) {
+    if (const std::optional<urnet::PaymentFailedNotice>& notice = balance_.paymentFailed) {
+      const subscription_state::Copy& copy = subscription_state::NoticeCopyFor(notice->MessageKey);
+      paymentFailedLine_->set_text(T_(copy.key, copy.english));
+      const bool retry = !notice->RetryUrl.empty();
+      retryPaymentButton_->set_visible(retry);
+      updatePaymentButton_->remove_css_class(retry ? "ur-pane-primary" : "ur-pane-secondary");
+      updatePaymentButton_->add_css_class(retry ? "ur-pane-secondary" : "ur-pane-primary");
+      payWithCryptoButton_->set_visible(notice->CryptoOffered);
+    }
+    paymentFailedRow_->set_visible(balance_.paymentFailed.has_value());
+  }
 
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
@@ -2497,27 +2541,59 @@ void AccountPage::BuildPlanPane() {
     content->append(*row.root);
   }
 
-  // 1a. a renewal whose payment did not go through (ApplyBalance): the
-  //     past-due notice with "Update payment method", which opens ur.io's
-  //     Manage Subscription signed in (OpenUpdatePayment)
+  // the free trial's status line, one line under them (ApplyBalance): when
+  // the trial ends, and what the store charges then or that it won't renew
+  {
+    const ProseRow row = MakeProseRow({}, kStatePadY);
+    trialStatusLine_ = row.line;
+    trialStatusRow_ = row.root;
+    trialStatusRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // 1a. a payment its store is still retrying (ApplyBalance): the payment
+  //     failed notice, a free trial's first charge or a renewal, in the sdk's
+  //     words, with Retry payment (the failing invoice's page), Update payment
+  //     method (ur.io's Manage Subscription signed in, OpenUpdatePayment) and
+  //     Pay with crypto (the upgrade sheet's crypto payment). Inline, never a
+  //     dialog, and nothing disconnects.
   {
     auto row = MakePaddedRow(kProsePadY);
-    auto* line = Gtk::make_managed<Gtk::Label>(
-        T_("payment_past_due_notice",
-           "Your UR Pro payment didn't go through. Update your payment method to keep Pro."));
-    line->add_css_class("ur-caption");
-    line->set_xalign(0);
-    line->set_wrap(true);
-    row.content->append(*line);
+    paymentFailedLine_ = Gtk::make_managed<Gtk::Label>();
+    paymentFailedLine_->add_css_class("ur-caption");
+    paymentFailedLine_->set_xalign(0);
+    paymentFailedLine_->set_wrap(true);
+    row.content->append(*paymentFailedLine_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    actions->set_margin_top(8);
+    retryPaymentButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_retry", "Retry payment"));
+    retryPaymentButton_->add_css_class("ur-pane-primary");
+    retryPaymentButton_->set_halign(Gtk::Align::START);
+    retryPaymentButton_->signal_clicked().connect([this] { OpenRetryPayment(); });
+    actions->append(*retryPaymentButton_);
+    // primary or secondary as Retry payment is there or not (ApplyBalance)
     updatePaymentButton_ = Gtk::make_managed<Gtk::Button>(
         T_("payment_past_due_update_payment", "Update payment method"));
     updatePaymentButton_->add_css_class("ur-pane-primary");
     updatePaymentButton_->set_halign(Gtk::Align::START);
-    updatePaymentButton_->set_margin_top(8);
     updatePaymentButton_->signal_clicked().connect([this] { OpenUpdatePayment(); });
-    row.content->append(*updatePaymentButton_);
-    paymentPastDueRow_ = row.root;
-    paymentPastDueRow_->set_visible(false);
+    actions->append(*updatePaymentButton_);
+    payWithCryptoButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_pay_with_crypto", "Pay with crypto"));
+    payWithCryptoButton_->add_css_class("ur-pane-secondary");
+    payWithCryptoButton_->set_halign(Gtk::Align::START);
+    payWithCryptoButton_->signal_clicked().connect([this] {
+      if (on_pay_with_crypto) {
+        on_pay_with_crypto();
+        return;
+      }
+      g_warning("account: crypto payment route unbound; Pay with crypto opened nothing");
+    });
+    actions->append(*payWithCryptoButton_);
+    row.content->append(*actions);
+    paymentFailedRow_ = row.root;
+    paymentFailedRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -2774,6 +2850,24 @@ void AccountPage::OpenCustomerPortal() {
           g_clear_error(&launchError);
         });
       });
+}
+
+void AccountPage::OpenRetryPayment() {
+  // The notice's page as the sdk gave it (https only, "" for none), read at
+  // the press: the failing invoice's Stripe-hosted page, where the same or
+  // another card pays it at once. It is the invoice's own link, so it is
+  // never logged, and no sign-in code goes with it.
+  const std::string url =
+      balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
+  if (url.empty()) return;
+  // observe the launch verdict, as the portal does
+  GError* launchError = nullptr;
+  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
+    g_warning("account: the payment page launch failed: %s",
+              launchError ? launchError->message : "(no error text)");
+    Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
+  g_clear_error(&launchError);
 }
 
 void AccountPage::OpenUpdatePayment() {

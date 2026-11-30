@@ -6,10 +6,11 @@
 //
 // The server refuses a yearly trial whose card failed the CVC check (POST
 // /subscription/verify-stripe-checkout answers status invalid with
-// error.code incorrect_cvc): no Pro, the card detached. The sheet ends the
-// confirmation and goes back to the options with the refusal's line and Try
-// again, which starts a new payment sheet or checkout session; nothing falls
-// through to another checkout path.
+// error.code incorrect_cvc), or whose bank declined the trial's card check
+// (error.code card_declined): no Pro, the trial did not start. The sheet ends
+// the confirmation and goes back to the options with the refusal's line and
+// Try again, which starts a new payment sheet or checkout session; nothing
+// falls through to another checkout path.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -66,6 +67,9 @@ constexpr CardRefusalStage kMovedOnStages[] = {CardRefusalStage::Starting, CardR
 
 const char* const kCvcEnglish =
     "Your card's security code (CVC) didn't match. Check the card details and try again.";
+const char* const kDeclinedEnglish =
+    "Your card was declined when we checked it with your bank, so the free trial didn't start. "
+    "Try another card.";
 
 }  // namespace
 
@@ -132,6 +136,39 @@ UR_TEST(CardPaymentReport_TheCvcRefusalReadsItsOwnLine) {
   const std::string pot = urnw::testing::wiring::ReadRaw("../po/urnetwork.pot");
   Has(pot, std::string("msgctxt \"checkout_error_incorrect_cvc\"\nmsgid \"") + kCvcEnglish + "\"");
   Has(urnw::testing::wiring::ReadRaw("../po/linux-keys.txt"), "\ncheckout_error_incorrect_cvc\n");
+}
+
+// card_declined (the bank declined the trial's card check, a temporary
+// authorization released at once) reads as its own line alone, the store's
+// English byte for byte, through the same refusal as incorrect_cvc: the sheet
+// back on the options with Try again.
+UR_TEST(CardPaymentReport_TheDeclinedCardReadsItsOwnLine) {
+  const urnw::ServerRefusalText declined = urnw::ServerRefusalTextFor(
+      "card_declined", "The server's English words.", urnw::kUpgradeSheetRefusalLine);
+  UR_EXPECT_TRUE(std::string(declined.line.key) == "checkout_error_card_declined");
+  UR_EXPECT_TRUE(std::string(declined.line.english) == kDeclinedEnglish);
+  UR_EXPECT_TRUE(declined.detail.empty());
+  UR_EXPECT_TRUE(urnw::ServerRefusalDisplay("Translated.", declined) == "Translated.");
+  // codes compare exactly, as the server spells them, by the sdk's text
+  // (urnet::PurchaseErrorCodeCardDeclined, asserted in the sheet)
+  const urnw::ServerRefusalText other = urnw::ServerRefusalTextFor(
+      "Card_Declined", "The server's English words.", urnw::kUpgradeSheetRefusalLine);
+  UR_EXPECT_TRUE(std::string(other.line.key) == urnw::kUpgradeSheetRefusalLine.key);
+  UR_EXPECT_TRUE(std::string(urnw::kPurchaseErrorCardDeclined) == "card_declined");
+  // any refusal goes through OnCardPaymentRefused, which words it with the
+  // code's own line: nothing in the sheet singles out a code
+  const std::string sheet = Sheet();
+  Has(sheet, "static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == "
+             "kPurchaseErrorCardDeclined);");
+  const std::string refused = FunctionBody(
+      sheet, "void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& code,");
+  Has(refused, "ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);");
+  UR_EXPECT_FALSE(Contains(sheet, "\"incorrect_cvc\"") || Contains(sheet, "\"card_declined\""));
+  // the catalog the app reads carries it with that English
+  const std::string pot = urnw::testing::wiring::ReadRaw("../po/urnetwork.pot");
+  Has(pot,
+      std::string("msgctxt \"checkout_error_card_declined\"\nmsgid \"") + kDeclinedEnglish + "\"");
+  Has(urnw::testing::wiring::ReadRaw("../po/linux-keys.txt"), "\ncheckout_error_card_declined\n");
 }
 
 // The report hands a refusal on with the attempt it was for, once the sheet is

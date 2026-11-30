@@ -48,7 +48,9 @@
 #include "SlowInternet.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
+#include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
 
@@ -83,6 +85,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   // BittensorKeyHost::kReminderAction, registered in main.cpp). Signed out:
   // nothing.
   void OpenEarningsKeyScreen();
+  // The trial reminder's notification ("app." + kTrialReminderAction,
+  // registered in main.cpp): the window, on Account, where the plan and the
+  // trial show. Signed out: the window alone.
+  static constexpr const char* kTrialReminderAction = "trial-reminder";
+  void OpenTrialReminder();
   // Closing just hid the window to the tray: the first time ever, a
   // notification says the app is still running there (TrayPolicy.hpp).
   void NoteHiddenToTray();
@@ -115,6 +122,18 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The app is ending: the slow-internet notification goes with it, and none
   // is posted after.
   void WithdrawSlowInternetNotice();
+
+  // ---- in-app re-engagement (ReengageHost) ----------------------------------
+  // An autostart launch (main.cpp's serve): a connection reminder that came
+  // due while the app was not running is posted now.
+  void OnAutostartLaunch();
+  // The connection reminder's notification was clicked ("app." +
+  // ReengageHost::kReminderAction, registered in main.cpp, with its target):
+  // the window shows on Connect, and the sdk hears which reminder it was.
+  void OpenFromReengageReminder(const Glib::VariantBase& target);
+  // The app begins to end (main.cpp's endApp): a connection still up is
+  // recorded, and no reminder is posted after.
+  void NoteAppEnding();
 
  private:
   void BuildChrome();         // 48px title bar: 20px app icon + PP NeueBit wordmark
@@ -285,6 +304,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // subscription balance / plan / referral store (the pages' plan views, the
   // upgrade + redeem confirmation polling)
   SubscriptionBalanceStore balance_;
+  // The connection reminder, the welcome-back sheet and the auto-connect
+  // offer (ReengageHost), fed from the connect reading, the sign-ins and the
+  // window's showing.
+  ReengageHost reengage_;
   Gtk::Stack stack_;
 
   // The Pro celebration (ProCelebration.hpp): the overlay above the whole
@@ -483,6 +506,30 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the window shows, and a notification while it is out of the user's sight.
   // It only informs; nothing disconnects.
   void OnLowDataWarning(const urnet::LowDataWarning& warning);
+
+  // ---- the trial reminder (TrialReminder.hpp) --------------------------------
+  // Applies the sdk's reminder plan: the family's notifications kept pending
+  // by the connection reminders' timer (reengage_), and a kept one whose time
+  // has come shown while the plan still names it: on every state change of
+  // the tracker, at a sign-in, at its time, and when Settings' switch changes.
+  // Never without a session.
+  void ApplyTrialReminder();
+  // The timer handed the reminder back at its time.
+  void OnTrialReminderDue();
+  // Posts the kept reminder under its sdk id, so a cancel withdraws it; false
+  // without an application to post through.
+  bool PostTrialReminder(const trial_reminder::Pending& pending);
+  // Keeps `kept`, and the id that outlives the run when it changes.
+  void KeepTrialReminder(const trial_reminder::Kept& kept);
+  // A sign-out: the departed network's reminder goes, pending or showing.
+  void DropTrialReminder();
+  // what the app keeps for the reminder: the id scheduled last and the
+  // reminder pending in reengage_; the id of one that showed outlives the run
+  trial_reminder::Kept trialReminder_;
+  // The payment failed notice's Pay with crypto: the upgrade sheet's crypto
+  // payment for the yearly plan (UpgradeSheet::OpenCrypto), with the guest
+  // fork of every purchase.
+  void OpenCryptoPayment();
 
   // ---- the device list (ManageDevicesSheet) ---------------------------------
   std::unique_ptr<ManageDevicesSheet> manageDevicesSheet_;
