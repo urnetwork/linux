@@ -19,8 +19,11 @@
 // Stripe, never an external browser while a web view exists):
 //
 //   * payment sheet (preferred): Api::stripePaymentSheet{plan} -> the ur.io
-//     embedded pay page https://ur.io/app/pay-sheet?cs=&pk=&plan=&return=
-//     in the sheet's web view. The page mounts Stripe's Payment Element,
+//     embedded pay page in the sheet's web view, at the url the SDK builds
+//     from the result (urnet::buildPaySheetUrl: cs, pk, plan, the first
+//     charge and a trial's first charge date, return, and the app's
+//     language), so the page says above the form what the card is charged
+//     and when. The page mounts Stripe's Payment Element,
 //     confirms the SetupIntent (yearly: the trial, the welcome offer's coupon
 //     applied server-side) or the PaymentIntent (monthly), and hands control
 //     back by navigating to the return url urnetwork://pay/done or posting
@@ -167,7 +170,10 @@ class UpgradeSheet : public Gtk::Window {
   // runtime and checkout must go hosted.
   bool EnsureWebView();
   void OpenEmbedded(const std::string& clientSecret);
-  void OpenPaySheet(const std::string& clientSecret, const std::string& publishableKey);
+  // The pay page at the url the SDK built from the payment sheet result
+  // (urnet::buildPaySheetUrl): the page says above the form what the card is
+  // charged and, for the trial, when.
+  void OpenPaySheet(const std::string& url);
   // urnetwork://checkout?... and urnetwork://pay/... interception from the
   // webview's "decide-policy", and the pay page's posted {type:"ur-pay"} message.
   void HandleCheckoutCallback(const std::string& uri);

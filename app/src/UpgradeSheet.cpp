@@ -7,6 +7,7 @@
 #include "PlanPicker.hpp"
 
 #include <cstdio>
+#include <string_view>
 
 #include <gio/gio.h>
 
@@ -68,9 +69,12 @@ std::string SignedInNetworkId(SdkHost& host) {
 // Payment Element for the payment sheet's client secret, confirms the intent,
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host — the desktop forwards that message
-// through a script message handler, so both signals land in the sheet.
-constexpr const char* kPaySheetPage = "https://ur.io/app/pay-sheet";
+// through a script message handler, so both signals land in the sheet. Its
+// url is the SDK's (urnet::buildPaySheetUrl, windows UpgradeSheet parity), so
+// the page says the first charge and its date above the form; the return url
+// is the SDK's urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
+static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
 constexpr const char* kPayMessageHandler = "urpay";
 constexpr const char* kPayMessageBridge =
     "window.addEventListener('message', function (e) {"
@@ -702,9 +706,9 @@ void UpgradeSheet::RequestPaymentSheet() {
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
   host_.api().stripePaymentSheet(
-      args, [this, epoch, issued](std::optional<urnet::StripePaymentSheetResult> result,
-                                  std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
+      args, [this, epoch, issued, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
+                                                    std::optional<std::string> err) {
+        PostToMain([this, epoch, issued, plan, result = std::move(result), err = std::move(err)] {
           if (*epoch != issued) return;  // sheet was reset since
           if (state_ != State::Launching) return;
           if (result && result->error &&
@@ -724,7 +728,14 @@ void UpgradeSheet::RequestPaymentSheet() {
               clientSecret = *result->payment_intent_client_secret;
             }
           }
-          if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty()) {
+          // the pay page for that intent, saying the first charge and (a
+          // trial) its date in the app's language; "" when there is nothing
+          // to confirm
+          const std::string payUrl =
+              clientSecret.empty() ? std::string()
+                                   : urnet::buildPaySheetUrl(result, plan, ClientEventLocale());
+          if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty() ||
+              payUrl.empty()) {
             // nothing rendered yet: the embedded checkout session saves the purchase
             if (err) std::fprintf(stderr, "[upgrade] payment sheet failed: %s\n", err->c_str());
             RequestSession(/*embedded=*/true);
@@ -732,7 +743,7 @@ void UpgradeSheet::RequestPaymentSheet() {
           }
           // what the finished payment is reported by (ReportCardPayment)
           paySheetSubscriptionId_ = result->subscription_id.value_or(std::string());
-          OpenPaySheet(clientSecret, *result->publishable_key);
+          OpenPaySheet(payUrl);
         });
       });
 #endif
@@ -1090,7 +1101,7 @@ bool UpgradeSheet::EnsureWebView() {
   return true;
 }
 
-void UpgradeSheet::OpenPaySheet(const std::string& clientSecret, const std::string& publishableKey) {
+void UpgradeSheet::OpenPaySheet(const std::string& url) {
   if (!EnsureWebView()) {  // torn down since the request went out
     RequestSession(/*embedded=*/true);
     return;
@@ -1098,10 +1109,6 @@ void UpgradeSheet::OpenPaySheet(const std::string& clientSecret, const std::stri
   pageLoaded_ = false;
   webFallbackTried_ = false;
   paySheetActive_ = true;
-  const std::string url = std::string(kPaySheetPage) + "?cs=" + Escape(clientSecret) +
-                          "&pk=" + Escape(publishableKey) +
-                          "&plan=" + Escape(PlanName(plans_->Yearly())) +
-                          "&return=" + Escape(kPayReturn);
   SetState(State::Checkout);
   webkit_web_view_load_uri(WEBKIT_WEB_VIEW(webView_), url.c_str());
 }
