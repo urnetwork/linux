@@ -69,6 +69,31 @@ std::string LocalTimeZoneId() {
   return id;
 }
 
+std::string DeviceRegion() {
+  const char* locale = nullptr;
+  for (const char* name : {"LC_ALL", "LC_MESSAGES", "LANG"}) {
+    const char* value = g_getenv(name);
+    if (value && *value) {
+      locale = value;
+      break;
+    }
+  }
+  if (!locale) return std::string();
+  // language[_territory][.codeset][@modifier]
+  std::string tag(locale);
+  if (const auto dot = tag.find('.'); dot != std::string::npos) tag.erase(dot);
+  if (const auto at = tag.find('@'); at != std::string::npos) tag.erase(at);
+  const auto underscore = tag.find('_');
+  if (underscore == std::string::npos) return std::string();
+  std::string territory = tag.substr(underscore + 1);
+  if (territory.size() != 2) return std::string();
+  for (auto& c : territory) {
+    if (!g_ascii_isalpha(c)) return std::string();
+    c = g_ascii_toupper(c);
+  }
+  return territory;
+}
+
 ClientEventQueue::ClientEventQueue(uint64_t networkSpace, const std::string& appVersion,
                                    const std::string& locale)
     : handle_(urnet_new_client_event_queue(networkSpace, "linux", appVersion.c_str(),
@@ -103,6 +128,11 @@ std::string ClientEventQueue::Session() const {
   std::string out = s ? s : "";
   if (s) urnet_free_string(s);
   return out;
+}
+
+uint64_t ClientEventQueue::NewReengageInApp(uint64_t networkSpace) const {
+  if (!networkSpace) return 0;
+  return urnet_new_reengage_in_app(networkSpace, "linux", handle_);
 }
 
 void ClientEventQueue::Add(char* sdkEventJson) {

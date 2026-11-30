@@ -987,6 +987,7 @@ void SettingsPage::Load() {
   // 1. Local state first: no round trips, correct with no session at all.
   ApplyLocalDeviceState();
   ApplyLaunchAtStartup();
+  ApplyReminders();
 
   // 2. No session: EVERY server-backed field lands on NoSession and we return.
   //    Nothing may sit on a dash or an unresolving spinner. This branch is the
@@ -1305,6 +1306,45 @@ void SettingsPage::OnLaunchAtStartupToggled() {
   ApplyLaunchAtStartup();
 }
 
+bool SettingsPage::LaunchAtStartupAvailable() {
+  return startup::Available(startup::PosixFiles(), StartupLocations());
+}
+
+bool SettingsPage::LaunchAtStartupEnabled() {
+  return startup::Enabled(startup::PosixFiles(), StartupLocations());
+}
+
+// The offer's Turn on, the user's tap as the switch is: the same link, and the
+// row then shows what the filesystem says.
+void SettingsPage::TurnOnLaunchAtStartup() {
+  if (!startup::Set(startup::PosixFiles(), StartupLocations(), true)) {
+    g_warning("settings: launch on system startup could not be turned on from the offer");
+  }
+  ApplyLaunchAtStartup();
+}
+
+// The switch as the sdk has it, written under the echo guard; at its default
+// (on) and insensitive when the sdk made no rules for the space.
+void SettingsPage::ApplyReminders() {
+  if (!reminders_) return;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  applyingReminders_ = true;
+  reminders_->set_active(reengage ? reengage->getRemindersEnabled() : true);
+  applyingReminders_ = false;
+  reminders_->set_sensitive(reengage != nullptr);
+}
+
+// The user's switch: the sdk keeps it, and the window plans the reminders
+// again from it.
+void SettingsPage::OnRemindersToggled() {
+  if (applyingReminders_) return;
+  const bool on = reminders_->get_active();
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (!reengage) return;
+  reengage->setRemindersEnabled(on);
+  if (on_reminders_changed) on_reminders_changed(on);
+}
+
 void SettingsPage::ApplyUpdate(const UpdateChecker::Snapshot& snap) {
   if (!updateRow_) return;
   updateSnapshot_ = snap;
@@ -1542,6 +1582,18 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
     prefs::Set(slow_internet::kNotifyPrefKey, on);
     if (on_slow_internet_notify) on_slow_internet_notify(on);
   });
+
+  // Connection reminders (ReengageHost), on by default: a notification after
+  // 14 and 30 days without a connection, posted while the app runs. No
+  // session gate: the sdk keeps the switch with the network space's settings,
+  // signed in or not.
+  reminders_ = AddToggleRow(
+      host, T_("reengage_reminders_setting_title", "Connection reminders"),
+      T_("reengage_reminders_setting_description",
+         "A notification after 14 and 30 days without a connection, then nothing until you "
+         "connect again."));
+  ApplyReminders();
+  reminders_->property_active().signal_changed().connect([this] { OnRemindersToggled(); });
 
   // Row 1 — the kill switch. The shipped store key site_app_kill_switch_note
   // is DELIBERATELY not used: it is wrong twice (this is not browser-only, and

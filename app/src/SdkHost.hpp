@@ -1628,6 +1628,16 @@ class SdkHost {
   // the onboarding optimization loop reads goes through this one facade.
   // Valid after Initialize().
   ClientEventQueue& events() { return *events_; }
+  // The network space's in-app re-engagement rules (sdk reengage_in_app.go;
+  // ReengageHost shows what they decide): one urnet::ReengageInApp per space,
+  // beside the event queue it records on, made with the space in Initialize
+  // and again wherever the space is replaced (ApplyNetworkServer,
+  // SetPrivateExtender). Its state is a file in the space's local state dir,
+  // so a sign-out (LocalState.logout) clears it with the space's other
+  // settings. Null before Initialize, or when the SDK made none. The sdk
+  // object is safe for concurrent use; reengageMutex_ guards only which one is
+  // current, so a main-loop caller never waits on mutex_.
+  std::shared_ptr<urnet::ReengageInApp> Reengage();
   // The signed-in network's crypto invoice (CryptoInvoiceHost.hpp): the upgrade
   // sheets and the onboarding start it and show it, the window signs it in and
   // out. Main loop.
@@ -1972,6 +1982,12 @@ class SdkHost {
   std::optional<urnet::NetworkSpace> networkSpace_;
   std::optional<urnet::Api> api_;
   std::unique_ptr<ClientEventQueue> events_;
+  // Reengage(): the current space's rules, made by RenewReengageLocked, which
+  // requires mutex_ (it reads networkSpace_). Declared after events_, so they
+  // go before the queue they record on.
+  void RenewReengageLocked();
+  std::mutex reengageMutex_;
+  std::shared_ptr<urnet::ReengageInApp> reengage_;  // guarded by reengageMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space

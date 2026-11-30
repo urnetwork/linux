@@ -285,6 +285,15 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             // a renewal the store is still retrying after its payment did not
             // go through (left out by an older server): the past-due notice
             paymentPastDue_ = past_due::NoticeShows(*result);
+            // every plan response goes to the in-app re-engagement rules: the
+            // reminder test's arm and the dated "what changed" items
+            if (const auto reengage = host_.Reengage()) {
+              try {
+                reengage->setPlan(result);
+              } catch (const std::exception& e) {
+                std::fprintf(stderr, "[balance] re-engagement plan failed: %s\n", e.what());
+              }
+            }
 
             // The server is the source of truth for Pro: `current_subscription`
             // is non-nil exactly when the network is Pro. The jwt's Pro claim

@@ -148,6 +148,18 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+  // "Connection reminders" changed (the sdk has it already): the window plans
+  // the reminders again (ReengageHost).
+  std::function<void(bool on)> on_reminders_changed;
+
+  // Launch URnetwork on system startup, for the auto-connect offer
+  // (ReengageHost), the one door to it outside this page: whether this
+  // install can turn it on (the daemon package's template is there), whether
+  // a login starts the app now, and the offer's Turn on, which links the
+  // entry as the switch does and then shows what the filesystem says.
+  static bool LaunchAtStartupAvailable();
+  static bool LaunchAtStartupEnabled();
+  void TurnOnLaunchAtStartup();
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
@@ -258,6 +270,13 @@ class SettingsPage : public Gtk::Box {
   Gtk::Switch* connectOnLaunch_ = nullptr;
   // Local preference (slow_internet::kNotifyPrefKey), the same: sole writer.
   Gtk::Switch* slowInternetNotify_ = nullptr;
+  // Connection reminders: the sdk keeps the switch with the network space's
+  // settings (urnet::ReengageInApp), on by default, so a sign-out turns it on
+  // again; read again on every Load, written under an echo guard.
+  Gtk::Switch* reminders_ = nullptr;
+  bool applyingReminders_ = false;  // echo guard
+  void ApplyReminders();
+  void OnRemindersToggled();
   Gtk::Switch* killSwitch_ = nullptr;
   bool applyingKillSwitch_ = false;  // echo guard
   // What is REALLY in force (SdkHost::KillSwitchStatus), rendered under the
