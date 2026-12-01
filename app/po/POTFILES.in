@@ -12,7 +12,6 @@
 #   src/I18n.hpp        the T_/TN_ wrappers themselves — the only "T_(" text in
 #                       it is the documentation comment, not a real call site
 #   src/Ui.cpp          stylesheet + widget factories — no user-facing strings
-#   src/main.cpp        only the gettext bootstrap and stderr diagnostics
 src/AuthViews.cpp
 src/IpFamilyStatusRow.cpp
 src/ExtenderPanel.cpp
@@ -45,6 +44,7 @@ src/TransportBar.cpp
 src/TransportPresentation.cpp
 src/TransportSheet.cpp
 src/Tray.cpp
+src/main.cpp
 src/UpgradeSheet.cpp
 src/PaymentMethodRow.cpp
 src/CryptoInvoiceView.cpp
