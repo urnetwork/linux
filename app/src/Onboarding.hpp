@@ -93,6 +93,10 @@ class OnboardingWindow : public Gtk::Window {
   void ApplyPrices();
   // POST /onboarding/offer/issue from the plan page (once per open)
   void IssueOffer();
+  // The welcome offer decision, recorded once per open in every arm as soon
+  // as the balance has been fetched (offer.screen.eligible), keyed on the
+  // balance, never on whether the offer shows, so neither arm records it later
+  void RecordOfferDecision();
   void StartCheckout(bool yearly, const char* surface);
   int64_t StepElapsedMs() const;
   void SelectPlan(bool yearly);
@@ -128,6 +132,8 @@ class OnboardingWindow : public Gtk::Window {
   bool offerPaywallShown_ = false;
   bool standalone_ = false;    // OpenOffer: the offer page alone
   double stepShownAt_ = 0;     // ms, for the step events' elapsed_ms
+  // offer.screen.eligible(intro_step) sent this open
+  bool offerDecisionRecorded_ = false;
 
   Gtk::Overlay overlay_;
   Gtk::Stack stack_;
