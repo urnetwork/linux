@@ -662,8 +662,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   sigc::connection balanceCheckTimeout_;
   // when the last balance read for a connect failed or timed out, -1 for none
   int64_t balanceCheckFailedAtMillis_ = -1;
-  // The upgrade path: guest conversion for a guest, else the upgrade sheet.
-  void OpenUpgrade();
+  // The upgrade path: guest conversion for a guest, else the upgrade sheet,
+  // opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*) and, for a Pro
+  // feature gate, about feature (URNET_PAYWALL_FEATURE_*, else ""): its
+  // paywall.shown, once per opening.
+  void OpenUpgrade(std::string entryPoint, std::string feature);
   // Account's "Payment in progress": the upgrade sheet on the saved invoice.
   void OpenCryptoInvoice();
   // The invoice's state onto Account's row (CryptoInvoiceHost's feed).

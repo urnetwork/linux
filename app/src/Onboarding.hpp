@@ -123,6 +123,9 @@ class OnboardingWindow : public Gtk::Window {
   bool offerEnabled_ = true;   // not the offer.in_app holdout
   bool offerIssued_ = false;   // the issue call went out this open
   bool introOfferShown_ = false;  // offer.screen.shown(intro_step) emitted
+  // paywall.shown went out for this opening's plan page, offer page
+  bool planPaywallShown_ = false;
+  bool offerPaywallShown_ = false;
   bool standalone_ = false;    // OpenOffer: the offer page alone
   double stepShownAt_ = 0;     // ms, for the step events' elapsed_ms
 
