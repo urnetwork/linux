@@ -271,7 +271,9 @@ void SupportPage::PrefillFromCampaign(const std::string& token, int rating,
     rating_ = rating;
     PaintStars();
   }
-  if (!reason.empty() && feedbackView_) feedbackView_->get_buffer()->set_text(reason);
+  // the reason goes with the send as the feedback's email reason; the text
+  // stays the user's own words (it used to get the raw reason id)
+  emailReason_ = reason;
   if (token.empty() || !host_.IsLoggedIn()) return;
   host_.api().onboardingFeedbackToken(
       token, rating, reason,
@@ -324,6 +326,8 @@ void SupportPage::OnSendFeedback() {
     needs.other = text.raw();  // UTF-8
     args.needs = needs;
   }
+  const std::string sentEmailReason = emailReason_;
+  if (!sentEmailReason.empty()) args.email_reason = sentEmailReason;
   const bool attachLogs = includeLogs_->get_active();  // captured NOW, pre-async
   const int64_t sentRating = args.star_count;   // for feedback.submitted
   const std::string sentText = text.raw();
@@ -337,10 +341,10 @@ void SupportPage::OnSendFeedback() {
   const uint64_t seen = *epoch_;
   host_.api().sendFeedback(
       std::optional<urnet::FeedbackSendArgs>(args),
-      [this, epoch, seen, attachLogs, sentRating, sentText](
+      [this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason](
           std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, attachLogs, sentRating, sentText, result = std::move(result),
-                    err = std::move(err)] {
+        PostToMain([this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason,
+                    result = std::move(result), err = std::move(err)] {
           if (*epoch != seen) return;  // stale: a newer Load() owns the page
           SetSending(false);  // on EVERY path
 
@@ -366,7 +370,10 @@ void SupportPage::OnSendFeedback() {
 
           // Success: timed snackbar; clear the text and the checkbox. The
           // star rating is deliberately NOT reset (windows parity).
-          host_.events().FeedbackSubmitted(sentRating, "", sentText);
+          // the email's answer went with this feedback; a later one is not
+          // the email's
+          if (emailReason_ == sentEmailReason) emailReason_.clear();
+          host_.events().FeedbackSubmitted(sentRating, sentEmailReason, sentText);
           Snack(T_("thanks_for_the_feedback", "Thanks for the feedback!"), false);
           feedbackView_->get_buffer()->set_text("");
           includeLogs_->set_active(false);
