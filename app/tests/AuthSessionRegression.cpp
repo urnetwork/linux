@@ -184,6 +184,8 @@ struct SdkHost {
   void TeardownDeviceLocked() { device_.reset(); }
   void EmitDrawerEvent(DrawerEvent) {}
   void ForgetRpcSession() {}
+  // Logout closes the tray menu's network rows (NetworkMenuPresentation.hpp)
+  void CloseNetworkMenu() {}
   void DropDaemonProviderStatsLocked() {}
   int SignOutDaemonLocked() { return 0; }
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {
