@@ -38,6 +38,7 @@ src/SeedphraseSheet.cpp
 src/DeveloperPage.cpp
 src/SettingsPage.cpp
 src/VlessSheet.cpp
+src/HotspotProxySheet.cpp
 src/SplitRulesSheet.cpp
 src/SupportPage.cpp
 src/TransportBar.cpp

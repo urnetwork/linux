@@ -8,7 +8,7 @@
 //     automatic update checks, a check now with the last check's outcome) then
 //     the Connections group (kill switch + its
 //     two honesty disclosures, blocked locations, VLESS, app split rules, the
-//     VPN service row).
+//     hotspot proxy, the VPN service row).
 //   Pane B "Device" — what this machine IS: the Device group (name, spec),
 //     Post Quantum Identity, then Advanced (the advanced-mode toggle and
 //     Save logs).
@@ -85,6 +85,9 @@ class VlessSheet;
 // The apps excluded from the tunnel through urnetwork-exclude
 // (ExcludeAppsSheet.hpp).
 class ExcludeAppsSheet;
+// The hotspot proxy the daemon runs for the devices on this computer's
+// hotspot (HotspotProxySheet.hpp).
+class HotspotProxySheet;
 
 // §2.1 — the six terminal states of every async field on this destination and
 // its sheets. NoDevice is NOT a nicety: "signed in but the service is not up"
@@ -139,6 +142,10 @@ class SettingsPage : public Gtk::Box {
   // page does not ride the drawer feed once the host grows one.
   void OnRouteLocalEvent();
   void OnProviderIdentitiesEvent();
+  // The hotspot proxy's status changed, a device came or went, or the command
+  // queue settled: the Hotspot proxy sheet re-reads the status while it
+  // shows.
+  void OnHotspotProxyEvent();
 
   // The snackbar surface belongs to the shell (windows binds SettingsPage's
   // snackbar_ to the SUPPORT destination's InfoBar — a flagged quirk this port
@@ -209,6 +216,7 @@ class SettingsPage : public Gtk::Box {
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
   void ShowExcludeAppsSheet();
+  void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
   void ShowReleaseNotesSheet();
@@ -325,6 +333,7 @@ class SettingsPage : public Gtk::Box {
   std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
   std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
+  std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };
 

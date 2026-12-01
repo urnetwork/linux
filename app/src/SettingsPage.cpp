@@ -19,6 +19,7 @@
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"            // SanitizeExternalDisplayText
 #include "ExcludeAppsSheet.hpp"
+#include "HotspotProxySheet.hpp"
 #include "I18n.hpp"
 #include "KillSwitchCopy.hpp"
 #include "LaunchAtStartup.hpp"
@@ -1743,6 +1744,16 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
   host.append(*proxiesRow.root);
 
+  // Row 5c — the hotspot proxy, as the android app's Settings > Hotspot proxy:
+  // this computer's connection shared with the devices on its hotspot or
+  // shared connection, through the tunnel only (HotspotProxySheet.hpp). The
+  // sheet says itself when no device is bound to reach the proxy through.
+  auto hotspotRow = kit::MakePaneTwoLineRowButton(
+      T_("hotspot_proxy", "Hotspot proxy"),
+      T_("hotspot_proxy_row_note", "Share URnetwork with the devices on your hotspot."), kRowTall);
+  hotspotRow.root->signal_clicked().connect([this] { ShowHotspotProxySheet(); });
+  host.append(*hotspotRow.root);
+
   // Row 6 — the VPN service row, wrapped in its own host so VISIBILITY moves
   // the WHOLE row: ButtonRow hands back only the button, and hiding the button
   // alone leaves a caption pointing at nothing.
@@ -2234,6 +2245,10 @@ void SettingsPage::OnProviderIdentitiesEvent() {
   if (identitiesSheet_ && identitiesSheet_->get_visible()) identitiesSheet_->Refresh();
 }
 
+void SettingsPage::OnHotspotProxyEvent() {
+  if (hotspotProxySheet_ && hotspotProxySheet_->get_visible()) hotspotProxySheet_->Refresh();
+}
+
 // ---- sheets -----------------------------------------------------------------
 
 Gtk::Window* SettingsPage::RootWindow() {
@@ -2297,6 +2312,13 @@ void SettingsPage::ShowExcludeAppsSheet() {
   if (root == nullptr) return;
   if (!excludeAppsSheet_) excludeAppsSheet_ = std::make_unique<ExcludeAppsSheet>(*root);
   excludeAppsSheet_->Open();
+}
+
+void SettingsPage::ShowHotspotProxySheet() {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) return;
+  if (!hotspotProxySheet_) hotspotProxySheet_ = std::make_unique<HotspotProxySheet>(*root, host_);
+  hotspotProxySheet_->Open();
 }
 
 void SettingsPage::ShowIdentitySheet() {

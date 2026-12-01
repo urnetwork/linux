@@ -576,6 +576,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
           providerLocationsSheet_->Refresh();
         }
       }
+      // Settings > Hotspot proxy, while its sheet shows: the proxy's status,
+      // and a device arriving or leaving, which its listener does not tell
+      if (windowVisible_ && settingsPage_ &&
+          (event == DrawerEvent::HotspotProxyStatus || event == DrawerEvent::DeviceLifecycle)) {
+        settingsPage_->OnHotspotProxyEvent();
+      }
     });
   });
 
@@ -3053,6 +3059,8 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
   ApplyConnectReading(reading);
   // the reads the GTK thread held back while commands were outstanding
   if (connectPage_) connectPage_->OnCommandsSettled();
+  // ...the Hotspot proxy sheet's among them, which skips its read then
+  if (windowVisible_ && settingsPage_) settingsPage_->OnHotspotProxyEvent();
   if (drawerEventsOwed_) {
     drawerEventsOwed_ = false;
     if (windowVisible_ && connectPage_) connectPage_->OnHostEvent(DrawerEvent::DeviceLifecycle);

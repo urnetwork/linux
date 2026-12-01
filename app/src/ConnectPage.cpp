@@ -4466,6 +4466,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // the line under the sharing limits re-reads the status
       ApplyShareStatus();
       break;
+    case DrawerEvent::HotspotProxyStatus:
+      // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
+      break;
   }
 }
 
