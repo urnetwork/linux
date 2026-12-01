@@ -63,8 +63,8 @@ class SupportPage : public Gtk::Box {
   std::function<void(const Glib::ustring& message, bool error)> on_snackbar;
 
   // urnetwork://onboarding/feedback?token=&r=&why=: records the click for the
-  // campaign (GET /onboarding/feedback/{token}) and pre-fills the form with
-  // the rating and the reason the email button carried.
+  // campaign (GET /onboarding/feedback/{token}), pre-fills the form with the
+  // rating, and keeps the reason the email button carried for the send.
   void PrefillFromCampaign(const std::string& token, int rating, const std::string& reason);
 
  private:
@@ -103,6 +103,10 @@ class SupportPage : public Gtk::Box {
   Gtk::Button* sendButton_ = nullptr;
   Gtk::Label* sendLabel_ = nullptr;
   bool sending_ = false;  // in-flight: Send disabled and "Sending…", nothing else gated
+  // the why= of the email link that opened the form (PrefillFromCampaign),
+  // sent with the next feedback as its email reason and cleared once one is
+  // sent; the sdk sends only the emails' reason ids, never free text
+  std::string emailReason_;
 };
 
 }  // namespace urnw
