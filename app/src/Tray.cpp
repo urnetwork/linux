@@ -4,6 +4,8 @@
 #include <unistd.h>
 
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "FailsafeNotice.hpp"
 #include "I18n.hpp"
@@ -99,6 +101,16 @@ enum : int {
   kIdRecoverySep = 5,
   kIdForceTunnelOff = 6,
   kIdLiftKillSwitch = 7,
+  kIdNetworkSep = 8,
+  // the network submenus (NetworkMenuPresentation.hpp)
+  kIdDevices = 9,
+  kIdListeners = 10,
+  // The network rows, each list's from its first id, at most kNetworkRowRange
+  // of them: a row's id less its list's first is its place in the list.
+  kIdTopFirst = 1000,
+  kIdDevicesFirst = 2000,
+  kIdListenersFirst = 3000,
+  kNetworkRowRange = 1000,
 };
 
 std::string ConnectLabel(bool connected) {
@@ -110,19 +122,118 @@ tray_policy::ConnectItem ConnectItemOf(const Tray& tray) {
   return tray_policy::ConnectItemFor(tray.hasStatus(), tray.sessionUp());
 }
 
-GVariant* BuildItem(int id, const std::string& label, bool separator) {
+// One item of the menu the host draws, with its submenu's items.
+struct MenuItem {
+  int id = 0;
+  std::string label;
+  bool separator = false;
+  bool enabled = true;
+  // a submenu, whose items are `children`; the root is one
+  bool submenu = false;
+  std::vector<MenuItem> children;
+};
+
+MenuItem BuildItem(int id, const std::string& label, bool separator) {
+  MenuItem item;
+  item.id = id;
+  item.label = label;
+  item.separator = separator;
+  return item;
+}
+
+// A network row's label as an item shows it. The names are other devices'
+// words: a control character is dropped, and an underscore is doubled, so it
+// shows rather than marking the next letter as the item's access key.
+std::string NetworkRowLabel(const std::string& text) {
+  std::string label;
+  for (const char c : text) {
+    if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) continue;
+    if (c == '_') label += '_';
+    label += c;
+  }
+  return label;
+}
+
+// The network rows as items, from `firstId`, at most kNetworkRowRange of them.
+// A label does nothing, so it is drawn disabled.
+std::vector<MenuItem> NetworkRowItems(const std::vector<networkmenu::Row>& rows, int firstId) {
+  std::vector<MenuItem> items;
+  for (size_t i = 0; i < rows.size() && i < static_cast<size_t>(kNetworkRowRange); ++i) {
+    const networkmenu::Row& row = rows[i];
+    MenuItem item = BuildItem(firstId + static_cast<int>(i), NetworkRowLabel(row.label),
+                             row.kind == networkmenu::RowKind::Separator);
+    item.enabled = row.kind != networkmenu::RowKind::Label;
+    items.push_back(std::move(item));
+  }
+  return items;
+}
+
+// The network row an item id names in the rows served last, or null.
+const networkmenu::Row* NetworkRowOf(const networkmenu::Menu& menu, int id) {
+  const auto in = [id](const std::vector<networkmenu::Row>& rows, int firstId) -> const networkmenu::Row* {
+    if (id < firstId || firstId + kNetworkRowRange <= id) return nullptr;
+    const size_t i = static_cast<size_t>(id - firstId);
+    return i < rows.size() ? &rows[i] : nullptr;
+  };
+  if (const networkmenu::Row* row = in(menu.top, kIdTopFirst)) return row;
+  if (const networkmenu::Row* row = in(menu.devices, kIdDevicesFirst)) return row;
+  return in(menu.listeners, kIdListenersFirst);
+}
+
+// This device, the Devices and Listeners submenus (owner, 2026-12-01): a quick
+// look at the network, as Tailscale's menu has it. The rows served are kept,
+// so a click names the row the host drew (ServeNetworkMenu).
+void AppendNetworkItems(MenuItem& root, Tray& tray) {
+  networkmenu::Menu network = tray.network_menu ? tray.network_menu() : networkmenu::Menu{};
+  if (network.active) {
+    root.children.push_back(BuildItem(kIdNetworkSep, "", true));
+    for (MenuItem& item : NetworkRowItems(network.top, kIdTopFirst)) root.children.push_back(std::move(item));
+    MenuItem devices = BuildItem(kIdDevices, NetworkRowLabel(network.devicesTitle), false);
+    devices.submenu = true;
+    devices.children = NetworkRowItems(network.devices, kIdDevicesFirst);
+    root.children.push_back(std::move(devices));
+    if (network.showsListeners) {
+      MenuItem listeners = BuildItem(kIdListeners, NetworkRowLabel(network.listenersTitle), false);
+      listeners.submenu = true;
+      listeners.children = NetworkRowItems(network.listeners, kIdListenersFirst);
+      root.children.push_back(std::move(listeners));
+    }
+  }
+  tray.ServeNetworkMenu(std::move(network));
+}
+
+// The item with `id` in the menu, or null.
+const MenuItem* FindItem(const MenuItem& item, int id) {
+  if (item.id == id) return &item;
+  for (const MenuItem& child : item.children) {
+    if (const MenuItem* found = FindItem(child, id)) return found;
+  }
+  return nullptr;
+}
+
+// An item as dbusmenu's (ia{sv}av), its submenu's items to `depth` levels
+// (-1 for all of them).
+GVariant* SerializeItem(const MenuItem& item, int depth) {
   GVariantBuilder props;
   g_variant_builder_init(&props, G_VARIANT_TYPE("a{sv}"));
-  if (separator) {
+  if (item.separator) {
     g_variant_builder_add(&props, "{sv}", "type", g_variant_new_string("separator"));
-  } else {
-    g_variant_builder_add(&props, "{sv}", "label", g_variant_new_string(label.c_str()));
-    g_variant_builder_add(&props, "{sv}", "enabled", g_variant_new_boolean(TRUE));
+  } else if (item.id != 0) {
+    g_variant_builder_add(&props, "{sv}", "label", g_variant_new_string(item.label.c_str()));
+    g_variant_builder_add(&props, "{sv}", "enabled", g_variant_new_boolean(item.enabled));
     g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(TRUE));
   }
-  GVariantBuilder children;  // leaf items have no children
+  if (item.submenu) {
+    g_variant_builder_add(&props, "{sv}", "children-display", g_variant_new_string("submenu"));
+  }
+  GVariantBuilder children;
   g_variant_builder_init(&children, G_VARIANT_TYPE("av"));
-  return g_variant_new("(i@a{sv}@av)", id, g_variant_builder_end(&props),
+  if (depth != 0) {
+    for (const MenuItem& child : item.children) {
+      g_variant_builder_add(&children, "v", SerializeItem(child, depth < 0 ? -1 : depth - 1));
+    }
+  }
+  return g_variant_new("(i@a{sv}@av)", item.id, g_variant_builder_end(&props),
                        g_variant_builder_end(&children));
 }
 
@@ -181,40 +292,38 @@ static void MenuMethod(GDBusConnection*, const gchar*, const gchar*, const gchar
                        gpointer user) {
   auto* self = static_cast<Tray*>(user);
   if (g_strcmp0(method, "GetLayout") == 0) {
-    GVariantBuilder kids;
-    g_variant_builder_init(&kids, G_VARIANT_TYPE("av"));
+    gint parentId = 0;
+    gint recursionDepth = -1;
+    g_variant_get(params, "(ii@as)", &parentId, &recursionDepth, nullptr);
+    MenuItem root;
+    root.submenu = true;
     // no status, no connection to start or end: no item (apple e46555b7)
     if (ConnectItemOf(*self) != tray_policy::ConnectItem::None) {
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdConnect, ConnectLabel(self->sessionUp()), false));
+      root.children.push_back(BuildItem(kIdConnect, ConnectLabel(self->sessionUp()), false));
     }
+    AppendNetworkItems(root, *self);
     // The recovery items, apart from the everyday ones so they read as
     // recovery, and only while each is the answer to something.
     if (self->offersForceTunnelOff() || self->offersLiftKillSwitch()) {
-      g_variant_builder_add(&kids, "v", BuildItem(kIdRecoverySep, "", true));
+      root.children.push_back(BuildItem(kIdRecoverySep, "", true));
     }
     if (self->offersForceTunnelOff()) {
       const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::ForceTunnelOffCopy();
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdForceTunnelOff, T_(copy.key, copy.english), false));
+      root.children.push_back(BuildItem(kIdForceTunnelOff, T_(copy.key, copy.english), false));
     }
     if (self->offersLiftKillSwitch()) {
       const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::LiftKillSwitchCopy();
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdLiftKillSwitch, T_(copy.key, copy.english), false));
+      root.children.push_back(BuildItem(kIdLiftKillSwitch, T_(copy.key, copy.english), false));
     }
-    g_variant_builder_add(&kids, "v", BuildItem(kIdSep, "", true));
-    g_variant_builder_add(&kids, "v",
-                          BuildItem(kIdShow, T_("show_urnetwork", "Show URnetwork"), false));
-    g_variant_builder_add(&kids, "v", BuildItem(kIdQuit, T_("quit", "Quit"), false));
-
-    GVariantBuilder rootProps;
-    g_variant_builder_init(&rootProps, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&rootProps, "{sv}", "children-display", g_variant_new_string("submenu"));
-    GVariant* root = g_variant_new("(i@a{sv}@av)", 0, g_variant_builder_end(&rootProps),
-                                   g_variant_builder_end(&kids));
+    root.children.push_back(BuildItem(kIdSep, "", true));
+    root.children.push_back(BuildItem(kIdShow, T_("show_urnetwork", "Show URnetwork"), false));
+    root.children.push_back(BuildItem(kIdQuit, T_("quit", "Quit"), false));
+    // the item asked for with its submenu, or the whole menu for an item
+    // that is gone since the host last fetched it
+    const MenuItem* item = FindItem(root, parentId);
+    if (!item) item = &root;
     g_dbus_method_invocation_return_value(
-        inv, g_variant_new("(u@(ia{sv}av))", self->menuRevision(), root));
+        inv, g_variant_new("(u@(ia{sv}av))", self->menuRevision(), SerializeItem(*item, recursionDepth)));
     return;
   }
   if (g_strcmp0(method, "Event") == 0) {
@@ -230,6 +339,11 @@ static void MenuMethod(GDBusConnection*, const gchar*, const gchar*, const gchar
         self->on_toggle_connect();
       } else if (id == kIdShow && self->on_show) self->on_show();
       else if (id == kIdQuit && self->on_quit) self->on_quit();
+      // A network row: copy its text, or open the window ("Review in app").
+      if (const networkmenu::Row* row = NetworkRowOf(self->servedNetworkMenu(), id)) {
+        if (row->kind == networkmenu::RowKind::Copy && self->on_copy) self->on_copy(row->copyText);
+        if (row->kind == networkmenu::RowKind::OpenApp && self->on_show) self->on_show();
+      }
       // A click on a menu the host fetched before the item was withdrawn does
       // nothing: forcing the tunnel off must never reach a session the window
       // has since taken up.
@@ -240,11 +354,25 @@ static void MenuMethod(GDBusConnection*, const gchar*, const gchar*, const gchar
         self->on_lift_kill_switch();
       }
     }
+    // The menu opened or closed, where the host says so; a click closes it.
+    // The sdk reads the network's devices only while it is open.
+    if (id == 0 && g_strcmp0(eventId, "opened") == 0 && self->on_menu_opened) {
+      self->on_menu_opened();
+    } else if ((g_strcmp0(eventId, "clicked") == 0 || (id == 0 && g_strcmp0(eventId, "closed") == 0)) &&
+               self->on_menu_closed) {
+      self->on_menu_closed();
+    }
     if (data) g_variant_unref(data);
     g_dbus_method_invocation_return_value(inv, nullptr);
     return;
   }
   if (g_strcmp0(method, "AboutToShow") == 0) {
+    // The root is about to show: the menu opens. Its layout is built when the
+    // host fetches it, and a read that lands while it shows sends
+    // LayoutUpdated (NetworkMenuChanged), so nothing is stale to report here.
+    gint id = -1;
+    g_variant_get(params, "(i)", &id);
+    if (id == 0 && self->on_menu_opened) self->on_menu_opened();
     g_dbus_method_invocation_return_value(inv, g_variant_new("(b)", FALSE));
     return;
   }

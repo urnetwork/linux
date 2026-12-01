@@ -12,8 +12,11 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 
 #include <gio/gio.h>
+
+#include "NetworkMenuPresentation.hpp"
 
 namespace urnw {
 
@@ -51,6 +54,21 @@ class Tray {
   std::function<void()> on_lift_kill_switch;  // menu: Turn off the kill switch
   std::function<void(bool available)> on_availability_change;  // Available() flipped
 
+  // The network rows (NetworkMenuPresentation.hpp; owner, 2026-12-01): this
+  // device, the Devices and Listeners submenus, as Tailscale's menu shows a
+  // network. Read each time the host fetches the layout; NetworkMenuChanged
+  // tells the host to fetch it again. Unset, the menu has no network rows.
+  std::function<networkmenu::Menu()> network_menu;
+  // The menu opened (the host's AboutToShow of the root, or its "opened"
+  // event) and closed (its "closed" event, or a click): the sdk reads the
+  // network's devices only while it is open.
+  std::function<void()> on_menu_opened;
+  std::function<void()> on_menu_closed;
+  // A network row's click: copy its text.
+  std::function<void(const std::string& text)> on_copy;
+  // The network rows changed: the host fetches the layout again.
+  void NetworkMenuChanged() { EmitMenuLayoutUpdated(); }
+
   // Read by the D-Bus vtable callbacks (free functions in the .cpp).
   bool sessionUp() const { return session_up_; }
   bool hasStatus() const { return has_status_; }
@@ -61,6 +79,9 @@ class Tray {
   guint menuRevision() const { return menu_revision_; }
   bool offersForceTunnelOff() const { return force_tunnel_off_; }
   bool offersLiftKillSwitch() const { return lift_kill_switch_; }
+  // The network rows of the layout served last, which a click names.
+  const networkmenu::Menu& servedNetworkMenu() const { return served_network_menu_; }
+  void ServeNetworkMenu(networkmenu::Menu menu) { served_network_menu_ = std::move(menu); }
 
  private:
   void OnBusAcquired(GDBusConnection* conn);
@@ -110,6 +131,7 @@ class Tray {
   std::string slow_text_;
   bool force_tunnel_off_ = false;
   bool lift_kill_switch_ = false;
+  networkmenu::Menu served_network_menu_;
 
   static const GDBusInterfaceVTable kSniVtable;
   static const GDBusInterfaceVTable kMenuVtable;

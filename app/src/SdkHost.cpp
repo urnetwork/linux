@@ -722,6 +722,123 @@ void SdkHost::RenewReengageLocked() {
   reengage_ = std::move(reengage);
 }
 
+// ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
+//
+// See NetworkMenuOpened in the header. The decisions are the sdk's
+// (NetworkMenuViewController): what is listed and in what order, what a row
+// copies, and when the devices are read. These run on the main loop, so they
+// take networkMenuMutex_ alone and reach the Api as the pages do (api()).
+
+void SdkHost::NetworkMenuOpened() {
+  // signed out: no rows, and no controller left from the last account
+  if (!IsLoggedIn() || !api_) {
+    CloseNetworkMenu();
+    return;
+  }
+  try {
+    const uint64_t apiHandle = api_->handle();
+    std::scoped_lock lock(networkMenuMutex_);
+    // the network space changed, and its Api with it: a controller on the new one
+    if (networkMenuVc_ && networkMenuApi_ != apiHandle) {
+      networkMenuSub_.reset();
+      networkMenuVc_->close();
+      networkMenuVc_.reset();
+    }
+    if (!networkMenuVc_) {
+      networkMenuVc_.emplace(api_->openNetworkMenuViewController());
+      networkMenuApi_ = apiHandle;
+      // on an sdk thread: the handler only marshals, and takes no lock here
+      networkMenuSub_.emplace(networkMenuVc_->addNetworkMenuChangeListener(
+          [this](std::optional<urnet::NetworkMenuSnapshot>) {
+            if (onNetworkMenuChanged_) onNetworkMenuChanged_();
+          }));
+    }
+    networkMenuVc_->menuOpened();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not open: %s", e.what());
+  }
+}
+
+void SdkHost::NetworkMenuClosed() {
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (networkMenuVc_) networkMenuVc_->menuClosed();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not close: %s", e.what());
+  }
+}
+
+void SdkHost::CloseNetworkMenu() {
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (!networkMenuVc_) return;
+    networkMenuSub_.reset();
+    networkMenuVc_->close();
+    networkMenuVc_.reset();
+    networkMenuApi_ = 0;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network controller did not close: %s", e.what());
+  }
+}
+
+networkmenu::Snapshot SdkHost::NetworkMenu() {
+  networkmenu::Snapshot plain;
+  if (!IsLoggedIn()) return plain;
+  std::optional<urnet::NetworkMenuSnapshot> snapshot;
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (!networkMenuVc_) return plain;
+    snapshot = networkMenuVc_->getSnapshot();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not read: %s", e.what());
+    return plain;
+  }
+  if (!snapshot) return plain;
+  plain.active = true;
+  const auto deviceOf = [](const urnet::NetworkMenuDevice& device) {
+    networkmenu::Device plainDevice;
+    plainDevice.name = device.Name;
+    plainDevice.platform = device.Platform;
+    plainDevice.online = device.Online;
+    plainDevice.copyText = device.CopyText;
+    return plainDevice;
+  };
+  if (snapshot->ThisDevice) {
+    plain.hasThisDevice = true;
+    plain.thisDevice = deviceOf(*snapshot->ThisDevice);
+  }
+  if (snapshot->Peers) {
+    for (const urnet::NetworkMenuDevice& peer : *snapshot->Peers) plain.peers.push_back(deviceOf(peer));
+  }
+  plain.peerOverflowCount = snapshot->PeerOverflowCount;
+  plain.loaded = snapshot->Loaded;
+  plain.errorId = snapshot->ErrorId;
+  plain.listenersState = snapshot->ListenersState;
+  if (snapshot->ListenerGroups) {
+    for (const urnet::NetworkMenuListenerGroup& group : *snapshot->ListenerGroups) {
+      networkmenu::ListenerGroup plainGroup;
+      plainGroup.deviceName = group.DeviceName;
+      plainGroup.thisDevice = group.ThisDevice;
+      plainGroup.badge = group.Badge;
+      plainGroup.reviewInApp = group.ReviewInApp;
+      if (group.Entries) {
+        for (const urnet::NetworkMenuListenerEntry& entry : *group.Entries) {
+          networkmenu::ListenerEntry plainEntry;
+          plainEntry.address = entry.Address;
+          plainEntry.description = entry.ListenerDescription;
+          plainEntry.badge = entry.Badge;
+          plainEntry.rule = entry.Rule;
+          plainEntry.copyText = entry.CopyText;
+          plainGroup.entries.push_back(std::move(plainEntry));
+        }
+      }
+      plain.listenerGroups.push_back(std::move(plainGroup));
+    }
+  }
+  plain.listenerOverflowCount = snapshot->ListenerOverflowCount;
+  return plain;
+}
+
 bool SdkHost::IsLoggedIn() {
   // A sign-out is the answer at once: the stored jwt outlives it until the
   // queued logout tail clears the local state (Logout). No lock: both halves are
@@ -7210,6 +7327,9 @@ void SdkHost::Logout() {
     authEpoch = signInEpoch_.fetch_add(1) + 1;
     authLogouts_.SignedOut();
   }
+  // The tray menu's network rows go with the account. Their own lock, never
+  // mutex_, so this does not wait on a command.
+  CloseNetworkMenu();
   // A second logout can retire an attempt started while this tail runs,
   // without scheduling another tail that could reach a later account.
   if (commands_.SigningOut()) {

@@ -39,6 +39,7 @@
 #include "ClientLimitNotice.hpp"
 #include "ConnectCommandQueue.hpp"
 #include "MainRead.hpp"
+#include "NetworkMenuPresentation.hpp"
 #include "ControlClient.hpp"
 #include "ExtenderReset.hpp"
 #include "LogUpload.hpp"
@@ -1119,6 +1120,24 @@ class SdkHost {
   // The sheet closed: the open list is closed, and its handler hears nothing
   // more. Main loop.
   void CloseManageDevices();
+
+  // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) ----------
+  //
+  // The sdk's NetworkMenuViewController on the account api (owner,
+  // 2026-12-01): this device, the network's other devices and its listeners,
+  // which it reads only while the menu shows, at most once a minute. It opens
+  // at a signed-in menu's first opening, again for a new Api, and closes at
+  // the sign-out. These take networkMenuMutex_ alone, never mutex_, which a
+  // command holds through its rpcs: the tray calls them on the main loop.
+  void NetworkMenuOpened();
+  void NetworkMenuClosed();
+  // The newest snapshot in plain values; inactive signed out.
+  networkmenu::Snapshot NetworkMenu();
+  // Each change of the snapshot, on an sdk thread (it only marshals). Set
+  // once, before the tray is made.
+  void SetNetworkMenuChangedHandler(std::function<void()> handler) {
+    onNetworkMenuChanged_ = std::move(handler);
+  }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another refused
@@ -1977,6 +1996,15 @@ class SdkHost {
   std::vector<std::string> abandonedClientIds_;
 
   std::mutex mutex_;
+  // the tray menu's network controller, its listener and the Api handle it
+  // was opened on; never held with mutex_ (NetworkMenuOpened). The handler
+  // first, so the listener that calls it is gone before it is
+  std::function<void()> onNetworkMenuChanged_;
+  std::mutex networkMenuMutex_;
+  std::optional<urnet::NetworkMenuViewController> networkMenuVc_;
+  std::optional<urnet::Sub> networkMenuSub_;
+  uint64_t networkMenuApi_ = 0;
+  void CloseNetworkMenu();
   std::string initializeError_;  // InitializeError(); the main thread's alone
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
