@@ -21,7 +21,10 @@
 //   - the resolver's status reaches the card and the sheet, the lines under
 //     the selection follow it on every rebuild of the picks (a pick tapped and
 //     then left showed "Use URnetwork DNS" under a provider that answered),
-//     and the sheet reads the blocked count only while it shows.
+//     and the sheet reads the blocked count only while it shows;
+//   - the sheet's recent lookups come from a controller open only while the
+//     sheet shows (the device sends them over its rpc only while one
+//     listens), and leave the sheet when it hides.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -278,4 +281,58 @@ UR_TEST(DnsPresetsWiring_TheBuiltInBlockerIsUrnetworksOwn) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(wiring::Contains(page, "T_(\"dns_builtin_blocker_label\", \"URnetwork ad blocker\")"));
   UR_EXPECT_FALSE(wiring::Contains(page, "T_(\"block_ads_and_trackers\""));
+}
+
+// The sheet's recent lookups (owner, 2026-12-01): the device sends them over
+// its rpc only while a controller listens, so the controller opens only while
+// the sheet shows and the presentation is open, beside the block action
+// controller whose window it shares, behind the commands; its listener only
+// tags an event the page relays to the open sheet; and the rows, newest first
+// and worded by the sdk, leave the sheet when it hides.
+UR_TEST(DnsPresetsWiring_TheRecentLookupsFollowTheSheet) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string open = wiring::FunctionBody(host, "void SdkHost::OpenDnsLookupsLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(open, "!dnsLookupsShown_ || !device_ || !blockActionVc_",
+                                "device_->openDnsLookupViewController()"));
+  UR_EXPECT_TRUE(wiring::Before(open, "device_->openDnsLookupViewController()",
+                                "EmitDrawerEvent(DrawerEvent::DnsLookups);"));
+  const std::string close = wiring::FunctionBody(host, "void SdkHost::CloseDnsLookupsLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(close, "dnsLookupsSub_.reset();",
+                                "device_->closeDnsLookupViewController(*dnsLookupVc_);"));
+  const std::string drawer = wiring::FunctionBody(host, "void SdkHost::SubscribeDrawer() {");
+  UR_EXPECT_TRUE(wiring::Before(drawer,
+                                "blockActionVc_ = device_->openBlockActionViewController();",
+                                "OpenDnsLookupsLocked();"));
+  const std::string presentation =
+      wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {");
+  UR_EXPECT_TRUE(wiring::Contains(presentation, "CloseDnsLookupsLocked();"));
+  const std::string shown =
+      wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsShown(bool shown) {");
+  UR_EXPECT_TRUE(
+      wiring::Before(shown, "ConnectCommandQueue::Kind::Device", "OpenDnsLookupsLocked();"));
+  UR_EXPECT_TRUE(
+      wiring::Before(shown, "ConnectCommandQueue::Kind::Device", "CloseDnsLookupsLocked();"));
+  // the sheet reads once the open has settled
+  UR_EXPECT_TRUE(wiring::Before(shown, "OpenDnsLookupsLocked();",
+                                "if (shown) EmitDrawerEvent(DrawerEvent::DnsLookups);"));
+  // the page relays the event, and a device coming or going, to the open sheet
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  const std::string events =
+      wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {");
+  UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DnsLookups:"),
+                                  "dnsSheet_->RefreshLookups();"));
+  UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DeviceLifecycle:"),
+                                  "dnsSheet_->RefreshLookups();"));
+  // the sheet opens the controller as it shows and hands it back, with its
+  // rows, as it hides
+  const std::string sheet = wiring::ReadCode("DnsSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_show().connect([this] { ShowLookups(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { HideLookups(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::ShowLookups() {"),
+                                  "host_.SetDnsLookupsShown(true);"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(sheet, "void DnsSheet::HideLookups() {"),
+                                "host_.SetDnsLookupsShown(false);", "lookupRows_.clear();"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::RefreshLookups() {"),
+                                  "lookups->rbegin()"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "urnet::describeDnsLookup(lookup)"));
 }

@@ -4808,6 +4808,66 @@ msgctxt "dns_group_no_filtering"
 msgid "No filtering"
 msgstr "Sem filtragem"
 
+#. DNS settings, recent lookups: the result of a lookup that was blocked, by the selected adblock provider or by URnetwork's ad blocker. The row names which one beside it.
+msgctxt "dns_lookup_blocked"
+msgid "Lookup blocked"
+msgstr "Consulta bloqueada"
+
+#. DNS settings, recent lookups: a tag on a lookup answered from the DNS cache on this device, without asking the DNS server again.
+msgctxt "dns_lookup_cached"
+msgid "Cached"
+msgstr "Em cache"
+
+#. DNS settings, recent lookups: the result of a lookup that got no usable answer: an error from the DNS server, or no answer at all, so the app tries again.
+msgctxt "dns_lookup_failed"
+msgid "Lookup failed"
+msgstr "A consulta falhou"
+
+#. DNS settings, recent lookups: how long a lookup took, in milliseconds. {ms} is the number.
+msgctxt "dns_lookup_latency"
+msgid "{} ms"
+msgstr "{} ms"
+
+#. DNS settings, recent lookups: the result of a lookup whose name has no records of the asked type, or does not exist.
+msgctxt "dns_lookup_no_records"
+msgid "No records"
+msgstr "Sem registros"
+
+#. DNS settings, recent lookups: who answered a lookup: URnetwork's own DNS, standing in while the selected adblock provider isn't answering. URnetwork is the product name.
+msgctxt "dns_lookup_source_failover"
+msgid "URnetwork DNS (backup)"
+msgstr "DNS da URnetwork (reserva)"
+
+#. DNS settings, recent lookups: who answered a lookup: URnetwork answered it on this device without asking a DNS server, for example for a name reserved for the network.
+msgctxt "dns_lookup_source_local"
+msgid "Answered on this device"
+msgstr "Respondida neste dispositivo"
+
+#. DNS settings, recent lookups: a tag on a lookup answered with an expired cached answer, because the DNS server did not answer in time.
+msgctxt "dns_lookup_stale"
+msgid "Stale"
+msgstr "Expirada"
+
+#. DNS settings, recent lookups: the result of a lookup whose answer was too large for a UDP reply, so the app asked again over TCP, which shows as its own lookup. UDP and TCP are protocol names, written as is.
+msgctxt "dns_lookup_truncated"
+msgid "Too large, retried over TCP"
+msgstr "Grande demais, repetida por TCP"
+
+#. DNS settings: shown in place of the recent lookups list while it is empty. Like split_rules_activity_hint ("Routing activity appears here while connected."). DNS is a protocol name, written as is.
+msgctxt "dns_lookups_empty"
+msgid "DNS lookups appear here while connected."
+msgstr "As consultas DNS aparecem aqui enquanto você estiver conectado."
+
+#. DNS settings: privacy note under the recent lookups heading. The list lives only in memory on this device, each lookup leaves it after a few minutes, and nothing in it is ever uploaded, saved or shared.
+msgctxt "dns_lookups_note"
+msgid "Kept only on this device for a few minutes. Never sent anywhere."
+msgstr "Mantidas apenas neste dispositivo por alguns minutos. Nunca são enviadas a lugar nenhum."
+
+#. DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.
+msgctxt "dns_lookups_title"
+msgid "Recent lookups"
+msgstr "Consultas recentes"
+
 #. A label displayed in a row of a custom dns settings.
 msgctxt "dns_over_https"
 msgid "DNS over HTTPS"

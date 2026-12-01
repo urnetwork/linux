@@ -4450,6 +4450,8 @@ void SdkHost::SubscribeDrawer() {
       [this] { EmitDrawerEvent(DrawerEvent::BlockActions); }));
   presentationSubs_.push_back(blockActionVc_->addBlockActionStatsListener(
       [this] { EmitDrawerEvent(DrawerEvent::BlockStats); }));
+  // the DNS sheet's recent lookups, in the same window, while the sheet shows
+  OpenDnsLookupsLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
       [this](std::optional<urnet::BlockActionOverrideList>) {
         EmitDrawerEvent(DrawerEvent::Overrides);
@@ -4603,6 +4605,9 @@ void SdkHost::SubscribeDrawer() {
 
 void SdkHost::ClosePresentationLocked() {
   presentationSubs_.clear();
+  // the DNS sheet's lookups go with the presentation; a sheet still showing
+  // opens them again with the next one
+  CloseDnsLookupsLocked();
   if (!device_) {
     connectVc_.reset();
     contractVc_.reset();
@@ -4675,6 +4680,54 @@ void SdkHost::SetPresentationActive(bool active) {
           onReading_(lastCommandReading_);
         }
       });
+}
+
+// ---- the DNS sheet's recent lookups -------------------------------------------
+// The daemon's device keeps its dns lookups and their results in its block
+// action window's two bounds (sdk dns_lookup.go) and sends them over the
+// device rpc only while a controller listens, so the controller is open only
+// while the sheet shows: beside the block action controller, with the
+// presentation, and through SetDnsLookupsShown as the sheet comes and goes.
+// Its listener only emits an event tag, like the block actions': the page
+// marshals onto the GTK loop and re-reads DnsLookups.
+
+void SdkHost::SetDnsLookupsShown(bool shown) {
+  // the main loop's copy of the last read goes with the sheet
+  if (!shown) KeepOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", std::nullopt);
+  // The open's first read and the close's sub take the device's state lock,
+  // which a command keeps through its rpc: behind the commands, as the
+  // presentation's controllers.
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, shown] {
+        std::scoped_lock lock(mutex_);
+        dnsLookupsShown_ = shown;
+        if (shown) {
+          OpenDnsLookupsLocked();
+        } else {
+          CloseDnsLookupsLocked();
+        }
+      },
+      [this, shown] {
+        // The controller's seed fired before its listener was added, so the
+        // sheet reads it, or no controller with no device. Told from here, the
+        // event lands once this command has settled and the read is fresh.
+        if (shown) EmitDrawerEvent(DrawerEvent::DnsLookups);
+      });
+}
+
+void SdkHost::OpenDnsLookupsLocked() {
+  if (!dnsLookupsShown_ || !device_ || !blockActionVc_ || dnsLookupVc_) return;
+  dnsLookupVc_ = device_->openDnsLookupViewController();
+  dnsLookupsSub_.emplace(dnsLookupVc_->addDnsLookupsListener(
+      [this] { EmitDrawerEvent(DrawerEvent::DnsLookups); }));
+}
+
+void SdkHost::CloseDnsLookupsLocked() {
+  // the listener goes first, so nothing fires for a controller being closed
+  dnsLookupsSub_.reset();
+  if (dnsLookupVc_ && device_) device_->closeDnsLookupViewController(*dnsLookupVc_);
+  dnsLookupVc_.reset();
 }
 
 // ---- this device's provider status (support part P008) ----------------------
@@ -5497,6 +5550,13 @@ std::optional<urnet::BlockStats> SdkHost::BlockStatsSnapshot() {
   return ReadOnMain<std::optional<urnet::BlockStats>>("BlockStatsSnapshot", [&]() -> std::optional<urnet::BlockStats> {
     if (!blockActionVc_) return std::nullopt;
     return blockActionVc_->getBlockStats();
+  });
+}
+
+std::optional<urnet::DnsLookupList> SdkHost::DnsLookups() {
+  return ReadOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", [&]() -> std::optional<urnet::DnsLookupList> {
+    if (!dnsLookupVc_) return std::nullopt;
+    return dnsLookupVc_->getDnsLookups();
   });
 }
 
