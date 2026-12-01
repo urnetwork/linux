@@ -31,7 +31,7 @@ const std::vector<std::string>& MainReadGetters() {
       "ParseByJwt", "HasPendingSsoAuth", "LastTunnelError", "RpcHostPort", "CurrentConnectReading",
       "ProviderStatusNow", "SelectedLocation", "ConnectedLocation", "GetPerformanceProfile",
       "GetBlockerEnabled", "GetRouteLocal", "CurrentKillSwitch", "CurrentKillSwitchStatus",
-      "GetDnsResolverSettings", "GetDnsResolverStatus", "GetDnsBlockedCount",
+      "GetDnsResolverSettings", "GetDnsResolverStatus", "GetDnsBlockedCount", "DnsLookups",
       "ThroughputPoints", "ThroughputWindowSeconds",
       "ClientTransportDistribution", "ProviderTransportDistribution", "ProviderThroughputPoints",
       "ExtenderThroughputPoints", "HasProviderStats", "DeviceHasProviderStats",

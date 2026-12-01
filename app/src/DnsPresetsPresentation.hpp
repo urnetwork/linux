@@ -1,11 +1,12 @@
 // The words of the third-party DNS presets on the Custom DNS sheet and the
 // Connect page's DNS card (connect ADBLOCK3RD.md F1, F2): the English of every
-// localization key the sdk hands the screens (sdk dns_presets_ui.go), so each
-// is looked up by its store key and its msgid (I18n.hpp), and the ur.io page
-// that explains the presets. Which picks there are, in what order, and what a
-// selection and a status say are the sdk's (GetDnsPicks,
-// DescribeDnsResolverSettings, DescribeDnsResolverStatus); nothing here decides
-// one, it only names the key ids those answers carry.
+// localization key the sdk hands the screens (sdk dns_presets_ui.go,
+// dns_lookup_view_controller.go), so each is looked up by its store key and its
+// msgid (I18n.hpp), and the ur.io page that explains the presets. Which picks
+// there are, in what order, and what a selection, a status and a recent lookup
+// say are the sdk's (GetDnsPicks, DescribeDnsResolverSettings,
+// DescribeDnsResolverStatus, DescribeDnsLookup); nothing here decides one, it
+// only names the key ids those answers carry.
 //
 // Placeholders are the store's C++ forms (I18n.hpp Format): `{}` where a text
 // takes one value, a name or the country's, and `{0}` `{1}` for a personal
@@ -21,6 +22,8 @@
 #pragma once
 
 #include <string_view>
+
+#include "FastDnsCopy.hpp"
 
 namespace urnw::dns_presets {
 
@@ -46,9 +49,10 @@ inline constexpr const char* kPersonalIdsHelpUrl = "https://ur.io/docs/faq#dns-p
 // CopyKey), the summary row (DnsSelectionSummary.SummaryKey), the status
 // line, the line under it, the verification and its link
 // (DnsStatusSummary.StatusKey, StatusDetailKey, VerificationKey,
-// VerificationLinkKey), and a personal preset's notes
-// (DnsPreset.PersonalIdWhereKey, PersonalIdFormatKey, QuotaNoteKey). An id of
-// a newer sdk has an empty key.
+// VerificationLinkKey), a personal preset's notes
+// (DnsPreset.PersonalIdWhereKey, PersonalIdFormatKey, QuotaNoteKey), and a
+// recent lookup's result and who answered it (DnsLookupSummary.ResultKey,
+// SourceKey). An id of a newer sdk has an empty key.
 inline Text KeyText(std::string_view key) {
   static constexpr Text kTexts[] = {
       // the group headings, in the screen's order
@@ -130,6 +134,17 @@ inline Text KeyText(std::string_view key) {
       {"dns_personal_id_quota_nextdns",
        "{}'s free plan stops filtering after 300,000 queries a month."},
       {"dns_personal_id_quota_adguard", "{}'s free plan is limited to 300,000 requests a month."},
+      // a recent lookup's result, in place of its addresses, and who answered
+      // it besides the picks above: the backup, Fast DNS on connect,
+      // URnetwork's ad blocker and the device itself
+      {"dns_lookup_no_records", "No records"},
+      {"dns_lookup_blocked", "Lookup blocked"},
+      {"dns_lookup_failed", "Lookup failed"},
+      {"dns_lookup_truncated", "Too large, retried over TCP"},
+      {"dns_lookup_source_failover", "URnetwork DNS (backup)"},
+      {kFastDnsLabel.key, kFastDnsLabel.english},
+      {"dns_builtin_blocker_label", "URnetwork ad blocker"},
+      {"dns_lookup_source_local", "Answered on this device"},
   };
   for (const Text& text : kTexts) {
     if (text.key == key) return text;

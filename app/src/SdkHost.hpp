@@ -135,6 +135,7 @@ enum class DrawerEvent {
   Overrides,        // block action overrides ("split rules") changed
   DnsSettings,      // dns resolver settings changed
   DnsStatus,        // dns resolver status changed (state, verification, selection)
+  DnsLookups,       // the DNS sheet's recent lookups changed (open while it shows)
   TransportSettings,          // client transport policy changed (transport bar footer + editor)
   ProviderTransportSettings,  // provider transport policy changed
   Blocker,          // block-ads-and-trackers toggle changed
@@ -1218,6 +1219,17 @@ class SdkHost {
   // callback: GetDnsBlockedCount reads it, 0 with no device.
   std::optional<urnet::DnsResolverStatus> GetDnsResolverStatus();
   int64_t GetDnsBlockedCount();
+  // The DNS sheet's recent lookups (sdk DnsLookupViewController), oldest
+  // first, in the local traffic list's window (5 minutes, the newest 200).
+  // Their controller is open only while the sheet shows and the presentation
+  // is open, so nullopt otherwise and with no device. Changes arrive as
+  // DrawerEvent::DnsLookups. Memory only: never logged or kept.
+  std::optional<urnet::DnsLookupList> DnsLookups();
+  // The DNS sheet shows or hides: the lookups' controller opens and closes
+  // behind the commands, as the presentation's do (SetPresentationActive). A
+  // show ends with DrawerEvent::DnsLookups, so the sheet reads the controller
+  // it opened, or none. Main loop.
+  void SetDnsLookupsShown(bool shown);
   // Compare-and-set, for the editors (apple's editor safety): the write goes
   // ahead only while `stillShown` holds for the settings as they read now,
   // checked and written under one hold of mutex_. Otherwise nothing is
@@ -1791,6 +1803,11 @@ class SdkHost {
   // hands it back with the typed close. Both require mutex_.
   void OpenProviderStatusLocked(const std::string& provideControlMode);
   void CloseProviderStatusLocked();
+  // The DNS sheet's lookups controller. The open is a no-op unless the sheet
+  // shows and the block action controller, whose window the lookups share, is
+  // open; the close drops its listener first. Both require mutex_.
+  void OpenDnsLookupsLocked();
+  void CloseDnsLookupsLocked();
   // The bound device's extender role, nullopt when the read throws. Requires
   // mutex_ and a device.
   std::optional<urnet::ExtenderProvideStatus> DeviceExtenderProvideStatusLocked();
@@ -2003,6 +2020,11 @@ class SdkHost {
   // (a provider sheet would open a second, provider-feed VC -- none exists yet)
   std::optional<urnet::ContractDetailsViewController> clientContractDetailsVc_;
   std::optional<urnet::BlockActionViewController> blockActionVc_;  // block actions/stats feed
+  // the DNS sheet's recent lookups, open while the sheet shows; the listener
+  // is held apart from presentationSubs_ so a hide can drop it alone
+  std::optional<urnet::DnsLookupViewController> dnsLookupVc_;
+  std::optional<urnet::Sub> dnsLookupsSub_;
+  bool dnsLookupsShown_ = false;  // the DNS sheet is on screen (guarded by mutex_)
   // sign-up network-name availability (SDK shared view controller)
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed

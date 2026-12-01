@@ -4350,10 +4350,12 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       }
       // An open DNS sheet re-reads both: the status belonged to the device that
       // came or went, and a change the queue held back (a sync's apply of the
-      // mirror, SdkHost::ReconcileDnsMirrorLocked) arrives as this event.
+      // mirror, SdkHost::ReconcileDnsMirrorLocked) arrives as this event. So
+      // did its recent lookups, and their event too when the queue held it.
       if (dnsSheet_ && dnsSheet_->is_visible()) {
         dnsSheet_->RefreshSettings();
         dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshLookups();
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
       if (advanced_) RefreshExitRouting();
@@ -4390,6 +4392,11 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       dnsStatus_ = host_.GetDnsResolverStatus();
       ApplyDnsCard();
       if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      break;
+    case DrawerEvent::DnsLookups:
+      // the open sheet's recent lookups, whose controller is open only while
+      // it shows
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshLookups();
       break;
     case DrawerEvent::TransportSettings:
       // the enabled flags behind the bar's unused footer follow the policy;

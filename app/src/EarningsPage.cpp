@@ -7941,6 +7941,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::Overrides:
     case DrawerEvent::DnsSettings:
     case DrawerEvent::DnsStatus:
+    case DrawerEvent::DnsLookups:
     case DrawerEvent::TransportSettings:
     case DrawerEvent::Blocker:
     case DrawerEvent::RouteLocal:
