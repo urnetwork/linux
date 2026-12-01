@@ -316,6 +316,20 @@ done
 if [ -n "${MISSING}" ]; then
     die "unresolved libraries on the build host:${MISSING} -- install them (or extend excludelist if truly host-provided)"
 fi
+
+# OpenSSL 3 (the updater's signed SHA256SUMS check, app/src/UpdateSignature.hpp).
+# The ldd walk above copies the host's libcrypto.so.3 (Ubuntu's libssl3
+# package, /usr/lib/<arch>-linux-gnu) as a NEEDED entry of urnetwork-gui; copy
+# it explicitly from the same host libdir if the walk did not, and refuse to
+# package without it. libssl.so.3 is bundled only if a bundled object NEEDs it.
+if [ ! -f "${APPDIR}/usr/lib/libcrypto.so.3" ] && [ -f "${host_libdir}/libcrypto.so.3" ]; then
+    cp -L "${host_libdir}/libcrypto.so.3" "${APPDIR}/usr/lib/libcrypto.so.3"
+fi
+openssl_needed="$(find "${APPDIR}/usr/bin" "${APPDIR}/usr/lib" -type f \( -name '*.so*' -o -perm -u+x \) \
+    -exec readelf -d {} \; 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u | tr '\n' ' ')"
+check_appdir_openssl "${APPDIR}" "${openssl_needed}" || die \
+"OpenSSL 3 (libcrypto.so.3, plus libssl.so.3 when NEEDED) is not in the AppDir -- install libssl3 on the build host"
+log "OpenSSL 3 bundled: libcrypto.so.3"
 log "bundled $(find "${APPDIR}/usr/lib" -maxdepth 1 -name '*.so*' | wc -l | tr -d ' ') libraries"
 
 # ---------------------------------------------------------------------------
