@@ -231,6 +231,8 @@ executable('urnetwork-gui',
     'src/NetworkPage.cpp',
     'src/SettingsPage.cpp',
     'src/VlessSheet.cpp',
+    # Settings > Hotspot proxy, the proxy urnetworkd runs for the hotspot's devices
+    'src/HotspotProxySheet.cpp',
     'src/UpdateChecker.cpp',
     'src/LicensesSheet.cpp',
     # the bundled release note, opened from Settings > About's App version row
@@ -739,6 +741,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProvideLifecycleTest.cpp',
     'tests/ProvideLineTest.cpp',
     'tests/ProvideSharePresentationTest.cpp',
+    'tests/HotspotProxyPresentationTest.cpp',
     'tests/LegacyHomeRemovedTest.cpp',
     'tests/ConnectActivityRowsWiringTest.cpp',
     'tests/ConnectFoldTest.cpp',
@@ -898,6 +901,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # ProvideLineTest reads the connect page's provide line the same way.
               # ProvideSharePresentationTest reads the connect page's sharing limits
               # and SdkHost's share status listener the same way.
+              # HotspotProxyPresentationTest reads the daemon's proxy start, SdkHost's
+              # hotspot proxy accessors and the window's and Settings' call sites the
+              # same way.
               # LegacyHomeRemovedTest reads the window, the shell and the build lists
               # the same way: the legacy home stays gone and every page is reachable.
               # ConnectActivityRowsWiringTest reads the connect page's ip family row

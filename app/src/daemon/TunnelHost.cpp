@@ -703,6 +703,10 @@ void TunnelHost::LoadNetworkSpaceLocked(const std::string& networkSpaceJson) {
 // enable_rpc is always false: a device gets a listener only from setRpcServer
 // with pinned material (RunStart step 4), and the provider-only device never
 // gets one at all.
+//
+// The hotspot proxy is the callers' to start, not this function's: the two
+// devices that can carry a session start one as they are built (RunStart step
+// 3, StartProvider), and the log upload's standalone device none.
 urnet::DeviceLocal TunnelHost::NewDeviceLocked(const std::string& byJwt,
                                                const std::string& instanceId,
                                                const std::string& appVersionIn) {
@@ -954,6 +958,16 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
                    "transports, peers and contracts carry over; nothing was rebuilt)\n");
       } else {
         device_ = NewDeviceLocked(config.by_jwt, config.instance_id, config.app_version);
+        // The hotspot proxy (sdk/hotspot): an HTTP and a SOCKS5 proxy on a
+        // NetworkManager shared connection, for the devices on it, that the
+        // GUI controls through this device's rpc. It lives as long as the
+        // device, which closes it, and it starts before step 4's listener so
+        // a choice the GUI's remote queued while it could not reach us finds
+        // it at the first sync. The sdk keeps every rule: nothing listens
+        // until the owner turns it on, and it dials only through this tunnel.
+        // A provider-only device taken above got its own when StartProvider
+        // built it, so a promotion never starts a second.
+        device_->startHotspotProxy();
       }
       // The network this device's first dials go out on, so the reaper's first
       // tick after the bring-up kicks it only for a path that has moved since
@@ -1901,6 +1915,14 @@ TunnelHost::ProviderStartResult TunnelHost::StartProvider(
     }
     LoadNetworkSpaceLocked(request.network_space_json);
     providerDevice_ = NewDeviceLocked(request.by_jwt, request.instance_id, request.app_version);
+    // Its hotspot proxy, as RunStart's step 3 starts one: a Connect may take
+    // this device as the session's (TakeProviderDeviceLocked) and give it the
+    // rpc listener without building another, and the GUI's rpc must find the
+    // proxy there. Without a session it listens while the owner has it on but
+    // dials nothing, since the device has no tunnel route, and the GUI cannot
+    // reach it: the same as a session's device kept providing after a
+    // Disconnect.
+    providerDevice_->startHotspotProxy();
     // Its own baseline, not whatever the tracker last saw: a provider retired
     // and started again later must not inherit the network of the one before
     // it and be kicked within a second of its first dial.
@@ -2582,7 +2604,9 @@ TunnelHost::LogUploadResult TunnelHost::StartLogUploadLocked(
       // builds the provider-only device (the persisted identity, the request's
       // credentials and network space) and nothing after that: no egress
       // marker, no nftables transaction, no setRpcServer, no tun, no IoLoop, no
-      // DNS. It provides to nobody. One at a time, under the one identity.
+      // DNS, and no hotspot proxy, whose ports a session's device would then
+      // find taken. It provides to nobody. One at a time, under the one
+      // identity.
       RetireUploadDeviceLocked();
       LoadNetworkSpaceLocked(request.network_space_json);
       uploadDevice_ = NewDeviceLocked(request.by_jwt, request.instance_id, request.app_version);

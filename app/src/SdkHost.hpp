@@ -159,6 +159,10 @@ enum class DrawerEvent {
   // month's data, the limits, the month or the budget (the connect page's
   // Sharing limits line)
   ProvideShareStatus,
+  // the device's hotspot proxy changed: the owner's choice, where it listens,
+  // its credentials, or the daemon's device came or went (Settings > Hotspot
+  // proxy)
+  HotspotProxyStatus,
 };
 
 // Outcome of StartTunnel. Everything except Started is a degraded state the
@@ -916,6 +920,26 @@ class SdkHost {
   // month or the budget at once, and fires none on registration, so the page
   // re-reads it on DeviceLifecycle.
   std::optional<urnet::ProvideShareStatus> GetProvideShareStatus();
+
+  // The hotspot proxy (Settings > Hotspot proxy): an HTTP and a SOCKS5 proxy
+  // on this computer's hotspot or shared connection that shares the tunnel
+  // with the devices on it. urnetworkd runs it next to the session's
+  // DeviceLocal (TunnelHost.cpp starts it with the device), and the sdk
+  // decides everything about it: off until the owner turns it on, where it
+  // listens, the credentials, and dials through the tunnel only. Read and
+  // written through the device, like the sharing limits, so with no device
+  // the getter answers nullopt and the setters drop the call; a read that
+  // throws reads as nullopt too. Changes arrive as
+  // DrawerEvent::HotspotProxyStatus, also when the daemon's device comes or
+  // goes; the SDK fires none on registration, so the sheet re-reads on
+  // DeviceLifecycle.
+  std::optional<urnet::HotspotProxyStatus> GetHotspotProxyStatus();
+  // The owner's choice, which the daemon keeps in its space; a write while
+  // the daemon is out of contact is queued and replayed at the next sync.
+  void SetHotspotProxyEnabled(bool enabled);
+  // New credentials, which disconnect the devices signed in with the old
+  // ones. Not queued: dropped while the daemon is out of contact.
+  void RegenerateHotspotProxyCredentials();
 
   // Keep providing while disconnected (ProvideLifecycle.hpp). With no tunnel
   // session the daemon's provider-only device is the provider; this keeps it in
