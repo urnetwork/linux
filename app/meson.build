@@ -1051,6 +1051,13 @@ test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode')
 
+# make-flatpak.sh installs the runtime and SDK the manifest names, whatever
+# RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
+# network.
+test('flatpak-runtime',
+     find_program('../packaging/flatpak-runtime.test.sh'),
+     protocol : 'exitcode')
+
 # install.sh --update: latest stable urnetwork/linux release via the GitHub
 # API, sha256 digest verified before anything runs. Fake curl/uname, no network.
 test('tarball-update-release-source',
