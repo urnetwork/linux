@@ -242,6 +242,10 @@ modules:
   # Tests, the example apps, the python/C bindings and the writer half are all
   # off: this build decodes, and nothing else. The QR ENCODER is the vendored
   # MIT single-file app/third_party/qrcodegen and needs no module.
+  #
+  # The archive is the one upstream attaches to the release. GitHub's generated
+  # "Source code" archives of 3.x leave a git submodule out, and upstream says
+  # not to build from them.
   - name: zxing-cpp
     buildsystem: cmake-ninja
     config-opts:
@@ -256,8 +260,8 @@ modules:
       - -DZXING_PYTHON_MODULE=OFF
     sources:
       - type: archive
-        url: https://github.com/zxing-cpp/zxing-cpp/archive/refs/tags/v2.3.0.tar.gz
-        sha256: 64e4139103fdbc57752698ee15b5f0b0f7af9a0331ecbdc492047e0772c417ba
+        url: https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.2.0/zxing-cpp-3.2.0.tar.gz
+        sha256: eacc2495f452be751d9dd453f4d6cccd0e9a40131e002bcf54d2580ce5c19ad8
 
   # ---- the app ----------------------------------------------------------
   - name: urnetwork
