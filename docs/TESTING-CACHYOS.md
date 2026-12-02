@@ -1101,7 +1101,7 @@ flatpak install --user ~/urnetwork-test/URnetwork-$V-amd64.flatpak
 ```
 
 **If it does not** (see §3 — the asset is attached after the release is created and may be
-absent), build it from the checkout. This takes a while and pulls the GNOME 49 runtime:
+absent), build it from the checkout. This takes a while and pulls the GNOME 51 runtime:
 
 ```bash
 sudo pacman -S --needed flatpak flatpak-builder
@@ -1126,7 +1126,7 @@ as it is for the AppImage.
 
 | | AppImage | Flatpak |
 |---|---|---|
-| Runtime stack | Bundled GTK4 from Ubuntu 24.04 | `org.gnome.Platform//49` |
+| Runtime stack | Bundled GTK4 from Ubuntu 24.04 | `org.gnome.Platform//51` |
 | Host FS access | Full (runs as you, unsandboxed) | Sandboxed. `/run/urnetwork` is bind-mounted **read-only**; that is the only host path it gets. |
 | Needs `fuse2` | Yes | No |
 | Reaches the daemon via | `/run/urnetwork/control.sock` directly | The same socket, through the sandbox bind mount |

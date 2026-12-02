@@ -35,7 +35,7 @@ libsecret = dependency('libsecret-1', required : get_option('gui'))
 # and the AppImage download, over GIO's TLS (glib-networking, which the
 # AppImage already bundles with the GLib family). GUI-only, like gtkmm --
 # the daemon never fetches anything. Ubuntu 24.04 ships it as
-# libsoup-3.0-dev; the GNOME 49 Flatpak runtime carries it.
+# libsoup-3.0-dev; the GNOME Flatpak runtime carries it.
 libsoup = dependency('libsoup-3.0', required : get_option('gui'))
 # The updater's signed SHA256SUMS check (src/UpdateSignature.hpp): ed25519
 # through OpenSSL 3's EVP. GUI and tests only -- the daemon never verifies a
@@ -152,12 +152,13 @@ endif
 # then absent and the pasted-text path, which needs no library at all, carries
 # the whole feature.
 #
-# >= 2.1 for ReaderOptions (2.0 called it DecodeHints). Ubuntu 24.04 and
-# Fedora 40 ship 2.2.1; the Flatpak builds it from source. The pkg-config
-# module is `zxing`, which is what zxing-cpp installs.
+# >= 2.2 for ReaderOptions (2.1 called it DecodeHints). Ubuntu 24.04 and
+# Fedora 40 ship 2.2.1; the Flatpak builds 3.x from source, and
+# src/QrDecode.hpp compiles against both. The pkg-config module is `zxing`,
+# which is what zxing-cpp installs.
 # ENCODING is NOT this dependency: it is the vendored MIT single-file
 # app/third_party/qrcodegen (see its README for why it is vendored).
-zxing = dependency('zxing', version : '>= 2.1', required : get_option('gui'))
+zxing = dependency('zxing', version : '>= 2.2', required : get_option('gui'))
 zxing_args = []
 if zxing.found() and build_gui
   gui_deps += zxing
@@ -631,6 +632,13 @@ if libcrypto.found()
   signature_test_sources = ['tests/UpdateSignatureTest.cpp']
   signature_test_deps = [libcrypto]
 endif
+# The QR reader's test needs zxing-cpp (src/QrDecode.hpp), likewise.
+qr_decode_test_sources = []
+qr_decode_test_deps = []
+if zxing.found()
+  qr_decode_test_sources = ['tests/QrDecodeTest.cpp']
+  qr_decode_test_deps = [zxing]
+endif
 urnetwork_tests = executable('urnetwork-tests',
   sources : [
     'tests/main.cpp',
@@ -870,9 +878,9 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/ConnectCommandQueue.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
-  ] + signature_test_sources,
+  ] + signature_test_sources + qr_decode_test_sources,
   include_directories : [include_directories('src', 'tests'), qrcodegen_inc],
-  dependencies : [json] + signature_test_deps,
+  dependencies : [json] + signature_test_deps + qr_decode_test_deps,
   cpp_args : ['-DUR_ASSETS_DIR="' + meson.project_source_root() / 'assets' + '"',
               # CatalogLookupTest reads every GUI source, po/urnetwork.pot and
               # po/linux-keys.txt: each string looked up must be an entry of the
@@ -895,6 +903,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # internal error id has one source, the SDK header.
               # ExtenderResetWiringTest reads the reset's daemon, client, host, section and
               # page call sites the same way.
+              # QrDecodeTest reads the import sheet's decode the same way.
               # ProviderStatusWiringTest reads SdkHost.cpp, EarningsPage.cpp and
               # po/en.po the same way.
               # ProvideWhileDisconnectedWiringTest reads the provider-only device's
@@ -1049,6 +1058,13 @@ test('auth-session-async-logout-control', auth_session_python,
 
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
+     protocol : 'exitcode')
+
+# make-flatpak.sh installs the runtime and SDK the manifest names, whatever
+# RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
+# network.
+test('flatpak-runtime',
+     find_program('../packaging/flatpak-runtime.test.sh'),
      protocol : 'exitcode')
 
 # install.sh --update: latest stable urnetwork/linux release via the GitHub

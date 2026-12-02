@@ -151,7 +151,7 @@ urnetwork/build. You can also build it from `sdk/cgo` (`make build_linux`).
 GUI dev dependencies (Ubuntu 24.04, the oldest Ubuntu that packages GTK4 for
 C++): `g++ meson ninja-build pkg-config gettext libgtkmm-4.0-dev
 libadwaita-1-dev libsecret-1-dev libzxing-dev libglib2.0-dev
-nlohmann-json3-dev`. `libzxing-dev` (zxing-cpp 2.1 or newer) decodes the
+nlohmann-json3-dev`. `libzxing-dev` (zxing-cpp 2.2 or newer) decodes the
 extender share QR from an image file; the encoder is vendored in
 `app/third_party/qrcodegen`. `libwebkitgtk-6.0-dev` is optional: with it the
 upgrade sheet embeds the Stripe checkout, and without it the checkout opens in

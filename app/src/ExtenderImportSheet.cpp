@@ -15,7 +15,7 @@
 #include "Ui.hpp"
 
 #if defined(UR_HAVE_ZXING)
-#include <ZXing/ReadBarcode.h>
+#include "QrDecode.hpp"
 #endif
 
 namespace urnw {
@@ -67,25 +67,10 @@ std::optional<std::string> DecodeQrFromFile(const std::string& path) {
 
   const int channels = pixbuf->get_n_channels();
   if (channels != 3 && channels != 4) return std::nullopt;
-  // ImageFormat::RGB with an EXPLICIT pixel stride, which is what reads an
-  // RGBA pixbuf correctly: the format says "R at +0, G at +1, B at +2" and the
-  // stride says how far to the next pixel, so a 4-channel buffer is read as
-  // RGB with the alpha byte stepped over. The named RGBA/RGBX constants are
-  // deliberately avoided -- zxing-cpp 2.2 spells it RGBX and 2.3 deprecates
-  // that in favour of RGBA, and this build has to compile against both.
-  const ZXing::ImageView image(reinterpret_cast<const uint8_t*>(pixbuf->get_pixels()),
-                               pixbuf->get_width(), pixbuf->get_height(),
-                               ZXing::ImageFormat::RGB, pixbuf->get_rowstride(), channels);
-  ZXing::ReaderOptions options;
-  options.setFormats(ZXing::BarcodeFormat::QRCode);
-  // a photo of a screen is rotated, skewed and often inverted by a dark theme
-  options.setTryHarder(true);
-  options.setTryRotate(true);
-  options.setTryInvert(true);
   try {
-    for (const auto& result : ZXing::ReadBarcodes(image, options)) {
-      if (result.isValid() && !result.text().empty()) return result.text();
-    }
+    return qr_decode::DecodeQr(reinterpret_cast<const uint8_t*>(pixbuf->get_pixels()),
+                               pixbuf->get_width(), pixbuf->get_height(),
+                               pixbuf->get_rowstride(), channels);
   } catch (const std::exception& e) {
     g_warning("extender import: decode failed: %s", e.what());
   }
