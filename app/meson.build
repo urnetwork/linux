@@ -35,7 +35,7 @@ libsecret = dependency('libsecret-1', required : get_option('gui'))
 # and the AppImage download, over GIO's TLS (glib-networking, which the
 # AppImage already bundles with the GLib family). GUI-only, like gtkmm --
 # the daemon never fetches anything. Ubuntu 24.04 ships it as
-# libsoup-3.0-dev; the GNOME 49 Flatpak runtime carries it.
+# libsoup-3.0-dev; the GNOME Flatpak runtime carries it.
 libsoup = dependency('libsoup-3.0', required : get_option('gui'))
 # The updater's signed SHA256SUMS check (src/UpdateSignature.hpp): ed25519
 # through OpenSSL 3's EVP. GUI and tests only -- the daemon never verifies a
