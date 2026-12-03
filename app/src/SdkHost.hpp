@@ -1271,8 +1271,18 @@ class SdkHost {
   // The DNS sheet shows or hides: the lookups' controller opens and closes
   // behind the commands, as the presentation's do (SetPresentationActive). A
   // show ends with DrawerEvent::DnsLookups, so the sheet reads the controller
-  // it opened, or none. Main loop.
+  // it opened, or none. The list starts at its top. Main loop.
   void SetDnsLookupsShown(bool shown);
+  // Whether the DNS sheet's list is at its top or scrolled away from it. Away,
+  // DnsLookups keeps the rows it had, less the ones that age out, and
+  // DnsLookupsPendingCount counts the newer ones for the "N new" chip; the
+  // count is 0 at the top and with no controller. A change ends with
+  // DrawerEvent::DnsLookups. The sheet calls this as it scrolls, so it never
+  // waits for a device command: while one runs, the controller is told once
+  // the queue settles. One opened later, with the sheet still on screen, is
+  // told as it opens. Main loop.
+  void SetDnsLookupsAtTop(bool atTop);
+  int64_t DnsLookupsPendingCount();
   // Compare-and-set, for the editors (apple's editor safety): the write goes
   // ahead only while `stillShown` holds for the settings as they read now,
   // checked and written under one hold of mutex_. Otherwise nothing is
@@ -1861,6 +1871,9 @@ class SdkHost {
   // open; the close drops its listener first. Both require mutex_.
   void OpenDnsLookupsLocked();
   void CloseDnsLookupsLocked();
+  // Tells the open controller what SetDnsLookupsAtTop was last told. Requires
+  // mutex_.
+  void ReportDnsLookupsAtTopLocked();
   // The bound device's extender role, nullopt when the read throws. Requires
   // mutex_ and a device.
   std::optional<urnet::ExtenderProvideStatus> DeviceExtenderProvideStatusLocked();
@@ -2093,6 +2106,10 @@ class SdkHost {
   std::optional<urnet::DnsLookupViewController> dnsLookupVc_;
   std::optional<urnet::Sub> dnsLookupsSub_;
   bool dnsLookupsShown_ = false;  // the DNS sheet is on screen (guarded by mutex_)
+  // whether the sheet's list is at its top, written on the main loop without
+  // mutex_, and whether telling the controller waits for the queue to settle
+  std::atomic<bool> dnsLookupsAtTop_{true};
+  std::atomic<bool> dnsLookupsAtTopOwed_{false};
   // sign-up network-name availability (SDK shared view controller)
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed

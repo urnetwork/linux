@@ -83,7 +83,8 @@ button.ur-copy-text:hover { background-color: alpha(#ffffff, .04); }
 /* contract-details direction tints (send green / receive pink): arrow + rate */
 .ur-fg-green { color: #87fb67; }
 .ur-fg-pink { color: #ed8fff; }
-/* the "N new" contract-details chip: accent capsule with dark text */
+/* the "N new" chip of the contract details and the DNS sheet's recent lookups:
+   accent capsule with dark text */
 button.ur-newchip { background-color: #eff7bb; color: #101010; border-radius: 999px;
   padding: 6px 12px; min-height: 0; }
 button.ur-newchip:hover { background-color: #f5fbd1; }
@@ -214,6 +215,24 @@ Gtk::Label* MakeCaption(const std::string& text) {
   label->add_css_class("caption");
   label->set_xalign(0);
   return label;
+}
+
+Gtk::Button* MakeNewChip(Gtk::Label*& label) {
+  auto* chip = Gtk::make_managed<Gtk::Button>();
+  chip->add_css_class("ur-newchip");
+  chip->set_halign(Gtk::Align::CENTER);
+  chip->set_valign(Gtk::Align::START);
+  chip->set_margin_top(8);
+  chip->set_visible(false);
+  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  auto* up = Gtk::make_managed<Gtk::Image>();
+  up->set_from_icon_name("go-up-symbolic");
+  up->set_pixel_size(10);
+  content->append(*up);
+  label = Gtk::make_managed<Gtk::Label>();
+  content->append(*label);
+  chip->set_child(*content);
+  return chip;
 }
 
 void RemoveAllChildren(Gtk::Box& box) {
