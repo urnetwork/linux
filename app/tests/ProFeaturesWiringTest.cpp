@@ -122,8 +122,14 @@ UR_TEST(ProFeaturesWiring_TheConnectPageShowsTheMainPrompt) {
   UR_EXPECT_TRUE(wiring::Contains(prompt, "urnet::ProFeaturesPromptUpgrade"));
   UR_EXPECT_TRUE(wiring::Contains(prompt, "urnet::ProFeaturesPromptStopped"));
 
-  UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_client_limit_upgrade = [this] { OpenUpgrade(); };"));
-  UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_pro_features_upgrade = [this] { OpenUpgrade(); };"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      window,
+      "connectPage_->on_client_limit_upgrade = [this] {\n"
+      "    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);\n  };"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      window,
+      "connectPage_->on_pro_features_upgrade = [this] {\n"
+      "    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);\n  };"));
   UR_EXPECT_TRUE(wiring::Contains(
       window, "connectPage_->on_pro_features_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };"));
   UR_EXPECT_TRUE(
@@ -191,7 +197,8 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window,
                            "void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& message) {"),
-      "manageDevicesSheet_->on_get_pro = [this] { OpenUpgrade(); };"));
+      "manageDevicesSheet_->on_get_pro = [this] {\n"
+      "      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);\n    };"));
   // both tests are built into the suite (meson's comments are not C++'s)
   const std::string build = wiring::ReadRaw("../meson.build");
   UR_EXPECT_TRUE(wiring::Contains(build, "'tests/ProFeaturesNoticeTest.cpp',"));

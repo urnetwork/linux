@@ -72,11 +72,12 @@ UR_TEST(GuestRefusal_TheSheetStopsBeforeAnyFallback) {
 UR_TEST(GuestRefusal_TheOwnersOpenTheConversion) {
   // the window's upgrade sheet goes through the window's guest gate
   const std::string window = ReadAppFile("src/MainWindow.cpp");
-  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade()");
+  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade(");
   const size_t wired = openUpgrade.find("upgradeSheet_->on_guest_sign_in_required = [this] {");
   UR_EXPECT_TRUE(wired != std::string::npos);
-  UR_EXPECT_TRUE(openUpgrade.find("DivertGuestToConversion([this] { OpenUpgrade(); });", wired) !=
-                 std::string::npos);
+  UR_EXPECT_TRUE(
+      openUpgrade.find("DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, \"\"); });", wired) !=
+      std::string::npos);
 
   // the onboarding flow steps aside, and every owner of it opens the conversion
   const std::string onboarding = ReadAppFile("src/Onboarding.cpp");

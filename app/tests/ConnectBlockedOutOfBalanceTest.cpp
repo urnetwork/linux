@@ -346,7 +346,7 @@ UR_TEST(connectGateIsTheBalanceDecision) {
   const std::string toggleBody = Body(window, "void MainWindow::ToggleConnect(bool disconnect) {");
   UR_EXPECT_TRUE(toggleBody.find("CancelBalanceCheck();") < toggleBody.find("host_.Disconnect();"));
   // blocked: the upgrade path, never a disconnect
-  UR_EXPECT_TRUE(Has(gate, "OpenUpgrade();"));
+  UR_EXPECT_TRUE(Has(gate, "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"));
   UR_EXPECT_FALSE(Has(gate, "Disconnect"));
   // the latch is fed from every reading and balance change, and dies with the session
   UR_EXPECT_TRUE(Has(Body(window, "void MainWindow::UpdateBalanceNotice() {"),
