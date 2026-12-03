@@ -308,14 +308,18 @@ void DnsSheet::BuildUi() {
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
   set_child(*root);
 
+  // the overlay carries the scroller plus the lookups' floating "N new" chip
+  auto* overlay = Gtk::make_managed<Gtk::Overlay>();
+  root->append(*overlay);
   scroller_ = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller_->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   scroller_->set_vexpand(true);
-  root->append(*scroller_);
+  overlay->set_child(*scroller_);
 
   auto* form = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   form->set_margin(16);
   scroller_->set_child(*form);
+  form_ = form;
 
   // Connection region (ConnectionRegion.hpp): how the app reaches URnetwork,
   // the ingress dns. Its own stored value, saved at once from the picker and
@@ -504,11 +508,11 @@ void DnsSheet::BuildUi() {
   // Recent lookups (owner, 2026-12-01): what this device's DNS answered, as the
   // split rules' activity shows how traffic was routed, in the same window.
   // Read while the sheet shows (ShowLookups), never kept or sent.
-  auto* lookupsHeading = Gtk::make_managed<Gtk::Label>(T_("dns_lookups_title", "Recent lookups"));
-  lookupsHeading->add_css_class("heading");
-  lookupsHeading->set_xalign(0);
-  lookupsHeading->set_margin_top(8);
-  form->append(*lookupsHeading);
+  lookupsHeading_ = Gtk::make_managed<Gtk::Label>(T_("dns_lookups_title", "Recent lookups"));
+  lookupsHeading_->add_css_class("heading");
+  lookupsHeading_->set_xalign(0);
+  lookupsHeading_->set_margin_top(8);
+  form->append(*lookupsHeading_);
   form->append(*MakeNote(
       T_("dns_lookups_note", "Kept only on this device for a few minutes. Never sent anywhere.")));
   // the empty line as the activity's reads, and the rows in a card
@@ -522,6 +526,17 @@ void DnsSheet::BuildUi() {
   lookupsBox_ = MakeCard(12);
   lookupsBox_->set_visible(false);
   form->append(*lookupsBox_);
+
+  // the floating "N new" chip, shown only while the list is scrolled away from
+  // its top with newer lookups to show
+  lookupsChipButton_ = MakeNewChip(lookupsChipLabel_);
+  lookupsChipButton_->signal_clicked().connect([this] { ScrollToLookups(); });
+  overlay->add_overlay(*lookupsChipButton_);
+  // the title moves with the scroll, and with the layout of what is above it
+  if (auto v = scroller_->get_vadjustment()) {
+    v->signal_value_changed().connect([this] { RefreshLookupsAtTop(); });
+    v->signal_changed().connect([this] { RefreshLookupsAtTop(); });
+  }
 
   // Custom's Update, shown while its editor is
   actionBar_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
@@ -1272,6 +1287,9 @@ void DnsSheet::ShowLookups() {
   RemoveAllChildren(*lookupsBox_);
   lookupsBox_->set_visible(false);
   lookupsEmpty_->set_visible(false);
+  // that controller starts at its top, and so does the list
+  lookupsAtTop_ = true;
+  UpdateLookupsChip();
   host_.SetDnsLookupsShown(true);
 }
 
@@ -1339,6 +1357,7 @@ void DnsSheet::RefreshLookups() {
   const bool any = !lookupRows_.empty();
   lookupsBox_->set_visible(any);
   lookupsEmpty_->set_visible(!any);
+  UpdateLookupsChip();
 }
 
 Gtk::Widget* DnsSheet::BuildLookupRow(const urnet::DnsLookup& lookup) const {
@@ -1404,6 +1423,58 @@ std::string DnsSheet::LookupSource(const urnet::DnsLookupSummary& summary) const
   // a preset's name takes its adblock provider's short name; the other keys
   // take nothing
   return PresetName(summary.SourceKey, summary.SourceNameProvider);
+}
+
+std::optional<dns_lookups_scroll::Title> DnsSheet::LookupsTitle() const {
+  graphene_rect_t bounds;
+  if (!gtk_widget_compute_bounds(GTK_WIDGET(lookupsHeading_->gobj()), GTK_WIDGET(form_->gobj()),
+                                 &bounds)) {
+    return std::nullopt;
+  }
+  // counted from the start of the scrolled content, so with the form's margin;
+  // the title keeps its own margin above it
+  const double labelTop = bounds.origin.y + form_->get_margin_top();
+  return dns_lookups_scroll::Title{labelTop - lookupsHeading_->get_margin_top(),
+                                   labelTop + bounds.size.height};
+}
+
+void DnsSheet::RefreshLookupsAtTop() {
+  auto v = scroller_->get_vadjustment();
+  ReportLookupsAtTop(!v || dns_lookups_scroll::AtTop(LookupsTitle(), v->get_value()));
+}
+
+void DnsSheet::ReportLookupsAtTop(bool atTop) {
+  if (atTop == lookupsAtTop_) return;
+  lookupsAtTop_ = atTop;
+  // the controller holds the rows still away from the top and shows them all
+  // at it, then tells of the change (-> RefreshLookups)
+  host_.SetDnsLookupsAtTop(atTop);
+  UpdateLookupsChip();
+}
+
+void DnsSheet::UpdateLookupsChip() {
+  // the count is the controller's (0 at the top); the at-top check here hides
+  // the chip at once, before the rows land
+  const int pending = static_cast<int>(host_.DnsLookupsPendingCount());
+  const bool show = !lookupsAtTop_ && 0 < pending;
+  // Hiding the widget that has the keyboard focus makes the window focus its
+  // first control, and the sheet would scroll up to that.
+  if (!show && lookupsChipButton_->has_focus()) scroller_->grab_focus();
+  lookupsChipButton_->set_visible(show);
+  if (show) {
+    lookupsChipLabel_->set_text(
+        Format(TN_("new_items_count", "{} new", "{} new", pending), pending));
+  }
+}
+
+void DnsSheet::ScrollToLookups() {
+  ReportLookupsAtTop(true);
+  // a fling may still be gliding, and would scroll on: this stops it
+  scroller_->set_kinetic_scrolling(false);
+  scroller_->set_kinetic_scrolling(true);
+  auto v = scroller_->get_vadjustment();
+  const auto title = LookupsTitle();
+  if (v && title) v->set_value(title->top);
 }
 
 }  // namespace urnw

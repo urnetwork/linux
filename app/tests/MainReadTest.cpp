@@ -32,7 +32,7 @@ const std::vector<std::string>& MainReadGetters() {
       "ProviderStatusNow", "SelectedLocation", "ConnectedLocation", "GetPerformanceProfile",
       "GetBlockerEnabled", "GetRouteLocal", "CurrentKillSwitch", "CurrentKillSwitchStatus",
       "GetDnsResolverSettings", "GetDnsResolverStatus", "GetDnsBlockedCount", "DnsLookups",
-      "ThroughputPoints", "ThroughputWindowSeconds",
+      "DnsLookupsPendingCount", "ThroughputPoints", "ThroughputWindowSeconds",
       "ClientTransportDistribution", "ProviderTransportDistribution", "ProviderThroughputPoints",
       "ExtenderThroughputPoints", "HasProviderStats", "DeviceHasProviderStats",
       "GetTransportSettings", "GetProviderTransportSettings", "GetTransportStatus",

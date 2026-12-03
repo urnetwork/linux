@@ -432,6 +432,11 @@ SdkHost::SdkHost()
       std::scoped_lock lock(mutex_);
       RunWantedLocationFilterLocked();
     }
+    // the DNS sheet scrolled in that time (SetDnsLookupsAtTop)
+    if (dnsLookupsAtTopOwed_.load()) {
+      std::scoped_lock lock(mutex_);
+      ReportDnsLookupsAtTopLocked();
+    }
     if (!onCommandsSettled_) return;
     onCommandsSettled_(lastCommandReadingEpoch_ == signInEpoch_.load() ? lastCommandReading_
                                                                        : ConnectReading{});
@@ -4699,8 +4704,13 @@ void SdkHost::SetPresentationActive(bool active) {
 // marshals onto the GTK loop and re-reads DnsLookups.
 
 void SdkHost::SetDnsLookupsShown(bool shown) {
-  // the main loop's copy of the last read goes with the sheet
-  if (!shown) KeepOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", std::nullopt);
+  // the main loop's copy of the last reads goes with the sheet
+  if (!shown) {
+    KeepOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", std::nullopt);
+    KeepOnMain<int64_t>("DnsLookupsPendingCount", 0);
+  }
+  // each show starts at the top, as the controller it opens does
+  dnsLookupsAtTop_.store(true);
   // The open's first read and the close's sub take the device's state lock,
   // which a command keeps through its rpc: behind the commands, as the
   // presentation's controllers.
@@ -4726,6 +4736,8 @@ void SdkHost::SetDnsLookupsShown(bool shown) {
 void SdkHost::OpenDnsLookupsLocked() {
   if (!dnsLookupsShown_ || !device_ || !blockActionVc_ || dnsLookupVc_) return;
   dnsLookupVc_ = device_->openDnsLookupViewController();
+  // it starts at the top, and the sheet may already be scrolled away
+  ReportDnsLookupsAtTopLocked();
   dnsLookupsSub_.emplace(dnsLookupVc_->addDnsLookupsListener(
       [this] { EmitDrawerEvent(DrawerEvent::DnsLookups); }));
 }
@@ -4735,6 +4747,26 @@ void SdkHost::CloseDnsLookupsLocked() {
   dnsLookupsSub_.reset();
   if (dnsLookupVc_ && device_) device_->closeDnsLookupViewController(*dnsLookupVc_);
   dnsLookupVc_.reset();
+}
+
+void SdkHost::SetDnsLookupsAtTop(bool atTop) {
+  dnsLookupsAtTop_.store(atTop);
+  // the count starts again at 0, also for a read before the report applies
+  KeepOnMain<int64_t>("DnsLookupsPendingCount", 0);
+  // Called as the sheet scrolls, and a device command holds mutex_ through
+  // its whole rpc: the report then waits for the queue to settle, as a typed
+  // search does (FilterLocations). Marked as owed before the busy check, so a
+  // queue that settles in between still sends it.
+  dnsLookupsAtTopOwed_.store(true);
+  if (OnMainLoop() && CommandsBusy()) return;
+  std::scoped_lock lock(mutex_);
+  ReportDnsLookupsAtTopLocked();
+}
+
+void SdkHost::ReportDnsLookupsAtTopLocked() {
+  dnsLookupsAtTopOwed_.store(false);
+  // with no controller, the next one takes it as it opens
+  if (dnsLookupVc_) dnsLookupVc_->setAtTop(dnsLookupsAtTop_.load());
 }
 
 // ---- this device's provider status (support part P008) ----------------------
@@ -5564,6 +5596,12 @@ std::optional<urnet::DnsLookupList> SdkHost::DnsLookups() {
   return ReadOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", [&]() -> std::optional<urnet::DnsLookupList> {
     if (!dnsLookupVc_) return std::nullopt;
     return dnsLookupVc_->getDnsLookups();
+  });
+}
+
+int64_t SdkHost::DnsLookupsPendingCount() {
+  return ReadOnMain<int64_t>("DnsLookupsPendingCount", [&]() -> int64_t {
+    return dnsLookupVc_ ? dnsLookupVc_->pendingCount() : 0;
   });
 }
 
