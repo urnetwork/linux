@@ -204,6 +204,11 @@ class UpgradeSheet : public Gtk::Window {
   std::string paySheetSubscriptionId_;
   std::string checkoutSessionId_;
   bool cardPaymentReported_ = false;  // ReportCardPayment ran for this attempt
+  // the Stripe id this attempt's purchase events end with, from its report's
+  // answer (urnet::purchaseReportStoreId): the invoice the answer names, which
+  // the server's ledgers key the credit on, else the id it was reported by;
+  // "" until the report answers
+  std::string cardReportStoreId_;
   // Every purchase the sheet starts (a checkout or an invoice) is a new
   // attempt: a refused card payment is shown only for the latest one.
   uint64_t attempt_ = 0;

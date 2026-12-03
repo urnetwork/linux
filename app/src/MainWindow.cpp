@@ -7,6 +7,7 @@
 
 #include <adwaita.h>
 #include <glib.h>
+#include <urnetwork_sdk.h>
 
 #include <cstdio>
 
@@ -1972,20 +1973,24 @@ void MainWindow::BuildHome() {
   connectPage_->on_connected_icon_tap = [this] { LaunchProCelebration(); };
   // the out-of-balance held alert: the same guest fork as Account's upgrade,
   // and the notification's disconnect-only path
-  connectPage_->on_open_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_open_upgrade = [this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, ""); };
   connectPage_->on_balance_disconnect = [this] { DisconnectFromBalanceNotice(); };
   connectPage_->on_open_data_info = [this] { OpenDataInfo(); };
   connectPage_->on_cancel_balance_recovery = [this] { ClearBalanceRecovery(); };
   // the client limit notice: Get Pro is every upgrade entry point's path (a
   // guest adds a sign-in first), and Retry dials again at once
-  connectPage_->on_client_limit_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_client_limit_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);
+  };
   connectPage_->on_client_limit_retry = [this] { host_.RetryClientLimit("the notice's Retry"); };
   // and on a Pro plan, the device list, where a removal frees a slot
   connectPage_->on_client_limit_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   // the Pro features notice under it: Get Pro is the same upgrade path (it
   // leaves the provide mode as it is), Manage devices the same list, and its
   // close the sdk's dismissal (ProFeaturesNotice.hpp)
-  connectPage_->on_pro_features_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_pro_features_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+  };
   connectPage_->on_pro_features_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   connectPage_->on_pro_features_dismiss = [this] { DismissProFeaturesNotice(); };
   // The strip's state and provider are the page's own render, as on Windows,
@@ -2038,7 +2043,7 @@ void MainWindow::BuildHome() {
     if (balance_.IsGuest()) {
       OpenGuestConversion();
     } else {
-      OpenUpgrade();
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
     }
   };
   // a Pro network's plan label replays the Pro celebration
@@ -2394,7 +2399,7 @@ void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
 // The server refused the onboarding checkout for a guest network the balance
 // had not reported yet: the conversion, then the upgrade once it is done.
 void MainWindow::OnOnboardingGuestSignInRequired() {
-  DivertGuestToConversion([this] { OpenUpgrade(); });
+  DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
 }
 
 // android presents AuthCodeLoginSheet — a modal with its own field — instead
@@ -2620,7 +2625,7 @@ void MainWindow::HandleOnboardingLink(const std::string& url) {
         }
         onboarding_->OpenOffer();
       } else {
-        OpenUpgrade();
+        OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "");
       }
       break;
     case OnboardingLink::Feedback: {
@@ -3307,7 +3312,7 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
   g_signal_connect(dialog, "response",
                    G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
                      if (g_strcmp0(response, "upgrade") == 0) {
-                       static_cast<MainWindow*>(data)->OpenUpgrade();
+                       static_cast<MainWindow*>(data)->OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
                      }
                    }),
                    this);
@@ -3454,7 +3459,9 @@ void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& mes
     // the Pro features notice above the list: its Get Pro is every Get Pro's
     // path, and the list closing reads the network's proxies again (a removal
     // may have taken a SOCKS or WireGuard proxy with it)
-    manageDevicesSheet_->on_get_pro = [this] { OpenUpgrade(); };
+    manageDevicesSheet_->on_get_pro = [this] {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+    };
     manageDevicesSheet_->on_closed = [this] { RefreshProFeatures("the device list closed"); };
   }
   manageDevicesSheet_->Open(forSignIn, message);
@@ -3829,7 +3836,7 @@ bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {
   present();
   // this opening, and only this one, says when the free data refreshes
   nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());
-  OpenUpgrade();
+  OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
   nextUpgradeFreeRefresh_ = false;
   return true;
 }
@@ -3945,13 +3952,13 @@ void MainWindow::OpenDataInfo() {
   dataInfoSheet_->Open();
 }
 
-void MainWindow::OpenUpgrade() {
+void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
   // No purchase for a legacy guest network: whatever was bought would stay on
   // a network with no login (every upgrade entry point lands here). The gate
   // lifts once a sign-in is added (the server's `guest` turns false), and the
   // conversion then continues here to the upgrade it was opening.
   if (balance_.IsGuest()) {
-    DivertGuestToConversion([this] { OpenUpgrade(); });
+    DivertGuestToConversion([this, entryPoint, feature] { OpenUpgrade(entryPoint, feature); });
     return;
   }
   if (!upgradeSheet_) {
@@ -3959,9 +3966,11 @@ void MainWindow::OpenUpgrade() {
     // the server refused the checkout for a guest network the balance had not
     // reported yet: the conversion, then the upgrade once it is done
     upgradeSheet_->on_guest_sign_in_required = [this] {
-      DivertGuestToConversion([this] { OpenUpgrade(); });
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
+  // the paywall impression, once for this opening
+  host_.events().PaywallShown(entryPoint, feature, balance_.OfferActive());
   upgradeSheet_->Open(nextUpgradeFreeRefresh_);
 }
 
@@ -3977,7 +3986,7 @@ void MainWindow::OpenCryptoInvoice() {
   if (!upgradeSheet_) {
     upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
     upgradeSheet_->on_guest_sign_in_required = [this] {
-      DivertGuestToConversion([this] { OpenUpgrade(); });
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
   upgradeSheet_->OpenInvoice();
@@ -3993,7 +4002,7 @@ void MainWindow::OpenCryptoPayment() {
   if (!upgradeSheet_) {
     upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
     upgradeSheet_->on_guest_sign_in_required = [this] {
-      DivertGuestToConversion([this] { OpenUpgrade(); });
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
   upgradeSheet_->OpenCrypto();
