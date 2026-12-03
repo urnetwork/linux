@@ -12415,6 +12415,11 @@ msgctxt "site_unique_exit_partial"
 msgid "Created {0} of {1}."
 msgstr "已创建 {0} / {1} 个。"
 
+#. Proxies list: a strict-mode unique exit proxy's new exit, after a create or a rotate, is not confirmed yet (exit.state pending); the proxy carries no traffic until its first check through its own tunnel, which runs on its first use
+msgctxt "site_unique_exit_pending"
+msgid "Exit not confirmed yet. Traffic starts after its first check."
+msgstr "出口尚未确认。首次检查完成后开始传输流量。"
+
 #. Create proxy: why choosing a unique exit IP opens the Pro upgrade
 msgctxt "site_unique_exit_pro_note"
 msgid "Unique exit IPs are part of UR Pro."
@@ -12429,6 +12434,21 @@ msgstr "本小时内更换次数过多；稍后会再试。"
 msgctxt "site_unique_exit_reason_manual"
 msgid "Exit lost. Rotate exit to choose a new one."
 msgstr "出口已失效。点击「更换出口」选择一个新的出口。"
+
+#. Proxies list: a strict-mode unique exit proxy with the residential lock holds its traffic because its exit no longer counts as residential (state_reason exit_class); the customer rotates it to a new residential exit
+msgctxt "site_unique_exit_reason_strict_exit_class"
+msgid "Exit no longer residential. Traffic is paused. Rotate exit to choose a new one."
+msgstr "出口已不再是住宅网络。流量已暂停。点击「更换出口」选择一个新的出口。"
+
+#. Proxies list: a strict-mode unique exit proxy holds its traffic because its exit answered from another IP address than the one it was pinned to (state_reason ip_changed); traffic resumes if the original address comes back, or the customer rotates it
+msgctxt "site_unique_exit_reason_strict_ip_changed"
+msgid "Exit IP changed. Traffic is paused until the original IP is back. Rotate exit to choose a new one."
+msgstr "出口 IP 已变更。流量已暂停，直到原来的 IP 恢复。点击「更换出口」选择一个新的出口。"
+
+#. Proxies list: a strict-mode unique exit proxy holds its traffic because its exit is offline or unreachable (state_reason offline or unreachable, replace_mode strict); traffic resumes when the pinned address answers again, or the customer rotates it
+msgctxt "site_unique_exit_reason_strict_offline"
+msgid "Exit offline. Traffic is paused until it's back. Rotate exit to choose a new one."
+msgstr "出口已离线。流量已暂停，直到它恢复。点击「更换出口」选择一个新的出口。"
 
 #. Proxies list: the proxy's exit failed and a new unique exit is being assigned
 msgctxt "site_unique_exit_replacing"
