@@ -1067,11 +1067,13 @@ test('flatpak-runtime',
      find_program('../packaging/flatpak-runtime.test.sh'),
      protocol : 'exitcode')
 
-# install.sh --update: latest stable urnetwork/linux release via the GitHub
-# API, sha256 digest verified before anything runs. Fake curl/uname, no network.
+# install.sh --update checks the stable release source, digest and signature
+# before running the downloaded installer. The offline fixture uses real
+# OpenSSL and takes around 30 seconds on the emulated amd64 daemon builder.
 test('tarball-update-release-source',
      find_program('../packaging/tarball-update.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode',
+     timeout : 90)
 
 # urnetwork-exclude: the command runs in the user's urnetwork-exclude.slice,
 # created and let out by urnetworkd before the command starts, and a host
