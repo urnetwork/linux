@@ -1779,6 +1779,23 @@ std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
   }
 }
 
+bool SdkHost::LowDataWarningEndedForBalance(const urnet::SubscriptionBalanceResult& result) {
+  std::unique_lock<std::mutex> lock(mutex_, std::defer_lock);
+  if (OnMainLoop()) {
+    // never wait on a command's rpc here: the next balance decides
+    if (CommandsBusy() || !lock.try_lock()) return false;
+  } else {
+    lock.lock();
+  }
+  if (!localState_) return false;
+  try {
+    return urnet::lowDataWarningEndedForBalance(*localState_, result);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] low data warning end failed: %s\n", e.what());
+    return false;
+  }
+}
+
 void SdkHost::RefreshJwt() {
   std::scoped_lock lock(mutex_);
   if (!device_) return;  // refreshed on the next device creation anyway

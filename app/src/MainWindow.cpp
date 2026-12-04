@@ -441,6 +441,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // store only polls while the window is visible. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // and it goes as soon as new data arrives (owner, 2026-12-04)
+  balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });
 
   // The sdk's subscription state changed (after the changed handler above
   // repainted Account): the trial reminder follows its plan, from the id of
@@ -3314,10 +3316,15 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
       auto notification = Gio::Notification::create(title);
       notification->set_body(message);
       app->send_notification(kLowDataWarningNoticeId, notification);
+      lowDataNoticePosted_ = true;
     }
   }
   if (!windowVisible_) return;
+  // a later warning replaces an alert still open
+  CloseLowDataDialog();
   GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), title, message.c_str());
+  lowDataDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&lowDataDialog_));
   if (balance_.IsPro()) {
     adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("got_it", "Got it"),
                                      nullptr);
@@ -3338,6 +3345,21 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
                    }),
                    this);
   gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::OnLowDataWarningEnded() {
+  // new data arrived: the warning is over, as a notification and as an alert
+  if (lowDataNoticePosted_) {
+    lowDataNoticePosted_ = false;
+    if (auto app = NotifyingApp()) app->withdraw_notification(kLowDataWarningNoticeId);
+  }
+  CloseLowDataDialog();
+}
+
+void MainWindow::CloseLowDataDialog() {
+  if (!lowDataDialog_) return;
+  // its "close" response, as the user's Got it would: nothing else happens
+  adw_message_dialog_response(ADW_MESSAGE_DIALOG(lowDataDialog_), "close");
 }
 
 // ---- the trial reminder (TrialReminder.hpp) ----------------------------------------

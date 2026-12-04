@@ -869,6 +869,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
     'tests/SuspendClockTest.cpp',
+    'tests/LowDataWarningWiringTest.cpp',
     'tests/ReleaseNotesTest.cpp',
     'tests/ReleaseNotesWiringTest.cpp',
     'src/GlobeGeometry.cpp',
@@ -1039,6 +1040,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # tray art the same way.
               # SuspendClockTest reads the balance store's, the window's and the
               # updater's clocks the same way.
+              # LowDataWarningWiringTest reads the low-data warning's host,
+              # balance store and window call sites the same way.
               # ProFeaturesWiringTest reads the Pro features notice's window,
               # Connect page and device list call sites and meson.build the same
               # way.

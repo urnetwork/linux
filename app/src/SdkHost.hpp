@@ -754,6 +754,12 @@ class SdkHost {
   // warns nothing and the next one decides, rather than a kept answer repeating.
   std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
       const urnet::SubscriptionBalanceResult& result);
+  // Whether the warning that showed last is over for a balance just loaded: new
+  // data arrived since (urnet::lowDataWarningEndedForBalance, the one rule every
+  // app uses). Asked after LowDataWarningForBalance with the same balance; false
+  // while signed out, and on the main loop while a command holds mutex_ across
+  // its rpc: the next balance decides.
+  bool LowDataWarningEndedForBalance(const urnet::SubscriptionBalanceResult& result);
   // Refresh the jwt when the sdk's Pro decision asks for it (mac parity:
   // Device::refreshToken). It renews the device's client token, not the
   // stored jwt. No-op without a device.
