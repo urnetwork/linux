@@ -1206,6 +1206,9 @@ void MainWindow::size_allocate_vfunc(int width, int height, int baseline) {
 // A user sitting idle would keep a green "Connected" while the daemon had
 // already stopped the session and possibly armed the kill switch.
 bool MainWindow::PollDaemonHealth() {
+  // The slow-internet dwell's timeout stops while the machine sleeps, and what
+  // most of the last minute was moves with time: both are caught up here.
+  ObserveSlowNotice();
   // On a worker (SdkHost::RequestDaemonStatus): a daemon that accepts the
   // socket but no longer answers used to hold this window for the control
   // client's 30 s timeout on every tick. A read still in flight skips the
@@ -3653,7 +3656,7 @@ namespace {
 // With no default action a click activates the app, which shows the window
 // and its pill.
 struct SlowNoticeSink {
-  void Post(const slow_internet::Notice& notice) {
+  void Post(const slow_internet::Notice& notice, bool alerts) {
     auto app = NotifyingApp();
     if (!app) return;
     const slow_internet::NoticeText text =
@@ -3662,6 +3665,8 @@ struct SlowNoticeSink {
         });
     auto notification = Gio::Notification::create(text.title);
     notification->set_body(text.body);
+    // the same episode: in place, without alerting again
+    if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
     app->send_notification(kSlowNoticeId, notification);
   }
   void Withdraw() {
@@ -3698,7 +3703,11 @@ void MainWindow::ApplySlowInternet() {
 
 void MainWindow::ObserveSlowNotice() {
   slowNoticeTimer_.disconnect();
-  const int64_t nowMillis = g_get_monotonic_time() / 1000;
+  const int64_t nowMillis = BootMillis();
+  // first the sleep since the last time, which was not slow time
+  const int64_t sleptMillis = slowSleep_.Take(SuspendedMillis());
+  slowNotice_.Slept(sleptMillis, nowMillis);
+  traySlow_.Slept(sleptMillis, nowMillis);
   const slow_internet::Reading shown = SlowShown();
   SlowNoticeSink sink;
   slowNotice_.Observe(shown, slowNotifyEnabled_, nowMillis, sink);

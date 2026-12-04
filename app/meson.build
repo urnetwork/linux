@@ -868,6 +868,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
+    'tests/SuspendClockTest.cpp',
     'tests/ReleaseNotesTest.cpp',
     'tests/ReleaseNotesWiringTest.cpp',
     'src/GlobeGeometry.cpp',
@@ -1036,6 +1037,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # SlowInternetWiringTest reads the slow-internet feed's host, window,
               # tray, Connect page and Settings call sites, meson.build and the
               # tray art the same way.
+              # SuspendClockTest reads the balance store's, the window's and the
+              # updater's clocks the same way.
               # ProFeaturesWiringTest reads the Pro features notice's window,
               # Connect page and device list call sites and meson.build the same
               # way.

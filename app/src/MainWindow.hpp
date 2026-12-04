@@ -50,6 +50,7 @@
 #include "GuestConversionSheet.hpp"
 #include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "SuspendClock.hpp"
 #include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
@@ -612,6 +613,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   unsigned slowRefreshSeconds_ = 0;  // the period the timer was armed with
   slow_internet::NoticeTracker slowNotice_;
   slow_internet::TraySlowTracker traySlow_;
+  // the machine's sleep between two observations, which is not slow time
+  SleepMeter slowSleep_;
   sigc::connection slowNoticeTimer_;
   bool slowNotifyEnabled_ = true;
   // what the tray was last told

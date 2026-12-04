@@ -1,0 +1,42 @@
+// The clocks that tell the machine's sleep (SuspendClock.hpp), and who counts
+// on which: an age or a wait in real time on the clock that runs through a
+// suspend, a budget of the app's own running time on the one that stops.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include <cstdint>
+#include <string>
+
+#include "SuspendClock.hpp"
+#include "TestHarness.hpp"
+#include "WiringSource.hpp"
+
+namespace {
+
+namespace wiring = urnw::testing::wiring;
+
+}  // namespace
+
+// Each sleep is returned once, from a second up; what was slept before the
+// first step is not.
+UR_TEST(suspendClockTheSleepIsTakenOnce) {
+  urnw::SleepMeter sleep;
+  UR_EXPECT_EQ(0, sleep.Take(7'000));
+  UR_EXPECT_EQ(0, sleep.Take(7'000));
+  UR_EXPECT_EQ(0, sleep.Take(6'999));
+  UR_EXPECT_EQ(0, sleep.Take(7'900));
+  UR_EXPECT_EQ(1'500, sleep.Take(8'500));
+  UR_EXPECT_EQ(0, sleep.Take(8'500));
+  // the rest of a short one counts with the next
+  UR_EXPECT_EQ(0, sleep.Take(9'400));
+  UR_EXPECT_EQ(600'000, sleep.Take(608'500));
+}
+
+// Awake, the clock moves forward and nothing was slept.
+UR_TEST(suspendClockReadsTheMachine) {
+  const int64_t before = urnw::BootMillis();
+  urnw::SleepMeter sleep;
+  UR_EXPECT_EQ(0, sleep.Take(urnw::SuspendedMillis()));
+  UR_EXPECT_EQ(0, sleep.Take(urnw::SuspendedMillis()));
+  UR_EXPECT_TRUE(before <= urnw::BootMillis());
+  UR_EXPECT_TRUE(urnw::BootClock::now() <= urnw::BootClock::now());
+}

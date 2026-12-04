@@ -136,15 +136,27 @@ UR_TEST(SlowInternetWiring_TheWindowDrivesEverySurface) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::PushTraySlow() {"),
                          {"traySlow_.view();", "T_(view.line->key, view.line->english)",
                           "on_tray_slow(level, text);"}));
-  // the dwell is re-observed at its deadline, with nothing new to read
+  // the dwell is re-observed at its deadline, with nothing new to read, on the
+  // clock that runs through a suspend and first with the sleep since the last
+  // time, which was not slow time
   UR_EXPECT_TRUE(InOrder(
       wiring::FunctionBody(window, "void MainWindow::ObserveSlowNotice() {"),
-      {"slowNoticeTimer_.disconnect();",
+      {"slowNoticeTimer_.disconnect();", "const int64_t nowMillis = BootMillis();",
+       "const int64_t sleptMillis = slowSleep_.Take(SuspendedMillis());",
+       "slowNotice_.Slept(sleptMillis, nowMillis);", "traySlow_.Slept(sleptMillis, nowMillis);",
        "slowNotice_.Observe(shown, slowNotifyEnabled_, nowMillis, sink);",
        "traySlow_.Observe(shown, nowMillis);", "PushTraySlow();",
        "slowNotice_.NextDeadlineMillis();", "traySlow_.NextDeadlineMillis();",
        "Glib::signal_timeout().connect(",
        "ObserveSlowNotice();", "return false;"}));
+  // its timeout stops while the machine sleeps: the daemon poll catches it up
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "bool MainWindow::PollDaemonHealth() {"),
+                         {"ObserveSlowNotice();", "host_.RequestDaemonStatus("}));
+  // every post of an episode but the first is quiet
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(window, "void Post(const slow_internet::Notice& notice, bool alerts) {"),
+      {"if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);",
+       "app->send_notification(kSlowNoticeId, notification);"}));
   // one id of its own, posted and withdrawn through the app
   UR_EXPECT_TRUE(wiring::Contains(window, "kSlowNoticeId = \"slow-internet\";"));
   UR_EXPECT_TRUE(wiring::Contains(window, "app->send_notification(kSlowNoticeId, notification);"));

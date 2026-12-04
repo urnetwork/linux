@@ -3,8 +3,9 @@
 // number formats, the copy each state reads, what the Connect page's pill
 // says (apple's SlowInternetPillContentTests, with its readings), SdkHost's
 // feed gating, and the desktop notification's dwell and episodes, each driven
-// through an explicit sequence of readings and times so the expected calls
-// are exact. The tray's art is checked to be the 32 px files the tray names.
+// through an explicit sequence of readings, sleeps and times so the expected
+// calls are exact (apple's TransportDelayEpisodeTests). The tray's art is
+// checked to be the 32 px files the tray names.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include <cmath>
@@ -16,6 +17,7 @@
 #include <vector>
 
 #include "SlowInternet.hpp"
+#include "SuspendClock.hpp"
 #include "TestHarness.hpp"
 #include "TunnelGeometry.hpp"
 
@@ -39,8 +41,13 @@ void ExpectText(const char* what, const std::string& expected, const std::string
 // Records every call, in order.
 struct RecordingSink {
   std::vector<si::Notice> posts;
+  // the posts that alerted
+  int alerts = 0;
   int withdraws = 0;
-  void Post(const si::Notice& notice) { posts.push_back(notice); }
+  void Post(const si::Notice& notice, bool alerts_) {
+    posts.push_back(notice);
+    if (alerts_) ++alerts;
+  }
   void Withdraw() { ++withdraws; }
 };
 
@@ -96,6 +103,75 @@ si::PillContent Recovered() {
 }
 
 constexpr int64_t kSecond = 1000;
+
+si::Reading Fallback(double quality = 0.5) {
+  return Available(SlowDelay(quality, 640, 1234, /*fallback=*/true));
+}
+
+// A reading that holds from its second until the next one's.
+struct ReadingAt {
+  int64_t second;
+  si::Reading reading;
+};
+
+// Asleep from one second until another, when nothing runs.
+struct Sleep {
+  int64_t from;
+  int64_t until;
+};
+
+// What the notification does over `script`, stepped as the window steps it
+// (MainWindow::ObserveSlowNotice): at each reading, at the dwell's deadline,
+// whose timeout stops while the machine sleeps, every 5 s, and first with the
+// sleep since the last step. "30 alert slow" is the post a desktop shows as a
+// banner; "update" replaces it quietly.
+std::vector<std::string> Timeline(const std::vector<ReadingAt>& script,
+                                  const std::vector<Sleep>& sleeps, int64_t until) {
+  struct Lines {
+    std::vector<std::string> lines;
+    int64_t second = 0;
+    void Post(const si::Notice& notice, bool alerts) {
+      const char* kind = notice.recovered ? "recovered" : notice.fallback ? "fallback" : "slow";
+      lines.push_back(std::to_string(second) + (alerts ? " alert " : " update ") + kind);
+    }
+    void Withdraw() { lines.push_back(std::to_string(second) + " withdraw"); }
+  } sink;
+  si::NoticeTracker tracker;
+  urnw::SleepMeter meter;
+  meter.Take(0);
+  si::Reading reading = Normal();
+  size_t next = 0;
+  // when the timeout fires, in seconds awake; -1 with none
+  int64_t timeout = -1;
+  for (int64_t second = 0; second <= until; ++second) {
+    bool asleep = false;
+    int64_t slept = 0;
+    for (const Sleep& sleep : sleeps) {
+      asleep = asleep || (sleep.from <= second && second < sleep.until);
+      if (sleep.from < second) slept += std::min(second, sleep.until) - sleep.from;
+    }
+    if (asleep) continue;
+    const bool read = next < script.size() && script[next].second <= second;
+    if (read) reading = script[next++].reading;
+    const bool due = 0 <= timeout && timeout <= second - slept;
+    if (!read && !due && second % 5 != 0) continue;
+    sink.second = second;
+    tracker.Slept(meter.Take(slept * kSecond), second * kSecond);
+    tracker.Observe(reading, true, second * kSecond, sink);
+    const int64_t deadline = tracker.NextDeadlineMillis();
+    timeout = deadline < 0 ? -1 : second - slept + std::max<int64_t>(0, deadline / kSecond - second);
+  }
+  return sink.lines;
+}
+
+void ExpectLines(const std::vector<std::string>& expected, const std::vector<std::string>& actual) {
+  const auto join = [](const std::vector<std::string>& lines) {
+    std::string text;
+    for (const std::string& line : lines) text += (text.empty() ? "" : ", ") + line;
+    return text;
+  };
+  ExpectText("timeline", join(expected), join(actual));
+}
 
 }  // namespace
 
@@ -676,14 +752,16 @@ UR_TEST(slowInternetNoticeStaysThenRecovers) {
   UR_EXPECT_EQ(1, sink.withdraws);
   UR_EXPECT_FALSE(tracker.Shown());
   UR_EXPECT_EQ(-1, tracker.NextDeadlineMillis());
-  // the next episode is slow for its own 30 s, whatever came before
+  // what comes next is slow for its own 30 s, whatever came before
   tracker.Observe(Slow(), true, 94 * kSecond, sink);
   UR_EXPECT_EQ(2u, sink.posts.size());
   UR_EXPECT_EQ(124 * kSecond, tracker.NextDeadlineMillis());
   tracker.Observe(Slow(), true, 124 * kSecond, sink);
   UR_EXPECT_EQ(3u, sink.posts.size());
-  // and posts the same words again: a new episode is a new post
+  // and posts the same words again, quietly: the level was not normal for a
+  // minute, so it is the same episode
   UR_EXPECT_TRUE(sink.posts.back() == si::SlowNotice(SlowDelay(0.5)));
+  UR_EXPECT_EQ(1, sink.alerts);
 }
 
 // A level back to 0 after the minute recovers at once.
@@ -712,8 +790,8 @@ UR_TEST(slowInternetNoticeSlowAgainWhileRecovered) {
   UR_EXPECT_EQ(-1, tracker.NextDeadlineMillis());
 }
 
-// What it says changes with the level, the numbers and fallback; nothing else
-// replaces it.
+// What it says changes with the level, the numbers and what most of the last
+// minute was; nothing else replaces it, and only the first post alerts.
 UR_TEST(slowInternetNoticeReplacesOnChange) {
   si::NoticeTracker tracker;
   RecordingSink sink;
@@ -725,13 +803,18 @@ UR_TEST(slowInternetNoticeReplacesOnChange) {
   UR_EXPECT_EQ(2500, sink.posts.back().upDelayMillis);
   tracker.Observe(Available(SlowDelay(1.0, 2500, 9000)), true, 32 * kSecond, sink);
   UR_EXPECT_EQ(2u, sink.posts.size());
-  tracker.Observe(Available(SlowDelay(1.0, 2500, 9000, /*fallback=*/true)), true,
-                  33 * kSecond, sink);
+  // one reading of the fallback connection does not change the words
+  const si::Reading fallback = Available(SlowDelay(1.0, 2500, 9000, /*fallback=*/true));
+  tracker.Observe(fallback, true, 33 * kSecond, sink);
+  UR_EXPECT_EQ(2u, sink.posts.size());
+  // most of the last minute does: 27 s slow, 33 s fallback
+  tracker.Observe(fallback, true, 66 * kSecond, sink);
   UR_EXPECT_EQ(3u, sink.posts.size());
   UR_EXPECT_TRUE(sink.posts.back().fallback);
   // held through its minute with the level at 0: no zeros posted over it
-  tracker.Observe(Normal(), true, 40 * kSecond, sink);
+  tracker.Observe(Normal(), true, 70 * kSecond, sink);
   UR_EXPECT_EQ(3u, sink.posts.size());
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_EQ(0, sink.withdraws);
 }
 
@@ -772,6 +855,144 @@ UR_TEST(slowInternetNoticeWithdrawsWhenUnavailableOrOff) {
     UR_EXPECT_EQ(1u, sink.posts.size());
     UR_EXPECT_EQ(231 * kSecond, tracker.NextDeadlineMillis());
   }
+}
+
+// ---- one alert per episode ----------------------------------------------------------
+
+// Ten minutes that change between slow and the fallback every 7 s: one banner.
+// Each change of the words was a banner before.
+UR_TEST(slowInternetEpisodeThatChangesItsWordsAlertsOnce) {
+  std::vector<ReadingAt> script;
+  for (int64_t second = 0; second < 600; second += 7) {
+    script.push_back(ReadingAt{second, script.size() % 2 == 0 ? Slow() : Fallback()});
+  }
+  script.push_back(ReadingAt{600, Normal()});
+  int alerts = 0;
+  for (const std::string& line : Timeline(script, {}, 1200)) {
+    if (line.find(" alert ") != std::string::npos) ++alerts;
+  }
+  UR_EXPECT_EQ(1, alerts);
+}
+
+// New numbers every 10 s, as the window reads them while it is up: the
+// notification follows them, and each was a banner before.
+UR_TEST(slowInternetEpisodeThatRefreshesItsNumbersAlertsOnce) {
+  si::NoticeTracker tracker;
+  RecordingSink sink;
+  for (int64_t second = 0; second <= 600; second += 10) {
+    tracker.Observe(Available(SlowDelay(0.5, 600 + second)), true, second * kSecond, sink);
+  }
+  UR_EXPECT_EQ(58u, sink.posts.size());
+  UR_EXPECT_EQ(1200, sink.posts.back().upDelayMillis);
+  UR_EXPECT_EQ(1, sink.alerts);
+}
+
+// A connection that comes and goes is one episode, however long it does.
+UR_TEST(slowInternetEpisodeThatComesAndGoesAlertsOnce) {
+  ExpectLines({"30 alert slow", "100 update recovered", "103 withdraw", "160 update slow",
+               "220 update recovered", "223 withdraw"},
+              Timeline({{0, Slow()}, {100, Normal()}, {130, Slow()}, {200, Normal()}}, {}, 600));
+}
+
+// A minute of normal time with nothing shown ends it; a second less does not.
+UR_TEST(slowInternetEpisodeEndsAfterAQuietMinute) {
+  ExpectLines({"30 alert slow", "100 update recovered", "103 withdraw", "190 alert slow",
+               "260 update recovered", "263 withdraw"},
+              Timeline({{0, Slow()}, {100, Normal()}, {160, Slow()}, {260, Normal()}}, {}, 600));
+  ExpectLines({"30 alert slow", "100 update recovered", "103 withdraw", "189 update slow",
+               "260 update recovered", "263 withdraw"},
+              Timeline({{0, Slow()}, {100, Normal()}, {159, Slow()}, {260, Normal()}}, {}, 600));
+}
+
+// The session going away is no recovery, and the next one is a new episode.
+UR_TEST(slowInternetEpisodeEndsWithTheSession) {
+  ExpectLines({"30 alert slow", "40 withdraw", "80 alert slow"},
+              Timeline({{0, Slow()}, {40, Unavailable()}, {50, Slow()}}, {}, 90));
+}
+
+// ---- the words ------------------------------------------------------------------------
+
+// Slow or fallback by what most of the slow time in the last minute was, not
+// by the reading the post falls on.
+UR_TEST(slowInternetNoticeSaysWhatMostOfTheMinuteWas) {
+  ExpectLines({"30 alert fallback"},
+              Timeline({{0, Fallback()}, {28, Slow()}}, {}, 34));
+  ExpectLines({"30 alert slow"},
+              Timeline({{0, Slow()}, {28, Fallback()}}, {}, 34));
+  // equal times: the last reading
+  ExpectLines({"30 alert slow"}, Timeline({{0, Fallback()}, {15, Slow()}}, {}, 30));
+  // normal time does not count: 20 s fallback, then 12 s slow
+  ExpectLines({"40 alert fallback"},
+              Timeline({{0, Fallback()}, {20, Normal()}, {30, Slow()}}, {}, 41));
+  // with no new reading the minute moves on: from 60 s most of it is slow
+  ExpectLines({"30 alert fallback", "65 update slow"},
+              Timeline({{0, Fallback()}, {31, Slow()}}, {}, 66));
+}
+
+// The tray says the same.
+UR_TEST(slowInternetTraySaysWhatMostOfTheMinuteWas) {
+  si::TraySlowTracker tray;
+  tray.Observe(Fallback(), 0);
+  tray.Observe(Slow(), 28 * kSecond);
+  tray.Observe(Slow(), 30 * kSecond);
+  UR_EXPECT_TRUE(tray.view().line.has_value() &&
+                 std::string(tray.view().line->key) == si::TrayLineCopy(true).key);
+}
+
+// ---- sleep ------------------------------------------------------------------------------
+
+// Slow for 5 s, ten minutes asleep, then one slow reading: nothing. Asleep,
+// nothing is measured.
+UR_TEST(slowInternetSleepIsNotSlowTime) {
+  ExpectLines({}, Timeline({{0, Slow()}, {606, Normal()}, {611, Slow()}, {613, Normal()}},
+                           {{5, 605}}, 900));
+  // still slow as it wakes, the 30 s count from there
+  ExpectLines({"635 alert slow"}, Timeline({{0, Slow()}}, {{5, 605}}, 640));
+  // a short sleep inside the dwell: the slow time on both sides adds up
+  ExpectLines({"45 alert slow"}, Timeline({{0, Slow()}}, {{20, 35}}, 50));
+  // and it says neither slow nor fallback
+  ExpectLines({"60 alert slow"}, Timeline({{0, Slow()}, {20, Fallback()}}, {{22, 52}}, 60));
+}
+
+// Slow time from before a sleep is not in the minute after it. The clock that
+// stops while asleep left it there: 29 s slow, a night's sleep and one slow
+// second posted.
+UR_TEST(slowInternetSlowTimeFromBeforeASleepIsOld) {
+  ExpectLines({}, Timeline({{0, Slow()}, {29, Normal()}, {8 * 3600, Slow()}, {8 * 3600 + 20, Normal()}},
+                           {{30, 8 * 3600 - 2}}, 8 * 3600 + 120));
+}
+
+// Asleep while it shows: its minute passes, and it says "back to normal" as
+// soon as the level is, not a minute after the wake.
+UR_TEST(slowInternetSleepWhileItShowsPassesItsMinute) {
+  ExpectLines({"30 alert slow", "640 update recovered", "643 withdraw"},
+              Timeline({{0, Slow()}, {35, Normal()}}, {{38, 638}}, 900));
+  // slow again in the night's quiet: a new episode
+  ExpectLines({"30 alert slow", "640 update recovered", "643 withdraw", "780 alert slow"},
+              Timeline({{0, Slow()}, {35, Normal()}, {750, Slow()}}, {{38, 638}}, 790));
+}
+
+// A quiet minute asleep is one too, and 59 s is not.
+UR_TEST(slowInternetSleepCountsAsQuietTime) {
+  const auto script = [](int64_t woke) {
+    return std::vector<ReadingAt>{{0, Slow()}, {100, Normal()}, {110, Slow()}, {115 + woke, Slow()}};
+  };
+  ExpectLines({"30 alert slow", "100 update recovered", "103 withdraw", "205 alert slow"},
+              Timeline(script(60), {{115, 175}}, 210));
+  ExpectLines({"30 alert slow", "100 update recovered", "103 withdraw", "204 update slow"},
+              Timeline(script(59), {{115, 174}}, 210));
+}
+
+UR_TEST(slowInternetTrayTakesSleepAsNormalTime) {
+  si::TraySlowTracker tray;
+  tray.Observe(Slow(), 0);
+  tray.Slept(600 * kSecond, 605 * kSecond);
+  tray.Observe(Slow(), 605 * kSecond);
+  UR_EXPECT_EQ(0, tray.view().level);
+  // 5 s from before the sleep are out of the minute
+  UR_EXPECT_EQ(635 * kSecond, tray.NextDeadlineMillis());
+  tray.Observe(Slow(), 635 * kSecond);
+  UR_EXPECT_EQ(si::Level(Slow()), tray.view().level);
 }
 
 // ---- the tray's art ------------------------------------------------------------------

@@ -10,7 +10,10 @@
 // follows the level as it comes, and says "Internet back to normal" for 3 s
 // when it returns to 0. The tray and the notification appear only once the
 // level has been above 0 for 30 s of the last 60 s, then stay for 60 s at
-// least, and say "Internet back to normal" for 3 s before they go.
+// least, and say "Internet back to normal" for 3 s before they go. They say
+// slow or fallback by what most of the slow time in those 60 s was, not by the
+// last reading. Nothing is measured while the machine sleeps, so that time
+// counts as normal (connect/DELAY.md D4).
 //
 // Pure and dependency-free (tests/SlowInternetTest.cpp). The GUI translates
 // the Copy pairs with T_ where it shows them. Not thread safe: SdkHost holds
@@ -333,11 +336,15 @@ class Feed {
 
 // ---- the notification ----------------------------------------------------------------
 // The dwell (the contract's numbers, the same on every platform's
-// notification surface). Times are on one monotonic clock, in milliseconds.
+// notification surface). Times are on one monotonic clock that runs through a
+// suspend, in milliseconds (SuspendClock.hpp BootMillis).
 inline constexpr int64_t kDwellWindowMillis = 60 * 1000;
 inline constexpr int64_t kDwellSlowMillis = 30 * 1000;  // slow for this much of the window
 inline constexpr int64_t kMinShownMillis = 60 * 1000;   // once shown, at least this long
 inline constexpr int64_t kRecoveredMillis = 3 * 1000;   // "back to normal", then withdrawn
+// An episode is over once nothing shows and the level has been normal this
+// long: a whole window without a slow reading.
+inline constexpr int64_t kQuietMillis = kDwellWindowMillis;
 // The SDK tells a level change only, while the numbers move within a level:
 // while slow they are read again this often, as the other apps do, and
 // while the window is up, where the pill shows them, as often as the Apple
@@ -345,30 +352,56 @@ inline constexpr int64_t kRecoveredMillis = 3 * 1000;   // "back to normal", the
 inline constexpr unsigned kRefreshSeconds = 30;
 inline constexpr unsigned kPillRefreshSeconds = 10;
 
-// Whether the level was above 0, over the last kDwellWindowMillis.
+// Whether the level was above 0, and whether on the fallback connection, over
+// the last kDwellWindowMillis.
 class SlowHistory {
  public:
-  // The level as of `nowMillis`. Times never go backwards.
-  void Note(bool slow, int64_t nowMillis) {
-    if (changes_.empty() || changes_.back().slow != slow) changes_.push_back(Change{nowMillis, slow});
+  // The level as of `nowMillis`, and whether the reading is the fallback
+  // connection's. Times never go backwards.
+  void Note(bool slow, int64_t nowMillis, bool fallback = false) {
+    fallback = slow && fallback;
+    if (changes_.empty() || changes_.back().slow != slow || changes_.back().fallback != fallback) {
+      changes_.push_back(Change{nowMillis, slow, fallback});
+    }
     // a change is needed while the one after it is still inside the window
     while (changes_.size() >= 2 && changes_[1].atMillis <= nowMillis - kDwellWindowMillis) {
       changes_.pop_front();
     }
   }
+  // The machine slept for the last `sleptMillis` before `nowMillis`: normal
+  // while it slept, and from now on as it was before, until the next Note.
+  void Slept(int64_t sleptMillis, int64_t nowMillis) {
+    if (sleptMillis <= 0 || changes_.empty() || !changes_.back().slow) return;
+    const Change held = changes_.back();
+    Note(false, std::max(held.atMillis, nowMillis - sleptMillis));
+    Note(true, nowMillis, held.fallback);
+  }
   void Clear() { changes_.clear(); }
 
   // How long it was slow in the window ending at `nowMillis`.
   int64_t SlowMillis(int64_t nowMillis) const {
+    return SlowMillis(nowMillis, false) + SlowMillis(nowMillis, true);
+  }
+  // The part of it that was on the fallback connection, or that was not.
+  int64_t SlowMillis(int64_t nowMillis, bool fallback) const {
     const int64_t start = nowMillis - kDwellWindowMillis;
     int64_t total = 0;
     for (size_t i = 0; i < changes_.size(); ++i) {
-      if (!changes_[i].slow) continue;
+      if (!changes_[i].slow || changes_[i].fallback != fallback) continue;
       const int64_t from = std::max(changes_[i].atMillis, start);
       const int64_t to = i + 1 < changes_.size() ? changes_[i + 1].atMillis : nowMillis;
       if (from < to) total += to - from;
     }
     return total;
+  }
+
+  // Whether to say fallback rather than slow at `nowMillis`: most of the slow
+  // time in the window was on the fallback connection. With equal times
+  // `last`, the last reading, decides.
+  bool SaysFallback(int64_t nowMillis, bool last) const {
+    const int64_t fallback = SlowMillis(nowMillis, true);
+    const int64_t other = SlowMillis(nowMillis, false);
+    return fallback == other ? last : other < fallback;
   }
 
   // When SlowMillis first reaches `required` if it stays slow from
@@ -400,6 +433,7 @@ class SlowHistory {
   struct Change {
     int64_t atMillis;
     bool slow;
+    bool fallback;
   };
   std::deque<Change> changes_;
 };
@@ -462,12 +496,19 @@ inline NoticeText ComposeNotice(const Notice& notice,
 }
 
 // Posts, replaces and withdraws the notification through a sink with
-// Post(const Notice&) and Withdraw(), modeled on balance_notice::Tracker: one
-// notification per episode, its content replaced when it changes. An episode
-// starts with the post and ends with the withdrawal, which forgets the
-// history: the next one has to be slow for its own 30 s. Unavailable (the
-// remote or the session went) or switched off withdraws at once, with no
-// recovered state: nothing says the connection recovered.
+// Post(const Notice&, bool alerts) and Withdraw(), modeled on
+// balance_notice::Tracker: one alert per episode. Only an episode's first post
+// alerts. Every later post of it, for new numbers, a change of the words,
+// "Internet back to normal" or the notification coming back after its
+// withdrawal, replaces it quietly, since a desktop shows each post of a
+// notification again.
+//
+// An episode starts with the first post. It is over once nothing shows and the
+// level has been normal for kQuietMillis, so a connection that comes and goes
+// is one episode. A withdrawal forgets the history: whatever comes next has to
+// be slow for its own 30 s. Unavailable (the remote or the session went) or
+// switched off withdraws at once, with no recovered state, since nothing says
+// the connection recovered, and ends the episode.
 //
 // The dwell moves with time as well as with readings: once Observe returns,
 // NextDeadlineMillis says when to observe again with the same reading.
@@ -475,28 +516,43 @@ class NoticeTracker {
  public:
   enum class Phase { Hidden, Slow, Recovered };
 
+  // The machine slept for the last `sleptMillis` before `nowMillis` (0 for
+  // none): said before the Observe at that time.
+  void Slept(int64_t sleptMillis, int64_t nowMillis) {
+    history_.Slept(sleptMillis, nowMillis);
+    // slow as it fell asleep, a quiet time asleep is one all the same
+    if (phase_ == Phase::Hidden && slow_ && kQuietMillis <= sleptMillis) episodeOpen_ = false;
+  }
+
   template <class Sink>
   void Observe(const Reading& reading, bool enabled, int64_t nowMillis, Sink& sink) {
+    // first, with the level as it has been until now
+    if (phase_ == Phase::Hidden && !slow_ && kQuietMillis <= nowMillis - normalSinceMillis_) {
+      episodeOpen_ = false;
+    }
     nowMillis_ = nowMillis;
     if (!reading.available || !enabled) {
       if (phase_ != Phase::Hidden) Withdraw(sink);
       history_.Clear();
       slow_ = false;
+      episodeOpen_ = false;
       return;
     }
-    slow_ = Level(reading) > 0;
-    history_.Note(slow_, nowMillis);
+    const bool slow = Level(reading) > 0;
+    if (slow_ && !slow) normalSinceMillis_ = nowMillis;
+    slow_ = slow;
+    history_.Note(slow_, nowMillis, reading.delay.fallback);
     switch (phase_) {
       case Phase::Hidden:
         if (slow_ && kDwellSlowMillis <= history_.SlowMillis(nowMillis)) {
           phase_ = Phase::Slow;
           shownAtMillis_ = nowMillis;
-          Post(SlowNotice(reading.delay), sink);
+          PostSlow(reading, sink);
         }
         break;
       case Phase::Slow:
         if (slow_) {
-          Post(SlowNotice(reading.delay), sink);
+          PostSlow(reading, sink);
         } else if (kMinShownMillis <= nowMillis - shownAtMillis_) {
           // it stayed its minute: back to normal, for a moment
           phase_ = Phase::Recovered;
@@ -509,7 +565,7 @@ class NoticeTracker {
         if (slow_) {
           // slow again before it went: the same episode
           phase_ = Phase::Slow;
-          Post(SlowNotice(reading.delay), sink);
+          PostSlow(reading, sink);
         } else if (kRecoveredMillis <= nowMillis - recoveredAtMillis_) {
           Withdraw(sink);
           history_.Clear();
@@ -533,17 +589,29 @@ class NoticeTracker {
 
   Phase phase() const { return phase_; }
   bool Shown() const { return phase_ != Phase::Hidden; }
+  // What it says, or said last.
+  const Notice& notice() const { return notice_; }
+  // An episode is open.
+  bool EpisodeOpen() const { return episodeOpen_; }
 
  private:
+  // the slow state for `reading`, slow or fallback by the whole window
+  template <class Sink>
+  void PostSlow(const Reading& reading, Sink& sink) {
+    Notice notice = SlowNotice(reading.delay);
+    notice.fallback = history_.SaysFallback(nowMillis_, reading.delay.fallback);
+    Post(notice, sink);
+  }
   // replaces the notification only when what it says changed
   template <class Sink>
   void Post(const Notice& notice, Sink& sink) {
     if (posted_ && notice == notice_) return;
+    const bool alerts = !episodeOpen_;
+    episodeOpen_ = true;
     posted_ = true;
     notice_ = notice;
-    sink.Post(notice);
+    sink.Post(notice, alerts);
   }
-  // ends the episode
   template <class Sink>
   void Withdraw(Sink& sink) {
     phase_ = Phase::Hidden;
@@ -554,6 +622,9 @@ class NoticeTracker {
   Phase phase_ = Phase::Hidden;
   SlowHistory history_;
   bool slow_ = false;
+  // when the level last returned to normal
+  int64_t normalSinceMillis_ = 0;
+  bool episodeOpen_ = false;
   int64_t nowMillis_ = 0;
   int64_t shownAtMillis_ = 0;
   int64_t recoveredAtMillis_ = 0;
@@ -576,6 +647,9 @@ class TraySlowTracker {
     std::optional<Copy> line;
   };
 
+  // The machine slept, as NoticeTracker::Slept is told.
+  void Slept(int64_t sleptMillis, int64_t nowMillis) { tracker_.Slept(sleptMillis, nowMillis); }
+
   void Observe(const Reading& reading, int64_t nowMillis) {
     NoSink sink;
     tracker_.Observe(reading, /*enabled=*/true, nowMillis, sink);
@@ -587,7 +661,7 @@ class TraySlowTracker {
         // back to 0 inside the minimum stay: it holds what it showed
         if (0 < Level(reading)) {
           view_.level = Level(reading);
-          view_.line = TrayLineCopy(reading.delay.fallback);
+          view_.line = TrayLineCopy(tracker_.notice().fallback);
         }
         break;
       case NoticeTracker::Phase::Recovered:
@@ -603,7 +677,7 @@ class TraySlowTracker {
 
  private:
   struct NoSink {
-    void Post(const Notice&) {}
+    void Post(const Notice&, bool) {}
     void Withdraw() {}
   };
   NoticeTracker tracker_;
