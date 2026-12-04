@@ -28,6 +28,8 @@
 #include "UpdateSchedule.hpp"
 #include "UpdateSignature.hpp"
 
+#include <urnetwork_sdk.hpp>
+
 // The build stamp: meson passes -DUR_APP_VERSION into the GUI (see
 // meson.build); the fallback keeps this TU self-contained, the same idiom
 // SdkHost.cpp uses. "0.0.0" parses to code 0 -- a dev build, never offered an
@@ -40,6 +42,29 @@ extern char** environ;
 
 namespace urnw {
 namespace {
+
+// The sdk's release-signature check (connect/releasesig), for
+// update::CheckReleaseSignatures. A file the release does not have goes to
+// the sdk as no bytes at all. The sdk's error is the reason to refuse.
+update::SdkSignatureAnswer SdkCheckReleaseSignatures(const std::string& version, const std::string& fileName,
+                                                     const std::optional<std::string>& sums,
+                                                     const std::optional<std::string>& sig,
+                                                     const std::optional<std::string>& sigs) {
+  const auto bytes = [](const std::optional<std::string>& file) {
+    return file && !file->empty() ? reinterpret_cast<const uint8_t*>(file->data()) : nullptr;
+  };
+  const auto size = [](const std::optional<std::string>& file) {
+    return file ? static_cast<int32_t>(file->size()) : 0;
+  };
+  try {
+    const auto checked = urnet::checkReleaseSignatures(version, fileName, bytes(sums), size(sums), bytes(sig),
+                                                       size(sig), bytes(sigs), size(sigs));
+    if (!checked) return {true, "the sdk gave no answer", {}, {}};
+    return {false, {}, checked->Sha256, checked->Log};
+  } catch (const std::exception& e) {
+    return {true, e.what(), {}, {}};
+  }
+}
 
 // steady, and runs through a suspend: how long GitHub asked to wait is real time
 using Clock = BootClock;
@@ -607,8 +632,9 @@ void UpdateChecker::RunCheck() {
     if (kOwnCode == 0) {
       snapshot_.lastCheck = sel.newestCode ? CheckOutcome::DevBuild : CheckOutcome::NoUpdate;
     } else if (sel.updateAvailable) {
-      offer_ = Offer{sel.code,      sel.version,     sel.assetName, sel.assetUrl,
-                     sel.digestHex, sel.sigAttached, sel.sumsUrl, sel.sigUrl};
+      offer_ = Offer{sel.code,         sel.version,     sel.assetName,    sel.assetUrl,
+                     sel.digestHex,    sel.sumsAttached, sel.sigAttached, sel.sigsAttached,
+                     sel.sumsUrl,      sel.sigUrl,       sel.sigsUrl};
       snapshot_.lastCheck = CheckOutcome::UpdateFound;
       // A different (newer) release replaces whatever the notice said about
       // an older one; the SAME release keeps its standing Ready/Downloaded/
@@ -726,10 +752,11 @@ void UpdateChecker::RunApply() {
   }
   g_message("update: verified %s (%s)", offer.assetName.c_str(), actual.c_str());
 
-  // ---- (b2) the signed SHA256SUMS (UpdateSignature.hpp) -------------------------
-  // Staged: an attached SHA256SUMS.sig must verify and vouch for this file;
-  // an unsigned release proceeds on the digest alone, with a warning, until
-  // update::kRequireUpdateSignature is true.
+  // ---- (b2) the signed SHA256SUMS, checked by the sdk (UpdateSignature.hpp) ------
+  // CheckReleaseSignatures in the sdk (connect/releasesig): Ed25519 and
+  // ML-DSA-87, with the keys and the policy built into the sdk. A file the
+  // release lists but that cannot be fetched is refused: an attached
+  // signature is never skipped.
   {
     const auto fetchSmall = [this](const std::string& url,
                                    std::uint64_t cap) -> std::optional<std::string> {
@@ -749,15 +776,33 @@ void UpdateChecker::RunApply() {
       }
       return bytes;
     };
-    std::optional<std::string> sig;
     std::optional<std::string> sums;
-    if (offer.sigAttached) {
-      sig = fetchSmall(offer.sigUrl, update::kMaxSigBytes);
-      sums = fetchSmall(offer.sumsUrl, update::kMaxSumsBytes);
+    std::optional<std::string> sig;
+    std::optional<std::string> sigs;
+    std::string unfetched;
+    const struct {
+      bool listed;
+      const std::string& url;
+      std::uint64_t cap;
+      const char* name;
+      std::optional<std::string>& out;
+    } files[] = {
+        {offer.sumsAttached, offer.sumsUrl, update::kMaxSumsBytes, update::kSumsAssetName, sums},
+        {offer.sigAttached, offer.sigUrl, update::kMaxSigBytes, update::kSumsSigAssetName, sig},
+        {offer.sigsAttached, offer.sigsUrl, update::kMaxSigsBytes, update::kSumsSigsAssetName, sigs},
+    };
+    for (const auto& file : files) {
+      if (!file.listed) continue;
+      file.out = fetchSmall(file.url, file.cap);
+      if (!file.out && unfetched.empty()) unfetched = file.name;
     }
-    const update::SignatureCheck signature = update::CheckReleaseSignature(
-        offer.sigAttached, sums, sig, offer.assetName, actual, update::kUpdateSigningPublicKey,
-        update::kRequireUpdateSignature);
+    const update::SignatureCheck signature =
+        unfetched.empty()
+            ? update::CheckReleaseSignatures(SdkCheckReleaseSignatures, offer.version, offer.assetName,
+                                             sums, sig, sigs, actual)
+            : update::SignatureCheck{update::SignatureVerdict::Refused,
+                                     "the release lists " + unfetched + " but it could not be fetched", {}};
+    if (!signature.log.empty()) g_message("update: %s", signature.log.c_str());
     if (signature.verdict == update::SignatureVerdict::Refused) {
       g_warning("update: signature check refused %s: %s", offer.assetName.c_str(),
                 signature.reason.c_str());
@@ -768,7 +813,7 @@ void UpdateChecker::RunApply() {
     if (signature.verdict == update::SignatureVerdict::Unsigned) {
       g_warning("update: %s -- proceeding on the asset digest alone", signature.reason.c_str());
     } else {
-      g_message("update: SHA256SUMS.sig verified for %s", offer.assetName.c_str());
+      g_message("update: the signed SHA256SUMS vouches for %s", offer.assetName.c_str());
     }
   }
 

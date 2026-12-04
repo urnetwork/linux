@@ -154,9 +154,12 @@ class UpdateChecker {
     std::string assetName;
     std::string assetUrl;
     std::string digestHex;
+    bool sumsAttached = false;
     bool sigAttached = false;
+    bool sigsAttached = false;
     std::string sumsUrl;
     std::string sigUrl;
+    std::string sigsUrl;
   };
 
   void WorkerLoop();

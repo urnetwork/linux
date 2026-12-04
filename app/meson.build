@@ -624,14 +624,10 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # authorization) carry no GTK, libadwaita or SDK dependency on purpose, so this
 # binary builds and runs anywhere a C++17 compiler does -- including a
 # developer machine that cannot build the app itself.  meson test -C build
-# The signed-SHA256SUMS test needs libcrypto; a GTK-less image without it
-# still builds the rest.
-signature_test_sources = []
+# The signed-SHA256SUMS decision is pure (the sdk's check is passed in), so
+# its test needs no library.
+signature_test_sources = ['tests/UpdateSignatureTest.cpp']
 signature_test_deps = []
-if libcrypto.found()
-  signature_test_sources = ['tests/UpdateSignatureTest.cpp']
-  signature_test_deps = [libcrypto]
-endif
 # The QR reader's test needs zxing-cpp (src/QrDecode.hpp), likewise.
 qr_decode_test_sources = []
 qr_decode_test_deps = []
