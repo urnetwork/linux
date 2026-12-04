@@ -592,9 +592,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // startup so its cleanup of an override left by a previous run always
   // happens. The GUI keeps the state machine; the privileged write goes to
   // urnetworkd over the shared control channel (DaemonGeoClueWriter) — this
-  // process never needs root.
+  // process never needs root. Those calls run on the override's own worker and
+  // land here, so the launch never waits on the daemon.
   locationOverride_ = std::make_unique<GeoClueLocationOverride>(
-      std::make_unique<DaemonGeoClueWriter>(host_.Control()));
+      std::make_unique<DaemonGeoClueWriter>(host_.Control()),
+      [](std::function<void()> apply) { PostToMain(std::move(apply)); });
 
   // The location picks (Network page, location chooser) connect through the
   // host directly; the host asks the same gate.

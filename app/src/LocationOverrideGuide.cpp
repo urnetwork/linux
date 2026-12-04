@@ -120,7 +120,13 @@ LocationOverrideGuide::StepRow LocationOverrideGuide::AppendStep(Gtk::Box& box,
 
 void LocationOverrideGuide::Refresh() {
   if (controller_ == nullptr) return;
+  // the writer's answer lands later, and the sheet repaints the guide with it
   controller_->RefreshSignals();
+  Repaint();
+}
+
+void LocationOverrideGuide::Repaint() {
+  if (controller_ == nullptr) return;
   const LocationOverrideState state = controller_->State();
 
   // Each step is marked from its OWN raw signal, never from `status` -- the

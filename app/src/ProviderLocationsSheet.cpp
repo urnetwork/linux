@@ -211,7 +211,11 @@ ProviderLocationsSheet::ProviderLocationsSheet(Gtk::Window& parent, SdkHost& hos
   root->append(*scroller_);
 
   if (locationOverride_ != nullptr) {
-    locationOverride_->on_state_changed = [this] { RefreshOverrideSection(); };
+    locationOverride_->on_state_changed = [this] {
+      RefreshOverrideSection();
+      // a probe's result can land after the guide opened
+      if (guide_) guide_->Repaint();
+    };
   }
 }
 
