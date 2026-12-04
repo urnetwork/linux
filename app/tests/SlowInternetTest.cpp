@@ -590,6 +590,25 @@ UR_TEST(slowInternetFeedGatesOnTheRemote) {
   UR_EXPECT_TRUE(feed.Current().delay == si::Delay{});
 }
 
+// No network at all (airplane mode, a cable out with no Wi-Fi): with no
+// network there is no connection to call slow (owner, 2026-12-04). The
+// reading is unavailable, so nothing shows and nothing says "back to normal".
+UR_TEST(slowInternetFeedShowsNothingWithNoNetwork) {
+  si::Feed feed;
+  const uint64_t generation = feed.Bind();
+  UR_EXPECT_TRUE(feed.NoteRemote(generation, true));
+  UR_EXPECT_TRUE(feed.NoteDelay(generation, SlowDelay(0.5)));
+  UR_EXPECT_TRUE(feed.Current().available);
+  si::Delay noNetwork = SlowDelay(0.5);
+  noNetwork.noNetwork = true;
+  UR_EXPECT_TRUE(feed.NoteDelay(generation, noNetwork));
+  UR_EXPECT_FALSE(feed.Current().available);
+  UR_EXPECT_EQ(0, si::Level(feed.Current()));
+  // the network is back and still slow
+  UR_EXPECT_TRUE(feed.NoteDelay(generation, SlowDelay(0.5)));
+  UR_EXPECT_TRUE(feed.Current().available);
+}
+
 UR_TEST(slowInternetFeedDropsATornDownDevice) {
   si::Feed feed;
   const uint64_t first = feed.Bind();

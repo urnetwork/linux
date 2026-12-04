@@ -3430,6 +3430,20 @@ void TunnelHost::Reap() {
     // a dial.
     const LinuxNetworkChange networkChange =
         networkQualityTracker_.Observe(ReadNetworkPath(tunnelInterface), WatchdogMillis());
+    // Whether there is any network at all, first and on each change, before
+    // the change it may come with. The sdk hides the slow internet notice while
+    // there is none, and the app's connect screen retries a failed connect when
+    // it comes back. The call takes no device lock, so it is made here even
+    // while the failsafe's sampler tells the device about the path.
+    if (const std::optional<bool> offline = networkQualityTracker_.TakeOffline()) {
+      DaemonLogf("[tunnel] telling the sdk the machine %s a network\n",
+                 *offline ? "has no" : "has");
+      try {
+        liveDevice->setOffline(*offline);
+      } catch (const std::exception& e) {
+        DaemonLogf("[tunnel] network availability notification failed: %s\n", e.what());
+      }
+    }
     if (networkChange == LinuxNetworkChange::Path) {
       DaemonLogf("[tunnel] physical network path changed (%s); refreshing transports\n",
                  DescribeLinuxNetworkPath(networkQualityTracker_.kicked()).c_str());

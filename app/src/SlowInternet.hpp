@@ -43,12 +43,16 @@ struct Delay {
   // the worst reading came from a DNS-carried fallback transport: the copy
   // says URnetwork is using a slower fallback connection
   bool fallback = false;
+  // the machine has no network at all (the daemon tells the sdk): nothing
+  // shows then (Feed::Current)
+  bool noNetwork = false;
 
   bool operator==(const Delay& o) const {
     return upQuality == o.upQuality && downQuality == o.downQuality &&
            upBitsPerSecond == o.upBitsPerSecond && downBitsPerSecond == o.downBitsPerSecond &&
            upQueueDelayMillis == o.upQueueDelayMillis &&
-           downQueueDelayMillis == o.downQueueDelayMillis && fallback == o.fallback;
+           downQueueDelayMillis == o.downQueueDelayMillis && fallback == o.fallback &&
+           noNetwork == o.noNetwork;
   }
   bool operator!=(const Delay& o) const { return !(*this == o); }
 };
@@ -313,9 +317,12 @@ class Feed {
     return NoteRemote(generation, connected);
   }
 
+  // Unavailable while the remote is down, and while the machine has no
+  // network at all: with no network there is no connection to call slow, so
+  // nothing shows and nothing says "back to normal" (owner, 2026-12-04).
   Reading Current() const {
     Reading reading;
-    reading.available = remoteConnected_;
+    reading.available = remoteConnected_ && !delay_.noNetwork;
     if (remoteConnected_) reading.delay = delay_;
     return reading;
   }
