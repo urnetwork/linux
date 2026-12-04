@@ -3144,9 +3144,12 @@ void MainWindow::NoteHiddenToTray() {
 
 // Out of balance with a connection requested, the tunnel holds traffic with no
 // provider behind it. Tell the user once per episode, with a Disconnect button;
-// the tracker decides, this only talks to GApplication. It never disconnects.
+// the tracker and the sdk's quiet time decide, this only talks to GApplication.
+// It never disconnects.
 void MainWindow::UpdateBalanceNotice() {
   struct Sink {
+    urnet::InsufficientBalanceNoticeQuietTime& quietTime;
+    bool QuietTimeAlerts() { return quietTime.post(); }
     void Post(const balance_notice::Text& title, const balance_notice::Text& body, bool alerts) {
       auto app = NotifyingApp();
       if (!app) return;
@@ -3154,11 +3157,13 @@ void MainWindow::UpdateBalanceNotice() {
       notification->set_body(T_(body.key, body.english));
       notification->add_button(T_("disconnect", "Disconnect"),
                                std::string("app.") + kBalanceNoticeDisconnectAction);
-      // a correction goes in place, without alerting again
+      // a correction goes in place, without alerting again, and so does a
+      // notification back soon after the last one went away
       if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
       app->send_notification(kBalanceNoticeId, notification);
     }
     void Withdraw() {
+      quietTime.remove();
       if (auto app = NotifyingApp()) app->withdraw_notification(kBalanceNoticeId);
     }
   };
@@ -3175,7 +3180,7 @@ void MainWindow::UpdateBalanceNotice() {
   }
   const balance_notice::Signals signals = BalanceSignals();
   if (connectPage_) connectPage_->ApplyBalanceNotice(signals);
-  Sink sink;
+  Sink sink{balanceNoticeQuietTime_};
   balanceNotice_.Observe(signals, sink);
 
   balance_notice::OutOfBalanceLatch::Observation observation;
