@@ -44,6 +44,7 @@
 #include <gio/gio.h>
 
 #include "ReleaseSelection.hpp"
+#include "SuspendClock.hpp"
 #include "UpdateSchedule.hpp"
 
 namespace urnw {
@@ -92,10 +93,10 @@ class UpdateChecker {
     bool checkStale = false;
     // When GitHub asked for no request before: holdUntilUnix in Unix
     // seconds, the time Settings names (0 when none), and holdUntil the same
-    // moment on the steady clock, which says whether it has come, so a
-    // system clock set back cannot stretch it (its epoch when none).
+    // moment on the boot clock, which says whether it has come, so neither a
+    // system clock set back nor a suspend can stretch it (its epoch when none).
     std::int64_t holdUntilUnix = 0;
-    std::chrono::steady_clock::time_point holdUntil{};
+    BootClock::time_point holdUntil{};
   };
 
   // Invoked ON THE GTK MAIN LOOP (PostToMain), never with a lock held.
@@ -181,10 +182,10 @@ class UpdateChecker {
   bool autoCheck_ = true;
   std::int64_t nextAutoUnix_ = 0;  // unix seconds; seeded from the persisted throttle
   // When GitHub said it may be asked again (a refused list's Retry-After or
-  // rate-limit reset, at most a day out), on the steady clock, so a system
-  // clock set back cannot stretch it; the clock's epoch when there is no
-  // hold. No check is sent before it, manual or automatic.
-  std::chrono::steady_clock::time_point holdUntil_{};
+  // rate-limit reset, at most a day out), on the boot clock, so neither a
+  // system clock set back nor a suspend can stretch it; the clock's epoch when
+  // there is no hold. No check is sent before it, manual or automatic.
+  BootClock::time_point holdUntil_{};
   Snapshot snapshot_;
   Offer offer_;
 

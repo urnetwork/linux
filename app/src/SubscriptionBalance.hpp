@@ -148,8 +148,8 @@ class SubscriptionBalanceStore {
   int64_t PendingByteCount() const { return pendingByteCount_; }
   int64_t AvailableByteCount() const { return availableByteCount_; }
   int64_t StartBalanceByteCount() const { return startBalanceByteCount_; }
-  // When the balance above was fetched, on g_get_monotonic_time in ms (0
-  // before the first fetch).
+  // When the balance above was fetched, on BootMillis (0 before the first
+  // fetch).
   int64_t FetchedAtMillis() const { return fetchedAtMillis_; }
   int64_t TotalReferrals() const { return totals_.Total(); }
   // what a "Total referrals" figure shows: the count, or an error until a read lands

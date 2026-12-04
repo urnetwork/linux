@@ -3797,8 +3797,9 @@ void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
 void MainWindow::NoteAppEnding() { reengage_.Ending(); }
 
 namespace {
-// the clock the balance store stamps its fetches with
-int64_t BalanceClockMillis() { return g_get_monotonic_time() / 1000; }
+// The clock the balance store stamps its fetches with. It runs through a
+// suspend: a balance read before one is old after it.
+int64_t BalanceClockMillis() { return BootMillis(); }
 }  // namespace
 
 bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {

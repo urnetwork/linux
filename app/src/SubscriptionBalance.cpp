@@ -11,6 +11,7 @@
 #include "AppPrefs.hpp"
 #include "CryptoPay.hpp"
 #include "ManageSubscription.hpp"
+#include "SuspendClock.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -41,7 +42,8 @@ constexpr unsigned kConfirmationPollingSeconds = 5;
 // CryptoPay.hpp), so the payment failed notice may offer it: the sdk says when.
 constexpr bool kCryptoPaySupported = true;
 
-// monotonic milliseconds for the gate (never jumps with the wall clock)
+// monotonic milliseconds for the gate (never jumps with the wall clock, and
+// stops in a suspend: the budget only counts while the poll runs)
 int64_t NowMillis() { return g_get_monotonic_time() / 1000; }
 }  // namespace
 
@@ -261,7 +263,7 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
           } else {
             errorFetching_ = false;
             hasFetched_ = true;
-            fetchedAtMillis_ = NowMillis();
+            fetchedAtMillis_ = BootMillis();
             availableByteCount_ = result->balance_byte_count;
             pendingByteCount_ = result->open_transfer_byte_count;
             usedByteCount_ =

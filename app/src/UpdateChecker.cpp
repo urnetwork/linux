@@ -41,7 +41,8 @@ extern char** environ;
 namespace urnw {
 namespace {
 
-using Clock = std::chrono::steady_clock;
+// steady, and runs through a suspend: how long GitHub asked to wait is real time
+using Clock = BootClock;
 
 // The launch check waits out the startup rush (SDK init, daemon reconnect,
 // the tray settling) rather than adding an HTTP request to it.
@@ -64,7 +65,7 @@ const std::uint64_t kOwnCode = update::ParseReleaseCode(UR_APP_VERSION);
 
 std::int64_t NowUnix() { return g_get_real_time() / G_USEC_PER_SEC; }
 
-// Whole seconds from now until `deadline` on the steady clock, rounded up; 0
+// Whole seconds from now until `deadline` on the boot clock, rounded up; 0
 // once it has come.
 std::int64_t SecondsUntil(Clock::time_point deadline) {
   const Clock::duration left = deadline - Clock::now();
@@ -549,7 +550,7 @@ void UpdateChecker::RunCheck() {
       &headers, error);
   {
     // A list that came back ends a hold; a refusal that says when to ask
-    // again starts one, on the steady clock.
+    // again starts one, on the boot clock.
     const update::RateLimit limit{headers.retryAfterSeconds, headers.rateLimitResetUnixSeconds,
                                   headers.rateLimitExhausted, headers.serverUnixSeconds};
     const std::int64_t wait = fetched ? 0 : update::NextCheckDelaySeconds(0, limit);
