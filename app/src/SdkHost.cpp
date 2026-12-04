@@ -3705,6 +3705,7 @@ slow_internet::Delay ToSlowInternetDelay(const std::optional<urnet::TransportDel
   out.upQueueDelayMillis = delay->UpQueueDelayMillis;
   out.downQueueDelayMillis = delay->DownQueueDelayMillis;
   out.fallback = delay->Fallback;
+  out.noNetwork = delay->NoNetwork;
   return out;
 }
 
