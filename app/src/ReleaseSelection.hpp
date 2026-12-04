@@ -400,13 +400,16 @@ struct Selection {
   std::string assetName;
   std::string assetUrl;
   std::string digestHex;  // lowercase
-  // The signed checksum pair (UpdateSignature.hpp), from the SAME release.
-  // sigAttached says a SHA256SUMS.sig is listed at all; its URL (and the
-  // SHA256SUMS URL) stay empty unless hosted by the official repo, and an
-  // attached signature with no usable URL is refused at apply time.
+  // The signed checksum list and its signatures (UpdateSignature.hpp), from
+  // the SAME release. The *Attached flags say the file is listed at all; its
+  // URL stays empty unless hosted by the official repo, and a listed file with
+  // no usable URL is refused at apply time.
+  bool sumsAttached = false;
   bool sigAttached = false;
+  bool sigsAttached = false;
   std::string sumsUrl;
   std::string sigUrl;
+  std::string sigsUrl;
 
   // code outranks the running build. A dev build (own code 0) is never
   // offered anything: nothing is "newer" than unversioned in a way that is
@@ -477,15 +480,23 @@ inline Selection SelectRelease(const std::vector<Release>& releases, std::uint64
       s.skipped.push_back({rel.tag, "lacks a usable digest for " + name});
       continue;
     }
+    s.sumsAttached = false;
     s.sigAttached = false;
+    s.sigsAttached = false;
     s.sumsUrl.clear();
     s.sigUrl.clear();
+    s.sigsUrl.clear();
     for (const auto& asset : rel.assets) {
+      const bool official = IsFeedAssetUrl(rel.tag, asset.name, asset.url);
       if (asset.name == "SHA256SUMS.sig") {
         s.sigAttached = true;
-        if (IsFeedAssetUrl(rel.tag, asset.name, asset.url)) s.sigUrl = asset.url;
-      } else if (asset.name == "SHA256SUMS" && IsFeedAssetUrl(rel.tag, asset.name, asset.url)) {
-        s.sumsUrl = asset.url;
+        if (official) s.sigUrl = asset.url;
+      } else if (asset.name == "SHA256SUMS.sigs") {
+        s.sigsAttached = true;
+        if (official) s.sigsUrl = asset.url;
+      } else if (asset.name == "SHA256SUMS") {
+        s.sumsAttached = true;
+        if (official) s.sumsUrl = asset.url;
       }
     }
     s.code = code;
