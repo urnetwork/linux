@@ -40,6 +40,21 @@ bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
 
 }  // namespace
 
+// The sdk's word that the machine has no network reaches the feed, which then
+// shows nothing (SlowInternetTest). The daemon tells the sdk whether there is
+// any network at all from its tick's reading, before the network change that
+// may come with it (owner, 2026-12-04).
+UR_TEST(SlowInternetWiring_TheDeviceHearsWhetherThereIsANetwork) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(host, "out.noNetwork = delay->NoNetwork;"));
+  const std::string daemon = wiring::ReadCode("daemon/TunnelHost.cpp");
+  UR_EXPECT_TRUE(InOrder(
+      daemon, {"networkQualityTracker_.Observe(ReadNetworkPath(tunnelInterface), WatchdogMillis());",
+               "networkQualityTracker_.TakeOffline()", "liveDevice->setOffline(*offline);",
+               "liveDevice->networkChanged();"}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(daemon, "setOffline("));
+}
+
 UR_TEST(SlowInternetWiring_TheHostKeepsADeviceLifetimeGatedFeed) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   // the refresh takes the feed's revision with its read, so an answer the main
