@@ -330,7 +330,9 @@ endif
 # keep it that way — the daemon package installs on servers/headless systems
 # without pulling GTK. LocationOverride.cpp rides along for the privileged
 # DirectGeoClueWriter (glib-only); ControlClient.cpp only because that file
-# also defines the GUI-side DaemonGeoClueWriter's transport.
+# also defines the GUI-side DaemonGeoClueWriter's transport, and
+# ConnectCommandQueue.cpp only because the GUI's override runs that writer's
+# calls on one.
 #
 # Static libstdc++/libgcc (APPIMAGE.md §10c): libstdc++ is the sharper ABI
 # edge than glibc — a daemon built on 24.04 otherwise references
@@ -356,6 +358,7 @@ executable('urnetworkd',
     'src/daemon/GlogFlusher.cpp',
     'src/Tunnel.cpp',
     'src/ControlClient.cpp',
+    'src/ConnectCommandQueue.cpp',
     'src/LocationOverride.cpp',
     'src/LocationOverrideState.cpp',
   ],
@@ -1048,6 +1051,25 @@ urnetwork_tests = executable('urnetwork-tests',
              exhaustive_switch_args,
   install : false)
 test('unit', urnetwork_tests, protocol : 'exitcode')
+
+# The location override's real state machine, whose daemon calls run off the
+# main loop, against a writer whose calls hold until the test answers them. It
+# needs glib, which the unit binary above leaves out, so it is a binary of its
+# own; ControlClient.cpp only for the daemon writer's transport, as the daemon.
+location_override_tests = executable('location-override-tests',
+  sources : [
+    'tests/main.cpp',
+    'tests/LocationOverrideLaunchTest.cpp',
+    'src/LocationOverride.cpp',
+    'src/LocationOverrideState.cpp',
+    'src/ConnectCommandQueue.cpp',
+    'src/ControlClient.cpp',
+  ],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio, json, threads],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('location-override', location_override_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
