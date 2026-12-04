@@ -829,6 +829,11 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
   // required behaviour, not an accident: no banner AND no g_warning for a user
   // who closed the password dialog themselves.
   if (!notice.empty()) g_warning("connect: %s", notice.c_str());
+  // A service that answers again ends this one (ApplyDaemonHealth). One that
+  // was reached and failed, or gave no reason, stays: it says what the press
+  // came to.
+  serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&
+                      outcome.unreachableReason != DaemonUnreachableReason::Other;
   if (connectPage_) connectPage_->SetDaemonNotice(notice);
 }
 
@@ -1237,6 +1242,12 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {
+    // The service answers: the notice that it is not running has stopped being
+    // true (the user started it, or it came back).
+    if (serviceDownShown_) {
+      serviceDownShown_ = false;
+      if (connectPage_) connectPage_->SetDaemonNotice({});
+    }
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();

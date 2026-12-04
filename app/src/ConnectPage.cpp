@@ -2910,6 +2910,8 @@ void ConnectPage::ResetForSignOut() {
   if (rowMenu_) rowMenu_->popdown();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
+  // what the service did to the leaving account's session is not the next one's
+  SetDaemonNotice({});
 }
 
 // The one-click reset: the state first, then the controls behind the echo

@@ -467,6 +467,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the explanation of a failsafe stop is owed to the disconnected poll, since
   // the connect feed can report the disconnect before a poll reads the stop.
   bool stopExplanationOwed_ = false;
+  // The Connect page says the system service is not running: gone once it
+  // answers a status read.
+  bool serviceDownShown_ = false;
   // What the tray last offered, and whether anything was pushed yet.
   failsafe_notice::TrayRecovery trayRecovery_;
   bool trayRecoveryPushed_ = false;
