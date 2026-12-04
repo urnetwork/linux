@@ -50,6 +50,7 @@
 #include "GuestConversionSheet.hpp"
 #include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "SuspendClock.hpp"
 #include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
@@ -466,6 +467,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the explanation of a failsafe stop is owed to the disconnected poll, since
   // the connect feed can report the disconnect before a poll reads the stop.
   bool stopExplanationOwed_ = false;
+  // The Connect page says the system service is not running: gone once it
+  // answers a status read.
+  bool serviceDownShown_ = false;
   // What the tray last offered, and whether anything was pushed yet.
   failsafe_notice::TrayRecovery trayRecovery_;
   bool trayRecoveryPushed_ = false;
@@ -612,6 +616,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   unsigned slowRefreshSeconds_ = 0;  // the period the timer was armed with
   slow_internet::NoticeTracker slowNotice_;
   slow_internet::TraySlowTracker traySlow_;
+  // the machine's sleep between two observations, which is not slow time
+  SleepMeter slowSleep_;
   sigc::connection slowNoticeTimer_;
   bool slowNotifyEnabled_ = true;
   // what the tray was last told

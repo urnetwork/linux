@@ -829,6 +829,11 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
   // required behaviour, not an accident: no banner AND no g_warning for a user
   // who closed the password dialog themselves.
   if (!notice.empty()) g_warning("connect: %s", notice.c_str());
+  // A service that answers again ends this one (ApplyDaemonHealth). One that
+  // was reached and failed, or gave no reason, stays: it says what the press
+  // came to.
+  serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&
+                      outcome.unreachableReason != DaemonUnreachableReason::Other;
   if (connectPage_) connectPage_->SetDaemonNotice(notice);
 }
 
@@ -1206,6 +1211,9 @@ void MainWindow::size_allocate_vfunc(int width, int height, int baseline) {
 // A user sitting idle would keep a green "Connected" while the daemon had
 // already stopped the session and possibly armed the kill switch.
 bool MainWindow::PollDaemonHealth() {
+  // The slow-internet dwell's timeout stops while the machine sleeps, and what
+  // most of the last minute was moves with time: both are caught up here.
+  ObserveSlowNotice();
   // On a worker (SdkHost::RequestDaemonStatus): a daemon that accepts the
   // socket but no longer answers used to hold this window for the control
   // client's 30 s timeout on every tick. A read still in flight skips the
@@ -1234,6 +1242,12 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {
+    // The service answers: the notice that it is not running has stopped being
+    // true (the user started it, or it came back).
+    if (serviceDownShown_) {
+      serviceDownShown_ = false;
+      if (connectPage_) connectPage_->SetDaemonNotice({});
+    }
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
@@ -3133,13 +3147,15 @@ void MainWindow::NoteHiddenToTray() {
 // the tracker decides, this only talks to GApplication. It never disconnects.
 void MainWindow::UpdateBalanceNotice() {
   struct Sink {
-    void Post(const balance_notice::Text& title, const balance_notice::Text& body) {
+    void Post(const balance_notice::Text& title, const balance_notice::Text& body, bool alerts) {
       auto app = NotifyingApp();
       if (!app) return;
       auto notification = Gio::Notification::create(T_(title.key, title.english));
       notification->set_body(T_(body.key, body.english));
       notification->add_button(T_("disconnect", "Disconnect"),
                                std::string("app.") + kBalanceNoticeDisconnectAction);
+      // a correction goes in place, without alerting again
+      if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
       app->send_notification(kBalanceNoticeId, notification);
     }
     void Withdraw() {
@@ -3653,7 +3669,7 @@ namespace {
 // With no default action a click activates the app, which shows the window
 // and its pill.
 struct SlowNoticeSink {
-  void Post(const slow_internet::Notice& notice) {
+  void Post(const slow_internet::Notice& notice, bool alerts) {
     auto app = NotifyingApp();
     if (!app) return;
     const slow_internet::NoticeText text =
@@ -3662,6 +3678,8 @@ struct SlowNoticeSink {
         });
     auto notification = Gio::Notification::create(text.title);
     notification->set_body(text.body);
+    // the same episode: in place, without alerting again
+    if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
     app->send_notification(kSlowNoticeId, notification);
   }
   void Withdraw() {
@@ -3698,7 +3716,11 @@ void MainWindow::ApplySlowInternet() {
 
 void MainWindow::ObserveSlowNotice() {
   slowNoticeTimer_.disconnect();
-  const int64_t nowMillis = g_get_monotonic_time() / 1000;
+  const int64_t nowMillis = BootMillis();
+  // first the sleep since the last time, which was not slow time
+  const int64_t sleptMillis = slowSleep_.Take(SuspendedMillis());
+  slowNotice_.Slept(sleptMillis, nowMillis);
+  traySlow_.Slept(sleptMillis, nowMillis);
   const slow_internet::Reading shown = SlowShown();
   SlowNoticeSink sink;
   slowNotice_.Observe(shown, slowNotifyEnabled_, nowMillis, sink);
@@ -3786,8 +3808,9 @@ void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
 void MainWindow::NoteAppEnding() { reengage_.Ending(); }
 
 namespace {
-// the clock the balance store stamps its fetches with
-int64_t BalanceClockMillis() { return g_get_monotonic_time() / 1000; }
+// The clock the balance store stamps its fetches with. It runs through a
+// suspend: a balance read before one is old after it.
+int64_t BalanceClockMillis() { return BootMillis(); }
 }  // namespace
 
 bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {

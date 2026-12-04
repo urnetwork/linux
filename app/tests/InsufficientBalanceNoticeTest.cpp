@@ -25,12 +25,16 @@ using urnw::balance_notice::Tracker;
 // for one: the notice informs, the user's own Disconnect is the way out.
 struct CountingSink {
   int posts = 0;
+  // the posts that alerted
+  int alerts = 0;
   int withdraws = 0;
   int disconnects = 0;
   std::string title;
   std::string body;
-  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b) {
+  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b,
+            bool alerts_) {
     ++posts;
+    if (alerts_) ++alerts;
     title = t.key;
     body = b.key;
   }
@@ -539,10 +543,12 @@ UR_TEST(balanceNoticeNotificationSaysWhatIsTrueAndFollowsIt) {
   UR_EXPECT_TRUE(sink.body == "insufficient_balance_held_notice");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
-  // the daemon stopped the tunnel under it: the notice up is replaced in place
+  // the daemon stopped the tunnel under it: the notice up is replaced in place,
+  // without alerting again
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
@@ -651,16 +657,40 @@ UR_TEST(dataLimitNotificationOncePerEpisodeAndNeverDisconnects) {
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   s.insufficientBalance = false;
   s.dataLimit = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.withdraws);
+  // the next episode alerts
   s = AtLimit();
   s.captured = true;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(3, sink.posts);
+  UR_EXPECT_EQ(2, sink.alerts);
   UR_EXPECT_EQ(0, sink.disconnects);
+}
+
+// A capture that comes and goes corrects the notice each time; only the first
+// post alerts (each correction was a new banner).
+UR_TEST(balanceNoticeCorrectionsDoNotAlertAgain) {
+  Tracker tracker;
+  CountingSink sink;
+  Signals s = Held();
+  for (int i = 0; i < 10; ++i) {
+    s.captured = i % 2 == 0;
+    tracker.Observe(s, sink);
+  }
+  UR_EXPECT_EQ(10, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
+  // the window's half: a correction has low priority
+  const std::string window = ReadSource("MainWindow.cpp");
+  const size_t at = window.find("void MainWindow::UpdateBalanceNotice() {");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  const std::string body = window.substr(at, window.find("\n}\n", at) - at);
+  UR_EXPECT_TRUE(
+      Has(body, "if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);"));
 }
 
 UR_TEST(dataLimitNotificationNotAnnouncedForAPurchase) {

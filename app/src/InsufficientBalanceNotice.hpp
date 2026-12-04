@@ -186,7 +186,9 @@ class DataLimitGate {
 };
 
 // Posts and withdraws the desktop notification through a sink with
-// Post(title, body) and Withdraw(). The sink is a template parameter so tests can
+// Post(title, body, alerts) and Withdraw(). Only an episode's first post alerts: a
+// correction replaces it quietly, as on the other platforms, since a desktop shows
+// each post of a notification again. The sink is a template parameter so tests can
 // count calls.
 class Tracker {
  public:
@@ -209,10 +211,11 @@ class Tracker {
     // what has stopped being true (a tunnel the daemon stopped under it)
     const Said said{s.dataLimit, TrafficLineFor(s)};
     if (!posted_ || (shown_ && !(said == said_))) {
+      const bool alerts = !posted_;
       posted_ = true;
       shown_ = true;
       said_ = said;
-      sink.Post(AlertTitle(s), TrafficText(s));
+      sink.Post(AlertTitle(s), TrafficText(s), alerts);
     }
   }
 

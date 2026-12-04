@@ -34,6 +34,7 @@
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"      // reused as-is (the split-rule editor)
 #include "SupportContact.hpp"
+#include "SuspendClock.hpp"
 #include "TrialReminder.hpp"
 #include "Ui.hpp"
 #include "UpdateStatePresentation.hpp"
@@ -1478,23 +1479,26 @@ void SettingsPage::ApplyUpdateState(const UpdateChecker::Snapshot& snap) {
   in.newestKnown = !snap.newestVersion.empty();
   in.newestOutranksOwn = snap.newestCode > update::ParseReleaseCode(UR_APP_VERSION);
   in.stale = snap.checkStale;
-  // Whether GitHub's hold lasts is read off the steady clock, as the checker
-  // reads it, so a system clock set back cannot stretch it; holdUntilUnix is
-  // only the time the line names.
-  const std::chrono::steady_clock::duration holdLeft =
-      snap.holdUntil - std::chrono::steady_clock::now();
-  in.held = holdLeft > std::chrono::steady_clock::duration::zero();
+  // Whether GitHub's hold lasts is read off the boot clock, as the checker
+  // reads it, so neither a system clock set back nor a suspend can stretch it;
+  // holdUntilUnix is only the time the line names.
+  const BootClock::duration holdLeft = snap.holdUntil - BootClock::now();
+  in.held = holdLeft > BootClock::duration::zero();
   const update::UpdateStateLine line = update::UpdateStateLineFor(in);
   // The hold ends without a snapshot to say so: read the line again then, so
-  // Check now does not wait for the next check.
+  // Check now does not wait for the next check. The timeout stops while the
+  // machine sleeps and the hold does not, so it is also read again every
+  // minute.
   holdEnd_.disconnect();
   if (in.held) {
+    const std::chrono::seconds wait =
+        std::min(std::chrono::ceil<std::chrono::seconds>(holdLeft), std::chrono::seconds(60));
     holdEnd_ = Glib::signal_timeout().connect_seconds(
         [this] {
           ApplyUpdateState(updateSnapshot_);
           return false;
         },
-        static_cast<unsigned int>(std::chrono::ceil<std::chrono::seconds>(holdLeft).count()));
+        static_cast<unsigned int>(wait.count()));
   }
   // The store's sentence with its {} filled in: a version is data (release
   // grammar), a date or time is this machine's locale's.
