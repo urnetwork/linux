@@ -77,6 +77,7 @@ class SubscriptionBalanceStore {
   using SubscriptionStateHandler = std::function<void()>;
   using ReferralCelebrationHandler = std::function<void(const ReferralCelebration&)>;
   using LowDataWarningHandler = std::function<void(const urnet::LowDataWarning&)>;
+  using LowDataWarningEndedHandler = std::function<void()>;
 
   explicit SubscriptionBalanceStore(SdkHost& host);
   ~SubscriptionBalanceStore();
@@ -231,6 +232,11 @@ class SubscriptionBalanceStore {
   // when the sdk says to warn about it: little data is left (once per threshold
   // per balance period, SdkHost::LowDataWarningForBalance).
   void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
+  // Fired the same way with each balance that has new data since the last
+  // warning showed: the warning is over (SdkHost::LowDataWarningEndedForBalance).
+  void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
+    onLowDataWarningEnded_ = std::move(h);
+  }
 
  private:
   void MaybeCelebrateReferrals(int64_t count);
@@ -262,6 +268,7 @@ class SubscriptionBalanceStore {
   SubscriptionStateHandler onSubscriptionState_;
   ReferralCelebrationHandler onReferralCelebration_;
   LowDataWarningHandler onLowDataWarning_;
+  LowDataWarningEndedHandler onLowDataWarningEnded_;
   // referral celebrations poll on their own timer: unlike the balance poll it
   // never stops for Pro (referrals keep landing either way)
   sigc::connection referralTimer_;

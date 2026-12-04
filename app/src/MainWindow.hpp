@@ -510,6 +510,14 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the window shows, and a notification while it is out of the user's sight.
   // It only informs; nothing disconnects.
   void OnLowDataWarning(const urnet::LowDataWarning& warning);
+  // New data arrived since the warning showed: it is over. Withdraws the
+  // notification and closes the alert, if either is up.
+  void OnLowDataWarningEnded();
+  void CloseLowDataDialog();
+  // the warning's notification was sent, and its alert while it is open (a
+  // weak pointer: the dialog clears it as it goes)
+  bool lowDataNoticePosted_ = false;
+  GtkWidget* lowDataDialog_ = nullptr;
 
   // ---- the trial reminder (TrialReminder.hpp) --------------------------------
   // Applies the sdk's reminder plan: the family's notifications kept pending
