@@ -3136,13 +3136,15 @@ void MainWindow::NoteHiddenToTray() {
 // the tracker decides, this only talks to GApplication. It never disconnects.
 void MainWindow::UpdateBalanceNotice() {
   struct Sink {
-    void Post(const balance_notice::Text& title, const balance_notice::Text& body) {
+    void Post(const balance_notice::Text& title, const balance_notice::Text& body, bool alerts) {
       auto app = NotifyingApp();
       if (!app) return;
       auto notification = Gio::Notification::create(T_(title.key, title.english));
       notification->set_body(T_(body.key, body.english));
       notification->add_button(T_("disconnect", "Disconnect"),
                                std::string("app.") + kBalanceNoticeDisconnectAction);
+      // a correction goes in place, without alerting again
+      if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
       app->send_notification(kBalanceNoticeId, notification);
     }
     void Withdraw() {
