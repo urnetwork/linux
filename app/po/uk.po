@@ -690,6 +690,16 @@ msgctxt "always"
 msgid "Always"
 msgstr "Завжди"
 
+#. Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.
+msgctxt "always_use_extenders"
+msgid "Always use extenders"
+msgstr "Завжди використовувати екстендери"
+
+#. Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.
+msgctxt "always_use_extenders_help"
+msgid "Connect only through extenders, never directly."
+msgstr "Підключатися лише через екстендери, ніколи напряму."
+
 #. Call to action
 msgctxt "amount"
 msgid "Amount"
@@ -7968,6 +7978,11 @@ msgstr "Гаманець EthOs не знайдено"
 msgctxt "no_excluded_exit_locations"
 msgid "No excluded locations yet. Search for a country, region or city to exclude it."
 msgstr "Виключених місць ще немає. Знайдіть країну, регіон або місто, щоб виключити їх."
+
+#. Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.
+msgctxt "no_extender_reachable"
+msgid "No extender reachable"
+msgstr "Немає доступних екстендерів"
 
 #. App split rules: empty state when no installed apps were enumerated.
 msgctxt "no_installed_apps_found"
