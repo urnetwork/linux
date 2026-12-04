@@ -188,8 +188,8 @@ void ExtenderPanel::SetStatus(const std::optional<urnet::ExtenderStatus>& status
   Render();
 }
 
-void ExtenderPanel::SeedAlwaysUseExtenders(const std::optional<bool>& deviceValue) {
-  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(deviceValue);
+void ExtenderPanel::SeedAlwaysUseExtenders(bool value) {
+  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(value);
   ApplyAlwaysUseExtenders();
 }
 
@@ -207,7 +207,6 @@ void ExtenderPanel::ApplyAlwaysUseExtenders() {
     alwaysSwitch_->set_active(alwaysUseExtenders_.on);
     applyingAlwaysUseExtenders_ = false;
   }
-  alwaysSwitch_->set_sensitive(alwaysUseExtenders_.enabled);
   unreachable_->set_visible(alwaysUseExtenders_.NoExtenderReachableShown(panel_.noExtenderReachable));
 }
 

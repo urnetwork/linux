@@ -155,19 +155,18 @@ UR_TEST(ExtenderStatus_NoExtenderReachableIsPartOfTheReading) {
   UR_EXPECT_TRUE(reachable != unreachable);
 }
 
-// With no device the always use extenders switch is off and insensitive: no
-// device takes its write. A device's answer shows it and enables it.
-UR_TEST(ExtenderStatus_AlwaysUseExtendersFollowsTheDevicesAnswer) {
+// The always use extenders switch is always available (owner, 2026-12-04): it
+// shows the device's answer, or with no device the account's saved setting,
+// and either way a flip is shown at once.
+UR_TEST(ExtenderStatus_AlwaysUseExtendersShowsTheSettingWithOrWithoutADevice) {
   using urnw::extender::AlwaysUseExtendersToggle;
   const AlwaysUseExtendersToggle none;
   UR_EXPECT_FALSE(none.on);
-  UR_EXPECT_FALSE(none.enabled);
-  const AlwaysUseExtendersToggle seeded = none.Seeded(true);
-  UR_EXPECT_TRUE(seeded.on);
-  UR_EXPECT_TRUE(seeded.enabled);
-  const AlwaysUseExtendersToggle gone = seeded.Seeded(std::nullopt);
-  UR_EXPECT_FALSE(gone.on);
-  UR_EXPECT_FALSE(gone.enabled);
+  UR_EXPECT_FALSE(none.held.has_value());
+  UR_EXPECT_TRUE(none.Seeded(true).on);
+  // the device went: the saved setting is what shows next
+  UR_EXPECT_FALSE(none.Seeded(true).Seeded(false).on);
+  UR_EXPECT_TRUE(none.Seeded(false).Tapped(true).on);
 }
 
 // The device's answer and a tap hold until a status agrees: a status from
@@ -184,7 +183,6 @@ UR_TEST(ExtenderStatus_AlwaysUseExtendersHoldsUntilAStatusAgrees) {
 
   const AlwaysUseExtendersToggle tapped = AlwaysUseExtendersToggle{}.Seeded(false).Tapped(true);
   UR_EXPECT_TRUE(tapped.on);
-  UR_EXPECT_TRUE(tapped.enabled);
   UR_EXPECT_TRUE(tapped.WithStatus(false).on);
   // the latest tap wins over the status of the one before it
   UR_EXPECT_FALSE(tapped.Tapped(false).WithStatus(true).on);

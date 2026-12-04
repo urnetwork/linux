@@ -168,40 +168,38 @@ inline Panel PanelFor(const std::vector<Entry>& extenders, int64_t activeCount,
 // The always use extenders switch under the panel's rows (sdk
 // EXTENDER-ALWAYS.md, owner 2026-12-04): while it is on the device connects
 // only through extenders, never directly. The setting is the device's, which
-// saves it and applies it, so this only shows it and passes a tap on.
+// saves it and applies it, so this only shows it and passes a flip on. It is
+// always available: with no device it reads and writes the account's saved
+// setting, which the next session's device starts with (sdk
+// LocalState.SetAlwaysUseExtenders), so it can be set before the first
+// Connect.
 //
-// It reads the device on a forced refresh (a device arriving or leaving, a
-// re-show, the build), then each extender status, which carries the setting
-// in force. A status can be older than what the switch already knows: one
-// computed before a tap landed, or the last one the remote knew before a
-// queued write reached urnetworkd. So the device's answer and a tap are held
-// until a status agrees with them, and a status that disagrees meanwhile is
-// the older value and is not shown. With no device there is nothing to take a
-// write: the switch is off and insensitive, as Windows' is with no session.
+// It reads the device, or the saved setting with no device, on a forced
+// refresh (a device arriving or leaving, a re-show, the build), then each
+// extender status, which carries the setting in force. A status can be older
+// than what the switch already knows: one computed before a flip landed, or
+// the last one the remote knew before a queued write reached urnetworkd. So
+// the device's answer and a flip are held until a status agrees with them, and
+// a status that disagrees meanwhile is the older value and is not shown.
 struct AlwaysUseExtendersToggle {
   // what the switch shows
   bool on = false;
-  // the device's answer or the tap that no status has agreed with yet
+  // the device's answer or the flip that no status has agreed with yet
   std::optional<bool> held;
-  // whether a device takes the switch's write
-  bool enabled = false;
 
-  // The device's answer; nullopt with no device.
-  AlwaysUseExtendersToggle Seeded(const std::optional<bool>& deviceValue) const {
-    if (!deviceValue) return AlwaysUseExtendersToggle{};
-    return AlwaysUseExtendersToggle{*deviceValue, *deviceValue, true};
+  // The device's answer, or the saved setting with no device.
+  AlwaysUseExtendersToggle Seeded(bool value) const {
+    return AlwaysUseExtendersToggle{value, value};
   }
 
-  // A tap, which the device is told.
+  // A flip, which the device, or the saved setting, is told.
   AlwaysUseExtendersToggle Tapped(bool value) const {
-    return AlwaysUseExtendersToggle{value, value, enabled};
+    return AlwaysUseExtendersToggle{value, value};
   }
 
   // One extender status, with the setting the device has in force.
   AlwaysUseExtendersToggle WithStatus(bool statusValue) const {
-    if (!held || *held == statusValue) {
-      return AlwaysUseExtendersToggle{statusValue, std::nullopt, enabled};
-    }
+    if (!held || *held == statusValue) return AlwaysUseExtendersToggle{statusValue, std::nullopt};
     return *this;
   }
 
@@ -212,7 +210,7 @@ struct AlwaysUseExtendersToggle {
   }
 
   friend bool operator==(const AlwaysUseExtendersToggle& a, const AlwaysUseExtendersToggle& b) {
-    return a.on == b.on && a.held == b.held && a.enabled == b.enabled;
+    return a.on == b.on && a.held == b.held;
   }
   friend bool operator!=(const AlwaysUseExtendersToggle& a, const AlwaysUseExtendersToggle& b) {
     return !(a == b);

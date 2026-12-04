@@ -51,11 +51,11 @@ class ExtenderPanel : public Gtk::Box {
   // the disconnected network (a red dot, 0 of 0, no rings), as on Windows.
   void SetStatus(const std::optional<urnet::ExtenderStatus>& status);
 
-  // The device's always use extenders setting (SdkHost::GetAlwaysUseExtenders),
-  // on a forced refresh: a device arriving or leaving, a re-show, the build.
-  // nullopt with no device, which turns the switch off and makes it
-  // insensitive.
-  void SeedAlwaysUseExtenders(const std::optional<bool>& deviceValue);
+  // The always use extenders setting (SdkHost::GetAlwaysUseExtenders), on a
+  // forced refresh: a device arriving or leaving, a re-show, the build. The
+  // device's, else the account's saved setting, which the switch writes with
+  // no device.
+  void SeedAlwaysUseExtenders(bool value);
 
   // A flip of the switch by the user, which the page writes through SdkHost.
   std::function<void(bool)> on_always_use_extenders_toggled;

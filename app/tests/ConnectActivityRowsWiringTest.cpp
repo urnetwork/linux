@@ -5,7 +5,8 @@
 // session the row reads three "disconnected" columns and the panel the
 // disconnected network. The panel's one control is the always use extenders
 // switch under its rows (sdk EXTENDER-ALWAYS.md), seeded from the device and
-// written through it. The rules themselves are IpFamilyStatusTest.cpp's and
+// written through it, and with no device read from and written to the
+// account's saved setting. The rules themselves are IpFamilyStatusTest.cpp's and
 // ExtenderStatusPresentationTest.cpp's; the page, the panel and the host need
 // GTK and the SDK, so this reads their sources. So do the routing-decision
 // rows under them, which are reconciled in place (KeyedReconcileTest.cpp has
@@ -112,27 +113,39 @@ UR_TEST(ConnectActivity_TheHostRaisesTheExtenderStatus) {
 }
 
 // The always use extenders switch (sdk EXTENDER-ALWAYS.md): a forced refresh
-// (a device arriving or leaving, a re-show, the build) seeds it from the
-// device's answer before the status is read; the host reads and writes the
-// session's device, and nothing without one.
+// (a device arriving or leaving, a re-show, the build) seeds it before the
+// status is read. The host reads and writes the session's device, and with
+// no device the account's saved setting (LocalState), under mutex_, which
+// binding a device holds: a write with no device is saved before the next
+// DeviceRemote, built on the same network space, queues the saved setting for
+// its device (sdk device_remote_saved_settings.go).
 UR_TEST(ConnectActivity_TheAlwaysUseExtendersSwitchIsSeededAndWritten) {
   const std::string page = ReadActivitySource("ConnectPage.cpp");
   UR_EXPECT_TRUE(InSequence(ActivityBody(page, "void ConnectPage::RefreshFeeds("),
                             {"if (force) extenderPanel_->SeedAlwaysUseExtenders(host_.GetAlwaysUseExtenders());",
                              "extenderPanel_->SetStatus(host_.GetExtenderStatus());"}));
   const std::string host = ReadActivitySource("SdkHost.cpp");
-  UR_EXPECT_TRUE(InSequence(ActivityBody(host, "std::optional<bool> SdkHost::GetAlwaysUseExtenders()"),
-                            {"if (!device_) return std::nullopt;",
-                             "return device_->getAlwaysUseExtenders();"}));
+  UR_EXPECT_TRUE(InSequence(ActivityBody(host, "bool SdkHost::GetAlwaysUseExtenders()"),
+                            {"if (device_) return device_->getAlwaysUseExtenders();",
+                             "return localState_ && localState_->getAlwaysUseExtenders();"}));
   UR_EXPECT_TRUE(InSequence(ActivityBody(host, "void SdkHost::SetAlwaysUseExtenders(bool on)"),
-                            {"std::scoped_lock lock(mutex_);", "if (!device_) return;",
-                             "device_->setAlwaysUseExtenders(on);"}));
+                            {"std::scoped_lock lock(mutex_);", "if (device_) {",
+                             "device_->setAlwaysUseExtenders(on);", "return;",
+                             "if (localState_) localState_->setAlwaysUseExtenders(on);"}));
+  // the saved setting is the one the next device's remote reads: the local
+  // state is the network space's, the remote is built on that space, and
+  // binding it holds mutex_
+  UR_EXPECT_TRUE(InSequence(host, {"asyncLocalState_ = networkSpace_->getAsyncLocalState();",
+                                   "localState_ = asyncLocalState_->getLocalState();"}));
+  UR_EXPECT_TRUE(Mentions(host, "device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,"));
+  UR_EXPECT_TRUE(Mentions(ReadActivitySource("SdkHost.hpp"),
+                          "TunnelStartResult BindRemoteDeviceLocked("));
 }
 
 // The panel hands every status to the switch before it drops an unchanged
 // one, writes only the user's own flip, and draws the switch's model: its
-// position under the echo guard, sensitive only with a device, and the line
-// only with the switch on. The status's two fields reach it.
+// position under the echo guard, and the line only with the switch on. The
+// status's two fields reach it.
 UR_TEST(ConnectActivity_ThePanelDrawsTheAlwaysUseExtendersSwitch) {
   const std::string panel = ReadActivitySource("ExtenderPanel.cpp");
   const std::string status =
@@ -148,8 +161,9 @@ UR_TEST(ConnectActivity_ThePanelDrawsTheAlwaysUseExtendersSwitch) {
   UR_EXPECT_TRUE(InSequence(apply, {"applyingAlwaysUseExtenders_ = true;",
                                     "alwaysSwitch_->set_active(alwaysUseExtenders_.on);",
                                     "applyingAlwaysUseExtenders_ = false;"}));
-  UR_EXPECT_TRUE(Mentions(apply, "alwaysSwitch_->set_sensitive(alwaysUseExtenders_.enabled);"));
   UR_EXPECT_TRUE(Mentions(apply, "alwaysUseExtenders_.NoExtenderReachableShown(panel_.noExtenderReachable)"));
+  // always available: the switch is never made insensitive
+  UR_EXPECT_TRUE(!Mentions(panel, "alwaysSwitch_->set_sensitive("));
   // the three strings, by their store keys
   UR_EXPECT_TRUE(Mentions(panel, "T_(\"always_use_extenders\", \"Always use extenders\")"));
   UR_EXPECT_TRUE(Mentions(panel, "T_(\"always_use_extenders_help\""));
