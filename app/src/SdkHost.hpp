@@ -1212,6 +1212,16 @@ class SdkHost {
   void SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile);
   bool GetBlockerEnabled();
   void SetBlockerEnabled(bool enabled);
+  // Always use extenders (sdk EXTENDER-ALWAYS.md), the extender panel's
+  // switch: while it is on the device connects only through extenders. It is
+  // always available (owner, 2026-12-04). With a device it is the device's
+  // answer, which holds a write queued while urnetworkd is out of contact,
+  // and a write goes to the device over the rpc; the DeviceRemote keeps it in
+  // this app's local state and replays it to the next session's device. With
+  // none it is the account's saved setting (LocalState), and a write saves it
+  // there, which the next session's DeviceRemote queues for its device.
+  bool GetAlwaysUseExtenders();
+  void SetAlwaysUseExtenders(bool on);
   // Kill switch = !routeLocal (apple SettingsForm parity): with routeLocal
   // off the device DROPS tun-captured packets whenever no provider connection
   // is up, instead of falling back to local egress. Persisted in the GUI's

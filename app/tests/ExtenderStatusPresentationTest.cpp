@@ -144,3 +144,57 @@ UR_TEST(ExtenderStatus_ColorlessActiveExtenderStillRings) {
   UR_EXPECT_TRUE(panel.ringColorHexes[0].empty());
   UR_EXPECT_TRUE(panel.dot() == StatusDot::Yellow);
 }
+
+// sdk EXTENDER-ALWAYS.md: the status's word that no extender is reachable is
+// part of the reading, so a change of it alone redraws the panel.
+UR_TEST(ExtenderStatus_NoExtenderReachableIsPartOfTheReading) {
+  const Panel reachable = PanelFor({}, 0, 0, "disconnected", 0);
+  const Panel unreachable = PanelFor({}, 0, 0, "disconnected", 0, true);
+  UR_EXPECT_FALSE(reachable.noExtenderReachable);
+  UR_EXPECT_TRUE(unreachable.noExtenderReachable);
+  UR_EXPECT_TRUE(reachable != unreachable);
+}
+
+// The always use extenders switch is always available (owner, 2026-12-04): it
+// shows the device's answer, or with no device the account's saved setting,
+// and either way a flip is shown at once.
+UR_TEST(ExtenderStatus_AlwaysUseExtendersShowsTheSettingWithOrWithoutADevice) {
+  using urnw::extender::AlwaysUseExtendersToggle;
+  const AlwaysUseExtendersToggle none;
+  UR_EXPECT_FALSE(none.on);
+  UR_EXPECT_FALSE(none.held.has_value());
+  UR_EXPECT_TRUE(none.Seeded(true).on);
+  // the device went: the saved setting is what shows next
+  UR_EXPECT_FALSE(none.Seeded(true).Seeded(false).on);
+  UR_EXPECT_TRUE(none.Seeded(false).Tapped(true).on);
+}
+
+// The device's answer and a tap hold until a status agrees: a status from
+// before a tap, or the last one the remote knew before a queued write reached
+// urnetworkd, does not turn the switch back. Then statuses are followed.
+UR_TEST(ExtenderStatus_AlwaysUseExtendersHoldsUntilAStatusAgrees) {
+  using urnw::extender::AlwaysUseExtendersToggle;
+  const AlwaysUseExtendersToggle seeded = AlwaysUseExtendersToggle{}.Seeded(true);
+  UR_EXPECT_TRUE(seeded.WithStatus(false).on);
+  const AlwaysUseExtendersToggle agreed = seeded.WithStatus(false).WithStatus(true);
+  UR_EXPECT_TRUE(agreed.on);
+  UR_EXPECT_FALSE(agreed.held.has_value());
+  UR_EXPECT_FALSE(agreed.WithStatus(false).on);
+
+  const AlwaysUseExtendersToggle tapped = AlwaysUseExtendersToggle{}.Seeded(false).Tapped(true);
+  UR_EXPECT_TRUE(tapped.on);
+  UR_EXPECT_TRUE(tapped.WithStatus(false).on);
+  // the latest tap wins over the status of the one before it
+  UR_EXPECT_FALSE(tapped.Tapped(false).WithStatus(true).on);
+}
+
+// "No extender reachable" shows only with the switch on, and a switch just
+// turned off drops it at once.
+UR_TEST(ExtenderStatus_NoExtenderReachableShowsOnlyWithTheSwitchOn) {
+  using urnw::extender::AlwaysUseExtendersToggle;
+  const AlwaysUseExtendersToggle on = AlwaysUseExtendersToggle{}.Seeded(true);
+  UR_EXPECT_TRUE(on.NoExtenderReachableShown(true));
+  UR_EXPECT_FALSE(on.NoExtenderReachableShown(false));
+  UR_EXPECT_FALSE(on.Tapped(false).NoExtenderReachableShown(true));
+  UR_EXPECT_FALSE(AlwaysUseExtendersToggle{}.NoExtenderReachableShown(true));
+}

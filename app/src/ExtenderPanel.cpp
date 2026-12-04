@@ -113,6 +113,50 @@ void ExtenderPanel::BuildUi() {
   line->append(*gossip);
 
   append(*line);
+
+  // The always use extenders switch (sdk EXTENDER-ALWAYS.md) under the rows:
+  // the label over its help line and the switch at the end, as the connect
+  // options' switch rows are. Unlike the rows above, the switch is pressable.
+  auto* always = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+  always->set_margin_top(4);
+  auto* alwaysText = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+  alwaysText->set_hexpand(true);
+  alwaysText->set_valign(Gtk::Align::CENTER);
+  auto* alwaysTitle =
+      Gtk::make_managed<Gtk::Label>(T_("always_use_extenders", "Always use extenders"));
+  alwaysTitle->add_css_class("ur-row-title");
+  alwaysTitle->set_xalign(0);
+  alwaysText->append(*alwaysTitle);
+  auto* alwaysHelp = Gtk::make_managed<Gtk::Label>(
+      T_("always_use_extenders_help", "Connect only through extenders, never directly."));
+  alwaysHelp->add_css_class("ur-row-note");
+  alwaysHelp->set_xalign(0);
+  alwaysHelp->set_wrap(true);
+  alwaysText->append(*alwaysHelp);
+  always->append(*alwaysText);
+  alwaysSwitch_ = Gtk::make_managed<Gtk::Switch>();
+  alwaysSwitch_->set_valign(Gtk::Align::CENTER);
+  kit::SetAccessibleLabel(*alwaysSwitch_, T_("always_use_extenders", "Always use extenders"));
+  // the help line is the switch's description, as the Extender switch's state
+  // is its own
+  Glib::Value<Glib::ustring> description;
+  description.init(Glib::Value<Glib::ustring>::value_type());
+  description.set(T_("always_use_extenders_help", "Connect only through extenders, never directly."));
+  alwaysSwitch_->update_property(Gtk::Accessible::Property::DESCRIPTION, description);
+  alwaysSwitch_->property_active().signal_changed().connect(
+      [this] { OnAlwaysUseExtendersToggled(); });
+  always->append(*alwaysSwitch_);
+  append(*always);
+
+  // While the switch is on and no extender answers, nothing connects: the line
+  // says why, in the coral of a disconnected gossip network.
+  unreachable_ = Gtk::make_managed<Gtk::Label>(T_("no_extender_reachable", "No extender reachable"));
+  unreachable_->add_css_class("ur-error-text");
+  unreachable_->set_xalign(0);
+  unreachable_->set_wrap(true);
+  unreachable_->set_visible(false);
+  append(*unreachable_);
+
   Render();
 }
 
@@ -128,10 +172,42 @@ void ExtenderPanel::SetStatus(const std::optional<urnet::ExtenderStatus>& status
       extender::PanelFor(entries, status ? status->ActiveCount : 0,
                          status ? status->ReserveCount : 0,
                          status ? status->GossipState : std::string(),
-                         status ? status->EventCountLastMinute : 0);
-  if (rendered_ && panel == panel_) return;  // a push that changes nothing touches nothing
+                         status ? status->EventCountLastMinute : 0,
+                         status && status->NoExtenderReachable);
+  // every status, even one the rows would not redraw for, can agree with what
+  // the switch holds
+  const extender::AlwaysUseExtendersToggle toggle =
+      alwaysUseExtenders_.WithStatus(status && status->AlwaysUseExtenders);
+  const bool toggleChanged = toggle != alwaysUseExtenders_;
+  alwaysUseExtenders_ = toggle;
+  if (rendered_ && panel == panel_) {  // a push that changes nothing touches nothing
+    if (toggleChanged) ApplyAlwaysUseExtenders();
+    return;
+  }
   panel_ = panel;
   Render();
+}
+
+void ExtenderPanel::SeedAlwaysUseExtenders(bool value) {
+  alwaysUseExtenders_ = alwaysUseExtenders_.Seeded(value);
+  ApplyAlwaysUseExtenders();
+}
+
+void ExtenderPanel::OnAlwaysUseExtendersToggled() {
+  if (applyingAlwaysUseExtenders_) return;
+  const bool on = alwaysSwitch_->get_active();
+  alwaysUseExtenders_ = alwaysUseExtenders_.Tapped(on);
+  ApplyAlwaysUseExtenders();
+  if (on_always_use_extenders_toggled) on_always_use_extenders_toggled(on);
+}
+
+void ExtenderPanel::ApplyAlwaysUseExtenders() {
+  if (alwaysSwitch_->get_active() != alwaysUseExtenders_.on) {
+    applyingAlwaysUseExtenders_ = true;
+    alwaysSwitch_->set_active(alwaysUseExtenders_.on);
+    applyingAlwaysUseExtenders_ = false;
+  }
+  unreachable_->set_visible(alwaysUseExtenders_.NoExtenderReachableShown(panel_.noExtenderReachable));
 }
 
 void ExtenderPanel::Render() {
@@ -170,6 +246,7 @@ void ExtenderPanel::Render() {
   label += ", ";
   label += events_->get_text().raw();
   kit::SetAccessibleLabel(*this, label);
+  ApplyAlwaysUseExtenders();
 }
 
 }  // namespace urnw

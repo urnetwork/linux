@@ -5087,6 +5087,38 @@ void SdkHost::SetBlockerEnabled(bool enabled) {
   if (localState_) localState_->setBlockerEnabled(enabled);
 }
 
+bool SdkHost::GetAlwaysUseExtenders() {
+  return ReadOnMain<bool>("GetAlwaysUseExtenders", [&]() -> bool {
+    try {
+      if (device_) return device_->getAlwaysUseExtenders();
+      // no device: the account's saved setting, which the next device starts with
+      return localState_ && localState_->getAlwaysUseExtenders();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] getAlwaysUseExtenders failed: %s\n", e.what());
+      return false;
+    }
+  });
+}
+
+void SdkHost::SetAlwaysUseExtenders(bool on) {
+  // under mutex_, which binding a device holds: the write lands before the
+  // next DeviceRemote reads the saved setting, or after, on its device
+  std::scoped_lock lock(mutex_);
+  try {
+    if (device_) {
+      // the device applies it; the DeviceRemote keeps it in this app's local
+      // state and replays it to the next session's device
+      device_->setAlwaysUseExtenders(on);
+      return;
+    }
+    // no device: saved with the account, and the next session's DeviceRemote
+    // queues it for its device
+    if (localState_) localState_->setAlwaysUseExtenders(on);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] setAlwaysUseExtenders failed: %s\n", e.what());
+  }
+}
+
 bool SdkHost::GetRouteLocal() {
   return ReadOnMain<bool>("GetRouteLocal", [&]() -> bool {
     if (device_) return device_->getRouteLocal();
