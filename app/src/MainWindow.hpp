@@ -477,6 +477,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The out-of-balance desktop notification (InsufficientBalanceNotice.hpp),
   // fed from the connect reading and the balance store.
   balance_notice::Tracker balanceNotice_;
+  // The sdk's quiet time for it: one back within 10 minutes of the last one
+  // going away shows without alerting. Main loop only.
+  urnet::InsufficientBalanceNoticeQuietTime balanceNoticeQuietTime_ =
+      urnet::newInsufficientBalanceNoticeQuietTime();
   void UpdateBalanceNotice();
 
   // ---- the client limit hold (ClientLimitNotice.hpp) -------------------------
