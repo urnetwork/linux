@@ -3,7 +3,9 @@
 // stats push's provider grid, and the extender panel (EXTENDER.md K4), fed by
 // the device's extender status. Both are plain rows, always shown: with no
 // session the row reads three "disconnected" columns and the panel the
-// disconnected network. The rules themselves are IpFamilyStatusTest.cpp's and
+// disconnected network. The panel's one control is the always use extenders
+// switch under its rows (sdk EXTENDER-ALWAYS.md), seeded from the device and
+// written through it. The rules themselves are IpFamilyStatusTest.cpp's and
 // ExtenderStatusPresentationTest.cpp's; the page, the panel and the host need
 // GTK and the SDK, so this reads their sources. So do the routing-decision
 // rows under them, which are reconciled in place (KeyedReconcileTest.cpp has
@@ -73,9 +75,12 @@ UR_TEST(ConnectActivity_TheTwoRowsSitUnderTheTransportBar) {
   UR_EXPECT_TRUE(transport != std::string::npos);
   UR_EXPECT_TRUE(pane.find("ipFamilyStatusRow_") > transport);
   UR_EXPECT_TRUE(pane.find("extenderPanel_") > transport);
-  // plain rows: neither is a button or opens anything
+  // plain rows: neither is a button or opens anything; the panel's one
+  // control is the always use extenders switch, which writes its setting
   UR_EXPECT_TRUE(!Mentions(pane, "ipFamilyStatusRow_->on_"));
-  UR_EXPECT_TRUE(!Mentions(pane, "extenderPanel_->on_"));
+  UR_EXPECT_TRUE(pane.find("extenderPanel_->on_") == pane.rfind("extenderPanel_->on_"));
+  UR_EXPECT_TRUE(InSequence(pane, {"extenderPanel_->on_always_use_extenders_toggled = [this](bool on) {",
+                                   "host_.SetAlwaysUseExtenders(on);"}));
 }
 
 // The row rides the stats push's grid, the panel the extender status: on its
@@ -104,6 +109,51 @@ UR_TEST(ConnectActivity_TheHostRaisesTheExtenderStatus) {
   UR_EXPECT_TRUE(InSequence(read, {"if (!device_) return std::nullopt;",
                                    "return device_->getExtenderStatus();"}));
   UR_EXPECT_TRUE(Mentions(ReadActivitySource("SdkHost.hpp"), "ExtenderStatus,"));
+}
+
+// The always use extenders switch (sdk EXTENDER-ALWAYS.md): a forced refresh
+// (a device arriving or leaving, a re-show, the build) seeds it from the
+// device's answer before the status is read; the host reads and writes the
+// session's device, and nothing without one.
+UR_TEST(ConnectActivity_TheAlwaysUseExtendersSwitchIsSeededAndWritten) {
+  const std::string page = ReadActivitySource("ConnectPage.cpp");
+  UR_EXPECT_TRUE(InSequence(ActivityBody(page, "void ConnectPage::RefreshFeeds("),
+                            {"if (force) extenderPanel_->SeedAlwaysUseExtenders(host_.GetAlwaysUseExtenders());",
+                             "extenderPanel_->SetStatus(host_.GetExtenderStatus());"}));
+  const std::string host = ReadActivitySource("SdkHost.cpp");
+  UR_EXPECT_TRUE(InSequence(ActivityBody(host, "std::optional<bool> SdkHost::GetAlwaysUseExtenders()"),
+                            {"if (!device_) return std::nullopt;",
+                             "return device_->getAlwaysUseExtenders();"}));
+  UR_EXPECT_TRUE(InSequence(ActivityBody(host, "void SdkHost::SetAlwaysUseExtenders(bool on)"),
+                            {"std::scoped_lock lock(mutex_);", "if (!device_) return;",
+                             "device_->setAlwaysUseExtenders(on);"}));
+}
+
+// The panel hands every status to the switch before it drops an unchanged
+// one, writes only the user's own flip, and draws the switch's model: its
+// position under the echo guard, sensitive only with a device, and the line
+// only with the switch on. The status's two fields reach it.
+UR_TEST(ConnectActivity_ThePanelDrawsTheAlwaysUseExtendersSwitch) {
+  const std::string panel = ReadActivitySource("ExtenderPanel.cpp");
+  const std::string status =
+      ActivityBody(panel, "void ExtenderPanel::SetStatus(const std::optional<urnet::ExtenderStatus>& status)");
+  UR_EXPECT_TRUE(InSequence(status, {"status && status->NoExtenderReachable",
+                                     "alwaysUseExtenders_.WithStatus(status && status->AlwaysUseExtenders)",
+                                     "if (rendered_ && panel == panel_)"}));
+  UR_EXPECT_TRUE(InSequence(ActivityBody(panel, "void ExtenderPanel::OnAlwaysUseExtendersToggled()"),
+                            {"if (applyingAlwaysUseExtenders_) return;",
+                             "alwaysUseExtenders_.Tapped(on)",
+                             "on_always_use_extenders_toggled(on)"}));
+  const std::string apply = ActivityBody(panel, "void ExtenderPanel::ApplyAlwaysUseExtenders()");
+  UR_EXPECT_TRUE(InSequence(apply, {"applyingAlwaysUseExtenders_ = true;",
+                                    "alwaysSwitch_->set_active(alwaysUseExtenders_.on);",
+                                    "applyingAlwaysUseExtenders_ = false;"}));
+  UR_EXPECT_TRUE(Mentions(apply, "alwaysSwitch_->set_sensitive(alwaysUseExtenders_.enabled);"));
+  UR_EXPECT_TRUE(Mentions(apply, "alwaysUseExtenders_.NoExtenderReachableShown(panel_.noExtenderReachable)"));
+  // the three strings, by their store keys
+  UR_EXPECT_TRUE(Mentions(panel, "T_(\"always_use_extenders\", \"Always use extenders\")"));
+  UR_EXPECT_TRUE(Mentions(panel, "T_(\"always_use_extenders_help\""));
+  UR_EXPECT_TRUE(Mentions(panel, "T_(\"no_extender_reachable\", \"No extender reachable\")"));
 }
 
 // Windows' visibility rule: the panel is always shown, and "0 of 0" is faint.

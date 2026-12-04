@@ -1506,6 +1506,11 @@ void ConnectPage::BuildPaneB() {
   extenderPanel_->set_margin_end(12);
   extenderPanel_->set_margin_top(8);
   extenderPanel_->set_margin_bottom(8);
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // the device
+  extenderPanel_->on_always_use_extenders_toggled = [this](bool on) {
+    host_.SetAlwaysUseExtenders(on);
+  };
   paneB_.content->append(*extenderPanel_);
 
   // 3.3 the connections group header; its meta is the FULL feed count even
@@ -4128,8 +4133,14 @@ void ConnectPage::RefreshFeeds(bool force) {
   // getters the stats feed already reads many times a second.
   ApplyConnectReading(host_.CurrentConnectReading());
   // the extender network: no event fires when the device goes, so a device
-  // arriving or leaving is re-read here; the panel drops an unchanged reading
-  if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  // arriving or leaving is re-read here; the panel drops an unchanged reading.
+  // A forced refresh (a device arriving or leaving, a re-show, the build)
+  // seeds the always use extenders switch from the device's answer first,
+  // which holds a write queued while urnetworkd is out of contact.
+  if (extenderPanel_) {
+    if (force) extenderPanel_->SeedAlwaysUseExtenders(host_.GetAlwaysUseExtenders());
+    extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  }
   {
     auto actions = host_.BlockActions();
     const uint64_t sig = BlockActionsSig(actions);
