@@ -626,7 +626,7 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # developer machine that cannot build the app itself.  meson test -C build
 # The signed-SHA256SUMS decision is pure (the sdk's check is passed in), so
 # its test needs no library.
-signature_test_sources = ['tests/UpdateSignatureTest.cpp']
+signature_test_sources = ['tests/UpdateSignatureTest.cpp', 'tests/CheckReleaseTest.cpp']
 signature_test_deps = []
 # The QR reader's test needs zxing-cpp (src/QrDecode.hpp), likewise.
 qr_decode_test_sources = []

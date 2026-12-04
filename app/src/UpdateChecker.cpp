@@ -27,8 +27,7 @@
 #include "Ui.hpp"
 #include "UpdateSchedule.hpp"
 #include "UpdateSignature.hpp"
-
-#include <urnetwork_sdk.hpp>
+#include "UpdateSignatureSdk.hpp"
 
 // The build stamp: meson passes -DUR_APP_VERSION into the GUI (see
 // meson.build); the fallback keeps this TU self-contained, the same idiom
@@ -42,29 +41,6 @@ extern char** environ;
 
 namespace urnw {
 namespace {
-
-// The sdk's release-signature check (connect/releasesig), for
-// update::CheckReleaseSignatures. A file the release does not have goes to
-// the sdk as no bytes at all. The sdk's error is the reason to refuse.
-update::SdkSignatureAnswer SdkCheckReleaseSignatures(const std::string& version, const std::string& fileName,
-                                                     const std::optional<std::string>& sums,
-                                                     const std::optional<std::string>& sig,
-                                                     const std::optional<std::string>& sigs) {
-  const auto bytes = [](const std::optional<std::string>& file) {
-    return file && !file->empty() ? reinterpret_cast<const uint8_t*>(file->data()) : nullptr;
-  };
-  const auto size = [](const std::optional<std::string>& file) {
-    return file ? static_cast<int32_t>(file->size()) : 0;
-  };
-  try {
-    const auto checked = urnet::checkReleaseSignatures(version, fileName, bytes(sums), size(sums), bytes(sig),
-                                                       size(sig), bytes(sigs), size(sigs));
-    if (!checked) return {true, "the sdk gave no answer", {}, {}};
-    return {false, {}, checked->Sha256, checked->Log};
-  } catch (const std::exception& e) {
-    return {true, e.what(), {}, {}};
-  }
-}
 
 // steady, and runs through a suspend: how long GitHub asked to wait is real time
 using Clock = BootClock;
@@ -798,7 +774,7 @@ void UpdateChecker::RunApply() {
     }
     const update::SignatureCheck signature =
         unfetched.empty()
-            ? update::CheckReleaseSignatures(SdkCheckReleaseSignatures, offer.version, offer.assetName,
+            ? update::CheckReleaseSignatures(update::SdkCheckReleaseSignatures, offer.version, offer.assetName,
                                              sums, sig, sigs, actual)
             : update::SignatureCheck{update::SignatureVerdict::Refused,
                                      "the release lists " + unfetched + " but it could not be fetched", {}};

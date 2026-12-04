@@ -236,7 +236,7 @@ UR_TEST(theCheckerVerifiesBeforeItSwapsAndReadsOnlyTheOfficialList) {
   UR_EXPECT_TRUE_MSG("the digest is compared AFTER the save", verify < save);
   // the signed SHA256SUMS is judged after the digest, before either rename,
   // and a refusal unlinks the download
-  const size_t signature = apply.find("update::CheckReleaseSignatures(SdkCheckReleaseSignatures,");
+  const size_t signature = apply.find("update::CheckReleaseSignatures(update::SdkCheckReleaseSignatures,");
   const size_t refused = apply.find("signature.verdict == update::SignatureVerdict::Refused");
   UR_EXPECT_TRUE_MSG("the apply never asks the sdk to check the signed SHA256SUMS",
                      signature != std::string::npos && refused != std::string::npos);
@@ -246,7 +246,8 @@ UR_TEST(theCheckerVerifiesBeforeItSwapsAndReadsOnlyTheOfficialList) {
   UR_EXPECT_TRUE_MSG("the apply does not fetch all three signed files",
                      Has(apply, "offer.sumsUrl") && Has(apply, "offer.sigUrl") && Has(apply, "offer.sigsUrl"));
   UR_EXPECT_TRUE_MSG("the sdk call is not the real one",
-                     Has(source, "urnet::checkReleaseSignatures(version, fileName,"));
+                     Has(source, "#include \"UpdateSignatureSdk.hpp\"") &&
+                         Has(ReadSource("UpdateSignatureSdk.hpp"), "urnet::checkReleaseSignatures(version, fileName,"));
   UR_EXPECT_TRUE_MSG("the AppImage download does not follow the storage host's redirect",
                      Has(apply, "kMaxImageBytes, /*followRedirects=*/true"));
   UR_EXPECT_TRUE_MSG("the apply never runs a package manager or elevates",

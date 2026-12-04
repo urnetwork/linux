@@ -458,6 +458,74 @@ EOF
     bin="$saved_bin"
 fi
 
+# ---- the installed daemon checks the release (urnetworkd --check-release) ----
+#
+# A fake installed daemon under a scratch root (the installer's test-only
+# UR_INSTALL_TEST_ROOT): it answers the probe, keeps its arguments and exits
+# with the code the case gives (0 checked, 3 not signed, 10 refused). An older
+# daemon that exits 0 for anything is not a checker.
+d_base="https://github.com/urnetwork/linux/releases/download/$tag"
+daemon_case() {  # daemon_case <name> <exit code, or old>
+    setup_case "$1"
+    release_json "$case_dir/release.json" false false "$(asset_json "$asset" "$asset_url" "$good_digest")"
+    map_url "$api_url" 200 "$case_dir/release.json"
+    map_url "$asset_url" 200 "$tarball"
+    for f in SHA256SUMS SHA256SUMS.sig SHA256SUMS.sigs; do
+        printf '%s\n' "$f" >"$case_dir/$f"
+        map_url "$d_base/$f" 200 "$case_dir/$f"
+    done
+    mkdir -p "$case_dir/root/usr/lib/urnetwork"
+    if [ "$2" = old ]; then
+        printf '#!/bin/sh\nprintf "%%s\\n" "$@" >>"%s/daemon-args"\nexit 0\n' "$case_dir" >"$case_dir/root/usr/lib/urnetwork/urnetworkd"
+    else
+        cat >"$case_dir/root/usr/lib/urnetwork/urnetworkd" <<EOF
+#!/bin/sh
+[ "\$1" = --check-release ] || exit 64
+[ "\$2" = --probe ] && { echo 'check-release 1'; exit 0; }
+printf '%s\n' "\$@" >"$case_dir/daemon-args"
+exit $2
+EOF
+    fi
+    chmod 0755 "$case_dir/root/usr/lib/urnetwork/urnetworkd"
+}
+daemon_args_have() { grep -qxF -- "$1" "$case_dir/daemon-args"; }
+
+# D1. The daemon vouches for the tarball: installed, and it was given all
+#     three files and the version from the tarball's name.
+daemon_case daemon-good 0
+UR_INSTALL_TEST_ROOT="$case_dir/root" run_update --yes
+if [ "$rc" -ne 0 ] || ! ran_update; then fail "daemon-good: not installed (exit $rc)"; show; fi
+grep -q 'verified by the installed daemon' "$case_dir/out" || fail "daemon-good: did not report the daemon's check"
+for want in --check-release "--release=$version" "--name=$asset" "--sums=" "--sig=" "--sigs="; do
+    case "$want" in
+        --sums=|--sig=|--sigs=) grep -q -- "^$want" "$case_dir/daemon-args" || fail "daemon-good: no $want for the daemon" ;;
+        *) daemon_args_have "$want" || fail "daemon-good: the daemon did not get $want" ;;
+    esac
+done
+
+# D2. The daemon refuses: nothing installed.
+daemon_case daemon-refuses 10
+UR_INSTALL_TEST_ROOT="$case_dir/root" run_update --yes
+if [ "$rc" -eq 0 ] || ran_update; then fail "daemon-refuses: installed what the daemon refused"; fi
+stderr_has 'the installed daemon refused' || { fail "daemon-refuses: no reason"; show; }
+
+# D3. Not signed: a warning now; refused once signatures are required.
+daemon_case daemon-unsigned 3
+UR_INSTALL_TEST_ROOT="$case_dir/root" run_update --yes
+if [ "$rc" -ne 0 ] || ! ran_update; then fail "daemon-unsigned: refused while signatures are not yet required (exit $rc)"; show; fi
+stderr_has 'not signed' || fail "daemon-unsigned: no warning"
+daemon_case daemon-unsigned-required 3
+UR_REQUIRE_SIG=1 UR_INSTALL_TEST_ROOT="$case_dir/root" run_update --yes
+if [ "$rc" -eq 0 ] || ran_update; then fail "daemon-unsigned-required: installed an unsigned release with signatures required"; fi
+
+# D4. An older daemon (exits 0 for anything) is not asked to check.
+daemon_case daemon-old old
+UR_INSTALL_TEST_ROOT="$case_dir/root" run_update --yes
+if [ -s "$case_dir/daemon-args" ] && grep -q -- '--release=' "$case_dir/daemon-args"; then
+    fail "daemon-old: an older daemon was asked to check the release"
+fi
+grep -q 'verified by the installed daemon' "$case_dir/out" && fail "daemon-old: claims the daemon checked"
+
 if [ "$failures" -gt 0 ]; then
     echo "$failures failure(s)" >&2
     exit 1

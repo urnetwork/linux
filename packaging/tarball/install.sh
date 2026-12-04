@@ -644,11 +644,61 @@ openssl_ed25519_ok() {
     openssl pkeyutl -help 2>&1 | grep -q -- '-rawin'
 }
 
+# checking_daemon -> prints the installed urnetworkd when it can check a
+# release itself (--check-release; older daemons can't). It checks both
+# signatures, ML-DSA-87 too, which this script can't. Only its exact answer
+# counts: an older daemon may exit 0 on a flag it doesn't know.
+checking_daemon() {
+    local daemon="${TEST_ROOT}/usr/lib/urnetwork/urnetworkd"
+    [ -x "${daemon}" ] || return 1
+    [ "$("${daemon}" --check-release --probe 2>/dev/null </dev/null)" = 'check-release 1' ] || return 1
+    printf '%s' "${daemon}"
+}
+
+# verify_with_daemon <daemon> <tarball> <name> <version> <base url> <dir> --
+# the installed daemon checks the release's SHA256SUMS, SHA256SUMS.sig and
+# SHA256SUMS.sigs with the sdk's rule; dies when it refuses.
+verify_with_daemon() {
+    local daemon="$1" tarball="$2" name="$3" version="$4" base="$5" dir="$6" rc=0
+    local sums="${dir}/SHA256SUMS" sig="${dir}/SHA256SUMS.sig" sigs="${dir}/SHA256SUMS.sigs"
+    local -a args
+    if ! curl -fsSL "${CURL_SAFE[@]}" -o "${sums}" "${base}/SHA256SUMS" 2>/dev/null; then
+        rm -f "${sums}"
+        sig_unverifiable "this release has no SHA256SUMS (${base}/SHA256SUMS)"
+        return 0
+    fi
+    args=(--check-release "--release=${version}" "--name=${name}" "--file=${tarball}" "--sums=${sums}")
+    if curl -fsSL "${CURL_SAFE[@]}" -o "${sig}" "${base}/SHA256SUMS.sig" 2>/dev/null; then
+        args[${#args[@]}]="--sig=${sig}"
+    else
+        rm -f "${sig}"
+    fi
+    if curl -fsSL "${CURL_SAFE[@]}" -o "${sigs}" "${base}/SHA256SUMS.sigs" 2>/dev/null; then
+        args[${#args[@]}]="--sigs=${sigs}"
+    else
+        rm -f "${sigs}"
+    fi
+    "${daemon}" "${args[@]}" </dev/null || rc=$?
+    case "${rc}" in
+        0) log "release signatures verified by the installed daemon (SHA256SUMS: Ed25519 and ML-DSA-87)" ;;
+        3) sig_unverifiable "this release is not signed" ;;
+        *) die "the installed daemon refused ${name} (urnetworkd --check-release) -- refusing to install it" ;;
+    esac
+}
+
 # verify_release_signature <tarball> <tarball url> <work dir> -- dies on any
-# failure of a checkable signature; SHA256SUMS lives next to the tarball.
+# failure of a checkable signature; SHA256SUMS lives next to the tarball. The
+# installed daemon checks when it can (both signatures); else openssl checks
+# the Ed25519 one.
 verify_release_signature() {
-    local tarball="$1" url="$2" dir="$3" base name sums sig sigbin pem actual expected
+    local tarball="$1" url="$2" dir="$3" base name sums sig sigbin pem actual expected daemon version
     base="${url%/*}"; name="${url##*/}"; name="${name%%\?*}"
+    # a name without a version (an explicit --url) is checked the old way
+    version="$(printf '%s' "${name}" | grep -oE '[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}-[0-9]+' | head -n1 || true)"
+    if [ -n "${version}" ] && daemon="$(checking_daemon)"; then
+        verify_with_daemon "${daemon}" "${tarball}" "${name}" "${version}" "${base}" "${dir}"
+        return 0
+    fi
     sums="${dir}/SHA256SUMS"; sig="${dir}/SHA256SUMS.sig"
     sigbin="${dir}/SHA256SUMS.sig.bin"; pem="${dir}/release-key.pem"
     if ! curl -fsSL "${CURL_SAFE[@]}" -o "${sig}" "${base}/SHA256SUMS.sig" 2>/dev/null; then

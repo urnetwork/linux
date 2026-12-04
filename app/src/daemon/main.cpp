@@ -44,6 +44,8 @@
 
 #include "LocationOverride.hpp"
 #include "Tunnel.hpp"
+#include "UpdateSignatureSdk.hpp"
+#include "daemon/CheckRelease.hpp"
 #include "daemon/ControlServer.hpp"
 #include "daemon/DaemonLog.hpp"
 #include "daemon/DiagnoseReport.hpp"
@@ -895,6 +897,45 @@ std::string DescribeOtherDaemon(const urnw::instance::Probe& probe) {
 
 }  // namespace
 
+// urnetworkd --check-release (daemon/CheckRelease.hpp), for install.sh
+// --update: the sdk's check, capped file reads, and GLib's SHA-256.
+static int RunCheckReleaseMain(int argc, char** argv, int at) {
+  const std::vector<std::string> args(argv + at + 1, argv + argc);
+  urnw::daemon::CheckReleaseIo io;
+  io.sdk = urnw::update::SdkCheckReleaseSignatures;
+  io.readFile = [](const std::string& path, std::uint64_t cap) -> std::optional<std::string> {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return std::nullopt;
+    std::string bytes(static_cast<std::size_t>(cap) + 1, '\0');
+    in.read(&bytes[0], static_cast<std::streamsize>(bytes.size()));
+    if (in.bad()) return std::nullopt;
+    bytes.resize(static_cast<std::size_t>(in.gcount()));
+    if (bytes.size() > cap) return std::nullopt;
+    return bytes;
+  };
+  io.sha256File = [](const std::string& path) -> std::string {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return "";
+    GChecksum* sum = g_checksum_new(G_CHECKSUM_SHA256);
+    std::vector<char> buffer(1 << 16);
+    while (in) {
+      in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+      if (in.gcount() > 0) {
+        g_checksum_update(sum, reinterpret_cast<const guchar*>(buffer.data()), static_cast<gssize>(in.gcount()));
+      }
+    }
+    const std::string hex = in.eof() && !in.bad() ? g_checksum_get_string(sum) : "";
+    g_checksum_free(sum);
+    return hex;
+  };
+  std::string out;
+  std::string err;
+  const int rc = urnw::daemon::RunCheckRelease(args, io, out, err);
+  std::fputs(out.c_str(), stdout);
+  std::fputs(err.c_str(), stderr);
+  return rc;
+}
+
 int main(int argc, char** argv) {
   bool foreground = false;
   // --revert --force, in either order.
@@ -906,6 +947,10 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
     if (arg == "--force" || arg == "-f") continue;
+    if (arg == "--check-release") {
+      // the rest of the arguments are its own
+      return RunCheckReleaseMain(argc, argv, i);
+    }
     if (arg == "--version") {
       std::printf("urnetworkd %s (control protocol %d, sdk %s)\n", UR_APP_VERSION,
                   urnw::ctl::kControlProtocolVersion, urnet::version().c_str());
