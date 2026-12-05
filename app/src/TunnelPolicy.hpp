@@ -1293,7 +1293,7 @@ inline ResolvConfReapply DecideResolvConfReapply(std::string_view current,
 //     EgressSocketMarker: a mark set at the output hook re-routes the packet
 //     but keeps the source address);
 //   * urnw_out accepts it, so neither the kill-switch floor nor the off-tunnel
-//     IPv6 and DNS blocks apply to it. The metadata-address drop still does.
+//     IPv6 and DNS blocks apply to it.
 // Only the owner's slice: another local user excluding their processes would
 // bypass a tunnel and a kill switch they do not control, so their commands stay
 // in the tunnel. A host that is not on the cgroup v2 unified hierarchy has no

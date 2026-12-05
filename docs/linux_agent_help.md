@@ -880,8 +880,9 @@ space 100.64.0.0/10 joined the list by a second owner decision the same day, aft
 audit. The capture set is its exact complement — 74 IPv4 and 8 IPv6 prefixes, derived at compile
 time in `windows:app/src/Service/NetPolicy.h` — and the firewall's LAN permit is built from the
 SAME table, so routes and firewall can never disagree. The earlier choices to keep 169.254/16
-and 224.0.0.0/3 captured are gone with that decision; the cloud metadata address
-(169.254.169.254) stays blocked by its own rule above every permit. While the DNS floor is in
+and 224.0.0.0/3 captured are gone with that decision, and the cloud metadata address
+(169.254.169.254) is treated like the rest of link-local (owner decision 2026-12-05): no rule
+singles it out, so it leaves by the LAN like any link-local address. While the DNS floor is in
 force the off-tunnel name channels stay closed except local discovery (owner decision
 2026-12-05): mDNS and LLMNR queries to their link-local groups (224.0.0.251 and ff02::fb on
 5353, 224.0.0.252 and ff02::1:3 on 5355) pass on the LAN, never by the tun; NetBIOS and every

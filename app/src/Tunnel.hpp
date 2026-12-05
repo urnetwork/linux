@@ -62,19 +62,18 @@
 //          unless all four of its legs pass.
 //        * LEAK PREVENTION — off-tunnel :53/:853/NetBIOS and every mDNS/LLMNR
 //          packet but a query to its link-local group on the lan (local
-//          discovery, owner decision 2026-12-05), the cloud metadata
-//          address, and all OFF-TUNNEL globally routable IPv6 (v6 leaves
-//          this machine through the tunnel or not at all) — which per
-//          docs/linux_agent_help.md §6.3 is NOT a preference: it applies
-//          regardless of the kill switch. The kill switch adds the
-//          block-everything floor on top, and with it, where no DNS floor
-//          pins a resolver (armed, a reconnect from armed), the armed name
-//          floor: :53 refused and NetBIOS dropped on the lan too (owner
-//          decision 2026-12-05). The OFF variant of a ruleset is the ON
-//          variant minus the three chain policies, the trailing floor rule and
-//          what only a floor carries (the resolver helper's permit while
-//          connecting, the armed name floor), so the diff is reviewable at a
-//          glance and OFF is always a strict subset of ON.
+//          discovery, owner decision 2026-12-05), and all OFF-TUNNEL globally
+//          routable IPv6 (v6 leaves this machine through the tunnel or not at
+//          all) — which per docs/linux_agent_help.md §6.3 is NOT a preference:
+//          it applies regardless of the kill switch. The kill switch adds the
+//          block-everything floor on top, and with it, where no DNS floor pins
+//          a resolver (armed, a reconnect from armed), the armed name floor:
+//          :53 refused and NetBIOS dropped on the lan too (owner decision
+//          2026-12-05). The OFF variant of a ruleset is the ON variant minus
+//          the three chain policies, the trailing floor rule and what only a
+//          floor carries (the resolver helper's permit while connecting, the
+//          armed name floor), so the diff is reviewable at a glance and OFF is
+//          always a strict subset of ON.
 //
 //      NOT INHERITED FROM WINDOWS: nftables is not process-bound, so there is
 //      no equivalent of FWPM_SESSION_FLAG_DYNAMIC. A daemon that is SIGKILLed
@@ -502,8 +501,8 @@ inline constexpr int kEgressProbePort = 9;
 inline constexpr int kMarkChainPriority = -150;
 // NF_IP_PRI_NAT_SRC, for urnw_nat.
 inline constexpr int kNatChainPriority = 100;
-// NF_IP_PRI_FILTER. Post-DNAT, so the LAN and metadata matches are on the
-// address the packet actually goes to. Priority is NOT the defence here: at
+// NF_IP_PRI_FILTER. Post-DNAT, so the LAN matches are on the address the
+// packet actually goes to. Priority is NOT the defence here: at
 // every hook every registered base chain runs, `accept` is terminal only for
 // the current chain, and `drop`/`reject` are terminal for the PACKET — so no
 // other table can turn our drop into an accept, whatever its priority.

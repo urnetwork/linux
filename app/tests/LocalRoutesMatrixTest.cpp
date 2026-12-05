@@ -577,14 +577,15 @@ void ExpectVerdict(const Mode& mode, const std::string& script, Hook hook, const
 }
 
 // An address in every local destination of both families: the router of a home
-// lan, the shared address space, a self-assigned link, the mdns and ssdp groups,
-// the all-hosts and all-nodes groups and the broadcast address.
+// lan, the shared address space, a self-assigned link and the cloud metadata
+// address, the mdns and ssdp groups, the all-hosts and all-nodes groups and the
+// broadcast address.
 const char* const kLocalProbes[] = {
-    "10.0.0.1",    "172.16.0.1",  "172.31.255.254",  "192.168.1.1",     "100.64.0.1",
-    "100.127.255.254", "169.254.1.1", "169.254.255.255", "224.0.0.1",   "224.0.0.251",
-    "239.255.255.250", "255.255.255.255",
-    "fe80::1",     "fd00::1",     "fc00::1",         "ff02::1",         "ff02::fb",
-    "ff05::1:3",
+    "10.0.0.1",        "172.16.0.1",      "172.31.255.254",  "192.168.1.1",
+    "100.64.0.1",      "100.127.255.254", "169.254.1.1",     "169.254.169.254",
+    "169.254.255.255", "224.0.0.1",       "224.0.0.251",     "239.255.255.250",
+    "255.255.255.255", "fe80::1",         "fd00::1",         "fc00::1",
+    "ff02::1",         "ff02::fb",        "ff05::1:3",
 };
 
 // Public destinations (documentation addresses) and the neighbors of the local
@@ -724,8 +725,8 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
 
 // In every mode an address in every local destination, of both families, is left
 // to the lan by the routes and passes the firewall there, out from an ordinary
-// app and from the per-app exclusion, and in from the lan. The cloud metadata
-// address is the one exception (LocalRoutesAdjacent_TheMetadataAddressIsDropped).
+// app and from the per-app exclusion, and in from the lan, the cloud metadata
+// address included.
 UR_TEST(LocalRoutesMatrix_LocalDestinationsReachTheLanInEveryMode) {
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
@@ -1141,25 +1142,34 @@ UR_TEST(LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios) {
   UR_EXPECT_TRUE_MSG("the modes include the armed name floor", armedModes >= 4);
 }
 
-// ---- adjacent behavior, pinned ----------------------------------------------------
-
-// The cloud metadata address, 169.254.169.254, is dropped in every installed
-// state, above the lan permit and the per-app exclusion's accept, though the
-// rest of link-local now bypasses the tunnel. Pinned as it is: whether it should
-// follow the rest of link-local is an open question for the owner (2026-12-05).
-UR_TEST(LocalRoutesAdjacent_TheMetadataAddressIsDropped) {
+// The cloud metadata address, 169.254.169.254, is link-local like the rest of
+// 169.254.0.0/16 (owner decision 2026-12-05: treat it like link-local). In
+// every mode the routes leave it to the lan, and the firewall passes it there,
+// from an ordinary app and from the per-app exclusion, the floor or not, and
+// in from it. Before, urnw_out dropped it in every installed state, above the
+// lan permit and the exclusion's accept.
+UR_TEST(LocalRoutesRegression_TheMetadataAddressIsLinkLocal) {
+  const Address metadata = Addr("169.254.169.254");
+  if (Captured(metadata)) UR_FAIL("the routes capture the metadata address");
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
-    const Verdict want = mode.state == FilterState::Off ? Verdict::Accept : Verdict::Drop;
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "169.254.169.254", "tcp", 80), want,
-                  "tcp to the metadata address");
-    if (mode.exclusion) {
-      ExpectVerdict(mode, script, Hook::Output,
-                    ExcludedOutgoing(mode, "169.254.169.254", "tcp", 80), want,
-                    "the excluded app's tcp to the metadata address");
+    for (const char* protocol : {"tcp", "udp"}) {
+      const Packet out = Outgoing(mode, "169.254.169.254", protocol, 80);
+      if (out.outputInterface != kLan) {
+        UR_FAIL(std::string(mode.name) + ": the metadata address is routed to " +
+                out.outputInterface);
+      }
+      ExpectVerdict(mode, script, Hook::Output, out, Verdict::Accept,
+                    std::string(protocol) + " to the metadata address on the lan");
+      if (mode.exclusion) {
+        ExpectVerdict(mode, script, Hook::Output,
+                      ExcludedOutgoing(mode, "169.254.169.254", protocol, 80), Verdict::Accept,
+                      std::string("the excluded app's ") + protocol + " to the metadata address");
+      }
     }
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "169.254.169.253", "tcp", 80),
-                  Verdict::Accept, "tcp to the rest of link-local");
+    ExpectVerdict(mode, script, Hook::Input,
+                  Incoming("169.254.169.254", "169.254.1.50", "tcp", 8080), Verdict::Accept,
+                  "tcp from the metadata address");
   }
 }
 

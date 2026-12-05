@@ -336,17 +336,16 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // packet left to permit. A hole that exists only to make a measurement
   // possible is a hole the measurement should not have needed.
   line("");
-  // The cloud metadata service: never, in any state, on any interface. It sits
-  // inside 169.254.0.0/16, a local destination the routes leave to the lan and
-  // the lan permit below accepts, so this drop stays above every permit.
-  line("\t\tip daddr 169.254.169.254 counter drop");
-  line("");
+  // No rule singles out the cloud metadata address, 169.254.169.254: it is
+  // link-local like the rest of 169.254.0.0/16 (owner decision, 2026-12-05:
+  // treat it like link-local), so the routes leave it to the lan and the lan
+  // permit below accepts it under the floor.
 
   // Per-app exclusion (urnetwork-exclude). Above every block that follows — the
-  // DNS floor, the off-tunnel v6 block and the floor itself — because the
-  // command was explicitly asked to leave outside the tunnel, and below the
-  // metadata drop, which holds in every state. Only packets the mark chain
-  // marked from the tunnel owner's slice carry this mark.
+  // DNS floor, the armed name floor, the off-tunnel v6 block and the floor
+  // itself — because the command was explicitly asked to leave outside the
+  // tunnel. Only packets the mark chain marked from the tunnel owner's slice
+  // carry this mark.
   if (!d.excluded.empty()) {
     line("\t\t" + ExcludeAcceptRule());
     line("");
