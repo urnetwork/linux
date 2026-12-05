@@ -420,10 +420,17 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // the tunnel. Unicast :53 is refused and NetBIOS dropped here, as the DNS
   // floor does, for every packet the exemptions above did not take: this
   // daemon (its cgroup and its mark), the per-app exclusion and, while
-  // connecting, the resolver helper. mdns and llmnr to their groups still pass
-  // by the lan permit; :853 is not part of the decision and is unchanged.
+  // connecting, the resolver helper. While connecting a tun is named, and :53
+  // is refused only off it: the decision closes DNS to any resolver but the
+  // tunnel's, and DNS the routes send into the tun goes to the tunnel's
+  // resolver, through the tun permit below. Armed has no tun, so there it is
+  // refused on every interface. NetBIOS is dropped on every interface. mdns and
+  // llmnr to their groups still pass by the lan permit; :853 is not part of the
+  // decision and is unchanged.
   if (d.armed_names) {
-    for (const auto& rule : UnicastDnsRejectRules()) line("\t\t" + rule);
+    for (const auto& rule : UnicastDnsRejectRules(d.tun_named ? cfg.tun_name : std::string())) {
+      line("\t\t" + rule);
+    }
     for (const auto& rule : NetbiosDropRules()) line("\t\t" + rule);
     line("");
   }

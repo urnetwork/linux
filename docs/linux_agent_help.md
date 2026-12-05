@@ -953,12 +953,15 @@ analogues (systemd-resolved LLMNR, Avahi mDNS) that leak names just the same.
 
 **Linux, armed and a reconnect from armed** (owner decision 2026-12-05: block them, like
 Windows): where the floor holds and no Connected DNS floor pins a tunnel resolver, `urnw_out`
-refuses unicast :53 (udp and tcp, reject) and drops NetBIOS (udp 137/138, tcp 139) for every
-packet the exemptions above it did not take: the daemon's own cgroup and mark, the per-app
-exclusion and, while reconnecting, the resolver helper's :53 (systemd-resolved's cgroup). So a
-query to the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN
-permit while the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged
-(it was not part of the decision), and a floorless state (the kill switch off) closes nothing.
+refuses unicast :53 to any resolver but the tunnel's (udp and tcp, reject) and drops NetBIOS
+(udp 137/138, tcp 139) for every packet the exemptions above it did not take: the daemon's own
+cgroup and mark, the per-app exclusion and, while reconnecting, the resolver helper's :53
+(systemd-resolved's cgroup). While reconnecting a tun is named, so :53 is refused only off it:
+DNS the routes send into the tun goes to the tunnel's resolver through the tun permit. Armed has
+no tun and refuses :53 on every interface; NetBIOS is dropped on every interface. So a query to
+the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN permit while
+the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged (it was not
+part of the decision), and a floorless state (the kill switch off) closes nothing.
 One difference from Windows remains: with the kill switch off, Windows still installs its
 Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
 connect, while a Linux first connect runs with no floor at all.

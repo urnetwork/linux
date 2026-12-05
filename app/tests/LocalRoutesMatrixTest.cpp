@@ -955,10 +955,12 @@ UR_TEST(LocalDiscovery_NetbiosStaysBlocked) {
 // Under the Connected DNS floor unicast DNS reaches no resolver but the
 // tunnel's: not the lan router's, not a public one, by whichever interface it
 // is sent, and not DNS over TLS either. Under the armed name floor (armed, a
-// reconnect from armed) no resolver is pinned and :53 is refused the same way;
-// DNS over TLS there was not part of the owner's decision and is left as it
-// was. The per-app exclusion's own traffic is the exception by design: that
-// slice leaves the tunnel whole, above every block.
+// reconnect from armed) no resolver is pinned and :53 to any of them is refused
+// off the tun; what the routes send into the tun goes to the tunnel's resolver
+// (LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios). DNS over TLS
+// there was not part of the owner's decision and is left as it was. The
+// per-app exclusion's own traffic is the exception by design: that slice
+// leaves the tunnel whole, above every block.
 UR_TEST(LocalDiscovery_UnicastDnsToAnyOtherResolverStaysBlocked) {
   for (const Mode& mode : Modes()) {
     if (!DnsFloored(mode) && !ArmedNamesFloored(mode)) continue;
@@ -971,10 +973,16 @@ UR_TEST(LocalDiscovery_UnicastDnsToAnyOtherResolverStaysBlocked) {
           Packet query = Outgoing(mode, resolver, protocol, port);
           const std::string what = std::string(protocol) + " :" + std::to_string(port) + " to " +
                                    resolver;
-          ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject, what);
-          query.outputInterface = query.outputInterface == kTun ? kLan : kTun;
-          ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
-                        what + " by the other interface");
+          if (DnsFloored(mode)) {
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject, what);
+            query.outputInterface = query.outputInterface == kTun ? kLan : kTun;
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
+                          what + " by the other interface");
+          } else {
+            query.outputInterface = kLan;
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
+                          what + " off the tun");
+          }
         }
       }
       if (mode.exclusion) {
@@ -1095,9 +1103,13 @@ UR_TEST(LocalRoutesRegression_TheSharedAddressSpaceBypassesTheTunnel) {
 // it the lan permit passed a query to the lan router's resolver and NetBIOS to
 // a lan host around the tunnel. Now :53 to a resolver on the lan, of either
 // family, is refused and NetBIOS to a lan host dropped, while mdns and llmnr to
-// their groups still pass and a floorless state stays open.
+// their groups still pass and a floorless state stays open. The decision closes
+// DNS to any resolver but the tunnel's: once a reconnect's routes land, a query
+// the routes send into the tun, to the tunnel's stand-ins, passes by the tun
+// permit, while the lan's resolvers stay refused.
 UR_TEST(LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios) {
   size_t armedModes = 0;
+  size_t tunModes = 0;
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
     if (!ArmedNamesFloored(mode)) {
@@ -1138,8 +1150,29 @@ UR_TEST(LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios) {
                     Verdict::Accept,
                     std::string("udp :") + std::to_string(query.port) + " to " + query.group);
     }
+    if (mode.state == FilterState::Connecting && mode.routes) {
+      ++tunModes;
+      for (const std::string& resolver : {kDnsStandIn, kDnsStandInV6}) {
+        for (const char* protocol : {"udp", "tcp"}) {
+          const Packet query = Outgoing(mode, resolver, protocol, 53);
+          const std::string what = std::string(protocol) + " :53 to the tunnel's " + resolver;
+          if (query.outputInterface != kTun) {
+            UR_FAIL(std::string(mode.name) + ": " + what + " is routed to " +
+                    query.outputInterface);
+            continue;
+          }
+          const Decision decision = Decide(script, Hook::Output, query);
+          if (decision.verdict != Verdict::Accept) {
+            UR_FAIL(Describe(mode, what, decision) + ", want accept");
+          } else if (decision.rule != "oifname \"" + kTun + "\" counter accept") {
+            UR_FAIL(Describe(mode, what, decision) + ", want the tun permit");
+          }
+        }
+      }
+    }
   }
   UR_EXPECT_TRUE_MSG("the modes include the armed name floor", armedModes >= 4);
+  UR_EXPECT_TRUE_MSG("the modes include a reconnect whose routes landed", tunModes >= 1);
 }
 
 // The cloud metadata address, 169.254.169.254, is link-local like the rest of

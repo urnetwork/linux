@@ -841,8 +841,14 @@ inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunNa
 // the lan permit while the kill switch holds. One text for both floors.
 
 // Unicast DNS, by udp and by tcp, rejected so a stray query fails at once.
-inline std::vector<std::string> UnicastDnsRejectRules() {
-  return {"udp dport 53 counter reject", "tcp dport 53 counter reject"};
+// With `tunName`, only off that tun: the decision closes DNS to any resolver
+// but the tunnel's, and DNS the routes send into the tun goes to the tunnel's
+// resolver. The Connected DNS floor passes none, since its pins already took
+// the tunnel's resolvers.
+inline std::vector<std::string> UnicastDnsRejectRules(std::string_view tunName = {}) {
+  const std::string scope =
+      tunName.empty() ? std::string() : "oifname != \"" + std::string(tunName) + "\" ";
+  return {scope + "udp dport 53 counter reject", scope + "tcp dport 53 counter reject"};
 }
 
 // NetBIOS: its name service and datagrams by udp, its session by tcp.
