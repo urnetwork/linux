@@ -60,9 +60,11 @@
 //          kept over the daemon's REAL traffic. It sends nothing, it needs no
 //          hole in the floor, and the tunnel does not come up — or stay up —
 //          unless all four of its legs pass.
-//        * LEAK PREVENTION — off-tunnel :53/:853/mDNS/LLMNR/NetBIOS, the cloud
-//          metadata address, and all OFF-TUNNEL globally routable IPv6 (v6
-//          leaves this machine through the tunnel or not at all) — which per
+//        * LEAK PREVENTION — off-tunnel :53/:853/NetBIOS and every mDNS/LLMNR
+//          packet but a query to its link-local group on the lan (local
+//          discovery, owner decision 2026-12-05), the cloud metadata
+//          address, and all OFF-TUNNEL globally routable IPv6 (v6 leaves
+//          this machine through the tunnel or not at all) — which per
 //          docs/linux_agent_help.md §6.3 is NOT a preference: it applies
 //          regardless of the kill switch. The kill switch adds the
 //          block-everything floor on top, and the OFF variant of a ruleset is
@@ -88,7 +90,7 @@
 //      is the entire mitigation.
 //
 //   3. Tunnel — the tun fd, its two addresses (one per family, the tunnel is
-//      dual-stack: connect/IPV6.md C2), the 67 v4 and 8 v6 capture prefixes
+//      dual-stack: connect/IPV6.md C2), the 74 v4 and 8 v6 capture prefixes
 //      (in a DEDICATED route table, not main, so the fwmark rule can steer the
 //      daemon around them), the DNS takeover (THREE mechanisms, not one — see
 //      "DNS on a host that may not have systemd-resolved" below), and a
@@ -565,7 +567,9 @@ struct FilterConfig {
   // even when the v6 half of the tunnel is not installed (host IPv6 disabled):
   // then it matches nothing and costs nothing.
   bool block_ipv6 = true;
-  // :53/:853/5353/5355/137-139 off-tunnel. AND'd by the builder with
+  // :53/:853/5353/5355/137-139 off-tunnel, except mDNS and LLMNR queries to
+  // their link-local groups on the lan (LocalDiscoveryAcceptRules,
+  // TunnelPolicy.hpp). AND'd by the builder with
   // "we are Connected" AND "a tunnel resolver survived validation": installing
   // the port-53 block with no permitted path is a total resolution outage
   // rather than a leak.

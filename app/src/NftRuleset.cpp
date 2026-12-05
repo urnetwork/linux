@@ -384,6 +384,12 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
       line("\t\toifname \"" + cfg.tun_name + "\" ip6 daddr " + set6 +
            " tcp dport 53 counter accept");
     }
+    // Local discovery (LocalDiscoveryAcceptRules, TunnelPolicy.hpp): mdns and
+    // llmnr queries to their link-local groups leave by the lan, never by the
+    // tun, as on iOS, macOS and Android (owner decision, 2026-12-05). Above the
+    // drops below, which still take every other 5353 and 5355 packet and
+    // NetBIOS.
+    for (const auto& rule : LocalDiscoveryAcceptRules(cfg.tun_name)) line("\t\t" + rule);
     // reject for unicast 53/853 so a stray query fails in milliseconds; drop
     // for the multicast-destined channels, where no ICMP error is generated
     // anyway.
@@ -438,11 +444,12 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
 
   if (cfg.allow_lan) {
     // The v4 local destinations the routes leave to the lan (ExcludedV4Prefixes):
-    // the private networks, link-local, multicast and the broadcast address. By
-    // the owner's decision of 2026-12-05 all of multicast is local, so the lan's
-    // discovery (mdns, ssdp) keeps working in every mode, the kill switch
-    // included. While the DNS floor above is in force it still drops off-tunnel
-    // mdns and llmnr.
+    // the private networks, the shared address space, link-local, multicast and
+    // the broadcast address. By the owner's decision of 2026-12-05 all of
+    // multicast is local, so the lan's discovery (mdns, ssdp) keeps working in
+    // every mode, the kill switch included. While the DNS floor above is in
+    // force, mdns and llmnr pass only to their own groups (the discovery
+    // accepts above its drops) and NetBIOS not at all.
     line("\t\t" + LanAcceptRule(/*ipv6=*/false));
     line("\t\tip protocol igmp counter accept");
     line("");

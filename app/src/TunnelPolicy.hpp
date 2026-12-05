@@ -576,18 +576,23 @@ inline bool IsDualStackTunnelConfig(const TunnelConfig& config) {
 // each capture set and its exclusions cover the address space exactly once.
 //
 // DNS is unaffected: the tunnel's resolvers (the sdk's DNS stand-ins) are public
-// addresses inside the capture sets. The shared address space 100.64.0.0/10 is
-// not local, so it is captured.
+// addresses inside the capture sets.
+//
+// The shared address space 100.64.0.0/10 (RFC 6598) is local too: the Cure53
+// audit found the tunnel capturing it, and the owner decided on 2026-12-05 that
+// it must bypass, so a carrier's nat and another overlay vpn on this machine
+// keep their own routes.
 //
 // Loopback is in neither list and needs no route: the kernel's `local` table
 // (rule pref 0) claims every local address before the capture rule at pref
-// 32763 is consulted, which is why 127.0.0.0/8 inside 64.0.0.0/2 and ::1
+// 32763 is consulted, which is why 127.0.0.0/8 inside 112.0.0.0/4 and ::1
 // inside ::/1 are never captured.
 
-// The v4 local destinations: the private networks (RFC 1918), link-local,
-// multicast and the limited broadcast address.
+// The v4 local destinations: the private networks (RFC 1918), the shared
+// address space (RFC 6598), link-local, multicast and the limited broadcast
+// address.
 inline constexpr std::string_view kExcludedV4PrefixTexts[] = {
-    "10.0.0.0/8",     "172.16.0.0/12", "192.168.0.0/16",
+    "10.0.0.0/8",     "172.16.0.0/12", "192.168.0.0/16",     "100.64.0.0/10",
     "169.254.0.0/16", "224.0.0.0/4",   "255.255.255.255/32",
 };
 
@@ -602,22 +607,24 @@ inline constexpr std::string_view kExcludedV6PrefixTexts[] = {"fe80::/10", "fc00
 // Every other v4 destination, as the fewest aligned prefixes, in address order.
 inline constexpr std::string_view kCaptureV4PrefixTexts[] = {
     "0.0.0.0/5",          "8.0.0.0/7",          "11.0.0.0/8",         "12.0.0.0/6",
-    "16.0.0.0/4",         "32.0.0.0/3",         "64.0.0.0/2",         "128.0.0.0/3",
-    "160.0.0.0/5",        "168.0.0.0/8",        "169.0.0.0/9",        "169.128.0.0/10",
-    "169.192.0.0/11",     "169.224.0.0/12",     "169.240.0.0/13",     "169.248.0.0/14",
-    "169.252.0.0/15",     "169.255.0.0/16",     "170.0.0.0/7",        "172.0.0.0/12",
-    "172.32.0.0/11",      "172.64.0.0/10",      "172.128.0.0/9",      "173.0.0.0/8",
-    "174.0.0.0/7",        "176.0.0.0/4",        "192.0.0.0/9",        "192.128.0.0/11",
-    "192.160.0.0/13",     "192.169.0.0/16",     "192.170.0.0/15",     "192.172.0.0/14",
-    "192.176.0.0/12",     "192.192.0.0/10",     "193.0.0.0/8",        "194.0.0.0/7",
-    "196.0.0.0/6",        "200.0.0.0/5",        "208.0.0.0/4",        "240.0.0.0/5",
-    "248.0.0.0/6",        "252.0.0.0/7",        "254.0.0.0/8",        "255.0.0.0/9",
-    "255.128.0.0/10",     "255.192.0.0/11",     "255.224.0.0/12",     "255.240.0.0/13",
-    "255.248.0.0/14",     "255.252.0.0/15",     "255.254.0.0/16",     "255.255.0.0/17",
-    "255.255.128.0/18",   "255.255.192.0/19",   "255.255.224.0/20",   "255.255.240.0/21",
-    "255.255.248.0/22",   "255.255.252.0/23",   "255.255.254.0/24",   "255.255.255.0/25",
-    "255.255.255.128/26", "255.255.255.192/27", "255.255.255.224/28", "255.255.255.240/29",
-    "255.255.255.248/30", "255.255.255.252/31", "255.255.255.254/32",
+    "16.0.0.0/4",         "32.0.0.0/3",         "64.0.0.0/3",         "96.0.0.0/6",
+    "100.0.0.0/10",       "100.128.0.0/9",      "101.0.0.0/8",        "102.0.0.0/7",
+    "104.0.0.0/5",        "112.0.0.0/4",        "128.0.0.0/3",        "160.0.0.0/5",
+    "168.0.0.0/8",        "169.0.0.0/9",        "169.128.0.0/10",     "169.192.0.0/11",
+    "169.224.0.0/12",     "169.240.0.0/13",     "169.248.0.0/14",     "169.252.0.0/15",
+    "169.255.0.0/16",     "170.0.0.0/7",        "172.0.0.0/12",       "172.32.0.0/11",
+    "172.64.0.0/10",      "172.128.0.0/9",      "173.0.0.0/8",        "174.0.0.0/7",
+    "176.0.0.0/4",        "192.0.0.0/9",        "192.128.0.0/11",     "192.160.0.0/13",
+    "192.169.0.0/16",     "192.170.0.0/15",     "192.172.0.0/14",     "192.176.0.0/12",
+    "192.192.0.0/10",     "193.0.0.0/8",        "194.0.0.0/7",        "196.0.0.0/6",
+    "200.0.0.0/5",        "208.0.0.0/4",        "240.0.0.0/5",        "248.0.0.0/6",
+    "252.0.0.0/7",        "254.0.0.0/8",        "255.0.0.0/9",        "255.128.0.0/10",
+    "255.192.0.0/11",     "255.224.0.0/12",     "255.240.0.0/13",     "255.248.0.0/14",
+    "255.252.0.0/15",     "255.254.0.0/16",     "255.255.0.0/17",     "255.255.128.0/18",
+    "255.255.192.0/19",   "255.255.224.0/20",   "255.255.240.0/21",   "255.255.248.0/22",
+    "255.255.252.0/23",   "255.255.254.0/24",   "255.255.255.0/25",   "255.255.255.128/26",
+    "255.255.255.192/27", "255.255.255.224/28", "255.255.255.240/29", "255.255.255.248/30",
+    "255.255.255.252/31", "255.255.255.254/32",
 };
 
 // Every other v6 destination, as the fewest aligned prefixes, in address order.
@@ -786,6 +793,42 @@ inline std::string LanDestinationOnlyAcceptRule(bool ipv6) {
          NftSetText(ipv6 ? ExcludedV6DestinationOnlyPrefixes()
                          : ExcludedV4DestinationOnlyPrefixes()) +
          " counter accept";
+}
+
+// ---- local discovery ---------------------------------------------------------
+//
+// mdns and llmnr on the local network, outside the tunnel, in every state, the
+// kill switch included (owner decision, 2026-12-05: allow local discovery), as
+// iOS, macOS and Android allow them. Only a udp query to the protocol's
+// link-local multicast group, on an interface that is not the tun, passes: the
+// DNS floor's drops still take every other 5353 and 5355 packet and NetBIOS,
+// and ordinary DNS stays pinned to the tunnel's resolvers. Outside the DNS
+// floor the lan permits already pass these groups (224.0.0.0/4, ff00::/8).
+
+// One discovery protocol's group, by family and udp port.
+struct LocalDiscoveryGroup {
+  bool ipv6;
+  std::string_view group;
+  int port;
+};
+
+inline constexpr LocalDiscoveryGroup kLocalDiscoveryGroups[] = {
+    {false, "224.0.0.251", 5353},  // mdns
+    {true, "ff02::fb", 5353},      // mdns
+    {false, "224.0.0.252", 5355},  // llmnr
+    {true, "ff02::1:3", 5355},     // llmnr
+};
+
+// The urnw_out accepts for those groups, which BuildNftRuleset puts above the
+// DNS floor's drops.
+inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunName) {
+  std::vector<std::string> rules;
+  for (const auto& group : kLocalDiscoveryGroups) {
+    rules.push_back("oifname != \"" + std::string(tunName) + "\" " +
+                    (group.ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(group.group) +
+                    " udp dport " + std::to_string(group.port) + " counter accept");
+  }
+  return rules;
 }
 
 // ---- the egress witness's treatment leg ------------------------------------

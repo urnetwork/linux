@@ -650,6 +650,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/RpcSessionStoreTest.cpp',
     'tests/TunnelPolicyTest.cpp',
     'tests/TunnelLocalRoutesTest.cpp',
+    'tests/LocalRoutesMatrixTest.cpp',
     'tests/EgressWitnessIpv6Test.cpp',
     'tests/TunPrefixRouteTest.cpp',
     'tests/EgressWitnessLogTest.cpp',
@@ -897,9 +898,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # that only exercises the predicate. It reads the per-app
               # exclusion's call sites, its launcher (../packaging) and
               # ../../packaging/lib/common.sh the same way.
-              # TunnelLocalRoutesTest reads BuildNftRuleset (NftRuleset.cpp) and
-              # the route install the same way: the lan permits and the capture
-              # routes come from the one table of local destinations.
+              # TunnelLocalRoutesTest reads the route install the same way, and
+              # NftRuleset.cpp and the sibling sdk's tunnel_local_routes.go: the
+              # lan permits and the capture routes come from the one table of
+              # local destinations, the sdk's.
               # EarningsPageTeardownTest reads EarningsPage.cpp the same way:
               # its destructor must touch no widget (issue #13).
               # PotfilesTest reads every source and po/POTFILES.in the same way.
