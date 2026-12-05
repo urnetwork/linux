@@ -1,23 +1,28 @@
-// The local destinations stay off the tunnel, in the routes and in the firewall.
+// The local destinations stay off the tunnel, in the routes and in the firewall:
+// the tables.
 //
 // By the owner's decision of 2026-12-05 the tunnel never captures a local
-// destination, in any mode: the private networks, link-local, multicast and the
-// limited broadcast address for v4, and link-local, unique local and multicast
-// for v6, the sdk's one list (sdk tunnel_local_routes.go). Before it this daemon
-// captured 169.254.0.0/16 and all of 224.0.0.0/3, so a self-assigned link, mdns
-// and ssdp discovery and the broadcast address went into the tunnel while
-// connected, and the kill switch's lan permit let through only 224.0.0.0/24 of
-// multicast. The tests pin the lists to the sdk's, check that each capture set
-// is the exact complement of its local destinations, and read BuildNftRuleset
-// and the route install to prove both are built from the one table.
+// destination, in any mode: the private networks, the shared address space,
+// link-local, multicast and the limited broadcast address for v4, and
+// link-local, unique local and multicast for v6, the sdk's one list (sdk
+// tunnel_local_routes.go). These tests hold TunnelPolicy.hpp's tables to the
+// sdk's list (LocalDestinations.hpp, and the sibling sdk's source when it is
+// there), check that each capture set is the exact complement of its local
+// destinations, and read NftRuleset.cpp and the route install to prove both
+// are built from the one table. LocalRoutesMatrixTest runs the real routes and
+// ruleset of every mode, and holds the regression tests.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include "LocalDestinations.hpp"
 #include "TunnelPolicy.hpp"
 
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -30,7 +35,8 @@ namespace {
 
 // The capture set's verdicts are compile-time facts too.
 static_assert(urnw::CaptureV4Claims("192.0.2.1"));
-static_assert(urnw::CaptureV4Claims("100.64.0.1"));
+static_assert(!urnw::CaptureV4Claims("100.64.0.1"));
+static_assert(urnw::CaptureV4Claims("100.128.0.0"));
 static_assert(!urnw::CaptureV4Claims("169.254.1.1"));
 static_assert(!urnw::CaptureV4Claims("224.0.0.251"));
 static_assert(!urnw::CaptureV4Claims("255.255.255.255"));
@@ -39,36 +45,10 @@ static_assert(!urnw::Ipv4PrefixContains("224.0.0.0/4", "240.0.0.0"));
 static_assert(urnw::Ipv4PrefixContains("0.0.0.0/0", "203.0.113.7"));
 static_assert(!urnw::Ipv4PrefixContains("192.0.2.0/33", "192.0.2.1"));
 
-// The sdk's lists, verbatim: TestTunnelExcludedRoutesAreTheLocalDestinations
-// and TestTunnelCaptureRoutesArePinned in sdk tunnel_local_routes_test.go pin
-// the same text.
-const std::vector<std::string> kSdkExcludedV4 = {
-    "10.0.0.0/8",     "172.16.0.0/12", "192.168.0.0/16",
-    "169.254.0.0/16", "224.0.0.0/4",   "255.255.255.255/32",
-};
-const std::vector<std::string> kSdkExcludedV6 = {"fe80::/10", "fc00::/7", "ff00::/8"};
-const std::vector<std::string> kSdkCaptureV4 = {
-    "0.0.0.0/5",          "8.0.0.0/7",          "11.0.0.0/8",         "12.0.0.0/6",
-    "16.0.0.0/4",         "32.0.0.0/3",         "64.0.0.0/2",         "128.0.0.0/3",
-    "160.0.0.0/5",        "168.0.0.0/8",        "169.0.0.0/9",        "169.128.0.0/10",
-    "169.192.0.0/11",     "169.224.0.0/12",     "169.240.0.0/13",     "169.248.0.0/14",
-    "169.252.0.0/15",     "169.255.0.0/16",     "170.0.0.0/7",        "172.0.0.0/12",
-    "172.32.0.0/11",      "172.64.0.0/10",      "172.128.0.0/9",      "173.0.0.0/8",
-    "174.0.0.0/7",        "176.0.0.0/4",        "192.0.0.0/9",        "192.128.0.0/11",
-    "192.160.0.0/13",     "192.169.0.0/16",     "192.170.0.0/15",     "192.172.0.0/14",
-    "192.176.0.0/12",     "192.192.0.0/10",     "193.0.0.0/8",        "194.0.0.0/7",
-    "196.0.0.0/6",        "200.0.0.0/5",        "208.0.0.0/4",        "240.0.0.0/5",
-    "248.0.0.0/6",        "252.0.0.0/7",        "254.0.0.0/8",        "255.0.0.0/9",
-    "255.128.0.0/10",     "255.192.0.0/11",     "255.224.0.0/12",     "255.240.0.0/13",
-    "255.248.0.0/14",     "255.252.0.0/15",     "255.254.0.0/16",     "255.255.0.0/17",
-    "255.255.128.0/18",   "255.255.192.0/19",   "255.255.224.0/20",   "255.255.240.0/21",
-    "255.255.248.0/22",   "255.255.252.0/23",   "255.255.254.0/24",   "255.255.255.0/25",
-    "255.255.255.128/26", "255.255.255.192/27", "255.255.255.224/28", "255.255.255.240/29",
-    "255.255.255.248/30", "255.255.255.252/31", "255.255.255.254/32",
-};
-const std::vector<std::string> kSdkCaptureV6 = {
-    "::/1", "8000::/2", "c000::/3", "e000::/4", "f000::/5", "f800::/6", "fe00::/9", "fec0::/10",
-};
+using urnw::testing::localroutes::kSdkCaptureV4;
+using urnw::testing::localroutes::kSdkCaptureV6;
+using urnw::testing::localroutes::kSdkExcludedV4;
+using urnw::testing::localroutes::kSdkExcludedV6;
 
 std::string Joined(const std::vector<std::string>& values) {
   std::string text;
@@ -128,6 +108,42 @@ std::string ReadSource(const std::string& name) {
   return out.str();
 }
 
+// The sibling sdk's tunnel_local_routes.go: URNETWORK_SDK_SOURCE (a directory),
+// or the sdk checkout beside this repository; "" without one.
+std::string ReadSdkRoutesSource() {
+  std::vector<std::string> candidates;
+  if (const char* dir = std::getenv("URNETWORK_SDK_SOURCE")) {
+    candidates.push_back(std::string(dir) + "/tunnel_local_routes.go");
+  }
+  candidates.push_back(std::string(UR_SRC_DIR) + "/../../../sdk/tunnel_local_routes.go");
+  for (const auto& path : candidates) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) continue;
+    std::ostringstream out;
+    out << in.rdbuf();
+    if (!out.str().empty()) return out.str();
+  }
+  return std::string();
+}
+
+// The prefixes of one `var <name> = []netip.Prefix{...}` list of the sdk's
+// source, in order; empty when the list is not there.
+std::vector<std::string> SdkPrefixes(const std::string& source, const std::string& name) {
+  const std::string open = "var " + name + " = []netip.Prefix{";
+  const size_t start = source.find(open);
+  if (start == std::string::npos) return {};
+  const size_t end = source.find("\n}", start);
+  if (end == std::string::npos) return {};
+  const std::string block = source.substr(start + open.size(), end - start - open.size());
+  std::vector<std::string> prefixes;
+  const std::regex entry(R"re(netip\.MustParsePrefix\("([^"]+)"\))re");
+  for (auto it = std::sregex_iterator(block.begin(), block.end(), entry);
+       it != std::sregex_iterator(); ++it) {
+    prefixes.push_back((*it)[1].str());
+  }
+  return prefixes;
+}
+
 // The text with every `//` comment removed, and the lines that held only a
 // comment dropped, so a check reads code, not prose.
 std::string WithoutLineComments(const std::string& source) {
@@ -175,6 +191,30 @@ bool Contains(const std::string& text, const std::string& needle) {
 UR_TEST(localDestinationsAreTheSdkList) {
   ExpectList("ExcludedV4Prefixes", kSdkExcludedV4, urnw::ExcludedV4Prefixes());
   ExpectList("ExcludedV6Prefixes", kSdkExcludedV6, urnw::ExcludedV6Prefixes());
+}
+
+// The test's copy of the list, and so the tables, are the sdk's own, in the
+// sdk's order, read from the sibling sdk (sdk tunnel_local_routes.go). With
+// the excluded lists equal and each capture set the exact, fewest-prefix
+// complement of its excluded list (the cover tests below), the capture sets are
+// the sdk's GetTunnelCaptureRoutesIpv4/Ipv6 too. Without an sdk beside this
+// repository (URNETWORK_SDK_SOURCE names one elsewhere) there is nothing to
+// read, and the sdk's own cross-platform test checks this repository instead.
+UR_TEST(localDestinationsAreTheSiblingSdks) {
+  const std::string source = ReadSdkRoutesSource();
+  if (source.empty()) {
+    std::printf("        note: no sdk tunnel_local_routes.go beside this repository; set "
+                "URNETWORK_SDK_SOURCE to check against one\n");
+    return;
+  }
+  ExpectList("the sdk's tunnelExcludedRoutesIpv4", kSdkExcludedV4,
+             SdkPrefixes(source, "tunnelExcludedRoutesIpv4"));
+  ExpectList("the sdk's tunnelExcludedRoutesIpv6", kSdkExcludedV6,
+             SdkPrefixes(source, "tunnelExcludedRoutesIpv6"));
+  ExpectList("ExcludedV4Prefixes against the sdk", SdkPrefixes(source, "tunnelExcludedRoutesIpv4"),
+             urnw::ExcludedV4Prefixes());
+  ExpectList("ExcludedV6Prefixes against the sdk", SdkPrefixes(source, "tunnelExcludedRoutesIpv6"),
+             urnw::ExcludedV6Prefixes());
 }
 
 UR_TEST(captureSetsAreTheSdkCaptureRoutes) {
@@ -252,14 +292,16 @@ UR_TEST(captureV6SetAndTheLocalDestinationsCoverTheSpaceOnce) {
                      covered == 1.0);
 }
 
-// The root cause: before 2026-12-05 the capture set claimed link-local,
-// multicast and the broadcast address.
+// No local destination is in the capture set, by the pure predicate: the
+// private networks, the shared address space, link-local, multicast and the
+// broadcast address, and the v6 three. (The regression tests that fail on the
+// tables before 2026-12-05 are in LocalRoutesMatrixTest.)
 UR_TEST(noLocalDestinationIsCaptured) {
   const char* const local[] = {
       "10.0.0.1",        "10.255.255.255",  "172.16.0.1",      "172.31.255.254",
-      "192.168.1.1",     "169.254.1.1",     "169.254.169.254", "169.254.255.255",
-      "224.0.0.1",       "224.0.0.251",     "224.0.0.252",     "239.255.255.250",
-      "239.255.255.255", "255.255.255.255",
+      "192.168.1.1",     "100.64.0.1",      "100.127.255.254", "169.254.1.1",
+      "169.254.169.254", "169.254.255.255", "224.0.0.1",       "224.0.0.251",
+      "224.0.0.252",     "239.255.255.250", "239.255.255.255", "255.255.255.255",
   };
   for (const char* address : local) {
     if (urnw::CaptureV4Claims(address)) {
@@ -275,14 +317,14 @@ UR_TEST(noLocalDestinationIsCaptured) {
   }
 }
 
-// Everything that is not local is still captured: public addresses, the shared
-// address space 100.64.0.0/10, the tunnel's DNS stand-ins (so DNS still goes to
-// the tunnel's resolver), the egress witness's probe address and the neighbors
-// of every local range.
+// Everything that is not local is still captured: public destinations
+// (documentation addresses), the tunnel's DNS stand-ins (the sdk's defaults, so
+// DNS still goes to the tunnel's resolver), the egress witness's probe address
+// and the neighbors of every local range.
 UR_TEST(everyOtherDestinationIsCaptured) {
   const char* const captured[] = {
-      "8.8.8.8",         "1.1.1.1",         "100.64.0.1",      "100.127.255.254",
-      "65.49.70.65",     "192.0.2.1",       "9.255.255.255",   "11.0.0.0",
+      "192.0.2.1",       "198.51.100.1",    "203.0.113.1",     "65.49.70.65",
+      "9.255.255.255",   "11.0.0.0",        "100.63.255.255",  "100.128.0.0",
       "169.253.255.255", "169.255.0.0",     "172.15.255.255",  "172.32.0.0",
       "192.167.255.255", "192.169.0.0",     "223.255.255.255", "240.0.0.1",
       "255.255.255.254",
@@ -292,8 +334,8 @@ UR_TEST(everyOtherDestinationIsCaptured) {
       UR_FAIL(std::string("the tunnel no longer captures ") + address);
     }
   }
-  const char* const captured6[] = {"2001:db8::65:49:70:65", "2606:4700:4700::1111", "fec0::1",
-                                   "fbff:ffff::1"};
+  const char* const captured6[] = {"2001:db8::65:49:70:65", "2001:db8::1", "2001:db8:ffff::1",
+                                   "fec0::1", "fbff:ffff::1"};
   for (const char* address : captured6) {
     if (!urnw::CaptureV6Claims(address)) {
       UR_FAIL(std::string("the tunnel no longer captures ") + address);
@@ -308,7 +350,7 @@ UR_TEST(everyOtherDestinationIsCaptured) {
 // broadcast destination permit.
 UR_TEST(lanPermitsAreTheLocalDestinations) {
   const std::string v4 =
-      "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, "
+      "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 224.0.0.0/4, "
       "255.255.255.255/32 }";
   const std::string v6 = "{ fe80::/10, fc00::/7, ff00::/8 }";
   const auto expectText = [](const char* what, const std::string& expected,
@@ -354,23 +396,25 @@ UR_TEST(destinationOnlyPrefixesAreMulticastAndBroadcastOnly) {
 // plus the multicast and broadcast destinations, and the cloud metadata drop
 // stays above all of them.
 UR_TEST(buildNftRulesetPermitsTheLanFromTheTables) {
-  const std::string tunnel = ReadSource("Tunnel.cpp");
+  const std::string ruleset = ReadSource("NftRuleset.cpp");
   const std::string body = WithoutLineComments(
-      FunctionBody(tunnel, "std::string BuildNftRuleset(const FilterConfig& cfg) {"));
+      FunctionBody(ruleset, "std::string BuildNftRuleset(const FilterConfig& cfg) {"));
   if (body.empty()) {
-    UR_FAIL("could not read BuildNftRuleset in Tunnel.cpp");
+    UR_FAIL("could not read BuildNftRuleset in NftRuleset.cpp");
     return;
   }
-  // no hand-written lan set or v6 permit is left
+  // no hand-written lan set, v6 permit or discovery group is left
   for (const char* literal : {"kLanV4Set", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
-                              "224.0.0.0/24", "fe80::/10", "fc00::/7", "ff02::/16",
-                              "ff05::1:3"}) {
+                              "100.64.0.0/10", "224.0.0.0/24", "fe80::/10", "fc00::/7",
+                              "ff02::/16", "ff05::1:3", "224.0.0.251", "ff02::fb"}) {
     if (Contains(body, literal)) {
       UR_FAIL(std::string("BuildNftRuleset still writes ") + literal + " by hand");
     }
   }
-  if (Contains(tunnel, "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }")) {
-    UR_FAIL("Tunnel.cpp still carries the private-networks-only lan set");
+  for (const char* file : {"Tunnel.cpp", "NftRuleset.cpp"}) {
+    if (Contains(ReadSource(file), "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }")) {
+      UR_FAIL(std::string(file) + " still carries the private-networks-only lan set");
+    }
   }
 
   const size_t out = body.find("kNftOutChainName");
@@ -437,7 +481,8 @@ UR_TEST(tunnelInstallsTheCaptureSetsFromTheTable) {
   UR_EXPECT_TRUE_MSG("Tunnel.hpp declares no capture set of its own",
                      !Contains(header, "const std::vector<std::string>& CaptureV4Prefixes();"));
 
-  const std::string install = FunctionBody(tunnel, "bool Tunnel::InstallRoutes(TunnelError* err) {");
+  const std::string install =
+      FunctionBody(tunnel, "bool Tunnel::InstallRoutes(TunnelError* err) {");
   UR_EXPECT_TRUE_MSG("InstallRoutes installs the v4 capture set",
                      Contains(install, "install(\"-4\", CaptureV4Prefixes());"));
   UR_EXPECT_TRUE_MSG("InstallRoutes installs the v6 capture set",

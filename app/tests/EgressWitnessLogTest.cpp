@@ -82,10 +82,10 @@ UR_TEST(EgressWitnessLog_TheTagIsPlainAndCannotAimTheWitness) {
 // Every ruleset with a tun logs unless NetFilter::Apply had to drop the log.
 UR_TEST(EgressWitnessLog_BuildNftRulesetLogsThroughTheOneTunRule) {
   UR_EXPECT_TRUE_MSG("the log is on by default", urnw::FilterConfig().witness_log);
-  const std::string build = FunctionBody(ReadCode("Tunnel.cpp"),
+  const std::string build = FunctionBody(ReadCode("NftRuleset.cpp"),
                                          "std::string BuildNftRuleset(const FilterConfig& cfg) {");
   if (build.empty()) {
-    UR_FAIL("could not read BuildNftRuleset in Tunnel.cpp");
+    UR_FAIL("could not read BuildNftRuleset in NftRuleset.cpp");
     return;
   }
   const std::string call =
@@ -108,11 +108,12 @@ UR_TEST(EgressWitnessLog_BuildNftRulesetLogsThroughTheOneTunRule) {
 // Only a ruleset with a tun carries it, so only that one is retried for it.
 UR_TEST(EgressWitnessLog_ARefusedLoadRetriesWithoutTheLogFirst) {
   const std::string tunnel = ReadCode("Tunnel.cpp");
+  const std::string ruleset = ReadCode("NftRuleset.cpp");
   const std::string logs =
-      FunctionBody(tunnel, "bool RulesetLogsWitness(const FilterConfig& cfg) {");
+      FunctionBody(ruleset, "bool RulesetLogsWitness(const FilterConfig& cfg) {");
   UR_EXPECT_TRUE_MSG(logs,
                      Contains(logs, "return cfg.witness_log && DeriveFilter(cfg).tun_named;"));
-  UR_EXPECT_TRUE(Contains(FunctionBody(tunnel, "std::string BuildNftRuleset("),
+  UR_EXPECT_TRUE(Contains(FunctionBody(ruleset, "std::string BuildNftRuleset("),
                           "if (d.tun_named) {\n    line(std::string(\"\\tchain \") + "
                           "kNftProbeChainName + \" {\");"));
   const std::string apply = FunctionBody(

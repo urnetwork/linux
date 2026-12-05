@@ -1,0 +1,564 @@
+// The pure half of the daemon's nftables policy (NftRuleset.hpp): the ruleset
+// BuildNftRuleset renders for each FilterConfig, the predicates that read the
+// same derivation, the floor decision and the helpers they share with
+// Tunnel.cpp. Moved verbatim from Tunnel.cpp so the unit tests run it on any
+// machine; nothing here touches the kernel.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include "NftRuleset.hpp"
+
+#include <arpa/inet.h>
+#include <net/if.h>
+#include <netinet/in.h>
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "TunnelPolicy.hpp"
+
+namespace urnw {
+
+bool ValidInterfaceName(const std::string& name) {
+  if (name.empty() || name.size() >= IFNAMSIZ) return false;
+  for (const char c : name) {
+    const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
+    if (!ok) return false;
+  }
+  return true;
+}
+
+std::string MarkHex(uint32_t mark) {
+  char buf[16];
+  std::snprintf(buf, sizeof(buf), "0x%08x", mark);
+  return buf;
+}
+
+namespace {
+
+// Anything interpolated into a QUOTED nft string (a cgroup path) must not be
+// able to close the quote, escape it, or end the line. The values come from
+// /proc/self/cgroup and a fixed candidate list, so this is depth, not the
+// boundary — but a ruleset is the last place to find out the assumption was
+// wrong.
+bool SafeNftString(const std::string& value) {
+  if (value.empty() || value.size() > 512) return false;
+  for (const unsigned char c : value) {
+    if (c < 0x20 || c == 0x7f) return false;
+    if (c == '"' || c == '\\') return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+// PURE half: can this ref be written into a rule at all? BuildNftRuleset uses
+// only this, so it stays syscall-free and unit-testable.
+bool CgroupQuotable(const CgroupRef& ref) {
+  return ref.valid && ref.level >= 1 && SafeNftString(ref.path);
+}
+
+namespace {
+
+// Everything BuildNftRuleset derives from a config, in ONE place, so the
+// predicates below and the emitted text can never disagree.
+struct FilterDerived {
+  bool tun_named = false;  // emit the oifname/iifname permits
+  bool dns_floor = false;  // pin :53 to the tunnel resolvers and close the rest
+  bool block_v6 = false;
+  bool helper_dns = false;
+  std::vector<std::string> resolvers;   // the v4 resolvers that passed inet_pton
+  std::vector<std::string> resolvers6;  // the v6 resolvers that passed inet_pton
+  // The urnetwork-exclude slices to mark, route around the tunnel and accept.
+  // Only with the socket-cgroup match: the mark rule is that match.
+  std::vector<CgroupRef> excluded;
+};
+
+FilterDerived DeriveFilter(const FilterConfig& cfg) {
+  FilterDerived d;
+  if (cfg.state == FilterState::Off) return d;
+  d.tun_named = !cfg.tun_name.empty() && ValidInterfaceName(cfg.tun_name) &&
+                (cfg.state == FilterState::Connecting || cfg.state == FilterState::Connected);
+  for (const auto& r : cfg.tunnel_resolvers) {
+    if (IsIpv4Address(r)) {
+      d.resolvers.push_back(r);
+    } else if (IsIpv6Address(r)) {
+      d.resolvers6.push_back(r);
+    }
+  }
+  // Gated on dns_applied by the CALLER (block_offtunnel_dns) and on a
+  // surviving resolver of EITHER family here: closing :53 with no permitted
+  // path is a total resolution outage, which is worse than the leak it would
+  // prevent.
+  d.dns_floor = cfg.state == FilterState::Connected && d.tun_named &&
+                cfg.block_offtunnel_dns && (!d.resolvers.empty() || !d.resolvers6.empty());
+  d.block_v6 = cfg.block_ipv6;
+  const NftCgroupMode cgroupMode =
+      SelectNftCgroupMode(cfg.socket_mark_proven, cfg.cgroup_socket_match_supported,
+                          cfg.floor, !cfg.dns_helper_cgroups.empty());
+  d.helper_dns = cgroupMode == NftCgroupMode::CgroupAndMark &&
+                 cfg.state == FilterState::Connecting && cfg.floor &&
+                 !cfg.dns_helper_cgroups.empty();
+  if (cgroupMode == NftCgroupMode::CgroupAndMark) {
+    for (const auto& excluded : cfg.exclude_cgroups) {
+      if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);
+    }
+  }
+  return d;
+}
+
+}  // namespace
+
+bool IsIpv4Address(const std::string& value) {
+  if (value.empty() || value.size() > 15) return false;
+  in_addr addr{};
+  return ::inet_pton(AF_INET, value.c_str(), &addr) == 1;
+}
+
+bool IsIpv6Address(const std::string& value) {
+  if (value.empty() || value.size() > 45) return false;
+  in6_addr addr{};
+  return ::inet_pton(AF_INET6, value.c_str(), &addr) == 1;
+}
+
+// ---- nftables --------------------------------------------------------------
+
+const char* ToString(FilterState s) {
+  switch (s) {
+    case FilterState::Off: return "off";
+    case FilterState::Connecting: return "connecting";
+    case FilterState::Armed: return "armed";
+    case FilterState::Connected: return "connected";
+  }
+  return "off";
+}
+
+bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested) {
+  switch (next) {
+    case FilterState::Off:
+      // A user disconnect ALWAYS lifts, even with the toggle on (Windows
+      // parity). Only an unexpected drop goes to Armed.
+      return false;
+    case FilterState::Armed:
+      // Structural: an Armed state without the floor is not a state, it is an
+      // open machine with a label on it.
+      return true;
+    case FilterState::Connected:
+      return killSwitchRequested;
+    case FilterState::Connecting:
+      // A first connect from a clean machine fails OPEN — a failed start must
+      // never cut the user off the network. A reconnect made from Armed keeps
+      // the floor it already had, because that is precisely the window the
+      // kill switch exists to close.
+      return killSwitchRequested && previous == FilterState::Armed;
+  }
+  return false;
+}
+
+std::string CgroupMatch(const CgroupRef& ref) {
+  return "socket cgroupv2 level " + std::to_string(ref.level) + " \"" + ref.path + "\"";
+}
+
+std::string BuildNftRuleset(const FilterConfig& cfg) {
+  // Off is the atomic no-op teardown: add (so the delete cannot fail on a
+  // missing table — measured, a bare `delete table` is REFUSED) then delete.
+  if (cfg.state == FilterState::Off) {
+    return std::string("add table inet ") + kNftTableName + "\ndelete table inet " +
+           kNftTableName + "\n";
+  }
+
+  const FilterDerived d = DeriveFilter(cfg);
+  const std::string mark = MarkHex(cfg.mark);
+  const char* policy = cfg.floor ? "drop" : "accept";
+  const NftCgroupMode cgroupMode =
+      SelectNftCgroupMode(cfg.socket_mark_proven, cfg.cgroup_socket_match_supported,
+                          cfg.floor, !cfg.dns_helper_cgroups.empty());
+  const bool cg = cgroupMode == NftCgroupMode::CgroupAndMark &&
+                  CgroupQuotable(cfg.cgroup);
+
+  std::string s;
+  const auto line = [&s](const std::string& text) {
+    s += text;
+    s += '\n';
+  };
+
+  // Atomic swap idiom: declare, delete, recreate — all in one -f file, so
+  // there is never an all-open or an all-blocked window between states.
+  line(std::string("add table inet ") + kNftTableName);
+  line(std::string("delete table inet ") + kNftTableName);
+  line(std::string("table inet ") + kNftTableName + " {");
+
+  // Named counter objects, so every reader finds them by NAME. A positional
+  // parse of a chain listing (which is what the shipped build did) inverts
+  // silently the day nft reorders its output or a rule is inserted above.
+  if (cg) {
+    line(std::string("\tcounter ") + kNftMarkTotalCounter + " {");
+    line("\t}");
+    line(std::string("\tcounter ") + kNftMarkDaemonCounter + " {");
+    line("\t}");
+  }
+  if (d.tun_named) {
+    line(std::string("\tcounter ") + kNftProbeTunCounter + " {");
+    line("\t}");
+    line(std::string("\tcounter ") + kNftProbePhyCounter + " {");
+    line("\t}");
+  }
+  if (cg || d.tun_named) line("");
+
+  // -- 0. EGRESS SELF-EXCLUSION (R4), SECOND LAYER. The FIRST layer is
+  //    EgressSocketMarker, which puts the mark on the socket at socket()
+  //    time — before connect(), which is the only moment at which it can stop
+  //    the tun route (and the tun SOURCE ADDRESS) from being chosen at all.
+  //
+  //    This chain is the belt. `type route` so the mark triggers the routing
+  //    re-lookup for the packet the daemon just produced; the paired `ip rule`
+  //    sends anything NOT carrying this mark into the tunnel table. What it
+  //    CANNOT do is undo a source address connect() already bound:
+  //    ip_route_me_harder() sets FLOWI_FLAG_ANYSRC for an RTN_LOCAL saddr and
+  //    reuses it, so a socket that resolved the tun first leaves the physical
+  //    NIC sourced from the tunnel's own address and never hears back. That is
+  //    why this is no longer the mechanism, and why nothing here is believed
+  //    without the packet witness.
+  //
+  //    The bare `counter name` on the first line is the DENOMINATOR. Without
+  //    it the chain reported matches with nothing to compare them against, and
+  //    "egress mark applied to 2 packet(s)" was equally consistent with a rule
+  //    that worked and a rule that was dead — which is exactly how it was read.
+  //
+  //    FOR THE RECORD, because the incident write-up got this backwards: the
+  //    "2 packets" line was NOT two packets in forty minutes. The owner's own
+  //    journal puts `[filter] connecting`, `egress split verified`, `egress
+  //    mark applied to 2 packet(s)` and `[tun] up` ALL AT 19:15:22 — the
+  //    counter was read under a second after the chain was created, and the
+  //    table it belonged to was destroyed by the Connected apply moments
+  //    later. Two packets in under a second says nothing either way. Nothing
+  //    ever read the counter of the ruleset the tunnel actually ran under, and
+  //    that — not the number — is the defect.
+  line(std::string("\tchain ") + kNftMarkChainName + " {");
+  line("\t\ttype route hook output priority " + std::to_string(kMarkChainPriority) +
+       "; policy accept;");
+  if (cg) {
+    line(std::string("\t\tcounter name \"") + kNftMarkTotalCounter + "\"");
+    line("\t\t" + CgroupMatch(cfg.cgroup) + " counter name \"" + kNftMarkDaemonCounter +
+         "\" meta mark set " + mark);
+  }
+  // The urnetwork-exclude slice: its own mark, which the policy rule sends to
+  // main. Every packet, not only a flow's first, so a connection the command
+  // opened before the tunnel came up keeps its physical path.
+  for (const auto& excluded : d.excluded) {
+    line("\t\t" + ExcludeMarkRule(excluded.path, excluded.level));
+  }
+  line("\t}");
+  line("");
+
+  // -- 0b. THE INSTRUMENT. Counts only: policy accept, no verdict on any rule,
+  //    so this chain cannot change the fate of a single packet.
+  //
+  //    IT MATCHES THE MARK, NOT A PROBE DESTINATION, AND THAT IS THE WHOLE
+  //    REASON THE FLOOR NO LONGER CARRIES A HOLE. The previous cut matched
+  //    `ip daddr 192.0.2.1 udp dport 9`, which meant the witness had to EMIT
+  //    datagrams to that address, which in turn meant urnw_out needed a
+  //    standing `accept` for them — a permanent hole in the kill-switch floor,
+  //    installed for as long as the table existed, so that a measurement could
+  //    be taken twice a minute. These two rules watch the daemon's OWN REAL
+  //    TRAFFIC instead (every packet leaving a socket that carries kEgressMark,
+  //    whether the mark came from the sock_create program or from the belt
+  //    chain above), so the witness reads a counter the kernel is already
+  //    keeping and sends nothing at all. No emission, therefore no permit.
+  //
+  //    urnw_probe_tun IS THE STORM SIGNATURE, EXACTLY. A marked daemon packet
+  //    leaving through our own tun is the packet the SDK's IoLoop reads back
+  //    out and re-sends: on 2026-08-15 that loop ran forty minutes at 1.34 Gbps
+  //    with 0 in. It must be zero for the life of the ruleset, and one is the
+  //    whole defect.
+  //
+  //    POSTROUTING, NOT OUTPUT, AND THIS IS LOAD-BEARING. nf_hook_state.out is
+  //    captured from skb_dst(skb)->dev before the output hooks run, so at the
+  //    output hook a packet the mark chain successfully re-routed STILL reports
+  //    the tun. Counting the interface at the output hook would have rebuilt
+  //    the original false-confidence check in a new place.
+  //
+  //    `lo` is excluded from the physical leg on purpose: the daemon's own
+  //    device RPC on 127.0.0.1 is marked like everything else it opens, and
+  //    counting it would inflate "left the machine properly" with traffic that
+  //    never left the machine.
+  //
+  //    The tun rule also logs, rate-limited, after its counter, so the packets
+  //    that stop a session can be named (ProbeTunRule). The count is the same
+  //    with the log or without it.
+  if (d.tun_named) {
+    line(std::string("\tchain ") + kNftProbeChainName + " {");
+    line("\t\ttype filter hook postrouting priority " + std::to_string(kMarkChainPriority) +
+         "; policy accept;");
+    line("\t\t" + ProbeTunRule(cfg.mark, cfg.tun_name, kNftProbeTunCounter, cfg.witness_log));
+    line("\t\tmeta mark " + mark + " oifname != \"" + cfg.tun_name +
+         "\" oifname != \"lo\" counter name \"" + kNftProbePhyCounter + "\"");
+    line("\t}");
+    line("");
+  }
+
+  // -- 1. EGRESS. Order is load-bearing: it is the Windows Baseline/Dns
+  //    two-sublayer trick flattened into one chain.
+  line(std::string("\tchain ") + kNftOutChainName + " {");
+  line(std::string("\t\ttype filter hook output priority ") +
+       std::to_string(kFilterChainPriority) + "; policy " + policy + ";");
+  line("");
+  // Rank 1: our own sockets. By CGROUP first — SO_MARK needs CAP_NET_ADMIN, so
+  // a privileged third party could forge the mark and inherit our exemption,
+  // while cgroup membership cannot be forged. Without this rule the machine is
+  // armed, blocked and structurally unable to reconnect.
+  if (cg) {
+    line("\t\t" + CgroupMatch(cfg.cgroup) + " counter accept");
+  }
+  line("\t\tmeta mark " + mark + " counter accept");
+  // Loopback: the device RPC on 127.0.0.1, local stub resolvers, dev servers.
+  // Linux routes host-address -> own-other-host-address via `lo`, so this is
+  // the exact analogue of matching FWP_CONDITION_FLAG_IS_LOOPBACK rather than
+  // 127/8.
+  line("\t\toifname \"lo\" counter accept");
+  // THE WITNESS PERMIT IS GONE, AND NOTHING REPLACED IT. Builds before this one
+  // carried `ip daddr 192.0.2.1 udp dport 9 counter accept` here — a standing
+  // accept in the kill-switch floor, present for as long as the table was
+  // installed, whose only purpose was to let a synthetic probe reach a counter.
+  // The witness no longer sends anything (Tunnel::VerifyEgressWitness measures
+  // two connect() calls and reads the mark counters above), so there is no
+  // packet left to permit. A hole that exists only to make a measurement
+  // possible is a hole the measurement should not have needed.
+  line("");
+  // The cloud metadata service: never, in any state, on any interface. It sits
+  // inside 169.254.0.0/16, a local destination the routes leave to the lan and
+  // the lan permit below accepts, so this drop stays above every permit.
+  line("\t\tip daddr 169.254.169.254 counter drop");
+  line("");
+
+  // Per-app exclusion (urnetwork-exclude). Above every block that follows — the
+  // DNS floor, the off-tunnel v6 block and the floor itself — because the
+  // command was explicitly asked to leave outside the tunnel, and below the
+  // metadata drop, which holds in every state. Only packets the mark chain
+  // marked from the tunnel owner's slice carry this mark.
+  if (!d.excluded.empty()) {
+    line("\t\t" + ExcludeAcceptRule());
+    line("");
+  }
+
+  // The Connecting-with-floor DNS path. On a systemd-resolved host the SDK's
+  // wire query leaves RESOLVED's cgroup, not ours — the Linux reappearance of
+  // the Windows svchost/Dnscache problem. Scoped to one service instead of
+  // Windows' address-scoped machine-wide permit, and bounded by the caller's
+  // kConnectingWindowSeconds watchdog. Armed itself carries NO DNS permit:
+  // nothing on the machine resolves, which is what the state means.
+  if (d.helper_dns) {
+    for (const auto& helper : cfg.dns_helper_cgroups) {
+      if (!CgroupQuotable(helper)) continue;
+      line("\t\t" + CgroupMatch(helper) + " udp dport 53 counter accept");
+      line("\t\t" + CgroupMatch(helper) + " tcp dport 53 counter accept");
+    }
+    line("");
+  }
+
+  if (d.dns_floor) {
+    const auto nftSet = [](const std::vector<std::string>& members) {
+      std::string set = "{ ";
+      for (size_t i = 0; i < members.size(); ++i) {
+        if (i != 0) set += ", ";
+        set += members[i];
+      }
+      return set + " }";
+    };
+    // Pin :53 to the tunnel's own resolvers over the tun ONLY (Windows filter
+    // 10), then close every other name channel. This MUST sit above the LAN
+    // permit or that permit re-opens the router's resolver at 192.168.1.1:53 —
+    // the exact hole the separate Dns sublayer exists to close. One pin per
+    // family that has a resolver: an empty set is a syntax error to nft, and
+    // a family with no resolver has nothing to permit.
+    if (!d.resolvers.empty()) {
+      const std::string set = nftSet(d.resolvers);
+      line("\t\toifname \"" + cfg.tun_name + "\" ip daddr " + set + " udp dport 53 counter accept");
+      line("\t\toifname \"" + cfg.tun_name + "\" ip daddr " + set + " tcp dport 53 counter accept");
+    }
+    if (!d.resolvers6.empty()) {
+      const std::string set6 = nftSet(d.resolvers6);
+      line("\t\toifname \"" + cfg.tun_name + "\" ip6 daddr " + set6 +
+           " udp dport 53 counter accept");
+      line("\t\toifname \"" + cfg.tun_name + "\" ip6 daddr " + set6 +
+           " tcp dport 53 counter accept");
+    }
+    // Local discovery (LocalDiscoveryAcceptRules, TunnelPolicy.hpp): mdns and
+    // llmnr queries to their link-local groups leave by the lan, never by the
+    // tun, as on iOS, macOS and Android (owner decision, 2026-12-05). Above the
+    // drops below, which still take every other 5353 and 5355 packet and
+    // NetBIOS.
+    for (const auto& rule : LocalDiscoveryAcceptRules(cfg.tun_name)) line("\t\t" + rule);
+    // reject for unicast 53/853 so a stray query fails in milliseconds; drop
+    // for the multicast-destined channels, where no ICMP error is generated
+    // anyway.
+    line("\t\tudp dport 53 counter reject");
+    line("\t\ttcp dport 53 counter reject");
+    line("\t\tudp dport 853 counter reject");
+    line("\t\ttcp dport 853 counter reject");
+    line("\t\tudp dport 5353 counter drop");
+    line("\t\tudp dport 5355 counter drop");
+    line("\t\ttcp dport 5355 counter drop");
+    line("\t\tudp dport { 137, 138 } counter drop");
+    line("\t\ttcp dport 139 counter drop");
+    line("");
+  }
+
+  // The rest of the tunnel — AFTER the DNS rules, so DNS is pinned rather than
+  // "anything over the tun". By NAME, so it can be installed before the tun
+  // exists.
+  if (d.tun_named) {
+    line("\t\toifname \"" + cfg.tun_name + "\" counter accept");
+    line("");
+  }
+
+  if (d.block_v6) {
+    // OFF-TUNNEL v6 ONLY. Everything the v6 capture routes send into the tun
+    // was accepted by the `oifname` permit just above, and the daemon's own
+    // marked sockets (the v6-pinned provider transport included) by the mark
+    // permit at rank 1 — so what reaches these rules is v6 that would leave
+    // AROUND the tunnel. Permitted: the v6 local destinations the v6 routes
+    // leave to the lan (ExcludedV6Prefixes: link-local, so neighbor discovery
+    // and router solicitation work; unique local, the lan's own v6 space; and
+    // multicast of every scope, the solicited-node block duplicate address
+    // detection depends on and the all-DHCP-servers groups included), and
+    // DHCPv6. Everything else, all global unicast, is refused.
+    line("\t\t" + LanAcceptRule(/*ipv6=*/true));
+    line("\t\tudp sport 546 udp dport 547 counter accept");
+    // reject on OUTPUT: the ICMPv6 admin-prohibited is generated locally and
+    // delivered to the local socket, never onto the wire, so connect() fails
+    // in milliseconds and Happy Eyeballs falls back to v4 at once.
+    line("\t\tmeta nfproto ipv6 counter reject");
+    line("");
+  }
+
+  // DHCPv4. Precise sport/dport pairs, not a bare `dport {67,68}`. The initial
+  // DISCOVER/OFFER uses AF_PACKET and never reaches this hook; what this rule
+  // keeps alive is the unicast RENEW. Without it everything works for hours
+  // and then the lease dies — a delayed failure nobody attributes to the VPN.
+  // The server direction is kept for a host running a libvirt/hotspot bridge.
+  line("\t\tudp sport 68 udp dport 67 counter accept");
+  line("\t\tudp sport 67 udp dport 68 counter accept");
+  line("");
+
+  if (cfg.allow_lan) {
+    // The v4 local destinations the routes leave to the lan (ExcludedV4Prefixes):
+    // the private networks, the shared address space, link-local, multicast and
+    // the broadcast address. By the owner's decision of 2026-12-05 all of
+    // multicast is local, so the lan's discovery (mdns, ssdp) keeps working in
+    // every mode, the kill switch included. While the DNS floor above is in
+    // force, mdns and llmnr pass only to their own groups (the discovery
+    // accepts above its drops) and NetBIOS not at all.
+    line("\t\t" + LanAcceptRule(/*ipv6=*/false));
+    line("\t\tip protocol igmp counter accept");
+    line("");
+  }
+
+  if (cfg.floor) line("\t\tcounter reject");
+  line("\t}");
+  line("");
+
+  // -- 2. INGRESS. Blocked too, not just egress: a listening service on the
+  //    box would otherwise stay reachable at the user's real global v6 address
+  //    while they believe they are tunnelled (Windows' ALE_AUTH_RECV_ACCEPT_V6
+  //    block).
+  line(std::string("\tchain ") + kNftInChainName + " {");
+  line(std::string("\t\ttype filter hook input priority ") +
+       std::to_string(kFilterChainPriority) + "; policy " + policy + ";");
+  line("");
+  line("\t\tct state established,related counter accept");
+  line("\t\tiifname \"lo\" counter accept");
+  if (d.tun_named) {
+    line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
+  }
+  line("");
+  if (d.block_v6) {
+    // From the lan, and to a multicast group: the same table as the egress
+    // permits, matched by source so nothing on the internet reaches in.
+    line("\t\t" + LanSourceAcceptRule(/*ipv6=*/true));
+    line("\t\t" + LanDestinationOnlyAcceptRule(/*ipv6=*/true));
+    line("\t\tudp sport 547 udp dport 546 counter accept");
+    // drop, NOT reject, on the way in: a reject would emit a packet FROM the
+    // machine's real IPv6 address, which is a beacon — exactly the
+    // deanonymisation the block exists to prevent.
+    line("\t\tmeta nfproto ipv6 counter drop");
+    line("");
+  }
+  line("\t\tudp sport 67 udp dport 68 counter accept");
+  line("\t\tudp sport 68 udp dport 67 counter accept");
+  line("");
+  if (cfg.allow_lan) {
+    // From the lan by source; multicast and broadcast by destination, never the
+    // unicast lan prefixes, so an internet host cannot reach a lan address
+    // through a port forward while the kill switch holds.
+    line("\t\t" + LanSourceAcceptRule(/*ipv6=*/false));
+    line("\t\t" + LanDestinationOnlyAcceptRule(/*ipv6=*/false));
+    line("\t\tip protocol igmp counter accept");
+    line("");
+  }
+  if (cfg.floor) line("\t\tcounter drop");
+  line("\t}");
+  line("");
+
+  // -- 3. FORWARD. NOT scope creep: the output hook only sees LOCALLY
+  //    GENERATED packets, so a docker/podman/libvirt bridge, a VM or a phone
+  //    hotspot share would leave via the physical NIC completely untouched by
+  //    the egress chain while the machine is armed.
+  line(std::string("\tchain ") + kNftFwdChainName + " {");
+  line(std::string("\t\ttype filter hook forward priority ") +
+       std::to_string(kFilterChainPriority) + "; policy " + policy + ";");
+  line("");
+  line("\t\tct state established,related counter accept");
+  if (d.tun_named) {
+    line("\t\toifname \"" + cfg.tun_name + "\" counter accept");
+    line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
+  }
+  line("");
+  if (d.block_v6) {
+    line("\t\t" + LanAcceptRule(/*ipv6=*/true));
+    line("\t\tmeta nfproto ipv6 counter drop");
+    line("");
+  }
+  if (cfg.allow_lan) {
+    line("\t\t" + LanAcceptRule(/*ipv6=*/false));
+    line("");
+  }
+  if (cfg.floor) line("\t\tcounter drop");
+  line("\t}");
+
+  // -- 4. The excluded slice's source address. connect() looked the route up
+  //    before the mark chain marked the packet, so the socket is bound to the
+  //    tun's address; the mark re-routes the packet out of the physical
+  //    interface but keeps that address (see EgressSocketMarker). Masquerade
+  //    gives it the physical one. Only in the states that route into a tun.
+  if (!d.excluded.empty() && d.tun_named) {
+    line("");
+    line(std::string("\tchain ") + kNftNatChainName + " {");
+    line("\t\ttype nat hook postrouting priority " + std::to_string(kNatChainPriority) +
+         "; policy accept;");
+    line("\t\t" + ExcludeMasqueradeRule(cfg.tun_name));
+    line("\t}");
+  }
+  line("}");
+  return s;
+}
+
+bool RulesetHasBlockFloor(const FilterConfig& cfg) {
+  return cfg.state != FilterState::Off && cfg.floor;
+}
+
+bool RulesetBlocksIpv6(const FilterConfig& cfg) { return DeriveFilter(cfg).block_v6; }
+
+bool RulesetPinsDns(const FilterConfig& cfg) { return DeriveFilter(cfg).dns_floor; }
+
+bool RulesetOpensHelperDns(const FilterConfig& cfg) { return DeriveFilter(cfg).helper_dns; }
+
+bool RulesetExcludesApps(const FilterConfig& cfg) { return !DeriveFilter(cfg).excluded.empty(); }
+
+// The log rides on urnw_probe's tun rule, so only a ruleset with a tun has it.
+bool RulesetLogsWitness(const FilterConfig& cfg) {
+  return cfg.witness_log && DeriveFilter(cfg).tun_named;
+}
+
+}  // namespace urnw
