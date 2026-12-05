@@ -67,10 +67,14 @@
 //          this machine through the tunnel or not at all) — which per
 //          docs/linux_agent_help.md §6.3 is NOT a preference: it applies
 //          regardless of the kill switch. The kill switch adds the
-//          block-everything floor on top, and the OFF variant of a ruleset is
-//          the ON variant minus exactly two things (the three chain policies
-//          and the trailing floor rule), so the diff is reviewable at a glance
-//          and OFF is always a strict subset of ON.
+//          block-everything floor on top, and with it, where no DNS floor
+//          pins a resolver (armed, a reconnect from armed), the armed name
+//          floor: :53 refused and NetBIOS dropped on the lan too (owner
+//          decision 2026-12-05). The OFF variant of a ruleset is the ON
+//          variant minus the three chain policies, the trailing floor rule and
+//          what only a floor carries (the resolver helper's permit while
+//          connecting, the armed name floor), so the diff is reviewable at a
+//          glance and OFF is always a strict subset of ON.
 //
 //      NOT INHERITED FROM WINDOWS: nftables is not process-bound, so there is
 //      no equivalent of FWPM_SESSION_FLAG_DYNAMIC. A daemon that is SIGKILLed
@@ -523,7 +527,7 @@ inline constexpr int kConnectingWindowSeconds = 60;
 enum class FilterState {
   Off,         // no table at all
   Connecting,  // bring-up in flight: mark chain + tun permits by name + v6 floor
-  Armed,       // no tunnel, block floor only. Nothing on the machine resolves.
+  Armed,       // no tunnel, block floor only. Nothing resolves, the lan included.
   Connected,   // mark chain + tun permits + the pinned DNS + the leak floor
 };
 
@@ -546,6 +550,8 @@ struct FilterConfig {
   FilterState state = FilterState::Off;
   // NOT the user's toggle: the toggle is an INPUT to FloorForTransition, this
   // is its OUTPUT, and BuildNftRuleset reads only this. One knob, one meaning.
+  // Armed and a floored Connecting also close :53 and NetBIOS on the lan under
+  // it (the armed name floor, NftRuleset.cpp).
   bool floor = false;
   // Matched with oifname/iifname, NEVER oif/iif. Measured: `oif "urnet0"`
   // resolves the interface index at LOAD time and is refused while the

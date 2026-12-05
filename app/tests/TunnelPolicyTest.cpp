@@ -875,6 +875,8 @@ UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
   UR_EXPECT_TRUE_MSG("the accept precedes the helper DNS permit",
                      accept < body.find("if (d.helper_dns)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the DNS floor", accept < body.find("if (d.dns_floor)"));
+  UR_EXPECT_TRUE_MSG("the accept precedes the armed name floor",
+                     accept < body.find("if (d.armed_names)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the off-tunnel v6 block",
                      accept < body.find("if (d.block_v6)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the kill-switch floor",

@@ -820,7 +820,8 @@ inline constexpr LocalDiscoveryGroup kLocalDiscoveryGroups[] = {
 };
 
 // The urnw_out accepts for those groups, which BuildNftRuleset puts above the
-// DNS floor's drops.
+// DNS floor's drops. The armed name floor (armed, a reconnect from armed)
+// refuses only :53 and NetBIOS, so the lan permits pass these groups there.
 inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunName) {
   std::vector<std::string> rules;
   for (const auto& group : kLocalDiscoveryGroups) {
@@ -829,6 +830,24 @@ inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunNa
                     " udp dport " + std::to_string(group.port) + " counter accept");
   }
   return rules;
+}
+
+// ---- the name channels the floors close ---------------------------------------
+//
+// The Connected DNS floor closes them under its tunnel resolver pins; the armed
+// name floor (armed, and a reconnect from armed, owner decision 2026-12-05:
+// block them, like Windows) closes these two sets with no pin, so a query to
+// the lan router's resolver or NetBIOS to a lan host does not leave through
+// the lan permit while the kill switch holds. One text for both floors.
+
+// Unicast DNS, by udp and by tcp, rejected so a stray query fails at once.
+inline std::vector<std::string> UnicastDnsRejectRules() {
+  return {"udp dport 53 counter reject", "tcp dport 53 counter reject"};
+}
+
+// NetBIOS: its name service and datagrams by udp, its session by tcp.
+inline std::vector<std::string> NetbiosDropRules() {
+  return {"udp dport { 137, 138 } counter drop", "tcp dport 139 counter drop"};
 }
 
 // ---- the egress witness's treatment leg ------------------------------------

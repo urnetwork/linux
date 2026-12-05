@@ -950,6 +950,18 @@ The nftables `table inet urnetwork` must reproduce this permit/block list port-f
 (mapping the two app-id permits per the paragraph below); LLMNR/mDNS/NetBIOS have Linux
 analogues (systemd-resolved LLMNR, Avahi mDNS) that leak names just the same.
 
+**Linux, armed and a reconnect from armed** (owner decision 2026-12-05: block them, like
+Windows): where the floor holds and no Connected DNS floor pins a tunnel resolver, `urnw_out`
+refuses unicast :53 (udp and tcp, reject) and drops NetBIOS (udp 137/138, tcp 139) for every
+packet the exemptions above it did not take: the daemon's own cgroup and mark, the per-app
+exclusion and, while reconnecting, the resolver helper's :53 (systemd-resolved's cgroup). So a
+query to the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN
+permit while the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged
+(it was not part of the decision), and a floorless state (the kill switch off) closes nothing.
+One difference from Windows remains: with the kill switch off, Windows still installs its
+Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
+connect, while a Linux first connect runs with no floor at all.
+
 Kill-switch semantics (soft by design, NOT Mullvad lockdown): user disconnect **always** lifts
 the policy; only unexpected drops/reconnect gaps keep or install Armed (the `hadRoutes`
 backstop installs Armed-now if no policy was in force); OFF while armed lifts immediately; ON
