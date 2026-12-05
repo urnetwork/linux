@@ -1450,6 +1450,10 @@ class SdkHost {
   std::optional<urnet::ConnectedProviderLocationList> ConnectedProviderLocations();
   // Drops a provider from the connection by its EGRESS client id and excludes it
   // from re-discovery for the rest of this connection. No-op with no device.
+  // Returns at once: the removal is an rpc to the daemon, so it is device work
+  // on the command queue, after the commands made before it. A removed
+  // selection moves there and arrives as DrawerEvent::ProviderSelection. Main
+  // loop.
   void RemoveConnectedProvider(const std::string& clientId);
 
   // ---- the globe's selection and scroll wheel --------------------------------
@@ -1459,6 +1463,12 @@ class SdkHost {
   // centroid and CLAMPS at the ends: stepping past the extreme west or east
   // sticks there instead of cycling round the globe. Changes arrive as
   // DrawerEvent::ProviderSelection; "" means nothing is selected.
+  //
+  // Safe on the main loop: they reach the view controller through
+  // ProviderLocationsController(), never under mutex_, which a command holds
+  // across its rpc, and the selection is the controller's own state, so they
+  // make no rpc. The read is live, not a main-loop snapshot (ReadOnMain), so it
+  // answers a tap or a step at once while commands are outstanding.
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
@@ -2132,8 +2142,17 @@ class SdkHost {
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities
   std::optional<urnet::PostQuantumIdentityViewController> pqiVc_;
-  // the provider globe's selection + scroll wheel, shared across every app
-  std::optional<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  // the provider globe's selection + scroll wheel, shared across every app.
+  // A shared_ptr under providerLocationsMutex_, a leaf held only to copy or
+  // swap it: the sheet calls it on the main loop, which must not wait on
+  // mutex_, and the command worker removes through it. Set and reset with
+  // mutex_ held too, so the code under mutex_ reads it as it is; every other
+  // reader takes a reference through ProviderLocationsController(), which
+  // keeps the C handle registered for its call while a teardown drops ours.
+  std::shared_ptr<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  std::mutex providerLocationsMutex_;
+  // A reference to providerLocationsVc_, null with no presentation.
+  std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
   // extender settings, share and import (the SDK owns the payload format)
   std::optional<urnet::ExtenderViewController> extenderVc_;
   // this device's provider status (P008), open with the presentation while the
