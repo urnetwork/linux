@@ -6,11 +6,15 @@
 // dialog and the Disconnect confirmation (nothing disconnects without the
 // confirmation, Cancel does nothing, the confirmation disconnects once); the
 // switches that hold a tap until the controller reads it back; and the join
-// notification, once per join. The sheet, SdkHost and the window need GTK and
-// the SDK, so the last cases read their sources: the controller open while
-// the sheet shows, every write through it on the command queue, the device's
-// event listener once per device for the session's life, and the window's
-// notification.
+// notification, exactly for a join the sdk says to post and once, under the
+// event's tag; a link's device first and marked; the line, from the
+// controller, that the system blocks the notifications, with Open Settings
+// where the desktop's settings are known (DesktopNotifications.hpp). The sheet,
+// SdkHost and the window need GTK and the SDK, so the last cases read their
+// sources: the controller open while the sheet shows, every write through it
+// on the command queue, the device's event listener once per device for the
+// session's life, the window's notification and the link its click opens, and
+// what the app tells the controller about the system's notifications.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -18,6 +22,7 @@
 #include <string>
 #include <vector>
 
+#include "DesktopNotifications.hpp"
 #include "HotspotProxyPresentation.hpp"
 #include "WiringSource.hpp"
 
@@ -124,6 +129,8 @@ DeviceEvent Join(const std::string& deviceId, int64_t firstSeenTime, bool notify
   DeviceEvent event;
   event.eventType = kDeviceEventJoined;
   event.notify = notify;
+  event.link = "urnetwork://hotspot-proxy/devices?device_id=" + deviceId;
+  event.notificationTag = "test-tag-" + deviceId;
   event.deviceId = deviceId;
   event.displayName = "test-laptop";
   event.address = deviceId;
@@ -416,14 +423,24 @@ UR_TEST(HotspotProxyJoinNotifiesOnce) {
   JoinNotices notices;
   const std::optional<JoinNotice> notice = notices.Take(Join("192.0.2.20", kNow, true));
   UR_EXPECT_TRUE(notice.has_value());
-  UR_EXPECT_TRUE(notice->notificationId == "hotspot-proxy-device-joined-192.0.2.20");
+  // the event's tag and link, as the sdk names them
+  UR_EXPECT_TRUE(notice->notificationId == "test-tag-192.0.2.20");
+  UR_EXPECT_TRUE(notice->link == "urnetwork://hotspot-proxy/devices?device_id=192.0.2.20");
   UR_EXPECT_TRUE(notice->name == "test-laptop");
   // the same join told again (a listener added twice, a replay): nothing
   UR_EXPECT_FALSE(notices.Take(Join("192.0.2.20", kNow, true)).has_value());
   // another device's join is its own notification
   const std::optional<JoinNotice> other = notices.Take(Join("192.0.2.21", kNow, true));
-  UR_EXPECT_TRUE(other.has_value() &&
-                 other->notificationId == "hotspot-proxy-device-joined-192.0.2.21");
+  UR_EXPECT_TRUE(other.has_value() && other->notificationId == "test-tag-192.0.2.21");
+}
+
+UR_TEST(HotspotProxyJoinPostsExactlyWhenTheSdkSays) {
+  // Notify is the sdk's word: off for the setting off and for a rejoin (after
+  // New password, a proxy restart), which the app never decides itself
+  JoinNotices notices;
+  UR_EXPECT_FALSE(notices.Take(Join("192.0.2.20", kNow, false)).has_value());
+  UR_EXPECT_TRUE(notices.Take(Join("192.0.2.20", kNow + 1, true)).has_value());
+  UR_EXPECT_FALSE(notices.Take(Join("192.0.2.20", kNow + 2, false)).has_value());
 }
 
 UR_TEST(HotspotProxyLeaveAndSettingOffNotifyNothing) {
@@ -455,6 +472,70 @@ UR_TEST(HotspotProxyRejoinReplacesItsNotification) {
   JoinNotices untimed;
   UR_EXPECT_TRUE(untimed.Take(Join("192.0.2.23", 0, true)).has_value());
   UR_EXPECT_TRUE(untimed.Take(Join("192.0.2.23", 0, true)).has_value());
+}
+
+UR_TEST(HotspotProxyLinkDeviceComesFirstAndMarked) {
+  const Devices devices = TwoDevices();
+  // a link named the second device: it comes first, marked; the rest keep
+  // the order they joined
+  const DevicesScreen focused = DevicesScreenFor(OnStatus(), devices, kNow, "192.0.2.21");
+  UR_EXPECT_EQ(2u, focused.rows.size());
+  UR_EXPECT_TRUE(focused.rows[0].deviceId == "192.0.2.21" && focused.rows[0].focused);
+  UR_EXPECT_TRUE(focused.rows[1].deviceId == "192.0.2.20" && !focused.rows[1].focused);
+  // a device no longer connected, or none: the join order, unmarked
+  for (const char* focus : {"192.0.2.99", ""}) {
+    const DevicesScreen plain = DevicesScreenFor(OnStatus(), devices, kNow, focus);
+    UR_EXPECT_TRUE(plain.rows[0].deviceId == "192.0.2.20");
+    UR_EXPECT_FALSE(plain.rows[0].focused || plain.rows[1].focused);
+  }
+}
+
+UR_TEST(HotspotProxyBlockedNotificationsLineIsTheControllers) {
+  Devices devices = TwoDevices();
+  UR_EXPECT_FALSE(DevicesScreenFor(OnStatus(), devices, kNow, "", true).notificationsBlockedShown);
+  // the controller's answer alone: the setting on and the system blocking
+  devices.notificationsBlocked = true;
+  const DevicesScreen blocked = DevicesScreenFor(OnStatus(), devices, kNow, "", true);
+  UR_EXPECT_TRUE(blocked.notificationsBlockedShown);
+  UR_EXPECT_TRUE(blocked.notificationSettingsShown);
+  // no settings known: the line alone
+  const DevicesScreen alone = DevicesScreenFor(OnStatus(), devices, kNow, "", false);
+  UR_EXPECT_TRUE(alone.notificationsBlockedShown);
+  UR_EXPECT_FALSE(alone.notificationSettingsShown);
+  // the sections hidden: nothing
+  Status off = OnStatus();
+  off.enabled = false;
+  UR_EXPECT_FALSE(DevicesScreenFor(off, devices, kNow, "", true).notificationsBlockedShown);
+}
+
+UR_TEST(HotspotProxySystemNotificationsAllowedOnlyWithAServer) {
+  using urnw::desktop_notifications::Allowed;
+  using urnw::desktop_notifications::CanOpenSettings;
+  using urnw::desktop_notifications::GnomeAppPath;
+  using urnw::desktop_notifications::IsGnome;
+  using urnw::desktop_notifications::State;
+  // a server answers, and GNOME's own switch for the app, where read, is on
+  UR_EXPECT_TRUE(Allowed(true, State::Allowed));
+  UR_EXPECT_TRUE(Allowed(true, State::Unknown));
+  UR_EXPECT_FALSE(Allowed(true, State::Blocked));
+  UR_EXPECT_FALSE(Allowed(false, State::Unknown));
+  UR_EXPECT_FALSE(Allowed(false, State::Allowed));
+  UR_EXPECT_TRUE(IsGnome("GNOME"));
+  UR_EXPECT_TRUE(IsGnome("ubuntu:GNOME"));
+  UR_EXPECT_TRUE(IsGnome("gnome"));
+  UR_EXPECT_FALSE(IsGnome("KDE"));
+  UR_EXPECT_FALSE(IsGnome("GNOME-Flashback"));
+  UR_EXPECT_FALSE(IsGnome(""));
+  // gnome-shell's name for the app's settings path
+  UR_EXPECT_TRUE(GnomeAppPath("com.bringyour.network") ==
+                 "/org/gnome/desktop/notifications/application/com-bringyour-network/");
+  UR_EXPECT_TRUE(GnomeAppPath("Org.Example.App_2") ==
+                 "/org/gnome/desktop/notifications/application/org-example-app-2/");
+  UR_EXPECT_TRUE(GnomeAppPath("a..b--c") == "/org/gnome/desktop/notifications/application/a-b-c/");
+  // the settings open only on GNOME, with GNOME Settings installed
+  UR_EXPECT_TRUE(CanOpenSettings(true, true));
+  UR_EXPECT_FALSE(CanOpenSettings(true, false));
+  UR_EXPECT_FALSE(CanOpenSettings(false, true));
 }
 
 UR_TEST(HotspotProxyJoinsRememberMoreDevicesThanTheProxyTakes) {
@@ -530,7 +611,8 @@ UR_TEST(HotspotProxyDevicesReadTheControllersCopy) {
       host, "hotspot_proxy::Devices ToHotspotProxyDevices(const urnet::ProxyViewController& controller) {");
   for (const char* getter : {"controller.getDevices()", "controller.getBlockedDevices()",
                              "controller.getMaxDeviceCount()", "controller.getTotalBytesUp()",
-                             "controller.getTotalBytesDown()", "controller.getNotifyOnJoin()"}) {
+                             "controller.getTotalBytesDown()", "controller.getNotifyOnJoin()",
+                             "controller.getFocusDeviceId()", "controller.getNotificationsBlocked()"}) {
     UR_EXPECT_TRUE_MSG(getter, Contains(devices, getter));
   }
   // the sheet reads only once the commands settled
@@ -552,6 +634,10 @@ UR_TEST(HotspotProxyDeviceWritesGoThroughTheController) {
       {"void SdkHost::AllowHotspotProxyDevice(", "vc.allowDevice(deviceId);"},
       {"void SdkHost::SetHotspotProxyDeviceLabel(", "vc.setDeviceLabel(deviceId, label);"},
       {"void SdkHost::SetHotspotProxyNotifyOnJoin(", "vc.setNotifyOnJoin(notifyOnJoin);"},
+      {"void SdkHost::OpenHotspotProxyLink(", "vc.openLink(link);"},
+      {"void SdkHost::ClearHotspotProxyFocus(", "vc.setFocusDeviceId(\"\");"},
+      {"void SdkHost::SetHotspotProxySystemNotificationsAllowed(",
+       "vc.setSystemNotificationsAllowed(allowed);"},
       {"void SdkHost::SetHotspotProxyEnabled(", "vc.setEnabled(enabled);"},
       {"void SdkHost::RegenerateHotspotProxyCredentials(", "vc.regenerateCredentials();"},
   };
@@ -635,6 +721,93 @@ UR_TEST(HotspotProxyJoinsAreNotifiedForTheSessionsLife) {
   UR_EXPECT_FALSE(Contains(post, "get_application()"));
 }
 
+UR_TEST(HotspotProxyJoinNotificationOpensItsLink) {
+  const std::string host = ReadCode("SdkHost.cpp");
+  // the event's link and tag, the sdk's names for the device when it gives none
+  const std::string event = FunctionBody(
+      host, "hotspot_proxy::DeviceEvent ToHotspotProxyDeviceEvent(const urnet::HotspotProxyDeviceEvent& sdkEvent) {");
+  UR_EXPECT_TRUE(Contains(event, "event.link = sdkEvent.link;"));
+  UR_EXPECT_TRUE(Contains(event, "event.notificationTag = sdkEvent.notification_tag;"));
+  UR_EXPECT_TRUE(Contains(event, "urnet::hotspotProxyDeviceLink(event.deviceId)"));
+  UR_EXPECT_TRUE(Contains(event, "urnet::hotspotProxyDeviceNotificationTag(event.deviceId)"));
+  UR_EXPECT_FALSE(Contains(event, "rejoin"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "bool SdkHost::IsHotspotProxyDevicesLink(const std::string& link) {"),
+                          "urnet::parseHotspotProxyDevicesLink(link).has_value()"));
+  // the click's action carries the link, and its handler opens the sheet, then
+  // tells the controller; nothing else
+  const std::string window = ReadCode("MainWindow.cpp");
+  const std::string post = FunctionBody(
+      window, "void MainWindow::OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& event) {");
+  UR_EXPECT_TRUE(Before(post, "g_notification_set_default_action_and_target_value(",
+                        "app->send_notification(notice->notificationId, notification);"));
+  UR_EXPECT_TRUE(Contains(post, "kHotspotProxyLinkAction"));
+  UR_EXPECT_TRUE(Contains(post, "g_variant_new_string(notice->link.c_str())"));
+  const std::string open = FunctionBody(window, "void MainWindow::OpenHotspotProxyLink(");
+  UR_EXPECT_TRUE(Before(open, "g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)",
+                        "if (!SdkHost::IsHotspotProxyDevicesLink(link)) return;"));
+  UR_EXPECT_TRUE(Before(open, "if (!SdkHost::IsHotspotProxyDevicesLink(link)) return;", "present();"));
+  UR_EXPECT_TRUE(Before(open, "shell_->Navigate(\"settings\");", "settingsPage_->OpenHotspotProxySheet();"));
+  UR_EXPECT_TRUE(Before(open, "settingsPage_->OpenHotspotProxySheet();", "host_.OpenHotspotProxyLink(link);"));
+  for (const char* act : {"Disconnect", "Allow", "SetHotspotProxyDeviceLabel", "SetHotspotProxyNotifyOnJoin",
+                          "SetHotspotProxyEnabled"}) {
+    UR_EXPECT_TRUE_MSG(act, !Contains(open, act));
+  }
+  const std::string app = ReadCode("main.cpp");
+  UR_EXPECT_TRUE(Before(app, "urnw::MainWindow::kHotspotProxyLinkAction,",
+                        "Glib::VariantType(urnw::MainWindow::kHotspotProxyLinkTargetType),"));
+  UR_EXPECT_TRUE(Before(app, "urnw::MainWindow::kHotspotProxyLinkAction,",
+                        "window->OpenHotspotProxyLink(target);"));
+  UR_EXPECT_TRUE(Contains(ReadCode("MainWindow.hpp"),
+                          "kHotspotProxyLinkAction = \"hotspot-proxy-link\";"));
+  UR_EXPECT_TRUE(Contains(ReadCode("SettingsPage.hpp"),
+                          "void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }"));
+  // the sheet keeps the focus for the showing it saw it in, and the
+  // controller forgets it
+  const std::string sheet = ReadCode("HotspotProxySheet.cpp");
+  const std::string apply = FunctionBody(sheet, "void HotspotProxySheet::Apply(");
+  UR_EXPECT_TRUE(Before(apply, "!reading.devices->focusDeviceId.empty() && get_visible()",
+                        "focusDeviceId_ = reading.devices->focusDeviceId;"));
+  UR_EXPECT_TRUE(Before(apply, "focusDeviceId_ = reading.devices->focusDeviceId;",
+                        "host_.ClearHotspotProxyFocus();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::OnHidden() {"), "focusDeviceId_.clear();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::RenderDevices() {"),
+                          "focusDeviceId_, canOpenNotificationSettings_);"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::UpdateDeviceRow("),
+                          "view.marker->set_opacity(row.focused ? 1.0 : 0.0);"));
+}
+
+UR_TEST(HotspotProxySystemNotificationsAreReportedToTheController) {
+  const std::string sheet = ReadCode("HotspotProxySheet.cpp");
+  // as the sheet opens, after its controller's open, and each time it is in front again
+  UR_EXPECT_TRUE(Before(FunctionBody(sheet, "void HotspotProxySheet::OnShown() {"),
+                        "host_.SetHotspotProxyDevicesShown(true);", "ReportSystemNotifications();"));
+  UR_EXPECT_TRUE(Before(sheet, "property_is_active().signal_changed().connect(",
+                        "if (is_active()) ReportSystemNotifications();"));
+  const std::string report = FunctionBody(sheet, "void HotspotProxySheet::ReportSystemNotifications() {");
+  UR_EXPECT_TRUE(Before(report, "ReadGnomeAppNotifications()", "AskNotificationServer("));
+  UR_EXPECT_TRUE(Contains(report, "host_.SetHotspotProxySystemNotificationsAllowed(\n        "
+                                  "desktop_notifications::Allowed(answers, gnomeApp));"));
+  UR_EXPECT_TRUE(Contains(report, "if (!*alive) return;"));
+  // a server: the desktop's own, owned or started by the bus, or the portal in a sandbox
+  const std::string ask = FunctionBody(sheet, "void AskNotificationServer(std::function<void(bool)> done) {");
+  UR_EXPECT_TRUE(Contains(ask, "sandboxed ? desktop_notifications::kPortalName"));
+  UR_EXPECT_TRUE(Before(ask, "\"NameHasOwner\"", "\"ListActivatableNames\""));
+  // GNOME's switch, only on GNOME and with its schema looked up first
+  const std::string read = FunctionBody(sheet, "desktop_notifications::State ReadGnomeAppNotifications() {");
+  UR_EXPECT_TRUE(Before(read, "desktop_notifications::IsGnome(currentDesktop)", "g_settings_schema_source_lookup("));
+  UR_EXPECT_TRUE(Before(read, "if (schema == nullptr) return State::Unknown;",
+                        "g_settings_new_full(schema, nullptr, path.c_str())"));
+  UR_EXPECT_FALSE(Contains(read, "g_settings_new("));
+  // the line and the button from the screen, which reads the controller
+  const std::string render = FunctionBody(sheet, "void HotspotProxySheet::RenderDevices() {");
+  UR_EXPECT_TRUE(Contains(render, "notifyBlocked_->set_visible(screen.notificationsBlockedShown);"));
+  UR_EXPECT_TRUE(Contains(render, "notificationSettings_->set_visible(screen.notificationSettingsShown);"));
+  UR_EXPECT_TRUE(Contains(sheet, "notificationSettings_->signal_clicked().connect([] { OpenNotificationSettings(); });"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void OpenNotificationSettings() {"),
+                          "desktop_notifications::kGnomeSettingsCommand"));
+  UR_EXPECT_TRUE(Contains(report, "desktop_notifications::CanOpenSettings("));
+}
+
 UR_TEST(HotspotProxyDevicesStringsAreTheStores) {
   // every string of the devices, where it shows; the catalog test holds each
   // lookup's English to po/
@@ -649,6 +822,7 @@ UR_TEST(HotspotProxyDevicesStringsAreTheStores) {
            "T_(\"hotspot_proxy_allow\", \"Allow\")",
            "T_(\"hotspot_proxy_rename_device\", \"Rename\")",
            "T_(\"hotspot_proxy_notify_on_join\", \"Notify when a device joins\")",
+           "T_(\"hotspot_proxy_open_notification_settings\", \"Open Settings\")",
        }) {
     UR_EXPECT_TRUE_MSG(lookup, Contains(sheet, lookup));
   }
@@ -656,6 +830,7 @@ UR_TEST(HotspotProxyDevicesStringsAreTheStores) {
   UR_EXPECT_TRUE(Contains(sheet, "\"Disconnect {}? It can't reconnect until you allow it.\")"));
   UR_EXPECT_TRUE(Contains(sheet, "T_(\"hotspot_proxy_blocked_note\",\n"));
   UR_EXPECT_TRUE(Contains(sheet, "T_(\"hotspot_proxy_notify_on_join_help\",\n"));
+  UR_EXPECT_TRUE(Contains(sheet, "T_(\"hotspot_proxy_notifications_blocked\",\n"));
   // the connected time in the provider rows' words
   for (const char* key : {"provider_connected_duration_seconds",
                           "provider_connected_duration_minutes",

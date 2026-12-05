@@ -146,6 +146,9 @@ class SettingsPage : public Gtk::Box {
   // queue settled: the Hotspot proxy sheet re-reads the status while it
   // shows.
   void OnHotspotProxyEvent();
+  // The Hotspot proxy sheet, shown: a join notification's click
+  // (MainWindow::OpenHotspotProxyLink).
+  void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }
 
   // The snackbar surface belongs to the shell (windows binds SettingsPage's
   // snackbar_ to the SUPPORT destination's InfoBar — a flagged quirk this port

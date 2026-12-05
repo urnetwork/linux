@@ -31,7 +31,12 @@
 //     devices with Allow, and the note that a block is on the address; and
 //     the Notify when a device joins switch. A row opens the device's dialog
 //     (rename, Disconnect), and Disconnect confirms first (DeviceFlow).
-//   * A join with the notify setting on is notified once (JoinNotices).
+//   * A join event with Notify on is notified once (JoinNotices), under the
+//     event's tag, and its click opens the event's link: the sheet, its device
+//     first and marked (the controller's focus).
+//   * While the controller says the system blocks the notifications it would
+//     post, a line under the switch says so, with the button to the desktop's
+//     settings where they are known (DesktopNotifications.hpp).
 //
 // Free of GTK, gettext and the SDK so tests/HotspotProxyPresentationTest.cpp
 // and tests/HotspotProxyDevicesTest.cpp run anywhere; SdkHost copies the sdk's
@@ -230,6 +235,10 @@ struct Devices {
   int64_t totalBytesUp = 0;
   int64_t totalBytesDown = 0;
   bool notifyOnJoin = false;
+  // the device a join notification's link named, "" for none
+  std::string focusDeviceId;
+  // the notify setting is on and the system blocks the notifications
+  bool notificationsBlocked = false;
 };
 
 // How long a device has been connected, in the units its row says it with
@@ -308,6 +317,8 @@ struct DeviceRow {
   // a click opens the device's dialog, only while the proxy can take its
   // actions
   bool opens = false;
+  // the device a link opened the sheet on: first, and marked
+  bool focused = false;
   // for the dialog: the name field's text and its placeholder
   std::string label;
   std::string hostName;
@@ -317,7 +328,7 @@ struct DeviceRow {
            connectedFor == other.connectedFor && bytesUp == other.bytesUp &&
            bytesDown == other.bytesDown && rateShown == other.rateShown &&
            rateUp == other.rateUp && rateDown == other.rateDown && opens == other.opens &&
-           label == other.label && hostName == other.hostName;
+           focused == other.focused && label == other.label && hostName == other.hostName;
   }
   bool operator!=(const DeviceRow& other) const { return !(*this == other); }
 };
@@ -354,12 +365,21 @@ struct DevicesScreen {
   bool notifyOn = false;
   // the remote queues the setting while the daemon is out of reach
   bool notifySensitive = false;
+  // hotspot_proxy_notifications_blocked, from the controller alone, and the
+  // button to the desktop's settings (hotspot_proxy_open_notification_settings)
+  // where they are known
+  bool notificationsBlockedShown = false;
+  bool notificationSettingsShown = false;
 };
 
 // The sections for a status (nullopt: no device) and the controller's answer
-// (nullopt: no controller open yet).
+// (nullopt: no controller open yet). focusDeviceId is the device a link opened
+// this showing on, which comes first and marked; the sheet keeps it for the
+// showing, since the controller forgets it once it was seen.
 inline DevicesScreen DevicesScreenFor(const std::optional<Status>& status,
-                                      const std::optional<Devices>& devices, int64_t nowMillis) {
+                                      const std::optional<Devices>& devices, int64_t nowMillis,
+                                      const std::string& focusDeviceId = {},
+                                      bool canOpenNotificationSettings = false) {
   DevicesScreen screen;
   if (!status || !status->enabled || !devices) return screen;
   screen.shown = true;
@@ -379,7 +399,13 @@ inline DevicesScreen DevicesScreenFor(const std::optional<Status>& status,
     row.opens = actions && !device.deviceId.empty();
     row.label = device.label;
     row.hostName = device.hostName;
-    screen.rows.push_back(std::move(row));
+    row.focused = !focusDeviceId.empty() && device.deviceId == focusDeviceId;
+    // the focused device first, the rest in the order they joined
+    if (row.focused) {
+      screen.rows.insert(screen.rows.begin(), std::move(row));
+    } else {
+      screen.rows.push_back(std::move(row));
+    }
   }
   screen.emptyShown = screen.rows.empty();
   screen.totalBytesUp = devices->totalBytesUp;
@@ -395,6 +421,9 @@ inline DevicesScreen DevicesScreenFor(const std::optional<Status>& status,
   screen.blockedShown = !screen.blocked.empty();
   screen.notifyOn = devices->notifyOnJoin;
   screen.notifySensitive = status->available;
+  screen.notificationsBlockedShown = devices->notificationsBlocked;
+  screen.notificationSettingsShown =
+      screen.notificationsBlockedShown && canOpenNotificationSettings;
   return screen;
 }
 
@@ -543,8 +572,13 @@ class DeviceFlow {
 struct DeviceEvent {
   // kDeviceEventJoined for a join
   std::string eventType;
-  // the notify setting at the moment of the join
+  // the sdk's word: post for this join (the setting at the join, and off for
+  // a rejoin, which the app never decides itself)
   bool notify = false;
+  // what the notification's click opens: the devices screen on this device
+  std::string link;
+  // the notification's id, one per device
+  std::string notificationTag;
   std::string deviceId;
   std::string displayName;
   std::string address;
@@ -555,20 +589,20 @@ struct DeviceEvent {
 
 // The notification for one join.
 struct JoinNotice {
-  // the device's own, so a device that leaves and joins again replaces its
-  // notification rather than stacking a second
+  // the event's tag, the device's own, so a device that leaves and joins
+  // again replaces its notification rather than stacking a second
   std::string notificationId;
   // hotspot_proxy_device_joined_body's name
   std::string name;
+  // its click's target
+  std::string link;
 };
 
-inline constexpr const char* kJoinNoticeIdPrefix = "hotspot-proxy-device-joined-";
-
-// The joins notified, so each is notified once: a join with the notify setting
-// on, named by its device and its join time, posts one notification, and the
-// same join told again (a listener added twice, an event replayed) posts
-// nothing. A leave and a join with the setting off post nothing. Keeps the
-// newest join of at most kMaxDevices devices: more than the proxy takes at
+// The joins notified: exactly a join event with Notify on posts, once. A join
+// is named by its device and its join time, so the same join told again (a
+// listener added twice, an event replayed) posts nothing; a leave, and a join
+// the sdk says not to post (the setting off, a rejoin), post nothing. Keeps
+// the newest join of at most kMaxDevices devices: more than the proxy takes at
 // once, so a device still connected is not forgotten.
 class JoinNotices {
  public:
@@ -589,8 +623,9 @@ class JoinNotices {
     if (kMaxDevices <= joins_.size()) joins_.erase(joins_.begin());
     joins_.emplace_back(event.deviceId, joinTime);
     JoinNotice notice;
-    notice.notificationId = std::string(kJoinNoticeIdPrefix) + event.deviceId;
+    notice.notificationId = event.notificationTag;
     notice.name = !event.displayName.empty() ? event.displayName : event.address;
+    notice.link = event.link;
     return notice;
   }
 

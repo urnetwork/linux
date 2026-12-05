@@ -6669,6 +6669,11 @@ msgctxt "hotspot_proxy_no_devices"
 msgid "No devices connected"
 msgstr "Нет подключённых устройств"
 
+#. Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.
+msgctxt "hotspot_proxy_notifications_blocked"
+msgid "Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins."
+msgstr "Уведомления URnetwork отключены. Включите их в настройках, чтобы узнавать о подключении устройств."
+
 #. Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.
 msgctxt "hotspot_proxy_notify_on_join"
 msgid "Notify when a device joins"
@@ -6678,6 +6683,11 @@ msgstr "Уведомлять о подключении устройства"
 msgctxt "hotspot_proxy_notify_on_join_help"
 msgid "Get a notification when a device starts using your proxy."
 msgstr "Получайте уведомление, когда устройство начинает использовать ваш прокси."
+
+#. Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings > Notifications, Windows Settings > Notifications, the Linux desktop's notification settings).
+msgctxt "hotspot_proxy_open_notification_settings"
+msgid "Open Settings"
+msgstr "Открыть настройки"
 
 #. Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).
 msgctxt "hotspot_proxy_rename_device"

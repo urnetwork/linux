@@ -993,6 +993,19 @@ class SdkHost {
   void AllowHotspotProxyDevice(const std::string& deviceId);
   void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
   void SetHotspotProxyNotifyOnJoin(bool notifyOnJoin);
+  // A join notification's link (sdk "Tapping a join notification"): whether
+  // the sdk reads it as the devices screen's, and its opening, which names the
+  // device the sheet shows first (the controller's focus). A link may come
+  // from any process, so it only opens the screen; it never acts on a device.
+  static bool IsHotspotProxyDevicesLink(const std::string& link);
+  void OpenHotspotProxyLink(const std::string& link);
+  // The sheet showed the focused device: the controller forgets it, so the
+  // next showing is not focused.
+  void ClearHotspotProxyFocus();
+  // Whether the system lets the app's notifications through
+  // (DesktopNotifications.hpp), which the controller's
+  // getNotificationsBlocked answers from with the notify setting.
+  void SetHotspotProxySystemNotificationsAllowed(bool allowed);
 
   // Keep providing while disconnected (ProvideLifecycle.hpp). With no tunnel
   // session the daemon's provider-only device is the provider; this keeps it in

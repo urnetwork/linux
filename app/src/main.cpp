@@ -292,6 +292,14 @@ int main(int argc, char** argv) {
     app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
       if (window) window->OpenTrialReminder();
     });
+    // the hotspot proxy's join notification: a click opens its link, Settings
+    // on the Hotspot proxy sheet with the device first
+    app->add_action_with_parameter(
+        urnw::MainWindow::kHotspotProxyLinkAction,
+        Glib::VariantType(urnw::MainWindow::kHotspotProxyLinkTargetType),
+        [&](const Glib::VariantBase& target) {
+          if (window) window->OpenHotspotProxyLink(target);
+        });
     // the connection reminder: a click shows the window on Connect, and the
     // target says which reminder it was (ReengageHost)
     app->add_action_with_parameter(

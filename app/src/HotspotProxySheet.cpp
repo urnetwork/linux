@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <utility>
 
+#include "DesktopNotifications.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
@@ -80,6 +81,122 @@ std::string FormatDuration(const hotspot_proxy::Duration& duration) {
 }
 
 int64_t NowMillis() { return g_get_real_time() / 1000; }
+
+// how long the bus may take to say whether a notification server answers
+constexpr int kNotificationServerAskTimeoutMs = 5000;
+
+// GNOME's switch for this app's notifications (DesktopNotifications.hpp):
+// read only on GNOME, and only where its schema is installed, since a
+// GSettings of a missing schema aborts. Unknown anywhere else.
+desktop_notifications::State ReadGnomeAppNotifications() {
+  using desktop_notifications::State;
+  const char* currentDesktop = g_getenv("XDG_CURRENT_DESKTOP");
+  if (currentDesktop == nullptr || !desktop_notifications::IsGnome(currentDesktop)) {
+    return State::Unknown;
+  }
+  GApplication* app = g_application_get_default();
+  const char* appId = app != nullptr ? g_application_get_application_id(app) : nullptr;
+  if (appId == nullptr || *appId == '\0') return State::Unknown;
+  GSettingsSchemaSource* source = g_settings_schema_source_get_default();
+  if (source == nullptr) return State::Unknown;
+  GSettingsSchema* schema =
+      g_settings_schema_source_lookup(source, desktop_notifications::kGnomeAppSchema, TRUE);
+  if (schema == nullptr) return State::Unknown;
+  State state = State::Unknown;
+  if (g_settings_schema_has_key(schema, desktop_notifications::kGnomeAppEnableKey)) {
+    const std::string path = desktop_notifications::GnomeAppPath(appId);
+    GSettings* settings = g_settings_new_full(schema, nullptr, path.c_str());
+    state = g_settings_get_boolean(settings, desktop_notifications::kGnomeAppEnableKey)
+                ? State::Allowed
+                : State::Blocked;
+    g_object_unref(settings);
+  }
+  g_settings_schema_unref(schema);
+  return state;
+}
+
+// Whether a notification server answers on the session bus
+// (DesktopNotifications.hpp): the desktop's own, running or one the bus
+// starts on a call, or in a sandbox the portal. `done` runs on the main loop,
+// with false when the bus cannot be asked.
+void AskNotificationServer(std::function<void(bool)> done) {
+  GApplication* app = g_application_get_default();
+  GDBusConnection* bus = app != nullptr ? g_application_get_dbus_connection(app) : nullptr;
+  if (bus == nullptr) {
+    done(false);
+    return;
+  }
+  struct Ask {
+    std::function<void(bool)> done;
+    std::string name;
+    GDBusConnection* bus;
+  };
+  const bool sandboxed = g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
+  auto* ask = new Ask{std::move(done),
+                      sandboxed ? desktop_notifications::kPortalName
+                                : desktop_notifications::kNotificationServerName,
+                      G_DBUS_CONNECTION(g_object_ref(bus))};
+  g_dbus_connection_call(
+      bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+      "NameHasOwner", g_variant_new("(s)", ask->name.c_str()), G_VARIANT_TYPE("(b)"),
+      G_DBUS_CALL_FLAGS_NONE, kNotificationServerAskTimeoutMs, nullptr,
+      +[](GObject* source, GAsyncResult* result, gpointer data) {
+        auto* ask = static_cast<Ask*>(data);
+        GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, nullptr);
+        gboolean owned = FALSE;
+        if (reply != nullptr) {
+          g_variant_get(reply, "(b)", &owned);
+          g_variant_unref(reply);
+        }
+        if (owned) {
+          ask->done(true);
+          g_object_unref(ask->bus);
+          delete ask;
+          return;
+        }
+        // not running now: a server the bus can start answers the first post
+        g_dbus_connection_call(
+            ask->bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "ListActivatableNames", nullptr, G_VARIANT_TYPE("(as)"), G_DBUS_CALL_FLAGS_NONE,
+            kNotificationServerAskTimeoutMs, nullptr,
+            +[](GObject* source, GAsyncResult* result, gpointer data) {
+              auto* ask = static_cast<Ask*>(data);
+              GVariant* reply =
+                  g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, nullptr);
+              bool activatable = false;
+              if (reply != nullptr) {
+                GVariantIter* names = nullptr;
+                g_variant_get(reply, "(as)", &names);
+                const char* name = nullptr;
+                while (g_variant_iter_next(names, "&s", &name)) {
+                  if (ask->name == name) activatable = true;
+                }
+                g_variant_iter_free(names);
+                g_variant_unref(reply);
+              }
+              ask->done(activatable);
+              g_object_unref(ask->bus);
+              delete ask;
+            },
+            ask);
+      },
+      ask);
+}
+
+// GNOME Settings on its Notifications panel, where the app's switch is.
+void OpenNotificationSettings() {
+  GError* error = nullptr;
+  GAppInfo* info = g_app_info_create_from_commandline(
+      desktop_notifications::kGnomeSettingsCommand, nullptr, G_APP_INFO_CREATE_NONE, &error);
+  if (info != nullptr) {
+    g_app_info_launch(info, nullptr, nullptr, &error);
+    g_object_unref(info);
+  }
+  if (error != nullptr) {
+    g_warning("hotspot proxy: the notification settings could not be opened: %s", error->message);
+    g_error_free(error);
+  }
+}
 
 }  // namespace
 
@@ -206,6 +323,22 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
       T_("hotspot_proxy_notify_on_join_help",
          "Get a notification when a device starts using your proxy."),
       "ur-caption"));
+  // while the controller says the system blocks the notifications it would
+  // post, and the desktop's settings for them where they are known; elsewhere
+  // the line shows alone (DesktopNotifications.hpp)
+  notifyBlocked_ = MakeWrappedLabel(
+      T_("hotspot_proxy_notifications_blocked",
+         "Notifications are off for URnetwork. Turn them on in Settings to be told when a "
+         "device joins."),
+      "ur-caption");
+  notifyBlocked_->set_visible(false);
+  devices_->append(*notifyBlocked_);
+  notificationSettings_ = Gtk::make_managed<Gtk::Button>(
+      T_("hotspot_proxy_open_notification_settings", "Open Settings"));
+  notificationSettings_->set_halign(Gtk::Align::START);
+  notificationSettings_->set_visible(false);
+  notificationSettings_->signal_clicked().connect([] { OpenNotificationSettings(); });
+  devices_->append(*notificationSettings_);
   devices_->set_visible(false);
   box->append(*devices_);
 
@@ -213,6 +346,11 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
   // the controller is open only while the sheet shows
   shownSignal_ = signal_show().connect([this] { OnShown(); });
   hiddenSignal_ = signal_hide().connect([this] { OnHidden(); });
+  // back in front, as from the desktop's settings: whether the system lets
+  // notifications through is reported anew
+  activeSignal_ = property_is_active().signal_changed().connect([this] {
+    if (is_active()) ReportSystemNotifications();
+  });
   Apply(SdkHost::HotspotProxyReading{});
 }
 
@@ -223,6 +361,7 @@ HotspotProxySheet::~HotspotProxySheet() {
   // sheet going while it shows hands its controller back first
   shownSignal_.disconnect();
   hiddenSignal_.disconnect();
+  activeSignal_.disconnect();
   if (get_visible()) host_.SetHotspotProxyDevicesShown(false);
   for (GtkWidget** dialog : {&deviceDialog_, &confirmDialog_}) {
     GtkWidget* open = *dialog;
@@ -249,6 +388,13 @@ void HotspotProxySheet::Refresh() {
 
 void HotspotProxySheet::Apply(const SdkHost::HotspotProxyReading& reading) {
   reading_ = reading;
+  // A join notification's link named a device: it comes first and marked for
+  // this showing, and is seen, so the controller forgets it and the next
+  // showing is not focused.
+  if (reading.devices && !reading.devices->focusDeviceId.empty() && get_visible()) {
+    focusDeviceId_ = reading.devices->focusDeviceId;
+    host_.ClearHotspotProxyFocus();
+  }
   const std::optional<hotspot_proxy::Status>& status = reading.status;
   status_ = status;
   const hotspot_proxy::Screen screen = hotspot_proxy::ScreenFor(status);
@@ -327,7 +473,8 @@ void HotspotProxySheet::RenderRows(const std::vector<hotspot_proxy::CopyRow>& ro
 
 void HotspotProxySheet::RenderDevices() {
   const hotspot_proxy::DevicesScreen screen =
-      hotspot_proxy::DevicesScreenFor(reading_.status, reading_.devices, NowMillis());
+      hotspot_proxy::DevicesScreenFor(reading_.status, reading_.devices, NowMillis(),
+                                      focusDeviceId_, canOpenNotificationSettings_);
   devices_->set_visible(screen.shown);
 
   count_->set_text(screen.count.full
@@ -348,6 +495,8 @@ void HotspotProxySheet::RenderDevices() {
   notify_->set_active(notifyHold_.Shown(screen.notifyOn));
   applyingNotify_ = false;
   notify_->set_sensitive(screen.notifySensitive);
+  notifyBlocked_->set_visible(screen.notificationsBlockedShown);
+  notificationSettings_->set_visible(screen.notificationSettingsShown);
 
   // a dialog whose device left, or whose section went, closes
   if (flow_.Follow(screen.rows)) CloseFlowDialogs();
@@ -410,6 +559,13 @@ HotspotProxySheet::DeviceRowView HotspotProxySheet::BuildDeviceRow(const std::st
   view.root = Gtk::make_managed<Gtk::Button>();
   view.root->add_css_class("flat");
   auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+  // the mark of the device a link opened the sheet on, as the navigation's
+  view.marker = Gtk::make_managed<Gtk::Box>();
+  view.marker->add_css_class("ur-nav-accent");
+  view.marker->set_size_request(2, -1);
+  view.marker->set_opacity(0);
+  kit::MarkDecorative(*view.marker);
+  line->append(*view.marker);
   auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
   text->set_hexpand(true);
   view.title = Gtk::make_managed<Gtk::Label>();
@@ -439,6 +595,7 @@ void HotspotProxySheet::UpdateDeviceRow(DeviceRowView& view, const hotspot_proxy
   view.title->set_text(row.title);
   view.detail->set_text(detail);
   kit::SetTextOrCollapse(*view.rate, rate);
+  view.marker->set_opacity(row.focused ? 1.0 : 0.0);
   view.root->set_sensitive(row.opens);
   // a button whose content is a box has no name of its own
   std::string accessible = row.title + ", " + detail;
@@ -600,8 +757,25 @@ void HotspotProxySheet::CloseFlowDialogs() {
   G_GNUC_END_IGNORE_DEPRECATIONS
 }
 
+void HotspotProxySheet::ReportSystemNotifications() {
+  // GNOME's own switch for the app, a GSettings read, and where its settings
+  // open; then whether a notification server answers, which the bus says
+  const desktop_notifications::State gnomeApp = ReadGnomeAppNotifications();
+  const char* currentDesktop = g_getenv("XDG_CURRENT_DESKTOP");
+  canOpenNotificationSettings_ = desktop_notifications::CanOpenSettings(
+      currentDesktop != nullptr && desktop_notifications::IsGnome(currentDesktop),
+      !Glib::find_program_in_path(desktop_notifications::kGnomeSettingsProgram).empty());
+  AskNotificationServer([this, alive = alive_, gnomeApp](bool answers) {
+    if (!*alive) return;
+    host_.SetHotspotProxySystemNotificationsAllowed(
+        desktop_notifications::Allowed(answers, gnomeApp));
+  });
+}
+
 void HotspotProxySheet::OnShown() {
   host_.SetHotspotProxyDevicesShown(true);
+  // as the sheet opens, after the controller's open it queued
+  ReportSystemNotifications();
   // how long each device has been connected moves with the clock, and an
   // idle device's controller tells nothing
   clockTick_.disconnect();
@@ -617,8 +791,10 @@ void HotspotProxySheet::OnHidden() {
   clockTick_.disconnect();
   host_.SetHotspotProxyDevicesShown(false);
   CloseFlowDialogs();
-  // no device stays on a hidden sheet, where it would outlive the window
+  // no device stays on a hidden sheet, where it would outlive the window, and
+  // a link's focus was this showing's
   reading_.devices.reset();
+  focusDeviceId_.clear();
   RenderDevices();
 }
 

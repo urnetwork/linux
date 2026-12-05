@@ -91,6 +91,14 @@ class MainWindow : public Gtk::ApplicationWindow {
   // trial show. Signed out: the window alone.
   static constexpr const char* kTrialReminderAction = "trial-reminder";
   void OpenTrialReminder();
+  // The hotspot proxy's join notification ("app." + kHotspotProxyLinkAction,
+  // registered in main.cpp, its target the event's link): the window, on
+  // Settings, with the Hotspot proxy sheet shown and the controller told the
+  // link, so its device comes first. A link the sdk does not read as the
+  // devices screen's is dropped. Signed out: the window alone.
+  static constexpr const char* kHotspotProxyLinkAction = "hotspot-proxy-link";
+  static constexpr const char* kHotspotProxyLinkTargetType = "s";
+  void OpenHotspotProxyLink(const Glib::VariantBase& target);
   // Closing just hid the window to the tray: the first time ever, a
   // notification says the app is still running there (TrayPolicy.hpp).
   void NoteHiddenToTray();

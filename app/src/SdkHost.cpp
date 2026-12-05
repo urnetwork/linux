@@ -7107,6 +7107,8 @@ hotspot_proxy::Devices ToHotspotProxyDevices(const urnet::ProxyViewController& c
   devices.totalBytesUp = controller.getTotalBytesUp();
   devices.totalBytesDown = controller.getTotalBytesDown();
   devices.notifyOnJoin = controller.getNotifyOnJoin();
+  devices.focusDeviceId = controller.getFocusDeviceId();
+  devices.notificationsBlocked = controller.getNotificationsBlocked();
   return devices;
 }
 
@@ -7120,6 +7122,15 @@ hotspot_proxy::DeviceEvent ToHotspotProxyDeviceEvent(const urnet::HotspotProxyDe
     event.displayName = sdkEvent.device->display_name;
     event.address = sdkEvent.device->address;
     event.firstSeenTime = sdkEvent.device->first_seen_time;
+  }
+  // the sdk's link and tag, which it names for the device when it gives none
+  event.link = sdkEvent.link;
+  event.notificationTag = sdkEvent.notification_tag;
+  if (!event.deviceId.empty()) {
+    if (event.link.empty()) event.link = urnet::hotspotProxyDeviceLink(event.deviceId);
+    if (event.notificationTag.empty()) {
+      event.notificationTag = urnet::hotspotProxyDeviceNotificationTag(event.deviceId);
+    }
   }
   return event;
 }
@@ -7244,6 +7255,33 @@ void SdkHost::SetHotspotProxyDeviceLabel(const std::string& deviceId, const std:
   RunHotspotProxyDevicesAction("a device name", [deviceId, label](const urnet::ProxyViewController& vc) {
     vc.setDeviceLabel(deviceId, label);
   });
+}
+
+bool SdkHost::IsHotspotProxyDevicesLink(const std::string& link) {
+  try {
+    return urnet::parseHotspotProxyDevicesLink(link).has_value();
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] parseHotspotProxyDevicesLink failed: %s\n", e.what());
+    return false;
+  }
+}
+
+void SdkHost::OpenHotspotProxyLink(const std::string& link) {
+  RunHotspotProxyDevicesAction("a link opened", [link](const urnet::ProxyViewController& vc) {
+    vc.openLink(link);
+  });
+}
+
+void SdkHost::ClearHotspotProxyFocus() {
+  RunHotspotProxyDevicesAction("the focus seen", [](const urnet::ProxyViewController& vc) {
+    vc.setFocusDeviceId("");
+  });
+}
+
+void SdkHost::SetHotspotProxySystemNotificationsAllowed(bool allowed) {
+  RunHotspotProxyDevicesAction(
+      allowed ? "notifications allowed" : "notifications blocked",
+      [allowed](const urnet::ProxyViewController& vc) { vc.setSystemNotificationsAllowed(allowed); });
 }
 
 void SdkHost::SetHotspotProxyNotifyOnJoin(bool notifyOnJoin) {

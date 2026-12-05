@@ -3375,8 +3375,8 @@ void MainWindow::CloseLowDataDialog() {
 
 // Whether the window is in front or not: a phone's hotspot says a device
 // joined either way, and only the Hotspot proxy sheet lists them. The desktop
-// asks no permission; its notification settings apply. With no default action
-// a click activates the app, which shows the window.
+// asks no permission; its notification settings apply, and the sheet says
+// when they block it. A click opens the event's link (OpenHotspotProxyLink).
 void MainWindow::OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& event) {
   const std::optional<hotspot_proxy::JoinNotice> notice = hotspotProxyJoins_.Take(event);
   if (!notice) return;
@@ -3387,6 +3387,12 @@ void MainWindow::OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& eve
   notification->set_body(
       Format(T_("hotspot_proxy_device_joined_body", "{} is using your hotspot proxy."),
              notice->name));
+  // the floating target is the notification's
+  if (!notice->link.empty()) {
+    g_notification_set_default_action_and_target_value(
+        notification->gobj(), (std::string("app.") + kHotspotProxyLinkAction).c_str(),
+        g_variant_new_string(notice->link.c_str()));
+  }
   app->send_notification(notice->notificationId, notification);
   // never the device: an address on the hotspot is not logged
   g_message("hotspot proxy: a device joined, notified");
@@ -3412,6 +3418,22 @@ void MainWindow::OpenTrialReminder() {
   present();
   if (!host_.IsLoggedIn() || !shell_) return;
   shell_->Navigate("account");
+}
+
+// The app's actions are on the session bus, so any process can ask this with
+// any text: only the devices screen's link, and it only opens the screen and
+// names a device; it never acts on one.
+void MainWindow::OpenHotspotProxyLink(const Glib::VariantBase& target) {
+  GVariant* value = const_cast<GVariant*>(target.gobj());
+  if (!value || !g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)) return;
+  const std::string link = g_variant_get_string(value, nullptr);
+  if (!SdkHost::IsHotspotProxyDevicesLink(link)) return;
+  present();
+  if (!host_.IsLoggedIn() || !shell_ || !settingsPage_) return;
+  shell_->Navigate("settings");
+  settingsPage_->OpenHotspotProxySheet();
+  // after the controller's open the sheet's show queued
+  host_.OpenHotspotProxyLink(link);
 }
 
 namespace {

@@ -10,10 +10,12 @@
 // While the proxy is on it also lists the devices using it, as a phone's
 // hotspot screen does (sdk PROXY-DEVICES.md): Connected devices with their
 // count and a row each, Data usage, Blocked devices with Allow, and the
-// Notify when a device joins switch. They come from the sheet's controller
-// (sdk ProxyViewController), which SdkHost opens while the sheet shows. A row
-// opens the device's dialog (its name, Rename, Disconnect), and Disconnect
-// asks first; every write goes through SdkHost.
+// Notify when a device joins switch, with a line and Open Settings while the
+// system blocks the notifications. They come from the sheet's controller (sdk
+// ProxyViewController), which SdkHost opens while the sheet shows. A row opens
+// the device's dialog (its name, Rename, Disconnect), and Disconnect asks
+// first; every write goes through SdkHost to the controller. A join
+// notification's click opens the sheet with its device first and marked.
 //
 // The status and the devices are re-read on open and on the window's
 // DrawerEvent dispatch (SettingsPage::OnHotspotProxyEvent):
@@ -56,6 +58,8 @@ class HotspotProxySheet : public Gtk::Window {
     Gtk::Label* title = nullptr;
     Gtk::Label* detail = nullptr;
     Gtk::Label* rate = nullptr;
+    // shown for the device a link opened the sheet on
+    Gtk::Box* marker = nullptr;
     // the root's accessible label as last set
     std::string accessibleLabel;
   };
@@ -79,6 +83,10 @@ class HotspotProxySheet : public Gtk::Window {
   // clock's tick and the device rows.
   void OnShown();
   void OnHidden();
+  // Tells the controller whether the system lets the app's notifications
+  // through (DesktopNotifications.hpp), as the sheet shows and each time it is
+  // in front again; the bus answers on the main loop.
+  void ReportSystemNotifications();
   // Puts the text on the clipboard and says so.
   void Copy(const std::string& text);
 
@@ -118,6 +126,14 @@ class HotspotProxySheet : public Gtk::Window {
   Gtk::Box* blockedRows_ = nullptr;
   Gtk::Switch* notify_ = nullptr;
   bool applyingNotify_ = false;  // echo guard: RenderDevices writes the switch
+  // hotspot_proxy_notifications_blocked and Open Settings, while the
+  // controller says the system blocks the notifications
+  Gtk::Label* notifyBlocked_ = nullptr;
+  Gtk::Button* notificationSettings_ = nullptr;
+  // the desktop's notification settings open here (GNOME Settings)
+  bool canOpenNotificationSettings_ = false;
+  // the device a join notification's link opened this showing on
+  std::string focusDeviceId_;
   // the flow's open dialog, cleared as GTK finalizes it
   GtkWidget* deviceDialog_ = nullptr;
   GtkWidget* confirmDialog_ = nullptr;
@@ -127,6 +143,7 @@ class HotspotProxySheet : public Gtk::Window {
   sigc::connection clockTick_;
   sigc::connection shownSignal_;
   sigc::connection hiddenSignal_;
+  sigc::connection activeSignal_;
 };
 
 }  // namespace urnw
