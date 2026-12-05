@@ -355,10 +355,10 @@ UR_TEST(destinationOnlyPrefixesAreMulticastAndBroadcastOnly) {
 // stays above all of them.
 UR_TEST(buildNftRulesetPermitsTheLanFromTheTables) {
   const std::string tunnel = ReadSource("Tunnel.cpp");
-  const std::string body = WithoutLineComments(
-      FunctionBody(tunnel, "std::string BuildNftRuleset(const FilterConfig& cfg) {"));
+  const std::string body = WithoutLineComments(FunctionBody(
+      ReadSource("NftRuleset.cpp"), "std::string BuildNftRuleset(const FilterConfig& cfg) {"));
   if (body.empty()) {
-    UR_FAIL("could not read BuildNftRuleset in Tunnel.cpp");
+    UR_FAIL("could not read BuildNftRuleset in NftRuleset.cpp");
     return;
   }
   // no hand-written lan set or v6 permit is left

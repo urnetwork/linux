@@ -357,6 +357,7 @@ executable('urnetworkd',
     'src/daemon/SupportDiagnostics.cpp',
     'src/daemon/GlogFlusher.cpp',
     'src/Tunnel.cpp',
+    'src/NftRuleset.cpp',
     'src/ControlClient.cpp',
     'src/ConnectCommandQueue.cpp',
     'src/LocationOverride.cpp',
@@ -879,6 +880,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/RpcSessionStore.cpp',
     'src/ExcludeLauncher.cpp',
     'src/ConnectCommandQueue.cpp',
+    # the daemon's nftables ruleset, rendered by the local routes tests
+    'src/NftRuleset.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
   ] + signature_test_sources + qr_decode_test_sources,
@@ -894,9 +897,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # that only exercises the predicate. It reads the per-app
               # exclusion's call sites, its launcher (../packaging) and
               # ../../packaging/lib/common.sh the same way.
-              # TunnelLocalRoutesTest reads BuildNftRuleset and the route install
-              # the same way: the lan permits and the capture routes come from
-              # the one table of local destinations.
+              # TunnelLocalRoutesTest reads BuildNftRuleset (NftRuleset.cpp) and
+              # the route install the same way: the lan permits and the capture
+              # routes come from the one table of local destinations.
               # EarningsPageTeardownTest reads EarningsPage.cpp the same way:
               # its destructor must touch no widget (issue #13).
               # PotfilesTest reads every source and po/POTFILES.in the same way.
