@@ -88,7 +88,7 @@
 //      is the entire mitigation.
 //
 //   3. Tunnel — the tun fd, its two addresses (one per family, the tunnel is
-//      dual-stack: connect/IPV6.md C2), the 31 v4 and 8 v6 capture prefixes
+//      dual-stack: connect/IPV6.md C2), the 67 v4 and 8 v6 capture prefixes
 //      (in a DEDICATED route table, not main, so the fwmark rule can steer the
 //      daemon around them), the DNS takeover (THREE mechanisms, not one — see
 //      "DNS on a host that may not have systemd-resolved" below), and a
@@ -392,8 +392,8 @@ inline constexpr uint32_t kEgressMark = 0x55524e57u;
 inline constexpr int kTunnelRouteTable = 51821;
 // The ONE policy rule this file installs: everything NOT carrying kEgressMark
 // is looked up in kTunnelRouteTable, and a destination that table does not
-// claim (the three RFC1918 prefixes the capture set omits) falls through to
-// main at 32766 on its own — `ip rule` continues to the next rule when the
+// claim (the local destinations the capture set omits, TunnelPolicy.hpp) falls
+// through to main at 32766 on its own — `ip rule` continues to the next rule when the
 // named table has no matching route. Below main (32766) and below wg-quick's
 // 32764/32765 so the two never fight over the same slot.
 inline constexpr int kFwmarkRulePriority = 32763;
@@ -506,14 +506,11 @@ inline constexpr int kFilterChainPriority = 0;
 // bring-up back to Armed after this many seconds.
 inline constexpr int kConnectingWindowSeconds = 60;
 
-// The split-default capture set: the whole IPv4 space MINUS 10.0.0.0/8,
-// 172.16.0.0/12 and 192.168.0.0/16, i.e. the same 31-prefix complement
-// Android (MainService's excludeRoute set), iOS (NEIPv4Settings.excludedRoutes)
-// and windows NetPolicy.h use, so LAN traffic reaches local devices directly.
-// 169.254/16 and 224.0.0.0/3 stay CAPTURED on purpose (own tun addr; metadata
-// service; LLMNR/mDNS live in the multicast range). The v6 counterpart,
-// CaptureV6Prefixes, lives in TunnelPolicy.hpp (pure, unit-tested).
-const std::vector<std::string>& CaptureV4Prefixes();
+// The capture sets (CaptureV4Prefixes, CaptureV6Prefixes) and the local
+// destinations they leave out (ExcludedV4Prefixes, ExcludedV6Prefixes) live in
+// TunnelPolicy.hpp, pure and unit-tested: the whole address space minus the
+// sdk's list of local destinations, which every platform's tunnel leaves to
+// the lan in every mode (the owner's decision of 2026-12-05).
 
 // ---- nftables: egress self-exclusion + the leak floor ----------------------
 
@@ -573,8 +570,10 @@ struct FilterConfig {
   // the port-53 block with no permitted path is a total resolution outage
   // rather than a leak.
   bool block_offtunnel_dns = true;
-  // The three RFC1918 prefixes the capture set deliberately EXCLUDES. Routes
-  // and firewall are built from ONE table or they silently disagree.
+  // Permit the v4 local destinations the capture set leaves out
+  // (ExcludedV4Prefixes, TunnelPolicy.hpp); the v6 ones are the off-tunnel v6
+  // block's permits. Routes and firewall are built from one table or they
+  // silently disagree.
   bool allow_lan = true;
   uint32_t mark = kEgressMark;
   // Set only after EgressSocketMarker::Attach has read SO_MARK back from a

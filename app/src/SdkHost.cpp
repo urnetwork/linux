@@ -6846,7 +6846,7 @@ void SdkHost::DisconnectNow() {
   [this] {
     std::scoped_lock lock(mutex_);
     // Bring the daemon's tunnel down. Ending the provider session does not
-    // touch the tun device or the 31 capture routes — those are the daemon's,
+    // touch the tun device or the capture routes — those are the daemon's,
     // and they are removed only by an explicit stop_tunnel. Without this the
     // user presses Disconnect and every packet keeps being routed into a tunnel
     // with nothing on the other end: the machine loses its internet and the UI
