@@ -214,10 +214,10 @@ UR_TEST(HotspotProxyStatusListenerRidesThePresentation) {
   UR_EXPECT_TRUE(Before(drawer, "addHotspotProxyStatusChangeListener(",
                         "EmitDrawerEvent(DrawerEvent::HotspotProxyStatus);"));
   // with no device the host reads none and drops both writes
-  const std::string get = FunctionBody(
-      host, "std::optional<urnet::HotspotProxyStatus> SdkHost::GetHotspotProxyStatus()");
-  UR_EXPECT_TRUE(Contains(get, "ReadOnMain<std::optional<urnet::HotspotProxyStatus>>("));
-  UR_EXPECT_TRUE(Contains(get, "if (!device_) return std::nullopt;"));
+  const std::string get =
+      FunctionBody(host, "SdkHost::HotspotProxyReading SdkHost::ReadHotspotProxy()");
+  UR_EXPECT_TRUE(Contains(get, "ReadOnMain<HotspotProxyReading>("));
+  UR_EXPECT_TRUE(Contains(get, "if (!device_) return reading;"));
   const std::string set = FunctionBody(host, "void SdkHost::SetHotspotProxyEnabled(bool enabled)");
   UR_EXPECT_TRUE(Before(set, "if (!device_) {", "device_->setHotspotProxyEnabled(enabled);"));
   const std::string renew = FunctionBody(host, "void SdkHost::RegenerateHotspotProxyCredentials()");
@@ -227,9 +227,10 @@ UR_TEST(HotspotProxyStatusListenerRidesThePresentation) {
 UR_TEST(HotspotProxyEventsReachTheOpenSheet) {
   // the event, and a device coming or going, which the listener does not tell
   const std::string window = ReadCode("MainWindow.cpp");
-  UR_EXPECT_TRUE(Before(
-      window, "event == DrawerEvent::HotspotProxyStatus || event == DrawerEvent::DeviceLifecycle",
-      "settingsPage_->OnHotspotProxyEvent();"));
+  UR_EXPECT_TRUE(Before(window, "event == DrawerEvent::HotspotProxyStatus ||",
+                        "settingsPage_->OnHotspotProxyEvent();"));
+  UR_EXPECT_TRUE(Before(window, "event == DrawerEvent::DeviceLifecycle)) {",
+                        "settingsPage_->OnHotspotProxyEvent();"));
   // ...and the read the sheet skipped while commands were outstanding
   UR_EXPECT_TRUE(Contains(
       FunctionBody(window, "void MainWindow::OnCommandsSettled(const ConnectReading& reading)"),
@@ -243,7 +244,7 @@ UR_TEST(HotspotProxyEventsReachTheOpenSheet) {
                         "[this] { ShowHotspotProxySheet(); }"));
   const std::string sheet = ReadCode("HotspotProxySheet.cpp");
   UR_EXPECT_TRUE(Before(FunctionBody(sheet, "void HotspotProxySheet::Refresh()"),
-                        "if (host_.CommandsBusy()) return;", "host_.GetHotspotProxyStatus()"));
+                        "if (host_.CommandsBusy()) return;", "host_.ReadHotspotProxy()"));
   // the switch writes the owner's choice only, never the status drawn on it
   UR_EXPECT_TRUE(Before(sheet, "if (applyingShare_) return;",
                         "host_.SetHotspotProxyEnabled(share_->get_active());"));

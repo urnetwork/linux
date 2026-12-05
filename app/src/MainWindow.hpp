@@ -523,6 +523,16 @@ class MainWindow : public Gtk::ApplicationWindow {
   bool lowDataNoticePosted_ = false;
   GtkWidget* lowDataDialog_ = nullptr;
 
+  // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
+  // A device joining or leaving the proxy the daemon runs, from SdkHost's feed,
+  // which is not gated on visibility: the notification follows the joins while
+  // the window sits in the tray. A join with the notify setting on posts one
+  // notification naming the device, under the device's own id, so a device
+  // that leaves and joins again replaces its notification.
+  void OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& event);
+  // the joins notified, so a join told twice posts once. Main loop only.
+  hotspot_proxy::JoinNotices hotspotProxyJoins_;
+
   // ---- the trial reminder (TrialReminder.hpp) --------------------------------
   // Applies the sdk's reminder plan: the family's notifications kept pending
   // by the connection reminders' timer (reengage_), and a kept one whose time

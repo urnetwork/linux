@@ -3,28 +3,17 @@
 
 #include <adwaita.h>
 
-#include <string_view>
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 
+#include "Formatters.hpp"
 #include "I18n.hpp"
+#include "KeyedReconcile.hpp"
 #include "PaneKit.hpp"
 #include "UrTheme.hpp"
 
 namespace urnw {
-
-// The error ids HotspotProxyPresentation.hpp reads are the sdk's.
-static_assert(std::string_view(hotspot_proxy::kErrorNoHotspot) ==
-                  std::string_view(urnet::HotspotProxyErrorNoHotspot),
-              "no hotspot to listen on is the sdk's error id");
-static_assert(std::string_view(hotspot_proxy::kErrorListenFailed) ==
-                  std::string_view(urnet::HotspotProxyErrorListenFailed),
-              "a failed listen is the sdk's error id");
-static_assert(std::string_view(hotspot_proxy::kErrorClosed) ==
-                  std::string_view(urnet::HotspotProxyErrorClosed),
-              "a proxy closed with its device is the sdk's error id");
-static_assert(std::string_view(hotspot_proxy::kErrorNotRunning) ==
-                  std::string_view(urnet::HotspotProxyErrorNotRunning),
-              "a daemon out of reach is the sdk's error id");
 
 namespace {
 
@@ -32,31 +21,6 @@ constexpr int kSheetWidth = 480;
 constexpr int kSheetHeight = 560;
 constexpr int kInset = 24;    // the sheets' content margin
 constexpr int kRowTall = 44;  // the settings row species (SettingsPage kRowTall)
-
-// The sdk's status as the presentation reads it; nullopt with no device.
-std::optional<hotspot_proxy::Status> StatusOf(
-    const std::optional<urnet::HotspotProxyStatus>& sdkStatus) {
-  if (!sdkStatus) return std::nullopt;
-  hotspot_proxy::Status status;
-  status.available = sdkStatus->available;
-  status.enabled = sdkStatus->enabled;
-  status.listening = sdkStatus->listening;
-  status.errorId = sdkStatus->error_id;
-  status.username = sdkStatus->username;
-  status.password = sdkStatus->password;
-  if (sdkStatus->endpoints) {
-    for (const urnet::HotspotProxyEndpoint& sdkEndpoint : *sdkStatus->endpoints) {
-      hotspot_proxy::Endpoint endpoint;
-      endpoint.host = sdkEndpoint.host;
-      endpoint.httpPort = sdkEndpoint.http_port;
-      endpoint.socksPort = sdkEndpoint.socks_port;
-      endpoint.httpProxyUrl = sdkEndpoint.http_proxy_url;
-      endpoint.socksProxyUrl = sdkEndpoint.socks_proxy_url;
-      status.endpoints.push_back(std::move(endpoint));
-    }
-  }
-  return status;
-}
 
 // The store's word for what a row's value is.
 Glib::ustring FieldLabel(hotspot_proxy::Field field) {
@@ -83,11 +47,45 @@ Gtk::Label* MakeWrappedLabel(const Glib::ustring& text, const char* cssClass) {
   return label;
 }
 
+// A section's title, with what it counts or totals at its end.
+Gtk::Box* MakeSectionHead(const Glib::ustring& title, Gtk::Label*& value) {
+  auto* head = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  head->set_margin_top(8);
+  auto* label = Gtk::make_managed<Gtk::Label>(title);
+  label->add_css_class("heading");
+  label->set_xalign(0);
+  label->set_hexpand(true);
+  head->append(*label);
+  value = Gtk::make_managed<Gtk::Label>();
+  value->add_css_class("dim-label");
+  value->set_xalign(1);
+  head->append(*value);
+  return head;
+}
+
+// How long a device has been connected, as the provider rows say it.
+std::string FormatDuration(const hotspot_proxy::Duration& duration) {
+  switch (duration.unit) {
+    case hotspot_proxy::DurationUnit::None:
+      return {};
+    case hotspot_proxy::DurationUnit::Seconds:
+      return Format(T_("provider_connected_duration_seconds", "{}s"), duration.seconds);
+    case hotspot_proxy::DurationUnit::Minutes:
+      return Format(T_("provider_connected_duration_minutes", "{}m"), duration.minutes);
+    case hotspot_proxy::DurationUnit::Hours:
+      return Format(T_("provider_connected_duration_hours", "{0}h {1}m"), duration.hours,
+                    duration.minutes);
+  }
+  return {};
+}
+
+int64_t NowMillis() { return g_get_real_time() / 1000; }
+
 }  // namespace
 
 HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   EnsureBrandCss();   // the pane-row vocabulary the switch row is built from
-  EnsureDrawerCss();  // .ur-caption / .ur-error-text / .ur-mono-13
+  EnsureDrawerCss();  // .ur-caption / .ur-error-text / .ur-mono-13 / the card
   set_transient_for(parent);
   set_modal(true);
   set_title(T_("hotspot_proxy", "Hotspot proxy"));
@@ -117,6 +115,8 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
   kit::SetAccessibleLabel(*share_, T_("hotspot_proxy_share", "Share with hotspot devices"));
   share_->property_active().signal_changed().connect([this] {
     if (applyingShare_) return;
+    // shown until the status reads it back
+    shareHold_.Tap(share_->get_active());
     host_.SetHotspotProxyEnabled(share_->get_active());
     // drawn at once: a choice the daemon cannot take yet is queued, and the
     // line says so
@@ -163,11 +163,84 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
       "ur-caption"));
   box->append(*details_);
 
+  // ---- the devices, while the proxy is on (hotspot_proxy::DevicesScreenFor) ----
+  devices_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  // Connected devices, with their count, and "N of 64 devices" once full
+  devices_->append(
+      *MakeSectionHead(T_("hotspot_proxy_connected_devices", "Connected devices"), count_));
+  deviceRows_ = MakeCard(4);
+  deviceRows_->set_visible(false);
+  devices_->append(*deviceRows_);
+  noDevices_ = MakeWrappedLabel(T_("hotspot_proxy_no_devices", "No devices connected"),
+                                "ur-caption");
+  devices_->append(*noDevices_);
+  // the session's data, since the proxy was turned on
+  devices_->append(*MakeSectionHead(T_("hotspot_proxy_data_usage", "Data usage"), usage_));
+  // the blocked addresses, while there are any, and what a block holds
+  blocked_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  Gtk::Label* blockedCount = nullptr;
+  blocked_->append(
+      *MakeSectionHead(T_("hotspot_proxy_blocked_devices", "Blocked devices"), blockedCount));
+  blockedCount->set_visible(false);
+  blockedRows_ = MakeCard(4);
+  blocked_->append(*blockedRows_);
+  blocked_->append(*MakeWrappedLabel(
+      T_("hotspot_proxy_blocked_note",
+         "A blocked device that gets a new address can connect again."),
+      "ur-caption"));
+  devices_->append(*blocked_);
+  // The notify setting, off until the owner turns it on. The app posts the
+  // notification (MainWindow::OnHotspotProxyDeviceEvent): the desktop asks no
+  // permission, and its own notification settings apply.
+  auto notifyRow = kit::MakePaneTwoLineRow(
+      T_("hotspot_proxy_notify_on_join", "Notify when a device joins"), {}, kRowTall);
+  notify_ = Gtk::make_managed<Gtk::Switch>();
+  notify_->set_valign(Gtk::Align::CENTER);
+  kit::SetAccessibleLabel(*notify_,
+                          T_("hotspot_proxy_notify_on_join", "Notify when a device joins"));
+  notify_->property_active().signal_changed().connect([this] {
+    if (applyingNotify_) return;
+    // shown until the controller reads it back
+    notifyHold_.Tap(notify_->get_active());
+    host_.SetHotspotProxyNotifyOnJoin(notify_->get_active());
+  });
+  notifyRow.trailing->append(*notify_);
+  devices_->append(*notifyRow.root);
+  devices_->append(*MakeWrappedLabel(
+      T_("hotspot_proxy_notify_on_join_help",
+         "Get a notification when a device starts using your proxy."),
+      "ur-caption"));
+  devices_->set_visible(false);
+  box->append(*devices_);
+
   scroller->set_child(*box);
-  Apply(std::nullopt);
+  // the controller is open only while the sheet shows
+  shownSignal_ = signal_show().connect([this] { OnShown(); });
+  hiddenSignal_ = signal_hide().connect([this] { OnHidden(); });
+  Apply(SdkHost::HotspotProxyReading{});
+}
+
+HotspotProxySheet::~HotspotProxySheet() {
+  *alive_ = false;
+  clockTick_.disconnect();
+  // the window's destruction hides it after this sheet's members are gone; a
+  // sheet going while it shows hands its controller back first
+  shownSignal_.disconnect();
+  hiddenSignal_.disconnect();
+  if (get_visible()) host_.SetHotspotProxyDevicesShown(false);
+  for (GtkWidget** dialog : {&deviceDialog_, &confirmDialog_}) {
+    GtkWidget* open = *dialog;
+    if (open == nullptr) continue;
+    g_object_remove_weak_pointer(G_OBJECT(open), reinterpret_cast<gpointer*>(dialog));
+    *dialog = nullptr;
+    gtk_window_destroy(GTK_WINDOW(open));
+  }
 }
 
 void HotspotProxySheet::Open() {
+  // a tap from an earlier showing holds nothing now
+  shareHold_.Release();
+  notifyHold_.Release();
   Refresh();
   present();
 }
@@ -175,15 +248,20 @@ void HotspotProxySheet::Open() {
 void HotspotProxySheet::Refresh() {
   // a read now would answer a kept value rather than wait for the commands
   if (host_.CommandsBusy()) return;
-  Apply(StatusOf(host_.GetHotspotProxyStatus()));
+  Apply(host_.ReadHotspotProxy());
 }
 
-void HotspotProxySheet::Apply(const std::optional<hotspot_proxy::Status>& status) {
+void HotspotProxySheet::Apply(const SdkHost::HotspotProxyReading& reading) {
+  reading_ = reading;
+  const std::optional<hotspot_proxy::Status>& status = reading.status;
   status_ = status;
   const hotspot_proxy::Screen screen = hotspot_proxy::ScreenFor(status);
 
+  // with no device there is no choice to hold
+  if (!status) shareHold_.Release();
+  shareHold_.Read(screen.switchOn);
   applyingShare_ = true;
-  share_->set_active(screen.switchOn);
+  share_->set_active(shareHold_.Shown(screen.switchOn));
   applyingShare_ = false;
   share_->set_sensitive(screen.switchSensitive);
 
@@ -214,6 +292,8 @@ void HotspotProxySheet::Apply(const std::optional<hotspot_proxy::Status>& status
   RenderRows(screen.rows);
   copyDetails_->set_visible(screen.copyDetailsShown);
   newPassword_->set_sensitive(screen.newPasswordSensitive);
+
+  RenderDevices();
 }
 
 // Each value under its label, with a button that copies it whole; the value
@@ -247,6 +327,303 @@ void HotspotProxySheet::RenderRows(const std::vector<hotspot_proxy::CopyRow>& ro
     field->append(*valueLine);
     rows_->append(*field);
   }
+}
+
+void HotspotProxySheet::RenderDevices() {
+  const hotspot_proxy::DevicesScreen screen =
+      hotspot_proxy::DevicesScreenFor(reading_.status, reading_.devices, NowMillis());
+  devices_->set_visible(screen.shown);
+
+  count_->set_text(screen.count.full
+                       ? Format(T_("hotspot_proxy_device_count_full", "{0} of {1} devices"),
+                                screen.count.count, screen.count.max)
+                       : std::to_string(screen.count.count));
+  RenderDeviceRows(screen.rows);
+  deviceRows_->set_visible(!screen.rows.empty());
+  noDevices_->set_visible(screen.emptyShown);
+  usage_->set_text(
+      hotspot_proxy::UpDown(screen.totalBytesUp, screen.totalBytesDown, FormatByteCountCompact));
+
+  blocked_->set_visible(screen.blockedShown);
+  RenderBlocked(screen.blocked);
+
+  notifyHold_.Read(screen.notifyOn);
+  applyingNotify_ = true;
+  notify_->set_active(notifyHold_.Shown(screen.notifyOn));
+  applyingNotify_ = false;
+  notify_->set_sensitive(screen.notifySensitive);
+
+  // a dialog whose device left, or whose section went, closes
+  if (flow_.Follow(screen.rows)) CloseFlowDialogs();
+}
+
+// Keyed by device, as the DNS sheet's lookups (KeyedReconcile.hpp): a device
+// that joins is inserted, one that leaves is removed, and the rest are updated
+// in place, with their focus.
+void HotspotProxySheet::RenderDeviceRows(const std::vector<hotspot_proxy::DeviceRow>& rows) {
+  deviceRowsDrawn_ = rows;
+  std::vector<std::string> onScreen;
+  onScreen.reserve(deviceRowViews_.size());
+  for (const DeviceRowView& view : deviceRowViews_) onScreen.push_back(view.deviceId);
+  std::vector<std::string> keys;
+  keys.reserve(rows.size());
+  for (const hotspot_proxy::DeviceRow& row : rows) keys.push_back(row.deviceId);
+  for (const reconcile::Step& step : reconcile::Plan(onScreen, keys)) {
+    const auto at = deviceRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index);
+    switch (step.kind) {
+      case reconcile::StepKind::Remove:
+        deviceRows_->remove(*at->root);
+        deviceRowViews_.erase(at);
+        break;
+      case reconcile::StepKind::Update:
+        UpdateDeviceRow(*at, rows[step.wantedIndex]);
+        break;
+      case reconcile::StepKind::Move: {
+        DeviceRowView view = deviceRowViews_[step.from];
+        deviceRowViews_.erase(deviceRowViews_.begin() + static_cast<std::ptrdiff_t>(step.from));
+        if (step.index == 0) {
+          deviceRows_->reorder_child_at_start(*view.root);
+        } else {
+          deviceRows_->reorder_child_after(*view.root, *deviceRowViews_[step.index - 1].root);
+        }
+        UpdateDeviceRow(view, rows[step.wantedIndex]);
+        deviceRowViews_.insert(deviceRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index),
+                               view);
+        break;
+      }
+      case reconcile::StepKind::Insert: {
+        DeviceRowView view = BuildDeviceRow(keys[step.wantedIndex]);
+        if (step.index == 0) {
+          deviceRows_->insert_child_at_start(*view.root);
+        } else {
+          deviceRows_->insert_child_after(*view.root, *deviceRowViews_[step.index - 1].root);
+        }
+        UpdateDeviceRow(view, rows[step.wantedIndex]);
+        deviceRowViews_.insert(at, view);
+        break;
+      }
+    }
+  }
+}
+
+// The device's name over its address, connected time and data, and its rate
+// on the right while it moves data; a click opens its dialog.
+HotspotProxySheet::DeviceRowView HotspotProxySheet::BuildDeviceRow(const std::string& deviceId) {
+  DeviceRowView view;
+  view.deviceId = deviceId;
+  view.root = Gtk::make_managed<Gtk::Button>();
+  view.root->add_css_class("flat");
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  text->set_hexpand(true);
+  view.title = Gtk::make_managed<Gtk::Label>();
+  view.title->add_css_class("ur-row-title");
+  view.title->set_xalign(0);
+  view.title->set_ellipsize(Pango::EllipsizeMode::END);
+  text->append(*view.title);
+  view.detail = MakeWrappedLabel({}, "ur-caption");
+  text->append(*view.detail);
+  line->append(*text);
+  view.rate = Gtk::make_managed<Gtk::Label>();
+  view.rate->add_css_class("ur-caption");
+  view.rate->set_valign(Gtk::Align::CENTER);
+  view.rate->set_visible(false);
+  line->append(*view.rate);
+  view.root->set_child(*line);
+  view.root->signal_clicked().connect([this, deviceId] { OpenDeviceDialog(deviceId); });
+  return view;
+}
+
+void HotspotProxySheet::UpdateDeviceRow(DeviceRowView& view, const hotspot_proxy::DeviceRow& row) {
+  const std::string detail =
+      hotspot_proxy::DeviceDetail(row, FormatByteCountCompact, FormatDuration);
+  const std::string rate =
+      row.rateShown ? hotspot_proxy::UpDown(row.rateUp, row.rateDown, FormatByteRate)
+                    : std::string();
+  view.title->set_text(row.title);
+  view.detail->set_text(detail);
+  kit::SetTextOrCollapse(*view.rate, rate);
+  view.root->set_sensitive(row.opens);
+  // a button whose content is a box has no name of its own
+  std::string accessible = row.title + ", " + detail;
+  if (!rate.empty()) accessible += ", " + rate;
+  if (accessible != view.accessibleLabel) {
+    view.accessibleLabel = accessible;
+    kit::SetAccessibleLabel(*view.root, accessible);
+  }
+}
+
+// A blocked device's name over its address, and Allow; rebuilt only when the
+// blocked list changes.
+void HotspotProxySheet::RenderBlocked(const std::vector<hotspot_proxy::BlockedRow>& rows) {
+  if (rows == blockedRowsDrawn_) return;
+  blockedRowsDrawn_ = rows;
+  RemoveAllChildren(*blockedRows_);
+  for (const hotspot_proxy::BlockedRow& row : rows) {
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    text->set_hexpand(true);
+    auto* title = Gtk::make_managed<Gtk::Label>(row.title);
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    title->set_ellipsize(Pango::EllipsizeMode::END);
+    text->append(*title);
+    text->append(*MakeWrappedLabel(row.address, "ur-caption"));
+    line->append(*text);
+    auto* allow = Gtk::make_managed<Gtk::Button>(T_("hotspot_proxy_allow", "Allow"));
+    allow->set_valign(Gtk::Align::CENTER);
+    allow->set_sensitive(row.allowSensitive);
+    // the verb, then the device it lets back in
+    kit::SetAccessibleLabel(*allow, Glib::ustring(T_("hotspot_proxy_allow", "Allow")) + ". " +
+                                        row.title);
+    allow->signal_clicked().connect(
+        [this, deviceId = row.deviceId] { host_.AllowHotspotProxyDevice(deviceId); });
+    line->append(*allow);
+    blockedRows_->append(*line);
+  }
+}
+
+// The device's name in a field, to rename it, and Disconnect, which asks
+// first; the dialog names the device and its address. The app's
+// AdwMessageDialog idiom, its deprecation warnings silenced here only.
+void HotspotProxySheet::OpenDeviceDialog(const std::string& deviceId) {
+  const hotspot_proxy::DeviceRow* row = nullptr;
+  for (const hotspot_proxy::DeviceRow& drawn : deviceRowsDrawn_) {
+    if (drawn.deviceId == deviceId) row = &drawn;
+  }
+  if (row == nullptr || !flow_.Open(*row)) return;
+  const std::string where = !row->hostName.empty() && row->hostName != row->title
+                                ? row->hostName + " · " + row->address
+                                : row->address;
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), row->title.c_str(), where.c_str());
+  auto* field = Gtk::make_managed<Gtk::Entry>();
+  field->add_css_class("ur-input");
+  field->set_text(row->label);
+  field->set_placeholder_text(hotspot_proxy::NamePlaceholder(*row));
+  kit::SetAccessibleLabel(*field, T_("hotspot_proxy_rename_device", "Rename"));
+  adw_message_dialog_set_extra_child(ADW_MESSAGE_DIALOG(dialog), GTK_WIDGET(field->gobj()));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"), "disconnect",
+      T_("hotspot_proxy_disconnect", "Disconnect"), "rename",
+      T_("hotspot_proxy_rename_device", "Rename"), nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "disconnect",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "rename",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "rename");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  // Enter in the field renames (the default response does not fire from an
+  // extra child's activate on its own)
+  field->signal_activate().connect(
+      [dialog] { adw_message_dialog_response(ADW_MESSAGE_DIALOG(dialog), "rename"); });
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  deviceDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&deviceDialog_));
+  struct Ctx {
+    HotspotProxySheet* self;
+    std::shared_ptr<bool> alive;
+    Gtk::Entry* field;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (!*ctx->alive) return;
+        HotspotProxySheet* self = ctx->self;
+        if (g_strcmp0(response, "rename") == 0) {
+          // the sdk trims the name and cuts it; empty removes the label
+          if (const auto rename = self->flow_.RenameTo(ctx->field->get_text())) {
+            self->host_.SetHotspotProxyDeviceLabel(rename->deviceId, rename->label);
+          }
+        } else if (g_strcmp0(response, "disconnect") == 0) {
+          // asks: nothing is disconnected before the confirmation's answer
+          if (self->flow_.AskDisconnect()) self->OpenDisconnectConfirm();
+        } else {
+          self->flow_.CancelDialog();
+        }
+      }),
+      new Ctx{this, alive_, field}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      G_CONNECT_DEFAULT);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+// hotspot_proxy_disconnect_confirm with the name the device's dialog showed;
+// only its Disconnect disconnects, and Cancel is the default.
+void HotspotProxySheet::OpenDisconnectConfirm() {
+  const std::string text =
+      Format(T_("hotspot_proxy_disconnect_confirm",
+                "Disconnect {}? It can't reconnect until you allow it."),
+             flow_.name());
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), nullptr, text.c_str());
+  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"),
+                                   "disconnect", T_("hotspot_proxy_disconnect", "Disconnect"),
+                                   nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "disconnect",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  confirmDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&confirmDialog_));
+  struct Ctx {
+    HotspotProxySheet* self;
+    std::shared_ptr<bool> alive;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (!*ctx->alive) return;
+        HotspotProxySheet* self = ctx->self;
+        if (g_strcmp0(response, "disconnect") == 0) {
+          // the device the dialog opened on, once
+          if (const auto deviceId = self->flow_.Confirm()) {
+            self->host_.DisconnectHotspotProxyDevice(*deviceId);
+          }
+        } else {
+          self->flow_.CancelConfirm();
+        }
+      }),
+      new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      G_CONNECT_DEFAULT);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void HotspotProxySheet::CloseFlowDialogs() {
+  // the flow ends first, so the dialogs' Cancel answers find nothing to do
+  flow_.Cancel();
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  if (confirmDialog_ != nullptr) {
+    adw_message_dialog_response(ADW_MESSAGE_DIALOG(confirmDialog_), "cancel");
+  }
+  if (deviceDialog_ != nullptr) {
+    adw_message_dialog_response(ADW_MESSAGE_DIALOG(deviceDialog_), "cancel");
+  }
+  G_GNUC_END_IGNORE_DEPRECATIONS
+}
+
+void HotspotProxySheet::OnShown() {
+  host_.SetHotspotProxyDevicesShown(true);
+  // how long each device has been connected moves with the clock, and an
+  // idle device's controller tells nothing
+  clockTick_.disconnect();
+  clockTick_ = Glib::signal_timeout().connect_seconds(
+      [this] {
+        RenderDevices();
+        return true;
+      },
+      1);
+}
+
+void HotspotProxySheet::OnHidden() {
+  clockTick_.disconnect();
+  host_.SetHotspotProxyDevicesShown(false);
+  CloseFlowDialogs();
+  // no device stays on a hidden sheet, where it would outlive the window
+  reading_.devices.reset();
+  RenderDevices();
 }
 
 void HotspotProxySheet::Copy(const std::string& text) {
