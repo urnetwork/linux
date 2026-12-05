@@ -619,22 +619,6 @@ CgroupRef SelfCgroupV2() {
   return ref;  // v1-only hierarchy: `socket cgroupv2` cannot match here
 }
 
-// ---- the capture set -------------------------------------------------------
-
-const std::vector<std::string>& CaptureV4Prefixes() {
-  static const std::vector<std::string> kPrefixes = {
-      "0.0.0.0/5",      "8.0.0.0/7",       "11.0.0.0/8",     "12.0.0.0/6",
-      "16.0.0.0/4",     "32.0.0.0/3",      "64.0.0.0/2",     "128.0.0.0/3",
-      "160.0.0.0/5",    "168.0.0.0/6",     "172.0.0.0/12",   "172.32.0.0/11",
-      "172.64.0.0/10",  "172.128.0.0/9",   "173.0.0.0/8",    "174.0.0.0/7",
-      "176.0.0.0/4",    "192.0.0.0/9",     "192.128.0.0/11", "192.160.0.0/13",
-      "192.169.0.0/16", "192.170.0.0/15",  "192.172.0.0/14", "192.176.0.0/12",
-      "192.192.0.0/10", "193.0.0.0/8",     "194.0.0.0/7",    "196.0.0.0/6",
-      "200.0.0.0/5",    "208.0.0.0/4",     "224.0.0.0/3",
-  };
-  return kPrefixes;
-}
-
 // ---- cgroups ---------------------------------------------------------------
 
 bool CgroupV2PathExists(const std::string& path) {
@@ -920,12 +904,6 @@ bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchR
 
 namespace {
 
-// The three prefixes the capture set deliberately EXCLUDES (CaptureV4Prefixes
-// is their 31-prefix complement). Routes and firewall are built from ONE
-// table: blocking these in the firewall while routing them out the physical
-// NIC would make the LAN die with no error anywhere.
-constexpr const char* kLanV4Set = "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }";
-
 std::string CgroupMatch(const CgroupRef& ref) {
   return "socket cgroupv2 level " + std::to_string(ref.level) + " \"" + ref.path + "\"";
 }
@@ -1098,9 +1076,9 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // packet left to permit. A hole that exists only to make a measurement
   // possible is a hole the measurement should not have needed.
   line("");
-  // The cloud metadata service: never, in any state, on any interface. The
-  // capture set routes 169.254/16 into the tunnel on purpose, so permitting
-  // link-local in the firewall (as the first cut did) re-opened this.
+  // The cloud metadata service: never, in any state, on any interface. It sits
+  // inside 169.254.0.0/16, a local destination the routes leave to the lan and
+  // the lan permit below accepts, so this drop stays above every permit.
   line("\t\tip daddr 169.254.169.254 counter drop");
   line("");
 
@@ -1184,14 +1162,13 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     // was accepted by the `oifname` permit just above, and the daemon's own
     // marked sockets (the v6-pinned provider transport included) by the mark
     // permit at rank 1 — so what reaches these rules is v6 that would leave
-    // AROUND the tunnel. Permitted because the machine hangs otherwise:
-    // NDP/DAD/RS on the link, link-scope multicast (including the whole
-    // solicited-node block DAD depends on), site-scope all-DHCP-servers,
-    // DHCPv6 and ULA. Everything else — all global unicast — is refused.
-    line("\t\tip6 daddr fe80::/10 counter accept");
-    line("\t\tip6 daddr ff02::/16 counter accept");
-    line("\t\tip6 daddr ff05::1:3 counter accept");
-    line("\t\tip6 daddr fc00::/7 counter accept");
+    // AROUND the tunnel. Permitted: the v6 local destinations the v6 routes
+    // leave to the lan (ExcludedV6Prefixes: link-local, so neighbor discovery
+    // and router solicitation work; unique local, the lan's own v6 space; and
+    // multicast of every scope, the solicited-node block duplicate address
+    // detection depends on and the all-DHCP-servers groups included), and
+    // DHCPv6. Everything else, all global unicast, is refused.
+    line("\t\t" + LanAcceptRule(/*ipv6=*/true));
     line("\t\tudp sport 546 udp dport 547 counter accept");
     // reject on OUTPUT: the ICMPv6 admin-prohibited is generated locally and
     // delivered to the local socket, never onto the wire, so connect() fails
@@ -1210,11 +1187,13 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   line("");
 
   if (cfg.allow_lan) {
-    line(std::string("\t\tip daddr ") + kLanV4Set + " counter accept");
-    // 224.0.0.0/24 is the link-local CONTROL block, not the whole /4: a
-    // blanket /4 permit re-opens SSDP 239.255.255.250:1900, which broadcasts
-    // the device name and model — an identity leak the port blocks miss.
-    line("\t\tip daddr 224.0.0.0/24 counter accept");
+    // The v4 local destinations the routes leave to the lan (ExcludedV4Prefixes):
+    // the private networks, link-local, multicast and the broadcast address. By
+    // the owner's decision of 2026-12-05 all of multicast is local, so the lan's
+    // discovery (mdns, ssdp) keeps working in every mode, the kill switch
+    // included. While the DNS floor above is in force it still drops off-tunnel
+    // mdns and llmnr.
+    line("\t\t" + LanAcceptRule(/*ipv6=*/false));
     line("\t\tip protocol igmp counter accept");
     line("");
   }
@@ -1238,9 +1217,10 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   }
   line("");
   if (d.block_v6) {
-    line("\t\tip6 saddr fe80::/10 counter accept");
-    line("\t\tip6 daddr ff02::/16 counter accept");
-    line("\t\tip6 saddr fc00::/7 counter accept");
+    // From the lan, and to a multicast group: the same table as the egress
+    // permits, matched by source so nothing on the internet reaches in.
+    line("\t\t" + LanSourceAcceptRule(/*ipv6=*/true));
+    line("\t\t" + LanDestinationOnlyAcceptRule(/*ipv6=*/true));
     line("\t\tudp sport 547 udp dport 546 counter accept");
     // drop, NOT reject, on the way in: a reject would emit a packet FROM the
     // machine's real IPv6 address, which is a beacon — exactly the
@@ -1252,8 +1232,11 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   line("\t\tudp sport 68 udp dport 67 counter accept");
   line("");
   if (cfg.allow_lan) {
-    line(std::string("\t\tip saddr ") + kLanV4Set + " counter accept");
-    line("\t\tip daddr 224.0.0.0/24 counter accept");
+    // From the lan by source; multicast and broadcast by destination, never the
+    // unicast lan prefixes, so an internet host cannot reach a lan address
+    // through a port forward while the kill switch holds.
+    line("\t\t" + LanSourceAcceptRule(/*ipv6=*/false));
+    line("\t\t" + LanDestinationOnlyAcceptRule(/*ipv6=*/false));
     line("\t\tip protocol igmp counter accept");
     line("");
   }
@@ -1276,14 +1259,12 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   }
   line("");
   if (d.block_v6) {
-    line("\t\tip6 daddr fe80::/10 counter accept");
-    line("\t\tip6 daddr ff02::/16 counter accept");
-    line("\t\tip6 daddr fc00::/7 counter accept");
+    line("\t\t" + LanAcceptRule(/*ipv6=*/true));
     line("\t\tmeta nfproto ipv6 counter drop");
     line("");
   }
   if (cfg.allow_lan) {
-    line(std::string("\t\tip daddr ") + kLanV4Set + " counter accept");
+    line("\t\t" + LanAcceptRule(/*ipv6=*/false));
     line("");
   }
   if (cfg.floor) line("\t\tcounter drop");
@@ -2772,10 +2753,10 @@ bool Tunnel::InstallPolicyRules(TunnelError* err) {
   //     32766 on its own, because `ip rule` continues to the next rule when the
   //     named table has no matching route;
   //   * everything else is precisely what a full tunnel is supposed to carry.
-  // The one behaviour this gives up is reaching a NON-RFC1918 on-link neighbour
-  // directly; it now goes through the tunnel like every other public address,
-  // which is already what Android, iOS and Windows do with this same 31-prefix
-  // capture set.
+  // The one behaviour this gives up is reaching an on-link neighbor outside the
+  // local destinations (a public address on the lan) directly; it goes through
+  // the tunnel like every other public address, as on every platform, whose
+  // capture sets all come from the sdk's one list.
   //   32763  everything NOT carrying our mark -> the tunnel table
   //   32766  main (kernel)                    -> where our own marked sockets land,
   //                                              and where non-captured (LAN)

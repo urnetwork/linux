@@ -294,7 +294,7 @@ fi
 # --------------------------------------------------------------------------
 head2 "6. routing policy and the capture table (state, not hypotheticals)"
 ip -4 rule show 2>/dev/null | sed 's/^/   /'
-say "   -- capture table $ROUTE_TABLE (first 3 of the 31 prefixes) --"
+say "   -- capture table $ROUTE_TABLE (first 3 of the 67 prefixes) --"
 CAPTURE="$(ip -4 route show table "$ROUTE_TABLE" 2>/dev/null)"
 if [ -n "$CAPTURE" ]; then
   printf '%s\n' "$CAPTURE" | head -3 | sed 's/^/   /'

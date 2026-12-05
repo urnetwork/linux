@@ -136,7 +136,7 @@ flowchart LR
     APP -- "control pipe<br/>\\\\.\\pipe\\urnetwork.control<br/>NDJSON, protocol v2" --> SVC
     SDKA -- "device RPC<br/>mTLS WebSocket<br/>127.0.0.1:12000-12100<br/>(SDK-owned, gob net/rpc)" --> SDKS
     SDKS -- "connect protocol<br/>to provider exits" --> NET(("URnetwork<br/>providers"))
-    WT -- "captured traffic<br/>(31 routes)" --> SDKS
+    WT -- "captured traffic<br/>(67 routes)" --> SDKS
 ```
 
 ### 3.1 The two channels
@@ -856,7 +856,7 @@ The 8-step sequence (§3.2) with the hard fence between 5 and 6 is the architect
   iff kill switch on and install fails), tun addr `/24` (from `tunnelLocalAddress()`, fallback
   `169.254.2.1`) and the v6 ULA `/64` (from `tunnelLocalAddressIpv6()`, fallback
   `fd00:7572:6e65:ffff::2`), MTU `kTunnelMtu = 1280` (the IPv6 link minimum; packets stay at
-  most 1100), interface metric 1, the 31 v4 + 8 v6 capture routes (on-link, Metric 0), tun
+  most 1100), interface metric 1, the 67 v4 + 8 v6 capture routes (on-link, Metric 0), tun
   DNS (resolvers from `tunnelDnsAddressesIpv4()` and `tunnelDnsAddressesIpv6()`, fallback
   `getDefaultTunnelDnsAddressIpv4()`; **always plain :53** — the SDK's in-tunnel UpgradeMux
   does the DoH upgrade), then: crash marker written BEFORE routes, widen firewall to
@@ -872,17 +872,20 @@ The 8-step sequence (§3.2) with the hard fence between 5 and 6 is the architect
 
 ### 6.2 The route table: one source for routes AND firewall
 
-`windows:app/src/Service/NetPolicy.h`: the bypass set is exactly
-`{10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16}` (RFC1918); the capture set is the **constexpr
-complement** of the bypass set within 0.0.0.0/0 — `static_assert == 31` prefixes — and the
-firewall LAN permit is built from the SAME table, so routes and firewall can never disagree.
-Deliberate divergences from Mullvad, documented in-file: **169.254/16 stays captured** (own tun
-addr lives there; blocks metadata-service bypass) and **224.0.0.0/3 stays captured**
-(LLMNR/mDNS live inside it). The physical default route is never deleted — capture wins on
-longest-prefix. `linux:app/src/Tunnel.cpp` already installs the same 31 included IPv4 prefixes
-via `ip route add <p> dev urnet0` (the same excludeRoute complement Android/iOS use, replacing
-the older 0.0.0.0/1 + 128.0.0.0/1 halves). **Port the complement derivation as one shared
-module feeding both netlink/iproute2 and nftables.**
+The bypass set is the sdk's one list of local destinations (`sdk:tunnel_local_routes.go`,
+owner decision 2026-12-05: the tunnel never captures a local destination, in any mode):
+`{10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32}`
+for IPv4 and `{fe80::/10, fc00::/7, ff00::/8}` for IPv6. The capture set is its exact complement
+— 67 IPv4 and 8 IPv6 prefixes, derived at compile time in `windows:app/src/Service/NetPolicy.h`
+— and the firewall's LAN permit is built from the SAME table, so routes and firewall can never
+disagree. The earlier choices to keep 169.254/16 and 224.0.0.0/3 captured are gone with that
+decision; the cloud metadata address (169.254.169.254) stays blocked by its own rule above
+every permit, and the off-tunnel mDNS/LLMNR port blocks still apply while the DNS floor is in
+force. The physical default route
+is never deleted — capture wins on longest-prefix. `linux:app/src/TunnelPolicy.hpp` holds the
+tables (`ExcludedV4Prefixes`, `CaptureV4Prefixes` and the v6 pair), pinned to the sdk's lists by
+`tests/TunnelLocalRoutesTest.cpp`; `Tunnel.cpp` installs the capture set via `ip route replace
+<p> dev urnet0 table 51821` and renders the nftables LAN permits from the same tables.
 
 ### 6.3 Firewall / kill switch (WfpPolicy → nftables)
 
@@ -1052,7 +1055,7 @@ Network-change inputs on Windows (`EgressMonitor`): two callbacks with different
 observation → `NotifyCoalescer` (fixed-window trailing fire, `NetworkNotifySettings.windowMillis`
 (750), deliberately NOT a re-extending debounce so a flapping link cannot starve it) → one
 `device->networkChanged()` per burst. Route-change callback is filtered to prefix-length-0
-routes not on the tun (else each bring-up burst of 31 routes would kick the SDK 31 times).
+routes not on the tun (else each bring-up burst of 67 routes would kick the SDK 67 times).
 `DiscoverEgress` retains the last good index when the link drops.
 
 Linux does not port these callbacks. Each reaper tick (`HostSettings.reaper_interval_seconds`, 1)
@@ -1102,7 +1105,7 @@ operator's foreground process and says so.
 
 Crash paths: unhandled-exception filter + **per-thread** `std::terminate` handlers
 (`ThreadGuard.h` — MSVC terminate handlers are per-thread; every worker arms its own) all call
-`NetworkConfig::CrashRevert()` first — reads an armed atomic tun id, deletes the 31 routes
+`NetworkConfig::CrashRevert()` first — reads an armed atomic tun id, deletes the capture routes
 only, **no DNS clear and no firewall call by design** (both are RPCs that can block inside an
 exception filter). Startup sweep (`ReportAndClearPriorState`): consume the `tunnel_active`
 marker (report crash), sweep any orphaned tun by pinned GUID/alias (delete our route set +
@@ -1184,7 +1187,7 @@ Linux UI until an implementation exists.
 | SCM failure actions 5s/10s/60s, last-repeats | `Restart=on-failure` + `RestartSec=` (`StartLimitIntervalSec=0` to mirror "always come back"); self-restart trick "no STOPPED report ⇒ restart" becomes "exit nonzero ⇒ restart" (`SuccessExitStatus=` must NOT include the self-restart code — this deliberately reverses a sentence in the service deep-dive notes; listing the code as success would suppress `Restart=on-failure`) |
 | wintun.dll adapter + ring + pump | `/dev/net/tun` fd (`IFF_TUN\|IFF_NO_PI`), non-persistent, handed to SDK IoLoop — no pump |
 | Adapter/routes/DNS die with process (crash floor) | Only the tun fd half holds; nftables + resolved registrations need `ExecStopPost=` + startup sweep by table name |
-| iphlpapi routes (`0.0.0.0/1`-style → 31-route table) | netlink / `ip route add <31 prefixes> dev urnet0` |
+| iphlpapi routes (`0.0.0.0/1`-style → 67-route table) | netlink / `ip route add <67 prefixes> dev urnet0` |
 | `SetInterfaceDnsSettings` per-interface DNS + `DnsFlushResolverCache` | systemd-resolved: `resolvectl dns <if> …`, `resolvectl domain <if> "~."`, `resolvectl dnsovertls <if> no`; teardown `resolvectl revert`; flush = `resolvectl flush-caches` (both-edges flush rationale unchanged); resolv.conf fallback; re-push on resolved restart (NameOwnerChanged watch — not yet implemented in linux:) |
 | WFP dynamic session, 2 sublayers, ALE filters | one `table inet urnetwork`, two chains, atomic `nft -f` swap; app-id permits → SO_MARK / skuid / cgroup |
 | `IP_UNICAST_IF` egress bind (R1) | `SO_MARK` + `ip rule suppress_prefixlength 0` policy routing, or `SO_BINDTODEVICE` (must be implemented — currently a no-op, §5.8) |
@@ -1934,7 +1937,8 @@ replacing it, keeping its version/SDK-match enforcement.
 
 - `linux:app/src/Tunnel.cpp` (daemon-only): `/dev/net/tun` `O_RDWR|O_CLOEXEC`, `TUNSETIFF`
   `IFF_TUN|IFF_NO_PI`, interface **`urnet0`**, config order mtu → addr → `up` (NM protects an
-  external tun only while DOWN), **31 included IPv4 prefixes** (0.0.0.0/0 minus RFC1918) via
+  external tun only while DOWN), **67 included IPv4 prefixes** (0.0.0.0/0 minus the sdk's local
+  destinations) via
   `ip route add <p> dev urnet0`; DNS via `resolvectl dns <if> <servers…>` + `resolvectl
   domain <if> "~."` + `resolvectl dnsovertls <if> no` (plain :53 mandatory — SDK UpgradeMux
   does DoH), best-effort; teardown = `resolvectl revert` + close fd. Tunnel addr from
