@@ -4578,7 +4578,18 @@ void SdkHost::SubscribeDrawer() {
   // is opened, callbacks fire in subscription order, and ConnectedProviderLocations()
   // reads the controller's ordered window. Registering first would read a window
   // one notify behind.
-  providerLocationsVc_ = device_->openProviderLocationsViewController();
+  //
+  // Published under providerLocationsMutex_ (ProviderLocationsController)
+  // before its selection listener is added, so a selection the listener tells
+  // is read back from this controller. The listener fires on the thread that
+  // moved the selection: the main loop's tap or wheel step, the command
+  // worker's removal, the sdk's own as the window drops the selected provider.
+  {
+    auto providerLocations = std::make_shared<urnet::ProviderLocationsViewController>(
+        device_->openProviderLocationsViewController());
+    std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+    providerLocationsVc_ = std::move(providerLocations);
+  }
   presentationSubs_.push_back(providerLocationsVc_->addSelectedProviderLocationChangeListener(
       [this] { EmitDrawerEvent(DrawerEvent::ProviderSelection); }));
   providerLocationsVc_->start();
@@ -4648,7 +4659,10 @@ void SdkHost::ClosePresentationLocked() {
     providerStatusSub_.reset();
     providerStatusVc_.reset();
     pqiVc_.reset();
-    providerLocationsVc_.reset();
+    {
+      std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+      providerLocationsVc_.reset();
+    }
     extenderVc_.reset();
     return;
   }
@@ -4663,7 +4677,12 @@ void SdkHost::ClosePresentationLocked() {
   if (providerLocationsVc_) {
     device_->closeProviderLocationsViewController(*providerLocationsVc_);
   }
-  providerLocationsVc_.reset();
+  {
+    // a main-loop call or the command worker's removal that still holds a
+    // reference keeps its handle until it returns (ProviderLocationsController)
+    std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+    providerLocationsVc_.reset();
+  }
   if (pqiVc_) device_->closePostQuantumIdentityViewController(*pqiVc_);
   pqiVc_.reset();
   CloseProviderStatusLocked();
@@ -5956,35 +5975,52 @@ std::optional<urnet::ConnectedProviderLocationList> SdkHost::ConnectedProviderLo
   });
 }
 
-void SdkHost::RemoveConnectedProvider(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_ || clientId.empty()) return;
-  if (providerLocationsVc_) {
-    // through the view controller: it hands the selection to the nearest
-    // remaining provider when the removed one is selected, as every other app does
-    providerLocationsVc_->removeProvider(clientId);
-    return;
-  }
-  device_->removeConnectedProvider(clientId);
+std::shared_ptr<urnet::ProviderLocationsViewController> SdkHost::ProviderLocationsController() {
+  std::scoped_lock lock(providerLocationsMutex_);
+  return providerLocationsVc_;
 }
 
-std::string SdkHost::SelectedProviderClientId() {
-  return ReadOnMain<std::string>("SelectedProviderClientId", [&]() -> std::string {
-    if (!providerLocationsVc_) return std::string();
-    return providerLocationsVc_->getSelectedClientId();
+void SdkHost::RemoveConnectedProvider(const std::string& clientId) {
+  if (clientId.empty()) return;
+  // The removal is an rpc to the daemon (DeviceRemote.RemoveConnectedProvider
+  // answers once the daemon does) and its fallback takes mutex_, which a
+  // command holds across its own rpc: device work on the command queue, after
+  // the commands made before it, never on the main loop.
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, clientId] {
+    if (const auto providerLocations = ProviderLocationsController()) {
+      // through the view controller: it hands the selection to the nearest
+      // remaining provider when the removed one is selected, as every other
+      // app does, and tells it as DrawerEvent::ProviderSelection
+      providerLocations->removeProvider(clientId);
+      return;
+    }
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    device_->removeConnectedProvider(clientId);
   });
 }
 
+// The selection calls below are the provider-locations sheet's, on the main
+// loop: through ProviderLocationsController, never under mutex_, which a
+// command holds across its rpc. The selection is the view controller's own
+// state, so they make no rpc, and a read answers what a tap or a step just set.
+std::string SdkHost::SelectedProviderClientId() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  return providerLocations->getSelectedClientId();
+}
+
 void SdkHost::SetSelectedProviderClientId(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_) return;
-  providerLocationsVc_->setSelectedClientId(clientId);
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
+  providerLocations->setSelectedClientId(clientId);
 }
 
 void SdkHost::StepProviderSelection(int steps) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_ || steps == 0) return;
-  providerLocationsVc_->stepSelection(steps);
+  if (steps == 0) return;
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
+  providerLocations->stepSelection(steps);
 }
 
 // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) -----------------------------

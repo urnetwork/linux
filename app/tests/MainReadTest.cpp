@@ -25,6 +25,8 @@ using urnw::main_read::Source;
 using urnw::main_read::SourceFor;
 
 // The getters that take mutex_, every one through ReadOnMain now.
+// SelectedProviderClientId takes no lock at all
+// (tests/ProviderSheetRegression.py).
 const std::vector<std::string>& MainReadGetters() {
   static const std::vector<std::string> names = {
       "CurrentNetworkServer", "GetVlessSettings", "GetControlDohUrls", "HasPendingWalletAuth",
@@ -39,7 +41,7 @@ const std::vector<std::string>& MainReadGetters() {
       "GetProviderTransportStatus", "BlockActions", "BlockStatsSnapshot", "BlockActionOverrides",
       "ClientId", "ContractRows", "ContractsPendingCount", "GetFilteredLocations",
       "GetFilteredLocationState", "ConnectedProvidePeers", "ConnectedPeerCount",
-      "ProviderIdentities", "ConnectedProviderLocations", "SelectedProviderClientId",
+      "ProviderIdentities", "ConnectedProviderLocations",
       "GetExtenderStatus", "GetExtenderProvideStatus", "ProviderExtenderProvideStatus",
       "GetProvideExtender", "MeasurementsSwitchWritable", "GetMeasurementsEnabled",
       "PortMappingSwitchWritable", "GetProvideExtenderPortMapping",

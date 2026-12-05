@@ -1090,6 +1090,16 @@ test('auth-session-retired-epoch-control', auth_session_python,
 test('auth-session-async-logout-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'async-logout'])
 
+# Execute the provider-locations sheet's real SdkHost calls with a command
+# holding mutex_ and the daemon holding a removal's answer; the controls take
+# mutex_ again, or make the removal's rpc on the main loop, and must be caught.
+provider_sheet_regression = meson.current_source_dir() / 'tests/ProviderSheetRegression.py'
+test('provider-sheet', auth_session_python, args : [provider_sheet_regression])
+test('provider-sheet-mutex-control', auth_session_python,
+     args : [provider_sheet_regression, '--negative-control', 'mutex'])
+test('provider-sheet-inline-remove-control', auth_session_python,
+     args : [provider_sheet_regression, '--negative-control', 'inline-remove'])
+
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode')
