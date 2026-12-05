@@ -115,12 +115,10 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
   kit::SetAccessibleLabel(*share_, T_("hotspot_proxy_share", "Share with hotspot devices"));
   share_->property_active().signal_changed().connect([this] {
     if (applyingShare_) return;
-    // shown until the status reads it back
+    // shown until the controller reads it back; the line follows the status
+    // once the write settles
     shareHold_.Tap(share_->get_active());
     host_.SetHotspotProxyEnabled(share_->get_active());
-    // drawn at once: a choice the daemon cannot take yet is queued, and the
-    // line says so
-    Refresh();
   });
   shareRow.trailing->append(*share_);
   box->append(*shareRow.root);
@@ -152,10 +150,8 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
 
   newPassword_ = Gtk::make_managed<Gtk::Button>(T_("hotspot_proxy_new_password", "New password"));
   newPassword_->add_css_class("ur-btn");
-  newPassword_->signal_clicked().connect([this] {
-    host_.RegenerateHotspotProxyCredentials();
-    Refresh();
-  });
+  // the new credentials come back as the controller's next status
+  newPassword_->signal_clicked().connect([this] { host_.RegenerateHotspotProxyCredentials(); });
   details_->append(*newPassword_);
   details_->append(*MakeWrappedLabel(
       T_("hotspot_proxy_new_password_note",

@@ -7019,14 +7019,15 @@ std::optional<urnet::ProvideShareStatus> SdkHost::GetProvideShareStatus() {
 }
 
 // ---- the hotspot proxy (Settings > Hotspot proxy) ----------------------------
-// Through the device, as the sharing limits are: the daemon runs the proxy next
-// to the session's DeviceLocal, the remote queues a choice written while the
-// daemon is out of contact, and the getter is an rpc that reads through,
-// answering the last status it read, not listening, while the daemon cannot be
-// reached. While the sheet shows, its controller (sdk ProxyViewController,
-// PROXY-DEVICES.md) answers the status from its own copy, with the devices,
-// and takes their actions; the device's join and leave events reach the
-// window for the join notification for the session's whole life.
+// The daemon runs the proxy next to the session's DeviceLocal. While the sheet
+// shows, its controller (sdk ProxyViewController, PROXY-DEVICES.md) answers
+// the status from its own copy, with the devices, and takes every write: the
+// switch, New password, a device's actions and the notify setting, which the
+// remote queues or drops while the daemon is out of contact as its own
+// setters do. Before the controller opens the status reads through the
+// device, an rpc that answers the last status it read while the daemon cannot
+// be reached. The device's join and leave events reach the window for the
+// join notification for the session's whole life.
 
 namespace {
 
@@ -7148,38 +7149,16 @@ SdkHost::HotspotProxyReading SdkHost::ReadHotspotProxy() {
 }
 
 void SdkHost::SetHotspotProxyEnabled(bool enabled) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    g_warning("hotspot proxy: dropping the owner's choice with no device");
-    return;
-  }
-  try {
-    device_->setHotspotProxyEnabled(enabled);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setHotspotProxyEnabled failed: %s\n", e.what());
-    return;
-  }
-  // a main-loop read before the new status arrives says the choice written
-  if (OnMainLoop()) {
-    auto kept = mainReads_.Get<HotspotProxyReading>("ReadHotspotProxy", signInEpoch_.load());
-    if (kept.status) {
-      kept.status->enabled = enabled;
-      KeepOnMain<HotspotProxyReading>("ReadHotspotProxy", kept);
-    }
-  }
+  RunHotspotProxyDevicesAction(enabled ? "turned on" : "turned off",
+                               [enabled](const urnet::ProxyViewController& vc) {
+                                 vc.setEnabled(enabled);
+                               });
 }
 
 void SdkHost::RegenerateHotspotProxyCredentials() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    g_warning("hotspot proxy: dropping new credentials with no device");
-    return;
-  }
-  try {
-    device_->regenerateHotspotProxyCredentials();
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] regenerateHotspotProxyCredentials failed: %s\n", e.what());
-  }
+  RunHotspotProxyDevicesAction("new credentials", [](const urnet::ProxyViewController& vc) {
+    vc.regenerateCredentials();
+  });
 }
 
 void SdkHost::SetHotspotProxyDevicesShown(bool shown) {

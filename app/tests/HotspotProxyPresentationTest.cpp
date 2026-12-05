@@ -213,15 +213,19 @@ UR_TEST(HotspotProxyStatusListenerRidesThePresentation) {
       drawer, "presentationSubs_.push_back(device_->addHotspotProxyStatusChangeListener("));
   UR_EXPECT_TRUE(Before(drawer, "addHotspotProxyStatusChangeListener(",
                         "EmitDrawerEvent(DrawerEvent::HotspotProxyStatus);"));
-  // with no device the host reads none and drops both writes
+  // with no device the host reads none
   const std::string get =
       FunctionBody(host, "SdkHost::HotspotProxyReading SdkHost::ReadHotspotProxy()");
   UR_EXPECT_TRUE(Contains(get, "ReadOnMain<HotspotProxyReading>("));
   UR_EXPECT_TRUE(Contains(get, "if (!device_) return reading;"));
+  // the switch and New password write through the sheet's controller, on the
+  // command queue, and with none they are dropped (RunHotspotProxyDevicesAction)
   const std::string set = FunctionBody(host, "void SdkHost::SetHotspotProxyEnabled(bool enabled)");
-  UR_EXPECT_TRUE(Before(set, "if (!device_) {", "device_->setHotspotProxyEnabled(enabled);"));
+  UR_EXPECT_TRUE(Before(set, "RunHotspotProxyDevicesAction(", "vc.setEnabled(enabled);"));
   const std::string renew = FunctionBody(host, "void SdkHost::RegenerateHotspotProxyCredentials()");
-  UR_EXPECT_TRUE(Before(renew, "if (!device_) {", "device_->regenerateHotspotProxyCredentials();"));
+  UR_EXPECT_TRUE(Before(renew, "RunHotspotProxyDevicesAction(", "vc.regenerateCredentials();"));
+  UR_EXPECT_FALSE(Contains(host, "device_->setHotspotProxyEnabled("));
+  UR_EXPECT_FALSE(Contains(host, "device_->regenerateHotspotProxyCredentials("));
 }
 
 UR_TEST(HotspotProxyEventsReachTheOpenSheet) {
@@ -245,8 +249,13 @@ UR_TEST(HotspotProxyEventsReachTheOpenSheet) {
   const std::string sheet = ReadCode("HotspotProxySheet.cpp");
   UR_EXPECT_TRUE(Before(FunctionBody(sheet, "void HotspotProxySheet::Refresh()"),
                         "if (host_.CommandsBusy()) return;", "host_.ReadHotspotProxy()"));
-  // the switch writes the owner's choice only, never the status drawn on it
+  // the switch writes the owner's choice only, never the status drawn on it,
+  // and holds it until the controller reads it back
   UR_EXPECT_TRUE(Before(sheet, "if (applyingShare_) return;",
                         "host_.SetHotspotProxyEnabled(share_->get_active());"));
   UR_EXPECT_EQ(1u, CountOf(sheet, "host_.SetHotspotProxyEnabled("));
+  const std::string apply = FunctionBody(sheet, "void HotspotProxySheet::Apply(");
+  UR_EXPECT_TRUE(Before(apply, "shareHold_.Read(screen.switchOn);",
+                        "share_->set_active(shareHold_.Shown(screen.switchOn));"));
+  UR_EXPECT_EQ(1u, CountOf(sheet, "host_.RegenerateHotspotProxyCredentials();"));
 }

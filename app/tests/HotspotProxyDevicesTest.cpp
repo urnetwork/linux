@@ -552,6 +552,8 @@ UR_TEST(HotspotProxyDeviceWritesGoThroughTheController) {
       {"void SdkHost::AllowHotspotProxyDevice(", "vc.allowDevice(deviceId);"},
       {"void SdkHost::SetHotspotProxyDeviceLabel(", "vc.setDeviceLabel(deviceId, label);"},
       {"void SdkHost::SetHotspotProxyNotifyOnJoin(", "vc.setNotifyOnJoin(notifyOnJoin);"},
+      {"void SdkHost::SetHotspotProxyEnabled(", "vc.setEnabled(enabled);"},
+      {"void SdkHost::RegenerateHotspotProxyCredentials(", "vc.regenerateCredentials();"},
   };
   for (const auto& w : writes) {
     const std::string body = FunctionBody(host, w.signature);

@@ -942,9 +942,8 @@ class SdkHost {
   // with the devices on it. urnetworkd runs it next to the session's
   // DeviceLocal (TunnelHost.cpp starts it with the device), and the sdk
   // decides everything about it: off until the owner turns it on, where it
-  // listens, the credentials, and dials through the tunnel only. Read and
-  // written through the device, like the sharing limits, so with no device
-  // the reading's status is nullopt and the setters drop the call; a read
+  // listens, the credentials, and dials through the tunnel only. With no
+  // device the reading's status is nullopt and the writes are dropped; a read
   // that throws reads as nullopt too. Changes arrive as
   // DrawerEvent::HotspotProxyStatus, also when the daemon's device comes or
   // goes, and as DrawerEvent::HotspotProxyDevices from the sheet's
@@ -968,11 +967,13 @@ class SdkHost {
   // The status from the sheet's controller while it is open (its copy, no
   // rpc), else through the device; the devices only from the controller.
   HotspotProxyReading ReadHotspotProxy();
-  // The owner's choice, which the daemon keeps in its space; a write while
-  // the daemon is out of contact is queued and replayed at the next sync.
+  // The owner's choice, which the daemon keeps in its space, through the
+  // sheet's controller as its other writes (below); a write while the daemon
+  // is out of contact is queued and replayed at the next sync.
   void SetHotspotProxyEnabled(bool enabled);
   // New credentials, which disconnect the devices signed in with the old
-  // ones. Not queued: dropped while the daemon is out of contact.
+  // ones, through the sheet's controller. Not queued: dropped while the
+  // daemon is out of contact.
   void RegenerateHotspotProxyCredentials();
   // The sheet shows or hides: its controller opens and closes behind the
   // commands, as the DNS sheet's lookups' do (SetDnsLookupsShown). A show ends
@@ -980,8 +981,9 @@ class SdkHost {
   // it opened, or none. Main loop.
   void SetHotspotProxyDevicesShown(bool shown);
   // A device's actions and the notify setting, through the sheet's
-  // controller, on the command queue in the order made (the controller runs
-  // them in call order too); what they change comes back as
+  // controller, on the command queue in the order made, after the open the
+  // sheet's show queued (the controller runs them in call order too); what
+  // they change comes back as
   // DrawerEvent::HotspotProxyDevices. Dropped with no controller. Disconnect
   // closes the device's connections and blocks its address until Allow; a
   // label is the owner's name for the device ("" removes it). The remote drops
