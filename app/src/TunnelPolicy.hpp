@@ -820,7 +820,8 @@ inline constexpr LocalDiscoveryGroup kLocalDiscoveryGroups[] = {
 };
 
 // The urnw_out accepts for those groups, which BuildNftRuleset puts above the
-// DNS floor's drops.
+// DNS floor's drops. The armed name floor (armed, a reconnect from armed)
+// refuses only :53 and NetBIOS, so the lan permits pass these groups there.
 inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunName) {
   std::vector<std::string> rules;
   for (const auto& group : kLocalDiscoveryGroups) {
@@ -829,6 +830,30 @@ inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunNa
                     " udp dport " + std::to_string(group.port) + " counter accept");
   }
   return rules;
+}
+
+// ---- the name channels the floors close ---------------------------------------
+//
+// The Connected DNS floor closes them under its tunnel resolver pins; the armed
+// name floor (armed, and a reconnect from armed, owner decision 2026-12-05:
+// block them, like Windows) closes these two sets with no pin, so a query to
+// the lan router's resolver or NetBIOS to a lan host does not leave through
+// the lan permit while the kill switch holds. One text for both floors.
+
+// Unicast DNS, by udp and by tcp, rejected so a stray query fails at once.
+// With `tunName`, only off that tun: the decision closes DNS to any resolver
+// but the tunnel's, and DNS the routes send into the tun goes to the tunnel's
+// resolver. The Connected DNS floor passes none, since its pins already took
+// the tunnel's resolvers.
+inline std::vector<std::string> UnicastDnsRejectRules(std::string_view tunName = {}) {
+  const std::string scope =
+      tunName.empty() ? std::string() : "oifname != \"" + std::string(tunName) + "\" ";
+  return {scope + "udp dport 53 counter reject", scope + "tcp dport 53 counter reject"};
+}
+
+// NetBIOS: its name service and datagrams by udp, its session by tcp.
+inline std::vector<std::string> NetbiosDropRules() {
+  return {"udp dport { 137, 138 } counter drop", "tcp dport 139 counter drop"};
 }
 
 // ---- the egress witness's treatment leg ------------------------------------
@@ -1274,7 +1299,7 @@ inline ResolvConfReapply DecideResolvConfReapply(std::string_view current,
 //     EgressSocketMarker: a mark set at the output hook re-routes the packet
 //     but keeps the source address);
 //   * urnw_out accepts it, so neither the kill-switch floor nor the off-tunnel
-//     IPv6 and DNS blocks apply to it. The metadata-address drop still does.
+//     IPv6 and DNS blocks apply to it.
 // Only the owner's slice: another local user excluding their processes would
 // bypass a tunnel and a kill switch they do not control, so their commands stay
 // in the tunnel. A host that is not on the cgroup v2 unified hierarchy has no

@@ -846,9 +846,9 @@ UR_TEST(excludeRulesRenderTheBypassMark) {
 }
 
 // The rules are only as safe as where BuildNftRuleset puts them: marked in the
-// mark chain, accepted in urnw_out before the blocks that would refuse them and
-// after the metadata drop, masqueraded only while a tun exists, and all of it
-// from the derived (cgroup-matched, quotable) list, never the raw config.
+// mark chain, accepted in urnw_out before the blocks that would refuse them,
+// masqueraded only while a tun exists, and all of it from the derived
+// (cgroup-matched, quotable) list, never the raw config.
 UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
   const std::string body = FunctionBody(ReadNftRulesetSource(),
                                         "std::string BuildNftRuleset(const FilterConfig& cfg) {");
@@ -870,11 +870,11 @@ UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
   }
   UR_EXPECT_TRUE_MSG("the mark rule is in urnw_mark_out", markChain < mark && mark < outChain);
   UR_EXPECT_TRUE_MSG("the accept is in urnw_out", outChain < accept && accept < inChain);
-  UR_EXPECT_TRUE_MSG("the metadata drop still comes first",
-                     body.find("169.254.169.254") < accept);
   UR_EXPECT_TRUE_MSG("the accept precedes the helper DNS permit",
                      accept < body.find("if (d.helper_dns)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the DNS floor", accept < body.find("if (d.dns_floor)"));
+  UR_EXPECT_TRUE_MSG("the accept precedes the armed name floor",
+                     accept < body.find("if (d.armed_names)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the off-tunnel v6 block",
                      accept < body.find("if (d.block_v6)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the kill-switch floor",

@@ -880,8 +880,9 @@ space 100.64.0.0/10 joined the list by a second owner decision the same day, aft
 audit. The capture set is its exact complement — 74 IPv4 and 8 IPv6 prefixes, derived at compile
 time in `windows:app/src/Service/NetPolicy.h` — and the firewall's LAN permit is built from the
 SAME table, so routes and firewall can never disagree. The earlier choices to keep 169.254/16
-and 224.0.0.0/3 captured are gone with that decision; the cloud metadata address
-(169.254.169.254) stays blocked by its own rule above every permit. While the DNS floor is in
+and 224.0.0.0/3 captured are gone with that decision, and the cloud metadata address
+(169.254.169.254) is treated like the rest of link-local (owner decision 2026-12-05): no rule
+singles it out, so it leaves by the LAN like any link-local address. While the DNS floor is in
 force the off-tunnel name channels stay closed except local discovery (owner decision
 2026-12-05): mDNS and LLMNR queries to their link-local groups (224.0.0.251 and ff02::fb on
 5353, 224.0.0.252 and ff02::1:3 on 5355) pass on the LAN, never by the tun; NetBIOS and every
@@ -949,6 +950,21 @@ permit, 13 = loopback, 12 = exemptions, 7 = medium, 0 = the block-all floor. Nam
 The nftables `table inet urnetwork` must reproduce this permit/block list port-for-port
 (mapping the two app-id permits per the paragraph below); LLMNR/mDNS/NetBIOS have Linux
 analogues (systemd-resolved LLMNR, Avahi mDNS) that leak names just the same.
+
+**Linux, armed and a reconnect from armed** (owner decision 2026-12-05: block them, like
+Windows): where the floor holds and no Connected DNS floor pins a tunnel resolver, `urnw_out`
+refuses unicast :53 to any resolver but the tunnel's (udp and tcp, reject) and drops NetBIOS
+(udp 137/138, tcp 139) for every packet the exemptions above it did not take: the daemon's own
+cgroup and mark, the per-app exclusion and, while reconnecting, the resolver helper's :53
+(systemd-resolved's cgroup). While reconnecting a tun is named, so :53 is refused only off it:
+DNS the routes send into the tun goes to the tunnel's resolver through the tun permit. Armed has
+no tun and refuses :53 on every interface; NetBIOS is dropped on every interface. So a query to
+the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN permit while
+the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged (it was not
+part of the decision), and a floorless state (the kill switch off) closes nothing.
+One difference from Windows remains: with the kill switch off, Windows still installs its
+Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
+connect, while a Linux first connect runs with no floor at all.
 
 Kill-switch semantics (soft by design, NOT Mullvad lockdown): user disconnect **always** lifts
 the policy; only unexpected drops/reconnect gaps keep or install Armed (the `hadRoutes`

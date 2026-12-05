@@ -393,8 +393,8 @@ UR_TEST(destinationOnlyPrefixesAreMulticastAndBroadcastOnly) {
 
 // BuildNftRuleset renders every lan permit from the table and none by hand: in
 // the output and forward chains by destination, in the input chain by source
-// plus the multicast and broadcast destinations, and the cloud metadata drop
-// stays above all of them.
+// plus the multicast and broadcast destinations, and no rule singles out the
+// cloud metadata address: it is link-local like the rest (owner, 2026-12-05).
 UR_TEST(buildNftRulesetPermitsTheLanFromTheTables) {
   const std::string ruleset = ReadSource("NftRuleset.cpp");
   const std::string body = WithoutLineComments(
@@ -456,13 +456,8 @@ UR_TEST(buildNftRulesetPermitsTheLanFromTheTables) {
                          Contains(body, "if (d.block_v6) {\n    line(\"\\t\\t\" + "
                                         "LanSourceAcceptRule(/*ipv6=*/true));"));
 
-  // 169.254.169.254 is inside a local destination now, so its drop must come
-  // before any permit that would let it through
-  const size_t metadata = body.find("ip daddr 169.254.169.254 counter drop");
-  const size_t firstLanPermit = body.find("LanAcceptRule(");
-  UR_EXPECT_TRUE_MSG("the metadata drop precedes the lan permits",
-                     metadata != std::string::npos && firstLanPermit != std::string::npos &&
-                         metadata < firstLanPermit && out < metadata);
+  UR_EXPECT_TRUE_MSG("no rule singles out the metadata address",
+                     !Contains(body, "169.254.169.254"));
 }
 
 // ---- the routes -------------------------------------------------------------------

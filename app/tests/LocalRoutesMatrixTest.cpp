@@ -24,8 +24,8 @@
 // The probes: an address in every local destination of both families (the
 // sdk's list, LocalDestinations.hpp), public destinations (documentation
 // addresses) and the neighbors of each local range, the tunnel's DNS stand-ins
-// (the sdk's defaults, 65.49.70.65 and 2001:db8::65:49:70:65) and the resolvers
-// that must not answer.
+// (the sdk's defaults, 65.49.70.65 and 2001:db8::65:49:70:65), the resolvers
+// that must not answer, and this daemon's own traffic, which must.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -506,6 +506,14 @@ bool Floored(const Mode& mode) {
 // The DNS floor: connected, the tun named, DNS taken over and a resolver kept.
 bool DnsFloored(const Mode& mode) { return mode.state == FilterState::Connected && mode.tunnel; }
 
+// The armed name floor: the floor with no DNS floor to pin a resolver, armed
+// and a reconnect from armed (owner decision 2026-12-05: block them, like
+// Windows).
+bool ArmedNamesFloored(const Mode& mode) {
+  return Floored(mode) &&
+         (mode.state == FilterState::Armed || mode.state == FilterState::Connecting);
+}
+
 // An ordinary app's packet to `destination`, routed as the kernel routes it.
 Packet Outgoing(const Mode& mode, const std::string& destination, const std::string& protocol,
                 int port) {
@@ -527,6 +535,18 @@ Packet ExcludedOutgoing(const Mode& mode, const std::string& destination,
   packet.mark = urnw::kBypassMark;
   packet.cgroup = kExcludeSlice;
   packet.outputInterface = RoutedInterface(mode.routes, packet.mark, packet.destination);
+  return packet;
+}
+
+// The daemon's own packet: from its cgroup, or, when the socket lookup misses
+// in the output hook, by its mark alone (urnw_out's fallback). Either way it
+// routes by main, around the capture table, to the lan.
+Packet DaemonOutgoing(const Mode& mode, const std::string& destination,
+                      const std::string& protocol, int port, bool byCgroup) {
+  Packet packet = Outgoing(mode, destination, protocol, port);
+  packet.cgroup = byCgroup ? kDaemonCgroup : "";
+  packet.mark = byCgroup ? 0 : urnw::kEgressMark;
+  packet.outputInterface = kLan;
   return packet;
 }
 
@@ -557,14 +577,15 @@ void ExpectVerdict(const Mode& mode, const std::string& script, Hook hook, const
 }
 
 // An address in every local destination of both families: the router of a home
-// lan, the shared address space, a self-assigned link, the mdns and ssdp groups,
-// the all-hosts and all-nodes groups and the broadcast address.
+// lan, the shared address space, a self-assigned link and the cloud metadata
+// address, the mdns and ssdp groups, the all-hosts and all-nodes groups and the
+// broadcast address.
 const char* const kLocalProbes[] = {
-    "10.0.0.1",    "172.16.0.1",  "172.31.255.254",  "192.168.1.1",     "100.64.0.1",
-    "100.127.255.254", "169.254.1.1", "169.254.255.255", "224.0.0.1",   "224.0.0.251",
-    "239.255.255.250", "255.255.255.255",
-    "fe80::1",     "fd00::1",     "fc00::1",         "ff02::1",         "ff02::fb",
-    "ff05::1:3",
+    "10.0.0.1",        "172.16.0.1",      "172.31.255.254",  "192.168.1.1",
+    "100.64.0.1",      "100.127.255.254", "169.254.1.1",     "169.254.169.254",
+    "169.254.255.255", "224.0.0.1",       "224.0.0.251",     "239.255.255.250",
+    "255.255.255.255", "fe80::1",         "fd00::1",         "fc00::1",
+    "ff02::1",         "ff02::fb",        "ff05::1:3",
 };
 
 // Public destinations (documentation addresses) and the neighbors of the local
@@ -704,8 +725,8 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
 
 // In every mode an address in every local destination, of both families, is left
 // to the lan by the routes and passes the firewall there, out from an ordinary
-// app and from the per-app exclusion, and in from the lan. The cloud metadata
-// address is the one exception (LocalRoutesAdjacent_TheMetadataAddressIsDropped).
+// app and from the per-app exclusion, and in from the lan, the cloud metadata
+// address included.
 UR_TEST(LocalRoutesMatrix_LocalDestinationsReachTheLanInEveryMode) {
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
@@ -795,6 +816,61 @@ UR_TEST(LocalRoutesMatrix_DnsGoesToTheTunnelResolver) {
   }
 }
 
+// The app's own connection still works while armed or connecting, the kill
+// switch's floors included: this daemon's resolver traffic to a resolver on the
+// lan and to the tunnel's stand-ins, and its connects to the platform
+// (documentation addresses here), from its cgroup and by its mark alone, pass
+// through the exemption at the top of urnw_out; and a reconnect from armed
+// resolves through the resolver helper's permit (systemd-resolved's cgroup).
+UR_TEST(LocalRoutesMatrix_TheAppsOwnConnectionPassesArmedAndConnecting) {
+  for (const Mode& mode : Modes()) {
+    if (mode.state != FilterState::Armed && mode.state != FilterState::Connecting) continue;
+    const std::string script = Script(mode);
+    const struct {
+      const char* destination;
+      const char* protocol;
+      int port;
+    } own[] = {
+        {"192.168.1.1", "udp", 53},           {"192.168.1.1", "tcp", 53},
+        {"65.49.70.65", "udp", 53},           {"65.49.70.65", "tcp", 53},
+        {"2001:db8::65:49:70:65", "udp", 53}, {"fd00::53", "udp", 53},
+        {"192.0.2.1", "tcp", 443},            {"2001:db8::1", "tcp", 443},
+    };
+    for (const bool byCgroup : {true, false}) {
+      for (const auto& packet : own) {
+        const Packet out =
+            DaemonOutgoing(mode, packet.destination, packet.protocol, packet.port, byCgroup);
+        const std::string what = std::string(byCgroup ? "the daemon's " : "the daemon's marked ") +
+                                 packet.protocol + " :" + std::to_string(packet.port) + " to " +
+                                 packet.destination;
+        const Decision decision = Decide(script, Hook::Output, out);
+        if (decision.verdict != Verdict::Accept) {
+          UR_FAIL(Describe(mode, what, decision) + ", want accept");
+        } else if (decision.rule.rfind(byCgroup ? "socket cgroupv2" : "meta mark", 0) != 0) {
+          UR_FAIL(Describe(mode, what, decision) + ", want the daemon's exemption");
+        }
+      }
+    }
+    if (mode.state == FilterState::Connecting && Floored(mode)) {
+      for (const char* resolver : {"192.168.1.1", "198.51.100.53"}) {
+        for (const char* protocol : {"udp", "tcp"}) {
+          Packet helper = Outgoing(mode, resolver, protocol, 53);
+          helper.cgroup = kResolvedCgroup;
+          helper.outputInterface = kLan;
+          const Decision decision = Decide(script, Hook::Output, helper);
+          const std::string what =
+              std::string("the resolver helper's ") + protocol + " :53 to " + resolver;
+          if (decision.verdict != Verdict::Accept) {
+            UR_FAIL(Describe(mode, what, decision) + ", want accept");
+          } else if (decision.rule.find(kResolvedCgroup) == std::string::npos) {
+            UR_FAIL(Describe(mode, what, decision) + ", want the helper's permit");
+          }
+        }
+      }
+    }
+  }
+}
+
 // ---- local discovery ---------------------------------------------------------------
 
 // The owner's decision of 2026-12-05: mdns and llmnr reach the lan in every mode,
@@ -847,11 +923,14 @@ UR_TEST(LocalDiscovery_OnlyTheGroupsPassTheDnsFloor) {
   }
 }
 
-// NetBIOS stays blocked while connected: its name service, datagrams and
-// session, to a host on the lan and to the broadcast address.
+// NetBIOS stays blocked under every floor that closes the name channels: the
+// Connected DNS floor and the armed name floor (armed, a reconnect from armed).
+// Its name service, datagrams and session, to a host on the lan, in the
+// shared address space and to the broadcast address. Floorless states block
+// nothing.
 UR_TEST(LocalDiscovery_NetbiosStaysBlocked) {
   for (const Mode& mode : Modes()) {
-    if (!DnsFloored(mode)) continue;
+    if (!DnsFloored(mode) && !ArmedNamesFloored(mode)) continue;
     const std::string script = Script(mode);
     const struct {
       const char* destination;
@@ -861,6 +940,7 @@ UR_TEST(LocalDiscovery_NetbiosStaysBlocked) {
         {"192.168.1.20", "udp", 137},    {"192.168.1.20", "udp", 138},
         {"192.168.1.20", "tcp", 139},    {"255.255.255.255", "udp", 137},
         {"255.255.255.255", "udp", 138}, {"100.64.0.20", "udp", 137},
+        {"fd00::20", "udp", 137},        {"fd00::20", "tcp", 139},
     };
     for (const auto& packet : netbios) {
       ExpectVerdict(mode, script, Hook::Output,
@@ -872,24 +952,37 @@ UR_TEST(LocalDiscovery_NetbiosStaysBlocked) {
   }
 }
 
-// While connected unicast DNS reaches no resolver but the tunnel's: not the lan
-// router's, not a public one, by whichever interface it is sent, and not DNS
-// over TLS either. The per-app exclusion's own traffic is the exception by
-// design: that slice leaves the tunnel whole, above every block.
+// Under the Connected DNS floor unicast DNS reaches no resolver but the
+// tunnel's: not the lan router's, not a public one, by whichever interface it
+// is sent, and not DNS over TLS either. Under the armed name floor (armed, a
+// reconnect from armed) no resolver is pinned and :53 to any of them is refused
+// off the tun; what the routes send into the tun goes to the tunnel's resolver
+// (LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios). DNS over TLS
+// there was not part of the owner's decision and is left as it was. The
+// per-app exclusion's own traffic is the exception by design: that slice
+// leaves the tunnel whole, above every block.
 UR_TEST(LocalDiscovery_UnicastDnsToAnyOtherResolverStaysBlocked) {
   for (const Mode& mode : Modes()) {
-    if (!DnsFloored(mode)) continue;
+    if (!DnsFloored(mode) && !ArmedNamesFloored(mode)) continue;
     const std::string script = Script(mode);
+    const std::vector<int> ports =
+        DnsFloored(mode) ? std::vector<int>{53, 853} : std::vector<int>{53};
     for (const char* resolver : kOtherResolvers) {
       for (const char* protocol : {"udp", "tcp"}) {
-        for (const int port : {53, 853}) {
+        for (const int port : ports) {
           Packet query = Outgoing(mode, resolver, protocol, port);
           const std::string what = std::string(protocol) + " :" + std::to_string(port) + " to " +
                                    resolver;
-          ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject, what);
-          query.outputInterface = query.outputInterface == kTun ? kLan : kTun;
-          ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
-                        what + " by the other interface");
+          if (DnsFloored(mode)) {
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject, what);
+            query.outputInterface = query.outputInterface == kTun ? kLan : kTun;
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
+                          what + " by the other interface");
+          } else {
+            query.outputInterface = kLan;
+            ExpectVerdict(mode, script, Hook::Output, query, Verdict::Reject,
+                          what + " off the tun");
+          }
         }
       }
       if (mode.exclusion) {
@@ -1005,46 +1098,111 @@ UR_TEST(LocalRoutesRegression_TheSharedAddressSpaceBypassesTheTunnel) {
   }
 }
 
-// ---- adjacent behavior, pinned ----------------------------------------------------
-
-// The cloud metadata address, 169.254.169.254, is dropped in every installed
-// state, above the lan permit and the per-app exclusion's accept, though the
-// rest of link-local now bypasses the tunnel. Pinned as it is: whether it should
-// follow the rest of link-local is an open question for the owner (2026-12-05).
-UR_TEST(LocalRoutesAdjacent_TheMetadataAddressIsDropped) {
+// The armed name floor (owner decision 2026-12-05: block them, like Windows).
+// Armed and a reconnect from armed hold the floor with no DNS floor, and before
+// it the lan permit passed a query to the lan router's resolver and NetBIOS to
+// a lan host around the tunnel. Now :53 to a resolver on the lan, of either
+// family, is refused and NetBIOS to a lan host dropped, while mdns and llmnr to
+// their groups still pass and a floorless state stays open. The decision closes
+// DNS to any resolver but the tunnel's: once a reconnect's routes land, a query
+// the routes send into the tun, to the tunnel's stand-ins, passes by the tun
+// permit, while the lan's resolvers stay refused.
+UR_TEST(LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios) {
+  size_t armedModes = 0;
+  size_t tunModes = 0;
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
-    const Verdict want = mode.state == FilterState::Off ? Verdict::Accept : Verdict::Drop;
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "169.254.169.254", "tcp", 80), want,
-                  "tcp to the metadata address");
-    if (mode.exclusion) {
-      ExpectVerdict(mode, script, Hook::Output,
-                    ExcludedOutgoing(mode, "169.254.169.254", "tcp", 80), want,
-                    "the excluded app's tcp to the metadata address");
+    if (!ArmedNamesFloored(mode)) {
+      // a first connect runs with no floor and no DNS floor, and stays open
+      if (!Floored(mode) && !DnsFloored(mode) && mode.state != FilterState::Off) {
+        ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "192.168.1.1", "udp", 53),
+                      Verdict::Accept, "udp :53 to the lan router without a floor");
+      }
+      continue;
     }
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "169.254.169.253", "tcp", 80),
-                  Verdict::Accept, "tcp to the rest of link-local");
+    ++armedModes;
+    for (const char* resolver : {"192.168.1.1", "100.64.0.53", "fd00::53", "fe80::53"}) {
+      for (const char* protocol : {"udp", "tcp"}) {
+        ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, resolver, protocol, 53),
+                      Verdict::Reject,
+                      std::string(protocol) + " :53 to the lan resolver " + resolver);
+      }
+    }
+    const struct {
+      const char* destination;
+      const char* protocol;
+      int port;
+    } netbios[] = {
+        {"192.168.1.20", "udp", 137},
+        {"192.168.1.20", "udp", 138},
+        {"192.168.1.20", "tcp", 139},
+        {"fd00::20", "udp", 137},
+    };
+    for (const auto& packet : netbios) {
+      ExpectVerdict(mode, script, Hook::Output,
+                    Outgoing(mode, packet.destination, packet.protocol, packet.port),
+                    Verdict::Drop,
+                    std::string("netbios ") + packet.protocol + " :" +
+                        std::to_string(packet.port) + " to " + packet.destination);
+    }
+    for (const Discovery& query : kDiscoveryQueries) {
+      ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, query.group, "udp", query.port),
+                    Verdict::Accept,
+                    std::string("udp :") + std::to_string(query.port) + " to " + query.group);
+    }
+    if (mode.state == FilterState::Connecting && mode.routes) {
+      ++tunModes;
+      for (const std::string& resolver : {kDnsStandIn, kDnsStandInV6}) {
+        for (const char* protocol : {"udp", "tcp"}) {
+          const Packet query = Outgoing(mode, resolver, protocol, 53);
+          const std::string what = std::string(protocol) + " :53 to the tunnel's " + resolver;
+          if (query.outputInterface != kTun) {
+            UR_FAIL(std::string(mode.name) + ": " + what + " is routed to " +
+                    query.outputInterface);
+            continue;
+          }
+          const Decision decision = Decide(script, Hook::Output, query);
+          if (decision.verdict != Verdict::Accept) {
+            UR_FAIL(Describe(mode, what, decision) + ", want accept");
+          } else if (decision.rule != "oifname \"" + kTun + "\" counter accept") {
+            UR_FAIL(Describe(mode, what, decision) + ", want the tun permit");
+          }
+        }
+      }
+    }
   }
+  UR_EXPECT_TRUE_MSG("the modes include the armed name floor", armedModes >= 4);
+  UR_EXPECT_TRUE_MSG("the modes include a reconnect whose routes landed", tunModes >= 1);
 }
 
-// The floors without the DNS floor (armed, and a connect in flight) leave the
-// lan's name channels to the lan permit: a query to the lan router's resolver,
-// and NetBIOS to a lan host, pass there, while a public resolver stays refused
-// by the floor. Unchanged by 2026-12-05 and pinned as it is: whether the armed
-// floor should also close :53 and NetBIOS on the lan is an open question for
-// the owner (2026-12-05).
-UR_TEST(LocalRoutesAdjacent_TheArmedFloorLeavesLanNamesToTheLanPermit) {
+// The cloud metadata address, 169.254.169.254, is link-local like the rest of
+// 169.254.0.0/16 (owner decision 2026-12-05: treat it like link-local). In
+// every mode the routes leave it to the lan, and the firewall passes it there,
+// from an ordinary app and from the per-app exclusion, the floor or not, and
+// in from it. Before, urnw_out dropped it in every installed state, above the
+// lan permit and the exclusion's accept.
+UR_TEST(LocalRoutesRegression_TheMetadataAddressIsLinkLocal) {
+  const Address metadata = Addr("169.254.169.254");
+  if (Captured(metadata)) UR_FAIL("the routes capture the metadata address");
   for (const Mode& mode : Modes()) {
-    if (!Floored(mode) || DnsFloored(mode)) continue;
     const std::string script = Script(mode);
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "192.168.1.1", "udp", 53),
-                  Verdict::Accept, "udp :53 to the lan router");
-    ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "192.168.1.20", "udp", 137),
-                  Verdict::Accept, "netbios to a lan host");
-    Packet publicResolver = Outgoing(mode, "198.51.100.53", "udp", 53);
-    publicResolver.outputInterface = kLan;
-    ExpectVerdict(mode, script, Hook::Output, publicResolver, Verdict::Reject,
-                  "udp :53 to a public resolver off the tun");
+    for (const char* protocol : {"tcp", "udp"}) {
+      const Packet out = Outgoing(mode, "169.254.169.254", protocol, 80);
+      if (out.outputInterface != kLan) {
+        UR_FAIL(std::string(mode.name) + ": the metadata address is routed to " +
+                out.outputInterface);
+      }
+      ExpectVerdict(mode, script, Hook::Output, out, Verdict::Accept,
+                    std::string(protocol) + " to the metadata address on the lan");
+      if (mode.exclusion) {
+        ExpectVerdict(mode, script, Hook::Output,
+                      ExcludedOutgoing(mode, "169.254.169.254", protocol, 80), Verdict::Accept,
+                      std::string("the excluded app's ") + protocol + " to the metadata address");
+      }
+    }
+    ExpectVerdict(mode, script, Hook::Input,
+                  Incoming("169.254.169.254", "169.254.1.50", "tcp", 8080), Verdict::Accept,
+                  "tcp from the metadata address");
   }
 }
 

@@ -66,6 +66,9 @@ namespace {
 struct FilterDerived {
   bool tun_named = false;  // emit the oifname/iifname permits
   bool dns_floor = false;  // pin :53 to the tunnel resolvers and close the rest
+  // Refuse :53 and NetBIOS under a floor no DNS floor pins (armed, and a
+  // reconnect from armed), so the lan permit cannot reopen them.
+  bool armed_names = false;
   bool block_v6 = false;
   bool helper_dns = false;
   std::vector<std::string> resolvers;   // the v4 resolvers that passed inet_pton
@@ -93,6 +96,13 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
   // prevent.
   d.dns_floor = cfg.state == FilterState::Connected && d.tun_named &&
                 cfg.block_offtunnel_dns && (!d.resolvers.empty() || !d.resolvers6.empty());
+  // The owner's decision of 2026-12-05 (block them, like Windows): where the
+  // floor holds and no DNS floor pins a tunnel resolver, the name channels the
+  // lan permit would pass close too. Never without the floor, and never in
+  // Connected, where a DNS floor that DNS did not land for must not turn into a
+  // resolution outage.
+  d.armed_names = cfg.floor &&
+                  (cfg.state == FilterState::Armed || cfg.state == FilterState::Connecting);
   d.block_v6 = cfg.block_ipv6;
   const NftCgroupMode cgroupMode =
       SelectNftCgroupMode(cfg.socket_mark_proven, cfg.cgroup_socket_match_supported,
@@ -326,17 +336,16 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // packet left to permit. A hole that exists only to make a measurement
   // possible is a hole the measurement should not have needed.
   line("");
-  // The cloud metadata service: never, in any state, on any interface. It sits
-  // inside 169.254.0.0/16, a local destination the routes leave to the lan and
-  // the lan permit below accepts, so this drop stays above every permit.
-  line("\t\tip daddr 169.254.169.254 counter drop");
-  line("");
+  // No rule singles out the cloud metadata address, 169.254.169.254: it is
+  // link-local like the rest of 169.254.0.0/16 (owner decision, 2026-12-05:
+  // treat it like link-local), so the routes leave it to the lan and the lan
+  // permit below accepts it under the floor.
 
   // Per-app exclusion (urnetwork-exclude). Above every block that follows — the
-  // DNS floor, the off-tunnel v6 block and the floor itself — because the
-  // command was explicitly asked to leave outside the tunnel, and below the
-  // metadata drop, which holds in every state. Only packets the mark chain
-  // marked from the tunnel owner's slice carry this mark.
+  // DNS floor, the armed name floor, the off-tunnel v6 block and the floor
+  // itself — because the command was explicitly asked to leave outside the
+  // tunnel. Only packets the mark chain marked from the tunnel owner's slice
+  // carry this mark.
   if (!d.excluded.empty()) {
     line("\t\t" + ExcludeAcceptRule());
     line("");
@@ -347,7 +356,8 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // the Windows svchost/Dnscache problem. Scoped to one service instead of
   // Windows' address-scoped machine-wide permit, and bounded by the caller's
   // kConnectingWindowSeconds watchdog. Armed itself carries NO DNS permit:
-  // nothing on the machine resolves, which is what the state means.
+  // nothing on the machine resolves, which is what the state means, and the
+  // armed name floor below keeps the lan permit from reopening :53.
   if (d.helper_dns) {
     for (const auto& helper : cfg.dns_helper_cgroups) {
       if (!CgroupQuotable(helper)) continue;
@@ -393,15 +403,35 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     // reject for unicast 53/853 so a stray query fails in milliseconds; drop
     // for the multicast-destined channels, where no ICMP error is generated
     // anyway.
-    line("\t\tudp dport 53 counter reject");
-    line("\t\ttcp dport 53 counter reject");
+    for (const auto& rule : UnicastDnsRejectRules()) line("\t\t" + rule);
     line("\t\tudp dport 853 counter reject");
     line("\t\ttcp dport 853 counter reject");
     line("\t\tudp dport 5353 counter drop");
     line("\t\tudp dport 5355 counter drop");
     line("\t\ttcp dport 5355 counter drop");
-    line("\t\tudp dport { 137, 138 } counter drop");
-    line("\t\ttcp dport 139 counter drop");
+    for (const auto& rule : NetbiosDropRules()) line("\t\t" + rule);
+    line("");
+  }
+
+  // The armed name floor (owner decision, 2026-12-05: block them, like
+  // Windows). Armed and a reconnect made from Armed hold the floor with no DNS
+  // floor and no tunnel resolver to pin, so the lan permit below would let a
+  // query to the lan router's resolver, or NetBIOS to a lan host, leave around
+  // the tunnel. Unicast :53 is refused and NetBIOS dropped here, as the DNS
+  // floor does, for every packet the exemptions above did not take: this
+  // daemon (its cgroup and its mark), the per-app exclusion and, while
+  // connecting, the resolver helper. While connecting a tun is named, and :53
+  // is refused only off it: the decision closes DNS to any resolver but the
+  // tunnel's, and DNS the routes send into the tun goes to the tunnel's
+  // resolver, through the tun permit below. Armed has no tun, so there it is
+  // refused on every interface. NetBIOS is dropped on every interface. mdns and
+  // llmnr to their groups still pass by the lan permit; :853 is not part of the
+  // decision and is unchanged.
+  if (d.armed_names) {
+    for (const auto& rule : UnicastDnsRejectRules(d.tun_named ? cfg.tun_name : std::string())) {
+      line("\t\t" + rule);
+    }
+    for (const auto& rule : NetbiosDropRules()) line("\t\t" + rule);
     line("");
   }
 
@@ -447,9 +477,10 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     // the private networks, the shared address space, link-local, multicast and
     // the broadcast address. By the owner's decision of 2026-12-05 all of
     // multicast is local, so the lan's discovery (mdns, ssdp) keeps working in
-    // every mode, the kill switch included. While the DNS floor above is in
-    // force, mdns and llmnr pass only to their own groups (the discovery
-    // accepts above its drops) and NetBIOS not at all.
+    // every mode, the kill switch included. While the DNS floor or the armed
+    // name floor above is in force, :53 and NetBIOS never reach this permit,
+    // and under the DNS floor mdns and llmnr pass only to their own groups (the
+    // discovery accepts above its drops).
     line("\t\t" + LanAcceptRule(/*ipv6=*/false));
     line("\t\tip protocol igmp counter accept");
     line("");
