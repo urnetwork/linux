@@ -58,7 +58,13 @@ struct OptionalNetwork { std::optional<std::string> by_jwt; };
 struct Verification { std::optional<std::string> send_error; };
 struct WalletAuthArgs { std::optional<std::string> wallet_address, wallet_signature, wallet_message, blockchain; };
 struct AuthLoginArgs { std::string user_auth, seedphrase, auth_jwt_type, auth_jwt; std::optional<WalletAuthArgs> wallet_auth; bool result_errors = false; };
-struct AuthLoginResult { std::optional<Error> error; std::optional<Network> network; std::optional<std::string> user_auth; std::optional<std::vector<std::string>> auth_allowed; };
+struct AuthLoginResult {
+  std::optional<Error> error;
+  std::optional<Network> network;
+  std::optional<std::string> user_auth;
+  std::optional<std::vector<std::string>> auth_allowed;
+  std::optional<std::string> network_name;
+};
 struct AuthLoginWithPasswordArgs { std::string user_auth, password; bool verify_otp_numeric = false; };
 struct AuthLoginWithPasswordResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; };
 struct AuthCodeLoginArgs { std::string auth_code; };
@@ -155,7 +161,13 @@ struct Obligation { signout::Delivery Begin(int) { return signout::Delivery::Del
 struct Backoff { void NoteSuccess() {} void NoteFailure(long) {} };
 struct ConnectCommandQueue { enum class Kind { Connect, Disconnect, Device }; bool signingOut=false; void BeginSignOut() { signingOut=true; } void EndSignOut() { signingOut=false; } bool SigningOut() const { return signingOut; } };
 enum class DrawerEvent { DeviceLifecycle };
-struct AuthResult { bool ok=false, verification_required=false; std::string error, authAllowed; bool sso=false, sso_needs_network=false, wallet_needs_network=false; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
+struct AuthResult {
+  bool ok = false, verification_required = false;
+  std::string error, authAllowed, networkName;
+  bool sso = false, sso_needs_network = false, wallet_needs_network = false;
+  client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
+  bool sessionLimit = false;
+};
 struct InstantAccount { bool ok=false; std::string seedphrase, error; bool sessionLimit=false; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
 struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
@@ -474,6 +486,35 @@ int main() {
       bool bCalled=false; h.walletAuthEpoch_=h.CaptureAuthEpoch(); h.walletFlows_.Begin(); h.walletAuthDone_=[&](AuthResult){bCalled=true;};
       h.api_->login.front()(urnet::AuthLoginResult{std::nullopt,urnet::Network{"A"},std::nullopt,std::nullopt},std::nullopt); Drain();
       Check(!bCalled && static_cast<bool>(h.walletAuthDone_),"old wallet/SSO API callback cannot steal new callback slot");
+    }
+    // A new SSO identity can start with the server's suggested network name.
+    const std::pair<const char*, std::optional<std::string>> newSsoAccounts[] = {
+        {"x", "example_handle"},
+        {"google", std::nullopt},
+    };
+    for (const auto& [provider, suggestedName] : newSsoAccounts) {
+      Fresh();
+      SdkHost h;
+      h.hasClientJwt_ = false;
+      h.signedOut_ = true;
+      h.walletAuthEpoch_ = h.CaptureAuthEpoch();
+      h.walletFlows_.Begin();
+      std::optional<AuthResult> answer;
+      h.walletAuthDone_ = [&](AuthResult result) { answer = std::move(result); };
+
+      h.AuthLoginWithSso(provider, "sso-token");
+      urnet::AuthLoginResult reply;
+      reply.network_name = suggestedName;
+      h.api_->login.back()(reply, std::nullopt);
+      Drain();
+
+      Check(answer && !answer->ok && answer->sso && answer->sso_needs_network,
+            "a new SSO identity is routed to network creation");
+      Check(answer->networkName == suggestedName.value_or(""),
+            "SSO network creation receives the server's suggested name or an empty field");
+      Check(h.pendingSsoAuth_ && h.pendingSsoType_ == provider && h.pendingSsoJwt_ == "sso-token" &&
+                h.registrations.empty(),
+            "SSO keeps the identity pending until the new network is created");
     }
     for(int stage=0;stage<2;++stage) {
       Fresh(); SdkHost h; bool failed=false;
