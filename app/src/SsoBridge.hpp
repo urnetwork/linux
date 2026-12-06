@@ -309,6 +309,14 @@ struct Verdict {
   std::string error;
 };
 
+// Whether a return is the attempt in flight's: it echoes the attempt's
+// state. Any other return (another attempt's, a replay, or one with no
+// attempt in flight) is dropped and never fails anything; the attempt keeps
+// waiting for its own, as the sdk's browser sign-ins do (not_this_attempt).
+inline bool IsAttemptReturn(const Return& r, const std::string& attemptState) {
+  return !attemptState.empty() && r.state == attemptState;
+}
+
 // Accept a return only for the attempt in flight: same provider, the minted
 // state echoed, a token present, and the token minted for this nonce.
 inline Verdict CheckReturn(const Return& r, const std::string& provider,

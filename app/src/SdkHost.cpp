@@ -2195,16 +2195,16 @@ void SdkHost::SetupWalletCallbacks() {
     r.state = state;
     r.error = error;
     sso::Verdict verdict;
-    std::string expectedProvider;
+    bool attemptReturn = false;
     addsignin::Owner owner = addsignin::Owner::None;
     std::function<void(AddSignInResult)> addDone;
     {
       std::scoped_lock lock(mutex_);
       verdict = sso::CheckReturn(r, ssoProvider_, ssoState_, ssoNonce_);
-      expectedProvider = ssoProvider_;
       // a return that echoes the state ends the attempt either way; a stray
       // one (no attempt, another state) leaves a live attempt untouched
-      if (r.state == ssoState_ && !ssoState_.empty()) {
+      attemptReturn = sso::IsAttemptReturn(r, ssoState_);
+      if (attemptReturn) {
         owner = ssoOwner_;
         if (owner == addsignin::Owner::AddSignIn) {
           addDone = std::move(ssoAddDone_);
@@ -2216,14 +2216,20 @@ void SdkHost::SetupWalletCallbacks() {
         ssoNonce_.clear();
       }
     }
+    // a stray return (another attempt's state, or none in flight) is
+    // dropped: it never fails the attempt in flight nor a wallet operation,
+    // and the attempt keeps waiting for its own return. The state compared
+    // is the attempt's, read under the lock (it compared the return's state
+    // with itself, which never differed, so a stray return failed the
+    // sign-in in flight).
+    if (!attemptReturn) {
+      std::fprintf(stderr, "[sso] ignored a return that is not the attempt in flight's (%s)\n",
+                   verdict.error.c_str());
+      return;
+    }
     if (!verdict.ok) {
       std::fprintf(stderr, "[sso] rejected return for %s: %s\n", provider.c_str(),
                    verdict.error.c_str());
-      // a stray return must not fail the attempt in flight
-      if (verdict.error == "unexpected sign-in return" && !expectedProvider.empty() &&
-          r.state != state) {
-        return;
-      }
       // the attempt's own return carried the refusal of the api's callback:
       // its words for the screen, "" for none a person can read, such as a
       // bare code (sdk SignInRefusalText)

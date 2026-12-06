@@ -75,6 +75,17 @@ UR_TEST(checkAcceptsOnlyTheAttemptInFlight) {
   UR_EXPECT_TRUE_MSG(std::string("foreign error"), CheckReturn(foreignError, "google", "s1", "n1").error == "unexpected sign-in return");
 }
 
+// A return is the attempt in flight's only when it echoes that attempt's
+// state; another attempt's state, or any state with none in flight, is not.
+UR_TEST(returnIsTheAttemptsOnlyWithItsState) {
+  const Return own{"google", "", "s1", ""};
+  UR_EXPECT_TRUE_MSG(std::string("own"), IsAttemptReturn(own, "s1"));
+  UR_EXPECT_TRUE_MSG(std::string("another attempt's"), !IsAttemptReturn(own, "s2"));
+  UR_EXPECT_TRUE_MSG(std::string("none in flight"), !IsAttemptReturn(own, ""));
+  const Return stateless{"apple", "", "", "denied"};
+  UR_EXPECT_TRUE_MSG(std::string("no state"), !IsAttemptReturn(stateless, ""));
+}
+
 UR_TEST(appleAuthorizeUrlCarriesClientRedirectStateAndNonce) {
   const std::string url = AppleAuthorizeUrl("https://api.bringyour.com/", "st ate", "n&once");
   UR_EXPECT_TRUE_MSG(url, url == "https://appleid.apple.com/auth/authorize?client_id=network.ur.service"
@@ -495,6 +506,27 @@ UR_TEST(refusalWiring_EverySsoRefusalCarriesTheServersWords) {
       wiring::FunctionBody(host, "void SdkHost::CreateNetworkWithPendingSso(");
   UR_EXPECT_TRUE(wiring::Contains(create, "urnet::signInRefusalText(result->error->message)"));
   UR_EXPECT_TRUE(wiring::Contains(create, "r.refusalText = refusalText;"));
+}
+
+// A Google or Apple return that is not the attempt in flight's is dropped
+// before anything is failed, judged by the attempt's state read under the
+// lock. It used to compare the return's state with itself, which never
+// differed, so a stray return failed the sign-in in flight.
+UR_TEST(returnWiring_AStrayReturnNeverFailsTheAttemptInFlight) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const size_t ssoStart = host.find("wallet_.on_sso = ");
+  const size_t ssoEnd = host.find("wallet_.on_error = ", ssoStart);
+  UR_EXPECT_TRUE(ssoStart != std::string::npos && ssoEnd != std::string::npos);
+  if (ssoStart == std::string::npos || ssoEnd == std::string::npos) return;
+  const std::string onSso = host.substr(ssoStart, ssoEnd - ssoStart);
+  UR_EXPECT_TRUE(!wiring::Contains(onSso, "r.state != state"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "std::scoped_lock lock(mutex_);",
+                                "attemptReturn = sso::IsAttemptReturn(r, ssoState_);"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "attemptReturn = sso::IsAttemptReturn(r, ssoState_);",
+                                "ssoState_.clear();"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "FailSsoSignIn("));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "FailWalletOperation("));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "addDone(refused);"));
 }
 
 // The screens show those words, and their own line only for none: the sign-in
