@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast auth, payment, display and localization release checks, without GTK/SDK."""
+"""Fast auth, wallet, payment, display and localization checks, without GTK/SDK."""
 from pathlib import Path
 import os
 import shlex
@@ -23,12 +23,13 @@ for control in (None, 'epoch', 'async-logout'):
 
 with tempfile.TemporaryDirectory(prefix='urnetwork-linux-preflight-') as temp:
     executable = Path(temp) / 'ui-wiring'
-    run('compile payment, display and localization checks', [
+    run('compile wallet, payment, display and localization checks', [
         *shlex.split(os.environ.get('CXX', 'c++')), '-std=c++17',
         '-I', str(root / 'src'), f'-DUR_SRC_DIR="{root / "src"}"',
         str(root / 'tests/main.cpp'), str(root / 'tests/CryptoPayWiringTest.cpp'),
         str(root / 'tests/DisplayTextTest.cpp'), str(root / 'tests/CatalogLookupTest.cpp'),
         str(root / 'tests/ExtenderSharePresentationTest.cpp'),
+        str(root / 'tests/SolanaBridgeErrorTest.cpp'), str(root / 'tests/BittensorWalletFlowTest.cpp'),
         '-o', str(executable),
     ])
-    run('payment, display and localization checks', [str(executable)])
+    run('wallet, payment, display and localization checks', [str(executable)])
