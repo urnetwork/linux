@@ -753,6 +753,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProvideLineTest.cpp',
     'tests/ProvideSharePresentationTest.cpp',
     'tests/HotspotProxyPresentationTest.cpp',
+    'tests/HotspotProxyDevicesTest.cpp',
     'tests/LegacyHomeRemovedTest.cpp',
     'tests/ConnectActivityRowsWiringTest.cpp',
     'tests/ConnectFoldTest.cpp',
@@ -925,7 +926,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # and SdkHost's share status listener the same way.
               # HotspotProxyPresentationTest reads the daemon's proxy start, SdkHost's
               # hotspot proxy accessors and the window's and Settings' call sites the
-              # same way.
+              # same way, and HotspotProxyDevicesTest the devices' controller, writes,
+              # sheet, dialogs and join notification.
               # LegacyHomeRemovedTest reads the window, the shell and the build lists
               # the same way: the legacy home stays gone and every page is reachable.
               # ConnectActivityRowsWiringTest reads the connect page's ip family row

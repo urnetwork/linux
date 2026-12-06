@@ -4480,6 +4480,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       ApplyShareStatus();
       break;
     case DrawerEvent::HotspotProxyStatus:
+    case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
       break;
   }
