@@ -6,8 +6,11 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
+
+#include "DisplayText.hpp"
 
 namespace urnw::tray_network_menu {
 
@@ -27,6 +30,40 @@ struct Snapshot {
   std::vector<Device> peers;
   int64_t overflow = 0;
 };
+
+struct LayoutChanges {
+  bool root = false;
+  bool devices = false;
+
+  explicit operator bool() const { return root || devices; }
+};
+
+inline std::string DeviceLabelField(std::string_view value) {
+  const std::string sanitized = SanitizeExternalDisplayText(value);
+  std::string_view text(sanitized);
+  std::string line;
+  line.reserve(text.size());
+  bool afterSeparator = false;
+  while (!text.empty()) {
+    size_t separatorBytes = 0;
+    if (std::string_view("\r\n\t\v\f").find(text.front()) != std::string_view::npos) {
+      separatorBytes = 1;
+    } else if (text.substr(0, 2) == "\xC2\x85") {  // U+0085 (next line)
+      separatorBytes = 2;
+    } else if (text.substr(0, 3) == u8"\u2028" || text.substr(0, 3) == u8"\u2029") {
+      separatorBytes = 3;
+    }
+    if (separatorBytes) {
+      if (!afterSeparator) line += ' ';
+      text.remove_prefix(separatorBytes);
+    } else {
+      line += text.front();
+      text.remove_prefix(1);
+    }
+    afterSeparator = separatorBytes != 0;
+  }
+  return line;
+}
 
 inline std::string EscapeMnemonics(const std::string& label) {
   std::string escaped;
@@ -61,7 +98,7 @@ class Rows {
   const std::vector<Row>& peers() const { return peers_; }
   int64_t overflow() const { return overflow_; }
 
-  bool Set(const Snapshot& snapshot) {
+  LayoutChanges Set(const Snapshot& snapshot) {
     std::optional<Row> own;
     std::vector<Row> peers;
     int64_t overflow = 0;
@@ -79,20 +116,23 @@ class Rows {
       overflow = snapshot.overflow;
     }
 
-    const bool changed = state_ != snapshot.state || overflow_ != overflow ||
+    const bool stateChanged = state_ != snapshot.state;
+    const bool rootChanged = stateChanged ||
         thisDevice_.has_value() != own.has_value() ||
-        (own && thisDevice_ && !own->SameLayout(*thisDevice_)) ||
+        (own && thisDevice_ && own->id != thisDevice_->id);
+    const bool devicesChanged = stateChanged || overflow_ != overflow ||
         !std::equal(peers_.begin(), peers_.end(), peers.begin(), peers.end(),
                     [](const Row& old, const Row& now) { return old.SameLayout(now); });
-    if (!changed) return false;
+    const LayoutChanges changes{rootChanged, devicesChanged};
+    if (!changes) return changes;
     state_ = snapshot.state;
     thisDevice_ = std::move(own);
     peers_ = std::move(peers);
     overflow_ = overflow;
-    return true;
+    return changes;
   }
 
-  bool Clear() { return Set(Snapshot{}); }
+  void Clear() { Set(Snapshot{}); }
 
   void NoteDisplayed(int id) {
     if (Row* row = Find(id)) row->displayed = true;
@@ -106,8 +146,8 @@ class Rows {
 
  private:
   Row MakeRow(const Device& device, const Row* old) {
-    std::string label = device.name;
-    if (!device.platform.empty()) label += " — " + device.platform;
+    std::string label = DeviceLabelField(device.name);
+    if (!device.platform.empty()) label += " — " + DeviceLabelField(device.platform);
     if (old && old->clientId == device.clientId && old->label == label &&
         old->copyText == device.copyText) {
       Row row = *old;

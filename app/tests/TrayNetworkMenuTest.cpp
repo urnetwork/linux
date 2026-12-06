@@ -42,6 +42,55 @@ UR_TEST(TrayNetworkMenu_PreservesSdkOrderAndCopiesPresentedAddresses) {
   UR_EXPECT_TRUE(rows.CopyText(offlineId) == "peer_3-address");
 }
 
+UR_TEST(TrayNetworkMenu_FlattensDisplayedFieldsAndPreservesExactCopyText) {
+  Rows rows;
+  auto snapshot = Devices();
+  const std::string originalAddress = u8"raw_\r\n\taddress\u2028\u2029";
+  snapshot.thisDevice->name = u8"Desk_\tNorth\r\nFloor\u2028Two\u2029HQ";
+  snapshot.thisDevice->platform = "Linux\rWorkstation";
+  snapshot.thisDevice->copyText = originalAddress;
+  snapshot.peers[0].name = u8"訪問_\nRoom";
+  snapshot.peers[0].platform = "macOS\xC2\x85" "Next\vLine\fHere";
+  UR_EXPECT_TRUE(rows.Set(snapshot));
+  const auto& own = *rows.thisDevice();
+  UR_EXPECT_TRUE(own.label == "Desk_ North Floor Two HQ — Linux Workstation");
+  UR_EXPECT_TRUE(EscapeMnemonics(own.label) == "Desk__ North Floor Two HQ — Linux Workstation");
+  UR_EXPECT_TRUE(rows.peers()[0].label == u8"訪問_ Room — macOS Next Line Here");
+  const int id = own.id;
+  rows.NoteDisplayed(id);
+  UR_EXPECT_TRUE(rows.CopyText(id) == originalAddress);
+
+  snapshot.thisDevice->name = "Desk_ North Floor Two HQ";
+  snapshot.thisDevice->platform = "Linux Workstation";
+  UR_EXPECT_FALSE(rows.Set(snapshot));
+  UR_EXPECT_EQ(id, rows.thisDevice()->id);
+  UR_EXPECT_TRUE(rows.CopyText(id) == originalAddress);
+}
+
+UR_TEST(TrayNetworkMenu_PeerUpdatesDoNotChangeTheRootLayout) {
+  Rows rows;
+  auto snapshot = Devices();
+  const auto first = rows.Set(snapshot);
+  UR_EXPECT_TRUE(first.root && first.devices);
+
+  const int ownId = rows.thisDevice()->id;
+  rows.NoteDisplayed(ownId);
+  snapshot.peers[0].name = "Another name";
+  ++snapshot.overflow;
+  const auto changedPeers = rows.Set(snapshot);
+  UR_EXPECT_FALSE(changedPeers.root);
+  UR_EXPECT_TRUE(changedPeers.devices);
+  UR_EXPECT_TRUE(rows.CopyText(ownId) == "self-address");
+
+  snapshot.thisDevice.reset();
+  const auto noThisDevice = rows.Set(snapshot);
+  UR_EXPECT_TRUE(noThisDevice.root);
+  UR_EXPECT_FALSE(noThisDevice.devices);
+  UR_EXPECT_TRUE(rows.state() == State::Ready);
+  UR_EXPECT_FALSE(rows.thisDevice().has_value());
+  UR_EXPECT_FALSE(rows.CopyText(ownId).has_value());
+}
+
 UR_TEST(TrayNetworkMenu_StableRowsKeepFocusAndChangedAddressesNeedNewIds) {
   Rows rows;
   auto snapshot = Devices();
@@ -73,13 +122,15 @@ UR_TEST(TrayNetworkMenu_ErrorsAndClosingRetireExposedRows) {
   const int old = rows.thisDevice()->id;
   rows.NoteDisplayed(old);
   snapshot.state = State::SignInRequired;
-  UR_EXPECT_TRUE(rows.Set(snapshot));
+  const auto rejected = rows.Set(snapshot);
+  UR_EXPECT_TRUE(rejected.root && rejected.devices);
   UR_EXPECT_TRUE(rows.state() == State::SignInRequired);
   UR_EXPECT_FALSE(rows.thisDevice().has_value());
   UR_EXPECT_TRUE(rows.peers().empty());
   UR_EXPECT_FALSE(rows.CopyText(old).has_value());
   snapshot.state = State::Failed;
-  UR_EXPECT_TRUE(rows.Set(snapshot));
+  const auto failed = rows.Set(snapshot);
+  UR_EXPECT_TRUE(failed.root && failed.devices);
   UR_EXPECT_TRUE(rows.state() == State::Failed);
 
   rows.Set(Devices());

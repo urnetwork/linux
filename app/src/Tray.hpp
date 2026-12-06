@@ -97,7 +97,7 @@ class Tray {
   // register with the watcher under the connection's UNIQUE name.
   void OnNameLost(GDBusConnection* conn);
   // Bumps the revision and tells the host to fetch the menu again.
-  void EmitMenuLayoutUpdated(bool devicesChanged = false);
+  void EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes = {true, false});
   // Tells the host the icon and the tooltip changed.
   void EmitIconAndToolTip();
 

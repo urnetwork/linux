@@ -105,7 +105,7 @@ enum : int {
   kIdDevices = 8,
   kIdConnectionStatus = 9,
   kIdThisDevice = 10,
-  kIdThisDeviceLoading = 11,
+  kIdThisDeviceState = 11,
   kIdDevicesState = 12,
   kIdOffline = 13,
   kIdMoreDevices = 14,
@@ -116,6 +116,18 @@ constexpr int kNetworkMenuClickMillis = 150;
 
 std::string ConnectLabel(bool connected) {
   return connected ? T_("disconnect", "Disconnect") : T_("connect", "Connect");
+}
+
+const char* DeviceStateLabel(tray_network_menu::State state) {
+  using tray_network_menu::State;
+  switch (state) {
+    case State::Loading: return T_("loading", "Loading...");
+    case State::Ready: return T_("none", "None");
+    case State::SignInRequired:
+      return T_("manage_devices_sign_in_required", "Sign in again to manage devices.");
+    case State::Failed: break;
+  }
+  return T_("manage_devices_load_failed", "Couldn't load your devices.");
 }
 
 // The connect item as the menu offers it now (tray_policy::ConnectItemFor).
@@ -262,46 +274,31 @@ Tray::MenuItem Tray::BuildMenu() const {
     }
     const State state = network_menu_open_ ? network_rows_.state() : State::Loading;
     const auto& own = network_rows_.thisDevice();
-    if (state == State::Loading || own) {
-      items.emplace_back(kIdThisDevice, Kind::Disabled, T_("manage_devices_this_device", "This device"));
-      if (state == State::Loading) {
-        items.emplace_back(kIdThisDeviceLoading, Kind::Disabled, T_("loading", "Loading..."));
-      } else {
-        items.emplace_back(own->id, own->Copyable() ? Kind::Action : Kind::Disabled, own->label);
-      }
+    items.emplace_back(kIdThisDevice, Kind::Disabled, T_("manage_devices_this_device", "This device"));
+    if (state == State::Ready && own) {
+      items.emplace_back(own->id, own->Copyable() ? Kind::Action : Kind::Disabled, own->label);
+    } else {
+      items.emplace_back(kIdThisDeviceState, Kind::Disabled, DeviceStateLabel(state));
     }
     items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
     auto& devices = items.back().children;
-    switch (state) {
-      case State::Loading:
-        devices.emplace_back(kIdDevicesState, Kind::Disabled, T_("loading", "Loading..."));
-        break;
-      case State::SignInRequired:
-        devices.emplace_back(kIdDevicesState, Kind::Disabled,
-                             T_("manage_devices_sign_in_required", "Sign in again to manage devices."));
-        break;
-      case State::Failed:
-        devices.emplace_back(kIdDevicesState, Kind::Disabled,
-                             T_("manage_devices_load_failed", "Couldn't load your devices."));
-        break;
-      case State::Ready: {
-        bool offlineHeader = false;
-        for (const auto& peer : network_rows_.peers()) {
-          if (!offlineHeader && !peer.online) {
-            devices.emplace_back(kIdOffline, Kind::Disabled, T_("network_menu_offline", "Offline"));
-            offlineHeader = true;
-          }
-          devices.emplace_back(peer.id, peer.Copyable() ? Kind::Action : Kind::Disabled, peer.label);
+    if (state == State::Ready) {
+      bool offlineHeader = false;
+      for (const auto& peer : network_rows_.peers()) {
+        if (!offlineHeader && !peer.online) {
+          devices.emplace_back(kIdOffline, Kind::Disabled, T_("network_menu_offline", "Offline"));
+          offlineHeader = true;
         }
-        const int64_t more = network_rows_.overflow();
-        if (more > 0) {
-          devices.emplace_back(kIdMoreDevices, Kind::Disabled,
-                               Format(TN_("network_menu_more", "{} more", "{} more", more), more));
-        } else if (devices.empty()) {
-          devices.emplace_back(kIdDevicesState, Kind::Disabled, T_("none", "None"));
-        }
-        break;
+        devices.emplace_back(peer.id, peer.Copyable() ? Kind::Action : Kind::Disabled, peer.label);
       }
+      const int64_t more = network_rows_.overflow();
+      if (more > 0) {
+        devices.emplace_back(kIdMoreDevices, Kind::Disabled,
+                             Format(TN_("network_menu_more", "{} more", "{} more", more), more));
+      }
+    }
+    if (devices.empty()) {
+      devices.emplace_back(kIdDevicesState, Kind::Disabled, DeviceStateLabel(state));
     }
   }
   // No status means no connection to start or end (apple e46555b7).
@@ -441,7 +438,7 @@ void Tray::StopNetworkMenu(bool allowPendingClick) {
     network_menu_sender_.clear();
     network_rows_.Clear();
   }
-  if (wasOpen) EmitMenuLayoutUpdated(true);
+  if (wasOpen) EmitMenuLayoutUpdated({true, true});
 }
 
 void Tray::CloseNetworkMenu() { StopNetworkMenu(false); }
@@ -455,9 +452,9 @@ void Tray::SetNetworkMenuSession(std::optional<uint64_t> epoch) {
 
 void Tray::SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot) {
   CheckNetworkMenu();
-  if (network_menu_open_ && network_menu_epoch_ == epoch && network_rows_.Set(snapshot)) {
-    EmitMenuLayoutUpdated(true);
-  }
+  if (!network_menu_open_ || network_menu_epoch_ != epoch) return;
+  const auto changes = network_rows_.Set(snapshot);
+  if (changes) EmitMenuLayoutUpdated(changes);
 }
 
 void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
@@ -725,12 +722,14 @@ void Tray::SetRecovery(bool forceTunnelOff, bool liftKillSwitch) {
   EmitMenuLayoutUpdated();
 }
 
-void Tray::EmitMenuLayoutUpdated(bool devicesChanged) {
+void Tray::EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes) {
   menu_revision_++;
   if (!conn_) return;
-  g_dbus_connection_emit_signal(conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu",
-                                "LayoutUpdated", g_variant_new("(ui)", menu_revision_, 0), nullptr);
-  if (devicesChanged && network_menu_epoch_) {
+  if (changes.root) {
+    g_dbus_connection_emit_signal(conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu",
+                                  "LayoutUpdated", g_variant_new("(ui)", menu_revision_, 0), nullptr);
+  }
+  if (changes.devices && network_menu_epoch_) {
     g_dbus_connection_emit_signal(
         conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
         g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdDevices)), nullptr);
