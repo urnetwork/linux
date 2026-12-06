@@ -1113,6 +1113,17 @@ test('stored-sign-in-no-revision-control', auth_session_python,
 test('stored-sign-in-no-hold-control', auth_session_python,
      args : [stored_sign_in_regression, '--negative-control', 'no-hold'])
 
+# Execute the low-data warning's real decisions with a write holding the sdk's
+# auth lock: the balance store's ask answers, and the decisions come in the
+# order asked; the controls decide on the caller's thread, or ask the end
+# before the warning, and are caught.
+low_data_warning_regression = meson.current_source_dir() / 'tests/LowDataWarningRegression.py'
+test('low-data-warning', auth_session_python, args : [low_data_warning_regression])
+test('low-data-warning-inline-control', auth_session_python,
+     args : [low_data_warning_regression, '--negative-control', 'inline'])
+test('low-data-warning-ended-first-control', auth_session_python,
+     args : [low_data_warning_regression, '--negative-control', 'ended-first'])
+
 # Execute the setters the window calls on the main loop with a command holding
 # mutex_: each answers, the main loop reads what it wrote, and the writes reach
 # the device and the local state in the order made; the control takes mutex_

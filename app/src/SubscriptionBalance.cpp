@@ -253,8 +253,6 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
         PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
           if (*epoch != issued) return;  // logged out (or re-logged-in) since
           isLoading_ = false;
-          std::optional<urnet::LowDataWarning> lowDataWarning;
-          bool lowDataWarningEnded = false;
           if (err || !result) {
             if (err) std::fprintf(stderr, "[balance] fetch failed: %s\n", err->c_str());
             errorFetching_ = true;
@@ -361,9 +359,22 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             // little data left: the sdk says when, once per threshold per
             // balance period, and remembers it in the LocalState. It only
             // informs; nothing disconnects. And the warning that showed is
-            // over once new data arrived.
-            lowDataWarning = host_.LowDataWarningForBalance(*result);
-            lowDataWarningEnded = host_.LowDataWarningEndedForBalance(*result);
+            // over once new data arrived. The sdk decides under the
+            // LocalState's auth lock, which a write of the stored sign-in holds
+            // through its sync to disk, so the decision is made off the main
+            // loop (SdkHost::DecideLowDataWarning) and lands here after this
+            // balance's publish below; a sign-out or a new session since drops
+            // it, as it drops a fetch.
+            host_.DecideLowDataWarning(
+                *result, [this, epoch, issued](std::optional<urnet::LowDataWarning> lowDataWarning,
+                                               bool lowDataWarningEnded) {
+                  if (*epoch != issued) return;
+                  if (lowDataWarning) {
+                    if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
+                  } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
+                    onLowDataWarningEnded_();
+                  }
+                });
           }
 
           // confirmation poll bookkeeping. mac runs these checks after EVERY
@@ -382,11 +393,6 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             StopPolling();  // background poll stops once supporter-with-balance
           }
           Emit();
-          if (lowDataWarning) {
-            if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
-          } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
-            onLowDataWarningEnded_();
-          }
           std::vector<std::function<void(bool)>> waiters;
           waiters.swap(fetchWaiters_);
           const bool ok = !err && result;
