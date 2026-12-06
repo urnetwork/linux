@@ -39,7 +39,9 @@ UR_TEST(suspendClockReadsTheMachine) {
   UR_EXPECT_EQ(0, sleep.Take(urnw::SuspendedMillis()));
   UR_EXPECT_EQ(0, sleep.Take(urnw::SuspendedMillis()));
   UR_EXPECT_TRUE(before <= urnw::BootMillis());
-  UR_EXPECT_TRUE(urnw::BootClock::now() <= urnw::BootClock::now());
+  const auto first = urnw::BootClock::now();
+  const auto second = urnw::BootClock::now();
+  UR_EXPECT_TRUE(first <= second);
 }
 
 // A balance read before a night's sleep is old after it, so a start reads it
