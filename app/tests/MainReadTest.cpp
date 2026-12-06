@@ -26,11 +26,13 @@ using urnw::main_read::SourceFor;
 
 // The getters that take mutex_, every one through ReadOnMain now.
 // SelectedProviderClientId takes no lock at all
-// (tests/ProviderSheetRegression.py).
+// (tests/ProviderSheetRegression.py), and ParseByJwt and StoredByJwt answer
+// the stored sign-in published off the main loop (MainReadWiring_
+// NoMainLoopReadOfTheStoredSignIn, tests/StoredSignInRegression.py).
 const std::vector<std::string>& MainReadGetters() {
   static const std::vector<std::string> names = {
       "CurrentNetworkServer", "GetVlessSettings", "GetControlDohUrls", "HasPendingWalletAuth",
-      "ParseByJwt", "HasPendingSsoAuth", "LastTunnelError", "RpcHostPort", "CurrentConnectReading",
+      "HasPendingSsoAuth", "LastTunnelError", "RpcHostPort", "CurrentConnectReading",
       "ProviderStatusNow", "SelectedLocation", "ConnectedLocation", "GetPerformanceProfile",
       "GetBlockerEnabled", "GetRouteLocal", "CurrentKillSwitch", "CurrentKillSwitchStatus",
       "GetDnsResolverSettings", "GetDnsResolverStatus", "GetDnsBlockedCount", "DnsLookups",
@@ -97,13 +99,89 @@ UR_TEST(MainReadWiring_IsLoggedInTakesNoLock) {
   // the mirror follows every place the stored client jwt changes
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(host, "bool SdkHost::Initialize("),
-      "hasClientJwt_.store(!localState_->getByClientJwt().empty());"));
+      "hasClientJwt_.store(!launch.byClientJwt.empty());"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::ApplyNetworkServer("),
                                   "hasClientJwt_.store(loggedIn);"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::FinishNetworkClientRegistration("),
                                   "hasClientJwt_.store(true);"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::LogoutNow() {"),
                                   "hasClientJwt_.store(false);"));
+}
+
+// The sdk's LocalState reads the stored sign-in under its auth lock, which
+// every write holds through its sync to disk (factury crash/ios ROOT-CAUSES
+// I2). Every read of it in SdkHost is the stored sign-in's one read
+// (ReadStoredSignIn), which runs off the main loop but at the launch and in
+// the two space switches the main loop still runs (ApplyNetworkServer,
+// SetPrivateExtender), or the start's, on the command queue's worker; the
+// main loop's reads answer what that read published. Before, ParseByJwt and StoredByJwt read it on the main
+// loop, and so did the health poll's provider reconcile, the log upload's
+// request, a teardown's restore of the Api's token and the device list's.
+UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string reader =
+      wiring::FunctionBody(host, "SdkHost::StoredSignIn SdkHost::ReadStoredSignIn(");
+  const std::string start = wiring::FunctionBody(host, "TunnelStartResult SdkHost::StartTunnelLocked(");
+  UR_EXPECT_FALSE(reader.empty());
+  UR_EXPECT_FALSE(start.empty());
+  for (const std::string read : {"getAuthStateSnapshot()", "getByJwt()", "parseByJwt()",
+                                 "getByClientJwt()", "getInstanceId()"}) {
+    // the start's two reads, on the worker
+    const size_t startReads = wiring::CountOf(start, read);
+    UR_EXPECT_TRUE_MSG(read, wiring::CountOf(reader, read) + startReads == wiring::CountOf(host, read));
+  }
+  UR_EXPECT_EQ(1, int(wiring::CountOf(start, "getByClientJwt()")));
+  UR_EXPECT_EQ(1, int(wiring::CountOf(start, "getInstanceId()")));
+  // the main loop answers what a read off it published
+  for (const char* signature : {"std::optional<urnet::ByJwt> SdkHost::ParseByJwt() {",
+                                "std::string SdkHost::StoredByJwt() {"}) {
+    const std::string body = wiring::FunctionBody(host, signature);
+    UR_EXPECT_TRUE_MSG(signature,
+                       wiring::Before(body, "if (OnMainLoop()) return PublishedStoredSignIn().", "ReadStoredSignInNow()"));
+    UR_EXPECT_FALSE(wiring::Contains(body, "ReadOnMain<"));
+  }
+  const std::string locked = wiring::FunctionBody(host, "SdkHost::StoredSignIn SdkHost::StoredSignInLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(locked, "if (OnMainLoop()) return PublishedStoredSignIn();", "return ReadStoredSignInNow();"));
+  // ...which the code under mutex_ that the main loop runs takes
+  for (const char* signature : {"void SdkHost::ReconcileProviderLocked(",
+                                "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(",
+                                "void SdkHost::RestoreApiAuthorizationLocked() {",
+                                "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {"}) {
+    UR_EXPECT_TRUE_MSG(signature, wiring::Contains(wiring::FunctionBody(host, signature),
+                                                   "StoredSignInLocked()"));
+  }
+  // published where the stored sign-in changes: a sign-in's two writes, the
+  // sign-out (held at once, its wipe read on the worker), a replaced space
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::RegisterNetworkClient("),
+                                "localState_->setByJwt(byJwt);", "ReadStoredSignInNow();"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::FinishNetworkClientRegistration("),
+                                "*publishedEpoch = signInEpoch_.fetch_add(1) + 1;",
+                                "if (published) ReadStoredSignInNow();"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::Logout() {"),
+                                "signInEpoch_.fetch_add(1)", "HoldStoredSignIn();"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::LogoutNow() {"),
+                                "localState_->logout();", "ReadStoredSignInNow("));
+  // ...as the wipe's read, which ends the hold (comments are blanked)
+  const std::string logoutNow = wiring::FunctionBody(host, "void SdkHost::LogoutNow() {");
+  const size_t wipe = logoutNow.find("ReadStoredSignInNow(");
+  UR_EXPECT_TRUE(wipe != std::string::npos &&
+                 wiring::Contains(logoutNow.substr(wipe, logoutNow.find(';', wipe) - wipe), "true)"));
+  for (const char* signature : {"bool SdkHost::Initialize(", "bool SdkHost::ApplyNetworkServer(",
+                                "bool SdkHost::SetPrivateExtender("}) {
+    UR_EXPECT_TRUE_MSG(signature, wiring::Before(wiring::FunctionBody(host, signature),
+                                                 "localState_ = asyncLocalState_->getLocalState();",
+                                                 "AdoptStoredSignInLocalStateLocked();"));
+  }
+  // the listeners are told once their read published
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "TunnelStartResult SdkHost::BindRemoteDeviceLocked("),
+                                "ReadStoredSignInOffMain([this] {", "if (onJwtRefreshed_) onJwtRefreshed_();"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::AdoptSpaceApiLocked() {"),
+                                "ReadStoredSignInOffMain([this, report] {",
+                                "if (onAccountSignInRequired_) onAccountSignInRequired_(report);"));
+  // and the notice's dismissal, a write under the same lock, is queued
+  const std::string dismiss = wiring::FunctionBody(host, "void SdkHost::DismissAccountSignInNotice() {");
+  UR_EXPECT_TRUE(wiring::Before(dismiss, "RunCommand(ConnectCommandQueue::Kind::Device,",
+                                "api_->dismissAccountSignInNotice();"));
 }
 
 UR_TEST(MainReadWiring_ASynchronousSaveKeepsWhatItSaved) {

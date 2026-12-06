@@ -258,7 +258,8 @@ UR_TEST(SignOutWiring_TheSignOutEndsWithASignInAndOutlivesTheApp) {
   UR_EXPECT_TRUE(InOrder(registered, {"localState_->setByClientJwt(",
                                       "signedOut_.store(false);", "onAuth_(true, *publishedEpoch);"}));
   const std::string server = SignOutBody(host, "bool SdkHost::ApplyNetworkServer(");
-  UR_EXPECT_TRUE(InOrder(server, {"loggedIn = !localState_->getByClientJwt().empty();",
+  UR_EXPECT_TRUE(InOrder(server, {"const StoredSignIn stored = ReadStoredSignIn(*localState_);",
+                                  "loggedIn = !stored.byClientJwt.empty();",
                                   "signedOut_.store(!loggedIn);"}));
   UR_EXPECT_TRUE(SignOutHas(SignOutBody(host, "bool SdkHost::IsLoggedIn() {"),
                             "return !signedOut_.load() && hasClientJwt_.load();"));

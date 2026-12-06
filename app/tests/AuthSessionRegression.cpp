@@ -26,14 +26,19 @@ namespace client_limit = urnw::client_limit;
 namespace session_limit = urnw::session_limit;
 
 using Task = std::function<void()>;
-std::deque<Task> mainTasks, workerTasks, storageTasks;
+std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
 void PostToMain(Task task) { mainTasks.push_back(std::move(task)); }
 void Step(std::deque<Task>& tasks) {
   if (tasks.empty()) throw std::runtime_error("missing scheduled task");
   auto task = std::move(tasks.front()); tasks.pop_front(); task();
 }
 void Main() { while (!mainTasks.empty()) Step(mainTasks); }
-void Drain() { while (!mainTasks.empty() || !workerTasks.empty()) { Main(); if (!workerTasks.empty()) Step(workerTasks); } }
+void Drain() {
+  while (!mainTasks.empty() || !workerTasks.empty() || !readerTasks.empty()) {
+    Main();
+    if (!workerTasks.empty()) Step(workerTasks); else if (!readerTasks.empty()) Step(readerTasks);
+  }
+}
 void AsyncStorage() { while (!storageTasks.empty()) Step(storageTasks); }
 void g_message(const char*, ...) {}
 void g_warning(const char*, ...) {}
@@ -67,6 +72,8 @@ struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::
 struct RemoveNetworkClientArgs { std::string client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 struct SessionSignOutResult {};
+// the stored jwt's claims; the fake jwt is the network id itself
+struct ByJwt { std::optional<std::string> NetworkId; std::string NetworkName; bool GuestMode=false; };
 template<class T> using Callback = std::function<void(std::optional<T>, std::optional<std::string>)>;
 using AuthNetworkClientCallback = Callback<AuthNetworkClientResult>;
 // The SDK's one can't-reach rule (sdk cant_reach.go isCantReachError), which
@@ -113,6 +120,24 @@ struct LocalState {
   void setByJwt(const std::string& value) { if (onJwt) std::exchange(onJwt, {})(); if (failJwt) throw std::runtime_error("disk"); jwt = value; }
   void setByClientJwt(const std::string& value) { if (onClient) std::exchange(onClient, {})(); if (failClient) throw std::runtime_error("disk"); client = value; }
   void logout() { if (onLogout) std::exchange(onLogout, {})(); jwt.clear(); client.clear(); ++clears; }
+  struct Snapshot {
+    std::string jwt, client;
+    std::string getByJwt() const { return jwt; }
+    std::string getByClientJwt() const { return client; }
+    std::string getInstanceId() const { return client.empty() ? std::string() : client + "-instance"; }
+    std::optional<urnet::ByJwt> parseByJwt() const {
+      if (jwt.empty()) throw std::runtime_error("Not found.");
+      return urnet::ByJwt{jwt, jwt, false};
+    }
+  };
+  // one read of the stored sign-in (SdkHost::ReadStoredSignIn)
+  Snapshot getAuthStateSnapshot() const { return Snapshot{jwt, client}; }
+};
+namespace urnet { using LocalState = ::LocalState; using LocalAuthStateSnapshot = ::LocalState::Snapshot; }
+// The stored sign-in's reader: its reads run in order on readerTasks.
+struct OrderedWorker {
+  bool Post(Task job) { readerTasks.push_back(std::move(job)); return true; }
+  void Stop() {}
 };
 struct AsyncLocalState {
   std::shared_ptr<LocalState> local;
@@ -218,6 +243,9 @@ struct SdkHost {
   void RetryRefusedSignIn();
   void Logout();
   void LogoutNow();
+  std::string StoredByJwt();
+  // @STORED_SIGN_IN_MEMBERS@
+  SdkHost() { storedSignInLocalState_ = localState_; }
 };
 struct MainWindow {
   SdkHost& host_;
@@ -230,7 +258,7 @@ struct MainWindow {
 
 int checks=0;
 void Check(bool ok,const std::string& why) { ++checks; if (!ok) throw std::runtime_error(why); }
-void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); }
+void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); readerTasks.clear(); }
 void SignIn(SdkHost& host,const std::string& name) {
   bool done=false;
   host.RegisterNetworkClient(name,[&](AuthResult r) { Check(r.ok,"new account must sign in"); done=true; },host.CaptureAuthEpoch());
@@ -454,6 +482,25 @@ int main() {
       h.RegisterNetworkClient("A",[&](AuthResult r){failed=!r.ok && r.error=="could not save session";},h.CaptureAuthEpoch()); Drain();
       if(stage==1) { h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain(); }
       Check(failed && h.signedOut_ && !h.hasClientJwt_,"persistence exception cannot publish a sign-in");
+    }
+    // The stored sign-in the main loop reads (SdkHost.hpp StoredSignIn): a
+    // sign-in's is published before the window is told of it; a sign-out
+    // answers none at once, a read asked before its wipe never shows the
+    // account that left, and the wipe's read answers it; the next sign-in's
+    // shows.
+    {
+      Fresh(); SdkHost h; std::string told="(not told)";
+      h.onAuth_=[&](bool in,uint64_t) { if(in) told=h.StoredByJwt(); };
+      SignIn(h,"B");
+      Check(told=="B","the window is told of a sign-in once its stored sign-in is published");
+      h.Logout();
+      Check(h.StoredByJwt().empty(),"a sign-out answers no stored sign-in at once");
+      h.ReadStoredSignInOffMain(); Step(readerTasks); // a listener's read before the wipe
+      Check(h.localState_->jwt=="B" && h.StoredByJwt().empty(),"a read before the sign-out's wipe never shows the account that left");
+      Drain();
+      Check(h.localState_->jwt.empty() && h.StoredByJwt().empty(),"the wipe's read answers the sign-out");
+      told="(not told)"; SignIn(h,"C");
+      Check(told=="C" && h.StoredByJwt()=="C","the next sign-in's stored sign-in shows");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

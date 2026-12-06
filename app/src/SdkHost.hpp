@@ -40,6 +40,7 @@
 #include "ConnectCommandQueue.hpp"
 #include "MainRead.hpp"
 #include "NetworkMenuPresentation.hpp"
+#include "OrderedWorker.hpp"
 #include "ControlClient.hpp"
 #include "ExtenderReset.hpp"
 #include "LogUpload.hpp"
@@ -750,6 +751,9 @@ class SdkHost {
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
+  // On the main loop both answer the stored sign-in a read off it last
+  // published for the sign-in now, and never read it there (StoredSignIn);
+  // off the main loop they read it.
   std::optional<urnet::ByJwt> ParseByJwt();
   // The stored jwt itself, which the sdk's Pro decision reads its claim from
   // (urnet::SubscriptionProTracker); "" when none was read. Never logged.
@@ -1098,6 +1102,9 @@ class SdkHost {
   void ReportKeptAccountSignInNotice();
   // The user closed the account sign-in notice: the sdk keeps it no longer, so
   // it does not show again after a restart (Api.dismissAccountSignInNotice).
+  // The sdk writes that into the stored sign-in, under its auth lock and
+  // through its sync to disk, so it runs on the command queue, after the
+  // commands made before it, never on the main loop. Main loop.
   void DismissAccountSignInNotice();
   // Whether a report the auth-invalid handler was given still signs the app
   // out: it was heard while signed in, and nothing has signed out or in since.
@@ -1116,6 +1123,9 @@ class SdkHost {
   // sign-out and a newer sign-in can land between a deletion's request and its
   // answer; then nothing is done and false comes back. Main loop.
   bool LogoutIfStill(const auth_logout::Report& signIn);
+  // The bound device refreshed its jwt. Told on the stored sign-in's reader
+  // thread once the refresh's stored sign-in is read and published, so the
+  // handler's ParseByJwt answers it; the handler must only marshal.
   void SetJwtRefreshedHandler(JwtRefreshedHandler h) { onJwtRefreshed_ = std::move(h); }
   // The connection feed. Fired on every event that can change any part of the
   // reading, and NEVER gated on window visibility by its consumer: the copies
@@ -2107,6 +2117,86 @@ class SdkHost {
   // The stored client jwt is non-empty: what IsLoggedIn reads besides
   // signedOut_, without mutex_ (set where the jwt is stored or switched).
   std::atomic<bool> hasClientJwt_{false};
+
+  // ---- the stored sign-in (ParseByJwt, StoredByJwt) ----
+  // The sdk's LocalState reads the stored sign-in from disk under its auth
+  // lock, which every write holds through its sync to disk: a sign-in, a jwt
+  // refresh, a network token renewal, a sign-out's wipe (factury crash/ios
+  // ROOT-CAUSES I2; apple 2ff20d93). So the main loop never reads it: it
+  // answers what a read off the main loop last published for the sign-in now
+  // (signInEpoch_), and asks for another read, which the next call answers.
+  //
+  // A read runs where the stored sign-in changes, before anything is told of
+  // the change: the launch (Initialize, before any window), a sign-in's two
+  // writes, a sign-out's wipe (LogoutNow), a space's LocalState replaced, the
+  // device's jwt refresh and the Api's account sign-in required (both on the
+  // reader thread, then told). Each read takes its revision when it is asked
+  // for and publishes only while no newer one has, so a read asked before a
+  // sign-out or of a replaced space never shows; and from a sign-out
+  // (HoldStoredSignIn) until its wipe was read, none but that read publishes.
+  struct StoredSignIn {
+    // a read, or a sign-out (none), decided it; false while nothing has for
+    // the sign-in now
+    bool known = false;
+    std::string byJwt;        // LocalState.getByJwt: the network's sign-in token
+    std::string byClientJwt;  // LocalState.getByClientJwt: this device's client token
+    std::string instanceId;   // LocalState.getInstanceId
+    std::optional<urnet::ByJwt> claims;  // LocalState.parseByJwt
+  };
+  // One read of the stored sign-in from `localState`, waiting on its auth lock
+  // and the disk: one snapshot of the envelope, its claims parsed from it. A
+  // read that fails answers none, as each getter did (logged).
+  static StoredSignIn ReadStoredSignIn(const urnet::LocalState& localState);
+  // A read asked for: its revision, the sign-in it is for, and the LocalState
+  // it reads.
+  struct StoredSignInAsk {
+    uint64_t revision = 0;
+    uint64_t epoch = 0;
+    std::shared_ptr<urnet::LocalState> localState;
+  };
+  // Requires storedSignInMutex_.
+  StoredSignInAsk AskStoredSignInLocked();
+  // Publishes what `ask` read, unless a newer read has, or a sign-out holds
+  // the value and this is not its wipe's read (`wipe`, which ends the hold).
+  // Takes storedSignInMutex_.
+  void PublishStoredSignIn(const StoredSignInAsk& ask, StoredSignIn read, bool wipe);
+  // Reads the stored sign-in on this thread, publishes it and returns it.
+  // Off the main loop, but for the launch's read (Initialize) and the private
+  // extender's save (SetPrivateExtender), which runs there.
+  StoredSignIn ReadStoredSignInNow(bool wipe = false);
+  // Reads it on storedSignInReader_, publishes it, and then runs `then` there:
+  // a listener's tell finds the read published.
+  void ReadStoredSignInOffMain(std::function<void()> then = nullptr);
+  // The main loop's answer: the stored sign-in published for the sign-in
+  // now, else none. Asks for another read unless one is asked or a sign-out
+  // holds the value. Main loop.
+  StoredSignIn PublishedStoredSignIn();
+  // The stored sign-in for code under mutex_: on the main loop the published
+  // one (PublishedStoredSignIn), never a read; off it a read now.
+  StoredSignIn StoredSignInLocked();
+  // localState_ was replaced: the reads go to the new one, and a read of the
+  // old one asked for before never publishes. Requires mutex_.
+  void AdoptStoredSignInLocalStateLocked();
+  // A sign-out began (Logout): the sign-in now has no stored sign-in until
+  // the wipe's read publishes. Main loop.
+  void HoldStoredSignIn();
+  // A sign-out's tail ended (its apply): a hold its wipe's read did not end
+  // (the tail threw) ends, and the next read decides. Main loop.
+  void EndStoredSignInHold();
+  // Leaf lock: held only to copy or swap the values below, never across a
+  // call out.
+  std::mutex storedSignInMutex_;
+  // a handle of its own on localState_'s LocalState, for the reads off mutex_
+  std::shared_ptr<urnet::LocalState> storedSignInLocalState_;  // guarded
+  StoredSignIn storedSignIn_;               // guarded: the read published
+  uint64_t storedSignInEpoch_ = 0;          // guarded: the sign-in it was read for
+  uint64_t storedSignInRevision_ = 0;       // guarded: the newest read asked for
+  uint64_t storedSignInShownRevision_ = 0;  // guarded: the read published
+  bool storedSignInHeld_ = false;           // guarded: a sign-out's wipe not read yet
+  bool storedSignInRefreshAsked_ = false;   // guarded: the main loop's ask not landed
+  // The reads the main loop and the listeners ask for. Stopped in ~SdkHost:
+  // its jobs hold `this`.
+  OrderedWorker storedSignInReader_;
 
   // A command for the queue: `work` on the worker, then the reading it takes
   // there (see SetCommandsSettledHandler), then `apply` on the main loop.
