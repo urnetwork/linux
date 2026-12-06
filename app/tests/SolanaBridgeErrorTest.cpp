@@ -273,10 +273,12 @@ UR_TEST(SolanaWalletFailure_EveryFlowShowsTheMessage) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(account, "std::function<void(SdkHost::AddSignInResult)> Answer("),
       ": result.error;"));
+  // the create page shows a wallet sign-up's refusal as the server's message
+  // (r.error); an sso sign-up's reads in the words the sdk kept (refusalText)
   const std::string views = wiring::ReadCode("AuthViews.cpp");
-  UR_EXPECT_TRUE(
-      wiring::Contains(wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue()"),
-                       ": Glib::ustring(r.error));"));
+  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue()");
+  UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = sso ? r.refusalText : r.error;"));
+  UR_EXPECT_TRUE(wiring::Contains(create, ": Glib::ustring(words));"));
 }
 
 // g_dpgettext2 answers a string with no translation (no catalog for the
