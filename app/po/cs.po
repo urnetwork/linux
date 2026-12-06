@@ -10305,7 +10305,7 @@ msgctxt "sessions_kind_wallet"
 msgid "Wallet"
 msgstr "Peněženka"
 
-#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X.
+#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.
 msgctxt "sessions_kind_x"
 msgid "X"
 msgstr "X"
@@ -13473,7 +13473,7 @@ msgctxt "write_it_down_and_store_it_somewhere"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Zapište si ji a uložte na bezpečné místo. Pokud ji ztratíte, přijdete o přístup ke svému účtu."
 
-#. A label for X sign-in: the sign-in method in the account's list, and the Sessions screen's sign-in method of a session created with Sign in with X.
+#. A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.
 msgctxt "x"
 msgid "X"
 msgstr "X"
