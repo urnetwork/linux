@@ -1040,13 +1040,22 @@ class AccountAddAuthSheet : public Gtk::Window {
         if (bridge::IsSuperseded(result.error)) {
           providerError_.clear();
         } else if (result.browserFailure != sso::BrowserFailure::None) {
-          // the sdk's attempt refused the Microsoft or X return, in this app's
-          // words; a cancel on the provider's page says nothing
+          // the sdk's attempt refused the Microsoft or X return: the server's
+          // own words when it sent some (sdk BrowserSignInRefusalText), else
+          // this app's; a cancel on the provider's page says nothing
           const std::optional<sso::FailureText> text = sso::BrowserFailureTextFor(
               std::string(addsignin::SsoProvider(method)), result.browserFailure);
-          providerError_ =
+          providerError_ = sso::RefusalLine(
+              result.refusalText,
               text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
-                   : std::string();
+                   : std::string());
+        } else if (addsignin::IsSso(method)) {
+          // a refused sso add: the server's own words (sdk SignInRefusalText),
+          // and this sheet's line only when it sent none
+          g_warning("account: add sign-in failed: %s",
+                    result.error.empty() ? "(no error text)" : result.error.c_str());
+          providerError_ = sso::RefusalLine(
+              result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
                     result.error.empty() ? "(no error text)" : result.error.c_str());

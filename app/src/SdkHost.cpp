@@ -2224,8 +2224,22 @@ void SdkHost::SetupWalletCallbacks() {
           r.state != state) {
         return;
       }
+      // the attempt's own return carried the refusal of the api's callback:
+      // its words for the screen, "" for none a person can read, such as a
+      // bare code (sdk SignInRefusalText)
+      const std::string refusalText = owner != addsignin::Owner::None && !r.error.empty()
+                                          ? urnet::signInRefusalText(r.error)
+                                          : std::string();
       if (owner == addsignin::Owner::AddSignIn) {
-        if (addDone) addDone({false, verdict.error});
+        if (addDone) {
+          AddSignInResult refused{false, verdict.error};
+          refused.refusalText = refusalText;
+          addDone(refused);
+        }
+        return;
+      }
+      if (owner == addsignin::Owner::SignIn) {
+        FailSsoSignIn(verdict.error, refusalText);
         return;
       }
       FailWalletOperation(verdict.error);
@@ -2695,10 +2709,15 @@ void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& re
     ssoNonce_.clear();
   }
   if (failure != sso::BrowserFailure::None) {
+    // the server's or the provider's words for a refused return (code failed),
+    // "" for every other code and for none a person can read (sdk
+    // BrowserSignInRefusalText): the screen shows them or its own line
+    const std::string refusalText = urnet::browserSignInRefusalText(refusal);
     if (addDone) {
       AddSignInResult r;
       r.error = refusal;
       r.browserFailure = failure;
+      r.refusalText = refusalText;
       addDone(r);
     }
     if (signInDone) {
@@ -2707,6 +2726,7 @@ void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& re
       r.sso = true;
       r.browserFailure = failure;
       r.browserProvider = provider;
+      r.refusalText = refusalText;
       signInDone(r);
     }
     return;
@@ -2801,10 +2821,12 @@ void SdkHost::AddAuthMethod(const addsignin::Args& in, std::function<void(AddSig
     wallet.blockchain = in.blockchain;
     args.wallet_auth = wallet;
   }
+  // an sso identity's refusal carries the server's words for the sheet
+  const bool sso = !in.authJwtType.empty();
   // add-auth answers no jwt: the session's own stays installed
   api_->addAuth(std::optional<urnet::AddAuthArgs>(args),
-                [done](std::optional<urnet::AddAuthResult> result,
-                       std::optional<std::string> err) {
+                [done, sso](std::optional<urnet::AddAuthResult> result,
+                            std::optional<std::string> err) {
                   if (err) {
                     done({false, *err});
                     return;
@@ -2814,7 +2836,11 @@ void SdkHost::AddAuthMethod(const addsignin::Args& in, std::function<void(AddSig
                     return;
                   }
                   if (result->error) {
-                    done({false, result->error->message});
+                    // the server's words, "" for none a person can read (sdk
+                    // SignInRefusalText): the sheet shows them or its own line
+                    AddSignInResult refused{false, result->error->message};
+                    if (sso) refused.refusalText = urnet::signInRefusalText(result->error->message);
+                    done(refused);
                     return;
                   }
                   done({true, std::string()});
@@ -2861,7 +2887,16 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       if (done) done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { fail(result->error->message); return; }
+    if (result->error && !result->error->message.empty()) {
+      // the server's words, "" for none a person can read (sdk
+      // SignInRefusalText): the screen shows them or its own line
+      AuthResult refused;
+      refused.error = result->error->message;
+      refused.sso = true;
+      refused.refusalText = urnet::signInRefusalText(result->error->message);
+      if (done) done(refused);
+      return;
+    }
     if (result->network && !result->network->by_jwt.empty()) {
       RegisterNetworkClient(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
       return;
@@ -2926,17 +2961,26 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
   if (!referralCode.empty()) args.referral_code = referralCode;
   api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
                                          std::optional<std::string> err) {
-    HandleNetworkCreateResult(std::move(result), std::move(err), [this, done, authEpoch](AuthResult r) {
-      if (r.ok) {
-        std::scoped_lock lock(mutex_);
-        if (pendingSsoAuthEpoch_ == authEpoch) {
-          pendingSsoAuth_ = false;
-          pendingSsoType_.clear();
-          pendingSsoJwt_.clear();
-        }
-      }
-      done(r);
-    }, authEpoch);
+    // a refused sso sign-up's server words, "" for none a person can read
+    // (sdk SignInRefusalText): the create page shows them or its own line
+    const std::string refusalText =
+        result && result->error ? urnet::signInRefusalText(result->error->message) : std::string();
+    HandleNetworkCreateResult(
+        std::move(result), std::move(err),
+        [this, done, authEpoch, refusalText](AuthResult r) {
+          if (r.ok) {
+            std::scoped_lock lock(mutex_);
+            if (pendingSsoAuthEpoch_ == authEpoch) {
+              pendingSsoAuth_ = false;
+              pendingSsoType_.clear();
+              pendingSsoJwt_.clear();
+            }
+          } else {
+            r.refusalText = refusalText;
+          }
+          done(r);
+        },
+        authEpoch);
   });
 }
 
@@ -3008,6 +3052,21 @@ void SdkHost::FailWalletOperation(const std::string& error) {
     return;
   }
   if (done) done({false, false, error});
+}
+
+void SdkHost::FailSsoSignIn(const std::string& error, const std::string& refusalText) {
+  std::function<void(AuthResult)> done;
+  {
+    std::scoped_lock lock(mutex_);
+    done = std::move(walletAuthDone_);
+    walletAuthDone_ = nullptr;
+  }
+  if (!done) return;
+  AuthResult r;
+  r.error = error;
+  r.sso = true;
+  r.refusalText = refusalText;
+  done(r);
 }
 
 void SdkHost::SignBittensorConnect(const std::string& walletId,

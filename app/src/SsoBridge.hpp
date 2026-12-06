@@ -381,4 +381,13 @@ inline std::optional<FailureText> BrowserFailureTextFor(const std::string& provi
   return std::nullopt;
 }
 
+// What a screen shows for a refused sso sign-in, sign-up or add (owner
+// 2026-12-06, Question 90): the server's own words, `refusalText` (the sdk's
+// SignInRefusalText or BrowserSignInRefusalText, "" when the server sent none
+// a person can read, such as a bare code), and `screenLine`, the screen's own,
+// only when there are none. A cancel's screen line is "": it says nothing.
+inline std::string RefusalLine(const std::string& refusalText, const std::string& screenLine) {
+  return refusalText.empty() ? screenLine : refusalText;
+}
+
 }  // namespace urnw::sso

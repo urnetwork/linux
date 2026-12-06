@@ -1,9 +1,10 @@
 // The Google / Apple sign-in contract: the authorize urls the app opens, the
 // returns it accepts, and the two checks (echoed state, token nonce) that keep
 // a stray or replayed return from starting a login. Mirrors SsoBridge.hpp.
-// Also the words for a Microsoft or X return the sdk's attempt refused, and
-// the single sign-on stack (SsoStack.hpp): its order, the buttons the sdk's
-// answer shows, their words and marks. The host, window, add sheet and
+// Also the words for a Microsoft or X return the sdk's attempt refused, the
+// server's own words for any refused sso sign-in (RefusalLine), and the single
+// sign-on stack (SsoStack.hpp): its order, the buttons the sdk's answer shows,
+// their words and marks. The host, window, add sheet, create page and
 // deep-link call sites need GTK and the SDK, so those cases read the sources
 // with their comments blanked (WiringSource.hpp).
 // SPDX-License-Identifier: MPL-2.0
@@ -440,4 +441,85 @@ UR_TEST(ssoStackWiring_XNetworkNameStartsTheNameField) {
   const std::string prefill = "if (!networkName.empty()) networkName_->set_text(networkName);";
   UR_EXPECT_TRUE(wiring::Before(configure, "networkName_->set_text(\"\");", prefill));
   UR_EXPECT_TRUE(wiring::Before(configure, "UpdateFormValid();", prefill));
+}
+
+// ---- a refused sign-in's words (owner 2026-12-06, Question 90) --------------
+
+// X's refusal of an account without a confirmed email, as the api's callback
+// sends it: the sdk's SignInRefusalText and BrowserSignInRefusalText answer
+// these words, which tell the person what to do.
+constexpr const char* kNoEmailRefusal =
+    "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+    "sign in another way.";
+
+// A screen shows the server's words when the sdk found some, and its own line
+// when the sdk answered none (a bare code such as invalid_request, or
+// nothing); a cancel's own line is none, so it still says nothing.
+UR_TEST(refusalLineIsTheServersWordsElseTheScreens) {
+  const std::string screenLine = "Error signing in with X";
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine(kNoEmailRefusal, screenLine) == kNoEmailRefusal);
+  // the sdk's answer for "invalid_request", "access_denied" or an empty message
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine("", screenLine) == screenLine);
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine("", "").empty());
+}
+
+// Every sso refusal reaches its screen with the server's words through the
+// sdk's helpers: a refused Microsoft or X return, a Google or Apple return the
+// api's callback refused, and the authLogin, add-auth and sign-up answers. The
+// session cap keeps its own path ahead of them.
+UR_TEST(refusalWiring_EverySsoRefusalCarriesTheServersWords) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string finish = wiring::FunctionBody(host, "void SdkHost::FinishApiSignIn(");
+  UR_EXPECT_TRUE(wiring::Contains(finish, "urnet::browserSignInRefusalText(refusal)"));
+  UR_EXPECT_TRUE(wiring::CountOf(finish, "r.refusalText = refusalText;") == 2);
+  const size_t ssoStart = host.find("wallet_.on_sso = ");
+  const size_t ssoEnd = host.find("wallet_.on_error = ", ssoStart);
+  UR_EXPECT_TRUE(ssoStart != std::string::npos && ssoEnd != std::string::npos);
+  if (ssoStart != std::string::npos && ssoEnd != std::string::npos) {
+    const std::string onSso = host.substr(ssoStart, ssoEnd - ssoStart);
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "urnet::signInRefusalText(r.error)"));
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "refused.refusalText = refusalText;"));
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "FailSsoSignIn(verdict.error, refusalText);"));
+  }
+  const std::string failSso = wiring::FunctionBody(host, "void SdkHost::FailSsoSignIn(");
+  UR_EXPECT_TRUE(wiring::Contains(failSso, "r.sso = true;"));
+  UR_EXPECT_TRUE(wiring::Contains(failSso, "r.refusalText = refusalText;"));
+  const std::string login = wiring::FunctionBody(host, "void SdkHost::AuthLoginWithSso(");
+  UR_EXPECT_TRUE(wiring::Before(
+      login, "refused.sessionLimit = true;",
+      "refused.refusalText = urnet::signInRefusalText(result->error->message);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "void SdkHost::AddAuthMethod("),
+      "if (sso) refused.refusalText = urnet::signInRefusalText(result->error->message);"));
+  const std::string create =
+      wiring::FunctionBody(host, "void SdkHost::CreateNetworkWithPendingSso(");
+  UR_EXPECT_TRUE(wiring::Contains(create, "urnet::signInRefusalText(result->error->message)"));
+  UR_EXPECT_TRUE(wiring::Contains(create, "r.refusalText = refusalText;"));
+}
+
+// The screens show those words, and their own line only for none: the sign-in
+// screen (a refused Microsoft or X return, any other sso refusal), the add
+// sheet's sso options and the sso sign-up's create page. A wallet's refusal
+// reads as before.
+UR_TEST(refusalWiring_TheScreensShowTheWordsElseTheirLine) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string answer =
+      wiring::FunctionBody(window, "void MainWindow::OnWalletAuth(const AuthResult& result) {");
+  UR_EXPECT_TRUE(
+      wiring::Before(answer, "const std::string line = sso::RefusalLine(", "SetLoginError(line);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      answer, "result.sessionLimit, result.clientLimitPrompt, result.refusalText,"));
+  UR_EXPECT_TRUE(wiring::Before(answer, "} else if (!result.ok && result.sso) {",
+                                "} else if (!result.ok) {"));
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  const std::string sheet =
+      wiring::FunctionBody(account, "std::function<void(SdkHost::AddSignInResult)> Answer(");
+  UR_EXPECT_TRUE(wiring::CountOf(sheet, "sso::RefusalLine(") == 2);
+  UR_EXPECT_TRUE(wiring::Before(sheet, "} else if (addsignin::IsSso(method)) {",
+                                "result.refusalText, std::string(T_(\"something_went_wrong\""));
+  const std::string views = wiring::ReadCode("AuthViews.cpp");
+  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
+  UR_EXPECT_TRUE(wiring::Contains(create, "const bool sso = mode_ == Mode::Sso;"));
+  UR_EXPECT_TRUE(wiring::Before(create, "SignInRefusalText(r)",
+                                "const std::string& words = sso ? r.refusalText : r.error;"));
 }
