@@ -787,6 +787,7 @@ SettingsPage::~SettingsPage() {
   // the page or its sheets
   ++*epoch_;
   holdEnd_.disconnect();
+  blockedSheetVisibility_.disconnect();
 }
 
 // ---- load pipeline (§9) -----------------------------------------------------
@@ -1949,9 +1950,15 @@ void SettingsPage::ShowDeviceNameSheet() {
 
 void SettingsPage::ShowBlockedLocationsSheet() {
   Gtk::Window* root = RootWindow();
-  if (root == nullptr) return;
+  if (root == nullptr || (sheet_open && sheet_open()) ||
+      (blockedSheet_ && blockedSheet_->get_visible())) {
+    return;
+  }
   if (!blockedSheet_) {
     blockedSheet_ = std::make_unique<SettingsBlockedLocationsSheet>(*root, host_);
+    blockedSheetVisibility_ = blockedSheet_->property_visible().signal_changed().connect([this] {
+      if (on_sheet_open_changed) on_sheet_open_changed(blockedSheet_->get_visible());
+    });
   }
   blockedSheet_->Open();
 }

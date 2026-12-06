@@ -651,11 +651,8 @@ void NetworkPage::RenderDetail() {
   auto door = kit::MakePaneTwoLineRowButton(T_("blocked_locations_2", "Blocked locations"),
                                             T_("select_country_to_block",
                                                "Select country to block"));
-  door.root->signal_clicked().connect([] {
-    // TODO(sheet): BlockedLocationsSheet — route through the window-level
-    // sheetOpen guard to the Settings-owned blocked-locations sheet
-    // (SettingsPage::ShowBlockedLocationsSheet) once it exists in this tree;
-    // no such sheet is present today.
+  door.root->signal_clicked().connect([this] {
+    if (on_open_blocked_locations) on_open_blocked_locations();
   });
   detailHost_->append(*door.root);
 }

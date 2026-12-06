@@ -1,8 +1,9 @@
 // The Network page's best available detail (NetworkQuickPick.hpp and
 // NetworkPage::RenderDetail): two notes say what Best available provider
 // means and how to leave it, then the first five countries ride the pane as
-// the list's own rows. The page needs GTK and the SDK, so the wiring cases
-// read its source with the comments blanked.
+// the list's own rows. The wiring cases also cover the shared Blocked locations
+// sheet. They read source with the comments blanked so GTK and the SDK are
+// only needed to build the app.
 // SPDX-License-Identifier: MPL-2.0
 #include <fstream>
 #include <initializer_list>
@@ -118,4 +119,33 @@ UR_TEST(NetworkQuickPick_TheListAndTheQuickPickShareOneRow) {
        "LocationRowColor(location), selected, !location.stable,",
        "row->signal_clicked().connect([this, copy] {", "host_.ConnectFromRow(copy);", "Render();",
        "return row;"}));
+}
+
+UR_TEST(NetworkQuickPick_BothBlockedLocationsRowsOpenTheSameGuardedSheet) {
+  const std::string page = ReadQuickPickSource("NetworkPage.cpp");
+  UR_EXPECT_TRUE(QuickPickInOrder(
+      QuickPickBody(page, "void NetworkPage::RenderDetail()"),
+      {"auto door = kit::MakePaneTwoLineRowButton(T_(\"blocked_locations_2\",",
+       "door.root->signal_clicked().connect([this] {",
+       "if (on_open_blocked_locations) on_open_blocked_locations();"}));
+
+  const std::string window = ReadQuickPickSource("MainWindow.cpp");
+  UR_EXPECT_TRUE(QuickPickInOrder(
+      QuickPickBody(window, "void MainWindow::BuildHome()"),
+      {"settingsPage_->sheet_open = [this] { return sheetOpen_; };",
+       "settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };",
+       "shell_->SetPage(\"settings\", *settingsPage_);",
+       "networkPage_->on_open_blocked_locations = [this] {",
+       "if (settingsPage_) settingsPage_->ShowBlockedLocationsSheet();"}));
+
+  const std::string settings = ReadQuickPickSource("SettingsPage.cpp");
+  UR_EXPECT_TRUE(settings.find(
+      "blockedRow.root->signal_clicked().connect([this] { ShowBlockedLocationsSheet(); });") !=
+      std::string::npos);
+  UR_EXPECT_TRUE(QuickPickInOrder(
+      QuickPickBody(settings, "void SettingsPage::ShowBlockedLocationsSheet()"),
+      {"sheet_open && sheet_open()", "blockedSheet_ && blockedSheet_->get_visible()",
+       "if (!blockedSheet_)", "std::make_unique<SettingsBlockedLocationsSheet>",
+       "blockedSheet_->property_visible().signal_changed().connect(",
+       "on_sheet_open_changed(blockedSheet_->get_visible());", "blockedSheet_->Open();"}));
 }
