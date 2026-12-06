@@ -987,7 +987,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # BrowserSignInGateTest reads the browser sign-ins' window call sites the
               # same way.
               # SsoBridgeTest reads the single sign-on stack's host, window, button,
-              # stylesheet, deep-link and create page call sites the same way, and
+              # stylesheet, deep-link and create page call sites, and where a refused
+              # sso sign-in's words reach each screen, the same way, and
               # AddSignInWiringTest the add sheet's.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.

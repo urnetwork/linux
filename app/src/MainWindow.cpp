@@ -2575,23 +2575,32 @@ void MainWindow::OnWalletAuth(const AuthResult& result) {
       loginError_.set_text("");
       NavigateCreate(CreateNetworkPage::Mode::Sso, "", /*fromHome=*/false, result.networkName);
     } else if (result.browserFailure != sso::BrowserFailure::None) {
-      // the sdk's attempt refused the Microsoft or X return, in this app's
-      // words; a cancel on the provider's page says nothing
-      if (const std::optional<sso::FailureText> text =
-              sso::BrowserFailureTextFor(result.browserProvider, result.browserFailure)) {
-        SetLoginError(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english));
-      } else {
+      // the sdk's attempt refused the Microsoft or X return: the server's own
+      // words when it sent some (sdk BrowserSignInRefusalText), else this
+      // app's; a cancel on the provider's page says nothing
+      const std::optional<sso::FailureText> text =
+          sso::BrowserFailureTextFor(result.browserProvider, result.browserFailure);
+      const std::string line = sso::RefusalLine(
+          result.refusalText,
+          text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
+               : std::string());
+      if (line.empty()) {
         loginError_.set_text("");
+      } else {
+        SetLoginError(line);
       }
     } else if (!result.ok && !result.authAllowed.empty()) {
       // the account exists under other sign-in methods
       SetLoginError(Format(T_("login_error_auth_allowed", "Please login with one of: {}."),
                            result.authAllowed));
-    } else if (!result.ok) {
+    } else if (!result.ok && result.sso) {
+      // a refused sso sign-in: the server's own words (sdk SignInRefusalText),
+      // and this screen's line only when it sent none
       SetLoginError(SignInFailureText(
-          result, result.sso
-                      ? T_("there_was_an_error_logging_in", "There was an error logging in")
-                      : T_("wallet_sign_in_failed", "Wallet sign-in failed")));
+          result.sessionLimit, result.clientLimitPrompt, result.refusalText,
+          T_("there_was_an_error_logging_in", "There was an error logging in")));
+    } else if (!result.ok) {
+      SetLoginError(SignInFailureText(result, T_("wallet_sign_in_failed", "Wallet sign-in failed")));
     } else {
       loginError_.set_text("");
       StartTunnelUi("wallet or sso sign-in");  // auth handler flips the view

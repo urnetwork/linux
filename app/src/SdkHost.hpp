@@ -103,6 +103,12 @@ struct AuthResult {
   // sdk's words, for the log.
   sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
   std::string browserProvider = {};
+  // A refused sso sign-in or sign-up: the server's own words (sdk
+  // SignInRefusalText of its message, BrowserSignInRefusalText of a refused
+  // Microsoft or X return), "" when it sent none a person can read (none, or
+  // a bare code). The screen shows them, and its own line only for "" (owner
+  // 2026-12-06, Question 90); `error` keeps the raw words, for the log.
+  std::string refusalText = {};
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -752,6 +758,9 @@ class SdkHost {
     // the sdk's attempt (Microsoft's or X's) refused the return: the sheet
     // words it itself, as the sign-in screen does (AuthResult::browserFailure)
     sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
+    // a refused sso add's server words, "" for none a person can read; the
+    // sheet shows them before its own line (AuthResult::refusalText)
+    std::string refusalText = {};
   };
   void AddSignInWithSso(const std::string& provider, std::function<void(AddSignInResult)> done);
   void AddSignInWithSolana(WalletConnect::Provider provider,
@@ -2023,6 +2032,10 @@ class SdkHost {
       const std::string& blockchain, const std::string& walletAddress,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void FailWalletOperation(const std::string& error);
+  // A Google or Apple return refused for the sso sign-in in flight: its screen
+  // gets the refusal as an sso one, with the server's words (`refusalText`,
+  // "" for none) and the raw `error` for the log. Takes mutex_.
+  void FailSsoSignIn(const std::string& error, const std::string& refusalText);
   // One Bittensor proof: a new SDK session for `walletId` and `purpose`, its
   // challenge (bound to `expectedAddress` when set), then -- on the main loop,
   // while `flow` is still the newest -- `prepare(message)` (false aborts; it

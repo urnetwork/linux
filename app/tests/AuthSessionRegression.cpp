@@ -93,6 +93,27 @@ inline bool isCantReachError(const std::string& error) {
   }
   return error.find("dial tcp") != std::string::npos || error.find("no such host") != std::string::npos;
 }
+// The words a screen shows for a refused sign-in (sdk sign_in_refusal_text.go
+// SignInRefusalText), faked by its rule for the cases below: the server's
+// sentence with a leading HTTP status dropped, "" for nothing or a bare code.
+inline std::string signInRefusalText(const std::string& message) {
+  const auto trim = [](std::string text) {
+    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front()))) text.erase(0, 1);
+    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) text.pop_back();
+    return text;
+  };
+  std::string text = trim(message);
+  if (4 <= text.size() && '1' <= text[0] && text[0] <= '5' &&
+      std::isdigit(static_cast<unsigned char>(text[1])) &&
+      std::isdigit(static_cast<unsigned char>(text[2])) && text[3] == ' ') {
+    text = trim(text.substr(4));
+  }
+  const bool code = std::all_of(text.begin(), text.end(), [](char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.' || c == ':' ||
+           c == '/' || c == '-';
+  });
+  return text.empty() || code ? std::string() : text;
+}
 }
 
 struct Api {
@@ -163,7 +184,7 @@ struct ConnectCommandQueue { enum class Kind { Connect, Disconnect, Device }; bo
 enum class DrawerEvent { DeviceLifecycle };
 struct AuthResult {
   bool ok = false, verification_required = false;
-  std::string error, authAllowed, networkName;
+  std::string error, authAllowed, networkName, refusalText;
   bool sso = false, sso_needs_network = false, wallet_needs_network = false;
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   bool sessionLimit = false;
@@ -515,6 +536,45 @@ int main() {
       Check(h.pendingSsoAuth_ && h.pendingSsoType_ == provider && h.pendingSsoJwt_ == "sso-token" &&
                 h.registrations.empty(),
             "SSO keeps the identity pending until the new network is created");
+    }
+    // A refused SSO sign-in hands its screen the server's words (sdk
+    // SignInRefusalText; owner 2026-12-06, Question 90), and none for a bare
+    // code, so the screen shows its own line; the raw message stays for the
+    // log, and nothing signs in or is kept.
+    {
+      const std::string noEmail =
+          "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+          "sign in another way.";
+      const std::pair<std::string, std::string> refusals[] = {
+          {noEmail, noEmail},
+          {"401 " + noEmail, noEmail},
+          {"invalid_request", ""},
+      };
+      for (const auto& refusal : refusals) {
+        Fresh();
+        SdkHost h;
+        h.hasClientJwt_ = false;
+        h.signedOut_ = true;
+        h.walletAuthEpoch_ = h.CaptureAuthEpoch();
+        h.walletFlows_.Begin();
+        std::optional<AuthResult> answer;
+        h.walletAuthDone_ = [&](AuthResult result) { answer = std::move(result); };
+
+        h.AuthLoginWithSso("x", "sso-token");
+        h.api_->login.back()(urnet::AuthLoginResult{urnet::Error{refusal.first, std::nullopt, std::nullopt},
+                                                    std::nullopt, std::nullopt, std::nullopt},
+                             std::nullopt);
+        Drain();
+
+        const std::string why = "refused SSO sign-in \"" + refusal.first + "\"";
+        Check(answer && !answer->ok && answer->sso && !answer->sessionLimit,
+              why + ": the screen gets the refusal as an SSO one");
+        Check(answer->error == refusal.first, why + ": the raw message stays for the log");
+        Check(answer->refusalText == refusal.second,
+              why + ": the server's words, or none for a code (the screen's own line)");
+        Check(h.registrations.empty() && !h.pendingSsoAuth_ && h.signedOut_,
+              why + ": nothing signs in and nothing is kept");
+      }
     }
     for(int stage=0;stage<2;++stage) {
       Fresh(); SdkHost h; bool failed=false;
