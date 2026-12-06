@@ -177,8 +177,13 @@ struct SdkHost {
   void LogoutNow();
 };
 struct MainWindow {
+  struct Settings {
+    std::vector<uint64_t> blockedLocationsAuthEpochs;
+    void SetBlockedLocationsAuthEpoch(uint64_t epoch) { blockedLocationsAuthEpochs.push_back(epoch); }
+  };
   SdkHost& host_;
   std::vector<bool> shown;
+  Settings* settingsPage_ = nullptr;
   void ApplyAuthState(bool in) { shown.push_back(in); }
   void InstallAuthHandler();
 };
@@ -286,12 +291,17 @@ int main() {
       Check(h.NetworkServerChangeAllowed(),"space switch can retry after tail settles");
     }
     {
-      Fresh(); SdkHost h; MainWindow ui{h,{}}; ui.InstallAuthHandler();
+      Fresh(); SdkHost h; MainWindow ui{h,{}};
+      MainWindow::Settings settings;
+      ui.settingsPage_ = &settings;
+      ui.InstallAuthHandler();
       h.RegisterNetworkClient("A",[](AuthResult){},h.CaptureAuthEpoch()); Drain();
       h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Main();
       Step(workerTasks); Step(mainTasks); // success event is now queued for GTK
       h.Logout(); Drain();
       Check(std::find(ui.shown.begin(),ui.shown.end(),true)==ui.shown.end(),"queued old auth event cannot switch GTK back to logged in");
+      Check(settings.blockedLocationsAuthEpochs == std::vector<uint64_t>{h.signInEpoch_.load()},
+            "only the verified replacement epoch reaches the blocked locations sheet");
     }
     for(int newer=0;newer<2;++newer) {
       Fresh(); SdkHost h; bool signedIn=false;

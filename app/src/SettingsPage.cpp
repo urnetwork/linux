@@ -369,6 +369,7 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     set_hide_on_close(true);
     add_css_class("ur-sheet");
     AddEscapeToClose(*this);
+    signal_hide().connect([epoch = epoch_] { ++*epoch; });
 
     auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
     scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -426,13 +427,24 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     set_child(*scroller);
   }
 
-  void Open() {
-    ++*epoch_;  // every in-flight list/mutation from a previous presentation dies
-    loadingCountries_ = false;
-    error_->set_visible(false);
+  ~SettingsBlockedLocationsSheet() override { ++*epoch_; }
+
+  void Open(uint64_t authEpoch) {
+    ++*epoch_;
+    authEpoch_ = authEpoch;
+    const auto state = host_.AuthEpochCurrent(authEpoch_) && host_.IsLoggedIn()
+                           ? SettingsFieldState::Loading : SettingsFieldState::NoSession;
+    ClearRows(state);
     present();
     LoadBlocked();
     LoadCountries();
+  }
+
+  void CloseForAuthChange() {
+    ++*epoch_;
+    set_visible(false);
+    ClearRows(SettingsFieldState::NoSession);
+    search_->set_text({});
   }
 
  private:
@@ -441,28 +453,43 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     std::string name;
   };
 
-  // The blocked list gates on IsLoggedIn — NOT on "the api exists" (that is
-  // true from SDK init, long before a login).
+  bool CanUseSession() const {
+    return get_visible() && host_.AuthEpochCurrent(authEpoch_) && host_.IsLoggedIn();
+  }
+
+  template <typename Apply>
+  auto ForCurrentPresentation(Apply apply) {
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch;
+    return [this, epoch, seen, apply = std::move(apply)](auto result, auto err) {
+      PostToMain([this, epoch, seen, apply, result = std::move(result), err = std::move(err)] {
+        // The epoch lives past the window. Check it before touching this.
+        if (*epoch != seen || !CanUseSession()) return;
+        apply(result, err);
+      });
+    };
+  }
+
+  void ClearRows(SettingsFieldState state) {
+    blocked_.clear();
+    countries_.clear();
+    blockedState_ = state;
+    countriesState_ = state;
+    loadingCountries_ = false;
+    error_->set_visible(false);
+    RenderBlocked();
+    RenderCountries();
+  }
+
   void LoadBlocked() {
-    if (!host_.IsLoggedIn()) {
-      blockedState_ = SettingsFieldState::NoSession;
-      blocked_.clear();
-      RenderBlocked();
-      RenderCountries();
-      return;
-    }
+    if (!CanUseSession()) return;
     blockedState_ = SettingsFieldState::Loading;
     RenderBlocked();
 
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
     host_.api().getNetworkBlockedLocations(
-        [this, epoch, seen](std::optional<urnet::GetNetworkBlockedLocationsResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            // the result struct carries no error field: failure IS transport
+        ForCurrentPresentation([this](
+            const std::optional<urnet::GetNetworkBlockedLocationsResult>& result,
+            const std::optional<std::string>& err) {
             if (!result || err) {
               g_warning("settings: getNetworkBlockedLocations failed: %s",
                         err ? err->c_str() : "(no result)");
@@ -483,32 +510,18 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
             }
             RenderBlocked();
             RenderCountries();  // an already-blocked country leaves the picker
-          });
-        });
+        }));
   }
 
   void LoadCountries() {
-    // getProviderLocations answers unauthenticated, but a signed-out dev
-    // switch must not talk to production — same gate as the blocked list.
-    if (!host_.IsLoggedIn()) {
-      countriesState_ = SettingsFieldState::NoSession;
-      countries_.clear();
-      RenderCountries();
-      return;
-    }
-    if (loadingCountries_) return;  // re-entry guard
+    if (!CanUseSession() || loadingCountries_) return;
     loadingCountries_ = true;
     countriesState_ = SettingsFieldState::Loading;
     RenderCountries();
 
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
     host_.api().getProviderLocations(
-        [this, epoch, seen](std::optional<urnet::FindLocationsResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
+        ForCurrentPresentation([this](const std::optional<urnet::FindLocationsResult>& result,
+                                      const std::optional<std::string>& err) {
             loadingCountries_ = false;
             if (!result || err) {
               g_warning("settings: getProviderLocations failed: %s",
@@ -538,8 +551,7 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
             countriesState_ = countries_.empty() ? SettingsFieldState::Empty
                                                  : SettingsFieldState::Loaded;
             RenderCountries();
-          });
-        });
+        }));
   }
 
   void RenderBlocked() {
@@ -559,6 +571,8 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
       return;
     }
     blockedEmpty_->set_visible(false);
+    const auto epoch = epoch_;
+    const uint64_t seen = *epoch;
     for (const auto& location : blocked_) {
       auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
       auto* name = Gtk::make_managed<Gtk::Label>(location.location_name);
@@ -578,7 +592,9 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
       // an entry the server gave no id for cannot be unblocked — say so by
       // disabling, never by a click that silently does nothing
       remove->set_sensitive(!id.empty());
-      remove->signal_clicked().connect([this, id] { Unblock(id); });
+      remove->signal_clicked().connect([this, epoch, seen, id] {
+        if (*epoch == seen) Unblock(id);
+      });
       row->append(*remove);
       blockedPanel_->append(*row);
     }
@@ -587,6 +603,8 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   void RenderCountries() {
     RemoveAllChildren(*countryPanel_);
     const std::string filter = Lower(TrimSpace(search_->get_text().raw()));
+    const auto epoch = epoch_;
+    const uint64_t seen = *epoch;
     int shown = 0;
     for (const auto& country : countries_) {
       if (!filter.empty() && Lower(country.name).find(filter) == std::string::npos) {
@@ -609,7 +627,9 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
       button->set_child(*label);
       kit::SetAccessibleLabel(*button, country.name);
       const std::string id = country.id;
-      button->signal_clicked().connect([this, id] { Block(id); });
+      button->signal_clicked().connect([this, epoch, seen, id] {
+        if (*epoch == seen) Block(id);
+      });
       countryPanel_->append(*button);
       ++shown;
     }
@@ -635,19 +655,15 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   }
 
   void Block(const std::string& locationId) {
-    if (!host_.IsLoggedIn() || locationId.empty()) return;
+    if (!CanUseSession() || locationId.empty()) return;
     error_->set_visible(false);
     urnet::NetworkBlockLocationArgs args{};
     args.location_id = locationId;
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
     host_.api().networkBlockLocation(
         std::optional<urnet::NetworkBlockLocationArgs>(args),
-        [this, epoch, seen](std::optional<urnet::NetworkBlockLocationResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
+        ForCurrentPresentation([this](
+            const std::optional<urnet::NetworkBlockLocationResult>& result,
+            const std::optional<std::string>& err) {
             if (!result || err || result->error) {
               g_warning("settings: networkBlockLocation failed: %s",
                         err ? err->c_str()
@@ -660,24 +676,19 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
             // Re-FETCH either way: the server owns the row's name and type; a
             // locally built row would be a guess.
             LoadBlocked();
-          });
-        });
+        }));
   }
 
   void Unblock(const std::string& locationId) {
-    if (!host_.IsLoggedIn() || locationId.empty()) return;
+    if (!CanUseSession() || locationId.empty()) return;
     error_->set_visible(false);
     urnet::NetworkUnblockLocationArgs args{};
     args.location_id = locationId;
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
     host_.api().networkUnblockLocation(
         std::optional<urnet::NetworkUnblockLocationArgs>(args),
-        [this, epoch, seen](std::optional<urnet::NetworkUnblockLocationResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
+        ForCurrentPresentation([this](
+            const std::optional<urnet::NetworkUnblockLocationResult>& result,
+            const std::optional<std::string>& err) {
             if (!result || err || result->error) {
               g_warning("settings: networkUnblockLocation failed: %s",
                         err ? err->c_str()
@@ -688,12 +699,12 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
                            "later."));
             }
             LoadBlocked();
-          });
-        });
+        }));
   }
 
   SdkHost& host_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  uint64_t authEpoch_ = 0;
 
   Gtk::Box* blockedPanel_ = nullptr;
   Gtk::Label* blockedEmpty_ = nullptr;
@@ -783,8 +794,7 @@ SettingsPage::SettingsPage(SdkHost& host)
 }
 
 SettingsPage::~SettingsPage() {
-  // orphan every in-flight completion: each checks the epoch before touching
-  // the page or its sheets
+  // Retire the page's pending replies before destroying its widgets.
   ++*epoch_;
   holdEnd_.disconnect();
   blockedSheetVisibility_.disconnect();
@@ -1950,7 +1960,8 @@ void SettingsPage::ShowDeviceNameSheet() {
 
 void SettingsPage::ShowBlockedLocationsSheet() {
   Gtk::Window* root = RootWindow();
-  if (root == nullptr || (sheet_open && sheet_open()) ||
+  if (root == nullptr || !host_.AuthEpochCurrent(blockedLocationsAuthEpoch_) ||
+      (sheet_open && sheet_open()) ||
       (blockedSheet_ && blockedSheet_->get_visible())) {
     return;
   }
@@ -1960,7 +1971,13 @@ void SettingsPage::ShowBlockedLocationsSheet() {
       if (on_sheet_open_changed) on_sheet_open_changed(blockedSheet_->get_visible());
     });
   }
-  blockedSheet_->Open();
+  blockedSheet_->Open(blockedLocationsAuthEpoch_);
+}
+
+void SettingsPage::SetBlockedLocationsAuthEpoch(uint64_t epoch) {
+  if (blockedLocationsAuthEpoch_ == epoch) return;
+  blockedLocationsAuthEpoch_ = epoch;
+  if (blockedSheet_) blockedSheet_->CloseForAuthChange();
 }
 
 void SettingsPage::ShowAppSplitRulesSheet() {
