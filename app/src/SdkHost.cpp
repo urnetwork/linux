@@ -629,6 +629,9 @@ SdkHost::~SdkHost() {
   // The stored sign-in's reads hold `this` and tell the window's handlers;
   // the ones queued still run, and the reader takes no lock but its leaf.
   storedSignInReader_.Stop();
+  // So are the low-data warning's decisions: the ones asked still run, and
+  // their answers land nowhere once the main loop is gone.
+  lowDataDecider_.Stop();
   // The provider statistics' poll holds `this` and takes mutex_, which no
   // command holds once the queue stopped; a tick after this posts nothing.
   providerStatsPoller_.Stop();
@@ -2033,36 +2036,44 @@ std::string SdkHost::StoredByJwt() {
   return ReadStoredSignInNow().byJwt;
 }
 
+void SdkHost::DecideLowDataWarning(urnet::SubscriptionBalanceResult result,
+                                   LowDataWarningDecided done) {
+  const bool posted = lowDataDecider_.Post([this, result = std::move(result), done] {
+    // the space's LocalState, by the stored sign-in's handle of its own, so
+    // the decisions wait on neither mutex_ nor a command
+    std::shared_ptr<urnet::LocalState> localState;
+    {
+      std::scoped_lock lock(storedSignInMutex_);
+      localState = storedSignInLocalState_;
+    }
+    std::optional<urnet::LowDataWarning> warning;
+    bool ended = false;
+    if (localState) {
+      // in this order for the same balance: a warning it just returned is
+      // not over
+      warning = LowDataWarningForBalance(*localState, result);
+      ended = LowDataWarningEndedForBalance(*localState, result);
+    }
+    if (done) PostToMain([done, warning, ended] { done(warning, ended); });
+  });
+  // refused only once ~SdkHost stopped the worker
+  if (!posted) g_message("sdkhost: a low data warning decision dropped: the app is quitting");
+}
+
 std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
-    const urnet::SubscriptionBalanceResult& result) {
-  std::unique_lock<std::mutex> lock(mutex_, std::defer_lock);
-  if (OnMainLoop()) {
-    // never wait on a command's rpc here, and never answer a kept value: the
-    // next balance decides
-    if (CommandsBusy() || !lock.try_lock()) return std::nullopt;
-  } else {
-    lock.lock();
-  }
-  if (!localState_) return std::nullopt;
+    const urnet::LocalState& localState, const urnet::SubscriptionBalanceResult& result) {
   try {
-    return urnet::lowDataWarningForBalance(*localState_, result);
+    return urnet::lowDataWarningForBalance(localState, result);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] low data warning failed: %s\n", e.what());
     return std::nullopt;
   }
 }
 
-bool SdkHost::LowDataWarningEndedForBalance(const urnet::SubscriptionBalanceResult& result) {
-  std::unique_lock<std::mutex> lock(mutex_, std::defer_lock);
-  if (OnMainLoop()) {
-    // never wait on a command's rpc here: the next balance decides
-    if (CommandsBusy() || !lock.try_lock()) return false;
-  } else {
-    lock.lock();
-  }
-  if (!localState_) return false;
+bool SdkHost::LowDataWarningEndedForBalance(const urnet::LocalState& localState,
+                                            const urnet::SubscriptionBalanceResult& result) {
   try {
-    return urnet::lowDataWarningEndedForBalance(*localState_, result);
+    return urnet::lowDataWarningEndedForBalance(localState, result);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] low data warning end failed: %s\n", e.what());
     return false;

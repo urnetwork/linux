@@ -818,20 +818,21 @@ class SdkHost {
   // The stored jwt itself, which the sdk's Pro decision reads its claim from
   // (urnet::SubscriptionProTracker); "" when none was read. Never logged.
   std::string StoredByJwt();
-  // The low-data warning to show for a balance just loaded, from the sdk's
-  // decision (urnet::lowDataWarningForBalance over this sign-in's LocalState,
-  // where it remembers each threshold once per balance period); nullopt for
-  // none, and while signed out. Not a read: the sdk records what it answers, so
-  // on the main loop, while a command holds mutex_ across its rpc, this balance
-  // warns nothing and the next one decides, rather than a kept answer repeating.
-  std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
-      const urnet::SubscriptionBalanceResult& result);
-  // Whether the warning that showed last is over for a balance just loaded: new
-  // data arrived since (urnet::lowDataWarningEndedForBalance, the one rule every
-  // app uses). Asked after LowDataWarningForBalance with the same balance; false
-  // while signed out, and on the main loop while a command holds mutex_ across
-  // its rpc: the next balance decides.
-  bool LowDataWarningEndedForBalance(const urnet::SubscriptionBalanceResult& result);
+  // The low-data warning's two decisions for a balance just loaded, made in
+  // this order for the same balance: the warning to show (nullopt for none,
+  // and while signed out; urnet::lowDataWarningForBalance over this sign-in's
+  // LocalState, where it remembers each threshold once per balance period),
+  // and whether the warning that showed last is over (false while signed out;
+  // urnet::lowDataWarningEndedForBalance, the one rule every app uses).
+  // Returns at once: the sdk decides and stores them under the LocalState's
+  // auth lock, which every write of the stored sign-in holds through its sync
+  // to disk, so they are made on a worker of their own (lowDataDecider_), one
+  // balance at a time in the order asked, and the sdk's once per threshold
+  // holds as it did on the main loop. `done` runs on the main loop; the caller
+  // drops an answer a sign-out or a new session overtook. Main loop.
+  using LowDataWarningDecided =
+      std::function<void(std::optional<urnet::LowDataWarning> warning, bool ended)>;
+  void DecideLowDataWarning(urnet::SubscriptionBalanceResult result, LowDataWarningDecided done);
   // Refresh the jwt when the sdk's Pro decision asks for it (mac parity:
   // Device::refreshToken). It renews the device's client token, not the
   // stored jwt. No-op without a device.
@@ -2288,7 +2289,8 @@ class SdkHost {
   // Leaf lock: held only to copy or swap the values below, never across a
   // call out.
   std::mutex storedSignInMutex_;
-  // a handle of its own on localState_'s LocalState, for the reads off mutex_
+  // a handle of its own on localState_'s LocalState, for the reads and the
+  // low-data warning's decisions off mutex_
   std::shared_ptr<urnet::LocalState> storedSignInLocalState_;  // guarded
   StoredSignIn storedSignIn_;               // guarded: the read published
   uint64_t storedSignInEpoch_ = 0;          // guarded: the sign-in it was read for
@@ -2299,6 +2301,17 @@ class SdkHost {
   // The reads the main loop and the listeners ask for. Stopped in ~SdkHost:
   // its jobs hold `this`.
   OrderedWorker storedSignInReader_;
+
+  // ---- the low-data warning (DecideLowDataWarning) ----
+  // The two decisions over `localState`, on lowDataDecider_ only: each waits
+  // on the sdk's auth lock. One that throws decides none (logged).
+  static std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
+      const urnet::LocalState& localState, const urnet::SubscriptionBalanceResult& result);
+  static bool LowDataWarningEndedForBalance(const urnet::LocalState& localState,
+                                            const urnet::SubscriptionBalanceResult& result);
+  // DecideLowDataWarning's worker: every balance asked is decided, one at a
+  // time, in the order asked. Stopped in ~SdkHost: its jobs hold `this`.
+  OrderedWorker lowDataDecider_;
 
   // A command for the queue: `work` on the worker, then the reading it takes
   // there (see SetCommandsSettledHandler), then `apply` on the main loop.

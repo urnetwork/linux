@@ -230,10 +230,12 @@ class SubscriptionBalanceStore {
   }
   // Fired on the GTK main loop, after the changed handler of the same balance,
   // when the sdk says to warn about it: little data is left (once per threshold
-  // per balance period, SdkHost::LowDataWarningForBalance).
+  // per balance period). The sdk decides off the main loop
+  // (SdkHost::DecideLowDataWarning), so it lands a moment after that balance's
+  // changed handler, and never after a sign-out or a new session.
   void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
   // Fired the same way with each balance that has new data since the last
-  // warning showed: the warning is over (SdkHost::LowDataWarningEndedForBalance).
+  // warning showed: the warning is over (SdkHost::DecideLowDataWarning).
   void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
     onLowDataWarningEnded_ = std::move(h);
   }

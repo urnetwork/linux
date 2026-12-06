@@ -2,10 +2,12 @@
 // 2026-12-04). The rule is the sdk's (lowDataWarningEndedForBalance, tested
 // there); this reads the call sites with the comments blanked
 // (WiringSource.hpp), so prose cannot satisfy a contract:
-//   - SdkHost asks the sdk under its lock, and never waits on a command's rpc
-//     on the main loop;
-//   - the balance store asks it after the warning, with the same balance, and
-//     calls the ended handler only when that balance warned nothing;
+//   - SdkHost asks the sdk off the main loop, on a worker of its own, the
+//     warning then its end for the same balance, and answers on the main loop
+//     (the decisions wait on the sdk's auth lock: LowDataWarningRegression.py);
+//   - the balance store asks both with the balance it loaded, drops an answer
+//     a sign-out or a new session overtook, and calls the ended handler only
+//     when that balance warned nothing;
 //   - the window withdraws the notification it sent and closes the alert.
 // Before, both stayed until the user closed them, and could still say "only 2%
 // left" after a refill or a purchase.
@@ -35,22 +37,41 @@ bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
 
 UR_TEST(LowDataWarningWiring_TheHostAsksTheSdksRule) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
-  const std::string ended =
-      wiring::FunctionBody(host, "bool SdkHost::LowDataWarningEndedForBalance(");
-  UR_EXPECT_TRUE(InOrder(ended, {"if (OnMainLoop()) {",
-                                 "if (CommandsBusy() || !lock.try_lock()) return false;",
-                                 "if (!localState_) return false;",
-                                 "return urnet::lowDataWarningEndedForBalance(*localState_, result);"}));
+  const std::string decide =
+      wiring::FunctionBody(host, "void SdkHost::DecideLowDataWarning(");
+  UR_EXPECT_TRUE(InOrder(decide, {"lowDataDecider_.Post(", "std::scoped_lock lock(storedSignInMutex_);",
+                                  "localState = storedSignInLocalState_;",
+                                  "warning = LowDataWarningForBalance(*localState, result);",
+                                  "ended = LowDataWarningEndedForBalance(*localState, result);",
+                                  "PostToMain([done, warning, ended] { done(warning, ended); });"}));
+  UR_EXPECT_FALSE(wiring::Contains(decide, "mutex_)"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance("),
+      "return urnet::lowDataWarningForBalance(localState, result);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "bool SdkHost::LowDataWarningEndedForBalance("),
+      "return urnet::lowDataWarningEndedForBalance(localState, result);"));
+  // the decider holds `this`: stopped before any member dies
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "SdkHost::~SdkHost() {"),
+                                  "lowDataDecider_.Stop();"));
 }
 
 UR_TEST(LowDataWarningWiring_TheStoreAsksAfterTheWarning) {
   const std::string store = wiring::ReadCode("SubscriptionBalance.cpp");
-  UR_EXPECT_TRUE(InOrder(store, {"lowDataWarning = host_.LowDataWarningForBalance(*result);",
-                                 "lowDataWarningEnded = host_.LowDataWarningEndedForBalance(*result);",
-                                 "Emit();", "if (lowDataWarning) {",
+  UR_EXPECT_TRUE(InOrder(store, {"host_.DecideLowDataWarning(",
+                                 "*result, [this, epoch, issued](std::optional<urnet::LowDataWarning> lowDataWarning,",
+                                 "if (*epoch != issued) return;", "if (lowDataWarning) {",
                                  "if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);",
                                  "} else if (lowDataWarningEnded && onLowDataWarningEnded_) {",
-                                 "onLowDataWarningEnded_();"}));
+                                 "onLowDataWarningEnded_();", "Emit();"}));
+  // the decisions are SdkHost's alone, made on its worker
+  UR_EXPECT_FALSE(wiring::Contains(store, "LowDataWarningForBalance("));
+  UR_EXPECT_FALSE(wiring::Contains(store, "LowDataWarningEndedForBalance("));
+  const std::string header = wiring::ReadCode("SdkHost.hpp");
+  const size_t privateAt = header.find(" private:", header.find("class SdkHost {"));
+  const size_t declared = header.find("LowDataWarningForBalance(");
+  UR_EXPECT_TRUE(privateAt != std::string::npos && declared != std::string::npos &&
+                 privateAt < declared);
 }
 
 UR_TEST(LowDataWarningWiring_TheWindowTakesTheWarningAway) {
