@@ -207,7 +207,8 @@ void CreateNetworkPage::BuildUi() {
   card->append(*errorLabel_);
 }
 
-void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
+void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
+                                  const std::string& networkName) {
   ++*epoch_;
   mode_ = mode;
   creating_ = false;
@@ -231,6 +232,10 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
   password_->set_visible(wantsUserAuth);
   passwordCaption_->set_visible(wantsUserAuth);
   UpdateFormValid();
+
+  // the suggested name, set last so its change runs the availability check
+  // against the reset form (OnNetworkNameChanged)
+  if (!networkName.empty()) networkName_->set_text(networkName);
 }
 
 void CreateNetworkPage::FocusFirstField() {

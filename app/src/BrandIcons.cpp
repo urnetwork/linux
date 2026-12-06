@@ -14,6 +14,7 @@
 #include "CryptoPay.hpp"  // the coins' marks: IsMarkKey, SvgPathData, kMarkViewBox
 #include "GlyphPath.hpp"
 #include "RuntimePaths.hpp"
+#include "SsoStack.hpp"  // the Microsoft and X marks
 
 #ifndef UR_PKGDATADIR
 #define UR_PKGDATADIR "/usr/share/urnetwork"
@@ -106,6 +107,10 @@ Spec SpecFor(BrandIcon::Kind kind) {
     case BrandIcon::Kind::Key: return {kKeyPath, 24, 24};
     case BrandIcon::Kind::Apple: return {kApplePath, 24, 24};
     case BrandIcon::Kind::Google: return {kGooglePaths[0], 18, 18};
+    // four squares, no path (BrandIcon::snapshot_vfunc)
+    case BrandIcon::Kind::Microsoft:
+      return {nullptr, sso::kMicrosoftMarkBox, sso::kMicrosoftMarkBox};
+    case BrandIcon::Kind::X: return {sso::kXMarkPath, sso::kXMarkBox, sso::kXMarkBox};
     default: return {kAuthCodePath, 32, 32};
   }
 }
@@ -150,7 +155,27 @@ void BrandIcon::snapshot_vfunc(const Glib::RefPtr<Gtk::Snapshot>& snapshot) {
     return;
   }
 
-  static GskPath* paths[kKindCount] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+  if (kind_ == Kind::Microsoft) {
+    // four squares, each its own brand colour
+    gtk_snapshot_save(snap);
+    const graphene_point_t origin{static_cast<float>((w - spec.viewW * scale) / 2.0),
+                                  static_cast<float>((h - spec.viewH * scale) / 2.0)};
+    gtk_snapshot_translate(snap, &origin);
+    gtk_snapshot_scale(snap, static_cast<float>(scale), static_cast<float>(scale));
+    for (const sso::MarkSquare& square : sso::kMicrosoftMarkSquares) {
+      const GdkRGBA color{static_cast<float>((square.rgb >> 16) & 0xFF) / 255.f,
+                          static_cast<float>((square.rgb >> 8) & 0xFF) / 255.f,
+                          static_cast<float>(square.rgb & 0xFF) / 255.f, 1.f};
+      const float side = static_cast<float>(square.side);
+      const graphene_rect_t rect{{static_cast<float>(square.x), static_cast<float>(square.y)},
+                                 {side, side}};
+      gtk_snapshot_append_color(snap, &color, &rect);
+    }
+    gtk_snapshot_restore(snap);
+    return;
+  }
+
+  static GskPath* paths[kKindCount] = {};
   GskPath*& path = paths[static_cast<int>(kind_)];
   if (!path) path = gsk_path_parse(spec.path);
   if (!path) return;

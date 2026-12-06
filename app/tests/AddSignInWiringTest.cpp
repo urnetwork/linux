@@ -1,13 +1,16 @@
 // The add sheet and the host it drives need GTK and the SDK, so this reads
-// their sources: the sheet offers every method (AddSignInFlow.hpp), each one
-// runs the host's add flow, and the host's add flows end in add-auth, never in
-// authLogin or a new jwt.
+// their sources: the sheet offers every method (AddSignInFlow.hpp), its single
+// sign-on options with the sign-in screen's button as the api lists them, each
+// one runs the host's add flow, and the host's add flows end in add-auth, never
+// in authLogin or a new jwt.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
 #include <fstream>
 #include <sstream>
 #include <string>
+
+#include "WiringSource.hpp"
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -91,6 +94,44 @@ UR_TEST(AddSignInWiring_SsoReturnsAreRoutedByOwner) {
                      .find("ssoOwner_ = addsignin::Owner::AddSignIn") != std::string::npos);
   UR_EXPECT_TRUE(FunctionBody(host, "void SdkHost::SignInWithSso(")
                      .find("ssoOwner_ = addsignin::Owner::SignIn") != std::string::npos);
+}
+
+// The sheet's single sign-on options (Google, Apple, Microsoft, X) start with
+// the sign-in screen's own button (MakeSsoButton), and show as the api lists
+// them: the default until it answers, then each open's read through the
+// page's gate, an answer after a newer open dropped.
+UR_TEST(AddSignInWiring_TheSsoOptionsFollowTheStack) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  const size_t start = account.find("class AccountAddAuthSheet : public Gtk::Window");
+  const size_t end = account.find("class AccountAuthCodeSheet", start);
+  UR_EXPECT_TRUE(start != std::string::npos && end != std::string::npos);
+  if (start == std::string::npos || end == std::string::npos) return;
+  const std::string sheet = account.substr(start, end - start);
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "Gtk::Button* start = MakeSsoButton(provider);"));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "\"ur-btn-primary\""));
+  for (const char* page : {"addsignin::Method::Google, sso::Provider::Google,",
+                           "addsignin::Method::Apple, sso::Provider::Apple,",
+                           "addsignin::Method::Microsoft, sso::Provider::Microsoft,",
+                           "addsignin::Method::X, sso::Provider::X,"}) {
+    UR_EXPECT_TRUE_MSG(page, wiring::Contains(sheet, page));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "ApplySignInStack(SdkHost::DefaultSignInStack());"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(wiring::FunctionBody(sheet, "void Open() {"), "LoadSignInStack();"));
+  const std::string load = wiring::FunctionBody(sheet, "void LoadSignInStack() {");
+  UR_EXPECT_TRUE(wiring::Before(load, "if (!CanAct()) return;", "host_.LoadSignInStack("));
+  UR_EXPECT_TRUE(wiring::Before(load, "if (*epoch != seen) return;", "ApplySignInStack(stack);"));
+  const std::string apply = wiring::FunctionBody(
+      sheet, "void ApplySignInStack(const std::vector<std::string>& stack) {");
+  UR_EXPECT_TRUE(wiring::Contains(apply, "sso::StackShows(stack, *provider)"));
+  UR_EXPECT_TRUE(wiring::Contains(apply, "entry.second->set_visible(shown);"));
+  // an X add answers in X's words (sso::BrowserFailureTextFor by the method's provider)
+  const std::string answer =
+      wiring::FunctionBody(sheet, "std::function<void(SdkHost::AddSignInResult)> Answer(");
+  UR_EXPECT_TRUE(wiring::Before(
+      answer, "sso::BrowserFailureTextFor(",
+      "std::string(addsignin::SsoProvider(method)), result.browserFailure)"));
 }
 
 }  // namespace

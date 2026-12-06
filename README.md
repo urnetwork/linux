@@ -82,7 +82,8 @@ The Windows app uses the same SDK surface. Build: meson + ninja.
 
 ## Features
 
-- Sign in with Google or Apple (in the system browser, returning through
+- Sign in with Google, Apple, Microsoft or X (each shown while the api offers
+  it; in the system browser, returning through
   `urnetwork://`), email or phone and password, a seed phrase, an auth code, a Bittensor or Solana wallet, or an instant (guest)
   account. Also sign-up, verification, password reset, and upgrading a guest
   account.

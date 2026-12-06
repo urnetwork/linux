@@ -71,11 +71,15 @@ struct AuthResult {
   // kept the signed wallet_auth (see CreateNetworkWithPendingWallet) and the
   // UI routes into the create-network page instead of dead-ending.
   bool wallet_needs_network = false;
-  // Google/Apple/Microsoft (the provider's web flow) authenticated but the
+  // Google/Apple/Microsoft/X (the provider's web flow) authenticated but the
   // identity has no network yet: the host kept the identity token (see
   // CreateNetworkWithPendingSso) and the UI routes into the create-network
   // page the same way.
   bool sso_needs_network = false;
+  // With sso_needs_network: the new account's network name as the server
+  // suggests it (sdk AuthLoginResult.NetworkName, an X sign-in's handle), ""
+  // for none. The create page's name field starts with it and stays editable.
+  std::string networkName = {};
   // The account exists under other sign-in methods (comma-joined), so this
   // attempt cannot sign it in; the UI names them (login_error_auth_allowed).
   std::string authAllowed = {};
@@ -92,11 +96,28 @@ struct AuthResult {
   // screens say where to sign sessions out (session_limit::SignInRefusalBody)
   // instead of the server's words. Nothing is kept to try again.
   bool sessionLimit = false;
-  // The sdk's Microsoft attempt refused the return (SdkHost::
-  // FinishMicrosoftSignIn): the sign-in screen words it itself
-  // (sso::MicrosoftFailureTextFor), and a cancel says nothing. `error` keeps
-  // the sdk's words, for the log.
-  sso::MicrosoftFailure microsoftFailure = sso::MicrosoftFailure::None;
+  // The sdk's attempt of browserProvider (Microsoft or X) refused the return
+  // (SdkHost::FinishApiSignIn): the sign-in screen words it itself
+  // (sso::BrowserFailureTextFor), and a cancel says nothing. `error` keeps the
+  // sdk's words, for the log.
+  sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
+  std::string browserProvider = {};
+};
+
+// One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
+// (urnet::MicrosoftSignInAttempt, oauth_microsoft.go) or X's
+// (urnet::XSignInAttempt, oauth_x.go). The two bound types make the same
+// calls; this holds either as one. Its values never change once made.
+struct ApiSignInAttempt {
+  std::string provider;  // sso::kProviderMicrosoft or sso::kProviderX
+  std::string state;
+  std::string nonce;
+  // the api's start url with the attempt's state and nonce, "" without an api
+  // url
+  std::function<std::string(const std::string& apiUrl)> startUrl;
+  // the identity token of a usable return, "" for none; a refusal throws with
+  // the sdk's words, which start with a BrowserSignInErrorCode*
+  std::function<std::string(const std::string& returnUrl)> finish;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -650,11 +671,25 @@ class SdkHost {
   // token minted for that nonce reaches
   // authLogin{auth_jwt_type, auth_jwt}. A new identity (no network) reports
   // sso_needs_network and the create page finishes with
-  // CreateNetworkWithPendingSso. Microsoft (sso::kProviderMicrosoft) signs in
-  // the same way through the sdk's MicrosoftSignInAttempt, which mints the
-  // state and nonce, builds the api's start url and judges the return
-  // (FinishMicrosoftSignIn); a return it refused reports microsoftFailure.
+  // CreateNetworkWithPendingSso. Microsoft (sso::kProviderMicrosoft) and X
+  // (sso::kProviderX) sign in the same way through the sdk's attempt
+  // (ApiSignInAttempt), which mints the state and nonce, builds the api's start
+  // url and judges the return (FinishApiSignIn); a return it refused reports
+  // browserFailure. A new X account reports the server's network name with
+  // sso_needs_network (AuthResult::networkName).
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
+
+  // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
+  // What the sign-in screen and the add sheet show before the api answers, and
+  // when it cannot be read: the sdk's DefaultSignInMethods this build runs
+  // (urnet::signInStack with no api list over sso::BuildSignInMethods).
+  static std::vector<std::string> DefaultSignInStack();
+  // The providers the api completes (GET /auth/sign-in-methods, sdk
+  // Api::getSignInMethods) as the stack this build shows: urnet::signInStack
+  // over the api's list and sso::BuildSignInMethods, the ids in its order, to
+  // `done` on an SDK thread. A failed read never calls `done`: the screen
+  // keeps what it shows.
+  void LoadSignInStack(std::function<void(std::vector<std::string> stack)> done);
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge
@@ -697,9 +732,9 @@ class SdkHost {
   struct AddSignInResult {
     bool ok = false;
     std::string error;
-    // the sdk's Microsoft attempt refused the return: the sheet words it
-    // itself, as the sign-in screen does (AuthResult::microsoftFailure)
-    sso::MicrosoftFailure microsoftFailure = sso::MicrosoftFailure::None;
+    // the sdk's attempt (Microsoft's or X's) refused the return: the sheet
+    // words it itself, as the sign-in screen does (AuthResult::browserFailure)
+    sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
   };
   void AddSignInWithSso(const std::string& provider, std::function<void(AddSignInResult)> done);
   void AddSignInWithSolana(WalletConnect::Provider provider,
@@ -2607,17 +2642,18 @@ class SdkHost {
   // (addsignin::RouteSso).
   addsignin::Owner ssoOwner_ = addsignin::Owner::None;
   std::function<void(AddSignInResult)> ssoAddDone_;
-  // The Microsoft attempt in flight (guarded by mutex_), none for Google and
-  // Apple: the sdk's MicrosoftSignInAttempt (oauth_microsoft.go), whose state
-  // and nonce are ssoState_ and ssoNonce_ and which judges its return, and the
-  // wallet flow it started; a return after a newer flow started is dropped.
-  // ssoOwner_ and walletAuthDone_ / ssoAddDone_ carry its owner and completion
-  // as for Google and Apple. Shared, so a return is judged outside the lock.
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt_;
-  uint64_t microsoftFlow_ = 0;
-  // urnetwork://oauth/microsoft: the attempt in flight judges it, and a
-  // verified identity token goes to its owner as a Google one does (on_sso).
-  void FinishMicrosoftSignIn(const std::string& returnUrl);
+  // The Microsoft or X attempt in flight (guarded by mutex_), none for Google
+  // and Apple: the sdk's attempt (ApiSignInAttempt), whose state and nonce are
+  // ssoState_ and ssoNonce_ and which judges its return, and the wallet flow it
+  // started; a return after a newer flow started is dropped. ssoOwner_ and
+  // walletAuthDone_ / ssoAddDone_ carry its owner and completion as for Google
+  // and Apple. Shared, so a return is judged outside the lock.
+  std::shared_ptr<ApiSignInAttempt> apiAttempt_;
+  uint64_t apiAttemptFlow_ = 0;
+  // urnetwork://oauth/<microsoft|x>: the attempt in flight judges a return of
+  // its own provider, and a verified identity token goes to its owner as a
+  // Google one does (on_sso).
+  void FinishApiSignIn(const std::string& provider, const std::string& returnUrl);
   // A wallet being added (guarded by mutex_): its signature goes to add-auth
   // (bridge::SignatureRoute::AnswerAdd), never to authLogin.
   std::function<void(AddSignInResult)> walletAddDone_;

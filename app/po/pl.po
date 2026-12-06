@@ -5825,6 +5825,11 @@ msgctxt "error_signing_in_with_microsoft"
 msgid "Error signing in with Microsoft"
 msgstr "Błąd logowania przez Microsoft"
 
+#. Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).
+msgctxt "error_signing_in_with_x"
+msgid "Error signing in with X"
+msgstr "Błąd logowania przez X"
+
 #. Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.
 msgctxt "error_updating_device_name"
 msgid "There was an error updating the device name."
@@ -10300,6 +10305,11 @@ msgctxt "sessions_kind_wallet"
 msgid "Wallet"
 msgstr "Portfel"
 
+#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X.
+msgctxt "sessions_kind_x"
+msgid "X"
+msgstr "X"
+
 #. Sessions screen (Account > Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.
 msgctxt "sessions_last_use_unavailable"
 msgid "Last use unavailable"
@@ -10590,6 +10600,16 @@ msgstr "Zaloguj się przez Microsoft, aby dodać tę metodę logowania."
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Zaloguj się frazą seed"
+
+#. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
+msgctxt "sign_in_with_x"
+msgid "Sign in with X"
+msgstr "Zaloguj się przez X"
+
+#. Add sign-in method sheet: how to add X as a sign-in method.
+msgctxt "sign_in_with_x_to_add_it"
+msgid "Sign in with X to add it as a sign-in method."
+msgstr "Zaloguj się przez X, aby dodać tę metodę logowania."
 
 #. A description of the Apple Sign-In process.
 msgctxt "sign_in_with_your_apple_id_to"
@@ -13452,6 +13472,21 @@ msgstr "z URnetwork"
 msgctxt "write_it_down_and_store_it_somewhere"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Zapisz ją i przechowuj w bezpiecznym miejscu. Jeśli ją zgubisz, stracisz dostęp do swojego konta."
+
+#. A label for X sign-in: the sign-in method in the account's list, and the Sessions screen's sign-in method of a session created with Sign in with X.
+msgctxt "x"
+msgid "X"
+msgstr "X"
+
+#. Snackbar message displayed when an X sign-in method is successfully added.
+msgctxt "x_sign_in_method_added"
+msgid "X sign-in method added"
+msgstr "Dodano metodę logowania X"
+
+#. Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).
+msgctxt "x_sign_in_unavailable"
+msgid "Sign in with X isn't available yet. Try another way to sign in."
+msgstr "Logowanie przez X nie jest jeszcze dostępne. Spróbuj zalogować się w inny sposób."
 
 #. Billing period name on the yearly subscription product card in the upgrade flow.
 msgctxt "yearly"

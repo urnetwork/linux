@@ -28,6 +28,7 @@ src/LocationOverrideGuide.cpp
 src/LocationsSheet.cpp
 src/LoginCarousel.cpp
 src/MainWindow.cpp
+src/SsoButtons.cpp
 src/NetworkPage.cpp
 src/NetworkServerSheet.cpp
 src/PostQuantumIdentity.cpp

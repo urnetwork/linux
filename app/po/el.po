@@ -5818,6 +5818,11 @@ msgctxt "error_signing_in_with_microsoft"
 msgid "Error signing in with Microsoft"
 msgstr "Σφάλμα σύνδεσης με Microsoft"
 
+#. Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).
+msgctxt "error_signing_in_with_x"
+msgid "Error signing in with X"
+msgstr "Σφάλμα σύνδεσης με X"
+
 #. Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.
 msgctxt "error_updating_device_name"
 msgid "There was an error updating the device name."
@@ -10270,6 +10275,11 @@ msgctxt "sessions_kind_wallet"
 msgid "Wallet"
 msgstr "Πορτοφόλι"
 
+#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X.
+msgctxt "sessions_kind_x"
+msgid "X"
+msgstr "X"
+
 #. Sessions screen (Account > Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.
 msgctxt "sessions_last_use_unavailable"
 msgid "Last use unavailable"
@@ -10559,6 +10569,16 @@ msgstr "Συνδεθείτε με Microsoft για να το προσθέσετ�
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Σύνδεση με φράση ανάκτησης"
+
+#. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
+msgctxt "sign_in_with_x"
+msgid "Sign in with X"
+msgstr "Σύνδεση με X"
+
+#. Add sign-in method sheet: how to add X as a sign-in method.
+msgctxt "sign_in_with_x_to_add_it"
+msgid "Sign in with X to add it as a sign-in method."
+msgstr "Συνδεθείτε με X για να το προσθέσετε ως μέθοδο σύνδεσης."
 
 #. A description of the Apple Sign-In process.
 msgctxt "sign_in_with_your_apple_id_to"
@@ -13411,6 +13431,21 @@ msgstr "με το URnetwork"
 msgctxt "write_it_down_and_store_it_somewhere"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Γράψτε την και φυλάξτε την σε ασφαλές μέρος. Αν τη χάσετε, θα χάσετε την πρόσβαση στον λογαριασμό σας."
+
+#. A label for X sign-in: the sign-in method in the account's list, and the Sessions screen's sign-in method of a session created with Sign in with X.
+msgctxt "x"
+msgid "X"
+msgstr "X"
+
+#. Snackbar message displayed when an X sign-in method is successfully added.
+msgctxt "x_sign_in_method_added"
+msgid "X sign-in method added"
+msgstr "Η μέθοδος σύνδεσης X προστέθηκε"
+
+#. Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).
+msgctxt "x_sign_in_unavailable"
+msgid "Sign in with X isn't available yet. Try another way to sign in."
+msgstr "Η σύνδεση με X δεν είναι ακόμα διαθέσιμη. Δοκιμάστε άλλον τρόπο σύνδεσης."
 
 #. Billing period name on the yearly subscription product card in the upgrade flow.
 msgctxt "yearly"

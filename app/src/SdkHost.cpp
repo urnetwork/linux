@@ -43,6 +43,7 @@
 // in a container that has no libsecret at all) never sees this header.
 #include "SecretServiceRpcSessionStore.hpp"
 #include "SsoBridge.hpp"
+#include "SsoStack.hpp"
 #include "Ui.hpp"  // PostToMain — the only UI dependency here, and only to marshal
 #include "WalletBridgeRoute.hpp"
 
@@ -66,24 +67,59 @@ constexpr int64_t kMemoryLimit = 64ll * 1024 * 1024;
 // "solana" -> ed25519, urnet::TAO ("TAO") -> sr25519 (bittensor).
 constexpr const char* kSolanaBlockchain = "solana";
 
-// Sign in with Microsoft: the app's provider id is its identity token's
-// auth_jwt_type, and the attempt's platform claim is the one the Google and
-// Apple states carry (the api returns to urnetwork://).
+// Sign in with Microsoft and with X: the app's provider id is its identity
+// token's auth_jwt_type, and the attempt's platform claim is the one the Google
+// and Apple states carry (the api returns to urnetwork://).
 static_assert(std::string_view(sso::kProviderMicrosoft) == urnet::AuthJwtTypeMicrosoft,
               "the Microsoft provider id is the sdk's auth_jwt_type");
+static_assert(std::string_view(sso::kProviderX) == urnet::AuthJwtTypeX,
+              "the X provider id is the sdk's auth_jwt_type");
 static_assert(std::string_view(sso::kPlatform) == urnet::OAuthPlatformLinux,
-              "the Microsoft attempt's platform claim");
+              "the api attempts' platform claim");
+// The single sign-on stack's ids are the api's (sdk SignInMethod*).
+static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
+                  std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
+                  std::string_view(sso::kProviderMicrosoft) == urnet::SignInMethodMicrosoft &&
+                  std::string_view(sso::kProviderX) == urnet::SignInMethodX,
+              "the stack's provider ids are the sdk's sign-in methods");
 
-// A Microsoft attempt for this platform (sdk NewMicrosoftSignInAttempt), or
-// nullptr with the sdk's words in `error`.
-std::shared_ptr<urnet::MicrosoftSignInAttempt> NewMicrosoftSignInAttempt(std::string& error) {
+// The sdk's attempt (MicrosoftSignInAttempt or XSignInAttempt) as one
+// ApiSignInAttempt for `provider`.
+template <typename Attempt>
+std::shared_ptr<ApiSignInAttempt> WrapApiSignInAttempt(const std::string& provider,
+                                                       std::shared_ptr<Attempt> attempt) {
+  auto out = std::make_shared<ApiSignInAttempt>();
+  out->provider = provider;
+  out->state = attempt->getState();
+  out->nonce = attempt->getNonce();
+  out->startUrl = [attempt](const std::string& apiUrl) { return attempt->startUrl(apiUrl); };
+  out->finish = [attempt](const std::string& returnUrl) {
+    const auto result = attempt->finish(returnUrl);
+    return result ? result->IdToken : std::string();
+  };
+  return out;
+}
+
+// A Microsoft or X attempt for this platform (sdk NewMicrosoftSignInAttempt,
+// NewXSignInAttempt), or nullptr with the sdk's words in `error`.
+std::shared_ptr<ApiSignInAttempt> NewApiSignInAttempt(const std::string& provider,
+                                                      std::string& error) {
   try {
-    return std::make_shared<urnet::MicrosoftSignInAttempt>(
-        urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformLinux));
+    if (provider == sso::kProviderMicrosoft) {
+      auto attempt = std::make_shared<urnet::MicrosoftSignInAttempt>(
+          urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformLinux));
+      return WrapApiSignInAttempt(provider, std::move(attempt));
+    }
+    if (provider == sso::kProviderX) {
+      auto attempt = std::make_shared<urnet::XSignInAttempt>(
+          urnet::newXSignInAttempt(urnet::OAuthPlatformLinux));
+      return WrapApiSignInAttempt(provider, std::move(attempt));
+    }
+    error = "not a provider that signs in through the api";
   } catch (const std::exception& e) {
     error = e.what();
-    return nullptr;
   }
+  return nullptr;
 }
 
 // One rpc, guarded: a throwing getter costs its OWN field (which then reads as
@@ -2008,9 +2044,11 @@ void SdkHost::SetupWalletCallbacks() {
     }
     if (done) done({false, false, err});
   };
-  // The Microsoft return (the api's oauth callback): the sdk's attempt in
-  // flight judges it whole (FinishMicrosoftSignIn).
-  wallet_.on_microsoft = [this](std::string returnUrl) { FinishMicrosoftSignIn(returnUrl); };
+  // The Microsoft and X returns (the api's oauth callback): the sdk's attempt
+  // in flight judges a return of its own provider whole (FinishApiSignIn).
+  wallet_.on_api_return = [this](std::string provider, std::string returnUrl) {
+    FinishApiSignIn(provider, returnUrl);
+  };
 }
 
 bool SdkHost::WalletFlowIsCurrent(uint64_t flow) {
@@ -2153,31 +2191,31 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
   if (char* n = g_uuid_string_random()) { nonce = n; g_free(n); }
   // Google and Apple run their own web flow: the state carries the platform
   // claim the api's callback reads to redirect back to this app
-  // (urnetwork://oauth/<provider>). Microsoft's attempt is the sdk's: it mints
-  // the state and nonce, builds the api's start url and judges the return
-  // (FinishMicrosoftSignIn). No other provider signs in this way.
+  // (urnetwork://oauth/<provider>). Microsoft's and X's attempts are the sdk's:
+  // each mints the state and nonce, builds the api's start url and judges the
+  // return (FinishApiSignIn). No other provider signs in this way.
   const bool apple = provider == sso::kProviderApple;
   const bool google = provider == sso::kProviderGoogle;
-  const bool microsoft = provider == sso::kProviderMicrosoft;
-  if (!apple && !google && !microsoft) {
+  const bool throughApi = sso::SignsInThroughApi(provider);
+  if (!apple && !google && !throughApi) {
     AuthResult r;
     r.error = "unknown sign-in provider";
     if (done) done(r);
     return;
   }
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt;
-  if (microsoft) {
+  std::shared_ptr<ApiSignInAttempt> apiAttempt;
+  if (throughApi) {
     std::string error;
-    microsoftAttempt = NewMicrosoftSignInAttempt(error);
-    if (!microsoftAttempt) {
+    apiAttempt = NewApiSignInAttempt(provider, error);
+    if (!apiAttempt) {
       AuthResult r;
       r.error = error;
       r.sso = true;
       if (done) done(r);
       return;
     }
-    state = microsoftAttempt->getState();
-    nonce = microsoftAttempt->getNonce();
+    state = apiAttempt->state;
+    nonce = apiAttempt->nonce;
   } else {
     state = sso::OAuthState(state);
   }
@@ -2193,8 +2231,8 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
     ssoState_ = state;
     ssoNonce_ = nonce;
     ssoOwner_ = addsignin::Owner::SignIn;
-    microsoftAttempt_ = microsoftAttempt;  // none for Google and Apple
-    microsoftFlow_ = flow;
+    apiAttempt_ = apiAttempt;  // none for Google and Apple
+    apiAttemptFlow_ = flow;
     walletAuthEpoch_ = CaptureAuthEpoch();
     walletAuthDone_ = std::move(done);
     if (networkSpace_) apiUrl = networkSpace_->getApiUrl();
@@ -2205,8 +2243,50 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
   } else if (google) {
     wallet_.SignInWithGoogle(apiUrl, state, nonce);
   } else {
-    wallet_.SignInWithMicrosoft(microsoftAttempt->startUrl(apiUrl), state, nonce);
+    wallet_.SignInThroughApi(provider, apiAttempt->startUrl(apiUrl), state, nonce);
   }
+}
+
+// ---- the single sign-on stack (SsoStack.hpp) --------------------------------
+
+std::vector<std::string> SdkHost::DefaultSignInStack() {
+  try {
+    // no api list: the sdk's DefaultSignInMethods, as this build runs them
+    if (const std::optional<urnet::StringList> stack =
+            urnet::signInStack(std::nullopt, sso::BuildSignInMethods())) {
+      return *stack;
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the default sign-in stack threw: %s", e.what());
+  }
+  // the sdk's DefaultSignInMethods, should the call answer nothing
+  return {sso::kProviderGoogle, sso::kProviderApple};
+}
+
+void SdkHost::LoadSignInStack(std::function<void(std::vector<std::string> stack)> done) {
+  if (!api_) return;
+  api_->getSignInMethods([done = std::move(done)](std::optional<urnet::SignInMethodsResult> result,
+                                                  std::optional<std::string> err) {
+    if (err || !result) {
+      // the screen keeps what it shows
+      std::fprintf(stderr, "[sso] the sign-in methods were not read: %s\n",
+                   err ? err->c_str() : "no result");
+      return;
+    }
+    std::vector<std::string> stack;
+    try {
+      // exactly the sdk's stack: the providers the api lists and this build
+      // runs, in the stack's order (an api that lists none shows none)
+      if (const std::optional<urnet::StringList> shown =
+              urnet::signInStack(result->methods, sso::BuildSignInMethods())) {
+        stack = *shown;
+      }
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sso] the sign-in stack was not read: %s\n", e.what());
+      return;
+    }
+    if (done) done(std::move(stack));
+  });
 }
 
 // ---- add a sign-in method (AddSignInFlow.hpp) -------------------------------
@@ -2229,7 +2309,7 @@ void SdkHost::CancelPendingAddSignIn(const std::string& reason) {
       ssoProvider_.clear();
       ssoState_.clear();
       ssoNonce_.clear();
-      microsoftAttempt_.reset();
+      apiAttempt_.reset();
     }
   }
   if (walletDone) walletDone({false, reason});
@@ -2248,7 +2328,7 @@ void SdkHost::CancelAddSignIn() {
       ssoProvider_.clear();
       ssoState_.clear();
       ssoNonce_.clear();
-      microsoftAttempt_.reset();
+      apiAttempt_.reset();
     }
     // a challenge still being fetched for the add opens no tab
     if (cancelSession) walletFlows_.Begin();
@@ -2266,26 +2346,27 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
   CancelPendingAddSignIn("superseded by another sign-in method");
   const bool apple = provider == sso::kProviderApple;
   const bool google = provider == sso::kProviderGoogle;
-  const bool microsoft = provider == sso::kProviderMicrosoft;
-  if (!apple && !google && !microsoft) {
+  const bool throughApi = sso::SignsInThroughApi(provider);
+  if (!apple && !google && !throughApi) {
     if (done) done({false, "unknown sign-in provider"});
     return;
   }
-  // a fresh state + nonce per attempt, as for a sign-in (Microsoft's the sdk's)
+  // a fresh state + nonce per attempt, as for a sign-in (Microsoft's and X's
+  // the sdk's)
   std::string state;
   std::string nonce;
   if (char* s = g_uuid_string_random()) { state = s; g_free(s); }
   if (char* n = g_uuid_string_random()) { nonce = n; g_free(n); }
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt;
-  if (microsoft) {
+  std::shared_ptr<ApiSignInAttempt> apiAttempt;
+  if (throughApi) {
     std::string error;
-    microsoftAttempt = NewMicrosoftSignInAttempt(error);
-    if (!microsoftAttempt) {
+    apiAttempt = NewApiSignInAttempt(provider, error);
+    if (!apiAttempt) {
       if (done) done({false, error});
       return;
     }
-    state = microsoftAttempt->getState();
-    nonce = microsoftAttempt->getNonce();
+    state = apiAttempt->state;
+    nonce = apiAttempt->nonce;
   } else {
     state = sso::OAuthState(state);
   }
@@ -2296,8 +2377,8 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
     ssoProvider_ = provider;
     ssoState_ = state;
     ssoNonce_ = nonce;
-    microsoftAttempt_ = microsoftAttempt;  // none for Google and Apple
-    microsoftFlow_ = flow;
+    apiAttempt_ = apiAttempt;  // none for Google and Apple
+    apiAttemptFlow_ = flow;
     // the verified return goes to add-auth and never signs in (on_sso)
     ssoOwner_ = addsignin::Owner::AddSignIn;
     ssoAddDone_ = std::move(done);
@@ -2308,81 +2389,84 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
   } else if (google) {
     wallet_.SignInWithGoogle(apiUrl, state, nonce);
   } else {
-    wallet_.SignInWithMicrosoft(microsoftAttempt->startUrl(apiUrl), state, nonce);
+    wallet_.SignInThroughApi(provider, apiAttempt->startUrl(apiUrl), state, nonce);
   }
 }
 
-// The Microsoft return (urnetwork://oauth/microsoft?...): the sdk's attempt in
-// flight judges it (urnet::MicrosoftSignInAttempt::finish: the echoed state,
-// the token's nonce, the attempt's age). Another attempt's return
-// (not_this_attempt) leaves it waiting. Any other answer ends it: a verified
-// identity token goes to the attempt's owner as a Google or Apple one does
-// (on_sso), a sign-in to authLogin and an add to add-auth, and a refusal goes
-// to the owner as a sso::MicrosoftFailure its screen words. A return that
-// lands after a newer wallet or sso flow started is dropped: that flow owns
-// the slots now.
-void SdkHost::FinishMicrosoftSignIn(const std::string& returnUrl) {
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> attempt;
+// The Microsoft or X return (urnetwork://oauth/<microsoft|x>?...): the sdk's
+// attempt in flight judges a return of its own provider (finish: the echoed
+// state, the token's nonce, the attempt's age). Another attempt's return
+// (not_this_attempt), or another provider's, leaves it waiting. Any other
+// answer ends it: a verified identity token goes to the attempt's owner as a
+// Google or Apple one does (on_sso), a sign-in to authLogin and an add to
+// add-auth, and a refusal goes to the owner as a sso::BrowserFailure its screen
+// words. A return that lands after a newer wallet or sso flow started is
+// dropped: that flow owns the slots now.
+void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& returnUrl) {
+  std::shared_ptr<ApiSignInAttempt> attempt;
   {
     std::scoped_lock lock(mutex_);
-    attempt = microsoftAttempt_;
+    attempt = apiAttempt_;
   }
-  if (!attempt) {
-    std::fprintf(stderr, "[sso] a Microsoft return with no attempt in flight, ignoring it\n");
+  if (!attempt || attempt->provider != provider) {
+    std::fprintf(stderr, "[sso] a %s return with no attempt of its own in flight, ignoring it\n",
+                 provider.c_str());
     return;
   }
   std::string idToken;
   std::string refusal;
   try {
-    const std::optional<urnet::MicrosoftSignInResult> result = attempt->finish(returnUrl);
-    if (result) idToken = result->IdToken;
-    if (idToken.empty()) refusal = "the Microsoft return carried no identity token";
+    idToken = attempt->finish(returnUrl);
+    if (idToken.empty()) refusal = "the return carried no identity token";
   } catch (const std::exception& e) {
     refusal = e.what();
   }
-  sso::MicrosoftFailure failure = sso::MicrosoftFailure::None;
+  sso::BrowserFailure failure = sso::BrowserFailure::None;
   if (!refusal.empty()) {
-    failure = sso::MicrosoftFailureFor(urnet::microsoftSignInErrorCodeOf(refusal));
-    std::fprintf(stderr, "[sso] the Microsoft return was refused: %s\n", refusal.c_str());
+    failure = sso::BrowserFailureFor(urnet::browserSignInErrorCodeOf(refusal));
+    std::fprintf(stderr, "[sso] the %s return was refused: %s\n", provider.c_str(),
+                 refusal.c_str());
     // a stray or replayed return: the attempt waits on for its own
-    if (failure == sso::MicrosoftFailure::KeepWaiting) return;
+    if (failure == sso::BrowserFailure::KeepWaiting) return;
   }
   addsignin::Owner owner = addsignin::Owner::None;
   std::function<void(AddSignInResult)> addDone;
   std::function<void(AuthResult)> signInDone;
   {
     std::scoped_lock lock(mutex_);
-    if (microsoftAttempt_ != attempt || !walletFlows_.IsCurrent(microsoftFlow_)) {
-      std::fprintf(stderr, "[sso] a Microsoft return for a superseded attempt, ignoring it\n");
+    if (apiAttempt_ != attempt || !walletFlows_.IsCurrent(apiAttemptFlow_)) {
+      std::fprintf(stderr, "[sso] a %s return for a superseded attempt, ignoring it\n",
+                   provider.c_str());
       return;
     }
     owner = ssoOwner_;
     if (owner == addsignin::Owner::AddSignIn) {
       addDone = std::move(ssoAddDone_);
       ssoAddDone_ = nullptr;
-    } else if (owner == addsignin::Owner::SignIn && failure != sso::MicrosoftFailure::None) {
+    } else if (owner == addsignin::Owner::SignIn && failure != sso::BrowserFailure::None) {
       // a verified token's sign-in takes its completion itself (AuthLoginWithSso)
       signInDone = std::move(walletAuthDone_);
       walletAuthDone_ = nullptr;
     }
-    microsoftAttempt_.reset();
+    apiAttempt_.reset();
     ssoOwner_ = addsignin::Owner::None;
     ssoProvider_.clear();
     ssoState_.clear();
     ssoNonce_.clear();
   }
-  if (failure != sso::MicrosoftFailure::None) {
+  if (failure != sso::BrowserFailure::None) {
     if (addDone) {
       AddSignInResult r;
       r.error = refusal;
-      r.microsoftFailure = failure;
+      r.browserFailure = failure;
       addDone(r);
     }
     if (signInDone) {
       AuthResult r;
       r.error = refusal;
       r.sso = true;
-      r.microsoftFailure = failure;
+      r.browserFailure = failure;
+      r.browserProvider = provider;
       signInDone(r);
     }
     return;
@@ -2390,14 +2474,15 @@ void SdkHost::FinishMicrosoftSignIn(const std::string& returnUrl) {
   switch (addsignin::RouteSso(owner)) {
     case addsignin::SsoRoute::AddSignIn:
       // the identity token is added to this network; it never signs in
-      AddAuthMethod(addsignin::ProviderArgs(addsignin::Method::Microsoft, idToken),
+      AddAuthMethod(addsignin::ProviderArgs(addsignin::MethodForSsoProvider(provider), idToken),
                     std::move(addDone));
       return;
     case addsignin::SsoRoute::SignIn:
-      AuthLoginWithSso(urnet::AuthJwtTypeMicrosoft, idToken);
+      // the provider id is the token's auth_jwt_type (the static_asserts above)
+      AuthLoginWithSso(provider, idToken);
       return;
     case addsignin::SsoRoute::Drop:
-      std::fprintf(stderr, "[sso] a Microsoft return with no owner, ignoring it\n");
+      std::fprintf(stderr, "[sso] a %s return with no owner, ignoring it\n", provider.c_str());
       return;
   }
 }
@@ -2553,7 +2638,9 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       return;
     }
     // Authenticated identity with no network yet: keep the token and route
-    // into the create-network page (the web's ssoCreateNetworkView).
+    // into the create-network page (the web's ssoCreateNetworkView), its name
+    // field starting with the name the server suggests (an X sign-in's handle,
+    // AuthLoginResult.network_name; none for the other providers).
     {
       std::scoped_lock lock(mutex_);
       if (!AuthEpochCurrent(authEpoch) || !walletFlows_.IsCurrent(flow)) return;
@@ -2566,6 +2653,7 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       AuthResult r;
       r.sso = true;
       r.sso_needs_network = true;
+      r.networkName = result->network_name.value_or(std::string());
       done(r);
     }
   });

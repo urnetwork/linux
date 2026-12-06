@@ -4,16 +4,17 @@
 // (tests/AddSignInFlowTest.cpp).
 //
 // Every app offers the same set (ur.io AddSignInSheet, apple AddAuthSheet), in
-// the same order: Apple, Google, Microsoft, Wallet (a Solana or a Bittensor
-// wallet), and an email or phone with a password. The linux sheet offered only
-// the email.
+// the same order: the single sign-on stack's providers in its order, Google,
+// Apple, Microsoft, X (SsoStack.hpp, each only while the api lists it), then
+// Wallet (a Solana or a Bittensor wallet), and an email or phone with a
+// password. The linux sheet offered only the email.
 //
 // How each one completes, reusing the login flows (SdkHost):
-//   - Apple, Google: the provider's own web flow in the browser (SsoBridge.hpp)
-//     returning on urnetwork://oauth/<provider>; Microsoft: the sdk's
-//     MicrosoftSignInAttempt through the api's start url, returning on
-//     urnetwork://oauth/microsoft. The identity token goes to
-//     POST /auth/add-auth { auth_jwt, auth_jwt_type }.
+//   - Google, Apple: the provider's own web flow in the browser (SsoBridge.hpp)
+//     returning on urnetwork://oauth/<provider>; Microsoft and X: the sdk's
+//     attempt (MicrosoftSignInAttempt, XSignInAttempt) through the api's start
+//     url, returning on urnetwork://oauth/<microsoft|x>. The identity token goes
+//     to POST /auth/add-auth { auth_jwt, auth_jwt_type }.
 //   - Solana: the ur.io wallet bridge (connect, then sign a fresh
 //     /auth/wallet-challenge); Bittensor: the SDK BittensorWalletSession with
 //     purpose "add" (a login session refuses its return). Either goes to
@@ -35,12 +36,14 @@
 
 namespace urnw::addsignin {
 
-enum class Method { Apple, Google, Microsoft, Wallet, Email };
+enum class Method { Google, Apple, Microsoft, X, Wallet, Email };
 enum class WalletChain { Solana, Bittensor };
 
-// The sheet's methods, in picker order (ur.io ADD_SIGN_IN_METHODS).
+// The sheet's methods, in picker order: the single sign-on stack's order
+// (sso::kStackOrder), then the wallet and the email.
 inline std::vector<Method> Methods() {
-  return {Method::Apple, Method::Google, Method::Microsoft, Method::Wallet, Method::Email};
+  return {Method::Google, Method::Apple, Method::Microsoft, Method::X, Method::Wallet,
+          Method::Email};
 }
 
 // The wallet option's chains (ur.io ADD_SIGN_IN_WALLET_CHAINS).
@@ -59,9 +62,10 @@ struct Text {
 
 constexpr Text MethodLabel(Method method) noexcept {
   switch (method) {
-    case Method::Apple: return {"apple", "Apple"};
     case Method::Google: return {"google", "Google"};
+    case Method::Apple: return {"apple", "Apple"};
     case Method::Microsoft: return {"microsoft", "Microsoft"};
+    case Method::X: return {"x", "X"};
     case Method::Wallet: return {"wallet", "Wallet"};
     case Method::Email: return {"site_app_email", "Email"};
   }
@@ -84,10 +88,11 @@ constexpr Text ChainHint(WalletChain chain) noexcept {
 // The line shown once a method is added (ur.io addedMessageKey).
 constexpr Text AddedMessage(Method method) noexcept {
   switch (method) {
-    case Method::Apple: return {"apple_sign_in_method_added", "Apple sign-in method added"};
     case Method::Google: return {"google_sign_in_method_added", "Google sign-in method added"};
+    case Method::Apple: return {"apple_sign_in_method_added", "Apple sign-in method added"};
     case Method::Microsoft:
       return {"microsoft_sign_in_method_added", "Microsoft sign-in method added"};
+    case Method::X: return {"x_sign_in_method_added", "X sign-in method added"};
     case Method::Wallet: return {"wallet_sign_in_method_added", "Wallet sign-in method added"};
     case Method::Email:
       return {"sign_in_method_added_successfully", "Sign-in method added successfully"};
@@ -101,10 +106,24 @@ constexpr bool NeedsVerification(Method method) noexcept { return method == Meth
 // The sso provider id a provider method signs in with ("" for the others),
 // also its identity token's auth_jwt_type.
 constexpr std::string_view SsoProvider(Method method) noexcept {
-  if (method == Method::Apple) return "apple";
   if (method == Method::Google) return "google";
+  if (method == Method::Apple) return "apple";
   if (method == Method::Microsoft) return "microsoft";
+  if (method == Method::X) return "x";
   return "";
+}
+
+// Whether a method signs in with an sso provider (one of the stack's).
+constexpr bool IsSso(Method method) noexcept { return !SsoProvider(method).empty(); }
+
+// The provider method an sso provider id names (SsoProvider's inverse); Email,
+// which has no provider, for any other id.
+constexpr Method MethodForSsoProvider(std::string_view provider) noexcept {
+  if (provider == "google") return Method::Google;
+  if (provider == "apple") return Method::Apple;
+  if (provider == "microsoft") return Method::Microsoft;
+  if (provider == "x") return Method::X;
+  return Method::Email;
 }
 
 // The wallet_auth blockchain of a chain (the SDK's urnet::TAO for Bittensor).

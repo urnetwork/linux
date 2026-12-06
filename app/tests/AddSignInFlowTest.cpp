@@ -1,8 +1,8 @@
 // The Account > Login methods "Add sign-in method" sheet: the options every
-// app offers (Apple, Google, Microsoft, a Solana or Bittensor wallet, an email
-// or phone), the add-auth request each one sends, and that a browser or wallet
-// return started by an add is answered to the add and never signs in. The
-// linux sheet offered only the email.
+// app offers (the single sign-on stack's Google, Apple, Microsoft and X, a
+// Solana or Bittensor wallet, an email or phone), the add-auth request each
+// one sends, and that a browser or wallet return started by an add is answered
+// to the add and never signs in. The linux sheet offered only the email.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -11,6 +11,7 @@
 
 #include "AddSignInFlow.hpp"
 #include "BittensorWalletFlow.hpp"
+#include "SsoStack.hpp"
 #include "WalletBridgeRoute.hpp"
 
 namespace as = urnw::addsignin;
@@ -19,12 +20,25 @@ using urnw::bridge::RoutePublicKey;
 using urnw::bridge::RouteSignature;
 using urnw::bridge::SignatureRoute;
 
-// ur.io ADD_SIGN_IN_METHODS and the apple sheet's order, Microsoft beside Google
-UR_TEST(AddSignIn_OffersAppleGoogleMicrosoftWalletAndEmail) {
-  const std::vector<as::Method> want = {as::Method::Apple, as::Method::Google,
-                                        as::Method::Microsoft, as::Method::Wallet,
-                                        as::Method::Email};
+// The single sign-on stack's order first (Google, Apple, Microsoft, X), then
+// the wallet and the email
+UR_TEST(AddSignIn_OffersTheSsoStackThenWalletAndEmail) {
+  const std::vector<as::Method> want = {as::Method::Google,    as::Method::Apple,
+                                        as::Method::Microsoft, as::Method::X,
+                                        as::Method::Wallet,    as::Method::Email};
   UR_EXPECT_TRUE(as::Methods() == want);
+  // the provider options are the stack's, in its order
+  std::vector<std::string> sso;
+  for (const as::Method method : as::Methods()) {
+    if (as::IsSso(method)) sso.push_back(std::string(as::SsoProvider(method)));
+  }
+  std::vector<std::string> stack;
+  for (const urnw::sso::Provider provider : urnw::sso::kStackOrder) {
+    stack.push_back(urnw::sso::ProviderId(provider));
+  }
+  UR_EXPECT_TRUE(sso == stack);
+  UR_EXPECT_FALSE(as::IsSso(as::Method::Wallet));
+  UR_EXPECT_FALSE(as::IsSso(as::Method::Email));
   const std::vector<as::WalletChain> chains = {as::WalletChain::Solana,
                                                as::WalletChain::Bittensor};
   UR_EXPECT_TRUE(as::WalletChains() == chains);
@@ -38,6 +52,12 @@ UR_TEST(AddSignIn_LabelsUseTheSharedKeys) {
   UR_EXPECT_TRUE(std::string("microsoft") == std::string(as::MethodLabel(as::Method::Microsoft).key));
   UR_EXPECT_TRUE(std::string("microsoft_sign_in_method_added") ==
                  std::string(as::AddedMessage(as::Method::Microsoft).key));
+  UR_EXPECT_TRUE(std::string("x") == std::string(as::MethodLabel(as::Method::X).key));
+  UR_EXPECT_TRUE(std::string("X") == std::string(as::MethodLabel(as::Method::X).english));
+  UR_EXPECT_TRUE(std::string("x_sign_in_method_added") ==
+                 std::string(as::AddedMessage(as::Method::X).key));
+  UR_EXPECT_TRUE(std::string("X sign-in method added") ==
+                 std::string(as::AddedMessage(as::Method::X).english));
   UR_EXPECT_TRUE(std::string("wallet") == std::string(as::MethodLabel(as::Method::Wallet).key));
   UR_EXPECT_TRUE(std::string("site_app_email") == std::string(as::MethodLabel(as::Method::Email).key));
   UR_EXPECT_TRUE(std::string("solana_wallet") == std::string(as::ChainLabel(as::WalletChain::Solana).key));
@@ -63,6 +83,11 @@ UR_TEST(AddSignIn_EveryMethodSuppliesAnAuthMethod) {
   UR_EXPECT_TRUE(as::SuppliesMethod(microsoft));
   UR_EXPECT_TRUE(std::string("microsoft") == microsoft.authJwtType);
   UR_EXPECT_TRUE(std::string("microsoft-identity-token") == microsoft.authJwt);
+  // the sdk's AuthJwtTypeX: the api's own identity token for the X account
+  const as::Args x = as::ProviderArgs(as::Method::X, "x-identity-token");
+  UR_EXPECT_TRUE(as::SuppliesMethod(x));
+  UR_EXPECT_TRUE(std::string("x") == x.authJwtType);
+  UR_EXPECT_TRUE(std::string("x-identity-token") == x.authJwt);
 
   const as::Args solana =
       as::WalletArgs(as::WalletChain::Solana, "solana-public-key", "c2lnbmF0dXJl", "message");
@@ -72,9 +97,26 @@ UR_TEST(AddSignIn_EveryMethodSuppliesAnAuthMethod) {
       as::WalletArgs(as::WalletChain::Bittensor, "5ss58-address", "0xabcd", "message");
   UR_EXPECT_TRUE(as::SuppliesMethod(tao));
   UR_EXPECT_TRUE(std::string("TAO") == tao.blockchain);
-  for (as::Method m :
-       {as::Method::Apple, as::Method::Google, as::Method::Microsoft, as::Method::Wallet}) {
+  for (as::Method m : {as::Method::Google, as::Method::Apple, as::Method::Microsoft,
+                       as::Method::X, as::Method::Wallet}) {
     UR_EXPECT_FALSE(as::NeedsVerification(m));
+  }
+}
+
+// The host's add of a Microsoft or X return names its method by the provider
+// id (SdkHost::FinishApiSignIn): every provider method round-trips, and an id
+// that names none is no provider method.
+UR_TEST(AddSignIn_EachSsoProviderNamesItsMethod) {
+  for (as::Method m : {as::Method::Google, as::Method::Apple, as::Method::Microsoft,
+                       as::Method::X}) {
+    UR_EXPECT_TRUE(as::MethodForSsoProvider(as::SsoProvider(m)) == m);
+    UR_EXPECT_TRUE(as::ProviderArgs(as::MethodForSsoProvider(as::SsoProvider(m)), "token")
+                       .authJwtType == std::string(as::SsoProvider(m)));
+  }
+  UR_EXPECT_TRUE(as::MethodForSsoProvider("x") == as::Method::X);
+  UR_EXPECT_TRUE(as::MethodForSsoProvider("microsoft") == as::Method::Microsoft);
+  for (const char* none : {"", "wallet", "email", "X", "twitter"}) {
+    UR_EXPECT_TRUE_MSG(none, !as::IsSso(as::MethodForSsoProvider(none)));
   }
 }
 
