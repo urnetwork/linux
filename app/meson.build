@@ -1091,6 +1091,21 @@ test('auth-session-retired-epoch-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'epoch'])
 test('auth-session-async-logout-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'async-logout'])
+test('auth-session-unread-sign-in-control', auth_session_python,
+     args : [auth_session_regression, '--negative-control', 'unread-sign-in'])
+
+# Execute the main loop's reads of the stored sign-in (ParseByJwt, StoredByJwt)
+# and its publication off the main loop with a write holding the sdk's auth
+# lock; the controls read on the main loop as before, publish a read that is
+# not the newest, or one made while a sign-out holds the value, and are caught.
+stored_sign_in_regression = meson.current_source_dir() / 'tests/StoredSignInRegression.py'
+test('stored-sign-in', auth_session_python, args : [stored_sign_in_regression])
+test('stored-sign-in-inline-read-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'inline-read'])
+test('stored-sign-in-no-revision-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'no-revision'])
+test('stored-sign-in-no-hold-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'no-hold'])
 
 # Execute the provider-locations sheet's real SdkHost calls with a command
 # holding mutex_ and the daemon holding a removal's answer; the controls take

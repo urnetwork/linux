@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--negative-control', choices=('epoch', 'async-logout'))
+parser.add_argument('--negative-control', choices=('epoch', 'async-logout', 'unread-sign-in'))
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 source = (root / 'src/SdkHost.cpp').read_text()
@@ -36,6 +36,23 @@ methods.insert(0, source[start:end])
 space_start = source.index('bool SdkHost::ApplyNetworkServer(')
 space_body = source[space_start:source.index('\n}\n', space_start)]
 assert space_body.index('if (!NetworkServerChangeAllowed()) return false;') < space_body.index('std::scoped_lock lock(mutex_);')
+# The stored sign-in the main loop reads (SdkHost.hpp StoredSignIn): its
+# members, and the reads and publication the methods above call.
+header = (root / 'src/SdkHost.hpp').read_text()
+stored = header.index('  struct StoredSignIn {')
+stored_end = header.index('OrderedWorker storedSignInReader_;', stored) + len('OrderedWorker storedSignInReader_;')
+stored_members = header[stored:stored_end]
+for signature in ('SdkHost::StoredSignIn SdkHost::ReadStoredSignIn(',
+                  'SdkHost::StoredSignInAsk SdkHost::AskStoredSignInLocked(',
+                  'void SdkHost::PublishStoredSignIn(',
+                  'SdkHost::StoredSignIn SdkHost::ReadStoredSignInNow(',
+                  'void SdkHost::ReadStoredSignInOffMain(',
+                  'SdkHost::StoredSignIn SdkHost::PublishedStoredSignIn(',
+                  'void SdkHost::HoldStoredSignIn(',
+                  'void SdkHost::EndStoredSignInHold(',
+                  'std::string SdkHost::StoredByJwt('):
+    start = source.index(signature)
+    methods.append(source[start:source.index('\n}\n', start) + 3])
 window = (root / 'src/MainWindow.cpp').read_text()
 start = window.index('  host_.SetAuthStateHandler(')
 end = window.index('\n  });', start) + len('\n  });')
@@ -45,7 +62,13 @@ if args.negative_control == 'epoch':
     actual = actual.replace('!AuthEpochCurrent(authEpoch)', 'false && !AuthEpochCurrent(authEpoch)')
 if args.negative_control == 'async-logout':
     actual = actual.replace('localState_->logout();', 'asyncLocalState_->logout([](bool) {});')
+if args.negative_control == 'unread-sign-in':
+    # the sign-in's stored sign-in is not read before the window is told
+    if 'if (published) ReadStoredSignInNow();' not in actual:
+        raise SystemExit('FinishNetworkClientRegistration no longer reads as this control expects')
+    actual = actual.replace('if (published) ReadStoredSignInNow();', '')
 fixture = (root / 'tests/AuthSessionRegression.cpp').read_text().replace('// @ACTUAL_METHODS@', actual)
+fixture = fixture.replace('// @STORED_SIGN_IN_MEMBERS@', stored_members)
 with tempfile.TemporaryDirectory(prefix='urnetwork-auth-session-') as temp:
     cpp = Path(temp) / 'regression.cpp'
     exe = Path(temp) / 'regression'
