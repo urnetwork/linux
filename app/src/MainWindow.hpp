@@ -46,6 +46,7 @@
 #include "SeedphraseSheet.hpp"
 #include "SessionsPage.hpp"
 #include "SlowInternet.hpp"
+#include "SsoButtons.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
 #include "ReengageHost.hpp"
@@ -186,10 +187,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OnGetStarted();  // authLogin discovery -> password / create / inline error
   void OnSignIn();
   void OnUseCode();     // auth-code login: a modal sheet, not an inline field
-  void OnGoogle();         // Google through Google's web flow (SdkHost::SignInWithSso)
-  void OnApple();          // Apple through Apple's web flow (SdkHost::SignInWithSso)
-  void OnMicrosoft();      // Microsoft through the api's web flow (SdkHost::SignInWithSso)
+  // A single sign-on stack button (Google and Apple through their own web
+  // flow, Microsoft and X through the api's; SdkHost::SignInWithSso).
   void OnSso(const std::string& provider);
+  // Reads the api's single sign-on providers into the stack (SdkHost::
+  // LoadSignInStack); only the latest read lands.
+  void RefreshSignInStack();
   void OnSolanaChooser();  // ONE Solana button -> a Phantom/Solflare chooser
   void OnSolana(WalletConnect::Provider provider);
   void OnBittensor();
@@ -258,7 +261,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the signed-out Hero Bloom (motion-overhaul §2.1): hero spring + ripple
   void RunSignedOutReveal();
   void SettleReveal();  // CancelToFinal: every ring to the settled pose
-  void NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth, bool fromHome);
+  // `networkName` starts the name field (the server's suggestion for a new X
+  // account); "" leaves it empty.
+  void NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth, bool fromHome,
+                      const std::string& networkName = std::string());
   // Every create-account and purchase affordance for a legacy guest network
   // (the Connect page's held alert, Account's plan action, the upgrade sheet)
   // opens the in-place conversion (GuestConversionSheet):
@@ -358,8 +364,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* emailGroupBin_ = nullptr;
   motion::MotionBin* getStartedBin_ = nullptr;
   motion::MotionBin* orBin_ = nullptr;
-  motion::MotionBin* walletBin_ = nullptr;     // the three full-width pills
+  motion::MotionBin* walletBin_ = nullptr;     // the full-width pills
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
+  // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
+  SsoButtonStack* ssoStack_ = nullptr;
+  // the latest RefreshSignInStack read; an answer to an earlier one is dropped
+  uint64_t signInStackLoad_ = 0;
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;

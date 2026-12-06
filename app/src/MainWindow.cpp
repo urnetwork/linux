@@ -28,6 +28,8 @@
 #include "I18n.hpp"
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
+#include "SsoButtons.hpp"
+#include "SsoStack.hpp"
 #include "StatusStripPresentation.hpp"
 #include "SubscriptionState.hpp"
 #include "Top200Binding.hpp"
@@ -327,6 +329,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
   });
   signal_unmap().connect([this] { SettleReveal(); });
+  // The sign-in screen shown again (the window back from the tray) reads the
+  // single sign-on providers the api completes now.
+  signal_map().connect([this] {
+    if (!host_.IsLoggedIn() && stack_.get_visible_child_name() == "login") RefreshSignInStack();
+  });
   // the carousel runs only on the initial login step
   stack_.property_visible_child_name().signal_changed().connect(
       [this] { UpdateCarouselRunning(); });
@@ -633,9 +640,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     ApplyAuthState(false);
   }
 
-  // Verification hook for the Google / Apple / Microsoft sign-in round trip
+  // Verification hook for the Google / Apple / Microsoft / X sign-in round trip
   // (with URNETWORK_SSO_SIMULATE, WalletConnect.cpp):
-  // URNETWORK_SSO_AUTOSTART=<google|apple|microsoft> presses that
+  // URNETWORK_SSO_AUTOSTART=<google|apple|microsoft|x> presses that
   // pill shortly after the window shows, so the whole return path — minted
   // state + nonce, the simulated return, the login call, the error line the
   // server's rejection of an unsigned token paints — runs without a click and
@@ -891,23 +898,6 @@ Gtk::Button* MakeUrButton(const Glib::ustring& label, bool primary) {
   return button;
 }
 
-// A SECONDARY pill with a leading brand mark (the wallet / auth-code buttons).
-Gtk::Button* MakeUrIconButton(BrandIcon::Kind kind, const Glib::ustring& label) {
-  auto* button = Gtk::make_managed<Gtk::Button>();
-  button->add_css_class("ur-btn");
-  button->add_css_class("ur-btn-secondary");
-  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  content->set_halign(Gtk::Align::CENTER);
-  content->append(*Gtk::make_managed<BrandIcon>(kind));
-  auto* text = Gtk::make_managed<Gtk::Label>(label);
-  content->append(*text);
-  button->set_child(*content);
-  // the content is an icon + text box, not a string: name it for a11y
-  gtk_accessible_update_property(GTK_ACCESSIBLE(button->gobj()),
-                                 GTK_ACCESSIBLE_PROPERTY_LABEL, label.c_str(), -1);
-  return button;
-}
-
 // A login tile (LOGIN_STACK_SPEC): a SECONDARY pill in square form, the
 // brand mark over a small caption. Rows of four are laid out by MakeTileRows.
 Gtk::Button* MakeUrTileButton(BrandIcon::Kind kind, const Glib::ustring& caption) {
@@ -959,15 +949,16 @@ urnw::motion::MotionBin* WrapInBin(Gtk::Widget& child) {
 }  // namespace
 
 // The initial step, in the login stack's order (LOGIN_STACK_SPEC, shared by
-// every app): carousel hero, then the full-width pills — Google, Apple,
-// Microsoft, Create Instant Account — then the remaining ways in as square icon
-// tiles four per row (secret key, auth code, Bittensor, Solana), then "or",
-// the email/phone field and Get started. Google, Apple and Microsoft sign in
-// through a web flow in the browser (Linux has no native provider flow). There is
-// deliberately NO heading (the carousel supplies the headline) and NO guest
-// button (superseded by seedphrase accounts). Wide (>=1000dip) the carousel
-// moves to an art pane beside a fixed 544dip form column; narrow it rides
-// atop the single column.
+// every app): carousel hero, then the full-width pills — the single sign-on
+// stack (Google, Apple, Microsoft, X: one shared button, each shown only while
+// the api lists it, SsoStack.hpp), then Create Instant Account — then the
+// remaining ways in as square icon tiles four per row (secret key, auth code,
+// Bittensor, Solana), then "or", the email/phone field and Get started. The
+// stack signs in through a web flow in the browser (Linux has no native
+// provider flow). There is deliberately NO heading (the carousel supplies the
+// headline) and NO guest button (superseded by seedphrase accounts). Wide
+// (>=1000dip) the carousel moves to an art pane beside a fixed 544dip form
+// column; narrow it rides atop the single column.
 void MainWindow::BuildLogin() {
   loginPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   loginPanel_->set_margin(16);
@@ -983,19 +974,12 @@ void MainWindow::BuildLogin() {
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
-  auto* google = MakeUrIconButton(BrandIcon::Kind::Google,
-                                  T_("sign_in_with_google", "Sign in with Google"));
-  google->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnGoogle));
-  pillGroup->append(*google);
-  auto* apple = MakeUrIconButton(BrandIcon::Kind::Apple,
-                                 T_("sign_in_with_apple", "Sign in with Apple"));
-  apple->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnApple));
-  pillGroup->append(*apple);
-  // the app carries no Microsoft mark: a plain SECONDARY pill
-  auto* microsoft =
-      MakeUrButton(T_("sign_in_with_microsoft", "Sign in with Microsoft"), false);
-  microsoft->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnMicrosoft));
-  pillGroup->append(*microsoft);
+  // the single sign-on stack: what every api completes until this one answers
+  // (RefreshSignInStack, each time the screen shows and after an api change)
+  ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
+  ssoStack_->on_press = [this](sso::Provider provider) { OnSso(sso::ProviderId(provider)); };
+  ssoStack_->Apply(SdkHost::DefaultSignInStack());
+  pillGroup->append(*ssoStack_);
   auto* instant =
       MakeUrButton(T_("create_instant_account", "Create Instant Account"), false);
   instant->signal_clicked().connect([this] {
@@ -1119,13 +1103,19 @@ void MainWindow::BuildLogin() {
       loginError_.set_text("");
       loginUserAuth_.clear();
       RefreshConnectionRegionControl();  // the new space's own region
+      // the new api's single sign-on stack: what every api completes until
+      // it answers
+      if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());
+      RefreshSignInStack();
       stack_.set_visible_child("login");
     };
     networkServerSheet_->present();
   });
   loginPanel_->append(*networkServerLink);
 
-  loginAffordances_ = {getStartedBtn_, google, apple, instant, secretKey, authCode, bittensor, solana};
+  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana};
+  // every single sign-on button, shown or not: one in flight disables them all
+  for (Gtk::Button* button : ssoStack_->Buttons()) loginAffordances_.push_back(button);
 
   // ---- wide | narrow assembly (the app-wide 1000dip breakpoint) ------------
   auto* clamp = Gtk::make_managed<Gtk::Box>();  // host for the adw clamp below
@@ -2308,9 +2298,9 @@ void MainWindow::BuildAuthPages() {
 }
 
 void MainWindow::NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth,
-                                bool fromHome) {
+                                bool fromHome, const std::string& networkName) {
   createPageFromHome_ = fromHome;
-  createPage_->Configure(mode, userAuth);
+  createPage_->Configure(mode, userAuth, networkName);
   stack_.set_visible_child("create");
   // focus the first empty field, not the back chevron (windows EnterCreateStep)
   createPage_->FocusFirstField();
@@ -2514,16 +2504,23 @@ void MainWindow::OnSolana(WalletConnect::Provider provider) {
   host_.SignInWithSolana(provider, [this](AuthResult r) { OnWalletAuth(r); });
 }
 
-void MainWindow::OnGoogle() { OnSso(sso::kProviderGoogle); }
+// The single sign-on stack's providers (SsoStack.hpp) as the api completes
+// them, read each time the sign-in screen shows (ApplyAuthState) and after an
+// api change: only the latest read lands, and a failed one changes nothing.
+void MainWindow::RefreshSignInStack() {
+  const uint64_t load = ++signInStackLoad_;
+  host_.LoadSignInStack([this, load](std::vector<std::string> stack) {
+    PostToMain([this, load, stack = std::move(stack)] {
+      if (load != signInStackLoad_ || !ssoStack_) return;
+      ssoStack_->Apply(stack);
+    });
+  });
+}
 
-void MainWindow::OnApple() { OnSso(sso::kProviderApple); }
-
-void MainWindow::OnMicrosoft() { OnSso(sso::kProviderMicrosoft); }
-
-// Google / Apple / Microsoft: the browser carries the provider's own sign-in;
-// the api's callback returns the identity token on
-// urnetwork://oauth/<provider> and it lands in OnWalletAuth like the wallet
-// flows.
+// Google / Apple / Microsoft / X (the single sign-on stack): the browser
+// carries the provider's own sign-in; the api's callback returns the identity
+// token on urnetwork://oauth/<provider> and it lands in OnWalletAuth like the
+// wallet flows.
 void MainWindow::OnSso(const std::string& provider) {
   loginError_.set_text("");
   SetLoginBusy(true);
@@ -2573,14 +2570,15 @@ void MainWindow::OnWalletAuth(const AuthResult& result) {
       loginError_.set_text("");
       NavigateCreate(CreateNetworkPage::Mode::Wallet, "", /*fromHome=*/false);
     } else if (result.sso_needs_network) {
-      // an sso identity with no network: the host kept the identity token
+      // an sso identity with no network: the host kept the identity token; the
+      // name field starts with the server's suggestion (an X sign-in's handle)
       loginError_.set_text("");
-      NavigateCreate(CreateNetworkPage::Mode::Sso, "", /*fromHome=*/false);
-    } else if (result.microsoftFailure != sso::MicrosoftFailure::None) {
-      // the sdk's attempt refused the Microsoft return, in this app's words;
-      // a cancel on Microsoft's page says nothing
+      NavigateCreate(CreateNetworkPage::Mode::Sso, "", /*fromHome=*/false, result.networkName);
+    } else if (result.browserFailure != sso::BrowserFailure::None) {
+      // the sdk's attempt refused the Microsoft or X return, in this app's
+      // words; a cancel on the provider's page says nothing
       if (const std::optional<sso::FailureText> text =
-              sso::MicrosoftFailureTextFor(result.microsoftFailure)) {
+              sso::BrowserFailureTextFor(result.browserProvider, result.browserFailure)) {
         SetLoginError(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english));
       } else {
         loginError_.set_text("");
@@ -2787,6 +2785,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
   if (!loggedIn) RefreshConnectionRegionControl();
+  // the sign-in screen shows the single sign-on providers the api completes now
+  if (!loggedIn) RefreshSignInStack();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);

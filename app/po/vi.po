@@ -5811,6 +5811,11 @@ msgctxt "error_signing_in_with_microsoft"
 msgid "Error signing in with Microsoft"
 msgstr "Lỗi khi đăng nhập bằng Microsoft"
 
+#. Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).
+msgctxt "error_signing_in_with_x"
+msgid "Error signing in with X"
+msgstr "Lỗi khi đăng nhập bằng X"
+
 #. Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.
 msgctxt "error_updating_device_name"
 msgid "There was an error updating the device name."
@@ -10240,6 +10245,11 @@ msgctxt "sessions_kind_wallet"
 msgid "Wallet"
 msgstr "Ví"
 
+#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.
+msgctxt "sessions_kind_x"
+msgid "X"
+msgstr "X"
+
 #. Sessions screen (Account > Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.
 msgctxt "sessions_last_use_unavailable"
 msgid "Last use unavailable"
@@ -10528,6 +10538,16 @@ msgstr "Đăng nhập bằng Microsoft để thêm làm phương thức đăng n
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Đăng nhập bằng cụm từ khôi phục"
+
+#. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
+msgctxt "sign_in_with_x"
+msgid "Sign in with X"
+msgstr "Đăng nhập bằng X"
+
+#. Add sign-in method sheet: how to add X as a sign-in method.
+msgctxt "sign_in_with_x_to_add_it"
+msgid "Sign in with X to add it as a sign-in method."
+msgstr "Đăng nhập bằng X để thêm làm phương thức đăng nhập."
 
 #. A description of the Apple Sign-In process.
 msgctxt "sign_in_with_your_apple_id_to"
@@ -13370,6 +13390,21 @@ msgstr "cùng URnetwork"
 msgctxt "write_it_down_and_store_it_somewhere"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Hãy ghi lại và cất giữ ở nơi an toàn. Nếu làm mất, bạn sẽ mất quyền truy cập vào tài khoản."
+
+#. A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.
+msgctxt "x"
+msgid "X"
+msgstr "X"
+
+#. Snackbar message displayed when an X sign-in method is successfully added.
+msgctxt "x_sign_in_method_added"
+msgid "X sign-in method added"
+msgstr "Đã thêm phương thức đăng nhập X"
+
+#. Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).
+msgctxt "x_sign_in_unavailable"
+msgid "Sign in with X isn't available yet. Try another way to sign in."
+msgstr "Đăng nhập bằng X chưa khả dụng. Hãy thử cách đăng nhập khác."
 
 #. Billing period name on the yearly subscription product card in the upgrade flow.
 msgctxt "yearly"

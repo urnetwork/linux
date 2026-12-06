@@ -64,6 +64,17 @@ button.ur-btn-secondary:active { background-color: mix(#ffffff, #000000, 0.12); 
 button.ur-btn-secondary:disabled { background-color: #ffffff; color: #000000; opacity: 0.38; }
 button.ur-btn-secondary image { color: #000000; }
 
+/* ---- the single sign-on stack (SsoButtons.hpp) -----------------------------
+   Google, Apple, Microsoft and X are one button: the SECONDARY pill above, its
+   mark at 18px immediately left of the label, the two centred as one group 8px
+   apart. Pinned here so the four never drift apart: only the mark and the
+   label differ. No border: Microsoft's guide suggests a 1px grey one on a
+   white button, left out so the four match. */
+button.ur-btn.ur-btn-secondary.ur-sso-btn {
+  min-height: 48px; padding: 8px 16px; border: none; border-radius: 12px;
+}
+button.ur-btn.ur-sso-btn label { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; }
+
 /* ---- login tiles (LOGIN_STACK_SPEC) ----------------------------------------
    The less common ways in, four per row with each row filled: a SECONDARY
    pill in square form, the mark over a small caption. The caption overrides

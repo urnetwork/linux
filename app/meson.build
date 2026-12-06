@@ -224,6 +224,8 @@ executable('urnetwork-gui',
     'src/UrMotion.cpp',
     'src/LoginCarousel.cpp',
     'src/BrandIcons.cpp',
+    # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
+    'src/SsoButtons.cpp',
     'src/SeedphraseSheet.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
@@ -984,6 +986,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # the same way.
               # BrowserSignInGateTest reads the browser sign-ins' window call sites the
               # same way.
+              # SsoBridgeTest reads the single sign-on stack's host, window, button,
+              # stylesheet, deep-link and create page call sites the same way, and
+              # AddSignInWiringTest the add sheet's.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.

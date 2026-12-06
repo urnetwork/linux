@@ -37,6 +37,8 @@
 #include "RuntimePaths.hpp"
 #include "ServerRefusalText.hpp"
 #include "SsoBridge.hpp"
+#include "SsoButtons.hpp"
+#include "SsoStack.hpp"
 #include "SubscriptionState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
@@ -360,7 +362,7 @@ std::string AbbreviateCode(const std::string& code) {
 bool IsIdentityMethod(const std::string& method) {
   const std::string lower = Lower(method);
   return lower == "email" || lower == "phone" || lower == "google" ||
-         lower == "apple" || lower == "microsoft" || lower == "solana";
+         lower == "apple" || lower == "microsoft" || lower == "x" || lower == "solana";
 }
 
 bool ComputeNeedsNameClaim(const urnet::NetworkUser& user) {
@@ -581,9 +583,12 @@ class AccountUsageBar : public Gtk::Box {
 // sign-in verifies. The jwt authVerify returns is not installed (the session
 // already holds this network's).
 //
-// Apple, Google, Microsoft and wallets (AddSignInFlow.hpp) run the login's own
+// Google, Apple, Microsoft, X and wallets (AddSignInFlow.hpp) run the login's own
 // browser and wallet flows through SdkHost::AddSignIn*, which end in add-auth on this
-// session: never a sign-in, never a new jwt. They have no code step.
+// session: never a sign-in, never a new jwt. They have no code step. The single
+// sign-on providers come in the stack's order with the sign-in screen's button
+// (SsoButtons.hpp), each picker option shown only while the api lists it
+// (SdkHost::LoadSignInStack, read each time the sheet opens).
 class AccountAddAuthSheet : public Gtk::Window {
   // The SDK side of the flow, gated by the page and guarded by the sheet's
   // epoch; every answer is posted to the main loop.
@@ -692,8 +697,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     AddEscapeToClose(*this);
 
     // ---- page 1: the sign-in to add ----
-    // The same options as every app (AddSignInFlow.hpp): Apple, Google, a
-    // Solana or Bittensor wallet, and an email or phone.
+    // The same options as every app (AddSignInFlow.hpp): Google, Apple,
+    // Microsoft and X as the api lists them, a Solana or Bittensor wallet, and
+    // an email or phone.
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
     box->set_size_request(kSheetWidthNarrow, -1);
@@ -724,39 +730,39 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
     box->append(*methods);
 
-    // apple, google and microsoft: the provider's web flow in the browser
-    // (microsoft's through the api's start url)
-    auto providerPage = [this](addsignin::Method method, Glib::ustring hint,
-                               Glib::ustring button) {
+    // google, apple, microsoft and x: the provider's web flow in the browser
+    // (microsoft's and x's through the api's start url), started from the
+    // sign-in screen's own button (SsoButtons.hpp)
+    auto providerPage = [this](addsignin::Method method, sso::Provider provider,
+                               Glib::ustring hint) {
       auto* page = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
       auto* note = Gtk::make_managed<Gtk::Label>(hint);
       note->add_css_class("ur-caption");
       note->set_xalign(0);
       note->set_wrap(true);
       page->append(*note);
-      auto* start = Gtk::make_managed<Gtk::Button>(button);
-      start->add_css_class("ur-btn");
-      start->add_css_class("ur-btn-primary");
+      Gtk::Button* start = MakeSsoButton(provider);
       start->signal_clicked().connect([this, method] { StartProvider(method); });
       page->append(*start);
       providerButtons_.push_back(start);
       return page;
     };
-    methodStack_.add(*providerPage(addsignin::Method::Apple,
-                                   T_("sign_in_with_your_apple_id_to",
-                                      "Sign in with your Apple ID to add it as a sign-in method."),
-                                   T_("sign_in_with_apple", "Sign in with Apple")),
-                     "apple");
-    methodStack_.add(*providerPage(addsignin::Method::Google,
+    methodStack_.add(*providerPage(addsignin::Method::Google, sso::Provider::Google,
                                    T_("sign_in_with_google_to_add_it",
-                                      "Sign in with Google to add it as a sign-in method."),
-                                   T_("sign_in_with_google", "Sign in with Google")),
+                                      "Sign in with Google to add it as a sign-in method.")),
                      "google");
-    methodStack_.add(*providerPage(addsignin::Method::Microsoft,
+    methodStack_.add(*providerPage(addsignin::Method::Apple, sso::Provider::Apple,
+                                   T_("sign_in_with_your_apple_id_to",
+                                      "Sign in with your Apple ID to add it as a sign-in method.")),
+                     "apple");
+    methodStack_.add(*providerPage(addsignin::Method::Microsoft, sso::Provider::Microsoft,
                                    T_("sign_in_with_microsoft_to_add_it",
-                                      "Sign in with Microsoft to add it as a sign-in method."),
-                                   T_("sign_in_with_microsoft", "Sign in with Microsoft")),
+                                      "Sign in with Microsoft to add it as a sign-in method.")),
                      "microsoft");
+    methodStack_.add(*providerPage(addsignin::Method::X, sso::Provider::X,
+                                   T_("sign_in_with_x_to_add_it",
+                                      "Sign in with X to add it as a sign-in method.")),
+                     "x");
 
     // wallet: a Solana wallet (Phantom / Solflare on the ur.io bridge) or a
     // Bittensor wallet (the shared chooser: the SDK's wallets for linux)
@@ -892,7 +898,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     verifyPage->append(*verifyActions);
     stack_.add(*verifyPage, "verify");
 
-    // ---- page 3: an Apple, Google or wallet sign-in was added ----
+    // ---- page 3: a single sign-on or wallet sign-in was added ----
     auto* addedPage = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     addedPage->set_margin(24);
     addedPage->set_size_request(kSheetWidthNarrow, -1);
@@ -921,6 +927,8 @@ class AccountAddAuthSheet : public Gtk::Window {
       ++*epoch_;
       host_.CancelAddSignIn();
     });
+    // the single sign-on options every api completes, until the api answers
+    ApplySignInStack(SdkHost::DefaultSignInStack());
   }
 
   ~AccountAddAuthSheet() override {
@@ -948,6 +956,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     code_->set_text("");
     Render();
     present();
+    // the single sign-on options the api completes now; until it answers, and
+    // should it not, the sheet keeps the ones it shows
+    LoadSignInStack();
   }
 
  private:
@@ -960,13 +971,46 @@ class AccountAddAuthSheet : public Gtk::Window {
 
   static const char* MethodPage(addsignin::Method method) {
     switch (method) {
-      case addsignin::Method::Apple: return "apple";
       case addsignin::Method::Google: return "google";
+      case addsignin::Method::Apple: return "apple";
       case addsignin::Method::Microsoft: return "microsoft";
+      case addsignin::Method::X: return "x";
       case addsignin::Method::Wallet: return "wallet";
       case addsignin::Method::Email: return "email";
     }
     return "email";
+  }
+
+  // The api's single sign-on providers as this build shows them
+  // (SdkHost::LoadSignInStack), read through the page's gate like every call
+  // here; an answer after a newer Open() or the teardown is dropped.
+  void LoadSignInStack() {
+    if (!CanAct()) return;
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    host_.LoadSignInStack([this, epoch, seen](std::vector<std::string> stack) {
+      PostToMain([this, epoch, seen, stack = std::move(stack)] {
+        if (*epoch != seen) return;  // a newer Open() (or teardown) owns it
+        ApplySignInStack(stack);
+      });
+    });
+  }
+
+  // Shows the single sign-on options the stack shows, in the picker's order
+  // (the stack's), and hides the rest. A hidden option that was picked gives
+  // way to the default, unless its add is in flight.
+  void ApplySignInStack(const std::vector<std::string>& stack) {
+    for (const auto& entry : methodButtons_) {
+      const addsignin::Method method = entry.first;
+      if (!addsignin::IsSso(method)) continue;
+      const std::optional<sso::Provider> provider =
+          sso::ProviderFromId(std::string(addsignin::SsoProvider(method)));
+      const bool shown = provider.has_value() && sso::StackShows(stack, *provider);
+      entry.second->set_visible(shown);
+      if (!shown && method_ == method && !providerBusy_) {
+        SelectMethod(addsignin::kDefaultMethod);
+      }
+    }
   }
 
   void SelectMethod(addsignin::Method method) {
@@ -976,7 +1020,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
   }
 
-  // The answer of an Apple, Google, Microsoft or wallet add, on whatever
+  // The answer of a Google, Apple, Microsoft, X or wallet add, on whatever
   // thread it arrives: posted to the main loop and dropped once the sheet
   // moved on.
   std::function<void(SdkHost::AddSignInResult)> Answer(addsignin::Method method) {
@@ -995,11 +1039,11 @@ class AccountAddAuthSheet : public Gtk::Window {
         // the user started another method
         if (bridge::IsSuperseded(result.error)) {
           providerError_.clear();
-        } else if (result.microsoftFailure != sso::MicrosoftFailure::None) {
-          // the sdk's attempt refused the Microsoft return, in this app's
-          // words; a cancel on Microsoft's page says nothing
-          const std::optional<sso::FailureText> text =
-              sso::MicrosoftFailureTextFor(result.microsoftFailure);
+        } else if (result.browserFailure != sso::BrowserFailure::None) {
+          // the sdk's attempt refused the Microsoft or X return, in this app's
+          // words; a cancel on the provider's page says nothing
+          const std::optional<sso::FailureText> text = sso::BrowserFailureTextFor(
+              std::string(addsignin::SsoProvider(method)), result.browserFailure);
           providerError_ =
               text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
                    : std::string();
@@ -1135,10 +1179,10 @@ class AccountAddAuthSheet : public Gtk::Window {
   std::vector<std::pair<addsignin::Method, Gtk::ToggleButton*>> methodButtons_;
   Gtk::Stack methodStack_;
   std::vector<Gtk::Button*> providerButtons_;
-  // an Apple, Google or wallet add in flight (the browser or the wallet has it)
+  // a single sign-on or wallet add in flight (the browser or the wallet has it)
   bool providerBusy_ = false;
   std::string providerError_;
-  // set once an Apple, Google or wallet sign-in was added
+  // set once a single sign-on or wallet sign-in was added
   std::optional<addsignin::Method> addedMethod_;
   Gtk::Label* added_ = nullptr;
   Gtk::Entry* auth_ = nullptr;

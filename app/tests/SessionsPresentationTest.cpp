@@ -208,19 +208,30 @@ UR_TEST(Sessions_EveryKindHasItsMethodAndLegacyKindsNone) {
   const std::pair<const char*, const char*> cases[] = {
       {"password", "Password"},         {"verify", "Verification code"},
       {"apple", "Apple"},               {"google", "Google"},
-      {"microsoft", "Microsoft"},       {"sso", "Single sign-on"},
-      {"wallet", "Wallet"},             {"seedphrase", "Recovery phrase"},
-      {"signup", "New account"},        {"auth_code", "Auth code"},
-      {"device_adopt", "Device pairing"}, {"api_key_client", "API key"},
+      {"microsoft", "Microsoft"},       {"x", "X"},
+      {"sso", "Single sign-on"},        {"wallet", "Wallet"},
+      {"seedphrase", "Recovery phrase"}, {"signup", "New account"},
+      {"auth_code", "Auth code"},       {"device_adopt", "Device pairing"},
+      {"api_key_client", "API key"},
   };
   for (const auto& [kind, label] : cases) {
     const std::optional<s::Text> method = s::MethodFor(kind);
     UR_EXPECT_TRUE_MSG(kind, method.has_value());
     if (method) UR_EXPECT_TEXT(label, method->english);
   }
-  for (const char* omitted : {"legacy", "legacy_proxy", "", "something_new"}) {
+  for (const char* omitted : {"legacy", "legacy_proxy", "", "something_new", "X", "twitter"}) {
     UR_EXPECT_TRUE_MSG(omitted, !s::MethodFor(omitted).has_value());
   }
+}
+
+// A session created with Sign in with X reads "X", under its own key, as
+// Microsoft's reads "Microsoft".
+UR_TEST(Sessions_AnXSignInReadsX) {
+  const std::optional<s::Text> x = s::MethodFor("x");
+  UR_EXPECT_TRUE(x.has_value());
+  if (!x) return;
+  UR_EXPECT_TEXT("sessions_kind_x", x->key);
+  UR_EXPECT_TEXT("X", x->english);
 }
 
 UR_TEST(Sessions_TheCircleIsTheCountrysColourOrTheUnknownOne) {
@@ -919,8 +930,9 @@ UR_TEST(Sessions_EveryKeyAndEnglishIsTheCatalogs) {
   for (const char* type : {"android", "ios", "macos", "windows", "linux", "web", "cli", "server", ""}) {
     texts.push_back(s::DeviceFor(type).label);
   }
-  for (const char* kind : {"password", "verify", "apple", "google", "microsoft", "sso", "wallet",
-                           "seedphrase", "signup", "auth_code", "device_adopt", "api_key_client"}) {
+  for (const char* kind : {"password", "verify", "apple", "google", "microsoft", "x", "sso",
+                           "wallet", "seedphrase", "signup", "auth_code", "device_adopt",
+                           "api_key_client"}) {
     texts.push_back(*s::MethodFor(kind));
   }
   for (s::Body body : {s::Body::NoSession, s::Body::Progress, s::Body::Empty, s::Body::LoadFailed,
