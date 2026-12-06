@@ -3,7 +3,10 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "FailsafeNotice.hpp"
 #include "I18n.hpp"
@@ -99,7 +102,17 @@ enum : int {
   kIdRecoverySep = 5,
   kIdForceTunnelOff = 6,
   kIdLiftKillSwitch = 7,
+  kIdDevices = 8,
+  kIdConnectionStatus = 9,
+  kIdThisDevice = 10,
+  kIdThisDeviceLoading = 11,
+  kIdDevicesState = 12,
+  kIdOffline = 13,
+  kIdMoreDevices = 14,
 };
+
+constexpr int kNetworkMenuOpenMillis = 10 * 60 * 1000;
+constexpr int kNetworkMenuClickMillis = 150;
 
 std::string ConnectLabel(bool connected) {
   return connected ? T_("disconnect", "Disconnect") : T_("connect", "Connect");
@@ -110,20 +123,15 @@ tray_policy::ConnectItem ConnectItemOf(const Tray& tray) {
   return tray_policy::ConnectItemFor(tray.hasStatus(), tray.sessionUp());
 }
 
-GVariant* BuildItem(int id, const std::string& label, bool separator) {
-  GVariantBuilder props;
-  g_variant_builder_init(&props, G_VARIANT_TYPE("a{sv}"));
-  if (separator) {
-    g_variant_builder_add(&props, "{sv}", "type", g_variant_new_string("separator"));
-  } else {
-    g_variant_builder_add(&props, "{sv}", "label", g_variant_new_string(label.c_str()));
-    g_variant_builder_add(&props, "{sv}", "enabled", g_variant_new_boolean(TRUE));
-    g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(TRUE));
+bool Wants(GVariant* filter, const char* property) {
+  if (g_variant_n_children(filter) == 0) return true;
+  GVariantIter names;
+  g_variant_iter_init(&names, filter);
+  const gchar* name;
+  while (g_variant_iter_next(&names, "&s", &name)) {
+    if (g_str_equal(name, property)) return true;
   }
-  GVariantBuilder children;  // leaf items have no children
-  g_variant_builder_init(&children, G_VARIANT_TYPE("av"));
-  return g_variant_new("(i@a{sv}@av)", id, g_variant_builder_end(&props),
-                       g_variant_builder_end(&children));
+  return false;
 }
 
 }  // namespace
@@ -176,86 +184,310 @@ static GVariant* SniGetProp(GDBusConnection*, const gchar*, const gchar*, const 
 
 // ---- dbusmenu vtable ------------------------------------------------------
 
-static void MenuMethod(GDBusConnection*, const gchar*, const gchar*, const gchar*,
-                       const gchar* method, GVariant* params, GDBusMethodInvocation* inv,
-                       gpointer user) {
-  auto* self = static_cast<Tray*>(user);
-  if (g_strcmp0(method, "GetLayout") == 0) {
-    GVariantBuilder kids;
-    g_variant_builder_init(&kids, G_VARIANT_TYPE("av"));
-    // no status, no connection to start or end: no item (apple e46555b7)
-    if (ConnectItemOf(*self) != tray_policy::ConnectItem::None) {
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdConnect, ConnectLabel(self->sessionUp()), false));
-    }
-    // The recovery items, apart from the everyday ones so they read as
-    // recovery, and only while each is the answer to something.
-    if (self->offersForceTunnelOff() || self->offersLiftKillSwitch()) {
-      g_variant_builder_add(&kids, "v", BuildItem(kIdRecoverySep, "", true));
-    }
-    if (self->offersForceTunnelOff()) {
-      const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::ForceTunnelOffCopy();
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdForceTunnelOff, T_(copy.key, copy.english), false));
-    }
-    if (self->offersLiftKillSwitch()) {
-      const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::LiftKillSwitchCopy();
-      g_variant_builder_add(&kids, "v",
-                            BuildItem(kIdLiftKillSwitch, T_(copy.key, copy.english), false));
-    }
-    g_variant_builder_add(&kids, "v", BuildItem(kIdSep, "", true));
-    g_variant_builder_add(&kids, "v",
-                          BuildItem(kIdShow, T_("show_urnetwork", "Show URnetwork"), false));
-    g_variant_builder_add(&kids, "v", BuildItem(kIdQuit, T_("quit", "Quit"), false));
+struct Tray::MenuItem {
+  enum class Kind { Action, Disabled, Separator, Submenu };
 
-    GVariantBuilder rootProps;
-    g_variant_builder_init(&rootProps, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&rootProps, "{sv}", "children-display", g_variant_new_string("submenu"));
-    GVariant* root = g_variant_new("(i@a{sv}@av)", 0, g_variant_builder_end(&rootProps),
-                                   g_variant_builder_end(&kids));
-    g_dbus_method_invocation_return_value(
-        inv, g_variant_new("(u@(ia{sv}av))", self->menuRevision(), root));
+  MenuItem(int id, Kind kind, std::string label = {})
+      : id(id), kind(kind), label(std::move(label)) {}
+
+  const MenuItem* Find(int wanted) const {
+    if (id == wanted) return this;
+    for (const auto& child : children) {
+      if (const MenuItem* match = child.Find(wanted)) return match;
+    }
+    return nullptr;
+  }
+
+  GVariant* Properties(GVariant* filter, tray_network_menu::Rows* displayed) const {
+    GVariantBuilder props;
+    g_variant_builder_init(&props, G_VARIANT_TYPE("a{sv}"));
+    if (kind == Kind::Separator) {
+      if (Wants(filter, "type")) {
+        g_variant_builder_add(&props, "{sv}", "type", g_variant_new_string("separator"));
+      }
+    } else if (id != 0) {
+      if (Wants(filter, "label")) {
+        const std::string escaped = tray_network_menu::EscapeMnemonics(label);
+        gchar* valid = g_utf8_make_valid(escaped.data(), escaped.size());
+        g_variant_builder_add(&props, "{sv}", "label", g_variant_new_take_string(valid));
+        if (displayed) displayed->NoteDisplayed(id);
+      }
+      if (Wants(filter, "enabled")) {
+        g_variant_builder_add(&props, "{sv}", "enabled", g_variant_new_boolean(kind != Kind::Disabled));
+      }
+      if (Wants(filter, "visible")) {
+        g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(TRUE));
+      }
+    }
+    if (kind == Kind::Submenu && Wants(filter, "children-display")) {
+      g_variant_builder_add(&props, "{sv}", "children-display", g_variant_new_string("submenu"));
+    }
+    return g_variant_builder_end(&props);
+  }
+
+  GVariant* Layout(int depth, GVariant* filter, tray_network_menu::Rows* displayed) const {
+    GVariantBuilder items;
+    g_variant_builder_init(&items, G_VARIANT_TYPE("av"));
+    if (depth != 0) {
+      for (const auto& child : children) {
+        g_variant_builder_add(&items, "v", child.Layout(depth < 0 ? -1 : depth - 1, filter, displayed));
+      }
+    }
+    return g_variant_new("(i@a{sv}@av)", id, Properties(filter, displayed),
+                         g_variant_builder_end(&items));
+  }
+
+  void AddGroupProperties(GVariantBuilder& result, GVariant* filter,
+                          tray_network_menu::Rows* displayed, bool recurse) const {
+    g_variant_builder_add(&result, "(i@a{sv})", id, Properties(filter, displayed));
+    if (recurse) {
+      for (const auto& child : children) child.AddGroupProperties(result, filter, displayed, true);
+    }
+  }
+
+  int id;
+  Kind kind;
+  std::string label;
+  std::vector<MenuItem> children;
+};
+
+Tray::MenuItem Tray::BuildMenu() const {
+  using Kind = MenuItem::Kind;
+  using tray_network_menu::State;
+  MenuItem root(0, Kind::Submenu);
+  auto& items = root.children;
+  if (network_menu_epoch_) {
+    if (hasStatus() && !status_.empty()) {
+      items.emplace_back(kIdConnectionStatus, Kind::Disabled, status_);
+    }
+    const State state = network_menu_open_ ? network_rows_.state() : State::Loading;
+    const auto& own = network_rows_.thisDevice();
+    if (state == State::Loading || own) {
+      items.emplace_back(kIdThisDevice, Kind::Disabled, T_("manage_devices_this_device", "This device"));
+      if (state == State::Loading) {
+        items.emplace_back(kIdThisDeviceLoading, Kind::Disabled, T_("loading", "Loading..."));
+      } else {
+        items.emplace_back(own->id, own->Copyable() ? Kind::Action : Kind::Disabled, own->label);
+      }
+    }
+    items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
+    auto& devices = items.back().children;
+    switch (state) {
+      case State::Loading:
+        devices.emplace_back(kIdDevicesState, Kind::Disabled, T_("loading", "Loading..."));
+        break;
+      case State::SignInRequired:
+        devices.emplace_back(kIdDevicesState, Kind::Disabled,
+                             T_("manage_devices_sign_in_required", "Sign in again to manage devices."));
+        break;
+      case State::Failed:
+        devices.emplace_back(kIdDevicesState, Kind::Disabled,
+                             T_("manage_devices_load_failed", "Couldn't load your devices."));
+        break;
+      case State::Ready: {
+        bool offlineHeader = false;
+        for (const auto& peer : network_rows_.peers()) {
+          if (!offlineHeader && !peer.online) {
+            devices.emplace_back(kIdOffline, Kind::Disabled, T_("network_menu_offline", "Offline"));
+            offlineHeader = true;
+          }
+          devices.emplace_back(peer.id, peer.Copyable() ? Kind::Action : Kind::Disabled, peer.label);
+        }
+        const int64_t more = network_rows_.overflow();
+        if (more > 0) {
+          devices.emplace_back(kIdMoreDevices, Kind::Disabled,
+                               Format(TN_("network_menu_more", "{} more", "{} more", more), more));
+        } else if (devices.empty()) {
+          devices.emplace_back(kIdDevicesState, Kind::Disabled, T_("none", "None"));
+        }
+        break;
+      }
+    }
+  }
+  // No status means no connection to start or end (apple e46555b7).
+  if (ConnectItemOf(*this) != tray_policy::ConnectItem::None) {
+    items.emplace_back(kIdConnect, Kind::Action, ConnectLabel(sessionUp()));
+  }
+  if (offersForceTunnelOff() || offersLiftKillSwitch()) {
+    items.emplace_back(kIdRecoverySep, Kind::Separator);
+  }
+  if (offersForceTunnelOff()) {
+    const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::ForceTunnelOffCopy();
+    items.emplace_back(kIdForceTunnelOff, Kind::Action, T_(copy.key, copy.english));
+  }
+  if (offersLiftKillSwitch()) {
+    const failsafe_notice::Copy copy = failsafe_notice::TrayRecovery::LiftKillSwitchCopy();
+    items.emplace_back(kIdLiftKillSwitch, Kind::Action, T_(copy.key, copy.english));
+  }
+  items.emplace_back(kIdSep, Kind::Separator);
+  items.emplace_back(kIdShow, Kind::Action, T_("show_urnetwork", "Show URnetwork"));
+  items.emplace_back(kIdQuit, Kind::Action, T_("quit", "Quit"));
+  return root;
+}
+
+void Tray::MenuMethod(GDBusConnection*, const gchar* sender, const gchar*, const gchar*,
+                      const gchar* method, GVariant* params, GDBusMethodInvocation* inv,
+                      gpointer user) {
+  auto* self = static_cast<Tray*>(user);
+  self->CheckNetworkMenu();
+  auto* displayed = sender && self->network_menu_open_ && self->network_menu_sender_ == sender
+                        ? &self->network_rows_ : nullptr;
+  if (g_strcmp0(method, "GetLayout") == 0) {
+    gint id, depth;
+    GVariant* filter;
+    g_variant_get(params, "(ii@as)", &id, &depth, &filter);
+    const auto menu = self->BuildMenu();
+    if (const MenuItem* subtree = menu.Find(id); subtree && depth >= -1) {
+      g_dbus_method_invocation_return_value(inv, g_variant_new(
+          "(u@(ia{sv}av))", self->menuRevision(), subtree->Layout(depth, filter, displayed)));
+    } else {
+      g_dbus_method_invocation_return_error_literal(
+          inv, G_DBUS_ERROR, G_DBUS_ERROR_INVALID_ARGS, "Unknown menu item or invalid depth");
+    }
+    g_variant_unref(filter);
     return;
   }
   if (g_strcmp0(method, "Event") == 0) {
-    gint id = 0;
-    const gchar* eventId = nullptr;
-    GVariant* data = nullptr;
-    guint32 ts = 0;
-    g_variant_get(params, "(i&svu)", &id, &eventId, &data, &ts);
-    if (g_strcmp0(eventId, "clicked") == 0) {
-      // a click on a menu fetched before the item was withdrawn does nothing
-      if (id == kIdConnect && ConnectItemOf(*self) != tray_policy::ConnectItem::None &&
-          self->on_toggle_connect) {
-        self->on_toggle_connect();
-      } else if (id == kIdShow && self->on_show) self->on_show();
-      else if (id == kIdQuit && self->on_quit) self->on_quit();
-      // A click on a menu the host fetched before the item was withdrawn does
-      // nothing: forcing the tunnel off must never reach a session the window
-      // has since taken up.
-      if (id == kIdForceTunnelOff && self->offersForceTunnelOff() && self->on_force_tunnel_off) {
-        self->on_force_tunnel_off();
-      }
-      if (id == kIdLiftKillSwitch && self->offersLiftKillSwitch() && self->on_lift_kill_switch) {
-        self->on_lift_kill_switch();
-      }
-    }
-    if (data) g_variant_unref(data);
+    gint id;
+    const gchar* event;
+    g_variant_get_child(params, 0, "i", &id);
+    g_variant_get_child(params, 1, "&s", &event);
+    self->HandleMenuEvent(id, event, sender);
     g_dbus_method_invocation_return_value(inv, nullptr);
     return;
   }
   if (g_strcmp0(method, "AboutToShow") == 0) {
-    g_dbus_method_invocation_return_value(inv, g_variant_new("(b)", FALSE));
+    gint id;
+    g_variant_get(params, "(i)", &id);
+    const guint revision = self->menuRevision();
+    self->OpenNetworkMenu(id, sender);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(b)", revision != self->menuRevision()));
     return;
   }
   if (g_strcmp0(method, "GetGroupProperties") == 0) {
-    // Minimal: hosts that call this get an empty set and fall back to GetLayout.
-    GVariantBuilder b;
-    g_variant_builder_init(&b, G_VARIANT_TYPE("a(ia{sv})"));
-    g_dbus_method_invocation_return_value(inv, g_variant_new("(a(ia{sv}))", &b));
+    GVariant* ids;
+    GVariant* filter;
+    g_variant_get(params, "(@ai@as)", &ids, &filter);
+    const auto menu = self->BuildMenu();
+    GVariantBuilder result;
+    g_variant_builder_init(&result, G_VARIANT_TYPE("a(ia{sv})"));
+    if (g_variant_n_children(ids) == 0) {
+      menu.AddGroupProperties(result, filter, displayed, true);
+    } else {
+      GVariantIter requested;
+      g_variant_iter_init(&requested, ids);
+      gint id;
+      while (g_variant_iter_next(&requested, "i", &id)) {
+        if (const auto* item = menu.Find(id)) item->AddGroupProperties(result, filter, displayed, false);
+      }
+    }
+    g_variant_unref(ids);
+    g_variant_unref(filter);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(a(ia{sv}))", &result));
     return;
   }
   g_dbus_method_invocation_return_value(inv, nullptr);
+}
+
+void Tray::CheckNetworkMenu() {
+  if (network_menu_epoch_ && network_menu_auth_current &&
+      !network_menu_auth_current(*network_menu_epoch_)) {
+    SetNetworkMenuSession(std::nullopt);
+  } else if (network_menu_deadline_ && g_get_monotonic_time() >= network_menu_deadline_) {
+    CloseNetworkMenu();
+  }
+}
+
+void Tray::OpenNetworkMenu(int id, const char* sender) {
+  if (!network_menu_epoch_ || !sender || (id != 0 && id != kIdDevices)) return;
+  if (network_menu_open_ && network_menu_sender_ == sender) {
+    if (id == 0) root_menu_open_ = true;
+    return;
+  }
+  CloseNetworkMenu();
+  network_menu_sender_ = sender;
+  root_menu_open_ = id == 0;
+  network_menu_open_ = true;
+  network_menu_deadline_ = g_get_monotonic_time() + kNetworkMenuOpenMillis * G_TIME_SPAN_MILLISECOND;
+  network_menu_timeout_ = g_timeout_add(kNetworkMenuOpenMillis, +[](gpointer user) -> gboolean {
+    auto& tray = *static_cast<Tray*>(user);
+    tray.network_menu_timeout_ = 0;
+    tray.CloseNetworkMenu();
+    return G_SOURCE_REMOVE;
+  }, this);
+  if (on_network_menu_open) on_network_menu_open(true, network_menu_deadline_);
+}
+
+void Tray::StopNetworkMenu(bool allowPendingClick) {
+  const bool wasOpen = std::exchange(network_menu_open_, false);
+  root_menu_open_ = false;
+  if (network_menu_timeout_) g_source_remove(std::exchange(network_menu_timeout_, 0));
+  if (network_menu_click_timeout_) g_source_remove(std::exchange(network_menu_click_timeout_, 0));
+  if (wasOpen && on_network_menu_open) on_network_menu_open(false, 0);
+  if (allowPendingClick) {
+    // Some hosts close a popup before emitting the click that dismissed it.
+    // Keep only that sender's already displayed ids for the event handoff.
+    const gint64 clickDeadline =
+        g_get_monotonic_time() + kNetworkMenuClickMillis * G_TIME_SPAN_MILLISECOND;
+    network_menu_deadline_ = std::min(network_menu_deadline_, clickDeadline);
+    network_menu_click_timeout_ = g_timeout_add(kNetworkMenuClickMillis, +[](gpointer user) -> gboolean {
+      auto& tray = *static_cast<Tray*>(user);
+      tray.network_menu_click_timeout_ = 0;
+      tray.CloseNetworkMenu();
+      return G_SOURCE_REMOVE;
+    }, this);
+  } else {
+    network_menu_deadline_ = 0;
+    network_menu_sender_.clear();
+    network_rows_.Clear();
+  }
+  if (wasOpen) EmitMenuLayoutUpdated(true);
+}
+
+void Tray::CloseNetworkMenu() { StopNetworkMenu(false); }
+
+void Tray::SetNetworkMenuSession(std::optional<uint64_t> epoch) {
+  CloseNetworkMenu();
+  if (network_menu_epoch_ == epoch) return;
+  network_menu_epoch_ = epoch;
+  EmitMenuLayoutUpdated();
+}
+
+void Tray::SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot) {
+  CheckNetworkMenu();
+  if (network_menu_open_ && network_menu_epoch_ == epoch && network_rows_.Set(snapshot)) {
+    EmitMenuLayoutUpdated(true);
+  }
+}
+
+void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
+  if (g_str_equal(event, "opened")) {
+    OpenNetworkMenu(id, sender);
+  } else if (g_str_equal(event, "closed")) {
+    if (sender && network_menu_open_ && network_menu_sender_ == sender &&
+        (id == 0 || (id == kIdDevices && !root_menu_open_))) {
+      StopNetworkMenu(true);
+    }
+  } else if (g_str_equal(event, "clicked")) {
+    if (id == kIdConnect && ConnectItemOf(*this) != tray_policy::ConnectItem::None &&
+        on_toggle_connect) {
+      on_toggle_connect();
+    } else if (id == kIdShow && on_show) {
+      on_show();
+    } else if (id == kIdQuit && on_quit) {
+      on_quit();
+    } else if (id == kIdForceTunnelOff && offersForceTunnelOff() && on_force_tunnel_off) {
+      on_force_tunnel_off();
+    } else if (id == kIdLiftKillSwitch && offersLiftKillSwitch() && on_lift_kill_switch) {
+      on_lift_kill_switch();
+    } else if (sender && network_menu_epoch_ && network_menu_sender_ == sender && on_copy_network_device) {
+      if (const auto address = network_rows_.CopyText(id)) {
+        const auto epoch = *network_menu_epoch_;
+        CloseNetworkMenu();
+        on_copy_network_device(epoch, *address);
+      }
+    }
+  }
 }
 
 static GVariant* MenuGetProp(GDBusConnection*, const gchar*, const gchar*, const gchar*,
@@ -430,6 +662,7 @@ void Tray::OnWatcherVanished() {
   watcher_present_ = false;
   SetRegistered(false);
   SetHostRegistered(false);
+  CloseNetworkMenu();
 }
 
 void Tray::SetRegistered(bool registered) {
@@ -452,6 +685,7 @@ void Tray::SetHostRegistered(bool hostRegistered) {
 void Tray::NoteAvailability(bool wasAvailable) {
   const bool available = Available();
   if (available == wasAvailable) return;
+  if (!available) CloseNetworkMenu();
   g_message("tray: the icon is %s the tray", available ? "on" : "off");
   if (on_availability_change) on_availability_change(available);
 }
@@ -491,14 +725,20 @@ void Tray::SetRecovery(bool forceTunnelOff, bool liftKillSwitch) {
   EmitMenuLayoutUpdated();
 }
 
-void Tray::EmitMenuLayoutUpdated() {
+void Tray::EmitMenuLayoutUpdated(bool devicesChanged) {
   menu_revision_++;
   if (!conn_) return;
   g_dbus_connection_emit_signal(conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu",
                                 "LayoutUpdated", g_variant_new("(ui)", menu_revision_, 0), nullptr);
+  if (devicesChanged && network_menu_epoch_) {
+    g_dbus_connection_emit_signal(
+        conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
+        g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdDevices)), nullptr);
+  }
 }
 
 Tray::~Tray() {
+  CloseNetworkMenu();
   g_cancellable_cancel(cancellable_);
   if (watcher_watch_id_) g_bus_unwatch_name(watcher_watch_id_);
   for (guint sub : {host_registered_sub_, host_unregistered_sub_, host_property_sub_}) {

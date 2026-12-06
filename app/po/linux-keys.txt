@@ -882,6 +882,9 @@ login_verify_check_phone
 login_verify_header
 longest_streak
 manage_apps
+manage_devices_load_failed
+manage_devices_sign_in_required
+manage_devices_this_device
 method
 minutes_ago_abbrev
 mock_location_active
@@ -912,6 +915,8 @@ network_api_manager_unavailable
 network_api_switched_to
 network_api_use_default
 network_earnings
+network_menu_more
+network_menu_offline
 network_name_label
 network_name_length_error
 network_name_taken

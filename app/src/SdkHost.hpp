@@ -47,6 +47,7 @@
 #include "RpcSession.hpp"
 #include "SignOut.hpp"
 #include "SlowInternet.hpp"
+#include "TrayNetworkMenu.hpp"
 #include "VerifySendNotice.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthLogout.hpp"
@@ -422,6 +423,14 @@ class SdkHost {
   // The startup shows it (StartupFailure.hpp): a failed start has no window.
   const std::string& InitializeError() const { return initializeError_; }
   bool IsLoggedIn();
+
+  // The tray uses the network API without bringing up the tunnel. All tray
+  // methods and their deliveries run on the GTK main loop.
+  void SetTrayNetworkMenuHandlers(
+      std::function<void(std::optional<uint64_t>)> auth,
+      std::function<void(uint64_t, const tray_network_menu::Snapshot&)> snapshot);
+  void SetTrayNetworkMenuOpen(bool open, int64_t deadline = 0);
+  bool TrayNetworkMenuAuthCurrent(uint64_t epoch);
 
   // Account discovery for the email-first login flow (Api::authLogin with just
   // the user_auth): says whether the auth belongs to a password account, to
@@ -917,7 +926,7 @@ class SdkHost {
   void SetAdvancedModeHandler(std::function<void(bool)> h);
   void RefreshAdvancedMode();  // replay the current value to the handler
 
-  void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
+  void SetAuthStateHandler(AuthStateHandler h);
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
   // Whether a report the auth-invalid handler was given still signs the app
@@ -1749,6 +1758,16 @@ class SdkHost {
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
   std::optional<urnet::Api> api_;
+  void ResetTrayNetworkMenu(std::optional<uint64_t> epoch);
+  void StartTrayNetworkMenu();
+  void PublishTrayNetworkMenu();
+  std::function<void(std::optional<uint64_t>)> trayMenuAuth_;
+  std::function<void(uint64_t, const tray_network_menu::Snapshot&)> trayMenuSnapshot_;
+  std::optional<uint64_t> trayMenuEpoch_;
+  int64_t trayMenuDeadline_ = 0;
+  unsigned int trayMenuStartRetry_ = 0;
+  std::optional<urnet::NetworkMenuViewController> trayMenuController_;
+  std::optional<urnet::Sub> trayMenuSub_;
   std::unique_ptr<ClientEventQueue> events_;
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
