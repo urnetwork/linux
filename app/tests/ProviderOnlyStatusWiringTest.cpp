@@ -243,13 +243,14 @@ UR_TEST(ProviderOnlyStatus_TheIdleLineCountsTheProviderOnlyDevice) {
 // writer reconciles with settingsChanged after a real save, posted.
 UR_TEST(ProviderOnlyStatus_ASavedSpaceValueReachesTheProvider) {
   const std::string host = ReadProviderOnlySource("SdkHost.cpp");
-  const std::string doh = ProviderOnlyBody(host, "std::optional<std::string> SdkHost::SetControlDohUrls(");
+  // (each save runs on the command queue: SdkHost's editors' writes)
+  const std::string doh = ProviderOnlyBody(host, "void SdkHost::SetControlDohUrls(");
   UR_EXPECT_TRUE(Precedes(doh, "networkSpace_->setControlDohUrls(",
-                          "if (answer && answer->empty()) {\n      ReconcileProviderAfterSpaceChange("));
-  const std::string vless = ProviderOnlyBody(host, "std::optional<std::string> SdkHost::SetVlessSettings(");
+                          "if (!*answer || !(*answer)->empty()) return;\n        ReconcileProviderAfterSpaceChange("));
+  const std::string vless = ProviderOnlyBody(host, "void SdkHost::SetVlessSettings(");
   UR_EXPECT_TRUE(Precedes(vless, "networkSpace_->setVlessSettings(settings)",
-                          "if (answer && answer->empty()) {\n      ReconcileProviderAfterSpaceChange("));
-  const std::string extender = ProviderOnlyBody(host, "bool SdkHost::SetPrivateExtender(");
+                          "if (!*answer || !(*answer)->empty()) return;\n        ReconcileProviderAfterSpaceChange("));
+  const std::string extender = ProviderOnlyBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
   UR_EXPECT_TRUE(Precedes(extender, "spaceManager_->updateNetworkSpaceValues(stored->key, values);",
                           "ReconcileProviderAfterSpaceChange("));
   // saving what is stored writes nothing, and reconciles nothing

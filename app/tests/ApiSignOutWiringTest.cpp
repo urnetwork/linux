@@ -99,7 +99,8 @@ UR_TEST(ApiSignOut_TheTrackerFollowsEverySignInAndSignOut) {
   UR_EXPECT_TRUE(Before(registered, "signedOut_.store(false);", "authLogouts_.SignedIn();"));
   UR_EXPECT_TRUE(Before(registered, "authLogouts_.SignedIn();", "onAuth_(true, *publishedEpoch);"));
   const std::string server = FunctionBody(host, "bool SdkHost::ApplyNetworkServer(");
-  UR_EXPECT_TRUE(Before(server, "signedOut_.store(!loggedIn);", "if (loggedIn) {\n        authLogouts_.SignedIn();\n      } else {\n        authLogouts_.SignedOut();"));
+  // (the switch runs on the command queue: its body is the queued work's)
+  UR_EXPECT_TRUE(Before(server, "signedOut_.store(!loggedIn);", "if (loggedIn) {\n              authLogouts_.SignedIn();\n            } else {\n              authLogouts_.SignedOut();"));
   const std::string initialize = FunctionBody(host, "bool SdkHost::Initialize(");
   UR_EXPECT_TRUE(Before(initialize, "localState_ = asyncLocalState_->getLocalState();",
                         "if (hasClientJwt_.load()) authLogouts_.SignedIn();"));
@@ -168,8 +169,11 @@ UR_TEST(ApiSignOut_EveryAdoptedApiReportsTheAccountSignInNeeded) {
   const std::string kept = FunctionBody(host, "void SdkHost::ReportKeptAccountSignInNotice()");
   UR_EXPECT_TRUE(Before(kept, "if (!api_ || !api_->hasAccountSignInNotice()) return;",
                         "cause = api_->getAccountSignInRequiredCause();"));
-  UR_EXPECT_TRUE(Contains(
-      kept, "if (onAccountSignInRequired_) onAccountSignInRequired_(authLogouts_.Hear(std::move(cause)));"));
+  // (read on the command queue, api_ being mutex_'s, heard there, told on
+  // the main loop)
+  UR_EXPECT_TRUE(Before(kept, "cause = api_->getAccountSignInRequiredCause();",
+                        "*report = authLogouts_.Hear(std::move(cause));"));
+  UR_EXPECT_TRUE(Contains(kept, "if (*report && onAccountSignInRequired_) onAccountSignInRequired_(**report);"));
   UR_EXPECT_EQ(2u, CountOf(host, "onAccountSignInRequired_("));
   UR_EXPECT_EQ(2u, CountOf(host, "getAccountSignInRequiredCause()"));
   UR_EXPECT_EQ(1u, CountOf(host, "addAccountSignInRequiredListener("));

@@ -929,8 +929,9 @@ UR_TEST(StoredSpace_TheManagerReadIsEmptyWithoutASpace) {
 UR_TEST(VlessWiring_SpaceWritesStartFromTheStoredValues) {
   const std::string host = ReadVlessSource("SdkHost.cpp");
   UR_EXPECT_TRUE(!host.empty());
+  // the save itself, which the setter queues (SdkHost's editors' writes)
   const std::string extender =
-      VlessFunctionBody(host, "bool SdkHost::SetPrivateExtender(");
+      VlessFunctionBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
   UR_EXPECT_TRUE(!extender.empty());
   UR_EXPECT_TRUE(Contains(extender, "ParseStoredNetworkSpace(networkSpace_->toJson())"));
   UR_EXPECT_TRUE(Contains(extender, "updateNetworkSpaceValues(stored->key, values)"));
@@ -970,11 +971,12 @@ UR_TEST(VlessWiring_BothDoorsOpenTheEditor) {
   const std::string login = ReadVlessSource("NetworkServerSheet.cpp");
   UR_EXPECT_TRUE(Contains(login, "MakePaneTwoLineRowButton(T_(\"vless\", \"VLESS\"))"));
   UR_EXPECT_TRUE(Contains(login, "std::make_unique<VlessSheet>(*this, sdk_)"));
-  // the editor saves through the host and reads back what was stored
+  // the editor saves through the host, on its command queue, and shows what
+  // was stored, which the save's completion hands it
   const std::string sheet = ReadVlessSource("VlessSheet.cpp");
   const std::string save = VlessFunctionBody(sheet, "void VlessSheet::Save(");
-  UR_EXPECT_TRUE(Contains(save, "host_.SetVlessSettings(CurrentSettings())"));
-  UR_EXPECT_TRUE(Contains(save, "host_.GetVlessSettings()"));
+  UR_EXPECT_TRUE(Contains(save, "host_.SetVlessSettings(CurrentSettings(), [this, alive]("));
+  UR_EXPECT_TRUE(Contains(save, "ApplyForm(vless::FormFromSettings(*base_));"));
   UR_EXPECT_TRUE(Contains(VlessFunctionBody(sheet, "void VlessSheet::Load("),
                           "host_.GetVlessSettings()"));
 }

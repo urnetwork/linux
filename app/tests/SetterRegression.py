@@ -69,8 +69,21 @@ for name in ('SetPerformanceProfile',
              'SetDnsLookupsAtTop',
              'FilterLocations',
              'SetProviderStatusPolling',
-             'SetProviderExtenderPolling'):
+             'SetProviderExtenderPolling',
+             'SetVlessSettings',
+             'SetControlDohUrls',
+             'SetIngressCountryCode',
+             'SetExtenderSettings',
+             'BuildExtenderShare',
+             'DecodeExtenderShare',
+             'ImportExtenderShare',
+             'ReportKeptAccountSignInNotice'):
     setters[name] = setter(name)
+# the private extender's save, where it queues its write (the write itself is
+# faked: it rebuilds the space)
+space_saves_queued = 'VlessSaveDone' in (root / 'src/SdkHost.hpp').read_text()
+if space_saves_queued:
+    setters['SetPrivateExtender'] = setter('SetPrivateExtender')
 # what they use: the command queue's RunCommand, the main loop's reads and
 # keeps, and the getters an edit starts from
 used = [definition('bool SdkHost::RunCommand('),
@@ -86,7 +99,8 @@ used = [definition('bool SdkHost::RunCommand('),
         definition('void SdkHost::ReportDnsLookupsAtTopLocked(')]
 # where the code has them: the edits' helpers and the extender role's writes
 queued = 'DnsSettingsWriteDone' in (root / 'src/SdkHost.hpp').read_text()
-for signature in ('void SdkHost::EditBlockActionOverrides(',
+for signature in ('std::shared_ptr<urnet::ExtenderViewController> SdkHost::ExtenderController(',
+                  'void SdkHost::EditBlockActionOverrides(',
                   'void SdkHost::SetProvideExtenderLocked(',
                   'void SdkHost::SetMeasurementsEnabledLocked(',
                   'void SdkHost::SetProvideExtenderPortMappingLocked('):
@@ -104,7 +118,8 @@ with tempfile.TemporaryDirectory(prefix='urnetwork-setters-') as temp:
     cpp = Path(temp) / 'regression.cpp'
     exe = Path(temp) / 'regression'
     cpp.write_text(fixture)
-    defines = ['-DUR_SETTERS_QUEUED'] if queued else []
+    defines = (['-DUR_SETTERS_QUEUED'] if queued else []) + (
+        ['-DUR_SPACE_SAVES_QUEUED'] if space_saves_queued else [])
     subprocess.run([*shlex.split(os.environ.get('CXX', 'c++')), '-std=c++17', '-pthread', '-O0',
                     '-Wall', '-Wextra', '-Werror', *defines, '-I', str(root / 'src'), str(cpp),
                     str(root / 'src/ConnectCommandQueue.cpp'), '-o', str(exe)], check=True)

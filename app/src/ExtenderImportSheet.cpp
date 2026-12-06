@@ -373,26 +373,36 @@ void ExtenderImportSheet::ConfirmThenImport() {
 }
 
 void ExtenderImportSheet::RunImport() {
-  const auto result = host_.ImportExtenderShare(payload_, useSettings_->get_active());
-  if (!result || !result->Ok) {
-    const std::string key = (result && !result->Error.empty()) ? result->Error
-                                                               : extender::kImportErrorInvalid;
-    const Glib::ustring text = Format(MessageText(key), view_.messageArg);
-    message_->set_text(text);
-    message_->set_visible(true);
-    if (on_message) on_message(text, true);
-    return;
-  }
-  const int64_t imported = result->ImportedCount;
-  const Glib::ustring text = Format(TN_("import_extenders_imported", "Imported {} extender",
-                                        "Imported {} extenders",
-                                        static_cast<unsigned long>(imported)),
-                                    imported);
-  if (on_message) on_message(text, false);
-  // the code may have replaced the dns name, gossip url and root keys, so the
-  // form behind this sheet is stale the moment an import with settings lands
-  if (on_imported) on_imported();
-  set_visible(false);
+  // The import runs on SdkHost's command queue; its result comes back here,
+  // on the main loop.
+  auto alive = alive_;
+  const std::string messageArg = view_.messageArg;
+  host_.ImportExtenderShare(
+      payload_, useSettings_->get_active(),
+      [this, alive, messageArg](std::optional<urnet::ExtenderImportResult> result) {
+        if (!*alive) return;
+        if (!result || !result->Ok) {
+          const std::string key = (result && !result->Error.empty())
+                                      ? result->Error
+                                      : extender::kImportErrorInvalid;
+          const Glib::ustring text = Format(MessageText(key), messageArg);
+          message_->set_text(text);
+          message_->set_visible(true);
+          if (on_message) on_message(text, true);
+          return;
+        }
+        const int64_t imported = result->ImportedCount;
+        const Glib::ustring text = Format(TN_("import_extenders_imported", "Imported {} extender",
+                                              "Imported {} extenders",
+                                              static_cast<unsigned long>(imported)),
+                                          imported);
+        if (on_message) on_message(text, false);
+        // the code may have replaced the dns name, gossip url and root keys,
+        // so the form behind this sheet is stale the moment an import with
+        // settings lands
+        if (on_imported) on_imported();
+        set_visible(false);
+      });
 }
 
 }  // namespace urnw

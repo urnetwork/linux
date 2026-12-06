@@ -744,13 +744,23 @@ void SdkHost::AdoptSpaceApiLocked() {
 }
 
 void SdkHost::ReportKeptAccountSignInNotice() {
-  std::string cause;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!api_ || !api_->hasAccountSignInNotice()) return;
-    cause = api_->getAccountSignInRequiredCause();
-  }
-  if (onAccountSignInRequired_) onAccountSignInRequired_(authLogouts_.Hear(std::move(cause)));
+  // api_ is mutex_'s: read on the command queue, never on the main loop, and
+  // heard in the sign-in it was read in
+  auto report = std::make_shared<std::optional<auth_logout::Report>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, report] {
+        std::string cause;
+        {
+          std::scoped_lock lock(mutex_);
+          if (!api_ || !api_->hasAccountSignInNotice()) return;
+          cause = api_->getAccountSignInRequiredCause();
+        }
+        *report = authLogouts_.Hear(std::move(cause));
+      },
+      [this, report] {
+        if (*report && onAccountSignInRequired_) onAccountSignInRequired_(**report);
+      });
 }
 
 void SdkHost::DismissAccountSignInNotice() {
@@ -1339,123 +1349,152 @@ bool SdkHost::NetworkServerChangeAllowed() {
 }
 
 bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
-                                 const std::string& connectUrl) {
+                                 const std::string& connectUrl, std::function<void(bool ok)> done) {
   if (!NetworkServerChangeAllowed()) return false;
   if (hostName.empty()) return false;
-  bool ok = false;
-  bool loggedIn = false;
-  uint64_t authEpoch = 0;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!spaceManager_) return false;
+  // The switch tears the device down, stops the daemon's tunnel, writes the
+  // space and reads its stored sign-in, under mutex_: on the command queue,
+  // after the commands made before it, never on the main loop. What it comes
+  // to reaches the window on the main loop.
+  struct Switched {
+    bool ok = false;
+    bool loggedIn = false;
+    uint64_t authEpoch = 0;
+  };
+  auto switched = std::make_shared<Switched>();
+  // a sign-in or sign-out made meanwhile is the newer choice: the switch
+  // asked for before it switches nothing
+  const uint64_t askedEpoch = signInEpoch_.load();
+  const bool queued = RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, hostName, apiUrl, connectUrl, switched, askedEpoch] {
+        bool ok = false;
+        bool loggedIn = false;
+        uint64_t authEpoch = 0;
+        {
+          std::scoped_lock lock(mutex_);
+          if (!spaceManager_ || !AuthEpochCurrent(askedEpoch)) return;
 
-    // A different space is a different LocalState and so a different stored
-    // jwt: a running session belongs to the OLD server and cannot survive it.
-    TeardownDeviceLocked();
-    control_.StopTunnel();  // best effort — signed-out screens have none
-    pendingWalletAuth_.reset();
-    pendingInstantJwt_.reset();
+          // A different space is a different LocalState and so a different stored
+          // jwt: a running session belongs to the OLD server and cannot survive it.
+          TeardownDeviceLocked();
+          control_.StopTunnel();  // best effort — signed-out screens have none
+          pendingWalletAuth_.reset();
+          pendingInstantJwt_.reset();
 
-    try {
-      // the override's own host is keyed under the override's env, as the
-      // launch built it (NetworkSpaceBootstrap.hpp)
-      const LaunchOverride launchOverride = LaunchOverrideFromEnvironment();
-      const std::string envName = EnvNameFor(launchOverride, hostName);
-      const bool official = hostName == kUrHostName && envName == kUrEnvName;
-      const bool explicitUrls = !apiUrl.empty() || !connectUrl.empty();
+          try {
+            // the override's own host is keyed under the override's env, as the
+            // launch built it (NetworkSpaceBootstrap.hpp)
+            const LaunchOverride launchOverride = LaunchOverrideFromEnvironment();
+            const std::string envName = EnvNameFor(launchOverride, hostName);
+            const bool official = hostName == kUrHostName && envName == kUrEnvName;
+            const bool explicitUrls = !apiUrl.empty() || !connectUrl.empty();
 
-      urnet::NetworkSpaceKey key;
-      key.host_name = hostName;
-      key.env_name = envName;
+            urnet::NetworkSpaceKey key;
+            key.host_name = hostName;
+            key.env_name = envName;
 
-      // The same host values BuildUrNetworkSpace writes, with the
-      // host-dependent parts varied (iOS DeviceManager.applyNetworkSpace
-      // parity), written OVER what the space already stores under this key --
-      // nothing for a server this client never used. updateNetworkSpaceValues
-      // replaces the whole set, and a set built from nothing dropped what the
-      // user had saved in the space (its VLESS server, its private extender)
-      // whenever the sheet re-applied the server in force. Only what this
-      // sheet decides changes: the host's values and the url overrides.
-      // `bundled` is true only for the official host with no overrides: a
-      // bundled space carries pinned endpoints a custom deployment does not
-      // have.
-      urnet::NetworkSpaceValues values = UrNetworkSpaceValuesOver(
-          StoredNetworkSpaceValues(*spaceManager_, key), official, hostName);
-      values.bundled = official && !explicitUrls;
-      values.api_url = apiUrl;
-      values.platform_url = connectUrl;
+            // The same host values BuildUrNetworkSpace writes, with the
+            // host-dependent parts varied (iOS DeviceManager.applyNetworkSpace
+            // parity), written OVER what the space already stores under this key --
+            // nothing for a server this client never used. updateNetworkSpaceValues
+            // replaces the whole set, and a set built from nothing dropped what the
+            // user had saved in the space (its VLESS server, its private extender)
+            // whenever the sheet re-applied the server in force. Only what this
+            // sheet decides changes: the host's values and the url overrides.
+            // `bundled` is true only for the official host with no overrides: a
+            // bundled space carries pinned endpoints a custom deployment does not
+            // have.
+            urnet::NetworkSpaceValues values = UrNetworkSpaceValuesOver(
+                StoredNetworkSpaceValues(*spaceManager_, key), official, hostName);
+            values.bundled = official && !explicitUrls;
+            values.api_url = apiUrl;
+            values.platform_url = connectUrl;
 
-      networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
-      // the user's choice persists, but the override's space stays bound for
-      // this process only
-      if (!IsLaunchOverrideSpace(launchOverride, hostName, envName)) {
-        spaceManager_->setActiveNetworkSpace(*networkSpace_);
-      }
+            networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
+            // the user's choice persists, but the override's space stays bound for
+            // this process only
+            if (!IsLaunchOverrideSpace(launchOverride, hostName, envName)) {
+              spaceManager_->setActiveNetworkSpace(*networkSpace_);
+            }
 
-      // everything derived from the space re-derives: the Api talks to the
-      // new host, the LocalState holds the new host's jwt
-      api_ = networkSpace_->getApi();
-      AdoptSpaceApiLocked();
-      asyncLocalState_ = networkSpace_->getAsyncLocalState();
-      localState_ = asyncLocalState_->getLocalState();
-      AdoptStoredSignInLocalStateLocked();
-      // One read of the new space's stored sign-in: the Api's token, whether
-      // it is signed in, and what the main loop answers once the switch is
-      // published (StoredSignIn), for the sign-in the switch starts.
-      const StoredSignIn stored = ReadStoredSignIn(*localState_);
-      // ...INCLUDING the Api's authorization. Same defect as Initialize(): a
-      // freshly derived Api carries no token, so switching to a space this
-      // device is ALREADY signed in to would leave every authenticated read
-      // 401ing while the app still looked signed in.
-      if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      // the new space's re-engagement rules, over its own state (Reengage)
-      RenewReengageLocked();
-      loggedIn = !stored.byClientJwt.empty();
-      std::scoped_lock authLock(authStateMutex_);
-      authEpoch = signInEpoch_.fetch_add(1) + 1;
-      // asked for once the switch's sign-in is the one now, so a read asked
-      // for in the space before never shows over it
-      StoredSignInAsk storedAsk;
-      {
-        std::scoped_lock storedLock(storedSignInMutex_);
-        storedAsk = AskStoredSignInLocked();
-      }
-      PublishStoredSignIn(storedAsk, stored, /*wipe=*/false);
-      authAttemptSinceLogout_ = false;
-      hasClientJwt_.store(loggedIn);
-      // the new space's stored credential is the answer, not a sign-out made
-      // in another space
-      signedOut_.store(!loggedIn);
-      // ...and a report from the replaced space signs nothing out
-      if (loggedIn) {
-        authLogouts_.SignedIn();
-      } else {
-        authLogouts_.SignedOut();
-      }
-      ok = true;
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] switch network space to '%s' failed: %s\n",
-                   hostName.c_str(), e.what());
-      ok = false;
-    }
-  }
-  if (!ok) return false;
-  // the crypto invoice of the new server is saved apart from the old one's
-  // (CryptoInvoiceStorageDir); the network server sheet calls this on the
-  // main loop, which is the only reader
-  activeSpaceHost_ = hostName;
-  // The new space's stored auth decides what the window shows. Almost always
-  // LoggedOut — a fresh server has no jwt — and saying so is the point: the
-  // old session is genuinely gone.
-  if (onAuth_) onAuth_(loggedIn, authEpoch);
-  // ...and its account sign-in notice, kept in its storage, in its sign-in
-  ReportKeptAccountSignInNotice();
-  EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
-  // stop_tunnel retired the old server's provider-only device with the rest; a
-  // space this device is already signed in to provides again on its own.
-  ReconcileProviderAfterSpaceChange("network server changed");
-  return true;
+            // everything derived from the space re-derives: the Api talks to the
+            // new host, the LocalState holds the new host's jwt
+            api_ = networkSpace_->getApi();
+            AdoptSpaceApiLocked();
+            asyncLocalState_ = networkSpace_->getAsyncLocalState();
+            localState_ = asyncLocalState_->getLocalState();
+            AdoptStoredSignInLocalStateLocked();
+            // One read of the new space's stored sign-in: the Api's token, whether
+            // it is signed in, and what the main loop answers once the switch is
+            // published (StoredSignIn), for the sign-in the switch starts.
+            const StoredSignIn stored = ReadStoredSignIn(*localState_);
+            // ...INCLUDING the Api's authorization. Same defect as Initialize(): a
+            // freshly derived Api carries no token, so switching to a space this
+            // device is ALREADY signed in to would leave every authenticated read
+            // 401ing while the app still looked signed in.
+            if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
+            networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+            // the new space's re-engagement rules, over its own state (Reengage)
+            RenewReengageLocked();
+            loggedIn = !stored.byClientJwt.empty();
+            std::scoped_lock authLock(authStateMutex_);
+            authEpoch = signInEpoch_.fetch_add(1) + 1;
+            // asked for once the switch's sign-in is the one now, so a read asked
+            // for in the space before never shows over it
+            StoredSignInAsk storedAsk;
+            {
+              std::scoped_lock storedLock(storedSignInMutex_);
+              storedAsk = AskStoredSignInLocked();
+            }
+            PublishStoredSignIn(storedAsk, stored, /*wipe=*/false);
+            authAttemptSinceLogout_ = false;
+            hasClientJwt_.store(loggedIn);
+            // the new space's stored credential is the answer, not a sign-out made
+            // in another space
+            signedOut_.store(!loggedIn);
+            // ...and a report from the replaced space signs nothing out
+            if (loggedIn) {
+              authLogouts_.SignedIn();
+            } else {
+              authLogouts_.SignedOut();
+            }
+            ok = true;
+          } catch (const std::exception& e) {
+            std::fprintf(stderr, "[sdk] switch network space to '%s' failed: %s\n",
+                         hostName.c_str(), e.what());
+            ok = false;
+          }
+        }
+        switched->ok = ok;
+        switched->loggedIn = loggedIn;
+        switched->authEpoch = authEpoch;
+      },
+      [this, hostName, switched, done] {
+        if (!switched->ok) {
+          if (done) done(false);
+          return;
+        }
+        const bool loggedIn = switched->loggedIn;
+        const uint64_t authEpoch = switched->authEpoch;
+        // the crypto invoice of the new server is saved apart from the old
+        // one's (CryptoInvoiceStorageDir); the main loop is its only reader
+        activeSpaceHost_ = hostName;
+        // The new space's stored auth decides what the window shows. Almost
+        // always LoggedOut — a fresh server has no jwt — and saying so is the
+        // point: the old session is genuinely gone.
+        if (onAuth_) onAuth_(loggedIn, authEpoch);
+        // ...and its account sign-in notice, kept in its storage, in its
+        // sign-in
+        ReportKeptAccountSignInNotice();
+        EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
+        // stop_tunnel retired the old server's provider-only device with the
+        // rest; a space this device is already signed in to provides again on
+        // its own.
+        ReconcileProviderAfterSpaceChange("network server changed");
+        if (done) done(true);
+      });
+  return queued;
 }
 
 std::string SdkHost::CryptoInvoiceStorageDir() const {
@@ -1488,29 +1527,44 @@ std::optional<urnet::VlessSettings> SdkHost::GetVlessSettings() {
   });
 }
 
-std::optional<std::string> SdkHost::SetVlessSettings(const urnet::VlessSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::nullopt;
-  try {
-    // The SDK persists through the space's manager and applies the change IN
-    // PLACE (sdk updateInPlaceValues): the manager keeps this same space, so
-    // networkSpace_ and the Api, LocalState and device derived from it all
-    // stay valid -- nothing to re-derive, unlike ApplyNetworkServer.
-    std::optional<std::string> answer = networkSpace_->setVlessSettings(settings);
-    // "" is a save; a provider-only device takes the new space now.
-    if (answer && answer->empty()) {
-      ReconcileProviderAfterSpaceChange("VLESS settings saved");
-      // a main-loop read before the queue settles says what was saved
-      if (OnMainLoop()) {
-        KeepOnMain<std::optional<urnet::VlessSettings>>("GetVlessSettings",
-                                                         networkSpace_->getVlessSettings());
-      }
-    }
-    return answer;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setVlessSettings failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetVlessSettings(const urnet::VlessSettings& settings, VlessSaveDone done) {
+  // An edit (the editors' writes): the space persists it and tells the bound
+  // device, under mutex_, on the command queue; the answer and what was
+  // stored reach `done` on the main loop.
+  auto answer = std::make_shared<std::optional<std::string>>();
+  auto stored = std::make_shared<std::optional<urnet::VlessSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, settings, answer, stored] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // The SDK persists through the space's manager and applies the
+          // change IN PLACE (sdk updateInPlaceValues): the manager keeps this
+          // same space, so networkSpace_ and the Api, LocalState and device
+          // derived from it all stay valid -- nothing to re-derive, unlike
+          // ApplyNetworkServer.
+          *answer = networkSpace_->setVlessSettings(settings);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setVlessSettings failed: %s\n", e.what());
+          return;
+        }
+        // "" is a save; a provider-only device takes the new space now.
+        if (!*answer || !(*answer)->empty()) return;
+        ReconcileProviderAfterSpaceChange("VLESS settings saved");
+        try {
+          *stored = networkSpace_->getVlessSettings();
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getVlessSettings failed: %s\n", e.what());
+        }
+      },
+      [this, answer, stored, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*answer && (*answer)->empty()) {
+          KeepOnMain<std::optional<urnet::VlessSettings>>("GetVlessSettings", *stored);
+        }
+        if (done) done(*answer, *stored);
+      });
 }
 
 std::optional<urnet::VlessLinkResult> SdkHost::ParseVlessLink(const std::string& link) {
@@ -1559,31 +1613,44 @@ std::optional<std::vector<std::string>> SdkHost::GetControlDohUrls() {
   });
 }
 
-std::optional<std::string> SdkHost::SetControlDohUrls(const std::vector<std::string>& urls) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::nullopt;
-  try {
-    // Through the space's own setter, not the values write SetPrivateExtender
-    // makes: the setter validates every line (an https url on an ip literal),
-    // drops repeats, normalizes and answers the error id, and it applies in
-    // place (sdk updateInPlaceValues) -- the strategy's DoH cache is swapped
-    // and networkSpace_, with everything derived from it, stays valid.
-    std::optional<std::string> answer = networkSpace_->setControlDohUrls(urnet::StringList(urls));
-    // "" is a save. The tunnel takes the servers at the next connect (the
-    // section's note); a provider-only device takes them now.
-    if (answer && answer->empty()) {
-      ReconcileProviderAfterSpaceChange("DoH servers saved");
-      // a main-loop read before the queue settles says what was saved
-      if (OnMainLoop()) {
-        KeepOnMain<std::optional<std::vector<std::string>>>(
-            "GetControlDohUrls", networkSpace_->getControlDohUrls().value_or(urnet::StringList()));
-      }
-    }
-    return answer;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setControlDohUrls failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetControlDohUrls(const std::vector<std::string>& urls, ControlDohSaveDone done) {
+  // An edit (the editors' writes), as the VLESS server's (SetVlessSettings).
+  auto answer = std::make_shared<std::optional<std::string>>();
+  auto stored = std::make_shared<std::optional<std::vector<std::string>>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, urls, answer, stored] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // Through the space's own setter, not the values write
+          // SetPrivateExtender makes: the setter validates every line (an
+          // https url on an ip literal), drops repeats, normalizes and answers
+          // the error id, and it applies in place (sdk updateInPlaceValues) --
+          // the strategy's DoH cache is swapped and networkSpace_, with
+          // everything derived from it, stays valid.
+          *answer = networkSpace_->setControlDohUrls(urnet::StringList(urls));
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setControlDohUrls failed: %s\n", e.what());
+          return;
+        }
+        // "" is a save. The tunnel takes the servers at the next connect (the
+        // section's note); a provider-only device takes them now.
+        if (!*answer || !(*answer)->empty()) return;
+        ReconcileProviderAfterSpaceChange("DoH servers saved");
+        try {
+          *stored = networkSpace_->getControlDohUrls().value_or(urnet::StringList());
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getControlDohUrls failed: %s\n", e.what());
+        }
+      },
+      [this, answer, stored, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*answer && (*answer)->empty() && *stored) {
+          KeepOnMain<std::optional<std::vector<std::string>>>("GetControlDohUrls", *stored);
+        }
+        if (done) done(*answer, *stored);
+      });
 }
 
 std::vector<std::string> SdkHost::RegionalControlDohUrls(const std::string& countryCode) {
@@ -1610,21 +1677,37 @@ std::string SdkHost::GetIngressCountryCode() {
 }
 
 std::string SdkHost::SetIngressCountryCode(const std::string& countryCode) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::string();
-  try {
-    // The space's own setter: it normalizes (a code without a recommendation
-    // is undisclosed) and applies in place (sdk updateInPlaceValues), so api_
-    // and everything else derived from networkSpace_ stay valid and take the
-    // region at their next lookup. The egress dns is not touched.
-    std::string stored = networkSpace_->setIngressCountryCode(countryCode);
-    // a main-loop read before the queue settles says what was saved
-    if (OnMainLoop()) KeepOnMain<std::string>("GetIngressCountryCode", stored);
-    return stored;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setIngressCountryCode failed: %s\n", e.what());
-    return std::string();
-  }
+  // An edit (the editors' writes): the space persists it and tells the bound
+  // device, under mutex_, on the command queue. What it stores is the sdk's
+  // rule (control_doh.go spaceIngressCountryCode): a code it recommends no
+  // resolvers for is undisclosed, "". That answers at once and the main
+  // loop's reads until the write applied, and then what it stored.
+  const std::vector<std::string> recommended = IngressCountryCodes();
+  const std::string stored =
+      std::find(recommended.begin(), recommended.end(), countryCode) != recommended.end()
+          ? countryCode
+          : std::string();
+  KeepOnMain<std::string>("GetIngressCountryCode", stored);
+  auto written = std::make_shared<std::optional<std::string>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, countryCode, written] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // The space's own setter: it normalizes and applies in place (sdk
+          // updateInPlaceValues), so api_ and everything else derived from
+          // networkSpace_ stay valid and take the region at their next
+          // lookup. The egress dns is not touched.
+          *written = networkSpace_->setIngressCountryCode(countryCode);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setIngressCountryCode failed: %s\n", e.what());
+        }
+      },
+      [this, written] {
+        if (*written) KeepOnMain<std::string>("GetIngressCountryCode", **written);
+      });
+  return stored;
 }
 
 namespace {
@@ -4811,8 +4894,13 @@ void SdkHost::SubscribeDrawer() {
   // share and import. It is opened with the rest of the presentation and
   // closed with it, so every accessor is nullopt with the window hidden or the
   // tunnel down and the section renders its no-device state.
-  extenderVc_ = device_->openExtenderViewController();
-  extenderVc_->start();
+  auto extender = std::make_shared<urnet::ExtenderViewController>(
+      device_->openExtenderViewController());
+  extender->start();
+  // published under its leaf lock too: the share's build and decode reach it
+  // on the main loop without mutex_ (ExtenderController)
+  std::scoped_lock extenderLock(extenderMutex_);
+  extenderVc_ = std::move(extender);
 }
 
 void SdkHost::ClosePresentationLocked() {
@@ -4836,17 +4924,25 @@ void SdkHost::ClosePresentationLocked() {
       std::scoped_lock providerLocationsLock(providerLocationsMutex_);
       providerLocationsVc_.reset();
     }
-    extenderVc_.reset();
+    {
+      std::scoped_lock extenderLock(extenderMutex_);
+      extenderVc_.reset();
+    }
     return;
   }
   // The extender controller closes ITSELF (the SDK exposes no
   // device.closeExtenderViewController, unlike the older controllers), so stop
-  // it first and then hand the handle back.
-  if (extenderVc_) {
-    extenderVc_->stop();
-    extenderVc_->close();
+  // it first and then hand the handle back. A main-loop build or decode still
+  // holding a reference finishes on the closed controller.
+  std::shared_ptr<urnet::ExtenderViewController> extender;
+  {
+    std::scoped_lock extenderLock(extenderMutex_);
+    extender = std::move(extenderVc_);
   }
-  extenderVc_.reset();
+  if (extender) {
+    extender->stop();
+    extender->close();
+  }
   if (providerLocationsVc_) {
     device_->closeProviderLocationsViewController(*providerLocationsVc_);
   }
@@ -6139,7 +6235,9 @@ void SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool f
         *written = localState_->getFavoriteLocations().value_or(urnet::ConnectLocationList{});
       },
       [this, written] {
-        if (*written) KeepOnMain<std::vector<urnet::ConnectLocation>>("FavoriteLocations", **written);
+        if (*written) {
+          KeepOnMain<std::vector<urnet::ConnectLocation>>("FavoriteLocations", **written);
+        }
       });
 }
 
@@ -6576,34 +6674,48 @@ std::optional<urnet::ExtenderSettings> SdkHost::GetExtenderSettings() {
   });
 }
 
-std::optional<urnet::ExtenderSettings> SdkHost::SetExtenderSettings(
-    const std::string& dnsName, const std::string& gossipUrl,
-    const std::vector<std::string>& hosts) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
-  try {
-    // An EMPTY host list is a real edit (the user cleared every manual
-    // bootstrap address), so it is sent as an empty list rather than as "no
-    // opinion" -- passing nullopt would leave the previous list in place and
-    // the form would silently refuse to clear.
-    std::optional<urnet::ExtenderSettings> settings =
-        extenderVc_->setSettings(dnsName, gossipUrl, urnet::StringList(hosts));
-    // a main-loop read before the queue settles says what was saved
-    if (settings && OnMainLoop()) {
-      KeepOnMain<std::optional<urnet::ExtenderSettings>>("GetExtenderSettings", settings);
-    }
-    return settings;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] extender setSettings failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetExtenderSettings(const std::string& dnsName, const std::string& gossipUrl,
+                                  const std::vector<std::string>& hosts,
+                                  ExtenderSettingsSaveDone done) {
+  // An edit (the editors' writes): the save writes the space and restarts its
+  // extender client in place, under mutex_, on the command queue; what the
+  // sdk took reaches `done` on the main loop.
+  auto applied = std::make_shared<std::optional<urnet::ExtenderSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, dnsName, gossipUrl, hosts, applied] {
+        std::scoped_lock lock(mutex_);
+        if (!extenderVc_) return;
+        try {
+          // An EMPTY host list is a real edit (the user cleared every manual
+          // bootstrap address), so it is sent as an empty list rather than as
+          // "no opinion" -- passing nullopt would leave the previous list in
+          // place and the form would silently refuse to clear.
+          *applied = extenderVc_->setSettings(dnsName, gossipUrl, urnet::StringList(hosts));
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] extender setSettings failed: %s\n", e.what());
+        }
+      },
+      [this, applied, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*applied) {
+          KeepOnMain<std::optional<urnet::ExtenderSettings>>("GetExtenderSettings", *applied);
+        }
+        if (done) done(*applied);
+      });
+}
+
+std::shared_ptr<urnet::ExtenderViewController> SdkHost::ExtenderController() {
+  std::scoped_lock lock(extenderMutex_);
+  return extenderVc_;
 }
 
 std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(bool includeSettings) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
+  // the controller's own reading of the space, in memory: never mutex_
+  const std::shared_ptr<urnet::ExtenderViewController> extender = ExtenderController();
+  if (!extender) return std::nullopt;
   try {
-    return extenderVc_->buildShare(includeSettings);
+    return extender->buildShare(includeSettings);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] extender buildShare failed: %s\n", e.what());
     return std::nullopt;
@@ -6612,26 +6724,37 @@ std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(bool inclu
 
 std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(
     const std::string& text) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
+  // a pure decode against the space's network host: never mutex_
+  const std::shared_ptr<urnet::ExtenderViewController> extender = ExtenderController();
+  if (!extender) return std::nullopt;
   try {
-    return extenderVc_->decodeShare(text);
+    return extender->decodeShare(text);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] extender decodeShare failed: %s\n", e.what());
     return std::nullopt;
   }
 }
 
-std::optional<urnet::ExtenderImportResult> SdkHost::ImportExtenderShare(const std::string& text,
-                                                                       bool useSettings) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
-  try {
-    return extenderVc_->importShare(text, useSettings);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] extender importShare failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::ImportExtenderShare(const std::string& text, bool useSettings,
+                                  ExtenderImportDone done) {
+  // An edit (the editors' writes): the import writes the directory and, with
+  // the settings, the space, under mutex_, on the command queue; the result
+  // reaches `done` on the main loop.
+  auto result = std::make_shared<std::optional<urnet::ExtenderImportResult>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, text, useSettings, result] {
+        std::scoped_lock lock(mutex_);
+        if (!extenderVc_) return;
+        try {
+          *result = extenderVc_->importShare(text, useSettings);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] extender importShare failed: %s\n", e.what());
+        }
+      },
+      [result, done] {
+        if (done) done(*result);
+      });
 }
 
 std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
@@ -6646,8 +6769,32 @@ std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
   });
 }
 
-bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secret) {
-  std::scoped_lock lock(mutex_);
+void SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secret,
+                                 std::function<void(bool saved)> done) {
+  // An edit (the editors' writes): it rebuilds the space and its Api under
+  // mutex_, on the command queue; what was saved answers the main loop's reads
+  // once it applied, and `done` there.
+  auto saved = std::make_shared<bool>(false);
+  auto stored = std::make_shared<std::optional<urnet::NetExtender>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, ip, secret, saved, stored] {
+        std::scoped_lock lock(mutex_);
+        *saved = SetPrivateExtenderLocked(ip, secret);
+        if (!*saved || !networkSpace_) return;
+        try {
+          *stored = networkSpace_->getNetExtender();
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getNetExtender failed: %s\n", e.what());
+        }
+      },
+      [this, saved, stored, done] {
+        if (*saved) KeepOnMain<std::optional<urnet::NetExtender>>("GetPrivateExtender", *stored);
+        if (done) done(*saved);
+      });
+}
+
+bool SdkHost::SetPrivateExtenderLocked(const std::string& ip, const std::string& secret) {
   if (!spaceManager_ || !networkSpace_) return false;
   try {
     // updateNetworkSpaceValues takes the WHOLE value set, not a patch, so the
@@ -6708,11 +6855,6 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
     RenewReengageLocked();
     // a provider-only device takes the new space now
     ReconcileProviderAfterSpaceChange("private extender saved");
-    // a main-loop read before the queue settles says what was saved
-    if (OnMainLoop()) {
-      KeepOnMain<std::optional<urnet::NetExtender>>("GetPrivateExtender",
-                                                     networkSpace_->getNetExtender());
-    }
     return true;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] set private extender failed: %s\n", e.what());
@@ -6722,27 +6864,6 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
 
 bool SdkHost::ResetExtenders(std::function<void(ExtenderResetOutcome)> done) {
   if (!done) return false;
-  // The space by a handle of its own, the manager's object for the key that
-  // networkSpace_ holds, so neither the sdk's reset nor the daemon's answer
-  // runs under mutex_.
-  std::optional<urnet::NetworkSpace> space;
-  ctl::ResetExtendersRequest request;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!spaceManager_ || !networkSpace_) return false;
-    try {
-      const std::optional<urnet::NetworkSpaceKey> key = networkSpace_->getKey();
-      if (!key || !key->host_name || !key->env_name) return false;
-      urnet::NetworkSpace held = spaceManager_->getNetworkSpace(*key);
-      if (!held) return false;
-      request.host_name = *key->host_name;
-      request.env_name = *key->env_name;
-      space = std::move(held);
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] extender reset: the network space did not read: %s\n", e.what());
-      return false;
-    }
-  }
   bool expected = false;
   if (!extenderResetBusy_.compare_exchange_strong(expected, true)) return false;
 
@@ -6752,16 +6873,36 @@ bool SdkHost::ResetExtenders(std::function<void(ExtenderResetOutcome)> done) {
   // std::thread is std::terminate. That join waits for no more than the
   // marshal's enqueue.
   if (extenderResetWorker_.joinable()) extenderResetWorker_.join();
-  extenderResetWorker_ = std::thread([this, space = std::move(*space), request,
-                                      done = std::move(done)]() mutable {
+  extenderResetWorker_ = std::thread([this, done = std::move(done)]() mutable {
     ExtenderResetOutcome outcome;
     // The daemon's answer, which decides whether the reset is owed to it.
     bool sent = false;
     bool taken = false;
     std::string code;
+    ctl::ResetExtendersRequest request;
     // An escaping exception on a worker thread is std::terminate.
     try {
-      request.extender_reset_id = space.resetExtenders();
+      // The space by a handle of its own, the manager's object for the key
+      // that networkSpace_ holds, read here under mutex_ (never on the main
+      // loop), so neither the sdk's reset nor the daemon's answer runs under
+      // it. No space to reset answers no reset.
+      std::optional<urnet::NetworkSpace> space;
+      {
+        std::scoped_lock lock(mutex_);
+        if (spaceManager_ && networkSpace_) {
+          const std::optional<urnet::NetworkSpaceKey> key = networkSpace_->getKey();
+          if (key && key->host_name && key->env_name) {
+            urnet::NetworkSpace held = spaceManager_->getNetworkSpace(*key);
+            if (held) {
+              request.host_name = *key->host_name;
+              request.env_name = *key->env_name;
+              space = std::move(held);
+            }
+          }
+        }
+      }
+      if (!space) throw std::runtime_error("the network space did not read");
+      request.extender_reset_id = space->resetExtenders();
       outcome.reset = !request.extender_reset_id.empty();
       if (outcome.reset) {
         bool daemonReset = false;

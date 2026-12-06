@@ -555,8 +555,14 @@ class SdkHost {
   // made active, so the next launch binds it, except the space of the launch's
   // URNETWORK_NETWORK_HOST override, which its host is keyed to with the
   // override's env and which stays bound for this process only.
+  //
+  // The switch runs on the command queue (the editors' writes, below): false
+  // at once, and `done` never called, with no host or while a sign-out runs;
+  // else `done` gets on the main loop whether it switched, after the auth-state
+  // handler. A sign-in or sign-out made before it runs leaves it unswitched.
+  // Main loop.
   bool ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
-                          const std::string& connectUrl);
+                          const std::string& connectUrl, std::function<void(bool ok)> done);
   // The active space serialized for the daemon's start_tunnel: the daemon
   // must build its DeviceLocal in the SAME space or the DeviceRemote would
   // sync against a device registered in a different network ("" = default).
@@ -577,8 +583,12 @@ class SdkHost {
   // from it stay valid. A vless_error_* id when ENABLED settings do not
   // validate; nothing was saved then. Settings that are off are saved as typed,
   // and off with no address and no id clears them. nullopt with no space to
-  // save to, or when the call threw.
-  std::optional<std::string> SetVlessSettings(const urnet::VlessSettings& settings);
+  // save to, or when the call threw. An edit (the editors' writes, below):
+  // `done` gets the answer and, saved, the settings as stored, on the main
+  // loop. Main loop.
+  using VlessSaveDone = std::function<void(std::optional<std::string> answer,
+                                           std::optional<urnet::VlessSettings> stored)>;
+  void SetVlessSettings(const urnet::VlessSettings& settings, VlessSaveDone done);
   // The SDK's free functions, wrapped so an SDK exception never reaches a view.
   // They touch no host state. ParseVlessLink: nullopt when the call failed (the
   // caller says something went wrong); otherwise Settings (enabled) or an
@@ -604,8 +614,12 @@ class SdkHost {
   // "" when saved -- applied in place, so the space and everything derived
   // from it stay valid; an empty list clears them. A control_doh_error_* id
   // when a line does not validate or there are too many; nothing was saved
-  // then. nullopt with no space to save to, or when the call threw.
-  std::optional<std::string> SetControlDohUrls(const std::vector<std::string>& urls);
+  // then. nullopt with no space to save to, or when the call threw. An edit,
+  // as the VLESS server's: `done` gets the answer and, saved, the servers as
+  // stored. Main loop.
+  using ControlDohSaveDone = std::function<void(std::optional<std::string> answer,
+                                                std::optional<std::vector<std::string>> stored)>;
+  void SetControlDohUrls(const std::vector<std::string>& urls, ControlDohSaveDone done);
   // The SDK's preset for a country (extender::kControlDohChinaCountryCode),
   // v4 first; empty when there is none or the call threw. No host state.
   static std::vector<std::string> RegionalControlDohUrls(const std::string& countryCode);
@@ -618,7 +632,9 @@ class SdkHost {
   // on this device. "" is Other / Undisclosed, and is also the answer with no
   // space or when the call threw.
   std::string GetIngressCountryCode();
-  // Answers the stored value: a code without a recommendation stores "".
+  // Answers the stored value: a code without a recommendation stores "". An
+  // edit (the editors' writes, below): the answer is the sdk's rule, at once,
+  // and the write runs on the command queue. Main loop.
   std::string SetIngressCountryCode(const std::string& countryCode);
   // The regions with a recommendation, lower case, in the SDK's order; the
   // resolvers a region uses (encrypted DoH ahead of the defaults, and the plain
@@ -1660,14 +1676,21 @@ class SdkHost {
   // values they were started with. A share is built from this process's
   // directory, and an import adds its addresses there; those addresses never
   // reach the daemon, while an import's settings travel like a save.
+  //
+  // The save and the import write the space, the directory and the extender
+  // client, so they are edits (the editors' writes above): each reaches
+  // `done` on the main loop with what the sdk took, or nullopt. The share's
+  // build and decode read the controller's own state in memory, so they answer
+  // at once, through ExtenderController(), never mutex_. Main loop.
   std::optional<urnet::ExtenderSettings> GetExtenderSettings();
-  std::optional<urnet::ExtenderSettings> SetExtenderSettings(const std::string& dnsName,
-                                                             const std::string& gossipUrl,
-                                                             const std::vector<std::string>& hosts);
+  using ExtenderSettingsSaveDone =
+      std::function<void(std::optional<urnet::ExtenderSettings> applied)>;
+  void SetExtenderSettings(const std::string& dnsName, const std::string& gossipUrl,
+                           const std::vector<std::string>& hosts, ExtenderSettingsSaveDone done);
   std::optional<urnet::ExtenderShareResult> BuildExtenderShare(bool includeSettings);
   std::optional<urnet::ExtenderShareDecodeResult> DecodeExtenderShare(const std::string& text);
-  std::optional<urnet::ExtenderImportResult> ImportExtenderShare(const std::string& text,
-                                                                 bool useSettings);
+  using ExtenderImportDone = std::function<void(std::optional<urnet::ExtenderImportResult> result)>;
+  void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
 
   // The LEGACY private extender (F1: NetExtender stays), an advanced override
   // on the network space values written through updateNetworkSpaceValues --
@@ -1682,7 +1705,10 @@ class SdkHost {
   // in this same space and reach the daemon the same way, at its next import,
   // except that their save sends no start_provider.
   std::optional<urnet::NetExtender> GetPrivateExtender();
-  bool SetPrivateExtender(const std::string& ip, const std::string& secret);
+  // An edit (the editors' writes above): `done` gets on the main loop whether
+  // it was saved. Main loop.
+  void SetPrivateExtender(const std::string& ip, const std::string& secret,
+                          std::function<void(bool saved)> done);
 
   // Account > Extenders' Reset extenders (connect EXTENDER.md E7): back to a
   // fresh install's extender state. Resets this process's own network space
@@ -2099,6 +2125,8 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
+  // The private extender's save itself (SetPrivateExtender). Requires mutex_.
+  bool SetPrivateExtenderLocked(const std::string& ip, const std::string& secret);
   // The extender role's switches' writes, to each switch's taker (the device,
   // or the daemon with none). Each requires mutex_.
   void SetProvideExtenderLocked(bool on);
@@ -2188,8 +2216,7 @@ class SdkHost {
   // Takes storedSignInMutex_.
   void PublishStoredSignIn(const StoredSignInAsk& ask, StoredSignIn read, bool wipe);
   // Reads the stored sign-in on this thread, publishes it and returns it.
-  // Off the main loop, but for the launch's read (Initialize) and the private
-  // extender's save (SetPrivateExtender), which runs there.
+  // Off the main loop, but for the launch's read (Initialize).
   StoredSignIn ReadStoredSignInNow(bool wipe = false);
   // Reads it on storedSignInReader_, publishes it, and then runs `then` there:
   // a listener's tell finds the read published.
@@ -2355,7 +2382,14 @@ class SdkHost {
   // A reference to providerLocationsVc_, null with no presentation.
   std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
   // extender settings, share and import (the SDK owns the payload format)
-  std::optional<urnet::ExtenderViewController> extenderVc_;
+  // A shared_ptr under extenderMutex_, a leaf held only to copy or swap it, as
+  // the provider-locations controller's: the share's build and decode reach it
+  // on the main loop, which must not wait on mutex_. Set and reset with
+  // mutex_ held too, so the code under mutex_ reads it as it is.
+  std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
+  std::mutex extenderMutex_;
+  // A reference to extenderVc_, null with no presentation.
+  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // this device's provider status (P008), open with the presentation while the
   // provide control mode is not never. Its listener is held apart from
   // presentationSubs_ so a mode change to never can drop it before the close.

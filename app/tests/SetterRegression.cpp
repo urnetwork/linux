@@ -290,6 +290,68 @@ struct FakeController {
   void excludedExitLocationsChanged() const { effects.Add(name + " excluded changed"); }
 };
 
+// The network space's saves: each write in the log.
+struct VlessSettings {
+  std::string address;
+};
+struct NetExtender {
+  std::string ip;
+};
+class FakeNetworkSpace {
+ public:
+  std::optional<std::string> setVlessSettings(const VlessSettings& settings) const {
+    effects.Add("space vless " + settings.address);
+    return std::string();
+  }
+  std::optional<VlessSettings> getVlessSettings() const { return VlessSettings{"stored-vless"}; }
+  std::optional<std::string> setControlDohUrls(const StringList& urls) const {
+    effects.Add("space doh " + (urls.empty() ? std::string("none") : urls.front()));
+    return std::string();
+  }
+  std::optional<StringList> getControlDohUrls() const { return StringList{"https://192.0.2.1/dns-query"}; }
+  std::string setIngressCountryCode(const std::string& countryCode) const {
+    effects.Add("space region " + countryCode);
+    return countryCode;
+  }
+  std::optional<NetExtender> getNetExtender() const { return NetExtender{"198.51.100.7"}; }
+};
+struct ExtenderSettings {
+  std::string dnsName;
+};
+struct ExtenderShareResult {
+  std::string Text;
+};
+struct ExtenderShareDecodeResult {
+  bool Ok = false;
+};
+struct ExtenderImportResult {
+  bool Ok = false;
+  int64_t ImportedCount = 0;
+};
+class FakeExtenderController {
+ public:
+  std::optional<ExtenderSettings> setSettings(const std::string& dnsName, const std::string&,
+                                              const StringList&) const {
+    effects.Add("extender settings " + dnsName);
+    return ExtenderSettings{dnsName};
+  }
+  std::optional<ExtenderShareResult> buildShare(bool) const { return ExtenderShareResult{"share-text"}; }
+  std::optional<ExtenderShareDecodeResult> decodeShare(const std::string&) const {
+    return ExtenderShareDecodeResult{true};
+  }
+  std::optional<ExtenderImportResult> importShare(const std::string& text, bool) const {
+    effects.Add("extender import " + text);
+    return ExtenderImportResult{true, 3};
+  }
+};
+using ExtenderViewController = FakeExtenderController;
+// the Api's kept account sign-in notice
+class FakeApi {
+ public:
+  bool hasAccountSignInNotice() const { return true; }
+  std::string getAccountSignInRequiredCause() const { return "cause-kept"; }
+};
+
 // The daemon's control channel (the extender switches with no device).
 struct FakeControl {
   bool SetProvideExtender(bool, std::string*) { return true; }
@@ -327,6 +389,15 @@ thread_local int ControlLock::depth = 0;
 
 struct ConnectReading {};
 enum class DrawerEvent { RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups };
+namespace auth_logout {
+struct Report {
+  std::string cause;
+};
+}  // namespace auth_logout
+// the sign-in a report is heard in (AuthLogout.hpp)
+struct FakeTracker {
+  auth_logout::Report Hear(std::string cause) const { return auth_logout::Report{std::move(cause)}; }
+};
 struct KillSwitchStatus {
   bool requested = false;
   ctl::KillSwitchState installed = ctl::KillSwitchState::Off;
@@ -393,6 +464,42 @@ class SdkHost {
   void FilterLocations(const std::string& query);
   void SetProviderStatusPolling(bool polling);
   void SetProviderExtenderPolling(bool polling);
+#ifdef UR_SPACE_SAVES_QUEUED
+  using VlessSaveDone = std::function<void(std::optional<std::string> answer,
+                                           std::optional<urnet::VlessSettings> stored)>;
+  void SetVlessSettings(const urnet::VlessSettings& settings, VlessSaveDone done);
+  using ControlDohSaveDone = std::function<void(std::optional<std::string> answer,
+                                                std::optional<std::vector<std::string>> stored)>;
+  void SetControlDohUrls(const std::vector<std::string>& urls, ControlDohSaveDone done);
+  using ExtenderSettingsSaveDone = std::function<void(std::optional<urnet::ExtenderSettings> applied)>;
+  void SetExtenderSettings(const std::string& dnsName, const std::string& gossipUrl,
+                           const std::vector<std::string>& hosts, ExtenderSettingsSaveDone done);
+  using ExtenderImportDone = std::function<void(std::optional<urnet::ExtenderImportResult> result)>;
+  void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
+  void SetPrivateExtender(const std::string& ip, const std::string& secret,
+                          std::function<void(bool saved)> done);
+  bool SetPrivateExtenderLocked(const std::string& ip, const std::string&) {
+    effects.Add("private extender " + ip);
+    return true;
+  }
+  std::shared_ptr<urnet::FakeExtenderController> ExtenderController();
+#else
+  std::optional<std::string> SetVlessSettings(const urnet::VlessSettings& settings);
+  std::optional<std::string> SetControlDohUrls(const std::vector<std::string>& urls);
+  std::optional<urnet::ExtenderSettings> SetExtenderSettings(const std::string& dnsName,
+                                                             const std::string& gossipUrl,
+                                                             const std::vector<std::string>& hosts);
+  std::optional<urnet::ExtenderImportResult> ImportExtenderShare(const std::string& text,
+                                                                 bool useSettings);
+#endif
+  std::string SetIngressCountryCode(const std::string& countryCode);
+  static std::vector<std::string> IngressCountryCodes() { return {"cn", "ir"}; }
+  std::optional<urnet::ExtenderShareResult> BuildExtenderShare(bool includeSettings);
+  std::optional<urnet::ExtenderShareDecodeResult> DecodeExtenderShare(const std::string& text);
+  void ReportKeptAccountSignInNotice();
+  void ReconcileProviderAfterSpaceChange(const char* reason) {
+    effects.Add(std::string("reconcile after ") + reason);
+  }
 
   std::optional<urnet::BlockActionOverrideList> BlockActionOverrides();
   std::vector<urnet::ConnectLocation> FavoriteLocations();
@@ -484,6 +591,12 @@ class SdkHost {
   std::optional<urnet::FakeController> dnsLookupVc_;
   std::optional<urnet::FakeController> locationsVc_;
   urnet::FakeControl control_;
+  std::optional<urnet::FakeNetworkSpace> networkSpace_;
+  std::shared_ptr<urnet::FakeExtenderController> extenderVc_;
+  std::mutex extenderMutex_;
+  std::optional<urnet::FakeApi> api_;
+  FakeTracker authLogouts_;
+  std::function<void(auth_logout::Report)> onAccountSignInRequired_;
   KillSwitchStatus killSwitchStatus_;
   std::atomic<int> killSwitchWritesPending_{0};
   std::optional<urnet::DnsResolverSettings> dns_;
@@ -636,9 +749,21 @@ int main() {
     host.dnsLookupVc_.emplace(urnet::FakeController{"dns lookups"});
     host.locationsVc_.emplace(urnet::FakeController{"locations"});
     host.providerStatusVc_.emplace(urnet::FakeController{"provider status"});
+    host.networkSpace_.emplace();
+    host.extenderVc_ = std::make_shared<urnet::FakeExtenderController>();
+    host.api_.emplace();
+    std::string reported;
+    host.onAccountSignInRequired_ = [&](urnw::auth_logout::Report report) { reported = report.cause; };
 
     bool dnsWritten = false;
     bool transportWritten = false;
+    bool vlessSaved = false;
+    bool dohSaved = false;
+    bool extenderSaved = false;
+    bool imported = false;
+    bool privateSaved = false;
+    bool shareAnswered = false;
+    std::string region;
     std::string ruleId;
     urnet::DnsResolverSettings pick;
     pick.preset = "preset-picked";
@@ -726,6 +851,66 @@ int main() {
         {"FilterLocations", [](SdkHost& h) { h.FilterLocations("west"); }},
         {"SetProviderStatusPolling", [](SdkHost& h) { h.SetProviderStatusPolling(true); }},
         {"SetProviderExtenderPolling", [](SdkHost& h) { h.SetProviderExtenderPolling(true); }},
+        // the network space's and the extender section's saves
+        {"SetVlessSettings", [&](SdkHost& h) {
+#ifdef UR_SPACE_SAVES_QUEUED
+           h.SetVlessSettings(urnet::VlessSettings{"vless.example"},
+                              [&](std::optional<std::string> answer,
+                                  std::optional<urnet::VlessSettings> stored) {
+                                vlessSaved = answer && answer->empty() && stored &&
+                                             stored->address == "stored-vless";
+                              });
+#else
+           const auto answer = h.SetVlessSettings(urnet::VlessSettings{"vless.example"});
+           vlessSaved = answer && answer->empty();
+#endif
+         }},
+        {"SetControlDohUrls", [&](SdkHost& h) {
+#ifdef UR_SPACE_SAVES_QUEUED
+           h.SetControlDohUrls({"https://192.0.2.1/dns-query"},
+                               [&](std::optional<std::string> answer,
+                                   std::optional<std::vector<std::string>> stored) {
+                                 dohSaved = answer && answer->empty() && stored && stored->size() == 1;
+                               });
+#else
+           const auto answer = h.SetControlDohUrls({"https://192.0.2.1/dns-query"});
+           dohSaved = answer && answer->empty();
+#endif
+         }},
+        {"SetIngressCountryCode", [&](SdkHost& h) { region = h.SetIngressCountryCode("cn"); }},
+        {"SetExtenderSettings", [&](SdkHost& h) {
+#ifdef UR_SPACE_SAVES_QUEUED
+           h.SetExtenderSettings("extender.example", "", {},
+                                 [&](std::optional<urnet::ExtenderSettings> applied) {
+                                   extenderSaved = applied && applied->dnsName == "extender.example";
+                                 });
+#else
+           extenderSaved = h.SetExtenderSettings("extender.example", "", {}).has_value();
+#endif
+         }},
+        {"BuildExtenderShare",
+         [&](SdkHost& h) { shareAnswered = h.BuildExtenderShare(true).has_value(); }},
+        {"DecodeExtenderShare", [&](SdkHost& h) {
+           shareAnswered = shareAnswered && h.DecodeExtenderShare("share-code").has_value();
+         }},
+        {"ImportExtenderShare", [&](SdkHost& h) {
+#ifdef UR_SPACE_SAVES_QUEUED
+           h.ImportExtenderShare("share-code", false,
+                                 [&](std::optional<urnet::ExtenderImportResult> result) {
+                                   imported = result && result->Ok && result->ImportedCount == 3;
+                                 });
+#else
+           const auto result = h.ImportExtenderShare("share-code", false);
+           imported = result && result->Ok;
+#endif
+         }},
+#ifdef UR_SPACE_SAVES_QUEUED
+        {"SetPrivateExtender", [&](SdkHost& h) {
+           h.SetPrivateExtender("198.51.100.7", "secret-example",
+                                [&](bool saved) { privateSaved = saved; });
+         }},
+#endif
+        {"ReportKeptAccountSignInNotice", [](SdkHost& h) { h.ReportKeptAccountSignInNotice(); }},
     };
     for (const Call& call : calls) {
       std::promise<void> held;
@@ -775,6 +960,22 @@ int main() {
     }
 
     Drain(host);
+#ifndef UR_SPACE_SAVES_QUEUED
+    privateSaved = true;  // the code before took it on the main loop, untested here
+#endif
+    const auto expect = [&](bool ok, const char* what) {
+      if (ok) return;
+      std::printf("%s\n", what);
+      ++failures;
+    };
+    expect(vlessSaved, "the VLESS save did not come back saved with what was stored");
+    expect(dohSaved, "the DoH servers' save did not come back saved with what was stored");
+    expect(region == "cn", "the connection region did not answer what it stores");
+    expect(extenderSaved, "the extender settings' save did not come back with what the sdk took");
+    expect(shareAnswered, "the share's build or decode did not answer");
+    expect(imported, "the extender import did not come back with its result");
+    expect(privateSaved, "the private extender's save did not come back saved");
+    expect(reported == "cause-kept", "the kept account sign-in notice was not reported");
     if (!dnsWritten) {
       std::printf("the dns editor's write did not come back written with the settings\n");
       ++failures;
@@ -800,6 +1001,12 @@ int main() {
       "device remove override rule-1", "local favorite north", "local exclude south",
       "contracts at top no", "dns lookups at top no", "locations filter west",
       "provider stats poll armed", "provider status start", "provider stats poll armed",
+      "space vless vless.example", "reconcile after VLESS settings saved",
+      "space doh https://192.0.2.1/dns-query", "reconcile after DoH servers saved",
+      "space region cn", "extender settings extender.example", "extender import share-code",
+#ifdef UR_SPACE_SAVES_QUEUED
+      "private extender 198.51.100.7",
+#endif
       "connect excluded changed"};
   std::lock_guard<std::mutex> guard(effects.lock);
   if (effects.entries != want) {
