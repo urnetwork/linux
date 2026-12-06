@@ -34,6 +34,7 @@
 #include "CryptoInvoiceStorage.hpp"
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
+#include "ExitLocationEdit.hpp"
 #include "LocationFeed.hpp"
 #include "LocationSelection.hpp"
 #include "NetworkSpaceConfig.hpp"
@@ -569,16 +570,6 @@ SdkHost::SdkHost()
   // read on the worker after the last command. A reading from before a
   // sign-out describes the account that left, so the default one goes instead.
   commands_.SetSettledHandler([this] {
-    // a search typed while a command held the device (FilterLocations)
-    if (locationsFilterOwed_.load()) {
-      std::scoped_lock lock(mutex_);
-      RunWantedLocationFilterLocked();
-    }
-    // the DNS sheet scrolled in that time (SetDnsLookupsAtTop)
-    if (dnsLookupsAtTopOwed_.load()) {
-      std::scoped_lock lock(mutex_);
-      ReportDnsLookupsAtTopLocked();
-    }
     if (!onCommandsSettled_) return;
     onCommandsSettled_(lastCommandReadingEpoch_ == signInEpoch_.load() ? lastCommandReading_
                                                                        : ConnectReading{});
@@ -602,6 +593,9 @@ SdkHost::~SdkHost() {
   // The stored sign-in's reads hold `this` and tell the window's handlers;
   // the ones queued still run, and the reader takes no lock but its leaf.
   storedSignInReader_.Stop();
+  // The provider statistics' poll holds `this` and takes mutex_, which no
+  // command holds once the queue stopped; a tick after this posts nothing.
+  providerStatsPoller_.Stop();
   // Leg 3 of the kill switch runs here and holds `this`. Stop it before any
   // member dies; it never takes mutex_ while the joiner holds it, so the join
   // cannot deadlock.
@@ -1957,13 +1951,16 @@ bool SdkHost::LowDataWarningEndedForBalance(const urnet::SubscriptionBalanceResu
 }
 
 void SdkHost::RefreshJwt() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return;  // refreshed on the next device creation anyway
-  try {
-    device_->refreshToken(0);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] refresh token failed: %s\n", e.what());
-  }
+  // device_ is mutex_'s: on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;  // refreshed on the next device creation anyway
+    try {
+      device_->refreshToken(0);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] refresh token failed: %s\n", e.what());
+    }
+  });
 }
 
 // ---- Sign in with a wallet (Solana / Bittensor via ur.io/wallet-connect) ----
@@ -4967,13 +4964,14 @@ void SdkHost::SetDnsLookupsAtTop(bool atTop) {
   // the count starts again at 0, also for a read before the report applies
   KeepOnMain<int64_t>("DnsLookupsPendingCount", 0);
   // Called as the sheet scrolls, and a device command holds mutex_ through
-  // its whole rpc: the report then waits for the queue to settle, as a typed
-  // search does (FilterLocations). Marked as owed before the busy check, so a
-  // queue that settles in between still sends it.
-  dnsLookupsAtTopOwed_.store(true);
-  if (OnMainLoop() && CommandsBusy()) return;
-  std::scoped_lock lock(mutex_);
-  ReportDnsLookupsAtTopLocked();
+  // its whole rpc: the report is queued behind the commands, and one queued
+  // already, not reported yet, tells the controller where the list is now
+  // (ReportDnsLookupsAtTopLocked reads it as it runs).
+  if (dnsLookupsAtTopOwed_.exchange(true)) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    ReportDnsLookupsAtTopLocked();
+  });
 }
 
 void SdkHost::ReportDnsLookupsAtTopLocked() {
@@ -5190,8 +5188,18 @@ void SdkHost::ScheduleProviderStatsPollLocked(bool readNow) {
           kProviderStatsPollMillis,
           [](gpointer data) -> gboolean {
             auto* self = static_cast<SdkHost*>(data);
-            std::scoped_lock pollLock(self->mutex_);
-            self->PollDaemonProviderStatsLocked();
+            // The tick runs on the main loop, and the poll takes mutex_, which
+            // a command holds through its rpc, and asks the daemon: it runs on
+            // the poller, one at a time; a tick while one runs skips.
+            if (self->providerStatsPollBusy_.exchange(true)) return G_SOURCE_CONTINUE;
+            const bool posted = self->providerStatsPoller_.Post([self] {
+              {
+                std::scoped_lock pollLock(self->mutex_);
+                self->PollDaemonProviderStatsLocked();
+              }
+              self->providerStatsPollBusy_.store(false);
+            });
+            if (!posted) self->providerStatsPollBusy_.store(false);
             return G_SOURCE_CONTINUE;
           },
           this);
@@ -5204,23 +5212,29 @@ void SdkHost::ScheduleProviderStatsPollLocked(bool readNow) {
 }
 
 void SdkHost::SetProviderExtenderPolling(bool polling) {
-  std::scoped_lock lock(mutex_);
-  if (providerExtenderPolling_ == polling) return;
-  providerExtenderPolling_ = polling;
-  ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+  // the flags and the controller are mutex_'s, and a start reads the daemon:
+  // on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, polling] {
+    std::scoped_lock lock(mutex_);
+    if (providerExtenderPolling_ == polling) return;
+    providerExtenderPolling_ = polling;
+    ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+  });
 }
 
 void SdkHost::SetProviderStatusPolling(bool polling) {
-  std::scoped_lock lock(mutex_);
-  if (providerStatusPolling_ == polling) return;
-  providerStatusPolling_ = polling;
-  ScheduleProviderStatsPollLocked(/*readNow=*/polling);
-  if (!providerStatusVc_) return;
-  if (polling) {
-    providerStatusVc_->start();
-  } else {
-    providerStatusVc_->stop();
-  }
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, polling] {
+    std::scoped_lock lock(mutex_);
+    if (providerStatusPolling_ == polling) return;
+    providerStatusPolling_ = polling;
+    ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+    if (!providerStatusVc_) return;
+    if (polling) {
+      providerStatusVc_->start();
+    } else {
+      providerStatusVc_->stop();
+    }
+  });
 }
 
 // ---- connect drawer accessors ----------------------------------------------
@@ -5257,11 +5271,17 @@ std::optional<urnet::PerformanceProfile> SdkHost::GetPerformanceProfile() {
 }
 
 void SdkHost::SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile) {
-  std::scoped_lock lock(mutex_);
-  // persist to local state (DeviceLocal does not persist the profile itself),
-  // then apply live
-  if (localState_) localState_->setPerformanceProfile(profile);
-  if (device_) device_->setPerformanceProfile(profile);
+  // An edit: on the command queue, after the commands made before it, and
+  // what it writes answers the main loop's reads until it applies (the
+  // setters' rule, "the editors' writes" in SdkHost.hpp).
+  KeepOnMain<std::optional<urnet::PerformanceProfile>>("GetPerformanceProfile", profile);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, profile] {
+    std::scoped_lock lock(mutex_);
+    // persist to local state (DeviceLocal does not persist the profile
+    // itself), then apply live
+    if (localState_) localState_->setPerformanceProfile(profile);
+    if (device_) device_->setPerformanceProfile(profile);
+  });
 }
 
 bool SdkHost::GetBlockerEnabled() {
@@ -5272,14 +5292,17 @@ bool SdkHost::GetBlockerEnabled() {
 }
 
 void SdkHost::SetBlockerEnabled(bool enabled) {
-  std::scoped_lock lock(mutex_);
-  if (device_) {
-    device_->setBlockerEnabled(enabled);  // the device persists to local state
-    return;
-  }
-  // no device (tunnel down): persist the preference; restored at the next
-  // device creation by the SDK
-  if (localState_) localState_->setBlockerEnabled(enabled);
+  KeepOnMain<bool>("GetBlockerEnabled", enabled);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, enabled] {
+    std::scoped_lock lock(mutex_);
+    if (device_) {
+      device_->setBlockerEnabled(enabled);  // the device persists to local state
+      return;
+    }
+    // no device (tunnel down): persist the preference; restored at the next
+    // device creation by the SDK
+    if (localState_) localState_->setBlockerEnabled(enabled);
+  });
 }
 
 bool SdkHost::GetAlwaysUseExtenders() {
@@ -5296,22 +5319,25 @@ bool SdkHost::GetAlwaysUseExtenders() {
 }
 
 void SdkHost::SetAlwaysUseExtenders(bool on) {
-  // under mutex_, which binding a device holds: the write lands before the
-  // next DeviceRemote reads the saved setting, or after, on its device
-  std::scoped_lock lock(mutex_);
-  try {
-    if (device_) {
-      // the device applies it; the DeviceRemote keeps it in this app's local
-      // state and replays it to the next session's device
-      device_->setAlwaysUseExtenders(on);
-      return;
+  KeepOnMain<bool>("GetAlwaysUseExtenders", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    // under mutex_, which binding a device holds: the write lands before the
+    // next DeviceRemote reads the saved setting, or after, on its device
+    std::scoped_lock lock(mutex_);
+    try {
+      if (device_) {
+        // the device applies it; the DeviceRemote keeps it in this app's
+        // local state and replays it to the next session's device
+        device_->setAlwaysUseExtenders(on);
+        return;
+      }
+      // no device: saved with the account, and the next session's
+      // DeviceRemote queues it for its device
+      if (localState_) localState_->setAlwaysUseExtenders(on);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setAlwaysUseExtenders failed: %s\n", e.what());
     }
-    // no device: saved with the account, and the next session's DeviceRemote
-    // queues it for its device
-    if (localState_) localState_->setAlwaysUseExtenders(on);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setAlwaysUseExtenders failed: %s\n", e.what());
-  }
+  });
 }
 
 bool SdkHost::GetRouteLocal() {
@@ -5377,28 +5403,47 @@ KillSwitchStatus SdkHost::CurrentKillSwitchStatus() {
 }
 
 void SdkHost::SetKillSwitch(bool on, KillSwitchDone done) {
-  {
-    std::scoped_lock lock(mutex_);
-    ApplyRouteLocalLocked(!on);  // legs 1 + 2, synchronously
-    killSwitchStatus_.requested = on;
-    killSwitchStatus_.pending = true;
-    // The previous reading described the previous request. Do NOT carry it
-    // forward: "the switch is on and the floor from the last answer was
-    // armed" is a claim about a state that no longer exists.
-    killSwitchStatus_.installed_known = false;
-    killSwitchStatus_.in_force = false;
-    killSwitchStatus_.installed = ctl::KillSwitchState::Off;
-    killSwitchStatus_.detail.clear();
-  }
+  // Pending from here, so a read-back already in flight never says otherwise.
+  killSwitchWritesPending_.fetch_add(1);
+  // Legs 1 and 2 write the local state (under the sdk's auth lock) and the
+  // device over its rpc, under mutex_, which a command holds through its rpc:
+  // on the command queue, never on the main loop. Until they apply, the main
+  // loop's reads say what was asked, so an immediate read-back reflects them.
+  // The previous reading described the previous request. Do NOT carry it
+  // forward: "the switch is on and the floor from the last answer was armed"
+  // is a claim about a state that no longer exists.
+  const auto resetFor = [on](KillSwitchStatus& status) {
+    status.requested = on;
+    status.pending = true;
+    status.installed_known = false;
+    status.in_force = false;
+    status.installed = ctl::KillSwitchState::Off;
+    status.detail.clear();
+  };
+  KillSwitchStatus asked =
+      mainReads_.Get<KillSwitchStatus>("CurrentKillSwitchStatus", signInEpoch_.load());
+  resetFor(asked);
+  KeepOnMain<KillSwitchStatus>("CurrentKillSwitchStatus", asked);
+  KeepOnMain<bool>("CurrentKillSwitch", on);
+  KeepOnMain<bool>("GetRouteLocal", !on);
   // The two other surfaces echo through the feed they already ride; the
   // caller's own `done` carries the authoritative read-back.
   EmitDrawerEvent(DrawerEvent::RouteLocal);
-  KillSwitchRequest request;
-  request.apply = true;
-  request.wanted = on;
-  request.done = std::move(done);
-  killSwitchWritesPending_.fetch_add(1);
-  EnqueueKillSwitch(std::move(request));
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on, resetFor, done] {
+    {
+      std::scoped_lock lock(mutex_);
+      ApplyRouteLocalLocked(!on);  // legs 1 + 2
+      resetFor(killSwitchStatus_);
+    }
+    EmitDrawerEvent(DrawerEvent::RouteLocal);
+    // Leg 3 once legs 1 and 2 applied, in the order the presses were made:
+    // the daemon's floor never runs ahead of the soft legs it reads back.
+    KillSwitchRequest request;
+    request.apply = true;
+    request.wanted = on;
+    request.done = done;
+    EnqueueKillSwitch(std::move(request));
+  });
 }
 
 void SdkHost::RefreshKillSwitchStatus(KillSwitchDone done) {
@@ -5529,8 +5574,11 @@ std::optional<urnet::DnsResolverSettings> SdkHost::GetDnsResolverSettingsLocked(
 }
 
 void SdkHost::SetDnsResolverSettings(const urnet::DnsResolverSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetDnsResolverSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetDnsResolverSettingsLocked(settings);
+  });
 }
 
 std::optional<urnet::DnsResolverStatus> SdkHost::GetDnsResolverStatus() {
@@ -5584,23 +5632,32 @@ std::optional<urnet::DnsResolverSettings> SdkHost::SetDnsResolverSettingsLocked(
   return taken;
 }
 
-bool SdkHost::SetDnsResolverSettingsIf(
-    const std::function<bool(const std::optional<urnet::DnsResolverSettings>&)>& stillShown,
-    const urnet::DnsResolverSettings& settings,
-    std::optional<urnet::DnsResolverSettings>* current) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::DnsResolverSettings> now = GetDnsResolverSettingsLocked();
-  if (!stillShown(now)) {
-    if (current) *current = std::move(now);
-    return false;
-  }
-  // what the device took, read back under the same hold, which may not be
-  // what was asked for
-  std::optional<urnet::DnsResolverSettings> taken = SetDnsResolverSettingsLocked(settings);
-  // a main-loop read before the queue settles says what was saved
-  if (OnMainLoop()) KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", taken);
-  if (current) *current = std::move(taken);
-  return true;
+void SdkHost::SetDnsResolverSettingsIf(
+    std::function<bool(const std::optional<urnet::DnsResolverSettings>&)> stillShown,
+    const urnet::DnsResolverSettings& settings, DnsSettingsWriteDone done) {
+  // Decided where it is written, on the command queue: until then the editor
+  // shows its own draft, and the other surfaces what they read before.
+  auto written = std::make_shared<bool>(false);
+  auto current = std::make_shared<std::optional<urnet::DnsResolverSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, stillShown, settings, written, current] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::DnsResolverSettings> now = GetDnsResolverSettingsLocked();
+        if (!stillShown(now)) {
+          *current = std::move(now);
+          return;
+        }
+        // what the device took, read back under the same hold, which may not
+        // be what was asked for
+        *current = SetDnsResolverSettingsLocked(settings);
+        *written = true;
+      },
+      [this, written, current, done] {
+        // the settings as they read now, written or not, until the queue settles
+        KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", *current);
+        if (done) done(*written, *current);
+      });
 }
 
 // The mirror meets the daemon's settings at a sync of the pinned pair
@@ -5659,24 +5716,36 @@ void SdkHost::SetDnsMirrorMarkedLocked(bool marked) {
   prefs::SetAll(nlohmann::json::object({{key, marked}}));
 }
 
-bool SdkHost::SetTransportSettingsIf(
+void SdkHost::SetTransportSettingsIf(
     bool provider,
-    const std::function<bool(const std::optional<urnet::TransportSettings>&)>& stillShown,
-    const urnet::TransportSettings& settings, std::optional<urnet::TransportSettings>* current) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::TransportSettings> now =
-      provider ? GetProviderTransportSettingsLocked() : GetTransportSettingsLocked();
-  if (!stillShown(now)) {
-    if (current) *current = std::move(now);
-    return false;
-  }
-  if (provider) {
-    SetProviderTransportSettingsLocked(settings);
-  } else {
-    SetTransportSettingsLocked(settings);
-  }
-  if (current) *current = settings;
-  return true;
+    std::function<bool(const std::optional<urnet::TransportSettings>&)> stillShown,
+    const urnet::TransportSettings& settings, TransportSettingsWriteDone done) {
+  const char* key = provider ? "GetProviderTransportSettings" : "GetTransportSettings";
+  // decided where it is written, as the dns editor's (SetDnsResolverSettingsIf)
+  auto written = std::make_shared<bool>(false);
+  auto current = std::make_shared<std::optional<urnet::TransportSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, provider, stillShown, settings, written, current] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::TransportSettings> now =
+            provider ? GetProviderTransportSettingsLocked() : GetTransportSettingsLocked();
+        if (!stillShown(now)) {
+          *current = std::move(now);
+          return;
+        }
+        if (provider) {
+          SetProviderTransportSettingsLocked(settings);
+        } else {
+          SetTransportSettingsLocked(settings);
+        }
+        *current = settings;
+        *written = true;
+      },
+      [this, key, written, current, done] {
+        KeepOnMain<std::optional<urnet::TransportSettings>>(key, *current);
+        if (done) done(*written, *current);
+      });
 }
 
 std::optional<urnet::ThroughputPointList> SdkHost::ThroughputPoints() {
@@ -5759,8 +5828,11 @@ std::optional<urnet::TransportSettings> SdkHost::GetTransportSettingsLocked() {
 }
 
 void SdkHost::SetTransportSettings(const urnet::TransportSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetTransportSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::TransportSettings>>("GetTransportSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetTransportSettingsLocked(settings);
+  });
 }
 
 void SdkHost::SetTransportSettingsLocked(const urnet::TransportSettings& settings) {
@@ -5792,8 +5864,11 @@ std::optional<urnet::TransportSettings> SdkHost::GetProviderTransportSettingsLoc
 }
 
 void SdkHost::SetProviderTransportSettings(const urnet::TransportSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetProviderTransportSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::TransportSettings>>("GetProviderTransportSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetProviderTransportSettingsLocked(settings);
+  });
 }
 
 void SdkHost::SetProviderTransportSettingsLocked(const urnet::TransportSettings& settings) {
@@ -5859,8 +5934,18 @@ std::optional<urnet::BlockActionOverrideList> SdkHost::BlockActionOverrides() {
 }
 
 void SdkHost::AddBlockActionOverride(const urnet::BlockActionOverride& override_) {
-  std::scoped_lock lock(mutex_);
-  AddBlockActionOverrideLocked(override_);
+  // An edit of the list: on the command queue, and the list as it will read
+  // answers the main loop until it applied (EditBlockActionOverrides).
+  EditBlockActionOverrides([override_](urnet::BlockActionOverrideList& overrides) {
+    overrides.push_back(override_);
+  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, override_] {
+        std::scoped_lock lock(mutex_);
+        AddBlockActionOverrideLocked(override_);
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
 }
 
 bool SdkHost::AddBlockActionOverrideLocked(const urnet::BlockActionOverride& override_) {
@@ -5881,13 +5966,14 @@ bool SdkHost::AddBlockActionOverrideLocked(const urnet::BlockActionOverride& ove
 std::string SdkHost::AddHostBlockRule(const urnet::StringList& hosts, bool block) {
   if (hosts.empty()) return {};
   urnet::BlockActionOverride override_;
+  // minted here, so the press's Undo removes it by id at once
   override_.OverrideId = urnet::newId();
   override_.Hosts = hosts;
   urnet::BlockOverride blockOverride;
   blockOverride.Block = block;
   override_.BlockOverride = blockOverride;
-  std::scoped_lock lock(mutex_);
-  return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();
+  AddBlockActionOverride(override_);
+  return *override_.OverrideId;
 }
 
 std::string SdkHost::AddHostRouteRule(const urnet::StringList& hosts, bool local) {
@@ -5899,53 +5985,80 @@ std::string SdkHost::AddHostRouteRule(const urnet::StringList& hosts, bool local
   route.Local = local;
   route.Pin = false;
   override_.RouteOverride = route;
-  std::scoped_lock lock(mutex_);
-  return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();
+  AddBlockActionOverride(override_);
+  return *override_.OverrideId;
 }
 
 void SdkHost::SetBlockActionOverrideHosts(const std::string& overrideId,
                                           const urnet::StringList& hosts) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::BlockActionOverrideList> overrides;
-  if (device_) {
-    overrides = device_->getBlockActionOverrides();
-  } else if (localState_) {
-    overrides = localState_->getBlockActionOverrides();
-  }
-  if (!overrides) return;
-  // set the hosts on the backing override, then rebuild the full list
-  bool found = false;
-  for (auto& override_ : *overrides) {
-    if (override_.OverrideId && *override_.OverrideId == overrideId) {
-      override_.Hosts = hosts;
-      found = true;
-      break;
+  const auto setHosts = [overrideId, hosts](urnet::BlockActionOverrideList& overrides) {
+    // set the hosts on the backing override; false when there is none
+    for (auto& override_ : overrides) {
+      if (override_.OverrideId && *override_.OverrideId == overrideId) {
+        override_.Hosts = hosts;
+        return true;
+      }
     }
-  }
-  if (!found) return;
-  if (device_) {
-    device_->setBlockActionOverrides(overrides);
-  } else if (localState_) {
-    localState_->setBlockActionOverrides(overrides);
-  }
+    return false;
+  };
+  EditBlockActionOverrides([setHosts](urnet::BlockActionOverrideList& overrides) {
+    setHosts(overrides);
+  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, setHosts] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::BlockActionOverrideList> overrides;
+        if (device_) {
+          overrides = device_->getBlockActionOverrides();
+        } else if (localState_) {
+          overrides = localState_->getBlockActionOverrides();
+        }
+        if (!overrides || !setHosts(*overrides)) return;
+        // rebuild the full list
+        if (device_) {
+          device_->setBlockActionOverrides(overrides);
+        } else if (localState_) {
+          localState_->setBlockActionOverrides(overrides);
+        }
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
 }
 
 void SdkHost::RemoveBlockActionOverride(const std::string& overrideId) {
-  std::scoped_lock lock(mutex_);
-  if (device_) {
-    device_->removeBlockActionOverride(overrideId);
-    return;
-  }
-  if (localState_) {
-    auto overrides = localState_->getBlockActionOverrides();
-    if (!overrides) return;
-    overrides->erase(std::remove_if(overrides->begin(), overrides->end(),
-                                    [&](const urnet::BlockActionOverride& o) {
-                                      return o.OverrideId && *o.OverrideId == overrideId;
-                                    }),
-                     overrides->end());
-    localState_->setBlockActionOverrides(overrides);
-  }
+  const auto removeId = [overrideId](urnet::BlockActionOverrideList& overrides) {
+    overrides.erase(std::remove_if(overrides.begin(), overrides.end(),
+                                   [&](const urnet::BlockActionOverride& o) {
+                                     return o.OverrideId && *o.OverrideId == overrideId;
+                                   }),
+                    overrides.end());
+  };
+  EditBlockActionOverrides(removeId);
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, overrideId, removeId] {
+        std::scoped_lock lock(mutex_);
+        if (device_) {
+          device_->removeBlockActionOverride(overrideId);
+          return;
+        }
+        if (localState_) {
+          auto overrides = localState_->getBlockActionOverrides();
+          if (!overrides) return;
+          removeId(*overrides);
+          localState_->setBlockActionOverrides(overrides);
+        }
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
+}
+
+void SdkHost::EditBlockActionOverrides(
+    const std::function<void(urnet::BlockActionOverrideList&)>& edit) {
+  // the list the main loop answers now, with the edit made to it
+  std::optional<urnet::BlockActionOverrideList> overrides = BlockActionOverrides();
+  if (!overrides) overrides = urnet::BlockActionOverrideList{};
+  edit(*overrides);
+  KeepOnMain<std::optional<urnet::BlockActionOverrideList>>("BlockActionOverrides", overrides);
 }
 
 std::string SdkHost::ClientId() {
@@ -5962,11 +6075,14 @@ std::optional<urnet::ContractPeerRowList> SdkHost::ContractRows() {
 }
 
 void SdkHost::SetContractsAtTop(bool atTop) {
-  std::scoped_lock lock(mutex_);
-  // reports scroll to the VC, which owns the ordering: at the top it re-sorts
-  // active rows above idle ones; scrolled away it freezes membership + order and
-  // collects new rows into pendingCount()
-  if (clientContractDetailsVc_) clientContractDetailsVc_->setAtTop(atTop);
+  // the controller is mutex_'s: on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, atTop] {
+    std::scoped_lock lock(mutex_);
+    // reports scroll to the VC, which owns the ordering: at the top it
+    // re-sorts active rows above idle ones; scrolled away it freezes
+    // membership + order and collects new rows into pendingCount()
+    if (clientContractDetailsVc_) clientContractDetailsVc_->setAtTop(atTop);
+  });
 }
 
 int64_t SdkHost::ContractsPendingCount() {
@@ -5995,24 +6111,36 @@ std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {
   });
 }
 
-bool SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite) {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return false;
-  try {
-    if (favorite) {
-      localState_->addFavoriteLocation(location);
-    } else {
-      localState_->removeFavoriteLocation(location);
-    }
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] favorite failed: %s\n", e.what());
-    return false;
-  }
-  // the next main-loop read answers the list as written
+void SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite) {
+  // An edit of the list (SetPerformanceProfile): the sdk writes it under its
+  // auth lock. Until it applied the main loop answers the list as the sdk
+  // will write it, and after, as it read once written.
   KeepOnMain<std::vector<urnet::ConnectLocation>>(
       "FavoriteLocations",
-      localState_->getFavoriteLocations().value_or(urnet::ConnectLocationList{}));
-  return true;
+      exit_location_edit::Edited(FavoriteLocations(), location, favorite,
+                                 urnet::canFavoriteLocation(location),
+                                 exit_location_edit::kFavoriteMaxCount));
+  auto written = std::make_shared<std::optional<std::vector<urnet::ConnectLocation>>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, location, favorite, written] {
+        std::scoped_lock lock(mutex_);
+        if (!localState_) return;
+        try {
+          if (favorite) {
+            localState_->addFavoriteLocation(location);
+          } else {
+            localState_->removeFavoriteLocation(location);
+          }
+        } catch (const std::exception& e) {
+          // refused (best available, or past its bound): the list read below
+          std::fprintf(stderr, "[sdk] favorite failed: %s\n", e.what());
+        }
+        *written = localState_->getFavoriteLocations().value_or(urnet::ConnectLocationList{});
+      },
+      [this, written] {
+        if (*written) KeepOnMain<std::vector<urnet::ConnectLocation>>("FavoriteLocations", **written);
+      });
 }
 
 std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {
@@ -6028,31 +6156,45 @@ std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {
   });
 }
 
-bool SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded) {
-  {
-    std::scoped_lock lock(mutex_);
-    if (!localState_) return false;
-    try {
-      if (excluded) {
-        localState_->addExcludedExitLocation(location);
-      } else {
-        localState_->removeExcludedExitLocation(location);
-      }
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] exclude failed: %s\n", e.what());
-      return false;
-    }
-    KeepOnMain<std::vector<urnet::ConnectLocation>>(
-        "ExcludedExitLocations",
-        localState_->getExcludedExitLocations().value_or(urnet::ConnectLocationList{}));
-  }
-  // a connection the change affects reconnects with the new list; the
-  // controller's device calls wait behind the queued commands, off this loop
-  RunCommand(ConnectCommandQueue::Kind::Connect, [this] {
-    std::scoped_lock lock(mutex_);
-    if (connectVc_) connectVc_->excludedExitLocationsChanged();
-  });
-  return true;
+void SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded) {
+  // An edit of the list, as a favorite's (SetFavoriteLocation).
+  KeepOnMain<std::vector<urnet::ConnectLocation>>(
+      "ExcludedExitLocations",
+      exit_location_edit::Edited(ExcludedExitLocations(), location, excluded,
+                                 urnet::canExcludeExitLocation(location),
+                                 exit_location_edit::kExcludedMaxCount));
+  auto written = std::make_shared<std::optional<std::vector<urnet::ConnectLocation>>>();
+  auto changed = std::make_shared<bool>(false);
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, location, excluded, written, changed] {
+        std::scoped_lock lock(mutex_);
+        if (!localState_) return;
+        try {
+          if (excluded) {
+            localState_->addExcludedExitLocation(location);
+          } else {
+            localState_->removeExcludedExitLocation(location);
+          }
+          *changed = true;
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] exclude failed: %s\n", e.what());
+        }
+        *written = localState_->getExcludedExitLocations().value_or(urnet::ConnectLocationList{});
+      },
+      [this, written, changed] {
+        if (*written) {
+          KeepOnMain<std::vector<urnet::ConnectLocation>>("ExcludedExitLocations", **written);
+        }
+        if (!*changed) return;
+        // a connection the change affects reconnects with the new list; the
+        // controller's device calls wait behind the queued commands, off this
+        // loop
+        RunCommand(ConnectCommandQueue::Kind::Connect, [this] {
+          std::scoped_lock lock(mutex_);
+          if (connectVc_) connectVc_->excludedExitLocationsChanged();
+        });
+      });
 }
 
 void SdkHost::FilterLocations(const std::string& query) {
@@ -6068,14 +6210,14 @@ void SdkHost::FilterLocations(const std::string& query) {
     }
   }
   // Called per keystroke on the main loop, and a device command holds mutex_
-  // through its whole rpc (a connect): the query waits for the queue to
-  // settle instead of freezing the window behind it (OnCommandsSettled).
-  // Owed before the busy check: a queue that settles between the two still
-  // finds it, and a run below clears it.
-  locationsFilterOwed_.store(true);
-  if (OnMainLoop() && CommandsBusy()) return;
-  std::scoped_lock lock(mutex_);
-  RunWantedLocationFilterLocked();
+  // through its whole rpc (a connect): the run is queued behind the commands
+  // instead of freezing the window, and one queued already, not run yet, runs
+  // the query wanted as it runs (RunWantedLocationFilterLocked).
+  if (locationsFilterOwed_.exchange(true)) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    RunWantedLocationFilterLocked();
+  });
 }
 
 void SdkHost::RunWantedLocationFilterLocked() {
@@ -6283,7 +6425,15 @@ bool SdkHost::GetProvideExtender() {
 }
 
 void SdkHost::SetProvideExtender(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetProvideExtender", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetProvideExtenderLocked(on);
+  });
+}
+
+void SdkHost::SetProvideExtenderLocked(bool on) {
   switch (ExtenderSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setProvideExtender(on);
@@ -6328,7 +6478,15 @@ bool SdkHost::GetMeasurementsEnabled() {
 }
 
 void SdkHost::SetMeasurementsEnabled(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetMeasurementsEnabled", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetMeasurementsEnabledLocked(on);
+  });
+}
+
+void SdkHost::SetMeasurementsEnabledLocked(bool on) {
   switch (MeasurementsSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setMeasurementsEnabled(on);
@@ -6374,7 +6532,15 @@ bool SdkHost::GetProvideExtenderPortMapping() {
 }
 
 void SdkHost::SetProvideExtenderPortMapping(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetProvideExtenderPortMapping", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetProvideExtenderPortMappingLocked(on);
+  });
+}
+
+void SdkHost::SetProvideExtenderPortMappingLocked(bool on) {
   switch (PortMappingSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setProvideExtenderPortMapping(on);
@@ -7102,28 +7268,32 @@ void SdkHost::DisconnectNow() {
 }
 
 void SdkHost::SetProvideControlMode(const std::string& mode) {
-  std::scoped_lock lock(mutex_);
-  if (device_) device_->setProvideControlMode(mode);
-  // Persist alongside the device write (mac handleProvideControlModeUpdate
-  // does both) — DeviceLocal.SetProvideControlMode
-  // alone does not persist, and StartTunnel restores the persisted mode.
-  if (localState_) localState_->setProvideControlMode(mode);
-  // The provider status controller lives only while providing is not never
-  // (P008): never closes it, and a mode turned on while the presentation is
-  // open (its peers controller is) opens it.
-  if (mode == "never") {
-    if (providerStatusVc_) {
-      CloseProviderStatusLocked();
+  // An edit (SetPerformanceProfile), whose reconcile asks the daemon too.
+  KeepOnMain<std::string>("GetProvideControlMode", mode);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, mode] {
+    std::scoped_lock lock(mutex_);
+    if (device_) device_->setProvideControlMode(mode);
+    // Persist alongside the device write (mac handleProvideControlModeUpdate
+    // does both) — DeviceLocal.SetProvideControlMode alone does not persist,
+    // and StartTunnel restores the persisted mode.
+    if (localState_) localState_->setProvideControlMode(mode);
+    // The provider status controller lives only while providing is not never
+    // (P008): never closes it, and a mode turned on while the presentation is
+    // open (its peers controller is) opens it.
+    if (mode == "never") {
+      if (providerStatusVc_) {
+        CloseProviderStatusLocked();
+        EmitDrawerEvent(DrawerEvent::ProviderStatus);
+      }
+    } else if (peerVc_ && !providerStatusVc_) {
+      OpenProviderStatusLocked(mode);
       EmitDrawerEvent(DrawerEvent::ProviderStatus);
     }
-  } else if (peerVc_ && !providerStatusVc_) {
-    OpenProviderStatusLocked(mode);
-    EmitDrawerEvent(DrawerEvent::ProviderStatus);
-  }
-  // Disconnected, the provider-only device follows the new mode: started for a
-  // mode that provides while disconnected, stopped for one that does not.
-  ReconcileProviderLocked("provide mode changed", /*userInitiated=*/true,
-                          /*settingsChanged=*/false);
+    // Disconnected, the provider-only device follows the new mode: started for
+    // a mode that provides while disconnected, stopped for one that does not.
+    ReconcileProviderLocked("provide mode changed", /*userInitiated=*/true,
+                            /*settingsChanged=*/false);
+  });
 }
 
 std::string SdkHost::GetProvideControlMode() {
@@ -7160,22 +7330,22 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
 }
 
 void SdkHost::SetProvideShareLimits(const urnet::ProvideShareLimits& limits) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    g_warning("provide: dropping a sharing limits write with no device");
-    return;
-  }
-  try {
-    device_->setProvideShareLimits(limits);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
-    return;
-  }
-  // a main-loop read before the queue settles says what was written
-  if (OnMainLoop()) {
-    KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
-        "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
-  }
+  // An edit (SetPerformanceProfile): a main-loop read before it applies says
+  // what it writes.
+  KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
+      "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, limits] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) {
+      g_warning("provide: dropping a sharing limits write with no device");
+      return;
+    }
+    try {
+      device_->setProvideShareLimits(limits);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
+    }
+  });
 }
 
 std::optional<urnet::ProvideShareStatus> SdkHost::GetProvideShareStatus() {
@@ -7497,8 +7667,12 @@ void SdkHost::ReconcileProvider(const char* reason, const ctl::StatusReply& poll
 // outcome renders first and the daemon's device build never runs inside the
 // caller's save.
 void SdkHost::ReconcileProviderAfterSpaceChange(const char* reason) {
+  // posted, then queued behind the commands: the reconcile takes mutex_ and
+  // asks the daemon, never on the main loop
   PostToMain([this, reason] {
-    ReconcileProvider(reason, /*userInitiated=*/true, /*settingsChanged=*/true);
+    RunCommand(ConnectCommandQueue::Kind::Device, [this, reason] {
+      ReconcileProvider(reason, /*userInitiated=*/true, /*settingsChanged=*/true);
+    });
   });
 }
 

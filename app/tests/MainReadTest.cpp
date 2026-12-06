@@ -184,6 +184,47 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
                                 "api_->dismissAccountSignInNotice();"));
 }
 
+// The setters the main loop calls take mutex_ only inside the work they queue
+// (SdkHost.hpp, the editors' writes): a command holds mutex_ across its rpc to
+// the daemon, and each of these waited for it on the main loop before
+// (tests/SetterRegression.py). A setter that writes through another takes no
+// lock of its own.
+UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const char* setters[] = {
+      "void SdkHost::SetPerformanceProfile(", "void SdkHost::SetBlockerEnabled(",
+      "void SdkHost::SetAlwaysUseExtenders(", "void SdkHost::SetKillSwitch(",
+      "void SdkHost::SetDnsResolverSettings(", "void SdkHost::SetDnsResolverSettingsIf(",
+      "void SdkHost::SetTransportSettingsIf(", "void SdkHost::SetTransportSettings(",
+      "void SdkHost::SetProviderTransportSettings(", "void SdkHost::SetProvideControlMode(",
+      "void SdkHost::SetProvideShareLimits(", "void SdkHost::SetProvideExtender(",
+      "void SdkHost::SetMeasurementsEnabled(", "void SdkHost::SetProvideExtenderPortMapping(",
+      "void SdkHost::RefreshJwt(", "void SdkHost::AddBlockActionOverride(",
+      "std::string SdkHost::AddHostBlockRule(", "std::string SdkHost::AddHostRouteRule(",
+      "void SdkHost::SetBlockActionOverrideHosts(", "void SdkHost::RemoveBlockActionOverride(",
+      "void SdkHost::SetFavoriteLocation(", "void SdkHost::SetExcludedExitLocation(",
+      "void SdkHost::SetContractsAtTop(", "void SdkHost::SetDnsLookupsAtTop(",
+      "void SdkHost::FilterLocations(", "void SdkHost::SetProviderStatusPolling(",
+      "void SdkHost::SetProviderExtenderPolling(", "void SdkHost::DismissAccountSignInNotice(",
+      "void SdkHost::ReconcileProviderAfterSpaceChange("};
+  for (const char* signature : setters) {
+    const std::string body = wiring::FunctionBody(host, signature);
+    UR_EXPECT_TRUE_MSG(signature, !body.empty());
+    const size_t lock = body.find("mutex_");
+    if (lock == std::string::npos) continue;
+    const size_t queued = body.find("RunCommand(");
+    UR_EXPECT_TRUE_MSG(signature, queued != std::string::npos && queued < lock);
+  }
+  // the settled queue's handler, on the main loop, takes no mutex_ either
+  const std::string constructor = wiring::FunctionBody(host, "SdkHost::SdkHost()");
+  UR_EXPECT_FALSE(wiring::Contains(constructor, "mutex_"));
+  // and the provider statistics' tick runs its poll on its own worker
+  const std::string schedule =
+      wiring::FunctionBody(host, "void SdkHost::ScheduleProviderStatsPollLocked(bool readNow) {");
+  UR_EXPECT_TRUE(wiring::Before(schedule, "self->providerStatsPoller_.Post([self] {",
+                                "std::scoped_lock pollLock(self->mutex_);"));
+}
+
 UR_TEST(MainReadWiring_ASynchronousSaveKeepsWhatItSaved) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   const std::pair<const char*, const char*> saves[] = {
@@ -192,7 +233,7 @@ UR_TEST(MainReadWiring_ASynchronousSaveKeepsWhatItSaved) {
       {"std::optional<urnet::ExtenderSettings> SdkHost::SetExtenderSettings(", "(\"GetExtenderSettings\","},
       {"bool SdkHost::SetPrivateExtender(", "(\"GetPrivateExtender\","},
       // the DNS sheet's saves: what the device took, so a pick shows at once
-      {"bool SdkHost::SetDnsResolverSettingsIf(", "(\"GetDnsResolverSettings\","}};
+      {"void SdkHost::SetDnsResolverSettingsIf(", "(\"GetDnsResolverSettings\","}};
   for (const auto& [signature, key] : saves) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, wiring::Before(body, "KeepOnMain<", key));

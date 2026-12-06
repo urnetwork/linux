@@ -61,13 +61,19 @@ UR_TEST(EditorSafety_TheTransportUpdateIsACompareAndSet) {
       sheet, "updateBtn_->set_sensitive(!unknown_ && !urnet::transportSettingsEqual(draft_, original_));"));
 }
 
+// ...on the command queue, never on the main loop (SdkHost's editors'
+// writes): the compare and the write under one hold of mutex_ there, and the
+// outcome to the editor on the main loop.
 UR_TEST(EditorSafety_TheHostComparesAndWritesUnderOneLock) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
-  const std::string dns = wiring::FunctionBody(host, "bool SdkHost::SetDnsResolverSettingsIf(");
+  const std::string dns = wiring::FunctionBody(host, "void SdkHost::SetDnsResolverSettingsIf(");
+  UR_EXPECT_TRUE(wiring::Before(dns, "RunCommand(", "std::scoped_lock lock(mutex_);"));
   UR_EXPECT_TRUE(wiring::Before(dns, "std::scoped_lock lock(mutex_);", "GetDnsResolverSettingsLocked();"));
   UR_EXPECT_TRUE(wiring::Before(dns, "if (!stillShown(now)) {", "SetDnsResolverSettingsLocked(settings);"));
+  UR_EXPECT_TRUE(wiring::Before(dns, "SetDnsResolverSettingsLocked(settings);", "if (done) done(*written, *current);"));
   UR_EXPECT_EQ(1, int(wiring::CountOf(dns, "scoped_lock")));
-  const std::string transport = wiring::FunctionBody(host, "bool SdkHost::SetTransportSettingsIf(");
+  const std::string transport = wiring::FunctionBody(host, "void SdkHost::SetTransportSettingsIf(");
+  UR_EXPECT_TRUE(wiring::Before(transport, "RunCommand(", "std::scoped_lock lock(mutex_);"));
   UR_EXPECT_TRUE(wiring::Before(transport, "std::scoped_lock lock(mutex_);", "if (!stillShown(now)) {"));
   UR_EXPECT_TRUE(wiring::Before(transport, "if (!stillShown(now)) {", "SetProviderTransportSettingsLocked(settings);"));
   UR_EXPECT_TRUE(wiring::Before(transport, "if (!stillShown(now)) {", "SetTransportSettingsLocked(settings);"));

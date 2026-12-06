@@ -17,6 +17,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -35,6 +36,7 @@ class TransportSheet : public Gtk::Window {
   enum class Kind { Client, Provider };
 
   TransportSheet(Gtk::Window& parent, SdkHost& host, Kind kind);
+  ~TransportSheet() override;
 
   // Loads the current policy into a fresh draft (the SDK default when the
   // device has none yet) and presents.
@@ -60,6 +62,8 @@ class TransportSheet : public Gtk::Window {
 
   SdkHost& host_;
   Kind kind_;
+  // false once destroyed: an update's outcome lands on the main loop later
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::optional<urnet::TransportSettings> draft_;
   std::optional<urnet::TransportSettings> original_;
   // A bound device's policy could not be read when the editor opened: Update stays off.

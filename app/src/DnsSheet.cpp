@@ -209,6 +209,8 @@ DnsSheet::DnsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
 }
 
 DnsSheet::~DnsSheet() {
+  // a save's outcome landing after this finds nothing to show it in
+  *alive_ = false;
   blockedCountPoll_.disconnect();
   // the window's destruction hides it after this sheet's members are gone; a
   // sheet going while it shows hands its lookups back first
@@ -1172,23 +1174,30 @@ void DnsSheet::Write(urnet::DnsResolverSettings next, AfterWrite after, Edits ed
   // (another surface, the daemon's sync), the sheet re-seeds from what it
   // reads now instead of overwriting it; unknown now, the sheet closes and the
   // card says the settings are unavailable.
+  // The write runs on the command queue (SdkHost's editors' writes) and its
+  // outcome comes back here, on the main loop; the sheet shows its own pick
+  // meanwhile.
   const urnet::DnsResolverSettings shown = original_;
-  std::optional<urnet::DnsResolverSettings> current;
-  const bool written = host_.SetDnsResolverSettingsIf(
+  auto alive = alive_;
+  host_.SetDnsResolverSettingsIf(
       [shown](const std::optional<urnet::DnsResolverSettings>& now) {
         if (!now) return false;
         urnet::DnsResolverSettings normalized = *now;
         Normalize(normalized);
         return SettingsEqual(normalized, shown);
       },
-      next, &current);
-  if (!current || (written && after == AfterWrite::Close)) {
-    set_visible(false);
-    return;
-  }
-  // written, the sheet shows what it saved; refused, what the resolver reads
-  // now, and an edit made beside it goes too
-  Seed(*current, written ? edits : Edits::Drop);
+      next,
+      [this, alive, after, edits](bool written,
+                                  std::optional<urnet::DnsResolverSettings> current) {
+        if (!*alive) return;
+        if (!current || (written && after == AfterWrite::Close)) {
+          set_visible(false);
+          return;
+        }
+        // written, the sheet shows what it saved; refused, what the resolver
+        // reads now, and an edit made beside it goes too
+        Seed(*current, written ? edits : Edits::Drop);
+      });
 }
 
 void DnsSheet::Defer(std::function<void()> action) {

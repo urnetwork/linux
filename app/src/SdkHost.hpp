@@ -1275,6 +1275,16 @@ class SdkHost {
   // restored preferences; writes go to the device when present (forwarded
   // over the device rpc; the daemon side persists the blocker/dns/overrides)
   // and to LocalState otherwise so the next device creation restores them.
+  //
+  // The editors' writes (every setter here and below that the main loop
+  // calls): each returns at once, and its device, daemon and local-state work
+  // runs on the command queue, after the commands made before it, in the
+  // order made. It takes mutex_ there, which a command holds across its rpc
+  // to the daemon (up to the 60 s rpc timeout, 150 s for a start under
+  // polkit), and the local state writes under the sdk's auth lock; on the main
+  // loop either stopped the window until the command ended. Until it applies,
+  // the main loop's reads answer what it writes (KeepOnMain); one whose
+  // outcome the caller shows answers it on the main loop, in a completion.
   // The location the user chose. The connect view controller's selection,
   // which it keeps across a Disconnect, and with the presentation closed the
   // device's connect location, are Windows' reads; the connect location
@@ -1374,28 +1384,33 @@ class SdkHost {
   // DnsLookupsPendingCount counts the newer ones for the "N new" chip; the
   // count is 0 at the top and with no controller. A change ends with
   // DrawerEvent::DnsLookups. The sheet calls this as it scrolls, so it never
-  // waits for a device command: while one runs, the controller is told once
-  // the queue settles. One opened later, with the sheet still on screen, is
-  // told as it opens. Main loop.
+  // waits for a device command: the controller is told on the command queue,
+  // behind the commands, where the list is when the report runs. One opened
+  // later, with the sheet still on screen, is told as it opens. Main loop.
   void SetDnsLookupsAtTop(bool atTop);
   int64_t DnsLookupsPendingCount();
   // Compare-and-set, for the editors (apple's editor safety): the write goes
   // ahead only while `stillShown` holds for the settings as they read now,
-  // checked and written under one hold of mutex_. Otherwise nothing is
-  // written, false comes back, and `current` gets the settings as they read,
-  // for the editor to re-seed from: an editor drafted from settings that have
-  // changed since it opened (another surface, the daemon's sync, a read that
-  // failed when it opened) never overwrites them. `stillShown` runs under
-  // mutex_ and must not call back into SdkHost. Main loop.
-  bool SetDnsResolverSettingsIf(
-      const std::function<bool(const std::optional<urnet::DnsResolverSettings>&)>& stillShown,
-      const urnet::DnsResolverSettings& settings,
-      std::optional<urnet::DnsResolverSettings>* current);
+  // checked and written under one hold of mutex_, on the command queue.
+  // Otherwise nothing is written, and `done` gets written false and the
+  // settings as they read, for the editor to re-seed from: an editor drafted
+  // from settings that have changed since it opened (another surface, the
+  // daemon's sync, a read that failed when it opened) never overwrites them.
+  // Written, `done` gets what the device took. `stillShown` runs on the
+  // command queue's worker under mutex_ and must not call back into SdkHost;
+  // `done` runs on the main loop. Main loop.
+  using DnsSettingsWriteDone =
+      std::function<void(bool written, std::optional<urnet::DnsResolverSettings> current)>;
+  void SetDnsResolverSettingsIf(
+      std::function<bool(const std::optional<urnet::DnsResolverSettings>&)> stillShown,
+      const urnet::DnsResolverSettings& settings, DnsSettingsWriteDone done);
   // The same for the client (`provider` false) or the provider transport policy.
-  bool SetTransportSettingsIf(
+  using TransportSettingsWriteDone =
+      std::function<void(bool written, std::optional<urnet::TransportSettings> current)>;
+  void SetTransportSettingsIf(
       bool provider,
-      const std::function<bool(const std::optional<urnet::TransportSettings>&)>& stillShown,
-      const urnet::TransportSettings& settings, std::optional<urnet::TransportSettings>* current);
+      std::function<bool(const std::optional<urnet::TransportSettings>&)> stillShown,
+      const urnet::TransportSettings& settings, TransportSettingsWriteDone done);
   // Transport policy (client: the carrier this device uses to reach providers;
   // provider: the carrier it uses while providing for others). Reads come from
   // the device when present (the daemon's truth over the rpc, the pending /
@@ -1488,23 +1503,27 @@ class SdkHost {
   // kept across view controllers: a controller opened later runs it too. Each
   // surface passes its own box when it shows, which also retries a failed load
   // (LocationFilterRunNeeded). Never waits behind a device command on the main
-  // loop: the query then runs once the queue settles.
+  // loop: the run is queued behind the commands, and one queued already, not
+  // run yet, runs the query wanted when it runs.
   void FilterLocations(const std::string& query);
   std::string GetFilteredLocationState();
   // ---- exit location preferences (sdk exit_location_preferences.go) ----
   // The user's favorite places, collections and exits, the newest first, from
   // the GUI's LocalState; empty while signed out.
   std::vector<urnet::ConnectLocation> FavoriteLocations();
-  // Keeps or forgets a favorite; false when the sdk refused it (best
-  // available, or past its bound).
-  bool SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite);
+  // Keeps or forgets a favorite, an edit (the editors' writes above): until it
+  // applies the main loop's reads answer the list as the sdk will write it
+  // (ExitLocationEdit.hpp), and after, the list it read back, so one the sdk
+  // refused (best available, or past its bound) shows as it is.
+  void SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite);
   // The excluded exit locations (countries, regions, cities a connection's
   // picks avoid), the newest first.
   std::vector<urnet::ConnectLocation> ExcludedExitLocations();
-  // Excludes or includes a place, then has the connect controller apply the
-  // change to a connection in place, on the command queue
-  // (excludedExitLocationsChanged). False when the sdk refused it.
-  bool SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded);
+  // Excludes or includes a place, as a favorite is kept, then has the connect
+  // controller apply the change to a connection in place, on the command
+  // queue (excludedExitLocationsChanged); a change the sdk refused applies
+  // nothing.
+  void SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded);
   std::optional<urnet::NetworkPeerList> ConnectedProvidePeers();
   // count of ALL connected peers (online, provide or not)
   int64_t ConnectedPeerCount();
@@ -2080,6 +2099,14 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
+  // The extender role's switches' writes, to each switch's taker (the device,
+  // or the daemon with none). Each requires mutex_.
+  void SetProvideExtenderLocked(bool on);
+  void SetMeasurementsEnabledLocked(bool on);
+  void SetProvideExtenderPortMappingLocked(bool on);
+  // An edit of the overrides as the main loop answers them now, kept as its
+  // answer until the queued write applies (the editors' writes). Main loop.
+  void EditBlockActionOverrides(const std::function<void(urnet::BlockActionOverrideList&)>& edit);
   // The editors' settings, read and written with mutex_ held (the public
   // accessors and the compare-and-set writes share them).
   std::optional<urnet::DnsResolverSettings> GetDnsResolverSettingsLocked();
@@ -2467,6 +2494,12 @@ class SdkHost {
   void DropDaemonProviderStatsLocked();
   std::optional<DaemonProviderStats> daemonProviderStats_;  // guarded by mutex_
   unsigned int providerStatsPollId_ = 0;  // g_timeout source id; 0 = unarmed
+  // The poll's tick runs on the main loop and the poll on this worker, which
+  // takes mutex_ and asks the daemon; one at a time (providerStatsPollBusy_,
+  // set by the tick, cleared once it ran). Stopped in ~SdkHost: its jobs hold
+  // `this`.
+  std::atomic<bool> providerStatsPollBusy_{false};
+  OrderedWorker providerStatsPoller_;
   // ControlClient::SessionGeneration() of the daemon connection that answered
   // provider_stats with ctl::kErrorUnknownVerb: it predates the verb, and is
   // not asked again until the connection is rebuilt. 0 = none (guarded by

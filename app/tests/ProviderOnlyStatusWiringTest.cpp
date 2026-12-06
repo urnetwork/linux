@@ -428,7 +428,11 @@ UR_TEST(ProviderOnlyStatus_TheConnectSwitchReadsAndWritesTheDaemonWithoutADevice
   const std::string get = ProviderOnlyBody(host, "bool SdkHost::GetProvideExtender()");
   UR_EXPECT_TRUE(Precedes(get, "switch (ExtenderSwitchSourceLocked()) {",
                           "return daemonProviderStats_->provideExtender;"));
-  const std::string set = ProviderOnlyBody(host, "void SdkHost::SetProvideExtender(bool on)");
+  // the switch's write runs on the command queue (SdkHost's editors' writes)
+  const std::string press = ProviderOnlyBody(host, "void SdkHost::SetProvideExtender(bool on)");
+  UR_EXPECT_TRUE(Precedes(press, "RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {",
+                          "SetProvideExtenderLocked(on);"));
+  const std::string set = ProviderOnlyBody(host, "void SdkHost::SetProvideExtenderLocked(bool on)");
   UR_EXPECT_TRUE(Contains(set, "switch (ExtenderSwitchSourceLocked()) {"));
   UR_EXPECT_TRUE(Contains(set, "case provide::ExtenderSwitchSource::Device:\n      device_->setProvideExtender(on);"));
   const std::string daemonWrite = Between(set, "case provide::ExtenderSwitchSource::Daemon: {",
