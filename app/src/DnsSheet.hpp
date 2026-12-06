@@ -73,6 +73,8 @@ class DnsSheet : public Gtk::Window {
   std::function<void()> on_change_location;
 
  private:
+  // false once destroyed: a save's outcome lands on the main loop later
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // one editable IPv4/IPv6 sublist of a server-list section
   struct ListField {
     std::optional<urnet::StringList> urnet::DnsResolverSettings::*field = nullptr;

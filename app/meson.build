@@ -1107,6 +1107,15 @@ test('stored-sign-in-no-revision-control', auth_session_python,
 test('stored-sign-in-no-hold-control', auth_session_python,
      args : [stored_sign_in_regression, '--negative-control', 'no-hold'])
 
+# Execute the setters the window calls on the main loop with a command holding
+# mutex_: each answers, the main loop reads what it wrote, and the writes reach
+# the device and the local state in the order made; the control takes mutex_
+# again in each setter and is caught.
+setter_regression = meson.current_source_dir() / 'tests/SetterRegression.py'
+test('setters', auth_session_python, args : [setter_regression], timeout : 300)
+test('setters-mutex-control', auth_session_python,
+     args : [setter_regression, '--negative-control', 'mutex'], timeout : 300)
+
 # Execute the provider-locations sheet's real SdkHost calls with a command
 # holding mutex_ and the daemon holding a removal's answer; the controls take
 # mutex_ again, or make the removal's rpc on the main loop, and must be caught.

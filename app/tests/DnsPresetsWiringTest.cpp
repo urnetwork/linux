@@ -118,11 +118,11 @@ UR_TEST(DnsPresetsWiring_AnEditWithTheTunnelDownReachesTheTunnel) {
   UR_EXPECT_TRUE(wiring::Before(set, "catch (const std::exception& e)",
                                 "localState_->setDnsResolverSettings(std::nullopt);"));
   // the compare-and-set reports what the device took, and a main-loop read
-  // before the queue settles says it
-  const std::string cas = wiring::FunctionBody(host, "bool SdkHost::SetDnsResolverSettingsIf(");
-  UR_EXPECT_TRUE(wiring::Before(cas, "= SetDnsResolverSettingsLocked(settings);",
-                                "KeepOnMain<std::optional<urnet::DnsResolverSettings>>(\"GetDnsResolverSettings\", taken)"));
-  UR_EXPECT_TRUE(wiring::Before(cas, "KeepOnMain<", "if (current) *current = std::move(taken);"));
+  // before the queue settles says it (the write runs on the command queue)
+  const std::string cas = wiring::FunctionBody(host, "void SdkHost::SetDnsResolverSettingsIf(");
+  UR_EXPECT_TRUE(wiring::Before(cas, "*current = SetDnsResolverSettingsLocked(settings);",
+                                "KeepOnMain<std::optional<urnet::DnsResolverSettings>>(\"GetDnsResolverSettings\", *current)"));
+  UR_EXPECT_TRUE(wiring::Before(cas, "KeepOnMain<", "if (done) done(*written, *current);"));
   // one mark per network space, as each has its own LocalState
   const std::string key = wiring::FunctionBody(host, "std::string SdkHost::DnsMirrorMarkKeyLocked() {");
   UR_EXPECT_TRUE(wiring::Before(key, "networkSpace_->getKey()",
@@ -382,22 +382,23 @@ UR_TEST(DnsPresetsWiring_TheLookupsAtTopReportNeverWaitsForACommand) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   const std::string report =
       wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsAtTop(bool atTop) {");
-  // owed before the busy check, or a queue that settles in between loses it
-  UR_EXPECT_TRUE(wiring::Before(report, "dnsLookupsAtTopOwed_.store(true);",
-                                "if (OnMainLoop() && CommandsBusy()) return;"));
-  UR_EXPECT_TRUE(wiring::Before(report, "if (OnMainLoop() && CommandsBusy()) return;",
+  // queued behind the commands, once: a report queued and not run yet tells
+  // where the list is when it runs; mutex_ is taken on the worker only
+  UR_EXPECT_TRUE(wiring::Before(report, "if (dnsLookupsAtTopOwed_.exchange(true)) return;",
+                                "RunCommand(ConnectCommandQueue::Kind::Device, [this] {"));
+  UR_EXPECT_TRUE(wiring::Before(report, "RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
                                 "std::scoped_lock lock(mutex_);"));
   // the count a read gives before the report applies is not the last one
   UR_EXPECT_TRUE(
       wiring::Before(report, "KeepOnMain<int64_t>(\"DnsLookupsPendingCount\", 0);",
-                     "if (OnMainLoop() && CommandsBusy()) return;"));
+                     "if (dnsLookupsAtTopOwed_.exchange(true)) return;"));
   const std::string tell =
       wiring::FunctionBody(host, "void SdkHost::ReportDnsLookupsAtTopLocked() {");
   UR_EXPECT_TRUE(wiring::Before(tell, "dnsLookupsAtTopOwed_.store(false);",
                                 "dnsLookupVc_->setAtTop(dnsLookupsAtTop_.load());"));
-  // the settled queue sends what it held back, and a controller opened with
-  // the sheet scrolled away hears of it before its first event
-  UR_EXPECT_TRUE(wiring::Contains(host, "if (dnsLookupsAtTopOwed_.load()) {"));
+  // a controller opened with the sheet scrolled away hears of it before its
+  // first event (the settled queue no longer takes mutex_ on the main loop)
+  UR_EXPECT_FALSE(wiring::Contains(host, "if (dnsLookupsAtTopOwed_.load()) {"));
   const std::string open = wiring::FunctionBody(host, "void SdkHost::OpenDnsLookupsLocked() {");
   UR_EXPECT_TRUE(wiring::Before(open, "device_->openDnsLookupViewController()",
                                 "ReportDnsLookupsAtTopLocked();"));

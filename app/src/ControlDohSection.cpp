@@ -103,6 +103,9 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   ApplyEnabled();
 }
 
+// a save's answer landing after this finds nothing to show it in
+ControlDohSection::~ControlDohSection() { *alive_ = false; }
+
 void ControlDohSection::Load() {
   const std::optional<std::vector<std::string>> urls = host_.GetControlDohUrls();
   loaded_ = urls.has_value();
@@ -132,21 +135,27 @@ void ControlDohSection::UseChinaResolvers() {
 
 void ControlDohSection::Save(const std::vector<std::string>& urls) {
   if (!loaded_) return;
-  const std::optional<std::string> answer = host_.SetControlDohUrls(urls);
-  if (!answer) {
-    ShowResult(T_("something_went_wrong", "Something went wrong."), {}, true);
-    return;
-  }
-  const extender::ControlDohSaveOutcome outcome = extender::ControlDohSaveOutcomeFor(*answer);
-  if (!outcome.saved) {
-    // nothing was saved, and the box keeps what was typed
-    ShowResult(Tr(outcome.message), {}, true);
-    return;
-  }
-  // Read back what the SDK stored -- normalized, repeats dropped, v4 before v6
-  // -- so the box shows what is in force and the next open agrees with it.
-  if (const auto stored = host_.GetControlDohUrls()) SetBox(extender::JoinHostLines(*stored));
-  ShowResult(Tr(outcome.message), Tr(outcome.note), false);
+  // The save runs on SdkHost's command queue; its answer comes back here, on
+  // the main loop, and the box keeps what was typed meanwhile.
+  auto alive = alive_;
+  host_.SetControlDohUrls(urls, [this, alive](std::optional<std::string> answer,
+                                              std::optional<std::vector<std::string>> stored) {
+    if (!*alive) return;
+    if (!answer) {
+      ShowResult(T_("something_went_wrong", "Something went wrong."), {}, true);
+      return;
+    }
+    const extender::ControlDohSaveOutcome outcome = extender::ControlDohSaveOutcomeFor(*answer);
+    if (!outcome.saved) {
+      // nothing was saved, and the box keeps what was typed
+      ShowResult(Tr(outcome.message), {}, true);
+      return;
+    }
+    // What the SDK stored -- normalized, repeats dropped, v4 before v6 -- so
+    // the box shows what is in force and the next open agrees with it.
+    if (stored) SetBox(extender::JoinHostLines(*stored));
+    ShowResult(Tr(outcome.message), Tr(outcome.note), false);
+  });
 }
 
 void ControlDohSection::SetBox(const std::string& text) {

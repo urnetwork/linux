@@ -125,10 +125,11 @@ UR_TEST(LocationFeedWiring_TheHostHoldsTheQueryAndRetries) {
   const std::string filter = FeedBody(host, "void SdkHost::FilterLocations(");
   const std::string run = FeedBody(host, "void SdkHost::RunWantedLocationFilterLocked() {");
   UR_EXPECT_TRUE(FeedHas(filter, "TrimLocationQuery(query)"));
-  // owed before the busy check, or a queue settling in between loses the run
-  UR_EXPECT_TRUE(FeedBefore(filter, "locationsFilterOwed_.store(true);",
-                            "if (OnMainLoop() && CommandsBusy()) return;"));
-  UR_EXPECT_TRUE(FeedBefore(filter, "if (OnMainLoop() && CommandsBusy()) return;",
+  // queued behind the commands, once: a run queued and not run yet runs the
+  // query wanted when it runs; mutex_ is taken on the worker only
+  UR_EXPECT_TRUE(FeedBefore(filter, "if (locationsFilterOwed_.exchange(true)) return;",
+                            "RunCommand(ConnectCommandQueue::Kind::Device, [this] {"));
+  UR_EXPECT_TRUE(FeedBefore(filter, "RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
                             "std::scoped_lock lock(mutex_);"));
   UR_EXPECT_TRUE(FeedHas(run, "locationsFilterOwed_.store(false);"));
   UR_EXPECT_TRUE(FeedHas(run, "LocationFilterRunNeeded(changed, "
@@ -136,5 +137,6 @@ UR_TEST(LocationFeedWiring_TheHostHoldsTheQueryAndRetries) {
   const std::string subscribe = FeedBody(host, "void SdkHost::SubscribeDrawer() {");
   UR_EXPECT_TRUE(FeedBefore(subscribe, "if (wanted.empty()) {\n      locationsVc_->start();",
                             "locationsVc_->filterLocations(wanted);"));
-  UR_EXPECT_TRUE(FeedHas(host, "if (locationsFilterOwed_.load()) {"));
+  // the settled queue no longer runs it on the main loop under mutex_
+  UR_EXPECT_FALSE(FeedHas(host, "if (locationsFilterOwed_.load()) {"));
 }

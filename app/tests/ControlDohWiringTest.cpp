@@ -106,9 +106,11 @@ UR_TEST(ControlDohWiring_TheSectionsButtons) {
   UR_EXPECT_TRUE(
       Has(section, "Save(extender::SplitControlDohLines(urls_->get_buffer()->get_text().raw()));"));
   const std::string save = Body(section, "void ControlDohSection::Save(");
-  UR_EXPECT_TRUE(Has(save, "host_.SetControlDohUrls(urls)"));
+  // the save runs on the host's command queue and answers in a completion
+  UR_EXPECT_TRUE(Has(save, "host_.SetControlDohUrls(urls, [this, alive]("));
   UR_EXPECT_TRUE(Has(save, "extender::ControlDohSaveOutcomeFor(*answer)"));
-  UR_EXPECT_TRUE_MSG("a save reads back what the SDK stored", Has(save, "host_.GetControlDohUrls()"));
+  UR_EXPECT_TRUE_MSG("a save shows what the SDK stored",
+                     Has(save, "if (stored) SetBox(extender::JoinHostLines(*stored));"));
   const std::string china = Body(section, "void ControlDohSection::UseChinaResolvers(");
   UR_EXPECT_TRUE(Has(china, "SdkHost::RegionalControlDohUrls(extender::kControlDohChinaCountryCode)"));
   UR_EXPECT_TRUE(Has(china, "SetBox(extender::JoinHostLines(preset));"));
@@ -150,7 +152,7 @@ UR_TEST(ControlDohWiring_TheHostSavesThroughTheSpacesSetter) {
   const std::string host = Source("SdkHost.cpp");
   UR_EXPECT_TRUE(Has(Body(host, "std::optional<std::vector<std::string>> SdkHost::GetControlDohUrls("),
                      "networkSpace_->getControlDohUrls()"));
-  const std::string set = Body(host, "std::optional<std::string> SdkHost::SetControlDohUrls(");
+  const std::string set = Body(host, "void SdkHost::SetControlDohUrls(");
   UR_EXPECT_TRUE(Has(set, "networkSpace_->setControlDohUrls(urnet::StringList(urls))"));
   UR_EXPECT_TRUE_MSG("a save of the servers rebuilds the space", !Has(set, "updateNetworkSpaceValues"));
   UR_EXPECT_TRUE(Has(Body(host, "std::vector<std::string> SdkHost::RegionalControlDohUrls("),
