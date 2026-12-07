@@ -765,6 +765,11 @@ msgctxt "advanced_providers_note"
 msgid "Web and Streaming use both. Auto uses only the most."
 msgstr "Web và Phát trực tuyến dùng cả hai. Tự động chỉ dùng mức tối đa."
 
+#. Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.
+msgctxt "advanced_remove_provider"
+msgid "Remove provider"
+msgstr "Xóa nhà cung cấp"
+
 #. Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.
 msgctxt "advanced_remove_slow_providers"
 msgid "Remove slow providers"
@@ -809,6 +814,26 @@ msgstr "Chạy kiểm tra để xem từng nhà cung cấp tại đây."
 msgctxt "advanced_speed_check_note"
 msgid "Measure latency and speed through each connected provider, then drop the slow ones."
 msgstr "Đo độ trễ và tốc độ qua từng nhà cung cấp đang kết nối, rồi bỏ những nhà cung cấp chậm."
+
+#. Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.
+msgctxt "advanced_speed_no_answer"
+msgid "No answer"
+msgstr "Không phản hồi"
+
+#. Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.
+msgctxt "advanced_speed_testing_latency"
+msgid "Testing latency…"
+msgstr "Đang kiểm tra độ trễ…"
+
+#. Advanced provider settings, speed check: a provider row's status while its download speed is being measured.
+msgctxt "advanced_speed_testing_speed"
+msgid "Testing speed…"
+msgstr "Đang kiểm tra tốc độ…"
+
+#. Advanced provider settings, speed check: a provider row's status while the test has not reached it yet, or while it waits for its speed test.
+msgctxt "advanced_speed_waiting"
+msgid "Waiting"
+msgstr "Đang chờ"
 
 #. Advanced provider settings: the button that starts a latency and speed measurement through each provider the connection uses now.
 msgctxt "advanced_test_providers"

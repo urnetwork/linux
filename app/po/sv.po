@@ -767,6 +767,11 @@ msgctxt "advanced_providers_note"
 msgid "Web and Streaming use both. Auto uses only the most."
 msgstr "Webb och Streaming använder båda. Auto använder bara det högsta antalet."
 
+#. Advanced provider settings, speed check: the accessibility label of the remove icon next to a provider row, which disconnects that provider.
+msgctxt "advanced_remove_provider"
+msgid "Remove provider"
+msgstr "Ta bort leverantör"
+
 #. Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.
 msgctxt "advanced_remove_slow_providers"
 msgid "Remove slow providers"
@@ -811,6 +816,26 @@ msgstr "Kör ett test för att se varje leverantör här."
 msgctxt "advanced_speed_check_note"
 msgid "Measure latency and speed through each connected provider, then drop the slow ones."
 msgstr "Mät latens och hastighet genom varje ansluten leverantör och ta sedan bort de långsamma."
+
+#. Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.
+msgctxt "advanced_speed_no_answer"
+msgid "No answer"
+msgstr "Inget svar"
+
+#. Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.
+msgctxt "advanced_speed_testing_latency"
+msgid "Testing latency…"
+msgstr "Testar latens…"
+
+#. Advanced provider settings, speed check: a provider row's status while its download speed is being measured.
+msgctxt "advanced_speed_testing_speed"
+msgid "Testing speed…"
+msgstr "Testar hastighet…"
+
+#. Advanced provider settings, speed check: a provider row's status while the test has not reached it yet, or while it waits for its speed test.
+msgctxt "advanced_speed_waiting"
+msgid "Waiting"
+msgstr "Väntar"
 
 #. Advanced provider settings: the button that starts a latency and speed measurement through each provider the connection uses now.
 msgctxt "advanced_test_providers"
