@@ -12,6 +12,7 @@
 #include <glib.h>
 #include <gtk/gtk.h>
 
+#include "AdvancedPresentation.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"
 #include "DnsPresetsPresentation.hpp"
@@ -95,6 +96,14 @@ button.ur-pane-secondary.ur-quick-action.ur-quick-on {
 }
 /* the inspector's Reason value when a rule decided it: a link to the rules */
 button.ur-reason-link { min-height: 0; padding: 0 2px; font-weight: normal; }
+/* the Advanced row (design1207 Drawer.dc.html): the title over its chips,
+   each a small pill in the info blue on the chip fill */
+button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding-bottom: 8px; }
+.ur-advanced-chip {
+  font-family: "PP Neue Montreal"; font-size: 12px;
+  padding: 3px 8px; border-radius: 10px; background-color: $chipFill; color: $info;
+}
+flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
 )CSS";
 
 void EnsurePageCss() {
@@ -1365,6 +1374,48 @@ void ConnectPage::BuildPaneA() {
                              [this](bool) { PushPerformanceProfile(); });
   pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
                             [this](bool) { PushPerformanceProfile(); });
+  // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
+  // the provider controls that opens the Advanced editor, with a chip for each
+  // setting that is not its default (RefreshAdvancedRow)
+  {
+    advancedRow_ = Gtk::make_managed<Gtk::Button>();
+    advancedRow_->add_css_class("ur-pane-row");
+    advancedRow_->add_css_class("ur-advanced-row");
+    auto* grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    grid->set_hexpand(true);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    column->set_hexpand(true);
+    column->set_valign(Gtk::Align::CENTER);
+    auto* title = Gtk::make_managed<Gtk::Label>(T_("advanced", "Advanced"));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    column->append(*title);
+    advancedChips_ = Gtk::make_managed<Gtk::FlowBox>();
+    advancedChips_->add_css_class("ur-advanced-chips");
+    advancedChips_->set_selection_mode(Gtk::SelectionMode::NONE);
+    advancedChips_->set_homogeneous(false);
+    advancedChips_->set_column_spacing(6);
+    advancedChips_->set_row_spacing(6);
+    advancedChips_->set_max_children_per_line(8);
+    advancedChips_->set_can_target(false);  // the row is the target
+    advancedChips_->set_visible(false);
+    column->append(*advancedChips_);
+    grid->append(*column);
+    auto* chevron = Gtk::make_managed<Gtk::Image>();
+    chevron->set_from_icon_name("go-next-symbolic");
+    chevron->set_pixel_size(11);
+    chevron->add_css_class("ur-label-faint");
+    chevron->set_valign(Gtk::Align::CENTER);
+    kit::MarkDecorative(*chevron);
+    grid->append(*chevron);
+    advancedRow_->set_child(*grid);
+    kit::SetAccessibleLabel(*advancedRow_, T_("advanced", "Advanced"));
+    advancedRow_->signal_clicked().connect([this] {
+      if (on_open_advanced) on_open_advanced();
+    });
+    moreOptionsHost_->append(*advancedRow_);
+    RefreshAdvancedRow();
+  }
   // URnetwork's own blocker, named apart from the DNS providers that block ads
   // (connect ADBLOCK3RD.md F1 item 6): both can be on, and it answers first
   blockerToggle_ = addToggleRow(T_("dns_builtin_blocker_label", "URnetwork ad blocker"),
@@ -3953,11 +4004,12 @@ void ConnectPage::SeedConnectControls() {
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_->set_active(!(profile && profile->allow_direct));
   pqeToggle_->set_active(profile && profile->post_quantum_encryption);
-  fixedIpToggle_->set_active(profile && profile->window_size &&
-                             profile->window_size->window_size_min == 1 &&
-                             profile->window_size->window_size_max == 1);
+  // the sdk says whether a profile keeps one exit (the advanced settings can
+  // add a backup to it)
+  fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
   fixedIpToggle_->set_sensitive(!modeAuto_->get_active());
   updatingControls_ = false;
+  controlsSeeded_ = true;
 }
 
 void ConnectPage::OnConnectionModeChanged() {
@@ -3979,23 +4031,67 @@ void ConnectPage::PushPerformanceProfile() {
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
   const bool autoMode = modeAuto_->get_active();
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
-  // (allow direct, post quantum encryption) persist and apply in every mode
-  urnet::PerformanceProfile profile;
-  profile.allow_direct = !anonToggle_->get_active();
-  profile.post_quantum_encryption = pqeToggle_->get_active();
-  if (autoMode) {
-    profile.window_type = urnet::WindowTypeAuto;  // no fixed window type or size
-  } else {
-    profile.window_type =
-        modeWeb_->get_active() ? urnet::WindowTypeQuality : urnet::WindowTypeSpeed;
-    urnet::WindowSizeSettings windowSize{};
-    const bool fixed = fixedIpToggle_->get_active();
-    windowSize.window_size_min = fixed ? 1 : 2;
-    windowSize.window_size_max = fixed ? 1 : 4;
-    profile.window_size = windowSize;
+  // (allow direct, post quantum encryption) persist and apply in every mode.
+  // The sdk builds it from these and the Advanced settings (the provider
+  // range, residential, the carrier, Fixed IP's backup), and it is saved and
+  // applied on the command queue; the drawer's Profile event, held while the
+  // queue is busy, reads it back once it has settled.
+  const std::string windowType =
+      autoMode ? urnet::WindowTypeAuto
+               : (modeWeb_->get_active() ? urnet::WindowTypeQuality : urnet::WindowTypeSpeed);
+  host_.SetConnectOptions(windowType, !autoMode && fixedIpToggle_->get_active(),
+                          !anonToggle_->get_active(), pqeToggle_->get_active());
+}
+
+void ConnectPage::RefreshAdvancedRow() {
+  if (!advancedRow_ || !advancedChips_) return;
+  while (Gtk::Widget* child = advancedChips_->get_first_child()) advancedChips_->remove(*child);
+  Glib::ustring name = T_("advanced", "Advanced");
+  for (const urnet::AdvancedSummaryItem& item : host_.AdvancedSummary()) {
+    advanced::SummaryItem summary;
+    summary.kind = item.kind;
+    summary.minProviders = item.min_providers.value_or(0);
+    summary.maxProviders = item.max_providers.value_or(0);
+    summary.count = item.count.value_or(0);
+    summary.carrierName = item.carrier_name.value_or(std::string());
+    const std::optional<advanced::Chip> chip = advanced::ChipFor(summary);
+    if (!chip) continue;
+    std::string text;
+    switch (chip->kind) {
+      case advanced::ChipKind::ProviderRange:
+        text = Format(T_("advanced_chip_providers", "{0}–{1} providers"), chip->first, chip->second);
+        break;
+      case advanced::ChipKind::ProviderCount:
+        text = Format(TN_("widget_provider_count", "{} provider", "{} providers", chip->first),
+                      chip->first);
+        break;
+      case advanced::ChipKind::ResidentialOnly:
+        text = T_("advanced_chip_residential_only", "Residential only");
+        break;
+      case advanced::ChipKind::UniqueIp:
+        text = T_("advanced_unique_ip", "Unique IP");
+        break;
+      case advanced::ChipKind::Carrier:
+        text = Format(T_("advanced_chip_carrier", "Carrier: {}"), chip->name);
+        break;
+      case advanced::ChipKind::ExcludedLocations:
+        text = Format(TN_("advanced_chip_excluded_locations", "{} region excluded",
+                          "{} regions excluded", chip->first),
+                      chip->first);
+        break;
+      case advanced::ChipKind::FixedIpBackup:
+        text = T_("advanced_fixed_ip_backup", "Fixed IP backup");
+        break;
+    }
+    auto* label = Gtk::make_managed<Gtk::Label>(text);
+    label->add_css_class("ur-advanced-chip");
+    label->set_ellipsize(Pango::EllipsizeMode::END);
+    advancedChips_->append(*label);
+    name += ", " + text;
   }
-  host_.SetPerformanceProfile(profile);
-  profileSig_ = ProfileSig(profile);  // our own write is not a feed change
+  advancedChips_->set_visible(advancedChips_->get_first_child() != nullptr);
+  // one name for the row: the title and what it says
+  kit::SetAccessibleLabel(*advancedRow_, name);
 }
 
 // The no-post-quantum-exits notice's second choice: post-quantum off, through
@@ -4405,6 +4501,8 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
       if (advanced_) RefreshExitRouting();
+      // the Advanced row's chips, which a sign-in or a sign-out changes
+      RefreshAdvancedRow();
       break;
     case DrawerEvent::Throughput:
       PullThroughput();
@@ -4479,6 +4577,13 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       profileSig_ = ProfileSig(host_.GetPerformanceProfile());
       SeedConnectControls();
       break;
+    case DrawerEvent::AdvancedSettings:
+      // the sdk builds the profile from the advanced settings: build and set
+      // it again from the options as they stand (once they show the stored
+      // profile, never from their defaults), and read the row's chips
+      if (controlsSeeded_) PushPerformanceProfile();
+      RefreshAdvancedRow();
+      break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
       peers_ = host_.ConnectedProvidePeers();
@@ -4516,6 +4621,11 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
+      break;
+    case DrawerEvent::ExitFilterStatus:
+    case DrawerEvent::SpeedCheck:
+      // the Advanced editor's line under Exit type and its speed check
+      // (MainWindow's sheet)
       break;
   }
 }

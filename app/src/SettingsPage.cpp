@@ -2671,12 +2671,14 @@ void SettingsPage::ShowBlockedLocationsSheet() {
   blockedSheet_->Open();
 }
 
-void SettingsPage::ShowExcludedExitLocationsSheet() {
+void SettingsPage::ShowExcludedExitLocationsSheet(Gtk::Window* over) {
   Gtk::Window* root = RootWindow();
   if (root == nullptr) return;
   if (!excludedExitSheet_) {
     excludedExitSheet_ = std::make_unique<SettingsExcludedExitLocationsSheet>(*root, host_);
   }
+  // over the sheet that opened it (the Advanced editor), else the window
+  excludedExitSheet_->set_transient_for(over ? *over : *root);
   excludedExitSheet_->Open();
 }
 

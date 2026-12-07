@@ -139,7 +139,9 @@ class SettingsPage : public Gtk::Box {
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
   void ShowBlockedLocationsSheet();
-  void ShowExcludedExitLocationsSheet();
+  // `over`: a sheet it opens over (the Advanced editor's Excluded locations
+  // row); none is the window
+  void ShowExcludedExitLocationsSheet(Gtk::Window* over = nullptr);
 
   // The one-time product-updates prompt's Open Settings (ReengageHost), once
   // the window has navigated here (so Load ran): the General pane opens at

@@ -215,7 +215,14 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(",
       "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(",
       // the Appearance setting's write (owner 2026-12-07)
-      "void SdkHost::SetAppearance("};
+      "void SdkHost::SetAppearance(",
+      // the Advanced editor's writes and the speed check (owner 2026-12-07)
+      "void SdkHost::SetMinProviders(", "void SdkHost::SetMaxProviders(",
+      "void SdkHost::SetResidentialOnly(", "void SdkHost::SetUniqueIp(",
+      "void SdkHost::SetCarrier(", "void SdkHost::SetFixedIpBackup(",
+      "void SdkHost::ResetAdvancedToDefaults(", "void SdkHost::SetConnectOptions(",
+      "void SdkHost::SetSpeedCheckShown(", "void SdkHost::TestConnectedProviders(",
+      "void SdkHost::RemoveSlowProviders("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());

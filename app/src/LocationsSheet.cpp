@@ -108,7 +108,8 @@ LocationRowWords RowWords() {
 
 }  // namespace
 
-LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
+LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host)
+    : host_(host), parent_(parent) {
   EnsureDrawerCss();
   set_title(T_("browse_locations", "Browse Locations"));
   set_transient_for(parent);
@@ -142,6 +143,11 @@ LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host) : host_(host)
 }
 
 void LocationsSheet::Open() {
+  // the connect chooser, over the window
+  pick_ = nullptr;
+  pickCurrent_.reset();
+  set_title(T_("browse_locations", "Browse Locations"));
+  set_transient_for(parent_);
   // The SDK filter is shared with the Network destination and outlives the
   // sheet: a search left in it there would fill this sheet with that search's
   // buckets under this box. Reapplying the box's query also opens the feeds
@@ -149,6 +155,31 @@ void LocationsSheet::Open() {
   host_.FilterLocations(currentQuery_);
   Refresh();
   present();
+}
+
+void LocationsSheet::OpenToPickBackup(
+    Gtk::Window& over, const std::optional<urnet::ConnectLocation>& current,
+    std::function<void(const std::optional<urnet::ConnectLocation>&)> picked) {
+  pick_ = std::move(picked);
+  pickCurrent_ = current;
+  set_title(T_("advanced_backup_exit", "Backup exit"));
+  set_transient_for(over);
+  // the feeds as Open() opens them
+  host_.FilterLocations(currentQuery_);
+  Refresh();
+  present();
+}
+
+bool LocationsSheet::Picked(const std::optional<urnet::ConnectLocation>& location) {
+  if (!pick_) return false;
+  const auto pick = pick_;
+  set_visible(false);
+  pick(location);
+  return true;
+}
+
+bool LocationsSheet::Shows(const urnet::ConnectLocation& location) const {
+  return !pick_ || SdkHost::CanBeFixedIpBackup(location);
 }
 
 void LocationsSheet::Refresh() { RebuildSections(); }
@@ -166,11 +197,14 @@ void LocationsSheet::AppendLocationSection(
     const std::string& title, const std::optional<urnet::ConnectLocationList>& items,
     const std::optional<urnet::ConnectLocation>& selected) {
   if (!items || items->empty()) return;
-  sectionsBox_.append(*MakeCaption(title));
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   for (const auto& loc : *items) {
+    if (!Shows(loc)) continue;
     box->append(*MakeLocationRow(loc, IsLocationSelected(selected, loc)));
   }
+  // a section the backup pick left empty shows no title over nothing
+  if (!box->get_first_child()) return;
+  sectionsBox_.append(*MakeCaption(title));
   sectionsBox_.append(*box);
 }
 
@@ -201,6 +235,7 @@ Gtk::Button* LocationsSheet::MakeLocationRow(const urnet::ConnectLocation& locat
 
   const urnet::ConnectLocation locationCopy = location;
   row.button->signal_clicked().connect([this, locationCopy] {
+    if (Picked(locationCopy)) return;
     host_.ConnectFromRow(locationCopy);
     set_visible(false);  // dismiss on connect (iOS/Android parity)
   });
@@ -227,6 +262,7 @@ Gtk::Button* LocationsSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool se
 
   const urnet::NetworkPeer peerCopy = peer;
   row.button->signal_clicked().connect([this, peerCopy] {
+    if (Picked(PeerConnectLocation<urnet::ConnectLocation>(peerCopy))) return;
     // one of the user's own devices, reached as a network peer (PeerLocation.hpp)
     host_.ConnectFromRow(PeerConnectLocation<urnet::ConnectLocation>(peerCopy));
     set_visible(false);
@@ -235,7 +271,9 @@ Gtk::Button* LocationsSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool se
 }
 
 Gtk::Button* LocationsSheet::MakeBestAvailableRow(bool selected) {
-  const std::string name = T_("best_available_provider", "Best available provider");
+  // picking a backup, the row clears it: None
+  const std::string name = pick_ ? std::string(T_("none", "None"))
+                                 : std::string(T_("best_available_provider", "Best available provider"));
   auto row = MakeRowShell(MakeColorDot(kUrCoral), name, std::string());
   if (selected) row.content->append(*MakeTrailingIcon("object-select-symbolic", nullptr));
   LocationRowStates states;
@@ -243,6 +281,7 @@ Gtk::Button* LocationsSheet::MakeBestAvailableRow(bool selected) {
   kit::SetAccessibleLabel(*row.button, LocationRowName(name, {}, states, RowWords()));
 
   row.button->signal_clicked().connect([this] {
+    if (Picked(std::nullopt)) return;
     host_.ConnectFromRow(std::nullopt);
     set_visible(false);
   });
@@ -252,19 +291,24 @@ Gtk::Button* LocationsSheet::MakeBestAvailableRow(bool selected) {
 void LocationsSheet::RebuildSections() {
   RemoveAllChildren(sectionsBox_);
 
-  const auto selected = host_.SelectedLocation();
+  // picking a backup marks the backup, else the connect selection
+  const auto selected = pick_ ? pickCurrent_ : host_.SelectedLocation();
   const bool searching = !TrimLocationQuery(currentQuery_).empty();
 
   // 1. network peers (pinned first; self-hides when there are none)
   const auto peers = host_.ConnectedProvidePeers();
   const int peerCount = peers ? static_cast<int>(peers->size()) : 0;
   if (0 < peerCount) {
-    sectionsBox_.append(*MakeCaption(T_("network_peers", "Network peers")));
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
     for (const auto& peer : *peers) {
+      if (!Shows(PeerConnectLocation<urnet::ConnectLocation>(peer))) continue;
       box->append(*MakePeerRow(peer, IsPeerSelected(selected, peer)));
     }
-    sectionsBox_.append(*box);
+    // a backup pick can leave none
+    if (box->get_first_child()) {
+      sectionsBox_.append(*MakeCaption(T_("network_peers", "Network peers")));
+      sectionsBox_.append(*box);
+    }
   }
 
   // 1a. favorites (sdk exit_location_preferences.go), while not searching. A
@@ -272,9 +316,9 @@ void LocationsSheet::RebuildSections() {
   if (!searching) {
     const auto favorites = host_.FavoriteLocations();
     if (!favorites.empty()) {
-      sectionsBox_.append(*MakeCaption(T_("favorites", "Favorites")));
       auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
       for (const auto& favorite : favorites) {
+        if (!Shows(favorite)) continue;
         const std::string caption =
             urnet::isFavoriteExit(favorite)
                 ? std::string(T_("favorite_exit_note",
@@ -283,7 +327,11 @@ void LocationsSheet::RebuildSections() {
                 : std::string();
         box->append(*MakeLocationRow(favorite, IsLocationSelected(selected, favorite), caption));
       }
-      sectionsBox_.append(*box);
+      // a backup pick can leave none
+      if (box->get_first_child()) {
+        sectionsBox_.append(*MakeCaption(T_("favorites", "Favorites")));
+        sectionsBox_.append(*box);
+      }
     }
   }
 

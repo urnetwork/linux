@@ -188,6 +188,9 @@ class ConnectPage : public Gtk::Box {
   // beside the other two (MainWindow.cpp: on_open_provider_locations ->
   // OpenProviderLocations).
   std::function<void()> on_open_provider_locations;
+  // The connect options' Advanced row (owner 2026-12-07): the window opens
+  // the Advanced editor (AdvancedSheet.hpp).
+  std::function<void()> on_open_advanced;
   // The easter egg: five taps on the connected dot, each within two seconds
   // of the previous, play the Pro celebration (the window owns the flight).
   // Silent: no counter, no toast, no announcement; taps while not connected
@@ -314,6 +317,9 @@ class ConnectPage : public Gtk::Box {
   // writer back to the SDK.
   void SeedConnectControls();
   void PushPerformanceProfile();
+  // The Advanced row's chips, from the sdk's summary of what is not default
+  // (SdkHost::AdvancedSummary): the row reads "Advanced" alone without any.
+  void RefreshAdvancedRow();
   // the no-post-quantum-exits notice's second choice: post-quantum off through
   // its own switch and the one profile writer
   void TurnOffPostQuantum();
@@ -738,6 +744,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Switch* fixedIpToggle_ = nullptr;
   Gtk::Switch* anonToggle_ = nullptr;
   Gtk::Switch* pqeToggle_ = nullptr;
+  // the options have shown the stored profile once (SeedConnectControls):
+  // until then a change of the advanced settings builds no profile from them
+  bool controlsSeeded_ = false;
+  // the Advanced row under them: the button, and the chips it shows
+  Gtk::Button* advancedRow_ = nullptr;
+  Gtk::FlowBox* advancedChips_ = nullptr;
   // network peers: the count line over the peer rows
   Gtk::Label* peersMeta_ = nullptr;
   Gtk::Button* peersLine_ = nullptr;

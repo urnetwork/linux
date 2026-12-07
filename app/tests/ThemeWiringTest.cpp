@@ -68,6 +68,7 @@ const Sheet kSheets[] = {
     {"Ui.cpp", "constexpr const char* kDrawerCss = R\"(", ")\";"},
     {"ConnectPage.cpp", "constexpr const char* kPageCss = R\"CSS(", ")CSS\";"},
     {"ReferralPanel.cpp", "theme::AddStylesheet(R\"css(", ")css\","},
+    {"AdvancedSheet.cpp", "constexpr const char* kSheetCss = R\"CSS(", ")CSS\";"},
 };
 
 }  // namespace

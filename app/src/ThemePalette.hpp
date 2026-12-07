@@ -300,6 +300,9 @@ inline constexpr CssToken kCssTokens[] = {
     {"accentFillHover", "#F5FBD1", "#2152E6"},
     {"accentFillActive", "#D9E3A3", "#1A47CC"},
     {"accentLine", "#EFF7BB", "#2A60FF"},
+    // the Advanced row's chips (design1207 Drawer.dc.html): a pill in the
+    // info blue on this fill
+    {"chipFill", "#2B2B2B", "#CDD1D8"},
 };
 
 inline const CssToken* FindCssToken(std::string_view name) {

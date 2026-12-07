@@ -217,6 +217,8 @@ executable('urnetwork-gui',
     # the two color schemes: the Appearance setting through libadwaita's style
     # manager, the themed stylesheets, the live switch (ThemePalette.hpp)
     'src/ThemeHost.cpp',
+    # the connect options' Advanced editor (owner 2026-12-07)
+    'src/AdvancedSheet.cpp',
     'src/PaneKit.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',
@@ -809,6 +811,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/KillSwitchNoticeWiringTest.cpp',
     'tests/ThemePaletteTest.cpp',
     'tests/ThemeWiringTest.cpp',
+    'tests/AdvancedPresentationTest.cpp',
+    'tests/AdvancedWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
     'tests/FailsafeClientLimitTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
@@ -1016,6 +1020,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # ThemeWiringTest reads the theme's start in main.cpp, the themed
               # stylesheets and their host, every source's spans, the Appearance row
               # and its handler, and SdkHost's appearance the same way.
+              # AdvancedWiringTest reads the Advanced row, its editor, the profile the
+              # sdk builds, the backup pick and SdkHost's advanced accessors the same
+              # way.
               # CopyTextButtonWiringTest reads the click-to-copy texts' sheets and their
               # button the same way.
               # DisplayTextTest reads the external names' display sites the same way.
