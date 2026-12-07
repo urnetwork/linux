@@ -7941,6 +7941,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::Overrides:
     case DrawerEvent::DnsSettings:
     case DrawerEvent::DnsStatus:
+    case DrawerEvent::DnsLookups:
     case DrawerEvent::TransportSettings:
     case DrawerEvent::Blocker:
     case DrawerEvent::RouteLocal:
@@ -7954,7 +7955,9 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ProviderSelection:
     case DrawerEvent::ExtenderStatus:
     case DrawerEvent::ProvideShareStatus:
-      // the connect page's and the window's surfaces
+    case DrawerEvent::HotspotProxyStatus:
+    case DrawerEvent::HotspotProxyDevices:
+      // the connect page's, the settings page's and the window's surfaces
       break;
   }
 }

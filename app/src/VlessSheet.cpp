@@ -427,24 +427,31 @@ void VlessSheet::CopyLink() {
 
 void VlessSheet::Save() {
   if (!base_) return;  // no space to save to; the form is insensitive
-  const std::optional<std::string> answer = host_.SetVlessSettings(CurrentSettings());
-  if (!answer) {
-    ShowSaveMessage(T_("something_went_wrong", "Something went wrong."), {}, true);
-    return;
-  }
-  const vless::SaveOutcome outcome = vless::SaveOutcomeFor(*answer);
-  if (!outcome.saved) {
-    ShowSaveMessage(Tr(outcome.message), {}, true);
-    return;
-  }
-  // Read back what the SDK STORED -- it trims and lower-cases, and off with no
-  // server clears -- so the form shows what is in force and the next open
-  // agrees with it.
-  if (auto stored = host_.GetVlessSettings()) {
-    base_ = std::move(stored);
-    ApplyForm(vless::FormFromSettings(*base_));
-  }
-  ShowSaveMessage(Tr(outcome.message), Tr(outcome.note), false);
+  // The save runs on SdkHost's command queue; its answer comes back here, on
+  // the main loop, and the form keeps what was typed meanwhile.
+  auto alive = alive_;
+  host_.SetVlessSettings(CurrentSettings(), [this, alive](
+                                                std::optional<std::string> answer,
+                                                std::optional<urnet::VlessSettings> stored) {
+    if (!*alive) return;
+    if (!answer) {
+      ShowSaveMessage(T_("something_went_wrong", "Something went wrong."), {}, true);
+      return;
+    }
+    const vless::SaveOutcome outcome = vless::SaveOutcomeFor(*answer);
+    if (!outcome.saved) {
+      ShowSaveMessage(Tr(outcome.message), {}, true);
+      return;
+    }
+    // What the SDK STORED -- it trims and lower-cases, and off with no server
+    // clears -- so the form shows what is in force and the next open agrees
+    // with it.
+    if (stored) {
+      base_ = std::move(stored);
+      ApplyForm(vless::FormFromSettings(*base_));
+    }
+    ShowSaveMessage(Tr(outcome.message), Tr(outcome.note), false);
+  });
 }
 
 void VlessSheet::ShowLinkMessage(const Glib::ustring& text, bool error) {

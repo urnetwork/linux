@@ -7,6 +7,8 @@
 
 #include <graphene.h>
 
+#include <urnetwork_sdk.h>
+
 #include "AppPrefs.hpp"
 #include "ClientEvents.hpp"
 #include "CryptoInvoiceHost.hpp"
@@ -366,9 +368,13 @@ void OnboardingWindow::Open() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
+  offerDecisionRecorded_ = false;
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.ExperimentVariant(kOfferExperimentSurface));
+  RecordOfferDecision();
   bubbles_->SetCount(OnboardingStepCount(offerEnabled_));
   if (referralDone_) {
     referralDone_->set_label(offerEnabled_ ? T_("next", "Next") : T_("get_connected", "Get connected"));
@@ -400,11 +406,23 @@ void OnboardingWindow::Open() {
       if (welcomeOffer_) welcomeOffer_->set_visible(false);
       skip_->set_visible(OnboardingShowsSkip(step_, false));
     }
+    RecordOfferDecision();
     if (offerEnabled_ && !offerIssued_) IssueOffer();
     return true;
   }, 2000);
   if (offerEnabled_) IssueOffer();
   present();
+}
+
+void OnboardingWindow::RecordOfferDecision() {
+  // the flow's own decision (OpenOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !balance_.HasFetched()) return;
+  offerDecisionRecorded_ = true;
+  host_.events().OfferScreenEligible("intro_step", balance_.ExperimentId(kOfferExperimentSurface),
+                                     balance_.ExperimentVariant(kOfferExperimentSurface), true);
 }
 
 void OnboardingWindow::OpenAt(int step) {
@@ -420,6 +438,8 @@ void OnboardingWindow::OpenOffer() {
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
   introOfferShown_ = true;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   bubbles_->SetCount(OnboardingStepCount(true));
   connectorInHeader_ = true;
   connectorVisible_ = false;
@@ -1093,6 +1113,19 @@ void OnboardingWindow::ShowStep(int step) {
   skip_->set_visible(OnboardingShowsSkip(step, offerEnabled_));
   if (step == kOnboardingStepBandwidth) RefreshBalance();
   if (step == kOnboardingStepReferral) RefreshReferral();
+  // the paywall impressions, once per opening: the plan page is the
+  // onboarding's first paywall, the offer page its last (or, on its own, where
+  // an email's offer link lands)
+  if (step == kOnboardingStepWelcome && !planPaywallShown_) {
+    planPaywallShown_ = true;
+    host_.events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_PLAN, "", balance_.OfferActive());
+  }
+  if (step == kOnboardingStepOffer && !offerPaywallShown_) {
+    offerPaywallShown_ = true;
+    host_.events().PaywallShown(standalone_ ? URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK
+                                            : URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER,
+                                "", balance_.OfferActive());
+  }
   if (step == kOnboardingStepOffer) {
     ApplyPrices();
     const OfferView& offer = balance_.Offer();

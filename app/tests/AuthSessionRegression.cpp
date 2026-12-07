@@ -26,14 +26,19 @@ namespace client_limit = urnw::client_limit;
 namespace session_limit = urnw::session_limit;
 
 using Task = std::function<void()>;
-std::deque<Task> mainTasks, workerTasks, storageTasks;
+std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
 void PostToMain(Task task) { mainTasks.push_back(std::move(task)); }
 void Step(std::deque<Task>& tasks) {
   if (tasks.empty()) throw std::runtime_error("missing scheduled task");
   auto task = std::move(tasks.front()); tasks.pop_front(); task();
 }
 void Main() { while (!mainTasks.empty()) Step(mainTasks); }
-void Drain() { while (!mainTasks.empty() || !workerTasks.empty()) { Main(); if (!workerTasks.empty()) Step(workerTasks); } }
+void Drain() {
+  while (!mainTasks.empty() || !workerTasks.empty() || !readerTasks.empty()) {
+    Main();
+    if (!workerTasks.empty()) Step(workerTasks); else if (!readerTasks.empty()) Step(readerTasks);
+  }
+}
 void AsyncStorage() { while (!storageTasks.empty()) Step(storageTasks); }
 void g_message(const char*, ...) {}
 void g_warning(const char*, ...) {}
@@ -53,7 +58,13 @@ struct OptionalNetwork { std::optional<std::string> by_jwt; };
 struct Verification { std::optional<std::string> send_error; };
 struct WalletAuthArgs { std::optional<std::string> wallet_address, wallet_signature, wallet_message, blockchain; };
 struct AuthLoginArgs { std::string user_auth, seedphrase, auth_jwt_type, auth_jwt; std::optional<WalletAuthArgs> wallet_auth; bool result_errors = false; };
-struct AuthLoginResult { std::optional<Error> error; std::optional<Network> network; std::optional<std::string> user_auth; std::optional<std::vector<std::string>> auth_allowed; };
+struct AuthLoginResult {
+  std::optional<Error> error;
+  std::optional<Network> network;
+  std::optional<std::string> user_auth;
+  std::optional<std::vector<std::string>> auth_allowed;
+  std::optional<std::string> network_name;
+};
 struct AuthLoginWithPasswordArgs { std::string user_auth, password; bool verify_otp_numeric = false; };
 struct AuthLoginWithPasswordResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; };
 struct AuthCodeLoginArgs { std::string auth_code; };
@@ -67,6 +78,8 @@ struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::
 struct RemoveNetworkClientArgs { std::string client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 struct SessionSignOutResult {};
+// the stored jwt's claims; the fake jwt is the network id itself
+struct ByJwt { std::optional<std::string> NetworkId; std::string NetworkName; bool GuestMode=false; };
 template<class T> using Callback = std::function<void(std::optional<T>, std::optional<std::string>)>;
 using AuthNetworkClientCallback = Callback<AuthNetworkClientResult>;
 // The SDK's one can't-reach rule (sdk cant_reach.go isCantReachError), which
@@ -79,6 +92,27 @@ inline bool isCantReachError(const std::string& error) {
     return false;
   }
   return error.find("dial tcp") != std::string::npos || error.find("no such host") != std::string::npos;
+}
+// The words a screen shows for a refused sign-in (sdk sign_in_refusal_text.go
+// SignInRefusalText), faked by its rule for the cases below: the server's
+// sentence with a leading HTTP status dropped, "" for nothing or a bare code.
+inline std::string signInRefusalText(const std::string& message) {
+  const auto trim = [](std::string text) {
+    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front()))) text.erase(0, 1);
+    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) text.pop_back();
+    return text;
+  };
+  std::string text = trim(message);
+  if (4 <= text.size() && '1' <= text[0] && text[0] <= '5' &&
+      std::isdigit(static_cast<unsigned char>(text[1])) &&
+      std::isdigit(static_cast<unsigned char>(text[2])) && text[3] == ' ') {
+    text = trim(text.substr(4));
+  }
+  const bool code = std::all_of(text.begin(), text.end(), [](char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.' || c == ':' ||
+           c == '/' || c == '-';
+  });
+  return text.empty() || code ? std::string() : text;
 }
 }
 
@@ -113,6 +147,24 @@ struct LocalState {
   void setByJwt(const std::string& value) { if (onJwt) std::exchange(onJwt, {})(); if (failJwt) throw std::runtime_error("disk"); jwt = value; }
   void setByClientJwt(const std::string& value) { if (onClient) std::exchange(onClient, {})(); if (failClient) throw std::runtime_error("disk"); client = value; }
   void logout() { if (onLogout) std::exchange(onLogout, {})(); jwt.clear(); client.clear(); ++clears; }
+  struct Snapshot {
+    std::string jwt, client;
+    std::string getByJwt() const { return jwt; }
+    std::string getByClientJwt() const { return client; }
+    std::string getInstanceId() const { return client.empty() ? std::string() : client + "-instance"; }
+    std::optional<urnet::ByJwt> parseByJwt() const {
+      if (jwt.empty()) throw std::runtime_error("Not found.");
+      return urnet::ByJwt{jwt, jwt, false};
+    }
+  };
+  // one read of the stored sign-in (SdkHost::ReadStoredSignIn)
+  Snapshot getAuthStateSnapshot() const { return Snapshot{jwt, client}; }
+};
+namespace urnet { using LocalState = ::LocalState; using LocalAuthStateSnapshot = ::LocalState::Snapshot; }
+// The stored sign-in's reader: its reads run in order on readerTasks.
+struct OrderedWorker {
+  bool Post(Task job) { readerTasks.push_back(std::move(job)); return true; }
+  void Stop() {}
 };
 struct AsyncLocalState {
   std::shared_ptr<LocalState> local;
@@ -130,7 +182,13 @@ struct Obligation { signout::Delivery Begin(int) { return signout::Delivery::Del
 struct Backoff { void NoteSuccess() {} void NoteFailure(long) {} };
 struct ConnectCommandQueue { enum class Kind { Connect, Disconnect, Device }; bool signingOut=false; void BeginSignOut() { signingOut=true; } void EndSignOut() { signingOut=false; } bool SigningOut() const { return signingOut; } };
 enum class DrawerEvent { DeviceLifecycle };
-struct AuthResult { bool ok=false, verification_required=false; std::string error, authAllowed; bool sso=false, sso_needs_network=false, wallet_needs_network=false; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
+struct AuthResult {
+  bool ok = false, verification_required = false;
+  std::string error, authAllowed, networkName, refusalText;
+  bool sso = false, sso_needs_network = false, wallet_needs_network = false;
+  client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
+  bool sessionLimit = false;
+};
 struct InstantAccount { bool ok=false; std::string seedphrase, error; bool sessionLimit=false; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
 struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
@@ -184,6 +242,8 @@ struct SdkHost {
   void TeardownDeviceLocked() { device_.reset(); }
   void EmitDrawerEvent(DrawerEvent) {}
   void ForgetRpcSession() {}
+  // Logout closes the tray menu's network rows (NetworkMenuPresentation.hpp)
+  void CloseNetworkMenu() {}
   void DropDaemonProviderStatsLocked() {}
   int SignOutDaemonLocked() { return 0; }
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {
@@ -216,6 +276,9 @@ struct SdkHost {
   void RetryRefusedSignIn();
   void Logout();
   void LogoutNow();
+  std::string StoredByJwt();
+  // @STORED_SIGN_IN_MEMBERS@
+  SdkHost() { storedSignInLocalState_ = localState_; }
 };
 struct MainWindow {
   SdkHost& host_;
@@ -228,7 +291,7 @@ struct MainWindow {
 
 int checks=0;
 void Check(bool ok,const std::string& why) { ++checks; if (!ok) throw std::runtime_error(why); }
-void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); }
+void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); readerTasks.clear(); }
 void SignIn(SdkHost& host,const std::string& name) {
   bool done=false;
   host.RegisterNetworkClient(name,[&](AuthResult r) { Check(r.ok,"new account must sign in"); done=true; },host.CaptureAuthEpoch());
@@ -445,6 +508,74 @@ int main() {
       h.api_->login.front()(urnet::AuthLoginResult{std::nullopt,urnet::Network{"A"},std::nullopt,std::nullopt},std::nullopt); Drain();
       Check(!bCalled && static_cast<bool>(h.walletAuthDone_),"old wallet/SSO API callback cannot steal new callback slot");
     }
+    // A new SSO identity can start with the server's suggested network name.
+    const std::pair<const char*, std::optional<std::string>> newSsoAccounts[] = {
+        {"x", "example_handle"},
+        {"google", std::nullopt},
+    };
+    for (const auto& [provider, suggestedName] : newSsoAccounts) {
+      Fresh();
+      SdkHost h;
+      h.hasClientJwt_ = false;
+      h.signedOut_ = true;
+      h.walletAuthEpoch_ = h.CaptureAuthEpoch();
+      h.walletFlows_.Begin();
+      std::optional<AuthResult> answer;
+      h.walletAuthDone_ = [&](AuthResult result) { answer = std::move(result); };
+
+      h.AuthLoginWithSso(provider, "sso-token");
+      urnet::AuthLoginResult reply;
+      reply.network_name = suggestedName;
+      h.api_->login.back()(reply, std::nullopt);
+      Drain();
+
+      Check(answer && !answer->ok && answer->sso && answer->sso_needs_network,
+            "a new SSO identity is routed to network creation");
+      Check(answer->networkName == suggestedName.value_or(""),
+            "SSO network creation receives the server's suggested name or an empty field");
+      Check(h.pendingSsoAuth_ && h.pendingSsoType_ == provider && h.pendingSsoJwt_ == "sso-token" &&
+                h.registrations.empty(),
+            "SSO keeps the identity pending until the new network is created");
+    }
+    // A refused SSO sign-in hands its screen the server's words (sdk
+    // SignInRefusalText; owner 2026-12-06, Question 90), and none for a bare
+    // code, so the screen shows its own line; the raw message stays for the
+    // log, and nothing signs in or is kept.
+    {
+      const std::string noEmail =
+          "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+          "sign in another way.";
+      const std::pair<std::string, std::string> refusals[] = {
+          {noEmail, noEmail},
+          {"401 " + noEmail, noEmail},
+          {"invalid_request", ""},
+      };
+      for (const auto& refusal : refusals) {
+        Fresh();
+        SdkHost h;
+        h.hasClientJwt_ = false;
+        h.signedOut_ = true;
+        h.walletAuthEpoch_ = h.CaptureAuthEpoch();
+        h.walletFlows_.Begin();
+        std::optional<AuthResult> answer;
+        h.walletAuthDone_ = [&](AuthResult result) { answer = std::move(result); };
+
+        h.AuthLoginWithSso("x", "sso-token");
+        h.api_->login.back()(urnet::AuthLoginResult{urnet::Error{refusal.first, std::nullopt, std::nullopt},
+                                                    std::nullopt, std::nullopt, std::nullopt},
+                             std::nullopt);
+        Drain();
+
+        const std::string why = "refused SSO sign-in \"" + refusal.first + "\"";
+        Check(answer && !answer->ok && answer->sso && !answer->sessionLimit,
+              why + ": the screen gets the refusal as an SSO one");
+        Check(answer->error == refusal.first, why + ": the raw message stays for the log");
+        Check(answer->refusalText == refusal.second,
+              why + ": the server's words, or none for a code (the screen's own line)");
+        Check(h.registrations.empty() && !h.pendingSsoAuth_ && h.signedOut_,
+              why + ": nothing signs in and nothing is kept");
+      }
+    }
     for(int stage=0;stage<2;++stage) {
       Fresh(); SdkHost h; bool failed=false;
       h.hasClientJwt_=false; h.signedOut_=true;
@@ -452,6 +583,25 @@ int main() {
       h.RegisterNetworkClient("A",[&](AuthResult r){failed=!r.ok && r.error=="could not save session";},h.CaptureAuthEpoch()); Drain();
       if(stage==1) { h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain(); }
       Check(failed && h.signedOut_ && !h.hasClientJwt_,"persistence exception cannot publish a sign-in");
+    }
+    // The stored sign-in the main loop reads (SdkHost.hpp StoredSignIn): a
+    // sign-in's is published before the window is told of it; a sign-out
+    // answers none at once, a read asked before its wipe never shows the
+    // account that left, and the wipe's read answers it; the next sign-in's
+    // shows.
+    {
+      Fresh(); SdkHost h; std::string told="(not told)";
+      h.onAuth_=[&](bool in,uint64_t) { if(in) told=h.StoredByJwt(); };
+      SignIn(h,"B");
+      Check(told=="B","the window is told of a sign-in once its stored sign-in is published");
+      h.Logout();
+      Check(h.StoredByJwt().empty(),"a sign-out answers no stored sign-in at once");
+      h.ReadStoredSignInOffMain(); Step(readerTasks); // a listener's read before the wipe
+      Check(h.localState_->jwt=="B" && h.StoredByJwt().empty(),"a read before the sign-out's wipe never shows the account that left");
+      Drain();
+      Check(h.localState_->jwt.empty() && h.StoredByJwt().empty(),"the wipe's read answers the sign-out");
+      told="(not told)"; SignIn(h,"C");
+      Check(told=="C" && h.StoredByJwt()=="C","the next sign-in's stored sign-in shows");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

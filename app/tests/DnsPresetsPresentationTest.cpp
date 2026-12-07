@@ -46,7 +46,7 @@ std::string CatalogEnglish(const std::string& catalog, const std::string& key) {
 // the catalog in dns_presets.go, 9a0f19ae, and the presets' names of
 // feature/dns-preset-names): group headings, the presets' names, the labels
 // and lines of the picks, the summary rows, the status and verification lines,
-// and a personal preset's notes.
+// a personal preset's notes, and a recent lookup's result and source.
 const char* const kSdkKeys[] = {
     "block_ads_and_trackers",
     "dns_group_block_malware",
@@ -102,6 +102,16 @@ const char* const kSdkKeys[] = {
     "dns_personal_id_format_adguard",
     "dns_personal_id_quota_nextdns",
     "dns_personal_id_quota_adguard",
+    // a recent lookup's result and who answered it besides the picks
+    // (DescribeDnsLookup, dns_lookup_view_controller.go)
+    "dns_lookup_no_records",
+    "dns_lookup_blocked",
+    "dns_lookup_failed",
+    "dns_lookup_truncated",
+    "dns_lookup_source_failover",
+    "fast_dns_on_connect",
+    "dns_builtin_blocker_label",
+    "dns_lookup_source_local",
 };
 
 // The sdk's error ids (DnsPresetError*).

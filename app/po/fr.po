@@ -689,6 +689,16 @@ msgctxt "always"
 msgid "Always"
 msgstr "Toujours"
 
+#. Connect drawer, the Extenders section: the label of the switch that makes this device connect to the network only through extenders (relays that forward the connection when the network is blocked), never directly.
+msgctxt "always_use_extenders"
+msgid "Always use extenders"
+msgstr "Toujours utiliser les extendeurs"
+
+#. Connect drawer, the Extenders section: the help line under the Always use extenders switch. While the switch is on, the device reaches the network only through extenders and never connects directly, even when no extender answers.
+msgctxt "always_use_extenders_help"
+msgid "Connect only through extenders, never directly."
+msgstr "Se connecter uniquement via des extendeurs, jamais directement."
+
 #. Call to action
 msgctxt "amount"
 msgid "Amount"
@@ -1869,6 +1879,11 @@ msgstr "Impossible d’ouvrir votre navigateur. Copiez ce lien dans un navigateu
 msgctxt "checkout_confirming_purchase"
 msgid "We're confirming your purchase. Your plan will update automatically."
 msgstr "Nous confirmons votre achat. Votre plan sera mis à jour automatiquement."
+
+#. Shown when the server refuses a Stripe card for the free trial because the card's bank declined a temporary authorization of it (verify-stripe-checkout answers error.code card_declined). The authorization is released at once and nothing was or will be charged; the trial did not start. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Shown with a Try again action that opens a new payment form, as checkout_error_incorrect_cvc is. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
+msgctxt "checkout_error_card_declined"
+msgid "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."
+msgstr "Votre carte a été refusée lors de sa vérification auprès de votre banque, l’essai gratuit n’a donc pas commencé. Essayez une autre carte."
 
 #. Shown when the server refuses a Stripe card for the yearly plan's free trial because the card's security code (CVC) check failed (verify-stripe-checkout answers error.code incorrect_cvc). The card was not saved and nothing was or will be charged; the trial did not start. Shown with a Try again action that opens a new payment form. Apps: the Android builds outside Google Play, the macOS direct download, Windows and Linux; the site: the checkout return page.
 msgctxt "checkout_error_incorrect_cvc"
@@ -4596,7 +4611,7 @@ msgctxt "device_spec_label"
 msgid "Spec"
 msgstr "Modèle"
 
-#. Provider list group title for devices
+#. Provider list group title for devices; also the desktop menu bar and tray menu's submenu that lists the network's devices
 msgctxt "devices"
 msgid "Devices"
 msgstr "Appareils"
@@ -4802,6 +4817,66 @@ msgstr "Utiliser mon compte"
 msgctxt "dns_group_no_filtering"
 msgid "No filtering"
 msgstr "Sans filtrage"
+
+#. DNS settings, recent lookups: the result of a lookup that was blocked, by the selected adblock provider or by URnetwork's ad blocker. The row names which one beside it.
+msgctxt "dns_lookup_blocked"
+msgid "Lookup blocked"
+msgstr "Requête bloquée"
+
+#. DNS settings, recent lookups: a tag on a lookup answered from the DNS cache on this device, without asking the DNS server again.
+msgctxt "dns_lookup_cached"
+msgid "Cached"
+msgstr "En cache"
+
+#. DNS settings, recent lookups: the result of a lookup that got no usable answer: an error from the DNS server, or no answer at all, so the app tries again.
+msgctxt "dns_lookup_failed"
+msgid "Lookup failed"
+msgstr "Échec de la requête"
+
+#. DNS settings, recent lookups: how long a lookup took, in milliseconds. {ms} is the number.
+msgctxt "dns_lookup_latency"
+msgid "{} ms"
+msgstr "{} ms"
+
+#. DNS settings, recent lookups: the result of a lookup whose name has no records of the asked type, or does not exist.
+msgctxt "dns_lookup_no_records"
+msgid "No records"
+msgstr "Aucun enregistrement"
+
+#. DNS settings, recent lookups: who answered a lookup: URnetwork's own DNS, standing in while the selected adblock provider isn't answering. URnetwork is the product name.
+msgctxt "dns_lookup_source_failover"
+msgid "URnetwork DNS (backup)"
+msgstr "DNS d'URnetwork (secours)"
+
+#. DNS settings, recent lookups: who answered a lookup: URnetwork answered it on this device without asking a DNS server, for example for a name reserved for the network.
+msgctxt "dns_lookup_source_local"
+msgid "Answered on this device"
+msgstr "Répondue sur cet appareil"
+
+#. DNS settings, recent lookups: a tag on a lookup answered with an expired cached answer, because the DNS server did not answer in time.
+msgctxt "dns_lookup_stale"
+msgid "Stale"
+msgstr "Expirée"
+
+#. DNS settings, recent lookups: the result of a lookup whose answer was too large for a UDP reply, so the app asked again over TCP, which shows as its own lookup. UDP and TCP are protocol names, written as is.
+msgctxt "dns_lookup_truncated"
+msgid "Too large, retried over TCP"
+msgstr "Trop volumineuse, renvoyée via TCP"
+
+#. DNS settings: shown in place of the recent lookups list while it is empty. Like split_rules_activity_hint ("Routing activity appears here while connected."). DNS is a protocol name, written as is.
+msgctxt "dns_lookups_empty"
+msgid "DNS lookups appear here while connected."
+msgstr "Les requêtes DNS apparaissent ici lorsque vous êtes connecté."
+
+#. DNS settings: privacy note under the recent lookups heading. The list lives only in memory on this device, each lookup leaves it after a few minutes, and nothing in it is ever uploaded, saved or shared.
+msgctxt "dns_lookups_note"
+msgid "Kept only on this device for a few minutes. Never sent anywhere."
+msgstr "Conservées uniquement sur cet appareil pendant quelques minutes. Jamais envoyées nulle part."
+
+#. DNS settings: heading of the live list of the DNS lookups this device made in the last few minutes, with their results, like the routing activity list of the split rules screen. A lookup is one DNS question an app asked, such as the address of a website.
+msgctxt "dns_lookups_title"
+msgid "Recent lookups"
+msgstr "Requêtes récentes"
 
 #. A label displayed in a row of a custom dns settings.
 msgctxt "dns_over_https"
@@ -5743,6 +5818,11 @@ msgctxt "error_signing_in_with_microsoft"
 msgid "Error signing in with Microsoft"
 msgstr "Erreur lors de la connexion avec Microsoft"
 
+#. Sign-in screen and the add sign-in method sheet: X sign-in failed (not a cancel, which shows nothing).
+msgctxt "error_signing_in_with_x"
+msgid "Error signing in with X"
+msgstr "Erreur lors de la connexion avec X"
+
 #. Snackbar shown when saving the device name fails. Used in Main/Account/Settings/SettingsView.swift.
 msgctxt "error_updating_device_name"
 msgid "There was an error updating the device name."
@@ -6267,6 +6347,16 @@ msgctxt "gift_pro_redeemed_queued"
 msgid "Your gift year of Pro starts on {}, after your current Pro period."
 msgstr "Votre année de Pro offerte commence le {}, à la fin de votre période Pro en cours."
 
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on the account that bought it. The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_own_gift"
+msgid "This gift can't be redeemed by the account that bought it. Share it with someone else."
+msgstr "Ce cadeau ne peut pas être utilisé par le compte qui l’a acheté. Offrez-le à quelqu’un d’autre."
+
+#. Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.
+msgctxt "gift_redeem_error_welcome_offer"
+msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
+msgstr "Ce cadeau à prix réduit ne peut pas être utilisé par un compte qui a déjà bénéficié de l’offre de bienvenue. Offrez-le à quelqu’un d’autre."
+
 #. Confirmation button that leaves the seedphrase screen after the warning.
 msgctxt "go_back"
 msgid "Go Back"
@@ -6379,20 +6469,85 @@ msgid_plural "{} hosts"
 msgstr[0] "{} hôte"
 msgstr[1] "{} hôtes"
 
-#. The hotspot proxy: its row in Settings and the title of its screen. The android app runs an HTTP and a SOCKS5 proxy on the phone so the devices on its Wi-Fi hotspot or USB tethering can use URnetwork.
+#. The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.
 msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "Proxy du point d'accès"
+
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+msgctxt "hotspot_proxy_allow"
+msgid "Allow"
+msgstr "Autoriser"
+
+#. Hotspot proxy screen, section heading over the devices the owner disconnected: each is kept from connecting until the owner taps Allow. Shown while the list is not empty.
+msgctxt "hotspot_proxy_blocked_devices"
+msgid "Blocked devices"
+msgstr "Appareils bloqués"
+
+#. Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.
+msgctxt "hotspot_proxy_blocked_note"
+msgid "A blocked device that gets a new address can connect again."
+msgstr "Un appareil bloqué qui obtient une nouvelle adresse peut se reconnecter."
+
+#. Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.
+msgctxt "hotspot_proxy_connect_to_share"
+msgid "Connect URnetwork to start sharing."
+msgstr "Connectez URnetwork pour commencer le partage."
+
+#. Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.
+msgctxt "hotspot_proxy_connected_devices"
+msgid "Connected devices"
+msgstr "Appareils connectés"
 
 #. Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.
 msgctxt "hotspot_proxy_copy_details"
 msgid "Copy connection details"
 msgstr "Copier les informations de connexion"
 
+#. Hotspot proxy screen, label of the session's data total: the bytes every device sent and received through the proxy since it was turned on, shown as an up and a down amount.
+msgctxt "hotspot_proxy_data_usage"
+msgid "Data usage"
+msgstr "Utilisation des données"
+
 #. Muted text under the switch on the Hotspot proxy screen: who can use the proxy, how, and that their traffic only goes through the tunnel.
 msgctxt "hotspot_proxy_description"
 msgid "Devices on your Wi-Fi hotspot or USB tethering can use URnetwork through an HTTP or SOCKS5 proxy on this phone. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected."
 msgstr "Les appareils connectés à votre point d'accès Wi-Fi ou en partage de connexion USB peuvent utiliser URnetwork via un proxy HTTP ou SOCKS5 sur ce téléphone. Leur trafic passe uniquement par URnetwork : rien n'est partagé tant que vous êtes déconnecté."
+
+#. Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).
+msgctxt "hotspot_proxy_description_computer"
+msgid "Devices on this computer's hotspot or Internet sharing can use URnetwork through an HTTP or SOCKS5 proxy on this computer. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected."
+msgstr "Les appareils connectés au point d'accès ou au partage Internet de cet ordinateur peuvent utiliser URnetwork via un proxy HTTP ou SOCKS5 sur cet ordinateur. Leur trafic passe uniquement par URnetwork : rien n'est partagé tant que vous êtes déconnecté."
+
+#. Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.
+msgctxt "hotspot_proxy_description_personal_hotspot"
+msgid "Devices on your Personal Hotspot can use URnetwork through an HTTP or SOCKS5 proxy on this device. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected."
+msgstr "Les appareils connectés à votre partage de connexion peuvent utiliser URnetwork via un proxy HTTP ou SOCKS5 sur cet appareil. Leur trafic passe uniquement par URnetwork : rien n'est partagé tant que vous êtes déconnecté."
+
+#. Hotspot proxy screen: beside the Connected devices heading in place of the plain count, only while the list is full (the proxy takes at most {max} devices at once, today 64). {count} is the devices connected, {max} the limit. Not a plural: worded so it reads right for any count, since {count} and {max} are both shown.
+msgctxt "hotspot_proxy_device_count_full"
+msgid "{0} of {1} devices"
+msgstr "{0} sur {1} appareils"
+
+#. The notification's text when a device starts using the hotspot proxy. {name} is the device's name as the screen shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20).
+msgctxt "hotspot_proxy_device_joined_body"
+msgid "{} is using your hotspot proxy."
+msgstr "{} utilise votre proxy du point d'accès."
+
+#. The notification's title when a device starts using the hotspot proxy, posted only while Notify when a device joins is on.
+msgctxt "hotspot_proxy_device_joined_title"
+msgid "Device joined your proxy"
+msgstr "Un appareil a rejoint votre proxy"
+
+#. Hotspot proxy screen: the button that disconnects a connected device and blocks it until the owner allows it, on the device's sheet and on its confirmation. Not tagged apple: there the same source text is the disconnect key.
+msgctxt "hotspot_proxy_disconnect"
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+#. Hotspot proxy screen: the confirmation before Disconnect. {name} is the device's name as the list shows it: the owner's label, its host name, or its address (e.g. 192.168.43.20). A disconnected device is blocked until the owner taps Allow in Blocked devices.
+msgctxt "hotspot_proxy_disconnect_confirm"
+msgid "Disconnect {}? It can't reconnect until you allow it."
+msgstr "Déconnecter {} ? Il ne pourra pas se reconnecter tant que vous ne l'aurez pas autorisé."
 
 #. Label of the HTTP proxy address (host:port) on the Hotspot proxy screen, which a shared device enters as its HTTP proxy.
 msgctxt "hotspot_proxy_http"
@@ -6414,6 +6569,36 @@ msgctxt "hotspot_proxy_new_password_note"
 msgid "A new password disconnects the devices using the old one."
 msgstr "Un nouveau mot de passe déconnecte les appareils qui utilisent l'ancien."
 
+#. Hotspot proxy screen: the empty state of the Connected devices list, while the proxy is on and no device uses it.
+msgctxt "hotspot_proxy_no_devices"
+msgid "No devices connected"
+msgstr "Aucun appareil connecté"
+
+#. Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.
+msgctxt "hotspot_proxy_notifications_blocked"
+msgid "Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins."
+msgstr "Les notifications de URnetwork sont désactivées. Activez-les dans les Paramètres pour savoir quand un appareil se connecte."
+
+#. Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.
+msgctxt "hotspot_proxy_notify_on_join"
+msgid "Notify when a device joins"
+msgstr "Prévenir quand un appareil se connecte"
+
+#. Hotspot proxy screen: the help line under the Notify when a device joins switch.
+msgctxt "hotspot_proxy_notify_on_join_help"
+msgid "Get a notification when a device starts using your proxy."
+msgstr "Recevez une notification lorsqu'un appareil commence à utiliser votre proxy."
+
+#. Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings > Notifications, Windows Settings > Notifications, the Linux desktop's notification settings).
+msgctxt "hotspot_proxy_open_notification_settings"
+msgid "Open Settings"
+msgstr "Ouvrir les Paramètres"
+
+#. Hotspot proxy screen: on a connected device's sheet, the button that saves the name the owner typed for the device (its label; an empty name returns to its host name or address).
+msgctxt "hotspot_proxy_rename_device"
+msgid "Rename"
+msgstr "Renommer"
+
 #. Muted note under the Hotspot proxy row in Settings: what the screen it opens does.
 msgctxt "hotspot_proxy_row_note"
 msgid "Share URnetwork with the devices on your hotspot."
@@ -6434,10 +6619,20 @@ msgctxt "hotspot_proxy_username"
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
+#. Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.
+msgctxt "hotspot_proxy_waiting_for_computer_hotspot"
+msgid "Turn on a hotspot or Internet sharing on this computer to start sharing."
+msgstr "Activez un point d'accès ou le partage Internet sur cet ordinateur pour commencer le partage."
+
 #. Status on the Hotspot proxy screen while the proxy is on and the phone has no Wi-Fi hotspot or USB tethering to listen on.
 msgctxt "hotspot_proxy_waiting_for_hotspot"
 msgid "Turn on your Wi-Fi hotspot or USB tethering to start sharing."
 msgstr "Activez votre point d'accès Wi-Fi ou le partage de connexion USB pour commencer le partage."
+
+#. Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.
+msgctxt "hotspot_proxy_waiting_for_personal_hotspot"
+msgid "Turn on Personal Hotspot and connect a device to start sharing."
+msgstr "Activez le partage de connexion et connectez un appareil pour commencer le partage."
 
 #. Compact relative-time label with an abbreviated hours unit ("3h ago"), shown by the windows and linux stats formatters for events an hour or more old. The argument is the elapsed hours. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.
 msgctxt "hours_ago_abbrev"
@@ -7666,6 +7861,48 @@ msgctxt "network_earnings"
 msgid "Network earnings"
 msgstr "Gains du réseau"
 
+#. Desktop menu bar and tray menu: a listener's badge. Its device has no address on the network yet, so nothing can reach it.
+msgctxt "network_menu_badge_no_address"
+msgid "No address"
+msgstr "Aucune adresse"
+
+#. Desktop menu bar and tray menu: a listener's badge. This device can't send into the network's private addresses right now, so it can't reach the listener from here.
+msgctxt "network_menu_badge_not_from_here"
+msgid "Not from here"
+msgstr "Inaccessible d’ici"
+
+#. Desktop menu bar and tray menu: a listener's badge. Another program listens on the same port on a narrower address, so the network can't reach this one.
+msgctxt "network_menu_badge_shared_port"
+msgid "Shared port"
+msgstr "Port partagé"
+
+#. Desktop menu bar and tray menu: a device's badge in the Listeners submenu. It lists nothing to the network yet, because its person hasn't reviewed what it shares, or hasn't confirmed that computer's first list.
+msgctxt "network_menu_badge_waiting"
+msgid "Waiting"
+msgstr "En attente"
+
+#. Desktop menu bar and tray menu: the submenu that lists the services the network's devices listen on, each as its address and port with a description.
+msgctxt "network_menu_listeners"
+msgid "Listeners"
+msgstr "Services à l’écoute"
+
+#. Desktop menu bar and tray menu: the last line of a long Devices or Listeners submenu, how many more there are than the menu lists. {count} is that number, never 0.
+msgctxt "network_menu_more"
+msgid "{} more"
+msgid_plural "{} more"
+msgstr[0] "{} de plus"
+msgstr[1] "{} de plus"
+
+#. Desktop menu bar and tray menu: the header above the network's devices that are not connected now, in the Devices submenu; also a listener's badge, when its device's list is old and the device does not answer.
+msgctxt "network_menu_offline"
+msgid "Offline"
+msgstr "Hors ligne"
+
+#. Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.
+msgctxt "network_menu_review_in_app"
+msgid "Review in app"
+msgstr "Vérifier dans l’app"
+
 #. A message that is displayed in a snackbar when the user changes the network name. The argument is the new network name.
 msgctxt "network_name_changed_to_n"
 msgid "Network name changed to {}"
@@ -7810,6 +8047,11 @@ msgctxt "no_excluded_exit_locations"
 msgid "No excluded locations yet. Search for a country, region or city to exclude it."
 msgstr "Aucun emplacement exclu pour l’instant. Recherchez un pays, une région ou une ville pour l’exclure."
 
+#. Connect drawer, the Extenders section: a warning line shown while Always use extenders is on and the device could not reach the network through any extender, so it is not connected. The device keeps trying; turning the switch off connects directly again.
+msgctxt "no_extender_reachable"
+msgid "No extender reachable"
+msgstr "Aucun extendeur joignable"
+
 #. App split rules: empty state when no installed apps were enumerated.
 msgctxt "no_installed_apps_found"
 msgid "No installed apps found. (Store apps aren't listed.)"
@@ -7879,6 +8121,11 @@ msgstr "Aucun"
 msgctxt "not_now"
 msgid "Not now"
 msgstr "Pas maintenant"
+
+#. Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).
+msgctxt "notification_channel_trial_reminders"
+msgid "Trial reminders"
+msgstr "Rappels de fin d’essai"
 
 #. Settings
 msgctxt "notifications_label"
@@ -8176,6 +8423,21 @@ msgstr "La confirmation prend plus de temps que prévu. Votre forfait se mettra 
 msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "Nous confirmons votre paiement. Votre forfait se mettra à jour automatiquement — vous n’avez rien à faire."
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
+msgctxt "payment_failed_pay_with_crypto"
+msgid "Pay with crypto"
+msgstr "Payer en cryptomonnaie"
+
+#. Button on the payment failed notice (payment_failed_trial_notice): opens the payment page of the failing invoice, where the same card or another one pays it.
+msgctxt "payment_failed_retry"
+msgid "Retry payment"
+msgstr "Réessayer le paiement"
+
+#. In-app notice while the first payment after a free trial has failed (a declined card, for example) and the store is retrying it. Its actions are payment_failed_retry and payment_failed_pay_with_crypto. A failed renewal of a paid plan shows payment_past_due_notice instead. "Free trial" is the plan's state, as in offer_timeline_trial_starts. Keep Pro (the plan's name) unchanged. Didn't go through = failed.
+msgctxt "payment_failed_trial_notice"
+msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
+msgstr "Votre essai gratuit est terminé, mais le premier paiement n’a pas abouti. Réessayez le paiement pour conserver Pro."
 
 #. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
 msgctxt "payment_not_completed"
@@ -8530,7 +8792,7 @@ msgctxt "product_updates_prompt_body"
 msgid "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it."
 msgstr "Ton compte n'a pas d'adresse e-mail. Ajoutes-en une dans les Paramètres pour recevoir les nouveautés et astuces du produit. Rien ne s'active sans ton choix."
 
-#. Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.
+#. Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.
 msgctxt "product_updates_prompt_open"
 msgid "Open Settings"
 msgstr "Ouvrir les Paramètres"
@@ -10063,6 +10325,11 @@ msgctxt "sessions_kind_wallet"
 msgid "Wallet"
 msgstr "Portefeuille"
 
+#. Sessions screen (Account > Sessions), row line 3, after the sign-in date: the sign-in method of a session created with Sign in with X. Not tagged apple: Apple's catalog is keyed by the English source, and x already carries "X" there, so the apple screen reads that entry.
+msgctxt "sessions_kind_x"
+msgid "X"
+msgstr "X"
+
 #. Sessions screen (Account > Sessions), row line 2: shown instead of the Last used time when the server has no record of the session being used.
 msgctxt "sessions_last_use_unavailable"
 msgid "Last use unavailable"
@@ -10197,6 +10464,16 @@ msgstr "Ajouter des widgets à l’écran d’accueil"
 msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "Connexion rapide, solde de données, fournisseurs sur le globe et vos principaux contrats."
+
+#. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
+msgctxt "settings_trial_reminder"
+msgid "Trial reminder"
+msgstr "Rappel de fin d’essai"
+
+#. The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. "Free trial" is the plan's state, as in offer_timeline_trial_starts.
+msgctxt "settings_trial_reminder_description"
+msgid "Notify me 2 days before my free trial ends"
+msgstr "M’avertir 2 jours avant la fin de mon essai gratuit"
 
 #. Call to action
 msgctxt "share"
@@ -10342,6 +10619,16 @@ msgstr "Connectez-vous avec Microsoft pour l'ajouter comme méthode de connexion
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Se connecter avec la phrase de récupération"
+
+#. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
+msgctxt "sign_in_with_x"
+msgid "Sign in with X"
+msgstr "Se connecter avec X"
+
+#. Add sign-in method sheet: how to add X as a sign-in method.
+msgctxt "sign_in_with_x_to_add_it"
+msgid "Sign in with X to add it as a sign-in method."
+msgstr "Connectez-vous avec X pour l'ajouter comme méthode de connexion."
 
 #. A description of the Apple Sign-In process.
 msgctxt "sign_in_with_your_apple_id_to"
@@ -10607,6 +10894,11 @@ msgstr "Vos données Pro de ce cycle sont épuisées. Vous recevez toujours vos 
 msgctxt "site_ext_setting_up"
 msgid "Setting up…"
 msgstr "Configuration…"
+
+#. ur.io gift page (/gift): one line on the gift purchase page, the rule for discounted packs. A pack of 2 or more gift years bought in one order costs less per gift; its codes can't be redeemed by the buyer's own account or by an account that got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The refusals are gift_redeem_error_own_gift and gift_redeem_error_welcome_offer. Keep the number 2.
+msgctxt "site_gift_discount_redeem_rule"
+msgid "Discounted packs of 2 or more gift years can't be redeemed by your own account, or by an account that got the welcome offer."
+msgstr "Les packs à prix réduit d’au moins 2 années offertes ne peuvent être utilisés ni par votre propre compte, ni par un compte ayant bénéficié de l’offre de bienvenue."
 
 #. Mobile app panel: install-the-native-app CTA
 msgctxt "site_install_app"
@@ -12089,6 +12381,46 @@ msgctxt "transports"
 msgid "Transports"
 msgstr "Transports"
 
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body"
+msgid "UR Pro renews then. You can cancel anytime before then."
+msgstr "UR Pro sera alors renouvelé. Vous pouvez annuler à tout moment d’ici là."
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is monthly. Then = when the trial ends. {price} is the monthly price charged then, with its currency. Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_monthly"
+msgid "UR Pro then renews at {} per month. You can cancel anytime before then."
+msgstr "UR Pro sera ensuite renouvelé à {} par mois. Vous pouvez annuler à tout moment d’ici là."
+
+#. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the plan after the trial is yearly. Then = when the trial ends. {price} is the yearly price charged then, with its currency (for example $39.99). Keep UR Pro (the plan's name) unchanged.
+msgctxt "trial_reminder_body_yearly"
+msgid "UR Pro then renews at {} per year. You can cancel anytime before then."
+msgstr "UR Pro sera ensuite renouvelé à {} par an. Vous pouvez annuler à tout moment d’ici là."
+
+#. Title of the local notification the app sends 2 days before a free trial ends (on by default; the Settings switch settings_trial_reminder turns it off, and on Android it is posted to the notification_channel_trial_reminders channel). "Free trial" is the plan's state, as in offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. The body is trial_reminder_body_yearly, trial_reminder_body_monthly or trial_reminder_body.
+msgctxt "trial_reminder_title"
+msgid "Your free trial ends {}"
+msgstr "Votre essai gratuit se termine le {}"
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.
+msgctxt "trial_status_no_renew"
+msgid "Free trial ends {}. It won't renew, so you won't be charged."
+msgstr "L’essai gratuit se termine le {}. Votre plan ne sera pas renouvelé, donc rien ne vous sera facturé."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the price charged after the trial is not known (otherwise trial_status_then_yearly or trial_status_then_monthly). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. Then = on that day.
+msgctxt "trial_status_renews"
+msgid "Free trial ends {}. Your plan renews then."
+msgstr "L’essai gratuit se termine le {}. Votre plan sera alors renouvelé."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is monthly (trial_status_then_yearly is the yearly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the monthly price charged then, with its currency.
+msgctxt "trial_status_then_monthly"
+msgid "Free trial ends {0}. Then {1} per month."
+msgstr "L’essai gratuit se termine le {0}. Ensuite, {1} par mois."
+
+#. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the plan it turns into is yearly (trial_status_then_monthly is the monthly plan's). "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. {price} is the yearly price charged then, with its currency (for example $39.99).
+msgctxt "trial_status_then_yearly"
+msgid "Free trial ends {0}. Then {1} per year."
+msgstr "L’essai gratuit se termine le {0}. Ensuite, {1} par an."
+
 #. Used in Shared/Views/Introduction/IntroductionView.swift.
 msgctxt "trusted_by_over_100_000_private_networks"
 msgid "Trusted by over 100,000 private networks"
@@ -13149,6 +13481,21 @@ msgstr "avec URnetwork"
 msgctxt "write_it_down_and_store_it_somewhere"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Notez-la et conservez-la en lieu sûr. Si vous la perdez, vous perdrez l’accès à votre compte."
+
+#. A label for X sign-in: the sign-in method in the account's list, and (apple) the Sessions screen's sign-in method of a session created with Sign in with X.
+msgctxt "x"
+msgid "X"
+msgstr "X"
+
+#. Snackbar message displayed when an X sign-in method is successfully added.
+msgctxt "x_sign_in_method_added"
+msgid "X sign-in method added"
+msgstr "Méthode de connexion X ajoutée"
+
+#. Sign-in screen and the add sign-in method sheet: the server has no X sign-in configured yet (not_configured).
+msgctxt "x_sign_in_unavailable"
+msgid "Sign in with X isn't available yet. Try another way to sign in."
+msgstr "La connexion avec X n'est pas encore disponible. Essayez un autre moyen de vous connecter."
 
 #. Billing period name on the yearly subscription product card in the upgrade flow.
 msgctxt "yearly"

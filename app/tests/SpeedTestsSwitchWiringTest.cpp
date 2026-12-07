@@ -80,7 +80,11 @@ UR_TEST(SpeedTests_TheGuiReadsAndWritesByItsOwnSource) {
   UR_EXPECT_TRUE(Contains(get, "device_->getMeasurementsEnabled()"));
   UR_EXPECT_TRUE(Contains(get, "daemonProviderStats_->measurementsEnabled"));
 
-  const std::string set = FunctionBody(host, "void SdkHost::SetMeasurementsEnabled(bool on)");
+  // the switch's write runs on the command queue (SdkHost's editors' writes)
+  const std::string press = FunctionBody(host, "void SdkHost::SetMeasurementsEnabled(bool on)");
+  UR_EXPECT_TRUE(Before(press, "RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {",
+                        "SetMeasurementsEnabledLocked(on);"));
+  const std::string set = FunctionBody(host, "void SdkHost::SetMeasurementsEnabledLocked(bool on)");
   UR_EXPECT_TRUE(Contains(set, "MeasurementsSwitchSourceLocked()"));
   UR_EXPECT_TRUE(Contains(set, "device_->setMeasurementsEnabled(on);"));
   UR_EXPECT_TRUE(Before(set, "control_.SetMeasurementsEnabled(on, &error)",

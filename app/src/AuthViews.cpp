@@ -207,7 +207,8 @@ void CreateNetworkPage::BuildUi() {
   card->append(*errorLabel_);
 }
 
-void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
+void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
+                                  const std::string& networkName) {
   ++*epoch_;
   mode_ = mode;
   creating_ = false;
@@ -231,6 +232,10 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
   password_->set_visible(wantsUserAuth);
   passwordCaption_->set_visible(wantsUserAuth);
   UpdateFormValid();
+
+  // the suggested name, set last so its change runs the availability check
+  // against the reset form (OnNetworkNameChanged)
+  if (!networkName.empty()) networkName_->set_text(networkName);
 }
 
 void CreateNetworkPage::FocusFirstField() {
@@ -326,8 +331,12 @@ void CreateNetworkPage::OnContinue() {
 
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
-  auto done = [this, epoch, issued, userAuth](AuthResult r) {
-    PostToMain([this, epoch, issued, userAuth, r] {
+  // an sso sign-up shows the server's own words for a refusal (sdk
+  // SignInRefusalText, AuthResult::refusalText), and this page's line only
+  // when it sent none
+  const bool sso = mode_ == Mode::Sso;
+  auto done = [this, epoch, issued, userAuth, sso](AuthResult r) {
+    PostToMain([this, epoch, issued, userAuth, sso, r] {
       if (*epoch != issued) return;
       SetCreating(false);
       if (r.verification_required) {
@@ -336,13 +345,14 @@ void CreateNetworkPage::OnContinue() {
       }
       if (!r.ok) {
         const Glib::ustring refusal = SignInRefusalText(r);
+        const std::string& words = sso ? r.refusalText : r.error;
         errorLabel_->set_text(
             !refusal.empty()
                 ? refusal
-                : r.error.empty()
+                : words.empty()
                       ? Glib::ustring(T_("error_creating_network",
                                          "There was an error creating your network. Please try again later."))
-                      : Glib::ustring(r.error));
+                      : Glib::ustring(words));
         return;
       }
       if (on_success) on_success();

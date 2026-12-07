@@ -39,10 +39,13 @@
 #include "ClientLimitNotice.hpp"
 #include "ConnectCommandQueue.hpp"
 #include "MainRead.hpp"
+#include "NetworkMenuPresentation.hpp"
+#include "OrderedWorker.hpp"
 #include "ControlClient.hpp"
 #include "ExtenderReset.hpp"
 #include "LogUpload.hpp"
 #include "Health.hpp"
+#include "HotspotProxyPresentation.hpp"
 #include "ProvideLifecycle.hpp"
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
@@ -69,11 +72,15 @@ struct AuthResult {
   // kept the signed wallet_auth (see CreateNetworkWithPendingWallet) and the
   // UI routes into the create-network page instead of dead-ending.
   bool wallet_needs_network = false;
-  // Google/Apple/Microsoft (the provider's web flow) authenticated but the
+  // Google/Apple/Microsoft/X (the provider's web flow) authenticated but the
   // identity has no network yet: the host kept the identity token (see
   // CreateNetworkWithPendingSso) and the UI routes into the create-network
   // page the same way.
   bool sso_needs_network = false;
+  // With sso_needs_network: the new account's network name as the server
+  // suggests it (sdk AuthLoginResult.NetworkName, an X sign-in's handle), ""
+  // for none. The create page's name field starts with it and stays editable.
+  std::string networkName = {};
   // The account exists under other sign-in methods (comma-joined), so this
   // attempt cannot sign it in; the UI names them (login_error_auth_allowed).
   std::string authAllowed = {};
@@ -90,11 +97,34 @@ struct AuthResult {
   // screens say where to sign sessions out (session_limit::SignInRefusalBody)
   // instead of the server's words. Nothing is kept to try again.
   bool sessionLimit = false;
-  // The sdk's Microsoft attempt refused the return (SdkHost::
-  // FinishMicrosoftSignIn): the sign-in screen words it itself
-  // (sso::MicrosoftFailureTextFor), and a cancel says nothing. `error` keeps
-  // the sdk's words, for the log.
-  sso::MicrosoftFailure microsoftFailure = sso::MicrosoftFailure::None;
+  // The sdk's attempt of browserProvider (Microsoft or X) refused the return
+  // (SdkHost::FinishApiSignIn): the sign-in screen words it itself
+  // (sso::BrowserFailureTextFor), and a cancel says nothing. `error` keeps the
+  // sdk's words, for the log.
+  sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
+  std::string browserProvider = {};
+  // A refused sso sign-in or sign-up: the server's own words (sdk
+  // SignInRefusalText of its message, BrowserSignInRefusalText of a refused
+  // Microsoft or X return), "" when it sent none a person can read (none, or
+  // a bare code). The screen shows them, and its own line only for "" (owner
+  // 2026-12-06, Question 90); `error` keeps the raw words, for the log.
+  std::string refusalText = {};
+};
+
+// One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
+// (urnet::MicrosoftSignInAttempt, oauth_microsoft.go) or X's
+// (urnet::XSignInAttempt, oauth_x.go). The two bound types make the same
+// calls; this holds either as one. Its values never change once made.
+struct ApiSignInAttempt {
+  std::string provider;  // sso::kProviderMicrosoft or sso::kProviderX
+  std::string state;
+  std::string nonce;
+  // the api's start url with the attempt's state and nonce, "" without an api
+  // url
+  std::function<std::string(const std::string& apiUrl)> startUrl;
+  // the identity token of a usable return, "" for none; a refusal throws with
+  // the sdk's words, which start with a BrowserSignInErrorCode*
+  std::function<std::string(const std::string& returnUrl)> finish;
 };
 
 // Outcome of the authLogin account discovery (macOS LoginInitialViewModel
@@ -135,6 +165,7 @@ enum class DrawerEvent {
   Overrides,        // block action overrides ("split rules") changed
   DnsSettings,      // dns resolver settings changed
   DnsStatus,        // dns resolver status changed (state, verification, selection)
+  DnsLookups,       // the DNS sheet's recent lookups changed (open while it shows)
   TransportSettings,          // client transport policy changed (transport bar footer + editor)
   ProviderTransportSettings,  // provider transport policy changed
   Blocker,          // block-ads-and-trackers toggle changed
@@ -159,6 +190,15 @@ enum class DrawerEvent {
   // month's data, the limits, the month or the budget (the connect page's
   // Sharing limits line)
   ProvideShareStatus,
+  // the device's hotspot proxy changed: the owner's choice, where it listens,
+  // its credentials, or the daemon's device came or went (Settings > Hotspot
+  // proxy)
+  HotspotProxyStatus,
+  // the Hotspot proxy sheet's controller (open while the sheet shows): a
+  // device joined or left, a block, a label, the notify setting, the status,
+  // or the usage, about once a second while a device moves data; also once
+  // its open settled
+  HotspotProxyDevices,
 };
 
 // Outcome of StartTunnel. Everything except Started is a degraded state the
@@ -471,6 +511,8 @@ class SdkHost {
   // The client limit feed (ClientLimitNotice.hpp): the device's client limit
   // hold, available only while its remote is connected.
   using ClientLimitHandler = std::function<void(client_limit::Reading reading)>;
+  // A device joining or leaving the hotspot proxy (sdk PROXY-DEVICES.md).
+  using HotspotProxyDeviceEventHandler = std::function<void(hotspot_proxy::DeviceEvent event)>;
 
   bool Initialize(const std::string& storageDir, const std::string& logDir);
   // Why the last Initialize failed, as the SDK said it; empty after a success.
@@ -540,8 +582,14 @@ class SdkHost {
   // made active, so the next launch binds it, except the space of the launch's
   // URNETWORK_NETWORK_HOST override, which its host is keyed to with the
   // override's env and which stays bound for this process only.
+  //
+  // The switch runs on the command queue (the editors' writes, below): false
+  // at once, and `done` never called, with no host or while a sign-out runs;
+  // else `done` gets on the main loop whether it switched, after the auth-state
+  // handler. A sign-in or sign-out made before it runs leaves it unswitched.
+  // Main loop.
   bool ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
-                          const std::string& connectUrl);
+                          const std::string& connectUrl, std::function<void(bool ok)> done);
   // The active space serialized for the daemon's start_tunnel: the daemon
   // must build its DeviceLocal in the SAME space or the DeviceRemote would
   // sync against a device registered in a different network ("" = default).
@@ -562,8 +610,12 @@ class SdkHost {
   // from it stay valid. A vless_error_* id when ENABLED settings do not
   // validate; nothing was saved then. Settings that are off are saved as typed,
   // and off with no address and no id clears them. nullopt with no space to
-  // save to, or when the call threw.
-  std::optional<std::string> SetVlessSettings(const urnet::VlessSettings& settings);
+  // save to, or when the call threw. An edit (the editors' writes, below):
+  // `done` gets the answer and, saved, the settings as stored, on the main
+  // loop. Main loop.
+  using VlessSaveDone = std::function<void(std::optional<std::string> answer,
+                                           std::optional<urnet::VlessSettings> stored)>;
+  void SetVlessSettings(const urnet::VlessSettings& settings, VlessSaveDone done);
   // The SDK's free functions, wrapped so an SDK exception never reaches a view.
   // They touch no host state. ParseVlessLink: nullopt when the call failed (the
   // caller says something went wrong); otherwise Settings (enabled) or an
@@ -589,8 +641,12 @@ class SdkHost {
   // "" when saved -- applied in place, so the space and everything derived
   // from it stay valid; an empty list clears them. A control_doh_error_* id
   // when a line does not validate or there are too many; nothing was saved
-  // then. nullopt with no space to save to, or when the call threw.
-  std::optional<std::string> SetControlDohUrls(const std::vector<std::string>& urls);
+  // then. nullopt with no space to save to, or when the call threw. An edit,
+  // as the VLESS server's: `done` gets the answer and, saved, the servers as
+  // stored. Main loop.
+  using ControlDohSaveDone = std::function<void(std::optional<std::string> answer,
+                                                std::optional<std::vector<std::string>> stored)>;
+  void SetControlDohUrls(const std::vector<std::string>& urls, ControlDohSaveDone done);
   // The SDK's preset for a country (extender::kControlDohChinaCountryCode),
   // v4 first; empty when there is none or the call threw. No host state.
   static std::vector<std::string> RegionalControlDohUrls(const std::string& countryCode);
@@ -603,7 +659,9 @@ class SdkHost {
   // on this device. "" is Other / Undisclosed, and is also the answer with no
   // space or when the call threw.
   std::string GetIngressCountryCode();
-  // Answers the stored value: a code without a recommendation stores "".
+  // Answers the stored value: a code without a recommendation stores "". An
+  // edit (the editors' writes, below): the answer is the sdk's rule, at once,
+  // and the write runs on the command queue. Main loop.
   std::string SetIngressCountryCode(const std::string& countryCode);
   // The regions with a recommendation, lower case, in the SDK's order; the
   // resolvers a region uses (encrypted DoH ahead of the defaults, and the plain
@@ -636,11 +694,25 @@ class SdkHost {
   // token minted for that nonce reaches
   // authLogin{auth_jwt_type, auth_jwt}. A new identity (no network) reports
   // sso_needs_network and the create page finishes with
-  // CreateNetworkWithPendingSso. Microsoft (sso::kProviderMicrosoft) signs in
-  // the same way through the sdk's MicrosoftSignInAttempt, which mints the
-  // state and nonce, builds the api's start url and judges the return
-  // (FinishMicrosoftSignIn); a return it refused reports microsoftFailure.
+  // CreateNetworkWithPendingSso. Microsoft (sso::kProviderMicrosoft) and X
+  // (sso::kProviderX) sign in the same way through the sdk's attempt
+  // (ApiSignInAttempt), which mints the state and nonce, builds the api's start
+  // url and judges the return (FinishApiSignIn); a return it refused reports
+  // browserFailure. A new X account reports the server's network name with
+  // sso_needs_network (AuthResult::networkName).
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
+
+  // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
+  // What the sign-in screen and the add sheet show before the api answers, and
+  // when it cannot be read: the sdk's DefaultSignInMethods this build runs
+  // (urnet::signInStack with no api list over sso::BuildSignInMethods).
+  static std::vector<std::string> DefaultSignInStack();
+  // The providers the api completes (GET /auth/sign-in-methods, sdk
+  // Api::getSignInMethods) as the stack this build shows: urnet::signInStack
+  // over the api's list and sso::BuildSignInMethods, the ids in its order, to
+  // `done` on an SDK thread. A failed read never calls `done`: the screen
+  // keeps what it shows.
+  void LoadSignInStack(std::function<void(std::vector<std::string> stack)> done);
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge
@@ -683,9 +755,12 @@ class SdkHost {
   struct AddSignInResult {
     bool ok = false;
     std::string error;
-    // the sdk's Microsoft attempt refused the return: the sheet words it
-    // itself, as the sign-in screen does (AuthResult::microsoftFailure)
-    sso::MicrosoftFailure microsoftFailure = sso::MicrosoftFailure::None;
+    // the sdk's attempt (Microsoft's or X's) refused the return: the sheet
+    // words it itself, as the sign-in screen does (AuthResult::browserFailure)
+    sso::BrowserFailure browserFailure = sso::BrowserFailure::None;
+    // a refused sso add's server words, "" for none a person can read; the
+    // sheet shows them before its own line (AuthResult::refusalText)
+    std::string refusalText = {};
   };
   void AddSignInWithSso(const std::string& provider, std::function<void(AddSignInResult)> done);
   void AddSignInWithSolana(WalletConnect::Provider provider,
@@ -736,18 +811,28 @@ class SdkHost {
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
+  // On the main loop both answer the stored sign-in a read off it last
+  // published for the sign-in now, and never read it there (StoredSignIn);
+  // off the main loop they read it.
   std::optional<urnet::ByJwt> ParseByJwt();
   // The stored jwt itself, which the sdk's Pro decision reads its claim from
   // (urnet::SubscriptionProTracker); "" when none was read. Never logged.
   std::string StoredByJwt();
-  // The low-data warning to show for a balance just loaded, from the sdk's
-  // decision (urnet::lowDataWarningForBalance over this sign-in's LocalState,
-  // where it remembers each threshold once per balance period); nullopt for
-  // none, and while signed out. Not a read: the sdk records what it answers, so
-  // on the main loop, while a command holds mutex_ across its rpc, this balance
-  // warns nothing and the next one decides, rather than a kept answer repeating.
-  std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
-      const urnet::SubscriptionBalanceResult& result);
+  // The low-data warning's two decisions for a balance just loaded, made in
+  // this order for the same balance: the warning to show (nullopt for none,
+  // and while signed out; urnet::lowDataWarningForBalance over this sign-in's
+  // LocalState, where it remembers each threshold once per balance period),
+  // and whether the warning that showed last is over (false while signed out;
+  // urnet::lowDataWarningEndedForBalance, the one rule every app uses).
+  // Returns at once: the sdk decides and stores them under the LocalState's
+  // auth lock, which every write of the stored sign-in holds through its sync
+  // to disk, so they are made on a worker of their own (lowDataDecider_), one
+  // balance at a time in the order asked, and the sdk's once per threshold
+  // holds as it did on the main loop. `done` runs on the main loop; the caller
+  // drops an answer a sign-out or a new session overtook. Main loop.
+  using LowDataWarningDecided =
+      std::function<void(std::optional<urnet::LowDataWarning> warning, bool ended)>;
+  void DecideLowDataWarning(urnet::SubscriptionBalanceResult result, LowDataWarningDecided done);
   // Refresh the jwt when the sdk's Pro decision asks for it (mac parity:
   // Device::refreshToken). It renews the device's client token, not the
   // stored jwt. No-op without a device.
@@ -917,6 +1002,76 @@ class SdkHost {
   // re-reads it on DeviceLifecycle.
   std::optional<urnet::ProvideShareStatus> GetProvideShareStatus();
 
+  // The hotspot proxy (Settings > Hotspot proxy): an HTTP and a SOCKS5 proxy
+  // on this computer's hotspot or shared connection that shares the tunnel
+  // with the devices on it. urnetworkd runs it next to the session's
+  // DeviceLocal (TunnelHost.cpp starts it with the device), and the sdk
+  // decides everything about it: off until the owner turns it on, where it
+  // listens, the credentials, and dials through the tunnel only. With no
+  // device the reading's status is nullopt and the writes are dropped; a read
+  // that throws reads as nullopt too. Changes arrive as
+  // DrawerEvent::HotspotProxyStatus, also when the daemon's device comes or
+  // goes, and as DrawerEvent::HotspotProxyDevices from the sheet's
+  // controller; the SDK fires none on registration, so the sheet re-reads on
+  // DeviceLifecycle.
+  //
+  // The Hotspot proxy sheet's devices (sdk ProxyViewController,
+  // PROXY-DEVICES.md): the devices using the proxy with their usage, the
+  // blocked addresses and the notify setting, from a controller open only
+  // while the sheet shows and the presentation is open (as the DNS sheet's
+  // lookups), started while it is open, so a hidden sheet costs no usage
+  // pushes across the rpc. Its getters read the controller's own copy, never
+  // the device.
+  struct HotspotProxyReading {
+    // nullopt with no device: nothing reaches the proxy
+    std::optional<hotspot_proxy::Status> status;
+    // nullopt while no controller is open: none yet, the sheet hidden, or the
+    // presentation closed
+    std::optional<hotspot_proxy::Devices> devices;
+  };
+  // The status from the sheet's controller while it is open (its copy, no
+  // rpc), else through the device; the devices only from the controller.
+  HotspotProxyReading ReadHotspotProxy();
+  // The owner's choice, which the daemon keeps in its space, through the
+  // sheet's controller as its other writes (below); a write while the daemon
+  // is out of contact is queued and replayed at the next sync.
+  void SetHotspotProxyEnabled(bool enabled);
+  // New credentials, which disconnect the devices signed in with the old
+  // ones, through the sheet's controller. Not queued: dropped while the
+  // daemon is out of contact.
+  void RegenerateHotspotProxyCredentials();
+  // The sheet shows or hides: its controller opens and closes behind the
+  // commands, as the DNS sheet's lookups' do (SetDnsLookupsShown). A show ends
+  // with DrawerEvent::HotspotProxyDevices, so the sheet reads the controller
+  // it opened, or none. Main loop.
+  void SetHotspotProxyDevicesShown(bool shown);
+  // A device's actions and the notify setting, through the sheet's
+  // controller, on the command queue in the order made, after the open the
+  // sheet's show queued (the controller runs them in call order too); what
+  // they change comes back as
+  // DrawerEvent::HotspotProxyDevices. Dropped with no controller. Disconnect
+  // closes the device's connections and blocks its address until Allow; a
+  // label is the owner's name for the device ("" removes it). The remote drops
+  // Disconnect, Allow and a label while the daemon is out of reach, and queues
+  // the setting. Main loop.
+  void DisconnectHotspotProxyDevice(const std::string& deviceId);
+  void AllowHotspotProxyDevice(const std::string& deviceId);
+  void SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label);
+  void SetHotspotProxyNotifyOnJoin(bool notifyOnJoin);
+  // A join notification's link (sdk "Tapping a join notification"): whether
+  // the sdk reads it as the devices screen's, and its opening, which names the
+  // device the sheet shows first (the controller's focus). A link may come
+  // from any process, so it only opens the screen; it never acts on a device.
+  static bool IsHotspotProxyDevicesLink(const std::string& link);
+  void OpenHotspotProxyLink(const std::string& link);
+  // The sheet showed the focused device: the controller forgets it, so the
+  // next showing is not focused.
+  void ClearHotspotProxyFocus();
+  // Whether the system lets the app's notifications through
+  // (DesktopNotifications.hpp), which the controller's
+  // getNotificationsBlocked answers from with the notify setting.
+  void SetHotspotProxySystemNotificationsAllowed(bool allowed);
+
   // Keep providing while disconnected (ProvideLifecycle.hpp). With no tunnel
   // session the daemon's provider-only device is the provider; this keeps it in
   // step with the stored provide mode — started, re-moded, or stopped
@@ -1008,6 +1163,9 @@ class SdkHost {
   void ReportKeptAccountSignInNotice();
   // The user closed the account sign-in notice: the sdk keeps it no longer, so
   // it does not show again after a restart (Api.dismissAccountSignInNotice).
+  // The sdk writes that into the stored sign-in, under its auth lock and
+  // through its sync to disk, so it runs on the command queue, after the
+  // commands made before it, never on the main loop. Main loop.
   void DismissAccountSignInNotice();
   // Whether a report the auth-invalid handler was given still signs the app
   // out: it was heard while signed in, and nothing has signed out or in since.
@@ -1026,6 +1184,9 @@ class SdkHost {
   // sign-out and a newer sign-in can land between a deletion's request and its
   // answer; then nothing is done and false comes back. Main loop.
   bool LogoutIfStill(const auth_logout::Report& signIn);
+  // The bound device refreshed its jwt. Told on the stored sign-in's reader
+  // thread once the refresh's stored sign-in is read and published, so the
+  // handler's ParseByJwt answers it; the handler must only marshal.
   void SetJwtRefreshedHandler(JwtRefreshedHandler h) { onJwtRefreshed_ = std::move(h); }
   // The connection feed. Fired on every event that can change any part of the
   // reading, and NEVER gated on window visibility by its consumer: the copies
@@ -1072,6 +1233,18 @@ class SdkHost {
   // were taken (each carries its serial): the handler must only marshal, never
   // call back into SdkHost.
   void SetClientLimitHandler(ClientLimitHandler h) { onClientLimit_ = std::move(h); }
+  // The hotspot proxy's joins and leaves, each in order, for the join
+  // notification (hotspot_proxy::JoinNotices). Device-lifetime, like the
+  // slow-internet feed: the notification follows them while the window sits
+  // in the tray, so its consumer must not gate it on visibility. A join
+  // carries the notify setting as it was at the join. The daemon runs the
+  // proxy and the app posts (the daemon has no screen), so a join while the
+  // app is not running is not notified, and events from while the remote was
+  // away are not replayed. Fired on SDK threads: the handler must only
+  // marshal, never call back into SdkHost.
+  void SetHotspotProxyDeviceEventHandler(HotspotProxyDeviceEventHandler h) {
+    onHotspotProxyDeviceEvent_ = std::move(h);
+  }
   // Ends the bound device's client limit hold, so it dials the platform again
   // at once instead of waiting out the hold (Device.RetryClientLimit): the
   // notice's Retry, and the plan turning Pro under a hold. On the command
@@ -1119,6 +1292,24 @@ class SdkHost {
   // The sheet closed: the open list is closed, and its handler hears nothing
   // more. Main loop.
   void CloseManageDevices();
+
+  // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) ----------
+  //
+  // The sdk's NetworkMenuViewController on the account api (owner,
+  // 2026-12-01): this device, the network's other devices and its listeners,
+  // which it reads only while the menu shows, at most once a minute. It opens
+  // at a signed-in menu's first opening, again for a new Api, and closes at
+  // the sign-out. These take networkMenuMutex_ alone, never mutex_, which a
+  // command holds through its rpcs: the tray calls them on the main loop.
+  void NetworkMenuOpened();
+  void NetworkMenuClosed();
+  // The newest snapshot in plain values; inactive signed out.
+  networkmenu::Snapshot NetworkMenu();
+  // Each change of the snapshot, on an sdk thread (it only marshals). Set
+  // once, before the tray is made.
+  void SetNetworkMenuChangedHandler(std::function<void()> handler) {
+    onNetworkMenuChanged_ = std::move(handler);
+  }
   // A sign-in the network's client limit refused is kept, so its device list
   // can run its registration again after a removal (RegisterNetworkClient):
   // true while there is one. A sign-in that goes through, another refused
@@ -1145,6 +1336,16 @@ class SdkHost {
   // restored preferences; writes go to the device when present (forwarded
   // over the device rpc; the daemon side persists the blocker/dns/overrides)
   // and to LocalState otherwise so the next device creation restores them.
+  //
+  // The editors' writes (every setter here and below that the main loop
+  // calls): each returns at once, and its device, daemon and local-state work
+  // runs on the command queue, after the commands made before it, in the
+  // order made. It takes mutex_ there, which a command holds across its rpc
+  // to the daemon (up to the 60 s rpc timeout, 150 s for a start under
+  // polkit), and the local state writes under the sdk's auth lock; on the main
+  // loop either stopped the window until the command ended. Until it applies,
+  // the main loop's reads answer what it writes (KeepOnMain); one whose
+  // outcome the caller shows answers it on the main loop, in a completion.
   // The location the user chose. The connect view controller's selection,
   // which it keeps across a Disconnect, and with the presentation closed the
   // device's connect location, are Windows' reads; the connect location
@@ -1162,6 +1363,16 @@ class SdkHost {
   void SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile);
   bool GetBlockerEnabled();
   void SetBlockerEnabled(bool enabled);
+  // Always use extenders (sdk EXTENDER-ALWAYS.md), the extender panel's
+  // switch: while it is on the device connects only through extenders. It is
+  // always available (owner, 2026-12-04). With a device it is the device's
+  // answer, which holds a write queued while urnetworkd is out of contact,
+  // and a write goes to the device over the rpc; the DeviceRemote keeps it in
+  // this app's local state and replays it to the next session's device. With
+  // none it is the account's saved setting (LocalState), and a write saves it
+  // there, which the next session's DeviceRemote queues for its device.
+  bool GetAlwaysUseExtenders();
+  void SetAlwaysUseExtenders(bool on);
   // Kill switch = !routeLocal (apple SettingsForm parity): with routeLocal
   // off the device DROPS tun-captured packets whenever no provider connection
   // is up, instead of falling back to local egress. Persisted in the GUI's
@@ -1218,23 +1429,49 @@ class SdkHost {
   // callback: GetDnsBlockedCount reads it, 0 with no device.
   std::optional<urnet::DnsResolverStatus> GetDnsResolverStatus();
   int64_t GetDnsBlockedCount();
+  // The DNS sheet's recent lookups (sdk DnsLookupViewController), oldest
+  // first, in the local traffic list's window (5 minutes, the newest 200).
+  // Their controller is open only while the sheet shows and the presentation
+  // is open, so nullopt otherwise and with no device. Changes arrive as
+  // DrawerEvent::DnsLookups. Memory only: never logged or kept.
+  std::optional<urnet::DnsLookupList> DnsLookups();
+  // The DNS sheet shows or hides: the lookups' controller opens and closes
+  // behind the commands, as the presentation's do (SetPresentationActive). A
+  // show ends with DrawerEvent::DnsLookups, so the sheet reads the controller
+  // it opened, or none. The list starts at its top. Main loop.
+  void SetDnsLookupsShown(bool shown);
+  // Whether the DNS sheet's list is at its top or scrolled away from it. Away,
+  // DnsLookups keeps the rows it had, less the ones that age out, and
+  // DnsLookupsPendingCount counts the newer ones for the "N new" chip; the
+  // count is 0 at the top and with no controller. A change ends with
+  // DrawerEvent::DnsLookups. The sheet calls this as it scrolls, so it never
+  // waits for a device command: the controller is told on the command queue,
+  // behind the commands, where the list is when the report runs. One opened
+  // later, with the sheet still on screen, is told as it opens. Main loop.
+  void SetDnsLookupsAtTop(bool atTop);
+  int64_t DnsLookupsPendingCount();
   // Compare-and-set, for the editors (apple's editor safety): the write goes
   // ahead only while `stillShown` holds for the settings as they read now,
-  // checked and written under one hold of mutex_. Otherwise nothing is
-  // written, false comes back, and `current` gets the settings as they read,
-  // for the editor to re-seed from: an editor drafted from settings that have
-  // changed since it opened (another surface, the daemon's sync, a read that
-  // failed when it opened) never overwrites them. `stillShown` runs under
-  // mutex_ and must not call back into SdkHost. Main loop.
-  bool SetDnsResolverSettingsIf(
-      const std::function<bool(const std::optional<urnet::DnsResolverSettings>&)>& stillShown,
-      const urnet::DnsResolverSettings& settings,
-      std::optional<urnet::DnsResolverSettings>* current);
+  // checked and written under one hold of mutex_, on the command queue.
+  // Otherwise nothing is written, and `done` gets written false and the
+  // settings as they read, for the editor to re-seed from: an editor drafted
+  // from settings that have changed since it opened (another surface, the
+  // daemon's sync, a read that failed when it opened) never overwrites them.
+  // Written, `done` gets what the device took. `stillShown` runs on the
+  // command queue's worker under mutex_ and must not call back into SdkHost;
+  // `done` runs on the main loop. Main loop.
+  using DnsSettingsWriteDone =
+      std::function<void(bool written, std::optional<urnet::DnsResolverSettings> current)>;
+  void SetDnsResolverSettingsIf(
+      std::function<bool(const std::optional<urnet::DnsResolverSettings>&)> stillShown,
+      const urnet::DnsResolverSettings& settings, DnsSettingsWriteDone done);
   // The same for the client (`provider` false) or the provider transport policy.
-  bool SetTransportSettingsIf(
+  using TransportSettingsWriteDone =
+      std::function<void(bool written, std::optional<urnet::TransportSettings> current)>;
+  void SetTransportSettingsIf(
       bool provider,
-      const std::function<bool(const std::optional<urnet::TransportSettings>&)>& stillShown,
-      const urnet::TransportSettings& settings, std::optional<urnet::TransportSettings>* current);
+      std::function<bool(const std::optional<urnet::TransportSettings>&)> stillShown,
+      const urnet::TransportSettings& settings, TransportSettingsWriteDone done);
   // Transport policy (client: the carrier this device uses to reach providers;
   // provider: the carrier it uses while providing for others). Reads come from
   // the device when present (the daemon's truth over the rpc, the pending /
@@ -1327,23 +1564,27 @@ class SdkHost {
   // kept across view controllers: a controller opened later runs it too. Each
   // surface passes its own box when it shows, which also retries a failed load
   // (LocationFilterRunNeeded). Never waits behind a device command on the main
-  // loop: the query then runs once the queue settles.
+  // loop: the run is queued behind the commands, and one queued already, not
+  // run yet, runs the query wanted when it runs.
   void FilterLocations(const std::string& query);
   std::string GetFilteredLocationState();
   // ---- exit location preferences (sdk exit_location_preferences.go) ----
   // The user's favorite places, collections and exits, the newest first, from
   // the GUI's LocalState; empty while signed out.
   std::vector<urnet::ConnectLocation> FavoriteLocations();
-  // Keeps or forgets a favorite; false when the sdk refused it (best
-  // available, or past its bound).
-  bool SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite);
+  // Keeps or forgets a favorite, an edit (the editors' writes above): until it
+  // applies the main loop's reads answer the list as the sdk will write it
+  // (ExitLocationEdit.hpp), and after, the list it read back, so one the sdk
+  // refused (best available, or past its bound) shows as it is.
+  void SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite);
   // The excluded exit locations (countries, regions, cities a connection's
   // picks avoid), the newest first.
   std::vector<urnet::ConnectLocation> ExcludedExitLocations();
-  // Excludes or includes a place, then has the connect controller apply the
-  // change to a connection in place, on the command queue
-  // (excludedExitLocationsChanged). False when the sdk refused it.
-  bool SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded);
+  // Excludes or includes a place, as a favorite is kept, then has the connect
+  // controller apply the change to a connection in place, on the command
+  // queue (excludedExitLocationsChanged); a change the sdk refused applies
+  // nothing.
+  void SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded);
   std::optional<urnet::NetworkPeerList> ConnectedProvidePeers();
   // count of ALL connected peers (online, provide or not)
   int64_t ConnectedPeerCount();
@@ -1369,6 +1610,10 @@ class SdkHost {
   std::optional<urnet::ConnectedProviderLocationList> ConnectedProviderLocations();
   // Drops a provider from the connection by its EGRESS client id and excludes it
   // from re-discovery for the rest of this connection. No-op with no device.
+  // Returns at once: the removal is an rpc to the daemon, so it is device work
+  // on the command queue, after the commands made before it. A removed
+  // selection moves there and arrives as DrawerEvent::ProviderSelection. Main
+  // loop.
   void RemoveConnectedProvider(const std::string& clientId);
 
   // ---- the globe's selection and scroll wheel --------------------------------
@@ -1378,6 +1623,12 @@ class SdkHost {
   // centroid and CLAMPS at the ends: stepping past the extreme west or east
   // sticks there instead of cycling round the globe. Changes arrive as
   // DrawerEvent::ProviderSelection; "" means nothing is selected.
+  //
+  // Safe on the main loop: they reach the view controller through
+  // ProviderLocationsController(), never under mutex_, which a command holds
+  // across its rpc, and the selection is the controller's own state, so they
+  // make no rpc. The read is live, not a main-loop snapshot (ReadOnMain), so it
+  // answers a tap or a step at once while commands are outstanding.
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
@@ -1470,14 +1721,21 @@ class SdkHost {
   // values they were started with. A share is built from this process's
   // directory, and an import adds its addresses there; those addresses never
   // reach the daemon, while an import's settings travel like a save.
+  //
+  // The save and the import write the space, the directory and the extender
+  // client, so they are edits (the editors' writes above): each reaches
+  // `done` on the main loop with what the sdk took, or nullopt. The share's
+  // build and decode read the controller's own state in memory, so they answer
+  // at once, through ExtenderController(), never mutex_. Main loop.
   std::optional<urnet::ExtenderSettings> GetExtenderSettings();
-  std::optional<urnet::ExtenderSettings> SetExtenderSettings(const std::string& dnsName,
-                                                             const std::string& gossipUrl,
-                                                             const std::vector<std::string>& hosts);
+  using ExtenderSettingsSaveDone =
+      std::function<void(std::optional<urnet::ExtenderSettings> applied)>;
+  void SetExtenderSettings(const std::string& dnsName, const std::string& gossipUrl,
+                           const std::vector<std::string>& hosts, ExtenderSettingsSaveDone done);
   std::optional<urnet::ExtenderShareResult> BuildExtenderShare(bool includeSettings);
   std::optional<urnet::ExtenderShareDecodeResult> DecodeExtenderShare(const std::string& text);
-  std::optional<urnet::ExtenderImportResult> ImportExtenderShare(const std::string& text,
-                                                                 bool useSettings);
+  using ExtenderImportDone = std::function<void(std::optional<urnet::ExtenderImportResult> result)>;
+  void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
 
   // The LEGACY private extender (F1: NetExtender stays), an advanced override
   // on the network space values written through updateNetworkSpaceValues --
@@ -1492,7 +1750,10 @@ class SdkHost {
   // in this same space and reach the daemon the same way, at its next import,
   // except that their save sends no start_provider.
   std::optional<urnet::NetExtender> GetPrivateExtender();
-  bool SetPrivateExtender(const std::string& ip, const std::string& secret);
+  // An edit (the editors' writes above): `done` gets on the main loop whether
+  // it was saved. Main loop.
+  void SetPrivateExtender(const std::string& ip, const std::string& secret,
+                          std::function<void(bool saved)> done);
 
   // Account > Extenders' Reset extenders (connect EXTENDER.md E7): back to a
   // fresh install's extender state. Resets this process's own network space
@@ -1772,6 +2033,10 @@ class SdkHost {
       const std::string& blockchain, const std::string& walletAddress,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void FailWalletOperation(const std::string& error);
+  // A Google or Apple return refused for the sso sign-in in flight: its screen
+  // gets the refusal as an sso one, with the server's words (`refusalText`,
+  // "" for none) and the raw `error` for the log. Takes mutex_.
+  void FailSsoSignIn(const std::string& error, const std::string& refusalText);
   // One Bittensor proof: a new SDK session for `walletId` and `purpose`, its
   // challenge (bound to `expectedAddress` when set), then -- on the main loop,
   // while `flow` is still the newest -- `prepare(message)` (false aborts; it
@@ -1801,6 +2066,23 @@ class SdkHost {
   // hands it back with the typed close. Both require mutex_.
   void OpenProviderStatusLocked(const std::string& provideControlMode);
   void CloseProviderStatusLocked();
+  // The DNS sheet's lookups controller. The open is a no-op unless the sheet
+  // shows and the block action controller, whose window the lookups share, is
+  // open; the close drops its listener first. Both require mutex_.
+  void OpenDnsLookupsLocked();
+  void CloseDnsLookupsLocked();
+  // The Hotspot proxy sheet's controller. The open is a no-op unless the sheet
+  // shows and the presentation is open with a device, and starts it; the close
+  // drops its listener first. Both require mutex_.
+  void OpenHotspotProxyDevicesLocked();
+  void CloseHotspotProxyDevicesLocked();
+  // Runs `action` on the sheet's controller on the command queue, holding
+  // mutex_; dropped with none. `what` names it in the log, never its device.
+  void RunHotspotProxyDevicesAction(const char* what,
+                                    std::function<void(const urnet::ProxyViewController&)> action);
+  // Tells the open controller what SetDnsLookupsAtTop was last told. Requires
+  // mutex_.
+  void ReportDnsLookupsAtTopLocked();
   // The bound device's extender role, nullopt when the read throws. Requires
   // mutex_ and a device.
   std::optional<urnet::ExtenderProvideStatus> DeviceExtenderProvideStatusLocked();
@@ -1892,6 +2174,16 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
+  // The private extender's save itself (SetPrivateExtender). Requires mutex_.
+  bool SetPrivateExtenderLocked(const std::string& ip, const std::string& secret);
+  // The extender role's switches' writes, to each switch's taker (the device,
+  // or the daemon with none). Each requires mutex_.
+  void SetProvideExtenderLocked(bool on);
+  void SetMeasurementsEnabledLocked(bool on);
+  void SetProvideExtenderPortMappingLocked(bool on);
+  // An edit of the overrides as the main loop answers them now, kept as its
+  // answer until the queued write applies (the editors' writes). Main loop.
+  void EditBlockActionOverrides(const std::function<void(urnet::BlockActionOverrideList&)>& edit);
   // The editors' settings, read and written with mutex_ held (the public
   // accessors and the compare-and-set writes share them).
   std::optional<urnet::DnsResolverSettings> GetDnsResolverSettingsLocked();
@@ -1929,6 +2221,97 @@ class SdkHost {
   // The stored client jwt is non-empty: what IsLoggedIn reads besides
   // signedOut_, without mutex_ (set where the jwt is stored or switched).
   std::atomic<bool> hasClientJwt_{false};
+
+  // ---- the stored sign-in (ParseByJwt, StoredByJwt) ----
+  // The sdk's LocalState reads the stored sign-in from disk under its auth
+  // lock, which every write holds through its sync to disk: a sign-in, a jwt
+  // refresh, a network token renewal, a sign-out's wipe (factury crash/ios
+  // ROOT-CAUSES I2; apple 2ff20d93). So the main loop never reads it: it
+  // answers what a read off the main loop last published for the sign-in now
+  // (signInEpoch_), and asks for another read, which the next call answers.
+  //
+  // A read runs where the stored sign-in changes, before anything is told of
+  // the change: the launch (Initialize, before any window), a sign-in's two
+  // writes, a sign-out's wipe (LogoutNow), a space's LocalState replaced, the
+  // device's jwt refresh and the Api's account sign-in required (both on the
+  // reader thread, then told). Each read takes its revision when it is asked
+  // for and publishes only while no newer one has, so a read asked before a
+  // sign-out or of a replaced space never shows; and from a sign-out
+  // (HoldStoredSignIn) until its wipe was read, none but that read publishes.
+  struct StoredSignIn {
+    // a read, or a sign-out (none), decided it; false while nothing has for
+    // the sign-in now
+    bool known = false;
+    std::string byJwt;        // LocalState.getByJwt: the network's sign-in token
+    std::string byClientJwt;  // LocalState.getByClientJwt: this device's client token
+    std::string instanceId;   // LocalState.getInstanceId
+    std::optional<urnet::ByJwt> claims;  // LocalState.parseByJwt
+  };
+  // One read of the stored sign-in from `localState`, waiting on its auth lock
+  // and the disk: one snapshot of the envelope, its claims parsed from it. A
+  // read that fails answers none, as each getter did (logged).
+  static StoredSignIn ReadStoredSignIn(const urnet::LocalState& localState);
+  // A read asked for: its revision, the sign-in it is for, and the LocalState
+  // it reads.
+  struct StoredSignInAsk {
+    uint64_t revision = 0;
+    uint64_t epoch = 0;
+    std::shared_ptr<urnet::LocalState> localState;
+  };
+  // Requires storedSignInMutex_.
+  StoredSignInAsk AskStoredSignInLocked();
+  // Publishes what `ask` read, unless a newer read has, or a sign-out holds
+  // the value and this is not its wipe's read (`wipe`, which ends the hold).
+  // Takes storedSignInMutex_.
+  void PublishStoredSignIn(const StoredSignInAsk& ask, StoredSignIn read, bool wipe);
+  // Reads the stored sign-in on this thread, publishes it and returns it.
+  // Off the main loop, but for the launch's read (Initialize).
+  StoredSignIn ReadStoredSignInNow(bool wipe = false);
+  // Reads it on storedSignInReader_, publishes it, and then runs `then` there:
+  // a listener's tell finds the read published.
+  void ReadStoredSignInOffMain(std::function<void()> then = nullptr);
+  // The main loop's answer: the stored sign-in published for the sign-in
+  // now, else none. Asks for another read unless one is asked or a sign-out
+  // holds the value. Main loop.
+  StoredSignIn PublishedStoredSignIn();
+  // The stored sign-in for code under mutex_: on the main loop the published
+  // one (PublishedStoredSignIn), never a read; off it a read now.
+  StoredSignIn StoredSignInLocked();
+  // localState_ was replaced: the reads go to the new one, and a read of the
+  // old one asked for before never publishes. Requires mutex_.
+  void AdoptStoredSignInLocalStateLocked();
+  // A sign-out began (Logout): the sign-in now has no stored sign-in until
+  // the wipe's read publishes. Main loop.
+  void HoldStoredSignIn();
+  // A sign-out's tail ended (its apply): a hold its wipe's read did not end
+  // (the tail threw) ends, and the next read decides. Main loop.
+  void EndStoredSignInHold();
+  // Leaf lock: held only to copy or swap the values below, never across a
+  // call out.
+  std::mutex storedSignInMutex_;
+  // a handle of its own on localState_'s LocalState, for the reads and the
+  // low-data warning's decisions off mutex_
+  std::shared_ptr<urnet::LocalState> storedSignInLocalState_;  // guarded
+  StoredSignIn storedSignIn_;               // guarded: the read published
+  uint64_t storedSignInEpoch_ = 0;          // guarded: the sign-in it was read for
+  uint64_t storedSignInRevision_ = 0;       // guarded: the newest read asked for
+  uint64_t storedSignInShownRevision_ = 0;  // guarded: the read published
+  bool storedSignInHeld_ = false;           // guarded: a sign-out's wipe not read yet
+  bool storedSignInRefreshAsked_ = false;   // guarded: the main loop's ask not landed
+  // The reads the main loop and the listeners ask for. Stopped in ~SdkHost:
+  // its jobs hold `this`.
+  OrderedWorker storedSignInReader_;
+
+  // ---- the low-data warning (DecideLowDataWarning) ----
+  // The two decisions over `localState`, on lowDataDecider_ only: each waits
+  // on the sdk's auth lock. One that throws decides none (logged).
+  static std::optional<urnet::LowDataWarning> LowDataWarningForBalance(
+      const urnet::LocalState& localState, const urnet::SubscriptionBalanceResult& result);
+  static bool LowDataWarningEndedForBalance(const urnet::LocalState& localState,
+                                            const urnet::SubscriptionBalanceResult& result);
+  // DecideLowDataWarning's worker: every balance asked is decided, one at a
+  // time, in the order asked. Stopped in ~SdkHost: its jobs hold `this`.
+  OrderedWorker lowDataDecider_;
 
   // A command for the queue: `work` on the worker, then the reading it takes
   // there (see SetCommandsSettledHandler), then `apply` on the main loop.
@@ -1977,6 +2360,15 @@ class SdkHost {
   std::vector<std::string> abandonedClientIds_;
 
   std::mutex mutex_;
+  // the tray menu's network controller, its listener and the Api handle it
+  // was opened on; never held with mutex_ (NetworkMenuOpened). The handler
+  // first, so the listener that calls it is gone before it is
+  std::function<void()> onNetworkMenuChanged_;
+  std::mutex networkMenuMutex_;
+  std::optional<urnet::NetworkMenuViewController> networkMenuVc_;
+  std::optional<urnet::Sub> networkMenuSub_;
+  uint64_t networkMenuApi_ = 0;
+  void CloseNetworkMenu();
   std::string initializeError_;  // InitializeError(); the main thread's alone
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
@@ -2019,16 +2411,46 @@ class SdkHost {
   // (a provider sheet would open a second, provider-feed VC -- none exists yet)
   std::optional<urnet::ContractDetailsViewController> clientContractDetailsVc_;
   std::optional<urnet::BlockActionViewController> blockActionVc_;  // block actions/stats feed
+  // the DNS sheet's recent lookups, open while the sheet shows; the listener
+  // is held apart from presentationSubs_ so a hide can drop it alone
+  std::optional<urnet::DnsLookupViewController> dnsLookupVc_;
+  std::optional<urnet::Sub> dnsLookupsSub_;
+  bool dnsLookupsShown_ = false;  // the DNS sheet is on screen (guarded by mutex_)
+  // whether the sheet's list is at its top, written on the main loop without
+  // mutex_, and whether telling the controller waits for the queue to settle
+  std::atomic<bool> dnsLookupsAtTop_{true};
+  std::atomic<bool> dnsLookupsAtTopOwed_{false};
+  // the Hotspot proxy sheet's devices, open while the sheet shows; the
+  // listener is held apart from presentationSubs_ so a hide can drop it alone
+  std::optional<urnet::ProxyViewController> proxyVc_;
+  std::optional<urnet::Sub> proxyDevicesSub_;
+  bool proxyDevicesShown_ = false;  // the sheet is on screen (guarded by mutex_)
   // sign-up network-name availability (SDK shared view controller)
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities
   std::optional<urnet::PostQuantumIdentityViewController> pqiVc_;
-  // the provider globe's selection + scroll wheel, shared across every app
-  std::optional<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  // the provider globe's selection + scroll wheel, shared across every app.
+  // A shared_ptr under providerLocationsMutex_, a leaf held only to copy or
+  // swap it: the sheet calls it on the main loop, which must not wait on
+  // mutex_, and the command worker removes through it. Set and reset with
+  // mutex_ held too, so the code under mutex_ reads it as it is; every other
+  // reader takes a reference through ProviderLocationsController(), which
+  // keeps the C handle registered for its call while a teardown drops ours.
+  std::shared_ptr<urnet::ProviderLocationsViewController> providerLocationsVc_;
+  std::mutex providerLocationsMutex_;
+  // A reference to providerLocationsVc_, null with no presentation.
+  std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
   // extender settings, share and import (the SDK owns the payload format)
-  std::optional<urnet::ExtenderViewController> extenderVc_;
+  // A shared_ptr under extenderMutex_, a leaf held only to copy or swap it, as
+  // the provider-locations controller's: the share's build and decode reach it
+  // on the main loop, which must not wait on mutex_. Set and reset with
+  // mutex_ held too, so the code under mutex_ reads it as it is.
+  std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
+  std::mutex extenderMutex_;
+  // A reference to extenderVc_, null with no presentation.
+  std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // this device's provider status (P008), open with the presentation while the
   // provide control mode is not never. Its listener is held apart from
   // presentationSubs_ so a mode change to never can drop it before the close.
@@ -2167,6 +2589,12 @@ class SdkHost {
   void DropDaemonProviderStatsLocked();
   std::optional<DaemonProviderStats> daemonProviderStats_;  // guarded by mutex_
   unsigned int providerStatsPollId_ = 0;  // g_timeout source id; 0 = unarmed
+  // The poll's tick runs on the main loop and the poll on this worker, which
+  // takes mutex_ and asks the daemon; one at a time (providerStatsPollBusy_,
+  // set by the tick, cleared once it ran). Stopped in ~SdkHost: its jobs hold
+  // `this`.
+  std::atomic<bool> providerStatsPollBusy_{false};
+  OrderedWorker providerStatsPoller_;
   // ControlClient::SessionGeneration() of the daemon connection that answered
   // provider_stats with ctl::kErrorUnknownVerb: it predates the verb, and is
   // not asked again until the connection is rebuilt. 0 = none (guarded by
@@ -2303,6 +2731,11 @@ class SdkHost {
   // Registers the device's notice listener in subs_ (a device-lifetime feed)
   // and reads the notice once after registering. Requires mutex_ and a device.
   void BindPostQuantumNoticeLocked();
+  // ---- the hotspot proxy's joins (SetHotspotProxyDeviceEventHandler) ---------
+  HotspotProxyDeviceEventHandler onHotspotProxyDeviceEvent_;
+  // Registers the device's hotspot proxy device event listener in subs_ (a
+  // device-lifetime feed, one per device). Requires mutex_ and a device.
+  void BindHotspotProxyDeviceEventsLocked();
   // ---- the device list (OpenManageDevices) -----------------------------------
   // What the open list was opened on.
   enum class ManageDevicesOwner { None, Device, Api, SignIn };
@@ -2392,17 +2825,18 @@ class SdkHost {
   // (addsignin::RouteSso).
   addsignin::Owner ssoOwner_ = addsignin::Owner::None;
   std::function<void(AddSignInResult)> ssoAddDone_;
-  // The Microsoft attempt in flight (guarded by mutex_), none for Google and
-  // Apple: the sdk's MicrosoftSignInAttempt (oauth_microsoft.go), whose state
-  // and nonce are ssoState_ and ssoNonce_ and which judges its return, and the
-  // wallet flow it started; a return after a newer flow started is dropped.
-  // ssoOwner_ and walletAuthDone_ / ssoAddDone_ carry its owner and completion
-  // as for Google and Apple. Shared, so a return is judged outside the lock.
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt_;
-  uint64_t microsoftFlow_ = 0;
-  // urnetwork://oauth/microsoft: the attempt in flight judges it, and a
-  // verified identity token goes to its owner as a Google one does (on_sso).
-  void FinishMicrosoftSignIn(const std::string& returnUrl);
+  // The Microsoft or X attempt in flight (guarded by mutex_), none for Google
+  // and Apple: the sdk's attempt (ApiSignInAttempt), whose state and nonce are
+  // ssoState_ and ssoNonce_ and which judges its return, and the wallet flow it
+  // started; a return after a newer flow started is dropped. ssoOwner_ and
+  // walletAuthDone_ / ssoAddDone_ carry its owner and completion as for Google
+  // and Apple. Shared, so a return is judged outside the lock.
+  std::shared_ptr<ApiSignInAttempt> apiAttempt_;
+  uint64_t apiAttemptFlow_ = 0;
+  // urnetwork://oauth/<microsoft|x>: the attempt in flight judges a return of
+  // its own provider, and a verified identity token goes to its owner as a
+  // Google one does (on_sso).
+  void FinishApiSignIn(const std::string& provider, const std::string& returnUrl);
   // A wallet being added (guarded by mutex_): its signature goes to add-auth
   // (bridge::SignatureRoute::AnswerAdd), never to authLogin.
   std::function<void(AddSignInResult)> walletAddDone_;

@@ -235,7 +235,10 @@ UR_TEST(ClientLimitWiring_AnUpgradeSeenInThisRunRetries) {
 // sign-in first), and Retry dials again at once. Get Pro shows on a free plan.
 UR_TEST(ClientLimitWiring_TheNoticeOffersTheUpgradePathAndRetry) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_client_limit_upgrade = [this] { OpenUpgrade(); };"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      window,
+      "connectPage_->on_client_limit_upgrade = [this] {\n"
+      "    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);\n  };"));
   UR_EXPECT_TRUE(wiring::Contains(
       window, "connectPage_->on_client_limit_retry = [this] { host_.RetryClientLimit(\"the notice's Retry\"); };"));
 

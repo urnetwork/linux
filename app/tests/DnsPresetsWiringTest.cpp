@@ -21,7 +21,13 @@
 //   - the resolver's status reaches the card and the sheet, the lines under
 //     the selection follow it on every rebuild of the picks (a pick tapped and
 //     then left showed "Use URnetwork DNS" under a provider that answered),
-//     and the sheet reads the blocked count only while it shows.
+//     and the sheet reads the blocked count only while it shows;
+//   - the sheet's recent lookups come from a controller open only while the
+//     sheet shows (the device sends them over its rpc only while one
+//     listens), and leave the sheet when it hides;
+//   - their "N new" chip leads to the section's title, and neither the focus
+//     nor a fling takes the sheet elsewhere; telling the controller of a
+//     scroll never holds the window behind a device command.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -112,11 +118,11 @@ UR_TEST(DnsPresetsWiring_AnEditWithTheTunnelDownReachesTheTunnel) {
   UR_EXPECT_TRUE(wiring::Before(set, "catch (const std::exception& e)",
                                 "localState_->setDnsResolverSettings(std::nullopt);"));
   // the compare-and-set reports what the device took, and a main-loop read
-  // before the queue settles says it
-  const std::string cas = wiring::FunctionBody(host, "bool SdkHost::SetDnsResolverSettingsIf(");
-  UR_EXPECT_TRUE(wiring::Before(cas, "= SetDnsResolverSettingsLocked(settings);",
-                                "KeepOnMain<std::optional<urnet::DnsResolverSettings>>(\"GetDnsResolverSettings\", taken)"));
-  UR_EXPECT_TRUE(wiring::Before(cas, "KeepOnMain<", "if (current) *current = std::move(taken);"));
+  // before the queue settles says it (the write runs on the command queue)
+  const std::string cas = wiring::FunctionBody(host, "void SdkHost::SetDnsResolverSettingsIf(");
+  UR_EXPECT_TRUE(wiring::Before(cas, "*current = SetDnsResolverSettingsLocked(settings);",
+                                "KeepOnMain<std::optional<urnet::DnsResolverSettings>>(\"GetDnsResolverSettings\", *current)"));
+  UR_EXPECT_TRUE(wiring::Before(cas, "KeepOnMain<", "if (done) done(*written, *current);"));
   // one mark per network space, as each has its own LocalState
   const std::string key = wiring::FunctionBody(host, "std::string SdkHost::DnsMirrorMarkKeyLocked() {");
   UR_EXPECT_TRUE(wiring::Before(key, "networkSpace_->getKey()",
@@ -278,4 +284,128 @@ UR_TEST(DnsPresetsWiring_TheBuiltInBlockerIsUrnetworksOwn) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(wiring::Contains(page, "T_(\"dns_builtin_blocker_label\", \"URnetwork ad blocker\")"));
   UR_EXPECT_FALSE(wiring::Contains(page, "T_(\"block_ads_and_trackers\""));
+}
+
+// The sheet's recent lookups (owner, 2026-12-01): the device sends them over
+// its rpc only while a controller listens, so the controller opens only while
+// the sheet shows and the presentation is open, beside the block action
+// controller whose window it shares, behind the commands; its listener only
+// tags an event the page relays to the open sheet; and the rows, newest first
+// and worded by the sdk, leave the sheet when it hides.
+UR_TEST(DnsPresetsWiring_TheRecentLookupsFollowTheSheet) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string open = wiring::FunctionBody(host, "void SdkHost::OpenDnsLookupsLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(open, "!dnsLookupsShown_ || !device_ || !blockActionVc_",
+                                "device_->openDnsLookupViewController()"));
+  UR_EXPECT_TRUE(wiring::Before(open, "device_->openDnsLookupViewController()",
+                                "EmitDrawerEvent(DrawerEvent::DnsLookups);"));
+  const std::string close = wiring::FunctionBody(host, "void SdkHost::CloseDnsLookupsLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(close, "dnsLookupsSub_.reset();",
+                                "device_->closeDnsLookupViewController(*dnsLookupVc_);"));
+  const std::string drawer = wiring::FunctionBody(host, "void SdkHost::SubscribeDrawer() {");
+  UR_EXPECT_TRUE(wiring::Before(drawer,
+                                "blockActionVc_ = device_->openBlockActionViewController();",
+                                "OpenDnsLookupsLocked();"));
+  const std::string presentation =
+      wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {");
+  UR_EXPECT_TRUE(wiring::Contains(presentation, "CloseDnsLookupsLocked();"));
+  const std::string shown =
+      wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsShown(bool shown) {");
+  UR_EXPECT_TRUE(
+      wiring::Before(shown, "ConnectCommandQueue::Kind::Device", "OpenDnsLookupsLocked();"));
+  UR_EXPECT_TRUE(
+      wiring::Before(shown, "ConnectCommandQueue::Kind::Device", "CloseDnsLookupsLocked();"));
+  // the sheet reads once the open has settled
+  UR_EXPECT_TRUE(wiring::Before(shown, "OpenDnsLookupsLocked();",
+                                "if (shown) EmitDrawerEvent(DrawerEvent::DnsLookups);"));
+  // the page relays the event, and a device coming or going, to the open sheet
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  const std::string events =
+      wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {");
+  UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DnsLookups:"),
+                                  "dnsSheet_->RefreshLookups();"));
+  UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DeviceLifecycle:"),
+                                  "dnsSheet_->RefreshLookups();"));
+  // the sheet opens the controller as it shows and hands it back, with its
+  // rows, as it hides
+  const std::string sheet = wiring::ReadCode("DnsSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_show().connect([this] { ShowLookups(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { HideLookups(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::ShowLookups() {"),
+                                  "host_.SetDnsLookupsShown(true);"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(sheet, "void DnsSheet::HideLookups() {"),
+                                "host_.SetDnsLookupsShown(false);", "lookupRows_.clear();"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::RefreshLookups() {"),
+                                  "lookups->rbegin()"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "urnet::describeDnsLookup(lookup)"));
+}
+
+// The recent lookups' "N new" chip (owner, 2026-12-03): the sheet tells the
+// controller when its list is scrolled away from its top and back
+// (DnsLookupsScroll.hpp); away, the controller holds the rows still and counts
+// the newer ones for the chip.
+UR_TEST(DnsPresetsWiring_TheLookupsChipFollowsTheScroll) {
+  const std::string sheet = wiring::ReadCode("DnsSheet.cpp");
+  // the title is placed again with every scroll and every layout
+  UR_EXPECT_TRUE(wiring::Contains(
+      sheet, "v->signal_value_changed().connect([this] { RefreshLookupsAtTop(); });"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(sheet, "v->signal_changed().connect([this] { RefreshLookupsAtTop(); });"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::RefreshLookupsAtTop() {"),
+                       "dns_lookups_scroll::AtTop(LookupsTitle(), v->get_value())"));
+  UR_EXPECT_TRUE(wiring::Before(
+      wiring::FunctionBody(sheet, "void DnsSheet::ReportLookupsAtTop(bool atTop) {"),
+      "host_.SetDnsLookupsAtTop(atTop);", "UpdateLookupsChip();"));
+  // a new show starts at the top, and every read of the rows counts again
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(sheet, "void DnsSheet::ShowLookups() {"),
+                                "lookupsAtTop_ = true;", "host_.SetDnsLookupsShown(true);"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void DnsSheet::RefreshLookups() {"),
+                                  "UpdateLookupsChip();"));
+  const std::string chip = wiring::FunctionBody(sheet, "void DnsSheet::UpdateLookupsChip() {");
+  UR_EXPECT_TRUE(wiring::Contains(chip, "!lookupsAtTop_ && 0 < pending"));
+  UR_EXPECT_TRUE(wiring::Contains(chip, "TN_(\"new_items_count\", \"{} new\", \"{} new\", pending)"));
+  // hidden with the focus on it, it sent the focus to the sheet's first
+  // control, and the scroll went up there with it
+  UR_EXPECT_TRUE(wiring::Before(chip, "lookupsChipButton_->has_focus()) scroller_->grab_focus();",
+                                "lookupsChipButton_->set_visible(show);"));
+  // pressed: every row first, then the title at the top of the visible part,
+  // and no fling that still glides takes the list on from there
+  const std::string press = wiring::FunctionBody(sheet, "void DnsSheet::ScrollToLookups() {");
+  UR_EXPECT_TRUE(wiring::Before(press, "ReportLookupsAtTop(true);", "v->set_value(title->top);"));
+  UR_EXPECT_TRUE(wiring::Before(press, "scroller_->set_kinetic_scrolling(false);",
+                                "v->set_value(title->top);"));
+  UR_EXPECT_TRUE(wiring::Contains(press, "scroller_->set_kinetic_scrolling(true);"));
+}
+
+UR_TEST(DnsPresetsWiring_TheLookupsAtTopReportNeverWaitsForACommand) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string report =
+      wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsAtTop(bool atTop) {");
+  // queued behind the commands, once: a report queued and not run yet tells
+  // where the list is when it runs; mutex_ is taken on the worker only
+  UR_EXPECT_TRUE(wiring::Before(report, "if (dnsLookupsAtTopOwed_.exchange(true)) return;",
+                                "RunCommand(ConnectCommandQueue::Kind::Device, [this] {"));
+  UR_EXPECT_TRUE(wiring::Before(report, "RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
+                                "std::scoped_lock lock(mutex_);"));
+  // the count a read gives before the report applies is not the last one
+  UR_EXPECT_TRUE(
+      wiring::Before(report, "KeepOnMain<int64_t>(\"DnsLookupsPendingCount\", 0);",
+                     "if (dnsLookupsAtTopOwed_.exchange(true)) return;"));
+  const std::string tell =
+      wiring::FunctionBody(host, "void SdkHost::ReportDnsLookupsAtTopLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(tell, "dnsLookupsAtTopOwed_.store(false);",
+                                "dnsLookupVc_->setAtTop(dnsLookupsAtTop_.load());"));
+  // a controller opened with the sheet scrolled away hears of it before its
+  // first event (the settled queue no longer takes mutex_ on the main loop)
+  UR_EXPECT_FALSE(wiring::Contains(host, "if (dnsLookupsAtTopOwed_.load()) {"));
+  const std::string open = wiring::FunctionBody(host, "void SdkHost::OpenDnsLookupsLocked() {");
+  UR_EXPECT_TRUE(wiring::Before(open, "device_->openDnsLookupViewController()",
+                                "ReportDnsLookupsAtTopLocked();"));
+  UR_EXPECT_TRUE(wiring::Before(open, "ReportDnsLookupsAtTopLocked();",
+                                "addDnsLookupsListener("));
+  // each show starts at the top, whatever the last one was left at
+  UR_EXPECT_TRUE(wiring::Before(
+      wiring::FunctionBody(host, "void SdkHost::SetDnsLookupsShown(bool shown) {"),
+      "dnsLookupsAtTop_.store(true);", "RunCommand("));
 }

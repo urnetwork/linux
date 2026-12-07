@@ -8,8 +8,9 @@
 // rather than brought up as a silent split tunnel (v6 leaving in the clear
 // while the UI says Connected is exactly the leak the v6 half exists to stop).
 //
-// Everything here is plain C++17 with no syscalls, so the address checks and
-// the capture set are testable on any developer machine (tests/TunnelPolicyTest.cpp).
+// Everything here is plain C++17 with no syscalls, so the address checks, the
+// local destinations and the capture sets are testable on any developer machine
+// (tests/TunnelPolicyTest.cpp, tests/TunnelLocalRoutesTest.cpp).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -17,6 +18,7 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -557,47 +559,301 @@ inline bool IsDualStackTunnelConfig(const TunnelConfig& config) {
   return IsIpv4HalfValid(config) && IsIpv6HalfValid(config);
 }
 
-// ---- the v6 capture set ----------------------------------------------------
-
-// The v6 split-default capture set: the whole IPv6 space MINUS the three
-// prefixes a tunnel cannot carry — link-local fe80::/10 (NDP, RS/RA, the link
-// itself), ULA fc00::/7 (the LAN analogue of RFC1918, and the family the tun's
-// own address lives in) and multicast ff00::/8 (MLD, solicited-node DAD; a tun
-// has no link to multicast on). The same shape Android's excludeRoute set,
-// iOS's NEIPv6Settings.excludedRoutes and the Windows NetworkConfig use.
+// ---- the local destinations and the capture sets ----------------------------
 //
-// Loopback ::1 is NOT excluded by route, and does not need to be: the kernel's
-// `local` table (rule pref 0) claims every local address before the capture
-// rule at pref 32763 is consulted — exactly why the v4 set can carry
-// 127.0.0.0/8 inside 64.0.0.0/2 without capturing loopback.
-inline const std::vector<std::string>& CaptureV6Prefixes() {
-  static const std::vector<std::string> kPrefixes = {
-      "::/1",     "8000::/2",  "c000::/3",  "e000::/4",
-      "f000::/5", "f800::/6",  "fe00::/9",  "fec0::/10",
-  };
+// The destinations the tunnel never captures, and the routes that capture
+// everything else. By the owner's decision of 2026-12-05 every local
+// destination stays off the tunnel in every mode (connected, the per-app
+// exclusion and the kill switch), so the lan (the router, printers, casting, a
+// nas) stays reachable while the tunnel is up.
+//
+// The lists are the sdk's one list (sdk tunnel_local_routes.go:
+// GetTunnelExcludedRoutesIpv4/Ipv6 and their complements
+// GetTunnelCaptureRoutesIpv4/Ipv6), in its order. They are kept here as text so
+// that the routes Tunnel::InstallRoutes installs and the lan permits
+// BuildNftRuleset renders come from one pure table the unit tests can read;
+// tests/TunnelLocalRoutesTest.cpp pins them to the sdk's lists and checks that
+// each capture set and its exclusions cover the address space exactly once.
+//
+// DNS is unaffected: the tunnel's resolvers (the sdk's DNS stand-ins) are public
+// addresses inside the capture sets.
+//
+// The shared address space 100.64.0.0/10 (RFC 6598) is local too: the Cure53
+// audit found the tunnel capturing it, and the owner decided on 2026-12-05 that
+// it must bypass, so a carrier's nat and another overlay vpn on this machine
+// keep their own routes.
+//
+// Loopback is in neither list and needs no route: the kernel's `local` table
+// (rule pref 0) claims every local address before the capture rule at pref
+// 32763 is consulted, which is why 127.0.0.0/8 inside 112.0.0.0/4 and ::1
+// inside ::/1 are never captured.
+
+// The v4 local destinations: the private networks (RFC 1918), the shared
+// address space (RFC 6598), link-local, multicast and the limited broadcast
+// address.
+inline constexpr std::string_view kExcludedV4PrefixTexts[] = {
+    "10.0.0.0/8",     "172.16.0.0/12", "192.168.0.0/16",     "100.64.0.0/10",
+    "169.254.0.0/16", "224.0.0.0/4",   "255.255.255.255/32",
+};
+
+// The v6 local destinations: link-local (neighbor discovery and the router's
+// own addresses), unique local (a lan's own v6 space, and the family the tun's
+// own address lives in) and multicast (mdns, router advertisements and every
+// other scope, the solicited-node block duplicate address detection depends on
+// included).
+inline constexpr std::string_view kExcludedV6PrefixTexts[] = {"fe80::/10", "fc00::/7",
+                                                              "ff00::/8"};
+
+// Every other v4 destination, as the fewest aligned prefixes, in address order.
+inline constexpr std::string_view kCaptureV4PrefixTexts[] = {
+    "0.0.0.0/5",          "8.0.0.0/7",          "11.0.0.0/8",         "12.0.0.0/6",
+    "16.0.0.0/4",         "32.0.0.0/3",         "64.0.0.0/3",         "96.0.0.0/6",
+    "100.0.0.0/10",       "100.128.0.0/9",      "101.0.0.0/8",        "102.0.0.0/7",
+    "104.0.0.0/5",        "112.0.0.0/4",        "128.0.0.0/3",        "160.0.0.0/5",
+    "168.0.0.0/8",        "169.0.0.0/9",        "169.128.0.0/10",     "169.192.0.0/11",
+    "169.224.0.0/12",     "169.240.0.0/13",     "169.248.0.0/14",     "169.252.0.0/15",
+    "169.255.0.0/16",     "170.0.0.0/7",        "172.0.0.0/12",       "172.32.0.0/11",
+    "172.64.0.0/10",      "172.128.0.0/9",      "173.0.0.0/8",        "174.0.0.0/7",
+    "176.0.0.0/4",        "192.0.0.0/9",        "192.128.0.0/11",     "192.160.0.0/13",
+    "192.169.0.0/16",     "192.170.0.0/15",     "192.172.0.0/14",     "192.176.0.0/12",
+    "192.192.0.0/10",     "193.0.0.0/8",        "194.0.0.0/7",        "196.0.0.0/6",
+    "200.0.0.0/5",        "208.0.0.0/4",        "240.0.0.0/5",        "248.0.0.0/6",
+    "252.0.0.0/7",        "254.0.0.0/8",        "255.0.0.0/9",        "255.128.0.0/10",
+    "255.192.0.0/11",     "255.224.0.0/12",     "255.240.0.0/13",     "255.248.0.0/14",
+    "255.252.0.0/15",     "255.254.0.0/16",     "255.255.0.0/17",     "255.255.128.0/18",
+    "255.255.192.0/19",   "255.255.224.0/20",   "255.255.240.0/21",   "255.255.248.0/22",
+    "255.255.252.0/23",   "255.255.254.0/24",   "255.255.255.0/25",   "255.255.255.128/26",
+    "255.255.255.192/27", "255.255.255.224/28", "255.255.255.240/29", "255.255.255.248/30",
+    "255.255.255.252/31", "255.255.255.254/32",
+};
+
+// Every other v6 destination, as the fewest aligned prefixes, in address order.
+inline constexpr std::string_view kCaptureV6PrefixTexts[] = {
+    "::/1", "8000::/2", "c000::/3", "e000::/4", "f000::/5", "f800::/6", "fe00::/9", "fec0::/10",
+};
+
+namespace tunnelpolicy_detail {
+
+// A dotted quad as its host-order value. false, with *out untouched, when the
+// text is not one.
+constexpr bool ParseIpv4Value(std::string_view address, std::uint32_t* out) {
+  if (!IsIpv4Literal(address)) return false;
+  std::uint32_t value = 0;
+  std::uint32_t octet = 0;
+  for (const char c : address) {
+    if (c == '.') {
+      value = (value << 8) | octet;
+      octet = 0;
+      continue;
+    }
+    octet = octet * 10 + static_cast<std::uint32_t>(c - '0');
+  }
+  *out = (value << 8) | octet;
+  return true;
+}
+
+}  // namespace tunnelpolicy_detail
+
+// Whether `address` lies inside `prefix` ("192.0.2.0/24"). false when either is
+// malformed, or when the prefix length is outside 0..32.
+constexpr bool Ipv4PrefixContains(std::string_view prefix, std::string_view address) {
+  const size_t slash = prefix.find('/');
+  if (slash == std::string_view::npos) return false;
+  int length = 0;
+  const std::string_view lengthText = prefix.substr(slash + 1);
+  if (lengthText.empty() || lengthText.size() > 2) return false;
+  for (const char c : lengthText) {
+    if (c < '0' || c > '9') return false;
+    length = length * 10 + (c - '0');
+  }
+  if (length > 32) return false;
+  std::uint32_t network = 0;
+  std::uint32_t candidate = 0;
+  if (!tunnelpolicy_detail::ParseIpv4Value(prefix.substr(0, slash), &network)) return false;
+  if (!tunnelpolicy_detail::ParseIpv4Value(address, &candidate)) return false;
+  const std::uint32_t mask = length == 0 ? 0u : (0xffffffffu << (32 - length));
+  return (network & mask) == (candidate & mask);
+}
+
+// The v4 local destinations, the sdk's list, for the firewall's lan permits.
+inline const std::vector<std::string>& ExcludedV4Prefixes() {
+  static const std::vector<std::string> kPrefixes(std::begin(kExcludedV4PrefixTexts),
+                                                  std::end(kExcludedV4PrefixTexts));
   return kPrefixes;
 }
 
-// The three prefixes CaptureV6Prefixes deliberately omits, as one list, so the
-// routes and the firewall's v6 permits are built from ONE table.
+// The v6 local destinations, the sdk's list, for the firewall's v6 permits.
 inline const std::vector<std::string>& ExcludedV6Prefixes() {
-  static const std::vector<std::string> kPrefixes = {"fe80::/10", "fc00::/7", "ff00::/8"};
+  static const std::vector<std::string> kPrefixes(std::begin(kExcludedV6PrefixTexts),
+                                                  std::end(kExcludedV6PrefixTexts));
   return kPrefixes;
 }
 
-// Whether the capture set routes `address` into the tunnel: inside some
-// capture prefix and inside no excluded one. Pure, for the tests.
+// The v4 routes Tunnel::InstallRoutes puts in the capture table.
+inline const std::vector<std::string>& CaptureV4Prefixes() {
+  static const std::vector<std::string> kPrefixes(std::begin(kCaptureV4PrefixTexts),
+                                                  std::end(kCaptureV4PrefixTexts));
+  return kPrefixes;
+}
+
+// The v6 routes Tunnel::InstallRoutes puts in the capture table, when the v6
+// half exists on this host.
+inline const std::vector<std::string>& CaptureV6Prefixes() {
+  static const std::vector<std::string> kPrefixes(std::begin(kCaptureV6PrefixTexts),
+                                                  std::end(kCaptureV6PrefixTexts));
+  return kPrefixes;
+}
+
+// Whether the v4 capture set routes `address` into the tunnel: inside some
+// capture prefix and inside no local destination. Pure, for the tests.
+constexpr bool CaptureV4Claims(std::string_view address) {
+  for (const auto excluded : kExcludedV4PrefixTexts) {
+    if (Ipv4PrefixContains(excluded, address)) return false;
+  }
+  for (const auto prefix : kCaptureV4PrefixTexts) {
+    if (Ipv4PrefixContains(prefix, address)) return true;
+  }
+  return false;
+}
+
+// Whether the v6 capture set routes `address` into the tunnel: inside some
+// capture prefix and inside no local destination. Pure, for the tests.
 constexpr bool CaptureV6Claims(std::string_view address) {
-  constexpr std::string_view kExcluded[] = {"fe80::/10", "fc00::/7", "ff00::/8"};
-  for (const auto excluded : kExcluded) {
+  for (const auto excluded : kExcludedV6PrefixTexts) {
     if (Ipv6PrefixContains(excluded, address)) return false;
   }
-  constexpr std::string_view kCapture[] = {"::/1",     "8000::/2", "c000::/3", "e000::/4",
-                                           "f000::/5", "f800::/6", "fe00::/9", "fec0::/10"};
-  for (const auto prefix : kCapture) {
+  for (const auto prefix : kCaptureV6PrefixTexts) {
     if (Ipv6PrefixContains(prefix, address)) return true;
   }
   return false;
+}
+
+// The local destinations a packet can only be addressed to, never come from:
+// for v4 multicast and the limited broadcast address (everything at or above
+// 224.0.0.0), for v6 multicast. The firewall's input chain accepts these as
+// destinations and the local destinations only as sources, so a host on the
+// internet still cannot reach a lan address through a port forward while the
+// kill switch holds.
+inline const std::vector<std::string>& ExcludedV4DestinationOnlyPrefixes() {
+  static const std::vector<std::string> kPrefixes = [] {
+    std::vector<std::string> prefixes;
+    for (const auto excluded : kExcludedV4PrefixTexts) {
+      if (Ipv4PrefixContains("224.0.0.0/3", excluded.substr(0, excluded.find('/')))) {
+        prefixes.emplace_back(excluded);
+      }
+    }
+    return prefixes;
+  }();
+  return kPrefixes;
+}
+
+// The v6 half of the above.
+inline const std::vector<std::string>& ExcludedV6DestinationOnlyPrefixes() {
+  static const std::vector<std::string> kPrefixes = [] {
+    std::vector<std::string> prefixes;
+    for (const auto excluded : kExcludedV6PrefixTexts) {
+      if (Ipv6PrefixContains("ff00::/8", excluded.substr(0, excluded.find('/')))) {
+        prefixes.emplace_back(excluded);
+      }
+    }
+    return prefixes;
+  }();
+  return kPrefixes;
+}
+
+// An nftables anonymous set of `members`: "{ a, b, c }". nft refuses an empty
+// set, so `members` is never empty: the lists above are pinned non-empty.
+inline std::string NftSetText(const std::vector<std::string>& members) {
+  std::string set = "{ ";
+  for (size_t i = 0; i < members.size(); ++i) {
+    if (i != 0) set += ", ";
+    set += members[i];
+  }
+  return set + " }";
+}
+
+// The lan permits BuildNftRuleset renders, from the lists above, so the
+// firewall lets through exactly what the routes leave to the physical network.
+// Its output and forward chains match the destination.
+inline std::string LanAcceptRule(bool ipv6) {
+  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") +
+         NftSetText(ipv6 ? ExcludedV6Prefixes() : ExcludedV4Prefixes()) + " counter accept";
+}
+
+// The input chain's lan permit by source: a packet from the lan.
+inline std::string LanSourceAcceptRule(bool ipv6) {
+  return std::string(ipv6 ? "ip6 saddr " : "ip saddr ") +
+         NftSetText(ipv6 ? ExcludedV6Prefixes() : ExcludedV4Prefixes()) + " counter accept";
+}
+
+// The input chain's lan permit by destination: a packet to a multicast group or
+// to the broadcast address.
+inline std::string LanDestinationOnlyAcceptRule(bool ipv6) {
+  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") +
+         NftSetText(ipv6 ? ExcludedV6DestinationOnlyPrefixes()
+                         : ExcludedV4DestinationOnlyPrefixes()) +
+         " counter accept";
+}
+
+// ---- local discovery ---------------------------------------------------------
+//
+// mdns and llmnr on the local network, outside the tunnel, in every state, the
+// kill switch included (owner decision, 2026-12-05: allow local discovery), as
+// iOS, macOS and Android allow them. Only a udp query to the protocol's
+// link-local multicast group, on an interface that is not the tun, passes: the
+// DNS floor's drops still take every other 5353 and 5355 packet and NetBIOS,
+// and ordinary DNS stays pinned to the tunnel's resolvers. Outside the DNS
+// floor the lan permits already pass these groups (224.0.0.0/4, ff00::/8).
+
+// One discovery protocol's group, by family and udp port.
+struct LocalDiscoveryGroup {
+  bool ipv6;
+  std::string_view group;
+  int port;
+};
+
+inline constexpr LocalDiscoveryGroup kLocalDiscoveryGroups[] = {
+    {false, "224.0.0.251", 5353},  // mdns
+    {true, "ff02::fb", 5353},      // mdns
+    {false, "224.0.0.252", 5355},  // llmnr
+    {true, "ff02::1:3", 5355},     // llmnr
+};
+
+// The urnw_out accepts for those groups, which BuildNftRuleset puts above the
+// DNS floor's drops. The armed name floor (armed, a reconnect from armed)
+// refuses only :53 and NetBIOS, so the lan permits pass these groups there.
+inline std::vector<std::string> LocalDiscoveryAcceptRules(std::string_view tunName) {
+  std::vector<std::string> rules;
+  for (const auto& group : kLocalDiscoveryGroups) {
+    rules.push_back("oifname != \"" + std::string(tunName) + "\" " +
+                    (group.ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(group.group) +
+                    " udp dport " + std::to_string(group.port) + " counter accept");
+  }
+  return rules;
+}
+
+// ---- the name channels the floors close ---------------------------------------
+//
+// The Connected DNS floor closes them under its tunnel resolver pins; the armed
+// name floor (armed, and a reconnect from armed, owner decision 2026-12-05:
+// block them, like Windows) closes these two sets with no pin, so a query to
+// the lan router's resolver or NetBIOS to a lan host does not leave through
+// the lan permit while the kill switch holds. One text for both floors.
+
+// Unicast DNS, by udp and by tcp, rejected so a stray query fails at once.
+// With `tunName`, only off that tun: the decision closes DNS to any resolver
+// but the tunnel's, and DNS the routes send into the tun goes to the tunnel's
+// resolver. The Connected DNS floor passes none, since its pins already took
+// the tunnel's resolvers.
+inline std::vector<std::string> UnicastDnsRejectRules(std::string_view tunName = {}) {
+  const std::string scope =
+      tunName.empty() ? std::string() : "oifname != \"" + std::string(tunName) + "\" ";
+  return {scope + "udp dport 53 counter reject", scope + "tcp dport 53 counter reject"};
+}
+
+// NetBIOS: its name service and datagrams by udp, its session by tcp.
+inline std::vector<std::string> NetbiosDropRules() {
+  return {"udp dport { 137, 138 } counter drop", "tcp dport 139 counter drop"};
 }
 
 // ---- the egress witness's treatment leg ------------------------------------
@@ -893,8 +1149,9 @@ inline std::string CapturedV4RefusalReason(bool marked, const std::string& sourc
 // Nothing needs the route. The capture table sends what it captures to the tun
 // by its own routes and the kernel picks the tun's address as their source
 // without one; the /24 holds no host but this one, whose address is local
-// delivery either way; and 10/8 is outside the capture set, so the rest of the
-// /24 belongs to the host's own routes like every other RFC1918 destination.
+// delivery either way; and 10/8, like the fallback address's 169.254/16, is
+// outside the capture set, so the rest of the /24 belongs to the host's own
+// routes like every other local destination.
 //
 // Two things it does not change, both measured in a network namespace: the
 // kernel still keeps the subnet's BROADCAST route in the local table (marked
@@ -1042,7 +1299,7 @@ inline ResolvConfReapply DecideResolvConfReapply(std::string_view current,
 //     EgressSocketMarker: a mark set at the output hook re-routes the packet
 //     but keeps the source address);
 //   * urnw_out accepts it, so neither the kill-switch floor nor the off-tunnel
-//     IPv6 and DNS blocks apply to it. The metadata-address drop still does.
+//     IPv6 and DNS blocks apply to it.
 // Only the owner's slice: another local user excluding their processes would
 // bypass a tunnel and a kill switch they do not control, so their commands stay
 // in the tunnel. A host that is not on the cgroup v2 unified hierarchy has no

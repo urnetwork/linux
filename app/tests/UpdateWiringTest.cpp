@@ -129,7 +129,7 @@ UR_TEST(settingsDrivesTheCheckerAndRendersItsStates) {
        {"in.outcome = snap.lastCheck;", "in.newestKnown = !snap.newestVersion.empty();",
         "in.newestOutranksOwn = snap.newestCode > update::ParseReleaseCode(UR_APP_VERSION);",
         "in.stale = snap.checkStale;",
-        "in.held = holdLeft > std::chrono::steady_clock::duration::zero();",
+        "in.held = holdLeft > BootClock::duration::zero();",
         "update::UpdateStateLineFor(in)"}) {
     UR_EXPECT_TRUE_MSG(std::string("the state line does not read ") + input,
                        Has(state, input));
@@ -149,19 +149,22 @@ UR_TEST(settingsDrivesTheCheckerAndRendersItsStates) {
                      Has(state, "UpdateChecker::LocalDateTime(snap.holdUntilUnix)"));
   UR_EXPECT_TRUE_MSG("the stale line's second sentence is not looked up",
                      Has(state, "T_(line.detailKey, line.detailEnglish)"));
-  // whether the hold lasts is read off the steady clock the checker keeps it
-  // on, never off the time the line names, so a system clock set back does
-  // not keep Check now held
+  // whether the hold lasts is read off the boot clock the checker keeps it on,
+  // never off the time the line names, so neither a system clock set back nor
+  // a suspend keeps Check now held
   UR_EXPECT_TRUE_MSG("the checker does not publish its steady hold beside the time it names",
                      Has(check, "snapshot_.holdUntil = holdUntil_;") &&
                          Has(check, "snapshot_.holdUntilUnix = wait > 0 ? NowUnix() + wait : 0;"));
   UR_EXPECT_TRUE_MSG("Settings reads the hold off the wall clock",
-                     Has(state, "snap.holdUntil - std::chrono::steady_clock::now()") &&
+                     Has(state, "snap.holdUntil - BootClock::now()") &&
                          !Has(state, "snap.holdUntilUnix >") && !Has(state, "snap.holdUntilUnix -"));
-  // the hold ends with no snapshot: the line is read again then, and the
+  // the hold ends with no snapshot: the line is read again then, and within a
+  // minute of it after a suspend, which stops the timer but not the hold; the
   // timer dies with the page
   UR_EXPECT_TRUE_MSG("the line is not read again when GitHub's hold ends",
-                     Has(state, "holdEnd_ = Glib::signal_timeout().connect_seconds(") &&
+                     Has(state, "std::min(std::chrono::ceil<std::chrono::seconds>(holdLeft), "
+                                "std::chrono::seconds(60));") &&
+                         Has(state, "holdEnd_ = Glib::signal_timeout().connect_seconds(") &&
                          Has(state, "ApplyUpdateState(updateSnapshot_);\n          return false;"));
   UR_EXPECT_TRUE_MSG("the hold's timer outlives the page",
                      Has(FunctionBody(source, "SettingsPage::~SettingsPage()"),
@@ -233,16 +236,18 @@ UR_TEST(theCheckerVerifiesBeforeItSwapsAndReadsOnlyTheOfficialList) {
   UR_EXPECT_TRUE_MSG("the digest is compared AFTER the save", verify < save);
   // the signed SHA256SUMS is judged after the digest, before either rename,
   // and a refusal unlinks the download
-  const size_t signature = apply.find("update::CheckReleaseSignature(");
+  const size_t signature = apply.find("update::CheckReleaseSignatures(update::SdkCheckReleaseSignatures,");
   const size_t refused = apply.find("signature.verdict == update::SignatureVerdict::Refused");
-  UR_EXPECT_TRUE_MSG("the apply never checks the signed SHA256SUMS",
+  UR_EXPECT_TRUE_MSG("the apply never asks the sdk to check the signed SHA256SUMS",
                      signature != std::string::npos && refused != std::string::npos);
   UR_EXPECT_TRUE_MSG("the signature is checked before the digest", verify < signature);
   UR_EXPECT_TRUE_MSG("the signature is checked AFTER the swap", signature < swap);
   UR_EXPECT_TRUE_MSG("the signature is checked AFTER the save", signature < save);
-  UR_EXPECT_TRUE_MSG("the release key or the staged flag is not what the apply uses",
-                     Has(apply, "update::kUpdateSigningPublicKey") &&
-                         Has(apply, "update::kRequireUpdateSignature"));
+  UR_EXPECT_TRUE_MSG("the apply does not fetch all three signed files",
+                     Has(apply, "offer.sumsUrl") && Has(apply, "offer.sigUrl") && Has(apply, "offer.sigsUrl"));
+  UR_EXPECT_TRUE_MSG("the sdk call is not the real one",
+                     Has(source, "#include \"UpdateSignatureSdk.hpp\"") &&
+                         Has(ReadSource("UpdateSignatureSdk.hpp"), "urnet::checkReleaseSignatures(version, fileName,"));
   UR_EXPECT_TRUE_MSG("the AppImage download does not follow the storage host's redirect",
                      Has(apply, "kMaxImageBytes, /*followRedirects=*/true"));
   UR_EXPECT_TRUE_MSG("the apply never runs a package manager or elevates",
@@ -306,12 +311,15 @@ UR_TEST(noCheckIsSentWhileGitHubAsksTheNetworkToWait) {
                          fetchCall < delay && delay < start);
   UR_EXPECT_TRUE_MSG("a list that came back does not end the hold",
                      Has(check, "const std::int64_t wait = fetched ? 0 : "));
-  // the hold is kept on the steady clock, so setting the system clock back
-  // cannot stretch it past the day the schedule allows
+  // the hold is kept on the boot clock, so neither setting the system clock
+  // back nor a suspend can stretch it past the day the schedule allows
   UR_EXPECT_TRUE_MSG("the hold is kept on the wall clock",
-                     Has(ReadSource("UpdateChecker.hpp"),
-                         "std::chrono::steady_clock::time_point holdUntil_{};") &&
+                     Has(ReadSource("UpdateChecker.hpp"), "BootClock::time_point holdUntil_{};") &&
                          !Has(source, "holdUntilUnix_"));
+  UR_EXPECT_TRUE_MSG("the hold is kept on a clock that stops in a suspend",
+                     Has(source, "using Clock = BootClock;") && !Has(source, "steady_clock") &&
+                         !Has(ReadSource("UpdateChecker.hpp"), "steady_clock") &&
+                         !Has(ReadSource("SettingsPage.cpp"), "steady_clock"));
   // and nothing schedules a check before it
   const std::string loop = FunctionBody(source, "void UpdateChecker::WorkerLoop()");
   UR_EXPECT_TRUE_MSG("the cadence schedules a check before the hold ends",

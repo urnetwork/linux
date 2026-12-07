@@ -11,7 +11,7 @@
 #include "AppPrefs.hpp"
 #include "CryptoPay.hpp"
 #include "ManageSubscription.hpp"
-#include "PaymentPastDue.hpp"
+#include "SuspendClock.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -38,13 +38,21 @@ constexpr unsigned kBackgroundPollingSeconds = 30;   // mac backgroundPollingInt
 // the window is hidden or the app is unfocused (ConfirmationPollGate).
 constexpr unsigned kConfirmationPollingSeconds = 5;
 
-// monotonic milliseconds for the gate (never jumps with the wall clock)
+// This app sells crypto for Pro in every build (the upgrade sheet's coins,
+// CryptoPay.hpp), so the payment failed notice may offer it: the sdk says when.
+constexpr bool kCryptoPaySupported = true;
+
+// monotonic milliseconds for the gate (never jumps with the wall clock, and
+// stops in a suspend: the budget only counts while the poll runs)
 int64_t NowMillis() { return g_get_monotonic_time() / 1000; }
 }  // namespace
 
 SubscriptionBalanceStore::SubscriptionBalanceStore(SdkHost& host) : host_(host) {}
 
 SubscriptionBalanceStore::~SubscriptionBalanceStore() {
+  // a read or a state change posted before this lands nowhere
+  ++*epoch_;
+  CloseSubscriptionState();
   backgroundTimer_.disconnect();
   pollingTimer_.disconnect();
 }
@@ -68,12 +76,13 @@ void SubscriptionBalanceStore::Start() {
   isLoading_ = false;
   totals_.Reset();
   referral_.Reset();
-  // the coins, the crypto term and a failing renewal belong to the network the
-  // fetch answers for
+  // the coins and the crypto term belong to the network the fetch answers
+  // for, and so does the subscription state: a tracker of this session's,
+  // after the epoch bump, so the last one's posts land nowhere
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
-  paymentPastDue_ = false;
+  OpenSubscriptionState();
 
   // Offline Pro: the jwt's Pro (and GuestMode) claims are readable without a
   // network call. The sdk's decision reads a Pro claim until the first fetch
@@ -125,7 +134,8 @@ void SubscriptionBalanceStore::Stop() {
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
-  paymentPastDue_ = false;
+  // the session's tracker closes with it (one tracker per signed-in session)
+  CloseSubscriptionState();
   purchaseConfirmationTimedOut_ = false;
   Emit();
 }
@@ -243,7 +253,6 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
         PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
           if (*epoch != issued) return;  // logged out (or re-logged-in) since
           isLoading_ = false;
-          std::optional<urnet::LowDataWarning> lowDataWarning;
           if (err || !result) {
             if (err) std::fprintf(stderr, "[balance] fetch failed: %s\n", err->c_str());
             errorFetching_ = true;
@@ -253,7 +262,7 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
           } else {
             errorFetching_ = false;
             hasFetched_ = true;
-            fetchedAtMillis_ = NowMillis();
+            fetchedAtMillis_ = BootMillis();
             availableByteCount_ = result->balance_byte_count;
             pendingByteCount_ = result->open_transfer_byte_count;
             usedByteCount_ =
@@ -282,9 +291,18 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             cryptoAssets_ = result->crypto_assets;
             cryptoUnavailableAssets_ = result->crypto_unavailable_assets;
             cryptoTerm_ = result->crypto_term;
-            // a renewal the store is still retrying after its payment did not
-            // go through (left out by an older server): the past-due notice
-            paymentPastDue_ = past_due::NoticeShows(*result);
+            // Every balance read, the background poll's included, goes to the
+            // session's tracker: the payment failed notice is its reading of
+            // payment_past_due, and it reads the details for a trial when due.
+            // A change of its state comes back through its listener.
+            if (stateTracker_) {
+              try {
+                stateTracker_->updateBalance(result);
+              } catch (const std::exception& e) {
+                g_warning("balance: the subscription state could not take the balance: %s",
+                          e.what());
+              }
+            }
             // every plan response goes to the in-app re-engagement rules: the
             // reminder test's arm and the dated "what changed" items
             if (const auto reengage = host_.Reengage()) {
@@ -340,8 +358,23 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             if (refreshJwt) host_.RefreshJwt();
             // little data left: the sdk says when, once per threshold per
             // balance period, and remembers it in the LocalState. It only
-            // informs; nothing disconnects
-            lowDataWarning = host_.LowDataWarningForBalance(*result);
+            // informs; nothing disconnects. And the warning that showed is
+            // over once new data arrived. The sdk decides under the
+            // LocalState's auth lock, which a write of the stored sign-in holds
+            // through its sync to disk, so the decision is made off the main
+            // loop (SdkHost::DecideLowDataWarning) and lands here after this
+            // balance's publish below; a sign-out or a new session since drops
+            // it, as it drops a fetch.
+            host_.DecideLowDataWarning(
+                *result, [this, epoch, issued](std::optional<urnet::LowDataWarning> lowDataWarning,
+                                               bool lowDataWarningEnded) {
+                  if (*epoch != issued) return;
+                  if (lowDataWarning) {
+                    if (onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
+                  } else if (lowDataWarningEnded && onLowDataWarningEnded_) {
+                    onLowDataWarningEnded_();
+                  }
+                });
           }
 
           // confirmation poll bookkeeping. mac runs these checks after EVERY
@@ -360,7 +393,6 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             StopPolling();  // background poll stops once supporter-with-balance
           }
           Emit();
-          if (lowDataWarning && onLowDataWarning_) onLowDataWarning_(*lowDataWarning);
           std::vector<std::function<void(bool)>> waiters;
           waiters.swap(fetchWaiters_);
           const bool ok = !err && result;
@@ -637,6 +669,80 @@ void SubscriptionBalanceStore::StopConfirmationPolling() {
     if (started_ && !isPro_) StartBackgroundPolling(/*fetchNow=*/false);
   }
   Emit();
+}
+
+// ---- the subscription state (urnet::SubscriptionStateTracker) ---------------------
+
+void SubscriptionBalanceStore::OpenSubscriptionState() {
+  CloseSubscriptionState();
+  try {
+    stateTracker_.emplace(urnet::newSubscriptionStateTracker(host_.api(), kCryptoPaySupported));
+    if (!*stateTracker_) {
+      stateTracker_.reset();
+      g_warning("balance: no subscription state tracker");
+      return;
+    }
+    auto epoch = epoch_;
+    const uint64_t issued = *epoch;
+    // Any thread, and inside updateBalance and refresh on this one: marshal
+    // only. The epoch drops a change of a tracker another Start or a Stop
+    // has replaced.
+    stateTrackerSub_.emplace(stateTracker_->addSubscriptionStateListener([this, epoch, issued] {
+      PostToMain([this, epoch, issued] {
+        if (*epoch != issued) return;
+        ReadSubscriptionState();
+      });
+    }));
+  } catch (const std::exception& e) {
+    g_warning("balance: the subscription state tracker could not be made: %s", e.what());
+    CloseSubscriptionState();
+  }
+}
+
+void SubscriptionBalanceStore::CloseSubscriptionState() {
+  // the listener first: nothing is posted for the tracker that closes
+  stateTrackerSub_.reset();
+  if (stateTracker_) {
+    try {
+      stateTracker_->close();
+    } catch (const std::exception& e) {
+      g_warning("balance: the subscription state tracker could not be closed: %s", e.what());
+    }
+    stateTracker_.reset();
+  }
+  subscriptionState_ = urnet::SubscriptionState{};
+}
+
+void SubscriptionBalanceStore::ReadSubscriptionState() {
+  if (!stateTracker_) return;
+  try {
+    subscriptionState_ = stateTracker_->getState().value_or(urnet::SubscriptionState{});
+  } catch (const std::exception& e) {
+    g_warning("balance: the subscription state could not be read: %s", e.what());
+    return;
+  }
+  Emit();
+  if (onSubscriptionState_) onSubscriptionState_();
+}
+
+std::optional<urnet::TrialReminderPlan> SubscriptionBalanceStore::ReminderPlan(
+    bool enabled, const std::string& scheduledReminderId) const {
+  if (!stateTracker_) return std::nullopt;
+  try {
+    return stateTracker_->trialReminderPlan(enabled, scheduledReminderId);
+  } catch (const std::exception& e) {
+    g_warning("balance: the trial reminder plan could not be read: %s", e.what());
+    return std::nullopt;
+  }
+}
+
+void SubscriptionBalanceStore::RefreshSubscriptionState() {
+  if (!stateTracker_) return;
+  try {
+    stateTracker_->refresh();
+  } catch (const std::exception& e) {
+    g_warning("balance: the subscription details could not be read again: %s", e.what());
+  }
 }
 
 }  // namespace urnw

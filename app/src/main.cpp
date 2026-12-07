@@ -12,6 +12,8 @@
 #include <glib-unix.h>
 #include <giomm/file.h>
 #include <glibmm/miscutils.h>
+#include <gdkmm/clipboard.h>
+#include <gdkmm/display.h>
 #include <gtkmm/application.h>
 
 #include <vector>
@@ -28,6 +30,7 @@
 #include "LaunchAtStartup.hpp"
 #include "BittensorKeyHost.hpp"
 #include "MainWindow.hpp"
+#include "NetworkMenuPresentation.hpp"
 #include "QuitSequence.hpp"
 #include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
@@ -36,6 +39,7 @@
 #include "StartupFailure.hpp"
 #include "Tray.hpp"
 #include "TrayPolicy.hpp"
+#include "Ui.hpp"
 #include "UrTheme.hpp"
 
 // Where the message catalogs are installed: meson passes the configured
@@ -60,6 +64,19 @@ bool TakeAutostartFlag() {
       urnw::instance::IsAutostartFlag(g_getenv(urnw::instance::kAutostartEnvironment));
   g_unsetenv(urnw::instance::kAutostartEnvironment);
   return autostart;
+}
+
+// The tray's network rows' words (NetworkMenuPresentation.hpp): the catalog,
+// and the count's line of a long submenu.
+urnw::networkmenu::Words NetworkMenuWords() {
+  urnw::networkmenu::Words words;
+  words.lookup = [](const urnw::networkmenu::Text& text) {
+    return std::string(T_(text.key, text.english));
+  };
+  words.more = [](int64_t count) {
+    return urnw::Format(TN_("network_menu_more", "{} more", "{} more", count), count);
+  };
+  return words;
 }
 
 }  // namespace
@@ -271,6 +288,18 @@ int main(int argc, char** argv) {
     app->add_action(urnw::BittensorKeyHost::kReminderAction, [&] {
       if (window) window->OpenEarningsKeyScreen();
     });
+    // the trial reminder: a click opens Account, where the plan and the trial show
+    app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
+      if (window) window->OpenTrialReminder();
+    });
+    // the hotspot proxy's join notification: a click opens its link, Settings
+    // on the Hotspot proxy sheet with the device first
+    app->add_action_with_parameter(
+        urnw::MainWindow::kHotspotProxyLinkAction,
+        Glib::VariantType(urnw::MainWindow::kHotspotProxyLinkTargetType),
+        [&](const Glib::VariantBase& target) {
+          if (window) window->OpenHotspotProxyLink(target);
+        });
     // the connection reminder: a click shows the window on Connect, and the
     // target says which reminder it was (ReengageHost)
     app->add_action_with_parameter(
@@ -330,6 +359,25 @@ int main(int argc, char** argv) {
         },
         false);
     tray->on_availability_change = [&](bool) { keepReachable(); };
+    // The network rows (owner, 2026-12-01): this device, the Devices and
+    // Listeners submenus, from the sdk's NetworkMenuViewController, which reads
+    // the devices only while the menu shows. A row's click copies its text.
+    tray->network_menu = [&] {
+      return urnw::networkmenu::MenuOf(host->NetworkMenu(), NetworkMenuWords());
+    };
+    tray->on_menu_opened = [&] { host->NetworkMenuOpened(); };
+    tray->on_menu_closed = [&] { host->NetworkMenuClosed(); };
+    tray->on_copy = [](const std::string& text) {
+      if (const Glib::RefPtr<Gdk::Display> display = Gdk::Display::get_default()) {
+        display->get_clipboard()->set_text(text);
+      }
+    };
+    // a read that lands while the menu shows: the host fetches the rows again
+    host->SetNetworkMenuChangedHandler([&] {
+      urnw::PostToMain([&] {
+        if (tray) tray->NetworkMenuChanged();
+      });
+    });
 
     // Hold the application so it survives with only the tray (window hidden).
     // Held here, on the instance only: held before run(), it kept every

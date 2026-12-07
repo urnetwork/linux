@@ -77,6 +77,10 @@ Gtk::Box* MakeCard(int spacing = 0);
 Gtk::Label* MakeChip(const std::string& text, const std::string& colorClass, bool highlighted);
 // Muted caption label, left aligned.
 Gtk::Label* MakeCaption(const std::string& text);
+// The floating "N new" chip of a live list (.ur-newchip): an up arrow and
+// `label`, which the list fills. It goes at the top center of an overlay over
+// the list, hidden until the list shows it.
+Gtk::Button* MakeNewChip(Gtk::Label*& label);
 
 void RemoveAllChildren(Gtk::Box& box);
 void SetPointerCursor(Gtk::Widget& widget);

@@ -40,6 +40,21 @@ bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
 
 }  // namespace
 
+// The sdk's word that the machine has no network reaches the feed, which then
+// shows nothing (SlowInternetTest). The daemon tells the sdk whether there is
+// any network at all from its tick's reading, before the network change that
+// may come with it (owner, 2026-12-04).
+UR_TEST(SlowInternetWiring_TheDeviceHearsWhetherThereIsANetwork) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(host, "out.noNetwork = delay->NoNetwork;"));
+  const std::string daemon = wiring::ReadCode("daemon/TunnelHost.cpp");
+  UR_EXPECT_TRUE(InOrder(
+      daemon, {"networkQualityTracker_.Observe(ReadNetworkPath(tunnelInterface), WatchdogMillis());",
+               "networkQualityTracker_.TakeOffline()", "liveDevice->setOffline(*offline);",
+               "liveDevice->networkChanged();"}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(daemon, "setOffline("));
+}
+
 UR_TEST(SlowInternetWiring_TheHostKeepsADeviceLifetimeGatedFeed) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   // the refresh takes the feed's revision with its read, so an answer the main
@@ -136,15 +151,27 @@ UR_TEST(SlowInternetWiring_TheWindowDrivesEverySurface) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::PushTraySlow() {"),
                          {"traySlow_.view();", "T_(view.line->key, view.line->english)",
                           "on_tray_slow(level, text);"}));
-  // the dwell is re-observed at its deadline, with nothing new to read
+  // the dwell is re-observed at its deadline, with nothing new to read, on the
+  // clock that runs through a suspend and first with the sleep since the last
+  // time, which was not slow time
   UR_EXPECT_TRUE(InOrder(
       wiring::FunctionBody(window, "void MainWindow::ObserveSlowNotice() {"),
-      {"slowNoticeTimer_.disconnect();",
+      {"slowNoticeTimer_.disconnect();", "const int64_t nowMillis = BootMillis();",
+       "const int64_t sleptMillis = slowSleep_.Take(SuspendedMillis());",
+       "slowNotice_.Slept(sleptMillis, nowMillis);", "traySlow_.Slept(sleptMillis, nowMillis);",
        "slowNotice_.Observe(shown, slowNotifyEnabled_, nowMillis, sink);",
        "traySlow_.Observe(shown, nowMillis);", "PushTraySlow();",
        "slowNotice_.NextDeadlineMillis();", "traySlow_.NextDeadlineMillis();",
        "Glib::signal_timeout().connect(",
        "ObserveSlowNotice();", "return false;"}));
+  // its timeout stops while the machine sleeps: the daemon poll catches it up
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "bool MainWindow::PollDaemonHealth() {"),
+                         {"ObserveSlowNotice();", "host_.RequestDaemonStatus("}));
+  // every post of an episode but the first is quiet
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(window, "void Post(const slow_internet::Notice& notice, bool alerts) {"),
+      {"if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);",
+       "app->send_notification(kSlowNoticeId, notification);"}));
   // one id of its own, posted and withdrawn through the app
   UR_EXPECT_TRUE(wiring::Contains(window, "kSlowNoticeId = \"slow-internet\";"));
   UR_EXPECT_TRUE(wiring::Contains(window, "app->send_notification(kSlowNoticeId, notification);"));

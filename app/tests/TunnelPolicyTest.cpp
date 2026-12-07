@@ -665,12 +665,12 @@ UR_TEST(onlyTheNoRouteErrnosMeanNoRoute) {
 
 namespace {
 
-std::string ReadTunnelSource() {
+std::string ReadDaemonSource(const std::string& name) {
   const std::string candidates[] = {
-      std::string(UR_SRC_DIR) + "/Tunnel.cpp",
-      "app/src/Tunnel.cpp",
-      "../app/src/Tunnel.cpp",
-      "linux/app/src/Tunnel.cpp",
+      std::string(UR_SRC_DIR) + "/" + name,
+      "app/src/" + name,
+      "../app/src/" + name,
+      "linux/app/src/" + name,
   };
   for (const auto& path : candidates) {
     std::ifstream in(path, std::ios::binary);
@@ -681,6 +681,11 @@ std::string ReadTunnelSource() {
   }
   return std::string();
 }
+
+std::string ReadTunnelSource() { return ReadDaemonSource("Tunnel.cpp"); }
+
+// The ruleset's pure half, moved out of Tunnel.cpp so the tests can run it.
+std::string ReadNftRulesetSource() { return ReadDaemonSource("NftRuleset.cpp"); }
 
 }  // namespace
 
@@ -841,14 +846,14 @@ UR_TEST(excludeRulesRenderTheBypassMark) {
 }
 
 // The rules are only as safe as where BuildNftRuleset puts them: marked in the
-// mark chain, accepted in urnw_out before the blocks that would refuse them and
-// after the metadata drop, masqueraded only while a tun exists, and all of it
-// from the derived (cgroup-matched, quotable) list, never the raw config.
+// mark chain, accepted in urnw_out before the blocks that would refuse them,
+// masqueraded only while a tun exists, and all of it from the derived
+// (cgroup-matched, quotable) list, never the raw config.
 UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
-  const std::string body = FunctionBody(ReadTunnelSource(),
+  const std::string body = FunctionBody(ReadNftRulesetSource(),
                                         "std::string BuildNftRuleset(const FilterConfig& cfg) {");
   if (body.empty()) {
-    UR_FAIL("could not read BuildNftRuleset in Tunnel.cpp");
+    UR_FAIL("could not read BuildNftRuleset in NftRuleset.cpp");
     return;
   }
   const size_t markChain = body.find("kNftMarkChainName");
@@ -865,11 +870,11 @@ UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
   }
   UR_EXPECT_TRUE_MSG("the mark rule is in urnw_mark_out", markChain < mark && mark < outChain);
   UR_EXPECT_TRUE_MSG("the accept is in urnw_out", outChain < accept && accept < inChain);
-  UR_EXPECT_TRUE_MSG("the metadata drop still comes first",
-                     body.find("169.254.169.254") < accept);
   UR_EXPECT_TRUE_MSG("the accept precedes the helper DNS permit",
                      accept < body.find("if (d.helper_dns)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the DNS floor", accept < body.find("if (d.dns_floor)"));
+  UR_EXPECT_TRUE_MSG("the accept precedes the armed name floor",
+                     accept < body.find("if (d.armed_names)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the off-tunnel v6 block",
                      accept < body.find("if (d.block_v6)"));
   UR_EXPECT_TRUE_MSG("the accept precedes the kill-switch floor",
@@ -889,7 +894,7 @@ UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
 
   // The derivation: only with the socket-cgroup match, only quotable paths.
   const std::string derive =
-      FunctionBody(ReadTunnelSource(), "FilterDerived DeriveFilter(const FilterConfig& cfg) {");
+      FunctionBody(ReadNftRulesetSource(), "FilterDerived DeriveFilter(const FilterConfig& cfg) {");
   const size_t gate = derive.find("if (cgroupMode == NftCgroupMode::CgroupAndMark) {");
   const size_t fill = derive.find("if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);");
   UR_EXPECT_TRUE_MSG("DeriveFilter fills d.excluded only under CgroupAndMark",

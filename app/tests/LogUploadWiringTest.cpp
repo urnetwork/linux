@@ -288,8 +288,10 @@ UR_TEST(LogUploadWiring_TheGuiAsksTheDaemonFirstAndFallsBack) {
       sdk, "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId)");
   UR_EXPECT_TRUE(!daemon.empty());
   for (const char* field :
-       {"request.feedback_id = feedbackId;", "request.by_jwt = localState_->getByClientJwt();",
-        "request.instance_id = localState_->getInstanceId();",
+       {"request.feedback_id = feedbackId;",
+        // the stored sign-in: on the main loop the published one (StoredSignIn)
+        "const StoredSignIn stored = StoredSignInLocked();",
+        "request.by_jwt = stored.byClientJwt;", "request.instance_id = stored.instanceId;",
         "request.app_version = kAppVersion;",
         "request.network_space_json = networkSpace_->toJson();"}) {
     UR_EXPECT_TRUE_MSG(field, Contains(daemon, field));

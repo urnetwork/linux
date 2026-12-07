@@ -20,6 +20,7 @@
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"            // SanitizeExternalDisplayText
 #include "ExcludeAppsSheet.hpp"
+#include "HotspotProxySheet.hpp"
 #include "I18n.hpp"
 #include "KillSwitchCopy.hpp"
 #include "LaunchAtStartup.hpp"
@@ -34,6 +35,8 @@
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"      // reused as-is (the split-rule editor)
 #include "SupportContact.hpp"
+#include "SuspendClock.hpp"
+#include "TrialReminder.hpp"
 #include "Ui.hpp"
 #include "UpdateStatePresentation.hpp"
 #include "UrTheme.hpp"
@@ -1367,6 +1370,21 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
     host.append(*row);
   }
 
+  // Row 1c — the trial reminder (owner 2026-11-30), on by default: a local
+  // preference with this toggle its only writer, like the rows below. The
+  // window applies the sdk's reminder plan when it changes
+  // (MainWindow::ApplyTrialReminder): off cancels a reminder still to come.
+  trialReminder_ = AddToggleRow(
+      host, T_("settings_trial_reminder", "Trial reminder"),
+      T_("settings_trial_reminder_description", "Notify me 2 days before my free trial ends"));
+  trialReminder_->set_active(
+      prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault));
+  trialReminder_->property_active().signal_changed().connect([this] {
+    const bool on = trialReminder_->get_active();
+    prefs::Set(trial_reminder::kEnabledPrefKey, on);
+    if (on_trial_reminder) on_trial_reminder(on);
+  });
+
   // Row 2 — a LOCAL preference: no session gate, no FieldState, no echo guard
   // (this toggle is the only writer; nothing ever writes its state back).
   autoCheckUpdates_ = AddToggleRow(
@@ -1632,23 +1650,26 @@ void SettingsPage::ApplyUpdateState(const UpdateChecker::Snapshot& snap) {
   in.newestKnown = !snap.newestVersion.empty();
   in.newestOutranksOwn = snap.newestCode > update::ParseReleaseCode(UR_APP_VERSION);
   in.stale = snap.checkStale;
-  // Whether GitHub's hold lasts is read off the steady clock, as the checker
-  // reads it, so a system clock set back cannot stretch it; holdUntilUnix is
-  // only the time the line names.
-  const std::chrono::steady_clock::duration holdLeft =
-      snap.holdUntil - std::chrono::steady_clock::now();
-  in.held = holdLeft > std::chrono::steady_clock::duration::zero();
+  // Whether GitHub's hold lasts is read off the boot clock, as the checker
+  // reads it, so neither a system clock set back nor a suspend can stretch it;
+  // holdUntilUnix is only the time the line names.
+  const BootClock::duration holdLeft = snap.holdUntil - BootClock::now();
+  in.held = holdLeft > BootClock::duration::zero();
   const update::UpdateStateLine line = update::UpdateStateLineFor(in);
   // The hold ends without a snapshot to say so: read the line again then, so
-  // Check now does not wait for the next check.
+  // Check now does not wait for the next check. The timeout stops while the
+  // machine sleeps and the hold does not, so it is also read again every
+  // minute.
   holdEnd_.disconnect();
   if (in.held) {
+    const std::chrono::seconds wait =
+        std::min(std::chrono::ceil<std::chrono::seconds>(holdLeft), std::chrono::seconds(60));
     holdEnd_ = Glib::signal_timeout().connect_seconds(
         [this] {
           ApplyUpdateState(updateSnapshot_);
           return false;
         },
-        static_cast<unsigned int>(std::chrono::ceil<std::chrono::seconds>(holdLeft).count()));
+        static_cast<unsigned int>(wait.count()));
   }
   // The store's sentence with its {} filled in: a version is data (release
   // grammar), a date or time is this machine's locale's.
@@ -1897,6 +1918,16 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
       kRowTall);
   proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
   host.append(*proxiesRow.root);
+
+  // Row 5c — the hotspot proxy, as the android app's Settings > Hotspot proxy:
+  // this computer's connection shared with the devices on its hotspot or
+  // shared connection, through the tunnel only (HotspotProxySheet.hpp). The
+  // sheet says itself when no device is bound to reach the proxy through.
+  auto hotspotRow = kit::MakePaneTwoLineRowButton(
+      T_("hotspot_proxy", "Hotspot proxy"),
+      T_("hotspot_proxy_row_note", "Share URnetwork with the devices on your hotspot."), kRowTall);
+  hotspotRow.root->signal_clicked().connect([this] { ShowHotspotProxySheet(); });
+  host.append(*hotspotRow.root);
 
   // Row 6 — the VPN service row, wrapped in its own host so VISIBILITY moves
   // the WHOLE row: ButtonRow hands back only the button, and hiding the button
@@ -2545,6 +2576,10 @@ void SettingsPage::OnProviderIdentitiesEvent() {
   if (identitiesSheet_ && identitiesSheet_->get_visible()) identitiesSheet_->Refresh();
 }
 
+void SettingsPage::OnHotspotProxyEvent() {
+  if (hotspotProxySheet_ && hotspotProxySheet_->get_visible()) hotspotProxySheet_->Refresh();
+}
+
 // ---- sheets -----------------------------------------------------------------
 
 Gtk::Window* SettingsPage::RootWindow() {
@@ -2608,6 +2643,13 @@ void SettingsPage::ShowExcludeAppsSheet() {
   if (root == nullptr) return;
   if (!excludeAppsSheet_) excludeAppsSheet_ = std::make_unique<ExcludeAppsSheet>(*root);
   excludeAppsSheet_->Open();
+}
+
+void SettingsPage::ShowHotspotProxySheet() {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) return;
+  if (!hotspotProxySheet_) hotspotProxySheet_ = std::make_unique<HotspotProxySheet>(*root, host_);
+  hotspotProxySheet_->Open();
 }
 
 void SettingsPage::ShowIdentitySheet() {

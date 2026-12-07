@@ -9,7 +9,7 @@
 //     update checks, a check now with the last check's outcome) then
 //     the Connections group (kill switch + its
 //     two honesty disclosures, blocked locations, VLESS, app split rules, the
-//     VPN service row).
+//     hotspot proxy, the VPN service row).
 //   Pane B "Device" — what this machine IS: the Device group (name, spec),
 //     Post Quantum Identity, then Advanced (the advanced-mode toggle and
 //     Save logs).
@@ -86,6 +86,9 @@ class VlessSheet;
 // The apps excluded from the tunnel through urnetwork-exclude
 // (ExcludeAppsSheet.hpp).
 class ExcludeAppsSheet;
+// The hotspot proxy the daemon runs for the devices on this computer's
+// hotspot (HotspotProxySheet.hpp).
+class HotspotProxySheet;
 
 // §2.1 — the six terminal states of every async field on this destination and
 // its sheets. NoDevice is NOT a nicety: "signed in but the service is not up"
@@ -152,6 +155,13 @@ class SettingsPage : public Gtk::Box {
   // page does not ride the drawer feed once the host grows one.
   void OnRouteLocalEvent();
   void OnProviderIdentitiesEvent();
+  // The hotspot proxy's status changed, a device came or went, or the command
+  // queue settled: the Hotspot proxy sheet re-reads the status while it
+  // shows.
+  void OnHotspotProxyEvent();
+  // The Hotspot proxy sheet, shown: a join notification's click
+  // (MainWindow::OpenHotspotProxyLink).
+  void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }
 
   // The snackbar surface belongs to the shell (windows binds SettingsPage's
   // snackbar_ to the SUPPORT destination's InfoBar — a flagged quirk this port
@@ -161,6 +171,9 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+  // "Trial reminder" changed (already saved): the window applies the sdk's
+  // reminder plan at once.
+  std::function<void(bool on)> on_trial_reminder;
   // "Connection reminders" changed (the sdk has it already): the window plans
   // the reminders again (ReengageHost).
   std::function<void(bool on)> on_reminders_changed;
@@ -240,6 +253,7 @@ class SettingsPage : public Gtk::Box {
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
   void ShowExcludeAppsSheet();
+  void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
   void ShowReleaseNotesSheet();
@@ -303,6 +317,9 @@ class SettingsPage : public Gtk::Box {
   // The email row's change outlives a reload of the page, so its answer lands
   // in the row it changed: bumped by a sign-out and the destructor only.
   std::shared_ptr<uint64_t> productUpdatesEpoch_ = std::make_shared<uint64_t>(0);
+  // Local preference (trial_reminder::kEnabledPrefKey), on by default: sole
+  // writer, no echo guard.
+  Gtk::Switch* trialReminder_ = nullptr;
   Gtk::Switch* autoCheckUpdates_ = nullptr;
   // Launch URnetwork on system startup (LaunchAtStartup.hpp): the user's
   // autostart entry, so no session gate and no pref; the row hides without
@@ -382,6 +399,7 @@ class SettingsPage : public Gtk::Box {
   std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
   std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
+  std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };
 

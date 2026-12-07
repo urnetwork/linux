@@ -211,7 +211,11 @@ ProviderLocationsSheet::ProviderLocationsSheet(Gtk::Window& parent, SdkHost& hos
   root->append(*scroller_);
 
   if (locationOverride_ != nullptr) {
-    locationOverride_->on_state_changed = [this] { RefreshOverrideSection(); };
+    locationOverride_->on_state_changed = [this] {
+      RefreshOverrideSection();
+      // a probe's result can land after the guide opened
+      if (guide_) guide_->Repaint();
+    };
   }
 }
 
@@ -741,11 +745,12 @@ void ProviderLocationsSheet::RemoveProvider(const std::string& clientId) {
               rows_.end());
   RebuildList();
   globe_->SetRows(rows_);
-  // the view controller moves the selection to the nearest remaining provider
-  // when the removed one is selected, so RemoveConnectedProvider comes first
-  // and RefreshSelection picks the result up
+  // returns at once: the removal is an rpc to the daemon, made on the command
+  // queue. The view controller moves the selection to the nearest remaining
+  // provider there when the removed one is selected, which lands in
+  // RefreshSelection with DrawerEvent::ProviderSelection, or as the queue
+  // settles, as a wheel step's does
   host_.RemoveConnectedProvider(clientId);
-  RefreshSelection();
   RefreshOverrideSection();
 }
 

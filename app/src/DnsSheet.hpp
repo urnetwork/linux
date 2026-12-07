@@ -11,6 +11,11 @@
 // this connection's blocked lookups, read again every few seconds while the
 // sheet shows (the count changes with no callback). Fast DNS on connect saves
 // at once too. A selection a release dropped shows its notice above the picks.
+// At the end, the device's recent lookups and their results, newest first, in
+// the local traffic list's window, from a controller open only while the sheet
+// shows (SdkHost::SetDnsLookupsShown); they leave the screen when it hides.
+// Scrolled down past their title the list holds still, and a "N new" chip over
+// the sheet counts the newer lookups and leads back up to the title.
 //
 // Every save starts from one of the sdk's helpers on the settings the sheet was
 // seeded from (DnsResolverSettingsWithPreset, WithFallback, AsCustom), so the
@@ -33,6 +38,7 @@
 #include <gtkmm.h>
 
 #include "ConnectionRegionSheet.hpp"
+#include "DnsLookupsScroll.hpp"
 #include "SdkHost.hpp"
 
 namespace urnw {
@@ -59,11 +65,16 @@ class DnsSheet : public Gtk::Window {
   // unless Custom or the profile id field holds an edit.
   void RefreshStatus();
   void RefreshSettings();
+  // ...and the recent lookups changed (DrawerEvent::DnsLookups, or a device
+  // came or went). The rows are reconciled by lookup, newest first.
+  void RefreshLookups();
 
   // "Change location" under a failing status: the window's location chooser.
   std::function<void()> on_change_location;
 
  private:
+  // false once destroyed: a save's outcome lands on the main loop later
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // one editable IPv4/IPv6 sublist of a server-list section
   struct ListField {
     std::optional<urnet::StringList> urnet::DnsResolverSettings::*field = nullptr;
@@ -147,6 +158,38 @@ class DnsSheet : public Gtk::Window {
   void StartBlockedCountPoll();
   void StopBlockedCountPoll();
 
+  // ---- the recent lookups -------------------------------------------------------
+  // One lookup's row on screen, by its reconcile key. A lookup never changes
+  // once made, so a row is built once and only moved or removed after.
+  struct LookupRow {
+    std::string key;
+    Gtk::Widget* root = nullptr;
+  };
+  // The sheet shows: the host opens the controller, and the section shows
+  // neither rows nor its empty line until the first read after that. The sheet
+  // hides: the controller closes and the rows go with it.
+  void ShowLookups();
+  void HideLookups();
+  // A lookup's three lines: its name, record type and time of day; its
+  // result; and who answered, how and how fast.
+  Gtk::Widget* BuildLookupRow(const urnet::DnsLookup& lookup) const;
+  // Who answered, in the words of the key the sdk gives (DescribeDnsLookup);
+  // "" for a key this build does not know.
+  std::string LookupSource(const urnet::DnsLookupSummary& summary) const;
+
+  // ---- the recent lookups' "N new" chip -------------------------------------------
+  // Where the section's title is in the scrolled content; nullopt while it has
+  // no place there.
+  std::optional<dns_lookups_scroll::Title> LookupsTitle() const;
+  // The scroll or the layout moved: whether the list is at its top now.
+  void RefreshLookupsAtTop();
+  // Tells the host of a change, and shows or hides the chip with it.
+  void ReportLookupsAtTop(bool atTop);
+  void UpdateLookupsChip();
+  // The chip pressed: every lookup shows again, with the title at the top of
+  // the visible part.
+  void ScrollToLookups();
+
   SdkHost& host_;
   // the settings the sheet was seeded from: every save's base, and what its
   // compare-and-set checks the resolver still reads
@@ -174,6 +217,7 @@ class DnsSheet : public Gtk::Window {
 
   // fixed widgets
   Gtk::ScrolledWindow* scroller_ = nullptr;
+  Gtk::Box* form_ = nullptr;  // what it scrolls
   Gtk::Box* droppedBanner_ = nullptr;
   Gtk::Label* droppedText_ = nullptr;
   Gtk::Label* picksError_ = nullptr;
@@ -195,6 +239,22 @@ class DnsSheet : public Gtk::Window {
   Gtk::Button* changeLocationBtn_ = nullptr;
   Gtk::Label* blockedCountLine_ = nullptr;
   Gtk::Label* blockedFloorNote_ = nullptr;
+
+  // the recent lookups' title and empty line, and their rows' box with the
+  // rows on it, newest first
+  Gtk::Label* lookupsHeading_ = nullptr;
+  Gtk::Label* lookupsEmpty_ = nullptr;
+  Gtk::Box* lookupsBox_ = nullptr;
+  std::vector<LookupRow> lookupRows_;
+  // the floating "N new" chip, and whether the list is at its top, where it
+  // starts (DnsLookupsScroll.hpp): at the top the chip is hidden
+  Gtk::Button* lookupsChipButton_ = nullptr;
+  Gtk::Label* lookupsChipLabel_ = nullptr;
+  bool lookupsAtTop_ = true;
+  // the sheet's show and hide, which open and close the lookups' controller;
+  // cut before the window's own destruction hides it
+  sigc::connection lookupsShowSignal_;
+  sigc::connection lookupsHideSignal_;
 
   Gtk::Switch* remoteDohSwitch_ = nullptr;
   Gtk::Switch* localDohSwitch_ = nullptr;

@@ -165,7 +165,8 @@ UR_TEST(connectTapCoversTheBalanceWait) {
       wiring::FunctionBody(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
   UR_EXPECT_TRUE(wiring::Before(gate, "CheckBalanceThen(std::move(retry));",
                                 "NoteTap(connect_tap::Pending::Connect);"));
-  UR_EXPECT_TRUE(wiring::Before(gate, "NoteTap(connect_tap::Pending::None);", "OpenUpgrade();"));
+  UR_EXPECT_TRUE(wiring::Before(gate, "NoteTap(connect_tap::Pending::None);",
+                                "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"));
   // a disconnect or a sign-out cancels the wait, and its state with it
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::CancelBalanceCheck() {"),
                                   "NoteTap(connect_tap::Pending::None);"));

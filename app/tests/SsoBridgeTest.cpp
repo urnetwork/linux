@@ -1,12 +1,22 @@
 // The Google / Apple sign-in contract: the authorize urls the app opens, the
 // returns it accepts, and the two checks (echoed state, token nonce) that keep
 // a stray or replayed return from starting a login. Mirrors SsoBridge.hpp.
+// Also the words for a Microsoft or X return the sdk's attempt refused, the
+// server's own words for any refused sso sign-in (RefusalLine), and the single
+// sign-on stack (SsoStack.hpp): its order, the buttons the sdk's answer shows,
+// their words and marks. The host, window, add sheet, create page and
+// deep-link call sites need GTK and the SDK, so those cases read the sources
+// with their comments blanked (WiringSource.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <optional>
 #include <string>
+#include <vector>
 
 #include "SsoBridge.hpp"
+#include "SsoStack.hpp"
+#include "WiringSource.hpp"
 
 using urnw::sso::CheckReturn;
 using urnw::sso::JwtClaimString;
@@ -21,9 +31,12 @@ using urnw::sso::OAuthState;
 using urnw::sso::ParseGoogleReturn;
 using urnw::sso::OAuthReturnProvider;
 using urnw::sso::UrlPath;
-using urnw::sso::MicrosoftFailure;
-using urnw::sso::MicrosoftFailureFor;
-using urnw::sso::MicrosoftFailureTextFor;
+using urnw::sso::BrowserFailure;
+using urnw::sso::BrowserFailureFor;
+using urnw::sso::BrowserFailureTextFor;
+using urnw::sso::Provider;
+
+namespace wiring = urnw::testing::wiring;
 
 UR_TEST(returnParsesTokenAndStateAndDecodesEscapes) {
   const Return r = ParseOAuthReturn("google", "id_token=a.b.c&state=x%20y");
@@ -60,6 +73,17 @@ UR_TEST(checkAcceptsOnlyTheAttemptInFlight) {
   // an error for ANOTHER attempt is still not this attempt's error
   Return foreignError{"google", "", "s9", "denied"};
   UR_EXPECT_TRUE_MSG(std::string("foreign error"), CheckReturn(foreignError, "google", "s1", "n1").error == "unexpected sign-in return");
+}
+
+// A return is the attempt in flight's only when it echoes that attempt's
+// state; another attempt's state, or any state with none in flight, is not.
+UR_TEST(returnIsTheAttemptsOnlyWithItsState) {
+  const Return own{"google", "", "s1", ""};
+  UR_EXPECT_TRUE_MSG(std::string("own"), IsAttemptReturn(own, "s1"));
+  UR_EXPECT_TRUE_MSG(std::string("another attempt's"), !IsAttemptReturn(own, "s2"));
+  UR_EXPECT_TRUE_MSG(std::string("none in flight"), !IsAttemptReturn(own, ""));
+  const Return stateless{"apple", "", "", "denied"};
+  UR_EXPECT_TRUE_MSG(std::string("no state"), !IsAttemptReturn(stateless, ""));
 }
 
 UR_TEST(appleAuthorizeUrlCarriesClientRedirectStateAndNonce) {
@@ -149,31 +173,385 @@ UR_TEST(googleReturnParsesLikeTheAppleOne) {
   UR_EXPECT_TRUE(!CheckReturn(good, "apple", "s1", "n1").ok);
 }
 
-// A Microsoft return the sdk's attempt refused, by its MicrosoftSignInErrorCode*:
-// another attempt's return keeps the attempt waiting, a cancel says nothing, a
-// server without Microsoft sign-in says so, and anything else is the sign-in's
-// error.
-UR_TEST(microsoftRefusalsReadInTheirOwnWords) {
-  UR_EXPECT_TRUE(MicrosoftFailureFor("not_this_attempt") == MicrosoftFailure::KeepWaiting);
-  UR_EXPECT_TRUE(MicrosoftFailureFor("cancelled") == MicrosoftFailure::Cancelled);
-  UR_EXPECT_TRUE(MicrosoftFailureFor("not_configured") == MicrosoftFailure::Unavailable);
+// A return the sdk's attempt (Microsoft's or X's) refused, by its
+// BrowserSignInErrorCode*: another attempt's return keeps the attempt waiting,
+// a cancel says nothing, a server without the provider's sign-in says so, and
+// anything else is the sign-in's error.
+UR_TEST(browserRefusalsReadInTheirOwnWords) {
+  UR_EXPECT_TRUE(BrowserFailureFor("not_this_attempt") == BrowserFailure::KeepWaiting);
+  UR_EXPECT_TRUE(BrowserFailureFor("cancelled") == BrowserFailure::Cancelled);
+  UR_EXPECT_TRUE(BrowserFailureFor("not_configured") == BrowserFailure::Unavailable);
   for (const char* code : {"failed", "no_token", "nonce_mismatch", "expired", "", "something_new"}) {
-    UR_EXPECT_TRUE_MSG(code, MicrosoftFailureFor(code) == MicrosoftFailure::Failed);
+    UR_EXPECT_TRUE_MSG(code, BrowserFailureFor(code) == BrowserFailure::Failed);
   }
-  const auto unavailable = MicrosoftFailureTextFor(MicrosoftFailure::Unavailable);
+  const auto unavailable = BrowserFailureTextFor("microsoft", BrowserFailure::Unavailable);
   UR_EXPECT_TRUE(unavailable && std::string(unavailable->key) == "microsoft_sign_in_unavailable");
-  const auto failed = MicrosoftFailureTextFor(MicrosoftFailure::Failed);
+  const auto failed = BrowserFailureTextFor("microsoft", BrowserFailure::Failed);
   UR_EXPECT_TRUE(failed && std::string(failed->key) == "error_signing_in_with_microsoft");
-  for (MicrosoftFailure silent :
-       {MicrosoftFailure::None, MicrosoftFailure::KeepWaiting, MicrosoftFailure::Cancelled}) {
-    UR_EXPECT_TRUE(!MicrosoftFailureTextFor(silent).has_value());
+  for (const char* provider : {"microsoft", "x"}) {
+    for (BrowserFailure silent :
+         {BrowserFailure::None, BrowserFailure::KeepWaiting, BrowserFailure::Cancelled}) {
+      UR_EXPECT_TRUE_MSG(provider, !BrowserFailureTextFor(provider, silent).has_value());
+    }
   }
 }
 
-// The Microsoft return is no Google or Apple return: the deep-link handler
-// hands it whole to the sdk's attempt, never to the checks here.
-UR_TEST(microsoftReturnIsNoGoogleOrAppleProvider) {
+// An X refusal names X, never Microsoft: the same outcomes in X's words.
+UR_TEST(xRefusalsNameX) {
+  const auto unavailable = BrowserFailureTextFor("x", BrowserFailure::Unavailable);
+  UR_EXPECT_TRUE(unavailable && std::string(unavailable->key) == "x_sign_in_unavailable");
+  const std::string unavailableEnglish = unavailable ? unavailable->english : "";
+  UR_EXPECT_TRUE(unavailableEnglish ==
+                 "Sign in with X isn't available yet. Try another way to sign in.");
+  const auto failed = BrowserFailureTextFor("x", BrowserFailure::Failed);
+  UR_EXPECT_TRUE(failed && std::string(failed->key) == "error_signing_in_with_x");
+  UR_EXPECT_TRUE(failed && std::string(failed->english) == "Error signing in with X");
+}
+
+// The Microsoft and X returns are no Google or Apple return: the deep-link
+// handler hands them whole to the sdk's attempt, never to the checks here.
+UR_TEST(apiReturnsAreNoGoogleOrAppleProvider) {
   UR_EXPECT_TRUE(UrlPath("urnetwork://oauth/microsoft?state=1") == urnw::sso::kMicrosoftReturnPath);
+  UR_EXPECT_TRUE(UrlPath("urnetwork://oauth/x?state=1") == urnw::sso::kXReturnPath);
   UR_EXPECT_TRUE(OAuthReturnProvider(urnw::sso::kMicrosoftReturnPath).empty());
+  UR_EXPECT_TRUE(OAuthReturnProvider(urnw::sso::kXReturnPath).empty());
   UR_EXPECT_TRUE(std::string(urnw::sso::kProviderMicrosoft) == "microsoft");
+  UR_EXPECT_TRUE(std::string(urnw::sso::kProviderX) == "x");
+}
+
+// Microsoft and X sign in through the api's start url, Google and Apple
+// through their own authorize pages; a simulated return takes the path of
+// its attempt's provider.
+UR_TEST(onlyMicrosoftAndXSignInThroughTheApi) {
+  UR_EXPECT_TRUE(urnw::sso::SignsInThroughApi("microsoft"));
+  UR_EXPECT_TRUE(urnw::sso::SignsInThroughApi("x"));
+  for (const char* other : {"google", "apple", "", "X", "twitter"}) {
+    UR_EXPECT_TRUE_MSG(other, !urnw::sso::SignsInThroughApi(other));
+    UR_EXPECT_TRUE_MSG(other, urnw::sso::ApiReturnPath(other).empty());
+  }
+  UR_EXPECT_TRUE(urnw::sso::ApiReturnPath("microsoft") == "/microsoft");
+  UR_EXPECT_TRUE(urnw::sso::ApiReturnPath("x") == "/x");
+}
+
+// ---- the single sign-on stack (SsoStack.hpp) --------------------------------
+
+// The stack's order is the sdk's (signInMethodOrder): Google, Apple, Microsoft,
+// X, each by the api's name for it.
+UR_TEST(ssoStackOrderIsGoogleAppleMicrosoftX) {
+  std::vector<std::string> ids;
+  for (const Provider provider : urnw::sso::kStackOrder) {
+    ids.push_back(urnw::sso::ProviderId(provider));
+  }
+  UR_EXPECT_TRUE(ids == std::vector<std::string>({"google", "apple", "microsoft", "x"}));
+  for (const std::string& id : ids) {
+    const std::optional<Provider> provider = urnw::sso::ProviderFromId(id);
+    UR_EXPECT_TRUE_MSG(id, provider.has_value() && urnw::sso::ProviderId(*provider) == id);
+  }
+  UR_EXPECT_TRUE(!urnw::sso::ProviderFromId("facebook").has_value());
+  UR_EXPECT_TRUE(!urnw::sso::ProviderFromId("").has_value());
+  UR_EXPECT_TRUE(!urnw::sso::ProviderFromId("X").has_value());  // the api's names are lower case
+}
+
+// This build runs all four (the sdk's build list): the stack is the api's
+// list, in the stack's order.
+UR_TEST(ssoStackBuildRunsAllFour) {
+  UR_EXPECT_TRUE(urnw::sso::BuildSignInMethods() ==
+                 std::vector<std::string>({"google", "apple", "microsoft", "x"}));
+}
+
+// The buttons show exactly the sdk's answer, in its order. The default
+// (before the api answers, when the read fails, and an api without the route)
+// is Google and Apple, with Microsoft and X hidden; an api that lists one
+// shows it. An id this build does not know shows nothing, and no provider
+// shows twice.
+UR_TEST(ssoStackShowsOnlyWhatTheSdkAnswers) {
+  const std::vector<std::string> defaults = {"google", "apple"};
+  UR_EXPECT_TRUE(urnw::sso::StackProviders(defaults) ==
+                 std::vector<Provider>({Provider::Google, Provider::Apple}));
+  UR_EXPECT_TRUE(!urnw::sso::StackShows(defaults, Provider::Microsoft));
+  UR_EXPECT_TRUE(!urnw::sso::StackShows(defaults, Provider::X));
+  const std::vector<std::string> microsoft = {"google", "apple", "microsoft"};
+  UR_EXPECT_TRUE(urnw::sso::StackShows(microsoft, Provider::Microsoft));
+  UR_EXPECT_TRUE(!urnw::sso::StackShows(microsoft, Provider::X));
+  const std::vector<std::string> all = {"google", "apple", "microsoft", "x"};
+  UR_EXPECT_TRUE(urnw::sso::StackProviders(all) ==
+                 std::vector<Provider>(
+                     {Provider::Google, Provider::Apple, Provider::Microsoft, Provider::X}));
+  UR_EXPECT_TRUE(urnw::sso::StackProviders({}).empty());
+  UR_EXPECT_TRUE(urnw::sso::StackProviders({"facebook", "x", "x", "google"}) ==
+                 std::vector<Provider>({Provider::X, Provider::Google}));
+}
+
+// The four buttons' words: the store's "Sign in with <provider>" keys.
+UR_TEST(ssoStackButtonsSayWhoTheySignInWith) {
+  struct Case {
+    Provider provider;
+    const char* key;
+    const char* english;
+  };
+  const Case cases[] = {
+      {Provider::Google, "sign_in_with_google", "Sign in with Google"},
+      {Provider::Apple, "sign_in_with_apple", "Sign in with Apple"},
+      {Provider::Microsoft, "sign_in_with_microsoft", "Sign in with Microsoft"},
+      {Provider::X, "sign_in_with_x", "Sign in with X"},
+  };
+  for (const Case& c : cases) {
+    const urnw::sso::ButtonText text = urnw::sso::ButtonLabel(c.provider);
+    UR_EXPECT_TRUE_MSG(c.key, std::string(text.key) == c.key);
+    UR_EXPECT_TRUE_MSG(c.key, std::string(text.english) == c.english);
+  }
+}
+
+// The Microsoft mark: four 10x10 squares 1 apart in a 21x21 box, top left
+// #F25022, top right #7FBA00, bottom left #00A4EF, bottom right #FFB900.
+UR_TEST(ssoStackMicrosoftMarkIsFourSquares) {
+  UR_EXPECT_NEAR(21, urnw::sso::kMicrosoftMarkBox, 0);
+  struct Want {
+    double x;
+    double y;
+    uint32_t rgb;
+  };
+  const Want want[] = {{0, 0, 0xF25022}, {11, 0, 0x7FBA00}, {0, 11, 0x00A4EF}, {11, 11, 0xFFB900}};
+  for (size_t i = 0; i < 4; ++i) {
+    const urnw::sso::MarkSquare& square = urnw::sso::kMicrosoftMarkSquares[i];
+    UR_EXPECT_NEAR(want[i].x, square.x, 0);
+    UR_EXPECT_NEAR(want[i].y, square.y, 0);
+    UR_EXPECT_NEAR(10, square.side, 0);
+    UR_EXPECT_TRUE(square.rgb == want[i].rgb);
+    UR_EXPECT_TRUE(square.x + square.side <= urnw::sso::kMicrosoftMarkBox);
+    UR_EXPECT_TRUE(square.y + square.side <= urnw::sso::kMicrosoftMarkBox);
+  }
+}
+
+// ---- the stack's call sites, read as source ----------------------------------
+
+// The host reads the stack from the sdk: the api's list (GET
+// /auth/sign-in-methods) and this build's through urnet::signInStack, the
+// default with no api list, and nothing from a failed read.
+UR_TEST(ssoStackWiring_TheHostAsksTheSdk) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string load = wiring::FunctionBody(host, "void SdkHost::LoadSignInStack(");
+  UR_EXPECT_TRUE(wiring::Contains(load, "api_->getSignInMethods("));
+  UR_EXPECT_TRUE(
+      wiring::Contains(load, "urnet::signInStack(result->methods, sso::BuildSignInMethods())"));
+  UR_EXPECT_TRUE(wiring::Before(load, "if (err || !result) {", "done(std::move(stack));"));
+  const std::string defaults =
+      wiring::FunctionBody(host, "std::vector<std::string> SdkHost::DefaultSignInStack(");
+  UR_EXPECT_TRUE(
+      wiring::Contains(defaults, "urnet::signInStack(std::nullopt, sso::BuildSignInMethods())"));
+}
+
+// The sign-in screen: the stack's shared buttons ahead of Create Instant
+// Account, the default stack until the api answers, a read each time the
+// screen shows and after an api change, only the latest read landing, and no
+// provider button of its own.
+UR_TEST(ssoStackWiring_TheSignInScreenShowsTheSdksStack) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string login = wiring::FunctionBody(window, "void MainWindow::BuildLogin() {");
+  UR_EXPECT_TRUE(wiring::Before(login, "ssoStack_ = Gtk::make_managed<SsoButtonStack>(",
+                                "\"Create Instant Account\""));
+  UR_EXPECT_TRUE(wiring::Contains(login, "ssoStack_->Apply(SdkHost::DefaultSignInStack());"));
+  UR_EXPECT_TRUE(wiring::Contains(login, "OnSso(sso::ProviderId(provider))"));
+  // every button of the stack, shown or not, is a sign-in affordance
+  UR_EXPECT_TRUE(wiring::Contains(login, "for (Gtk::Button* button : ssoStack_->Buttons()) "
+                                         "loginAffordances_.push_back(button);"));
+  UR_EXPECT_TRUE(
+      wiring::Before(login, "networkServerSheet_->on_applied = [this] {", "RefreshSignInStack();"));
+  for (const char* own : {"T_(\"sign_in_with_google\"", "T_(\"sign_in_with_apple\"",
+                          "T_(\"sign_in_with_microsoft\"", "T_(\"sign_in_with_x\""}) {
+    UR_EXPECT_TRUE_MSG(own, !wiring::Contains(window, own));
+  }
+  const std::string refresh =
+      wiring::FunctionBody(window, "void MainWindow::RefreshSignInStack() {");
+  UR_EXPECT_TRUE(wiring::Contains(refresh, "host_.LoadSignInStack("));
+  UR_EXPECT_TRUE(wiring::Before(refresh, "if (load != signInStackLoad_ || !ssoStack_) return;",
+                                "ssoStack_->Apply(stack);"));
+  const std::string apply =
+      wiring::FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
+  UR_EXPECT_TRUE(wiring::Contains(apply, "if (!loggedIn) RefreshSignInStack();"));
+  // ...and when the window shows the sign-in screen again
+  UR_EXPECT_TRUE(wiring::Contains(window, "if (!host_.IsLoggedIn() && "
+                                          "stack_.get_visible_child_name() == \"login\") "
+                                          "RefreshSignInStack();"));
+  // the stack's buttons are made once each, in the stack's order
+  const std::string buttons = wiring::ReadCode("SsoButtons.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(buttons, "SsoButtonStack::SsoButtonStack(int spacing)"),
+      "for (const sso::Provider provider : sso::kStackOrder) {"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(buttons, "void SsoButtonStack::Apply("),
+                                  "sso::StackProviders(stack)"));
+}
+
+// One look for the four: every button is the SECONDARY pill with .ur-sso-btn,
+// its mark at one size and one gap left of the label.
+UR_TEST(ssoStackWiring_TheFourButtonsShareOneLook) {
+  const std::string buttons = wiring::ReadCode("SsoButtons.cpp");
+  const std::string make = wiring::FunctionBody(buttons, "Gtk::Button* MakeSsoButton(");
+  for (const char* want :
+       {"add_css_class(\"ur-btn\")", "add_css_class(\"ur-btn-secondary\")",
+        "add_css_class(\"ur-sso-btn\")", "Gtk::Orientation::HORIZONTAL, kSsoMarkGapPx",
+        "set_halign(Gtk::Align::CENTER)", "MarkFor(provider), kSsoMarkPx"}) {
+    UR_EXPECT_TRUE_MSG(want, wiring::Contains(make, want));
+  }
+  UR_EXPECT_TRUE(wiring::Before(make, "BrandIcon", "Gtk::Label"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("UrTheme.cpp"),
+                                  "button.ur-btn.ur-btn-secondary.ur-sso-btn {"));
+}
+
+// X's return reaches the host's attempt as Microsoft's does, ahead of the
+// Google and Apple checks, and the host judges a return only with an attempt
+// of its own provider in flight.
+UR_TEST(ssoStackWiring_XReturnsReachTheApiAttempt) {
+  const std::string wallet = wiring::ReadCode("WalletConnect.cpp");
+  const std::string route = wiring::FunctionBody(wallet, "void WalletConnect::HandleOAuthReturn(");
+  UR_EXPECT_TRUE(wiring::Before(route, "urnet::isXSignInReturnUrl(url)",
+                                "on_api_return(sso::kProviderX, url)"));
+  UR_EXPECT_TRUE(wiring::Before(route, "urnet::isMicrosoftSignInReturnUrl(url)",
+                                "on_api_return(sso::kProviderMicrosoft, url)"));
+  UR_EXPECT_TRUE(wiring::Before(route, "on_api_return(sso::kProviderX, url)",
+                                "sso::OAuthReturnProvider("));
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      host, "wallet_.on_api_return = [this](std::string provider, std::string returnUrl) {"));
+  const std::string finish = wiring::FunctionBody(host, "void SdkHost::FinishApiSignIn(");
+  UR_EXPECT_TRUE(wiring::Contains(finish, "if (!attempt || attempt->provider != provider) {"));
+  UR_EXPECT_TRUE(wiring::Contains(finish, "urnet::browserSignInErrorCodeOf(refusal)"));
+  UR_EXPECT_TRUE(wiring::Contains(finish, "AuthLoginWithSso(provider, idToken);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      finish, "addsignin::ProviderArgs(addsignin::MethodForSsoProvider(provider), idToken)"));
+  const std::string attempts =
+      wiring::FunctionBody(host, "std::shared_ptr<ApiSignInAttempt> NewApiSignInAttempt(");
+  UR_EXPECT_TRUE(wiring::Contains(attempts, "urnet::newXSignInAttempt(urnet::OAuthPlatformLinux)"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(attempts, "urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformLinux)"));
+  // a sign-in and an add both start X through the api
+  for (const char* signature :
+       {"void SdkHost::SignInWithSso(", "void SdkHost::AddSignInWithSso("}) {
+    const std::string body = wiring::FunctionBody(host, signature);
+    UR_EXPECT_TRUE_MSG(signature, wiring::Contains(body, "sso::SignsInThroughApi(provider)"));
+    UR_EXPECT_TRUE_MSG(signature, wiring::Contains(body, "wallet_.SignInThroughApi(provider, "
+                                                         "apiAttempt->startUrl("));
+  }
+}
+
+// A new X account's network name: the login result's suggestion goes to the
+// create page, whose name field starts with it once the form is reset (and
+// stays editable, checked like a typed name).
+UR_TEST(ssoStackWiring_XNetworkNameStartsTheNameField) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string login = wiring::FunctionBody(host, "void SdkHost::AuthLoginWithSso(");
+  UR_EXPECT_TRUE(wiring::Before(login, "r.sso_needs_network = true;",
+                                "r.networkName = result->network_name.value_or(std::string());"));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string answer =
+      wiring::FunctionBody(window, "void MainWindow::OnWalletAuth(const AuthResult& result) {");
+  UR_EXPECT_TRUE(wiring::Before(answer, "NavigateCreate(CreateNetworkPage::Mode::Sso,",
+                                "result.networkName);"));
+  const std::string views = wiring::ReadCode("AuthViews.cpp");
+  const std::string configure = wiring::FunctionBody(views, "void CreateNetworkPage::Configure(");
+  const std::string prefill = "if (!networkName.empty()) networkName_->set_text(networkName);";
+  UR_EXPECT_TRUE(wiring::Before(configure, "networkName_->set_text(\"\");", prefill));
+  UR_EXPECT_TRUE(wiring::Before(configure, "UpdateFormValid();", prefill));
+}
+
+// ---- a refused sign-in's words (owner 2026-12-06, Question 90) --------------
+
+// X's refusal of an account without a confirmed email, as the api's callback
+// sends it: the sdk's SignInRefusalText and BrowserSignInRefusalText answer
+// these words, which tell the person what to do.
+constexpr const char* kNoEmailRefusal =
+    "Your X account has no confirmed email address. Add one in X's settings and try again, or "
+    "sign in another way.";
+
+// A screen shows the server's words when the sdk found some, and its own line
+// when the sdk answered none (a bare code such as invalid_request, or
+// nothing); a cancel's own line is none, so it still says nothing.
+UR_TEST(refusalLineIsTheServersWordsElseTheScreens) {
+  const std::string screenLine = "Error signing in with X";
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine(kNoEmailRefusal, screenLine) == kNoEmailRefusal);
+  // the sdk's answer for "invalid_request", "access_denied" or an empty message
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine("", screenLine) == screenLine);
+  UR_EXPECT_TRUE(urnw::sso::RefusalLine("", "").empty());
+}
+
+// Every sso refusal reaches its screen with the server's words through the
+// sdk's helpers: a refused Microsoft or X return, a Google or Apple return the
+// api's callback refused, and the authLogin, add-auth and sign-up answers. The
+// session cap keeps its own path ahead of them.
+UR_TEST(refusalWiring_EverySsoRefusalCarriesTheServersWords) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::string finish = wiring::FunctionBody(host, "void SdkHost::FinishApiSignIn(");
+  UR_EXPECT_TRUE(wiring::Contains(finish, "urnet::browserSignInRefusalText(refusal)"));
+  UR_EXPECT_TRUE(wiring::CountOf(finish, "r.refusalText = refusalText;") == 2);
+  const size_t ssoStart = host.find("wallet_.on_sso = ");
+  const size_t ssoEnd = host.find("wallet_.on_error = ", ssoStart);
+  UR_EXPECT_TRUE(ssoStart != std::string::npos && ssoEnd != std::string::npos);
+  if (ssoStart != std::string::npos && ssoEnd != std::string::npos) {
+    const std::string onSso = host.substr(ssoStart, ssoEnd - ssoStart);
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "urnet::signInRefusalText(r.error)"));
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "refused.refusalText = refusalText;"));
+    UR_EXPECT_TRUE(wiring::Contains(onSso, "FailSsoSignIn(verdict.error, refusalText);"));
+  }
+  const std::string failSso = wiring::FunctionBody(host, "void SdkHost::FailSsoSignIn(");
+  UR_EXPECT_TRUE(wiring::Contains(failSso, "r.sso = true;"));
+  UR_EXPECT_TRUE(wiring::Contains(failSso, "r.refusalText = refusalText;"));
+  const std::string login = wiring::FunctionBody(host, "void SdkHost::AuthLoginWithSso(");
+  UR_EXPECT_TRUE(wiring::Before(
+      login, "refused.sessionLimit = true;",
+      "refused.refusalText = urnet::signInRefusalText(result->error->message);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "void SdkHost::AddAuthMethod("),
+      "if (sso) refused.refusalText = urnet::signInRefusalText(result->error->message);"));
+  const std::string create =
+      wiring::FunctionBody(host, "void SdkHost::CreateNetworkWithPendingSso(");
+  UR_EXPECT_TRUE(wiring::Contains(create, "urnet::signInRefusalText(result->error->message)"));
+  UR_EXPECT_TRUE(wiring::Contains(create, "r.refusalText = refusalText;"));
+}
+
+// A Google or Apple return that is not the attempt in flight's is dropped
+// before anything is failed, judged by the attempt's state read under the
+// lock. It used to compare the return's state with itself, which never
+// differed, so a stray return failed the sign-in in flight.
+UR_TEST(returnWiring_AStrayReturnNeverFailsTheAttemptInFlight) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const size_t ssoStart = host.find("wallet_.on_sso = ");
+  const size_t ssoEnd = host.find("wallet_.on_error = ", ssoStart);
+  UR_EXPECT_TRUE(ssoStart != std::string::npos && ssoEnd != std::string::npos);
+  if (ssoStart == std::string::npos || ssoEnd == std::string::npos) return;
+  const std::string onSso = host.substr(ssoStart, ssoEnd - ssoStart);
+  UR_EXPECT_TRUE(!wiring::Contains(onSso, "r.state != state"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "std::scoped_lock lock(mutex_);",
+                                "attemptReturn = sso::IsAttemptReturn(r, ssoState_);"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "attemptReturn = sso::IsAttemptReturn(r, ssoState_);",
+                                "ssoState_.clear();"));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "FailSsoSignIn("));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "FailWalletOperation("));
+  UR_EXPECT_TRUE(wiring::Before(onSso, "if (!attemptReturn) {", "addDone(refused);"));
+}
+
+// The screens show those words, and their own line only for none: the sign-in
+// screen (a refused Microsoft or X return, any other sso refusal), the add
+// sheet's sso options and the sso sign-up's create page. A wallet's refusal
+// reads as before.
+UR_TEST(refusalWiring_TheScreensShowTheWordsElseTheirLine) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string answer =
+      wiring::FunctionBody(window, "void MainWindow::OnWalletAuth(const AuthResult& result) {");
+  UR_EXPECT_TRUE(
+      wiring::Before(answer, "const std::string line = sso::RefusalLine(", "SetLoginError(line);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      answer, "result.sessionLimit, result.clientLimitPrompt, result.refusalText,"));
+  UR_EXPECT_TRUE(wiring::Before(answer, "} else if (!result.ok && result.sso) {",
+                                "} else if (!result.ok) {"));
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  const std::string sheet =
+      wiring::FunctionBody(account, "std::function<void(SdkHost::AddSignInResult)> Answer(");
+  UR_EXPECT_TRUE(wiring::CountOf(sheet, "sso::RefusalLine(") == 2);
+  UR_EXPECT_TRUE(wiring::Before(sheet, "} else if (addsignin::IsSso(method)) {",
+                                "result.refusalText, std::string(T_(\"something_went_wrong\""));
+  const std::string views = wiring::ReadCode("AuthViews.cpp");
+  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
+  UR_EXPECT_TRUE(wiring::Contains(create, "const bool sso = mode_ == Mode::Sso;"));
+  UR_EXPECT_TRUE(wiring::Before(create, "SignInRefusalText(r)",
+                                "const std::string& words = sso ? r.refusalText : r.error;"));
 }

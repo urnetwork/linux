@@ -31,6 +31,12 @@
 //   * the referral code + total referrals for the usage bar's referral row
 //     ride along on the same poll (mac polls them in a separate 60s view
 //     model; one cycle here keeps the plumbing in one place).
+//   * the subscription state is the sdk's (urnet::SubscriptionStateTracker,
+//     owner 2026-11-30): one tracker per session, made by Start and closed by
+//     Stop, fed every balance this store reads. It decides the payment failed
+//     notice from the balance, reads GET /subscription/details itself for a
+//     free trial, and plans the trial reminder. Its listener fires on any
+//     thread; its state is read again on the main loop.
 //
 // All state lives on the GTK main loop: SDK callbacks marshal through
 // PostToMain, the timers are Glib main-loop timeouts, and the UI reads the
@@ -67,8 +73,11 @@ class SubscriptionBalanceStore {
  public:
   // Fired on the GTK main loop after any state change.
   using ChangedHandler = std::function<void()>;
+  // Fired on the GTK main loop when the tracker's subscription state changed.
+  using SubscriptionStateHandler = std::function<void()>;
   using ReferralCelebrationHandler = std::function<void(const ReferralCelebration&)>;
   using LowDataWarningHandler = std::function<void(const urnet::LowDataWarning&)>;
+  using LowDataWarningEndedHandler = std::function<void()>;
 
   explicit SubscriptionBalanceStore(SdkHost& host);
   ~SubscriptionBalanceStore();
@@ -140,8 +149,8 @@ class SubscriptionBalanceStore {
   int64_t PendingByteCount() const { return pendingByteCount_; }
   int64_t AvailableByteCount() const { return availableByteCount_; }
   int64_t StartBalanceByteCount() const { return startBalanceByteCount_; }
-  // When the balance above was fetched, on g_get_monotonic_time in ms (0
-  // before the first fetch).
+  // When the balance above was fetched, on BootMillis (0 before the first
+  // fetch).
   int64_t FetchedAtMillis() const { return fetchedAtMillis_; }
   int64_t TotalReferrals() const { return totals_.Total(); }
   // what a "Total referrals" figure shows: the count, or an error until a read lands
@@ -185,12 +194,34 @@ class SubscriptionBalanceStore {
   // (RFC 3339, "" without a term).
   bool CryptoTermNoticeDue() const;
   std::string CryptoTermGraceEnd() const;
-  // A renewal of the subscription did not go through and its store is still
-  // retrying it: the latest balance carried payment_past_due
-  // (past_due::NoticeShows). False before the first fetch.
-  bool PaymentPastDue() const { return paymentPastDue_; }
+  // ---- the subscription state (the session's urnet::SubscriptionStateTracker) ----
+  // The payment failed notice: a free trial's first charge or a renewal its
+  // store is still retrying. nullopt for none, and before the tracker's first
+  // state.
+  const std::optional<urnet::PaymentFailedNotice>& PaymentFailed() const {
+    return subscriptionState_.PaymentFailed;
+  }
+  // The free trial's status, nullopt outside a trial and before the tracker's
+  // first state.
+  const std::optional<urnet::TrialStatus>& Trial() const { return subscriptionState_.Trial; }
+  // The trial is known (SubscriptionState.TrialKnown): the tracker read a
+  // balance that shows no plan, or the details too. Until then no Trial says
+  // nothing, and the reminder plan leaves the reminder as it is.
+  bool TrialKnown() const { return subscriptionState_.TrialKnown; }
+  // What the app does with its trial reminder now (the tracker's
+  // TrialReminderPlan): `enabled` is Settings' switch, `scheduledReminderId`
+  // the id scheduled last ("" for none). nullopt without a session.
+  std::optional<urnet::TrialReminderPlan> ReminderPlan(bool enabled,
+                                                       const std::string& scheduledReminderId) const;
+  // A screen that shows the plan opened (Account): the tracker reads the
+  // details again.
+  void RefreshSubscriptionState();
 
   void SetChangedHandler(ChangedHandler h) { onChanged_ = std::move(h); }
+  // Fired after the changed handler of the same change.
+  void SetSubscriptionStateHandler(SubscriptionStateHandler h) {
+    onSubscriptionState_ = std::move(h);
+  }
   // Fired on the GTK main loop when the referral poll observes new referrals
   // over the persisted per-network baseline (the first observation only
   // records the baseline, so pre-existing referrals never celebrate).
@@ -199,8 +230,15 @@ class SubscriptionBalanceStore {
   }
   // Fired on the GTK main loop, after the changed handler of the same balance,
   // when the sdk says to warn about it: little data is left (once per threshold
-  // per balance period, SdkHost::LowDataWarningForBalance).
+  // per balance period). The sdk decides off the main loop
+  // (SdkHost::DecideLowDataWarning), so it lands a moment after that balance's
+  // changed handler, and never after a sign-out or a new session.
   void SetLowDataWarningHandler(LowDataWarningHandler h) { onLowDataWarning_ = std::move(h); }
+  // Fired the same way with each balance that has new data since the last
+  // warning showed: the warning is over (SdkHost::DecideLowDataWarning).
+  void SetLowDataWarningEndedHandler(LowDataWarningEndedHandler h) {
+    onLowDataWarningEnded_ = std::move(h);
+  }
 
  private:
   void MaybeCelebrateReferrals(int64_t count);
@@ -219,11 +257,20 @@ class SubscriptionBalanceStore {
   void StopPolling();  // both timers + the confirmation (mac stopPolling)
   bool IsSupporterWithBalance() const { return isPro_ && availableByteCount_ > 0; }
   void Emit();
+  // A new tracker for the session on the host's Api, after closing the last.
+  void OpenSubscriptionState();
+  // Closes the tracker (no read starts after, an answer in flight is dropped)
+  // and forgets its state.
+  void CloseSubscriptionState();
+  // Reads the tracker's state on the main loop, after its listener fired.
+  void ReadSubscriptionState();
 
   SdkHost& host_;
   ChangedHandler onChanged_;
+  SubscriptionStateHandler onSubscriptionState_;
   ReferralCelebrationHandler onReferralCelebration_;
   LowDataWarningHandler onLowDataWarning_;
+  LowDataWarningEndedHandler onLowDataWarningEnded_;
   // referral celebrations poll on their own timer: unlike the balance poll it
   // never stops for Pro (referrals keep landing either way)
   sigc::connection referralTimer_;
@@ -275,8 +322,12 @@ class SubscriptionBalanceStore {
   std::optional<urnet::CryptoPaymentAssetList> cryptoAssets_;
   std::optional<urnet::CryptoPaymentAssetList> cryptoUnavailableAssets_;
   std::optional<urnet::CryptoTerm> cryptoTerm_;
-  // the latest balance result carried payment_past_due
-  bool paymentPastDue_ = false;
+
+  // the session's tracker and its listener; none without a session
+  std::optional<urnet::SubscriptionStateTracker> stateTracker_;
+  std::optional<urnet::Sub> stateTrackerSub_;
+  // its state as last read on the main loop; empty without a session
+  urnet::SubscriptionState subscriptionState_;
 
   // polling (mac: backgroundPollingTimer / pollingTimer / pollingDeadline).
   // The gate holds whether a confirmation runs and its budget, which only

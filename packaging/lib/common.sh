@@ -264,3 +264,23 @@ maybe_sign() {
         log "not signed (set UR_SIGN_KEY and have gpg on PATH to produce ${f##*/}.asc)"
     fi
 }
+
+# check_appdir_openssl <appdir> <needed-sonames>
+# The GUI's updater verifies the signed SHA256SUMS through OpenSSL 3
+# (app/src/UpdateSignature.hpp), so the AppImage must carry libcrypto.so.3 in
+# usr/lib (AppRun puts that first on LD_LIBRARY_PATH) rather than rely on a
+# host that may not have OpenSSL 3. libssl.so.3 is required only when it is in
+# <needed-sonames>: the NEEDED names of the bundled objects, space separated.
+# Fails (non-zero, message on stderr) instead of letting a broken AppImage out.
+check_appdir_openssl() {
+    local appdir="$1" needed="$2" soname
+    local -a want=(libcrypto.so.3)
+    case " ${needed} " in *' libssl.so.3 '*) want+=(libssl.so.3) ;; esac
+    for soname in "${want[@]}"; do
+        if [ ! -s "${appdir}/usr/lib/${soname}" ]; then
+            printf 'error: AppDir is missing usr/lib/%s (OpenSSL 3, needed by the updater signature check)\n' "${soname}" >&2
+            return 1
+        fi
+    done
+    return 0
+}

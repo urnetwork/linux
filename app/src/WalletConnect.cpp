@@ -279,8 +279,8 @@ void WalletConnect::SignInWithGoogle(const std::string& apiUrl, const std::strin
   OpenUrl(sso::GoogleAuthorizeUrl(apiUrl, state, nonce));
 }
 
-void WalletConnect::SignInWithMicrosoft(const std::string& startUrl, const std::string& state,
-                                        const std::string& nonce) {
+void WalletConnect::SignInThroughApi(const std::string& provider, const std::string& startUrl,
+                                     const std::string& state, const std::string& nonce) {
   // the same debug hook as Apple and Google: URNETWORK_SSO_SIMULATE posts the
   // return the api's callback would send, which the sdk's attempt accepts and
   // the server rejects (the token is unsigned)
@@ -290,24 +290,29 @@ void WalletConnect::SignInWithMicrosoft(const std::string& startUrl, const std::
                                   ? given
                                   : sso::SimulatedIdentityToken(nonce, "simulated");
     const std::string uri = std::string("urnetwork://") + sso::kOAuthReturnHost +
-                            sso::kMicrosoftReturnPath + "?state=" + Esc(state) +
+                            sso::ApiReturnPath(provider) + "?state=" + Esc(state) +
                             "&id_token=" + Esc(token);
     Glib::signal_timeout().connect_once([this, uri] { HandleDeepLink(uri); }, 400);
     return;
   }
   // the attempt has no start url without an api url
   if (startUrl.empty()) {
-    if (on_error) on_error("no api url for the Microsoft sign-in");
+    if (on_error) on_error("no api url for the " + provider + " sign-in");
     return;
   }
   OpenUrl(startUrl);
 }
 
 void WalletConnect::HandleOAuthReturn(const std::string& url) {
-  // urnetwork://oauth/microsoft?...: the sdk's attempt judges the whole return
-  // (its state, the token's nonce, its age), so it goes to the host as it came
+  // urnetwork://oauth/microsoft?... and urnetwork://oauth/x?...: the sdk's
+  // attempt judges the whole return (its state, the token's nonce, its age),
+  // so it goes to the host as it came
   if (urnet::isMicrosoftSignInReturnUrl(url)) {
-    if (on_microsoft) on_microsoft(url);
+    if (on_api_return) on_api_return(sso::kProviderMicrosoft, url);
+    return;
+  }
+  if (urnet::isXSignInReturnUrl(url)) {
+    if (on_api_return) on_api_return(sso::kProviderX, url);
     return;
   }
   // urnetwork://oauth/apple?state=…&id_token=…  (or &error=…), and the same

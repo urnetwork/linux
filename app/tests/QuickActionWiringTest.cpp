@@ -51,21 +51,21 @@ bool QuickInSequence(const std::string& text, std::initializer_list<const char*>
 }  // namespace
 
 // The writers build the override the way the split-rule editor does, with a
-// fresh id they hand back, and write nothing anywhere when there is nowhere
-// to write.
+// fresh id they hand back at once (the write is the split rules' own, on the
+// command queue: AddBlockActionOverride), and write nothing when there are
+// no hosts.
 UR_TEST(QuickActionWiring_TheHostWritesHostRules) {
   const std::string host = ReadQuickSource("SdkHost.cpp");
   UR_EXPECT_TRUE(QuickInSequence(
       QuickBody(host, "std::string SdkHost::AddHostBlockRule("),
       {"if (hosts.empty()) return {};", "override_.OverrideId = urnet::newId();",
        "blockOverride.Block = block;", "override_.BlockOverride = blockOverride;",
-       "std::scoped_lock lock(mutex_);",
-       "return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();"}));
+       "AddBlockActionOverride(override_);", "return *override_.OverrideId;"}));
   UR_EXPECT_TRUE(QuickInSequence(
       QuickBody(host, "std::string SdkHost::AddHostRouteRule("),
       {"if (hosts.empty()) return {};", "override_.OverrideId = urnet::newId();",
        "route.Local = local;", "route.Pin = false;", "override_.RouteOverride = route;",
-       "return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();"}));
+       "AddBlockActionOverride(override_);", "return *override_.OverrideId;"}));
   const std::string locked =
       QuickBody(host, "bool SdkHost::AddBlockActionOverrideLocked(");
   UR_EXPECT_TRUE(QuickInSequence(locked, {"if (device_) {", "device_->addBlockActionOverride(override_);",

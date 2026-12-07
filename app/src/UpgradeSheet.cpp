@@ -33,6 +33,12 @@
 #include "Ui.hpp"
 
 namespace urnw {
+
+// ServerRefusalText.hpp reads the card payment report's refusal codes by the
+// sdk's text
+static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCardDeclined);
+
 namespace {
 
 constexpr const char* kStoreStripe = "stripe";
@@ -535,16 +541,28 @@ void UpgradeSheet::EmitPurchase(const char* outcome, const std::string& errorCla
   const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
   const bool trial = yearly && !coin;
   const std::string out(outcome);
+  // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
+  // end carry its purchase_id. A card purchase's end names its Stripe
+  // subscription (the payment sheet) or checkout session, so it joins the
+  // server's records; a coin's names none
   ClientEventQueue& events = host_.events();
   if (out == "started") {
-    events.PurchaseStarted(store, product, PlanName(yearly), trial, price, tier.currency);
-  } else if (out == "completed") {
-    events.PurchaseCompleted(store, product, PlanName(yearly), trial, price, tier.currency);
+    events.StartPurchase(store, product, PlanName(yearly), trial, price, tier.currency);
+    return;
+  }
+  // the end carries what the purchase charged: an invoice's quote
+  events.SetPurchaseTerms(trial, price, tier.currency);
+  // a card's: the invoice its report's answer names, else the id the sheet
+  // reported it by
+  const std::string reportedId = paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_;
+  const std::string storeId =
+      coin ? std::string() : (cardReportStoreId_.empty() ? reportedId : cardReportStoreId_);
+  if (out == "completed") {
+    events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
-    events.PurchaseCancelled(store, product, PlanName(yearly), trial, price, tier.currency);
+    events.CancelPurchase();
   } else {
-    events.PurchaseFailed(store, product, PlanName(yearly), trial, price, tier.currency,
-                          errorClass);
+    events.FailPurchase(errorClass, storeId);
   }
 }
 
@@ -659,6 +677,24 @@ void UpgradeSheet::OpenInvoice() {
   present();
 }
 
+void UpgradeSheet::OpenCrypto() {
+  // a payment already going on is what it opens onto, never a second invoice
+  if (crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
+    OpenInvoice();
+    return;
+  }
+  // the options on the yearly plan, or the wait of a confirmation still running
+  Open();
+  // a coin already, or a refused card attempt's line showing with its Try
+  // again: as Open left it
+  if (state_ != State::Options || crypto_pay::IsCoin(method_) || !refusal_.empty()) return;
+  const std::string coin = methodRow_->FirstTabCoin();
+  if (coin.empty()) return;
+  SelectMethod(coin);
+  // chosen for this open: a balance read keeps it while it is offered
+  methodPicked_ = true;
+}
+
 void UpgradeSheet::StartCheckout() {
   // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
   if (state_ == State::Launching || !host_.IsLoggedIn()) return;
@@ -676,6 +712,7 @@ void UpgradeSheet::StartCheckout() {
   paySheetSubscriptionId_.clear();
   checkoutSessionId_.clear();
   cardPaymentReported_ = false;
+  cardReportStoreId_.clear();
   purchaseMethod_ = crypto_pay::kMethodCard;
   purchasePlan_.clear();
   EmitPurchase("started");
@@ -885,17 +922,25 @@ void UpgradeSheet::ReportCardPayment(bool paySheet) {
   // the attempt this report is for: its refusal is the sheet's to show only
   // while the sheet is still on it
   const uint64_t attempt = attempt_;
+  const std::string reportedId = paySheet ? paySheetSubscriptionId_ : checkoutSessionId_;
   std::weak_ptr<bool> alive = alive_;
   host_.api().reportStripePurchase(
-      args, [this, alive, attempt](std::optional<urnet::VerifyStorePurchaseResult> result,
-                                   std::optional<std::string> err) {
+      args, [this, alive, attempt, reportedId](
+                std::optional<urnet::VerifyStorePurchaseResult> result,
+                std::optional<std::string> err) {
         // once, after the sdk's retries, which for a pending hosted checkout
         // go on for about 21 minutes. No epoch check: the payment was made
         // whatever the sheet shows now. The sheet may be gone by then.
-        PostToMain([this, alive, attempt, result = std::move(result), err = std::move(err)] {
+        PostToMain([this, alive, attempt, reportedId, result = std::move(result),
+                    err = std::move(err)] {
           if (!alive.lock()) return;
           if (err) std::fprintf(stderr, "[upgrade] card payment report failed: %s\n", err->c_str());
           if (!result) return;
+          // the attempt's purchase events end with the invoice the answer
+          // names, which the server's ledgers key the credit on
+          if (attempt == attempt_) {
+            cardReportStoreId_ = urnet::purchaseReportStoreId(result, reportedId);
+          }
           // a refusal says why: the server's code and its English words
           const bool refused = result->error.has_value();
           const std::string code =
@@ -912,8 +957,9 @@ void UpgradeSheet::ReportCardPayment(bool paySheet) {
               return;
             case CardReportOutcome::Refused:
               // the server's last word on the purchase; today a yearly trial
-              // whose card failed the CVC check (incorrect_cvc): no Pro, and
-              // the card was detached, so nothing will land
+              // whose card failed the CVC check (incorrect_cvc), or whose bank
+              // declined the trial's card check (card_declined): no Pro, and
+              // nothing will land
               OnCardPaymentRefused(attempt, code, result->error->message);
               return;
             case CardReportOutcome::Confirming:
@@ -943,8 +989,8 @@ void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& cod
     EmitPurchase("failed", code.empty() ? std::string("refused") : code);
     purchaseEmitted_ = true;
   }
-  // the code's own line (incorrect_cvc), else the sheet's own line with the
-  // server's words under it (ServerRefusalText.hpp)
+  // the code's own line (incorrect_cvc, card_declined), else the sheet's own
+  // line with the server's words under it (ServerRefusalText.hpp)
   const ServerRefusalText refusal =
       ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);
   refusal_ = ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal);

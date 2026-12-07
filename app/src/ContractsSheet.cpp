@@ -654,22 +654,7 @@ ContractsSheet::ContractsSheet(Gtk::Window& parent, SdkHost& host, ContractDetai
   scroller_->set_child(stack_);
 
   // the floating "N new" chip (shown only while scrolled away from the top)
-  chipButton_ = Gtk::make_managed<Gtk::Button>();
-  chipButton_->add_css_class("ur-newchip");
-  chipButton_->set_halign(Gtk::Align::CENTER);
-  chipButton_->set_valign(Gtk::Align::START);
-  chipButton_->set_margin_top(8);
-  chipButton_->set_visible(false);
-  {
-    auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
-    auto* up = Gtk::make_managed<Gtk::Image>();
-    up->set_from_icon_name("go-up-symbolic");
-    up->set_pixel_size(10);
-    content->append(*up);
-    chipLabel_ = Gtk::make_managed<Gtk::Label>();
-    content->append(*chipLabel_);
-    chipButton_->set_child(*content);
-  }
+  chipButton_ = MakeNewChip(chipLabel_);
   chipButton_->signal_clicked().connect([this] {
     // report we're back at the top -- the SDK VC merges the collected rows + re-sorts
     // and fires the rows listener -- and scroll back to the top

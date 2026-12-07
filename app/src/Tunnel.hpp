@@ -60,15 +60,20 @@
 //          kept over the daemon's REAL traffic. It sends nothing, it needs no
 //          hole in the floor, and the tunnel does not come up — or stay up —
 //          unless all four of its legs pass.
-//        * LEAK PREVENTION — off-tunnel :53/:853/mDNS/LLMNR/NetBIOS, the cloud
-//          metadata address, and all OFF-TUNNEL globally routable IPv6 (v6
-//          leaves this machine through the tunnel or not at all) — which per
-//          docs/linux_agent_help.md §6.3 is NOT a preference: it applies
-//          regardless of the kill switch. The kill switch adds the
-//          block-everything floor on top, and the OFF variant of a ruleset is
-//          the ON variant minus exactly two things (the three chain policies
-//          and the trailing floor rule), so the diff is reviewable at a glance
-//          and OFF is always a strict subset of ON.
+//        * LEAK PREVENTION — off-tunnel :53/:853/NetBIOS and every mDNS/LLMNR
+//          packet but a query to its link-local group on the lan (local
+//          discovery, owner decision 2026-12-05), and all OFF-TUNNEL globally
+//          routable IPv6 (v6 leaves this machine through the tunnel or not at
+//          all) — which per docs/linux_agent_help.md §6.3 is NOT a preference:
+//          it applies regardless of the kill switch. The kill switch adds the
+//          block-everything floor on top, and with it, where no DNS floor pins
+//          a resolver (armed, a reconnect from armed), the armed name floor:
+//          :53 refused and NetBIOS dropped on the lan too (owner decision
+//          2026-12-05). The OFF variant of a ruleset is the ON variant minus
+//          the three chain policies, the trailing floor rule and what only a
+//          floor carries (the resolver helper's permit while connecting, the
+//          armed name floor), so the diff is reviewable at a glance and OFF is
+//          always a strict subset of ON.
 //
 //      NOT INHERITED FROM WINDOWS: nftables is not process-bound, so there is
 //      no equivalent of FWPM_SESSION_FLAG_DYNAMIC. A daemon that is SIGKILLed
@@ -88,7 +93,7 @@
 //      is the entire mitigation.
 //
 //   3. Tunnel — the tun fd, its two addresses (one per family, the tunnel is
-//      dual-stack: connect/IPV6.md C2), the 31 v4 and 8 v6 capture prefixes
+//      dual-stack: connect/IPV6.md C2), the 74 v4 and 8 v6 capture prefixes
 //      (in a DEDICATED route table, not main, so the fwmark rule can steer the
 //      daemon around them), the DNS takeover (THREE mechanisms, not one — see
 //      "DNS on a host that may not have systemd-resolved" below), and a
@@ -392,8 +397,8 @@ inline constexpr uint32_t kEgressMark = 0x55524e57u;
 inline constexpr int kTunnelRouteTable = 51821;
 // The ONE policy rule this file installs: everything NOT carrying kEgressMark
 // is looked up in kTunnelRouteTable, and a destination that table does not
-// claim (the three RFC1918 prefixes the capture set omits) falls through to
-// main at 32766 on its own — `ip rule` continues to the next rule when the
+// claim (the local destinations the capture set omits, TunnelPolicy.hpp) falls
+// through to main at 32766 on its own — `ip rule` continues to the next rule when the
 // named table has no matching route. Below main (32766) and below wg-quick's
 // 32764/32765 so the two never fight over the same slot.
 inline constexpr int kFwmarkRulePriority = 32763;
@@ -496,8 +501,8 @@ inline constexpr int kEgressProbePort = 9;
 inline constexpr int kMarkChainPriority = -150;
 // NF_IP_PRI_NAT_SRC, for urnw_nat.
 inline constexpr int kNatChainPriority = 100;
-// NF_IP_PRI_FILTER. Post-DNAT, so the LAN and metadata matches are on the
-// address the packet actually goes to. Priority is NOT the defence here: at
+// NF_IP_PRI_FILTER. Post-DNAT, so the LAN matches are on the address the
+// packet actually goes to. Priority is NOT the defence here: at
 // every hook every registered base chain runs, `accept` is terminal only for
 // the current chain, and `drop`/`reject` are terminal for the PACKET — so no
 // other table can turn our drop into an accept, whatever its priority.
@@ -506,14 +511,11 @@ inline constexpr int kFilterChainPriority = 0;
 // bring-up back to Armed after this many seconds.
 inline constexpr int kConnectingWindowSeconds = 60;
 
-// The split-default capture set: the whole IPv4 space MINUS 10.0.0.0/8,
-// 172.16.0.0/12 and 192.168.0.0/16, i.e. the same 31-prefix complement
-// Android (MainService's excludeRoute set), iOS (NEIPv4Settings.excludedRoutes)
-// and windows NetPolicy.h use, so LAN traffic reaches local devices directly.
-// 169.254/16 and 224.0.0.0/3 stay CAPTURED on purpose (own tun addr; metadata
-// service; LLMNR/mDNS live in the multicast range). The v6 counterpart,
-// CaptureV6Prefixes, lives in TunnelPolicy.hpp (pure, unit-tested).
-const std::vector<std::string>& CaptureV4Prefixes();
+// The capture sets (CaptureV4Prefixes, CaptureV6Prefixes) and the local
+// destinations they leave out (ExcludedV4Prefixes, ExcludedV6Prefixes) live in
+// TunnelPolicy.hpp, pure and unit-tested: the whole address space minus the
+// sdk's list of local destinations, which every platform's tunnel leaves to
+// the lan in every mode (the owner's decision of 2026-12-05).
 
 // ---- nftables: egress self-exclusion + the leak floor ----------------------
 
@@ -524,7 +526,7 @@ const std::vector<std::string>& CaptureV4Prefixes();
 enum class FilterState {
   Off,         // no table at all
   Connecting,  // bring-up in flight: mark chain + tun permits by name + v6 floor
-  Armed,       // no tunnel, block floor only. Nothing on the machine resolves.
+  Armed,       // no tunnel, block floor only. Nothing resolves, the lan included.
   Connected,   // mark chain + tun permits + the pinned DNS + the leak floor
 };
 
@@ -547,6 +549,8 @@ struct FilterConfig {
   FilterState state = FilterState::Off;
   // NOT the user's toggle: the toggle is an INPUT to FloorForTransition, this
   // is its OUTPUT, and BuildNftRuleset reads only this. One knob, one meaning.
+  // Armed and a floored Connecting also close :53 and NetBIOS on the lan under
+  // it (the armed name floor, NftRuleset.cpp).
   bool floor = false;
   // Matched with oifname/iifname, NEVER oif/iif. Measured: `oif "urnet0"`
   // resolves the interface index at LOAD time and is refused while the
@@ -568,13 +572,17 @@ struct FilterConfig {
   // even when the v6 half of the tunnel is not installed (host IPv6 disabled):
   // then it matches nothing and costs nothing.
   bool block_ipv6 = true;
-  // :53/:853/5353/5355/137-139 off-tunnel. AND'd by the builder with
+  // :53/:853/5353/5355/137-139 off-tunnel, except mDNS and LLMNR queries to
+  // their link-local groups on the lan (LocalDiscoveryAcceptRules,
+  // TunnelPolicy.hpp). AND'd by the builder with
   // "we are Connected" AND "a tunnel resolver survived validation": installing
   // the port-53 block with no permitted path is a total resolution outage
   // rather than a leak.
   bool block_offtunnel_dns = true;
-  // The three RFC1918 prefixes the capture set deliberately EXCLUDES. Routes
-  // and firewall are built from ONE table or they silently disagree.
+  // Permit the v4 local destinations the capture set leaves out
+  // (ExcludedV4Prefixes, TunnelPolicy.hpp); the v6 ones are the off-tunnel v6
+  // block's permits. Routes and firewall are built from one table or they
+  // silently disagree.
   bool allow_lan = true;
   uint32_t mark = kEgressMark;
   // Set only after EgressSocketMarker::Attach has read SO_MARK back from a

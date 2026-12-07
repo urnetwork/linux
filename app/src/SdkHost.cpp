@@ -34,6 +34,7 @@
 #include "CryptoInvoiceStorage.hpp"
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
+#include "ExitLocationEdit.hpp"
 #include "LocationFeed.hpp"
 #include "LocationSelection.hpp"
 #include "NetworkSpaceConfig.hpp"
@@ -43,6 +44,7 @@
 // in a container that has no libsecret at all) never sees this header.
 #include "SecretServiceRpcSessionStore.hpp"
 #include "SsoBridge.hpp"
+#include "SsoStack.hpp"
 #include "Ui.hpp"  // PostToMain — the only UI dependency here, and only to marshal
 #include "WalletBridgeRoute.hpp"
 
@@ -66,24 +68,59 @@ constexpr int64_t kMemoryLimit = 64ll * 1024 * 1024;
 // "solana" -> ed25519, urnet::TAO ("TAO") -> sr25519 (bittensor).
 constexpr const char* kSolanaBlockchain = "solana";
 
-// Sign in with Microsoft: the app's provider id is its identity token's
-// auth_jwt_type, and the attempt's platform claim is the one the Google and
-// Apple states carry (the api returns to urnetwork://).
+// Sign in with Microsoft and with X: the app's provider id is its identity
+// token's auth_jwt_type, and the attempt's platform claim is the one the Google
+// and Apple states carry (the api returns to urnetwork://).
 static_assert(std::string_view(sso::kProviderMicrosoft) == urnet::AuthJwtTypeMicrosoft,
               "the Microsoft provider id is the sdk's auth_jwt_type");
+static_assert(std::string_view(sso::kProviderX) == urnet::AuthJwtTypeX,
+              "the X provider id is the sdk's auth_jwt_type");
 static_assert(std::string_view(sso::kPlatform) == urnet::OAuthPlatformLinux,
-              "the Microsoft attempt's platform claim");
+              "the api attempts' platform claim");
+// The single sign-on stack's ids are the api's (sdk SignInMethod*).
+static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
+                  std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
+                  std::string_view(sso::kProviderMicrosoft) == urnet::SignInMethodMicrosoft &&
+                  std::string_view(sso::kProviderX) == urnet::SignInMethodX,
+              "the stack's provider ids are the sdk's sign-in methods");
 
-// A Microsoft attempt for this platform (sdk NewMicrosoftSignInAttempt), or
-// nullptr with the sdk's words in `error`.
-std::shared_ptr<urnet::MicrosoftSignInAttempt> NewMicrosoftSignInAttempt(std::string& error) {
+// The sdk's attempt (MicrosoftSignInAttempt or XSignInAttempt) as one
+// ApiSignInAttempt for `provider`.
+template <typename Attempt>
+std::shared_ptr<ApiSignInAttempt> WrapApiSignInAttempt(const std::string& provider,
+                                                       std::shared_ptr<Attempt> attempt) {
+  auto out = std::make_shared<ApiSignInAttempt>();
+  out->provider = provider;
+  out->state = attempt->getState();
+  out->nonce = attempt->getNonce();
+  out->startUrl = [attempt](const std::string& apiUrl) { return attempt->startUrl(apiUrl); };
+  out->finish = [attempt](const std::string& returnUrl) {
+    const auto result = attempt->finish(returnUrl);
+    return result ? result->IdToken : std::string();
+  };
+  return out;
+}
+
+// A Microsoft or X attempt for this platform (sdk NewMicrosoftSignInAttempt,
+// NewXSignInAttempt), or nullptr with the sdk's words in `error`.
+std::shared_ptr<ApiSignInAttempt> NewApiSignInAttempt(const std::string& provider,
+                                                      std::string& error) {
   try {
-    return std::make_shared<urnet::MicrosoftSignInAttempt>(
-        urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformLinux));
+    if (provider == sso::kProviderMicrosoft) {
+      auto attempt = std::make_shared<urnet::MicrosoftSignInAttempt>(
+          urnet::newMicrosoftSignInAttempt(urnet::OAuthPlatformLinux));
+      return WrapApiSignInAttempt(provider, std::move(attempt));
+    }
+    if (provider == sso::kProviderX) {
+      auto attempt = std::make_shared<urnet::XSignInAttempt>(
+          urnet::newXSignInAttempt(urnet::OAuthPlatformLinux));
+      return WrapApiSignInAttempt(provider, std::move(attempt));
+    }
+    error = "not a provider that signs in through the api";
   } catch (const std::exception& e) {
     error = e.what();
-    return nullptr;
   }
+  return nullptr;
 }
 
 // One rpc, guarded: a throwing getter costs its OWN field (which then reads as
@@ -419,6 +456,148 @@ void SdkHost::KeepOnMain(const char* key, T value) {
   mainReads_.Keep<T>(key, signInEpoch_.load(), std::move(value));
 }
 
+// ---- the stored sign-in (StoredSignIn in the header) -------------------------
+
+SdkHost::StoredSignIn SdkHost::ReadStoredSignIn(const urnet::LocalState& localState) {
+  StoredSignIn read;
+  try {
+    // one read of the envelope under the sdk's auth lock: the tokens, the
+    // instance and the claims are of one generation
+    const urnet::LocalAuthStateSnapshot snapshot = localState.getAuthStateSnapshot();
+    read.byJwt = snapshot.getByJwt();
+    read.byClientJwt = snapshot.getByClientJwt();
+    read.instanceId = snapshot.getInstanceId();
+    if (!read.byJwt.empty()) {
+      try {
+        read.claims = snapshot.parseByJwt();
+      } catch (const std::exception& e) {
+        std::fprintf(stderr, "[sdk] parse by jwt failed: %s\n", e.what());
+      }
+    }
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] read stored sign-in failed: %s\n", e.what());
+    read = StoredSignIn{};
+  }
+  read.known = true;
+  return read;
+}
+
+SdkHost::StoredSignInAsk SdkHost::AskStoredSignInLocked() {
+  // requires storedSignInMutex_
+  StoredSignInAsk ask;
+  ask.revision = ++storedSignInRevision_;
+  ask.epoch = signInEpoch_.load();
+  ask.localState = storedSignInLocalState_;
+  return ask;
+}
+
+void SdkHost::PublishStoredSignIn(const StoredSignInAsk& ask, StoredSignIn read, bool wipe) {
+  std::scoped_lock lock(storedSignInMutex_);
+  // a read asked for after this one has published, or this one is of a
+  // replaced space or from before a sign-out: retired
+  if (ask.revision <= storedSignInShownRevision_) return;
+  // a sign-out holds the value until its wipe's read
+  if (storedSignInHeld_ && !wipe) return;
+  if (wipe) storedSignInHeld_ = false;
+  storedSignInShownRevision_ = ask.revision;
+  storedSignInEpoch_ = ask.epoch;
+  storedSignIn_ = std::move(read);
+}
+
+SdkHost::StoredSignIn SdkHost::ReadStoredSignInNow(bool wipe) {
+  StoredSignInAsk ask;
+  {
+    std::scoped_lock lock(storedSignInMutex_);
+    ask = AskStoredSignInLocked();
+  }
+  StoredSignIn read = ask.localState ? ReadStoredSignIn(*ask.localState) : StoredSignIn{};
+  PublishStoredSignIn(ask, read, wipe);
+  return read;
+}
+
+void SdkHost::ReadStoredSignInOffMain(std::function<void()> then) {
+  StoredSignInAsk ask;
+  {
+    std::scoped_lock lock(storedSignInMutex_);
+    ask = AskStoredSignInLocked();
+  }
+  // refused only once ~SdkHost stopped the reader: nothing is told then
+  storedSignInReader_.Post([this, ask, then = std::move(then)] {
+    StoredSignIn read = ask.localState ? ReadStoredSignIn(*ask.localState) : StoredSignIn{};
+    PublishStoredSignIn(ask, std::move(read), /*wipe=*/false);
+    if (then) then();
+  });
+}
+
+SdkHost::StoredSignIn SdkHost::PublishedStoredSignIn() {
+  const uint64_t epoch = signInEpoch_.load();
+  StoredSignIn published;
+  StoredSignInAsk ask;
+  bool asked = false;
+  {
+    std::scoped_lock lock(storedSignInMutex_);
+    if (storedSignInEpoch_ == epoch) published = storedSignIn_;
+    // Another read, for the next call: a network token renewal, or the
+    // account credential a server rejects, changes the stored sign-in with
+    // nothing told here. One at a time, and none while a sign-out holds it.
+    if (!storedSignInRefreshAsked_ && !storedSignInHeld_) {
+      storedSignInRefreshAsked_ = true;
+      ask = AskStoredSignInLocked();
+      asked = true;
+    }
+  }
+  if (asked) {
+    const bool posted = storedSignInReader_.Post([this, ask] {
+      StoredSignIn read = ask.localState ? ReadStoredSignIn(*ask.localState) : StoredSignIn{};
+      PublishStoredSignIn(ask, std::move(read), /*wipe=*/false);
+      std::scoped_lock lock(storedSignInMutex_);
+      storedSignInRefreshAsked_ = false;
+    });
+    if (!posted) {
+      std::scoped_lock lock(storedSignInMutex_);
+      storedSignInRefreshAsked_ = false;
+    }
+  }
+  return published;
+}
+
+SdkHost::StoredSignIn SdkHost::StoredSignInLocked() {
+  // requires mutex_
+  if (OnMainLoop()) return PublishedStoredSignIn();
+  return ReadStoredSignInNow();
+}
+
+void SdkHost::AdoptStoredSignInLocalStateLocked() {
+  // requires mutex_ (asyncLocalState_ is mutex_'s)
+  std::shared_ptr<urnet::LocalState> localState;
+  if (asyncLocalState_) {
+    localState = std::make_shared<urnet::LocalState>(asyncLocalState_->getLocalState());
+  }
+  std::scoped_lock lock(storedSignInMutex_);
+  storedSignInLocalState_ = std::move(localState);
+  // a read of the replaced one, asked for before, never publishes; what was
+  // published stands until a read of this one does
+  storedSignInShownRevision_ = ++storedSignInRevision_;
+}
+
+void SdkHost::HoldStoredSignIn() {
+  std::scoped_lock lock(storedSignInMutex_);
+  storedSignInHeld_ = true;
+  // nothing asked for before the sign-out shows after it; until the wipe is
+  // read the sign-in now has none, as the wipe will read
+  storedSignInShownRevision_ = ++storedSignInRevision_;
+  storedSignInEpoch_ = signInEpoch_.load();
+  storedSignIn_ = StoredSignIn{};
+  storedSignIn_.known = true;
+}
+
+void SdkHost::EndStoredSignInHold() {
+  // the wipe's read ended it already, unless the tail threw before it; then
+  // the next call asks for a read of what the tail left
+  std::scoped_lock lock(storedSignInMutex_);
+  storedSignInHeld_ = false;
+}
+
 SdkHost::SdkHost()
     : commands_([](ConnectCommandQueue::Apply apply) { PostToMain(std::move(apply)); }) {
   // the crypto invoice holds nothing until a sign-in opens its controller
@@ -427,11 +606,6 @@ SdkHost::SdkHost()
   // read on the worker after the last command. A reading from before a
   // sign-out describes the account that left, so the default one goes instead.
   commands_.SetSettledHandler([this] {
-    // a search typed while a command held the device (FilterLocations)
-    if (locationsFilterOwed_.load()) {
-      std::scoped_lock lock(mutex_);
-      RunWantedLocationFilterLocked();
-    }
     if (!onCommandsSettled_) return;
     onCommandsSettled_(lastCommandReadingEpoch_ == signInEpoch_.load() ? lastCommandReading_
                                                                        : ConnectReading{});
@@ -452,6 +626,15 @@ SdkHost::~SdkHost() {
   // Then the connect commands' worker: its work holds `this` and takes
   // mutex_. Queued commands are dropped, and the one running finishes.
   commands_.Stop();
+  // The stored sign-in's reads hold `this` and tell the window's handlers;
+  // the ones queued still run, and the reader takes no lock but its leaf.
+  storedSignInReader_.Stop();
+  // So are the low-data warning's decisions: the ones asked still run, and
+  // their answers land nowhere once the main loop is gone.
+  lowDataDecider_.Stop();
+  // The provider statistics' poll holds `this` and takes mutex_, which no
+  // command holds once the queue stopped; a tick after this posts nothing.
+  providerStatsPoller_.Stop();
   // Leg 3 of the kill switch runs here and holds `this`. Stop it before any
   // member dies; it never takes mutex_ while the joiner holds it, so the join
   // cannot deadlock.
@@ -588,26 +771,48 @@ void SdkHost::AdoptSpaceApiLocked() {
   // account.
   apiAccountSignInSub_.reset();
   apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this, api] {
-    // an sdk thread: read, then marshal only
-    if (onAccountSignInRequired_) {
-      onAccountSignInRequired_(authLogouts_.Hear(api->getAccountSignInRequiredCause()));
-    }
+    // an sdk thread: read, then marshal only. The sdk has taken the account's
+    // credential out of the stored sign-in, so that is read again first, off
+    // the main loop (StoredSignIn), and the window told once it is published;
+    // the report keeps the sign-in it was heard in.
+    const auth_logout::Report report = authLogouts_.Hear(api->getAccountSignInRequiredCause());
+    ReadStoredSignInOffMain([this, report] {
+      if (onAccountSignInRequired_) onAccountSignInRequired_(report);
+    });
   }));
 }
 
 void SdkHost::ReportKeptAccountSignInNotice() {
-  std::string cause;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!api_ || !api_->hasAccountSignInNotice()) return;
-    cause = api_->getAccountSignInRequiredCause();
-  }
-  if (onAccountSignInRequired_) onAccountSignInRequired_(authLogouts_.Hear(std::move(cause)));
+  // api_ is mutex_'s: read on the command queue, never on the main loop, and
+  // heard in the sign-in it was read in
+  auto report = std::make_shared<std::optional<auth_logout::Report>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, report] {
+        std::string cause;
+        {
+          std::scoped_lock lock(mutex_);
+          if (!api_ || !api_->hasAccountSignInNotice()) return;
+          cause = api_->getAccountSignInRequiredCause();
+        }
+        *report = authLogouts_.Hear(std::move(cause));
+      },
+      [this, report] {
+        if (*report && onAccountSignInRequired_) onAccountSignInRequired_(**report);
+      });
 }
 
 void SdkHost::DismissAccountSignInNotice() {
-  std::scoped_lock lock(mutex_);
-  if (api_) api_->dismissAccountSignInNotice();
+  // The sdk writes the dismissal into the stored sign-in, under its auth lock
+  // and through its sync to disk (StoredSignIn), and api_ is mutex_'s: on the
+  // command queue. A sign-out, a sign-in or another space meanwhile ended the
+  // notice already, and the next one is not this one to dismiss.
+  const uint64_t authEpoch = signInEpoch_.load();
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, authEpoch] {
+    std::scoped_lock lock(mutex_);
+    if (!AuthEpochCurrent(authEpoch) || !api_) return;
+    api_->dismissAccountSignInNotice();
+  });
 }
 
 void SdkHost::ReportAuthLogout(std::string cause) {
@@ -656,8 +861,15 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     AdoptSpaceApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
+    AdoptStoredSignInLocalStateLocked();
+    // The launch's one read of the stored sign-in, published for the main
+    // loop's reads (StoredSignIn): on this thread, before any window, as the
+    // launch decides on it whether it is signed in. Nothing in this process
+    // writes the stored sign-in yet, and the space just made read the same
+    // file here. Every later read is off the main loop.
+    const StoredSignIn launch = ReadStoredSignInNow();
     // a launch signed in (IsLoggedIn) is a sign-in the server can reject
-    hasClientJwt_.store(!localState_->getByClientJwt().empty());
+    hasClientJwt_.store(!launch.byClientJwt.empty());
     if (hasClientJwt_.load()) authLogouts_.SignedIn();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.hpp)
@@ -682,11 +894,9 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // renders that as its own failure state. The Windows host already carries
     // this restore (urnetwork-windows/app/src/App/SdkHost.cpp:353-357).
     //
-    // getByJwt() is the USER jwt the Api authorizes with; getByClientJwt() is
-    // the device credential the tunnel session needs — they are not the same.
-    if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
-      api_->setByJwt(byJwt);
-    }
+    // byJwt is the USER jwt the Api authorizes with; byClientJwt is the device
+    // credential the tunnel session needs — they are not the same.
+    if (!launch.byJwt.empty()) api_->setByJwt(launch.byJwt);
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
     networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
@@ -720,6 +930,123 @@ void SdkHost::RenewReengageLocked() {
   }
   std::scoped_lock lock(reengageMutex_);
   reengage_ = std::move(reengage);
+}
+
+// ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
+//
+// See NetworkMenuOpened in the header. The decisions are the sdk's
+// (NetworkMenuViewController): what is listed and in what order, what a row
+// copies, and when the devices are read. These run on the main loop, so they
+// take networkMenuMutex_ alone and reach the Api as the pages do (api()).
+
+void SdkHost::NetworkMenuOpened() {
+  // signed out: no rows, and no controller left from the last account
+  if (!IsLoggedIn() || !api_) {
+    CloseNetworkMenu();
+    return;
+  }
+  try {
+    const uint64_t apiHandle = api_->handle();
+    std::scoped_lock lock(networkMenuMutex_);
+    // the network space changed, and its Api with it: a controller on the new one
+    if (networkMenuVc_ && networkMenuApi_ != apiHandle) {
+      networkMenuSub_.reset();
+      networkMenuVc_->close();
+      networkMenuVc_.reset();
+    }
+    if (!networkMenuVc_) {
+      networkMenuVc_.emplace(api_->openNetworkMenuViewController());
+      networkMenuApi_ = apiHandle;
+      // on an sdk thread: the handler only marshals, and takes no lock here
+      networkMenuSub_.emplace(networkMenuVc_->addNetworkMenuChangeListener(
+          [this](std::optional<urnet::NetworkMenuSnapshot>) {
+            if (onNetworkMenuChanged_) onNetworkMenuChanged_();
+          }));
+    }
+    networkMenuVc_->menuOpened();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not open: %s", e.what());
+  }
+}
+
+void SdkHost::NetworkMenuClosed() {
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (networkMenuVc_) networkMenuVc_->menuClosed();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not close: %s", e.what());
+  }
+}
+
+void SdkHost::CloseNetworkMenu() {
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (!networkMenuVc_) return;
+    networkMenuSub_.reset();
+    networkMenuVc_->close();
+    networkMenuVc_.reset();
+    networkMenuApi_ = 0;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network controller did not close: %s", e.what());
+  }
+}
+
+networkmenu::Snapshot SdkHost::NetworkMenu() {
+  networkmenu::Snapshot plain;
+  if (!IsLoggedIn()) return plain;
+  std::optional<urnet::NetworkMenuSnapshot> snapshot;
+  try {
+    std::scoped_lock lock(networkMenuMutex_);
+    if (!networkMenuVc_) return plain;
+    snapshot = networkMenuVc_->getSnapshot();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the tray menu's network rows did not read: %s", e.what());
+    return plain;
+  }
+  if (!snapshot) return plain;
+  plain.active = true;
+  const auto deviceOf = [](const urnet::NetworkMenuDevice& device) {
+    networkmenu::Device plainDevice;
+    plainDevice.name = device.Name;
+    plainDevice.platform = device.Platform;
+    plainDevice.online = device.Online;
+    plainDevice.copyText = device.CopyText;
+    return plainDevice;
+  };
+  if (snapshot->ThisDevice) {
+    plain.hasThisDevice = true;
+    plain.thisDevice = deviceOf(*snapshot->ThisDevice);
+  }
+  if (snapshot->Peers) {
+    for (const urnet::NetworkMenuDevice& peer : *snapshot->Peers) plain.peers.push_back(deviceOf(peer));
+  }
+  plain.peerOverflowCount = snapshot->PeerOverflowCount;
+  plain.loaded = snapshot->Loaded;
+  plain.errorId = snapshot->ErrorId;
+  plain.listenersState = snapshot->ListenersState;
+  if (snapshot->ListenerGroups) {
+    for (const urnet::NetworkMenuListenerGroup& group : *snapshot->ListenerGroups) {
+      networkmenu::ListenerGroup plainGroup;
+      plainGroup.deviceName = group.DeviceName;
+      plainGroup.thisDevice = group.ThisDevice;
+      plainGroup.badge = group.Badge;
+      plainGroup.reviewInApp = group.ReviewInApp;
+      if (group.Entries) {
+        for (const urnet::NetworkMenuListenerEntry& entry : *group.Entries) {
+          networkmenu::ListenerEntry plainEntry;
+          plainEntry.address = entry.Address;
+          plainEntry.description = entry.ListenerDescription;
+          plainEntry.badge = entry.Badge;
+          plainEntry.rule = entry.Rule;
+          plainEntry.copyText = entry.CopyText;
+          plainGroup.entries.push_back(std::move(plainEntry));
+        }
+      }
+      plain.listenerGroups.push_back(std::move(plainGroup));
+    }
+  }
+  plain.listenerOverflowCount = snapshot->ListenerOverflowCount;
+  return plain;
 }
 
 bool SdkHost::IsLoggedIn() {
@@ -1061,112 +1388,152 @@ bool SdkHost::NetworkServerChangeAllowed() {
 }
 
 bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string& apiUrl,
-                                 const std::string& connectUrl) {
+                                 const std::string& connectUrl, std::function<void(bool ok)> done) {
   if (!NetworkServerChangeAllowed()) return false;
   if (hostName.empty()) return false;
-  bool ok = false;
-  bool loggedIn = false;
-  uint64_t authEpoch = 0;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!spaceManager_) return false;
+  // The switch tears the device down, stops the daemon's tunnel, writes the
+  // space and reads its stored sign-in, under mutex_: on the command queue,
+  // after the commands made before it, never on the main loop. What it comes
+  // to reaches the window on the main loop.
+  struct Switched {
+    bool ok = false;
+    bool loggedIn = false;
+    uint64_t authEpoch = 0;
+  };
+  auto switched = std::make_shared<Switched>();
+  // a sign-in or sign-out made meanwhile is the newer choice: the switch
+  // asked for before it switches nothing
+  const uint64_t askedEpoch = signInEpoch_.load();
+  const bool queued = RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, hostName, apiUrl, connectUrl, switched, askedEpoch] {
+        bool ok = false;
+        bool loggedIn = false;
+        uint64_t authEpoch = 0;
+        {
+          std::scoped_lock lock(mutex_);
+          if (!spaceManager_ || !AuthEpochCurrent(askedEpoch)) return;
 
-    // A different space is a different LocalState and so a different stored
-    // jwt: a running session belongs to the OLD server and cannot survive it.
-    TeardownDeviceLocked();
-    control_.StopTunnel();  // best effort — signed-out screens have none
-    pendingWalletAuth_.reset();
-    pendingInstantJwt_.reset();
+          // A different space is a different LocalState and so a different stored
+          // jwt: a running session belongs to the OLD server and cannot survive it.
+          TeardownDeviceLocked();
+          control_.StopTunnel();  // best effort — signed-out screens have none
+          pendingWalletAuth_.reset();
+          pendingInstantJwt_.reset();
 
-    try {
-      // the override's own host is keyed under the override's env, as the
-      // launch built it (NetworkSpaceBootstrap.hpp)
-      const LaunchOverride launchOverride = LaunchOverrideFromEnvironment();
-      const std::string envName = EnvNameFor(launchOverride, hostName);
-      const bool official = hostName == kUrHostName && envName == kUrEnvName;
-      const bool explicitUrls = !apiUrl.empty() || !connectUrl.empty();
+          try {
+            // the override's own host is keyed under the override's env, as the
+            // launch built it (NetworkSpaceBootstrap.hpp)
+            const LaunchOverride launchOverride = LaunchOverrideFromEnvironment();
+            const std::string envName = EnvNameFor(launchOverride, hostName);
+            const bool official = hostName == kUrHostName && envName == kUrEnvName;
+            const bool explicitUrls = !apiUrl.empty() || !connectUrl.empty();
 
-      urnet::NetworkSpaceKey key;
-      key.host_name = hostName;
-      key.env_name = envName;
+            urnet::NetworkSpaceKey key;
+            key.host_name = hostName;
+            key.env_name = envName;
 
-      // The same host values BuildUrNetworkSpace writes, with the
-      // host-dependent parts varied (iOS DeviceManager.applyNetworkSpace
-      // parity), written OVER what the space already stores under this key --
-      // nothing for a server this client never used. updateNetworkSpaceValues
-      // replaces the whole set, and a set built from nothing dropped what the
-      // user had saved in the space (its VLESS server, its private extender)
-      // whenever the sheet re-applied the server in force. Only what this
-      // sheet decides changes: the host's values and the url overrides.
-      // `bundled` is true only for the official host with no overrides: a
-      // bundled space carries pinned endpoints a custom deployment does not
-      // have.
-      urnet::NetworkSpaceValues values = UrNetworkSpaceValuesOver(
-          StoredNetworkSpaceValues(*spaceManager_, key), official, hostName);
-      values.bundled = official && !explicitUrls;
-      values.api_url = apiUrl;
-      values.platform_url = connectUrl;
+            // The same host values BuildUrNetworkSpace writes, with the
+            // host-dependent parts varied (iOS DeviceManager.applyNetworkSpace
+            // parity), written OVER what the space already stores under this key --
+            // nothing for a server this client never used. updateNetworkSpaceValues
+            // replaces the whole set, and a set built from nothing dropped what the
+            // user had saved in the space (its VLESS server, its private extender)
+            // whenever the sheet re-applied the server in force. Only what this
+            // sheet decides changes: the host's values and the url overrides.
+            // `bundled` is true only for the official host with no overrides: a
+            // bundled space carries pinned endpoints a custom deployment does not
+            // have.
+            urnet::NetworkSpaceValues values = UrNetworkSpaceValuesOver(
+                StoredNetworkSpaceValues(*spaceManager_, key), official, hostName);
+            values.bundled = official && !explicitUrls;
+            values.api_url = apiUrl;
+            values.platform_url = connectUrl;
 
-      networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
-      // the user's choice persists, but the override's space stays bound for
-      // this process only
-      if (!IsLaunchOverrideSpace(launchOverride, hostName, envName)) {
-        spaceManager_->setActiveNetworkSpace(*networkSpace_);
-      }
+            networkSpace_ = spaceManager_->updateNetworkSpaceValues(key, values);
+            // the user's choice persists, but the override's space stays bound for
+            // this process only
+            if (!IsLaunchOverrideSpace(launchOverride, hostName, envName)) {
+              spaceManager_->setActiveNetworkSpace(*networkSpace_);
+            }
 
-      // everything derived from the space re-derives: the Api talks to the
-      // new host, the LocalState holds the new host's jwt
-      api_ = networkSpace_->getApi();
-      AdoptSpaceApiLocked();
-      asyncLocalState_ = networkSpace_->getAsyncLocalState();
-      localState_ = asyncLocalState_->getLocalState();
-      // ...INCLUDING the Api's authorization. Same defect as Initialize(): a
-      // freshly derived Api carries no token, so switching to a space this
-      // device is ALREADY signed in to would leave every authenticated read
-      // 401ing while the app still looked signed in.
-      if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
-        api_->setByJwt(byJwt);
-      }
-      networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
-      // the new space's re-engagement rules, over its own state (Reengage)
-      RenewReengageLocked();
-      loggedIn = !localState_->getByClientJwt().empty();
-      std::scoped_lock authLock(authStateMutex_);
-      authEpoch = signInEpoch_.fetch_add(1) + 1;
-      authAttemptSinceLogout_ = false;
-      hasClientJwt_.store(loggedIn);
-      // the new space's stored credential is the answer, not a sign-out made
-      // in another space
-      signedOut_.store(!loggedIn);
-      // ...and a report from the replaced space signs nothing out
-      if (loggedIn) {
-        authLogouts_.SignedIn();
-      } else {
-        authLogouts_.SignedOut();
-      }
-      ok = true;
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] switch network space to '%s' failed: %s\n",
-                   hostName.c_str(), e.what());
-      ok = false;
-    }
-  }
-  if (!ok) return false;
-  // the crypto invoice of the new server is saved apart from the old one's
-  // (CryptoInvoiceStorageDir); the network server sheet calls this on the
-  // main loop, which is the only reader
-  activeSpaceHost_ = hostName;
-  // The new space's stored auth decides what the window shows. Almost always
-  // LoggedOut — a fresh server has no jwt — and saying so is the point: the
-  // old session is genuinely gone.
-  if (onAuth_) onAuth_(loggedIn, authEpoch);
-  // ...and its account sign-in notice, kept in its storage, in its sign-in
-  ReportKeptAccountSignInNotice();
-  EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
-  // stop_tunnel retired the old server's provider-only device with the rest; a
-  // space this device is already signed in to provides again on its own.
-  ReconcileProviderAfterSpaceChange("network server changed");
-  return true;
+            // everything derived from the space re-derives: the Api talks to the
+            // new host, the LocalState holds the new host's jwt
+            api_ = networkSpace_->getApi();
+            AdoptSpaceApiLocked();
+            asyncLocalState_ = networkSpace_->getAsyncLocalState();
+            localState_ = asyncLocalState_->getLocalState();
+            AdoptStoredSignInLocalStateLocked();
+            // One read of the new space's stored sign-in: the Api's token, whether
+            // it is signed in, and what the main loop answers once the switch is
+            // published (StoredSignIn), for the sign-in the switch starts.
+            const StoredSignIn stored = ReadStoredSignIn(*localState_);
+            // ...INCLUDING the Api's authorization. Same defect as Initialize(): a
+            // freshly derived Api carries no token, so switching to a space this
+            // device is ALREADY signed in to would leave every authenticated read
+            // 401ing while the app still looked signed in.
+            if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
+            networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+            // the new space's re-engagement rules, over its own state (Reengage)
+            RenewReengageLocked();
+            loggedIn = !stored.byClientJwt.empty();
+            std::scoped_lock authLock(authStateMutex_);
+            authEpoch = signInEpoch_.fetch_add(1) + 1;
+            // asked for once the switch's sign-in is the one now, so a read asked
+            // for in the space before never shows over it
+            StoredSignInAsk storedAsk;
+            {
+              std::scoped_lock storedLock(storedSignInMutex_);
+              storedAsk = AskStoredSignInLocked();
+            }
+            PublishStoredSignIn(storedAsk, stored, /*wipe=*/false);
+            authAttemptSinceLogout_ = false;
+            hasClientJwt_.store(loggedIn);
+            // the new space's stored credential is the answer, not a sign-out made
+            // in another space
+            signedOut_.store(!loggedIn);
+            // ...and a report from the replaced space signs nothing out
+            if (loggedIn) {
+              authLogouts_.SignedIn();
+            } else {
+              authLogouts_.SignedOut();
+            }
+            ok = true;
+          } catch (const std::exception& e) {
+            std::fprintf(stderr, "[sdk] switch network space to '%s' failed: %s\n",
+                         hostName.c_str(), e.what());
+            ok = false;
+          }
+        }
+        switched->ok = ok;
+        switched->loggedIn = loggedIn;
+        switched->authEpoch = authEpoch;
+      },
+      [this, hostName, switched, done] {
+        if (!switched->ok) {
+          if (done) done(false);
+          return;
+        }
+        const bool loggedIn = switched->loggedIn;
+        const uint64_t authEpoch = switched->authEpoch;
+        // the crypto invoice of the new server is saved apart from the old
+        // one's (CryptoInvoiceStorageDir); the main loop is its only reader
+        activeSpaceHost_ = hostName;
+        // The new space's stored auth decides what the window shows. Almost
+        // always LoggedOut — a fresh server has no jwt — and saying so is the
+        // point: the old session is genuinely gone.
+        if (onAuth_) onAuth_(loggedIn, authEpoch);
+        // ...and its account sign-in notice, kept in its storage, in its
+        // sign-in
+        ReportKeptAccountSignInNotice();
+        EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
+        // stop_tunnel retired the old server's provider-only device with the
+        // rest; a space this device is already signed in to provides again on
+        // its own.
+        ReconcileProviderAfterSpaceChange("network server changed");
+        if (done) done(true);
+      });
+  return queued;
 }
 
 std::string SdkHost::CryptoInvoiceStorageDir() const {
@@ -1199,29 +1566,44 @@ std::optional<urnet::VlessSettings> SdkHost::GetVlessSettings() {
   });
 }
 
-std::optional<std::string> SdkHost::SetVlessSettings(const urnet::VlessSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::nullopt;
-  try {
-    // The SDK persists through the space's manager and applies the change IN
-    // PLACE (sdk updateInPlaceValues): the manager keeps this same space, so
-    // networkSpace_ and the Api, LocalState and device derived from it all
-    // stay valid -- nothing to re-derive, unlike ApplyNetworkServer.
-    std::optional<std::string> answer = networkSpace_->setVlessSettings(settings);
-    // "" is a save; a provider-only device takes the new space now.
-    if (answer && answer->empty()) {
-      ReconcileProviderAfterSpaceChange("VLESS settings saved");
-      // a main-loop read before the queue settles says what was saved
-      if (OnMainLoop()) {
-        KeepOnMain<std::optional<urnet::VlessSettings>>("GetVlessSettings",
-                                                         networkSpace_->getVlessSettings());
-      }
-    }
-    return answer;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setVlessSettings failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetVlessSettings(const urnet::VlessSettings& settings, VlessSaveDone done) {
+  // An edit (the editors' writes): the space persists it and tells the bound
+  // device, under mutex_, on the command queue; the answer and what was
+  // stored reach `done` on the main loop.
+  auto answer = std::make_shared<std::optional<std::string>>();
+  auto stored = std::make_shared<std::optional<urnet::VlessSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, settings, answer, stored] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // The SDK persists through the space's manager and applies the
+          // change IN PLACE (sdk updateInPlaceValues): the manager keeps this
+          // same space, so networkSpace_ and the Api, LocalState and device
+          // derived from it all stay valid -- nothing to re-derive, unlike
+          // ApplyNetworkServer.
+          *answer = networkSpace_->setVlessSettings(settings);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setVlessSettings failed: %s\n", e.what());
+          return;
+        }
+        // "" is a save; a provider-only device takes the new space now.
+        if (!*answer || !(*answer)->empty()) return;
+        ReconcileProviderAfterSpaceChange("VLESS settings saved");
+        try {
+          *stored = networkSpace_->getVlessSettings();
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getVlessSettings failed: %s\n", e.what());
+        }
+      },
+      [this, answer, stored, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*answer && (*answer)->empty()) {
+          KeepOnMain<std::optional<urnet::VlessSettings>>("GetVlessSettings", *stored);
+        }
+        if (done) done(*answer, *stored);
+      });
 }
 
 std::optional<urnet::VlessLinkResult> SdkHost::ParseVlessLink(const std::string& link) {
@@ -1270,31 +1652,44 @@ std::optional<std::vector<std::string>> SdkHost::GetControlDohUrls() {
   });
 }
 
-std::optional<std::string> SdkHost::SetControlDohUrls(const std::vector<std::string>& urls) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::nullopt;
-  try {
-    // Through the space's own setter, not the values write SetPrivateExtender
-    // makes: the setter validates every line (an https url on an ip literal),
-    // drops repeats, normalizes and answers the error id, and it applies in
-    // place (sdk updateInPlaceValues) -- the strategy's DoH cache is swapped
-    // and networkSpace_, with everything derived from it, stays valid.
-    std::optional<std::string> answer = networkSpace_->setControlDohUrls(urnet::StringList(urls));
-    // "" is a save. The tunnel takes the servers at the next connect (the
-    // section's note); a provider-only device takes them now.
-    if (answer && answer->empty()) {
-      ReconcileProviderAfterSpaceChange("DoH servers saved");
-      // a main-loop read before the queue settles says what was saved
-      if (OnMainLoop()) {
-        KeepOnMain<std::optional<std::vector<std::string>>>(
-            "GetControlDohUrls", networkSpace_->getControlDohUrls().value_or(urnet::StringList()));
-      }
-    }
-    return answer;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setControlDohUrls failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetControlDohUrls(const std::vector<std::string>& urls, ControlDohSaveDone done) {
+  // An edit (the editors' writes), as the VLESS server's (SetVlessSettings).
+  auto answer = std::make_shared<std::optional<std::string>>();
+  auto stored = std::make_shared<std::optional<std::vector<std::string>>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, urls, answer, stored] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // Through the space's own setter, not the values write
+          // SetPrivateExtender makes: the setter validates every line (an
+          // https url on an ip literal), drops repeats, normalizes and answers
+          // the error id, and it applies in place (sdk updateInPlaceValues) --
+          // the strategy's DoH cache is swapped and networkSpace_, with
+          // everything derived from it, stays valid.
+          *answer = networkSpace_->setControlDohUrls(urnet::StringList(urls));
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setControlDohUrls failed: %s\n", e.what());
+          return;
+        }
+        // "" is a save. The tunnel takes the servers at the next connect (the
+        // section's note); a provider-only device takes them now.
+        if (!*answer || !(*answer)->empty()) return;
+        ReconcileProviderAfterSpaceChange("DoH servers saved");
+        try {
+          *stored = networkSpace_->getControlDohUrls().value_or(urnet::StringList());
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getControlDohUrls failed: %s\n", e.what());
+        }
+      },
+      [this, answer, stored, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*answer && (*answer)->empty() && *stored) {
+          KeepOnMain<std::optional<std::vector<std::string>>>("GetControlDohUrls", *stored);
+        }
+        if (done) done(*answer, *stored);
+      });
 }
 
 std::vector<std::string> SdkHost::RegionalControlDohUrls(const std::string& countryCode) {
@@ -1321,21 +1716,37 @@ std::string SdkHost::GetIngressCountryCode() {
 }
 
 std::string SdkHost::SetIngressCountryCode(const std::string& countryCode) {
-  std::scoped_lock lock(mutex_);
-  if (!networkSpace_) return std::string();
-  try {
-    // The space's own setter: it normalizes (a code without a recommendation
-    // is undisclosed) and applies in place (sdk updateInPlaceValues), so api_
-    // and everything else derived from networkSpace_ stay valid and take the
-    // region at their next lookup. The egress dns is not touched.
-    std::string stored = networkSpace_->setIngressCountryCode(countryCode);
-    // a main-loop read before the queue settles says what was saved
-    if (OnMainLoop()) KeepOnMain<std::string>("GetIngressCountryCode", stored);
-    return stored;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setIngressCountryCode failed: %s\n", e.what());
-    return std::string();
-  }
+  // An edit (the editors' writes): the space persists it and tells the bound
+  // device, under mutex_, on the command queue. What it stores is the sdk's
+  // rule (control_doh.go spaceIngressCountryCode): a code it recommends no
+  // resolvers for is undisclosed, "". That answers at once and the main
+  // loop's reads until the write applied, and then what it stored.
+  const std::vector<std::string> recommended = IngressCountryCodes();
+  const std::string stored =
+      std::find(recommended.begin(), recommended.end(), countryCode) != recommended.end()
+          ? countryCode
+          : std::string();
+  KeepOnMain<std::string>("GetIngressCountryCode", stored);
+  auto written = std::make_shared<std::optional<std::string>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, countryCode, written] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_) return;
+        try {
+          // The space's own setter: it normalizes and applies in place (sdk
+          // updateInPlaceValues), so api_ and everything else derived from
+          // networkSpace_ stay valid and take the region at their next
+          // lookup. The egress dns is not touched.
+          *written = networkSpace_->setIngressCountryCode(countryCode);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] setIngressCountryCode failed: %s\n", e.what());
+        }
+      },
+      [this, written] {
+        if (*written) KeepOnMain<std::string>("GetIngressCountryCode", **written);
+      });
+  return stored;
 }
 
 namespace {
@@ -1615,56 +2026,71 @@ void SdkHost::ValidateReferralCode(const std::string& referralCode,
 // ---- balance plumbing --------------------------------------------------------
 
 std::optional<urnet::ByJwt> SdkHost::ParseByJwt() {
-  return ReadOnMain<std::optional<urnet::ByJwt>>("ParseByJwt", [&]() -> std::optional<urnet::ByJwt> {
-    if (!localState_) return std::nullopt;
-    try {
-      return localState_->parseByJwt();
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] parse by jwt failed: %s\n", e.what());
-      return std::nullopt;
-    }
-  });
+  // the main loop never reads the stored sign-in (StoredSignIn)
+  if (OnMainLoop()) return PublishedStoredSignIn().claims;
+  return ReadStoredSignInNow().claims;
 }
 
 std::string SdkHost::StoredByJwt() {
-  return ReadOnMain<std::string>("StoredByJwt", [&]() -> std::string {
-    if (!localState_) return std::string();
-    try {
-      return localState_->getByJwt();
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] read stored jwt failed: %s\n", e.what());
-      return std::string();
+  if (OnMainLoop()) return PublishedStoredSignIn().byJwt;
+  return ReadStoredSignInNow().byJwt;
+}
+
+void SdkHost::DecideLowDataWarning(urnet::SubscriptionBalanceResult result,
+                                   LowDataWarningDecided done) {
+  const bool posted = lowDataDecider_.Post([this, result = std::move(result), done] {
+    // the space's LocalState, by the stored sign-in's handle of its own, so
+    // the decisions wait on neither mutex_ nor a command
+    std::shared_ptr<urnet::LocalState> localState;
+    {
+      std::scoped_lock lock(storedSignInMutex_);
+      localState = storedSignInLocalState_;
     }
+    std::optional<urnet::LowDataWarning> warning;
+    bool ended = false;
+    if (localState) {
+      // in this order for the same balance: a warning it just returned is
+      // not over
+      warning = LowDataWarningForBalance(*localState, result);
+      ended = LowDataWarningEndedForBalance(*localState, result);
+    }
+    if (done) PostToMain([done, warning, ended] { done(warning, ended); });
   });
+  // refused only once ~SdkHost stopped the worker
+  if (!posted) g_message("sdkhost: a low data warning decision dropped: the app is quitting");
 }
 
 std::optional<urnet::LowDataWarning> SdkHost::LowDataWarningForBalance(
-    const urnet::SubscriptionBalanceResult& result) {
-  std::unique_lock<std::mutex> lock(mutex_, std::defer_lock);
-  if (OnMainLoop()) {
-    // never wait on a command's rpc here, and never answer a kept value: the
-    // next balance decides
-    if (CommandsBusy() || !lock.try_lock()) return std::nullopt;
-  } else {
-    lock.lock();
-  }
-  if (!localState_) return std::nullopt;
+    const urnet::LocalState& localState, const urnet::SubscriptionBalanceResult& result) {
   try {
-    return urnet::lowDataWarningForBalance(*localState_, result);
+    return urnet::lowDataWarningForBalance(localState, result);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] low data warning failed: %s\n", e.what());
     return std::nullopt;
   }
 }
 
-void SdkHost::RefreshJwt() {
-  std::scoped_lock lock(mutex_);
-  if (!device_) return;  // refreshed on the next device creation anyway
+bool SdkHost::LowDataWarningEndedForBalance(const urnet::LocalState& localState,
+                                            const urnet::SubscriptionBalanceResult& result) {
   try {
-    device_->refreshToken(0);
+    return urnet::lowDataWarningEndedForBalance(localState, result);
   } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] refresh token failed: %s\n", e.what());
+    std::fprintf(stderr, "[sdk] low data warning end failed: %s\n", e.what());
+    return false;
   }
+}
+
+void SdkHost::RefreshJwt() {
+  // device_ is mutex_'s: on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;  // refreshed on the next device creation anyway
+    try {
+      device_->refreshToken(0);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] refresh token failed: %s\n", e.what());
+    }
+  });
 }
 
 // ---- Sign in with a wallet (Solana / Bittensor via ur.io/wallet-connect) ----
@@ -1780,16 +2206,16 @@ void SdkHost::SetupWalletCallbacks() {
     r.state = state;
     r.error = error;
     sso::Verdict verdict;
-    std::string expectedProvider;
+    bool attemptReturn = false;
     addsignin::Owner owner = addsignin::Owner::None;
     std::function<void(AddSignInResult)> addDone;
     {
       std::scoped_lock lock(mutex_);
       verdict = sso::CheckReturn(r, ssoProvider_, ssoState_, ssoNonce_);
-      expectedProvider = ssoProvider_;
       // a return that echoes the state ends the attempt either way; a stray
       // one (no attempt, another state) leaves a live attempt untouched
-      if (r.state == ssoState_ && !ssoState_.empty()) {
+      attemptReturn = sso::IsAttemptReturn(r, ssoState_);
+      if (attemptReturn) {
         owner = ssoOwner_;
         if (owner == addsignin::Owner::AddSignIn) {
           addDone = std::move(ssoAddDone_);
@@ -1801,16 +2227,36 @@ void SdkHost::SetupWalletCallbacks() {
         ssoNonce_.clear();
       }
     }
+    // a stray return (another attempt's state, or none in flight) is
+    // dropped: it never fails the attempt in flight nor a wallet operation,
+    // and the attempt keeps waiting for its own return. The state compared
+    // is the attempt's, read under the lock (it compared the return's state
+    // with itself, which never differed, so a stray return failed the
+    // sign-in in flight).
+    if (!attemptReturn) {
+      std::fprintf(stderr, "[sso] ignored a return that is not the attempt in flight's (%s)\n",
+                   verdict.error.c_str());
+      return;
+    }
     if (!verdict.ok) {
       std::fprintf(stderr, "[sso] rejected return for %s: %s\n", provider.c_str(),
                    verdict.error.c_str());
-      // a stray return must not fail the attempt in flight
-      if (verdict.error == "unexpected sign-in return" && !expectedProvider.empty() &&
-          r.state != state) {
+      // the attempt's own return carried the refusal of the api's callback:
+      // its words for the screen, "" for none a person can read, such as a
+      // bare code (sdk SignInRefusalText)
+      const std::string refusalText = owner != addsignin::Owner::None && !r.error.empty()
+                                          ? urnet::signInRefusalText(r.error)
+                                          : std::string();
+      if (owner == addsignin::Owner::AddSignIn) {
+        if (addDone) {
+          AddSignInResult refused{false, verdict.error};
+          refused.refusalText = refusalText;
+          addDone(refused);
+        }
         return;
       }
-      if (owner == addsignin::Owner::AddSignIn) {
-        if (addDone) addDone({false, verdict.error});
+      if (owner == addsignin::Owner::SignIn) {
+        FailSsoSignIn(verdict.error, refusalText);
         return;
       }
       FailWalletOperation(verdict.error);
@@ -1869,9 +2315,11 @@ void SdkHost::SetupWalletCallbacks() {
     }
     if (done) done({false, false, err});
   };
-  // The Microsoft return (the api's oauth callback): the sdk's attempt in
-  // flight judges it whole (FinishMicrosoftSignIn).
-  wallet_.on_microsoft = [this](std::string returnUrl) { FinishMicrosoftSignIn(returnUrl); };
+  // The Microsoft and X returns (the api's oauth callback): the sdk's attempt
+  // in flight judges a return of its own provider whole (FinishApiSignIn).
+  wallet_.on_api_return = [this](std::string provider, std::string returnUrl) {
+    FinishApiSignIn(provider, returnUrl);
+  };
 }
 
 bool SdkHost::WalletFlowIsCurrent(uint64_t flow) {
@@ -2014,31 +2462,31 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
   if (char* n = g_uuid_string_random()) { nonce = n; g_free(n); }
   // Google and Apple run their own web flow: the state carries the platform
   // claim the api's callback reads to redirect back to this app
-  // (urnetwork://oauth/<provider>). Microsoft's attempt is the sdk's: it mints
-  // the state and nonce, builds the api's start url and judges the return
-  // (FinishMicrosoftSignIn). No other provider signs in this way.
+  // (urnetwork://oauth/<provider>). Microsoft's and X's attempts are the sdk's:
+  // each mints the state and nonce, builds the api's start url and judges the
+  // return (FinishApiSignIn). No other provider signs in this way.
   const bool apple = provider == sso::kProviderApple;
   const bool google = provider == sso::kProviderGoogle;
-  const bool microsoft = provider == sso::kProviderMicrosoft;
-  if (!apple && !google && !microsoft) {
+  const bool throughApi = sso::SignsInThroughApi(provider);
+  if (!apple && !google && !throughApi) {
     AuthResult r;
     r.error = "unknown sign-in provider";
     if (done) done(r);
     return;
   }
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt;
-  if (microsoft) {
+  std::shared_ptr<ApiSignInAttempt> apiAttempt;
+  if (throughApi) {
     std::string error;
-    microsoftAttempt = NewMicrosoftSignInAttempt(error);
-    if (!microsoftAttempt) {
+    apiAttempt = NewApiSignInAttempt(provider, error);
+    if (!apiAttempt) {
       AuthResult r;
       r.error = error;
       r.sso = true;
       if (done) done(r);
       return;
     }
-    state = microsoftAttempt->getState();
-    nonce = microsoftAttempt->getNonce();
+    state = apiAttempt->state;
+    nonce = apiAttempt->nonce;
   } else {
     state = sso::OAuthState(state);
   }
@@ -2054,8 +2502,8 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
     ssoState_ = state;
     ssoNonce_ = nonce;
     ssoOwner_ = addsignin::Owner::SignIn;
-    microsoftAttempt_ = microsoftAttempt;  // none for Google and Apple
-    microsoftFlow_ = flow;
+    apiAttempt_ = apiAttempt;  // none for Google and Apple
+    apiAttemptFlow_ = flow;
     walletAuthEpoch_ = CaptureAuthEpoch();
     walletAuthDone_ = std::move(done);
     if (networkSpace_) apiUrl = networkSpace_->getApiUrl();
@@ -2066,8 +2514,50 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
   } else if (google) {
     wallet_.SignInWithGoogle(apiUrl, state, nonce);
   } else {
-    wallet_.SignInWithMicrosoft(microsoftAttempt->startUrl(apiUrl), state, nonce);
+    wallet_.SignInThroughApi(provider, apiAttempt->startUrl(apiUrl), state, nonce);
   }
+}
+
+// ---- the single sign-on stack (SsoStack.hpp) --------------------------------
+
+std::vector<std::string> SdkHost::DefaultSignInStack() {
+  try {
+    // no api list: the sdk's DefaultSignInMethods, as this build runs them
+    if (const std::optional<urnet::StringList> stack =
+            urnet::signInStack(std::nullopt, sso::BuildSignInMethods())) {
+      return *stack;
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the default sign-in stack threw: %s", e.what());
+  }
+  // the sdk's DefaultSignInMethods, should the call answer nothing
+  return {sso::kProviderGoogle, sso::kProviderApple};
+}
+
+void SdkHost::LoadSignInStack(std::function<void(std::vector<std::string> stack)> done) {
+  if (!api_) return;
+  api_->getSignInMethods([done = std::move(done)](std::optional<urnet::SignInMethodsResult> result,
+                                                  std::optional<std::string> err) {
+    if (err || !result) {
+      // the screen keeps what it shows
+      std::fprintf(stderr, "[sso] the sign-in methods were not read: %s\n",
+                   err ? err->c_str() : "no result");
+      return;
+    }
+    std::vector<std::string> stack;
+    try {
+      // exactly the sdk's stack: the providers the api lists and this build
+      // runs, in the stack's order (an api that lists none shows none)
+      if (const std::optional<urnet::StringList> shown =
+              urnet::signInStack(result->methods, sso::BuildSignInMethods())) {
+        stack = *shown;
+      }
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sso] the sign-in stack was not read: %s\n", e.what());
+      return;
+    }
+    if (done) done(std::move(stack));
+  });
 }
 
 // ---- add a sign-in method (AddSignInFlow.hpp) -------------------------------
@@ -2090,7 +2580,7 @@ void SdkHost::CancelPendingAddSignIn(const std::string& reason) {
       ssoProvider_.clear();
       ssoState_.clear();
       ssoNonce_.clear();
-      microsoftAttempt_.reset();
+      apiAttempt_.reset();
     }
   }
   if (walletDone) walletDone({false, reason});
@@ -2109,7 +2599,7 @@ void SdkHost::CancelAddSignIn() {
       ssoProvider_.clear();
       ssoState_.clear();
       ssoNonce_.clear();
-      microsoftAttempt_.reset();
+      apiAttempt_.reset();
     }
     // a challenge still being fetched for the add opens no tab
     if (cancelSession) walletFlows_.Begin();
@@ -2127,26 +2617,27 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
   CancelPendingAddSignIn("superseded by another sign-in method");
   const bool apple = provider == sso::kProviderApple;
   const bool google = provider == sso::kProviderGoogle;
-  const bool microsoft = provider == sso::kProviderMicrosoft;
-  if (!apple && !google && !microsoft) {
+  const bool throughApi = sso::SignsInThroughApi(provider);
+  if (!apple && !google && !throughApi) {
     if (done) done({false, "unknown sign-in provider"});
     return;
   }
-  // a fresh state + nonce per attempt, as for a sign-in (Microsoft's the sdk's)
+  // a fresh state + nonce per attempt, as for a sign-in (Microsoft's and X's
+  // the sdk's)
   std::string state;
   std::string nonce;
   if (char* s = g_uuid_string_random()) { state = s; g_free(s); }
   if (char* n = g_uuid_string_random()) { nonce = n; g_free(n); }
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> microsoftAttempt;
-  if (microsoft) {
+  std::shared_ptr<ApiSignInAttempt> apiAttempt;
+  if (throughApi) {
     std::string error;
-    microsoftAttempt = NewMicrosoftSignInAttempt(error);
-    if (!microsoftAttempt) {
+    apiAttempt = NewApiSignInAttempt(provider, error);
+    if (!apiAttempt) {
       if (done) done({false, error});
       return;
     }
-    state = microsoftAttempt->getState();
-    nonce = microsoftAttempt->getNonce();
+    state = apiAttempt->state;
+    nonce = apiAttempt->nonce;
   } else {
     state = sso::OAuthState(state);
   }
@@ -2157,8 +2648,8 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
     ssoProvider_ = provider;
     ssoState_ = state;
     ssoNonce_ = nonce;
-    microsoftAttempt_ = microsoftAttempt;  // none for Google and Apple
-    microsoftFlow_ = flow;
+    apiAttempt_ = apiAttempt;  // none for Google and Apple
+    apiAttemptFlow_ = flow;
     // the verified return goes to add-auth and never signs in (on_sso)
     ssoOwner_ = addsignin::Owner::AddSignIn;
     ssoAddDone_ = std::move(done);
@@ -2169,81 +2660,90 @@ void SdkHost::AddSignInWithSso(const std::string& provider,
   } else if (google) {
     wallet_.SignInWithGoogle(apiUrl, state, nonce);
   } else {
-    wallet_.SignInWithMicrosoft(microsoftAttempt->startUrl(apiUrl), state, nonce);
+    wallet_.SignInThroughApi(provider, apiAttempt->startUrl(apiUrl), state, nonce);
   }
 }
 
-// The Microsoft return (urnetwork://oauth/microsoft?...): the sdk's attempt in
-// flight judges it (urnet::MicrosoftSignInAttempt::finish: the echoed state,
-// the token's nonce, the attempt's age). Another attempt's return
-// (not_this_attempt) leaves it waiting. Any other answer ends it: a verified
-// identity token goes to the attempt's owner as a Google or Apple one does
-// (on_sso), a sign-in to authLogin and an add to add-auth, and a refusal goes
-// to the owner as a sso::MicrosoftFailure its screen words. A return that
-// lands after a newer wallet or sso flow started is dropped: that flow owns
-// the slots now.
-void SdkHost::FinishMicrosoftSignIn(const std::string& returnUrl) {
-  std::shared_ptr<urnet::MicrosoftSignInAttempt> attempt;
+// The Microsoft or X return (urnetwork://oauth/<microsoft|x>?...): the sdk's
+// attempt in flight judges a return of its own provider (finish: the echoed
+// state, the token's nonce, the attempt's age). Another attempt's return
+// (not_this_attempt), or another provider's, leaves it waiting. Any other
+// answer ends it: a verified identity token goes to the attempt's owner as a
+// Google or Apple one does (on_sso), a sign-in to authLogin and an add to
+// add-auth, and a refusal goes to the owner as a sso::BrowserFailure its screen
+// words. A return that lands after a newer wallet or sso flow started is
+// dropped: that flow owns the slots now.
+void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& returnUrl) {
+  std::shared_ptr<ApiSignInAttempt> attempt;
   {
     std::scoped_lock lock(mutex_);
-    attempt = microsoftAttempt_;
+    attempt = apiAttempt_;
   }
-  if (!attempt) {
-    std::fprintf(stderr, "[sso] a Microsoft return with no attempt in flight, ignoring it\n");
+  if (!attempt || attempt->provider != provider) {
+    std::fprintf(stderr, "[sso] a %s return with no attempt of its own in flight, ignoring it\n",
+                 provider.c_str());
     return;
   }
   std::string idToken;
   std::string refusal;
   try {
-    const std::optional<urnet::MicrosoftSignInResult> result = attempt->finish(returnUrl);
-    if (result) idToken = result->IdToken;
-    if (idToken.empty()) refusal = "the Microsoft return carried no identity token";
+    idToken = attempt->finish(returnUrl);
+    if (idToken.empty()) refusal = "the return carried no identity token";
   } catch (const std::exception& e) {
     refusal = e.what();
   }
-  sso::MicrosoftFailure failure = sso::MicrosoftFailure::None;
+  sso::BrowserFailure failure = sso::BrowserFailure::None;
   if (!refusal.empty()) {
-    failure = sso::MicrosoftFailureFor(urnet::microsoftSignInErrorCodeOf(refusal));
-    std::fprintf(stderr, "[sso] the Microsoft return was refused: %s\n", refusal.c_str());
+    failure = sso::BrowserFailureFor(urnet::browserSignInErrorCodeOf(refusal));
+    std::fprintf(stderr, "[sso] the %s return was refused: %s\n", provider.c_str(),
+                 refusal.c_str());
     // a stray or replayed return: the attempt waits on for its own
-    if (failure == sso::MicrosoftFailure::KeepWaiting) return;
+    if (failure == sso::BrowserFailure::KeepWaiting) return;
   }
   addsignin::Owner owner = addsignin::Owner::None;
   std::function<void(AddSignInResult)> addDone;
   std::function<void(AuthResult)> signInDone;
   {
     std::scoped_lock lock(mutex_);
-    if (microsoftAttempt_ != attempt || !walletFlows_.IsCurrent(microsoftFlow_)) {
-      std::fprintf(stderr, "[sso] a Microsoft return for a superseded attempt, ignoring it\n");
+    if (apiAttempt_ != attempt || !walletFlows_.IsCurrent(apiAttemptFlow_)) {
+      std::fprintf(stderr, "[sso] a %s return for a superseded attempt, ignoring it\n",
+                   provider.c_str());
       return;
     }
     owner = ssoOwner_;
     if (owner == addsignin::Owner::AddSignIn) {
       addDone = std::move(ssoAddDone_);
       ssoAddDone_ = nullptr;
-    } else if (owner == addsignin::Owner::SignIn && failure != sso::MicrosoftFailure::None) {
+    } else if (owner == addsignin::Owner::SignIn && failure != sso::BrowserFailure::None) {
       // a verified token's sign-in takes its completion itself (AuthLoginWithSso)
       signInDone = std::move(walletAuthDone_);
       walletAuthDone_ = nullptr;
     }
-    microsoftAttempt_.reset();
+    apiAttempt_.reset();
     ssoOwner_ = addsignin::Owner::None;
     ssoProvider_.clear();
     ssoState_.clear();
     ssoNonce_.clear();
   }
-  if (failure != sso::MicrosoftFailure::None) {
+  if (failure != sso::BrowserFailure::None) {
+    // the server's or the provider's words for a refused return (code failed),
+    // "" for every other code and for none a person can read (sdk
+    // BrowserSignInRefusalText): the screen shows them or its own line
+    const std::string refusalText = urnet::browserSignInRefusalText(refusal);
     if (addDone) {
       AddSignInResult r;
       r.error = refusal;
-      r.microsoftFailure = failure;
+      r.browserFailure = failure;
+      r.refusalText = refusalText;
       addDone(r);
     }
     if (signInDone) {
       AuthResult r;
       r.error = refusal;
       r.sso = true;
-      r.microsoftFailure = failure;
+      r.browserFailure = failure;
+      r.browserProvider = provider;
+      r.refusalText = refusalText;
       signInDone(r);
     }
     return;
@@ -2251,14 +2751,15 @@ void SdkHost::FinishMicrosoftSignIn(const std::string& returnUrl) {
   switch (addsignin::RouteSso(owner)) {
     case addsignin::SsoRoute::AddSignIn:
       // the identity token is added to this network; it never signs in
-      AddAuthMethod(addsignin::ProviderArgs(addsignin::Method::Microsoft, idToken),
+      AddAuthMethod(addsignin::ProviderArgs(addsignin::MethodForSsoProvider(provider), idToken),
                     std::move(addDone));
       return;
     case addsignin::SsoRoute::SignIn:
-      AuthLoginWithSso(urnet::AuthJwtTypeMicrosoft, idToken);
+      // the provider id is the token's auth_jwt_type (the static_asserts above)
+      AuthLoginWithSso(provider, idToken);
       return;
     case addsignin::SsoRoute::Drop:
-      std::fprintf(stderr, "[sso] a Microsoft return with no owner, ignoring it\n");
+      std::fprintf(stderr, "[sso] a %s return with no owner, ignoring it\n", provider.c_str());
       return;
   }
 }
@@ -2337,10 +2838,12 @@ void SdkHost::AddAuthMethod(const addsignin::Args& in, std::function<void(AddSig
     wallet.blockchain = in.blockchain;
     args.wallet_auth = wallet;
   }
+  // an sso identity's refusal carries the server's words for the sheet
+  const bool sso = !in.authJwtType.empty();
   // add-auth answers no jwt: the session's own stays installed
   api_->addAuth(std::optional<urnet::AddAuthArgs>(args),
-                [done](std::optional<urnet::AddAuthResult> result,
-                       std::optional<std::string> err) {
+                [done, sso](std::optional<urnet::AddAuthResult> result,
+                            std::optional<std::string> err) {
                   if (err) {
                     done({false, *err});
                     return;
@@ -2350,7 +2853,11 @@ void SdkHost::AddAuthMethod(const addsignin::Args& in, std::function<void(AddSig
                     return;
                   }
                   if (result->error) {
-                    done({false, result->error->message});
+                    // the server's words, "" for none a person can read (sdk
+                    // SignInRefusalText): the sheet shows them or its own line
+                    AddSignInResult refused{false, result->error->message};
+                    if (sso) refused.refusalText = urnet::signInRefusalText(result->error->message);
+                    done(refused);
                     return;
                   }
                   done({true, std::string()});
@@ -2397,7 +2904,16 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       if (done) done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { fail(result->error->message); return; }
+    if (result->error && !result->error->message.empty()) {
+      // the server's words, "" for none a person can read (sdk
+      // SignInRefusalText): the screen shows them or its own line
+      AuthResult refused;
+      refused.error = result->error->message;
+      refused.sso = true;
+      refused.refusalText = urnet::signInRefusalText(result->error->message);
+      if (done) done(refused);
+      return;
+    }
     if (result->network && !result->network->by_jwt.empty()) {
       RegisterNetworkClient(result->network->by_jwt, done ? done : [](AuthResult) {}, authEpoch);
       return;
@@ -2414,7 +2930,9 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       return;
     }
     // Authenticated identity with no network yet: keep the token and route
-    // into the create-network page (the web's ssoCreateNetworkView).
+    // into the create-network page (the web's ssoCreateNetworkView), its name
+    // field starting with the name the server suggests (an X sign-in's handle,
+    // AuthLoginResult.network_name; none for the other providers).
     {
       std::scoped_lock lock(mutex_);
       if (!AuthEpochCurrent(authEpoch) || !walletFlows_.IsCurrent(flow)) return;
@@ -2427,6 +2945,7 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       AuthResult r;
       r.sso = true;
       r.sso_needs_network = true;
+      r.networkName = result->network_name.value_or(std::string());
       done(r);
     }
   });
@@ -2459,17 +2978,26 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
   if (!referralCode.empty()) args.referral_code = referralCode;
   api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
                                          std::optional<std::string> err) {
-    HandleNetworkCreateResult(std::move(result), std::move(err), [this, done, authEpoch](AuthResult r) {
-      if (r.ok) {
-        std::scoped_lock lock(mutex_);
-        if (pendingSsoAuthEpoch_ == authEpoch) {
-          pendingSsoAuth_ = false;
-          pendingSsoType_.clear();
-          pendingSsoJwt_.clear();
-        }
-      }
-      done(r);
-    }, authEpoch);
+    // a refused sso sign-up's server words, "" for none a person can read
+    // (sdk SignInRefusalText): the create page shows them or its own line
+    const std::string refusalText =
+        result && result->error ? urnet::signInRefusalText(result->error->message) : std::string();
+    HandleNetworkCreateResult(
+        std::move(result), std::move(err),
+        [this, done, authEpoch, refusalText](AuthResult r) {
+          if (r.ok) {
+            std::scoped_lock lock(mutex_);
+            if (pendingSsoAuthEpoch_ == authEpoch) {
+              pendingSsoAuth_ = false;
+              pendingSsoType_.clear();
+              pendingSsoJwt_.clear();
+            }
+          } else {
+            r.refusalText = refusalText;
+          }
+          done(r);
+        },
+        authEpoch);
   });
 }
 
@@ -2541,6 +3069,21 @@ void SdkHost::FailWalletOperation(const std::string& error) {
     return;
   }
   if (done) done({false, false, error});
+}
+
+void SdkHost::FailSsoSignIn(const std::string& error, const std::string& refusalText) {
+  std::function<void(AuthResult)> done;
+  {
+    std::scoped_lock lock(mutex_);
+    done = std::move(walletAuthDone_);
+    walletAuthDone_ = nullptr;
+  }
+  if (!done) return;
+  AuthResult r;
+  r.error = error;
+  r.sso = true;
+  r.refusalText = refusalText;
+  done(r);
 }
 
 void SdkHost::SignBittensorConnect(const std::string& walletId,
@@ -2756,6 +3299,8 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
         // Synchronous on the command worker: logout's later command cannot
         // finish before this write, or erase a later account after its tail.
         localState_->setByJwt(byJwt);
+        // ...and read here, for the main loop's reads (StoredSignIn)
+        ReadStoredSignInNow();
         if (!AuthEpochCurrent(authEpoch)) {
           *failure = AuthResult{false, false, "superseded by signing out"};
           return;
@@ -2867,6 +3412,9 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
       }
     }
     if (!published) RemoveAbandonedClientLocked(clientId);
+    // The new sign-in's stored sign-in, read here, before the apply tells the
+    // window, so its first reads on the main loop answer it (StoredSignIn).
+    if (published) ReadStoredSignInNow();
     // A sign-in the client limit refused earlier has nothing left to retry.
     if (published) {
       std::scoped_lock refusedLock(refusedSignInMutex_);
@@ -3392,9 +3940,12 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // refresh renews the client token, so the stored jwt is usually the same:
     // its claim only counts before the first balance read, and it never moves
     // Pro back once the server answered. Same marshaling rule as the logout
-    // listener.
+    // listener. The refresh wrote the stored sign-in, which is read again
+    // first, off the main loop, so the handler's reads answer it (StoredSignIn).
     subs_.push_back(device_->addJwtRefreshListener([this](std::string) {
-      if (onJwtRefreshed_) onJwtRefreshed_();
+      ReadStoredSignInOffMain([this] {
+        if (onJwtRefreshed_) onJwtRefreshed_();
+      });
     }));
 
     // Restore the persisted performance profile (connection mode / fixed IP /
@@ -3487,6 +4038,9 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The no-post-quantum-exits notice, for the tray while the window sits in
     // the tray, where there is no connect controller to say it.
     BindPostQuantumNoticeLocked();
+    // The hotspot proxy's joins, for the desktop notification the same way:
+    // it follows them while the window sits in the tray.
+    BindHotspotProxyDeviceEventsLocked();
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -3583,6 +4137,7 @@ slow_internet::Delay ToSlowInternetDelay(const std::optional<urnet::TransportDel
   out.upQueueDelayMillis = delay->UpQueueDelayMillis;
   out.downQueueDelayMillis = delay->DownQueueDelayMillis;
   out.fallback = delay->Fallback;
+  out.noNetwork = delay->NoNetwork;
   return out;
 }
 
@@ -3901,9 +4456,10 @@ bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {
     // a removal freed a slot: the refused sign-in registers again
     retry = [this] { RetryRefusedSignIn(); };
   } else {
-    // no device to add again: the stored sign-in token, and no retry
+    // no device to add again: the stored sign-in token, and no retry; a
+    // teardown on the main loop takes the published one (StoredSignIn)
     if (signedOut_.load() || !localState_) return false;
-    byJwt = localState_->getByJwt();
+    byJwt = StoredSignInLocked().byJwt;
   }
   if (byJwt.empty()) return false;
   manageDevicesVc_ = urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));
@@ -4333,6 +4889,8 @@ void SdkHost::SubscribeDrawer() {
       [this] { EmitDrawerEvent(DrawerEvent::BlockActions); }));
   presentationSubs_.push_back(blockActionVc_->addBlockActionStatsListener(
       [this] { EmitDrawerEvent(DrawerEvent::BlockStats); }));
+  // the DNS sheet's recent lookups, in the same window, while the sheet shows
+  OpenDnsLookupsLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
       [this](std::optional<urnet::BlockActionOverrideList>) {
         EmitDrawerEvent(DrawerEvent::Overrides);
@@ -4436,7 +4994,18 @@ void SdkHost::SubscribeDrawer() {
   // is opened, callbacks fire in subscription order, and ConnectedProviderLocations()
   // reads the controller's ordered window. Registering first would read a window
   // one notify behind.
-  providerLocationsVc_ = device_->openProviderLocationsViewController();
+  //
+  // Published under providerLocationsMutex_ (ProviderLocationsController)
+  // before its selection listener is added, so a selection the listener tells
+  // is read back from this controller. The listener fires on the thread that
+  // moved the selection: the main loop's tap or wheel step, the command
+  // worker's removal, the sdk's own as the window drops the selected provider.
+  {
+    auto providerLocations = std::make_shared<urnet::ProviderLocationsViewController>(
+        device_->openProviderLocationsViewController());
+    std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+    providerLocationsVc_ = std::move(providerLocations);
+  }
   presentationSubs_.push_back(providerLocationsVc_->addSelectedProviderLocationChangeListener(
       [this] { EmitDrawerEvent(DrawerEvent::ProviderSelection); }));
   providerLocationsVc_->start();
@@ -4476,16 +5045,35 @@ void SdkHost::SubscribeDrawer() {
       [this](std::optional<urnet::ProvideShareStatus>) {
         EmitDrawerEvent(DrawerEvent::ProvideShareStatus);
       }));
+  // ...and its hotspot proxy, which the daemon runs next to the device: the
+  // Hotspot proxy sheet's switch, line, addresses and credentials. The SDK
+  // tells each change of the status and the daemon's device coming or going,
+  // and fires none on registration, so the sheet re-reads the status on
+  // DeviceLifecycle.
+  presentationSubs_.push_back(device_->addHotspotProxyStatusChangeListener(
+      [this] { EmitDrawerEvent(DrawerEvent::HotspotProxyStatus); }));
+  // ...and the sheet's devices, while it shows
+  OpenHotspotProxyDevicesLocked();
   // ...and the shared view controller behind the account section's settings,
   // share and import. It is opened with the rest of the presentation and
   // closed with it, so every accessor is nullopt with the window hidden or the
   // tunnel down and the section renders its no-device state.
-  extenderVc_ = device_->openExtenderViewController();
-  extenderVc_->start();
+  auto extender = std::make_shared<urnet::ExtenderViewController>(
+      device_->openExtenderViewController());
+  extender->start();
+  // published under its leaf lock too: the share's build and decode reach it
+  // on the main loop without mutex_ (ExtenderController)
+  std::scoped_lock extenderLock(extenderMutex_);
+  extenderVc_ = std::move(extender);
 }
 
 void SdkHost::ClosePresentationLocked() {
   presentationSubs_.clear();
+  // the DNS sheet's lookups go with the presentation; a sheet still showing
+  // opens them again with the next one
+  CloseDnsLookupsLocked();
+  // and so do the Hotspot proxy sheet's devices
+  CloseHotspotProxyDevicesLocked();
   if (!device_) {
     connectVc_.reset();
     contractVc_.reset();
@@ -4496,22 +5084,38 @@ void SdkHost::ClosePresentationLocked() {
     providerStatusSub_.reset();
     providerStatusVc_.reset();
     pqiVc_.reset();
-    providerLocationsVc_.reset();
-    extenderVc_.reset();
+    {
+      std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+      providerLocationsVc_.reset();
+    }
+    {
+      std::scoped_lock extenderLock(extenderMutex_);
+      extenderVc_.reset();
+    }
     return;
   }
   // The extender controller closes ITSELF (the SDK exposes no
   // device.closeExtenderViewController, unlike the older controllers), so stop
-  // it first and then hand the handle back.
-  if (extenderVc_) {
-    extenderVc_->stop();
-    extenderVc_->close();
+  // it first and then hand the handle back. A main-loop build or decode still
+  // holding a reference finishes on the closed controller.
+  std::shared_ptr<urnet::ExtenderViewController> extender;
+  {
+    std::scoped_lock extenderLock(extenderMutex_);
+    extender = std::move(extenderVc_);
   }
-  extenderVc_.reset();
+  if (extender) {
+    extender->stop();
+    extender->close();
+  }
   if (providerLocationsVc_) {
     device_->closeProviderLocationsViewController(*providerLocationsVc_);
   }
-  providerLocationsVc_.reset();
+  {
+    // a main-loop call or the command worker's removal that still holds a
+    // reference keeps its handle until it returns (ProviderLocationsController)
+    std::scoped_lock providerLocationsLock(providerLocationsMutex_);
+    providerLocationsVc_.reset();
+  }
   if (pqiVc_) device_->closePostQuantumIdentityViewController(*pqiVc_);
   pqiVc_.reset();
   CloseProviderStatusLocked();
@@ -4558,6 +5162,82 @@ void SdkHost::SetPresentationActive(bool active) {
           onReading_(lastCommandReading_);
         }
       });
+}
+
+// ---- the DNS sheet's recent lookups -------------------------------------------
+// The daemon's device keeps its dns lookups and their results in its block
+// action window's two bounds (sdk dns_lookup.go) and sends them over the
+// device rpc only while a controller listens, so the controller is open only
+// while the sheet shows: beside the block action controller, with the
+// presentation, and through SetDnsLookupsShown as the sheet comes and goes.
+// Its listener only emits an event tag, like the block actions': the page
+// marshals onto the GTK loop and re-reads DnsLookups.
+
+void SdkHost::SetDnsLookupsShown(bool shown) {
+  // the main loop's copy of the last reads goes with the sheet
+  if (!shown) {
+    KeepOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", std::nullopt);
+    KeepOnMain<int64_t>("DnsLookupsPendingCount", 0);
+  }
+  // each show starts at the top, as the controller it opens does
+  dnsLookupsAtTop_.store(true);
+  // The open's first read and the close's sub take the device's state lock,
+  // which a command keeps through its rpc: behind the commands, as the
+  // presentation's controllers.
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, shown] {
+        std::scoped_lock lock(mutex_);
+        dnsLookupsShown_ = shown;
+        if (shown) {
+          OpenDnsLookupsLocked();
+        } else {
+          CloseDnsLookupsLocked();
+        }
+      },
+      [this, shown] {
+        // The controller's seed fired before its listener was added, so the
+        // sheet reads it, or no controller with no device. Told from here, the
+        // event lands once this command has settled and the read is fresh.
+        if (shown) EmitDrawerEvent(DrawerEvent::DnsLookups);
+      });
+}
+
+void SdkHost::OpenDnsLookupsLocked() {
+  if (!dnsLookupsShown_ || !device_ || !blockActionVc_ || dnsLookupVc_) return;
+  dnsLookupVc_ = device_->openDnsLookupViewController();
+  // it starts at the top, and the sheet may already be scrolled away
+  ReportDnsLookupsAtTopLocked();
+  dnsLookupsSub_.emplace(dnsLookupVc_->addDnsLookupsListener(
+      [this] { EmitDrawerEvent(DrawerEvent::DnsLookups); }));
+}
+
+void SdkHost::CloseDnsLookupsLocked() {
+  // the listener goes first, so nothing fires for a controller being closed
+  dnsLookupsSub_.reset();
+  if (dnsLookupVc_ && device_) device_->closeDnsLookupViewController(*dnsLookupVc_);
+  dnsLookupVc_.reset();
+}
+
+void SdkHost::SetDnsLookupsAtTop(bool atTop) {
+  dnsLookupsAtTop_.store(atTop);
+  // the count starts again at 0, also for a read before the report applies
+  KeepOnMain<int64_t>("DnsLookupsPendingCount", 0);
+  // Called as the sheet scrolls, and a device command holds mutex_ through
+  // its whole rpc: the report is queued behind the commands, and one queued
+  // already, not reported yet, tells the controller where the list is now
+  // (ReportDnsLookupsAtTopLocked reads it as it runs).
+  if (dnsLookupsAtTopOwed_.exchange(true)) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    ReportDnsLookupsAtTopLocked();
+  });
+}
+
+void SdkHost::ReportDnsLookupsAtTopLocked() {
+  dnsLookupsAtTopOwed_.store(false);
+  // with no controller, the next one takes it as it opens
+  if (dnsLookupVc_) dnsLookupVc_->setAtTop(dnsLookupsAtTop_.load());
 }
 
 // ---- this device's provider status (support part P008) ----------------------
@@ -4768,8 +5448,18 @@ void SdkHost::ScheduleProviderStatsPollLocked(bool readNow) {
           kProviderStatsPollMillis,
           [](gpointer data) -> gboolean {
             auto* self = static_cast<SdkHost*>(data);
-            std::scoped_lock pollLock(self->mutex_);
-            self->PollDaemonProviderStatsLocked();
+            // The tick runs on the main loop, and the poll takes mutex_, which
+            // a command holds through its rpc, and asks the daemon: it runs on
+            // the poller, one at a time; a tick while one runs skips.
+            if (self->providerStatsPollBusy_.exchange(true)) return G_SOURCE_CONTINUE;
+            const bool posted = self->providerStatsPoller_.Post([self] {
+              {
+                std::scoped_lock pollLock(self->mutex_);
+                self->PollDaemonProviderStatsLocked();
+              }
+              self->providerStatsPollBusy_.store(false);
+            });
+            if (!posted) self->providerStatsPollBusy_.store(false);
             return G_SOURCE_CONTINUE;
           },
           this);
@@ -4782,23 +5472,29 @@ void SdkHost::ScheduleProviderStatsPollLocked(bool readNow) {
 }
 
 void SdkHost::SetProviderExtenderPolling(bool polling) {
-  std::scoped_lock lock(mutex_);
-  if (providerExtenderPolling_ == polling) return;
-  providerExtenderPolling_ = polling;
-  ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+  // the flags and the controller are mutex_'s, and a start reads the daemon:
+  // on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, polling] {
+    std::scoped_lock lock(mutex_);
+    if (providerExtenderPolling_ == polling) return;
+    providerExtenderPolling_ = polling;
+    ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+  });
 }
 
 void SdkHost::SetProviderStatusPolling(bool polling) {
-  std::scoped_lock lock(mutex_);
-  if (providerStatusPolling_ == polling) return;
-  providerStatusPolling_ = polling;
-  ScheduleProviderStatsPollLocked(/*readNow=*/polling);
-  if (!providerStatusVc_) return;
-  if (polling) {
-    providerStatusVc_->start();
-  } else {
-    providerStatusVc_->stop();
-  }
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, polling] {
+    std::scoped_lock lock(mutex_);
+    if (providerStatusPolling_ == polling) return;
+    providerStatusPolling_ = polling;
+    ScheduleProviderStatsPollLocked(/*readNow=*/polling);
+    if (!providerStatusVc_) return;
+    if (polling) {
+      providerStatusVc_->start();
+    } else {
+      providerStatusVc_->stop();
+    }
+  });
 }
 
 // ---- connect drawer accessors ----------------------------------------------
@@ -4835,11 +5531,17 @@ std::optional<urnet::PerformanceProfile> SdkHost::GetPerformanceProfile() {
 }
 
 void SdkHost::SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile) {
-  std::scoped_lock lock(mutex_);
-  // persist to local state (DeviceLocal does not persist the profile itself),
-  // then apply live
-  if (localState_) localState_->setPerformanceProfile(profile);
-  if (device_) device_->setPerformanceProfile(profile);
+  // An edit: on the command queue, after the commands made before it, and
+  // what it writes answers the main loop's reads until it applies (the
+  // setters' rule, "the editors' writes" in SdkHost.hpp).
+  KeepOnMain<std::optional<urnet::PerformanceProfile>>("GetPerformanceProfile", profile);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, profile] {
+    std::scoped_lock lock(mutex_);
+    // persist to local state (DeviceLocal does not persist the profile
+    // itself), then apply live
+    if (localState_) localState_->setPerformanceProfile(profile);
+    if (device_) device_->setPerformanceProfile(profile);
+  });
 }
 
 bool SdkHost::GetBlockerEnabled() {
@@ -4850,14 +5552,52 @@ bool SdkHost::GetBlockerEnabled() {
 }
 
 void SdkHost::SetBlockerEnabled(bool enabled) {
-  std::scoped_lock lock(mutex_);
-  if (device_) {
-    device_->setBlockerEnabled(enabled);  // the device persists to local state
-    return;
-  }
-  // no device (tunnel down): persist the preference; restored at the next
-  // device creation by the SDK
-  if (localState_) localState_->setBlockerEnabled(enabled);
+  KeepOnMain<bool>("GetBlockerEnabled", enabled);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, enabled] {
+    std::scoped_lock lock(mutex_);
+    if (device_) {
+      device_->setBlockerEnabled(enabled);  // the device persists to local state
+      return;
+    }
+    // no device (tunnel down): persist the preference; restored at the next
+    // device creation by the SDK
+    if (localState_) localState_->setBlockerEnabled(enabled);
+  });
+}
+
+bool SdkHost::GetAlwaysUseExtenders() {
+  return ReadOnMain<bool>("GetAlwaysUseExtenders", [&]() -> bool {
+    try {
+      if (device_) return device_->getAlwaysUseExtenders();
+      // no device: the account's saved setting, which the next device starts with
+      return localState_ && localState_->getAlwaysUseExtenders();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] getAlwaysUseExtenders failed: %s\n", e.what());
+      return false;
+    }
+  });
+}
+
+void SdkHost::SetAlwaysUseExtenders(bool on) {
+  KeepOnMain<bool>("GetAlwaysUseExtenders", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    // under mutex_, which binding a device holds: the write lands before the
+    // next DeviceRemote reads the saved setting, or after, on its device
+    std::scoped_lock lock(mutex_);
+    try {
+      if (device_) {
+        // the device applies it; the DeviceRemote keeps it in this app's
+        // local state and replays it to the next session's device
+        device_->setAlwaysUseExtenders(on);
+        return;
+      }
+      // no device: saved with the account, and the next session's
+      // DeviceRemote queues it for its device
+      if (localState_) localState_->setAlwaysUseExtenders(on);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setAlwaysUseExtenders failed: %s\n", e.what());
+    }
+  });
 }
 
 bool SdkHost::GetRouteLocal() {
@@ -4923,28 +5663,47 @@ KillSwitchStatus SdkHost::CurrentKillSwitchStatus() {
 }
 
 void SdkHost::SetKillSwitch(bool on, KillSwitchDone done) {
-  {
-    std::scoped_lock lock(mutex_);
-    ApplyRouteLocalLocked(!on);  // legs 1 + 2, synchronously
-    killSwitchStatus_.requested = on;
-    killSwitchStatus_.pending = true;
-    // The previous reading described the previous request. Do NOT carry it
-    // forward: "the switch is on and the floor from the last answer was
-    // armed" is a claim about a state that no longer exists.
-    killSwitchStatus_.installed_known = false;
-    killSwitchStatus_.in_force = false;
-    killSwitchStatus_.installed = ctl::KillSwitchState::Off;
-    killSwitchStatus_.detail.clear();
-  }
+  // Pending from here, so a read-back already in flight never says otherwise.
+  killSwitchWritesPending_.fetch_add(1);
+  // Legs 1 and 2 write the local state (under the sdk's auth lock) and the
+  // device over its rpc, under mutex_, which a command holds through its rpc:
+  // on the command queue, never on the main loop. Until they apply, the main
+  // loop's reads say what was asked, so an immediate read-back reflects them.
+  // The previous reading described the previous request. Do NOT carry it
+  // forward: "the switch is on and the floor from the last answer was armed"
+  // is a claim about a state that no longer exists.
+  const auto resetFor = [on](KillSwitchStatus& status) {
+    status.requested = on;
+    status.pending = true;
+    status.installed_known = false;
+    status.in_force = false;
+    status.installed = ctl::KillSwitchState::Off;
+    status.detail.clear();
+  };
+  KillSwitchStatus asked =
+      mainReads_.Get<KillSwitchStatus>("CurrentKillSwitchStatus", signInEpoch_.load());
+  resetFor(asked);
+  KeepOnMain<KillSwitchStatus>("CurrentKillSwitchStatus", asked);
+  KeepOnMain<bool>("CurrentKillSwitch", on);
+  KeepOnMain<bool>("GetRouteLocal", !on);
   // The two other surfaces echo through the feed they already ride; the
   // caller's own `done` carries the authoritative read-back.
   EmitDrawerEvent(DrawerEvent::RouteLocal);
-  KillSwitchRequest request;
-  request.apply = true;
-  request.wanted = on;
-  request.done = std::move(done);
-  killSwitchWritesPending_.fetch_add(1);
-  EnqueueKillSwitch(std::move(request));
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on, resetFor, done] {
+    {
+      std::scoped_lock lock(mutex_);
+      ApplyRouteLocalLocked(!on);  // legs 1 + 2
+      resetFor(killSwitchStatus_);
+    }
+    EmitDrawerEvent(DrawerEvent::RouteLocal);
+    // Leg 3 once legs 1 and 2 applied, in the order the presses were made:
+    // the daemon's floor never runs ahead of the soft legs it reads back.
+    KillSwitchRequest request;
+    request.apply = true;
+    request.wanted = on;
+    request.done = done;
+    EnqueueKillSwitch(std::move(request));
+  });
 }
 
 void SdkHost::RefreshKillSwitchStatus(KillSwitchDone done) {
@@ -5075,8 +5834,11 @@ std::optional<urnet::DnsResolverSettings> SdkHost::GetDnsResolverSettingsLocked(
 }
 
 void SdkHost::SetDnsResolverSettings(const urnet::DnsResolverSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetDnsResolverSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetDnsResolverSettingsLocked(settings);
+  });
 }
 
 std::optional<urnet::DnsResolverStatus> SdkHost::GetDnsResolverStatus() {
@@ -5130,23 +5892,32 @@ std::optional<urnet::DnsResolverSettings> SdkHost::SetDnsResolverSettingsLocked(
   return taken;
 }
 
-bool SdkHost::SetDnsResolverSettingsIf(
-    const std::function<bool(const std::optional<urnet::DnsResolverSettings>&)>& stillShown,
-    const urnet::DnsResolverSettings& settings,
-    std::optional<urnet::DnsResolverSettings>* current) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::DnsResolverSettings> now = GetDnsResolverSettingsLocked();
-  if (!stillShown(now)) {
-    if (current) *current = std::move(now);
-    return false;
-  }
-  // what the device took, read back under the same hold, which may not be
-  // what was asked for
-  std::optional<urnet::DnsResolverSettings> taken = SetDnsResolverSettingsLocked(settings);
-  // a main-loop read before the queue settles says what was saved
-  if (OnMainLoop()) KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", taken);
-  if (current) *current = std::move(taken);
-  return true;
+void SdkHost::SetDnsResolverSettingsIf(
+    std::function<bool(const std::optional<urnet::DnsResolverSettings>&)> stillShown,
+    const urnet::DnsResolverSettings& settings, DnsSettingsWriteDone done) {
+  // Decided where it is written, on the command queue: until then the editor
+  // shows its own draft, and the other surfaces what they read before.
+  auto written = std::make_shared<bool>(false);
+  auto current = std::make_shared<std::optional<urnet::DnsResolverSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, stillShown, settings, written, current] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::DnsResolverSettings> now = GetDnsResolverSettingsLocked();
+        if (!stillShown(now)) {
+          *current = std::move(now);
+          return;
+        }
+        // what the device took, read back under the same hold, which may not
+        // be what was asked for
+        *current = SetDnsResolverSettingsLocked(settings);
+        *written = true;
+      },
+      [this, written, current, done] {
+        // the settings as they read now, written or not, until the queue settles
+        KeepOnMain<std::optional<urnet::DnsResolverSettings>>("GetDnsResolverSettings", *current);
+        if (done) done(*written, *current);
+      });
 }
 
 // The mirror meets the daemon's settings at a sync of the pinned pair
@@ -5205,24 +5976,36 @@ void SdkHost::SetDnsMirrorMarkedLocked(bool marked) {
   prefs::SetAll(nlohmann::json::object({{key, marked}}));
 }
 
-bool SdkHost::SetTransportSettingsIf(
+void SdkHost::SetTransportSettingsIf(
     bool provider,
-    const std::function<bool(const std::optional<urnet::TransportSettings>&)>& stillShown,
-    const urnet::TransportSettings& settings, std::optional<urnet::TransportSettings>* current) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::TransportSettings> now =
-      provider ? GetProviderTransportSettingsLocked() : GetTransportSettingsLocked();
-  if (!stillShown(now)) {
-    if (current) *current = std::move(now);
-    return false;
-  }
-  if (provider) {
-    SetProviderTransportSettingsLocked(settings);
-  } else {
-    SetTransportSettingsLocked(settings);
-  }
-  if (current) *current = settings;
-  return true;
+    std::function<bool(const std::optional<urnet::TransportSettings>&)> stillShown,
+    const urnet::TransportSettings& settings, TransportSettingsWriteDone done) {
+  const char* key = provider ? "GetProviderTransportSettings" : "GetTransportSettings";
+  // decided where it is written, as the dns editor's (SetDnsResolverSettingsIf)
+  auto written = std::make_shared<bool>(false);
+  auto current = std::make_shared<std::optional<urnet::TransportSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, provider, stillShown, settings, written, current] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::TransportSettings> now =
+            provider ? GetProviderTransportSettingsLocked() : GetTransportSettingsLocked();
+        if (!stillShown(now)) {
+          *current = std::move(now);
+          return;
+        }
+        if (provider) {
+          SetProviderTransportSettingsLocked(settings);
+        } else {
+          SetTransportSettingsLocked(settings);
+        }
+        *current = settings;
+        *written = true;
+      },
+      [this, key, written, current, done] {
+        KeepOnMain<std::optional<urnet::TransportSettings>>(key, *current);
+        if (done) done(*written, *current);
+      });
 }
 
 std::optional<urnet::ThroughputPointList> SdkHost::ThroughputPoints() {
@@ -5305,8 +6088,11 @@ std::optional<urnet::TransportSettings> SdkHost::GetTransportSettingsLocked() {
 }
 
 void SdkHost::SetTransportSettings(const urnet::TransportSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetTransportSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::TransportSettings>>("GetTransportSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetTransportSettingsLocked(settings);
+  });
 }
 
 void SdkHost::SetTransportSettingsLocked(const urnet::TransportSettings& settings) {
@@ -5338,8 +6124,11 @@ std::optional<urnet::TransportSettings> SdkHost::GetProviderTransportSettingsLoc
 }
 
 void SdkHost::SetProviderTransportSettings(const urnet::TransportSettings& settings) {
-  std::scoped_lock lock(mutex_);
-  SetProviderTransportSettingsLocked(settings);
+  KeepOnMain<std::optional<urnet::TransportSettings>>("GetProviderTransportSettings", settings);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, settings] {
+    std::scoped_lock lock(mutex_);
+    SetProviderTransportSettingsLocked(settings);
+  });
 }
 
 void SdkHost::SetProviderTransportSettingsLocked(const urnet::TransportSettings& settings) {
@@ -5383,6 +6172,19 @@ std::optional<urnet::BlockStats> SdkHost::BlockStatsSnapshot() {
   });
 }
 
+std::optional<urnet::DnsLookupList> SdkHost::DnsLookups() {
+  return ReadOnMain<std::optional<urnet::DnsLookupList>>("DnsLookups", [&]() -> std::optional<urnet::DnsLookupList> {
+    if (!dnsLookupVc_) return std::nullopt;
+    return dnsLookupVc_->getDnsLookups();
+  });
+}
+
+int64_t SdkHost::DnsLookupsPendingCount() {
+  return ReadOnMain<int64_t>("DnsLookupsPendingCount", [&]() -> int64_t {
+    return dnsLookupVc_ ? dnsLookupVc_->pendingCount() : 0;
+  });
+}
+
 std::optional<urnet::BlockActionOverrideList> SdkHost::BlockActionOverrides() {
   return ReadOnMain<std::optional<urnet::BlockActionOverrideList>>("BlockActionOverrides", [&]() -> std::optional<urnet::BlockActionOverrideList> {
     if (device_) return device_->getBlockActionOverrides();
@@ -5392,8 +6194,18 @@ std::optional<urnet::BlockActionOverrideList> SdkHost::BlockActionOverrides() {
 }
 
 void SdkHost::AddBlockActionOverride(const urnet::BlockActionOverride& override_) {
-  std::scoped_lock lock(mutex_);
-  AddBlockActionOverrideLocked(override_);
+  // An edit of the list: on the command queue, and the list as it will read
+  // answers the main loop until it applied (EditBlockActionOverrides).
+  EditBlockActionOverrides([override_](urnet::BlockActionOverrideList& overrides) {
+    overrides.push_back(override_);
+  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, override_] {
+        std::scoped_lock lock(mutex_);
+        AddBlockActionOverrideLocked(override_);
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
 }
 
 bool SdkHost::AddBlockActionOverrideLocked(const urnet::BlockActionOverride& override_) {
@@ -5414,13 +6226,14 @@ bool SdkHost::AddBlockActionOverrideLocked(const urnet::BlockActionOverride& ove
 std::string SdkHost::AddHostBlockRule(const urnet::StringList& hosts, bool block) {
   if (hosts.empty()) return {};
   urnet::BlockActionOverride override_;
+  // minted here, so the press's Undo removes it by id at once
   override_.OverrideId = urnet::newId();
   override_.Hosts = hosts;
   urnet::BlockOverride blockOverride;
   blockOverride.Block = block;
   override_.BlockOverride = blockOverride;
-  std::scoped_lock lock(mutex_);
-  return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();
+  AddBlockActionOverride(override_);
+  return *override_.OverrideId;
 }
 
 std::string SdkHost::AddHostRouteRule(const urnet::StringList& hosts, bool local) {
@@ -5432,53 +6245,80 @@ std::string SdkHost::AddHostRouteRule(const urnet::StringList& hosts, bool local
   route.Local = local;
   route.Pin = false;
   override_.RouteOverride = route;
-  std::scoped_lock lock(mutex_);
-  return AddBlockActionOverrideLocked(override_) ? *override_.OverrideId : std::string();
+  AddBlockActionOverride(override_);
+  return *override_.OverrideId;
 }
 
 void SdkHost::SetBlockActionOverrideHosts(const std::string& overrideId,
                                           const urnet::StringList& hosts) {
-  std::scoped_lock lock(mutex_);
-  std::optional<urnet::BlockActionOverrideList> overrides;
-  if (device_) {
-    overrides = device_->getBlockActionOverrides();
-  } else if (localState_) {
-    overrides = localState_->getBlockActionOverrides();
-  }
-  if (!overrides) return;
-  // set the hosts on the backing override, then rebuild the full list
-  bool found = false;
-  for (auto& override_ : *overrides) {
-    if (override_.OverrideId && *override_.OverrideId == overrideId) {
-      override_.Hosts = hosts;
-      found = true;
-      break;
+  const auto setHosts = [overrideId, hosts](urnet::BlockActionOverrideList& overrides) {
+    // set the hosts on the backing override; false when there is none
+    for (auto& override_ : overrides) {
+      if (override_.OverrideId && *override_.OverrideId == overrideId) {
+        override_.Hosts = hosts;
+        return true;
+      }
     }
-  }
-  if (!found) return;
-  if (device_) {
-    device_->setBlockActionOverrides(overrides);
-  } else if (localState_) {
-    localState_->setBlockActionOverrides(overrides);
-  }
+    return false;
+  };
+  EditBlockActionOverrides([setHosts](urnet::BlockActionOverrideList& overrides) {
+    setHosts(overrides);
+  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, setHosts] {
+        std::scoped_lock lock(mutex_);
+        std::optional<urnet::BlockActionOverrideList> overrides;
+        if (device_) {
+          overrides = device_->getBlockActionOverrides();
+        } else if (localState_) {
+          overrides = localState_->getBlockActionOverrides();
+        }
+        if (!overrides || !setHosts(*overrides)) return;
+        // rebuild the full list
+        if (device_) {
+          device_->setBlockActionOverrides(overrides);
+        } else if (localState_) {
+          localState_->setBlockActionOverrides(overrides);
+        }
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
 }
 
 void SdkHost::RemoveBlockActionOverride(const std::string& overrideId) {
-  std::scoped_lock lock(mutex_);
-  if (device_) {
-    device_->removeBlockActionOverride(overrideId);
-    return;
-  }
-  if (localState_) {
-    auto overrides = localState_->getBlockActionOverrides();
-    if (!overrides) return;
-    overrides->erase(std::remove_if(overrides->begin(), overrides->end(),
-                                    [&](const urnet::BlockActionOverride& o) {
-                                      return o.OverrideId && *o.OverrideId == overrideId;
-                                    }),
-                     overrides->end());
-    localState_->setBlockActionOverrides(overrides);
-  }
+  const auto removeId = [overrideId](urnet::BlockActionOverrideList& overrides) {
+    overrides.erase(std::remove_if(overrides.begin(), overrides.end(),
+                                   [&](const urnet::BlockActionOverride& o) {
+                                     return o.OverrideId && *o.OverrideId == overrideId;
+                                   }),
+                    overrides.end());
+  };
+  EditBlockActionOverrides(removeId);
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, overrideId, removeId] {
+        std::scoped_lock lock(mutex_);
+        if (device_) {
+          device_->removeBlockActionOverride(overrideId);
+          return;
+        }
+        if (localState_) {
+          auto overrides = localState_->getBlockActionOverrides();
+          if (!overrides) return;
+          removeId(*overrides);
+          localState_->setBlockActionOverrides(overrides);
+        }
+      },
+      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
+}
+
+void SdkHost::EditBlockActionOverrides(
+    const std::function<void(urnet::BlockActionOverrideList&)>& edit) {
+  // the list the main loop answers now, with the edit made to it
+  std::optional<urnet::BlockActionOverrideList> overrides = BlockActionOverrides();
+  if (!overrides) overrides = urnet::BlockActionOverrideList{};
+  edit(*overrides);
+  KeepOnMain<std::optional<urnet::BlockActionOverrideList>>("BlockActionOverrides", overrides);
 }
 
 std::string SdkHost::ClientId() {
@@ -5495,11 +6335,14 @@ std::optional<urnet::ContractPeerRowList> SdkHost::ContractRows() {
 }
 
 void SdkHost::SetContractsAtTop(bool atTop) {
-  std::scoped_lock lock(mutex_);
-  // reports scroll to the VC, which owns the ordering: at the top it re-sorts
-  // active rows above idle ones; scrolled away it freezes membership + order and
-  // collects new rows into pendingCount()
-  if (clientContractDetailsVc_) clientContractDetailsVc_->setAtTop(atTop);
+  // the controller is mutex_'s: on the command queue, never on the main loop
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, atTop] {
+    std::scoped_lock lock(mutex_);
+    // reports scroll to the VC, which owns the ordering: at the top it
+    // re-sorts active rows above idle ones; scrolled away it freezes
+    // membership + order and collects new rows into pendingCount()
+    if (clientContractDetailsVc_) clientContractDetailsVc_->setAtTop(atTop);
+  });
 }
 
 int64_t SdkHost::ContractsPendingCount() {
@@ -5528,24 +6371,38 @@ std::vector<urnet::ConnectLocation> SdkHost::FavoriteLocations() {
   });
 }
 
-bool SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite) {
-  std::scoped_lock lock(mutex_);
-  if (!localState_) return false;
-  try {
-    if (favorite) {
-      localState_->addFavoriteLocation(location);
-    } else {
-      localState_->removeFavoriteLocation(location);
-    }
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] favorite failed: %s\n", e.what());
-    return false;
-  }
-  // the next main-loop read answers the list as written
+void SdkHost::SetFavoriteLocation(const urnet::ConnectLocation& location, bool favorite) {
+  // An edit of the list (SetPerformanceProfile): the sdk writes it under its
+  // auth lock. Until it applied the main loop answers the list as the sdk
+  // will write it, and after, as it read once written.
   KeepOnMain<std::vector<urnet::ConnectLocation>>(
       "FavoriteLocations",
-      localState_->getFavoriteLocations().value_or(urnet::ConnectLocationList{}));
-  return true;
+      exit_location_edit::Edited(FavoriteLocations(), location, favorite,
+                                 urnet::canFavoriteLocation(location),
+                                 exit_location_edit::kFavoriteMaxCount));
+  auto written = std::make_shared<std::optional<std::vector<urnet::ConnectLocation>>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, location, favorite, written] {
+        std::scoped_lock lock(mutex_);
+        if (!localState_) return;
+        try {
+          if (favorite) {
+            localState_->addFavoriteLocation(location);
+          } else {
+            localState_->removeFavoriteLocation(location);
+          }
+        } catch (const std::exception& e) {
+          // refused (best available, or past its bound): the list read below
+          std::fprintf(stderr, "[sdk] favorite failed: %s\n", e.what());
+        }
+        *written = localState_->getFavoriteLocations().value_or(urnet::ConnectLocationList{});
+      },
+      [this, written] {
+        if (*written) {
+          KeepOnMain<std::vector<urnet::ConnectLocation>>("FavoriteLocations", **written);
+        }
+      });
 }
 
 std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {
@@ -5561,31 +6418,45 @@ std::vector<urnet::ConnectLocation> SdkHost::ExcludedExitLocations() {
   });
 }
 
-bool SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded) {
-  {
-    std::scoped_lock lock(mutex_);
-    if (!localState_) return false;
-    try {
-      if (excluded) {
-        localState_->addExcludedExitLocation(location);
-      } else {
-        localState_->removeExcludedExitLocation(location);
-      }
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] exclude failed: %s\n", e.what());
-      return false;
-    }
-    KeepOnMain<std::vector<urnet::ConnectLocation>>(
-        "ExcludedExitLocations",
-        localState_->getExcludedExitLocations().value_or(urnet::ConnectLocationList{}));
-  }
-  // a connection the change affects reconnects with the new list; the
-  // controller's device calls wait behind the queued commands, off this loop
-  RunCommand(ConnectCommandQueue::Kind::Connect, [this] {
-    std::scoped_lock lock(mutex_);
-    if (connectVc_) connectVc_->excludedExitLocationsChanged();
-  });
-  return true;
+void SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bool excluded) {
+  // An edit of the list, as a favorite's (SetFavoriteLocation).
+  KeepOnMain<std::vector<urnet::ConnectLocation>>(
+      "ExcludedExitLocations",
+      exit_location_edit::Edited(ExcludedExitLocations(), location, excluded,
+                                 urnet::canExcludeExitLocation(location),
+                                 exit_location_edit::kExcludedMaxCount));
+  auto written = std::make_shared<std::optional<std::vector<urnet::ConnectLocation>>>();
+  auto changed = std::make_shared<bool>(false);
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, location, excluded, written, changed] {
+        std::scoped_lock lock(mutex_);
+        if (!localState_) return;
+        try {
+          if (excluded) {
+            localState_->addExcludedExitLocation(location);
+          } else {
+            localState_->removeExcludedExitLocation(location);
+          }
+          *changed = true;
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] exclude failed: %s\n", e.what());
+        }
+        *written = localState_->getExcludedExitLocations().value_or(urnet::ConnectLocationList{});
+      },
+      [this, written, changed] {
+        if (*written) {
+          KeepOnMain<std::vector<urnet::ConnectLocation>>("ExcludedExitLocations", **written);
+        }
+        if (!*changed) return;
+        // a connection the change affects reconnects with the new list; the
+        // controller's device calls wait behind the queued commands, off this
+        // loop
+        RunCommand(ConnectCommandQueue::Kind::Connect, [this] {
+          std::scoped_lock lock(mutex_);
+          if (connectVc_) connectVc_->excludedExitLocationsChanged();
+        });
+      });
 }
 
 void SdkHost::FilterLocations(const std::string& query) {
@@ -5601,14 +6472,14 @@ void SdkHost::FilterLocations(const std::string& query) {
     }
   }
   // Called per keystroke on the main loop, and a device command holds mutex_
-  // through its whole rpc (a connect): the query waits for the queue to
-  // settle instead of freezing the window behind it (OnCommandsSettled).
-  // Owed before the busy check: a queue that settles between the two still
-  // finds it, and a run below clears it.
-  locationsFilterOwed_.store(true);
-  if (OnMainLoop() && CommandsBusy()) return;
-  std::scoped_lock lock(mutex_);
-  RunWantedLocationFilterLocked();
+  // through its whole rpc (a connect): the run is queued behind the commands
+  // instead of freezing the window, and one queued already, not run yet, runs
+  // the query wanted as it runs (RunWantedLocationFilterLocked).
+  if (locationsFilterOwed_.exchange(true)) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    RunWantedLocationFilterLocked();
+  });
 }
 
 void SdkHost::RunWantedLocationFilterLocked() {
@@ -5684,35 +6555,52 @@ std::optional<urnet::ConnectedProviderLocationList> SdkHost::ConnectedProviderLo
   });
 }
 
-void SdkHost::RemoveConnectedProvider(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!device_ || clientId.empty()) return;
-  if (providerLocationsVc_) {
-    // through the view controller: it hands the selection to the nearest
-    // remaining provider when the removed one is selected, as every other app does
-    providerLocationsVc_->removeProvider(clientId);
-    return;
-  }
-  device_->removeConnectedProvider(clientId);
+std::shared_ptr<urnet::ProviderLocationsViewController> SdkHost::ProviderLocationsController() {
+  std::scoped_lock lock(providerLocationsMutex_);
+  return providerLocationsVc_;
 }
 
-std::string SdkHost::SelectedProviderClientId() {
-  return ReadOnMain<std::string>("SelectedProviderClientId", [&]() -> std::string {
-    if (!providerLocationsVc_) return std::string();
-    return providerLocationsVc_->getSelectedClientId();
+void SdkHost::RemoveConnectedProvider(const std::string& clientId) {
+  if (clientId.empty()) return;
+  // The removal is an rpc to the daemon (DeviceRemote.RemoveConnectedProvider
+  // answers once the daemon does) and its fallback takes mutex_, which a
+  // command holds across its own rpc: device work on the command queue, after
+  // the commands made before it, never on the main loop.
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, clientId] {
+    if (const auto providerLocations = ProviderLocationsController()) {
+      // through the view controller: it hands the selection to the nearest
+      // remaining provider when the removed one is selected, as every other
+      // app does, and tells it as DrawerEvent::ProviderSelection
+      providerLocations->removeProvider(clientId);
+      return;
+    }
+    std::scoped_lock lock(mutex_);
+    if (!device_) return;
+    device_->removeConnectedProvider(clientId);
   });
 }
 
+// The selection calls below are the provider-locations sheet's, on the main
+// loop: through ProviderLocationsController, never under mutex_, which a
+// command holds across its rpc. The selection is the view controller's own
+// state, so they make no rpc, and a read answers what a tap or a step just set.
+std::string SdkHost::SelectedProviderClientId() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::string();
+  return providerLocations->getSelectedClientId();
+}
+
 void SdkHost::SetSelectedProviderClientId(const std::string& clientId) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_) return;
-  providerLocationsVc_->setSelectedClientId(clientId);
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
+  providerLocations->setSelectedClientId(clientId);
 }
 
 void SdkHost::StepProviderSelection(int steps) {
-  std::scoped_lock lock(mutex_);
-  if (!providerLocationsVc_ || steps == 0) return;
-  providerLocationsVc_->stepSelection(steps);
+  if (steps == 0) return;
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return;
+  providerLocations->stepSelection(steps);
 }
 
 // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) -----------------------------
@@ -5799,7 +6687,15 @@ bool SdkHost::GetProvideExtender() {
 }
 
 void SdkHost::SetProvideExtender(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetProvideExtender", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetProvideExtenderLocked(on);
+  });
+}
+
+void SdkHost::SetProvideExtenderLocked(bool on) {
   switch (ExtenderSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setProvideExtender(on);
@@ -5844,7 +6740,15 @@ bool SdkHost::GetMeasurementsEnabled() {
 }
 
 void SdkHost::SetMeasurementsEnabled(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetMeasurementsEnabled", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetMeasurementsEnabledLocked(on);
+  });
+}
+
+void SdkHost::SetMeasurementsEnabledLocked(bool on) {
   switch (MeasurementsSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setMeasurementsEnabled(on);
@@ -5890,7 +6794,15 @@ bool SdkHost::GetProvideExtenderPortMapping() {
 }
 
 void SdkHost::SetProvideExtenderPortMapping(bool on) {
-  std::scoped_lock lock(mutex_);
+  // An edit (SetPerformanceProfile), written through the device or the daemon.
+  KeepOnMain<bool>("GetProvideExtenderPortMapping", on);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    SetProvideExtenderPortMappingLocked(on);
+  });
+}
+
+void SdkHost::SetProvideExtenderPortMappingLocked(bool on) {
   switch (PortMappingSwitchSourceLocked()) {
     case provide::ExtenderSwitchSource::Device:
       device_->setProvideExtenderPortMapping(on);
@@ -5926,34 +6838,48 @@ std::optional<urnet::ExtenderSettings> SdkHost::GetExtenderSettings() {
   });
 }
 
-std::optional<urnet::ExtenderSettings> SdkHost::SetExtenderSettings(
-    const std::string& dnsName, const std::string& gossipUrl,
-    const std::vector<std::string>& hosts) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
-  try {
-    // An EMPTY host list is a real edit (the user cleared every manual
-    // bootstrap address), so it is sent as an empty list rather than as "no
-    // opinion" -- passing nullopt would leave the previous list in place and
-    // the form would silently refuse to clear.
-    std::optional<urnet::ExtenderSettings> settings =
-        extenderVc_->setSettings(dnsName, gossipUrl, urnet::StringList(hosts));
-    // a main-loop read before the queue settles says what was saved
-    if (settings && OnMainLoop()) {
-      KeepOnMain<std::optional<urnet::ExtenderSettings>>("GetExtenderSettings", settings);
-    }
-    return settings;
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] extender setSettings failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::SetExtenderSettings(const std::string& dnsName, const std::string& gossipUrl,
+                                  const std::vector<std::string>& hosts,
+                                  ExtenderSettingsSaveDone done) {
+  // An edit (the editors' writes): the save writes the space and restarts its
+  // extender client in place, under mutex_, on the command queue; what the
+  // sdk took reaches `done` on the main loop.
+  auto applied = std::make_shared<std::optional<urnet::ExtenderSettings>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, dnsName, gossipUrl, hosts, applied] {
+        std::scoped_lock lock(mutex_);
+        if (!extenderVc_) return;
+        try {
+          // An EMPTY host list is a real edit (the user cleared every manual
+          // bootstrap address), so it is sent as an empty list rather than as
+          // "no opinion" -- passing nullopt would leave the previous list in
+          // place and the form would silently refuse to clear.
+          *applied = extenderVc_->setSettings(dnsName, gossipUrl, urnet::StringList(hosts));
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] extender setSettings failed: %s\n", e.what());
+        }
+      },
+      [this, applied, done] {
+        // the main loop's reads until the queue settles say what was saved
+        if (*applied) {
+          KeepOnMain<std::optional<urnet::ExtenderSettings>>("GetExtenderSettings", *applied);
+        }
+        if (done) done(*applied);
+      });
+}
+
+std::shared_ptr<urnet::ExtenderViewController> SdkHost::ExtenderController() {
+  std::scoped_lock lock(extenderMutex_);
+  return extenderVc_;
 }
 
 std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(bool includeSettings) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
+  // the controller's own reading of the space, in memory: never mutex_
+  const std::shared_ptr<urnet::ExtenderViewController> extender = ExtenderController();
+  if (!extender) return std::nullopt;
   try {
-    return extenderVc_->buildShare(includeSettings);
+    return extender->buildShare(includeSettings);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] extender buildShare failed: %s\n", e.what());
     return std::nullopt;
@@ -5962,26 +6888,37 @@ std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(bool inclu
 
 std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(
     const std::string& text) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
+  // a pure decode against the space's network host: never mutex_
+  const std::shared_ptr<urnet::ExtenderViewController> extender = ExtenderController();
+  if (!extender) return std::nullopt;
   try {
-    return extenderVc_->decodeShare(text);
+    return extender->decodeShare(text);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] extender decodeShare failed: %s\n", e.what());
     return std::nullopt;
   }
 }
 
-std::optional<urnet::ExtenderImportResult> SdkHost::ImportExtenderShare(const std::string& text,
-                                                                       bool useSettings) {
-  std::scoped_lock lock(mutex_);
-  if (!extenderVc_) return std::nullopt;
-  try {
-    return extenderVc_->importShare(text, useSettings);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] extender importShare failed: %s\n", e.what());
-    return std::nullopt;
-  }
+void SdkHost::ImportExtenderShare(const std::string& text, bool useSettings,
+                                  ExtenderImportDone done) {
+  // An edit (the editors' writes): the import writes the directory and, with
+  // the settings, the space, under mutex_, on the command queue; the result
+  // reaches `done` on the main loop.
+  auto result = std::make_shared<std::optional<urnet::ExtenderImportResult>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, text, useSettings, result] {
+        std::scoped_lock lock(mutex_);
+        if (!extenderVc_) return;
+        try {
+          *result = extenderVc_->importShare(text, useSettings);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] extender importShare failed: %s\n", e.what());
+        }
+      },
+      [result, done] {
+        if (done) done(*result);
+      });
 }
 
 std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
@@ -5996,8 +6933,32 @@ std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
   });
 }
 
-bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secret) {
-  std::scoped_lock lock(mutex_);
+void SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secret,
+                                 std::function<void(bool saved)> done) {
+  // An edit (the editors' writes): it rebuilds the space and its Api under
+  // mutex_, on the command queue; what was saved answers the main loop's reads
+  // once it applied, and `done` there.
+  auto saved = std::make_shared<bool>(false);
+  auto stored = std::make_shared<std::optional<urnet::NetExtender>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, ip, secret, saved, stored] {
+        std::scoped_lock lock(mutex_);
+        *saved = SetPrivateExtenderLocked(ip, secret);
+        if (!*saved || !networkSpace_) return;
+        try {
+          *stored = networkSpace_->getNetExtender();
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] getNetExtender failed: %s\n", e.what());
+        }
+      },
+      [this, saved, stored, done] {
+        if (*saved) KeepOnMain<std::optional<urnet::NetExtender>>("GetPrivateExtender", *stored);
+        if (done) done(*saved);
+      });
+}
+
+bool SdkHost::SetPrivateExtenderLocked(const std::string& ip, const std::string& secret) {
   if (!spaceManager_ || !networkSpace_) return false;
   try {
     // updateNetworkSpaceValues takes the WHOLE value set, not a patch, so the
@@ -6048,18 +7009,16 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
     AdoptSpaceApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
-    if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) {
+    AdoptStoredSignInLocalStateLocked();
+    // the same storage, so the same stored sign-in: read once, for the new
+    // Api's token and for the main loop's reads (StoredSignIn)
+    if (const std::string byJwt = ReadStoredSignInNow().byJwt; !byJwt.empty()) {
       api_->setByJwt(byJwt);
     }
     // the re-engagement rules over the new handle, the same state (Reengage)
     RenewReengageLocked();
     // a provider-only device takes the new space now
     ReconcileProviderAfterSpaceChange("private extender saved");
-    // a main-loop read before the queue settles says what was saved
-    if (OnMainLoop()) {
-      KeepOnMain<std::optional<urnet::NetExtender>>("GetPrivateExtender",
-                                                     networkSpace_->getNetExtender());
-    }
     return true;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] set private extender failed: %s\n", e.what());
@@ -6069,27 +7028,6 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
 
 bool SdkHost::ResetExtenders(std::function<void(ExtenderResetOutcome)> done) {
   if (!done) return false;
-  // The space by a handle of its own, the manager's object for the key that
-  // networkSpace_ holds, so neither the sdk's reset nor the daemon's answer
-  // runs under mutex_.
-  std::optional<urnet::NetworkSpace> space;
-  ctl::ResetExtendersRequest request;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!spaceManager_ || !networkSpace_) return false;
-    try {
-      const std::optional<urnet::NetworkSpaceKey> key = networkSpace_->getKey();
-      if (!key || !key->host_name || !key->env_name) return false;
-      urnet::NetworkSpace held = spaceManager_->getNetworkSpace(*key);
-      if (!held) return false;
-      request.host_name = *key->host_name;
-      request.env_name = *key->env_name;
-      space = std::move(held);
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] extender reset: the network space did not read: %s\n", e.what());
-      return false;
-    }
-  }
   bool expected = false;
   if (!extenderResetBusy_.compare_exchange_strong(expected, true)) return false;
 
@@ -6099,16 +7037,36 @@ bool SdkHost::ResetExtenders(std::function<void(ExtenderResetOutcome)> done) {
   // std::thread is std::terminate. That join waits for no more than the
   // marshal's enqueue.
   if (extenderResetWorker_.joinable()) extenderResetWorker_.join();
-  extenderResetWorker_ = std::thread([this, space = std::move(*space), request,
-                                      done = std::move(done)]() mutable {
+  extenderResetWorker_ = std::thread([this, done = std::move(done)]() mutable {
     ExtenderResetOutcome outcome;
     // The daemon's answer, which decides whether the reset is owed to it.
     bool sent = false;
     bool taken = false;
     std::string code;
+    ctl::ResetExtendersRequest request;
     // An escaping exception on a worker thread is std::terminate.
     try {
-      request.extender_reset_id = space.resetExtenders();
+      // The space by a handle of its own, the manager's object for the key
+      // that networkSpace_ holds, read here under mutex_ (never on the main
+      // loop), so neither the sdk's reset nor the daemon's answer runs under
+      // it. No space to reset answers no reset.
+      std::optional<urnet::NetworkSpace> space;
+      {
+        std::scoped_lock lock(mutex_);
+        if (spaceManager_ && networkSpace_) {
+          const std::optional<urnet::NetworkSpaceKey> key = networkSpace_->getKey();
+          if (key && key->host_name && key->env_name) {
+            urnet::NetworkSpace held = spaceManager_->getNetworkSpace(*key);
+            if (held) {
+              request.host_name = *key->host_name;
+              request.env_name = *key->env_name;
+              space = std::move(held);
+            }
+          }
+        }
+      }
+      if (!space) throw std::runtime_error("the network space did not read");
+      request.extender_reset_id = space->resetExtenders();
       outcome.reset = !request.extender_reset_id.empty();
       if (outcome.reset) {
         bool daemonReset = false;
@@ -6574,7 +7532,7 @@ void SdkHost::DisconnectNow() {
   [this] {
     std::scoped_lock lock(mutex_);
     // Bring the daemon's tunnel down. Ending the provider session does not
-    // touch the tun device or the 31 capture routes — those are the daemon's,
+    // touch the tun device or the capture routes — those are the daemon's,
     // and they are removed only by an explicit stop_tunnel. Without this the
     // user presses Disconnect and every packet keeps being routed into a tunnel
     // with nothing on the other end: the machine loses its internet and the UI
@@ -6615,28 +7573,32 @@ void SdkHost::DisconnectNow() {
 }
 
 void SdkHost::SetProvideControlMode(const std::string& mode) {
-  std::scoped_lock lock(mutex_);
-  if (device_) device_->setProvideControlMode(mode);
-  // Persist alongside the device write (mac handleProvideControlModeUpdate
-  // does both) — DeviceLocal.SetProvideControlMode
-  // alone does not persist, and StartTunnel restores the persisted mode.
-  if (localState_) localState_->setProvideControlMode(mode);
-  // The provider status controller lives only while providing is not never
-  // (P008): never closes it, and a mode turned on while the presentation is
-  // open (its peers controller is) opens it.
-  if (mode == "never") {
-    if (providerStatusVc_) {
-      CloseProviderStatusLocked();
+  // An edit (SetPerformanceProfile), whose reconcile asks the daemon too.
+  KeepOnMain<std::string>("GetProvideControlMode", mode);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, mode] {
+    std::scoped_lock lock(mutex_);
+    if (device_) device_->setProvideControlMode(mode);
+    // Persist alongside the device write (mac handleProvideControlModeUpdate
+    // does both) — DeviceLocal.SetProvideControlMode alone does not persist,
+    // and StartTunnel restores the persisted mode.
+    if (localState_) localState_->setProvideControlMode(mode);
+    // The provider status controller lives only while providing is not never
+    // (P008): never closes it, and a mode turned on while the presentation is
+    // open (its peers controller is) opens it.
+    if (mode == "never") {
+      if (providerStatusVc_) {
+        CloseProviderStatusLocked();
+        EmitDrawerEvent(DrawerEvent::ProviderStatus);
+      }
+    } else if (peerVc_ && !providerStatusVc_) {
+      OpenProviderStatusLocked(mode);
       EmitDrawerEvent(DrawerEvent::ProviderStatus);
     }
-  } else if (peerVc_ && !providerStatusVc_) {
-    OpenProviderStatusLocked(mode);
-    EmitDrawerEvent(DrawerEvent::ProviderStatus);
-  }
-  // Disconnected, the provider-only device follows the new mode: started for a
-  // mode that provides while disconnected, stopped for one that does not.
-  ReconcileProviderLocked("provide mode changed", /*userInitiated=*/true,
-                          /*settingsChanged=*/false);
+    // Disconnected, the provider-only device follows the new mode: started for
+    // a mode that provides while disconnected, stopped for one that does not.
+    ReconcileProviderLocked("provide mode changed", /*userInitiated=*/true,
+                            /*settingsChanged=*/false);
+  });
 }
 
 std::string SdkHost::GetProvideControlMode() {
@@ -6673,22 +7635,22 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
 }
 
 void SdkHost::SetProvideShareLimits(const urnet::ProvideShareLimits& limits) {
-  std::scoped_lock lock(mutex_);
-  if (!device_) {
-    g_warning("provide: dropping a sharing limits write with no device");
-    return;
-  }
-  try {
-    device_->setProvideShareLimits(limits);
-  } catch (const std::exception& e) {
-    std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
-    return;
-  }
-  // a main-loop read before the queue settles says what was written
-  if (OnMainLoop()) {
-    KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
-        "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
-  }
+  // An edit (SetPerformanceProfile): a main-loop read before it applies says
+  // what it writes.
+  KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
+      "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, limits] {
+    std::scoped_lock lock(mutex_);
+    if (!device_) {
+      g_warning("provide: dropping a sharing limits write with no device");
+      return;
+    }
+    try {
+      device_->setProvideShareLimits(limits);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
+    }
+  });
 }
 
 std::optional<urnet::ProvideShareStatus> SdkHost::GetProvideShareStatus() {
@@ -6701,6 +7663,295 @@ std::optional<urnet::ProvideShareStatus> SdkHost::GetProvideShareStatus() {
       return std::nullopt;
     }
   });
+}
+
+// ---- the hotspot proxy (Settings > Hotspot proxy) ----------------------------
+// The daemon runs the proxy next to the session's DeviceLocal. While the sheet
+// shows, its controller (sdk ProxyViewController, PROXY-DEVICES.md) answers
+// the status from its own copy, with the devices, and takes every write: the
+// switch, New password, a device's actions and the notify setting, which the
+// remote queues or drops while the daemon is out of contact as its own
+// setters do. Before the controller opens the status reads through the
+// device, an rpc that answers the last status it read while the daemon cannot
+// be reached. The device's join and leave events reach the window for the
+// join notification for the session's whole life.
+
+namespace {
+
+// The ids and the event type HotspotProxyPresentation.hpp reads are the sdk's.
+static_assert(std::string_view(hotspot_proxy::kErrorNoHotspot) ==
+                  std::string_view(urnet::HotspotProxyErrorNoHotspot),
+              "no hotspot to listen on is the sdk's error id");
+static_assert(std::string_view(hotspot_proxy::kErrorListenFailed) ==
+                  std::string_view(urnet::HotspotProxyErrorListenFailed),
+              "a failed listen is the sdk's error id");
+static_assert(std::string_view(hotspot_proxy::kErrorClosed) ==
+                  std::string_view(urnet::HotspotProxyErrorClosed),
+              "a proxy closed with its device is the sdk's error id");
+static_assert(std::string_view(hotspot_proxy::kErrorNotRunning) ==
+                  std::string_view(urnet::HotspotProxyErrorNotRunning),
+              "a daemon out of reach is the sdk's error id");
+static_assert(std::string_view(hotspot_proxy::kDeviceEventJoined) ==
+                  std::string_view(urnet::HotspotProxyDeviceEventJoined),
+              "a join is the sdk's event type");
+
+hotspot_proxy::Status ToHotspotProxyStatus(const urnet::HotspotProxyStatus& sdkStatus) {
+  hotspot_proxy::Status status;
+  status.available = sdkStatus.available;
+  status.enabled = sdkStatus.enabled;
+  status.listening = sdkStatus.listening;
+  status.errorId = sdkStatus.error_id;
+  status.username = sdkStatus.username;
+  status.password = sdkStatus.password;
+  if (sdkStatus.endpoints) {
+    for (const urnet::HotspotProxyEndpoint& sdkEndpoint : *sdkStatus.endpoints) {
+      hotspot_proxy::Endpoint endpoint;
+      endpoint.host = sdkEndpoint.host;
+      endpoint.httpPort = sdkEndpoint.http_port;
+      endpoint.socksPort = sdkEndpoint.socks_port;
+      endpoint.httpProxyUrl = sdkEndpoint.http_proxy_url;
+      endpoint.socksProxyUrl = sdkEndpoint.socks_proxy_url;
+      status.endpoints.push_back(std::move(endpoint));
+    }
+  }
+  return status;
+}
+
+hotspot_proxy::Device ToHotspotProxyDevice(const urnet::HotspotProxyDevice& sdkDevice) {
+  hotspot_proxy::Device device;
+  device.deviceId = sdkDevice.device_id;
+  device.displayName = sdkDevice.display_name;
+  device.label = sdkDevice.label;
+  device.hostName = sdkDevice.host_name;
+  device.address = sdkDevice.address;
+  device.firstSeenTime = sdkDevice.first_seen_time;
+  device.bytesUp = sdkDevice.bytes_up;
+  device.bytesDown = sdkDevice.bytes_down;
+  device.rateUp = sdkDevice.rate_up;
+  device.rateDown = sdkDevice.rate_down;
+  return device;
+}
+
+// Everything the controller's getters answer, from its own copy.
+hotspot_proxy::Devices ToHotspotProxyDevices(const urnet::ProxyViewController& controller) {
+  hotspot_proxy::Devices devices;
+  if (const std::optional<urnet::HotspotProxyDeviceList> connected = controller.getDevices()) {
+    for (const urnet::HotspotProxyDevice& sdkDevice : *connected) {
+      devices.connected.push_back(ToHotspotProxyDevice(sdkDevice));
+    }
+  }
+  if (const std::optional<urnet::HotspotProxyBlockedDeviceList> blocked =
+          controller.getBlockedDevices()) {
+    for (const urnet::HotspotProxyBlockedDevice& sdkDevice : *blocked) {
+      hotspot_proxy::BlockedDevice device;
+      device.deviceId = sdkDevice.device_id;
+      device.displayName = sdkDevice.display_name;
+      device.address = sdkDevice.address;
+      devices.blocked.push_back(std::move(device));
+    }
+  }
+  devices.maxDeviceCount = controller.getMaxDeviceCount();
+  devices.totalBytesUp = controller.getTotalBytesUp();
+  devices.totalBytesDown = controller.getTotalBytesDown();
+  devices.notifyOnJoin = controller.getNotifyOnJoin();
+  devices.focusDeviceId = controller.getFocusDeviceId();
+  devices.notificationsBlocked = controller.getNotificationsBlocked();
+  return devices;
+}
+
+hotspot_proxy::DeviceEvent ToHotspotProxyDeviceEvent(const urnet::HotspotProxyDeviceEvent& sdkEvent) {
+  hotspot_proxy::DeviceEvent event;
+  event.eventType = sdkEvent.event_type;
+  event.notify = sdkEvent.notify;
+  event.time = sdkEvent.time;
+  if (sdkEvent.device) {
+    event.deviceId = sdkEvent.device->device_id;
+    event.displayName = sdkEvent.device->display_name;
+    event.address = sdkEvent.device->address;
+    event.firstSeenTime = sdkEvent.device->first_seen_time;
+  }
+  // the sdk's link and tag, which it names for the device when it gives none
+  event.link = sdkEvent.link;
+  event.notificationTag = sdkEvent.notification_tag;
+  if (!event.deviceId.empty()) {
+    if (event.link.empty()) event.link = urnet::hotspotProxyDeviceLink(event.deviceId);
+    if (event.notificationTag.empty()) {
+      event.notificationTag = urnet::hotspotProxyDeviceNotificationTag(event.deviceId);
+    }
+  }
+  return event;
+}
+
+}  // namespace
+
+SdkHost::HotspotProxyReading SdkHost::ReadHotspotProxy() {
+  return ReadOnMain<HotspotProxyReading>("ReadHotspotProxy", [&]() -> HotspotProxyReading {
+    HotspotProxyReading reading;
+    // no device: nothing reaches the proxy, and the sheet says to connect
+    if (!device_) return reading;
+    try {
+      std::optional<urnet::HotspotProxyStatus> status;
+      if (proxyVc_) {
+        // the controller's copy: no rpc, and the moment its devices are from
+        status = proxyVc_->getStatus();
+        reading.devices = ToHotspotProxyDevices(*proxyVc_);
+      }
+      if (!status) status = device_->getHotspotProxyStatus();
+      if (status) reading.status = ToHotspotProxyStatus(*status);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] reading the hotspot proxy failed: %s\n", e.what());
+      return HotspotProxyReading{};
+    }
+    return reading;
+  });
+}
+
+void SdkHost::SetHotspotProxyEnabled(bool enabled) {
+  RunHotspotProxyDevicesAction(enabled ? "turned on" : "turned off",
+                               [enabled](const urnet::ProxyViewController& vc) {
+                                 vc.setEnabled(enabled);
+                               });
+}
+
+void SdkHost::RegenerateHotspotProxyCredentials() {
+  RunHotspotProxyDevicesAction("new credentials", [](const urnet::ProxyViewController& vc) {
+    vc.regenerateCredentials();
+  });
+}
+
+void SdkHost::SetHotspotProxyDevicesShown(bool shown) {
+  // the devices in the main loop's copy of the last read go with the sheet;
+  // the status stays, for a read the next show answers from it
+  if (!shown) {
+    auto kept = mainReads_.Get<HotspotProxyReading>("ReadHotspotProxy", signInEpoch_.load());
+    kept.devices.reset();
+    KeepOnMain<HotspotProxyReading>("ReadHotspotProxy", kept);
+  }
+  // The open's listener and the close take the device's state lock, which a
+  // command keeps through its rpc: behind the commands, as the presentation's
+  // controllers.
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, shown] {
+        std::scoped_lock lock(mutex_);
+        proxyDevicesShown_ = shown;
+        if (shown) {
+          OpenHotspotProxyDevicesLocked();
+        } else {
+          CloseHotspotProxyDevicesLocked();
+        }
+      },
+      [this, shown] {
+        // The controller's seed came before its listener was added, so the
+        // sheet reads it, or no controller with no device. Told from here, the
+        // event lands once this command has settled and the read is fresh.
+        if (shown) EmitDrawerEvent(DrawerEvent::HotspotProxyDevices);
+      });
+}
+
+void SdkHost::OpenHotspotProxyDevicesLocked() {
+  if (!proxyDevicesShown_ || !presentationActive_ || !device_ || proxyVc_) return;
+  proxyVc_ = device_->openProxyViewController();
+  proxyDevicesSub_.emplace(proxyVc_->addProxyDevicesListener(
+      [this] { EmitDrawerEvent(DrawerEvent::HotspotProxyDevices); }));
+  // the usage too, about once a second while a device moves data
+  proxyVc_->start();
+}
+
+void SdkHost::CloseHotspotProxyDevicesLocked() {
+  // the listener goes first, so nothing fires for a controller being closed
+  proxyDevicesSub_.reset();
+  if (proxyVc_ && device_) device_->closeProxyViewController(*proxyVc_);
+  proxyVc_.reset();
+}
+
+void SdkHost::RunHotspotProxyDevicesAction(
+    const char* what, std::function<void(const urnet::ProxyViewController&)> action) {
+  // The controller's actions return at once, but mutex_ waits for a command's
+  // rpc: on the command queue, after the commands made before it, never on the
+  // main loop.
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, what, action = std::move(action)] {
+    std::scoped_lock lock(mutex_);
+    if (!proxyVc_) {
+      g_warning("hotspot proxy: dropping %s with no controller", what);
+      return;
+    }
+    try {
+      action(*proxyVc_);
+      // never the device: an address on the hotspot is not logged
+      g_message("hotspot proxy: %s", what);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] hotspot proxy %s failed: %s\n", what, e.what());
+    }
+  });
+}
+
+void SdkHost::DisconnectHotspotProxyDevice(const std::string& deviceId) {
+  RunHotspotProxyDevicesAction("a disconnect", [deviceId](const urnet::ProxyViewController& vc) {
+    vc.disconnectDevice(deviceId);
+  });
+}
+
+void SdkHost::AllowHotspotProxyDevice(const std::string& deviceId) {
+  RunHotspotProxyDevicesAction("an allow", [deviceId](const urnet::ProxyViewController& vc) {
+    vc.allowDevice(deviceId);
+  });
+}
+
+void SdkHost::SetHotspotProxyDeviceLabel(const std::string& deviceId, const std::string& label) {
+  RunHotspotProxyDevicesAction("a device name", [deviceId, label](const urnet::ProxyViewController& vc) {
+    vc.setDeviceLabel(deviceId, label);
+  });
+}
+
+bool SdkHost::IsHotspotProxyDevicesLink(const std::string& link) {
+  try {
+    return urnet::parseHotspotProxyDevicesLink(link).has_value();
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] parseHotspotProxyDevicesLink failed: %s\n", e.what());
+    return false;
+  }
+}
+
+void SdkHost::OpenHotspotProxyLink(const std::string& link) {
+  RunHotspotProxyDevicesAction("a link opened", [link](const urnet::ProxyViewController& vc) {
+    vc.openLink(link);
+  });
+}
+
+void SdkHost::ClearHotspotProxyFocus() {
+  RunHotspotProxyDevicesAction("the focus seen", [](const urnet::ProxyViewController& vc) {
+    vc.setFocusDeviceId("");
+  });
+}
+
+void SdkHost::SetHotspotProxySystemNotificationsAllowed(bool allowed) {
+  RunHotspotProxyDevicesAction(
+      allowed ? "notifications allowed" : "notifications blocked",
+      [allowed](const urnet::ProxyViewController& vc) { vc.setSystemNotificationsAllowed(allowed); });
+}
+
+void SdkHost::SetHotspotProxyNotifyOnJoin(bool notifyOnJoin) {
+  RunHotspotProxyDevicesAction(notifyOnJoin ? "join notifications on" : "join notifications off",
+                               [notifyOnJoin](const urnet::ProxyViewController& vc) {
+                                 vc.setNotifyOnJoin(notifyOnJoin);
+                               });
+}
+
+void SdkHost::BindHotspotProxyDeviceEventsLocked() {
+  // Never a reason to fail the start it rides on: a throw leaves the joins
+  // unnotified. One listener per device, dropped with subs_ at its teardown,
+  // so a join is told once.
+  try {
+    subs_.push_back(device_->addHotspotProxyDeviceEventListener(
+        [this](std::optional<urnet::HotspotProxyDeviceEvent> event) {
+          if (event && onHotspotProxyDeviceEvent_) {
+            onHotspotProxyDeviceEvent_(ToHotspotProxyDeviceEvent(*event));
+          }
+        }));
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the hotspot proxy device listener could not be added: %s", e.what());
+  }
 }
 
 void SdkHost::ReconcileProvider(const char* reason, bool userInitiated, bool settingsChanged) {
@@ -6721,8 +7972,12 @@ void SdkHost::ReconcileProvider(const char* reason, const ctl::StatusReply& poll
 // outcome renders first and the daemon's device build never runs inside the
 // caller's save.
 void SdkHost::ReconcileProviderAfterSpaceChange(const char* reason) {
+  // posted, then queued behind the commands: the reconcile takes mutex_ and
+  // asks the daemon, never on the main loop
   PostToMain([this, reason] {
-    ReconcileProvider(reason, /*userInitiated=*/true, /*settingsChanged=*/true);
+    RunCommand(ConnectCommandQueue::Kind::Device, [this, reason] {
+      ReconcileProvider(reason, /*userInitiated=*/true, /*settingsChanged=*/true);
+    });
   });
 }
 
@@ -6733,8 +7988,13 @@ void SdkHost::ReconcileProviderLocked(const char* reason, bool userInitiated,
   if (!localState_ || providerReconcileClosed_) return;
   // An owed sign-out first (SignOut.hpp): nothing below starts while it is owed.
   SettleSignOutLocked(reason, userInitiated);
-  const std::string clientJwt = localState_->getByClientJwt();
-  const std::string instanceId = localState_->getInstanceId();
+  // The health poll runs this on the main loop, which answers the published
+  // stored sign-in and never reads it (StoredSignIn). With none published for
+  // this sign-in nothing is decided: the next call asks again.
+  const StoredSignIn stored = StoredSignInLocked();
+  if (!stored.known) return;
+  const std::string& clientJwt = stored.byClientJwt;
+  const std::string& instanceId = stored.instanceId;
   // Signed out, nothing provides: a provider the daemon still runs for this
   // user (a sign-out it missed) is stopped like any mode that does not
   // provide. signedOut_ first: the stored jwt outlives a sign-out until its
@@ -6867,8 +8127,10 @@ logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId)
   {
     std::scoped_lock lock(mutex_);
     if (!localState_) return logupload::DaemonAnswer::NotTaken;
-    request.by_jwt = localState_->getByClientJwt();
-    request.instance_id = localState_->getInstanceId();
+    // the published stored sign-in on the main loop, never a read (StoredSignIn)
+    const StoredSignIn stored = StoredSignInLocked();
+    request.by_jwt = stored.byClientJwt;
+    request.instance_id = stored.instanceId;
     request.app_version = kAppVersion;
     try {
       if (networkSpace_) request.network_space_json = networkSpace_->toJson();
@@ -7122,7 +8384,9 @@ void SdkHost::TeardownDeviceLocked() {
 
 void SdkHost::RestoreApiAuthorizationLocked() {
   if (!api_ || !localState_) return;
-  if (const std::string byJwt = localState_->getByJwt(); !byJwt.empty()) api_->setByJwt(byJwt);
+  // a stale device the health poll drops on the main loop takes the published
+  // stored sign-in (StoredSignIn)
+  if (const std::string byJwt = StoredSignInLocked().byJwt; !byJwt.empty()) api_->setByJwt(byJwt);
 }
 
 void SdkHost::Shutdown() {
@@ -7209,7 +8473,13 @@ void SdkHost::Logout() {
     authAttemptSinceLogout_ = false;
     authEpoch = signInEpoch_.fetch_add(1) + 1;
     authLogouts_.SignedOut();
+    // the main loop's reads of the stored sign-in answer none from here, and
+    // no read made before the wipe shows (StoredSignIn)
+    HoldStoredSignIn();
   }
+  // The tray menu's network rows go with the account. Their own lock, never
+  // mutex_, so this does not wait on a command.
+  CloseNetworkMenu();
   // A second logout can retire an attempt started while this tail runs,
   // without scheduling another tail that could reach a later account.
   if (commands_.SigningOut()) {
@@ -7231,7 +8501,10 @@ void SdkHost::Logout() {
   // again (AuthLogout.hpp)
   RunCommand(
       ConnectCommandQueue::Kind::Disconnect, [this] { LogoutNow(); },
-      [this] { commands_.EndSignOut(); });
+      [this] {
+        commands_.EndSignOut();
+        EndStoredSignInHold();
+      });
   if (onAuth_) onAuth_(false, authEpoch);
 }
 
@@ -7369,6 +8642,9 @@ void SdkHost::LogoutNow() {
     g_warning("sdkhost: local logout could not persist");
   }
   hasClientJwt_.store(false);
+  // the wipe, read here for the main loop's reads, ends the sign-out's hold
+  // on them (StoredSignIn)
+  ReadStoredSignInNow(/*wipe=*/true);
   // and the credential the api attaches to its calls, which the next sign-in's
   // own calls would otherwise carry until it installs its own
   if (api_) api_->setByJwt("");

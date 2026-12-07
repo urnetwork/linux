@@ -8,12 +8,14 @@
 #include <cstdio>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "DnsPresetsPresentation.hpp"
 #include "DnsSettingsEqual.hpp"
 #include "FastDnsCopy.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "KeyedReconcile.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -24,6 +26,9 @@ constexpr int kPickInset = 28;
 // How often the blocked-lookups count is read while it shows (I3): it
 // changes with no callback.
 constexpr unsigned kBlockedCountPollSeconds = 2;
+// The most recent lookups shown, a cap as the local traffic list's rows have
+// one; the controller keeps no more than this anyway.
+constexpr size_t kMaxLookupRows = 200;
 
 std::string Lowercased(std::string value) {
   std::transform(value.begin(), value.end(), value.begin(),
@@ -108,6 +113,44 @@ Glib::ustring ToneMarkup(const Glib::ustring& text, bool attention) {
   return "<span foreground='" + HexForMarkup(kUrDanger) + "'>" + escaped + "</span>";
 }
 
+// `text` as pango markup in the color the local traffic list gives blocked
+// traffic (its coral verdict dot and Blocked chip).
+Glib::ustring BlockedMarkup(const Glib::ustring& text) {
+  const Glib::ustring escaped = Glib::Markup::escape_text(text);
+  return "<span foreground='" + HexForMarkup(kUrCoral) + "'>" + escaped + "</span>";
+}
+
+// The parts that are not empty, in order, with `separator` between them.
+std::string JoinParts(const std::vector<std::string>& parts, const char* separator) {
+  std::string out;
+  for (const std::string& part : parts) {
+    if (part.empty()) continue;
+    if (!out.empty()) out += separator;
+    out += part;
+  }
+  return out;
+}
+
+// A unix millisecond as the local time of day, in the locale's form with
+// seconds; "" when it cannot be represented.
+std::string LocalTimeOfDay(int64_t unixMillis) {
+  GDateTime* moment = g_date_time_new_from_unix_local(unixMillis / 1000);
+  if (!moment) return std::string();
+  gchar* text = g_date_time_format(moment, "%X");
+  g_date_time_unref(moment);
+  std::string out = text ? text : "";
+  g_free(text);
+  return out;
+}
+
+// A lookup's reconcile key: its id, or for one the feed sent without one, its
+// time, type and name, which hold still from push to push. The prefixes keep
+// the two kinds apart.
+std::string LookupRowKey(const urnet::DnsLookup& lookup) {
+  if (lookup.DnsLookupId && !lookup.DnsLookupId->empty()) return "a:" + *lookup.DnsLookupId;
+  return "t:" + std::to_string(lookup.Time) + ":" + lookup.Type + ":" + lookup.Name;
+}
+
 }  // namespace
 
 void DnsSheet::Normalize(urnet::DnsResolverSettings& settings) {
@@ -160,9 +203,21 @@ DnsSheet::DnsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   BuildUi();
   // the blocked count is read only while the sheet shows
   signal_hide().connect([this] { StopBlockedCountPoll(); });
+  // and the recent lookups' controller is open only then
+  lookupsShowSignal_ = signal_show().connect([this] { ShowLookups(); });
+  lookupsHideSignal_ = signal_hide().connect([this] { HideLookups(); });
 }
 
-DnsSheet::~DnsSheet() { blockedCountPoll_.disconnect(); }
+DnsSheet::~DnsSheet() {
+  // a save's outcome landing after this finds nothing to show it in
+  *alive_ = false;
+  blockedCountPoll_.disconnect();
+  // the window's destruction hides it after this sheet's members are gone; a
+  // sheet going while it shows hands its lookups back first
+  lookupsShowSignal_.disconnect();
+  lookupsHideSignal_.disconnect();
+  if (get_visible()) host_.SetDnsLookupsShown(false);
+}
 
 bool DnsSheet::Open() {
   auto settings = host_.GetDnsResolverSettings();
@@ -255,14 +310,18 @@ void DnsSheet::BuildUi() {
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
   set_child(*root);
 
+  // the overlay carries the scroller plus the lookups' floating "N new" chip
+  auto* overlay = Gtk::make_managed<Gtk::Overlay>();
+  root->append(*overlay);
   scroller_ = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller_->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   scroller_->set_vexpand(true);
-  root->append(*scroller_);
+  overlay->set_child(*scroller_);
 
   auto* form = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   form->set_margin(16);
   scroller_->set_child(*form);
+  form_ = form;
 
   // Connection region (ConnectionRegion.hpp): how the app reaches URnetwork,
   // the ingress dns. Its own stored value, saved at once from the picker and
@@ -447,6 +506,39 @@ void DnsSheet::BuildUi() {
       "Changes apply to new lookups right away. Apps may keep earlier answers for about a minute.")));
   form->append(*MakeMarkupLine(LinkMarkup(
       dns_presets::kHelpUrl, Glib::ustring(T_("learn_more", "Learn more")) + "\xC2\xA0\xE2\x86\x97")));
+
+  // Recent lookups (owner, 2026-12-01): what this device's DNS answered, as the
+  // split rules' activity shows how traffic was routed, in the same window.
+  // Read while the sheet shows (ShowLookups), never kept or sent.
+  lookupsHeading_ = Gtk::make_managed<Gtk::Label>(T_("dns_lookups_title", "Recent lookups"));
+  lookupsHeading_->add_css_class("heading");
+  lookupsHeading_->set_xalign(0);
+  lookupsHeading_->set_margin_top(8);
+  form->append(*lookupsHeading_);
+  form->append(*MakeNote(
+      T_("dns_lookups_note", "Kept only on this device for a few minutes. Never sent anywhere.")));
+  // the empty line as the activity's reads, and the rows in a card
+  lookupsEmpty_ = Gtk::make_managed<Gtk::Label>(
+      T_("dns_lookups_empty", "DNS lookups appear here while connected."));
+  lookupsEmpty_->add_css_class("dim-label");
+  lookupsEmpty_->set_wrap(true);
+  lookupsEmpty_->set_xalign(0);
+  lookupsEmpty_->set_visible(false);
+  form->append(*lookupsEmpty_);
+  lookupsBox_ = MakeCard(12);
+  lookupsBox_->set_visible(false);
+  form->append(*lookupsBox_);
+
+  // the floating "N new" chip, shown only while the list is scrolled away from
+  // its top with newer lookups to show
+  lookupsChipButton_ = MakeNewChip(lookupsChipLabel_);
+  lookupsChipButton_->signal_clicked().connect([this] { ScrollToLookups(); });
+  overlay->add_overlay(*lookupsChipButton_);
+  // the title moves with the scroll, and with the layout of what is above it
+  if (auto v = scroller_->get_vadjustment()) {
+    v->signal_value_changed().connect([this] { RefreshLookupsAtTop(); });
+    v->signal_changed().connect([this] { RefreshLookupsAtTop(); });
+  }
 
   // Custom's Update, shown while its editor is
   actionBar_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
@@ -1082,23 +1174,30 @@ void DnsSheet::Write(urnet::DnsResolverSettings next, AfterWrite after, Edits ed
   // (another surface, the daemon's sync), the sheet re-seeds from what it
   // reads now instead of overwriting it; unknown now, the sheet closes and the
   // card says the settings are unavailable.
+  // The write runs on the command queue (SdkHost's editors' writes) and its
+  // outcome comes back here, on the main loop; the sheet shows its own pick
+  // meanwhile.
   const urnet::DnsResolverSettings shown = original_;
-  std::optional<urnet::DnsResolverSettings> current;
-  const bool written = host_.SetDnsResolverSettingsIf(
+  auto alive = alive_;
+  host_.SetDnsResolverSettingsIf(
       [shown](const std::optional<urnet::DnsResolverSettings>& now) {
         if (!now) return false;
         urnet::DnsResolverSettings normalized = *now;
         Normalize(normalized);
         return SettingsEqual(normalized, shown);
       },
-      next, &current);
-  if (!current || (written && after == AfterWrite::Close)) {
-    set_visible(false);
-    return;
-  }
-  // written, the sheet shows what it saved; refused, what the resolver reads
-  // now, and an edit made beside it goes too
-  Seed(*current, written ? edits : Edits::Drop);
+      next,
+      [this, alive, after, edits](bool written,
+                                  std::optional<urnet::DnsResolverSettings> current) {
+        if (!*alive) return;
+        if (!current || (written && after == AfterWrite::Close)) {
+          set_visible(false);
+          return;
+        }
+        // written, the sheet shows what it saved; refused, what the resolver
+        // reads now, and an edit made beside it goes too
+        Seed(*current, written ? edits : Edits::Drop);
+      });
 }
 
 void DnsSheet::Defer(std::function<void()> action) {
@@ -1187,5 +1286,204 @@ void DnsSheet::StartBlockedCountPoll() {
 }
 
 void DnsSheet::StopBlockedCountPoll() { blockedCountPoll_.disconnect(); }
+
+// ---- the recent lookups -------------------------------------------------------
+
+void DnsSheet::ShowLookups() {
+  // nothing to say until the first read of the controller this opens: neither
+  // rows nor an empty line the list would then contradict
+  lookupRows_.clear();
+  RemoveAllChildren(*lookupsBox_);
+  lookupsBox_->set_visible(false);
+  lookupsEmpty_->set_visible(false);
+  // that controller starts at its top, and so does the list
+  lookupsAtTop_ = true;
+  UpdateLookupsChip();
+  host_.SetDnsLookupsShown(true);
+}
+
+void DnsSheet::HideLookups() {
+  host_.SetDnsLookupsShown(false);
+  // no lookup stays on a hidden sheet, where it would outlive the window
+  lookupRows_.clear();
+  RemoveAllChildren(*lookupsBox_);
+}
+
+// Incremental, as the local traffic list's rows are: the controller tells
+// about once a second while lookups arrive and as they age out, so rows are
+// keyed by lookup and reconciled (KeyedReconcile.hpp). A new lookup is
+// inserted at the top, one that aged out is removed, and the rest stay as
+// they are, with their place in the scroll.
+void DnsSheet::RefreshLookups() {
+  // newest first: the controller's list is oldest first
+  const std::optional<urnet::DnsLookupList> lookups = host_.DnsLookups();
+  std::vector<const urnet::DnsLookup*> wanted;
+  std::vector<std::string> keys;
+  if (lookups) {
+    for (auto it = lookups->rbegin(); it != lookups->rend() && wanted.size() < kMaxLookupRows;
+         ++it) {
+      wanted.push_back(&*it);
+      keys.push_back(LookupRowKey(*it));
+    }
+  }
+  std::vector<std::string> onScreen;
+  onScreen.reserve(lookupRows_.size());
+  for (const LookupRow& row : lookupRows_) onScreen.push_back(row.key);
+  for (const reconcile::Step& step : reconcile::Plan(onScreen, keys)) {
+    const auto at = lookupRows_.begin() + static_cast<std::ptrdiff_t>(step.index);
+    switch (step.kind) {
+      case reconcile::StepKind::Remove:
+        lookupsBox_->remove(*at->root);
+        lookupRows_.erase(at);
+        break;
+      case reconcile::StepKind::Update:
+        // a lookup never changes once made
+        break;
+      case reconcile::StepKind::Move: {
+        const LookupRow row = lookupRows_[step.from];
+        lookupRows_.erase(lookupRows_.begin() + static_cast<std::ptrdiff_t>(step.from));
+        if (step.index == 0) {
+          lookupsBox_->reorder_child_at_start(*row.root);
+        } else {
+          lookupsBox_->reorder_child_after(*row.root, *lookupRows_[step.index - 1].root);
+        }
+        lookupRows_.insert(lookupRows_.begin() + static_cast<std::ptrdiff_t>(step.index), row);
+        break;
+      }
+      case reconcile::StepKind::Insert: {
+        const LookupRow row{keys[step.wantedIndex], BuildLookupRow(*wanted[step.wantedIndex])};
+        if (step.index == 0) {
+          lookupsBox_->insert_child_at_start(*row.root);
+        } else {
+          lookupsBox_->insert_child_after(*row.root, *lookupRows_[step.index - 1].root);
+        }
+        lookupRows_.insert(at, row);
+        break;
+      }
+    }
+  }
+  // no controller (no device) and an empty window read the same
+  const bool any = !lookupRows_.empty();
+  lookupsBox_->set_visible(any);
+  lookupsEmpty_->set_visible(!any);
+  UpdateLookupsChip();
+}
+
+Gtk::Widget* DnsSheet::BuildLookupRow(const urnet::DnsLookup& lookup) const {
+  // what the row says besides the lookup's own fields is the sdk's
+  const urnet::DnsLookupSummary summary =
+      urnet::describeDnsLookup(lookup).value_or(urnet::DnsLookupSummary{});
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+
+  // the name on one line, its record type in a chip as the local traffic
+  // list's, and the time of day at the end
+  auto* head = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* name = Gtk::make_managed<Gtk::Label>(lookup.Name);
+  name->set_xalign(0);
+  name->set_ellipsize(Pango::EllipsizeMode::END);
+  head->append(*name);
+  if (!lookup.Type.empty()) head->append(*MakeChip(lookup.Type, "muted", false));
+  auto* spacer = Gtk::make_managed<Gtk::Box>();
+  spacer->set_hexpand(true);
+  head->append(*spacer);
+  auto* when = Gtk::make_managed<Gtk::Label>(LocalTimeOfDay(lookup.Time));
+  when->add_css_class("dim-label");
+  when->add_css_class("caption");
+  head->append(*when);
+  row->append(*head);
+
+  // the result: the sdk's words for one with no addresses to show, else the
+  // addresses, or the response code of an answer with none
+  std::string result = KeyLine(summary.ResultKey, std::string());
+  if (result.empty() && lookup.Addrs && !lookup.Addrs->empty()) {
+    result = JoinParts(*lookup.Addrs, ", ");
+  }
+  if (result.empty()) result = lookup.Rcode;
+  if (!result.empty()) {
+    auto* line = Gtk::make_managed<Gtk::Label>();
+    line->set_xalign(0);
+    line->set_wrap(true);
+    line->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+    if (lookup.Result == urnet::DnsLookupResultBlocked) {
+      line->set_markup(BlockedMarkup(result));
+    } else {
+      line->set_text(result);
+      // a failure in the secondary color
+      if (lookup.Result == urnet::DnsLookupResultFailed) line->add_css_class("dim-label");
+    }
+    row->append(*line);
+  }
+
+  // who answered, a cached or stale answer, how long it took and the server
+  std::vector<std::string> parts{LookupSource(summary)};
+  if (lookup.Cached) parts.push_back(T_("dns_lookup_cached", "Cached"));
+  if (lookup.Stale) parts.push_back(T_("dns_lookup_stale", "Stale"));
+  parts.push_back(Format(T_("dns_lookup_latency", "{} ms"), lookup.LatencyMillis));
+  parts.push_back(lookup.Server);
+  row->append(*MakeNote(JoinParts(parts, " \xC2\xB7 ")));
+  return row;
+}
+
+std::string DnsSheet::LookupSource(const urnet::DnsLookupSummary& summary) const {
+  // a regional selection's takes its country, as its pick's label does
+  if (!summary.SourceCountryCode.empty()) {
+    return KeyLine(summary.SourceKey, CountryName(Lowercased(summary.SourceCountryCode)));
+  }
+  // a preset's name takes its adblock provider's short name; the other keys
+  // take nothing
+  return PresetName(summary.SourceKey, summary.SourceNameProvider);
+}
+
+std::optional<dns_lookups_scroll::Title> DnsSheet::LookupsTitle() const {
+  graphene_rect_t bounds;
+  if (!gtk_widget_compute_bounds(GTK_WIDGET(lookupsHeading_->gobj()), GTK_WIDGET(form_->gobj()),
+                                 &bounds)) {
+    return std::nullopt;
+  }
+  // counted from the start of the scrolled content, so with the form's margin;
+  // the title keeps its own margin above it
+  const double labelTop = bounds.origin.y + form_->get_margin_top();
+  return dns_lookups_scroll::Title{labelTop - lookupsHeading_->get_margin_top(),
+                                   labelTop + bounds.size.height};
+}
+
+void DnsSheet::RefreshLookupsAtTop() {
+  auto v = scroller_->get_vadjustment();
+  ReportLookupsAtTop(!v || dns_lookups_scroll::AtTop(LookupsTitle(), v->get_value()));
+}
+
+void DnsSheet::ReportLookupsAtTop(bool atTop) {
+  if (atTop == lookupsAtTop_) return;
+  lookupsAtTop_ = atTop;
+  // the controller holds the rows still away from the top and shows them all
+  // at it, then tells of the change (-> RefreshLookups)
+  host_.SetDnsLookupsAtTop(atTop);
+  UpdateLookupsChip();
+}
+
+void DnsSheet::UpdateLookupsChip() {
+  // the count is the controller's (0 at the top); the at-top check here hides
+  // the chip at once, before the rows land
+  const int pending = static_cast<int>(host_.DnsLookupsPendingCount());
+  const bool show = !lookupsAtTop_ && 0 < pending;
+  // Hiding the widget that has the keyboard focus makes the window focus its
+  // first control, and the sheet would scroll up to that.
+  if (!show && lookupsChipButton_->has_focus()) scroller_->grab_focus();
+  lookupsChipButton_->set_visible(show);
+  if (show) {
+    lookupsChipLabel_->set_text(
+        Format(TN_("new_items_count", "{} new", "{} new", pending), pending));
+  }
+}
+
+void DnsSheet::ScrollToLookups() {
+  ReportLookupsAtTop(true);
+  // a fling may still be gliding, and would scroll on: this stops it
+  scroller_->set_kinetic_scrolling(false);
+  scroller_->set_kinetic_scrolling(true);
+  auto v = scroller_->get_vadjustment();
+  const auto title = LookupsTitle();
+  if (v && title) v->set_value(title->top);
+}
 
 }  // namespace urnw

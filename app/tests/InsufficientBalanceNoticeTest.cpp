@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -25,12 +26,24 @@ using urnw::balance_notice::Tracker;
 // for one: the notice informs, the user's own Disconnect is the way out.
 struct CountingSink {
   int posts = 0;
+  // the posts that alerted
+  int alerts = 0;
   int withdraws = 0;
   int disconnects = 0;
+  // the sdk's quiet time, asked for each new notification: it answers these
+  // in turn, then that it alerts
+  int quietTimeAsks = 0;
+  std::vector<bool> quietTimeAnswers;
   std::string title;
   std::string body;
-  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b) {
+  bool QuietTimeAlerts() {
+    const size_t at = static_cast<size_t>(quietTimeAsks++);
+    return at < quietTimeAnswers.size() ? quietTimeAnswers[at] : true;
+  }
+  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b,
+            bool alerts_) {
     ++posts;
+    if (alerts_) ++alerts;
     title = t.key;
     body = b.key;
   }
@@ -539,10 +552,12 @@ UR_TEST(balanceNoticeNotificationSaysWhatIsTrueAndFollowsIt) {
   UR_EXPECT_TRUE(sink.body == "insufficient_balance_held_notice");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
-  // the daemon stopped the tunnel under it: the notice up is replaced in place
+  // the daemon stopped the tunnel under it: the notice up is replaced in place,
+  // without alerting again
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
@@ -651,16 +666,80 @@ UR_TEST(dataLimitNotificationOncePerEpisodeAndNeverDisconnects) {
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   s.insufficientBalance = false;
   s.dataLimit = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.withdraws);
+  // the next episode alerts
   s = AtLimit();
   s.captured = true;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(3, sink.posts);
+  UR_EXPECT_EQ(2, sink.alerts);
   UR_EXPECT_EQ(0, sink.disconnects);
+}
+
+// A capture that comes and goes corrects the notice each time; only the first
+// post alerts (each correction was a new banner).
+UR_TEST(balanceNoticeCorrectionsDoNotAlertAgain) {
+  Tracker tracker;
+  CountingSink sink;
+  Signals s = Held();
+  for (int i = 0; i < 10; ++i) {
+    s.captured = i % 2 == 0;
+    tracker.Observe(s, sink);
+  }
+  UR_EXPECT_EQ(10, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
+  // the window's half: a correction has low priority
+  const std::string window = ReadSource("MainWindow.cpp");
+  const size_t at = window.find("void MainWindow::UpdateBalanceNotice() {");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  const std::string body = window.substr(at, window.find("\n}\n", at) - at);
+  UR_EXPECT_TRUE(
+      Has(body, "if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);"));
+}
+
+// Near the end of the data, episodes come and go, and each new one alerted.
+// Each new notification now asks the sdk's quiet time, and one back soon after
+// the last went away is posted without alerting. A correction never asks.
+UR_TEST(balanceNoticeNewEpisodeAlertsAsTheQuietTimeSays) {
+  Tracker tracker;
+  CountingSink sink;
+  sink.quietTimeAnswers = {true, false};
+  Signals s = Held();
+  s.captured = true;
+  tracker.Observe(s, sink);
+  // a correction
+  s.captured = false;
+  tracker.Observe(s, sink);
+  UR_EXPECT_EQ(1, sink.quietTimeAsks);
+  // the episode ends, and the next one comes back soon
+  s.insufficientBalance = false;
+  tracker.Observe(s, sink);
+  s = Held();
+  tracker.Observe(s, sink);
+  UR_EXPECT_EQ(2, sink.quietTimeAsks);
+  UR_EXPECT_EQ(3, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
+  UR_EXPECT_EQ(1, sink.withdraws);
+}
+
+// The window's half: the sink asks the sdk's quiet time and tells it when the
+// notification goes.
+UR_TEST(balanceNoticeSinkUsesTheSdksQuietTime) {
+  const std::string window = ReadSource("MainWindow.cpp");
+  const size_t at = window.find("void MainWindow::UpdateBalanceNotice() {");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  const std::string body = window.substr(at, window.find("\n}\n", at) - at);
+  UR_EXPECT_TRUE(Has(body, "bool QuietTimeAlerts() { return quietTime.post(); }"));
+  UR_EXPECT_TRUE(Has(body, "void Withdraw() {\n      quietTime.remove();"));
+  UR_EXPECT_TRUE(Has(body, "Sink sink{balanceNoticeQuietTime_};"));
+  UR_EXPECT_TRUE(Has(ReadSource("MainWindow.hpp"),
+                     "urnet::InsufficientBalanceNoticeQuietTime balanceNoticeQuietTime_ =\n"
+                     "      urnet::newInsufficientBalanceNoticeQuietTime();"));
 }
 
 UR_TEST(dataLimitNotificationNotAnnouncedForAPurchase) {

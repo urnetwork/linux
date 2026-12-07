@@ -99,7 +99,8 @@ UR_TEST(ApiSignOut_TheTrackerFollowsEverySignInAndSignOut) {
   UR_EXPECT_TRUE(Before(registered, "signedOut_.store(false);", "authLogouts_.SignedIn();"));
   UR_EXPECT_TRUE(Before(registered, "authLogouts_.SignedIn();", "onAuth_(true, *publishedEpoch);"));
   const std::string server = FunctionBody(host, "bool SdkHost::ApplyNetworkServer(");
-  UR_EXPECT_TRUE(Before(server, "signedOut_.store(!loggedIn);", "if (loggedIn) {\n        authLogouts_.SignedIn();\n      } else {\n        authLogouts_.SignedOut();"));
+  // (the switch runs on the command queue: its body is the queued work's)
+  UR_EXPECT_TRUE(Before(server, "signedOut_.store(!loggedIn);", "if (loggedIn) {\n              authLogouts_.SignedIn();\n            } else {\n              authLogouts_.SignedOut();"));
   const std::string initialize = FunctionBody(host, "bool SdkHost::Initialize(");
   UR_EXPECT_TRUE(Before(initialize, "localState_ = asyncLocalState_->getLocalState();",
                         "if (hasClientJwt_.load()) authLogouts_.SignedIn();"));
@@ -153,8 +154,14 @@ UR_TEST(ApiSignOut_EveryAdoptedApiReportsTheAccountSignInNeeded) {
                         "apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this, api] {"));
   UR_EXPECT_TRUE(Before(adopt, "auto api = std::make_shared<urnet::Api>(networkSpace_->getApi());",
                         "api_->addAccountSignInRequiredListener([this, api] {"));
-  UR_EXPECT_TRUE(Contains(
-      adopt, "onAccountSignInRequired_(authLogouts_.Hear(api->getAccountSignInRequiredCause()));"));
+  // heard as it runs, then told once the stored sign-in the sdk changed is
+  // read again off the main loop (StoredSignIn)
+  UR_EXPECT_TRUE(Before(
+      adopt,
+      "const auth_logout::Report report = authLogouts_.Hear(api->getAccountSignInRequiredCause());",
+      "ReadStoredSignInOffMain([this, report] {"));
+  UR_EXPECT_TRUE(Before(adopt, "ReadStoredSignInOffMain([this, report] {",
+                        "if (onAccountSignInRequired_) onAccountSignInRequired_(report);"));
   // ...and the notice the sdk kept from before a restart, which it reports as
   // the listener is added, before the host reads its sign-in and the window
   // sets its handler: the handler's setter and a space switched to ask the Api
@@ -162,8 +169,11 @@ UR_TEST(ApiSignOut_EveryAdoptedApiReportsTheAccountSignInNeeded) {
   const std::string kept = FunctionBody(host, "void SdkHost::ReportKeptAccountSignInNotice()");
   UR_EXPECT_TRUE(Before(kept, "if (!api_ || !api_->hasAccountSignInNotice()) return;",
                         "cause = api_->getAccountSignInRequiredCause();"));
-  UR_EXPECT_TRUE(Contains(
-      kept, "if (onAccountSignInRequired_) onAccountSignInRequired_(authLogouts_.Hear(std::move(cause)));"));
+  // (read on the command queue, api_ being mutex_'s, heard there, told on
+  // the main loop)
+  UR_EXPECT_TRUE(Before(kept, "cause = api_->getAccountSignInRequiredCause();",
+                        "*report = authLogouts_.Hear(std::move(cause));"));
+  UR_EXPECT_TRUE(Contains(kept, "if (*report && onAccountSignInRequired_) onAccountSignInRequired_(**report);"));
   UR_EXPECT_EQ(2u, CountOf(host, "onAccountSignInRequired_("));
   UR_EXPECT_EQ(2u, CountOf(host, "getAccountSignInRequiredCause()"));
   UR_EXPECT_EQ(1u, CountOf(host, "addAccountSignInRequiredListener("));
@@ -195,8 +205,12 @@ UR_TEST(ApiSignOut_ClosingTheAccountSignInNoticeEndsItInTheSdk) {
                               "                                [this] { host_.DismissAccountSignInNotice(); });"));
   const std::string host = ReadCode("SdkHost.cpp");
   const std::string dismiss = FunctionBody(host, "void SdkHost::DismissAccountSignInNotice()");
-  UR_EXPECT_TRUE(Before(dismiss, "std::scoped_lock lock(mutex_);",
-                        "if (api_) api_->dismissAccountSignInNotice();"));
+  // the sdk writes it into the stored sign-in, under its auth lock: on the
+  // command queue, for the sign-in it was shown in
+  UR_EXPECT_TRUE(Before(dismiss, "RunCommand(ConnectCommandQueue::Kind::Device,",
+                        "std::scoped_lock lock(mutex_);"));
+  UR_EXPECT_TRUE(Before(dismiss, "if (!AuthEpochCurrent(authEpoch) || !api_) return;",
+                        "api_->dismissAccountSignInNotice();"));
   const std::string kit = ReadCode("PaneKit.cpp");
   UR_EXPECT_TRUE(Contains(kit, "dismiss->signal_clicked().connect([this] { Dismiss(); });"));
   const std::string close = FunctionBody(kit, "void Snackbar::Dismiss()");

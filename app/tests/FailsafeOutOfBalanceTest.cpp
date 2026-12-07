@@ -548,8 +548,9 @@ namespace {
 struct CountingSink {
   int posts = 0;
   int withdraws = 0;
-  void Post(const balance_notice::Text&, const balance_notice::Text&) { ++posts; }
+  void Post(const balance_notice::Text&, const balance_notice::Text&, bool) { ++posts; }
   void Withdraw() { ++withdraws; }
+  bool QuietTimeAlerts() { return true; }
 };
 
 // The GUI's reading of a session the daemon runs: the status it reads from the

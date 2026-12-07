@@ -26,7 +26,10 @@
 // observation where the gate holds and a connection is requested (a Pro plan
 // or a balance poll at entry defers it), and replaced in place if what it says
 // stops being true. It is withdrawn when the episode ends or the connection is
-// no longer requested; a disconnect does not re-arm it within the episode.
+// no longer requested; a disconnect does not re-arm it within the episode. An
+// episode's post alerts only as the sdk's quiet time says
+// (InsufficientBalanceNoticeQuietTime): one back within 10 minutes of the last
+// notification going away shows without alerting.
 //
 // A new connect is a different matter: with no balance it is blocked and the
 // entry point shows the upgrade path instead (DecideStartConnect, below). That gate
@@ -186,8 +189,13 @@ class DataLimitGate {
 };
 
 // Posts and withdraws the desktop notification through a sink with
-// Post(title, body) and Withdraw(). The sink is a template parameter so tests can
-// count calls.
+// Post(title, body, alerts), Withdraw() and QuietTimeAlerts(). Only an episode's
+// first post can alert: a correction replaces it quietly, as on the other
+// platforms, since a desktop shows each post of a notification again. The first
+// post alerts as QuietTimeAlerts() says, which asks the sdk's quiet time
+// (InsufficientBalanceNoticeQuietTime.Post); the sink's Withdraw tells it the
+// notification went away. The sink is a template parameter so tests can count
+// calls.
 class Tracker {
  public:
   template <class Sink>
@@ -209,10 +217,12 @@ class Tracker {
     // what has stopped being true (a tunnel the daemon stopped under it)
     const Said said{s.dataLimit, TrafficLineFor(s)};
     if (!posted_ || (shown_ && !(said == said_))) {
+      // a new notification asks the quiet time; a correction never alerts
+      const bool alerts = !posted_ && sink.QuietTimeAlerts();
       posted_ = true;
       shown_ = true;
       said_ = said;
-      sink.Post(AlertTitle(s), TrafficText(s));
+      sink.Post(AlertTitle(s), TrafficText(s), alerts);
     }
   }
 

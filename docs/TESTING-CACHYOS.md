@@ -259,7 +259,7 @@ sudo pacman -S --needed nftables iproute2
 | Package | Provides | What breaks without it | Required? |
 |---|---|---|---|
 | `nftables` | `nft` | Egress self-exclusion (**the daemon's own sockets fall into its own tunnel**), the IPv6 and DNS leak floor, the kill switch. The daemon refuses to start a tunnel. | **Yes** |
-| `iproute2` | `ip` | The tun address, the 31 capture routes, the policy rule. | **Yes** |
+| `iproute2` | `ip` | The tun address, the 74 capture routes, the policy rule. | **Yes** |
 
 `iproute2` is part of Arch's `base`, so `ip` should already be there. **`nft` is a different
 story:** it comes from the `nftables` package, and `iptables-nft` — which uses the nft
@@ -806,7 +806,7 @@ In the **daemon journal**, the sequence that matters, in this order:
 
 | Field | `1` means | `0` means |
 |---|---|---|
-| `routes=1` | The 31 capture prefixes and the policy rule are installed. `0` is impossible here — a partial capture set fails the bring-up outright. | — |
+| `routes=1` | The 74 capture prefixes and the policy rule are installed. `0` is impossible here — a partial capture set fails the bring-up outright. | — |
 | `egress_protected=1` / `egress=1` | The witness **measured** that the daemon's own sockets leave via a physical interface and none entered the tun. | The bring-up would have been refused. If you somehow see `0`, disconnect and report. |
 | `dns_applied=` / `dns=` / `dns_pinned=` | DNS is on the tunnel (via whichever tier won — see §0.2). | The bring-up would have been **refused**. Seeing `0` on a live session means the escape hatch is set, or the override was lost mid-session — either way, **report it**. |
 
@@ -850,8 +850,8 @@ second time**. TX moving with RX flat is the storm signature — the daemon send
 tunnel and getting nothing back. If you see that, **disconnect immediately** and report.
 
 ```bash
-# 3. The 31 capture routes
-ip -4 route show table 51821 | wc -l         # expect exactly: 31
+# 3. The 74 capture routes
+ip -4 route show table 51821 | wc -l         # expect exactly: 74
 ip -4 route show table 51821 | head -3
 # expect lines like:  0.0.0.0/5 dev urnet0 scope link
 
@@ -864,10 +864,13 @@ ip -4 rule show
 ip -4 addr show urnet0     # expect <tunnel-addr>/24, mtu 1440
 ```
 
-**Why 31 and not "a default route":** the capture set is 31 IPv4 prefixes covering the public
-internet while deliberately **excluding** RFC1918 (`10/8`, `172.16/12`, `192.168/16`), so LAN
-traffic falls through to `main`. A count other than 31 means routes were dropped and the
-bring-up should have failed — report the count and `ip -4 route show table 51821` in full.
+**Why 74 and not "a default route":** the capture set is 74 IPv4 prefixes covering the public
+internet while deliberately **excluding** the local destinations (`10/8`, `172.16/12`,
+`192.168/16`, the shared address space `100.64/10`, link-local `169.254/16`, multicast `224/4`
+and `255.255.255.255`, the sdk's one list), so LAN traffic falls through to `main`. A count
+other than 74 means routes were dropped
+and the bring-up should have failed — report the count and `ip -4 route show table 51821` in
+full.
 
 ### 7.5 Verify IPv6 is blocked, not leaked
 
@@ -955,9 +958,9 @@ sudo nft list chain inet urnetwork urnw_out | grep -c 'dport 53'
   `udp dport 53 counter reject` / `tcp dport 53 counter reject` closers. The `grep -c` will be
   ≥ 6.
 * With `dns_applied=0`, **none of those rules exist** and the count is `0`. Off-tunnel `:53`
-  is wide open. If `/etc/resolv.conf` names `192.168.x.1` (or any RFC1918 address), those
-  queries also bypass the tunnel entirely, because the capture set deliberately excludes
-  RFC1918.
+  is wide open. If `/etc/resolv.conf` names `192.168.x.1` (or any other local address), those
+  queries also bypass the tunnel entirely, because the capture set deliberately excludes the
+  local destinations.
 
 **D. Optional but conclusive — watch a query leave.**
 
@@ -1101,7 +1104,7 @@ flatpak install --user ~/urnetwork-test/URnetwork-$V-amd64.flatpak
 ```
 
 **If it does not** (see §3 — the asset is attached after the release is created and may be
-absent), build it from the checkout. This takes a while and pulls the GNOME 49 runtime:
+absent), build it from the checkout. This takes a while and pulls the GNOME 51 runtime:
 
 ```bash
 sudo pacman -S --needed flatpak flatpak-builder
@@ -1126,7 +1129,7 @@ as it is for the AppImage.
 
 | | AppImage | Flatpak |
 |---|---|---|
-| Runtime stack | Bundled GTK4 from Ubuntu 24.04 | `org.gnome.Platform//49` |
+| Runtime stack | Bundled GTK4 from Ubuntu 24.04 | `org.gnome.Platform//51` |
 | Host FS access | Full (runs as you, unsandboxed) | Sandboxed. `/run/urnetwork` is bind-mounted **read-only**; that is the only host path it gets. |
 | Needs `fuse2` | Yes | No |
 | Reaches the daemon via | `/run/urnetwork/control.sock` directly | The same socket, through the sandbox bind mount |
@@ -1264,7 +1267,7 @@ leaving a faked location behind would itself be a bug.
 | 10b | After disconnect, is `/etc/resolv.conf` **byte-identical** to what you recorded in §2.2 (incl. symlink vs file)? | | §0.2 |
 | 10c | Did the session ever drop with *"Your DNS stopped going through the tunnel"*? (NetworkManager rewrite) | | §0.3 |
 | 11 | Public IP changed; both tun counters moving | | §7.4 |
-| 12 | Exactly 31 routes in table 51821 | | §7.4 |
+| 12 | Exactly 74 routes in table 51821 | | §7.4 |
 | 13 | IPv6 blocked, with a non-zero reject counter | | §7.5 |
 | 14 | AppImage runs? `fuse2` needed? `GSK_RENDERER=cairo` needed? | | §9 |
 | 15 | Flatpak runs and reaches the host daemon? Survives a daemon restart? | | §10 |
@@ -1282,11 +1285,11 @@ leaving a faked location behind would itself be a bug.
 | egress fwmark | `0x55524e57` | `kEgressMark` |
 | capture route table | `51821` | `kTunnelRouteTable` |
 | policy rule priority | `32763` | `kFwmarkRulePriority` |
-| capture prefixes | 31 IPv4 prefixes, RFC1918 excluded | `CaptureV4Prefixes()` |
+| capture prefixes | 74 IPv4 prefixes, the local destinations excluded | `CaptureV4Prefixes()` (`TunnelPolicy.hpp`) |
 | nft table | `inet urnetwork` | `kNftTableName` |
 | nft chains | `urnw_mark_out`, `urnw_probe`, `urnw_out`, `urnw_in`, `urnw_fwd` | `Tunnel.hpp` |
 | nft counters | `urnw_out_total`, `urnw_out_daemon`, `urnw_probe_tun`, `urnw_probe_phy` | `Tunnel.hpp` |
-| LAN permit set | `{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 }` | `kLanV4Set` |
+| LAN permit set | `{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32 }` | `ExcludedV4Prefixes()` (`TunnelPolicy.hpp`) |
 | control socket | `/run/urnetwork/control.sock`, dir `0750 root:urnetwork` | `ControlProtocol.hpp` |
 | device RPC | `127.0.0.1:12026–12125`, mTLS-pinned per session | `ControlProtocol.hpp` |
 | armed marker | `/run/urnetwork/kill-switch-armed` | `Tunnel.cpp` |

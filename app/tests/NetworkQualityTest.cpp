@@ -428,6 +428,39 @@ UR_TEST(networkPathTheTrackerSaysWhenTheMachineIsOffline) {
   UR_EXPECT_FALSE(tracker.offline());
 }
 
+// What the daemon tells the device: whether there is any network, at the
+// first reading after a new device's baseline and then on each change only.
+// Nothing before the first reading, and a new baseline starts it over, so
+// each device hears it once (owner, 2026-12-04).
+UR_TEST(networkPathTheDeviceIsToldWhetherThereIsANetwork) {
+  urnw::LinuxNetworkQualityTracker tracker;
+  UR_EXPECT_FALSE(tracker.TakeOffline().has_value());
+
+  tracker.Rebase(Snapshot(kWifiA));
+  const std::optional<bool> first = tracker.TakeOffline();
+  UR_EXPECT_TRUE(first.has_value() && !*first);
+  UR_EXPECT_FALSE(tracker.TakeOffline().has_value());
+
+  std::int64_t now = 0;
+  tracker.Observe(Snapshot(kWifiA), now += kTick);
+  UR_EXPECT_FALSE(tracker.TakeOffline().has_value());
+  tracker.Observe(kOffline, now += kTick);
+  const std::optional<bool> lost = tracker.TakeOffline();
+  UR_EXPECT_TRUE(lost.has_value() && *lost);
+  tracker.Observe(kOffline, now += kTick);
+  UR_EXPECT_FALSE(tracker.TakeOffline().has_value());
+  tracker.Observe(Snapshot(kEthernet), now += kTick);
+  const std::optional<bool> back = tracker.TakeOffline();
+  UR_EXPECT_TRUE(back.has_value() && !*back);
+
+  // a new device's baseline is told again, even with the same network
+  tracker.Rebase(Snapshot(kEthernet));
+  const std::optional<bool> again = tracker.TakeOffline();
+  UR_EXPECT_TRUE(again.has_value() && !*again);
+  tracker.Reset();
+  UR_EXPECT_FALSE(tracker.TakeOffline().has_value());
+}
+
 UR_TEST(networkPathChangesAreLoggedWithoutAddresses) {
   const std::string line = urnw::DescribeLinuxNetworkPath(Snapshot(kEthernet, kWifiA6));
   UR_EXPECT_TRUE(line == "v4 eth0, v6 wlan0");

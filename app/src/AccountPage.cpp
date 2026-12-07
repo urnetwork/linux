@@ -37,6 +37,9 @@
 #include "RuntimePaths.hpp"
 #include "ServerRefusalText.hpp"
 #include "SsoBridge.hpp"
+#include "SsoButtons.hpp"
+#include "SsoStack.hpp"
+#include "SubscriptionState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -47,6 +50,19 @@
 #endif
 
 namespace urnw {
+
+// SubscriptionState.hpp has the words of every key the sdk's notice and
+// status line name
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageFirstCharge).key) ==
+              urnet::PaymentFailedMessageFirstCharge);
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageRenewal).key) == urnet::PaymentFailedMessageRenewal);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageNoRenew) != nullptr);
+
 namespace {
 
 // ---- key numbers (spec §0.3, §1.1, §4) --------------------------------------
@@ -346,7 +362,7 @@ std::string AbbreviateCode(const std::string& code) {
 bool IsIdentityMethod(const std::string& method) {
   const std::string lower = Lower(method);
   return lower == "email" || lower == "phone" || lower == "google" ||
-         lower == "apple" || lower == "microsoft" || lower == "solana";
+         lower == "apple" || lower == "microsoft" || lower == "x" || lower == "solana";
 }
 
 bool ComputeNeedsNameClaim(const urnet::NetworkUser& user) {
@@ -567,9 +583,12 @@ class AccountUsageBar : public Gtk::Box {
 // sign-in verifies. The jwt authVerify returns is not installed (the session
 // already holds this network's).
 //
-// Apple, Google, Microsoft and wallets (AddSignInFlow.hpp) run the login's own
+// Google, Apple, Microsoft, X and wallets (AddSignInFlow.hpp) run the login's own
 // browser and wallet flows through SdkHost::AddSignIn*, which end in add-auth on this
-// session: never a sign-in, never a new jwt. They have no code step.
+// session: never a sign-in, never a new jwt. They have no code step. The single
+// sign-on providers come in the stack's order with the sign-in screen's button
+// (SsoButtons.hpp), each picker option shown only while the api lists it
+// (SdkHost::LoadSignInStack, read each time the sheet opens).
 class AccountAddAuthSheet : public Gtk::Window {
   // The SDK side of the flow, gated by the page and guarded by the sheet's
   // epoch; every answer is posted to the main loop.
@@ -678,8 +697,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     AddEscapeToClose(*this);
 
     // ---- page 1: the sign-in to add ----
-    // The same options as every app (AddSignInFlow.hpp): Apple, Google, a
-    // Solana or Bittensor wallet, and an email or phone.
+    // The same options as every app (AddSignInFlow.hpp): Google, Apple,
+    // Microsoft and X as the api lists them, a Solana or Bittensor wallet, and
+    // an email or phone.
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
     box->set_size_request(kSheetWidthNarrow, -1);
@@ -710,39 +730,39 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
     box->append(*methods);
 
-    // apple, google and microsoft: the provider's web flow in the browser
-    // (microsoft's through the api's start url)
-    auto providerPage = [this](addsignin::Method method, Glib::ustring hint,
-                               Glib::ustring button) {
+    // google, apple, microsoft and x: the provider's web flow in the browser
+    // (microsoft's and x's through the api's start url), started from the
+    // sign-in screen's own button (SsoButtons.hpp)
+    auto providerPage = [this](addsignin::Method method, sso::Provider provider,
+                               Glib::ustring hint) {
       auto* page = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
       auto* note = Gtk::make_managed<Gtk::Label>(hint);
       note->add_css_class("ur-caption");
       note->set_xalign(0);
       note->set_wrap(true);
       page->append(*note);
-      auto* start = Gtk::make_managed<Gtk::Button>(button);
-      start->add_css_class("ur-btn");
-      start->add_css_class("ur-btn-primary");
+      Gtk::Button* start = MakeSsoButton(provider);
       start->signal_clicked().connect([this, method] { StartProvider(method); });
       page->append(*start);
       providerButtons_.push_back(start);
       return page;
     };
-    methodStack_.add(*providerPage(addsignin::Method::Apple,
-                                   T_("sign_in_with_your_apple_id_to",
-                                      "Sign in with your Apple ID to add it as a sign-in method."),
-                                   T_("sign_in_with_apple", "Sign in with Apple")),
-                     "apple");
-    methodStack_.add(*providerPage(addsignin::Method::Google,
+    methodStack_.add(*providerPage(addsignin::Method::Google, sso::Provider::Google,
                                    T_("sign_in_with_google_to_add_it",
-                                      "Sign in with Google to add it as a sign-in method."),
-                                   T_("sign_in_with_google", "Sign in with Google")),
+                                      "Sign in with Google to add it as a sign-in method.")),
                      "google");
-    methodStack_.add(*providerPage(addsignin::Method::Microsoft,
+    methodStack_.add(*providerPage(addsignin::Method::Apple, sso::Provider::Apple,
+                                   T_("sign_in_with_your_apple_id_to",
+                                      "Sign in with your Apple ID to add it as a sign-in method.")),
+                     "apple");
+    methodStack_.add(*providerPage(addsignin::Method::Microsoft, sso::Provider::Microsoft,
                                    T_("sign_in_with_microsoft_to_add_it",
-                                      "Sign in with Microsoft to add it as a sign-in method."),
-                                   T_("sign_in_with_microsoft", "Sign in with Microsoft")),
+                                      "Sign in with Microsoft to add it as a sign-in method.")),
                      "microsoft");
+    methodStack_.add(*providerPage(addsignin::Method::X, sso::Provider::X,
+                                   T_("sign_in_with_x_to_add_it",
+                                      "Sign in with X to add it as a sign-in method.")),
+                     "x");
 
     // wallet: a Solana wallet (Phantom / Solflare on the ur.io bridge) or a
     // Bittensor wallet (the shared chooser: the SDK's wallets for linux)
@@ -878,7 +898,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     verifyPage->append(*verifyActions);
     stack_.add(*verifyPage, "verify");
 
-    // ---- page 3: an Apple, Google or wallet sign-in was added ----
+    // ---- page 3: a single sign-on or wallet sign-in was added ----
     auto* addedPage = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     addedPage->set_margin(24);
     addedPage->set_size_request(kSheetWidthNarrow, -1);
@@ -907,6 +927,8 @@ class AccountAddAuthSheet : public Gtk::Window {
       ++*epoch_;
       host_.CancelAddSignIn();
     });
+    // the single sign-on options every api completes, until the api answers
+    ApplySignInStack(SdkHost::DefaultSignInStack());
   }
 
   ~AccountAddAuthSheet() override {
@@ -934,6 +956,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     code_->set_text("");
     Render();
     present();
+    // the single sign-on options the api completes now; until it answers, and
+    // should it not, the sheet keeps the ones it shows
+    LoadSignInStack();
   }
 
  private:
@@ -946,13 +971,46 @@ class AccountAddAuthSheet : public Gtk::Window {
 
   static const char* MethodPage(addsignin::Method method) {
     switch (method) {
-      case addsignin::Method::Apple: return "apple";
       case addsignin::Method::Google: return "google";
+      case addsignin::Method::Apple: return "apple";
       case addsignin::Method::Microsoft: return "microsoft";
+      case addsignin::Method::X: return "x";
       case addsignin::Method::Wallet: return "wallet";
       case addsignin::Method::Email: return "email";
     }
     return "email";
+  }
+
+  // The api's single sign-on providers as this build shows them
+  // (SdkHost::LoadSignInStack), read through the page's gate like every call
+  // here; an answer after a newer Open() or the teardown is dropped.
+  void LoadSignInStack() {
+    if (!CanAct()) return;
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    host_.LoadSignInStack([this, epoch, seen](std::vector<std::string> stack) {
+      PostToMain([this, epoch, seen, stack = std::move(stack)] {
+        if (*epoch != seen) return;  // a newer Open() (or teardown) owns it
+        ApplySignInStack(stack);
+      });
+    });
+  }
+
+  // Shows the single sign-on options the stack shows, in the picker's order
+  // (the stack's), and hides the rest. A hidden option that was picked gives
+  // way to the default, unless its add is in flight.
+  void ApplySignInStack(const std::vector<std::string>& stack) {
+    for (const auto& entry : methodButtons_) {
+      const addsignin::Method method = entry.first;
+      if (!addsignin::IsSso(method)) continue;
+      const std::optional<sso::Provider> provider =
+          sso::ProviderFromId(std::string(addsignin::SsoProvider(method)));
+      const bool shown = provider.has_value() && sso::StackShows(stack, *provider);
+      entry.second->set_visible(shown);
+      if (!shown && method_ == method && !providerBusy_) {
+        SelectMethod(addsignin::kDefaultMethod);
+      }
+    }
   }
 
   void SelectMethod(addsignin::Method method) {
@@ -962,7 +1020,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
   }
 
-  // The answer of an Apple, Google, Microsoft or wallet add, on whatever
+  // The answer of a Google, Apple, Microsoft, X or wallet add, on whatever
   // thread it arrives: posted to the main loop and dropped once the sheet
   // moved on.
   std::function<void(SdkHost::AddSignInResult)> Answer(addsignin::Method method) {
@@ -981,14 +1039,23 @@ class AccountAddAuthSheet : public Gtk::Window {
         // the user started another method
         if (bridge::IsSuperseded(result.error)) {
           providerError_.clear();
-        } else if (result.microsoftFailure != sso::MicrosoftFailure::None) {
-          // the sdk's attempt refused the Microsoft return, in this app's
-          // words; a cancel on Microsoft's page says nothing
-          const std::optional<sso::FailureText> text =
-              sso::MicrosoftFailureTextFor(result.microsoftFailure);
-          providerError_ =
+        } else if (result.browserFailure != sso::BrowserFailure::None) {
+          // the sdk's attempt refused the Microsoft or X return: the server's
+          // own words when it sent some (sdk BrowserSignInRefusalText), else
+          // this app's; a cancel on the provider's page says nothing
+          const std::optional<sso::FailureText> text = sso::BrowserFailureTextFor(
+              std::string(addsignin::SsoProvider(method)), result.browserFailure);
+          providerError_ = sso::RefusalLine(
+              result.refusalText,
               text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
-                   : std::string();
+                   : std::string());
+        } else if (addsignin::IsSso(method)) {
+          // a refused sso add: the server's own words (sdk SignInRefusalText),
+          // and this sheet's line only when it sent none
+          g_warning("account: add sign-in failed: %s",
+                    result.error.empty() ? "(no error text)" : result.error.c_str());
+          providerError_ = sso::RefusalLine(
+              result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
                     result.error.empty() ? "(no error text)" : result.error.c_str());
@@ -1121,10 +1188,10 @@ class AccountAddAuthSheet : public Gtk::Window {
   std::vector<std::pair<addsignin::Method, Gtk::ToggleButton*>> methodButtons_;
   Gtk::Stack methodStack_;
   std::vector<Gtk::Button*> providerButtons_;
-  // an Apple, Google or wallet add in flight (the browser or the wallet has it)
+  // a single sign-on or wallet add in flight (the browser or the wallet has it)
   bool providerBusy_ = false;
   std::string providerError_;
-  // set once an Apple, Google or wallet sign-in was added
+  // set once a single sign-on or wallet sign-in was added
   std::optional<addsignin::Method> addedMethod_;
   Gtk::Label* added_ = nullptr;
   Gtk::Entry* auth_ = nullptr;
@@ -2326,14 +2393,44 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   // ...and under it the account the plan is on (a guest shows none)
   ApplyPlanAccount();
 
+  // The free trial's status line, while the sdk's tracker reports a trial: its
+  // words by the sdk's key, with the day the trial ends as the app prints a
+  // date and the price the store charges then as the plan cards print one.
+  if (trialStatusRow_) {
+    const subscription_state::Copy* copy =
+        balance_.trial ? subscription_state::TrialStatusCopyFor(balance_.trial->MessageKey)
+                       : nullptr;
+    if (copy) {
+      const urnet::TrialStatus& trial = *balance_.trial;
+      trialStatusLine_->set_text(Format(
+          T_(copy->key, copy->english), LocalDate(trial.EndTimeMillis / 1000),
+          subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
+                                        trial.PriceCurrency)));
+    }
+    trialStatusRow_->set_visible(copy != nullptr);
+  }
+
   // the Stripe customer portal only manages a Stripe subscription: a free
   // network, or a store, crypto or gift subscription, got the portal's raw error
   if (portalRow_) portalRow_->set_visible(ShowsManageSubscription(balance_.subscriptionStoreFamily));
 
-  // A renewal whose payment did not go through, which its store is still
-  // retrying (past_due::NoticeShows): the notice with "Update payment method"
-  // shows exactly while the latest balance carries payment_past_due.
-  if (paymentPastDueRow_) paymentPastDueRow_->set_visible(balance_.paymentPastDue);
+  // The payment failed notice, exactly while the sdk's tracker reports one (a
+  // free trial's first charge or a renewal its store is still retrying): its
+  // words by the sdk's key. Retry payment while the notice has the failing
+  // invoice's page; without one, Update payment method is the primary action.
+  // Pay with crypto while the sdk offers it.
+  if (paymentFailedRow_) {
+    if (const std::optional<urnet::PaymentFailedNotice>& notice = balance_.paymentFailed) {
+      const subscription_state::Copy& copy = subscription_state::NoticeCopyFor(notice->MessageKey);
+      paymentFailedLine_->set_text(T_(copy.key, copy.english));
+      const bool retry = !notice->RetryUrl.empty();
+      retryPaymentButton_->set_visible(retry);
+      updatePaymentButton_->remove_css_class(retry ? "ur-pane-primary" : "ur-pane-secondary");
+      updatePaymentButton_->add_css_class(retry ? "ur-pane-secondary" : "ur-pane-primary");
+      payWithCryptoButton_->set_visible(notice->CryptoOffered);
+    }
+    paymentFailedRow_->set_visible(balance_.paymentFailed.has_value());
+  }
 
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
@@ -2497,27 +2594,59 @@ void AccountPage::BuildPlanPane() {
     content->append(*row.root);
   }
 
-  // 1a. a renewal whose payment did not go through (ApplyBalance): the
-  //     past-due notice with "Update payment method", which opens ur.io's
-  //     Manage Subscription signed in (OpenUpdatePayment)
+  // the free trial's status line, one line under them (ApplyBalance): when
+  // the trial ends, and what the store charges then or that it won't renew
+  {
+    const ProseRow row = MakeProseRow({}, kStatePadY);
+    trialStatusLine_ = row.line;
+    trialStatusRow_ = row.root;
+    trialStatusRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // 1a. a payment its store is still retrying (ApplyBalance): the payment
+  //     failed notice, a free trial's first charge or a renewal, in the sdk's
+  //     words, with Retry payment (the failing invoice's page), Update payment
+  //     method (ur.io's Manage Subscription signed in, OpenUpdatePayment) and
+  //     Pay with crypto (the upgrade sheet's crypto payment). Inline, never a
+  //     dialog, and nothing disconnects.
   {
     auto row = MakePaddedRow(kProsePadY);
-    auto* line = Gtk::make_managed<Gtk::Label>(
-        T_("payment_past_due_notice",
-           "Your UR Pro payment didn't go through. Update your payment method to keep Pro."));
-    line->add_css_class("ur-caption");
-    line->set_xalign(0);
-    line->set_wrap(true);
-    row.content->append(*line);
+    paymentFailedLine_ = Gtk::make_managed<Gtk::Label>();
+    paymentFailedLine_->add_css_class("ur-caption");
+    paymentFailedLine_->set_xalign(0);
+    paymentFailedLine_->set_wrap(true);
+    row.content->append(*paymentFailedLine_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    actions->set_margin_top(8);
+    retryPaymentButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_retry", "Retry payment"));
+    retryPaymentButton_->add_css_class("ur-pane-primary");
+    retryPaymentButton_->set_halign(Gtk::Align::START);
+    retryPaymentButton_->signal_clicked().connect([this] { OpenRetryPayment(); });
+    actions->append(*retryPaymentButton_);
+    // primary or secondary as Retry payment is there or not (ApplyBalance)
     updatePaymentButton_ = Gtk::make_managed<Gtk::Button>(
         T_("payment_past_due_update_payment", "Update payment method"));
     updatePaymentButton_->add_css_class("ur-pane-primary");
     updatePaymentButton_->set_halign(Gtk::Align::START);
-    updatePaymentButton_->set_margin_top(8);
     updatePaymentButton_->signal_clicked().connect([this] { OpenUpdatePayment(); });
-    row.content->append(*updatePaymentButton_);
-    paymentPastDueRow_ = row.root;
-    paymentPastDueRow_->set_visible(false);
+    actions->append(*updatePaymentButton_);
+    payWithCryptoButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_pay_with_crypto", "Pay with crypto"));
+    payWithCryptoButton_->add_css_class("ur-pane-secondary");
+    payWithCryptoButton_->set_halign(Gtk::Align::START);
+    payWithCryptoButton_->signal_clicked().connect([this] {
+      if (on_pay_with_crypto) {
+        on_pay_with_crypto();
+        return;
+      }
+      g_warning("account: crypto payment route unbound; Pay with crypto opened nothing");
+    });
+    actions->append(*payWithCryptoButton_);
+    row.content->append(*actions);
+    paymentFailedRow_ = row.root;
+    paymentFailedRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -2774,6 +2903,24 @@ void AccountPage::OpenCustomerPortal() {
           g_clear_error(&launchError);
         });
       });
+}
+
+void AccountPage::OpenRetryPayment() {
+  // The notice's page as the sdk gave it (https only, "" for none), read at
+  // the press: the failing invoice's Stripe-hosted page, where the same or
+  // another card pays it at once. It is the invoice's own link, so it is
+  // never logged, and no sign-in code goes with it.
+  const std::string url =
+      balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
+  if (url.empty()) return;
+  // observe the launch verdict, as the portal does
+  GError* launchError = nullptr;
+  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
+    g_warning("account: the payment page launch failed: %s",
+              launchError ? launchError->message : "(no error text)");
+    Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
+  g_clear_error(&launchError);
 }
 
 void AccountPage::OpenUpdatePayment() {

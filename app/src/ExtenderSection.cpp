@@ -318,35 +318,48 @@ void ExtenderSection::Save() {
   if (!haveSettings_) return;
   const std::vector<std::string> hosts =
       extender::SplitHostLines(hosts_->get_buffer()->get_text().raw());
-  const auto applied = host_.SetExtenderSettings(dnsName_->get_text().raw(),
-                                                 gossipUrl_->get_text().raw(), hosts);
-  if (!applied) {
-    kit::ApplySupportingText(*status_, T_("something_went_wrong", "Something went wrong."),
-                             kit::ValidationState::Invalid);
-    Snack(T_("something_went_wrong", "Something went wrong."), true);
-    return;
-  }
-  // Repaint from what the SDK ACCEPTED, never from what was typed: a cleared
-  // field comes back as the derived default and that is what the placeholder
-  // has to say.
-  ApplySettings(applied);
-  kit::ApplySupportingText(*status_, T_("extender_settings_saved", "Extender settings saved"),
-                           kit::ValidationState::Valid);
-  Snack(T_("extender_settings_saved", "Extender settings saved"), false);
+  // The save runs on SdkHost's command queue; what the SDK took comes back
+  // here, on the main loop, and the form keeps what was typed meanwhile.
+  auto alive = alive_;
+  host_.SetExtenderSettings(
+      dnsName_->get_text().raw(), gossipUrl_->get_text().raw(), hosts,
+      [this, alive](std::optional<urnet::ExtenderSettings> applied) {
+        if (!*alive) return;
+        if (!applied) {
+          kit::ApplySupportingText(*status_, T_("something_went_wrong", "Something went wrong."),
+                                   kit::ValidationState::Invalid);
+          Snack(T_("something_went_wrong", "Something went wrong."), true);
+          return;
+        }
+        // Repaint from what the SDK ACCEPTED, never from what was typed: a
+        // cleared field comes back as the derived default and that is what the
+        // placeholder has to say.
+        ApplySettings(applied);
+        kit::ApplySupportingText(*status_,
+                                 T_("extender_settings_saved", "Extender settings saved"),
+                                 kit::ValidationState::Valid);
+        Snack(T_("extender_settings_saved", "Extender settings saved"), false);
+      });
 }
 
 void ExtenderSection::SavePrivateExtender() {
   const std::string ip = privateIp_->get_text().raw();
   const std::string secret = privateSecret_->get_text().raw();
-  if (!host_.SetPrivateExtender(ip, secret)) {
-    kit::ApplySupportingText(*status_, T_("something_went_wrong", "Something went wrong."),
-                             kit::ValidationState::Invalid);
-    Snack(T_("something_went_wrong", "Something went wrong."), true);
-    return;
-  }
-  kit::ApplySupportingText(*status_, T_("extender_settings_saved", "Extender settings saved"),
-                           kit::ValidationState::Valid);
-  Snack(T_("extender_settings_saved", "Extender settings saved"), false);
+  // The save runs on SdkHost's command queue; whether it saved comes back
+  // here, on the main loop.
+  auto alive = alive_;
+  host_.SetPrivateExtender(ip, secret, [this, alive](bool saved) {
+    if (!*alive) return;
+    if (!saved) {
+      kit::ApplySupportingText(*status_, T_("something_went_wrong", "Something went wrong."),
+                               kit::ValidationState::Invalid);
+      Snack(T_("something_went_wrong", "Something went wrong."), true);
+      return;
+    }
+    kit::ApplySupportingText(*status_, T_("extender_settings_saved", "Extender settings saved"),
+                             kit::ValidationState::Valid);
+    Snack(T_("extender_settings_saved", "Extender settings saved"), false);
+  });
 }
 
 void ExtenderSection::Snack(const Glib::ustring& message, bool error) {

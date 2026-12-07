@@ -67,7 +67,7 @@ UR_TEST(ManageDevicesWiring_TheHostOpensTheListOnTheRightThing) {
       onApi, {"if (forSignIn) {", "byJwt = refusedSignIn_->byJwt;",
               "retry = [this] { RetryRefusedSignIn(); };", "} else {",
               "if (signedOut_.load() || !localState_) return false;",
-              "byJwt = localState_->getByJwt();",
+              "byJwt = StoredSignInLocked().byJwt;",
               "urnet::newSignInManageDevicesViewController(*api_, byJwt, std::move(retry));"}));
   // the listener copies the handler, drops an older open's snapshot and takes
   // no lock of this host's (the list calls it from inside start too)

@@ -10,12 +10,13 @@
 // THIS attempt, not lifted from another sign-in). Header-only and pure (no
 // GTK, no SDK, no glib) so the unit test binary covers both checks anywhere.
 //
-// Sign in with Microsoft returns the same way, on urnetwork://oauth/microsoft,
-// but its attempt is the sdk's (oauth_microsoft.go, urnet::
-// MicrosoftSignInAttempt): the attempt mints the state and nonce, builds the
-// api's start url (the api holds the Microsoft client) and makes both checks
-// on the return itself. What is left here is the words for a return it
-// refused (MicrosoftFailureFor).
+// Sign in with Microsoft and Sign in with X return the same way, on
+// urnetwork://oauth/microsoft and urnetwork://oauth/x, but their attempts are
+// the sdk's (oauth_browser_sign_in.go: urnet::MicrosoftSignInAttempt,
+// oauth_microsoft.go, and urnet::XSignInAttempt, oauth_x.go): an attempt mints
+// the state and nonce, builds the api's start url (the api holds the
+// provider's client) and makes both checks on the return itself. What is left
+// here is the words for a return it refused (BrowserFailureFor).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -34,6 +35,9 @@ inline constexpr const char* kProviderGoogle = "google";
 inline constexpr const char* kProviderApple = "apple";
 // also the auth_jwt_type of its identity token (sdk AuthJwtTypeMicrosoft)
 inline constexpr const char* kProviderMicrosoft = "microsoft";
+// also the auth_jwt_type of the api's identity token for an X account (sdk
+// AuthJwtTypeX): X issues none, so the api's callback mints one
+inline constexpr const char* kProviderX = "x";
 
 // Sign in with Apple has no desktop SDK, so the app goes straight to Apple: it
 // opens
@@ -77,6 +81,23 @@ inline constexpr const char* kGoogleReturnPath = "/google";  // its path
 // Microsoft's return path (urnetwork://oauth/microsoft), for the simulated
 // return; the sdk recognizes a real one (urnet::isMicrosoftSignInReturnUrl)
 inline constexpr const char* kMicrosoftReturnPath = "/microsoft";
+// X's return path (urnetwork://oauth/x), likewise (urnet::isXSignInReturnUrl)
+inline constexpr const char* kXReturnPath = "/x";
+
+// Whether a provider signs in through the sdk's attempt against the api's
+// start url (Microsoft, X) rather than through its own authorize url here
+// (Google, Apple).
+inline bool SignsInThroughApi(const std::string& provider) {
+  return provider == kProviderMicrosoft || provider == kProviderX;
+}
+
+// The return path of a provider that signs in through the api, for the
+// simulated return; "" for any other provider.
+inline std::string ApiReturnPath(const std::string& provider) {
+  if (provider == kProviderMicrosoft) return kMicrosoftReturnPath;
+  if (provider == kProviderX) return kXReturnPath;
+  return std::string();
+}
 
 namespace detail {
 
@@ -288,6 +309,14 @@ struct Verdict {
   std::string error;
 };
 
+// Whether a return is the attempt in flight's: it echoes the attempt's
+// state. Any other return (another attempt's, a replay, or one with no
+// attempt in flight) is dropped and never fails anything; the attempt keeps
+// waiting for its own, as the sdk's browser sign-ins do (not_this_attempt).
+inline bool IsAttemptReturn(const Return& r, const std::string& attemptState) {
+  return !attemptState.empty() && r.state == attemptState;
+}
+
 // Accept a return only for the attempt in flight: same provider, the minted
 // state echoed, a token present, and the token minted for this nonce.
 inline Verdict CheckReturn(const Return& r, const std::string& provider,
@@ -310,22 +339,22 @@ inline std::string SimulatedIdentityToken(const std::string& nonce, const std::s
   return header + "." + detail::Base64UrlEncode(payload.dump()) + ".";
 }
 
-// How a Microsoft return the sdk's attempt refused ends, by the code its
-// error starts with (urnet::microsoftSignInErrorCodeOf, the sdk's
-// MicrosoftSignInErrorCode*).
-enum class MicrosoftFailure {
+// How a return the sdk's attempt (Microsoft's or X's) refused ends, by the
+// code its error starts with (urnet::browserSignInErrorCodeOf, the sdk's
+// BrowserSignInErrorCode*, which the MicrosoftSignInErrorCode* codes equal).
+enum class BrowserFailure {
   None,         // not a refusal
   KeepWaiting,  // another attempt's return (not_this_attempt): the attempt waits on
-  Cancelled,    // the person backed out on Microsoft's page: nothing to say
-  Unavailable,  // the server has no Microsoft sign-in yet (not_configured)
+  Cancelled,    // the person backed out on the provider's page: nothing to say
+  Unavailable,  // the server has no sign-in for the provider yet (not_configured)
   Failed,       // any other refusal
 };
 
-inline MicrosoftFailure MicrosoftFailureFor(const std::string& code) {
-  if (code == "not_this_attempt") return MicrosoftFailure::KeepWaiting;
-  if (code == "cancelled") return MicrosoftFailure::Cancelled;
-  if (code == "not_configured") return MicrosoftFailure::Unavailable;
-  return MicrosoftFailure::Failed;
+inline BrowserFailure BrowserFailureFor(const std::string& code) {
+  if (code == "not_this_attempt") return BrowserFailure::KeepWaiting;
+  if (code == "cancelled") return BrowserFailure::Cancelled;
+  if (code == "not_configured") return BrowserFailure::Unavailable;
+  return BrowserFailure::Failed;
 }
 
 // A line a sign-in screen shows: a store key and its English (the gettext
@@ -335,21 +364,38 @@ struct FailureText {
   const char* english;
 };
 
-// What the sign-in screen and the add sign-in sheet say for a refused
-// Microsoft return; nothing for a cancel, nor for the outcomes no screen sees.
-inline std::optional<FailureText> MicrosoftFailureTextFor(MicrosoftFailure failure) {
+// What the sign-in screen and the add sign-in sheet say for a return the
+// attempt of `provider` (kProviderMicrosoft or kProviderX) refused; nothing
+// for a cancel, nor for the outcomes no screen sees.
+inline std::optional<FailureText> BrowserFailureTextFor(const std::string& provider,
+                                                        BrowserFailure failure) {
+  const bool x = provider == kProviderX;
   switch (failure) {
-    case MicrosoftFailure::Unavailable:
+    case BrowserFailure::Unavailable:
+      if (x) {
+        return FailureText{"x_sign_in_unavailable",
+                           "Sign in with X isn't available yet. Try another way to sign in."};
+      }
       return FailureText{"microsoft_sign_in_unavailable",
                          "Sign in with Microsoft isn't available yet. Try another way to sign in."};
-    case MicrosoftFailure::Failed:
+    case BrowserFailure::Failed:
+      if (x) return FailureText{"error_signing_in_with_x", "Error signing in with X"};
       return FailureText{"error_signing_in_with_microsoft", "Error signing in with Microsoft"};
-    case MicrosoftFailure::None:
-    case MicrosoftFailure::KeepWaiting:
-    case MicrosoftFailure::Cancelled:
+    case BrowserFailure::None:
+    case BrowserFailure::KeepWaiting:
+    case BrowserFailure::Cancelled:
       break;
   }
   return std::nullopt;
+}
+
+// What a screen shows for a refused sso sign-in, sign-up or add (owner
+// 2026-12-06, Question 90): the server's own words, `refusalText` (the sdk's
+// SignInRefusalText or BrowserSignInRefusalText, "" when the server sent none
+// a person can read, such as a bare code), and `screenLine`, the screen's own,
+// only when there are none. A cancel's screen line is "": it says nothing.
+inline std::string RefusalLine(const std::string& refusalText, const std::string& screenLine) {
+  return refusalText.empty() ? screenLine : refusalText;
 }
 
 }  // namespace urnw::sso

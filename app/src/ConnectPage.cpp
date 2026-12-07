@@ -1506,6 +1506,11 @@ void ConnectPage::BuildPaneB() {
   extenderPanel_->set_margin_end(12);
   extenderPanel_->set_margin_top(8);
   extenderPanel_->set_margin_bottom(8);
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // the device
+  extenderPanel_->on_always_use_extenders_toggled = [this](bool on) {
+    host_.SetAlwaysUseExtenders(on);
+  };
   paneB_.content->append(*extenderPanel_);
 
   // 3.3 the connections group header; its meta is the FULL feed count even
@@ -2910,6 +2915,8 @@ void ConnectPage::ResetForSignOut() {
   if (rowMenu_) rowMenu_->popdown();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
+  // what the service did to the leaving account's session is not the next one's
+  SetDaemonNotice({});
 }
 
 // The one-click reset: the state first, then the controls behind the echo
@@ -4126,8 +4133,14 @@ void ConnectPage::RefreshFeeds(bool force) {
   // getters the stats feed already reads many times a second.
   ApplyConnectReading(host_.CurrentConnectReading());
   // the extender network: no event fires when the device goes, so a device
-  // arriving or leaving is re-read here; the panel drops an unchanged reading
-  if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  // arriving or leaving is re-read here; the panel drops an unchanged reading.
+  // A forced refresh (a device arriving or leaving, a re-show, the build)
+  // seeds the always use extenders switch from the device's answer first,
+  // which holds a write queued while urnetworkd is out of contact.
+  if (extenderPanel_) {
+    if (force) extenderPanel_->SeedAlwaysUseExtenders(host_.GetAlwaysUseExtenders());
+    extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  }
   {
     auto actions = host_.BlockActions();
     const uint64_t sig = BlockActionsSig(actions);
@@ -4350,10 +4363,12 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       }
       // An open DNS sheet re-reads both: the status belonged to the device that
       // came or went, and a change the queue held back (a sync's apply of the
-      // mirror, SdkHost::ReconcileDnsMirrorLocked) arrives as this event.
+      // mirror, SdkHost::ReconcileDnsMirrorLocked) arrives as this event. So
+      // did its recent lookups, and their event too when the queue held it.
       if (dnsSheet_ && dnsSheet_->is_visible()) {
         dnsSheet_->RefreshSettings();
         dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshLookups();
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
       if (advanced_) RefreshExitRouting();
@@ -4390,6 +4405,11 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       dnsStatus_ = host_.GetDnsResolverStatus();
       ApplyDnsCard();
       if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      break;
+    case DrawerEvent::DnsLookups:
+      // the open sheet's recent lookups, whose controller is open only while
+      // it shows
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshLookups();
       break;
     case DrawerEvent::TransportSettings:
       // the enabled flags behind the bar's unused footer follow the policy;
@@ -4458,6 +4478,10 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // the month's sharing moved, or the limits, the month or the budget did:
       // the line under the sharing limits re-reads the status
       ApplyShareStatus();
+      break;
+    case DrawerEvent::HotspotProxyStatus:
+    case DrawerEvent::HotspotProxyDevices:
+      // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
       break;
   }
 }

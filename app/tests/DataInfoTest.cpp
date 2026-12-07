@@ -220,7 +220,7 @@ UR_TEST(DataInfo_OnlyTheStartConnectBlockMarksTheUpgradeSheet) {
   const std::string mark =
       "nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());";
   const auto markAt = gate.find(mark);
-  const auto openAt = gate.find("OpenUpgrade();");
+  const auto openAt = gate.find("OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");");
   const auto clearAt = gate.find("nextUpgradeFreeRefresh_ = false;");
   UR_EXPECT_TRUE(markAt != std::string::npos);
   UR_EXPECT_TRUE(markAt < openAt);
@@ -233,8 +233,9 @@ UR_TEST(DataInfo_OnlyTheStartConnectBlockMarksTheUpgradeSheet) {
     ++writes;
   }
   UR_EXPECT_EQ(size_t{2}, writes);
-  UR_EXPECT_TRUE(Contains(Body(window, "void MainWindow::OpenUpgrade() {"),
-                          "upgradeSheet_->Open(nextUpgradeFreeRefresh_);"));
+  UR_EXPECT_TRUE(
+      Contains(Body(window, "void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {"),
+               "upgradeSheet_->Open(nextUpgradeFreeRefresh_);"));
   const std::string sheet = ReadSource("UpgradeSheet.cpp");
   const std::string open = Body(sheet, "void UpgradeSheet::Open(bool freeRefresh) {");
   UR_EXPECT_TRUE(Contains(open, "freeRefreshBox_->set_visible(freeRefresh);"));

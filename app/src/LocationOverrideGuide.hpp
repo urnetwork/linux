@@ -22,6 +22,9 @@ class LocationOverrideGuide : public Gtk::Window {
   LocationOverrideGuide(Gtk::Window& parent, LocationOverrideController* controller);
 
   void Open();
+  // The steps from the controller's state as it stands, with no re-probe: for
+  // a probe's result that lands after the guide opened.
+  void Repaint();
 
  private:
   struct StepRow {

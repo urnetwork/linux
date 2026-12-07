@@ -15,6 +15,9 @@
 // no address is not a ring; and "0 of 0" is drawn faint so it does not read as
 // a figure to act on.
 //
+// Under the rows, the always use extenders switch and its "No extender
+// reachable" line (AlwaysUseExtendersToggle below).
+//
 // Header-only and free of GTK and the SDK so the unit tests need no vendored
 // headers (tests/ExtenderStatusPresentationTest.cpp).
 // SPDX-License-Identifier: MPL-2.0
@@ -22,6 +25,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -105,6 +109,10 @@ struct Panel {
   int64_t reserve = 0;  // ExtenderStatus::ReserveCount (usable, not on hold)
   GossipState gossip = GossipState::Disconnected;
   int64_t eventsPerMinute = 0;
+  // ExtenderStatus::NoExtenderReachable: the always use extenders setting is
+  // on and the device's last full attempt reached no extender. Whether the
+  // line shows is the switch's to say (AlwaysUseExtendersToggle).
+  bool noExtenderReachable = false;
 
   StatusDot dot() const { return DotFor(gossip); }
   const char* stateLabelKey() const { return StateLabelKey(gossip); }
@@ -117,7 +125,8 @@ struct Panel {
   friend bool operator==(const Panel& a, const Panel& b) {
     return a.ringColorHexes == b.ringColorHexes && a.hiddenRings == b.hiddenRings &&
            a.active == b.active && a.reserve == b.reserve && a.gossip == b.gossip &&
-           a.eventsPerMinute == b.eventsPerMinute;
+           a.eventsPerMinute == b.eventsPerMinute &&
+           a.noExtenderReachable == b.noExtenderReachable;
   }
   friend bool operator!=(const Panel& a, const Panel& b) { return !(a == b); }
 };
@@ -137,12 +146,13 @@ struct Panel {
 // disconnected panel.
 inline Panel PanelFor(const std::vector<Entry>& extenders, int64_t activeCount,
                       int64_t reserveCount, const std::string& gossipState,
-                      int64_t eventCountLastMinute) {
+                      int64_t eventCountLastMinute, bool noExtenderReachable = false) {
   Panel out;
   out.active = std::max<int64_t>(activeCount, 0);
   out.reserve = std::max<int64_t>(reserveCount, 0);
   out.gossip = GossipStateFor(gossipState);
   out.eventsPerMinute = std::max<int64_t>(eventCountLastMinute, 0);
+  out.noExtenderReachable = noExtenderReachable;
   for (const auto& entry : extenders) {
     if (entry.inUse <= 0) continue;  // "active" is carrying traffic right now
     if (entry.ip.empty()) continue;  // an entry with no address is not an extender
@@ -154,5 +164,57 @@ inline Panel PanelFor(const std::vector<Entry>& extenders, int64_t activeCount,
   }
   return out;
 }
+
+// The always use extenders switch under the panel's rows (sdk
+// EXTENDER-ALWAYS.md, owner 2026-12-04): while it is on the device connects
+// only through extenders, never directly. The setting is the device's, which
+// saves it and applies it, so this only shows it and passes a flip on. It is
+// always available: with no device it reads and writes the account's saved
+// setting, which the next session's device starts with (sdk
+// LocalState.SetAlwaysUseExtenders), so it can be set before the first
+// Connect.
+//
+// It reads the device, or the saved setting with no device, on a forced
+// refresh (a device arriving or leaving, a re-show, the build), then each
+// extender status, which carries the setting in force. A status can be older
+// than what the switch already knows: one computed before a flip landed, or
+// the last one the remote knew before a queued write reached urnetworkd. So
+// the device's answer and a flip are held until a status agrees with them, and
+// a status that disagrees meanwhile is the older value and is not shown.
+struct AlwaysUseExtendersToggle {
+  // what the switch shows
+  bool on = false;
+  // the device's answer or the flip that no status has agreed with yet
+  std::optional<bool> held;
+
+  // The device's answer, or the saved setting with no device.
+  AlwaysUseExtendersToggle Seeded(bool value) const {
+    return AlwaysUseExtendersToggle{value, value};
+  }
+
+  // A flip, which the device, or the saved setting, is told.
+  AlwaysUseExtendersToggle Tapped(bool value) const {
+    return AlwaysUseExtendersToggle{value, value};
+  }
+
+  // One extender status, with the setting the device has in force.
+  AlwaysUseExtendersToggle WithStatus(bool statusValue) const {
+    if (!held || *held == statusValue) return AlwaysUseExtendersToggle{statusValue, std::nullopt};
+    return *this;
+  }
+
+  // Whether "No extender reachable" shows: the status says so and the switch
+  // is on. A switch just turned off drops the line at once.
+  bool NoExtenderReachableShown(bool statusNoExtenderReachable) const {
+    return on && statusNoExtenderReachable;
+  }
+
+  friend bool operator==(const AlwaysUseExtendersToggle& a, const AlwaysUseExtendersToggle& b) {
+    return a.on == b.on && a.held == b.held;
+  }
+  friend bool operator!=(const AlwaysUseExtendersToggle& a, const AlwaysUseExtendersToggle& b) {
+    return !(a == b);
+  }
+};
 
 }  // namespace urnw::extender

@@ -45,8 +45,11 @@ class BrandIcon : public Gtk::Widget {
   // Key / Apple / Google joined for the login stack's tiles and pills
   // (LOGIN_STACK_SPEC): the key and the Apple mark draw in the content
   // colour; the Google "G" keeps its four brand colours like the Solana mark.
-  enum class Kind { Bittensor, Solana, AuthCode, Key, Apple, Google };
-  static constexpr int kKindCount = 6;
+  // Microsoft and X joined for the single sign-on stack (SsoStack.hpp): the
+  // Microsoft mark's four squares keep their brand colours, and the X mark
+  // draws black like Apple's.
+  enum class Kind { Bittensor, Solana, AuthCode, Key, Apple, Google, Microsoft, X };
+  static constexpr int kKindCount = 8;
 
   explicit BrandIcon(Kind kind, int sizePx = 18);
 

@@ -37,7 +37,8 @@ UR_TEST(ApiAuthorization_TheStoredUserJwtGoesBack) {
   const std::string host = ReadCode("SdkHost.cpp");
   const std::string restore = FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked()");
   UR_EXPECT_TRUE(!restore.empty());
-  UR_EXPECT_TRUE(Before(restore, "localState_->getByJwt()", "api_->setByJwt(byJwt)"));
+  // the stored sign-in: on the main loop the published one (StoredSignIn)
+  UR_EXPECT_TRUE(Before(restore, "StoredSignInLocked().byJwt", "api_->setByJwt(byJwt)"));
   UR_EXPECT_TRUE_MSG("an empty stored jwt is never installed",
                      Contains(restore, "!byJwt.empty()"));
 }

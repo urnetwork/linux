@@ -7,6 +7,7 @@
 
 #include <adwaita.h>
 #include <glib.h>
+#include <urnetwork_sdk.h>
 
 #include <cstdio>
 
@@ -27,7 +28,10 @@
 #include "I18n.hpp"
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
+#include "SsoButtons.hpp"
+#include "SsoStack.hpp"
 #include "StatusStripPresentation.hpp"
+#include "SubscriptionState.hpp"
 #include "Top200Binding.hpp"
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
@@ -229,6 +233,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     shell_->Navigate("settings");
     settingsPage_->ShowProductUpdatesFromPrompt();
   };
+  // the same timer keeps the trial reminder, and hands it back at its time
+  reengage_.on_trial_reminder_due = [this] { OnTrialReminderDue(); };
   // URNW_ONBOARDING_PREVIEW=1 opens the onboarding flow over whatever is
   // showing, for design review without an account (no data behind it)
   if (const char* preview = g_getenv("URNW_ONBOARDING_PREVIEW"); preview && *preview) {
@@ -339,6 +345,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
   });
   signal_unmap().connect([this] { SettleReveal(); });
+  // The sign-in screen shown again (the window back from the tray) reads the
+  // single sign-on providers the api completes now.
+  signal_map().connect([this] {
+    if (!host_.IsLoggedIn() && stack_.get_visible_child_name() == "login") RefreshSignInStack();
+  });
   // the carousel runs only on the initial login step
   stack_.property_visible_child_name().signal_changed().connect(
       [this] { UpdateCarouselRunning(); });
@@ -375,8 +386,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       // a one-time crypto year: due for renewal, and by when
       snapshot.cryptoTermNotice = balance_.CryptoTermNoticeDue();
       snapshot.cryptoTermRenewBy = LocalDateText(balance_.CryptoTermGraceEnd());
-      // a renewal whose payment did not go through, still being retried
-      snapshot.paymentPastDue = balance_.PaymentPastDue();
+      // the payment failed notice and the free trial's status, as the sdk's
+      // tracker decides them
+      snapshot.paymentFailed = balance_.PaymentFailed();
+      snapshot.trial = balance_.Trial();
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
       snapshot.timedOut = balance_.PurchaseConfirmationTimedOut();
@@ -451,6 +464,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // store only polls while the window is visible. Nothing disconnects.
   balance_.SetLowDataWarningHandler(
       [this](const urnet::LowDataWarning& warning) { OnLowDataWarning(warning); });
+  // and it goes as soon as new data arrives (owner, 2026-12-04)
+  balance_.SetLowDataWarningEndedHandler([this] { OnLowDataWarningEnded(); });
+
+  // The sdk's subscription state changed (after the changed handler above
+  // repainted Account): the trial reminder follows its plan, from the id of
+  // the one an earlier run showed.
+  trialReminder_ = trial_reminder::KeptFrom(prefs::ReadAll());
+  balance_.SetSubscriptionStateHandler([this] { ApplyTrialReminder(); });
 
   // Auth-state transitions are marshaled onto the GTK loop and flip the view.
   host_.SetAuthStateHandler([this](bool loggedIn, uint64_t epoch) {
@@ -499,6 +520,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // follows it while the window sits in the tray (ClientLimitNotice.hpp).
   host_.SetClientLimitHandler([this](client_limit::Reading reading) {
     PostToMain([this, reading] { ApplyClientLimit(reading); });
+  });
+  // The hotspot proxy's joins, ungated for the same reason: their notification
+  // follows them while the window sits in the tray.
+  host_.SetHotspotProxyDeviceEventHandler([this](hotspot_proxy::DeviceEvent event) {
+    PostToMain([this, event] { OnHotspotProxyDeviceEvent(event); });
   });
   // A sign-in the client limit refused, whichever screen signed in, offers its
   // device list; the list's retry of it says how it went.
@@ -581,6 +607,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
           providerLocationsSheet_->Refresh();
         }
       }
+      // Settings > Hotspot proxy, while its sheet shows: the proxy's status,
+      // its devices from the sheet's controller, and a device arriving or
+      // leaving, which neither listener tells
+      if (windowVisible_ && settingsPage_ &&
+          (event == DrawerEvent::HotspotProxyStatus ||
+           event == DrawerEvent::HotspotProxyDevices || event == DrawerEvent::DeviceLifecycle)) {
+        settingsPage_->OnHotspotProxyEvent();
+      }
     });
   });
 
@@ -588,9 +622,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // startup so its cleanup of an override left by a previous run always
   // happens. The GUI keeps the state machine; the privileged write goes to
   // urnetworkd over the shared control channel (DaemonGeoClueWriter) — this
-  // process never needs root.
+  // process never needs root. Those calls run on the override's own worker and
+  // land here, so the launch never waits on the daemon.
   locationOverride_ = std::make_unique<GeoClueLocationOverride>(
-      std::make_unique<DaemonGeoClueWriter>(host_.Control()));
+      std::make_unique<DaemonGeoClueWriter>(host_.Control()),
+      [](std::function<void()> apply) { PostToMain(std::move(apply)); });
 
   // The location picks (Network page, location chooser) connect through the
   // host directly; the host asks the same gate.
@@ -620,9 +656,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     ApplyAuthState(false);
   }
 
-  // Verification hook for the Google / Apple / Microsoft sign-in round trip
+  // Verification hook for the Google / Apple / Microsoft / X sign-in round trip
   // (with URNETWORK_SSO_SIMULATE, WalletConnect.cpp):
-  // URNETWORK_SSO_AUTOSTART=<google|apple|microsoft> presses that
+  // URNETWORK_SSO_AUTOSTART=<google|apple|microsoft|x> presses that
   // pill shortly after the window shows, so the whole return path — minted
   // state + nonce, the simulated return, the login call, the error line the
   // server's rejection of an unsigned token paints — runs without a click and
@@ -827,6 +863,11 @@ void MainWindow::ShowStartOutcome(const SdkHost::StartOutcome& outcome) {
   // required behaviour, not an accident: no banner AND no g_warning for a user
   // who closed the password dialog themselves.
   if (!notice.empty()) g_warning("connect: %s", notice.c_str());
+  // A service that answers again ends this one (ApplyDaemonHealth). One that
+  // was reached and failed, or gave no reason, stays: it says what the press
+  // came to.
+  serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&
+                      outcome.unreachableReason != DaemonUnreachableReason::Other;
   if (connectPage_) connectPage_->SetDaemonNotice(notice);
 }
 
@@ -870,23 +911,6 @@ Gtk::Button* MakeUrButton(const Glib::ustring& label, bool primary) {
   auto* button = Gtk::make_managed<Gtk::Button>(label);
   button->add_css_class("ur-btn");
   button->add_css_class(primary ? "ur-btn-primary" : "ur-btn-secondary");
-  return button;
-}
-
-// A SECONDARY pill with a leading brand mark (the wallet / auth-code buttons).
-Gtk::Button* MakeUrIconButton(BrandIcon::Kind kind, const Glib::ustring& label) {
-  auto* button = Gtk::make_managed<Gtk::Button>();
-  button->add_css_class("ur-btn");
-  button->add_css_class("ur-btn-secondary");
-  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  content->set_halign(Gtk::Align::CENTER);
-  content->append(*Gtk::make_managed<BrandIcon>(kind));
-  auto* text = Gtk::make_managed<Gtk::Label>(label);
-  content->append(*text);
-  button->set_child(*content);
-  // the content is an icon + text box, not a string: name it for a11y
-  gtk_accessible_update_property(GTK_ACCESSIBLE(button->gobj()),
-                                 GTK_ACCESSIBLE_PROPERTY_LABEL, label.c_str(), -1);
   return button;
 }
 
@@ -941,15 +965,16 @@ urnw::motion::MotionBin* WrapInBin(Gtk::Widget& child) {
 }  // namespace
 
 // The initial step, in the login stack's order (LOGIN_STACK_SPEC, shared by
-// every app): carousel hero, then the full-width pills — Google, Apple,
-// Microsoft, Create Instant Account — then the remaining ways in as square icon
-// tiles four per row (secret key, auth code, Bittensor, Solana), then "or",
-// the email/phone field and Get started. Google, Apple and Microsoft sign in
-// through a web flow in the browser (Linux has no native provider flow). There is
-// deliberately NO heading (the carousel supplies the headline) and NO guest
-// button (superseded by seedphrase accounts). Wide (>=1000dip) the carousel
-// moves to an art pane beside a fixed 544dip form column; narrow it rides
-// atop the single column.
+// every app): carousel hero, then the full-width pills — the single sign-on
+// stack (Google, Apple, Microsoft, X: one shared button, each shown only while
+// the api lists it, SsoStack.hpp), then Create Instant Account — then the
+// remaining ways in as square icon tiles four per row (secret key, auth code,
+// Bittensor, Solana), then "or", the email/phone field and Get started. The
+// stack signs in through a web flow in the browser (Linux has no native
+// provider flow). There is deliberately NO heading (the carousel supplies the
+// headline) and NO guest button (superseded by seedphrase accounts). Wide
+// (>=1000dip) the carousel moves to an art pane beside a fixed 544dip form
+// column; narrow it rides atop the single column.
 void MainWindow::BuildLogin() {
   loginPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   loginPanel_->set_margin(16);
@@ -965,19 +990,12 @@ void MainWindow::BuildLogin() {
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
-  auto* google = MakeUrIconButton(BrandIcon::Kind::Google,
-                                  T_("sign_in_with_google", "Sign in with Google"));
-  google->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnGoogle));
-  pillGroup->append(*google);
-  auto* apple = MakeUrIconButton(BrandIcon::Kind::Apple,
-                                 T_("sign_in_with_apple", "Sign in with Apple"));
-  apple->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnApple));
-  pillGroup->append(*apple);
-  // the app carries no Microsoft mark: a plain SECONDARY pill
-  auto* microsoft =
-      MakeUrButton(T_("sign_in_with_microsoft", "Sign in with Microsoft"), false);
-  microsoft->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnMicrosoft));
-  pillGroup->append(*microsoft);
+  // the single sign-on stack: what every api completes until this one answers
+  // (RefreshSignInStack, each time the screen shows and after an api change)
+  ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
+  ssoStack_->on_press = [this](sso::Provider provider) { OnSso(sso::ProviderId(provider)); };
+  ssoStack_->Apply(SdkHost::DefaultSignInStack());
+  pillGroup->append(*ssoStack_);
   auto* instant =
       MakeUrButton(T_("create_instant_account", "Create Instant Account"), false);
   instant->signal_clicked().connect([this] {
@@ -1101,13 +1119,19 @@ void MainWindow::BuildLogin() {
       loginError_.set_text("");
       loginUserAuth_.clear();
       RefreshConnectionRegionControl();  // the new space's own region
+      // the new api's single sign-on stack: what every api completes until
+      // it answers
+      if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());
+      RefreshSignInStack();
       stack_.set_visible_child("login");
     };
     networkServerSheet_->present();
   });
   loginPanel_->append(*networkServerLink);
 
-  loginAffordances_ = {getStartedBtn_, google, apple, instant, secretKey, authCode, bittensor, solana};
+  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana};
+  // every single sign-on button, shown or not: one in flight disables them all
+  for (Gtk::Button* button : ssoStack_->Buttons()) loginAffordances_.push_back(button);
 
   // ---- wide | narrow assembly (the app-wide 1000dip breakpoint) ------------
   auto* clamp = Gtk::make_managed<Gtk::Box>();  // host for the adw clamp below
@@ -1204,6 +1228,9 @@ void MainWindow::size_allocate_vfunc(int width, int height, int baseline) {
 // A user sitting idle would keep a green "Connected" while the daemon had
 // already stopped the session and possibly armed the kill switch.
 bool MainWindow::PollDaemonHealth() {
+  // The slow-internet dwell's timeout stops while the machine sleeps, and what
+  // most of the last minute was moves with time: both are caught up here.
+  ObserveSlowNotice();
   // On a worker (SdkHost::RequestDaemonStatus): a daemon that accepts the
   // socket but no longer answers used to hold this window for the control
   // client's 30 s timeout on every tick. A read still in flight skips the
@@ -1232,6 +1259,12 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {
+    // The service answers: the notice that it is not running has stopped being
+    // true (the user started it, or it came back).
+    if (serviceDownShown_) {
+      serviceDownShown_ = false;
+      if (connectPage_) connectPage_->SetDaemonNotice({});
+    }
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
@@ -1973,20 +2006,24 @@ void MainWindow::BuildHome() {
   connectPage_->on_connected_icon_tap = [this] { LaunchProCelebration(); };
   // the out-of-balance held alert: the same guest fork as Account's upgrade,
   // and the notification's disconnect-only path
-  connectPage_->on_open_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_open_upgrade = [this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, ""); };
   connectPage_->on_balance_disconnect = [this] { DisconnectFromBalanceNotice(); };
   connectPage_->on_open_data_info = [this] { OpenDataInfo(); };
   connectPage_->on_cancel_balance_recovery = [this] { ClearBalanceRecovery(); };
   // the client limit notice: Get Pro is every upgrade entry point's path (a
   // guest adds a sign-in first), and Retry dials again at once
-  connectPage_->on_client_limit_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_client_limit_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_CLIENT_LIMIT);
+  };
   connectPage_->on_client_limit_retry = [this] { host_.RetryClientLimit("the notice's Retry"); };
   // and on a Pro plan, the device list, where a removal frees a slot
   connectPage_->on_client_limit_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   // the Pro features notice under it: Get Pro is the same upgrade path (it
   // leaves the provide mode as it is), Manage devices the same list, and its
   // close the sdk's dismissal (ProFeaturesNotice.hpp)
-  connectPage_->on_pro_features_upgrade = [this] { OpenUpgrade(); };
+  connectPage_->on_pro_features_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+  };
   connectPage_->on_pro_features_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   connectPage_->on_pro_features_dismiss = [this] { DismissProFeaturesNotice(); };
   // The strip's state and provider are the page's own render, as on Windows,
@@ -2039,7 +2076,7 @@ void MainWindow::BuildHome() {
     if (balance_.IsGuest()) {
       OpenGuestConversion();
     } else {
-      OpenUpgrade();
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
     }
   };
   // a Pro network's plan label replays the Pro celebration
@@ -2064,6 +2101,8 @@ void MainWindow::BuildHome() {
   accountPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   // "Payment in progress": the saved crypto invoice, in the upgrade sheet
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
+  // the payment failed notice's Pay with crypto: the sheet's crypto payment
+  accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
   // the invoice's changes reach the row on the GTK loop
   cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] { ApplyCryptoInvoiceRow(); });
   shell_->SetPage("account", *accountPage_);
@@ -2148,6 +2187,8 @@ void MainWindow::BuildHome() {
     }
   };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
+  // "Trial reminder" changed (already saved): the sdk's plan for it, now
+  settingsPage_->on_trial_reminder = [this](bool) { ApplyTrialReminder(); };
   // Connection reminders: the sdk has the switch; the reminders are planned again
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
   // Settings > Device: the account's device list
@@ -2171,6 +2212,8 @@ void MainWindow::BuildHome() {
     if (tag == "account" && accountPage_) {
       accountPage_->Load();
       balance_.FetchNow();  // the plan pane is painted from the store's snapshot
+      // the plan pane shows the trial: the sdk's tracker reads the details again
+      balance_.RefreshSubscriptionState();
       // a crypto payment saved on this device shows as "Payment in progress"
       host_.CryptoInvoice().Resume();
     }
@@ -2273,9 +2316,9 @@ void MainWindow::BuildAuthPages() {
 }
 
 void MainWindow::NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth,
-                                bool fromHome) {
+                                bool fromHome, const std::string& networkName) {
   createPageFromHome_ = fromHome;
-  createPage_->Configure(mode, userAuth);
+  createPage_->Configure(mode, userAuth, networkName);
   stack_.set_visible_child("create");
   // focus the first empty field, not the back chevron (windows EnterCreateStep)
   createPage_->FocusFirstField();
@@ -2389,7 +2432,7 @@ void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
 // The server refused the onboarding checkout for a guest network the balance
 // had not reported yet: the conversion, then the upgrade once it is done.
 void MainWindow::OnOnboardingGuestSignInRequired() {
-  DivertGuestToConversion([this] { OpenUpgrade(); });
+  DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
 }
 
 // android presents AuthCodeLoginSheet — a modal with its own field — instead
@@ -2479,16 +2522,23 @@ void MainWindow::OnSolana(WalletConnect::Provider provider) {
   host_.SignInWithSolana(provider, [this](AuthResult r) { OnWalletAuth(r); });
 }
 
-void MainWindow::OnGoogle() { OnSso(sso::kProviderGoogle); }
+// The single sign-on stack's providers (SsoStack.hpp) as the api completes
+// them, read each time the sign-in screen shows (ApplyAuthState) and after an
+// api change: only the latest read lands, and a failed one changes nothing.
+void MainWindow::RefreshSignInStack() {
+  const uint64_t load = ++signInStackLoad_;
+  host_.LoadSignInStack([this, load](std::vector<std::string> stack) {
+    PostToMain([this, load, stack = std::move(stack)] {
+      if (load != signInStackLoad_ || !ssoStack_) return;
+      ssoStack_->Apply(stack);
+    });
+  });
+}
 
-void MainWindow::OnApple() { OnSso(sso::kProviderApple); }
-
-void MainWindow::OnMicrosoft() { OnSso(sso::kProviderMicrosoft); }
-
-// Google / Apple / Microsoft: the browser carries the provider's own sign-in;
-// the api's callback returns the identity token on
-// urnetwork://oauth/<provider> and it lands in OnWalletAuth like the wallet
-// flows.
+// Google / Apple / Microsoft / X (the single sign-on stack): the browser
+// carries the provider's own sign-in; the api's callback returns the identity
+// token on urnetwork://oauth/<provider> and it lands in OnWalletAuth like the
+// wallet flows.
 void MainWindow::OnSso(const std::string& provider) {
   loginError_.set_text("");
   SetLoginBusy(true);
@@ -2538,27 +2588,37 @@ void MainWindow::OnWalletAuth(const AuthResult& result) {
       loginError_.set_text("");
       NavigateCreate(CreateNetworkPage::Mode::Wallet, "", /*fromHome=*/false);
     } else if (result.sso_needs_network) {
-      // an sso identity with no network: the host kept the identity token
+      // an sso identity with no network: the host kept the identity token; the
+      // name field starts with the server's suggestion (an X sign-in's handle)
       loginError_.set_text("");
-      NavigateCreate(CreateNetworkPage::Mode::Sso, "", /*fromHome=*/false);
-    } else if (result.microsoftFailure != sso::MicrosoftFailure::None) {
-      // the sdk's attempt refused the Microsoft return, in this app's words;
-      // a cancel on Microsoft's page says nothing
-      if (const std::optional<sso::FailureText> text =
-              sso::MicrosoftFailureTextFor(result.microsoftFailure)) {
-        SetLoginError(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english));
-      } else {
+      NavigateCreate(CreateNetworkPage::Mode::Sso, "", /*fromHome=*/false, result.networkName);
+    } else if (result.browserFailure != sso::BrowserFailure::None) {
+      // the sdk's attempt refused the Microsoft or X return: the server's own
+      // words when it sent some (sdk BrowserSignInRefusalText), else this
+      // app's; a cancel on the provider's page says nothing
+      const std::optional<sso::FailureText> text =
+          sso::BrowserFailureTextFor(result.browserProvider, result.browserFailure);
+      const std::string line = sso::RefusalLine(
+          result.refusalText,
+          text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
+               : std::string());
+      if (line.empty()) {
         loginError_.set_text("");
+      } else {
+        SetLoginError(line);
       }
     } else if (!result.ok && !result.authAllowed.empty()) {
       // the account exists under other sign-in methods
       SetLoginError(Format(T_("login_error_auth_allowed", "Please login with one of: {}."),
                            result.authAllowed));
-    } else if (!result.ok) {
+    } else if (!result.ok && result.sso) {
+      // a refused sso sign-in: the server's own words (sdk SignInRefusalText),
+      // and this screen's line only when it sent none
       SetLoginError(SignInFailureText(
-          result, result.sso
-                      ? T_("there_was_an_error_logging_in", "There was an error logging in")
-                      : T_("wallet_sign_in_failed", "Wallet sign-in failed")));
+          result.sessionLimit, result.clientLimitPrompt, result.refusalText,
+          T_("there_was_an_error_logging_in", "There was an error logging in")));
+    } else if (!result.ok) {
+      SetLoginError(SignInFailureText(result, T_("wallet_sign_in_failed", "Wallet sign-in failed")));
     } else {
       loginError_.set_text("");
       StartTunnelUi("wallet or sso sign-in");  // auth handler flips the view
@@ -2615,7 +2675,7 @@ void MainWindow::HandleOnboardingLink(const std::string& url) {
         }
         onboarding_->OpenOffer();
       } else {
-        OpenUpgrade();
+        OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK, "");
       }
       break;
     case OnboardingLink::Feedback: {
@@ -2752,6 +2812,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
   if (!loggedIn) RefreshConnectionRegionControl();
+  // the sign-in screen shows the single sign-on providers the api completes now
+  if (!loggedIn) RefreshSignInStack();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);
@@ -2776,6 +2838,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // the re-engagement rules of this sign-in's space: the device's region,
     // the reminder plan, the welcome back once the window shows
     reengage_.SignedIn();
+    // the trial reminder's plan, once the timer it is kept by is signed in (the
+    // new tracker's plan leaves it as it is until the trial is known)
+    ApplyTrialReminder();
     // A new session invalidates every destination's cache; the one currently
     // on screen reloads now, the rest reload when they are next navigated to.
     if (accountPage_) accountPage_->Load();
@@ -2812,6 +2877,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     CancelBalanceCheck();
     ClearBalanceRecovery();
     balance_.Stop();
+    // the departed network's trial reminder goes with it, kept or showing
+    // (each network starts fresh)
+    DropTrialReminder();
     // the invoice controller ends with the session. A sign-out has already
     // cleared what it saved (SdkHost::Logout); a switch to a server this
     // device is not signed in to keeps the other server's saved invoice.
@@ -3048,6 +3116,8 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
   ApplyConnectReading(reading);
   // the reads the GTK thread held back while commands were outstanding
   if (connectPage_) connectPage_->OnCommandsSettled();
+  // ...the Hotspot proxy sheet's among them, which skips its read then
+  if (windowVisible_ && settingsPage_) settingsPage_->OnHotspotProxyEvent();
   if (drawerEventsOwed_) {
     drawerEventsOwed_ = false;
     if (windowVisible_ && connectPage_) connectPage_->OnHostEvent(DrawerEvent::DeviceLifecycle);
@@ -3112,19 +3182,26 @@ void MainWindow::NoteHiddenToTray() {
 
 // Out of balance with a connection requested, the tunnel holds traffic with no
 // provider behind it. Tell the user once per episode, with a Disconnect button;
-// the tracker decides, this only talks to GApplication. It never disconnects.
+// the tracker and the sdk's quiet time decide, this only talks to GApplication.
+// It never disconnects.
 void MainWindow::UpdateBalanceNotice() {
   struct Sink {
-    void Post(const balance_notice::Text& title, const balance_notice::Text& body) {
+    urnet::InsufficientBalanceNoticeQuietTime& quietTime;
+    bool QuietTimeAlerts() { return quietTime.post(); }
+    void Post(const balance_notice::Text& title, const balance_notice::Text& body, bool alerts) {
       auto app = NotifyingApp();
       if (!app) return;
       auto notification = Gio::Notification::create(T_(title.key, title.english));
       notification->set_body(T_(body.key, body.english));
       notification->add_button(T_("disconnect", "Disconnect"),
                                std::string("app.") + kBalanceNoticeDisconnectAction);
+      // a correction goes in place, without alerting again, and so does a
+      // notification back soon after the last one went away
+      if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
       app->send_notification(kBalanceNoticeId, notification);
     }
     void Withdraw() {
+      quietTime.remove();
       if (auto app = NotifyingApp()) app->withdraw_notification(kBalanceNoticeId);
     }
   };
@@ -3141,7 +3218,7 @@ void MainWindow::UpdateBalanceNotice() {
   }
   const balance_notice::Signals signals = BalanceSignals();
   if (connectPage_) connectPage_->ApplyBalanceNotice(signals);
-  Sink sink;
+  Sink sink{balanceNoticeQuietTime_};
   balanceNotice_.Observe(signals, sink);
 
   balance_notice::OutOfBalanceLatch::Observation observation;
@@ -3275,10 +3352,15 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
       auto notification = Gio::Notification::create(title);
       notification->set_body(message);
       app->send_notification(kLowDataWarningNoticeId, notification);
+      lowDataNoticePosted_ = true;
     }
   }
   if (!windowVisible_) return;
+  // a later warning replaces an alert still open
+  CloseLowDataDialog();
   GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), title, message.c_str());
+  lowDataDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&lowDataDialog_));
   if (balance_.IsPro()) {
     adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("got_it", "Got it"),
                                      nullptr);
@@ -3294,11 +3376,201 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
   g_signal_connect(dialog, "response",
                    G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
                      if (g_strcmp0(response, "upgrade") == 0) {
-                       static_cast<MainWindow*>(data)->OpenUpgrade();
+                       static_cast<MainWindow*>(data)->OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
                      }
                    }),
                    this);
   gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::OnLowDataWarningEnded() {
+  // new data arrived: the warning is over, as a notification and as an alert
+  if (lowDataNoticePosted_) {
+    lowDataNoticePosted_ = false;
+    if (auto app = NotifyingApp()) app->withdraw_notification(kLowDataWarningNoticeId);
+  }
+  CloseLowDataDialog();
+}
+
+void MainWindow::CloseLowDataDialog() {
+  if (!lowDataDialog_) return;
+  // its "close" response, as the user's Got it would: nothing else happens
+  adw_message_dialog_response(ADW_MESSAGE_DIALOG(lowDataDialog_), "close");
+}
+
+// ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ------------
+
+// Whether the window is in front or not: a phone's hotspot says a device
+// joined either way, and only the Hotspot proxy sheet lists them. The desktop
+// asks no permission; its notification settings apply, and the sheet says
+// when they block it. A click opens the event's link (OpenHotspotProxyLink).
+void MainWindow::OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& event) {
+  const std::optional<hotspot_proxy::JoinNotice> notice = hotspotProxyJoins_.Take(event);
+  if (!notice) return;
+  auto app = NotifyingApp();
+  if (!app) return;
+  auto notification = Gio::Notification::create(
+      T_("hotspot_proxy_device_joined_title", "Device joined your proxy"));
+  notification->set_body(
+      Format(T_("hotspot_proxy_device_joined_body", "{} is using your hotspot proxy."),
+             notice->name));
+  // the floating target is the notification's
+  if (!notice->link.empty()) {
+    g_notification_set_default_action_and_target_value(
+        notification->gobj(), (std::string("app.") + kHotspotProxyLinkAction).c_str(),
+        g_variant_new_string(notice->link.c_str()));
+  }
+  app->send_notification(notice->notificationId, notification);
+  // never the device: an address on the hotspot is not logged
+  g_message("hotspot proxy: a device joined, notified");
+}
+
+// ---- the trial reminder (TrialReminder.hpp) ----------------------------------------
+
+// TrialReminder.hpp reads the sdk's actions by their text, and
+// SubscriptionState.hpp has the words of every reminder key the sdk names
+static_assert(std::string_view(urnet::TrialReminderActionNone) == trial_reminder::kActionNone);
+static_assert(std::string_view(urnet::TrialReminderActionSchedule) ==
+              trial_reminder::kActionSchedule);
+static_assert(std::string_view(urnet::TrialReminderActionCancel) == trial_reminder::kActionCancel);
+static_assert(std::string_view(urnet::TrialReminderTitle) == subscription_state::kReminderTitle.key);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBodyYearly).key) == urnet::TrialReminderBodyYearly);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBodyMonthly).key) == urnet::TrialReminderBodyMonthly);
+static_assert(std::string_view(subscription_state::ReminderBodyCopyFor(
+                  urnet::TrialReminderBody).key) == urnet::TrialReminderBody);
+
+void MainWindow::OpenTrialReminder() {
+  present();
+  if (!host_.IsLoggedIn() || !shell_) return;
+  shell_->Navigate("account");
+}
+
+// The app's actions are on the session bus, so any process can ask this with
+// any text: only the devices screen's link, and it only opens the screen and
+// names a device; it never acts on one.
+void MainWindow::OpenHotspotProxyLink(const Glib::VariantBase& target) {
+  GVariant* value = const_cast<GVariant*>(target.gobj());
+  if (!value || !g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)) return;
+  const std::string link = g_variant_get_string(value, nullptr);
+  if (!SdkHost::IsHotspotProxyDevicesLink(link)) return;
+  present();
+  if (!host_.IsLoggedIn() || !shell_ || !settingsPage_) return;
+  shell_->Navigate("settings");
+  settingsPage_->OpenHotspotProxySheet();
+  // after the controller's open the sheet's show queued
+  host_.OpenHotspotProxyLink(link);
+}
+
+namespace {
+
+// The plan as the trial family's local notifications (the sdk's
+// TrialReminderNotificationPlan: its own kind and key); nullopt for none.
+std::optional<urnet::LocalNotificationPlan> TrialReminderNotifications(
+    const urnet::TrialReminderPlan& plan) {
+  try {
+    return urnet::trialReminderNotificationPlan(plan);
+  } catch (const std::exception& e) {
+    g_warning("trial reminder: the notification plan could not be read: %s", e.what());
+    return std::nullopt;
+  }
+}
+
+}  // namespace
+
+// Linux has no scheduled notification: the reminder the sdk plans is kept
+// pending by the connection reminders' timer while the app runs, the tray
+// included, and shown when it hands it back; one that never showed is planned
+// again at the next run. TrialReminder.hpp has the rules and the limits.
+void MainWindow::ApplyTrialReminder() {
+  if (!host_.IsLoggedIn()) return;
+  const bool enabled =
+      prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault);
+  const std::optional<urnet::TrialReminderPlan> plan =
+      balance_.ReminderPlan(enabled, trialReminder_.scheduledId);
+  if (!plan) return;
+  // The plan as the family's local notifications, kept by the connection
+  // reminders' timer under the family's own key (ReengageHost): a schedule
+  // replaces what is pending there, a cancel withdraws it, none leaves it.
+  reengage_.ApplyPlan(TrialReminderNotifications(*plan));
+  const bool trialKnown = balance_.TrialKnown();
+  if (plan->Action != trial_reminder::kActionNone) {
+    trial_reminder::Plan step;
+    step.action = plan->Action;
+    step.cancelId = plan->CancelId;
+    std::string title;
+    std::string body;
+    if (plan->Reminder) {
+      const urnet::TrialReminder& reminder = *plan->Reminder;
+      step.reminderId = reminder.Id;
+      step.fireTimeMillis = reminder.FireTimeMillis;
+      // the words now, by the sdk's keys: the title with the day the trial
+      // ends, the body with the price the store charges then
+      const urnet::TrialStatus trial = reminder.Trial.value_or(urnet::TrialStatus{});
+      const subscription_state::Copy& titleCopy = subscription_state::kReminderTitle;
+      const subscription_state::Copy& bodyCopy =
+          subscription_state::ReminderBodyCopyFor(reminder.BodyKey);
+      title = Format(T_(titleCopy.key, titleCopy.english), LocalDate(trial.EndTimeMillis / 1000));
+      body = Format(T_(bodyCopy.key, bodyCopy.english),
+                    subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
+                                                  trial.PriceCurrency));
+    }
+    const trial_reminder::Step applied = trial_reminder::Apply(trialReminder_, step, title, body);
+    if (!applied.withdrawId.empty()) {
+      if (auto app = NotifyingApp()) app->withdraw_notification(applied.withdrawId);
+    }
+    KeepTrialReminder(applied.kept);
+    g_message("trial reminder: %s", plan->Action.c_str());
+  } else if (trial_reminder::ShowsNow(trialReminder_, plan->Action, trialKnown)) {
+    // its time has come and the sdk, knowing the trial, still plans it: once
+    if (PostTrialReminder(*trialReminder_.pending)) {
+      KeepTrialReminder(trial_reminder::AfterShown(trialReminder_));
+    }
+  } else if (trial_reminder::Due(trialReminder_) && !trialKnown) {
+    // Due before the tracker knows the trial: the window may sit in the tray,
+    // where the store reads balances only for a connect. One read lets the
+    // tracker learn it, and its state comes back here.
+    balance_.FetchNow();
+  }
+}
+
+void MainWindow::OnTrialReminderDue() {
+  const trial_reminder::Kept kept = trial_reminder::AtItsTime(trialReminder_);
+  if (!kept.due) return;  // canceled since, or shown
+  trialReminder_ = kept;
+  ApplyTrialReminder();
+}
+
+// With the default action, a click opens Account (app.trial-reminder,
+// OpenTrialReminder).
+bool MainWindow::PostTrialReminder(const trial_reminder::Pending& pending) {
+  auto app = NotifyingApp();
+  if (!app) return false;
+  auto notification = Gio::Notification::create(pending.title);
+  notification->set_body(pending.body);
+  notification->set_default_action(std::string("app.") + kTrialReminderAction);
+  app->send_notification(pending.id, notification);
+  g_message("trial reminder: shown");
+  return true;
+}
+
+void MainWindow::KeepTrialReminder(const trial_reminder::Kept& kept) {
+  const std::string before = trial_reminder::IdAcrossRuns(trialReminder_);
+  trialReminder_ = kept;
+  const std::string after = trial_reminder::IdAcrossRuns(trialReminder_);
+  if (after != before) prefs::Set(trial_reminder::kShownIdPrefKey, after);
+}
+
+void MainWindow::DropTrialReminder() {
+  // the pending one went with the connection reminders' (ReengageHost's
+  // sign-out drops both families); the one on screen goes here
+  if (auto app = NotifyingApp()) {
+    if (!trialReminder_.scheduledId.empty()) {
+      app->withdraw_notification(trialReminder_.scheduledId);
+    }
+  }
+  KeepTrialReminder(trial_reminder::Kept{});
 }
 
 // ---- the device list (ManageDevicesSheet) ---------------------------------------
@@ -3309,7 +3581,9 @@ void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& mes
     // the Pro features notice above the list: its Get Pro is every Get Pro's
     // path, and the list closing reads the network's proxies again (a removal
     // may have taken a SOCKS or WireGuard proxy with it)
-    manageDevicesSheet_->on_get_pro = [this] { OpenUpgrade(); };
+    manageDevicesSheet_->on_get_pro = [this] {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+    };
     manageDevicesSheet_->on_closed = [this] { RefreshProFeatures("the device list closed"); };
   }
   manageDevicesSheet_->Open(forSignIn, message);
@@ -3514,7 +3788,7 @@ namespace {
 // With no default action a click activates the app, which shows the window
 // and its pill.
 struct SlowNoticeSink {
-  void Post(const slow_internet::Notice& notice) {
+  void Post(const slow_internet::Notice& notice, bool alerts) {
     auto app = NotifyingApp();
     if (!app) return;
     const slow_internet::NoticeText text =
@@ -3523,6 +3797,8 @@ struct SlowNoticeSink {
         });
     auto notification = Gio::Notification::create(text.title);
     notification->set_body(text.body);
+    // the same episode: in place, without alerting again
+    if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);
     app->send_notification(kSlowNoticeId, notification);
   }
   void Withdraw() {
@@ -3559,7 +3835,11 @@ void MainWindow::ApplySlowInternet() {
 
 void MainWindow::ObserveSlowNotice() {
   slowNoticeTimer_.disconnect();
-  const int64_t nowMillis = g_get_monotonic_time() / 1000;
+  const int64_t nowMillis = BootMillis();
+  // first the sleep since the last time, which was not slow time
+  const int64_t sleptMillis = slowSleep_.Take(SuspendedMillis());
+  slowNotice_.Slept(sleptMillis, nowMillis);
+  traySlow_.Slept(sleptMillis, nowMillis);
   const slow_internet::Reading shown = SlowShown();
   SlowNoticeSink sink;
   slowNotice_.Observe(shown, slowNotifyEnabled_, nowMillis, sink);
@@ -3647,8 +3927,9 @@ void MainWindow::OpenFromReengageReminder(const Glib::VariantBase& target) {
 void MainWindow::NoteAppEnding() { reengage_.Ending(); }
 
 namespace {
-// the clock the balance store stamps its fetches with
-int64_t BalanceClockMillis() { return g_get_monotonic_time() / 1000; }
+// The clock the balance store stamps its fetches with. It runs through a
+// suspend: a balance read before one is old after it.
+int64_t BalanceClockMillis() { return BootMillis(); }
 }  // namespace
 
 bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {
@@ -3697,7 +3978,7 @@ bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {
   present();
   // this opening, and only this one, says when the free data refreshes
   nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());
-  OpenUpgrade();
+  OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
   nextUpgradeFreeRefresh_ = false;
   return true;
 }
@@ -3813,13 +4094,13 @@ void MainWindow::OpenDataInfo() {
   dataInfoSheet_->Open();
 }
 
-void MainWindow::OpenUpgrade() {
+void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
   // No purchase for a legacy guest network: whatever was bought would stay on
   // a network with no login (every upgrade entry point lands here). The gate
   // lifts once a sign-in is added (the server's `guest` turns false), and the
   // conversion then continues here to the upgrade it was opening.
   if (balance_.IsGuest()) {
-    DivertGuestToConversion([this] { OpenUpgrade(); });
+    DivertGuestToConversion([this, entryPoint, feature] { OpenUpgrade(entryPoint, feature); });
     return;
   }
   if (!upgradeSheet_) {
@@ -3827,9 +4108,11 @@ void MainWindow::OpenUpgrade() {
     // the server refused the checkout for a guest network the balance had not
     // reported yet: the conversion, then the upgrade once it is done
     upgradeSheet_->on_guest_sign_in_required = [this] {
-      DivertGuestToConversion([this] { OpenUpgrade(); });
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
+  // the paywall impression, once for this opening
+  host_.events().PaywallShown(entryPoint, feature, balance_.OfferActive());
   upgradeSheet_->Open(nextUpgradeFreeRefresh_);
 }
 
@@ -3845,10 +4128,26 @@ void MainWindow::OpenCryptoInvoice() {
   if (!upgradeSheet_) {
     upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
     upgradeSheet_->on_guest_sign_in_required = [this] {
-      DivertGuestToConversion([this] { OpenUpgrade(); });
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
   upgradeSheet_->OpenInvoice();
+}
+
+void MainWindow::OpenCryptoPayment() {
+  // no purchase for a legacy guest network, as in OpenUpgrade: the conversion
+  // first, then the crypto payment once a sign-in is added
+  if (balance_.IsGuest()) {
+    DivertGuestToConversion([this] { OpenCryptoPayment(); });
+    return;
+  }
+  if (!upgradeSheet_) {
+    upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
+    upgradeSheet_->on_guest_sign_in_required = [this] {
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
+    };
+  }
+  upgradeSheet_->OpenCrypto();
 }
 
 void MainWindow::ApplyCryptoInvoiceRow() {

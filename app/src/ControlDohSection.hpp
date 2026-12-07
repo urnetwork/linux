@@ -23,6 +23,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -38,6 +39,7 @@ class ControlDohSection : public Gtk::Box {
   // `withTitle`: the section draws its own title, as it does in Account; a
   // sheet with a heading of its own passes false.
   ControlDohSection(SdkHost& host, bool withTitle);
+  ~ControlDohSection() override;
 
   // Reads the space's servers into the box (again: every Load reads what the
   // SDK stores now).
@@ -55,6 +57,8 @@ class ControlDohSection : public Gtk::Box {
   void ClearResult();
 
   SdkHost& host_;
+  // false once destroyed: a save's answer lands on the main loop later
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // the servers could be read, so there is something to edit and save
   bool loaded_ = false;
   bool applying_ = false;  // echo guard: SetBox's writes are not edits

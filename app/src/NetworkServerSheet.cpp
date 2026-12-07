@@ -164,7 +164,8 @@ NetworkServerSheet::NetworkServerSheet(Gtk::Window& parent, SdkHost& sdk) : sdk_
   UpdateInsecureWarning();
 }
 
-NetworkServerSheet::~NetworkServerSheet() = default;
+// a switch's outcome landing after this finds nothing to show it in
+NetworkServerSheet::~NetworkServerSheet() { *alive_ = false; }
 
 void NetworkServerSheet::OpenVless() {
   // transient for THIS sheet, so it stacks above it rather than beside it
@@ -221,14 +222,27 @@ void NetworkServerSheet::Apply(const std::string& host, const std::string& apiUr
   const std::string normalizedApi = netserver::NormalizeApiUrl(apiUrl);
   const std::string normalizedConnect = netserver::NormalizeConnectUrl(connectUrl);
 
-  if (sdk_.ApplyNetworkServer(normalizedHost, normalizedApi, normalizedConnect)) {
-    SetStatus(Format(T_("network_api_switched_to", "Switched to {}"), normalizedHost),
-              false);
+  // The switch runs on SdkHost's command queue; whether it switched comes
+  // back here, on the main loop, after the window took the new server's
+  // sign-in. One at a time: a second press meanwhile does nothing.
+  if (applying_) return;
+  auto alive = alive_;
+  const auto applied = [this, alive, normalizedHost](bool ok) {
+    if (!*alive) return;
+    applying_ = false;
+    if (!ok) {
+      SetStatus(T_("network_api_manager_unavailable", "Network manager unavailable"), true);
+      return;
+    }
+    SetStatus(Format(T_("network_api_switched_to", "Switched to {}"), normalizedHost), false);
     if (on_applied) on_applied();
     close();
+  };
+  if (!sdk_.ApplyNetworkServer(normalizedHost, normalizedApi, normalizedConnect, applied)) {
+    SetStatus(T_("network_api_manager_unavailable", "Network manager unavailable"), true);
     return;
   }
-  SetStatus(T_("network_api_manager_unavailable", "Network manager unavailable"), true);
+  applying_ = true;
 }
 
 void NetworkServerSheet::UseDefault() {

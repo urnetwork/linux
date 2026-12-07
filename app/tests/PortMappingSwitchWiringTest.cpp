@@ -147,8 +147,13 @@ UR_TEST(PortMapping_TheGuiReadsAndWritesByItsOwnSource) {
   UR_EXPECT_FALSE(Contains(get, "return true;"));
   UR_EXPECT_FALSE(Contains(get, "MeasurementsSwitchSourceLocked()"));
 
-  const std::string set =
+  // the switch's write runs on the command queue (SdkHost's editors' writes)
+  const std::string press =
       FunctionBody(host, "void SdkHost::SetProvideExtenderPortMapping(bool on)");
+  UR_EXPECT_TRUE(Before(press, "RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {",
+                        "SetProvideExtenderPortMappingLocked(on);"));
+  const std::string set =
+      FunctionBody(host, "void SdkHost::SetProvideExtenderPortMappingLocked(bool on)");
   UR_EXPECT_TRUE(Contains(set, "PortMappingSwitchSourceLocked()"));
   UR_EXPECT_TRUE(Contains(set, "device_->setProvideExtenderPortMapping(on);"));
   UR_EXPECT_TRUE(Before(set, "control_.SetProvideExtenderPortMapping(on, &error)",
