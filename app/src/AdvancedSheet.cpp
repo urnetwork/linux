@@ -298,6 +298,11 @@ void AdvancedSheet::BuildUi() {
     carrierList_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     scroll->set_child(*carrierList_);
     carrierPopover_->set_child(*scroll);
+    // while Unique IP is on, under the greyed row (ApplyUniqueIpRows)
+    carrierUnused_ = MakeFooterLine(
+        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
+    carrierUnused_->set_visible(false);
+    card->append(*carrierUnused_);
     card->append(*MakeFooterLine(
         T_("advanced_carrier_note", "Needs carrier data on each provider first.")));
   }
@@ -317,10 +322,14 @@ void AdvancedSheet::BuildUi() {
   // Fixed IP backup: None, or a location the chooser picks
   {
     auto* card = MakeSection(*form, T_("advanced_fixed_ip_backup", "Fixed IP backup"));
-    auto* row = MakeOpenRow(*card, T_("advanced_backup_exit", "Backup exit"), backupValue_);
-    row->signal_clicked().connect([this] {
+    backupRow_ = MakeOpenRow(*card, T_("advanced_backup_exit", "Backup exit"), backupValue_);
+    backupRow_->signal_clicked().connect([this] {
       if (on_pick_backup) on_pick_backup();
     });
+    backupUnused_ = MakeFooterLine(
+        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
+    backupUnused_->set_visible(false);
+    card->append(*backupUnused_);
     card->append(*MakeFooterLine(T_("advanced_fixed_ip_backup_note",
                                     "Used only if the fixed exit goes offline. Works with Fixed IP "
                                     "on.")));
@@ -358,6 +367,7 @@ void AdvancedSheet::RefreshSettings() {
                settings_.maxProvidersUpper);
   if (residential_) residential_->set_active(settings_.residentialOnly);
   if (uniqueIp_) uniqueIp_->set_active(settings_.uniqueIp);
+  ApplyUniqueIpRows();
   if (carrierValue_) {
     carrierValue_->set_text(settings_.carrierId.empty()
                                 ? Glib::ustring(T_("advanced_carrier_any", "Any"))
@@ -420,8 +430,20 @@ void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {
     host_.SetResidentialOnly(on);
   } else {
     settings_.uniqueIp = on;
+    ApplyUniqueIpRows();
     host_.SetUniqueIp(on);
   }
+}
+
+void AdvancedSheet::ApplyUniqueIpRows() {
+  // the sdk ignores the carrier and Fixed IP's backup while Unique IP is on,
+  // so their rows grey out with it, each with the note under it
+  const bool usable = !settings_.uniqueIp;
+  if (carrierRow_) carrierRow_->set_sensitive(usable);
+  if (backupRow_) backupRow_->set_sensitive(usable);
+  if (carrierUnused_) carrierUnused_->set_visible(!usable);
+  if (backupUnused_) backupUnused_->set_visible(!usable);
+  if (!usable && carrierPopover_ && carrierPopover_->get_visible()) carrierPopover_->popdown();
 }
 
 void AdvancedSheet::RefreshStatus() {
@@ -440,6 +462,12 @@ void AdvancedSheet::RefreshStatus() {
       break;
     case advanced::StatusLine::CarrierUnsupported:
       text = T_("advanced_carrier_note", "Needs carrier data on each provider first.");
+      break;
+    case advanced::StatusLine::NoUniqueSupply:
+      text = T_("advanced_no_unique_supply", "No unique exit is available here right now.");
+      break;
+    case advanced::StatusLine::UniqueRateLimited:
+      text = T_("advanced_unique_rate_limited", "Too many unique exit changes. Try again later.");
       break;
   }
   statusText_->set_text(text);

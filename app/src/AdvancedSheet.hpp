@@ -75,6 +75,9 @@ class AdvancedSheet : public Gtk::Window {
   // An exit type switch flipped by the user: written for Pro, else put back
   // and the upgrade flow opened.
   void OnExitTypeToggled(Gtk::Switch& source, bool residential);
+  // The carrier and Fixed IP backup rows grey out while Unique IP is on: the
+  // sdk ignores both then.
+  void ApplyUniqueIpRows();
   // The carriers at the selected location, then a list to pick one from.
   void OpenCarrierPicker();
   void ShowCarriers(const std::optional<urnet::ProviderCarrierList>& carriers);
@@ -101,7 +104,11 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Popover* carrierPopover_ = nullptr;
   Gtk::Box* carrierList_ = nullptr;
   Gtk::Label* excludedValue_ = nullptr;
+  Gtk::Button* backupRow_ = nullptr;
   Gtk::Label* backupValue_ = nullptr;
+  // "Not used while Unique IP is on." under each greyed row
+  Gtk::Label* carrierUnused_ = nullptr;
+  Gtk::Label* backupUnused_ = nullptr;
 };
 
 }  // namespace urnw

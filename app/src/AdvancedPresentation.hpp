@@ -98,13 +98,24 @@ inline std::optional<Chip> ChipFor(const SummaryItem& item) {
 
 // The exit filter's status (the device's GetExitFilterStatus) as the editor's
 // line under Exit type: residential exits need Pro (with the Get Pro flow),
-// none are available here now, or the carrier cannot be honored.
-enum class StatusLine { None, ResidentialRequiresPro, NoResidentialSupply, CarrierUnsupported };
+// none are available here now, the carrier cannot be honored, no unique exit
+// is available here now, or the network refuses a new unique exit for now
+// (sdk e51de52c). The device reports one status, a unique IP's first.
+enum class StatusLine {
+  None,
+  ResidentialRequiresPro,
+  NoResidentialSupply,
+  CarrierUnsupported,
+  NoUniqueSupply,
+  UniqueRateLimited,
+};
 
 inline StatusLine StatusLineFor(std::string_view status) {
   if (status == "upgrade_required") return StatusLine::ResidentialRequiresPro;
   if (status == "no_residential_supply") return StatusLine::NoResidentialSupply;
   if (status == "carrier_unsupported") return StatusLine::CarrierUnsupported;
+  if (status == "no_unique_supply") return StatusLine::NoUniqueSupply;
+  if (status == "unique_rate_limited") return StatusLine::UniqueRateLimited;
   return StatusLine::None;
 }
 

@@ -78,6 +78,13 @@ UR_TEST(AdvancedPresentation_TheStatusLineFollowsTheExitFilter) {
                  advanced::StatusLine::NoResidentialSupply);
   UR_EXPECT_TRUE(advanced::StatusLineFor("carrier_unsupported") ==
                  advanced::StatusLine::CarrierUnsupported);
+  // Unique IP's two (sdk e51de52c): no unique exit here, and an exit change
+  // the network refuses for now
+  UR_EXPECT_TRUE(advanced::StatusLineFor("no_unique_supply") == advanced::StatusLine::NoUniqueSupply);
+  UR_EXPECT_TRUE(advanced::StatusLineFor("unique_rate_limited") ==
+                 advanced::StatusLine::UniqueRateLimited);
+  UR_EXPECT_FALSE(advanced::OffersGetPro(advanced::StatusLine::NoUniqueSupply));
+  UR_EXPECT_FALSE(advanced::OffersGetPro(advanced::StatusLine::UniqueRateLimited));
   UR_EXPECT_TRUE(advanced::StatusLineFor("a_status_from_a_newer_sdk") ==
                  advanced::StatusLine::None);
   UR_EXPECT_TRUE(advanced::OffersGetPro(advanced::StatusLine::ResidentialRequiresPro));

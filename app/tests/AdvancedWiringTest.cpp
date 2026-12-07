@@ -165,7 +165,21 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                          {"advanced::StatusLineFor(host_.ExitFilterStatus())",
                           "\"advanced_residential_requires_pro\"",
                           "\"advanced_no_residential_supply\"", "\"advanced_carrier_note\"",
+                          "\"advanced_no_unique_supply\"", "\"advanced_unique_rate_limited\"",
                           "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
+  // Unique IP on greys out the carrier and Fixed IP's backup, which the sdk
+  // ignores then, each with the note under it: as the settings read back, and
+  // at the user's own switch
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
+                         {"const bool usable = !settings_.uniqueIp;",
+                          "carrierRow_->set_sensitive(usable);", "backupRow_->set_sensitive(usable);",
+                          "carrierUnused_->set_visible(!usable);", "backupUnused_->set_visible(!usable);"}));
+  UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
+                         {"uniqueIp_->set_active(settings_.uniqueIp);", "ApplyUniqueIpRows();"}));
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
+      {"settings_.uniqueIp = on;", "ApplyUniqueIpRows();", "host_.SetUniqueIp(on);"}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
                          {"advancedSheet_->is_pro = [this] { return balance_.IsPro(); };",
