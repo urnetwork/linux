@@ -1602,6 +1602,7 @@ SdkHost::SpeedCheck SdkHost::CurrentSpeedCheck() {
     SpeedCheck out;
     if (!speedCheckVc_) return out;
     out.available = true;
+    out.connected = speedCheckVc_->getConnected();
     out.running = speedCheckVc_->getRunning();
     out.tested = speedCheckVc_->getTested();
     out.hasSlowProviders = speedCheckVc_->getHasSlowProviders();
@@ -1621,6 +1622,14 @@ void SdkHost::RemoveSlowProviders() {
   RunCommand(ConnectCommandQueue::Kind::Device, [this] {
     std::scoped_lock lock(mutex_);
     if (speedCheckVc_) speedCheckVc_->removeSlowProviders();
+  });
+}
+
+void SdkHost::RemoveSpeedCheckProvider(const std::string& clientId) {
+  if (clientId.empty()) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, clientId] {
+    std::scoped_lock lock(mutex_);
+    if (speedCheckVc_) speedCheckVc_->removeProvider(clientId);
   });
 }
 

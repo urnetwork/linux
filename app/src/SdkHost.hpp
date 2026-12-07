@@ -1231,6 +1231,9 @@ class SdkHost {
   // sheet's lookups: SetSpeedCheckShown); a change is DrawerEvent::SpeedCheck.
   struct SpeedCheck {
     bool available = false;  // a controller is open: a device is there
+    // the device is connected (GetConnected, sdk b4eaf673); never without a
+    // controller
+    bool connected = false;
     bool running = false;
     bool tested = false;
     bool hasSlowProviders = false;
@@ -1240,6 +1243,10 @@ class SdkHost {
   SpeedCheck CurrentSpeedCheck();
   void TestConnectedProviders();
   void RemoveSlowProviders();
+  // A row's remove icon (sdk 7118bd0a): the provider with that row's
+  // ClientId leaves the connection, its row drops at once and the rest of its
+  // test is skipped.
+  void RemoveSpeedCheckProvider(const std::string& clientId);
 
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }

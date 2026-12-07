@@ -821,6 +821,11 @@ msgctxt "advanced_speed_check_note"
 msgid "Measure latency and speed through each connected provider, then drop the slow ones."
 msgstr "מדדו השהיה ומהירות דרך כל ספק מחובר, ואז הסירו את האיטיים."
 
+#. Advanced provider settings, speed check: shown in place of the provider rows while the device is not connected, when there are no providers to test and the test button is disabled.
+msgctxt "advanced_speed_connect_first"
+msgid "Connect to test your providers."
+msgstr "התחברו כדי לבדוק את הספקים שלכם."
+
 #. Advanced provider settings, speed check: a provider row's status when the provider answered none of the test's pings.
 msgctxt "advanced_speed_no_answer"
 msgid "No answer"

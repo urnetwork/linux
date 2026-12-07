@@ -196,12 +196,6 @@ UR_TEST(AdvancedWiring_TheSpeedCheckLivesWithTheEditor) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"),
                          {"host_.SetSpeedCheckShown(true);", "present();"}));
   UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { host_.SetSpeedCheckShown(false); });"));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {"),
-                         {"host_.CurrentSpeedCheck()", "\"advanced_testing_providers\"",
-                          "\"advanced_test_providers\"", "T_(\"dns_lookup_latency\", \"{} ms\")",
-                          "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
-                          "speedEmpty_->set_visible(!check.tested);",
-                          "removeSlow_->set_sensitive("}));
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenSpeedCheckLocked() {"),
                          {"if (!speedCheckShown_ || !device_ || speedCheckVc_) return;",
@@ -211,6 +205,71 @@ UR_TEST(AdvancedWiring_TheSpeedCheckLivesWithTheEditor) {
                          {"speedCheckSub_.reset();", "speedCheckVc_->close();", "speedCheckVc_.reset();"}));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
                                   "CloseSpeedCheckLocked();"));
+}
+
+// The live list (owner 2026-12-07: "we need to see a list of all the
+// providers, and status updates in real time as the checks are running ...
+// a remove icon next to each result"; sdk 7118bd0a, b4eaf673): a row for
+// every provider the sdk lists, in its order, each kept and read again in
+// place at every change (never rebuilt, so nothing moves and the keyboard
+// focus stays), named as the provider list names it, its cells the state's
+// word or the figures; a remove icon on each, reachable by keyboard and
+// named advanced_remove_provider; in place of the list, connect first or
+// finding providers, with Test off.
+UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  const std::string refresh = wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {");
+  UR_EXPECT_FALSE(wiring::Contains(refresh, "RemoveAllChildren("));
+  UR_EXPECT_TRUE(InOrder(refresh, {
+      "host_.CurrentSpeedCheck()",
+      "advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size())",
+      "\"advanced_testing_providers\"", "\"advanced_test_providers\"",
+      "testButton_->set_sensitive(view.testEnabled);",
+      "for (size_t index = 0; index < check.results.size(); ++index) {",
+      "result.ClientId.value_or(std::string())",
+      "speedRows_->reorder_child_after(*row.root, *previous);",
+      "speedRows_->insert_child_after(*row.root, *previous);",
+      "ApplySpeedRow(row, result);",
+      "if (gone.root) speedRows_->remove(*gone.root);",
+      "speedRows_->set_visible(view.showList);",
+      "T_(\"advanced_speed_connect_first\", \"Connect to test your providers.\")",
+      "T_(\"conn_finding_providers\", \"Finding providers…\")",
+      "removeSlow_->set_sensitive("}));
+  const std::string apply = wiring::FunctionBody(
+      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result) {");
+  UR_EXPECT_TRUE(InOrder(apply, {
+      "PlaceLabel(location)", "T_(\"provider_location_unknown\", \"Location unknown\")",
+      "advanced::SpeedRowStateFor(result.State)",
+      "advanced::SpeedRowCellsFor(state, result.HasLatency, result.HasSpeed)",
+      "advanced::ShowsSlow(state, result.Slow)",
+      "T_(\"advanced_speed_waiting\", \"Waiting\")",
+      "T_(\"advanced_speed_testing_latency\", \"Testing latency…\")",
+      "T_(\"advanced_speed_testing_speed\", \"Testing speed…\")",
+      "T_(\"advanced_speed_no_answer\", \"No answer\")",
+      "T_(\"dns_lookup_latency\", \"{} ms\")", "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
+      "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));
+  const std::string make = wiring::FunctionBody(
+      sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,");
+  UR_EXPECT_TRUE(InOrder(make, {"row.remove = Gtk::make_managed<Gtk::Button>();",
+                                "row.remove->set_focusable(true);",
+                                "T_(\"advanced_remove_provider\", \"Remove provider\")",
+                                "row.remove->set_visible(!clientId.empty());",
+                                "RemoveSpeedRow(clientId);"}));
+  // a remove moves the keyboard on before its row goes
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {"),
+                         {"focus->grab_focus();", "at->root->set_visible(false);",
+                          "host_.RemoveSpeedCheckProvider(clientId);"}));
+  // Remove slow providers stays
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.RemoveSlowProviders();"));
+  // the old empty line, which asked for a test, is gone
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "advanced_speed_check_empty"));
+
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::RemoveSpeedCheckProvider(const std::string& clientId) {"),
+                         {"RunCommand(", "speedCheckVc_->removeProvider(clientId);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "SdkHost::SpeedCheck SdkHost::CurrentSpeedCheck() {"),
+                         {"out.connected = speedCheckVc_->getConnected();",
+                          "out.results = speedCheckVc_->getResults()"}));
 }
 
 // The chooser picks a backup without connecting: each row's click returns

@@ -222,7 +222,9 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::SetCarrier(", "void SdkHost::SetFixedIpBackup(",
       "void SdkHost::ResetAdvancedToDefaults(", "void SdkHost::SetConnectOptions(",
       "void SdkHost::SetSpeedCheckShown(", "void SdkHost::TestConnectedProviders(",
-      "void SdkHost::RemoveSlowProviders("};
+      "void SdkHost::RemoveSlowProviders(",
+      // the speed check row's remove icon (owner 2026-12-07)
+      "void SdkHost::RemoveSpeedCheckProvider("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());

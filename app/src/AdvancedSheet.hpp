@@ -61,6 +61,18 @@ class AdvancedSheet : public Gtk::Window {
     Gtk::Button* fewer = nullptr;
     Gtk::Button* more = nullptr;
   };
+  // One provider's row of the speed check, kept while the sdk lists it and
+  // updated in place, so a live change never rebuilds the list, reorders it
+  // or takes the keyboard focus away.
+  struct SpeedRow {
+    std::string key;       // the row's ClientId, or its place in the list without one
+    std::string clientId;  // empty: the row has no remove icon
+    Gtk::Box* root = nullptr;
+    Gtk::Label* place = nullptr;
+    Gtk::Label* latency = nullptr;
+    Gtk::Label* speed = nullptr;
+    Gtk::Button* remove = nullptr;
+  };
 
   void BuildUi();
   Gtk::Box* MakeSection(Gtk::Box& form, const Glib::ustring& caption, bool proBadge = false);
@@ -78,6 +90,11 @@ class AdvancedSheet : public Gtk::Window {
   // The carrier and Fixed IP backup rows grey out while Unique IP is on: the
   // sdk ignores both then.
   void ApplyUniqueIpRows();
+  // The speed check's rows: a new one, one row read again, and a row's remove
+  // icon (the focus moves to the next row's icon first).
+  SpeedRow MakeSpeedRow(const std::string& key, const std::string& clientId);
+  void ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result);
+  void RemoveSpeedRow(const std::string& clientId);
   // The carriers at the selected location, then a list to pick one from.
   void OpenCarrierPicker();
   void ShowCarriers(const std::optional<urnet::ProviderCarrierList>& carriers);
@@ -96,8 +113,13 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* statusGetPro_ = nullptr;
   Gtk::Button* testButton_ = nullptr;
+  Gtk::Box* speedHeader_ = nullptr;
   Gtk::Label* speedEmpty_ = nullptr;
   Gtk::Box* speedRows_ = nullptr;
+  // the rows in the sdk's order, and the remove icons' one width (the header's
+  // spacer takes it too, so the columns line up)
+  std::vector<SpeedRow> speedRowList_;
+  Glib::RefPtr<Gtk::SizeGroup> speedRemoveWidth_;
   Gtk::Button* removeSlow_ = nullptr;
   Gtk::Button* carrierRow_ = nullptr;
   Gtk::Label* carrierValue_ = nullptr;
