@@ -94,7 +94,7 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {"warn", "#E6EA23"},          {"info", "#D6E6F4"},          {"accent", "#EFF7BB"},
       {"accentFill", "#EFF7BB"},    {"accentFillHover", "#F5FBD1"},
       {"accentFillActive", "#D9E3A3"}, {"accentLine", "#EFF7BB"},
-      {"chipFill", "#2B2B2B"},
+      {"chipFill", "#2B2B2B"},      {"overImageText", "#FFFFFF"}, {"overImageHalo", "none"},
   };
   UR_EXPECT_EQ(dark.size(), sizeof(theme::kCssTokens) / sizeof(theme::kCssTokens[0]));
   for (const auto& [name, value] : dark) {
@@ -115,6 +115,8 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {&urnw::kProGold, "#ffc400"},          {&urnw::kProGoldLight, "#ffe082"},
       {&urnw::kReferralGold, "#f5b93c"},     {&urnw::kReferralGoldLight, "#ffd76a"},
       {&urnw::kReferralGoldPale, "#ffe38a"}, {&urnw::kReferralGoldInk, "#241a05"},
+      {&urnw::kUrOverImageText, "#ffffff"},  {&urnw::kUrConnectShape, "#1c1c1c"},
+      {&urnw::kUrConnectShapeHover, "#242424"},
   };
   for (const auto& [color, hex] : palette) THEME_EXPECT_TEXT(std::string(hex), urnw::HexOf(color->dark));
   UR_EXPECT_NEAR(0.12, urnw::kUrBorderBase.dark.a, 1e-9);
@@ -214,6 +216,76 @@ UR_TEST(ThemePalette_LightTextAndIconsKeepTheirContrast) {
     ExpectContrast(std::string("kUrStatusBlue on ") + surface, urnw::kUrStatusBlue.light,
                    Hex(Token(surface, light)), 3.0);
   }
+}
+
+// Text that was white over a dark image stays light on the light scheme: the
+// bright pink, never the light scheme's ink (owner 2026-12-07: "if there was
+// white text and it is over a dark image, use pink not black"), with a soft
+// dark halo behind just its letters there, the image never darkened; the dark
+// scheme is as it was. Measured over the login carousel's photos with the
+// headline laid out in its own faces, the pink holds 5.67:1 at the worst
+// pixel within 1 px of any glyph. Here the halo's shadows are modeled at 1 px
+// beside a 1 px stroke, over each photo's brightest pixel under its headline
+// (LoginCarousel1-3.jpg), blending black as GTK does on an SDR display.
+UR_TEST(ThemePalette_TextOverADarkImageStaysLight) {
+  THEME_EXPECT_TEXT(std::string("#ffffff"), urnw::HexOf(urnw::kUrOverImageText.dark));
+  THEME_EXPECT_TEXT(std::string("#ed8fff"), urnw::HexOf(urnw::kUrOverImageText.light));
+  THEME_EXPECT_TEXT(std::string("#FFFFFF"), Token("overImageText", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("#ED8FFF"), Token("overImageText", theme::Scheme::Light));
+  // never the light scheme's ink
+  UR_EXPECT_TRUE(urnw::HexOf(urnw::kUrOverImageText.light) != urnw::HexOf(urnw::kUrText.light));
+  // the halo: light only, a text-shadow of black blurs
+  THEME_EXPECT_TEXT(std::string("none"), Token("overImageHalo", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string(urnw::kOverImageHalo), Token("overImageHalo", theme::Scheme::Light));
+  std::vector<double> blurs;
+  const std::string halo = urnw::kOverImageHalo;
+  for (size_t at = 0; at < halo.size();) {
+    const size_t comma = halo.find(',', at);
+    const std::string shadow = halo.substr(at, comma == std::string::npos ? std::string::npos : comma - at);
+    double blur = 0;
+    char color[16] = {};
+    UR_EXPECT_EQ(2, std::sscanf(shadow.c_str(), " 0 0 %lfpx %15s", &blur, color));
+    THEME_EXPECT_TEXT(std::string("#000000"), std::string(color));
+    blurs.push_back(blur);
+    if (comma == std::string::npos) break;
+    at = comma + 1;
+  }
+  UR_EXPECT_EQ(10u, blurs.size());
+  // what each shadow leaves of the image 1 px beside a 1 px stroke: a blur of
+  // radius r is a Gaussian of sigma r/2 over the stroke
+  const auto phi = [](double x) { return 0.5 * std::erfc(-x / std::sqrt(2.0)); };
+  double keep = 1;
+  for (double blur : blurs) {
+    const double sigma = blur / 2;
+    keep *= 1 - (phi(-1.0 / sigma) - phi(-2.0 / sigma));
+  }
+  for (const char* brightest : {"#F3E3C0", "#CBC8AD", "#D9CFC0"}) {
+    const Rgba under = Over(Hex("#000000"), 1 - keep, Hex(brightest));
+    ExpectContrast(std::string("pink beside its halo over ") + brightest,
+                   urnw::kUrOverImageText.light, under, 4.5);
+    // and without the halo it would not hold
+    UR_EXPECT_TRUE(Contrast(urnw::kUrOverImageText.light, Hex(brightest)) < 4.5);
+  }
+}
+
+// The connect screen's connect shape on the light scheme is the brand light
+// yellow (Yellow200), hovered to the brand's own hover of that fill (the
+// owner's approved light connect screen, 2026-12-07); the page stays #DCDFE4
+// and the drawer's outer surface #E9EBEF, and dark is as it was. The page's
+// ink holds 16.9:1 on it.
+UR_TEST(ThemePalette_TheConnectShapeIsTheLightYellow) {
+  THEME_EXPECT_TEXT(std::string("#eff7bb"), urnw::HexOf(urnw::kUrConnectShape.light));
+  THEME_EXPECT_TEXT(std::string("#f5fbd1"), urnw::HexOf(urnw::kUrConnectShapeHover.light));
+  THEME_EXPECT_TEXT(std::string("#DCDFE4"), Token("page", theme::Scheme::Light));
+  THEME_EXPECT_TEXT(std::string("#E9EBEF"), Token("raised", theme::Scheme::Light));
+  // the shape is the brand's yellow, and its hover the brand's hover of it
+  THEME_EXPECT_TEXT(std::string("#EFF7BB"), Token("accentFill", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("#F5FBD1"), Token("accentFillHover", theme::Scheme::Dark));
+  for (const ThemedRgba* shape : {&urnw::kUrConnectShape, &urnw::kUrConnectShapeHover}) {
+    ExpectContrast("ink on the connect shape " + urnw::HexOf(shape->light), urnw::kUrText.light,
+                   shape->light, 4.5);
+  }
+  UR_EXPECT_NEAR(16.9, Contrast(urnw::kUrText.light, urnw::kUrConnectShape.light), 0.05);
 }
 
 // A span's palette color is written when its markup is set, so the live

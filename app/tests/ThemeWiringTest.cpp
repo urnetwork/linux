@@ -226,3 +226,64 @@ UR_TEST(ThemeWiring_TheHostKeepsItInTheSdk) {
                        wiring::Contains(after, "AdoptAppearanceLocalStateLocked();"));
   }
 }
+
+// Text that was white over a dark image (the login carousel's headline over
+// its photos) is the over-image role: white on the dark scheme, the bright
+// pink on the light one, never the light scheme's ink, with the halo role
+// behind its letters (a text-shadow, none on dark); the photos are drawn as
+// they are, never darkened (owner 2026-12-07).
+UR_TEST(ThemeWiring_TextOverADarkImageIsThePink) {
+  const std::string brand = wiring::ReadRaw("UrTheme.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      brand, ".ur-carousel-headline { color: $overImageText; text-shadow: $overImageHalo;"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, ".ur-carousel-headline { color: $text"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, ".ur-carousel-headline { color: #"));
+  const std::string carousel = wiring::ReadCode("LoginCarousel.cpp");
+  for (const char* darkening : {"gdk_memory_texture_new(", "gdk_texture_download(", "Scrim",
+                                "gtk_snapshot_append_color("}) {
+    UR_EXPECT_TRUE_MSG(darkening, !wiring::Contains(carousel, darkening));
+  }
+}
+
+// Inside the light connect shape (the brand light yellow) everything drawn
+// keeps the dark scheme's real brand values in every state: the circle, its
+// ring, halo and pulse the brand blue, the wash and orbits white, the dots
+// as in dark, the glyphs the dark faint; the grid is light grey, its lines
+// and its evaluated, unchosen dots. The rim and the focus ring, at the edge
+// and outside, keep the light values (the owner's approved light connect
+// screen, 2026-12-07).
+UR_TEST(ThemeWiring_InsideTheConnectShapeTheBrandColorsStay) {
+  const std::string canvas = wiring::ReadCode("ConnectCanvas.cpp");
+  for (const char* line : {
+           "constexpr ThemedRgba kGlobeFill = kUrConnectShape;",
+           "constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;",
+           "constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x638BFC)};",
+           "constexpr ThemedRgba kGridLine{RgbHex(0x101010), RgbHex(0xC9CCD1)};",
+           "constexpr ThemedRgba kFaint = Fixed(kUrTextFaint.dark);",
+           "constexpr ThemedRgba kInnerHairline = Fixed(RgbHex(0xFFFFFF));",
+           "constexpr ThemedRgba kExtenderRingFallback = Fixed(RgbHex(0xF8F8F8));",
+           "constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};",
+           "constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};"}) {
+    UR_EXPECT_TRUE_MSG(line, wiring::Contains(canvas, line));
+  }
+  // the light dots: the dark ones, but the grid's light grey for the unchosen
+  const size_t dark = canvas.find("constexpr Argb kDotColorsDark[] = {");
+  const size_t light = canvas.find("constexpr Argb kDotColorsLight[] = {");
+  UR_EXPECT_TRUE(dark != std::string::npos && light != std::string::npos);
+  if (dark == std::string::npos || light == std::string::npos) return;
+  const std::string lightDots = canvas.substr(light, canvas.find("};", light) - light);
+  for (const char* dot : {"{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},",
+                          "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
+                          "{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
+                          "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}) {
+    UR_EXPECT_TRUE_MSG(dot, wiring::Contains(lightDots, dot));
+  }
+  UR_EXPECT_FALSE(wiring::Contains(lightDots, "0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0"));
+  // the grid's lines and the wash and orbits are drawn in the inner colors;
+  // the rim keeps the edge's
+  const std::string draw = wiring::FunctionBody(canvas, "void ConnectCanvas::DrawCanvas(");
+  UR_EXPECT_TRUE(InOrder(draw, {"cr->set_source_rgba(inner.r, inner.g, inner.b, 0.04);",
+                                "cr->set_source_rgb(gridLine.r, gridLine.g, gridLine.b);",
+                                "cr->set_source_rgba(inner.r, inner.g, inner.b, kOrbitAlpha);",
+                                "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);"}));
+}
