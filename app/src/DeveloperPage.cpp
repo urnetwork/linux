@@ -343,14 +343,14 @@ std::string ShortId(const std::string& id) {
 // A null colour spans the SIZE only and leaves the foreground to the theme —
 // which is how the spec's #F8F8F8 body text is reached (the palette's kUrText
 // is pure white, and body text is deliberately never pure white).
-std::string Span(const Glib::ustring& text, int sizePx, const Rgba* color) {
+std::string Span(const Glib::ustring& text, int sizePx, const ThemedRgba* color) {
   std::string out = "<span size='" + std::to_string(sizePx * PANGO_SCALE) + "'";
   if (color != nullptr) out += " foreground='" + HexForMarkup(*color) + "'";
   out += ">" + Glib::Markup::escape_text(text).raw() + "</span>";
   return out;
 }
 
-Gtk::Label* MakeTextLine(const Glib::ustring& text, int sizePx, const Rgba* color) {
+Gtk::Label* MakeTextLine(const Glib::ustring& text, int sizePx, const ThemedRgba* color) {
   auto* line = Gtk::make_managed<Gtk::Label>();
   line->add_css_class("ur-caption");  // the body face; size/colour from the span
   line->set_xalign(0);
@@ -362,7 +362,7 @@ Gtk::Label* MakeTextLine(const Glib::ustring& text, int sizePx, const Rgba* colo
 // Text AND visibility in one call (the kit's rule: a box spends its spacing on
 // a child that drew nothing), then the size/colour span restored on top.
 void SetLineOrCollapse(Gtk::Label* line, const Glib::ustring& text, int sizePx,
-                       const Rgba* color) {
+                       const ThemedRgba* color) {
   if (!line) return;
   kit::SetTextOrCollapse(*line, text);
   if (!text.empty()) line->set_markup(Span(text, sizePx, color));
@@ -378,7 +378,7 @@ void PrepCell(Gtk::Label& cell, const char* monoClass) {
   cell.add_css_class(monoClass);
 }
 
-void WriteCell(Gtk::Label& cell, const Glib::ustring& text, int sizePx, const Rgba* color) {
+void WriteCell(Gtk::Label& cell, const Glib::ustring& text, int sizePx, const ThemedRgba* color) {
   if (text.empty()) {
     cell.set_text("");
     return;
@@ -1798,7 +1798,7 @@ void DeveloperPage::AppendSessionLogRow(const ctl::LogLine& line) {
   row.cells[2]->set_ellipsize(Pango::EllipsizeMode::NONE);
   row.cells[2]->set_selectable(true);
 
-  const Rgba* messageColor = &kUrTextMuted;
+  const ThemedRgba* messageColor = &kUrTextMuted;
   if (LineIsReliability(line.text)) {
     messageColor = &kUrAccent;  // the stream the knobs above are judged by
   } else if (LineIsFailure(line.text)) {

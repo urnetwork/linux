@@ -57,6 +57,7 @@
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
+#include "ThemePalette.hpp"
 #include "WalletBridgeRoute.hpp"
 #include "WalletConnect.hpp"
 
@@ -1143,6 +1144,22 @@ class SdkHost {
   void SetAdvancedMode(bool on);
   void SetAdvancedModeHandler(std::function<void(bool)> h);
   void RefreshAdvancedMode();  // replay the current value to the handler
+
+  // ---- Appearance (owner 2026-12-07) ----------------------------------------
+  // Dark, Light, or Auto, the default, which follows the desktop's color
+  // scheme; the theme host applies it (ThemeHost.hpp). The sdk keeps it in the
+  // network space's local state (LocalState getAppearance / setAppearance),
+  // across sign-outs and signed out. A standing state, like advanced mode:
+  // the handler gets the value in force at every change, on the main loop,
+  // and RefreshAppearance replays it to a handler bound late. A change is the
+  // user's (SetAppearance, published at once while the write queues behind
+  // the commands) or the sdk's (its listener, a signal only: the value is
+  // read again, so a write's late echo never shows over a newer tap), and a
+  // new network space publishes its own. Main loop.
+  theme::Appearance CurrentAppearance();
+  void SetAppearance(theme::Appearance appearance);
+  void SetAppearanceHandler(std::function<void(theme::Appearance)> handler);
+  void RefreshAppearance();
 
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
@@ -2280,6 +2297,9 @@ class SdkHost {
   // localState_ was replaced: the reads go to the new one, and a read of the
   // old one asked for before never publishes. Requires mutex_.
   void AdoptStoredSignInLocalStateLocked();
+  // localState_ was replaced: the appearance listener moves to the new one,
+  // and the new one's appearance is published. Requires mutex_.
+  void AdoptAppearanceLocalStateLocked();
   // A sign-out began (Logout): the sign-in now has no stored sign-in until
   // the wipe's read publishes. Main loop.
   void HoldStoredSignIn();
@@ -2860,6 +2880,10 @@ class SdkHost {
   std::atomic<bool> advancedMode_{false};
   bool advancedModeLoaded_ = false;
   std::function<void(bool)> onAdvancedMode_;
+  // the Appearance handler (main loop), and the listener on localState_'s
+  // appearance, replaced with it (mutex_)
+  std::function<void(theme::Appearance)> onAppearance_;
+  std::optional<urnet::Sub> appearanceSub_;
 
   AuthStateHandler onAuth_;
   ConnectGate connectGate_;

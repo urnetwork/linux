@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "ThemePalette.hpp"
 #include "WiringSource.hpp"
 
 using urnw::testing::wiring::Contains;
@@ -129,8 +130,10 @@ UR_TEST(AccountRowIcons_TheKitPrependsAMutedDecorativeIcon) {
                           "PrependLeadingIcon(*inner, leading, kRowIconGap);"));
   UR_EXPECT_TRUE(Contains(FunctionBody(kit, "PaneTwoLineRowButton MakePaneTwoLineRowButton("),
                           "PrependLeadingIcon(*grid, leading, kRowIconGap - kRowButtonGridSpacing);"));
-  // the muted tint android and apple give the rows' icons
-  UR_EXPECT_TRUE(Contains(ReadCode("UrTheme.cpp"), ".ur-row-icon { color: #989898; }"));
+  // the muted tint android and apple give the rows' icons (the stylesheet as
+  // the dark scheme writes it out; ThemePalette.hpp)
+  UR_EXPECT_TRUE(Contains(urnw::theme::RenderCss(ReadCode("UrTheme.cpp"), urnw::theme::Scheme::Dark),
+                          ".ur-row-icon { color: #989898; }"));
 }
 
 // The Profile group's auth and status lines and the login methods' state line

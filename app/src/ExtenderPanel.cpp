@@ -21,7 +21,7 @@ constexpr int kRingGap = 4;
 // An extender whose color the SDK did not fill in still rings, muted rather
 // than painted a hue this app invented: the ring count must match the number
 // of live extenders whatever the status carried.
-constexpr Rgba kRingFallback = kUrTextMuted;
+constexpr ThemedRgba kRingFallback = kUrTextMuted;
 
 // The state's label, through the store. Written out per case rather than
 // looked up from the pure header's key id so the three literals stay greppable
@@ -54,8 +54,9 @@ Gtk::DrawingArea* MakeRing(const std::string& colorHex) {
   ring->set_content_width(kRingDiameter);
   ring->set_content_height(kRingDiameter);
   ring->set_valign(Gtk::Align::CENTER);
-  const Rgba color = ParseHexColor(colorHex, kRingFallback);
-  ring->set_draw_func([color](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+  // parsed where it draws, so the fallback is the scheme's in force
+  ring->set_draw_func([colorHex](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+    const Rgba color = ParseHexColor(colorHex, kRingFallback);
     const double stroke = extender::kRingStroke;
     const double radius = std::min(w, h) / 2.0 - stroke / 2.0;
     if (radius <= 0) return;

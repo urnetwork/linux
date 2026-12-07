@@ -862,6 +862,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
     AdoptStoredSignInLocalStateLocked();
+    AdoptAppearanceLocalStateLocked();
     // The launch's one read of the stored sign-in, published for the main
     // loop's reads (StoredSignIn): on this thread, before any window, as the
     // launch decides on it whether it is signed in. Nothing in this process
@@ -1357,6 +1358,53 @@ void SdkHost::RefreshAdvancedMode() {
   if (onAdvancedMode_) onAdvancedMode_(CurrentAdvancedMode());
 }
 
+// ---- Appearance (owner 2026-12-07) -------------------------------------------
+
+theme::Appearance SdkHost::CurrentAppearance() {
+  return theme::ParseAppearance(
+      ReadOnMain<std::string>("CurrentAppearance", [&]() -> std::string {
+        return localState_ ? localState_->getAppearance() : std::string(urnet::AppearanceAuto);
+      }));
+}
+
+void SdkHost::SetAppearance(theme::Appearance appearance) {
+  const std::string name = theme::AppearanceName(appearance);
+  // the main loop's reads answer the tap at once; the write queues behind the
+  // commands, which may hold mutex_ across a daemon rpc
+  KeepOnMain<std::string>("CurrentAppearance", name);
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, name] {
+    std::scoped_lock lock(mutex_);
+    if (!localState_) return;
+    try {
+      localState_->setAppearance(name);
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] setAppearance failed: %s\n", e.what());
+    }
+  });
+  // the theme follows the tap, not the queue
+  RefreshAppearance();
+}
+
+void SdkHost::SetAppearanceHandler(std::function<void(theme::Appearance)> handler) {
+  onAppearance_ = std::move(handler);
+}
+
+void SdkHost::RefreshAppearance() {
+  if (onAppearance_) onAppearance_(CurrentAppearance());
+}
+
+void SdkHost::AdoptAppearanceLocalStateLocked() {
+  // requires mutex_
+  appearanceSub_.reset();
+  if (localState_) {
+    // a signal only: the main loop reads the value again
+    appearanceSub_.emplace(localState_->addAppearanceChangeListener(
+        [this](std::string) { PostToMain([this] { RefreshAppearance(); }); }));
+  }
+  // a space keeps its own appearance; at the launch no handler is bound yet
+  PostToMain([this] { RefreshAppearance(); });
+}
+
 // ---- network server (iOS NetworkServerSheet / windows parity) ---------------
 
 SdkHost::NetworkServer SdkHost::CurrentNetworkServer() {
@@ -1464,6 +1512,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             asyncLocalState_ = networkSpace_->getAsyncLocalState();
             localState_ = asyncLocalState_->getLocalState();
             AdoptStoredSignInLocalStateLocked();
+            AdoptAppearanceLocalStateLocked();
             // One read of the new space's stored sign-in: the Api's token, whether
             // it is signed in, and what the main loop answers once the switch is
             // published (StoredSignIn), for the sign-in the switch starts.
@@ -7010,6 +7059,7 @@ bool SdkHost::SetPrivateExtenderLocked(const std::string& ip, const std::string&
     asyncLocalState_ = networkSpace_->getAsyncLocalState();
     localState_ = asyncLocalState_->getLocalState();
     AdoptStoredSignInLocalStateLocked();
+    AdoptAppearanceLocalStateLocked();
     // the same storage, so the same stored sign-in: read once, for the new
     // Api's token and for the main loop's reads (StoredSignIn)
     if (const std::string byJwt = ReadStoredSignInNow().byJwt; !byJwt.empty()) {

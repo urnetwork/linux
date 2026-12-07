@@ -16,6 +16,7 @@
 
 #include "StatusStripPresentation.hpp"
 #include "TestHarness.hpp"
+#include "ThemePalette.hpp"
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -200,7 +201,9 @@ UR_TEST(StatusStripPresentation_TheModeTagAndTheFade) {
               "kit::SetStatusFieldValue(modeField_, T_(\"advanced\", \"Advanced\"));",
               "modeField_.value->add_css_class(\"ur-status-mode\");",
               "advancedFields_.append(*modeField_.root);"}));
-  UR_EXPECT_TRUE(StripFieldsHas(ReadStripFieldsSource("UrTheme.cpp"),
+  // the stylesheet as the dark scheme writes it out (ThemePalette.hpp)
+  UR_EXPECT_TRUE(StripFieldsHas(urnw::theme::RenderCss(ReadStripFieldsSource("UrTheme.cpp"),
+                                                       urnw::theme::Scheme::Dark),
                                 ".ur-status-value.ur-status-mode { color: #638BFC; }"));
   const std::string flip = StripFieldsBody(shell, "void HomeShell::SetAdvancedMode(bool on) {");
   UR_EXPECT_TRUE(StripFieldsHas(flip, "FadeAdvancedFields("));

@@ -30,6 +30,7 @@
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
 #include "SlowInternetPill.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -63,7 +64,8 @@ constexpr int kShellChromeDip = 220;
 
 // The page's own CSS, one priority ABOVE UrTheme (APPLICATION + 1) so a
 // two-class rule here settles a metric the shared sheet fixes for every
-// button row.
+// button row. A template in both schemes, as every themed sheet is
+// (ThemePalette.hpp).
 //
 // Why it has to exist: kit::MakePaneListRowButton pins its height with
 // set_size_request, but `button.ur-pane-row` carries `min-height: 40px`, and
@@ -81,7 +83,7 @@ button.ur-pane-row.ur-pane-row-34 { min-height: 33px; }
 .ur-key.ur-text-12, .ur-value.ur-text-12 { font-size: 12px; }
 /* a text action in a 28px group header (the activity filter's Clear) */
 button.ur-pane-action.ur-text-action {
-  padding: 0 6px; font-family: "PP Neue Montreal"; font-size: 11px; color: #F8F8F8;
+  padding: 0 6px; font-family: "PP Neue Montreal"; font-size: 11px; color: $text;
 }
 /* the inspector's quick actions: the outlined pane button made compact, and
    filled action blue (the switches' on color) while their rule is in force */
@@ -89,7 +91,7 @@ button.ur-pane-secondary.ur-quick-action {
   min-height: 26px; margin: 0; padding: 0 10px; font-size: 12px;
 }
 button.ur-pane-secondary.ur-quick-action.ur-quick-on {
-  background-color: #638BFC; border-color: #638BFC; color: #101010;
+  background-color: $blue; border-color: $blue; color: $onFill;
 }
 /* the inspector's Reason value when a rule decided it: a link to the rules */
 button.ur-reason-link { min-height: 0; padding: 0 2px; font-weight: normal; }
@@ -99,21 +101,17 @@ void EnsurePageCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  GtkCssProvider* provider = gtk_css_provider_new();
-  gtk_css_provider_load_from_string(provider, kPageCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+  theme::AddStylesheet(kPageCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
 }
 
-// status dot colors (§8.1)
-constexpr const char* kDotGreen = "#87FB67";
-constexpr const char* kDotConnecting = "#E6EA23";
-constexpr const char* kDotCoral = "#FF6C58";
-constexpr const char* kDotIdle = "#2A60FF";
+// status dot colors (§8.1), the palette's in both schemes
+constexpr ThemedRgba kDotGreen = kUrGreen;
+constexpr ThemedRgba kDotConnecting = kUrYellow;
+constexpr ThemedRgba kDotCoral = kUrCoral;
+constexpr ThemedRgba kDotIdle = kUrStatusBlue;
 // the third verdict: sent AROUND the tunnel — allowed and unprotected
-constexpr const char* kDotAmber = "#F5C242";
-constexpr const char* kDotFaint = "#5A5A5A";
+constexpr ThemedRgba kDotAmber = kUrAmber;
+constexpr ThemedRgba kDotFaint = kUrTextFaint;
 
 std::string UpperCopy(std::string s) {
   for (char& c : s) c = static_cast<char>(::toupper(static_cast<unsigned char>(c)));
@@ -263,9 +261,9 @@ uint64_t ProfileSig(const std::optional<urnet::PerformanceProfile>& profile) {
 
 // the colored ● every list/status dot is painted with (the kit builds the
 // label; the caller paints it per state)
-std::string DotMarkup(int sizePx, const char* colorHex) {
+std::string DotMarkup(int sizePx, const Rgba& color) {
   return std::string("<span size='") + std::to_string(sizePx * PANGO_SCALE) +
-         "' foreground='" + colorHex + "'>●</span>";
+         "' foreground='" + HexForMarkup(color) + "'>●</span>";
 }
 
 // The pane kit's row host carries the 12px inset on its FIRST child; content
@@ -298,12 +296,12 @@ std::string BlockActionTitle(const urnet::BlockAction& action) {
 
 // THREE verdicts, not two: blocked (coral), local — sent around the tunnel,
 // allowed and unprotected (amber), tunnelled (green).
-const char* VerdictDot(bool block, bool local) {
+const ThemedRgba& VerdictDot(bool block, bool local) {
   if (block) return kDotCoral;
   if (local) return kDotAmber;
   return kDotGreen;
 }
-const char* VerdictDot(const urnet::BlockAction& action) {
+const ThemedRgba& VerdictDot(const urnet::BlockAction& action) {
   return VerdictDot(action.Block, action.Local);
 }
 
@@ -1694,7 +1692,7 @@ void ConnectPage::BuildPaneC() {
 
   // 4.2 the two chart slots, 132 each
   auto addChart = [this](TransferChart*& slot, const char* legend, TransferChart::Route route,
-                         const Rgba& byteColor, const Rgba& packetColor) {
+                         const ThemedRgba& byteColor, const ThemedRgba& packetColor) {
     auto* row = kit::MakePaneRow(kPaneCChartHeight);
     slot = Gtk::make_managed<TransferChart>(legend, route, byteColor, packetColor);
     slot->set_hexpand(true);
@@ -2049,7 +2047,7 @@ void ConnectPage::BuildDnsGroup() {
     auto row = MakeEmptySentenceRow(text, kKeyValueRowHeight);
     // TODO(theme): .ur-key.ur-label-faint — UrTheme (APPLICATION+1) carries no
     // faint tone beside .ur-key, so the faint foreground rides pango markup.
-    row.key->set_markup("<span foreground='" + std::string(kDotFaint) + "'>" +
+    row.key->set_markup("<span foreground='" + HexForMarkup(kDotFaint) + "'>" +
                         Glib::Markup::escape_text(text) + "</span>");
     dnsUnavailableRow_ = row.root;
   }
@@ -2194,13 +2192,13 @@ void ConnectPage::ApplyConnectStatus() {
   ApplyKillSwitchNotice();
 
   Glib::ustring text = T_(view.textKey, view.textEnglish);
-  const char* dot = kDotIdle;
+  const ThemedRgba* dotColor = &kDotIdle;
   switch (view.dot) {
-    case health::Dot::Green: dot = kDotGreen; break;
-    case health::Dot::Connecting: dot = kDotConnecting; break;
-    case health::Dot::Coral: dot = kDotCoral; break;
-    case health::Dot::Amber: dot = kDotAmber; break;
-    case health::Dot::Idle: dot = kDotIdle; break;
+    case health::Dot::Green: dotColor = &kDotGreen; break;
+    case health::Dot::Connecting: dotColor = &kDotConnecting; break;
+    case health::Dot::Coral: dotColor = &kDotCoral; break;
+    case health::Dot::Amber: dotColor = &kDotAmber; break;
+    case health::Dot::Idle: dotColor = &kDotIdle; break;
   }
   ConnectCanvas::State heroState = ConnectCanvas::State::Disconnected;
   switch (view.hero) {
@@ -2227,13 +2225,15 @@ void ConnectPage::ApplyConnectStatus() {
     // the location's name is external text, filtered as the location row's is
     text = Format(T_("post_quantum_no_exits", "No post-quantum exits in {} right now"),
                   SanitizeExternalDisplayText(reading_.postQuantumUnavailableLocation));
-    dot = kDotCoral;
+    dotColor = &kDotCoral;
     // a settled state, not a transition: no climbing dots
     heroState = ConnectCanvas::State::Error;
   }
   postQuantumNoticeActions_->set_visible(postQuantumNotice);
   const bool showNotProtected = view.showNotProtected;
 
+  // the dot in the scheme in force, for this row and the status strip
+  const std::string dot = HexForMarkup(*dotColor);
   statusText_->set_text(text);
   statusDot_->set_markup(std::string("<span size='") + std::to_string(10 * PANGO_SCALE) +
                          "' foreground='" + dot + "'>●</span>");
@@ -2431,7 +2431,7 @@ void ConnectPage::ApplyStats(const LiveStats& stats) {
   // providing; the Earnings page's rule (ProvideModeGlyph.hpp)
   if (provideDot_) {
     const auto visual = ProvideModeGlyphFor(stats.provideMode, stats.providePaused);
-    provideDot_->set_markup(std::string("<span foreground='") + visual.colorHex + "'>" +
+    provideDot_->set_markup(std::string("<span foreground='") + HexForMarkup(*visual.color) + "'>" +
                             visual.glyph + "</span>");
   }
   if (discoverableText_) {
@@ -2598,9 +2598,9 @@ void ConnectPage::UpdateConnectionRow(ConnectionRow& row, const ConnectionItem& 
   std::string title = group ? group->host : BlockActionTitle(*action);
   if (title.empty()) title = T_("unknown", "unknown");
   row.title->set_text(title);
-  const char* dot = VerdictDot(block, local);
-  if (row.dotColor != dot) {
-    row.dotColor = dot;
+  const ThemedRgba& dot = VerdictDot(block, local);
+  if (row.dotColor != &dot) {
+    row.dotColor = &dot;
     row.dot->set_markup(DotMarkup(7, dot));
   }
   WriteConnectionRowMeta(row, NowMillis());
@@ -4074,19 +4074,19 @@ void ConnectPage::ToggleFavorite() {
 void ConnectPage::ApplyPeerCount() {
   if (!peersText_ || !peersDot_ || !peersLine_) return;
   Glib::ustring text;
-  const char* dot = kDotFaint;
+  const ThemedRgba* dot = &kDotFaint;
   if (!peers_) {
     text = T_("peer_discovery_disabled", "Peer discovery disabled until connected");
-    dot = "#989898";
+    dot = &kUrTextMuted;
   } else {
     text = Format(TN_("network_peer_count", "You have {} other device online",
                       "You have {} other devices online",
                       static_cast<unsigned long>(peerCount_)),
                   peerCount_);
-    dot = 0 < peerCount_ ? kDotGreen : kDotAmber;
+    dot = 0 < peerCount_ ? &kDotGreen : &kDotAmber;
   }
   peersText_->set_text(text);
-  peersDot_->set_markup(DotMarkup(8, dot));
+  peersDot_->set_markup(DotMarkup(8, *dot));
   kit::SetAccessibleLabel(*peersLine_, text);
   if (peersMeta_) {
     kit::SetTextOrCollapse(*peersMeta_, peers_ && 0 < peerCount_

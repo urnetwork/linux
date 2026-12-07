@@ -92,7 +92,8 @@ bool TransferChart::ScaleEase::Settling(double now) const {
   return now - startTime < kTransitionSeconds;
 }
 
-TransferChart::TransferChart(std::string title, Route route, Rgba byteColor, Rgba packetColor,
+TransferChart::TransferChart(std::string title, Route route, ThemedRgba byteColor,
+                             ThemedRgba packetColor,
                              CountUnit countUnit)
     : title_(std::move(title)),
       route_(route),

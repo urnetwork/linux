@@ -336,7 +336,7 @@ class ConnectPage : public Gtk::Box {
     kit::PaneListRowButton button;  // valid only when selectable
     // what the dot and the meta line show, so a push that changes neither
     // writes neither
-    const char* dotColor = nullptr;
+    const ThemedRgba* dotColor = nullptr;
     std::string metaText;
     // the announcement without the selection suffix, and as last written
     Glib::ustring name;

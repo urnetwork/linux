@@ -138,9 +138,10 @@ class StepBubbles : public Gtk::DrawingArea {
     for (int i = 1; i <= count_; ++i) {
       const bool current = i == step_;
       const double w = current ? 22 : 8;
-      if (current) cr->set_source_rgba(1, 1, 1, 1);
-      else if (i < step_) cr->set_source_rgba(1, 1, 1, 0.55);
-      else cr->set_source_rgba(kUrTextFaint.r, kUrTextFaint.g, kUrTextFaint.b, 1);
+      // the text color: white in dark, ink in light
+      if (current) SetSourceRgba(cr, kUrText, 1);
+      else if (i < step_) SetSourceRgba(cr, kUrText, 0.55);
+      else SetSourceRgba(cr, kUrTextFaint, 1);
       RoundedRectPath(cr, x, 0, w, 8, 4);
       cr->fill();
       x += w + 6;
@@ -236,8 +237,8 @@ class RouteLine : public Gtk::DrawingArea {
     int tw = 0, th = 0;
     layout->get_pixel_size(tw, th);
     const double left = alignEnd ? x - tw : x;
-    // the label sits on black so the dashes stop at its edge
-    cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+    // the label sits on the page color so the dashes stop at its edge
+    SetSourceRgba(cr, kUrBackground, 1);
     cr->rectangle(left - 6, centerY - th / 2.0 - 2, tw + 12, th + 4);
     cr->fill();
     cr->set_source_rgba(color.r, color.g, color.b, 0.9);
@@ -249,7 +250,7 @@ class RouteLine : public Gtk::DrawingArea {
     const double centerY = h / 2.0;
     // the dashed route
     cr->save();
-    cr->set_source_rgba(kUrPink.r, kUrPink.g, kUrPink.b, 0.4);
+    SetSourceRgba(cr, kUrPink, 0.4);
     cr->set_line_width(1);
     std::vector<double> dashes{6, 5};
     cr->set_dash(dashes, 0);
@@ -265,7 +266,7 @@ class RouteLine : public Gtk::DrawingArea {
     // the connector, unless the host is flying it
     double sx = 0, sy = 0, size = 0;
     SlotRect(sx, sy, size);
-    cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+    SetSourceRgba(cr, kUrBackground, 1);
     cr->rectangle(sx, sy, size, size);
     cr->fill();
     if (drawConnector_) {
@@ -301,7 +302,8 @@ class RouteLine : public Gtk::DrawingArea {
     cr->translate(px + kTravellerSize / 2, py + kTravellerSize / 2);
     cr->rotate(4 * bob * kPi / 180);
     cr->translate(-kTravellerSize / 2, -kTravellerSize / 2);
-    // the docs' soft white drop-shadow, traced on the tile's own outline
+    // the docs' soft drop-shadow, traced on the tile's own outline: white in
+    // dark, ink in light
     const double layers[] = {0.10, 0.07, 0.05, 0.04, 0.03, 0.02};
     for (int i = 0; i < 6; ++i) {
       const double s = 1 + 0.035 * (i + 1);
@@ -311,7 +313,7 @@ class RouteLine : public Gtk::DrawingArea {
       Gdk::Cairo::set_source_pixbuf(cr, pixbuf, 0, 0);
       cairo_pattern_set_filter(cairo_get_source(cr->cobj()), CAIRO_FILTER_NEAREST);
       auto mask = cr->get_source();
-      cr->set_source_rgba(1, 1, 1, layers[i] * alpha);
+      SetSourceRgba(cr, kUrText, layers[i] * alpha);
       cr->mask(mask);
       cr->restore();
     }

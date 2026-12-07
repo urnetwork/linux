@@ -1,0 +1,227 @@
+// The light theme and the Appearance setting in the app (owner, 2026-12-07).
+// The surfaces need GTK and the SDK, so this reads their sources with the
+// comments blanked (WiringSource.hpp), so prose cannot satisfy a contract;
+// the palette itself is pure and runs in ThemePaletteTest.cpp.
+//
+// The contracts: the theme starts from the value the sdk keeps, before any
+// stylesheet, and nothing forces the dark scheme any more; every themed
+// stylesheet is installed through the theme host, which renders it again at
+// a switch, and names only known roles; no span carries a color literal, so
+// every span color is one the live switch can recolor; the Settings row's
+// toggles only write, and the value in force comes back through the host's
+// handler, which the window binds and replays; and the host's listener
+// follows the network space's local state wherever it is replaced.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include <filesystem>
+#include <string>
+#include <vector>
+
+#include "TestHarness.hpp"
+#include "ThemePalette.hpp"
+#include "WiringSource.hpp"
+
+namespace {
+
+namespace wiring = urnw::testing::wiring;
+namespace theme = urnw::theme;
+
+// Each needle occurs after the one before it.
+bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
+  size_t from = 0;
+  for (const std::string& needle : needles) {
+    const size_t at = text.find(needle, from);
+    if (at == std::string::npos) return false;
+    from = at + needle.size();
+  }
+  return true;
+}
+
+// The text between `begin` (exclusive) and the first `end` after it.
+std::string Between(const std::string& text, const std::string& begin, const std::string& end) {
+  const size_t start = text.find(begin);
+  if (start == std::string::npos) return {};
+  const size_t from = start + begin.size();
+  const size_t stop = text.find(end, from);
+  return stop == std::string::npos ? std::string() : text.substr(from, stop - from);
+}
+
+// Every source file of the app's GUI.
+std::vector<std::string> SourceFiles() {
+  std::vector<std::string> files;
+  for (const auto& entry : std::filesystem::directory_iterator(std::string(UR_SRC_DIR))) {
+    const std::string name = entry.path().filename().string();
+    const std::string extension = entry.path().extension().string();
+    if (extension == ".cpp" || extension == ".hpp") files.push_back(name);
+  }
+  return files;
+}
+
+// The themed stylesheets: the file, where its template starts and ends.
+struct Sheet {
+  const char* file;
+  const char* begin;
+  const char* end;
+};
+const Sheet kSheets[] = {
+    {"UrTheme.cpp", "constexpr const char* kBrandCss = R\"(", ")\";"},
+    {"Ui.cpp", "constexpr const char* kDrawerCss = R\"(", ")\";"},
+    {"ConnectPage.cpp", "constexpr const char* kPageCss = R\"CSS(", ")CSS\";"},
+    {"ReferralPanel.cpp", "theme::AddStylesheet(R\"css(", ")css\","},
+};
+
+}  // namespace
+
+// The theme starts from the sdk's value, after adw_init and before the first
+// stylesheet, and nothing forces the dark scheme.
+UR_TEST(ThemeWiring_StartsFromTheSdksValueBeforeAnyStylesheet) {
+  const std::string main = wiring::ReadCode("main.cpp");
+  UR_EXPECT_TRUE(InOrder(main, {"adw_init();", "urnw::theme::Start(host->CurrentAppearance());",
+                                "urnw::LoadBrandFonts();", "urnw::EnsureBrandCss();",
+                                "window = std::make_shared<urnw::MainWindow>(*host);"}));
+  for (const std::string& file : SourceFiles()) {
+    const std::string code = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file + " forces a color scheme",
+                       !wiring::Contains(code, "ADW_COLOR_SCHEME_FORCE_DARK") ||
+                           file == "ThemeHost.cpp");
+    UR_EXPECT_TRUE_MSG(file + " sets libadwaita's color scheme",
+                       !wiring::Contains(code, "adw_style_manager_set_color_scheme") ||
+                           file == "ThemeHost.cpp");
+  }
+  // the host follows the style manager's dark, and asks it for the setting
+  const std::string host = wiring::ReadCode("ThemeHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void Start(Appearance appearance) {"),
+                         {"g_signal_connect(manager, \"notify::dark\"",
+                          "adw_style_manager_set_color_scheme(manager, ColorSchemeFor(appearance));",
+                          "ApplyScheme(adw_style_manager_get_dark(manager)"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "AdwColorScheme ColorSchemeFor("),
+                         {"ADW_COLOR_SCHEME_FORCE_DARK", "ADW_COLOR_SCHEME_FORCE_LIGHT",
+                          "return ADW_COLOR_SCHEME_DEFAULT;"}));
+  // a switch renders the stylesheets again, recolors the spans of every
+  // window and redraws, then tells the listeners
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void ApplyScheme(Scheme scheme) {"),
+                         {"SetCurrentScheme(scheme);", "Load(sheet, scheme);",
+                          "gtk_window_get_toplevels()", "Refresh(window, from, scheme);",
+                          "Changed().emit();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void Refresh(GtkWidget* widget,"),
+                         {"RemapMarkupColors(markup, from, to)", "gtk_label_set_label(",
+                          "gtk_widget_queue_draw(widget);", "Refresh(child, from, to);"}));
+}
+
+// Every themed stylesheet goes through the theme host and names only known
+// roles; the two that keep their colors in both schemes (the black island of
+// the slow-internet pill and the kill switch notice) carry no roles.
+UR_TEST(ThemeWiring_EveryThemedStylesheetIsATemplateTheHostInstalls) {
+  for (const Sheet& sheet : kSheets) {
+    const std::string raw = wiring::ReadRaw(sheet.file);
+    const std::string css = Between(raw, sheet.begin, sheet.end);
+    UR_EXPECT_TRUE_MSG(std::string(sheet.file) + ": no stylesheet found", !css.empty());
+    std::vector<std::string> names = theme::CssTokenNames(css);
+    UR_EXPECT_TRUE_MSG(std::string(sheet.file) + " names no role", !names.empty());
+    for (const std::string& name : names) {
+      UR_EXPECT_TRUE_MSG(std::string(sheet.file) + " names an unknown role $" + name,
+                         theme::FindCssToken(name) != nullptr);
+    }
+    // written out, a scheme leaves no role behind, and the two differ
+    const std::string dark = theme::RenderCss(css, theme::Scheme::Dark);
+    const std::string light = theme::RenderCss(css, theme::Scheme::Light);
+    UR_EXPECT_TRUE(dark.find('$') == std::string::npos);
+    UR_EXPECT_TRUE(light.find('$') == std::string::npos);
+    UR_EXPECT_TRUE(dark != light);
+    UR_EXPECT_TRUE_MSG(std::string(sheet.file) + " installs its stylesheet past the theme host",
+                       wiring::Contains(wiring::ReadCode(sheet.file), "theme::AddStylesheet("));
+  }
+  for (const char* island : {"SlowInternetPill.cpp", "KillSwitchNotice.cpp"}) {
+    const std::string code = wiring::ReadCode(island);
+    UR_EXPECT_TRUE(wiring::Contains(code, "background-color: #000000;"));
+    UR_EXPECT_TRUE(theme::CssTokenNames(code).empty());
+  }
+  // no other stylesheet is loaded anywhere
+  for (const std::string& file : SourceFiles()) {
+    if (file == "ThemeHost.cpp" || file == "SlowInternetPill.cpp" ||
+        file == "KillSwitchNotice.cpp") {
+      continue;
+    }
+    const std::string code = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file + " loads a stylesheet of its own",
+                       !wiring::Contains(code, "gtk_css_provider_load_from_string") &&
+                           !wiring::Contains(code, "load_from_data(") &&
+                           !wiring::Contains(code, "CssProvider::create("));
+  }
+}
+
+// A span's color is written once, so every span color comes from the palette
+// (HexForMarkup), which the live switch recolors: no span names a literal.
+UR_TEST(ThemeWiring_NoSpanCarriesAColorLiteral) {
+  for (const std::string& file : SourceFiles()) {
+    const std::string code = wiring::ReadCode(file);
+    for (const char* literal : {"foreground='#", "foreground=\\\"#", "fgcolor='#"}) {
+      UR_EXPECT_TRUE_MSG(file + " writes a span color literal: " + literal,
+                         !wiring::Contains(code, literal));
+    }
+  }
+  // the provide indicator's colors are the palette's
+  const std::string glyph = wiring::ReadCode("ProvideModeGlyph.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(glyph, "const urnw::ThemedRgba* color;"));
+  UR_EXPECT_FALSE(wiring::Contains(glyph, "\"#"));
+}
+
+// The Settings row: Dark, Light and Auto as linked toggles over the line that
+// says what Auto does; a toggle only writes, once per selection and never
+// under the echo guard, and the value in force comes back through the host's
+// handler, which the window binds and then replays.
+UR_TEST(ThemeWiring_TheSettingsRowOnlyWrites) {
+  const std::string page = wiring::ReadCode("SettingsPage.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "SettingsPage::SettingsPage(SdkHost& host)"),
+                         {"BuildGeneralSection(*paneA_.content);",
+                          "BuildAppearanceSection(*paneA_.content);",
+                          "BuildConnectionsSection(*paneA_.content);"}));
+  const std::string build =
+      wiring::FunctionBody(page, "void SettingsPage::BuildAppearanceSection(Gtk::Box& host) {");
+  UR_EXPECT_TRUE(InOrder(build, {"T_(\"appearance\", \"Appearance\")", "add_css_class(\"linked\");",
+                                 "T_(\"appearance_dark\", \"Dark\")",
+                                 "T_(\"appearance_light\", \"Light\")",
+                                 "T_(\"appearance_auto\", \"Auto\")",
+                                 "if (applyingAppearance_ || !button->get_active()) return;",
+                                 "host_.SetAppearance(appearance);",
+                                 "T_(\"appearance_auto_note\",",
+                                 "\"Auto follows your device's light or dark setting.\"",
+                                 "SetAppearance(host_.CurrentAppearance());"}));
+  UR_EXPECT_FALSE(wiring::Contains(build, "theme::ApplyAppearance"));
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(page, "void SettingsPage::SetAppearance(theme::Appearance appearance) {"),
+      {"applyingAppearance_ = true;", "appearanceDark_->set_active(true);",
+       "appearanceLight_->set_active(true);", "appearanceAuto_->set_active(true);",
+       "applyingAppearance_ = false;"}));
+
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(InOrder(window, {"host_.SetAppearanceHandler([this](theme::Appearance appearance) {",
+                                  "theme::ApplyAppearance(appearance);",
+                                  "settingsPage_->SetAppearance(appearance);",
+                                  "host_.RefreshAppearance();"}));
+}
+
+// The host keeps the value in the sdk's local state, publishes a tap at once,
+// re-reads at the sdk's signal, and follows the local state wherever it is
+// replaced (the launch and both network space switches).
+UR_TEST(ThemeWiring_TheHostKeepsItInTheSdk) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "theme::Appearance SdkHost::CurrentAppearance() {"),
+      "localState_->getAppearance()"));
+  UR_EXPECT_TRUE(
+      InOrder(wiring::FunctionBody(host, "void SdkHost::SetAppearance(theme::Appearance appearance) {"),
+              {"KeepOnMain<std::string>(\"CurrentAppearance\", name);",
+               "RunCommand(ConnectCommandQueue::Kind::Device,", "localState_->setAppearance(name);",
+               "RefreshAppearance();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::AdoptAppearanceLocalStateLocked() {"),
+                         {"appearanceSub_.reset();", "localState_->addAppearanceChangeListener(",
+                          "PostToMain([this] { RefreshAppearance(); })"}));
+  const std::string replaced = "localState_ = asyncLocalState_->getLocalState();";
+  UR_EXPECT_EQ(3u, wiring::CountOf(host, replaced));
+  for (size_t at = host.find(replaced); at != std::string::npos; at = host.find(replaced, at + 1)) {
+    const std::string after = host.substr(at, 400);
+    UR_EXPECT_TRUE_MSG("a local state adopted without its appearance listener",
+                       wiring::Contains(after, "AdoptAppearanceLocalStateLocked();"));
+  }
+}

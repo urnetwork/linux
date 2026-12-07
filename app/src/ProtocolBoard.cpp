@@ -45,8 +45,9 @@ constexpr double kChartPadY = 6.0;
 constexpr double kChartLabelPx = 10.0;
 
 // The accent the board marks the line, the tint, the trend up and the latest
-// day with (the primary button's blue, Ui.hpp's palette has no name for it).
-constexpr Rgba kLineBlue{0x63 / 255.0, 0x8B / 255.0, 0xFC / 255.0, 1.0};  // #638BFC
+// day with (the primary button's blue, the palette has no name for it): the
+// light scheme's action blue there, drawn and never text.
+constexpr ThemedRgba kLineBlue{RgbHex(0x638BFC), RgbHex(0x2A60FF)};
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& c, double alpha = 1.0) {
   cr->set_source_rgba(c.r, c.g, c.b, c.a * alpha);
@@ -1804,8 +1805,9 @@ void ProtocolBoard::DrawIndicator(const Cairo::RefPtr<Cairo::Context>& cr, int w
                   leaderboard::kThumbWidth, thumb.height, 6.0);
   SetSource(cr, kUrAccent, dragging_ ? 1.0 : 0.85);
   cr->fill();
-  // a grip: three short dark lines across the thumb's middle
-  cr->set_source_rgba(0, 0, 0, 0.35);
+  // a grip: three short lines across the thumb's middle, dark on the dark
+  // scheme's pale thumb and light on the light scheme's deep one
+  SetSource(cr, ThemedRgba{RgbHex(0x000000), RgbHex(0xFFFFFF)}, 0.35);
   cr->set_line_width(1.5);
   const double gripY = trackTop + thumb.top + thumb.height / 2;
   for (int line = -1; line <= 1; ++line) {

@@ -71,7 +71,7 @@ class TransportBar : public Gtk::Box {
 
   // The fill of the surface the bar sits on (the card / the pane), used for
   // the hairline separators between segments. Defaults to the card color.
-  void SetSurfaceColor(const Rgba& color);
+  void SetSurfaceColor(const ThemedRgba& color);
 
   // Opens the transport settings editor (the whole component is the target).
   std::function<void()> on_activate;
@@ -105,8 +105,9 @@ class TransportBar : public Gtk::Box {
   // the last published distribution (dedup) and, per share index in the SDK's
   // stable order, the segment color
   std::optional<urnet::TransportDistribution> distribution_;
-  std::vector<Rgba> colors_;
-  Rgba surfaceColor_ = kUrCardBackground;
+  // palette colors, read for the scheme in force at every draw
+  std::vector<ThemedRgba> colors_;
+  ThemedRgba surfaceColor_ = kUrCardBackground;
 
   // the tween: from -> to over the general tween, `current` is what draws.
   // The boundaries are held while the window is empty (only the opacity

@@ -15,6 +15,7 @@
 #include "GlyphPath.hpp"
 #include "RuntimePaths.hpp"
 #include "SsoStack.hpp"  // the Microsoft and X marks
+#include "ThemePalette.hpp"
 
 #ifndef UR_PKGDATADIR
 #define UR_PKGDATADIR "/usr/share/urnetwork"
@@ -482,11 +483,13 @@ void GlyphDot::snapshot_vfunc(const Glib::RefPtr<Gtk::Snapshot>& snapshot) {
 
 namespace {
 
-// A mark's colour at full contrast: black on a light theme, white on a dark
-// one, so white on this app's (main.cpp forces the dark scheme). Never
-// dimmed, whatever the coin's state: Solana's and Bittensor's brand rules
-// allow their marks only in black or white.
-constexpr GdkRGBA kMarkOnDark{1.f, 1.f, 1.f, 1.f};
+// A mark's colour at full contrast: white on the dark scheme, black on the
+// light one, read where it draws. Never dimmed, whatever the coin's state:
+// Solana's and Bittensor's brand rules allow their marks only in black or
+// white.
+GdkRGBA MarkColor() {
+  return theme::LightInForce() ? GdkRGBA{0.f, 0.f, 0.f, 1.f} : GdkRGBA{1.f, 1.f, 1.f, 1.f};
+}
 
 // The path of the mark `iconKey` names, coins/<iconKey>.svg under the
 // pkgdatadir (meson.build installs the four of More coins there) or assets/ in
@@ -551,7 +554,8 @@ void CoinMark::snapshot_vfunc(const Glib::RefPtr<Gtk::Snapshot>& snapshot) {
   // a little past the box: a path may touch its edge
   const graphene_rect_t bounds{{-1.f, -1.f},
                                {static_cast<float>(box) + 2.f, static_cast<float>(box) + 2.f}};
-  gtk_snapshot_append_color(snap, &kMarkOnDark, &bounds);
+  const GdkRGBA mark = MarkColor();
+  gtk_snapshot_append_color(snap, &mark, &bounds);
   gtk_snapshot_pop(snap);
   gtk_snapshot_restore(snap);
 }

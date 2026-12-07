@@ -37,30 +37,33 @@ constexpr double kHoverScale = 1.03;
 constexpr double kPointStep = 0.15;
 constexpr size_t kMaxPoints = 1024;
 
-// ground fixed: the hero sits on an opaque .ur-pane (#101010) by construction;
-// the true even-odd clip removes the windows overlay's ground dependency
+// ground fixed: the hero sits on an opaque .ur-pane (the page color) by
+// construction; the true even-odd clip removes the windows overlay's ground
+// dependency. Every color is the scheme's in force at the draw: in light the
+// globe is the map's connect shape (#E9EBEF), the core its button blue, and
+// the hairlines, orbits and wash ink where they were white.
 struct Rgb {
   double r, g, b;
 };
-constexpr Rgb kGround{0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0};
-constexpr Rgb kElectric{0x00 / 255.0, 0x39 / 255.0, 0xDE / 255.0};
-constexpr Rgb kFaint{0x5A / 255.0, 0x5A / 255.0, 0x5A / 255.0};
-constexpr Rgb kOffWhite{0xF8 / 255.0, 0xF8 / 255.0, 0xF8 / 255.0};
+constexpr ThemedRgba kGround{RgbHex(0x101010), RgbHex(0xDCDFE4)};
+// the lit globe base, resting and hovered (the ground lifted by 0x0C and 0x14
+// in dark; toward white in light)
+constexpr ThemedRgba kGlobeFill{RgbHex(0x1C1C1C), RgbHex(0xE9EBEF)};
+constexpr ThemedRgba kGlobeFillHover{RgbHex(0x242424), RgbHex(0xF4F5F7)};
+constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x2A60FF)};
+constexpr ThemedRgba kFaint = kUrTextFaint;
+constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};
+// white on the dark globe, ink on the light one: the wash, the orbits, the rim
+constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};
 // An extender ring whose color the SDK did not fill in (an older SDK, a point
 // built before the colors landed) still draws -- in this neutral. Dropping the
 // ring would hide a live extender, which is the one thing the ring exists for.
-constexpr Rgba kExtenderRingFallback{0xF8 / 255.0, 0xF8 / 255.0, 0xF8 / 255.0, 1.0};
-
-// Lift(ground, amt): per-channel add — #1C1C1C resting, #242424 hovered
-Rgb Lift(Rgb c, int amt) {
-  auto up = [amt](double v) { return std::min(1.0, v + amt / 255.0); };
-  return {up(c.r), up(c.g), up(c.b)};
-}
+constexpr ThemedRgba kExtenderRingFallback{RgbHex(0xF8F8F8), RgbHex(0x4A4D52)};
 
 struct Argb {
   double a, r, g, b;
 };
-constexpr Argb kDotColors[] = {
+constexpr Argb kDotColorsDark[] = {
     {1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},  // InEvaluation  kAccent
     {1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},  // EvaluationFailed  coral
     // NOT the same coral as EvaluationFailed, which is what it used to be.
@@ -76,8 +79,19 @@ constexpr Argb kDotColors[] = {
     {1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // Added  green
     {0.0, 0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0},  // Removed  urBlack @ 0
 };
+// the same states over the light globe, each at least 3:1 against it: the
+// accent and the green deepened, the map's coral icon, the slate as it is
+constexpr Argb kDotColorsLight[] = {
+    {1.0, 0x75 / 255.0, 0x84 / 255.0, 0x10 / 255.0},  // InEvaluation  accent, deepened
+    {1.0, 0xE5 / 255.0, 0x35 / 255.0, 0x1D / 255.0},  // EvaluationFailed  coral
+    {1.0, 0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0},  // NotAdded  slate
+    {1.0, 0x22 / 255.0, 0x90 / 255.0, 0x04 / 255.0},  // Added  green, deepened
+    {0.0, 0xDC / 255.0, 0xDF / 255.0, 0xE4 / 255.0},  // Removed  the page @ 0
+};
+const Argb* DotColors() { return theme::LightInForce() ? kDotColorsLight : kDotColorsDark; }
 
-// the five blob colors (index-stable; the shuffle permutes ORDER)
+// the five blob colors (index-stable; the shuffle permutes ORDER), the same in
+// both schemes: the connected globe is the brand illustration
 constexpr Rgb kBlobColors[] = {
     {0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},  // coral
     {0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // green
@@ -586,15 +600,21 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   const double oy = (height - side) / 2.0;
   const double cx = ox + side / 2.0, cy = oy + side / 2.0;
 
-  const Rgb base = Lift(kGround, hovered_ ? 0x14 : 0x0C);
-  const Rgb restingBase = Lift(kGround, 0x0C);  // coreGap keeps the resting base
+  const Rgba ground = kGround;
+  const Rgba base = hovered_ ? kGlobeFillHover : kGlobeFill;
+  const Rgba restingBase = kGlobeFill;  // coreGap keeps the resting base
+  const Rgba electric = kElectric;
+  const Rgba faint = kFaint;
+  const Rgba offWhite = kOffWhite;
+  const Rgba hairline = kHairline;
+  const Argb* dotColors = DotColors();
 
   // keyboard focus ring: OUTSIDE the clip, the silhouette at side+8
   if (focusRing_) {
     cr->save();
     const double ringSide = side + 8;
     AddGlobePath(cr, cx - ringSide / 2.0, cy - ringSide / 2.0, ringSide);
-    cr->set_source_rgb(kOffWhite.r, kOffWhite.g, kOffWhite.b);
+    cr->set_source_rgb(offWhite.r, offWhite.g, offWhite.b);
     cr->set_line_width(2.0);  // unscaled
     cr->stroke();
     cr->restore();
@@ -619,12 +639,12 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   // 2) gridLayer (connector lattice + live dots)
   if (gridOpacity_ > 0.01) {
     cr->push_group();
-    // 2a wash: globe path filled white @4% — under the clip a plain paint is
-    // identical
-    cr->set_source_rgba(1, 1, 1, 0.04);
+    // 2a wash: globe path filled white (ink in light) @4% — under the clip a
+    // plain paint is identical
+    cr->set_source_rgba(hairline.r, hairline.g, hairline.b, 0.04);
     cr->paint();
     // 2b equator: band top 126·s, height 2·s, page color
-    cr->set_source_rgb(kGround.r, kGround.g, kGround.b);
+    cr->set_source_rgb(ground.r, ground.g, ground.b);
     cr->rectangle(ox, oy + 126 * s, side, 2 * s);
     cr->fill();
     // 2c meridian: centered ellipse rx 51.5·s ry 127·s, stroke 2·s
@@ -640,8 +660,8 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
     if (cols > 0 && !dots_.empty()) {
       const double cell = side / static_cast<double>(cols);
       for (const auto& [key, dot] : dots_) {
-        const Argb from = kDotColors[static_cast<int>(dot.previous)];
-        const Argb to = kDotColors[static_cast<int>(dot.state)];
+        const Argb from = dotColors[static_cast<int>(dot.previous)];
+        const Argb to = dotColors[static_cast<int>(dot.state)];
         const double t = dot.colorProgress;
         const double a = from.a + (to.a - from.a) * t;
         if (a <= 0.001 && dot.colorProgress >= 1.0) continue;
@@ -699,24 +719,25 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   // 4) idleLayer — orbits, halo, pulse, coreRing, coreGap, core
   if (idleOpacity_ > 0.01) {
     cr->push_group();
-    // the two orbits (white @ 8%) and the core's halo (electric blue @ 35%):
+    // the two orbits (white, ink in light, @ 8%) and the core's halo (electric
+    // blue @ 35%):
     // static hairlines that fade with the layer, so only Disconnected shows
     // them. They speak the pulse's sonar language while it rests.
     cr->set_line_width(1.0);  // unscaled hairline
-    cr->set_source_rgba(1, 1, 1, kOrbitAlpha);
+    cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);
     cr->arc(cx, cy, kOrbit1D * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
     cr->arc(cx, cy, kOrbit2D * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
-    cr->set_source_rgba(kElectric.r, kElectric.g, kElectric.b, kHaloAlpha);
+    cr->set_source_rgba(electric.r, electric.g, electric.b, kHaloAlpha);
     cr->arc(cx, cy, kHaloD * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
     if (pulseOpacity_ > 0.001) {
-      cr->set_source_rgba(kElectric.r, kElectric.g, kElectric.b, pulseOpacity_);
+      cr->set_source_rgba(electric.r, electric.g, electric.b, pulseOpacity_);
       cr->arc(cx, cy, (kPulseD * s / 2.0) * pulseScale_, 0, 2 * G_PI);
       cr->fill();
     }
-    cr->set_source_rgb(kElectric.r, kElectric.g, kElectric.b);
+    cr->set_source_rgb(electric.r, electric.g, electric.b);
     cr->set_line_width(4 * s);
     cr->arc(cx, cy, kCoreRingD * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
@@ -724,7 +745,7 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
     cr->set_line_width(2 * s);
     cr->arc(cx, cy, kCoreGapD * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
-    cr->set_source_rgb(kElectric.r, kElectric.g, kElectric.b);
+    cr->set_source_rgb(electric.r, electric.g, electric.b);
     cr->arc(cx, cy, kCoreD * s / 2.0, 0, 2 * G_PI);
     cr->fill();
     cr->pop_group_to_source();
@@ -733,7 +754,7 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
 
   // 5) glyph — error/processing icon, faint, centered, 32·s
   if (glyphOpacity_ > 0.01) {
-    cr->set_source_rgba(kFaint.r, kFaint.g, kFaint.b, glyphOpacity_);
+    cr->set_source_rgba(faint.r, faint.g, faint.b, glyphOpacity_);
     const double g = kGlyphSize * s;
     cr->set_line_width(2.5 * s);
     if (state_ == State::Error) {
@@ -763,7 +784,8 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
 
   cr->restore();
 
-  // 6) rim — the silhouette as a hairline (white @ 12%, the border token) in
+  // 6) rim — the silhouette as a hairline (white @ 12%, ink in light, the
+  // border token) in
   // every state, so the connected circles end on a clean edge. Drawn after
   // the clip, which would cut its outer half; the hover lift still applies.
   cr->save();
@@ -773,7 +795,7 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
     cr->translate(-cx, -cy);
   }
   AddGlobePath(cr, ox, oy, side);
-  cr->set_source_rgba(1, 1, 1, kRimAlpha);
+  cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);
   cr->set_line_width(1.0);  // unscaled hairline
   cr->stroke();
   cr->restore();

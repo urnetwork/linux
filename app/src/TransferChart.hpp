@@ -29,8 +29,8 @@ class TransferChart : public Gtk::DrawingArea {
   // userspace, so the relay counts the chunks it copied).
   enum class CountUnit { Packets, Reads };
 
-  TransferChart(std::string title, Route route, Rgba byteColor = kUrGreen,
-                Rgba packetColor = kUrPink, CountUnit countUnit = CountUnit::Packets);
+  TransferChart(std::string title, Route route, ThemedRgba byteColor = kUrGreen,
+                ThemedRgba packetColor = kUrPink, CountUnit countUnit = CountUnit::Packets);
   ~TransferChart() override;
 
   // Feed the latest throughput window (the point list is shared across the
@@ -69,8 +69,9 @@ class TransferChart : public Gtk::DrawingArea {
 
   std::string title_;
   Route route_;
-  Rgba byteColor_;
-  Rgba packetColor_;
+  // palette colors, read for the scheme in force at every draw
+  ThemedRgba byteColor_;
+  ThemedRgba packetColor_;
   CountUnit countUnit_;
 
   // route samples extracted from the shared point list, oldest first, time in

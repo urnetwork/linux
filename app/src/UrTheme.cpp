@@ -9,37 +9,42 @@
 #include <string>
 
 #include "RuntimePaths.hpp"
+#include "ThemeHost.hpp"
 
 namespace urnw {
 namespace {
 
 // The brand palette + component styles (windows:App.xaml Ur* resources /
-// UrColors.h; one dark theme, no light theme). Values are normative — see
-// docs/linux_agent_help.md §8.1. Keep literal hex here in sync with Ui.hpp's
-// Rgba constants (the cairo-drawing side of the same palette).
+// UrColors.h). Values are normative — see docs/linux_agent_help.md §8.1. A
+// template in both schemes (ThemePalette.hpp): every color is a role, `$name`,
+// written out for the scheme in force, and the few literals left keep their
+// color in both (the white single sign-on pill, the gold button, the
+// destructive fill under dark ink, the headline over the carousel's photos).
+// ThemePalette.hpp's Rgba constants are the cairo-drawing side of the same
+// palette.
 constexpr const char* kBrandCss = R"(
 /* ---- surfaces --------------------------------------------------------- */
-window.background { background-color: #101010; color: #F8F8F8; }
+window.background { background-color: $page; color: $text; }
 headerbar {
-  background-color: #101010; background-image: none; color: #F8F8F8;
+  background-color: $page; background-image: none; color: $text;
   min-height: 48px; box-shadow: none; border: none; padding: 0 8px;
 }
 headerbar windowhandle > box { padding: 0; }
-.ur-sheet { background-color: #151515; }
+.ur-sheet { background-color: $raised; }
 
 /* ---- the wordmark + brand type ---------------------------------------- */
-.ur-wordmark { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; color: #F8F8F8; }
+.ur-wordmark { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; color: $text; }
 /* display face: page titles / step headings (windows UrHeadingFontFamily) */
-.ur-heading { font-family: "ABC Gravity Extended"; color: #F8F8F8; }
-.ur-step-heading { font-family: "ABC Gravity Extended"; font-size: 20px; font-weight: 600; color: #F8F8F8; }
-.ur-heading-condensed { font-family: "ABC Gravity Extra Condensed"; color: #F8F8F8; }
+.ur-heading { font-family: "ABC Gravity Extended"; color: $text; }
+.ur-step-heading { font-family: "ABC Gravity Extended"; font-size: 20px; font-weight: 600; color: $text; }
+.ur-heading-condensed { font-family: "ABC Gravity Extra Condensed"; color: $text; }
 /* body face for everything (windows UrBodyFontFamily) */
-.ur-body { font-family: "PP Neue Montreal"; font-size: 14px; color: #F8F8F8; }
-.ur-body-large { font-family: "PP Neue Montreal"; font-size: 18px; color: #F8F8F8; }
-.ur-caption { font-family: "PP Neue Montreal"; font-size: 12px; color: #989898; }
-.ur-label-faint { color: #5A5A5A; }
-.ur-error-text { font-family: "PP Neue Montreal"; font-size: 12px; color: #FF6C58; }
-.ur-danger-text { color: #F8523B; }
+.ur-body { font-family: "PP Neue Montreal"; font-size: 14px; color: $text; }
+.ur-body-large { font-family: "PP Neue Montreal"; font-size: 18px; color: $text; }
+.ur-caption { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
+.ur-label-faint { color: $textFaint; }
+.ur-error-text { font-family: "PP Neue Montreal"; font-size: 12px; color: $coral; }
+.ur-danger-text { color: $danger; }
 
 /* ---- URButton (windows UrButtonBaseStyle / android URButton.kt) --------
    PRIMARY   container BlueMedium #638BFC, content white
@@ -54,10 +59,10 @@ button.ur-btn {
   transition: background-color 150ms ease;
 }
 button.ur-btn label { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; }
-button.ur-btn-primary { background-color: #638BFC; color: #ffffff; }
-button.ur-btn-primary:hover { background-color: mix(#638BFC, #ffffff, 0.08); }
-button.ur-btn-primary:active { background-color: mix(#638BFC, #ffffff, 0.12); }
-button.ur-btn-primary:disabled { background-color: #638BFC; color: #ffffff; opacity: 0.38; }
+button.ur-btn-primary { background-color: $blue; color: #ffffff; }
+button.ur-btn-primary:hover { background-color: mix($blue, #ffffff, 0.08); }
+button.ur-btn-primary:active { background-color: mix($blue, #ffffff, 0.12); }
+button.ur-btn-primary:disabled { background-color: $blue; color: #ffffff; opacity: 0.38; }
 button.ur-btn-secondary { background-color: #ffffff; color: #000000; }
 button.ur-btn-secondary:hover { background-color: mix(#ffffff, #000000, 0.08); }
 button.ur-btn-secondary:active { background-color: mix(#ffffff, #000000, 0.12); }
@@ -87,34 +92,34 @@ button.ur-btn.ur-tile label.ur-tile-caption {
 /* ---- URTextInput (android URTextInput.kt / windows TextControl* keys) --
    Not a filled box: a transparent field over a 1px underline that is
    TextFaint at rest and BlueMedium while focused; text renders #D3D3D3. */
-.ur-input-label { font-family: "PP Neue Montreal"; font-size: 12px; color: #989898; margin-bottom: 8px; }
+.ur-input-label { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; margin-bottom: 8px; }
 entry.ur-input, entry.ur-input:focus {
   background: none; background-color: transparent;
-  border: none; border-bottom: 1px solid #5A5A5A; border-radius: 0;
+  border: none; border-bottom: 1px solid $textFaint; border-radius: 0;
   box-shadow: none; outline: none;
   padding: 0 0 8px 0; min-height: 0;
-  font-family: "PP Neue Montreal"; font-size: 16px; color: #D3D3D3;
-  caret-color: #D3D3D3;
+  font-family: "PP Neue Montreal"; font-size: 16px; color: $textInput;
+  caret-color: $textInput;
 }
-entry.ur-input:focus-within { border-bottom: 1px solid #638BFC; }
+entry.ur-input:focus-within { border-bottom: 1px solid $blue; }
 entry.ur-input:disabled { border-bottom-color: transparent; }
 entry.ur-input text { background: none; }
-entry.ur-input text placeholder { color: #5A5A5A; }
+entry.ur-input text placeholder { color: $textFaint; }
 /* the multi-line variant (the seedphrase box) wears the same underline */
 textview.ur-input-multi {
   background: none; background-color: transparent;
-  border-bottom: 1px solid #5A5A5A;
-  font-family: monospace; font-size: 14px; color: #D3D3D3;
-  caret-color: #D3D3D3; padding: 4px 0 8px 0;
+  border-bottom: 1px solid $textFaint;
+  font-family: monospace; font-size: 14px; color: $textInput;
+  caret-color: $textInput; padding: 4px 0 8px 0;
 }
-textview.ur-input-multi:focus-within { border-bottom: 1px solid #638BFC; }
+textview.ur-input-multi:focus-within { border-bottom: 1px solid $blue; }
 textview.ur-input-multi:disabled { border-bottom-color: transparent; }
-textview.ur-input-multi > text { background: none; color: #D3D3D3; }
+textview.ur-input-multi > text { background: none; color: $textInput; }
 
 /* ---- UrCard (windows UrCardStyle): tinted, hairline edge, radius 12 ---- */
 .ur-card-bordered {
-  background-color: #1C1C1C;
-  border: 1px solid alpha(#ffffff, 0.12);
+  background-color: $card;
+  border: 1px solid alpha($line, 0.12);
   border-radius: 12px; padding: 16px;
 }
 
@@ -122,18 +127,18 @@ textview.ur-input-multi > text { background: none; color: #D3D3D3; }
    as muted 12px text — focusable, unlike a bare label */
 button.ur-quiet-link {
   background: none; border: none; box-shadow: none; padding: 0; min-height: 0;
-  font-family: "PP Neue Montreal"; font-size: 12px; color: #989898;
+  font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted;
 }
-button.ur-quiet-link:hover { color: #F8F8F8; }
+button.ur-quiet-link:hover { color: $text; }
 
 /* Real hyperlinks (markdown spans parsed into <a href>, GtkLinkButton) carry
    the brand ACTION BLUE — and no visited state. Left to the platform they
    render Adwaita blue and then turn PURPLE once followed, which is a colour
    this product does not own. Windows' Hyperlink runs are BlueMedium always. */
-:link, :visited { color: #638BFC; }
-:link:hover, :visited:hover { color: #8AA9FF; }
-button.link, button.link label { color: #638BFC; }
-button.link:hover label { color: #8AA9FF; }
+:link, :visited { color: $blueText; }
+:link:hover, :visited:hover { color: $blueTextHover; }
+button.link, button.link label { color: $blueText; }
+button.link:hover label { color: $blueTextHover; }
 
 /* the carousel's headline rides over the globe in pure white (the only
    pure-white text in the app; body text is off-white) */
@@ -146,55 +151,55 @@ button.link:hover label { color: #8AA9FF; }
    rows with bottom hairlines and a 12px inset. No radius, no margin, no
    shadow inside a pane — a row's separation is its hairline and its hover
    fill. Fills are the existing #101010/#151515/#1C1C1C ramp. */
-.ur-pane { background-color: #101010; }
+.ur-pane { background-color: $page; }
 /* a pane list's bottom edge fade (windows ecf805b): 28px into the pane fill.
    GTK draws the bottom undershoot only while content continues below the
    viewport, which is exactly while the list overflows, so the fade needs no
    code and dissolves at the last row. */
 scrolledwindow.ur-fade-bottom > undershoot.bottom {
-  background-image: linear-gradient(to top, #101010, alpha(#101010, 0) 28px);
+  background-image: linear-gradient(to top, $page, alpha($page, 0) 28px);
 }
 .ur-pane-header {
-  background-color: #151515;
-  border-bottom: 1px solid alpha(#ffffff, .12);
+  background-color: $raised;
+  border-bottom: 1px solid alpha($line, .12);
   min-height: 40px; padding: 0 12px;
 }
 .ur-pane-title {
   font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 600;
-  letter-spacing: 0.7px; color: #F8F8F8;
+  letter-spacing: 0.7px; color: $text;
 }
-.ur-pane-meta { font-family: "PP Neue Montreal"; font-size: 11px; color: #989898; }
+.ur-pane-meta { font-family: "PP Neue Montreal"; font-size: 11px; color: $textMuted; }
 .ur-group-header {
-  background-color: #151515;
-  border-top: 1px solid alpha(#ffffff, .12);
-  border-bottom: 1px solid alpha(#ffffff, .12);
+  background-color: $raised;
+  border-top: 1px solid alpha($line, .12);
+  border-bottom: 1px solid alpha($line, .12);
   min-height: 28px; padding: 0 12px;
 }
 .ur-group-title {
   font-family: "PP Neue Montreal"; font-size: 11px;
-  letter-spacing: 1px; color: #989898;
+  letter-spacing: 1px; color: $textMuted;
 }
 /* the two halves of a key/value row; the row label of a list pane */
-.ur-key { font-family: "PP Neue Montreal"; font-size: 13px; color: #989898; }
-.ur-value { font-family: "PP Neue Montreal"; font-size: 13px; color: #F8F8F8; }
-.ur-row-title { font-family: "PP Neue Montreal"; font-size: 13px; color: #F8F8F8; }
-.ur-row-note { font-family: "PP Neue Montreal"; font-size: 11px; color: #989898; }
+.ur-key { font-family: "PP Neue Montreal"; font-size: 13px; color: $textMuted; }
+.ur-value { font-family: "PP Neue Montreal"; font-size: 13px; color: $text; }
+.ur-row-title { font-family: "PP Neue Montreal"; font-size: 13px; color: $text; }
+.ur-row-note { font-family: "PP Neue Montreal"; font-size: 11px; color: $textMuted; }
 /* a pane row's leading icon (the kit's two-line rows): the muted tint android
    and apple give their Account rows' icons; a disabled row dims it with the
    rest of the row */
-.ur-row-icon { color: #989898; }
+.ur-row-icon { color: $textMuted; }
 /* the "Learn more" link inside a note: the pink accent, no underline */
-.ur-learn-more link { color: #ED8FFF; text-decoration-line: none; }
+.ur-learn-more link { color: $pink; text-decoration-line: none; }
 /* TONE ON TOP OF A ROW CLASS. This provider outranks the one Ui.cpp installs
    (APPLICATION + 1), so a bare `.dim-label` added beside `.ur-value` LOSES and
    the label renders full white — every muted meta/value the kit builds was
    coming out #F8F8F8. Two-class selectors settle it inside one provider,
    independent of declaration order. */
 .ur-value.dim-label,
-.ur-row-title.dim-label { color: #989898; }
+.ur-row-title.dim-label { color: $textMuted; }
 .ur-value.ur-label-faint,
 .ur-row-title.ur-label-faint,
-.ur-pane-meta.ur-label-faint { color: #5A5A5A; }
+.ur-pane-meta.ur-label-faint { color: $textFaint; }
 /* ...and a STATE beats a tone. A lime figure (money that arrived, the payout
    wallet's total) or a danger figure carries a third class, so it outranks
    the muted default it is layered on. The same holds for a supporting line
@@ -204,35 +209,35 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
    in the note's grey. */
 .ur-value.ur-value-on, .ur-value.dim-label.ur-value-on,
 .ur-row-title.ur-value-on, .ur-row-title.dim-label.ur-value-on,
-.ur-row-note.ur-value-on, .ur-key.ur-value-on { color: #87FB67; }
+.ur-row-note.ur-value-on, .ur-key.ur-value-on { color: $green; }
 .ur-value.ur-danger-text, .ur-value.dim-label.ur-danger-text,
 .ur-row-title.ur-danger-text, .ur-row-title.dim-label.ur-danger-text,
-.ur-row-note.ur-danger-text, .ur-key.ur-danger-text { color: #F8523B; }
+.ur-row-note.ur-danger-text, .ur-key.ur-danger-text { color: $danger; }
 /* ...and the error voice on a row's note line, the extender row's state in
    its error state: .ur-row-note comes after .ur-error-text in this sheet and
    wins the tie, so the pair takes the coral here and keeps the note's 11px. */
-.ur-row-note.ur-error-text { color: #FF6C58; }
+.ur-row-note.ur-error-text { color: $coral; }
 /* the signed-in user's own row in the earnings leaderboard: card fill against
    the pane, never an accent — the rank is the emphasis, not the row */
-.ur-earn-own-row { background-color: #1C1C1C; }
+.ur-earn-own-row { background-color: $lift; }
 /* the rank and tier beside the points board's position indicator while it is
    dragged: card fill, hairline edge, right-aligned lines */
 .ur-earn-scrub {
-  background-color: #1C1C1C; border: 1px solid alpha(#ffffff, 0.12);
+  background-color: $lift; border: 1px solid alpha($line, 0.12);
   border-radius: 8px; padding: 6px 10px;
 }
 /* the status chip on a history row (unclaimed / claimed / expired) */
 .ur-earn-tag {
-  background-color: alpha(#F8F8F8, .04); border-radius: 6px; padding: 2px 6px;
-  font-family: "PP NeueBit"; font-size: 16px; font-weight: bold; color: #989898;
+  background-color: alpha($text, .04); border-radius: 6px; padding: 2px 6px;
+  font-family: "PP NeueBit"; font-size: 16px; font-weight: bold; color: $textMuted;
 }
 /* the two gold tiles on the earnings page (unclaimed SN25α, Top 200): the
    referral gold (Ui.hpp kReferralGold) on a faint fill, never the Pro gold */
 .ur-earn-gold-tile {
-  background-color: alpha(#F5B93C, .10); border: 1px solid alpha(#F5B93C, .45);
+  background-color: alpha($refGold, .10); border: 1px solid alpha($refGold, .45);
   border-radius: 10px; padding: 12px;
 }
-.ur-earn-gold-text { color: #FFD76A; }
+.ur-earn-gold-text { color: $refGoldLight; }
 button.ur-earn-gold-button {
   background-color: #F5B93C; color: #241A05; border-radius: 8px; font-weight: 600;
   padding: 6px 14px; min-height: 32px;
@@ -241,161 +246,161 @@ button.ur-earn-gold-button:hover { background-color: #FFD76A; }
 button.ur-earn-gold-button:active { background-color: #E0A52E; }
 button.ur-earn-gold-button:disabled { opacity: 0.38; }
 /* the wallet address in the bit face */
-.ur-earn-address { font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; color: #F8F8F8; }
+.ur-earn-address { font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; color: $text; }
 /* ---- the Protocol board (ProtocolBoard.cpp, apple/LEADERTOP.md) --------
    The primary blue (#638BFC) marks the Top 200 line, the tint of the rows
    inside it, a rise, "You" and the claim button; amber (#F5C242) marks a
    fall and "close to the line". The banner is the neutral style, never the
    error style. */
 .ur-protocol-banner {
-  background-color: alpha(#638BFC, .10); border: 1px solid alpha(#638BFC, .35);
+  background-color: alpha($blue, .10); border: 1px solid alpha($blue, .35);
   border-radius: 8px; padding: 8px 10px;
 }
-.ur-protocol-banner-icon { color: #638BFC; }
-.ur-protocol-banner-text { font-family: "PP Neue Montreal"; font-size: 13px; color: #D6E6F4; }
-.ur-protocol-inside { background-color: alpha(#638BFC, .06); }
-button.ur-pane-row.ur-protocol-inside { background-color: alpha(#638BFC, .06); }
-button.ur-pane-row.ur-protocol-inside:hover { background-color: mix(#101010, #638BFC, .14); }
-button.ur-pane-row.ur-earn-own-row { background-color: #1C1C1C; }
-button.ur-pane-row.ur-earn-own-row:hover { background-color: #2A2A2A; }
+.ur-protocol-banner-icon { color: $blueText; }
+.ur-protocol-banner-text { font-family: "PP Neue Montreal"; font-size: 13px; color: $info; }
+.ur-protocol-inside { background-color: alpha($blue, .06); }
+button.ur-pane-row.ur-protocol-inside { background-color: alpha($blue, .06); }
+button.ur-pane-row.ur-protocol-inside:hover { background-color: mix($page, $blue, .14); }
+button.ur-pane-row.ur-earn-own-row { background-color: $lift; }
+button.ur-pane-row.ur-earn-own-row:hover { background-color: $lift3; }
 /* a claimed row is a button: its text keeps the list's weight */
 button.ur-protocol-row { font-weight: normal; }
 .ur-protocol-dimmed { opacity: .55; }
-.ur-protocol-rule { border-top: 2px dashed #638BFC; min-height: 0; }
-.ur-protocol-line { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 600; color: #638BFC; }
+.ur-protocol-rule { border-top: 2px dashed $blue; min-height: 0; }
+.ur-protocol-line { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 600; color: $blueText; }
 .ur-protocol-chip {
-  border: 1px solid alpha(#ffffff, .30); border-radius: 999px; padding: 1px 8px;
-  font-family: "PP Neue Montreal"; font-size: 11px; font-weight: 600; color: #F8F8F8;
+  border: 1px solid alpha($line, .30); border-radius: 999px; padding: 1px 8px;
+  font-family: "PP Neue Montreal"; font-size: 11px; font-weight: 600; color: $text;
 }
-.ur-protocol-chip.ur-protocol-chip-likely { color: #87FB67; border-color: alpha(#87FB67, .45); }
+.ur-protocol-chip.ur-protocol-chip-likely { color: $green; border-color: alpha($green, .45); }
 .ur-protocol-chip.ur-protocol-chip-borderline {
-  color: #F5C242; border-color: alpha(#F5C242, .50); background-color: alpha(#F5C242, .10);
+  color: $amber; border-color: alpha($amber, .50); background-color: alpha($amber, .10);
 }
-.ur-protocol-chip.ur-protocol-chip-muted { color: #989898; border-color: alpha(#ffffff, .18); }
+.ur-protocol-chip.ur-protocol-chip-muted { color: $textMuted; border-color: alpha($line, .18); }
 .ur-protocol-uid {
-  background-color: alpha(#638BFC, .18); border-radius: 6px; padding: 1px 6px;
-  font-family: "PP Neue Montreal"; font-size: 11px; font-weight: 600; color: #C4D3FE;
+  background-color: alpha($blue, .18); border-radius: 6px; padding: 1px 6px;
+  font-family: "PP Neue Montreal"; font-size: 11px; font-weight: 600; color: $blueSoftText;
 }
-.ur-protocol-you { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 700; color: #638BFC; }
-.ur-protocol-arrow { font-size: 9px; color: #5A5A5A; }
-.ur-protocol-arrow.ur-protocol-trend-up, .ur-key.ur-protocol-trend-up { color: #638BFC; }
-.ur-protocol-arrow.ur-protocol-trend-down, .ur-key.ur-protocol-trend-down { color: #F5C242; }
-.ur-protocol-borderline { font-family: "PP Neue Montreal"; font-size: 12px; color: #F5C242; }
+.ur-protocol-you { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 700; color: $blueText; }
+.ur-protocol-arrow { font-size: 9px; color: $textFaint; }
+.ur-protocol-arrow.ur-protocol-trend-up, .ur-key.ur-protocol-trend-up { color: $blueText; }
+.ur-protocol-arrow.ur-protocol-trend-down, .ur-key.ur-protocol-trend-down { color: $amber; }
+.ur-protocol-borderline { font-family: "PP Neue Montreal"; font-size: 12px; color: $amber; }
 .ur-protocol-prompt {
-  background-color: #151515; border: 1px solid alpha(#ffffff, .12);
+  background-color: $raised; border: 1px solid alpha($line, .12);
   border-radius: 8px; padding: 10px;
 }
 .ur-protocol-prompt button.ur-pane-primary,
 .ur-protocol-prompt button.ur-pane-secondary { margin: 4px 0 0 0; }
 .ur-col-header {
   font-family: "PP Neue Montreal"; font-size: 11px;
-  letter-spacing: 0.7px; color: #5A5A5A;
+  letter-spacing: 0.7px; color: $textFaint;
 }
 /* a row that opens something: same metrics as a static row, hover = a fill
    step (never an outline), pressed one step further (windows
    UrPaneRowButtonStyle) */
 button.ur-pane-row {
   background: none; background-image: none; border: none; box-shadow: none;
-  border-bottom: 1px solid alpha(#ffffff, .12); border-radius: 0;
+  border-bottom: 1px solid alpha($line, .12); border-radius: 0;
   padding: 0 12px; min-height: 40px;
-  font-family: "PP Neue Montreal"; font-size: 13px; color: #F8F8F8;
+  font-family: "PP Neue Montreal"; font-size: 13px; color: $text;
   transition: background-color 150ms ease;
 }
-button.ur-pane-row:hover { background-color: #1C1C1C; }
-button.ur-pane-row:active { background-color: #2A2A2A; }
+button.ur-pane-row:hover { background-color: $lift; }
+button.ur-pane-row:active { background-color: $lift3; }
 button.ur-pane-row:disabled { opacity: 0.38; }
-button.ur-pane-row.selected { background-color: #1C1C1C; }
+button.ur-pane-row.selected { background-color: $lift; }
 /* the icon-only command riding in a pane/group header: 28x24, no chrome
    until hovered; every instance must carry an accessible name */
 button.ur-pane-action {
   background: none; border: none; box-shadow: none; border-radius: 4px;
   min-height: 24px; min-width: 28px; padding: 0;
 }
-button.ur-pane-action:hover { background-color: #1C1C1C; }
+button.ur-pane-action:hover { background-color: $lift; }
 /* THE PANE'S PRIMARY ACTION (windows UrPaneActionPrimaryStyle): blue fill,
    #101010 content (contrast 5.9:1 at 14sp — white fails AA there), radius 4,
    height 40, 12px inset all round, body face SemiBold. The outlined twin is
    the connected state's Disconnect: quiet = you are fine. */
 button.ur-pane-primary {
-  background-color: #638BFC; color: #101010;
+  background-color: $blue; color: $onFill;
   border: none; border-radius: 4px; box-shadow: none; background-image: none;
   min-height: 40px; margin: 12px; padding: 0 12px;
   font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600;
   transition: background-color 150ms ease;
 }
-button.ur-pane-primary:hover { background-color: mix(#638BFC, #101010, 0.08); }
-button.ur-pane-primary:active { background-color: mix(#638BFC, #101010, 0.12); }
+button.ur-pane-primary:hover { background-color: mix($blue, $onFill, 0.08); }
+button.ur-pane-primary:active { background-color: mix($blue, $onFill, 0.12); }
 button.ur-pane-primary:disabled { opacity: 0.38; }
 button.ur-pane-secondary {
-  background-color: transparent; color: #F8F8F8;
-  border: 1px solid alpha(#ffffff, .22); border-radius: 4px; box-shadow: none;
+  background-color: transparent; color: $text;
+  border: 1px solid alpha($line, .22); border-radius: 4px; box-shadow: none;
   min-height: 40px; margin: 12px; padding: 0 12px;
   font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600;
   transition: background-color 150ms ease;
 }
-button.ur-pane-secondary:hover { background-color: alpha(#ffffff, .04); }
-button.ur-pane-secondary:active { background-color: alpha(#ffffff, .08); }
+button.ur-pane-secondary:hover { background-color: alpha($line, .04); }
+button.ur-pane-secondary:active { background-color: alpha($line, .08); }
 /* the vertical rule BETWEEN two panes; the horizontal one between rows */
-.ur-vrule { background-color: alpha(#ffffff, .12); }
+.ur-vrule { background-color: alpha($line, .12); }
 /* the search field at the top of a list pane: squared off, transparent, on
    the pane row metrics (windows UrPaneSearchStyle) */
 entry.ur-pane-search, entry.ur-pane-search:focus {
   background: none; background-color: transparent; border: none;
   border-radius: 0; box-shadow: none; outline: none; padding: 0; min-height: 0;
-  font-family: "PP Neue Montreal"; font-size: 13px; color: #F8F8F8;
-  caret-color: #D3D3D3;
+  font-family: "PP Neue Montreal"; font-size: 13px; color: $text;
+  caret-color: $textInput;
 }
 
 /* ---- the persistent status strip (windows UrStatusStrip*) ------------- */
 .ur-status-strip {
-  background-color: #151515;
-  border-top: 1px solid alpha(#ffffff, .12);
+  background-color: $raised;
+  border-top: 1px solid alpha($line, .12);
   padding: 7px 16px;
 }
-.ur-status-caption { font-family: "PP Neue Montreal"; font-size: 11px; color: #5A5A5A; }
-.ur-status-value { font-family: "PP Neue Montreal"; font-size: 12px; color: #989898; }
-.ur-status-value.ur-status-mode { color: #638BFC; }
+.ur-status-caption { font-family: "PP Neue Montreal"; font-size: 11px; color: $textFaint; }
+.ur-status-value { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
+.ur-status-value.ur-status-mode { color: $blueText; }
 
 /* ---- the stat tile (windows UrStatLabel/UrStatValue) ------------------- */
-.ur-stat-label { font-family: "PP Neue Montreal"; font-size: 12px; color: #989898; }
+.ur-stat-label { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
 .ur-stat-value {
-  font-family: "ABC Gravity Extra Condensed"; font-size: 26px; color: #F8F8F8;
+  font-family: "ABC Gravity Extra Condensed"; font-size: 26px; color: $text;
 }
 
 /* ---- the left navigation rail (windows NavigationView skin) ------------
    #151515 pane with a hairline edge against the page; items 44px; the
    selected destination wears a card-fill pill and a 3px #EFF7BB accent bar
    (painted by the item's leading marker box, not by CSS alone). */
-.ur-nav { background-color: #151515; border-right: 1px solid alpha(#ffffff, .12); }
+.ur-nav { background-color: $raised; border-right: 1px solid alpha($line, .12); }
 button.ur-nav-item {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 8px; min-height: 44px; padding: 0 10px; margin: 1px 8px;
-  font-family: "PP Neue Montreal"; font-size: 14px; color: #989898;
+  font-family: "PP Neue Montreal"; font-size: 14px; color: $textMuted;
   transition: background-color 150ms ease, color 150ms ease;
 }
-button.ur-nav-item:hover { background-color: #1C1C1C; color: #F8F8F8; }
-button.ur-nav-item:active { background-color: #242424; }
-button.ur-nav-item.selected { background-color: #242424; color: #F8F8F8; }
-button.ur-nav-item.selected:hover { background-color: #2A2A2A; }
+button.ur-nav-item:hover { background-color: $lift; color: $text; }
+button.ur-nav-item:active { background-color: $lift2; }
+button.ur-nav-item.selected { background-color: $lift2; color: $text; }
+button.ur-nav-item.selected:hover { background-color: $lift3; }
 button.ur-nav-item image { color: inherit; }
 /* the compact rail (48px): the accent bar and the icon alone */
 .ur-nav.compact button.ur-nav-item { padding: 0 6px; margin: 1px 4px; }
-.ur-nav-accent { background-color: #EFF7BB; border-radius: 2px; }
+.ur-nav-accent { background-color: $accent; border-radius: 2px; }
 
 /* ---- the window-level mode notice + snackbar surfaces ------------------ */
 .ur-mode-notice {
-  background-color: #1C1C1C; border-bottom: 1px solid alpha(#ffffff, .12);
-  padding: 8px 16px; font-family: "PP Neue Montreal"; font-size: 12px; color: #989898;
+  background-color: $lift; border-bottom: 1px solid alpha($line, .12);
+  padding: 8px 16px; font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted;
 }
 .ur-snackbar {
-  background-color: #1C1C1C; border: 1px solid alpha(#ffffff, .12);
+  background-color: $lift; border: 1px solid alpha($line, .12);
   border-radius: 8px; padding: 10px 16px;
-  font-family: "PP Neue Montreal"; font-size: 13px; color: #F8F8F8;
+  font-family: "PP Neue Montreal"; font-size: 13px; color: $text;
 }
-.ur-snackbar-error { border-color: alpha(#FF6C58, .5); }
-.ur-snackbar-success { border-color: alpha(#87FB67, .4); }
+.ur-snackbar-error { border-color: alpha($coral, .5); }
+.ur-snackbar-success { border-color: alpha($green, .4); }
 /* the referral gold toast (Ui.hpp kReferralGold) */
-.ur-snackbar-gold { border-color: alpha(#F5B93C, .6); }
+.ur-snackbar-gold { border-color: alpha($refGold, .6); }
 /* the usage bar's referral row: a flat button that opens the Referrals page,
    drawn like the plain rows above it (no chrome, no padding) until hovered */
 button.ur-usage-referral-row {
@@ -403,8 +408,8 @@ button.ur-usage-referral-row {
   border-radius: 6px; padding: 0; min-height: 0;
   transition: background-color 150ms ease;
 }
-button.ur-usage-referral-row:hover { background-color: #1C1C1C; }
-button.ur-usage-referral-row:active { background-color: #2A2A2A; }
+button.ur-usage-referral-row:hover { background-color: $lift; }
+button.ur-usage-referral-row:active { background-color: $lift3; }
 
 /* ---- DESIGNSTYLE "Placeholders, not pop-in": the shared skeleton --------
    A faint rounded bar in the EXACT box of the content it stands in for. On a
@@ -413,7 +418,7 @@ button.ur-usage-referral-row:active { background-color: #2A2A2A; }
    never be a different height from what replaces it. The shimmer is a slow
    opacity breath on a second class that PaneKit::SetSkeleton adds only while
    gtk-enable-animations is on (the reduce-motion setting). */
-.ur-skeleton { background-color: alpha(#ffffff, 0.08); border-radius: 4px; }
+.ur-skeleton { background-color: alpha($line, 0.08); border-radius: 4px; }
 .ur-skeleton, .ur-value.ur-skeleton, .ur-key.ur-skeleton, .ur-caption-11.ur-skeleton,
 .ur-value.dim-label.ur-skeleton { color: transparent; }
 .ur-skeleton-dot { border-radius: 999px; }
@@ -427,62 +432,62 @@ button.ur-usage-referral-row:active { background-color: #2A2A2A; }
    (6.8:1). The notices are tinted boxes: light blue for information, yellow for
    a warning, coral for a failure, the referral gold for Top 200, and green with
    a green hairline for URnetwork's claim (4d). */
-.ur-key-strong { font-weight: 600; color: #F8F8F8; }
+.ur-key-strong { font-weight: 600; color: $text; }
 button.ur-key-link {
   background: none; border: none; box-shadow: none; padding: 2px 0; min-height: 0;
-  font-family: "PP Neue Montreal"; font-size: 13px; font-weight: 600; color: #D6E6F4;
+  font-family: "PP Neue Montreal"; font-size: 13px; font-weight: 600; color: $info;
 }
-button.ur-key-link:hover { color: #FFFFFF; }
+button.ur-key-link:hover { color: $textBright; }
 button.ur-key-link:disabled { opacity: 0.38; }
 .ur-key-notice { border-radius: 8px; padding: 12px; }
-.ur-key-notice-info { background-color: alpha(#D6E6F4, .12); }
-.ur-key-notice-warn { background-color: alpha(#E6EA23, .12); }
-.ur-key-notice-danger { background-color: alpha(#F8523B, .12); }
-.ur-key-notice-gold { background-color: alpha(#F5B93C, .12); }
+.ur-key-notice-info { background-color: alpha($info, .12); }
+.ur-key-notice-warn { background-color: alpha($warn, .12); }
+.ur-key-notice-danger { background-color: alpha($danger, .12); }
+.ur-key-notice-gold { background-color: alpha($refGold, .12); }
 .ur-key-notice-green {
-  background-color: alpha(#87FB67, .08); border: 1px solid alpha(#87FB67, .35);
+  background-color: alpha($green, .08); border: 1px solid alpha($green, .35);
 }
-.ur-key-icon-info { color: #D6E6F4; }
-.ur-key-icon-warn { color: #E6EA23; }
-.ur-key-icon-danger { color: #F8523B; }
-.ur-key-icon-gold { color: #F5B93C; }
-.ur-key-icon-green { color: #87FB67; }
-.ur-key-muted-icon { color: #989898; }
-.ur-key-warn-text { color: #E6EA23; }
-.ur-key-dot-green { color: #87FB67; font-size: 10px; }
-.ur-key-dot-amber { color: #F5C242; font-size: 10px; }
-.ur-key-disclaimer-boxed { background-color: #1C1C1C; border-radius: 8px; padding: 12px; }
-.ur-key-disclaimer-text { font-family: "PP Neue Montreal"; font-size: 12px; color: #F8F8F8; }
+.ur-key-icon-info { color: $info; }
+.ur-key-icon-warn { color: $warn; }
+.ur-key-icon-danger { color: $danger; }
+.ur-key-icon-gold { color: $refGold; }
+.ur-key-icon-green { color: $green; }
+.ur-key-muted-icon { color: $textMuted; }
+.ur-key-warn-text { color: $warn; }
+.ur-key-dot-green { color: $green; font-size: 10px; }
+.ur-key-dot-amber { color: $amber; font-size: 10px; }
+.ur-key-disclaimer-boxed { background-color: $card; border-radius: 8px; padding: 12px; }
+.ur-key-disclaimer-text { font-family: "PP Neue Montreal"; font-size: 12px; color: $text; }
 /* the backup banner that leads Earnings: the card fill, a yellow hairline */
 button.ur-key-banner {
-  background-color: #1C1C1C; background-image: none; box-shadow: none;
-  border: 1px solid alpha(#E6EA23, .6); border-radius: 12px; padding: 12px;
+  background-color: $card; background-image: none; box-shadow: none;
+  border: 1px solid alpha($warn, .6); border-radius: 12px; padding: 12px;
 }
-button.ur-key-banner:hover { background-color: #2A2A2A; }
+button.ur-key-banner:hover { background-color: $lift3; }
 /* the cover over the hidden words */
 button.ur-key-cover {
-  background-color: #1C1C1C; background-image: none; box-shadow: none;
-  border: 1px solid alpha(#989898, .3); border-radius: 8px; min-height: 180px;
+  background-color: $card; background-image: none; box-shadow: none;
+  border: 1px solid alpha($textMuted, .3); border-radius: 8px; min-height: 180px;
 }
-button.ur-key-cover:hover { background-color: #2A2A2A; }
-.ur-key-words { border: 1px solid alpha(#989898, .3); border-radius: 8px; padding: 12px; }
-.ur-key-word-cell { background-color: #1C1C1C; border-radius: 6px; padding: 6px 8px; }
-.ur-key-word { font-family: monospace; font-size: 14px; color: #F8F8F8; }
-.ur-key-word-number { font-family: monospace; font-size: 11px; color: #989898; }
+button.ur-key-cover:hover { background-color: $lift3; }
+.ur-key-words { border: 1px solid alpha($textMuted, .3); border-radius: 8px; padding: 12px; }
+.ur-key-word-cell { background-color: $card; border-radius: 6px; padding: 6px 8px; }
+.ur-key-word { font-family: monospace; font-size: 14px; color: $text; }
+.ur-key-word-number { font-family: monospace; font-size: 11px; color: $textMuted; }
 entry.ur-key-word-field { font-family: monospace; }
 button.ur-key-primary, button.ur-key-light, button.ur-key-destructive,
 button.ur-key-destructive-outline, button.ur-key-outline {
   background-image: none; box-shadow: none; border-radius: 8px; min-height: 44px;
   padding: 0 12px; font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600;
 }
-button.ur-key-primary { background-color: #638BFC; color: #101010; border: none; }
-button.ur-key-light { background-color: #F8F8F8; color: #101010; border: none; }
+button.ur-key-primary { background-color: $blue; color: $onFill; border: none; }
+button.ur-key-light { background-color: $text; color: $onFill; border: none; }
 button.ur-key-destructive { background-color: #F8523B; color: #101010; border: none; }
 button.ur-key-destructive-outline {
-  background-color: transparent; color: #F8523B; border: 1px solid #F8523B;
+  background-color: transparent; color: $danger; border: 1px solid $danger;
 }
 button.ur-key-outline {
-  background-color: transparent; color: #F8F8F8; border: 1px solid alpha(#ffffff, .22);
+  background-color: transparent; color: $text; border: 1px solid alpha($line, .22);
 }
 button.ur-key-primary:disabled, button.ur-key-light:disabled, button.ur-key-destructive:disabled,
 button.ur-key-destructive-outline:disabled, button.ur-key-outline:disabled { opacity: 0.38; }
@@ -593,12 +598,7 @@ void EnsureBrandCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  GtkCssProvider* provider = gtk_css_provider_new();
-  gtk_css_provider_load_from_string(provider, kBrandCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
-  g_object_unref(provider);
+  theme::AddStylesheet(kBrandCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
 }
 
 }  // namespace urnw

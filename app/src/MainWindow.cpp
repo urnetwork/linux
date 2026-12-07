@@ -32,6 +32,7 @@
 #include "SsoStack.hpp"
 #include "StatusStripPresentation.hpp"
 #include "SubscriptionState.hpp"
+#include "ThemeHost.hpp"
 #include "Top200Binding.hpp"
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
@@ -2265,6 +2266,15 @@ void MainWindow::BuildHome() {
     });
   });
   host_.RefreshAdvancedMode();
+
+  // Appearance (owner 2026-12-07), bound then replayed as advanced mode is:
+  // the theme host takes the value in force and the Settings row shows it.
+  // The host calls on the main loop.
+  host_.SetAppearanceHandler([this](theme::Appearance appearance) {
+    theme::ApplyAppearance(appearance);
+    if (settingsPage_) settingsPage_->SetAppearance(appearance);
+  });
+  host_.RefreshAppearance();
 
   stack_.add(*shell_, "home");
 }

@@ -98,8 +98,6 @@ constexpr int kValueChars = 22;       // client id / bonus code readouts (MaxWid
 
 // Pro gold now lives in Ui.hpp's palette beside the referral gold ramp (the
 // TODO(theme) that used to sit here).
-// Body text is off-white, never pure white (Ui.hpp's kUrText is 0xFFFFFF).
-constexpr Rgba kOffWhite{0xF8 / 255.0, 0xF8 / 255.0, 0xF8 / 255.0, 1.0};
 
 // ---- tone -------------------------------------------------------------------
 // A line's colour is a pango attribute, not a swapped CSS class. WHY (the same
@@ -156,7 +154,7 @@ void ApplyBalanceFigure(Gtk::Label& value, const Glib::ustring& key, int64_t byt
                         bool snapshotLoaded, bool canCallApi) {
   switch (account_plan::FigureFor(snapshotLoaded, canCallApi)) {
     case account_plan::FigureView::Figure:
-      SetToned(value, kOffWhite, FormatByteCountCompact(byteCount));
+      SetToned(value, kUrBodyText, FormatByteCountCompact(byteCount));
       break;
     case account_plan::FigureView::Loading:
       ApplyFieldState(value, AccountFieldState::Loading);
@@ -525,7 +523,7 @@ class AccountUsageBar : public Gtk::Box {
 
     const double total = static_cast<double>(used_ + pending_ + available_);
     if (total <= 0) {
-      cr->set_source_rgba(kUrTextFaint.r, kUrTextFaint.g, kUrTextFaint.b, 0.35);
+      SetSourceRgba(cr, kUrTextFaint, 0.35);
       cr->paint();
       return;
     }
@@ -2360,14 +2358,14 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   const account_plan::PlanView planView =
       account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, CanCallApi());
   if (balance_.guest) {
-    SetToned(*planValue_, kOffWhite, T_("guest", "Guest"));
+    SetToned(*planValue_, kUrBodyText, T_("guest", "Guest"));
   } else {
     switch (planView) {
       case account_plan::PlanView::Pro:
         SetToned(*planValue_, kProGold, T_("supporter", "Pro"));
         break;
       case account_plan::PlanView::Free:
-        SetToned(*planValue_, kOffWhite, T_("free", "Free"));
+        SetToned(*planValue_, kUrBodyText, T_("free", "Free"));
         break;
       case account_plan::PlanView::Loading:
         ApplyFieldState(*planValue_, AccountFieldState::Loading);
@@ -2507,7 +2505,7 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
     const Glib::ustring bonus =
         Format(T_("referral_bonus", "+{} GiB/Day"),
                terms.PaidReferrals(totalReferrals) * terms.bonusGibPerDay);
-    SetToned(*referralBonus_, kOffWhite, bonus);
+    SetToned(*referralBonus_, kUrBodyText, bonus);
   } else {
     referralTotals_->set_text(T_("total_referrals", "Total referrals"));
     ApplyFieldState(*referralBonus_, referralView == ReferralTotalsView::Unavailable
@@ -3239,7 +3237,7 @@ void AccountPage::RenderBalanceCodes() {
       codes_.size());
   if (codesCountRow_) {
     codesCountRow_->set_visible(count.has_value());
-    SetToned(*codesCountValue_, kOffWhite, count.value_or(std::string()));
+    SetToned(*codesCountValue_, kUrBodyText, count.value_or(std::string()));
     kit::SetAccessibleLabel(*codesCountValue_,
                             Glib::ustring(T_("balance_codes_title", "Balance Codes")) + ", " +
                                 count.value_or(std::string()));

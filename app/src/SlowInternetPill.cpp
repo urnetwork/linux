@@ -22,7 +22,10 @@ namespace {
 // and the pill is 30 px tall. The label 14 and the numbers 13, semibold, the
 // numbers in tabular digits; the arrows 10 bold at 55%, the worse
 // direction's in amber. The recovered check is a 16 px green square. Two
-// priorities above the application's sheet, as the Connect page's own.
+// priorities above the application's sheet, as the Connect page's own. The
+// island keeps these colors in both schemes: it is black on a light page too,
+// so its tunnel keeps the amber the application sheet's .ur-amber darkens in
+// light.
 constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill {
   background-color: #000000; border: 1px solid alpha(#F5C242, .35); border-radius: 0;
@@ -40,6 +43,7 @@ constexpr const char* kPillCss = R"CSS(
   background-color: #87FB67; color: #101010; border-radius: 0;
   min-width: 16px; min-height: 16px; -gtk-icon-size: 12px;
 }
+.ur-slow-pill .ur-amber { color: #F5C242; }
 )CSS";
 
 void EnsurePillCss() {

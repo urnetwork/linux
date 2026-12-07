@@ -655,6 +655,193 @@ msgctxt "advanced"
 msgid "Advanced"
 msgstr ""
 
+#. Advanced provider settings: the label of the row that picks the backup exit (a provider or a location) Fixed IP uses if its own exit goes offline; its value is None or the backup's name.
+msgctxt "advanced_backup_exit"
+msgid "Backup exit"
+msgstr ""
+
+#. Advanced provider settings: the label of the row that picks one mobile carrier (cellular network operator) for exits; its value is Any or the carrier's name.
+msgctxt "advanced_carrier"
+msgid "Carrier"
+msgstr ""
+
+#. Advanced provider settings: the value of the Carrier row when no carrier is chosen: exits on any carrier.
+msgctxt "advanced_carrier_any"
+msgid "Any"
+msgstr ""
+
+#. Advanced provider settings: the note under the Carrier row: the filter works only once the network knows each provider's carrier.
+msgctxt "advanced_carrier_note"
+msgid "Needs carrier data on each provider first."
+msgstr ""
+
+#. Connect drawer, the Advanced row: a small chip shown when the user chose one mobile carrier for their exits. {carrier} is the carrier's name as the carrier list shows it.
+msgctxt "advanced_chip_carrier"
+msgid "Carrier: {}"
+msgstr ""
+
+#. Connect drawer, the Advanced row: a small chip that counts the places (countries, regions, cities) in the user's Excluded exit locations list, as in '2 regions excluded'. Keep it short.
+msgctxt "advanced_chip_excluded_locations"
+msgid "{} region excluded"
+msgid_plural "{} regions excluded"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Connect drawer, the Advanced row: a small chip that summarizes the provider range the user chose, as in '3–6 providers': {min} is the fewest and {max} the most providers the connection keeps; {max} is always 2 to 10. Not a plural key, since Apple would pick the form by {min}: where the noun must agree with a number, write it as a label before the range ('Providers: 3–6'). Keep it short: it sits in a small pill beside other chips.
+msgctxt "advanced_chip_providers"
+msgid "{0}–{1} providers"
+msgstr ""
+
+#. Connect drawer, the Advanced row: a small chip shown when the user turned on Residential exits only (exits on home internet connections only). Keep it short.
+msgctxt "advanced_chip_residential_only"
+msgid "Residential only"
+msgstr ""
+
+#. Advanced provider settings: the heading of the section that links to the Excluded exit locations list.
+msgctxt "advanced_excluded_locations"
+msgid "Excluded locations"
+msgstr ""
+
+#. Advanced provider settings: the note under the Excluded exit locations row: it is the same list the Settings screen edits. Use exactly the app's translations of the Settings screen title and of the excluded_exit_locations key, with the arrow → between them.
+msgctxt "advanced_excluded_locations_note"
+msgid "The same list as Settings → Excluded exit locations."
+msgstr ""
+
+#. Advanced provider settings: the heading of the section with the Residential exits only and Unique IP switches, which choose what kind of exit (the provider whose internet connection the traffic leaves from) the connection uses.
+msgctxt "advanced_exit_type"
+msgid "Exit type"
+msgstr ""
+
+#. Advanced provider settings: the accessibility label of a stepper's − button, read by screen readers: one provider fewer.
+msgctxt "advanced_fewer"
+msgid "Fewer"
+msgstr ""
+
+#. Advanced provider settings: the heading of the section that picks a backup exit for Fixed IP, used only if the fixed exit goes offline; also the chip on the Advanced row while a backup is set. Use the same name for Fixed IP as the Fixed IP switch of the connect drawer (the fixed_ip key).
+msgctxt "advanced_fixed_ip_backup"
+msgid "Fixed IP backup"
+msgstr ""
+
+#. Advanced provider settings: the note under the Backup exit row. Use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).
+msgctxt "advanced_fixed_ip_backup_note"
+msgid "Used only if the fixed exit goes offline. Works with Fixed IP on."
+msgstr ""
+
+#. Advanced provider settings, speed check table: the column heading for each provider's measured latency (round-trip time, in milliseconds).
+msgctxt "advanced_latency"
+msgid "Latency"
+msgstr ""
+
+#. Advanced provider settings: the label beside a − / + stepper that sets the most providers (exits) the connection uses. Auto mode uses only this one.
+msgctxt "advanced_max_providers"
+msgid "Most providers"
+msgstr ""
+
+#. Advanced provider settings: the label beside a − / + stepper that sets the fewest providers (exits) the connection keeps connected in Web and Streaming mode.
+msgctxt "advanced_min_providers"
+msgid "Fewest providers"
+msgstr ""
+
+#. Advanced provider settings: the heading of the section that limits exits to one mobile network operator (cellular carrier).
+msgctxt "advanced_mobile_carrier"
+msgid "Mobile carrier"
+msgstr ""
+
+#. Advanced provider settings: the accessibility label of a stepper's + button, read by screen readers: one provider more.
+msgctxt "advanced_more"
+msgid "More"
+msgstr ""
+
+#. Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.
+msgctxt "advanced_no_residential_supply"
+msgid "No residential exits are available here right now."
+msgstr ""
+
+#. Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network has no exit for the chosen location that no other device in the user's network uses.
+msgctxt "advanced_no_unique_supply"
+msgid "No unique exit is available here right now."
+msgstr ""
+
+#. Advanced provider settings: the note under the Fewest providers and Most providers steppers. Web, Streaming and Auto are the connection modes of the connect drawer: use exactly the translations their buttons show (the window_type_quality, window_type_speed and window_type_auto keys). 'The most' means the Most providers setting.
+msgctxt "advanced_providers_note"
+msgid "Web and Streaming use both. Auto uses only the most."
+msgstr ""
+
+#. Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.
+msgctxt "advanced_remove_slow_providers"
+msgid "Remove slow providers"
+msgstr ""
+
+#. Advanced provider settings: a link-style button at the bottom that puts every advanced setting back to its default.
+msgctxt "advanced_reset_defaults"
+msgid "Reset to defaults"
+msgstr ""
+
+#. Advanced provider settings: the label of a Pro switch that keeps the connection on exits that are home internet connections, never data centers or hosting.
+msgctxt "advanced_residential_only"
+msgid "Residential exits only"
+msgstr ""
+
+#. Advanced provider settings: the note under the Residential exits only switch: each exit was checked to be a home internet connection within the last day, the same rule as the residential option of the app's hosted proxies. Use the app's word for hosted proxies.
+msgctxt "advanced_residential_only_note"
+msgid "Home internet connections, checked in the last day. Same rule as hosted proxies."
+msgstr ""
+
+#. Advanced provider settings and connect screen: shown when an account not on Pro turns on Residential exits only, beside the app's Get Pro button. Keep Pro as it is.
+msgctxt "advanced_residential_requires_pro"
+msgid "Residential exits only is part of Pro."
+msgstr ""
+
+#. Advanced provider settings, speed check table: the column heading for each provider's measured download speed (in Mbps).
+msgctxt "advanced_speed"
+msgid "Speed"
+msgstr ""
+
+#. Advanced provider settings: the heading of the section that measures each connected provider's latency and speed.
+msgctxt "advanced_speed_check"
+msgid "Speed check"
+msgstr ""
+
+#. Advanced provider settings, speed check table: shown in place of the rows before any test has run.
+msgctxt "advanced_speed_check_empty"
+msgid "Run a test to see each provider here."
+msgstr ""
+
+#. Advanced provider settings: the note under the Speed check heading.
+msgctxt "advanced_speed_check_note"
+msgid "Measure latency and speed through each connected provider, then drop the slow ones."
+msgstr ""
+
+#. Advanced provider settings: the button that starts a latency and speed measurement through each provider the connection uses now.
+msgctxt "advanced_test_providers"
+msgid "Test connected providers"
+msgstr ""
+
+#. Advanced provider settings: the label of the Test connected providers button while the measurement runs. Use the ellipsis character.
+msgctxt "advanced_testing_providers"
+msgid "Testing…"
+msgstr ""
+
+#. Advanced provider settings (a screen opened from the connect drawer): the label of a Pro switch that asks for an exit IP address no other device in the user's network uses; also the chip on the Advanced row while it is on. Keep the term IP.
+msgctxt "advanced_unique_ip"
+msgid "Unique IP"
+msgstr ""
+
+#. Advanced provider settings: the note under the Unique IP switch. 'Your network' is the user's account and its devices.
+msgctxt "advanced_unique_ip_note"
+msgid "An exit no other device in your network uses."
+msgstr ""
+
+#. Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network refuses the device a new unique exit for now, because it changed exits (by changing location or asking for a new IP) too often. The device keeps the exit it has.
+msgctxt "advanced_unique_rate_limited"
+msgid "Too many unique exit changes. Try again later."
+msgstr ""
+
+#. Advanced provider settings: the note under the Carrier row and under the Fixed IP backup row while Unique IP is on, when both rows are greyed out: the network gives a unique exit by its own rules and ignores the carrier and the backup exit. Use the same name for Unique IP as the Unique IP switch.
+msgctxt "advanced_unused_with_unique_ip"
+msgid "Not used while Unique IP is on."
+msgstr ""
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr ""
@@ -895,6 +1082,31 @@ msgstr ""
 #. Settings, about: label of the app version row.
 msgctxt "app_version"
 msgid "App version"
+msgstr ""
+
+#. Title of the Appearance setting in Settings, above a three-part control with Dark, Light and Auto. It chooses whether the app uses its dark colors, its light colors, or follows the device's light or dark setting.
+msgctxt "appearance"
+msgid "Appearance"
+msgstr ""
+
+#. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row), and the default: the app follows the device's light or dark setting. Keep it short: the three choices share one row.
+msgctxt "appearance_auto"
+msgid "Auto"
+msgstr ""
+
+#. Line under the Appearance setting's three choices (Dark, Light and Auto) in Settings, saying what Auto does: the app's colors follow the device's light or dark setting (on a computer, the desktop's). Call Auto by the same word as the Auto choice.
+msgctxt "appearance_auto_note"
+msgid "Auto follows your device's light or dark setting."
+msgstr ""
+
+#. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its dark colors. Keep it short: the three choices share one row.
+msgctxt "appearance_dark"
+msgid "Dark"
+msgstr ""
+
+#. One of the three choices of the Appearance setting in Settings (Dark, Light and Auto, side by side in one row): the app always uses its light colors. Keep it short: the three choices share one row.
+msgctxt "appearance_light"
+msgid "Light"
 msgstr ""
 
 #. A method of adding a sign-in method.

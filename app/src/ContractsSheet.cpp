@@ -71,7 +71,7 @@ double Lerp(double a, double b, double t) { return a + (b - a) * t; }
 // new targets.
 class ContractCircleArea : public Gtk::DrawingArea {
  public:
-  ContractCircleArea(const Rgba& color, bool hasStream)
+  ContractCircleArea(const ThemedRgba& color, bool hasStream)
       : color_(color), hasStream_(hasStream) {
     set_content_width(static_cast<int>(kCircleSlot));
     set_content_height(static_cast<int>(kCircleSlot));
@@ -173,7 +173,7 @@ class ContractCircleArea : public Gtk::DrawingArea {
     }
   }
 
-  Rgba color_;
+  ThemedRgba color_;  // read for the scheme in force at every draw
   bool hasStream_ = false;  // stream contract -> draw the second concentric ring
   bool seeded_ = false;
   bool ticking_ = false;
@@ -189,7 +189,7 @@ class ContractCircleArea : public Gtk::DrawingArea {
 // row center (stats|circle); an unmirrored block (receive) is circle|stats.
 class ContractBlock : public Gtk::Box {
  public:
-  ContractBlock(const std::string& id, const Rgba& color, bool mirrored, bool hasStream)
+  ContractBlock(const std::string& id, const ThemedRgba& color, bool mirrored, bool hasStream)
       : Gtk::Box(Gtk::Orientation::HORIZONTAL, kStatsGap), id_(id) {
     set_valign(Gtk::Align::START);
     circle_ = Gtk::make_managed<ContractCircleArea>(color, hasStream);
@@ -244,7 +244,7 @@ class ContractBlock : public Gtk::Box {
 // leaver slide clear of its slot and off the row.
 class ContractStack : public Gtk::Widget {
  public:
-  ContractStack(const Rgba& color, bool mirrored, EjectEdge edge)
+  ContractStack(const ThemedRgba& color, bool mirrored, EjectEdge edge)
       : Glib::ObjectBase("UrnwContractStack"),
         Gtk::Widget(),
         color_(color),
@@ -520,7 +520,7 @@ class ContractStack : public Gtk::Widget {
     return active;
   }
 
-  Rgba color_;
+  ThemedRgba color_;  // read for the scheme in force at every draw
   bool mirrored_;
   EjectEdge edge_;
   std::vector<Slot> slots_;
@@ -541,7 +541,7 @@ class ContractStack : public Gtk::Widget {
 // left; receive reads rate-arrow-title and hugs it from the right.
 class ContractStackView : public Gtk::Box {
  public:
-  ContractStackView(const Rgba& color, bool mirrored, const std::string& title, EjectEdge edge)
+  ContractStackView(const ThemedRgba& color, bool mirrored, const std::string& title, EjectEdge edge)
       : Gtk::Box(Gtk::Orientation::VERTICAL, 12) {
     set_valign(Gtk::Align::START);
     set_hexpand(true);
