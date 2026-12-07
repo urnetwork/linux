@@ -328,6 +328,35 @@ inline ReasonLine ReasonLineFor(State state, const std::string& stallReason) {
 // Windows' tray has it, where it used to mean only that a session was up.
 inline bool Proven(const Reading& r) { return r.state == State::Connected; }
 
+// The connection status the page shows, in the sdk's words (urnet::Disconnected
+// and the rest), for the sdk's rules that take one: the kill switch notice
+// (urnet::killSwitchNoticeVisible, owner 2026-12-07). Linux keeps no connect
+// controller while disconnected, so the page's reading stands in for it.
+//
+// DISCONNECTED exactly when there is nothing to disconnect from and no
+// teardown the user asked for is in flight, whatever the headline says over it:
+// an out of balance account with no session is disconnected too. A session, or
+// a teardown that has not read down yet, is the controller's status, and
+// CONNECTING while the controller has said nothing of it or still says
+// DISCONNECTED (Aggregate reads those the same way over a session): it is a
+// connection until it reads down.
+inline const char* SdkStatusToken(const Signals& s) {
+  if (!SessionUp(s) && !s.disconnectRequested) return "DISCONNECTED";
+  switch (s.sdk) {
+    case SdkStatus::Connected:
+      return "CONNECTED";
+    case SdkStatus::DestinationSet:
+      return "DESTINATION_SET";
+    case SdkStatus::Failed:
+      return "CONNECT_FAILED";
+    case SdkStatus::Connecting:
+    case SdkStatus::Disconnected:
+    case SdkStatus::Unknown:
+      break;
+  }
+  return "CONNECTING";
+}
+
 // The tray's reading of the window's one. The controller is open only while
 // the window presents, so a session started while it was hidden has no status
 // at all, and reads Connecting for as long as it stays hidden. With no

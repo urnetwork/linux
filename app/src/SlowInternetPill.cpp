@@ -265,13 +265,20 @@ void SlowInternetPill::CheckRoom() {
   });
 }
 
+const Gtk::Widget* SlowInternetPill::InHeader() const {
+  const auto* column = dynamic_cast<const Gtk::Box*>(get_parent());
+  if (column != nullptr && column->get_orientation() == Gtk::Orientation::VERTICAL) return column;
+  return this;
+}
+
 int SlowInternetPill::HeaderRoom() const {
-  const auto* header = dynamic_cast<const Gtk::Box*>(get_parent());
+  const Gtk::Widget* inHeader = InHeader();
+  const auto* header = dynamic_cast<const Gtk::Box*>(inHeader->get_parent());
   if (header == nullptr) return -1;
   int room = header->get_width();
   for (const Gtk::Widget* child = header->get_first_child(); child != nullptr;
        child = child->get_next_sibling()) {
-    if (child == this || !child->get_visible()) continue;
+    if (child == inHeader || !child->get_visible()) continue;
     int minimum = 0, natural = 0, ignored = 0;
     child->measure(Gtk::Orientation::HORIZONTAL, -1, minimum, natural, ignored, ignored);
     // the other, and the gap between it and the next
@@ -282,8 +289,10 @@ int SlowInternetPill::HeaderRoom() const {
 
 bool SlowInternetPill::Animates() const {
   // motion only while the page is on screen: a hidden window takes the end
-  // state, and so does a desktop with animations off
-  const Gtk::Widget* parent = get_parent();
+  // state, and so does a desktop with animations off. The header says so: the
+  // column the pill shares with the kill switch notice is hidden while neither
+  // shows, and shows only as the pill appears
+  const Gtk::Widget* parent = InHeader()->get_parent();
   return motion::ShouldAnimate() && parent != nullptr && parent->get_mapped();
 }
 

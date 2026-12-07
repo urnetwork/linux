@@ -62,6 +62,7 @@
 
 namespace urnw {
 
+class KillSwitchNotice;
 class SlowInternetPill;
 
 class ConnectPage : public Gtk::Box {
@@ -257,6 +258,10 @@ class ConnectPage : public Gtk::Box {
   void ApplyProvideControlMode();
   void ApplyBlockerUi();
   void ApplyKillSwitchUi();
+  // The kill switch notice (KillSwitchNotice.hpp): shown by the sdk's rule
+  // (urnet::killSwitchNoticeVisible) over the stored kill switch and the
+  // status the page last showed (killSwitchNoticeStatus_).
+  void ApplyKillSwitchNotice();
   // The provider extender row under the provide control (EXTENDER.md N7): one
   // writer that re-reads the status and the setting beside it and draws the
   // row, dropping a reading that changes nothing; the switch writes the
@@ -599,8 +604,21 @@ class ConnectPage : public Gtk::Box {
   uint64_t locationSig_ = ~0ull;
   uint64_t profileSig_ = ~0ull;
 
-  // the slow-internet pill, in one pane header at a time (PlaceSlowPill)
+  // The top right of the rightmost pane's header, in one pane header at a time
+  // (PlaceSlowPill): the slow-internet pill, and the kill switch notice under
+  // it, in one column that moves as one. It shows while either does, so the
+  // header spaces it only then, and the notice takes the pill's place while the
+  // pill is not up.
+  Gtk::Box* topRight_ = nullptr;
   SlowInternetPill* slowPill_ = nullptr;
+  KillSwitchNotice* killSwitchNotice_ = nullptr;
+  // the column's visibility following each of the two, cut in the destructor
+  sigc::connection slowPillShown_;
+  sigc::connection killSwitchNoticeShown_;
+  // The status the page last showed, in the sdk's words
+  // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
+  // so no notice, until ApplyConnectStatus has run.
+  std::string killSwitchNoticeStatus_;
 
   // ---- pane A ---------------------------------------------------------------
   kit::Pane paneA_;
