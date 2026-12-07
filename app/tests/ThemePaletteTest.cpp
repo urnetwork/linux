@@ -272,7 +272,8 @@ UR_TEST(ThemePalette_TextOverADarkImageStaysLight) {
 // yellow (Yellow200), hovered to the brand's own hover of that fill (the
 // owner's approved light connect screen, 2026-12-07); the page stays #DCDFE4
 // and the drawer's outer surface #E9EBEF, and dark is as it was. The page's
-// ink holds 16.9:1 on it.
+// ink holds 16.9:1 on it, and the circle inside it, the dark scheme's
+// electric blue in both schemes, 7.1:1.
 UR_TEST(ThemePalette_TheConnectShapeIsTheLightYellow) {
   THEME_EXPECT_TEXT(std::string("#eff7bb"), urnw::HexOf(urnw::kUrConnectShape.light));
   THEME_EXPECT_TEXT(std::string("#f5fbd1"), urnw::HexOf(urnw::kUrConnectShapeHover.light));
@@ -286,6 +287,14 @@ UR_TEST(ThemePalette_TheConnectShapeIsTheLightYellow) {
                    shape->light, 4.5);
   }
   UR_EXPECT_NEAR(16.9, Contrast(urnw::kUrText.light, urnw::kUrConnectShape.light), 0.05);
+  // the circle, its ring, halo and pulse: #0039DE in both schemes, as in dark
+  THEME_EXPECT_TEXT(std::string("#0039de"), urnw::HexOf(urnw::kUrElectricBlue.dark));
+  THEME_EXPECT_TEXT(std::string("#0039de"), urnw::HexOf(urnw::kUrElectricBlue.light));
+  for (const ThemedRgba* shape : {&urnw::kUrConnectShape, &urnw::kUrConnectShapeHover}) {
+    ExpectContrast("the circle on the connect shape " + urnw::HexOf(shape->light),
+                   urnw::kUrElectricBlue.light, shape->light, 3.0);
+  }
+  UR_EXPECT_NEAR(7.1, Contrast(urnw::kUrElectricBlue.light, urnw::kUrConnectShape.light), 0.05);
 }
 
 // A span's palette color is written when its markup is set, so the live

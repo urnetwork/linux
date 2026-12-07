@@ -199,7 +199,8 @@ inline constexpr const char* kOverImageHalo =
 // and hovered: the ground lifted by 0x0C and 0x14 in dark, as it was; on the
 // light scheme the brand light yellow (Yellow200), hovered to the brand's own
 // hover of that fill (the owner's approved light connect screen, 2026-12-07).
-// The page's ink holds 16.9:1 on it and the core's button blue 4.4:1.
+// The page's ink holds 16.9:1 on it, and the circle's electric blue, the dark
+// scheme's #0039DE inside it too (kUrElectricBlue), 7.1:1.
 inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xEFF7BB)};
 inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF5FBD1)};
 
