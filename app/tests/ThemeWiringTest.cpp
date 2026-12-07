@@ -267,19 +267,27 @@ UR_TEST(ThemeWiring_InsideTheConnectShapeTheBrandColorsStay) {
            "constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};"}) {
     UR_EXPECT_TRUE_MSG(line, wiring::Contains(canvas, line));
   }
-  // the light dots: the dark ones, but the grid's light grey for the unchosen
+  // the light dots, in the states' order (InEvaluation, EvaluationFailed,
+  // NotAdded, Added): the grid's light grey for the providers in evaluation
+  // and the evaluated, unchosen ones, the dark coral and green for the rest;
+  // never the accent, which is the shape's own yellow, nor the slate. The
+  // dark dots keep the accent.
   const size_t dark = canvas.find("constexpr Argb kDotColorsDark[] = {");
   const size_t light = canvas.find("constexpr Argb kDotColorsLight[] = {");
   UR_EXPECT_TRUE(dark != std::string::npos && light != std::string::npos);
   if (dark == std::string::npos || light == std::string::npos) return;
   const std::string lightDots = canvas.substr(light, canvas.find("};", light) - light);
-  for (const char* dot : {"{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},",
-                          "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
-                          "{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
-                          "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}) {
-    UR_EXPECT_TRUE_MSG(dot, wiring::Contains(lightDots, dot));
-  }
+  UR_EXPECT_TRUE(InOrder(lightDots, {"{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
+                                     "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
+                                     "{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
+                                     "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}));
+  UR_EXPECT_FALSE(wiring::Contains(lightDots, "{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},"));
   UR_EXPECT_FALSE(wiring::Contains(lightDots, "0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0"));
+  const std::string darkDots = canvas.substr(dark, canvas.find("};", dark) - dark);
+  UR_EXPECT_TRUE(InOrder(darkDots, {"{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},",
+                                    "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
+                                    "{1.0, 0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0},",
+                                    "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}));
   // the grid's lines and the wash and orbits are drawn in the inner colors;
   // the rim keeps the edge's
   const std::string draw = wiring::FunctionBody(canvas, "void ConnectCanvas::DrawCanvas(");
