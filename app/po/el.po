@@ -7027,6 +7027,11 @@ msgctxt "kill_switch_exception_unrecognized_encrypted"
 msgid "When the kill switch is off, traffic that URnetwork safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked."
 msgstr "Όταν το Kill switch είναι ανενεργό, η κίνηση που οι κανόνες ασφαλείας του URnetwork κρατούν εκτός δικτύου, όπως μη αναγνωρισμένα κρυπτογραφημένα πρωτόκολλα, παρακάμπτει το VPN και χρησιμοποιεί την τοπική δημόσια IP σας. Με το Kill switch ενεργό, αυτή η κίνηση αποκλείεται."
 
+#. Label in the small square notice at the top right of the connect screen on iPhone, iPad, Mac, Android, Windows and Linux, shown while the kill switch is on and the VPN is disconnected. It sits in amber in a black box with square corners, under the poor signal notice when both show. It states the setting only. Use the same name for the kill switch as the Kill switch setting, and keep it short: the notice has very little room.
+msgctxt "kill_switch_notice"
+msgid "Kill switch is on"
+msgstr "Το Kill switch είναι ενεργό"
+
 #. Button text for entering the one-time authentication code and entering the app
 msgctxt "launch"
 msgid "Launch"

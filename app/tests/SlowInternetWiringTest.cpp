@@ -206,18 +206,22 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(tray, "void Tray::SetSlow(int level, const std::string& text) {"),
                          {"slow_level_ = level;", "slow_text_ = text;", "EmitIconAndToolTip();"}));
 
-  // the pill: pane A's header first, then wherever the fold puts the right end
+  // the pill: at the top of the top right column (the kill switch notice under
+  // it, KillSwitchNoticeWiringTest), in pane A's header first, then wherever
+  // the fold puts the right end
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"slowPill_ = Gtk::make_managed<SlowInternetPill>();",
-                                "paneA_.header->append(*slowPill_);"}));
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
+                                "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
+                                "topRight_->append(*slowPill_);",
+                                "paneA_.header->append(*topRight_);"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyFold(bool force) {"),
                          {"const int panes = connect_fold::PaneCount(advanced_, paneWidth);",
                           "PlaceSlowPill(panes);"}));
   UR_EXPECT_TRUE(InOrder(
       wiring::FunctionBody(page, "void ConnectPage::PlaceSlowPill(int panes) {"),
       {"panes == 3 ? paneC_.header : panes == 2 ? paneB_.header : paneA_.header",
-       "g_object_ref(slowPill_->gobj());", "->remove(*slowPill_);",
-       "header->append(*slowPill_);", "g_object_unref(slowPill_->gobj());"}));
+       "g_object_ref(topRight_->gobj());", "->remove(*topRight_);",
+       "header->append(*topRight_);", "g_object_unref(topRight_->gobj());"}));
 
   // the pill says what slow_internet::PillContent decides, with motion only on
   // screen and with animations on
@@ -266,6 +270,18 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
                           "queue_resize();", "return false;"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(pill, "void SlowInternetPill::Appear(bool animate) {"),
                          {"room_ = HeaderRoom();", "set_visible(true);"}));
+  // in the top right column, the column takes the header's room for it and
+  // the header says whether it is on screen
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(pill, "const Gtk::Widget* SlowInternetPill::InHeader() const {"),
+                         {"dynamic_cast<const Gtk::Box*>(get_parent())",
+                          "column->get_orientation() == Gtk::Orientation::VERTICAL", "return column;",
+                          "return this;"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(pill, "int SlowInternetPill::HeaderRoom() const {"),
+                         {"const Gtk::Widget* inHeader = InHeader();",
+                          "dynamic_cast<const Gtk::Box*>(inHeader->get_parent())",
+                          "if (child == inHeader || !child->get_visible()) continue;"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(pill, "bool SlowInternetPill::Animates() const {"),
+                                  "const Gtk::Widget* parent = InHeader()->get_parent();"));
   // the copy: the whole line, then the worse direction, then the label; one
   // accessible element named by what it says
   UR_EXPECT_TRUE(InOrder(

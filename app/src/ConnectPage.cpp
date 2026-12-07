@@ -23,6 +23,7 @@
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
 #include "KillSwitchCopy.hpp"
+#include "KillSwitchNotice.hpp"
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
 #include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
@@ -503,9 +504,24 @@ ConnectPage::ConnectPage(SdkHost& host)
   paneCRule_ = kit::MakePaneVRule();
   append(*paneCRule_);
   BuildPaneC();
-  // the slow-internet pill: pane A's header until the fold says otherwise
+  // The top right: the slow-internet pill, and the kill switch notice under
+  // it, 8 px apart while both show. Pane A's header until the fold says
+  // otherwise. The column shows while either does, so a header with neither
+  // spaces nothing for it.
+  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  topRight_->set_valign(Gtk::Align::CENTER);
   slowPill_ = Gtk::make_managed<SlowInternetPill>();
-  paneA_.header->append(*slowPill_);
+  topRight_->append(*slowPill_);
+  killSwitchNotice_ = Gtk::make_managed<KillSwitchNotice>();
+  topRight_->append(*killSwitchNotice_);
+  const auto showTopRight = [this] {
+    topRight_->set_visible(slowPill_->get_visible() || killSwitchNotice_->get_visible());
+  };
+  slowPillShown_ = slowPill_->property_visible().signal_changed().connect(showTopRight);
+  killSwitchNoticeShown_ =
+      killSwitchNotice_->property_visible().signal_changed().connect(showTopRight);
+  showTopRight();
+  paneA_.header->append(*topRight_);
   ApplyConnectStatus();
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
@@ -543,6 +559,9 @@ ConnectPage::~ConnectPage() {
   *alive_ = false;
   ++(*epoch_);
   tick_.disconnect();
+  // the top right column follows its two children, which die after this page
+  slowPillShown_.disconnect();
+  killSwitchNoticeShown_.disconnect();
   // the row menu is parented by hand, so it is unparented by hand
   if (rowMenu_) rowMenu_->unparent();
 }
@@ -2170,6 +2189,9 @@ void ConnectPage::ApplyConnectStatus() {
       balanceDataLimit_);
   const health::Reading view = health::Render(signals);
   renderedState_ = view.state;
+  // the kill switch notice reads the status shown, in the sdk's words
+  killSwitchNoticeStatus_ = health::SdkStatusToken(signals);
+  ApplyKillSwitchNotice();
 
   Glib::ustring text = T_(view.textKey, view.textEnglish);
   const char* dot = kDotIdle;
@@ -3654,6 +3676,17 @@ void ConnectPage::ApplyBlockerUi() {
   updatingControls_ = false;
 }
 
+// The sdk's rule, the one every app uses (owner, 2026-12-07): the kill switch
+// on and the network disconnected. The kill switch is the stored setting, read
+// as Settings reads it, through the main loop's read (SdkHost::CurrentKillSwitch),
+// which never waits on a command holding the host; the status is the page's
+// own, since Linux keeps no connect controller while disconnected.
+void ConnectPage::ApplyKillSwitchNotice() {
+  if (!killSwitchNotice_) return;
+  killSwitchNotice_->set_visible(
+      urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), killSwitchNoticeStatus_));
+}
+
 // ONE writer for both halves: the switch shows the REQUEST (local, instant),
 // the line under it shows what urnetworkd says is actually installed (a round
 // trip, and possibly a refusal). They can legitimately disagree, and the whole
@@ -4425,6 +4458,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::RouteLocal:
       ApplyKillSwitchUi();
+      ApplyKillSwitchNotice();
       break;
     case DrawerEvent::Contracts:
       // the SDK view controller already coalesced the two streams: one event
@@ -4655,16 +4689,18 @@ void ConnectPage::ApplyFold(bool force) {
   }
 }
 
+// Moves the top right column, the pill with the kill switch notice under it,
+// to the rightmost pane's header.
 void ConnectPage::PlaceSlowPill(int panes) {
-  if (!slowPill_) return;
+  if (!topRight_) return;
   Gtk::Box* header = panes == 3 ? paneC_.header : panes == 2 ? paneB_.header : paneA_.header;
-  if (!header || slowPill_->get_parent() == header) return;
+  if (!header || topRight_->get_parent() == header) return;
   // held across the move: the header it leaves would otherwise drop the last
   // reference (MainWindow::ApplyLoginBreakpoint moves the carousel the same way)
-  g_object_ref(slowPill_->gobj());
-  if (auto* from = dynamic_cast<Gtk::Box*>(slowPill_->get_parent())) from->remove(*slowPill_);
-  header->append(*slowPill_);
-  g_object_unref(slowPill_->gobj());
+  g_object_ref(topRight_->gobj());
+  if (auto* from = dynamic_cast<Gtk::Box*>(topRight_->get_parent())) from->remove(*topRight_);
+  header->append(*topRight_);
+  g_object_unref(topRight_->gobj());
 }
 
 void ConnectPage::ApplySlowInternet(const slow_internet::Reading& reading) {

@@ -258,9 +258,11 @@ executable('urnetwork-gui',
     'src/GuestConversionSheet.cpp',
     'src/LogTailClient.cpp',
     'src/Tray.cpp',
-    # the slow-internet tunnel and the Connect page's pill around it
+    # the slow-internet tunnel and the Connect page's pill around it, and the
+    # kill switch notice under the pill
     'src/TunnelIndicator.cpp',
     'src/SlowInternetPill.cpp',
+    'src/KillSwitchNotice.cpp',
     'src/Ui.cpp',
     'src/Formatters.cpp',
     'src/TransferChart.cpp',
@@ -800,6 +802,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DeadTunnelWiringTest.cpp',
     'tests/FailsafeNoticeTest.cpp',
     'tests/FailsafeNoticeWiringTest.cpp',
+    'tests/KillSwitchNoticeTest.cpp',
+    'tests/KillSwitchNoticeWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
     'tests/FailsafeClientLimitTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
@@ -964,6 +968,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # GlogFlushWiringTest reads the daemon's glog flushes the same way.
               # DeadTunnelWiringTest reads the dead-tunnel failsafe's daemon call sites the
               # same way, and FailsafeNoticeWiringTest its health poll and connect page.
+              # KillSwitchNoticeWiringTest reads the kill switch notice's Connect page,
+              # widget and pill call sites, and the kill switch's defaults in SdkHost
+              # and the daemon, the same way.
               # TunPrefixRouteTest reads Tunnel::Configure's address steps and the
               # egress witness's tun-counter refusal the same way.
               # EgressWitnessLogTest reads the tun counter's rule, its load retry, the
