@@ -94,10 +94,12 @@ constexpr Argb kDotColorsDark[] = {
     {0.0, 0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0},  // Removed  urBlack @ 0
 };
 // the same states inside the light connect shape: the dark scheme's real
-// brand values (the accent is the shape's own yellow), and the grid of
-// evaluated, unchosen providers light grey, not the slate
+// brand values, and the grid light grey ("use light gray grid not dark"):
+// the providers in evaluation (the dark scheme's accent, which is the light
+// shape's own yellow and would not show on it) and the evaluated, unchosen
+// ones (not the slate)
 constexpr Argb kDotColorsLight[] = {
-    {1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},  // InEvaluation  kAccent
+    {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // InEvaluation  the grid's light grey
     {1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},  // EvaluationFailed  coral
     {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // NotAdded  the grid's light grey
     {1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // Added  green
