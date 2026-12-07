@@ -2,6 +2,7 @@
 #include "AdvancedSheet.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 #include <gtk/gtk.h>
@@ -11,6 +12,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "ProviderLocationRow.hpp"  // PlaceLabel: the provider list's name
 #include "ThemeHost.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
@@ -259,8 +261,12 @@ void AdvancedSheet::BuildUi() {
     testButton_->set_margin(0);
     testButton_->signal_clicked().connect([this] { host_.TestConnectedProviders(); });
     card->append(*testButton_);
+    // the columns over the rows, with a spacer as wide as a row's remove icon
+    speedRemoveWidth_ = Gtk::SizeGroup::create(Gtk::SizeGroup::Mode::HORIZONTAL);
+    speedHeader_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
     auto* header = Gtk::make_managed<Gtk::Grid>();
     header->set_column_homogeneous(true);
+    header->set_hexpand(true);
     const Glib::ustring titles[] = {T_("widget_provider", "Provider"),
                                     T_("advanced_latency", "Latency"),
                                     T_("advanced_speed", "Speed")};
@@ -270,9 +276,14 @@ void AdvancedSheet::BuildUi() {
       title->set_xalign(0);
       header->attach(*title, column, 0);
     }
-    card->append(*header);
-    speedEmpty_ = MakeFooterLine(
-        T_("advanced_speed_check_empty", "Run a test to see each provider here."));
+    speedHeader_->append(*header);
+    auto* spacer = Gtk::make_managed<Gtk::Box>();
+    speedRemoveWidth_->add_widget(*spacer);
+    speedHeader_->append(*spacer);
+    card->append(*speedHeader_);
+    // in place of the list while there is none: connect first, or the
+    // providers are still being found (RefreshSpeedCheck)
+    speedEmpty_ = MakeFooterLine({});
     card->append(*speedEmpty_);
     speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
     card->append(*speedRows_);
@@ -478,42 +489,196 @@ void AdvancedSheet::RefreshStatus() {
 void AdvancedSheet::RefreshSpeedCheck() {
   if (!testButton_) return;
   const SdkHost::SpeedCheck check = host_.CurrentSpeedCheck();
+  const advanced::SpeedCheckView view =
+      advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size());
   testButton_->set_label(check.running
                              ? Glib::ustring(T_("advanced_testing_providers", "Testing…"))
                              : Glib::ustring(T_("advanced_test_providers",
                                                 "Test connected providers")));
-  testButton_->set_sensitive(check.available && !check.running);
-  RemoveAllChildren(*speedRows_);
-  for (const urnet::ProviderSpeedResult& result : check.results) {
-    auto* row = Gtk::make_managed<Gtk::Grid>();
-    row->set_column_homogeneous(true);
-    auto* place = Gtk::make_managed<Gtk::Label>(SanitizeExternalDisplayText(
-        advanced::ResultPlace(result.Country, result.CountryCode, result.Region, result.City)));
-    place->set_xalign(0);
-    place->set_ellipsize(Pango::EllipsizeMode::END);
-    row->attach(*place, 0, 0);
-    auto* latency = Gtk::make_managed<Gtk::Label>(
-        result.HasLatency
-            ? Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis))
-            : std::string());
-    latency->set_xalign(0);
-    row->attach(*latency, 1, 0);
-    auto* speed = Gtk::make_managed<Gtk::Label>(
-        result.HasSpeed ? Format(T_("provide_share_speed_mbps", "{} Mbps"),
-                                 advanced::SpeedMbps(result.SpeedBytesPerSecond))
-                        : std::string());
-    speed->set_xalign(0);
-    row->attach(*speed, 2, 0);
-    // a slow provider's figures in the danger tone
-    if (result.Slow) {
-      latency->add_css_class("ur-danger-text");
-      speed->add_css_class("ur-danger-text");
+  testButton_->set_sensitive(view.testEnabled);
+  // The rows in the sdk's order (a row for every connected provider, as soon
+  // as the controller opens): each one the sdk still lists is kept and read
+  // again in place, a new one goes in after the row before it, and one it no
+  // longer lists leaves. Nothing is rebuilt, so a live change never moves a
+  // row or the keyboard focus.
+  std::vector<SpeedRow> next;
+  next.reserve(check.results.size());
+  Gtk::Widget* previous = nullptr;
+  for (size_t index = 0; index < check.results.size(); ++index) {
+    const urnet::ProviderSpeedResult& result = check.results[index];
+    const std::string clientId = result.ClientId.value_or(std::string());
+    const std::string key = clientId.empty() ? "#" + std::to_string(index) : clientId;
+    const auto kept = std::find_if(speedRowList_.begin(), speedRowList_.end(),
+                                   [&key](const SpeedRow& row) { return row.root && row.key == key; });
+    SpeedRow row;
+    if (kept != speedRowList_.end()) {
+      row = *kept;
+      kept->root = nullptr;  // taken: it stays
+      if (previous) {
+        speedRows_->reorder_child_after(*row.root, *previous);
+      } else {
+        speedRows_->reorder_child_at_start(*row.root);
+      }
+    } else {
+      row = MakeSpeedRow(key, clientId);
+      if (previous) {
+        speedRows_->insert_child_after(*row.root, *previous);
+      } else {
+        speedRows_->prepend(*row.root);
+      }
     }
-    speedRows_->append(*row);
+    ApplySpeedRow(row, result);
+    previous = row.root;
+    next.push_back(row);
   }
-  speedEmpty_->set_visible(!check.tested);
-  speedRows_->set_visible(check.tested && !check.results.empty());
-  removeSlow_->set_sensitive(check.available && check.hasSlowProviders && !check.running);
+  for (const SpeedRow& gone : speedRowList_) {
+    if (gone.root) speedRows_->remove(*gone.root);
+  }
+  speedRowList_ = std::move(next);
+  speedHeader_->set_visible(view.showList);
+  speedRows_->set_visible(view.showList);
+  switch (view.empty) {
+    case advanced::SpeedCheckEmpty::None:
+      speedEmpty_->set_text({});
+      break;
+    case advanced::SpeedCheckEmpty::ConnectFirst:
+      speedEmpty_->set_text(T_("advanced_speed_connect_first", "Connect to test your providers."));
+      break;
+    case advanced::SpeedCheckEmpty::FindingProviders:
+      speedEmpty_->set_text(T_("conn_finding_providers", "Finding providers…"));
+      break;
+  }
+  speedEmpty_->set_visible(view.empty != advanced::SpeedCheckEmpty::None);
+  removeSlow_->set_sensitive(check.connected && check.hasSlowProviders && !check.running);
+}
+
+AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
+                                                    const std::string& clientId) {
+  SpeedRow row;
+  row.key = key;
+  row.clientId = clientId;
+  row.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* cells = Gtk::make_managed<Gtk::Grid>();
+  cells->set_column_homogeneous(true);
+  cells->set_hexpand(true);
+  row.place = Gtk::make_managed<Gtk::Label>();
+  row.place->set_xalign(0);
+  row.place->set_ellipsize(Pango::EllipsizeMode::END);
+  cells->attach(*row.place, 0, 0);
+  row.latency = Gtk::make_managed<Gtk::Label>();
+  row.latency->set_xalign(0);
+  row.latency->set_ellipsize(Pango::EllipsizeMode::END);
+  cells->attach(*row.latency, 1, 0);
+  row.speed = Gtk::make_managed<Gtk::Label>();
+  row.speed->set_xalign(0);
+  row.speed->set_ellipsize(Pango::EllipsizeMode::END);
+  cells->attach(*row.speed, 2, 0);
+  row.root->append(*cells);
+  // the remove icon, as the provider list's: a flat button the keyboard
+  // reaches in the row's order
+  row.remove = Gtk::make_managed<Gtk::Button>();
+  row.remove->set_icon_name("window-close-symbolic");
+  row.remove->add_css_class("flat");
+  row.remove->add_css_class("destructive-action");
+  row.remove->set_valign(Gtk::Align::CENTER);
+  row.remove->set_focusable(true);
+  row.remove->set_tooltip_text(T_("advanced_remove_provider", "Remove provider"));
+  row.remove->set_visible(!clientId.empty());
+  row.remove->signal_clicked().connect([this, clientId] { RemoveSpeedRow(clientId); });
+  speedRemoveWidth_->add_widget(*row.remove);
+  row.root->append(*row.remove);
+  return row;
+}
+
+void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result) {
+  // named as the provider list names it: "City, Region, Country", or
+  // "Location unknown"
+  ProviderLocationRow location;
+  location.city = result.City;
+  location.region = result.Region;
+  location.country = result.Country;
+  const std::string place = PlaceLabel(location);
+  const Glib::ustring name =
+      place.empty() ? Glib::ustring(T_("provider_location_unknown", "Location unknown"))
+                    : Glib::ustring(SanitizeExternalDisplayText(place));
+  row.place->set_text(name);
+  // the state's word in the cell being measured, each figure as it lands
+  const advanced::SpeedRowState state = advanced::SpeedRowStateFor(result.State);
+  const advanced::SpeedRowCells cells =
+      advanced::SpeedRowCellsFor(state, result.HasLatency, result.HasSpeed);
+  const bool slow = advanced::ShowsSlow(state, result.Slow);
+  const auto apply = [slow](Gtk::Label& label, advanced::SpeedCell cell, const Glib::ustring& figure) {
+    Glib::ustring text;
+    switch (cell) {
+      case advanced::SpeedCell::Empty:
+        break;
+      case advanced::SpeedCell::Waiting:
+        text = T_("advanced_speed_waiting", "Waiting");
+        break;
+      case advanced::SpeedCell::TestingLatency:
+        text = T_("advanced_speed_testing_latency", "Testing latency…");
+        break;
+      case advanced::SpeedCell::TestingSpeed:
+        text = T_("advanced_speed_testing_speed", "Testing speed…");
+        break;
+      case advanced::SpeedCell::NoAnswer:
+        text = T_("advanced_speed_no_answer", "No answer");
+        break;
+      case advanced::SpeedCell::Figure:
+        text = figure;
+        break;
+    }
+    label.set_text(text);
+    // a status word in the muted tone, a slow provider's figures in the danger one
+    const bool word = cell != advanced::SpeedCell::Figure && cell != advanced::SpeedCell::Empty;
+    if (word) {
+      label.add_css_class("dim-label");
+    } else {
+      label.remove_css_class("dim-label");
+    }
+    if (slow && cell == advanced::SpeedCell::Figure) {
+      label.add_css_class("ur-danger-text");
+    } else {
+      label.remove_css_class("ur-danger-text");
+    }
+  };
+  apply(*row.latency, cells.latency,
+        Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis)));
+  apply(*row.speed, cells.speed,
+        Format(T_("provide_share_speed_mbps", "{} Mbps"), advanced::SpeedMbps(result.SpeedBytesPerSecond)));
+  // the remove icon's name says which provider it removes
+  kit::SetAccessibleLabel(*row.remove,
+                          T_("advanced_remove_provider", "Remove provider") + Glib::ustring(", ") + name);
+  row.root->set_visible(true);
+}
+
+void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {
+  if (clientId.empty()) return;
+  const auto at = std::find_if(speedRowList_.begin(), speedRowList_.end(),
+                               [&clientId](const SpeedRow& row) { return row.clientId == clientId; });
+  if (at != speedRowList_.end()) {
+    // the keyboard goes on to the next row's icon (else the one before, else
+    // Test) before this row goes, which the sdk does at once
+    Gtk::Widget* focus = testButton_;
+    for (auto it = std::next(at); it != speedRowList_.end(); ++it) {
+      if (it->remove && it->remove->get_visible()) {
+        focus = it->remove;
+        break;
+      }
+    }
+    if (focus == testButton_) {
+      for (auto it = at; it != speedRowList_.begin();) {
+        --it;
+        if (it->remove && it->remove->get_visible()) {
+          focus = it->remove;
+          break;
+        }
+      }
+    }
+    if (at->remove && at->remove->has_focus() && focus) focus->grab_focus();
+    at->root->set_visible(false);
+  }
+  host_.RemoveSpeedCheckProvider(clientId);
 }
 
 void AdvancedSheet::OpenCarrierPicker() {

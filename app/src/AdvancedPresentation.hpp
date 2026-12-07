@@ -10,6 +10,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -134,14 +135,81 @@ inline int64_t SpeedMbps(int64_t bytesPerSecond) {
                              : static_cast<int64_t>(std::llround(bytesPerSecond * 8.0 / 1e6));
 }
 
-// Where a result's provider is: its city, else its region, else its country,
-// with the country after a city or region; the country code when nothing else.
-inline std::string ResultPlace(const std::string& country, const std::string& countryCode,
-                               const std::string& region, const std::string& city) {
-  const std::string& local = !city.empty() ? city : region;
-  if (!local.empty()) return country.empty() ? local : local + ", " + country;
-  if (!country.empty()) return country;
-  return countryCode;
+// ---- the live speed check list (owner 2026-12-07; sdk 7118bd0a) -------------
+// The sdk gives a row for every connected provider as soon as the controller
+// opens, in a stable order, each in one of these states, its latency and
+// speed filling in as they are measured.
+
+// A row's state (ProviderSpeedResult.State): its test waits, measures the
+// latency, measures the speed, is done, or the provider never answered. A
+// word this app does not know yet reads as waiting.
+enum class SpeedRowState { Waiting, TestingLatency, TestingSpeed, Done, NoAnswer };
+
+inline SpeedRowState SpeedRowStateFor(std::string_view state) {
+  if (state == "testing_latency") return SpeedRowState::TestingLatency;
+  if (state == "testing_speed") return SpeedRowState::TestingSpeed;
+  if (state == "done") return SpeedRowState::Done;
+  if (state == "no_answer") return SpeedRowState::NoAnswer;
+  return SpeedRowState::Waiting;
+}
+
+// What one of a row's two cells, latency and speed, says: nothing, a status
+// word (advanced_speed_waiting, advanced_speed_testing_latency,
+// advanced_speed_testing_speed, advanced_speed_no_answer), or the figure
+// measured ("{} ms", "{} Mbps").
+enum class SpeedCell { Empty, Waiting, TestingLatency, TestingSpeed, NoAnswer, Figure };
+
+struct SpeedRowCells {
+  SpeedCell latency = SpeedCell::Empty;
+  SpeedCell speed = SpeedCell::Empty;
+};
+
+// A row's cells: the state word in the cell being measured, each figure as
+// soon as it is measured, and both figures when the test is done.
+inline SpeedRowCells SpeedRowCellsFor(SpeedRowState state, bool hasLatency, bool hasSpeed) {
+  switch (state) {
+    case SpeedRowState::Waiting: return {SpeedCell::Waiting, SpeedCell::Empty};
+    case SpeedRowState::TestingLatency: return {SpeedCell::TestingLatency, SpeedCell::Empty};
+    case SpeedRowState::TestingSpeed:
+      return {hasLatency ? SpeedCell::Figure : SpeedCell::Empty, SpeedCell::TestingSpeed};
+    case SpeedRowState::Done:
+      return {hasLatency ? SpeedCell::Figure : SpeedCell::Empty,
+              hasSpeed ? SpeedCell::Figure : SpeedCell::Empty};
+    case SpeedRowState::NoAnswer: return {SpeedCell::NoAnswer, SpeedCell::Empty};
+  }
+  return {};
+}
+
+// The row's figures read as slow (the danger tone) only once its test is done.
+inline bool ShowsSlow(SpeedRowState state, bool slow) { return state == SpeedRowState::Done && slow; }
+
+// What the section shows in place of the list while there is none: nothing
+// (the list shows), "Connect to test your providers." while not connected
+// (advanced_speed_connect_first), or "Finding providers…" while connected with
+// no row yet (conn_finding_providers).
+enum class SpeedCheckEmpty { None, ConnectFirst, FindingProviders };
+
+struct SpeedCheckView {
+  bool showList = false;
+  SpeedCheckEmpty empty = SpeedCheckEmpty::ConnectFirst;
+  bool testEnabled = false;
+};
+
+// The section by the sdk's reading (ProviderSpeedCheckViewController
+// GetConnected, GetRunning and its rows, sdk b4eaf673): Test starts only
+// while connected, with rows, and no test runs.
+inline SpeedCheckView SpeedCheckViewFor(bool connected, bool running, size_t rows) {
+  SpeedCheckView view;
+  if (!connected) {
+    view.empty = SpeedCheckEmpty::ConnectFirst;
+  } else if (rows == 0) {
+    view.empty = SpeedCheckEmpty::FindingProviders;
+  } else {
+    view.showList = true;
+    view.empty = SpeedCheckEmpty::None;
+    view.testEnabled = !running;
+  }
+  return view;
 }
 
 }  // namespace urnw::advanced

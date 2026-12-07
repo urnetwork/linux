@@ -107,12 +107,67 @@ UR_TEST(AdvancedPresentation_TheSpeedCheckFigures) {
   UR_EXPECT_EQ(0, advanced::SpeedMbps(-1));
 }
 
-// Where a result's provider is: the city, else the region, with the country
-// after it; the country alone; the code when there is nothing else.
-UR_TEST(AdvancedPresentation_AResultSaysWhereItsProviderIs) {
-  UR_EXPECT_TRUE(advanced::ResultPlace("Germany", "de", "Bavaria", "Munich") == "Munich, Germany");
-  UR_EXPECT_TRUE(advanced::ResultPlace("Germany", "de", "Bavaria", "") == "Bavaria, Germany");
-  UR_EXPECT_TRUE(advanced::ResultPlace("Germany", "de", "", "") == "Germany");
-  UR_EXPECT_TRUE(advanced::ResultPlace("", "de", "", "") == "de");
-  UR_EXPECT_TRUE(advanced::ResultPlace("", "de", "", "Munich") == "Munich");
+// The live list's rows (owner 2026-12-07; sdk 7118bd0a): the sdk's five
+// state words, and a word this app does not know yet reads as waiting.
+UR_TEST(AdvancedPresentation_ASpeedRowReadsTheSdksState) {
+  using advanced::SpeedRowState;
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("waiting") == SpeedRowState::Waiting);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("testing_latency") == SpeedRowState::TestingLatency);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("testing_speed") == SpeedRowState::TestingSpeed);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("done") == SpeedRowState::Done);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("no_answer") == SpeedRowState::NoAnswer);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("") == SpeedRowState::Waiting);
+  UR_EXPECT_TRUE(advanced::SpeedRowStateFor("a_state_from_a_newer_sdk") == SpeedRowState::Waiting);
+}
+
+// A row's two cells as its test runs: the state's word in the cell being
+// measured, each figure as soon as it is measured, both figures once done; a
+// provider that never answered says so; slow only once done.
+UR_TEST(AdvancedPresentation_ASpeedRowUpdatesAsItsTestRuns) {
+  using advanced::SpeedCell;
+  using advanced::SpeedRowState;
+  const auto cells = [](SpeedRowState state, bool hasLatency, bool hasSpeed) {
+    return advanced::SpeedRowCellsFor(state, hasLatency, hasSpeed);
+  };
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, false, false).latency == SpeedCell::Waiting);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, false, false).speed == SpeedCell::Empty);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, false, false).latency == SpeedCell::TestingLatency);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, false, false).speed == SpeedCell::Empty);
+  // the latency shows while the speed is measured
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false).latency == SpeedCell::Figure);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false).speed == SpeedCell::TestingSpeed);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, false, false).latency == SpeedCell::Empty);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, true).latency == SpeedCell::Figure);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, true).speed == SpeedCell::Figure);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, false).speed == SpeedCell::Empty);
+  UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, false, false).latency == SpeedCell::NoAnswer);
+  UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, false, false).speed == SpeedCell::Empty);
+  UR_EXPECT_TRUE(advanced::ShowsSlow(SpeedRowState::Done, true));
+  UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::TestingSpeed, true));
+  UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::Done, false));
+}
+
+// The section (sdk b4eaf673): not connected shows "Connect to test your
+// providers." in place of the list and Test is off; connected with no row yet
+// shows "Finding providers…" and Test is off; with rows the list shows, and
+// Test is on while no test runs.
+UR_TEST(AdvancedPresentation_TheSpeedCheckSectionFollowsTheConnection) {
+  using advanced::SpeedCheckEmpty;
+  const advanced::SpeedCheckView offline = advanced::SpeedCheckViewFor(false, false, 0);
+  UR_EXPECT_FALSE(offline.showList);
+  UR_EXPECT_TRUE(offline.empty == SpeedCheckEmpty::ConnectFirst);
+  UR_EXPECT_FALSE(offline.testEnabled);
+  // a disconnect ends the list even with rows still read
+  UR_EXPECT_TRUE(advanced::SpeedCheckViewFor(false, false, 3).empty == SpeedCheckEmpty::ConnectFirst);
+  UR_EXPECT_FALSE(advanced::SpeedCheckViewFor(false, false, 3).showList);
+  const advanced::SpeedCheckView finding = advanced::SpeedCheckViewFor(true, false, 0);
+  UR_EXPECT_FALSE(finding.showList);
+  UR_EXPECT_TRUE(finding.empty == SpeedCheckEmpty::FindingProviders);
+  UR_EXPECT_FALSE(finding.testEnabled);
+  const advanced::SpeedCheckView listed = advanced::SpeedCheckViewFor(true, false, 3);
+  UR_EXPECT_TRUE(listed.showList);
+  UR_EXPECT_TRUE(listed.empty == SpeedCheckEmpty::None);
+  UR_EXPECT_TRUE(listed.testEnabled);
+  UR_EXPECT_FALSE(advanced::SpeedCheckViewFor(true, true, 3).testEnabled);
+  UR_EXPECT_TRUE(advanced::SpeedCheckViewFor(true, true, 3).showList);
 }
