@@ -37,7 +37,7 @@ class SsoButtonStack : public Gtk::Box {
  public:
   explicit SsoButtonStack(int spacing = 12);
 
-  // `stack`: the sdk's answer (SdkHost::LoadSignInStack), provider ids.
+  // `stack`: the sdk's stack (SdkHost::DefaultSignInStack), provider ids.
   void Apply(const std::vector<std::string>& stack);
   // Every button, shown or not (the sign-in screen disables them all while a
   // sign-in is in flight).

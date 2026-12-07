@@ -97,9 +97,9 @@ UR_TEST(AddSignInWiring_SsoReturnsAreRoutedByOwner) {
 }
 
 // The sheet's single sign-on options (Google, Apple, Microsoft, X) start with
-// the sign-in screen's own button (MakeSsoButton), and show as the api lists
-// them: the default until it answers, then each open's read through the
-// page's gate, an answer after a newer open dropped.
+// the sign-in screen's own button (MakeSsoButton), and show as the sdk's
+// stack has them, with no read of the api's list when the sheet opens (owner
+// 2026-12-07).
 UR_TEST(AddSignInWiring_TheSsoOptionsFollowTheStack) {
   namespace wiring = urnw::testing::wiring;
   const std::string account = wiring::ReadCode("AccountPage.cpp");
@@ -117,11 +117,7 @@ UR_TEST(AddSignInWiring_TheSsoOptionsFollowTheStack) {
     UR_EXPECT_TRUE_MSG(page, wiring::Contains(sheet, page));
   }
   UR_EXPECT_TRUE(wiring::Contains(sheet, "ApplySignInStack(SdkHost::DefaultSignInStack());"));
-  UR_EXPECT_TRUE(
-      wiring::Contains(wiring::FunctionBody(sheet, "void Open() {"), "LoadSignInStack();"));
-  const std::string load = wiring::FunctionBody(sheet, "void LoadSignInStack() {");
-  UR_EXPECT_TRUE(wiring::Before(load, "if (!CanAct()) return;", "host_.LoadSignInStack("));
-  UR_EXPECT_TRUE(wiring::Before(load, "if (*epoch != seen) return;", "ApplySignInStack(stack);"));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "LoadSignInStack"));
   const std::string apply = wiring::FunctionBody(
       sheet, "void ApplySignInStack(const std::vector<std::string>& stack) {");
   UR_EXPECT_TRUE(wiring::Contains(apply, "sso::StackShows(stack, *provider)"));

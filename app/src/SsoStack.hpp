@@ -1,11 +1,12 @@
 // The single sign-on stack of the sign-in screen and of Account's "Add a
 // sign-in method" sheet (sdk sso_sign_in_methods.go): Google, Apple, Microsoft
-// and X, in that order, each as the one shared button (SsoButtons.hpp), and
-// each shown only while the api completes its sign-in (GET
-// /auth/sign-in-methods) and this build runs its flow. The sdk decides the
-// stack (urnet::signInStack over the api's list and BuildSignInMethods, in
-// SdkHost::LoadSignInStack); this header names the providers, their buttons'
-// words and marks, and reads the sdk's answer as the buttons to show.
+// and X, in that order, each as the one shared button (SsoButtons.hpp), each
+// shown as the sdk's default stack has it and this build runs its flow. The
+// sdk decides the stack (urnet::signInStack with no api list over
+// BuildSignInMethods, in SdkHost::DefaultSignInStack): the app never reads
+// the api's list (GET /auth/sign-in-methods), so opening a sign-in screen
+// pings no api (owner 2026-12-07). This header names the providers, their
+// buttons' words and marks, and reads the sdk's answer as the buttons to show.
 //
 // Header-only and free of GTK and the SDK (tests/SsoBridgeTest.cpp,
 // tests/GlyphPathTest.cpp).

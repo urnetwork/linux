@@ -713,16 +713,12 @@ class SdkHost {
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
 
   // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
-  // What the sign-in screen and the add sheet show before the api answers, and
-  // when it cannot be read: the sdk's DefaultSignInMethods this build runs
-  // (urnet::signInStack with no api list over sso::BuildSignInMethods).
+  // What the sign-in screen and the add sheet show: the sdk's
+  // DefaultSignInMethods this build runs (urnet::signInStack with no api list
+  // over sso::BuildSignInMethods). Nothing reads the api's list (GET
+  // /auth/sign-in-methods): opening a sign-in screen pings no api (owner
+  // 2026-12-07: "we can't ping the api when the app opens").
   static std::vector<std::string> DefaultSignInStack();
-  // The providers the api completes (GET /auth/sign-in-methods, sdk
-  // Api::getSignInMethods) as the stack this build shows: urnet::signInStack
-  // over the api's list and sso::BuildSignInMethods, the ids in its order, to
-  // `done` on an SDK thread. A failed read never calls `done`: the screen
-  // keeps what it shows.
-  void LoadSignInStack(std::function<void(std::vector<std::string> stack)> done);
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge

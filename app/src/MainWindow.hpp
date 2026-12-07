@@ -191,9 +191,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   // A single sign-on stack button (Google and Apple through their own web
   // flow, Microsoft and X through the api's; SdkHost::SignInWithSso).
   void OnSso(const std::string& provider);
-  // Reads the api's single sign-on providers into the stack (SdkHost::
-  // LoadSignInStack); only the latest read lands.
-  void RefreshSignInStack();
   void OnSolanaChooser();  // ONE Solana button -> a Phantom/Solflare chooser
   void OnSolana(WalletConnect::Provider provider);
   void OnBittensor();
@@ -369,8 +366,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
   // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
   SsoButtonStack* ssoStack_ = nullptr;
-  // the latest RefreshSignInStack read; an answer to an earlier one is dropped
-  uint64_t signInStackLoad_ = 0;
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;

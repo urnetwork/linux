@@ -346,11 +346,6 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
   });
   signal_unmap().connect([this] { SettleReveal(); });
-  // The sign-in screen shown again (the window back from the tray) reads the
-  // single sign-on providers the api completes now.
-  signal_map().connect([this] {
-    if (!host_.IsLoggedIn() && stack_.get_visible_child_name() == "login") RefreshSignInStack();
-  });
   // the carousel runs only on the initial login step
   stack_.property_visible_child_name().signal_changed().connect(
       [this] { UpdateCarouselRunning(); });
@@ -1010,8 +1005,8 @@ void MainWindow::BuildLogin() {
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
-  // the single sign-on stack: what every api completes until this one answers
-  // (RefreshSignInStack, each time the screen shows and after an api change)
+  // the single sign-on stack: the sdk's with no api list (no read when the
+  // screen opens, owner 2026-12-07)
   ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
   ssoStack_->on_press = [this](sso::Provider provider) { OnSso(sso::ProviderId(provider)); };
   ssoStack_->Apply(SdkHost::DefaultSignInStack());
@@ -1139,10 +1134,8 @@ void MainWindow::BuildLogin() {
       loginError_.set_text("");
       loginUserAuth_.clear();
       RefreshConnectionRegionControl();  // the new space's own region
-      // the new api's single sign-on stack: what every api completes until
-      // it answers
+      // the single sign-on stack is the sdk's, whatever the api: no read
       if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());
-      RefreshSignInStack();
       stack_.set_visible_child("login");
     };
     networkServerSheet_->present();
@@ -2553,19 +2546,6 @@ void MainWindow::OnSolana(WalletConnect::Provider provider) {
   host_.SignInWithSolana(provider, [this](AuthResult r) { OnWalletAuth(r); });
 }
 
-// The single sign-on stack's providers (SsoStack.hpp) as the api completes
-// them, read each time the sign-in screen shows (ApplyAuthState) and after an
-// api change: only the latest read lands, and a failed one changes nothing.
-void MainWindow::RefreshSignInStack() {
-  const uint64_t load = ++signInStackLoad_;
-  host_.LoadSignInStack([this, load](std::vector<std::string> stack) {
-    PostToMain([this, load, stack = std::move(stack)] {
-      if (load != signInStackLoad_ || !ssoStack_) return;
-      ssoStack_->Apply(stack);
-    });
-  });
-}
-
 // Google / Apple / Microsoft / X (the single sign-on stack): the browser
 // carries the provider's own sign-in; the api's callback returns the identity
 // token on urnetwork://oauth/<provider> and it lands in OnWalletAuth like the
@@ -2843,8 +2823,6 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
   if (!loggedIn) RefreshConnectionRegionControl();
-  // the sign-in screen shows the single sign-on providers the api completes now
-  if (!loggedIn) RefreshSignInStack();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);
