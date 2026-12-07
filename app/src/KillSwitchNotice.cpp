@@ -14,7 +14,8 @@ namespace {
 // inside the bounds, so with it the words sit 10 px from each side and 4 from
 // the top and bottom, and the notice is 30 px tall, as the pill is. The words
 // are the pill label's: 14 semibold amber. Two priorities above the
-// application's sheet, as the pill's own.
+// application's sheet, as the pill's own. It keeps these colors in both
+// schemes, as the pill does.
 constexpr const char* kNoticeCss = R"CSS(
 .ur-kill-switch-notice {
   background-color: #000000; border: 1px solid alpha(#F5C242, .35); border-radius: 0;

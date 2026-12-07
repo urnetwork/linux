@@ -42,7 +42,7 @@ std::string Description(const std::string& transportMode) {
   return {};
 }
 
-Rgba Color(const std::string& transportType) {
+ThemedRgba Color(const std::string& transportType) {
   if (transportType == urnet::TransportTypeH3) return kUrGreen;
   if (transportType == urnet::TransportTypeH1) return kUrLightBlue;
   if (transportType == urnet::TransportTypeDns) return kUrPink;
@@ -54,12 +54,13 @@ Rgba Color(const std::string& transportType) {
 }
 
 Gtk::DrawingArea* MakeDot(const std::string& transportType, int size, bool hollow) {
-  const Rgba color = Color(transportType);
+  const ThemedRgba themed = Color(transportType);
   auto* dot = Gtk::make_managed<Gtk::DrawingArea>();
   dot->set_content_width(size);
   dot->set_content_height(size);
   dot->set_valign(Gtk::Align::CENTER);
-  dot->set_draw_func([color, hollow](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+  dot->set_draw_func([themed, hollow](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+    const Rgba color = themed;
     const double cx = w / 2.0;
     const double cy = h / 2.0;
     const double r = std::min(w, h) / 2.0;

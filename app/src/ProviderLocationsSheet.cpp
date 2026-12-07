@@ -30,7 +30,7 @@ constexpr Rgba kUnknownCountry{0x00 / 255.0, 0x99 / 255.0, 0xFF / 255.0, 1.0};
 // rings' stroke, 10 px as on the apple rows. A color that does not parse rings
 // muted rather than in a hue this app invented.
 constexpr int kExtenderLineRing = 10;
-constexpr Rgba kExtenderRingFallback = kUrTextMuted;
+constexpr ThemedRgba kExtenderRingFallback = kUrTextMuted;
 
 // The country color for a provider, from the SDK's shared palette (the same one
 // the locations chooser uses). getColorHex wants the lowercased ISO-2 code.
@@ -96,8 +96,9 @@ Gtk::DrawingArea* MakeExtenderLineRing(const std::string& colorHex) {
   ring->set_content_width(kExtenderLineRing);
   ring->set_content_height(kExtenderLineRing);
   ring->set_valign(Gtk::Align::CENTER);
-  const Rgba color = ParseHexColor(colorHex, kExtenderRingFallback);
-  ring->set_draw_func([color](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+  // parsed where it draws, so the fallback is the scheme's in force
+  ring->set_draw_func([colorHex](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+    const Rgba color = ParseHexColor(colorHex, kExtenderRingFallback);
     const double stroke = extender::kRingStroke;
     const double radius = std::min(w, h) / 2.0 - stroke / 2.0;
     if (radius <= 0) return;

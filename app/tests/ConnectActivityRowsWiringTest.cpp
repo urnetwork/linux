@@ -14,6 +14,7 @@
 // host (ConnectionFilterTest.cpp has the rules).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "ThemePalette.hpp"
 
 #include <fstream>
 #include <initializer_list>
@@ -365,7 +366,9 @@ UR_TEST(ConnectActivity_OnlyThePeersPaneFades) {
                             {"paneA_ = kit::MakePane(", "paneA_.scroller->add_css_class(\"ur-fade-bottom\");"}));
   UR_EXPECT_TRUE(!Mentions(ActivityBody(page, "void ConnectPage::BuildPaneB()"), "ur-fade-bottom"));
   UR_EXPECT_TRUE(Mentions(ReadActivitySource("PaneKit.cpp"), "pane.scroller = scroller;"));
-  UR_EXPECT_TRUE(InSequence(ReadActivitySource("UrTheme.cpp"),
+  // the stylesheet as the dark scheme writes it out (ThemePalette.hpp)
+  UR_EXPECT_TRUE(InSequence(urnw::theme::RenderCss(ReadActivitySource("UrTheme.cpp"),
+                                                   urnw::theme::Scheme::Dark),
                             {"scrolledwindow.ur-fade-bottom > undershoot.bottom {",
                              "background-image: linear-gradient(to top, #101010, alpha(#101010, 0) 28px);"}));
 }

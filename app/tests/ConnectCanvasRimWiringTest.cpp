@@ -1,7 +1,8 @@
 // The resting hero's structure (ConnectCanvas::DrawCanvas): two orbits and a
 // halo behind the disconnected core, in the idle layer so only Disconnected
-// shows them, and the globe's rim drawn after the clip in every state. The
-// canvas needs GTK and cairo, so this reads its source.
+// shows them, and the globe's rim drawn after the clip in every state, both
+// in the hairline color (white in dark, ink in light). The canvas needs GTK
+// and cairo, so this reads its source.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -51,10 +52,13 @@ UR_TEST(ConnectCanvasRimWiring_OrbitsAndHaloRestBehindTheCore) {
                  std::string::npos);
   UR_EXPECT_TRUE(canvas.find("constexpr double kOrbitAlpha = 0.08, kHaloAlpha = 0.35, kRimAlpha = 0.12;") !=
                  std::string::npos);
+  UR_EXPECT_TRUE(canvas.find("constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};") !=
+                 std::string::npos);
   const std::string draw = CanvasBody(canvas, "void ConnectCanvas::DrawCanvas(");
   UR_EXPECT_TRUE(CanvasInOrder(
       draw, {"if (idleOpacity_ > 0.01) {", "cr->push_group();", "cr->set_line_width(1.0);",
-             "cr->set_source_rgba(1, 1, 1, kOrbitAlpha);", "kOrbit1D * s / 2.0", "kOrbit2D * s / 2.0",
+             "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);",
+             "kOrbit1D * s / 2.0", "kOrbit2D * s / 2.0",
              "kHaloAlpha);", "kHaloD * s / 2.0", "if (pulseOpacity_ > 0.001) {",
              "kCoreRingD * s / 2.0", "cr->pop_group_to_source();",
              "cr->paint_with_alpha(idleOpacity_);"}));
@@ -68,6 +72,7 @@ UR_TEST(ConnectCanvasRimWiring_TheRimIsDrawnAfterTheClip) {
   UR_EXPECT_TRUE(CanvasInOrder(
       draw, {"cr->clip();", "if (glyphOpacity_ > 0.01) {", "cr->restore();", "cr->save();",
              "cr->scale(hoverScale_, hoverScale_);", "AddGlobePath(cr, ox, oy, side);",
-             "cr->set_source_rgba(1, 1, 1, kRimAlpha);", "cr->set_line_width(1.0);",
+             "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);",
+             "cr->set_line_width(1.0);",
              "cr->stroke();", "cr->restore();"}));
 }

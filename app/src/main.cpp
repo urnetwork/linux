@@ -37,6 +37,7 @@
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
 #include "StartupFailure.hpp"
+#include "ThemeHost.hpp"
 #include "Tray.hpp"
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
@@ -254,10 +255,11 @@ int main(int argc, char** argv) {
       return;
     }
     adw_init();  // libadwaita stylesheet + platform integration
-    // the brand visual system is dark (mac app parity); the Ui.cpp stylesheet
-    // layers the exact palette on top
-    adw_style_manager_set_color_scheme(adw_style_manager_get_default(),
-                                       ADW_COLOR_SCHEME_FORCE_DARK);
+    // The Appearance setting the sdk keeps (Dark, Light, or Auto, the desktop's
+    // color scheme): libadwaita's style manager is asked for it, and the brand
+    // stylesheets and drawings follow the scheme it settles on, now and at
+    // every change (ThemeHost.hpp). Before the first stylesheet and widget.
+    urnw::theme::Start(host->CurrentAppearance());
     // The licensed brand faces MUST be registered before the first widget —
     // the Pango font map snapshots fontconfig when first used. A wrong or
     // missing face fails silently to the fallback font (windows parity).
@@ -456,7 +458,8 @@ int main(int argc, char** argv) {
                   cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
               cairo_t* cr = cairo_create(surface);
               // the window ground: nodes only carry the widgets' own drawing
-              cairo_set_source_rgb(cr, 0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0);
+              const urnw::Rgba ground = urnw::kUrBackground;
+              cairo_set_source_rgb(cr, ground.r, ground.g, ground.b);
               cairo_paint(cr);
               gsk_render_node_draw(node, cr);
               cairo_destroy(cr);

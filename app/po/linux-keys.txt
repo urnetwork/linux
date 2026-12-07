@@ -140,6 +140,11 @@ app_split_rules
 app_start_failed_detail
 app_too_old_for_daemon
 app_version
+appearance
+appearance_auto
+appearance_auto_note
+appearance_dark
+appearance_light
 apple
 apple_sign_in_method_added
 apps

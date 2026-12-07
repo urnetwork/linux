@@ -23,8 +23,8 @@ Gtk::Label* MakeStyledLabel(const Glib::ustring& text, const char* cssClass,
 Gtk::Label* MakeDot(int sizePx) {
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_valign(Gtk::Align::CENTER);
-  dot->set_markup("<span size='" + std::to_string(sizePx * PANGO_SCALE) +
-                  "' foreground='#5A5A5A'>●</span>");
+  dot->set_markup("<span size='" + std::to_string(sizePx * PANGO_SCALE) + "' foreground='" +
+                  HexForMarkup(kUrTextFaint) + "'>●</span>");
   MarkDecorative(*dot);
   return dot;
 }

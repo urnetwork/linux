@@ -1070,12 +1070,13 @@ bool UpgradeSheet::EnsureWebView() {
     webkit_user_content_manager_add_script(ucm, bridge);
     webkit_user_script_unref(bridge);
   }
-  // brand background while the page loads (avoids a white flash; the checkout
-  // page itself is dark, matching the sheet)
+  // the page color while the page loads, so the sheet shows no flash of
+  // another color before the checkout page draws
+  const Rgba ground = kUrBackground;
   GdkRGBA bg;
-  bg.red = static_cast<float>(kUrBackground.r);
-  bg.green = static_cast<float>(kUrBackground.g);
-  bg.blue = static_cast<float>(kUrBackground.b);
+  bg.red = static_cast<float>(ground.r);
+  bg.green = static_cast<float>(ground.g);
+  bg.blue = static_cast<float>(ground.b);
   bg.alpha = 1.0f;
   webkit_web_view_set_background_color(WEBKIT_WEB_VIEW(view), &bg);
   gtk_widget_set_vexpand(view, TRUE);

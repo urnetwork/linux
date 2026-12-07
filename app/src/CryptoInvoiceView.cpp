@@ -382,7 +382,7 @@ void CryptoInvoiceView::RenderSteps(const crypto_pay::InvoicePresentation& p) {
     }
     const bool done = step.progress == crypto_pay::kStepDone;
     const bool current = step.progress == crypto_pay::kStepCurrent;
-    const Rgba* color = done ? &kUrGreen : current ? &kUrPink : &kUrTextFaint;
+    const ThemedRgba* color = done ? &kUrGreen : current ? &kUrPink : &kUrTextFaint;
     const char* mark = done || current ? "●" : "○";
     row.dot->set_markup("<span foreground='" + HexForMarkup(*color) + "'>" + mark + "</span>");
     if (row.text->get_text() != text) row.text->set_text(text);

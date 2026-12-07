@@ -995,6 +995,7 @@ SettingsPage::SettingsPage(SdkHost& host)
   paneA_.root->set_hexpand(true);
   kit::SetAccessibleLabel(*paneA_.root, T_("general", "General"));
   BuildGeneralSection(*paneA_.content);
+  BuildAppearanceSection(*paneA_.content);
   BuildConnectionsSection(*paneA_.content);
   // The second doors at the foot of pane A (SettingsFold.hpp, see
   // ApplyBreakpoint), each in its own group so it never reads as a
@@ -1465,6 +1466,66 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
     updateCommandRow_->set_visible(false);
     host.append(*updateCommandRow_);
   }
+}
+
+// Appearance (owner 2026-12-07; design1207 Appearance.dc.html): Dark, Light
+// and Auto, the default, in the app's segmented control (the linked toggles of
+// the Connect page's modes), over the line that says what Auto does. The
+// toggles only write; the value in force comes back through SetAppearance.
+void SettingsPage::BuildAppearanceSection(Gtk::Box& host) {
+  host.append(*kit::MakePaneGroupHeader(T_("appearance", "Appearance")).root);
+  auto* row = kit::MakePaneRow(0);  // height 0: the control sets the height
+  auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+  segmented->add_css_class("linked");
+  segmented->set_hexpand(true);
+  segmented->set_margin_top(8);
+  segmented->set_margin_bottom(8);
+  kit::SetAccessibleLabel(*segmented, T_("appearance", "Appearance"));
+  appearanceDark_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_dark", "Dark"));
+  appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
+  appearanceAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_auto", "Auto"));
+  appearanceLight_->set_group(*appearanceDark_);
+  appearanceAuto_->set_group(*appearanceDark_);
+  const std::pair<Gtk::ToggleButton*, theme::Appearance> choices[] = {
+      {appearanceDark_, theme::Appearance::Dark},
+      {appearanceLight_, theme::Appearance::Light},
+      {appearanceAuto_, theme::Appearance::Auto},
+  };
+  for (const auto& choice : choices) {
+    Gtk::ToggleButton* button = choice.first;
+    const theme::Appearance appearance = choice.second;
+    button->set_hexpand(true);
+    segmented->append(*button);
+    button->signal_toggled().connect([this, button, appearance] {
+      // one write per selection, never the member toggling off, and never
+      // SetAppearance's own write
+      if (applyingAppearance_ || !button->get_active()) return;
+      host_.SetAppearance(appearance);
+    });
+  }
+  if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) inner->append(*segmented);
+  host.append(*row);
+  auto note = MakeProseRow(
+      T_("appearance_auto_note", "Auto follows your device's light or dark setting."), kStatePadY);
+  host.append(*note.root);
+  SetAppearance(host_.CurrentAppearance());
+}
+
+void SettingsPage::SetAppearance(theme::Appearance appearance) {
+  if (!appearanceDark_) return;
+  applyingAppearance_ = true;
+  switch (appearance) {
+    case theme::Appearance::Dark:
+      appearanceDark_->set_active(true);
+      break;
+    case theme::Appearance::Light:
+      appearanceLight_->set_active(true);
+      break;
+    case theme::Appearance::Auto:
+      appearanceAuto_->set_active(true);
+      break;
+  }
+  applyingAppearance_ = false;
 }
 
 void SettingsPage::SetUpdateChecker(UpdateChecker* checker) {

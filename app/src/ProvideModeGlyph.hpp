@@ -9,27 +9,29 @@
 // they never disagree.
 //
 // Header-only and free of GTK so the unit tests can build it
-// (tests/ProvideModeGlyphTest.cpp); the colors are Ui.hpp's kUrGreen,
-// kUrAmber and kUrTextMuted, as markup hex, and the test reads them from
-// Ui.hpp so the two cannot drift.
+// (tests/ProvideModeGlyphTest.cpp); the colors are the palette's kUrGreen,
+// kUrAmber and kUrTextMuted (ThemePalette.hpp), which a caller writes into
+// markup for the scheme in force (HexForMarkup).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <cstdint>
 
+#include "ThemePalette.hpp"
+
 struct ProvideModeGlyph {
   const char* glyph;
-  const char* colorHex;
+  const urnw::ThemedRgba* color;
 };
 
 inline ProvideModeGlyph ProvideModeGlyphFor(int64_t provideMode, bool paused) {
   switch (provideMode) {
     case 3:  // public
-      return {"◉", paused ? "#F5C242" : "#87FB67"};
+      return {"◉", paused ? &urnw::kUrAmber : &urnw::kUrGreen};
     case 1:  // network (also Auto while idle)
     case 2:  // friends-and-family
-      return {"●", "#87FB67"};
+      return {"●", &urnw::kUrGreen};
     default:
-      return {"●", "#989898"};
+      return {"●", &urnw::kUrTextMuted};
   }
 }

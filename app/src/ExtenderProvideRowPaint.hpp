@@ -21,7 +21,7 @@ namespace urnw {
 // The dot's color: grey is the muted text, green and red are the provide
 // glyph's green and coral, yellow is its paused amber, so the extender row and
 // the provide row above it never show two yellows.
-inline const Rgba& ExtenderDotColor(extender::ProvideDot dot) {
+inline const ThemedRgba& ExtenderDotColor(extender::ProvideDot dot) {
   switch (dot) {
     case extender::ProvideDot::Grey: return kUrTextMuted;
     case extender::ProvideDot::Green: return kUrGreen;

@@ -7305,15 +7305,16 @@ void EarningsPage::DrawPointsIndicator(const Cairo::RefPtr<Cairo::Context>& cr, 
   // the faint track
   RoundedRectPath(cr, centre - kIndicatorTrackWidth / 2, trackTop, kIndicatorTrackWidth, trackHeight,
                   kIndicatorTrackWidth / 2);
-  cr->set_source_rgba(kUrTextMuted.r, kUrTextMuted.g, kUrTextMuted.b, 0.22);
+  SetSourceRgba(cr, kUrTextMuted, 0.22);
   cr->fill();
   // the accent thumb, brighter in hand
   const double x = centre - urnw::leaderboard::kThumbWidth / 2;
   RoundedRectPath(cr, x, trackTop + thumb.top, urnw::leaderboard::kThumbWidth, thumb.height, 6.0);
-  cr->set_source_rgba(kUrAccent.r, kUrAccent.g, kUrAccent.b, pointsDragging_ ? 1.0 : 0.85);
+  SetSourceRgba(cr, kUrAccent, pointsDragging_ ? 1.0 : 0.85);
   cr->fill();
-  // a grip: three short dark lines across the thumb's middle
-  cr->set_source_rgba(0, 0, 0, 0.35);
+  // a grip: three short lines across the thumb's middle, dark on the dark
+  // scheme's pale thumb and light on the light scheme's deep one
+  SetSourceRgba(cr, ThemedRgba{RgbHex(0x000000), RgbHex(0xFFFFFF)}, 0.35);
   cr->set_line_width(1.5);
   const double gripY = trackTop + thumb.top + thumb.height / 2;
   for (int line = -1; line <= 1; ++line) {
@@ -7888,7 +7889,7 @@ void EarningsPage::SettlePointsBoardPreview() {
 
 void EarningsPage::ApplyProvideState(const LiveStats& stats) {
   const auto visual = ProvideModeGlyphFor(stats.provideMode, stats.providePaused);
-  provideModeDot_.set_markup(std::string("<span foreground='") + visual.colorHex + "'>" +
+  provideModeDot_.set_markup(std::string("<span foreground='") + HexForMarkup(*visual.color) + "'>" +
                              visual.glyph + "</span>");
   controlMode_ = host_.GetProvideControlMode();
   if (provideModeValue_) provideModeValue_->set_text(ProvideModeValueText(controlMode_));

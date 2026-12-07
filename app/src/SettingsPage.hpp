@@ -6,7 +6,8 @@
 //
 //   Pane A "General" — what the app DOES: the General group (product updates,
 //     with an email field for a network with no email login, automatic
-//     update checks, a check now with the last check's outcome) then
+//     update checks, a check now with the last check's outcome), the
+//     Appearance group (Dark, Light or Auto), then
 //     the Connections group (kill switch + its
 //     two honesty disclosures, blocked locations, VLESS, app split rules, the
 //     hotspot proxy, the VPN service row).
@@ -117,6 +118,11 @@ class SettingsPage : public Gtk::Box {
   // out through SdkHost as a user edit.
   void SetAdvancedMode(bool on);
 
+  // The Appearance setting's value in force (the host's handler, through
+  // MainWindow): the segmented row shows it under its echo guard. The row's
+  // toggles only write (SdkHost::SetAppearance) and never apply anything.
+  void SetAppearance(theme::Appearance appearance);
+
   // The window's updater (UpdateChecker.hpp). The auto-check toggle writes
   // its preference through it, Check now asks it for a check, and every
   // snapshot it publishes is replayed into the line under Check now (the last
@@ -198,6 +204,7 @@ class SettingsPage : public Gtk::Box {
  private:
   // ---- construction --------------------------------------------------------
   void BuildGeneralSection(Gtk::Box& host);
+  void BuildAppearanceSection(Gtk::Box& host);
   void BuildConnectionsSection(Gtk::Box& host);
   void BuildDeviceSection(Gtk::Box& host);
   void BuildIdentitySection(Gtk::Box& host);
@@ -349,6 +356,13 @@ class SettingsPage : public Gtk::Box {
   Gtk::Label* updateCommand_ = nullptr;
   void OnUpdateButton();
   void OpenLink(const std::string& url);
+
+  // ---- Pane A: Appearance -------------------------------------------------
+  // Dark | Light | Auto, the app's segmented control (linked toggles)
+  Gtk::ToggleButton* appearanceDark_ = nullptr;
+  Gtk::ToggleButton* appearanceLight_ = nullptr;
+  Gtk::ToggleButton* appearanceAuto_ = nullptr;
+  bool applyingAppearance_ = false;  // echo guard: SetAppearance writes the toggles
 
   // ---- Pane A: Connections -------------------------------------------------
   // Local preference (prefs::kConnectOnLaunchKey), written by its switch and

@@ -19,9 +19,10 @@ constexpr double kMinFraction = 0.015;  // mac minNonZeroValue: 1.5% floor
 
 // series colors (mac chartForegroundStyleScale: Used electric blue, Pending
 // coral, Available faint)
-const Rgba& UsedColor() { return kUrElectricBlue; }
-const Rgba& PendingColor() { return kUrCoral; }
-const Rgba& AvailableColor() { return kUrTextFaint; }
+// (the scheme's in force at the call: read where it is drawn)
+Rgba UsedColor() { return kUrElectricBlue; }
+Rgba PendingColor() { return kUrCoral; }
+Rgba AvailableColor() { return kUrTextFaint; }
 
 // legend dot + muted label
 Gtk::Box* MakeLegendKey(const std::string& label, const Rgba& color) {

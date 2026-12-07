@@ -19,15 +19,17 @@ namespace urnw {
 namespace {
 
 // Visual constants, matching the /ip globe on ur.io (see PROVIDERLOCATIONS.md
-// "ur.io /ip globe"). All lengths are in the 600-unit virtual space.
-constexpr Rgba kSphere{0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0, 1.0};    // #101010
-constexpr Rgba kLand{0xF8 / 255.0, 0xF8 / 255.0, 0xF8 / 255.0, 1.0};      // #F8F8F8
-constexpr Rgba kGraticule{0xCC / 255.0, 0xCC / 255.0, 0xCC / 255.0, 0.376};
+// "ur.io /ip globe"). All lengths are in the 600-unit virtual space. In the
+// light scheme the sphere is a raised surface over the page and the land the
+// map's decorative gray (its drawer handle), under an ink graticule.
+constexpr ThemedRgba kSphere{RgbHex(0x101010), RgbHex(0xE9EBEF)};
+constexpr ThemedRgba kLand{RgbHex(0xF8F8F8), RgbHex(0xA9AEB6)};
+constexpr ThemedRgba kGraticule{RgbHex(0xCCCCCC, 0.376), RgbHex(0x101010, 0.12)};
 // the web's fallback for a provider whose country is unknown
 constexpr Rgba kUnknownCountry{0x00 / 255.0, 0x99 / 255.0, 0xFF / 255.0, 1.0};  // #0099FF
 // An extender ring whose color does not parse still rings, muted, rather than
 // in a hue this app invented: the SDK's color is the color (EXTENDER.md K3).
-constexpr Rgba kExtenderRingFallback = kUrTextMuted;
+constexpr ThemedRgba kExtenderRingFallback = kUrTextMuted;
 
 constexpr double kLandStrokeWidth = 0.3;
 constexpr double kGraticuleStrokeWidth = 0.5;

@@ -36,7 +36,8 @@ std::string Description(const std::string& transportMode);
 // the queued bucket (and anything unrecognized) is neutral muted. Coral is
 // deliberately not used so the bar cannot be confused with the Blocked chart
 // next to it.
-Rgba Color(const std::string& transportType);
+// A palette color, read for the scheme in force where it is drawn.
+ThemedRgba Color(const std::string& transportType);
 
 // A `size` px dot in the transport's color: filled for a transport with
 // traffic (or a selectable mode row), or a hollow 1px ring at 60% for an idle

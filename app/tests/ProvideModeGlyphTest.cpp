@@ -1,12 +1,11 @@
 // The provide indicator (ProvideModeGlyph.hpp): green for the Network tier,
 // a ring for Public (amber while paused), and a neutral muted dot when not
-// providing, which is a setting and not an error. The colours are Ui.hpp's
-// tokens, read from its source, so the rule's hex cannot drift from them.
+// providing, which is a setting and not an error. The colours are the
+// palette's (ThemePalette.hpp), so the rule cannot drift from them, and in the
+// dark scheme they are the hex the indicator has always drawn.
 // The Connect page and the Earnings page draw by the one rule; they need GTK,
 // so the wiring case reads their sources.
 // SPDX-License-Identifier: MPL-2.0
-#include <cstdio>
-#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -27,58 +26,38 @@ std::string ReadGlyphSource(const std::string& relative) {
   return buffer.str();
 }
 
-// A Ui.hpp colour token as markup hex: "#87FB67" for
-// `kUrGreen{0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0, 1.0}`.
-std::string UiToken(const std::string& name) {
-  const std::string ui = ReadGlyphSource("Ui.hpp");
-  const size_t start = ui.find("inline constexpr Rgba " + name + "{");
-  const size_t end = start == std::string::npos ? start : ui.find('}', start);
-  std::string hex = "#";
-  for (size_t at = start; hex.size() < 7;) {
-    at = at == std::string::npos ? at : ui.find("0x", at);
-    if (at == std::string::npos || end < at) {
-      UR_FAIL("Ui.hpp has no hex token " + name);
-      return std::string();
-    }
-    char byte[3];
-    std::snprintf(byte, sizeof(byte), "%02X",
-                  static_cast<unsigned>(std::strtoul(ui.substr(at + 2, 2).c_str(), nullptr, 16)));
-    hex += byte;
-    at += 2;
-  }
-  return hex;
-}
-
-bool GlyphIs(const char* glyph, const char* hex, const ProvideModeGlyph& visual) {
-  if (std::string(glyph) == visual.glyph && std::string(hex) == visual.colorHex) return true;
-  UR_FAIL(std::string("got ") + visual.glyph + " " + visual.colorHex);
+// The glyph and the palette color, by name for the failure.
+bool GlyphIs(const char* glyph, const urnw::ThemedRgba& color, const char* colorName,
+             const ProvideModeGlyph& visual) {
+  if (std::string(glyph) == visual.glyph && &color == visual.color) return true;
+  UR_FAIL(std::string("got ") + visual.glyph + ", wanted " + glyph + " in " + colorName);
   return false;
 }
 
 }  // namespace
 
 UR_TEST(ProvideModeGlyph_NetworkTiersAreAGreenDot) {
-  const std::string green = UiToken("kUrGreen");
-  UR_EXPECT_TRUE(green == "#87FB67");
-  GlyphIs("●", green.c_str(), ProvideModeGlyphFor(1, false));
-  GlyphIs("●", green.c_str(), ProvideModeGlyphFor(2, false));
+  UR_EXPECT_TRUE(urnw::HexOf(urnw::kUrGreen.dark) == "#87fb67");
+  GlyphIs("●", urnw::kUrGreen, "kUrGreen", ProvideModeGlyphFor(1, false));
+  GlyphIs("●", urnw::kUrGreen, "kUrGreen", ProvideModeGlyphFor(2, false));
   // pause stops public provide only
-  GlyphIs("●", green.c_str(), ProvideModeGlyphFor(1, true));
+  GlyphIs("●", urnw::kUrGreen, "kUrGreen", ProvideModeGlyphFor(1, true));
 }
 
 UR_TEST(ProvideModeGlyph_PublicIsARingAmberWhilePaused) {
-  GlyphIs("◉", UiToken("kUrGreen").c_str(), ProvideModeGlyphFor(3, false));
-  GlyphIs("◉", UiToken("kUrAmber").c_str(), ProvideModeGlyphFor(3, true));
+  UR_EXPECT_TRUE(urnw::HexOf(urnw::kUrAmber.dark) == "#f5c242");
+  GlyphIs("◉", urnw::kUrGreen, "kUrGreen", ProvideModeGlyphFor(3, false));
+  GlyphIs("◉", urnw::kUrAmber, "kUrAmber", ProvideModeGlyphFor(3, true));
 }
 
 // Not providing is muted, never the danger coral; an unknown mode reads as
 // not providing.
 UR_TEST(ProvideModeGlyph_NotProvidingIsMuted) {
-  const std::string muted = UiToken("kUrTextMuted");
-  GlyphIs("●", muted.c_str(), ProvideModeGlyphFor(0, false));
-  GlyphIs("●", muted.c_str(), ProvideModeGlyphFor(0, true));
-  GlyphIs("●", muted.c_str(), ProvideModeGlyphFor(7, false));
-  GlyphIs("●", muted.c_str(), ProvideModeGlyphFor(-1, false));
+  UR_EXPECT_TRUE(urnw::HexOf(urnw::kUrTextMuted.dark) == "#989898");
+  GlyphIs("●", urnw::kUrTextMuted, "kUrTextMuted", ProvideModeGlyphFor(0, false));
+  GlyphIs("●", urnw::kUrTextMuted, "kUrTextMuted", ProvideModeGlyphFor(0, true));
+  GlyphIs("●", urnw::kUrTextMuted, "kUrTextMuted", ProvideModeGlyphFor(7, false));
+  GlyphIs("●", urnw::kUrTextMuted, "kUrTextMuted", ProvideModeGlyphFor(-1, false));
 }
 
 // Both indicators draw by the rule; neither keeps a switch of its own.
