@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "AppPrefs.hpp"
+#include "ClientEvents.hpp"  // ClientEventLocale: the consent's language, as the events carry it
 #include "CloudProxyLink.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"            // SanitizeExternalDisplayText
@@ -160,6 +161,77 @@ Gtk::Switch* AddToggleRow(Gtk::Box& host, const Glib::ustring& label,
   host.append(*row.root);
   if (rowOut) *rowOut = row.root;
   return toggle;
+}
+
+// A line assistive tech reads out, hidden while empty: an alert for what kept
+// a change from happening, a status for a state. The role is construct-only,
+// so the label comes from the C constructor (PaymentMethodRow's group does
+// the same).
+Gtk::Label* MakeAnnouncedLine(GtkAccessibleRole role) {
+  auto* line = Gtk::manage(Glib::wrap(GTK_LABEL(
+      g_object_new(GTK_TYPE_LABEL, "accessible-role", role, nullptr))));
+  line->add_css_class("ur-caption");
+  line->set_xalign(0);
+  line->set_wrap(true);
+  // an address has no spaces to break at
+  line->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  line->set_hexpand(true);
+  line->set_visible(false);
+  return line;
+}
+
+// Shows `text` on an announced line in `tone`, or hides the line for "". The
+// line's role says what it is; a change of its words is also spoken where
+// GTK can (4.14 and later), while the line is on screen.
+void ShowAnnouncedLine(Gtk::Label& line, const Glib::ustring& text, const Rgba& tone) {
+  if (text.empty()) {
+    line.set_visible(false);
+    line.set_text("");
+    return;
+  }
+  const bool changed = !line.get_visible() || line.get_text() != text;
+  SetToned(line, tone, text);
+  kit::SetAccessibleLabel(line, text);
+  line.set_visible(true);
+#if GTK_CHECK_VERSION(4, 14, 0)
+  if (changed && line.get_mapped()) {
+    gtk_accessible_announce(GTK_ACCESSIBLE(line.gobj()), text.c_str(),
+                            GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
+  }
+#else
+  (void)changed;
+#endif
+}
+
+// The words for why the product-updates tick stayed off or its change was
+// refused (urnet::ProductUpdatesEmailError*): "" for none, and for an email
+// login, which only rebuilds the row; an unknown refusal reads as a failure.
+Glib::ustring ProductUpdatesErrorText(const std::string& code) {
+  if (code.empty() || code == urnet::ProductUpdatesEmailErrorEmailLogin) return {};
+  if (code == urnet::ProductUpdatesEmailErrorEmpty) {
+    return T_("product_updates_email_empty", "Enter your email address to turn this on.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorInvalid) {
+    return T_("email_change_invalid_email", "Enter a valid email address.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorRateLimited) {
+    return T_("product_updates_email_rate_limited",
+              "We've sent several links already. Try again later.");
+  }
+  return T_("product_updates_email_failed", "Couldn't save. Check your connection and try again.");
+}
+
+// The product-updates row for a preferences read (sdk NewProductUpdatesView,
+// which holds every rule of it); nothing when the sdk could not answer, which
+// the row treats as a failed read.
+std::optional<urnet::ProductUpdatesView> ProductUpdatesViewOf(
+    const urnet::AccountPreferencesGetResult& preferences) {
+  try {
+    return urnet::newProductUpdatesView(preferences);
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates row could not be read: %s", e.what());
+    return std::nullopt;
+  }
 }
 
 // Where "Launch URnetwork on system startup" lives (LaunchAtStartup.hpp).
@@ -979,6 +1051,7 @@ SettingsPage::~SettingsPage() {
   // orphan every in-flight completion: each checks the epoch before touching
   // the page or its sheets
   ++*epoch_;
+  ++*productUpdatesEpoch_;
   holdEnd_.disconnect();
 }
 
@@ -986,6 +1059,13 @@ SettingsPage::~SettingsPage() {
 
 void SettingsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
+  // A new visit: the product-updates row as the server has it, and a tick
+  // turned on in it was turned on in Settings, unless the prompt opened it
+  // (ShowProductUpdatesFromPrompt, after this).
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  focusProductUpdatesEmail_ = false;
+  productUpdatesEmailEdited_ = false;
+  ShowProductUpdatesError({});
 
   // 1. Local state first: no round trips, correct with no session at all.
   ApplyLocalDeviceState();
@@ -1007,6 +1087,12 @@ void SettingsPage::Load() {
     productUpdates_->set_sensitive(false);
     ApplyFieldState(*productUpdatesState_, SettingsFieldState::NoSession);
     productUpdatesStateRow_->set_visible(true);
+    // ...and the email row of the account that left, with the answer of a
+    // change of it still in flight
+    ++*productUpdatesEpoch_;
+    productUpdatesUpdating_ = false;
+    FillProductUpdatesEmail({});
+    ApplyProductUpdatesView(urnet::ProductUpdatesView{});
     return;
   }
 
@@ -1044,40 +1130,57 @@ void SettingsPage::ApplyLocalDeviceState() {
   SetAdvancedMode(host_.CurrentAdvancedMode());
 }
 
-void SettingsPage::LoadPreferences() {
-  ApplyFieldState(*productUpdatesState_, SettingsFieldState::Loading);
-  productUpdatesStateRow_->set_visible(true);
+void SettingsPage::LoadPreferences(bool quiet) {
+  if (!quiet) {
+    ApplyFieldState(*productUpdatesState_, SettingsFieldState::Loading);
+    productUpdatesStateRow_->set_visible(true);
+  }
 
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   host_.api().accountPreferencesGet(
-      [this, epoch, seen](std::optional<urnet::AccountPreferencesGetResult> result,
-                          std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result),
+      [this, epoch, seen, quiet](std::optional<urnet::AccountPreferencesGetResult> result,
+                                 std::optional<std::string> err) {
+        PostToMain([this, epoch, seen, quiet, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;  // a newer Load() owns the page
-          if (!result || err) {
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && !err) view = ProductUpdatesViewOf(*result);
+          if (!view) {
+            g_warning("settings: accountPreferencesGet failed: %s",
+                      err ? err->c_str() : "(no result)");
+            // a quiet re-read leaves the row of an earlier read as it is
+            if (quiet && preferencesLoaded_) return;
             // The toggle STAYS DISABLED: we do not know what the server holds,
             // and an enabled switch over an unknown value invites a write that
             // silently disagrees with the account.
-            g_warning("settings: accountPreferencesGet failed: %s",
-                      err ? err->c_str() : "(no result)");
             ApplyFieldState(*productUpdatesState_, SettingsFieldState::Failed);
             productUpdatesStateRow_->set_visible(true);
             return;
           }
-          const bool allow =
-              result->product_updates.has_value() && *result->product_updates;
-          applyingPreference_ = true;  // echo guard around the programmatic write
-          productUpdates_->set_active(allow);
-          applyingPreference_ = false;
           preferencesLoaded_ = true;
-          productUpdates_->set_sensitive(true);
           // The toggle itself is the state now — the line has nothing to add.
           productUpdatesState_->set_text("");
           productUpdatesStateRow_->set_visible(false);
+          // a change of the email row in flight answers with the row it made
+          if (productUpdatesUpdating_) return;
+          ApplyProductUpdatesView(*view);
         });
       });
+}
+
+void SettingsPage::RefreshPreferences() {
+  // nothing to read with no session, and a change in flight brings the row
+  if (!host_.IsLoggedIn() || productUpdatesUpdating_) return;
+  LoadPreferences(/*quiet=*/true);
+}
+
+void SettingsPage::ShowProductUpdatesFromPrompt() {
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfacePrompt;
+  // the row opens the General pane
+  if (paneA_.scroller) paneA_.scroller->get_vadjustment()->set_value(0);
+  // the read Load started shows the field (ApplyProductUpdatesView)
+  focusProductUpdatesEmail_ = true;
 }
 
 void SettingsPage::LoadDeviceInfo() {
@@ -1199,7 +1302,75 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   ApplyFieldState(*productUpdatesState_, SettingsFieldState::NoSession);
   host.append(*state.root);
 
-  // Row 1b — the trial reminder (owner 2026-11-30), on by default: a local
+  // Row 1b -- the tick's email field, for a network with no email login (a
+  // seed phrase, a wallet, a guest), whose product updates have nowhere to go
+  // without an address (sdk product_updates_email.go). Under the field, the
+  // consent line; then why the tick stayed off, and the confirmation's state
+  // with its resend. Hidden until a read says the network has no email login
+  // (ApplyProductUpdatesView); the sdk holds every rule, this row only shows.
+  {
+    auto* row = kit::MakePaneRow(0);  // height 0: the block sets the height
+    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    block->set_hexpand(true);
+    block->set_margin_top(kStatePadY);
+    block->set_margin_bottom(kStatePadY);
+
+    productUpdatesEmail_ = Gtk::make_managed<Gtk::Entry>();
+    productUpdatesEmail_->add_css_class("ur-input");
+    productUpdatesEmail_->set_hexpand(true);
+    productUpdatesEmail_->set_placeholder_text(T_("site_app_email", "Email"));
+    kit::SetAccessibleLabel(*productUpdatesEmail_, T_("site_app_email", "Email"));
+    // an address: the email keyboard and autofill, and nothing that changes
+    // what is typed
+    productUpdatesEmail_->set_input_purpose(Gtk::InputPurpose::EMAIL);
+    productUpdatesEmail_->set_input_hints(Gtk::InputHints::NO_SPELLCHECK |
+                                          Gtk::InputHints::NO_EMOJI);
+    productUpdatesEmail_->signal_changed().connect([this] {
+      if (applyingProductUpdatesEmail_) return;
+      // typing: a re-read keeps it, and the last refusal no longer applies
+      productUpdatesEmailEdited_ = true;
+      ShowProductUpdatesError({});
+    });
+    block->append(*productUpdatesEmail_);
+
+    productUpdatesConsent_ = Gtk::make_managed<Gtk::Label>(
+        T_("product_updates_email_consent",
+           "We'll email product news and tips to this address once you confirm it from the "
+           "link we send. Unsubscribe anytime."));
+    productUpdatesConsent_->add_css_class("ur-caption");
+    productUpdatesConsent_->set_xalign(0);
+    productUpdatesConsent_->set_wrap(true);  // never trimmed: it is consent text
+    productUpdatesConsent_->set_hexpand(true);
+    block->append(*productUpdatesConsent_);
+
+    productUpdatesError_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_ALERT);
+    block->append(*productUpdatesError_);
+    productUpdatesStatus_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_STATUS);
+    block->append(*productUpdatesStatus_);
+
+    productUpdatesResend_ = Gtk::make_managed<Gtk::Button>(
+        T_("product_updates_email_resend", "Send the link again"));
+    productUpdatesResend_->add_css_class("flat");
+    productUpdatesResend_->set_halign(Gtk::Align::START);
+    productUpdatesResend_->set_visible(false);
+    productUpdatesResend_->signal_clicked().connect([this] {
+      // the same change again: the server sends the confirmation again, as
+      // often as it allows (a refusal shows the rate-limited line)
+      if (productUpdatesView_.PendingConfirmation) {
+        SendProductUpdates(true, productUpdatesView_.Email);
+      }
+    });
+    block->append(*productUpdatesResend_);
+
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) {
+      inner->append(*block);
+    }
+    productUpdatesEmailRow_ = row;
+    productUpdatesEmailRow_->set_visible(false);
+    host.append(*row);
+  }
+
+  // Row 1c — the trial reminder (owner 2026-11-30), on by default: a local
   // preference with this toggle its only writer, like the rows below. The
   // window applies the sdk's reminder plan when it changes
   // (MainWindow::ApplyTrialReminder): off cancels a reminder still to come.
@@ -1989,6 +2160,12 @@ void SettingsPage::OnProductUpdatesToggled() {
   // echo guard + not-yet-loaded guard: a load writes this switch, and a switch
   // nobody has read the value for must not push one.
   if (applyingPreference_ || !preferencesLoaded_) return;
+  // a network with no email login: the tick goes with an address and its
+  // consent. Below, the plain tick of a network that signs in with an email.
+  if (productUpdatesView_.ShowsEmail) {
+    OnProductUpdatesEmailToggled();
+    return;
+  }
 
   const bool allow = productUpdates_->get_active();
   productUpdates_->set_sensitive(false);  // in-flight: no second write
@@ -2020,6 +2197,156 @@ void SettingsPage::OnProductUpdatesToggled() {
                 true);
         });
       });
+}
+
+void SettingsPage::OnProductUpdatesEmailToggled() {
+  if (productUpdatesUpdating_) return;
+  if (!productUpdates_->get_active()) {
+    SendProductUpdates(false, {});
+    return;
+  }
+  const std::string email = productUpdatesEmail_->get_text().raw();
+  std::string problem;
+  try {
+    problem = urnet::productUpdatesEmailProblem(email);
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates address could not be checked: %s", e.what());
+    problem = urnet::ProductUpdatesEmailErrorFailed;
+  }
+  if (!problem.empty()) {
+    // the tick stays off until the field holds an address
+    applyingPreference_ = true;
+    productUpdates_->set_active(false);
+    applyingPreference_ = false;
+    ShowProductUpdatesError(problem);
+    productUpdatesEmail_->grab_focus();
+    return;
+  }
+  SendProductUpdates(true, email);
+}
+
+void SettingsPage::SendProductUpdates(bool checked, const std::string& email) {
+  if (productUpdatesUpdating_) return;
+  // The consent's context besides its words: this platform, and the version
+  // and language the app's client event queue was made with
+  // (SdkHost::Initialize).
+  std::optional<urnet::AccountPreferencesSetArgs> args;
+  try {
+    args = urnet::newProductUpdatesSetArgs(checked, email, productUpdatesSurface_,
+                                           urnet::EventPlatformLinux, UR_APP_VERSION,
+                                           ClientEventLocale());
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates change could not be made: %s", e.what());
+  }
+  if (!args) {
+    // nothing was sent: the tick back where it was
+    ApplyProductUpdatesView(productUpdatesView_);
+    ShowProductUpdatesError(urnet::ProductUpdatesEmailErrorFailed);
+    return;
+  }
+
+  productUpdatesUpdating_ = true;  // in flight: no second change
+  ShowProductUpdatesError({});
+  ApplyProductUpdatesSensitivity();
+
+  auto epoch = productUpdatesEpoch_;
+  const uint64_t seen = *epoch;
+  host_.api().accountPreferencesUpdate(
+      args, [this, epoch, seen](std::optional<urnet::AccountPreferencesSetResult> result,
+                                std::optional<std::string> err) {
+        PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
+          if (*epoch != seen) return;  // signed out, or the page is gone
+          productUpdatesUpdating_ = false;
+          std::string code;
+          if (err || !result) {
+            g_warning("settings: accountPreferencesUpdate failed: %s",
+                      err ? err->c_str() : "(no result)");
+            code = urnet::ProductUpdatesEmailErrorFailed;
+          } else {
+            try {
+              code = urnet::productUpdatesSetResultError(result);
+            } catch (const std::exception& e) {
+              g_warning("settings: the product-updates answer could not be read: %s", e.what());
+              code = urnet::ProductUpdatesEmailErrorFailed;
+            }
+          }
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && result->preferences) view = ProductUpdatesViewOf(*result->preferences);
+          if (view) {
+            // the row after the change, as the server has it
+            ApplyProductUpdatesView(*view);
+          } else if (code.empty()) {
+            // done, with no row in the answer (a server before the email
+            // opt-in): the row is read back
+            ApplyProductUpdatesSensitivity();
+            LoadPreferences(/*quiet=*/true);
+          } else {
+            // refused with no row: the tick back where it was
+            ApplyProductUpdatesView(productUpdatesView_);
+          }
+          ShowProductUpdatesError(code);
+        });
+      });
+}
+
+void SettingsPage::ApplyProductUpdatesView(const urnet::ProductUpdatesView& view) {
+  productUpdatesView_ = view;
+  applyingPreference_ = true;  // echo guard around the programmatic write
+  productUpdates_->set_active(view.Checked);
+  applyingPreference_ = false;
+
+  productUpdatesEmailRow_->set_visible(view.ShowsEmail);
+  if (view.ShowsEmail) {
+    // on: the address on file; off: what the user typed since the last fill
+    // stays, else the address on file
+    if (view.Checked || !productUpdatesEmailEdited_) FillProductUpdatesEmail(view.Email);
+    Glib::ustring status;
+    if (view.PendingConfirmation) {
+      status = Format(T_("product_updates_email_pending",
+                         "Check {} and tap the link to confirm. Nothing is sent until you do."),
+                      view.Email);
+    } else if (view.Confirmed) {
+      status = Format(T_("product_updates_email_confirmed", "Product updates go to {}."),
+                      view.Email);
+    }
+    ShowAnnouncedLine(*productUpdatesStatus_, status, kUrTextMuted);
+    productUpdatesResend_->set_visible(view.PendingConfirmation);
+    // the consent is the tick's label with the line under the field: the
+    // line's words describe the tick to assistive tech while they show
+    gtk_accessible_update_property(GTK_ACCESSIBLE(productUpdates_->gobj()),
+                                   GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+                                   productUpdatesConsent_->get_text().c_str(), -1);
+  } else {
+    gtk_accessible_reset_property(GTK_ACCESSIBLE(productUpdates_->gobj()),
+                                  GTK_ACCESSIBLE_PROPERTY_DESCRIPTION);
+  }
+  ApplyProductUpdatesSensitivity();
+
+  if (focusProductUpdatesEmail_) {
+    // the prompt's visit, once a read shows the row: to the field while it
+    // takes an address
+    focusProductUpdatesEmail_ = false;
+    if (view.ShowsEmail && !view.Checked) productUpdatesEmail_->grab_focus();
+  }
+}
+
+void SettingsPage::ApplyProductUpdatesSensitivity() {
+  const bool idle = preferencesLoaded_ && !productUpdatesUpdating_;
+  productUpdates_->set_sensitive(idle);
+  // to change the address: off, edit, on
+  productUpdatesEmail_->set_editable(idle && !productUpdatesView_.Checked);
+  productUpdatesResend_->set_sensitive(idle);
+}
+
+void SettingsPage::ShowProductUpdatesError(const std::string& code) {
+  ShowAnnouncedLine(*productUpdatesError_, ProductUpdatesErrorText(code), kUrDanger);
+}
+
+void SettingsPage::FillProductUpdatesEmail(const std::string& email) {
+  applyingProductUpdatesEmail_ = true;
+  if (productUpdatesEmail_->get_text().raw() != email) productUpdatesEmail_->set_text(email);
+  applyingProductUpdatesEmail_ = false;
+  productUpdatesEmailEdited_ = false;
 }
 
 // ONE writer for the state line under the switch. It never touches the switch

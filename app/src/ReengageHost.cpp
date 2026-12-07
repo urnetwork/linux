@@ -11,6 +11,7 @@
 
 #include "ClientEvents.hpp"
 #include "I18n.hpp"
+#include "Ui.hpp"  // PostToMain
 
 namespace urnw {
 namespace {
@@ -90,15 +91,20 @@ ReengageHost::ReengageHost(Gtk::Window& window, SdkHost& host, reengage::Setting
 ReengageHost::~ReengageHost() {
   timer_.disconnect();
   welcomeBackDelay_.disconnect();
+  ++*readEpoch_;  // a read in flight finds this host gone
   // the app's end reports neither answer
   if (welcomeBack_) welcomeBack_->CloseQuietly();
   CloseAutoConnectOffer();
+  CloseProductUpdatesPrompt();
 }
 
 // ---- what the window tells it ----------------------------------------------
 
 void ReengageHost::SignedIn() {
   signedIn_ = true;
+  // a read made for another account or space is not this one's
+  ++*readEpoch_;
+  productUpdatesReading_ = false;
   const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
   if (!reengage) return;
   // the region the changes for one country read: this machine's locale,
@@ -123,8 +129,11 @@ void ReengageHost::SignedOut() {
   timer_.disconnect();
   WithdrawPosted();
   welcomeBackDelay_.disconnect();
+  ++*readEpoch_;
+  productUpdatesReading_ = false;
   if (welcomeBack_) welcomeBack_->CloseQuietly();
   CloseAutoConnectOffer();
+  CloseProductUpdatesPrompt();
 }
 
 void ReengageHost::ObserveSession(bool connected, bool sessionActive) {
@@ -205,6 +214,8 @@ void ReengageHost::Ending() {
   pending_.clear();
   timer_.disconnect();
   welcomeBackDelay_.disconnect();
+  ++*readEpoch_;
+  productUpdatesReading_ = false;
 }
 
 // ---- the reminder ------------------------------------------------------------
@@ -377,17 +388,24 @@ void ReengageHost::WithdrawPosted() {
 // ---- the welcome back ----------------------------------------------------------
 
 void ReengageHost::MaybeWelcomeBack() {
-  if (welcomeBackAsked_ || !signedIn_ || !presenting_ || ending_ || welcomeBackDelay_.connected()) {
+  // a run that showed the welcome back has nothing more to ask: no prompt in it
+  if (welcomeBackShown_ || !signedIn_ || !presenting_ || ending_ ||
+      welcomeBackDelay_.connected()) {
     return;
   }
+  // the welcome back first, once per run; the prompt when it did not show
+  const auto beat = [this] {
+    if (!welcomeBackAsked_) ShowWelcomeBack();
+    MaybeProductUpdatesPrompt();
+  };
   if (settings_.welcomeBackDelayMillis <= 0) {
-    ShowWelcomeBack();
+    beat();
     return;
   }
   welcomeBackDelay_ = Glib::signal_timeout().connect(
-      [this]() -> bool {
+      [this, beat]() -> bool {
         welcomeBackDelay_ = sigc::connection();
-        ShowWelcomeBack();
+        beat();
         return false;
       },
       static_cast<unsigned int>(settings_.welcomeBackDelayMillis));
@@ -395,7 +413,8 @@ void ReengageHost::MaybeWelcomeBack() {
 
 void ReengageHost::ShowWelcomeBack() {
   if (welcomeBackAsked_ || !signedIn_ || !presenting_ || ending_) return;
-  if (sheet_showing && sheet_showing()) return;
+  // one sheet at a time: asked again at the next showing
+  if ((sheet_showing && sheet_showing()) || autoConnectOffer_ || productUpdatesPrompt_) return;
   welcomeBackAsked_ = true;
   // a session up or on its way is no quiet stretch to greet
   if (sessionActive_) return;
@@ -431,6 +450,7 @@ void ReengageHost::ShowWelcomeBack() {
     };
   }
   welcomeBack_->Open(*welcomeBack, reasons ? *reasons : std::vector<std::string>());
+  welcomeBackShown_ = true;
   reengage->welcomeBackShown();
   g_message("reengage: the welcome back shows after %lld quiet days",
             static_cast<long long>(welcomeBack->quiet_days));
@@ -442,7 +462,10 @@ void ReengageHost::MaybeOfferAutoConnect() {
   // asked only in front of the user: a connection made with the window hidden
   // offers nothing, and the next one asks again
   if (!signedIn_ || !presenting_ || ending_ || autoConnectOffer_) return;
-  if ((welcomeBack_ && welcomeBack_->IsOpen()) || (sheet_showing && sheet_showing())) return;
+  if ((welcomeBack_ && welcomeBack_->IsOpen()) || productUpdatesPrompt_ ||
+      (sheet_showing && sheet_showing())) {
+    return;
+  }
   const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
   if (!reengage) return;
   // a sign-in launch needs the daemon package's template (not in the
@@ -502,6 +525,135 @@ void ReengageHost::CloseAutoConnectOffer() {
   if (!autoConnectOffer_) return;
   GtkWidget* dialog = autoConnectOffer_;
   autoConnectOffer_ = nullptr;
+  // quietly: neither answer is reported
+  g_signal_handlers_disconnect_by_data(dialog, this);
+  gtk_window_destroy(GTK_WINDOW(dialog));
+}
+
+// ---- the product-updates prompt -------------------------------------------------
+
+bool ReengageHost::ProductUpdatesPromptMayShow() const {
+  if (!signedIn_ || !presenting_ || ending_ || welcomeBackShown_) return false;
+  // one sheet at a time: this host's, then the window's
+  if (productUpdatesPrompt_ || autoConnectOffer_ || (welcomeBack_ && welcomeBack_->IsOpen())) {
+    return false;
+  }
+  if (sheet_showing && sheet_showing()) return false;
+  return !main_screen_showing || main_screen_showing();
+}
+
+void ReengageHost::MaybeProductUpdatesPrompt() {
+  if (productUpdatesReading_ || !ProductUpdatesPromptMayShow()) return;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (!reengage) return;
+  // from this device alone: the week is reached and the prompt is not settled
+  bool due = false;
+  try {
+    due = reengage->productUpdatesPromptDue();
+  } catch (const std::exception& e) {
+    g_warning("reengage: whether the product-updates prompt is due could not be read: %s",
+              e.what());
+    return;
+  }
+  if (!due) return;
+
+  // whether the network has nowhere to send product updates: its
+  // preferences, read as Settings reads them
+  productUpdatesReading_ = true;
+  auto epoch = readEpoch_;
+  const uint64_t seen = *readEpoch_;
+  try {
+    host_.api().accountPreferencesGet(
+        [this, epoch, seen](std::optional<urnet::AccountPreferencesGetResult> result,
+                            std::optional<std::string> err) {
+          PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
+            // a sign-in or -out, the end or this host's teardown came first
+            if (*epoch != seen) return;
+            productUpdatesReading_ = false;
+            if (!result || err) {
+              // a later showing asks again
+              g_message("reengage: the preferences for the product-updates prompt could not be "
+                        "read: %s",
+                        err ? err->c_str() : "(no result)");
+              return;
+            }
+            ShowProductUpdatesPrompt(*result);
+          });
+        });
+  } catch (const std::exception& e) {
+    productUpdatesReading_ = false;
+    g_warning("reengage: the preferences for the product-updates prompt could not be asked for: %s",
+              e.what());
+  }
+}
+
+void ReengageHost::ShowProductUpdatesPrompt(const urnet::AccountPreferencesGetResult& preferences) {
+  // the window moved on while the read was out: a later showing asks again
+  if (!ProductUpdatesPromptMayShow()) return;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (!reengage) return;
+  try {
+    // the sdk's decision; it settles the prompt for good for a network that
+    // signs in with an email or has an address on file
+    const std::optional<urnet::ProductUpdatesView> view = urnet::newProductUpdatesView(preferences);
+    if (!view || !reengage->shouldShowProductUpdatesPrompt(view->PromptEligible)) return;
+  } catch (const std::exception& e) {
+    g_warning("reengage: the product-updates prompt could not be decided: %s", e.what());
+    return;
+  }
+
+  // the offer's AdwMessageDialog idiom, its deprecation warnings silenced
+  // here only. Open Settings only opens the row, so it is the default; Escape
+  // and the close answer Not now.
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(
+      GTK_WINDOW(window_.gobj()), T_("product_updates_prompt_title", "Get product news by email?"),
+      T_("product_updates_prompt_body",
+         "Your account has no email address. Add one in Settings to get product news and tips. "
+         "Nothing turns on unless you choose it."));
+  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "not_now", T_("not_now", "Not now"),
+                                   "open", T_("product_updates_prompt_open", "Open Settings"),
+                                   nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "open",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "open");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "not_now");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  g_signal_connect(dialog, "response",
+                   G_CALLBACK(+[](GtkWidget*, const char* response, gpointer data) {
+                     static_cast<ReengageHost*>(data)->OnProductUpdatesPromptResponse(
+                         response ? response : "");
+                   }),
+                   this);
+  // the dialog goes after its answer: nothing points at it from then on
+  g_signal_connect(dialog, "destroy", G_CALLBACK(+[](GtkWidget* gone, gpointer data) {
+                     auto* self = static_cast<ReengageHost*>(data);
+                     if (self->productUpdatesPrompt_ == gone) self->productUpdatesPrompt_ = nullptr;
+                   }),
+                   this);
+  productUpdatesPrompt_ = dialog;
+  gtk_window_present(GTK_WINDOW(dialog));
+  // it never shows again, whatever the answer
+  reengage->productUpdatesPromptShown();
+  g_message("reengage: the product-updates prompt shows");
+}
+
+void ReengageHost::OnProductUpdatesPromptResponse(const std::string& response) {
+  productUpdatesPrompt_ = nullptr;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (response == "open") {
+    g_message("reengage: Settings was opened from the product-updates prompt");
+    if (reengage) reengage->productUpdatesPromptOpened();
+    if (on_open_product_updates) on_open_product_updates();
+    return;
+  }
+  if (reengage) reengage->productUpdatesPromptDismissed();
+}
+
+void ReengageHost::CloseProductUpdatesPrompt() {
+  if (!productUpdatesPrompt_) return;
+  GtkWidget* dialog = productUpdatesPrompt_;
+  productUpdatesPrompt_ = nullptr;
   // quietly: neither answer is reported
   g_signal_handlers_disconnect_by_data(dialog, this);
   gtk_window_destroy(GTK_WINDOW(dialog));

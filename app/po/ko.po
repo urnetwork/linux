@@ -8732,6 +8732,56 @@ msgctxt "processing_subscription_balance"
 msgid "Processing subscription balance..."
 msgstr "구독 잔액 처리 중..."
 
+#. Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.
+msgctxt "product_updates_email_confirmed"
+msgid "Product updates go to {}."
+msgstr "제품 업데이트는 {}(으)로 보내 드립니다."
+
+#. Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).
+msgctxt "product_updates_email_consent"
+msgid "We'll email product news and tips to this address once you confirm it from the link we send. Unsubscribe anytime."
+msgstr "보내 드리는 링크로 이 주소를 확인하면 제품 소식과 팁을 이메일로 보내 드립니다. 언제든지 구독을 해지할 수 있습니다."
+
+#. Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.
+msgctxt "product_updates_email_empty"
+msgid "Enter your email address to turn this on."
+msgstr "켜려면 이메일 주소를 입력하세요."
+
+#. Account settings: the product-updates change did not reach the server, so nothing changed.
+msgctxt "product_updates_email_failed"
+msgid "Couldn't save. Check your connection and try again."
+msgstr "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+
+#. Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.
+msgctxt "product_updates_email_pending"
+msgid "Check {} and tap the link to confirm. Nothing is sent until you do."
+msgstr "{}을(를) 확인하고 링크를 눌러 확인을 완료하세요. 그 전에는 아무것도 보내지 않습니다."
+
+#. Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.
+msgctxt "product_updates_email_rate_limited"
+msgid "We've sent several links already. Try again later."
+msgstr "이미 링크를 여러 번 보냈습니다. 나중에 다시 시도하세요."
+
+#. Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).
+msgctxt "product_updates_email_resend"
+msgid "Send the link again"
+msgstr "링크 다시 보내기"
+
+#. Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.
+msgctxt "product_updates_prompt_body"
+msgid "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it."
+msgstr "계정에 이메일 주소가 없습니다. 설정에서 주소를 추가하면 제품 소식과 팁을 받을 수 있습니다. 직접 선택하지 않으면 아무것도 켜지지 않습니다."
+
+#. Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.
+msgctxt "product_updates_prompt_open"
+msgid "Open Settings"
+msgstr "설정 열기"
+
+#. Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.
+msgctxt "product_updates_prompt_title"
+msgid "Get product news by email?"
+msgstr "제품 소식을 이메일로 받으시겠어요?"
+
 #. Account Screen
 msgctxt "profile"
 msgid "Profile"

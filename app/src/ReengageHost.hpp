@@ -60,6 +60,19 @@
 // switches both on through Settings; Not now and a close leave them as they
 // are.
 //
+// The product-updates prompt (the sdk's ProductUpdatesPrompt*), once per
+// device after the first good week, for a network with no email login and no
+// address on file. It only points to Settings' product-updates row, which has
+// the email field; it collects nothing. It is asked after the same beat as
+// the welcome back, at a start and at each later showing of the window, over
+// Connect, while no other sheet shows, and never in a run that showed the
+// welcome back. The sdk says whether it may be due from this device alone;
+// only then are the preferences read, as Settings reads them (a failed read
+// asks again at a later showing), and the sdk decides from them. Open Settings
+// opens the row through the window; Not now, Escape and the close dismiss it.
+// One sheet at a time: the welcome back, the offer and the prompt never open
+// over each other or over the window's own sheets.
+//
 // Main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -89,9 +102,10 @@ struct Settings {
   // at most this long after the resume. 15 minutes costs four wakeups an hour.
   // Non-positive waits the whole way to the reminder.
   int64_t recheckMillis = 0;
-  // How long after the window first shows signed in the welcome-back sheet
-  // opens, in ms, so the window lays out first, as the onboarding's opening
-  // waits (MainWindow::OpenOnboardingIfPending). Non-positive opens at once.
+  // How long after the window shows signed in the welcome-back sheet, or else
+  // the product-updates prompt, is asked for, in ms, so the window lays out
+  // first, as the onboarding's opening waits
+  // (MainWindow::OpenOnboardingIfPending). Non-positive asks at once.
   int welcomeBackDelayMillis = 0;
 };
 
@@ -159,9 +173,17 @@ class ReengageHost {
   // while the sdk's plan still names it.
   std::function<void()> on_trial_reminder_due;
   // Another of the window's sheets is up (the onboarding, a page's sheet):
-  // neither the welcome back nor the offer opens over it. The welcome back is
-  // asked at the window's next showing, the offer at the next connection.
+  // neither the welcome back, the offer nor the product-updates prompt opens
+  // over it. The welcome back and the prompt are asked at the window's next
+  // showing, the offer at the next connection.
   std::function<bool()> sheet_showing;
+  // The window's main screen (Connect) shows: the only place the
+  // product-updates prompt opens.
+  std::function<bool()> main_screen_showing;
+  // The product-updates prompt's Open Settings: the window opens Settings at
+  // the product-updates row, for a visit in which a tick turned on records
+  // the prompt (SettingsPage::ShowProductUpdatesFromPrompt).
+  std::function<void()> on_open_product_updates;
 
  private:
   // A notification kept pending: the sdk's key, its kind (a connection
@@ -193,10 +215,24 @@ class ReengageHost {
   void Post(const urnet::LocalNotification& reminder);
   // Takes down every posted reminder.
   void WithdrawPosted();
-  // The welcome back's beat, once per run, signed in, in front of the user.
+  // The beat after the window shows signed in, in front of the user: the
+  // welcome back (once per run), then the product-updates prompt.
   void MaybeWelcomeBack();
   // Asks the sdk and opens the sheet when it says so.
   void ShowWelcomeBack();
+  // The prompt, when it may show now and the sdk says it may be due: the
+  // network's preferences are read for the sdk's decision.
+  void MaybeProductUpdatesPrompt();
+  // Signed in, in front of the user over Connect, with no sheet up, in a run
+  // that did not show the welcome back.
+  bool ProductUpdatesPromptMayShow() const;
+  // The read is in: the sdk decides from it, and the prompt opens when it
+  // says so.
+  void ShowProductUpdatesPrompt(const urnet::AccountPreferencesGetResult& preferences);
+  // Takes the prompt down with neither answer reported (a sign-out, the end).
+  void CloseProductUpdatesPrompt();
+  // The prompt's answer: Open Settings, or Not now (its close and Escape too).
+  void OnProductUpdatesPromptResponse(const std::string& response);
   // At a connection: the offer, when the sdk says so.
   void MaybeOfferAutoConnect();
   // Takes the offer down with neither answer reported (a sign-out, the end).
@@ -215,12 +251,20 @@ class ReengageHost {
   bool ending_ = false;
   // The welcome back was asked about in this run (once per run).
   bool welcomeBackAsked_ = false;
+  // ...and showed: no product-updates prompt in this run then.
+  bool welcomeBackShown_ = false;
+  // The preferences read for the prompt is in flight (one at a time).
+  bool productUpdatesReading_ = false;
+  // Bumped by a sign-in, a sign-out, the end and the teardown: a read in
+  // flight across one is dropped, and a later showing asks again.
+  std::shared_ptr<uint64_t> readEpoch_ = std::make_shared<uint64_t>(0);
 
   std::vector<Pending> pending_;
   sigc::connection timer_;
   sigc::connection welcomeBackDelay_;
   std::unique_ptr<WelcomeBackSheet> welcomeBack_;
   GtkWidget* autoConnectOffer_ = nullptr;  // the offer's AdwMessageDialog while it is up
+  GtkWidget* productUpdatesPrompt_ = nullptr;  // the prompt's AdwMessageDialog while it is up
 };
 
 }  // namespace urnw

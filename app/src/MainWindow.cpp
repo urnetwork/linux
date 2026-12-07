@@ -220,6 +220,19 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   reengage_.sheet_showing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible());
   };
+  // The product-updates prompt opens over Connect only, and its Open Settings
+  // opens Settings at the product-updates row for a visit whose tick records
+  // the prompt (SettingsPage::ShowProductUpdatesFromPrompt, after the
+  // navigation's Load).
+  reengage_.main_screen_showing = [this] {
+    return stack_.get_visible_child_name() == "home" && shell_ &&
+           shell_->CurrentTag() == "connect";
+  };
+  reengage_.on_open_product_updates = [this] {
+    if (!shell_ || !settingsPage_) return;
+    shell_->Navigate("settings");
+    settingsPage_->ShowProductUpdatesFromPrompt();
+  };
   // the same timer keeps the trial reminder, and hands it back at its time
   reengage_.on_trial_reminder_due = [this] { OnTrialReminderDue(); };
   // URNW_ONBOARDING_PREVIEW=1 opens the onboarding flow over whatever is
@@ -303,8 +316,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     ScheduleSlowRefresh();
     // a window back in front reads the network's proxies again
     ObserveProFeaturesFront();
-    // ...records a connection that is up, and the first showing signed in
-    // asks about the welcome back (ReengageHost)
+    // ...and Settings' preferences, when it shows them
+    ObserveSettingsFront();
+    // ...records a connection that is up, and a showing signed in asks about
+    // the welcome back (once per run), then the product-updates prompt
+    // (ReengageHost)
     reengage_.SetPresenting(windowVisible_);
     if (windowVisible_) {
       // The reading is RE-READ, never replayed, but not here: the queued
@@ -1477,6 +1493,8 @@ void MainWindow::ScheduleAppFocusSync() {
     appFocused_ = focused;
     // and the app back in front reads the network's proxies again
     ObserveProFeaturesFront();
+    // ...and Settings' preferences, when it shows them
+    ObserveSettingsFront();
     if (const auto away = appFocusAway_.Read(focused, g_get_monotonic_time() / 1000)) {
       OnAppReturned(*away);
     }
@@ -3744,6 +3762,19 @@ void MainWindow::ObserveProFeaturesFront() {
   if (inFront == proFeaturesInFront_) return;
   proFeaturesInFront_ = inFront;
   if (inFront) RefreshProFeatures("the window came to the front");
+}
+
+void MainWindow::ObserveSettingsFront() {
+  // in front of the user as ObserveProFeaturesFront reads it
+  const bool inFront = windowVisible_ && appFocused_;
+  if (inFront == settingsInFront_) return;
+  settingsInFront_ = inFront;
+  // an address is confirmed from the mail, outside the app: Settings back in
+  // front shows it
+  if (inFront && settingsPage_ && shell_ && stack_.get_visible_child_name() == "home" &&
+      shell_->CurrentTag() == "settings") {
+    settingsPage_->RefreshPreferences();
+  }
 }
 
 // ---- the slow-internet indicator (SlowInternet.hpp) ---------------------------

@@ -8752,6 +8752,56 @@ msgctxt "processing_subscription_balance"
 msgid "Processing subscription balance..."
 msgstr "Abonnementsaldo wordt verwerkt..."
 
+#. Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.
+msgctxt "product_updates_email_confirmed"
+msgid "Product updates go to {}."
+msgstr "Productupdates gaan naar {}."
+
+#. Account settings, under the "Send me product updates" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).
+msgctxt "product_updates_email_consent"
+msgid "We'll email product news and tips to this address once you confirm it from the link we send. Unsubscribe anytime."
+msgstr "We mailen productnieuws en tips naar dit adres zodra je het bevestigt via de link die we je sturen. Je kunt je altijd afmelden."
+
+#. Account settings: shown under the email field when the "Send me product updates" tick is turned on with the field empty (accounts with no email login). The tick stays off.
+msgctxt "product_updates_email_empty"
+msgid "Enter your email address to turn this on."
+msgstr "Vul je e-mailadres in om dit aan te zetten."
+
+#. Account settings: the product-updates change did not reach the server, so nothing changed.
+msgctxt "product_updates_email_failed"
+msgid "Couldn't save. Check your connection and try again."
+msgstr "Opslaan mislukt. Controleer je verbinding en probeer het opnieuw."
+
+#. Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.
+msgctxt "product_updates_email_pending"
+msgid "Check {} and tap the link to confirm. Nothing is sent until you do."
+msgstr "Kijk in {} en tik op de link om te bevestigen. Tot dan sturen we niets."
+
+#. Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.
+msgctxt "product_updates_email_rate_limited"
+msgid "We've sent several links already. Try again later."
+msgstr "We hebben al meerdere links gestuurd. Probeer het later opnieuw."
+
+#. Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).
+msgctxt "product_updates_email_resend"
+msgid "Send the link again"
+msgstr "Link opnieuw sturen"
+
+#. Body of the one-time prompt (see product_updates_prompt_title). "Settings" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.
+msgctxt "product_updates_prompt_body"
+msgid "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it."
+msgstr "Je account heeft geen e-mailadres. Voeg er een toe in Instellingen om productnieuws en tips te ontvangen. Er gaat niets aan tenzij je dat kiest."
+
+#. Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings. Apple reads this English from the hotspot_proxy_open_notification_settings entry (one catalog entry per English text), so this key is not tagged apple.
+msgctxt "product_updates_prompt_open"
+msgid "Open Settings"
+msgstr "Instellingen openen"
+
+#. Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.
+msgctxt "product_updates_prompt_title"
+msgid "Get product news by email?"
+msgstr "Productnieuws per e-mail ontvangen?"
+
 #. Account Screen
 msgctxt "profile"
 msgid "Profile"
