@@ -585,8 +585,8 @@ class AccountUsageBar : public Gtk::Box {
 // browser and wallet flows through SdkHost::AddSignIn*, which end in add-auth on this
 // session: never a sign-in, never a new jwt. They have no code step. The single
 // sign-on providers come in the stack's order with the sign-in screen's button
-// (SsoButtons.hpp), each picker option shown only while the api lists it
-// (SdkHost::LoadSignInStack, read each time the sheet opens).
+// (SsoButtons.hpp), each picker option shown as the sdk's stack has it
+// (SdkHost::DefaultSignInStack: no read of the api's list when it opens).
 class AccountAddAuthSheet : public Gtk::Window {
   // The SDK side of the flow, gated by the page and guarded by the sheet's
   // epoch; every answer is posted to the main loop.
@@ -925,7 +925,7 @@ class AccountAddAuthSheet : public Gtk::Window {
       ++*epoch_;
       host_.CancelAddSignIn();
     });
-    // the single sign-on options every api completes, until the api answers
+    // the single sign-on options: the sdk's stack, with no api list
     ApplySignInStack(SdkHost::DefaultSignInStack());
   }
 
@@ -954,9 +954,6 @@ class AccountAddAuthSheet : public Gtk::Window {
     code_->set_text("");
     Render();
     present();
-    // the single sign-on options the api completes now; until it answers, and
-    // should it not, the sheet keeps the ones it shows
-    LoadSignInStack();
   }
 
  private:
@@ -977,21 +974,6 @@ class AccountAddAuthSheet : public Gtk::Window {
       case addsignin::Method::Email: return "email";
     }
     return "email";
-  }
-
-  // The api's single sign-on providers as this build shows them
-  // (SdkHost::LoadSignInStack), read through the page's gate like every call
-  // here; an answer after a newer Open() or the teardown is dropped.
-  void LoadSignInStack() {
-    if (!CanAct()) return;
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
-    host_.LoadSignInStack([this, epoch, seen](std::vector<std::string> stack) {
-      PostToMain([this, epoch, seen, stack = std::move(stack)] {
-        if (*epoch != seen) return;  // a newer Open() (or teardown) owns it
-        ApplySignInStack(stack);
-      });
-    });
   }
 
   // Shows the single sign-on options the stack shows, in the picker's order

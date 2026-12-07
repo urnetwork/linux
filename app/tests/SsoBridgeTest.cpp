@@ -10,8 +10,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <filesystem>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "SsoBridge.hpp"
@@ -325,26 +327,66 @@ UR_TEST(ssoStackMicrosoftMarkIsFourSquares) {
 
 // ---- the stack's call sites, read as source ----------------------------------
 
-// The host reads the stack from the sdk: the api's list (GET
-// /auth/sign-in-methods) and this build's through urnet::signInStack, the
-// default with no api list, and nothing from a failed read.
+namespace {
+// Every source and header of the app, by its name under src/.
+std::vector<std::string> AppSources() {
+  std::vector<std::string> files;
+  std::error_code error;
+  for (const auto& entry : std::filesystem::directory_iterator(UR_SRC_DIR, error)) {
+    const std::string extension = entry.path().extension().string();
+    if (extension == ".cpp" || extension == ".hpp" || extension == ".h") {
+      files.push_back(entry.path().filename().string());
+    }
+  }
+  UR_EXPECT_TRUE(files.size() > 50);
+  return files;
+}
+}  // namespace
+
+// The host asks the sdk for the stack with no api list (urnet::signInStack
+// over this build's providers): the sdk's default, Google, Apple, Microsoft
+// and X once its default has them. Should the call answer nothing, every
+// provider this build runs (owner 2026-12-07: "assume microsoft and x will be
+// there on the next app release").
 UR_TEST(ssoStackWiring_TheHostAsksTheSdk) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
-  const std::string load = wiring::FunctionBody(host, "void SdkHost::LoadSignInStack(");
-  UR_EXPECT_TRUE(wiring::Contains(load, "api_->getSignInMethods("));
-  UR_EXPECT_TRUE(
-      wiring::Contains(load, "urnet::signInStack(result->methods, sso::BuildSignInMethods())"));
-  UR_EXPECT_TRUE(wiring::Before(load, "if (err || !result) {", "done(std::move(stack));"));
   const std::string defaults =
       wiring::FunctionBody(host, "std::vector<std::string> SdkHost::DefaultSignInStack(");
   UR_EXPECT_TRUE(
       wiring::Contains(defaults, "urnet::signInStack(std::nullopt, sso::BuildSignInMethods())"));
+  UR_EXPECT_TRUE(wiring::Contains(defaults, "return sso::BuildSignInMethods();"));
+}
+
+// Opening a sign-in screen pings no api (owner 2026-12-07: "we can't ping the
+// api when the app opens"): nothing in the app reads the api's list of
+// sign-in methods (GET /auth/sign-in-methods), the sign-in screen and the add
+// sheet show the sdk's stack, and neither the screen's show, the window's
+// map, an api change nor the sheet's open makes a call for it.
+UR_TEST(ssoStackWiring_OpeningASignInScreenPingsNoApi) {
+  for (const std::string& file : AppSources()) {
+    const std::string code = wiring::ReadCode(file);
+    for (const char* read : {"getSignInMethods(", "LoadSignInStack(", "RefreshSignInStack("}) {
+      UR_EXPECT_TRUE_MSG((file + ": " + read).c_str(), !wiring::Contains(code, read));
+    }
+  }
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string apply =
+      wiring::FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
+  UR_EXPECT_FALSE(wiring::Contains(apply, "SignInStack"));
+  const std::string login = wiring::FunctionBody(window, "void MainWindow::BuildLogin() {");
+  UR_EXPECT_TRUE(wiring::Before(login, "networkServerSheet_->on_applied = [this] {",
+                                "if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());"));
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  const size_t start = account.find("class AccountAddAuthSheet : public Gtk::Window");
+  UR_EXPECT_TRUE(start != std::string::npos);
+  if (start == std::string::npos) return;
+  const std::string open = wiring::FunctionBody(account.substr(start), "void Open() {");
+  UR_EXPECT_TRUE(!open.empty());
+  UR_EXPECT_FALSE(wiring::Contains(open, "SignInStack"));
 }
 
 // The sign-in screen: the stack's shared buttons ahead of Create Instant
-// Account, the default stack until the api answers, a read each time the
-// screen shows and after an api change, only the latest read landing, and no
-// provider button of its own.
+// Account, the sdk's stack from the start, and no provider button of its own.
 UR_TEST(ssoStackWiring_TheSignInScreenShowsTheSdksStack) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string login = wiring::FunctionBody(window, "void MainWindow::BuildLogin() {");
@@ -355,24 +397,10 @@ UR_TEST(ssoStackWiring_TheSignInScreenShowsTheSdksStack) {
   // every button of the stack, shown or not, is a sign-in affordance
   UR_EXPECT_TRUE(wiring::Contains(login, "for (Gtk::Button* button : ssoStack_->Buttons()) "
                                          "loginAffordances_.push_back(button);"));
-  UR_EXPECT_TRUE(
-      wiring::Before(login, "networkServerSheet_->on_applied = [this] {", "RefreshSignInStack();"));
   for (const char* own : {"T_(\"sign_in_with_google\"", "T_(\"sign_in_with_apple\"",
                           "T_(\"sign_in_with_microsoft\"", "T_(\"sign_in_with_x\""}) {
     UR_EXPECT_TRUE_MSG(own, !wiring::Contains(window, own));
   }
-  const std::string refresh =
-      wiring::FunctionBody(window, "void MainWindow::RefreshSignInStack() {");
-  UR_EXPECT_TRUE(wiring::Contains(refresh, "host_.LoadSignInStack("));
-  UR_EXPECT_TRUE(wiring::Before(refresh, "if (load != signInStackLoad_ || !ssoStack_) return;",
-                                "ssoStack_->Apply(stack);"));
-  const std::string apply =
-      wiring::FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
-  UR_EXPECT_TRUE(wiring::Contains(apply, "if (!loggedIn) RefreshSignInStack();"));
-  // ...and when the window shows the sign-in screen again
-  UR_EXPECT_TRUE(wiring::Contains(window, "if (!host_.IsLoggedIn() && "
-                                          "stack_.get_visible_child_name() == \"login\") "
-                                          "RefreshSignInStack();"));
   // the stack's buttons are made once each, in the stack's order
   const std::string buttons = wiring::ReadCode("SsoButtons.cpp");
   UR_EXPECT_TRUE(wiring::Contains(

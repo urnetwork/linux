@@ -2790,7 +2790,9 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
 
 std::vector<std::string> SdkHost::DefaultSignInStack() {
   try {
-    // no api list: the sdk's DefaultSignInMethods, as this build runs them
+    // no api list: the sdk's DefaultSignInMethods, as this build runs them.
+    // Never a read of the api's list (GET /auth/sign-in-methods): opening a
+    // sign-in screen pings nothing (owner 2026-12-07).
     if (const std::optional<urnet::StringList> stack =
             urnet::signInStack(std::nullopt, sso::BuildSignInMethods())) {
       return *stack;
@@ -2798,34 +2800,9 @@ std::vector<std::string> SdkHost::DefaultSignInStack() {
   } catch (const std::exception& e) {
     g_warning("sdkhost: the default sign-in stack threw: %s", e.what());
   }
-  // the sdk's DefaultSignInMethods, should the call answer nothing
-  return {sso::kProviderGoogle, sso::kProviderApple};
-}
-
-void SdkHost::LoadSignInStack(std::function<void(std::vector<std::string> stack)> done) {
-  if (!api_) return;
-  api_->getSignInMethods([done = std::move(done)](std::optional<urnet::SignInMethodsResult> result,
-                                                  std::optional<std::string> err) {
-    if (err || !result) {
-      // the screen keeps what it shows
-      std::fprintf(stderr, "[sso] the sign-in methods were not read: %s\n",
-                   err ? err->c_str() : "no result");
-      return;
-    }
-    std::vector<std::string> stack;
-    try {
-      // exactly the sdk's stack: the providers the api lists and this build
-      // runs, in the stack's order (an api that lists none shows none)
-      if (const std::optional<urnet::StringList> shown =
-              urnet::signInStack(result->methods, sso::BuildSignInMethods())) {
-        stack = *shown;
-      }
-    } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sso] the sign-in stack was not read: %s\n", e.what());
-      return;
-    }
-    if (done) done(std::move(stack));
-  });
+  // should the call answer nothing, every provider this build runs: the next
+  // release counts on Microsoft and X being there (owner 2026-12-07)
+  return sso::BuildSignInMethods();
 }
 
 // ---- add a sign-in method (AddSignInFlow.hpp) -------------------------------
