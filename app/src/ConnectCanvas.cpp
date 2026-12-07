@@ -44,9 +44,9 @@ constexpr size_t kMaxPoints = 1024;
 // kUrConnectShape), and everything drawn inside it keeps the dark scheme's
 // real brand values in every state (the owner's approved light connect
 // screen, 2026-12-07: "use the real non dim brand colors for the connect
-// shape, and use light gray grid not dark"): the circle and its ring the
-// brand blue #638BFC, the dots, the wash and the orbits as in dark, the grid
-// light grey. Only the rim and the focus ring, which meet the page around
+// shape, and use light gray grid not dark"): the circle, its ring, halo and
+// pulse the dark scheme's electric blue #0039DE, the dots, the wash and the
+// orbits as in dark, the grid light grey. Only the rim and the focus ring, which meet the page around
 // the shape, keep the light values.
 struct Rgb {
   double r, g, b;
@@ -57,8 +57,9 @@ constexpr ThemedRgba kGridLine{RgbHex(0x101010), RgbHex(0xC9CCD1)};
 // the lit globe base, resting and hovered: the palette's connect shape
 constexpr ThemedRgba kGlobeFill = kUrConnectShape;
 constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;
-// the circle, its ring, halo and pulse: the brand blue inside the light shape
-constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x638BFC)};
+// the circle, its ring, halo and pulse: the electric blue, the dark scheme's
+// value in both, inside the light shape too (7.1:1 on its yellow)
+constexpr ThemedRgba kElectric = kUrElectricBlue;
 // the error and processing glyphs, inside the shape: the dark value in both
 constexpr ThemedRgba kFaint = Fixed(kUrTextFaint.dark);
 // the focus ring, outside the shape

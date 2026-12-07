@@ -247,7 +247,8 @@ UR_TEST(ThemeWiring_TextOverADarkImageIsThePink) {
 
 // Inside the light connect shape (the brand light yellow) everything drawn
 // keeps the dark scheme's real brand values in every state: the circle, its
-// ring, halo and pulse the brand blue, the wash and orbits white, the dots
+// ring, halo and pulse the electric blue #0039DE (the palette's, the same in
+// both schemes), the wash and orbits white, the dots
 // as in dark, the glyphs the dark faint; the grid is light grey, its lines
 // and its evaluated, unchosen dots. The rim and the focus ring, at the edge
 // and outside, keep the light values (the owner's approved light connect
@@ -257,7 +258,7 @@ UR_TEST(ThemeWiring_InsideTheConnectShapeTheBrandColorsStay) {
   for (const char* line : {
            "constexpr ThemedRgba kGlobeFill = kUrConnectShape;",
            "constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;",
-           "constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x638BFC)};",
+           "constexpr ThemedRgba kElectric = kUrElectricBlue;",
            "constexpr ThemedRgba kGridLine{RgbHex(0x101010), RgbHex(0xC9CCD1)};",
            "constexpr ThemedRgba kFaint = Fixed(kUrTextFaint.dark);",
            "constexpr ThemedRgba kInnerHairline = Fixed(RgbHex(0xFFFFFF));",
