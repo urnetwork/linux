@@ -140,9 +140,6 @@ class ProviderLocationsSheet : public Gtk::Window {
   // the client id of the current location when it is a client id location (a
   // stayed exit or a network peer), else empty; re-read on every Refresh
   std::string stayingClientId_;
-  // Providers the user removed, filtered out of every read until the SDK stops
-  // reporting them -- otherwise the row would flicker back for the round trip.
-  std::set<std::string> pendingRemovals_;
   bool deviceAvailable_ = false;
 
   sigc::connection durationTick_;

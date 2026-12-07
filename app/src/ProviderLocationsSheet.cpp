@@ -363,22 +363,9 @@ std::vector<ProviderLocationRow> ProviderLocationsSheet::ReadRows() {
   auto list = host_.ConnectedProviderLocations();
   deviceAvailable_ = list.has_value();
   if (!list) return std::vector<ProviderLocationRow>();
-  std::vector<ProviderLocationRow> rows = MapConnectedProviderLocations(*list);
-  if (!pendingRemovals_.empty()) {
-    // A provider the user just removed stays hidden until the SDK agrees, so
-    // the row cannot flicker back during the round trip. Entries the SDK has
-    // already dropped leave the set, so it cannot grow unbounded.
-    std::set<std::string> stillPresent;
-    rows.erase(std::remove_if(rows.begin(), rows.end(),
-                              [this, &stillPresent](const ProviderLocationRow& row) {
-                                if (pendingRemovals_.count(row.clientId) == 0) return false;
-                                stillPresent.insert(row.clientId);
-                                return true;
-                              }),
-               rows.end());
-    pendingRemovals_.swap(stillPresent);
-  }
-  return rows;
+  // the sdk keeps a provider the user removed out of the list until the
+  // window reports it gone (support inbox 10222), so the rows are its list
+  return MapConnectedProviderLocations(*list);
 }
 
 void ProviderLocationsSheet::Refresh() {
@@ -736,17 +723,10 @@ void ProviderLocationsSheet::StayOnExit(const ProviderLocationRow& row) {
 
 void ProviderLocationsSheet::RemoveProvider(const std::string& clientId) {
   if (clientId.empty()) return;
-  // Optimistic: trim locally first so the row goes away immediately, and keep
-  // it suppressed until the SDK stops reporting the provider.
-  pendingRemovals_.insert(clientId);
-  rows_.erase(std::remove_if(rows_.begin(), rows_.end(),
-                             [&clientId](const ProviderLocationRow& row) {
-                               return row.clientId == clientId;
-                             }),
-              rows_.end());
-  RebuildList();
-  globe_->SetRows(rows_);
-  // returns at once: the removal is an rpc to the daemon, made on the command
+  // The row goes when the sdk's list drops it, which it does at the removal
+  // and keeps doing until the window reports the provider gone (support inbox
+  // 10222): the list's event rebuilds the rows, with no trim of its own here.
+  // Returns at once: the removal is an rpc to the daemon, made on the command
   // queue. The view controller moves the selection to the nearest remaining
   // provider there when the removed one is selected, which lands in
   // RefreshSelection with DrawerEvent::ProviderSelection, or as the queue

@@ -553,6 +553,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // Same visibility gate: dropped while hidden, resynced on show.
   host_.SetDrawerEventHandler([this](DrawerEvent event) {
     PostToMain([this, event] {
+      // The advanced settings changed: the profile is built and set again
+      // from them now, whatever the queue holds (the build itself queues
+      // behind the commands), and the reads below follow when it settles.
+      if (event == DrawerEvent::AdvancedSettings) {
+        if (connectPage_) connectPage_->OnHostEvent(event);
+        if (advancedSheet_ && advancedSheet_->get_visible()) advancedSheet_->RefreshSettings();
+        if (host_.CommandsBusy()) drawerEventsOwed_ = true;
+        return;
+      }
       // While commands are outstanding the re-reads below would wait on the
       // device's state lock, which the command holds through its rpc: they
       // run once the queue settles (OnCommandsSettled).
@@ -615,6 +624,16 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
           (event == DrawerEvent::HotspotProxyStatus ||
            event == DrawerEvent::HotspotProxyDevices || event == DrawerEvent::DeviceLifecycle)) {
         settingsPage_->OnHotspotProxyEvent();
+      }
+      // the Advanced editor, while it shows: the exit filter's status, which a
+      // device coming or going also changes, and the speed check
+      if (advancedSheet_ && advancedSheet_->get_visible()) {
+        if (event == DrawerEvent::ExitFilterStatus || event == DrawerEvent::DeviceLifecycle) {
+          advancedSheet_->RefreshStatus();
+        }
+        if (event == DrawerEvent::SpeedCheck || event == DrawerEvent::DeviceLifecycle) {
+          advancedSheet_->RefreshSpeedCheck();
+        }
       }
     });
   });
@@ -1999,6 +2018,8 @@ void MainWindow::BuildHome() {
   connectPage_->on_connect_action = [this](bool disconnect) { ToggleConnect(disconnect); };
   connectPage_->on_retry_connect = [this] { RetryConnect(); };
   connectPage_->on_open_locations = [this] { OpenLocationChooser(); };
+  // the connect options' Advanced row -> the Advanced editor
+  connectPage_->on_open_advanced = [this] { OpenAdvanced(); };
   // "Connected to N providers" -> the provider sheet. MainWindow owns it
   // because the GeoClue location override must keep following the window
   // while the sheet is closed.
@@ -3138,6 +3159,12 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
     if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
       providerLocationsSheet_->Refresh();
     }
+    // the Advanced editor's reads, held back with the rest
+    if (advancedSheet_ && advancedSheet_->get_visible()) {
+      advancedSheet_->RefreshSettings();
+      advancedSheet_->RefreshStatus();
+      advancedSheet_->RefreshSpeedCheck();
+    }
     SyncLocationOverrideTarget();
   }
 }
@@ -4172,6 +4199,30 @@ void MainWindow::ApplyCryptoInvoiceRow() {
 void MainWindow::OpenLocationChooser() {
   if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
   locationsSheet_->Open();
+}
+
+void MainWindow::OpenAdvanced() {
+  if (!advancedSheet_) {
+    advancedSheet_ = std::make_unique<AdvancedSheet>(*this, host_);
+    advancedSheet_->is_pro = [this] { return balance_.IsPro(); };
+    // the exit type is Pro: the paywall as any feature gate opens it
+    advancedSheet_->on_upgrade = [this] {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);
+    };
+    // Settings' list, over the editor, as the backup chooser opens
+    advancedSheet_->on_open_excluded_locations = [this] {
+      if (settingsPage_) settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());
+    };
+    advancedSheet_->on_pick_backup = [this] {
+      if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
+      locationsSheet_->OpenToPickBackup(
+          *advancedSheet_, host_.CurrentAdvancedSettings().fixedIpBackup,
+          [this](const std::optional<urnet::ConnectLocation>& location) {
+            host_.SetFixedIpBackup(location);
+          });
+    };
+  }
+  advancedSheet_->Open();
 }
 
 void MainWindow::OpenProviderLocations() {

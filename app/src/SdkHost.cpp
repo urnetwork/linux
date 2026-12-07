@@ -1396,13 +1396,232 @@ void SdkHost::RefreshAppearance() {
 void SdkHost::AdoptAppearanceLocalStateLocked() {
   // requires mutex_
   appearanceSub_.reset();
+  advancedSub_.reset();
   if (localState_) {
     // a signal only: the main loop reads the value again
     appearanceSub_.emplace(localState_->addAppearanceChangeListener(
         [this](std::string) { PostToMain([this] { RefreshAppearance(); }); }));
+    // and the advanced settings, which the same local state keeps
+    advancedSub_.emplace(localState_->addAdvancedProviderSettingsChangeListener(
+        [this] { EmitDrawerEvent(DrawerEvent::AdvancedSettings); }));
   }
   // a space keeps its own appearance; at the launch no handler is bound yet
   PostToMain([this] { RefreshAppearance(); });
+}
+
+// ---- Advanced provider settings (owner 2026-12-07; sdk b01066b9) -------------
+
+SdkHost::AdvancedSettings SdkHost::CurrentAdvancedSettings() {
+  return ReadOnMain<AdvancedSettings>("CurrentAdvancedSettings", [&]() -> AdvancedSettings {
+    AdvancedSettings out;
+    if (!localState_) return out;
+    out.minProviders = localState_->getMinProviders();
+    out.maxProviders = localState_->getMaxProviders();
+    out.minProvidersLower = localState_->getMinProvidersLowerBound();
+    out.minProvidersUpper = localState_->getMinProvidersUpperBound();
+    out.maxProvidersLower = localState_->getMaxProvidersLowerBound();
+    out.maxProvidersUpper = localState_->getMaxProvidersUpperBound();
+    out.residentialOnly = localState_->getResidentialOnly();
+    out.uniqueIp = localState_->getUniqueIp();
+    out.carrierId = localState_->getCarrierId();
+    out.carrierName = localState_->getCarrierName();
+    out.fixedIpBackup = localState_->getFixedIpBackup();
+    return out;
+  });
+}
+
+urnet::AdvancedSummaryItemList SdkHost::AdvancedSummary() {
+  return ReadOnMain<urnet::AdvancedSummaryItemList>(
+      "AdvancedSummary", [&]() -> urnet::AdvancedSummaryItemList {
+        if (!localState_) return {};
+        return localState_->getAdvancedSummary().value_or(urnet::AdvancedSummaryItemList{});
+      });
+}
+
+void SdkHost::SetMinProviders(int64_t minProviders) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, minProviders] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setMinProviders(minProviders);
+  });
+}
+
+void SdkHost::SetMaxProviders(int64_t maxProviders) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, maxProviders] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setMaxProviders(maxProviders);
+  });
+}
+
+void SdkHost::SetResidentialOnly(bool on) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setResidentialOnly(on);
+  });
+}
+
+void SdkHost::SetUniqueIp(bool on) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setUniqueIp(on);
+  });
+}
+
+void SdkHost::SetCarrier(const std::string& carrierId, const std::string& carrierName) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, carrierId, carrierName] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setCarrier(carrierId, carrierName);
+  });
+}
+
+void SdkHost::SetFixedIpBackup(const std::optional<urnet::ConnectLocation>& location) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, location] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->setFixedIpBackup(location);
+  });
+}
+
+void SdkHost::ResetAdvancedToDefaults() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (localState_) localState_->resetAdvancedToDefaults();
+  });
+}
+
+bool SdkHost::CanBeFixedIpBackup(const urnet::ConnectLocation& location) {
+  return urnet::canBeFixedIpBackup(location);
+}
+
+void SdkHost::SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect,
+                                bool postQuantumEncryption) {
+  // The built profile answers the main loop's reads once it is saved; until
+  // then the window's drawer events wait for the queue to settle, so the
+  // options never read back an older profile over the one being built. Only
+  // the last build asked for answers them: an earlier one, saved while a
+  // later one waits, would show the options as they no longer stand.
+  const uint64_t generation = ++connectOptionsGeneration_;
+  auto built = std::make_shared<std::optional<urnet::PerformanceProfile>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, windowType, fixedIp, allowDirect, postQuantumEncryption, built] {
+        std::scoped_lock lock(mutex_);
+        // a sign-out's wipe of the account's settings tells the advanced
+        // settings' listeners too: the leaving account's options are never
+        // saved over it
+        if (!localState_ || signedOut_.load()) return;
+        std::optional<urnet::PerformanceProfile> profile;
+        try {
+          profile = localState_->buildPerformanceProfile(windowType, fixedIp, allowDirect,
+                                                         postQuantumEncryption);
+        } catch (const std::exception& e) {
+          std::fprintf(stderr, "[sdk] buildPerformanceProfile failed: %s\n", e.what());
+          return;
+        }
+        // persist to local state (DeviceLocal does not persist the profile
+        // itself), then apply live, as SetPerformanceProfile does
+        localState_->setPerformanceProfile(profile);
+        if (device_) device_->setPerformanceProfile(profile);
+        *built = std::move(profile);
+      },
+      [this, built, generation] {
+        if (*built && generation == connectOptionsGeneration_) {
+          KeepOnMain<std::optional<urnet::PerformanceProfile>>("GetPerformanceProfile", *built);
+        }
+      });
+}
+
+bool SdkHost::IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile) {
+  return urnet::isFixedIpPerformanceProfile(profile);
+}
+
+std::string SdkHost::ExitFilterStatus() {
+  return ReadOnMain<std::string>("ExitFilterStatus", [&]() -> std::string {
+    return device_ ? device_->getExitFilterStatus() : std::string();
+  });
+}
+
+void SdkHost::FindProviderCarriers(
+    const std::optional<urnet::ConnectLocation>& location,
+    std::function<void(std::optional<urnet::ProviderCarrierList>)> done) {
+  if (!api_) {
+    if (done) PostToMain([done] { done(std::nullopt); });
+    return;
+  }
+  api_->findProviderCarriers(
+      urnet::findProviderCarriersArgsForLocation(location),
+      [done](std::optional<urnet::FindProviderCarriersResult> result,
+             std::optional<std::string> err) {
+        std::optional<urnet::ProviderCarrierList> carriers;
+        if (err || !result) {
+          std::fprintf(stderr, "[sdk] findProviderCarriers failed: %s\n",
+                       err ? err->c_str() : "no result");
+        } else {
+          carriers = result->carriers.value_or(urnet::ProviderCarrierList{});
+        }
+        if (done) PostToMain([done, carriers] { done(carriers); });
+      });
+}
+
+void SdkHost::SetSpeedCheckShown(bool shown) {
+  // the main loop's copy of the last read goes with the editor
+  if (!shown) KeepOnMain<SpeedCheck>("CurrentSpeedCheck", SpeedCheck{});
+  // The open and the close take the device's state lock, which a command
+  // keeps through its rpc: behind the commands, as the DNS sheet's lookups.
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, shown] {
+        std::scoped_lock lock(mutex_);
+        speedCheckShown_ = shown;
+        if (shown) {
+          OpenSpeedCheckLocked();
+        } else {
+          CloseSpeedCheckLocked();
+        }
+      },
+      [this, shown] {
+        // the editor reads the controller it opened, or none with no device
+        if (shown) EmitDrawerEvent(DrawerEvent::SpeedCheck);
+      });
+}
+
+void SdkHost::OpenSpeedCheckLocked() {
+  if (!speedCheckShown_ || !device_ || speedCheckVc_) return;
+  speedCheckVc_ = device_->openProviderSpeedCheckViewController();
+  speedCheckSub_.emplace(
+      speedCheckVc_->addListener([this] { EmitDrawerEvent(DrawerEvent::SpeedCheck); }));
+}
+
+void SdkHost::CloseSpeedCheckLocked() {
+  // the listener goes first, so nothing fires for a controller being closed
+  speedCheckSub_.reset();
+  if (speedCheckVc_) speedCheckVc_->close();
+  speedCheckVc_.reset();
+}
+
+SdkHost::SpeedCheck SdkHost::CurrentSpeedCheck() {
+  return ReadOnMain<SpeedCheck>("CurrentSpeedCheck", [&]() -> SpeedCheck {
+    SpeedCheck out;
+    if (!speedCheckVc_) return out;
+    out.available = true;
+    out.running = speedCheckVc_->getRunning();
+    out.tested = speedCheckVc_->getTested();
+    out.hasSlowProviders = speedCheckVc_->getHasSlowProviders();
+    out.results = speedCheckVc_->getResults().value_or(urnet::ProviderSpeedResultList{});
+    return out;
+  });
+}
+
+void SdkHost::TestConnectedProviders() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (speedCheckVc_) speedCheckVc_->testConnectedProviders();
+  });
+}
+
+void SdkHost::RemoveSlowProviders() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (speedCheckVc_) speedCheckVc_->removeSlowProviders();
+  });
 }
 
 // ---- network server (iOS NetworkServerSheet / windows parity) ---------------
@@ -4090,6 +4309,14 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The hotspot proxy's joins, for the desktop notification the same way:
     // it follows them while the window sits in the tray.
     BindHotspotProxyDeviceEventsLocked();
+    // The exit filter's status, for the Advanced editor's line under Exit
+    // type (a remote hears it at its sync). Never a reason to fail the start.
+    try {
+      subs_.push_back(device_->addExitFilterStatusChangeListener(
+          [this](std::string) { EmitDrawerEvent(DrawerEvent::ExitFilterStatus); }));
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the exit filter status listener could not be added: %s", e.what());
+    }
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -4940,6 +5167,8 @@ void SdkHost::SubscribeDrawer() {
       [this] { EmitDrawerEvent(DrawerEvent::BlockStats); }));
   // the DNS sheet's recent lookups, in the same window, while the sheet shows
   OpenDnsLookupsLocked();
+  // the Advanced editor's speed check, while the editor shows
+  OpenSpeedCheckLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
       [this](std::optional<urnet::BlockActionOverrideList>) {
         EmitDrawerEvent(DrawerEvent::Overrides);
@@ -5121,6 +5350,8 @@ void SdkHost::ClosePresentationLocked() {
   // the DNS sheet's lookups go with the presentation; a sheet still showing
   // opens them again with the next one
   CloseDnsLookupsLocked();
+  // and so does the Advanced editor's speed check
+  CloseSpeedCheckLocked();
   // and so do the Hotspot proxy sheet's devices
   CloseHotspotProxyDevicesLocked();
   if (!device_) {

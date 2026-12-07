@@ -13,6 +13,7 @@
 
 #include <gtkmm.h>
 
+#include "AdvancedSheet.hpp"
 #include "ApiKeysPage.hpp"
 #include "AuthLogout.hpp"
 #include "AuthViews.hpp"
@@ -431,6 +432,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   // (lazily built); refreshed from the drawer event feed while it is open.
   std::unique_ptr<LocationsSheet> locationsSheet_;
   void OpenLocationChooser();
+  // The Advanced editor behind the connect options' Advanced row (lazily
+  // built; owner 2026-12-07): the window gives it the plan, the upgrade flow,
+  // Settings' excluded locations and the chooser picking a backup exit.
+  std::unique_ptr<AdvancedSheet> advancedSheet_;
+  void OpenAdvanced();
   std::unique_ptr<DataInfoSheet> dataInfoSheet_;  // lazily built
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
   GuestUpgradeContinuation guestUpgrade_;

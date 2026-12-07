@@ -7958,6 +7958,9 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ProvideShareStatus:
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
+    case DrawerEvent::AdvancedSettings:
+    case DrawerEvent::ExitFilterStatus:
+    case DrawerEvent::SpeedCheck:
       // the connect page's, the settings page's and the window's surfaces
       break;
   }

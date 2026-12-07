@@ -94,6 +94,7 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {"warn", "#E6EA23"},          {"info", "#D6E6F4"},          {"accent", "#EFF7BB"},
       {"accentFill", "#EFF7BB"},    {"accentFillHover", "#F5FBD1"},
       {"accentFillActive", "#D9E3A3"}, {"accentLine", "#EFF7BB"},
+      {"chipFill", "#2B2B2B"},
   };
   UR_EXPECT_EQ(dark.size(), sizeof(theme::kCssTokens) / sizeof(theme::kCssTokens[0]));
   for (const auto& [name, value] : dark) {
@@ -171,6 +172,7 @@ UR_TEST(ThemePalette_LightTextAndIconsKeepTheirContrast) {
   ExpectContrast("white on coralFill", Hex("#FFFFFF"), Hex(Token("coralFill", light)), 4.5);
   ExpectContrast("onFill on textMuted", Hex(Token("onFill", light)),
                  Hex(Token("textMuted", light)), 4.5);
+  ExpectContrast("info on chipFill", Hex(Token("info", light)), Hex(Token("chipFill", light)), 4.5);
   // drawn marks and lines: the action blue, the selected item's bar, the gold
   // outline, against the page and the raised surfaces they sit on
   for (const char* mark : {"blue", "accent", "goldLine"}) {

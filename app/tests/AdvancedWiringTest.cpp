@@ -1,0 +1,246 @@
+// The Advanced row, its editor and the profile behind them in the app (owner,
+// 2026-12-07; sdk b01066b9). The surfaces need GTK and the SDK, so this reads
+// their sources with the comments blanked (WiringSource.hpp); the words and
+// figures are pure and run in AdvancedPresentationTest.cpp.
+//
+// The contracts: the row sits under the provider controls and opens the
+// editor, its chips are the sdk's summary; the profile is the sdk's build of
+// the options and the advanced settings, built again at every change of them,
+// and Fixed IP reads back by the sdk's rule, with no window size of the app's
+// own; the editor writes through SdkHost only, gates turning an exit type on
+// behind Pro with the upgrade flow, and opens the speed check while it shows;
+// the chooser picks a backup by the sdk's rule without connecting; and the
+// provider sheet keeps no removal list of its own (support inbox 10222).
+//
+// SPDX-License-Identifier: MPL-2.0
+#include <string>
+#include <vector>
+
+#include "TestHarness.hpp"
+#include "WiringSource.hpp"
+
+namespace {
+
+namespace wiring = urnw::testing::wiring;
+
+// Each needle occurs after the one before it.
+bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
+  size_t from = 0;
+  for (const std::string& needle : needles) {
+    const size_t at = text.find(needle, from);
+    if (at == std::string::npos) return false;
+    from = at + needle.size();
+  }
+  return true;
+}
+
+}  // namespace
+
+// The row: under the three provider switches, before the ad blocker, opening
+// the editor; its chips from the sdk's summary in the catalog's words.
+UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(InOrder(page, {"fixedIpToggle_ = addToggleRow(", "anonToggle_ = addToggleRow(",
+                                "pqeToggle_ = addToggleRow(", "advancedRow_ = Gtk::make_managed<Gtk::Button>();",
+                                "if (on_open_advanced) on_open_advanced();",
+                                "moreOptionsHost_->append(*advancedRow_);",
+                                "blockerToggle_ = addToggleRow("}));
+  const std::string refresh = wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {");
+  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedSummary()", "advanced::ChipFor(summary)",
+                                   "T_(\"advanced_chip_providers\", \"{0}–{1} providers\")",
+                                   "TN_(\"widget_provider_count\", \"{} provider\", \"{} providers\"",
+                                   "T_(\"advanced_chip_residential_only\", \"Residential only\")",
+                                   "T_(\"advanced_unique_ip\", \"Unique IP\")",
+                                   "T_(\"advanced_chip_carrier\", \"Carrier: {}\")",
+                                   "TN_(\"advanced_chip_excluded_locations\",",
+                                   "T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                                   "advancedChips_->set_visible("}));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_advanced = [this] { OpenAdvanced(); };"));
+}
+
+// The profile: the sdk builds it from the options and the advanced settings,
+// it is saved and applied on the command queue, and it is built again at
+// every change of the advanced settings, whatever the queue holds. Fixed IP
+// reads back by the sdk's rule.
+UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  const std::string push = wiring::FunctionBody(page, "void ConnectPage::PushPerformanceProfile() {");
+  UR_EXPECT_TRUE(wiring::Contains(push, "host_.SetConnectOptions(windowType,"));
+  UR_EXPECT_FALSE(wiring::Contains(push, "window_size"));
+  UR_EXPECT_FALSE(wiring::Contains(push, "SetPerformanceProfile("));
+  const std::string seed = wiring::FunctionBody(page, "void ConnectPage::SeedConnectControls() {");
+  UR_EXPECT_TRUE(wiring::Contains(seed, "SdkHost::IsFixedIpProfile(profile)"));
+  UR_EXPECT_FALSE(wiring::Contains(seed, "window_size_min"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
+                         {"case DrawerEvent::AdvancedSettings:",
+                          "if (controlsSeeded_) PushPerformanceProfile();", "RefreshAdvancedRow();"}));
+  // never from the options' construction defaults
+  UR_EXPECT_TRUE(wiring::Contains(seed, "controlsSeeded_ = true;"));
+
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  // A sign-out's wipe tells the advanced settings' listeners: the leaving
+  // account's options are never saved over it. And only the last build asked
+  // for answers the main loop's reads, so a build saved while a later one
+  // waits never shows the options as they no longer stand.
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::SetConnectOptions("),
+                         {"const uint64_t generation = ++connectOptionsGeneration_;", "RunCommand(",
+                          "if (!localState_ || signedOut_.load()) return;",
+                          "localState_->buildPerformanceProfile(windowType, fixedIp,",
+                          "localState_->setPerformanceProfile(profile);",
+                          "if (device_) device_->setPerformanceProfile(profile);",
+                          "if (*built && generation == connectOptionsGeneration_) {",
+                          "KeepOnMain<std::optional<urnet::PerformanceProfile>>(\"GetPerformanceProfile\""}));
+  // every drawer surface's switch names the editor's events (the build's
+  // -Werror=switch)
+  for (const char* file : {"ConnectPage.cpp", "EarningsPage.cpp"}) {
+    const std::string events = wiring::ReadCode(file);
+    for (const char* event : {"case DrawerEvent::AdvancedSettings:", "case DrawerEvent::ExitFilterStatus:",
+                              "case DrawerEvent::SpeedCheck:"}) {
+      UR_EXPECT_TRUE_MSG(event, wiring::Contains(events, event));
+    }
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::IsFixedIpProfile("),
+                                  "urnet::isFixedIpPerformanceProfile(profile)"));
+  // the advanced settings' listener follows the local state wherever it is replaced
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::AdoptAppearanceLocalStateLocked() {"),
+                         {"advancedSub_.reset();", "localState_->addAdvancedProviderSettingsChangeListener(",
+                          "EmitDrawerEvent(DrawerEvent::AdvancedSettings);"}));
+
+  // the window builds it again before it would hold the event for a busy queue
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(InOrder(window, {"if (event == DrawerEvent::AdvancedSettings) {",
+                                  "connectPage_->OnHostEvent(event);", "return;",
+                                  "if (host_.CommandsBusy()) {", "drawerEventsOwed_ = true;"}));
+}
+
+// Every setting is written through the sdk's local state, inside the work the
+// command queue runs; the editor holds no rule of its own.
+UR_TEST(AdvancedWiring_EverySettingIsTheSdks) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  const std::pair<const char*, const char*> writes[] = {
+      {"void SdkHost::SetMinProviders(", "localState_->setMinProviders(minProviders);"},
+      {"void SdkHost::SetMaxProviders(", "localState_->setMaxProviders(maxProviders);"},
+      {"void SdkHost::SetResidentialOnly(", "localState_->setResidentialOnly(on);"},
+      {"void SdkHost::SetUniqueIp(", "localState_->setUniqueIp(on);"},
+      {"void SdkHost::SetCarrier(", "localState_->setCarrier(carrierId, carrierName);"},
+      {"void SdkHost::SetFixedIpBackup(", "localState_->setFixedIpBackup(location);"},
+      {"void SdkHost::ResetAdvancedToDefaults(", "localState_->resetAdvancedToDefaults();"},
+  };
+  for (const auto& [signature, write] : writes) {
+    UR_EXPECT_TRUE_MSG(signature, InOrder(wiring::FunctionBody(host, signature), {"RunCommand(", write}));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::CanBeFixedIpBackup("),
+                                  "urnet::canBeFixedIpBackup(location)"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::FindProviderCarriers("),
+                         {"urnet::findProviderCarriersArgsForLocation(location)", "PostToMain("}));
+  // the exit filter's status: read from the device, its listener bound with it
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "std::string SdkHost::ExitFilterStatus() {"),
+                                  "device_->getExitFilterStatus()"));
+  UR_EXPECT_TRUE(wiring::Contains(host, "device_->addExitFilterStatusChangeListener("));
+
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  // the steppers move within the sdk's bounds and write; the sdk's reading follows
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::StepMin(int delta) {"),
+                         {"settings_.minProvidersLower, settings_.minProvidersUpper",
+                          "host_.SetMinProviders(next);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::StepMax(int delta) {"),
+                         {"settings_.maxProvidersLower, settings_.maxProvidersUpper",
+                          "host_.SetMaxProviders(next);"}));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.ResetAdvancedToDefaults();"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.SetCarrier(id, carrierName);"));
+}
+
+// The exit type is Pro: turning a switch on without Pro puts it back and opens
+// the upgrade flow, and writes nothing; off is always the user's. The status
+// line offers Get Pro for the residential gate.
+UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
+      {"if (syncing_) return;", "if (on && !(is_pro && is_pro())) {", "source.set_active(",
+       "if (on_upgrade) on_upgrade();", "return;", "host_.SetResidentialOnly(on);",
+       "host_.SetUniqueIp(on);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshStatus() {"),
+                         {"advanced::StatusLineFor(host_.ExitFilterStatus())",
+                          "\"advanced_residential_requires_pro\"",
+                          "\"advanced_no_residential_supply\"", "\"advanced_carrier_note\"",
+                          "\"advanced_no_unique_supply\"", "\"advanced_unique_rate_limited\"",
+                          "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
+  // Unique IP on greys out the carrier and Fixed IP's backup, which the sdk
+  // ignores then, each with the note under it: as the settings read back, and
+  // at the user's own switch
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
+                         {"const bool usable = !settings_.uniqueIp;",
+                          "carrierRow_->set_sensitive(usable);", "backupRow_->set_sensitive(usable);",
+                          "carrierUnused_->set_visible(!usable);", "backupUnused_->set_visible(!usable);"}));
+  UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
+                         {"uniqueIp_->set_active(settings_.uniqueIp);", "ApplyUniqueIpRows();"}));
+  UR_EXPECT_TRUE(InOrder(
+      wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
+      {"settings_.uniqueIp = on;", "ApplyUniqueIpRows();", "host_.SetUniqueIp(on);"}));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
+                         {"advancedSheet_->is_pro = [this] { return balance_.IsPro(); };",
+                          "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);",
+                          "settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());",
+                          "locationsSheet_->OpenToPickBackup(", "host_.SetFixedIpBackup(location);",
+                          "advancedSheet_->Open();"}));
+}
+
+// The speed check's controller is open while the editor shows, and closes
+// with the presentation as the DNS sheet's lookups do.
+UR_TEST(AdvancedWiring_TheSpeedCheckLivesWithTheEditor) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"),
+                         {"host_.SetSpeedCheckShown(true);", "present();"}));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { host_.SetSpeedCheckShown(false); });"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {"),
+                         {"host_.CurrentSpeedCheck()", "\"advanced_testing_providers\"",
+                          "\"advanced_test_providers\"", "T_(\"dns_lookup_latency\", \"{} ms\")",
+                          "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
+                          "speedEmpty_->set_visible(!check.tested);",
+                          "removeSlow_->set_sensitive("}));
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenSpeedCheckLocked() {"),
+                         {"if (!speedCheckShown_ || !device_ || speedCheckVc_) return;",
+                          "device_->openProviderSpeedCheckViewController();",
+                          "EmitDrawerEvent(DrawerEvent::SpeedCheck);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseSpeedCheckLocked() {"),
+                         {"speedCheckSub_.reset();", "speedCheckVc_->close();", "speedCheckVc_.reset();"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
+                                  "CloseSpeedCheckLocked();"));
+}
+
+// The chooser picks a backup without connecting: each row's click returns
+// after the pick, the rows are the ones the sdk lets be a backup, and None
+// takes the best available row's place.
+UR_TEST(AdvancedWiring_TheChooserPicksABackup) {
+  const std::string sheet = wiring::ReadCode("LocationsSheet.cpp");
+  UR_EXPECT_EQ(3u, wiring::CountOf(sheet, "if (Picked("));
+  UR_EXPECT_EQ(3u, wiring::CountOf(sheet, "host_.ConnectFromRow("));
+  for (size_t at = sheet.find("if (Picked("); at != std::string::npos;
+       at = sheet.find("if (Picked(", at + 1)) {
+    UR_EXPECT_TRUE(wiring::Before(sheet.substr(at), ") return;", "host_.ConnectFromRow("));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "bool LocationsSheet::Shows("),
+                                  "SdkHost::CanBeFixedIpBackup(location)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "Gtk::Button* LocationsSheet::MakeBestAvailableRow(bool selected) {"),
+                                  "T_(\"none\", \"None\")"));
+  // the connect chooser opens as it did
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void LocationsSheet::Open() {"),
+                         {"pick_ = nullptr;", "host_.FilterLocations(currentQuery_);", "Refresh();"}));
+}
+
+// The sdk keeps a removed provider out of the list until the window reports it
+// gone (support inbox 10222): the provider sheet keeps no removal list.
+UR_TEST(AdvancedWiring_TheProviderSheetKeepsNoRemovalList) {
+  const std::string sheet = wiring::ReadCode("ProviderLocationsSheet.cpp");
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "pendingRemovals_"));
+  UR_EXPECT_FALSE(wiring::Contains(wiring::ReadCode("ProviderLocationsSheet.hpp"), "pendingRemovals_"));
+  const std::string remove =
+      wiring::FunctionBody(sheet, "void ProviderLocationsSheet::RemoveProvider(const std::string& clientId) {");
+  UR_EXPECT_TRUE(wiring::Contains(remove, "host_.RemoveConnectedProvider(clientId);"));
+  UR_EXPECT_FALSE(wiring::Contains(remove, "rows_.erase("));
+}
