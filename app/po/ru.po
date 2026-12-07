@@ -834,6 +834,11 @@ msgctxt "advanced_unique_ip_note"
 msgid "An exit no other device in your network uses."
 msgstr "Выход, который не использует ни одно другое устройство в вашей сети."
 
+#. Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network refuses the device a new unique exit for now, because it changed exits (by changing location or asking for a new IP) too often. The device keeps the exit it has.
+msgctxt "advanced_unique_rate_limited"
+msgid "Too many unique exit changes. Try again later."
+msgstr "Слишком много смен уникального выхода. Повторите позже."
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr "Весь контент мира от URnetwork"
