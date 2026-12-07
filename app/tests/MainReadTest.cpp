@@ -213,7 +213,9 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::ImportExtenderShare(", "void SdkHost::SetPrivateExtender(",
       "void SdkHost::ReportKeptAccountSignInNotice(", "bool SdkHost::ResetExtenders(",
       "std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(",
-      "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare("};
+      "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(",
+      // the Appearance setting's write (owner 2026-12-07)
+      "void SdkHost::SetAppearance("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
