@@ -19,7 +19,7 @@ namespace {
 // template in both schemes (ThemePalette.hpp): every color is a role, `$name`,
 // written out for the scheme in force, and the few literals left keep their
 // color in both (the white single sign-on pill, the gold button, the
-// destructive fill under dark ink, the headline over the carousel's photos).
+// destructive fill under dark ink).
 // ThemePalette.hpp's Rgba constants are the cairo-drawing side of the same
 // palette.
 constexpr const char* kBrandCss = R"(
@@ -140,9 +140,12 @@ button.ur-quiet-link:hover { color: $text; }
 button.link, button.link label { color: $blueText; }
 button.link:hover label { color: $blueTextHover; }
 
-/* the carousel's headline rides over the globe in pure white (the only
-   pure-white text in the app; body text is off-white) */
-.ur-carousel-headline { color: #ffffff; font-weight: 600; }
+/* the carousel's headline rides over the globe's photos: pure white on the
+   dark scheme (the only pure-white text in the app; body text is off-white),
+   the bright pink on the light one with a soft dark halo behind its letters,
+   never the light scheme's ink (ThemePalette.hpp kUrOverImageText and
+   kOverImageHalo; none on dark) */
+.ur-carousel-headline { color: $overImageText; text-shadow: $overImageHalo; font-weight: 600; }
 
 /* ================= THE PANE SHELL (windows App.xaml R3/R4) =================
    A destination is 2-3 full-bleed vertical panes separated by 1px rules,

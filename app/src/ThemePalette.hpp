@@ -178,6 +178,30 @@ inline constexpr ThemedRgba kReferralGold{RgbHex(0xF5B93C), RgbHex(0xC8901A)};
 inline constexpr ThemedRgba kReferralGoldLight{RgbHex(0xFFD76A), RgbHex(0x6E5000)};
 inline constexpr ThemedRgba kReferralGoldPale{RgbHex(0xFFE38A), RgbHex(0x6B5100)};
 inline constexpr ThemedRgba kReferralGoldInk = Fixed(RgbHex(0x241A05));  // ink on a gold fill
+// Text that was white over a dark image or illustration (the login
+// carousel's headline over its photos): white on the dark scheme, and on the
+// light one the bright pink, never the light scheme's ink (owner 2026-12-07:
+// "if there was white text and it is over a dark image, use pink not black"),
+// with a soft dark halo behind just its letters there (kOverImageHalo).
+inline constexpr ThemedRgba kUrOverImageText{RgbHex(0xFFFFFF), RgbHex(0xED8FFF)};
+// That halo on the light scheme, a text-shadow (the image itself is never
+// darkened): eight 3 px blacks for the letters' edges and two 6 px for the
+// glow. It holds the pink at 4.5:1 or better on every pixel within 1 px of
+// every glyph: 5.67:1 at the worst, over LoginCarousel1-3.jpg with the
+// headline laid out in its own faces at every size the carousel takes,
+// blending black as GTK does on an SDR display (in sRGB). None on the dark
+// scheme, which is as it was.
+inline constexpr const char* kOverImageHalo =
+    "0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, "
+    "0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, "
+    "0 0 6px #000000, 0 0 6px #000000";
+// The connect screen's connect shape (the connect hero's lit globe), resting
+// and hovered: the ground lifted by 0x0C and 0x14 in dark, as it was; on the
+// light scheme the brand light yellow (Yellow200), hovered to the brand's own
+// hover of that fill (the owner's approved light connect screen, 2026-12-07).
+// The page's ink holds 16.9:1 on it and the core's button blue 4.4:1.
+inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xEFF7BB)};
+inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF5FBD1)};
 
 namespace theme {
 
@@ -303,6 +327,11 @@ inline constexpr CssToken kCssTokens[] = {
     // the Advanced row's chips (design1207 Drawer.dc.html): a pill in the
     // info blue on this fill
     {"chipFill", "#2B2B2B", "#CDD1D8"},
+    // text over a dark image (kUrOverImageText): white, and the bright pink
+    // on the light scheme, never its ink, with the halo behind its letters
+    // there (kOverImageHalo; a text-shadow, not a color)
+    {"overImageText", "#FFFFFF", "#ED8FFF"},
+    {"overImageHalo", "none", kOverImageHalo},
 };
 
 inline const CssToken* FindCssToken(std::string_view name) {
