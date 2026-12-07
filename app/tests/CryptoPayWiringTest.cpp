@@ -594,10 +594,12 @@ UR_TEST(CryptoPayWiring_MoreCoins) {
           {"T_(\"pay_method_card\", \"Card\")",
            "LabelText(urnet::cryptoAssetLabelKey(method), urnet::cryptoAssetLabel(method))"});
 
-  // the marks: the installed svgs, filled nonzero in white whatever the coin's
-  // state, on this dark-only app
+  // the marks: the installed svgs, filled nonzero at full contrast whatever the
+  // coin's state, read where they draw: white on the dark scheme, black on the
+  // light one (the Appearance setting, owner 2026-12-07)
   const std::string icons = ReadCode("BrandIcons.cpp");
-  Has(icons, "constexpr GdkRGBA kMarkOnDark{1.f, 1.f, 1.f, 1.f};");
+  InOrder(FunctionBody(icons, "GdkRGBA MarkColor() {"),
+          {"theme::LightInForce()", "GdkRGBA{0.f, 0.f, 0.f, 1.f}", "GdkRGBA{1.f, 1.f, 1.f, 1.f}"});
   InOrder(FunctionBody(icons, "GskPath* CoinMarkPath(const std::string& iconKey) {"),
           {"if (crypto_pay::IsMarkKey(iconKey)) {",
            "std::string(UR_PKGDATADIR) + \"/coins/\" + iconKey + \".svg\"",
@@ -605,6 +607,8 @@ UR_TEST(CryptoPayWiring_MoreCoins) {
            "gsk_path_parse(data.c_str())"});
   InOrder(FunctionBody(icons, "void CoinMark::snapshot_vfunc("),
           {"gtk_snapshot_push_fill(snap, path_, GSK_FILL_RULE_WINDING);",
-           "gtk_snapshot_append_color(snap, &kMarkOnDark, &bounds);"});
-  Has(ReadCode("main.cpp"), "ADW_COLOR_SCHEME_FORCE_DARK");
+           "const GdkRGBA mark = MarkColor();", "gtk_snapshot_append_color(snap, &mark, &bounds);"});
+  // the scheme is the Appearance setting's: the theme host asks libadwaita for it
+  Has(ReadCode("main.cpp"), "urnw::theme::Start(");
+  Has(ReadCode("ThemeHost.cpp"), "ADW_COLOR_SCHEME_FORCE_DARK");
 }
