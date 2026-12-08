@@ -2331,18 +2331,6 @@ void SdkHost::CheckNetworkName(const std::string& networkName,
                                });
 }
 
-void SdkHost::ValidateReferralCode(const std::string& referralCode,
-                                   std::function<void(bool ok, bool valid, bool capped)> done) {
-  urnet::ValidateReferralCodeArgs args;
-  args.referral_code = referralCode;
-  api_->validateReferralCode(args,
-                             [done](std::optional<urnet::ValidateReferralCodeResult> result,
-                                    std::optional<std::string> err) {
-                               if (err || !result) { done(false, false, false); return; }
-                               done(true, result->is_valid, result->is_capped);
-                             });
-}
-
 // ---- balance plumbing --------------------------------------------------------
 
 std::optional<urnet::ByJwt> SdkHost::ParseByJwt() {

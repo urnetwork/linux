@@ -825,8 +825,6 @@ class SdkHost {
   // NetworkNameValidationViewController (the caller debounces).
   void CheckNetworkName(const std::string& networkName,
                         std::function<void(bool ok, bool available)> done);
-  void ValidateReferralCode(const std::string& referralCode,
-                            std::function<void(bool ok, bool valid, bool capped)> done);
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
