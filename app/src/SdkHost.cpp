@@ -2297,21 +2297,30 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
-    if (!result) { done(SignInCallFailed("no result")); return; }
+    // the sdk's kind of a failed verify, which the verify page words itself
+    const auto withKind = [&result](AuthResult r, const std::string& callError,
+                                    const std::string& refusalCode,
+                                    const std::string& refusalMessage) {
+      r.verifyRefusalKind =
+          urnet::verifyRefusalKindFor(callError, result.has_value(), refusalCode, refusalMessage);
+      return r;
+    };
+    if (err) { done(withKind(SignInCallFailed(*err), *err, "", "")); return; }
+    if (!result) { done(withKind(SignInCallFailed("no result"), "", "", "")); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused = SignInRefused(result->error->message);
+      AuthResult refused = withKind(SignInRefused(result->error->message), "",
+                                    result->error->code.value_or(""), result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { done(SignInRefused(result->error->message)); return; }
+    if (result->error && !result->error->message.empty()) { done(withKind(SignInRefused(result->error->message), "", result->error->code.value_or(""), result->error->message)); return; }
     if (result->network && !result->network->by_jwt.empty()) {
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    done(SignInCallFailed("verify returned no network"));
+    done(withKind(SignInCallFailed("verify returned no network"), "verify returned no network", "", ""));
   });
 }
 

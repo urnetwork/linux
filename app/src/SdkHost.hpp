@@ -117,6 +117,10 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind = {};
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
