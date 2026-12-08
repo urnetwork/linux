@@ -324,8 +324,9 @@ class ConnectPage : public Gtk::Box {
   void PushPerformanceProfile();
   // The window type the mode segments select (auto, quality or speed).
   std::string SelectedWindowType() const;
-  // The Advanced row's chips, from the sdk's summary of what is not default
-  // (SdkHost::AdvancedSummary): the row reads "Advanced" alone without any.
+  // The Advanced row's chips, the Advanced panel controller's snapshot's Chips
+  // (what is not default; SdkHost::AdvancedPanel): the row reads "Advanced"
+  // alone without any.
   void RefreshAdvancedRow();
   // the no-post-quantum-exits notice's second choice: post-quantum off through
   // its own switch and the one profile writer
@@ -762,6 +763,9 @@ class ConnectPage : public Gtk::Box {
   // the Advanced row under them: the button, and the chips it shows
   Gtk::Button* advancedRow_ = nullptr;
   Gtk::FlowBox* advancedChips_ = nullptr;
+  // the chips drawn, as their json: a snapshot with the same chips draws nothing
+  bool advancedChipsDrawn_ = false;
+  std::string advancedChipsSig_;
   // network peers: the count line over the peer rows
   Gtk::Label* peersMeta_ = nullptr;
   Gtk::Button* peersLine_ = nullptr;

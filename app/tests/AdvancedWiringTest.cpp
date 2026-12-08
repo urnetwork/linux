@@ -46,7 +46,7 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                 "moreOptionsHost_->append(*advancedRow_);",
                                 "blockerToggle_ = addToggleRow("}));
   const std::string refresh = wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {");
-  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedSummary()", "advanced::ChipFor(summary)",
+  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedPanel().Chips", "advanced::ChipFor(summary)",
                                    "T_(\"advanced_chip_providers\", \"{0}–{1} providers\")",
                                    "TN_(\"widget_provider_count\", \"{} provider\", \"{} providers\"",
                                    "T_(\"advanced_chip_residential_only\", \"Residential only\")",
@@ -74,7 +74,8 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
   UR_EXPECT_FALSE(wiring::Contains(seed, "window_size_min"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
                          {"case DrawerEvent::AdvancedSettings:",
-                          "if (controlsSeeded_) PushPerformanceProfile();", "RefreshAdvancedRow();"}));
+                          "if (controlsSeeded_) PushPerformanceProfile();", "case DrawerEvent::AdvancedPanel:",
+                          "RefreshAdvancedRow();"}));
   // never from the options' construction defaults
   UR_EXPECT_TRUE(wiring::Contains(seed, "controlsSeeded_ = true;"));
 
@@ -95,8 +96,7 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
   // -Werror=switch)
   for (const char* file : {"ConnectPage.cpp", "EarningsPage.cpp"}) {
     const std::string events = wiring::ReadCode(file);
-    for (const char* event : {"case DrawerEvent::AdvancedSettings:", "case DrawerEvent::ExitFilterStatus:",
-                              "case DrawerEvent::SpeedCheck:"}) {
+    for (const char* event : {"case DrawerEvent::AdvancedSettings:", "case DrawerEvent::AdvancedPanel:"}) {
       UR_EXPECT_TRUE_MSG(event, wiring::Contains(events, event));
     }
   }
@@ -114,212 +114,279 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
                                   "if (host_.CommandsBusy()) {", "drawerEventsOwed_ = true;"}));
 }
 
-// Every setting is written through the sdk's local state, inside the work the
-// command queue runs; the editor holds no rule of its own.
-UR_TEST(AdvancedWiring_EverySettingIsTheSdks) {
-  const std::string host = wiring::ReadCode("SdkHost.cpp");
-  const std::pair<const char*, const char*> writes[] = {
-      {"void SdkHost::SetMinProviders(", "localState_->setMinProviders(minProviders);"},
-      {"void SdkHost::SetMaxProviders(", "localState_->setMaxProviders(maxProviders);"},
-      {"void SdkHost::SetResidentialOnly(", "localState_->setResidentialOnly(on);"},
-      {"void SdkHost::SetUniqueIp(", "localState_->setUniqueIp(on);"},
-      {"void SdkHost::SetCarrier(", "localState_->setCarrier(carrierId, carrierName);"},
-      {"void SdkHost::SetFixedIpBackup(", "localState_->setFixedIpBackup(location);"},
-      {"void SdkHost::ResetAdvancedToDefaults(", "localState_->resetAdvancedToDefaults();"},
-  };
-  for (const auto& [signature, write] : writes) {
-    UR_EXPECT_TRUE_MSG(signature, InOrder(wiring::FunctionBody(host, signature), {"RunCommand(", write}));
+// The editor draws one controller of the sdk's (connect CODESTYLE, SDK; the
+// AdvancedSettingsViewController, sdk 9f44b02a): every host call the sheet
+// makes is the controller's open and close, its snapshot, or one of its
+// actions; it reads nothing else, and the app's own copies are gone: the
+// presentation's rules (the indicator, the tone, the button, the empty list,
+// the backup row, the units), the host's glue for the separate sources (the
+// settings' reads and writes, the summary, the exit filter's status and its
+// listener, the carrier fetch, the speed check's controller), and the
+// stepper's clamp.
+UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  size_t calls = 0;
+  for (size_t at = sheet.find("host_."); at != std::string::npos; at = sheet.find("host_.", at + 1)) {
+    const std::string call = sheet.substr(at, sheet.find('(', at) - at);
+    UR_EXPECT_TRUE_MSG(call, call == "host_.AdvancedPanel" || call == "host_.AdvancedPanelAction");
+    ++calls;
   }
+  UR_EXPECT_TRUE(calls >= 12);
+  // its actions
+  for (const char* action : {"vc.stepMinProviders(delta);", "vc.stepMaxProviders(delta);",
+                             "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);",
+                             "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
+                             "vc.setCarriersWanted(true);", "vc.setCarriersWanted(false);",
+                             "vc.setFixedIpBackup(location);", "vc.resetToDefaults();",
+                             "vc.testConnectedProviders();", "vc.stopTest();", "vc.removeSlowProviders();",
+                             "vc.removeProvider(clientId);"}) {
+    UR_EXPECT_TRUE_MSG(action, wiring::Contains(sheet, action));
+  }
+  // its snapshot, drawn whole at each change
+  // its GetSnapshot, drawn whole at once as it opens and at each change; one
+  // the controller has not read its sources into (Loaded false) draws
+  // nothing, the form greyed until it lands
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Refresh() {"),
+                         {"const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();",
+                          "if (!snapshot.Loaded) {", "form_->set_sensitive(false);", "return;",
+                          "snapshot_ = snapshot;", "form_->set_sensitive(true);", "ApplySettings();",
+                          "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"), {"Refresh();", "present();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"form->set_sensitive(false);", "form_ = form;"}));
+  // nothing of its own
+  for (const char* gone : {"GetPerformanceProfile", "IsFixedIpProfile", "SelectedLocation", "FindProviderCarriers",
+                           "CurrentAdvancedSettings", "host_.AdvancedSummary", "ExitFilterStatus()", "CurrentSpeedCheck",
+                           "std::clamp", "SpeedRowViewFor", "SpeedCheckViewFor", "BackupRowEnabled",
+                           "SpeedRowStateFor", "ShowsSlow", "advanced::LatencyMs", "advanced::SpeedMbps",
+                           "PlaceLabel", "ProviderSpeedResult"}) {
+    UR_EXPECT_TRUE_MSG(std::string("the sheet still has ") + gone, !wiring::Contains(sheet, gone));
+  }
+  const std::string presentation = wiring::ReadCode("AdvancedPresentation.hpp");
+  for (const char* gone : {"SpeedRowViewFor", "SpeedCheckViewFor", "BackupRowEnabled", "SpeedRowStateFor",
+                           "ShowsSlow", "LatencyMs", "SpeedMbps", "SpeedIndicator", "SpeedLineTone",
+                           "SpeedTestAction", "SpeedCheckEmpty", "SpeedRowView "}) {
+    UR_EXPECT_TRUE_MSG(std::string("the presentation still has ") + gone, !wiring::Contains(presentation, gone));
+  }
+  const std::string host = wiring::ReadCode("SdkHost.cpp") + wiring::ReadCode("SdkHost.hpp");
+  for (const char* gone : {"CurrentAdvancedSettings", "SdkHost::ExitFilterStatus", "FindProviderCarriers",
+                           "CurrentSpeedCheck", "SetSpeedCheckShown", "openProviderSpeedCheckViewController",
+                           "ProviderSpeedCheckViewController", "addExitFilterStatusChangeListener",
+                           "localState_->setMinProviders", "localState_->setMaxProviders",
+                           "localState_->setResidentialOnly", "localState_->setUniqueIp",
+                           "localState_->setCarrier", "localState_->setFixedIpBackup",
+                           "localState_->resetAdvancedToDefaults", "DrawerEvent::SpeedCheck",
+                           "DrawerEvent::ExitFilterStatus", "SetAdvancedPanelShown", "AdvancedSummary",
+                           "getAdvancedSummary"}) {
+    UR_EXPECT_TRUE_MSG(std::string("the host still has ") + gone, !wiring::Contains(host, gone));
+  }
+  // the host opens it from the device with the presentation (the connect
+  // options' row and its editor draw it; it asks the api for nothing until
+  // the picker wants the carriers), hears AdvancedSettingsChanged, reads its
+  // snapshot for the main loop, queues its actions behind the commands, and
+  // closes it with the presentation
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
+                         {"if (!device_ || advancedPanelVc_) return;",
+                          "device_->openAdvancedSettingsViewController();", "advancedPanelVc_->addListener(",
+                          "EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseAdvancedPanelLocked() {"),
+                         {"advancedPanelSub_.reset();", "advancedPanelVc_->close();", "advancedPanelVc_.reset();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "urnet::AdvancedSettingsSnapshot SdkHost::AdvancedPanel() {"),
+                         {"ReadOnMain<urnet::AdvancedSettingsSnapshot>(", "advancedPanelVc_->getSnapshot()"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::AdvancedPanelAction("),
+                         {"RunCommand(ConnectCommandQueue::Kind::Device,", "std::scoped_lock lock(mutex_);",
+                          "if (advancedPanelVc_) action(*advancedPanelVc_);"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::SubscribeDrawer() {"),
+                                  "OpenAdvancedPanelLocked();"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
+                                  "CloseAdvancedPanelLocked();"));
+  UR_EXPECT_TRUE(wiring::Contains(host, "  OpenAdvancedPanelLocked();"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::CanBeFixedIpBackup("),
                                   "urnet::canBeFixedIpBackup(location)"));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::FindProviderCarriers("),
-                         {"urnet::findProviderCarriersArgsForLocation(location)", "PostToMain("}));
-  // the exit filter's status: read from the device, its listener bound with it
-  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "std::string SdkHost::ExitFilterStatus() {"),
-                                  "device_->getExitFilterStatus()"));
-  UR_EXPECT_TRUE(wiring::Contains(host, "device_->addExitFilterStatusChangeListener("));
-
-  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
-  // the steppers move within the sdk's bounds and write; the sdk's reading follows
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::StepMin(int delta) {"),
-                         {"settings_.minProvidersLower, settings_.minProvidersUpper",
-                          "host_.SetMinProviders(next);"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::StepMax(int delta) {"),
-                         {"settings_.maxProvidersLower, settings_.maxProvidersUpper",
-                          "host_.SetMaxProviders(next);"}));
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.ResetAdvancedToDefaults();"));
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.SetCarrier(id, carrierName);"));
+  // the window: the controller's event, a device coming or going and the
+  // commands settling draw it again; the backup chooser reads and writes it
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(InOrder(window, {"(event == DrawerEvent::AdvancedPanel || event == DrawerEvent::DeviceLifecycle)) {",
+                                  "advancedSheet_->Refresh();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
+                         {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
+                          "advancedSheet_->SetFixedIpBackup(location);"}));
+  UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
 }
 
-// The exit type is Pro: turning a switch on without Pro puts it back and opens
-// the upgrade flow, and writes nothing; off is always the user's. The status
-// line offers Get Pro for the residential gate.
+// The connect options' Advanced row draws the chips of the Advanced panel's
+// controller (sdk 654649d9: its first snapshot carries the stored chips, and
+// it asks the api for nothing while the picker does not want carriers), drawn
+// again at each of its changes only when they change; the local state's
+// summary read is gone.
+UR_TEST(AdvancedWiring_TheRowDrawsTheControllersChips) {
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {"),
+                         {"host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{})",
+                          "nlohmann::json(chips).dump()",
+                          "if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;",
+                          "advanced::ChipFor(summary)"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
+                         {"case DrawerEvent::AdvancedPanel:", "RefreshAdvancedRow();"}));
+  UR_EXPECT_FALSE(wiring::Contains(page, "AdvancedSummary("));
+}
+
+// The exit type is Pro: turning a switch on without Pro puts it back as the
+// snapshot has it and opens the upgrade flow, and calls nothing; off is
+// always the user's. The status line is the snapshot's exit filter status,
+// with Get Pro for the residential gate.
 UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(
       wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
-      {"if (syncing_) return;", "if (on && !(is_pro && is_pro())) {", "source.set_active(",
-       "if (on_upgrade) on_upgrade();", "return;", "host_.SetResidentialOnly(on);",
-       "host_.SetUniqueIp(on);"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshStatus() {"),
-                         {"advanced::StatusLineFor(host_.ExitFilterStatus())",
+      {"if (syncing_) return;", "if (on && !(is_pro && is_pro())) {",
+       "source.set_active(residential ? snapshot_.ResidentialOnly : snapshot_.UniqueIp);",
+       "if (on_upgrade) on_upgrade();", "return;", "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyStatus() {"),
+                         {"advanced::StatusLineFor(snapshot_.ExitFilterStatus)",
                           "\"advanced_residential_requires_pro\"",
                           "\"advanced_no_residential_supply\"", "\"advanced_carrier_note\"",
                           "\"advanced_no_unique_supply\"", "\"advanced_unique_rate_limited\"",
                           "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
-  // Unique IP on greys out the carrier and Fixed IP's backup, which the sdk
-  // ignores then, each with the note under it: as the settings read back, and
-  // at the user's own switch (the backup row also with Fixed IP off,
-  // AdvancedWiring_TheBackupSectionShowsInEveryMode)
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
-                         {"const bool usable = !settings_.uniqueIp;",
-                          "advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp);",
-                          "carrierRow_->set_sensitive(usable);",
-                          "backupRow_->set_sensitive(backupEnabled);",
-                          "carrierUnused_->set_visible(!usable);"}));
-  UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
-                         {"uniqueIp_->set_active(settings_.uniqueIp);", "ApplyUniqueIpRows();"}));
-  UR_EXPECT_TRUE(InOrder(
-      wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
-      {"settings_.uniqueIp = on;", "ApplyUniqueIpRows();", "host_.SetUniqueIp(on);"}));
+  // which rows pick, and why one is greyed, are the sdk's (sdk 654649d9:
+  // CarrierEnabled, FixedIpBackupEnabled and their AdvancedRowReason*): the
+  // note under the greyed carrier row, and the backup row's one note (its
+  // reason while greyed, Unique IP's or "Works with Fixed IP on.", else what
+  // the backup is for), in the app's words; the app's own Unique IP rule and
+  // its reading of the Fixed IP switch are gone
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyRowReasons() {"),
+                         {"if (reason == urnet::AdvancedRowReasonUniqueIp) {",
+                          "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")",
+                          "if (reason == urnet::AdvancedRowReasonFixedIpOff) {",
+                          "T_(\"advanced_works_with_fixed_ip_on\", \"Works with Fixed IP on.\")",
+                          "carrierRow_->set_sensitive(snapshot_.CarrierEnabled);",
+                          "reasonText(snapshot_.CarrierReason)",
+                          "carrierReason_->set_visible(!snapshot_.CarrierEnabled && !text.empty());",
+                          "backupRow_->set_sensitive(snapshot_.FixedIpBackupEnabled);",
+                          "reasonText(snapshot_.FixedIpBackupReason)",
+                          "!snapshot_.FixedIpBackupEnabled && !reason.empty()",
+                          "T_(\"advanced_fixed_ip_backup_note\","}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
+  for (const char* gone : {"!snapshot_.UniqueIp", "FixedIpBackupAvailable", "ApplyUniqueIpRows", "carrierUnused_",
+                           "backupUnused_", "BackupRowEnabled", "fixedIp_"}) {
+    UR_EXPECT_TRUE_MSG(gone, !wiring::Contains(sheet, gone));
+  }
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"snapshot_.MinProviders, snapshot_.MinProvidersLowerBound",
+                          "snapshot_.MaxProviders, snapshot_.MaxProvidersLowerBound",
+                          "residential_->set_active(snapshot_.ResidentialOnly);",
+                          "uniqueIp_->set_active(snapshot_.UniqueIp);", "ApplyRowReasons();",
+                          "snapshot_.CarrierName", "PlaceName(*snapshot_.FixedIpBackup)",
+                          "snapshot_.Chips.value_or("}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
                          {"advancedSheet_->is_pro = [this] { return balance_.IsPro(); };",
                           "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);",
                           "settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());",
-                          "locationsSheet_->OpenToPickBackup(", "host_.SetFixedIpBackup(location);",
+                          "locationsSheet_->OpenToPickBackup(", "advancedSheet_->SetFixedIpBackup(location);",
                           "advancedSheet_->Open();"}));
 }
 
-// The Fixed IP backup section in every mode (owner 2026-12-08: "always show
-// the Fixed IP backup section in the Advanced editor, in every mode, not only
-// when Fixed IP is on"): built with the editor and never hidden; its row
-// greyed while Fixed IP is off (the switch's reading, as the connect options
-// read it, with the settings and again at a profile change) or Unique IP is
-// on. The note follows the row state, with Unique IP taking precedence.
+// The Fixed IP backup section in every mode (owner 2026-12-08): built with
+// the editor and never hidden; the backup or None from the snapshot, and one
+// note under the row that follows the sdk's reason, Unique IP's first.
 UR_TEST(AdvancedWiring_TheBackupSectionShowsInEveryMode) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(sheet, {"MakeSection(*form, T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\"))",
                                  "backupRow_ = MakeOpenRow(*card, T_(\"advanced_backup_exit\", \"Backup exit\"), backupValue_);",
-                                 "backupNote_ = MakeFooterLine(\"\");",
+                                 "backupNote_ = MakeFooterLine({});",
                                  "card->append(*backupNote_);"}));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupRow_->set_visible("));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupSection"));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
-                         {"host_.GetPerformanceProfile();", "if (!profile) profile = urnet::defaultPerformanceProfile();",
-                          "fixedIp_ = SdkHost::IsFixedIpProfile(profile);", "ApplyUniqueIpRows();",
-                          "PlaceName(*settings_.fixedIpBackup)", "T_(\"none\", \"None\")"}));
-  UR_EXPECT_TRUE(InOrder(
-      wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
-      {"backupRow_->set_sensitive(backupEnabled);", "if (backupNote_) {", "if (!usable) {",
-       "T_(\"advanced_unused_with_unique_ip\"", "else if (!backupEnabled)",
-       "T_(\"advanced_works_with_fixed_ip_on\"", "else {", "T_(\"advanced_fixed_ip_backup_note\""}));
-  const std::string window = wiring::ReadCode("MainWindow.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(window, "if (event == DrawerEvent::Profile) advancedSheet_->RefreshSettings();"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"ApplyRowReasons();", "PlaceName(*snapshot_.FixedIpBackup)", "T_(\"none\", \"None\")"}));
 }
 
-// The speed check's controller is open while the editor shows, and closes
-// with the presentation as the DNS sheet's lookups do.
-UR_TEST(AdvancedWiring_TheSpeedCheckLivesWithTheEditor) {
+// The carriers are the controller's, asked for only while the picker shows
+// (SetCarriersWanted, sdk 654649d9: at once, and again with each move of the
+// connect location; nothing at the controller's open): Any, then the
+// snapshot's carriers with their provider counts; while they are asked for,
+// "Loading..."; when the ask failed, "Something went wrong." with Try again
+// (ReloadCarriers); a pick is the controller's SetCarrier.
+UR_TEST(AdvancedWiring_TheCarriersAreTheControllers) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"),
-                         {"host_.SetSpeedCheckShown(true);", "present();"}));
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { host_.SetSpeedCheckShown(false); });"));
-  const std::string host = wiring::ReadCode("SdkHost.cpp");
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenSpeedCheckLocked() {"),
-                         {"if (!speedCheckShown_ || !device_ || speedCheckVc_) return;",
-                          "device_->openProviderSpeedCheckViewController();",
-                          "EmitDrawerEvent(DrawerEvent::SpeedCheck);"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseSpeedCheckLocked() {"),
-                         {"speedCheckSub_.reset();", "speedCheckVc_->close();", "speedCheckVc_.reset();"}));
-  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
-                                  "CloseSpeedCheckLocked();"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::OpenCarrierPicker() {"),
+                         {"vc.setCarriersWanted(true);", "ShowCarriers();", "carrierPopover_->popup();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"carrierPopover_->signal_closed().connect([this] {", "vc.setCarriersWanted(false);"}));
+  const std::string show = wiring::FunctionBody(sheet, "void AdvancedSheet::ShowCarriers() {");
+  UR_EXPECT_TRUE(InOrder(show, {"vc.setCarrier(id, carrierName);", "T_(\"advanced_carrier_any\", \"Any\")",
+                                "if (snapshot_.CarriersLoading) {", "T_(\"loading\", \"Loading...\")",
+                                "if (snapshot_.CarriersFailed) {",
+                                "T_(\"something_went_wrong\", \"Something went wrong.\")",
+                                "T_(\"try_again\", \"Try again\")", "vc.reloadCarriers();",
+                                "snapshot_.Carriers.value_or(", "carrier.ProviderCount",
+                                "carrier.CarrierId, carrier.Name"}));
 }
 
 // The live list (owner 2026-12-07: "we need to see a list of all the
 // providers, and status updates in real time as the checks are running ...
-// a remove icon next to each result"; sdk 7118bd0a, b4eaf673): a row for
-// every provider the sdk lists, in its order, each kept and read again in
-// place at every change (never rebuilt, so nothing moves and the keyboard
-// focus stays), named as the provider list names it, the place over its
-// figures with one indicator (AdvancedWiring_TheSpeedRowIsOneComponent); a
-// remove icon on each, reachable by keyboard and named
-// advanced_remove_provider; in place of the list, connect first or finding
-// providers, with Test off.
+// a remove icon next to each result"): a row for every provider the snapshot
+// lists, in its order, each kept and drawn again in place at every change
+// (never rebuilt, so nothing moves and the keyboard focus stays), named as
+// the sdk names it; a remove icon where the sdk says it applies, reachable
+// by keyboard and named advanced_remove_provider; in place of the list,
+// connect first or finding providers, as the snapshot has it; Remove slow
+// providers on the snapshot's word.
 UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
-  const std::string refresh = wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {");
-  UR_EXPECT_FALSE(wiring::Contains(refresh, "RemoveAllChildren("));
-  UR_EXPECT_TRUE(InOrder(refresh, {
-      "host_.CurrentSpeedCheck()",
-      "advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size())",
-      "speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;",
+  const std::string apply = wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySpeedCheck() {");
+  UR_EXPECT_FALSE(wiring::Contains(apply, "RemoveAllChildren("));
+  UR_EXPECT_TRUE(InOrder(apply, {
+      "speedTestStops_ = snapshot_.SpeedButton == urnet::ProviderSpeedButtonStop;",
       "T_(\"advanced_speed_stop\", \"Stop testing\")", "\"advanced_test_providers\"",
-      "testButton_->set_sensitive(view.actionEnabled);",
-      "for (size_t index = 0; index < check.results.size(); ++index) {",
+      "testButton_->set_sensitive(snapshot_.SpeedButton != urnet::ProviderSpeedButtonDisabled);",
+      "snapshot_.SpeedRows.value_or(urnet::AdvancedSpeedRowList{})",
+      "for (size_t index = 0; index < rows.size(); ++index) {",
       "result.ClientId.value_or(std::string())",
       "speedRows_->reorder_child_after(*row.root, *previous);",
       "speedRows_->insert_child_after(*row.root, *previous);",
-      "ApplySpeedRow(row, result, check.running);",
+      "ApplySpeedRow(row, result);",
       "if (gone.root) speedRows_->remove(*gone.root);",
-      "speedRows_->set_visible(view.showList);",
+      "if (!snapshot_.SpeedConnected) {",
       "T_(\"advanced_speed_connect_first\", \"Connect to test your providers.\")",
+      "} else if (rows.empty()) {",
       "T_(\"conn_finding_providers\", \"Finding providers…\")",
-      "removeSlow_->set_sensitive("}));
-  const std::string apply = wiring::FunctionBody(
-      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result,");
-  UR_EXPECT_TRUE(InOrder(apply, {
-      "PlaceLabel(location)", "T_(\"provider_location_unknown\", \"Location unknown\")",
-      "advanced::SpeedRowStateFor(result.State)",
-      "advanced::SpeedRowViewFor(state, running, result.HasLatency, result.HasSpeed, result.Slow)",
-      "T_(\"dns_lookup_latency\", \"{} ms\")",
-      "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
+      "speedRows_->set_visible(empty.empty());",
+      "removeSlow_->set_sensitive(snapshot_.SpeedHasSlowProviders);"}));
+  const std::string row = wiring::FunctionBody(
+      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& result) {");
+  UR_EXPECT_TRUE(InOrder(row, {
+      "result.Place.empty()", "T_(\"provider_location_unknown\", \"Location unknown\")",
+      "SanitizeExternalDisplayText(result.Place)",
+      "Format(T_(\"dns_lookup_latency\", \"{} ms\"), result.LatencyMillis)",
+      "Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), result.SpeedMbps)",
       "T_(\"advanced_speed_no_answer\", \"No answer\")",
+      "row.remove->set_visible(result.Removable && !row.clientId.empty());",
       "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));
+  // a slow provider says so in words, as the sdk judged it
+  UR_EXPECT_TRUE(InOrder(row, {"words.slow = T_(\"advanced_speed_slow\", \"Slow\");", "facts.slow = result.Slow;",
+                               "row.metrics->set_text(advanced::SpeedMetricsLine(facts, words));"}));
   const std::string make = wiring::FunctionBody(
       sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,");
   UR_EXPECT_TRUE(InOrder(make, {"row.remove = Gtk::make_managed<Gtk::Button>();",
                                 "row.remove->set_focusable(true);",
                                 "T_(\"advanced_remove_provider\", \"Remove provider\")",
-                                "row.remove->set_visible(!clientId.empty());",
-                                "RemoveSpeedRow(clientId);"}));
-  // a slow provider says so in words as well as in its line's tone, in both
-  // schemes (the light-theme review): " · Slow" after its figures
-  UR_EXPECT_TRUE(InOrder(apply, {"words.slow = T_(\"advanced_speed_slow\", \"Slow\");",
-                                 "row.metrics->set_text(advanced::SpeedMetricsLine(view, words));",
-                                 "tone(\"ur-danger-text\", view.tone == advanced::SpeedLineTone::Slow);"}));
+                                "row.remove->set_visible(false);", "RemoveSpeedRow(clientId);"}));
   // a remove moves the keyboard on before its row goes
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {"),
-                         {"focus->grab_focus();", "at->root->set_visible(false);",
-                          "host_.RemoveSpeedCheckProvider(clientId);"}));
-  // Remove slow providers stays
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.RemoveSlowProviders();"));
-  // the old empty line, which asked for a test, is gone
+                         {"focus->grab_focus();", "at->root->set_visible(false);", "vc.removeProvider(clientId);"}));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "advanced_speed_check_empty"));
-
-  const std::string host = wiring::ReadCode("SdkHost.cpp");
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::RemoveSpeedCheckProvider(const std::string& clientId) {"),
-                         {"RunCommand(", "speedCheckVc_->removeProvider(clientId);"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "SdkHost::SpeedCheck SdkHost::CurrentSpeedCheck() {"),
-                         {"out.connected = speedCheckVc_->getConnected();",
-                          "out.results = speedCheckVc_->getResults()"}));
 }
 
-// The speed row as one component (owner 2026-12-08: "the latency and speed
-// should be combined into a single component with a single progress spinner.
-// when any meausrement is in progress, show the spinner for that
-// measurement. when there is no active measurement and a pending value, show
-// the indefinite spinner. the spinner should be aligned to the right side of
-// the row. i want a clean and thoughtful complete layout for both values"):
-// line 1 the place, one line ellipsized; line 2 both figures in secondary
-// text and tabular figures, its tone one role class at a time; then one
-// indicator, vertically centred in a 20 px box that is always there: the ring
-// at LatencyProgress or SpeedProgress (sdk 3b1ddb37) while one is measured,
-// the spinner (spinning only while it shows) while a value is pending and
-// none measured; then the remove icon, trailing-most. The row is a group to
-// assistive tech named by the place and its values or state, in the app's
-// existing words. The per-cell indicators and the column header are gone.
+// The speed row as one component (owner 2026-12-08): line 1 the place, line 2
+// both figures in secondary text and tabular figures, then one indicator in a
+// 20 px box that is always there, then the remove icon. What a row draws is
+// the sdk's (AdvancedSpeedRow): the indicator (the ring at
+// IndicatorProgress, the spinner, spinning only while it shows, or a dash),
+// the line's tone (normal the secondary text, faint, warning the danger tone:
+// "No answer" now draws in it, as the sdk says), and the app's words; the
+// row is a group named by the place and its figures or state.
 UR_TEST(AdvancedWiring_TheSpeedRowIsOneComponent) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-speed-metrics { font-size: 13px; font-feature-settings: \"tnum\"; }"));
@@ -330,67 +397,29 @@ UR_TEST(AdvancedWiring_TheSpeedRowIsOneComponent) {
   UR_EXPECT_TRUE(InOrder(make, {
       "GTK_TYPE_BOX, \"orientation\", GTK_ORIENTATION_HORIZONTAL, \"spacing\", 12, \"accessible-role\",",
       "GTK_ACCESSIBLE_ROLE_GROUP, nullptr",
-      "auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);",
-      "lines->set_hexpand(true);",
-      "row.place = Gtk::make_managed<Gtk::Label>();",
-      "row.place->set_ellipsize(Pango::EllipsizeMode::END);",
-      "lines->append(*row.place);",
-      "row.metrics = Gtk::make_managed<Gtk::Label>();",
-      "row.metrics->add_css_class(\"ur-speed-metrics\");",
-      "lines->append(*row.metrics);",
-      "row.root->append(*lines);",
+      "lines->append(*row.place);", "row.metrics->add_css_class(\"ur-speed-metrics\");",
+      "lines->append(*row.metrics);", "row.root->append(*lines);",
       "indicator->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);",
-      "indicator->set_valign(Gtk::Align::CENTER);",
       "row.queued = Gtk::make_managed<Gtk::Spinner>();",
-      "row.queued->add_css_class(\"ur-speed-progress\");",
-      "row.queued->set_visible(false);",
       "kit::SetAccessibleLabel(*row.queued, T_(\"advanced_speed_waiting\", \"Waiting\"));",
-      "indicator->append(*row.queued);",
       "row.ring = Gtk::make_managed<ProgressRing>(kSpeedIndicatorPx);",
-      "row.ring->set_visible(false);",
-      "indicator->append(*row.ring);",
-      "row.root->append(*indicator);",
-      "row.remove = Gtk::make_managed<Gtk::Button>();",
-      "row.root->append(*row.remove);"}));
-  const std::string apply = wiring::FunctionBody(
-      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result,");
-  UR_EXPECT_TRUE(InOrder(apply, {
-      "row.place->set_text(name);",
-      "advanced::SpeedRowViewFor(state, running, result.HasLatency, result.HasSpeed, result.Slow)",
-      "const std::string dash = T_(\"adv_na\", \"—\");",
-      "words.latency = Format(T_(\"dns_lookup_latency\", \"{} ms\"), advanced::LatencyMs(result.LatencyMillis));",
-      "words.latencyNone = Format(T_(\"dns_lookup_latency\", \"{} ms\"), dash);",
-      "advanced::SpeedMbps(result.SpeedBytesPerSecond)",
-      "words.speedNone = Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), dash);",
-      "words.latencyHeading = T_(\"advanced_latency\", \"Latency\");",
-      "words.speedHeading = T_(\"advanced_speed\", \"Speed\");",
-      "words.slow = T_(\"advanced_speed_slow\", \"Slow\");",
-      "words.noAnswer = T_(\"advanced_speed_no_answer\", \"No answer\");",
-      "words.waiting = T_(\"advanced_speed_waiting\", \"Waiting\");",
-      "words.testingLatency = T_(\"advanced_speed_testing_latency\", \"Testing latency…\");",
-      "words.testingSpeed = T_(\"advanced_speed_testing_speed\", \"Testing speed…\");",
-      "row.metrics->set_text(advanced::SpeedMetricsLine(view, words));",
-      "tone(\"dim-label\", view.tone == advanced::SpeedLineTone::Secondary);",
-      "tone(\"ur-label-faint\", view.tone == advanced::SpeedLineTone::Faint);",
-      "tone(\"ur-danger-text\", view.tone == advanced::SpeedLineTone::Slow);",
+      "row.dash = Gtk::make_managed<Gtk::Label>(T_(\"adv_na\", \"—\"));", "indicator->append(*row.dash);",
+      "row.root->append(*indicator);", "row.root->append(*row.remove);"}));
+  const std::string row = wiring::FunctionBody(
+      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& result) {");
+  UR_EXPECT_TRUE(InOrder(row, {
+      "const bool ring = result.Indicator == urnet::ProviderSpeedIndicatorRing;",
+      "const bool spinner = result.Indicator == urnet::ProviderSpeedIndicatorSpinner;",
+      "result.State == urnet::ProviderSpeedStateTestingSpeed",
+      "facts.noAnswer = result.State == urnet::ProviderSpeedStateNoAnswer;",
+      "row.metrics->set_text(advanced::SpeedMetricsLine(facts, words));",
+      "tone(\"ur-label-faint\", result.Tone == urnet::ProviderSpeedToneFaint);",
+      "tone(\"ur-danger-text\", result.Tone == urnet::ProviderSpeedToneWarning);",
       "row.queued->set_visible(spinner);", "row.queued->set_spinning(spinner);",
-      "row.ring->SetProgress(result.LatencyProgress,",
-      "advanced::SpeedRingName(words.testingLatency, result.LatencyProgress)",
-      "row.ring->SetProgress(result.SpeedProgress,",
-      "advanced::SpeedRingName(words.testingSpeed, result.SpeedProgress)",
-      "row.ring->set_visible(latencyRing || speedRing);",
-      "kit::SetAccessibleLabel(*row.root, advanced::SpeedRowName(name, view, words));"}));
-  // the per-cell indicators, the Slow label beside the cells and the column
-  // header over them are gone
-  const std::string header = wiring::ReadCode("AdvancedSheet.hpp");
-  for (const char* gone : {"SpeedSlot", "makeSlot", "SpeedRowCellsFor", "SpeedCell", "speedHeader_",
-                           "speedRemoveWidth_", "row.slow", "T_(\"widget_provider\""}) {
-    UR_EXPECT_TRUE_MSG(gone, !wiring::Contains(sheet, gone) && !wiring::Contains(header, gone));
-  }
-  const std::string presentation = wiring::ReadCode("AdvancedPresentation.hpp");
-  UR_EXPECT_FALSE(wiring::Contains(presentation, "SpeedCell"));
-  UR_EXPECT_FALSE(wiring::Contains(presentation, "SpeedRowCellsFor"));
-  UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "kit::SetAccessibleLabel(*row.queued, T_(\"advanced_speed_waiting\", \"Waiting\"));"));
+      "row.ring->SetProgress(result.IndicatorProgress,",
+      "advanced::SpeedRingName(testing, result.IndicatorProgress)", "row.ring->set_visible(ring);",
+      "row.dash->set_visible(result.Indicator == urnet::ProviderSpeedIndicatorDash);",
+      "kit::SetAccessibleLabel(*row.root, advanced::SpeedRowName(name, facts, words));"}));
 
   // the ring (ProgressRing.cpp): a progress bar to assistive tech, drawn
   // again at a scheme switch, its name and progress written only when they
@@ -416,33 +445,25 @@ UR_TEST(AdvancedWiring_TheSpeedRowIsOneComponent) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../meson.build"), "'src/ProgressRing.cpp',"));
 }
 
-// Stop testing (owner 2026-12-08: ""speed check" testing button needs to turn
-// into a "stop testing" when testing is running. There needs to be a way to
-// stop testing."): while a test runs the Test button reads Stop testing and a
-// click stops the test through the speed check's controller (StopTest); idle
-// it is Test as before. One button, its place and size and its secondary
-// style kept; its disabled states the section's as before.
+// Stop testing (owner 2026-12-08): the button is the sdk's (SpeedButton):
+// Test, Stop testing while a test runs (a click is the controller's StopTest),
+// or Test off with nothing to test. One button, its place, size and
+// secondary style kept.
 UR_TEST(AdvancedWiring_TheTestButtonStopsARunningTest) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(sheet, {"testButton_ = Gtk::make_managed<Gtk::Button>(",
                                  "testButton_->add_css_class(\"ur-pane-secondary\");",
-                                 "testButton_->signal_clicked().connect([this] {", "if (speedTestStops_) {",
-                                 "host_.StopSpeedCheckTest();", "} else {", "host_.TestConnectedProviders();",
-                                 "card->append(*testButton_);"}));
-  const std::string refresh = wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {");
-  UR_EXPECT_TRUE(InOrder(refresh, {"advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size())",
-                                   "speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;",
-                                   "testButton_->set_label(speedTestStops_",
-                                   "T_(\"advanced_speed_stop\", \"Stop testing\")",
-                                   "T_(\"advanced_test_providers\",",
-                                   "testButton_->set_sensitive(view.actionEnabled);"}));
-  // the one button, never rebuilt nor restyled: its label alone changes
+                                 "testButton_->signal_clicked().connect([this] {",
+                                 "const bool stops = speedTestStops_;", "if (stops) {", "vc.stopTest();",
+                                 "} else {", "vc.testConnectedProviders();", "card->append(*testButton_);"}));
+  const std::string apply = wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySpeedCheck() {");
+  UR_EXPECT_TRUE(InOrder(apply, {"speedTestStops_ = snapshot_.SpeedButton == urnet::ProviderSpeedButtonStop;",
+                                 "testButton_->set_label(speedTestStops_",
+                                 "T_(\"advanced_speed_stop\", \"Stop testing\")",
+                                 "T_(\"advanced_test_providers\",",
+                                 "testButton_->set_sensitive(snapshot_.SpeedButton != urnet::ProviderSpeedButtonDisabled);"}));
   UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "testButton_ = Gtk::make_managed<Gtk::Button>("));
-  UR_EXPECT_FALSE(wiring::Contains(refresh, "css_class("));
-  const std::string host = wiring::ReadCode("SdkHost.cpp");
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::StopSpeedCheckTest() {"),
-                         {"RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
-                          "std::scoped_lock lock(mutex_);", "if (speedCheckVc_) speedCheckVc_->stopTest();"}));
+  UR_EXPECT_FALSE(wiring::Contains(apply, "testButton_->add_css_class("));
 }
 
 // Fixed IP in Auto (owner 2026-12-08: "Allow it in Auto"; sdk 1a47a783): the

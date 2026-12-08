@@ -13,7 +13,6 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "ProgressRing.hpp"
-#include "ProviderLocationRow.hpp"  // PlaceLabel: the provider list's name
 #include "ThemeHost.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
@@ -93,22 +92,46 @@ AdvancedSheet::AdvancedSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_hide_on_close(true);
   AddEscapeToClose(*this);
   BuildUi();
-  // the speed check's controller is open while the sheet shows
-  signal_hide().connect([this] { host_.SetSpeedCheckShown(false); });
 }
 
 AdvancedSheet::~AdvancedSheet() {
-  *alive_ = false;
   // the carrier list is parented by hand, so it is unparented by hand
   if (carrierPopover_) carrierPopover_->unparent();
 }
 
 void AdvancedSheet::Open() {
-  host_.SetSpeedCheckShown(true);
-  RefreshSettings();
-  RefreshStatus();
-  RefreshSpeedCheck();
+  // the controller is open with the presentation: its GetSnapshot, at once
+  Refresh();
   present();
+}
+
+void AdvancedSheet::Refresh() {
+  if (!testButton_) return;
+  // The controller's GetSnapshot, drawn at once as the sheet opens and again
+  // at each change. With no controller (no device) every field is zero: what
+  // shows stays, greyed, so a count never reads 0 nor a control acts on
+  // nothing.
+  const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();
+  if (!snapshot.Loaded) {
+    form_->set_sensitive(false);
+    return;
+  }
+  snapshot_ = snapshot;
+  form_->set_sensitive(true);
+  ApplySettings();
+  ApplyStatus();
+  ApplySpeedCheck();
+  if (carrierPopover_ && carrierPopover_->get_visible()) ShowCarriers();
+}
+
+std::optional<urnet::ConnectLocation> AdvancedSheet::FixedIpBackup() const {
+  return snapshot_.FixedIpBackup;
+}
+
+void AdvancedSheet::SetFixedIpBackup(const std::optional<urnet::ConnectLocation>& location) {
+  host_.AdvancedPanelAction([location](const urnet::AdvancedSettingsViewController& vc) {
+    vc.setFixedIpBackup(location);
+  });
 }
 
 Gtk::Box* AdvancedSheet::MakeSection(Gtk::Box& form, const Glib::ustring& caption,
@@ -218,15 +241,23 @@ void AdvancedSheet::BuildUi() {
   root->append(*scroller);
   auto* form = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   form->set_margin(16);
+  // greyed until the controller has read its sources (Refresh)
+  form->set_sensitive(false);
+  form_ = form;
   scroller->set_child(*form);
 
   // Providers: the fewest and the most, within the sdk's bounds
   {
     auto* card = MakeSection(*form, T_("site_app_providers", "Providers"));
-    min_ = MakeStepperRow(*card, T_("advanced_min_providers", "Fewest providers"),
-                          [this](int delta) { StepMin(delta); });
-    max_ = MakeStepperRow(*card, T_("advanced_max_providers", "Most providers"),
-                          [this](int delta) { StepMax(delta); });
+    // a step is the controller's, within its bounds; the snapshot shows it
+    min_ = MakeStepperRow(*card, T_("advanced_min_providers", "Fewest providers"), [this](int delta) {
+      host_.AdvancedPanelAction(
+          [delta](const urnet::AdvancedSettingsViewController& vc) { vc.stepMinProviders(delta); });
+    });
+    max_ = MakeStepperRow(*card, T_("advanced_max_providers", "Most providers"), [this](int delta) {
+      host_.AdvancedPanelAction(
+          [delta](const urnet::AdvancedSettingsViewController& vc) { vc.stepMaxProviders(delta); });
+    });
     card->append(*MakeFooterLine(
         T_("advanced_providers_note", "Web and Streaming use both. Auto uses only the most.")));
   }
@@ -270,18 +301,21 @@ void AdvancedSheet::BuildUi() {
         T_("advanced_test_providers", "Test connected providers"));
     testButton_->add_css_class("ur-pane-secondary");
     testButton_->set_margin(0);
-    // Test, or Stop testing while a test runs (RefreshSpeedCheck): the
-    // secondary style either way, the card's width, so it never moves
+    // Test, or Stop testing while a test runs (the snapshot's SpeedButton):
+    // the secondary style either way, the card's width, so it never moves
     testButton_->signal_clicked().connect([this] {
-      if (speedTestStops_) {
-        host_.StopSpeedCheckTest();
-      } else {
-        host_.TestConnectedProviders();
-      }
+      const bool stops = speedTestStops_;
+      host_.AdvancedPanelAction([stops](const urnet::AdvancedSettingsViewController& vc) {
+        if (stops) {
+          vc.stopTest();
+        } else {
+          vc.testConnectedProviders();
+        }
+      });
     });
     card->append(*testButton_);
     // in place of the list while there is none: connect first, or the
-    // providers are still being found (RefreshSpeedCheck)
+    // providers are still being found (ApplySpeedCheck)
     speedEmpty_ = MakeFooterLine({});
     card->append(*speedEmpty_);
     // the rows, each the place over its figures with one indicator at the
@@ -292,7 +326,10 @@ void AdvancedSheet::BuildUi() {
         T_("advanced_remove_slow_providers", "Remove slow providers"));
     removeSlow_->add_css_class("ur-advanced-link");
     removeSlow_->set_halign(Gtk::Align::START);
-    removeSlow_->signal_clicked().connect([this] { host_.RemoveSlowProviders(); });
+    removeSlow_->signal_clicked().connect([this] {
+      host_.AdvancedPanelAction(
+          [](const urnet::AdvancedSettingsViewController& vc) { vc.removeSlowProviders(); });
+    });
     card->append(*removeSlow_);
   }
 
@@ -303,6 +340,11 @@ void AdvancedSheet::BuildUi() {
     carrierRow_->signal_clicked().connect([this] { OpenCarrierPicker(); });
     carrierPopover_ = Gtk::make_managed<Gtk::Popover>();
     carrierPopover_->set_parent(*carrierRow_);
+    // the carriers are asked for only while the picker shows
+    carrierPopover_->signal_closed().connect([this] {
+      host_.AdvancedPanelAction(
+          [](const urnet::AdvancedSettingsViewController& vc) { vc.setCarriersWanted(false); });
+    });
     auto* scroll = Gtk::make_managed<Gtk::ScrolledWindow>();
     scroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
     scroll->set_max_content_height(320);
@@ -310,11 +352,10 @@ void AdvancedSheet::BuildUi() {
     carrierList_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     scroll->set_child(*carrierList_);
     carrierPopover_->set_child(*scroll);
-    // while Unique IP is on, under the greyed row (ApplyUniqueIpRows)
-    carrierUnused_ = MakeFooterLine(
-        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
-    carrierUnused_->set_visible(false);
-    card->append(*carrierUnused_);
+    // why the row is greyed, under it, as the sdk says (ApplyRowReasons)
+    carrierReason_ = MakeFooterLine({});
+    carrierReason_->set_visible(false);
+    card->append(*carrierReason_);
     card->append(*MakeFooterLine(
         T_("advanced_carrier_note", "Needs carrier data on each provider first.")));
   }
@@ -338,7 +379,9 @@ void AdvancedSheet::BuildUi() {
     backupRow_->signal_clicked().connect([this] {
       if (on_pick_backup) on_pick_backup();
     });
-    backupNote_ = MakeFooterLine("");
+    // one note under the row (ApplyRowReasons): why it is greyed, as the sdk
+    // says, else what the backup is for
+    backupNote_ = MakeFooterLine({});
     card->append(*backupNote_);
   }
 
@@ -350,7 +393,9 @@ void AdvancedSheet::BuildUi() {
   reset->set_hexpand(true);
   reset->set_halign(Gtk::Align::START);
   reset->set_margin_start(16);
-  reset->signal_clicked().connect([this] { host_.ResetAdvancedToDefaults(); });
+  reset->signal_clicked().connect([this] {
+    host_.AdvancedPanelAction([](const urnet::AdvancedSettingsViewController& vc) { vc.resetToDefaults(); });
+  });
   footer->append(*reset);
   auto* done = Gtk::make_managed<Gtk::Button>(T_("done", "Done"));
   done->add_css_class("ur-pane-primary");
@@ -359,13 +404,7 @@ void AdvancedSheet::BuildUi() {
   root->append(*footer);
 }
 
-void AdvancedSheet::RefreshSettings() {
-  settings_ = host_.CurrentAdvancedSettings();
-  // the Fixed IP switch's reading, as the connect options read it (a nil
-  // profile is the sdk's default): the backup row picks only with it on
-  std::optional<urnet::PerformanceProfile> profile = host_.GetPerformanceProfile();
-  if (!profile) profile = urnet::defaultPerformanceProfile();
-  fixedIp_ = SdkHost::IsFixedIpProfile(profile);
+void AdvancedSheet::ApplySettings() {
   syncing_ = true;
   const auto applyStepper = [](Stepper& stepper, int64_t value, int64_t lower, int64_t upper) {
     if (!stepper.value) return;
@@ -373,27 +412,27 @@ void AdvancedSheet::RefreshSettings() {
     stepper.fewer->set_sensitive(lower < value);
     stepper.more->set_sensitive(value < upper);
   };
-  applyStepper(min_, settings_.minProviders, settings_.minProvidersLower,
-               settings_.minProvidersUpper);
-  applyStepper(max_, settings_.maxProviders, settings_.maxProvidersLower,
-               settings_.maxProvidersUpper);
-  if (residential_) residential_->set_active(settings_.residentialOnly);
-  if (uniqueIp_) uniqueIp_->set_active(settings_.uniqueIp);
-  ApplyUniqueIpRows();
+  applyStepper(min_, snapshot_.MinProviders, snapshot_.MinProvidersLowerBound,
+               snapshot_.MinProvidersUpperBound);
+  applyStepper(max_, snapshot_.MaxProviders, snapshot_.MaxProvidersLowerBound,
+               snapshot_.MaxProvidersUpperBound);
+  if (residential_) residential_->set_active(snapshot_.ResidentialOnly);
+  if (uniqueIp_) uniqueIp_->set_active(snapshot_.UniqueIp);
+  ApplyRowReasons();
   if (carrierValue_) {
-    carrierValue_->set_text(settings_.carrierId.empty()
+    carrierValue_->set_text(snapshot_.CarrierId.empty()
                                 ? Glib::ustring(T_("advanced_carrier_any", "Any"))
-                                : Glib::ustring(SanitizeExternalDisplayText(settings_.carrierName)));
+                                : Glib::ustring(SanitizeExternalDisplayText(snapshot_.CarrierName)));
   }
   if (backupValue_) {
-    backupValue_->set_text(settings_.fixedIpBackup
-                               ? Glib::ustring(PlaceName(*settings_.fixedIpBackup))
+    backupValue_->set_text(snapshot_.FixedIpBackup
+                               ? Glib::ustring(PlaceName(*snapshot_.FixedIpBackup))
                                : Glib::ustring(T_("none", "None")));
   }
   if (excludedValue_) {
     // the count the row's chip shows; nothing while the list is empty
     std::string count;
-    for (const urnet::AdvancedSummaryItem& item : host_.AdvancedSummary()) {
+    for (const urnet::AdvancedSummaryItem& item : snapshot_.Chips.value_or(urnet::AdvancedSummaryItemList{})) {
       if (item.kind == advanced::kKindExcludedLocations && item.count) {
         count = std::to_string(*item.count);
       }
@@ -403,76 +442,63 @@ void AdvancedSheet::RefreshSettings() {
   syncing_ = false;
 }
 
-void AdvancedSheet::StepMin(int delta) {
-  const int64_t next = std::clamp<int64_t>(settings_.minProviders + delta,
-                                           settings_.minProvidersLower, settings_.minProvidersUpper);
-  if (next == settings_.minProviders) return;
-  // the step shows at once; the sdk's reading follows with its event
-  settings_.minProviders = next;
-  min_.value->set_text(std::to_string(next));
-  min_.fewer->set_sensitive(settings_.minProvidersLower < next);
-  min_.more->set_sensitive(next < settings_.minProvidersUpper);
-  host_.SetMinProviders(next);
-}
-
-void AdvancedSheet::StepMax(int delta) {
-  const int64_t next = std::clamp<int64_t>(settings_.maxProviders + delta,
-                                           settings_.maxProvidersLower, settings_.maxProvidersUpper);
-  if (next == settings_.maxProviders) return;
-  settings_.maxProviders = next;
-  max_.value->set_text(std::to_string(next));
-  max_.fewer->set_sensitive(settings_.maxProvidersLower < next);
-  max_.more->set_sensitive(next < settings_.maxProvidersUpper);
-  host_.SetMaxProviders(next);
-}
-
 void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {
   if (syncing_) return;
   const bool on = source.get_active();
   // Pro unlocks turning one on; off is always the user's
   if (on && !(is_pro && is_pro())) {
     syncing_ = true;
-    source.set_active(residential ? settings_.residentialOnly : settings_.uniqueIp);
+    source.set_active(residential ? snapshot_.ResidentialOnly : snapshot_.UniqueIp);
     syncing_ = false;
     if (on_upgrade) on_upgrade();
     return;
   }
-  if (residential) {
-    settings_.residentialOnly = on;
-    host_.SetResidentialOnly(on);
-  } else {
-    settings_.uniqueIp = on;
-    ApplyUniqueIpRows();
-    host_.SetUniqueIp(on);
-  }
-}
-
-void AdvancedSheet::ApplyUniqueIpRows() {
-  // the sdk ignores the carrier and Fixed IP's backup while Unique IP is on,
-  // so their rows grey out with it, each with the note under it; the backup
-  // row greys out with Fixed IP off as well, its section still there with
-  // the backup or None and "Works with Fixed IP on." (owner 2026-12-08)
-  const bool usable = !settings_.uniqueIp;
-  const bool backupEnabled = advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp);
-  if (carrierRow_) carrierRow_->set_sensitive(usable);
-  if (backupRow_) backupRow_->set_sensitive(backupEnabled);
-  if (carrierUnused_) carrierUnused_->set_visible(!usable);
-  if (backupNote_) {
-    if (!usable) {
-      backupNote_->set_text(T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
-    } else if (!backupEnabled) {
-      backupNote_->set_text(T_("advanced_works_with_fixed_ip_on", "Works with Fixed IP on."));
+  host_.AdvancedPanelAction([residential, on](const urnet::AdvancedSettingsViewController& vc) {
+    if (residential) {
+      vc.setResidentialOnly(on);
     } else {
-      backupNote_->set_text(T_("advanced_fixed_ip_backup_note",
-                               "Used only if the fixed exit goes offline. Works with Fixed IP on."));
+      vc.setUniqueIp(on);
     }
-  }
-  if (!usable && carrierPopover_ && carrierPopover_->get_visible()) carrierPopover_->popdown();
+  });
 }
 
-void AdvancedSheet::RefreshStatus() {
+void AdvancedSheet::ApplyRowReasons() {
+  // which rows pick, and why one is greyed, are the sdk's (CarrierEnabled,
+  // FixedIpBackupEnabled and their reasons): the note under a greyed row
+  // says why, Unique IP's first
+  const auto reasonText = [](const std::string& reason) -> Glib::ustring {
+    if (reason == urnet::AdvancedRowReasonUniqueIp) {
+      return T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on.");
+    }
+    if (reason == urnet::AdvancedRowReasonFixedIpOff) {
+      return T_("advanced_works_with_fixed_ip_on", "Works with Fixed IP on.");
+    }
+    return {};
+  };
+  if (carrierRow_) carrierRow_->set_sensitive(snapshot_.CarrierEnabled);
+  if (carrierReason_) {
+    const Glib::ustring text = reasonText(snapshot_.CarrierReason);
+    carrierReason_->set_text(text);
+    carrierReason_->set_visible(!snapshot_.CarrierEnabled && !text.empty());
+  }
+  // the backup row's one note: its reason while greyed, else what it is for
+  if (backupRow_) backupRow_->set_sensitive(snapshot_.FixedIpBackupEnabled);
+  if (backupNote_) {
+    const Glib::ustring reason = reasonText(snapshot_.FixedIpBackupReason);
+    backupNote_->set_text(!snapshot_.FixedIpBackupEnabled && !reason.empty()
+                              ? reason
+                              : Glib::ustring(T_("advanced_fixed_ip_backup_note",
+                                                 "Used only if the fixed exit goes offline. Works with Fixed "
+                                                 "IP on.")));
+  }
+  if (!snapshot_.CarrierEnabled && carrierPopover_ && carrierPopover_->get_visible()) {
+    carrierPopover_->popdown();
+  }
+}
+
+void AdvancedSheet::ApplyStatus() {
   if (!statusLine_) return;
-  const advanced::StatusLine line = advanced::StatusLineFor(host_.ExitFilterStatus());
+  const advanced::StatusLine line = advanced::StatusLineFor(snapshot_.ExitFilterStatus);
   Glib::ustring text;
   switch (line) {
     case advanced::StatusLine::None:
@@ -499,28 +525,26 @@ void AdvancedSheet::RefreshStatus() {
   statusLine_->set_visible(!text.empty());
 }
 
-void AdvancedSheet::RefreshSpeedCheck() {
-  if (!testButton_) return;
-  const SdkHost::SpeedCheck check = host_.CurrentSpeedCheck();
-  const advanced::SpeedCheckView view =
-      advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size());
-  // Test, or Stop testing while a test runs, which a click then stops
-  speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;
+void AdvancedSheet::ApplySpeedCheck() {
+  // the button the sdk says: Test, Stop testing while a test runs (which a
+  // click then stops), or Test off with nothing to test
+  speedTestStops_ = snapshot_.SpeedButton == urnet::ProviderSpeedButtonStop;
   testButton_->set_label(speedTestStops_
                              ? Glib::ustring(T_("advanced_speed_stop", "Stop testing"))
                              : Glib::ustring(T_("advanced_test_providers",
                                                 "Test connected providers")));
-  testButton_->set_sensitive(view.actionEnabled);
+  testButton_->set_sensitive(snapshot_.SpeedButton != urnet::ProviderSpeedButtonDisabled);
   // The rows in the sdk's order (a row for every connected provider, as soon
-  // as the controller opens): each one the sdk still lists is kept and read
+  // as the controller opens): each one the sdk still lists is kept and drawn
   // again in place, a new one goes in after the row before it, and one it no
   // longer lists leaves. Nothing is rebuilt, so a live change never moves a
   // row or the keyboard focus.
+  const urnet::AdvancedSpeedRowList rows = snapshot_.SpeedRows.value_or(urnet::AdvancedSpeedRowList{});
   std::vector<SpeedRow> next;
-  next.reserve(check.results.size());
+  next.reserve(rows.size());
   Gtk::Widget* previous = nullptr;
-  for (size_t index = 0; index < check.results.size(); ++index) {
-    const urnet::ProviderSpeedResult& result = check.results[index];
+  for (size_t index = 0; index < rows.size(); ++index) {
+    const urnet::AdvancedSpeedRow& result = rows[index];
     const std::string clientId = result.ClientId.value_or(std::string());
     const std::string key = clientId.empty() ? "#" + std::to_string(index) : clientId;
     const auto kept = std::find_if(speedRowList_.begin(), speedRowList_.end(),
@@ -542,7 +566,7 @@ void AdvancedSheet::RefreshSpeedCheck() {
         speedRows_->prepend(*row.root);
       }
     }
-    ApplySpeedRow(row, result, check.running);
+    ApplySpeedRow(row, result);
     previous = row.root;
     next.push_back(row);
   }
@@ -550,20 +574,19 @@ void AdvancedSheet::RefreshSpeedCheck() {
     if (gone.root) speedRows_->remove(*gone.root);
   }
   speedRowList_ = std::move(next);
-  speedRows_->set_visible(view.showList);
-  switch (view.empty) {
-    case advanced::SpeedCheckEmpty::None:
-      speedEmpty_->set_text({});
-      break;
-    case advanced::SpeedCheckEmpty::ConnectFirst:
-      speedEmpty_->set_text(T_("advanced_speed_connect_first", "Connect to test your providers."));
-      break;
-    case advanced::SpeedCheckEmpty::FindingProviders:
-      speedEmpty_->set_text(T_("conn_finding_providers", "Finding providers…"));
-      break;
+  // in place of the list while there is none, as the sdk has it: connect
+  // first while not connected, and the providers still being found while
+  // connected with no row yet
+  Glib::ustring empty;
+  if (!snapshot_.SpeedConnected) {
+    empty = T_("advanced_speed_connect_first", "Connect to test your providers.");
+  } else if (rows.empty()) {
+    empty = T_("conn_finding_providers", "Finding providers…");
   }
-  speedEmpty_->set_visible(view.empty != advanced::SpeedCheckEmpty::None);
-  removeSlow_->set_sensitive(check.connected && check.hasSlowProviders && !check.running);
+  speedEmpty_->set_text(empty);
+  speedEmpty_->set_visible(!empty.empty());
+  speedRows_->set_visible(empty.empty());
+  removeSlow_->set_sensitive(snapshot_.SpeedHasSlowProviders);
 }
 
 AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
@@ -610,6 +633,14 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   row.ring->set_halign(Gtk::Align::CENTER);
   row.ring->set_visible(false);
   indicator->append(*row.ring);
+  // the dash: a provider the running test does not measure
+  row.dash = Gtk::make_managed<Gtk::Label>(T_("adv_na", "—"));
+  row.dash->add_css_class("dim-label");
+  row.dash->set_hexpand(true);
+  row.dash->set_halign(Gtk::Align::CENTER);
+  row.dash->set_visible(false);
+  kit::MarkDecorative(*row.dash);
+  indicator->append(*row.dash);
   row.root->append(*indicator);
   // the remove icon, trailing-most, as the provider list's: a flat button the
   // keyboard reaches in the row's order
@@ -620,48 +651,48 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   row.remove->set_valign(Gtk::Align::CENTER);
   row.remove->set_focusable(true);
   row.remove->set_tooltip_text(T_("advanced_remove_provider", "Remove provider"));
-  row.remove->set_visible(!clientId.empty());
+  row.remove->set_visible(false);
   row.remove->signal_clicked().connect([this, clientId] { RemoveSpeedRow(clientId); });
   row.root->append(*row.remove);
   return row;
 }
 
-void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result,
-                                  bool running) {
-  // named as the provider list names it: "City, Region, Country", or
-  // "Location unknown"
-  ProviderLocationRow location;
-  location.city = result.City;
-  location.region = result.Region;
-  location.country = result.Country;
-  const std::string place = PlaceLabel(location);
+void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& result) {
+  // named as the sdk names it ("City, Region, Country"), or "Location unknown"
   const Glib::ustring name =
-      place.empty() ? Glib::ustring(T_("provider_location_unknown", "Location unknown"))
-                    : Glib::ustring(SanitizeExternalDisplayText(place));
+      result.Place.empty() ? Glib::ustring(T_("provider_location_unknown", "Location unknown"))
+                           : Glib::ustring(SanitizeExternalDisplayText(result.Place));
   row.place->set_text(name);
-  const advanced::SpeedRowState state = advanced::SpeedRowStateFor(result.State);
-  const advanced::SpeedRowView view =
-      advanced::SpeedRowViewFor(state, running, result.HasLatency, result.HasSpeed, result.Slow);
   // the app's existing words and formatting, a dash with its unit kept for a
-  // value not in
+  // figure not in
   const std::string dash = T_("adv_na", "—");
   advanced::SpeedRowWords words;
-  words.latency = Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis));
+  words.latency = Format(T_("dns_lookup_latency", "{} ms"), result.LatencyMillis);
   words.latencyNone = Format(T_("dns_lookup_latency", "{} ms"), dash);
-  words.speed = Format(T_("provide_share_speed_mbps", "{} Mbps"),
-                       advanced::SpeedMbps(result.SpeedBytesPerSecond));
+  words.speed = Format(T_("provide_share_speed_mbps", "{} Mbps"), result.SpeedMbps);
   words.speedNone = Format(T_("provide_share_speed_mbps", "{} Mbps"), dash);
   words.dash = dash;
   words.latencyHeading = T_("advanced_latency", "Latency");
   words.speedHeading = T_("advanced_speed", "Speed");
   words.slow = T_("advanced_speed_slow", "Slow");
   words.noAnswer = T_("advanced_speed_no_answer", "No answer");
-  words.waiting = T_("advanced_speed_waiting", "Waiting");
-  words.testingLatency = T_("advanced_speed_testing_latency", "Testing latency…");
-  words.testingSpeed = T_("advanced_speed_testing_speed", "Testing speed…");
-  // line 2, in one tone at a time: secondary, the faint role never tested,
-  // the danger tone done and slow
-  row.metrics->set_text(advanced::SpeedMetricsLine(view, words));
+  // the indicator the sdk says, and the word that names it
+  const bool ring = result.Indicator == urnet::ProviderSpeedIndicatorRing;
+  const bool spinner = result.Indicator == urnet::ProviderSpeedIndicatorSpinner;
+  const std::string testing = result.State == urnet::ProviderSpeedStateTestingSpeed
+                                  ? T_("advanced_speed_testing_speed", "Testing speed…")
+                                  : T_("advanced_speed_testing_latency", "Testing latency…");
+  advanced::SpeedRowFacts facts;
+  facts.noAnswer = result.State == urnet::ProviderSpeedStateNoAnswer;
+  facts.hasLatency = result.HasLatency;
+  facts.hasSpeed = result.HasSpeed;
+  facts.slow = result.Slow;
+  if (ring) facts.stateWord = testing;
+  if (spinner) facts.stateWord = T_("advanced_speed_waiting", "Waiting");
+  // line 2, in the tone the sdk says, one class at a time: secondary, the
+  // faint role never tested, the warning (danger) tone when it answered no
+  // ping or was found slow
+  row.metrics->set_text(advanced::SpeedMetricsLine(facts, words));
   const auto tone = [&row](const char* cssClass, bool on) {
     if (on) {
       row.metrics->add_css_class(cssClass);
@@ -669,28 +700,24 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResul
       row.metrics->remove_css_class(cssClass);
     }
   };
-  tone("dim-label", view.tone == advanced::SpeedLineTone::Secondary);
-  tone("ur-label-faint", view.tone == advanced::SpeedLineTone::Faint);
-  tone("ur-danger-text", view.tone == advanced::SpeedLineTone::Slow);
-  // the indicator: the spinner, spinning only while it shows, or the ring at
-  // the measurement's progress, named by the testing word and the percent
-  // done
-  const bool spinner = view.indicator == advanced::SpeedIndicator::Spinner;
+  tone("dim-label", result.Tone != urnet::ProviderSpeedToneFaint && result.Tone != urnet::ProviderSpeedToneWarning);
+  tone("ur-label-faint", result.Tone == urnet::ProviderSpeedToneFaint);
+  tone("ur-danger-text", result.Tone == urnet::ProviderSpeedToneWarning);
+  // the indicator: the spinner, spinning only while it shows, the ring at the
+  // sdk's progress, named by the testing word and the percent done, or the dash
   row.queued->set_visible(spinner);
   row.queued->set_spinning(spinner);
-  const bool latencyRing = view.indicator == advanced::SpeedIndicator::LatencyRing;
-  const bool speedRing = view.indicator == advanced::SpeedIndicator::SpeedRing;
-  if (latencyRing) {
-    row.ring->SetProgress(result.LatencyProgress,
-                          advanced::SpeedRingName(words.testingLatency, result.LatencyProgress));
-  } else if (speedRing) {
-    row.ring->SetProgress(result.SpeedProgress,
-                          advanced::SpeedRingName(words.testingSpeed, result.SpeedProgress));
+  if (ring) {
+    row.ring->SetProgress(result.IndicatorProgress,
+                          advanced::SpeedRingName(testing, result.IndicatorProgress));
   }
-  row.ring->set_visible(latencyRing || speedRing);
+  row.ring->set_visible(ring);
+  row.dash->set_visible(result.Indicator == urnet::ProviderSpeedIndicatorDash);
+  // the remove icon where the sdk says it applies
+  row.remove->set_visible(result.Removable && !row.clientId.empty());
   // the row reads the place, then its values or its state; the remove icon's
   // name says which provider it removes
-  kit::SetAccessibleLabel(*row.root, advanced::SpeedRowName(name, view, words));
+  kit::SetAccessibleLabel(*row.root, advanced::SpeedRowName(name, facts, words));
   kit::SetAccessibleLabel(*row.remove,
                           T_("advanced_remove_provider", "Remove provider") + Glib::ustring(", ") + name);
   row.root->set_visible(true);
@@ -722,28 +749,24 @@ void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {
     if (at->remove && at->remove->has_focus() && focus) focus->grab_focus();
     at->root->set_visible(false);
   }
-  host_.RemoveSpeedCheckProvider(clientId);
+  host_.AdvancedPanelAction([clientId](const urnet::AdvancedSettingsViewController& vc) {
+    vc.removeProvider(clientId);
+  });
 }
 
 void AdvancedSheet::OpenCarrierPicker() {
-  RemoveAllChildren(*carrierList_);
-  auto* loading = Gtk::make_managed<Gtk::Label>(T_("loading", "Loading..."));
-  loading->add_css_class("dim-label");
-  loading->set_margin(8);
-  carrierList_->append(*loading);
+  // the carriers are the sdk's, asked for while the picker shows (at once,
+  // and again with each move of the connect location), and no longer once it
+  // closes (the popover's closed signal)
+  host_.AdvancedPanelAction(
+      [](const urnet::AdvancedSettingsViewController& vc) { vc.setCarriersWanted(true); });
+  ShowCarriers();
   carrierPopover_->popup();
-  // the carriers with providers where the connection goes
-  const std::weak_ptr<bool> alive = alive_;
-  host_.FindProviderCarriers(host_.SelectedLocation(),
-                             [this, alive](std::optional<urnet::ProviderCarrierList> carriers) {
-                               if (alive.expired()) return;
-                               ShowCarriers(carriers);
-                             });
 }
 
-void AdvancedSheet::ShowCarriers(const std::optional<urnet::ProviderCarrierList>& carriers) {
+void AdvancedSheet::ShowCarriers() {
   RemoveAllChildren(*carrierList_);
-  // Any first, then the carriers as the sdk lists them; a failed read leaves Any
+  // Any first, then the carriers as the sdk lists them, most providers first
   const auto addRow = [this](const Glib::ustring& name, const Glib::ustring& caption,
                              const std::string& id, const std::string& carrierName) {
     auto* button = Gtk::make_managed<Gtk::Button>();
@@ -762,17 +785,41 @@ void AdvancedSheet::ShowCarriers(const std::optional<urnet::ProviderCarrierList>
     kit::SetAccessibleLabel(*button, caption.empty() ? name : name + ", " + caption);
     button->signal_clicked().connect([this, id, carrierName] {
       carrierPopover_->popdown();
-      host_.SetCarrier(id, carrierName);
+      host_.AdvancedPanelAction([id, carrierName](const urnet::AdvancedSettingsViewController& vc) {
+        vc.setCarrier(id, carrierName);
+      });
     });
     carrierList_->append(*button);
   };
   addRow(T_("advanced_carrier_any", "Any"), {}, std::string(), std::string());
-  if (!carriers) return;
-  for (const urnet::ProviderCarrier& carrier : *carriers) {
+  // while they are asked for, and when the ask failed (with a way to ask again)
+  if (snapshot_.CarriersLoading) {
+    auto* loading = Gtk::make_managed<Gtk::Label>(T_("loading", "Loading..."));
+    loading->add_css_class("dim-label");
+    loading->set_margin(8);
+    carrierList_->append(*loading);
+    return;
+  }
+  if (snapshot_.CarriersFailed) {
+    auto* failed = Gtk::make_managed<Gtk::Label>(T_("something_went_wrong", "Something went wrong."));
+    failed->add_css_class("dim-label");
+    failed->set_margin(8);
+    carrierList_->append(*failed);
+    auto* retry = Gtk::make_managed<Gtk::Button>(T_("try_again", "Try again"));
+    retry->add_css_class("ur-advanced-link");
+    retry->set_halign(Gtk::Align::START);
+    retry->set_margin_start(8);
+    retry->signal_clicked().connect([this] {
+      host_.AdvancedPanelAction([](const urnet::AdvancedSettingsViewController& vc) { vc.reloadCarriers(); });
+    });
+    carrierList_->append(*retry);
+    return;
+  }
+  for (const urnet::AdvancedCarrier& carrier : snapshot_.Carriers.value_or(urnet::AdvancedCarrierList{})) {
     const Glib::ustring caption = Format(TN_("provider_count", "{} provider", "{} providers",
-                                             static_cast<unsigned long>(carrier.provider_count)),
-                                         carrier.provider_count);
-    addRow(SanitizeExternalDisplayText(carrier.name), caption, carrier.carrier_id, carrier.name);
+                                             static_cast<unsigned long>(carrier.ProviderCount)),
+                                         carrier.ProviderCount);
+    addRow(SanitizeExternalDisplayText(carrier.Name), caption, carrier.CarrierId, carrier.Name);
   }
 }
 

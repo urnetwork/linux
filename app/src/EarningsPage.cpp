@@ -8013,8 +8013,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
     case DrawerEvent::AdvancedSettings:
-    case DrawerEvent::ExitFilterStatus:
-    case DrawerEvent::SpeedCheck:
+    case DrawerEvent::AdvancedPanel:
       // the connect page's, the settings page's and the window's surfaces
       break;
   }
