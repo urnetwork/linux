@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <string>
 
-#include "InsufficientBalanceNotice.hpp"
 #include "SuspendClock.hpp"
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
@@ -46,20 +45,11 @@ UR_TEST(suspendClockReadsTheMachine) {
 
 // A balance read before a night's sleep is old after it, so a start reads it
 // again rather than refusing on it: the free data may have come back. On the
-// clock that stops asleep it read ten seconds old.
+// clock that stops asleep it read ten seconds old. The sdk's start gate ages
+// what it is told; the window tells it the read's age on the clock that counts
+// the sleep.
 UR_TEST(suspendClockABalanceFromBeforeASleepIsOld) {
-  namespace bn = urnw::balance_notice;
-  bn::StartConnectInputs in;
-  in.balance.known = true;
-  in.balance.fetchedAtMillis = 50'000;
-  const int64_t awake = 10'000;
-  const int64_t asleep = 8LL * 3600 * 1000;
-  in.nowMillis = in.balance.fetchedAtMillis + awake;
-  UR_EXPECT_TRUE(bn::DecideStartConnect(in) == bn::StartConnectStep::Upgrade);
-  in.nowMillis += asleep;
-  UR_EXPECT_TRUE(bn::DecideStartConnect(in) == bn::StartConnectStep::FetchBalance);
-
-  // the store stamps and the window reads it on the clock that counts the
+  // the store stamps and the window ages it on the clock that counts the
   // sleep, and the purchase confirmation's budget stays on the one that stops
   const std::string store = wiring::ReadCode("SubscriptionBalance.cpp");
   UR_EXPECT_TRUE(wiring::Contains(store, "fetchedAtMillis_ = BootMillis();"));
@@ -69,4 +59,6 @@ UR_TEST(suspendClockABalanceFromBeforeASleepIsOld) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(
       wiring::Contains(window, "int64_t BalanceClockMillis() { return BootMillis(); }"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::FeedStartGate() {"),
+                                  "BalanceClockMillis() - balance_.FetchedAtMillis()"));
 }
