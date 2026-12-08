@@ -878,6 +878,9 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // ...and beside it the space's in-app re-engagement rules, which record
     // on that queue (Reengage)
     RenewReengageLocked();
+    // and the space's start gate, which every connect entry point asks
+    // (StartGate)
+    RenewStartGateLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
@@ -930,6 +933,27 @@ void SdkHost::RenewReengageLocked() {
   }
   std::scoped_lock lock(reengageMutex_);
   reengage_ = std::move(reengage);
+}
+
+std::shared_ptr<urnet::ConnectStartGate> SdkHost::StartGate() {
+  std::scoped_lock lock(startGateMutex_);
+  return startGate_;
+}
+
+void SdkHost::RenewStartGateLocked() {
+  // requires mutex_ (networkSpace_). The space keeps one gate for its life, so
+  // the same space gives the same gate back, and its latch outlives every
+  // device the daemon's sessions bind.
+  std::shared_ptr<urnet::ConnectStartGate> gate;
+  if (networkSpace_) {
+    try {
+      gate = std::make_shared<urnet::ConnectStartGate>(networkSpace_->getConnectStartGate());
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the sdk gave no start gate for this network space: %s", e.what());
+    }
+  }
+  std::scoped_lock lock(startGateMutex_);
+  startGate_ = std::move(gate);
 }
 
 // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
@@ -1765,6 +1789,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
+            // and its start gate (StartGate)
+            RenewStartGateLocked();
             loggedIn = !stored.byClientJwt.empty();
             std::scoped_lock authLock(authStateMutex_);
             authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -7274,6 +7300,8 @@ bool SdkHost::SetPrivateExtenderLocked(const std::string& ip, const std::string&
     }
     // the re-engagement rules over the new handle, the same state (Reengage)
     RenewReengageLocked();
+    // and the start gate over it (StartGate)
+    RenewStartGateLocked();
     // a provider-only device takes the new space now
     ReconcileProviderAfterSpaceChange("private extender saved");
     return true;

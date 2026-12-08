@@ -171,7 +171,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // before the start, because a start that builds a new device answers
   // SelectedLocation from that device.
   void StartTunnelUi(const char* reason);
-  void StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target);
+  // `gesture` is the press's kind for the start gate (urnet::ConnectGesture*).
+  void StartTunnelUi(const char* reason, const char* gesture,
+                     const SdkHost::ConnectTarget& target);
   // The start's notice, from what it came to: a distinct line per daemon
   // failure, and none for a start that went through.
   void ShowStartOutcome(const SdkHost::StartOutcome& outcome);
@@ -673,28 +675,35 @@ class MainWindow : public Gtk::ApplicationWindow {
   bool traySlowPushed_ = false;
   int traySlowLevel_ = 0;
   std::string traySlowText_;
-  // The last known out-of-balance state, kept across the user's Disconnect
-  // (the SDK clears the contract status with the destination).
-  balance_notice::OutOfBalanceLatch outOfBalance_;
   // The start-connect gate every connect entry point asks before starting
-  // anything (balance_notice::DecideStartConnect). True means nothing was
-  // started: the press was turned into the upgrade path, or the balance is
-  // stale and is read first, after which retry repeats the press. A session
-  // that is already up is never blocked.
-  bool ConnectBlockedByBalance(std::function<void()> retry);
-  // Reads the balance (kBalanceCheckTimeoutMillis at most), then runs the
-  // waiting connect.
-  void CheckBalanceThen(std::function<void()> retry);
-  // Drops a connect waiting on a balance read (sign-in and sign-out).
+  // anything: the sdk's (SdkHost::StartGate), with the gesture's kind
+  // (urnet::ConnectGesture*). True means nothing was started: the press was
+  // turned into the upgrade path, or it waits while the sdk reads a stale
+  // balance, and its answer then runs retry past the gate or opens the upgrade
+  // path. The sdk latches out of balance past the user's Disconnect, and blocks
+  // a location change while held (owner, 2026-12-08). A blocked press leaves
+  // the connection as it is.
+  bool ConnectBlockedByBalance(const char* gesture, std::function<void()> retry);
+  // The sdk's answer to a press that waited on the balance (main loop).
+  void OnStartGateAnswered(uint64_t check, const std::string& admission);
+  // A press the gate blocked: the upgrade path, and the balance recovery
+  // keeps the press to run again once data is back.
+  void ShowStartBlocked(std::function<void()> retry);
+  // Drops a connect waiting on the balance (a disconnect, sign-in and sign-out).
   void CancelBalanceCheck();
+  // Tells the sdk's start gate what the window reads: the live contract
+  // status, the balance as the store last read it, the plan and a purchase
+  // being confirmed (UpdateBalanceNotice).
+  void FeedStartGate();
   // A connect the balance blocked, retried by itself once data is back
   // (balance_notice::BalanceRecovery): the press the gate refused (the retry
   // it was handed), or the connection held out of balance.
   balance_notice::BalanceRecovery<std::function<void()>> balanceRecovery_;
-  // ObserveBalanceRecovery is running the refused press: the gate admits it
+  // ObserveBalanceRecovery is running the refused press, or the gate admitted
+  // a press that waited on the balance: the gate is not asked again
   bool retryingRefusedConnect_ = false;
-  // Feeds the recovery after the latch (UpdateBalanceNotice), shows its lines
-  // on the Connect page, and makes the retry it decides on.
+  // Feeds the recovery after the start gate (UpdateBalanceNotice), shows its
+  // lines on the Connect page, and makes the retry it decides on.
   void ObserveBalanceRecovery();
   // Another connect, the user's Disconnect, a sign-out or Cancel: nothing
   // waits on the balance any more.
@@ -711,12 +720,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   balance_notice::AccountBalance CurrentAccountBalance() const;
   // Shows the recovery's lines on the Connect page (no retry).
   void ApplyBalanceRecoveryLines();
+  // the press waiting on the sdk's balance read, and its count
   std::function<void()> pendingConnect_;
   bool balanceCheckPending_ = false;
   uint64_t balanceCheck_ = 0;
-  sigc::connection balanceCheckTimeout_;
-  // when the last balance read for a connect failed or timed out, -1 for none
-  int64_t balanceCheckFailedAtMillis_ = -1;
   // The upgrade path: guest conversion for a guest, else the upgrade sheet,
   // opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*) and, for a Pro
   // feature gate, about feature (URNET_PAYWALL_FEATURE_*, else ""): its
