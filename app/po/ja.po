@@ -4856,6 +4856,11 @@ msgctxt "devices"
 msgid "Devices"
 msgstr "デバイス"
 
+#. Android: the name TalkBack announces when one of the app's own dialogs opens (the dialog's accessibility pane title), as it announces Material's dialogs. Each translation is Material's own for its dialogs, so every dialog in the app announces alike.
+msgctxt "dialog_pane_title"
+msgid "Dialog"
+msgstr "ダイアログ"
+
 #. macOS folder-access panel button that grants the app access to the Applications folder for the update.
 msgctxt "direct_update_allow"
 msgid "Allow"
