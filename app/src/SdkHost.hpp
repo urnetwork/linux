@@ -1667,19 +1667,21 @@ class SdkHost {
   int64_t ContractsPendingCount();
 
   // ---- location/provider chooser ---------------------------------------------
-  // LocationsViewController buckets provider locations into sections and owns the
-  // search; PeerViewController surfaces the connected, provide-enabled network
-  // peers pinned atop the chooser. Both live only while the tunnel runs; reads
-  // return nullopt/empty otherwise.
-  std::optional<urnet::FilteredLocations> GetFilteredLocations();
+  // LocationsViewController buckets provider locations into sections, owns the
+  // search and decides what the list says over its rows; PeerViewController
+  // surfaces the connected, provide-enabled network peers pinned atop the
+  // chooser. Both live only while the tunnel runs; reads return nullopt/empty
+  // otherwise.
+  // The controller's snapshot: the rows that show and the notice over them
+  // (sdk LocationsSnapshot).
+  std::optional<urnet::LocationsSnapshot> GetLocationsSnapshot();
   // The provider-list search, shared by the chooser and the Network page and
   // kept across view controllers: a controller opened later runs it too. Each
   // surface passes its own box when it shows, which also retries a failed load
-  // (LocationFilterRunNeeded). Never waits behind a device command on the main
-  // loop: the run is queued behind the commands, and one queued already, not
-  // run yet, runs the query wanted when it runs.
+  // (the controller's setQuery). Never waits behind a device command on the
+  // main loop: the run is queued behind the commands, and one queued already,
+  // not run yet, runs the query wanted when it runs.
   void FilterLocations(const std::string& query);
-  std::string GetFilteredLocationState();
   // ---- exit location preferences (sdk exit_location_preferences.go) ----
   // The user's favorite places, collections and exits, the newest first, from
   // the GUI's LocalState; empty while signed out.
@@ -2637,13 +2639,11 @@ class SdkHost {
   std::atomic<int64_t> daemonProviderMode_{0};
   std::atomic<bool> daemonProviderNetworkKey_{false};
   std::atomic<int64_t> daemonProviderClientCount_{-1};
-  // The provider-list search FilterLocations last asked for, trimmed, and
-  // whether it moved since the open view controller last ran it. Under their
-  // own mutex: written per keystroke on the main loop. locationsFilterOwed_:
-  // a run waits for the command queue to settle.
+  // The provider-list search FilterLocations last asked for. Under its own
+  // mutex: written per keystroke on the main loop. locationsFilterOwed_: a run
+  // waits for the command queue to settle.
   std::mutex locationsQueryMutex_;
   std::string wantedLocationQuery_;
-  bool locationsQueryDirty_ = false;
   std::atomic<bool> locationsFilterOwed_{false};
   // The provider-only device's connected, providing network peers as that
   // status last listed them (ConnectablePeers); nullopt while it lists none, a
