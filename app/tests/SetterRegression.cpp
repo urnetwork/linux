@@ -313,7 +313,7 @@ class FakeNetworkSpace {
     effects.Add("space region " + countryCode);
     return countryCode;
   }
-  std::optional<NetExtender> getNetExtender() const { return NetExtender{"198.51.100.7"}; }
+  std::optional<NetExtender> getPrivateExtender() const { return NetExtender{"198.51.100.7"}; }
 };
 struct ExtenderSettings {
   std::string dnsName;

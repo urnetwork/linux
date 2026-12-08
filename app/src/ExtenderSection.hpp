@@ -16,9 +16,10 @@
 // laptop. EXTENDER.md K6 asks for "a section named Extenders" under account,
 // and the account pane is the one that is always on screen.
 //
-// The private extender is the exception to "the SDK owns the write": it has no
-// view-controller surface, so it goes onto the network space values directly
-// (SdkHost::SetPrivateExtender), with the daemon-split caveat documented there.
+// The private extender's write is the SDK's too, on the GUI's own space, so it
+// needs no device: the space's setPrivateExtender trims, clears the whole value
+// for a blank address and writes nothing for an unchanged save
+// (SdkHost::SetPrivateExtender, with the daemon-split caveat documented there).
 //
 // Reset extenders (connect EXTENDER.md E7) sits with share and import. The page
 // confirms it, then the section runs it (SdkHost::ResetExtenders): this

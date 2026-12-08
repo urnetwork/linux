@@ -251,10 +251,11 @@ UR_TEST(ProviderOnlyStatus_ASavedSpaceValueReachesTheProvider) {
   UR_EXPECT_TRUE(Precedes(vless, "networkSpace_->setVlessSettings(settings)",
                           "if (!*answer || !(*answer)->empty()) return;\n        ReconcileProviderAfterSpaceChange("));
   const std::string extender = ProviderOnlyBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
-  UR_EXPECT_TRUE(Precedes(extender, "spaceManager_->updateNetworkSpaceValues(stored->key, values);",
-                          "ReconcileProviderAfterSpaceChange("));
-  // saving what is stored writes nothing, and reconciles nothing
-  UR_EXPECT_TRUE(Precedes(extender, "return true;\n    }", "ReconcileProviderAfterSpaceChange("));
+  UR_EXPECT_TRUE(Precedes(extender, "const bool changed = networkSpace_->setPrivateExtender(ip, secret);",
+                          "if (changed) ReconcileProviderAfterSpaceChange("));
+  // saving what is stored writes nothing (the sdk's answer), and reconciles
+  // nothing
+  UR_EXPECT_TRUE(Contains(extender, "if (changed) ReconcileProviderAfterSpaceChange(\"private extender saved\");"));
   const std::string server = ProviderOnlyBody(host, "bool SdkHost::ApplyNetworkServer(");
   UR_EXPECT_TRUE(Precedes(server, "control_.StopTunnel();", "ReconcileProviderAfterSpaceChange("));
 
