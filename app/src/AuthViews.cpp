@@ -9,9 +9,6 @@
 namespace urnw {
 namespace {
 
-constexpr int kMinNetworkNameLength = 6;   // mac checkNetworkName
-constexpr int kMinPasswordLength = 12;     // mac ViewModel.minPasswordLength
-constexpr unsigned kNameDebounceMs = 250;  // mac networkCheckWorkItem delay
 constexpr int kVerifyCodeLength = 6;       // mac codeCount
 constexpr unsigned kResendCooldownSeconds = 15;  // mac startResendButtonTimer
 
@@ -67,35 +64,24 @@ Glib::ustring SignInRefusalText(const AuthResult& r) {
 
 CreateNetworkPage::CreateNetworkPage(SdkHost& host)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 12),
-      host_(host),
-      nameChecker_(
-          [this](const std::string& name, NetworkNameChecker::CheckDone done) {
-            auto epoch = epoch_;
-            const uint64_t issued = *epoch;
-            host_.CheckNetworkName(name, [this, epoch, issued, done](bool ok, bool available) {
-              PostToMain([epoch, issued, done, ok, available] {
-                if (*epoch != issued) return;
-                done(ok, available);
-              });
-            });
-          },
-          [this](unsigned delayMs, std::function<void()> task) {
-            nameDebounce_.disconnect();
-            nameDebounce_ = Glib::signal_timeout().connect(
-                [task]() -> bool {
-                  task();
-                  return false;
-                },
-                delayMs);
-          },
-          [this] { nameDebounce_.disconnect(); },
-          [this](NetworkNameState state) { OnNameStateChanged(state); },
-          kNameDebounceMs) {
+      host_(host) {
   EnsureDrawerCss();
   set_margin(24);
   set_valign(Gtk::Align::CENTER);
   BuildUi();
+  // The sign-up name check is the sdk's (SdkHost::SetCreateNetworkName): it
+  // debounces, checks, times out and re-runs a failed check itself. Each
+  // change, heard on an sdk thread, redraws the line and Continue from the
+  // state it is in by then.
+  host_.SetCreateNetworkNameListener([this, alive = std::weak_ptr<bool>(alive_)] {
+    PostToMain([this, alive] {
+      if (alive.expired()) return;
+      ShowNameCheck();
+    });
+  });
 }
+
+CreateNetworkPage::~CreateNetworkPage() { host_.SetCreateNetworkNameListener(nullptr); }
 
 void CreateNetworkPage::BuildUi() {
   auto* back = MakeBackButton();
@@ -212,7 +198,8 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   ++*epoch_;
   mode_ = mode;
   creating_ = false;
-  nameChecker_.Clear();
+  // the form starts over: a name checked on an earlier visit is checked again
+  host_.SetCreateNetworkName(std::string());
 
   email_->set_text(userAuth);
   networkName_->set_text("");
@@ -220,8 +207,7 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   termsSwitch_->set_active(false);
   referralCode_->Reset();
   errorLabel_->set_text("");
-  SetNameSupporting(T_("network_name_length_error", "Network names must be 6 characters or more"),
-                    nullptr);
+  ShowNameCheck();
   SetCreating(false);
 
   // wallet and sso sign-ups authenticate with the signed challenge / the
@@ -251,39 +237,35 @@ void CreateNetworkPage::SetNameSupporting(const char* text, const char* cssClass
 
 void CreateNetworkPage::OnNetworkNameChanged() {
   errorLabel_->set_text("");
-  const std::string name = TrimWhitespace(networkName_->get_text());
-  if (static_cast<int>(name.size()) < kMinNetworkNameLength) {
-    nameChecker_.Clear();
-  } else {
-    // debounced (mac delays the work item 250ms)
-    nameChecker_.SetName(name);
-  }
+  // the sdk trims the name, debounces its check, and drops a check in flight
+  // when the name changed
+  host_.SetCreateNetworkName(networkName_->get_text().raw());
+  ShowNameCheck();
 }
 
-// A failed check is not a verdict on the name (see NetworkNameCheck.hpp): it
-// says so and keeps Continue usable; the checker re-runs it.
-void CreateNetworkPage::OnNameStateChanged(NetworkNameState state) {
-  switch (state) {
-    case NetworkNameState::NotChecked:
-      SetNameSupporting(
-          T_("network_name_length_error", "Network names must be 6 characters or more"), nullptr);
-      break;
-    case NetworkNameState::Validating:
-      break;
-    case NetworkNameState::Valid:
-      SetNameSupporting(
-          T_("nice_this_network_name_is_available", "Nice! This network name is available"),
-          "ur-value-on");
-      break;
-    case NetworkNameState::Taken:
-      SetNameSupporting(T_("network_name_taken", "This network name is already taken"),
-                        "ur-error-text");
-      break;
-    case NetworkNameState::CheckFailed:
-      SetNameSupporting(T_("there_was_an_error_checking_the_network_name",
-                           "There was an error checking the network name"),
-                        "ur-error-text");
-      break;
+// The sdk's name check, drawn with this app's strings (sdk
+// network_name_check.go decides the state). A failed check is not a verdict on
+// the name: it says so in the plain caption style, not the error red, and
+// Continue stays usable while the sdk re-runs it.
+void CreateNetworkPage::ShowNameCheck() {
+  const std::string state = host_.CreateNetworkNameCheck().state;
+  if (state == urnet::NetworkNameCheckStateChecking) {
+    // the line keeps what it said until the check answers
+  } else if (state == urnet::NetworkNameCheckStateAvailable) {
+    SetNameSupporting(
+        T_("nice_this_network_name_is_available", "Nice! This network name is available"),
+        "ur-value-on");
+  } else if (state == urnet::NetworkNameCheckStateUnavailable) {
+    SetNameSupporting(T_("network_name_taken", "This network name is already taken"),
+                      "ur-error-text");
+  } else if (state == urnet::NetworkNameCheckStateFailed) {
+    SetNameSupporting(T_("network_name_check_failed",
+                         "Couldn't check availability. You can still continue."),
+                      nullptr);
+  } else {
+    // empty or too short
+    SetNameSupporting(
+        T_("network_name_length_error", "Network names must be 6 characters or more"), nullptr);
   }
   UpdateFormValid();
 }
@@ -292,10 +274,11 @@ void CreateNetworkPage::UpdateFormValid() {
   // mac validateForm: name available (or its check failed; the server
   // re-checks on create), terms agreed, and (for the password auth type) a
   // 12+ character password
-  bool valid = NetworkNameAllowsCreate(nameChecker_.State()) && termsSwitch_->get_active();
+  bool valid = host_.CreateNetworkNameCheck().allows_create && termsSwitch_->get_active();
   if (mode_ != Mode::Wallet && mode_ != Mode::Sso) {
     valid = valid && !TrimWhitespace(email_->get_text()).empty() &&
-            std::string(password_->get_text()).size() >= kMinPasswordLength;
+            // 12 characters, by the sdk's one rule on every app
+            urnet::passwordLongEnough(std::string(password_->get_text()));
   }
   continueBtn_->set_sensitive(valid && !creating_);
 }

@@ -7,9 +7,9 @@
 // through Fold instead, and once the queue settles the device's own reading
 // takes over (SdkHost::SetCommandsSettledHandler).
 //
-// A start waiting on its balance (MainWindow::CheckBalanceThen) is a pending
-// connect too, so its Disconnect shows and ends the wait. Refused, it goes
-// back to the reading before the upgrade path opens.
+// A start waiting on the sdk's balance read (MainWindow::ConnectBlockedByBalance)
+// is a pending connect too, so its Disconnect shows and ends the wait. Refused,
+// it goes back to the reading before the upgrade path opens.
 //
 // Pure, so the tests read it without GTK or the SDK. Main loop owned.
 // SPDX-License-Identifier: MPL-2.0

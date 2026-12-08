@@ -10,7 +10,6 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
-#include "SafetyRulePresentation.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -190,7 +189,10 @@ void SplitRulesSheet::Refresh() {
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
       item.byteCount = it->ByteCount;
-      item.reason = it->Reason;
+      // the controller's reading of the row: the chip, and whether to offer
+      // "Route locally"
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       actions.push_back(std::move(item));
     }
   }
@@ -339,14 +341,10 @@ void SplitRulesSheet::RebuildActivity() {
     row.content->append(*textColumn);
 
     // the URnetwork safety rules decided this action: say so, with the detail on
-    // hover, and when a local rule can make it work outside the tunnel, offer
-    // one through the same editor a row tap opens
-    const auto safety = safety_rule::PresentActivityRow(
-        action.reason, action.block,
-        safety_rule::OverrideApplied(action.overrideId, action.hasBlockOverride,
-                                     action.hasRouteOverride));
+    // hover, and when the sdk offers a local rule for it, offer one through the
+    // same editor a row tap opens
     const ActionItem actionCopy = action;
-    if (safety.safetyRule) {
+    if (action.safetyRule) {
       const auto detail = T_("safety_rule_detail",
                              "URnetwork safety rules keep this traffic off the network, for "
                              "example an encrypted protocol it cannot recognize. A local split "
@@ -372,8 +370,10 @@ void SplitRulesSheet::RebuildActivity() {
     row.button->signal_clicked().connect([this, actionCopy] { OpenEditorForAction(actionCopy); });
 
     // the offer opens the row's own editor, as a labelled second door beside
-    // the row
-    if (safety.offerRouteLocal) {
+    // the row. The sdk's rule: a safety drop the kill switch blocked, with no
+    // override, and a host value for the rule; with the kill switch off the
+    // same traffic is routed locally already.
+    if (action.offersRouteLocal) {
       auto* routeLocal =
           Gtk::make_managed<Gtk::Button>(T_("add_local_split_rule", "Route locally"));
       routeLocal->add_css_class("flat");

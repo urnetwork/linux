@@ -875,6 +875,11 @@ msgctxt "advanced_unused_with_unique_ip"
 msgid "Not used while Unique IP is on."
 msgstr "Tidak digunakan selama IP Unik aktif."
 
+#. Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).
+msgctxt "advanced_works_with_fixed_ip_on"
+msgid "Works with Fixed IP on."
+msgstr "Berfungsi saat IP Tetap aktif."
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr "Semua konten di dunia dari URnetwork"
@@ -2809,6 +2814,11 @@ msgstr "Negara"
 msgctxt "country_multipliers"
 msgid "Country multipliers"
 msgstr "Pengali negara"
+
+#. The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.
+msgctxt "crash_report_prompt"
+msgid "The app closed unexpectedly. Send the crash report to help us fix it?"
+msgstr "Aplikasi tertutup secara tak terduga. Kirim laporan kerusakan untuk membantu kami memperbaikinya?"
 
 #. Call to action
 msgctxt "create"
@@ -5511,6 +5521,11 @@ msgstr "Selesai"
 msgctxt "dont_see_it"
 msgid "Don't see it?"
 msgstr "Tidak melihatnya?"
+
+#. Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.
+msgctxt "dont_send"
+msgid "Don't send"
+msgstr "Jangan kirim"
 
 #. Call to action
 msgctxt "earn_more_bullet_stay_connected"
@@ -9890,10 +9905,10 @@ msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
 msgstr "Sambutan kerajaan!"
 
-#. Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).
-msgctxt "referral_royal_welcome_detail"
-msgid "Referral confirmed — you and your friend each get +{} GiB/day of free data, for life."
-msgstr "Referensi dikonfirmasi — Anda dan teman Anda masing-masing mendapat +{} GiB/hari data gratis, seumur hidup."
+#. Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.
+msgctxt "referral_royal_welcome_bonuses"
+msgid "Referral confirmed — you get +{0} GiB/day and your friend gets +{1} GiB/day of free data, for life."
+msgstr "Referensi dikonfirmasi — Anda mendapat +{0} GiB/hari dan teman Anda mendapat +{1} GiB/hari data gratis, seumur hidup."
 
 #. dns settings
 msgctxt "referral_royalty"
@@ -12270,11 +12285,6 @@ msgstr "Terima kasih atas umpan baliknya!"
 msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "Pembelian tidak dapat diselesaikan. Silakan coba lagi."
-
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "Terjadi kesalahan saat memeriksa nama jaringan"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"

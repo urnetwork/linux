@@ -16,9 +16,8 @@
 // Above the globe sits the device-location override toggle (see
 // LocationOverride.hpp), which is a real, supported feature on linux.
 //
-// The selected row offers "Stay on this exit" (ProviderLocationRow.hpp), which
-// reconnects to that one provider by its client id; the provider the connection
-// already stays on says so instead.
+// The selected row offers "Stay on this exit", which reconnects to the SDK's
+// location for that provider, including its pinned extender when supported.
 //
 // A provider reached through extenders wears their rings on its dot, in the
 // list and on the globe, and its row lists each extender under the connected
@@ -84,9 +83,9 @@ class ProviderLocationsSheet : public Gtk::Window {
     // is selected; one per extender, none for a direct or p2p route
     std::vector<Gtk::Label*> extenderAddresses;
     Gtk::Button* remove = nullptr;
-    // "Stay on this exit": the offer (note + button) and the staying line, both
-    // built for every row and shown by UpdateSelection
+    // "Stay on this exit": the offer (note + button) and the staying line.
     Gtk::Box* stayOffer = nullptr;
+    Gtk::Label* stayNote = nullptr;
     Gtk::Label* staying = nullptr;
   };
 
@@ -96,6 +95,7 @@ class ProviderLocationsSheet : public Gtk::Window {
   void RebuildList();
   Gtk::Widget* BuildRow(size_t index, RowWidgets& out);
   void UpdateSelection();
+  void UpdateStayOnExit();
   void UpdateDurations();
   void Select(const std::string& clientId);
   // Mirrors the SDK view controller's selection (the source of truth) into the
@@ -107,7 +107,7 @@ class ProviderLocationsSheet : public Gtk::Window {
   void CopyExtenderAddress(const std::string& ip);
   void RemoveProvider(const std::string& clientId);
   // connect to the row's provider alone (SdkHost::Connect) and close the sheet
-  void StayOnExit(const ProviderLocationRow& row);
+  void StayOnExit(const std::string& clientId);
   void RefreshOverrideSection();
   bool OnDurationTick();
 
@@ -137,9 +137,6 @@ class ProviderLocationsSheet : public Gtk::Window {
   std::map<std::string, const IdentityRow*> identityByClientId_;
   IdenticonCache cache_;
   std::string selectedClientId_;
-  // the client id of the current location when it is a client id location (a
-  // stayed exit or a network peer), else empty; re-read on every Refresh
-  std::string stayingClientId_;
   bool deviceAvailable_ = false;
 
   sigc::connection durationTick_;

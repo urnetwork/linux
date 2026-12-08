@@ -48,15 +48,18 @@ class SplitRulesSheet : public Gtk::Window {
     bool hasBlockOverride = false;
     bool hasRouteOverride = false;
     int64_t byteCount = 0;
-    // what decided the action (urnet::BlockActionReason*); empty for ordinary
-    // provider-routed traffic. See SafetyRulePresentation.hpp.
-    std::string reason;
+    // the sdk's reading of the row (urnet::BlockAction SafetyRule and
+    // OffersRouteLocal, set by the BlockActionViewController): the URnetwork
+    // safety rules decided the action, and the row offers "Route locally"
+    bool safetyRule = false;
+    bool offersRouteLocal = false;
     bool operator==(const ActionItem& o) const {
       return id == o.id && timeMs == o.timeMs && hosts == o.hosts && ips == o.ips &&
              matchedHosts == o.matchedHosts && matchedIps == o.matchedIps &&
              block == o.block && local == o.local && overrideId == o.overrideId &&
              hasBlockOverride == o.hasBlockOverride && hasRouteOverride == o.hasRouteOverride &&
-             byteCount == o.byteCount && reason == o.reason;
+             byteCount == o.byteCount && safetyRule == o.safetyRule &&
+             offersRouteLocal == o.offersRouteLocal;
     }
   };
 

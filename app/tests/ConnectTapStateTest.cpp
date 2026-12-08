@@ -130,14 +130,16 @@ UR_TEST(connectCommandsRunOnTheQueue) {
 UR_TEST(connectTapIsShownBeforeTheCommandIsQueued) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string start = wiring::FunctionBody(
-      window, "void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {");
+      window, "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
+              "                               const SdkHost::ConnectTarget& target) {");
   UR_EXPECT_TRUE(wiring::Before(start, "NoteTap(connect_tap::Pending::Connect);",
                                 "host_.StartAndConnect(reason, target,"));
   // no start, and no read of the selection, on the GTK thread
   for (const char* signature :
        {"void MainWindow::StartTunnelUi(const char* reason) {",
         "void MainWindow::StartTunnelUi(const char* reason,\n",
-        "void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {",
+        "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
+        "                               const SdkHost::ConnectTarget& target) {",
         "void MainWindow::RetryConnect() {"}) {
     const std::string body = wiring::FunctionBody(window, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
@@ -168,12 +170,18 @@ UR_TEST(connectTapIsShownBeforeTheCommandIsQueued) {
 // upgrade path opens.
 UR_TEST(connectTapCoversTheBalanceWait) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
-  const std::string gate =
-      wiring::FunctionBody(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
-  UR_EXPECT_TRUE(wiring::Before(gate, "CheckBalanceThen(std::move(retry));",
+  const std::string gate = wiring::FunctionBody(
+      window, "bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void()> retry) {");
+  UR_EXPECT_TRUE(wiring::Before(gate, "balanceCheckPending_ = true;",
                                 "NoteTap(connect_tap::Pending::Connect);"));
-  UR_EXPECT_TRUE(wiring::Before(gate, "NoteTap(connect_tap::Pending::None);",
+  const std::string blocked =
+      wiring::FunctionBody(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
+  UR_EXPECT_TRUE(wiring::Before(blocked, "NoteTap(connect_tap::Pending::None);",
                                 "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"));
+  // a press the sdk ended unanswered goes back to the reading
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admission) {"),
+      "NoteTap(connect_tap::Pending::None);"));
   // a disconnect or a sign-out cancels the wait, and its state with it
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::CancelBalanceCheck() {"),
                                   "NoteTap(connect_tap::Pending::None);"));

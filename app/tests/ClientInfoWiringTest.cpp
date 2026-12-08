@@ -50,13 +50,14 @@ std::vector<std::string> StatementsAfterAssignments(const std::string& code,
 
 }  // namespace
 
-// Initialize, ApplyNetworkServer and SetPrivateExtender each take a new Api
-// from the space; every one is adopted before anything uses it.
+// Initialize and ApplyNetworkServer each take a new Api from the space; every
+// one is adopted before anything uses it. (The private extender's save changes
+// the space in place, so it takes none.)
 UR_TEST(ClientInfo_EveryApiTheGuiTakesIsAdopted) {
   const std::string host = ReadCode("SdkHost.cpp");
   UR_EXPECT_TRUE_MSG("SdkHost.cpp was read", !host.empty());
   const std::vector<std::string> next = StatementsAfterAssignments(host, "api_");
-  UR_EXPECT_TRUE_MSG("the three places the GUI takes an Api", next.size() >= 3);
+  UR_EXPECT_TRUE_MSG("the two places the GUI takes an Api", next.size() >= 2);
   for (const std::string& statement : next) {
     UR_EXPECT_TRUE_MSG("after api_ =: " + statement, statement == "AdoptSpaceApiLocked();");
   }

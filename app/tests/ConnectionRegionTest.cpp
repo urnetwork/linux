@@ -46,30 +46,42 @@ std::string Named(const std::string& code) { return "Country " + code; }
 
 }  // namespace
 
-UR_TEST(ConnectionRegion_OptionsAreExactlyTheSdkRegionsThenUndisclosed) {
-  const auto options = Options({"CN", "ir", "", "cn", "kz"}, Named, "Other / Undisclosed");
+// The order is the SDK's (urnet::connectionRegionOrder, sdk
+// connection_region_order_test.go): Other / Undisclosed first, then the
+// regions by the locale's names. This picker kept the SDK's code order with
+// Other / Undisclosed last, where the other apps sorted by name (owner
+// 2026-12-08: "Fix now, through the SDK"). Options keeps the order it is
+// given, not sorted here.
+UR_TEST(ConnectionRegion_OptionsAreUndisclosedThenTheSdksOrder) {
+  const auto options = Options({"", "kz", "CN", "ir", "", "cn"}, Named, "Other / Undisclosed");
   const std::vector<Option> expected = {
-      {"cn", "Country cn"}, {"ir", "Country ir"}, {"kz", "Country kz"}, {"", "Other / Undisclosed"}};
+      {"", "Other / Undisclosed"}, {"kz", "Country kz"}, {"cn", "Country cn"}, {"ir", "Country ir"}};
   UR_EXPECT_TRUE(options == expected);
 }
 
+UR_TEST(ConnectionRegion_UndisclosedLeadsWhenTheSdkAnsweredNothing) {
+  const auto options = Options({}, Named, "Other");
+  UR_EXPECT_EQ(size_t(1), options.size());
+  UR_EXPECT_TRUE(options[0].code.empty());
+}
+
 UR_TEST(ConnectionRegion_OptionsFallBackToTheCodeWithoutAName) {
-  const auto options = Options({"tm"}, [](const std::string&) { return std::string(); }, "Other");
+  const auto options = Options({"", "tm"}, [](const std::string&) { return std::string(); }, "Other");
   UR_EXPECT_EQ(size_t(2), options.size());
-  UR_EXPECT_TRUE(options[0].name == "tm");
+  UR_EXPECT_TRUE(options[1].name == "tm");
 }
 
 UR_TEST(ConnectionRegion_SelectionIsTheStoredValueAndUndisclosedIsEmpty) {
   FakeStore store(kSdkCodes);
   Picker picker(store, Options(kSdkCodes, Named, "Other / Undisclosed"));
-  // nothing stored: Other / Undisclosed, the last row
-  UR_EXPECT_EQ(picker.options().size() - 1, picker.SelectedIndex());
+  // nothing stored: Other / Undisclosed, the first row
+  UR_EXPECT_EQ(size_t(0), picker.SelectedIndex());
 
-  UR_EXPECT_TRUE(picker.Select(3) == "ru");
+  UR_EXPECT_TRUE(picker.Select(4) == "ru");
   UR_EXPECT_TRUE(store.value == "ru");
-  UR_EXPECT_EQ(size_t(3), picker.SelectedIndex());
+  UR_EXPECT_EQ(size_t(4), picker.SelectedIndex());
 
-  UR_EXPECT_TRUE(picker.Select(picker.options().size() - 1).empty());
+  UR_EXPECT_TRUE(picker.Select(0).empty());
   UR_EXPECT_TRUE(store.value.empty());
   UR_EXPECT_TRUE(picker.Selected().code.empty());
 }
@@ -79,6 +91,7 @@ UR_TEST(ConnectionRegion_AStoredCodeNoLongerOfferedReadsAsUndisclosed) {
   store.value = "zz";
   Picker picker(store, Options(kSdkCodes, Named, "Other"));
   UR_EXPECT_TRUE(picker.Selected().code.empty());
+  UR_EXPECT_EQ(size_t(0), picker.SelectedIndex());
 }
 
 UR_TEST(ConnectionRegion_LoginControlAndSettingsShareOneStoredValue) {
@@ -87,10 +100,10 @@ UR_TEST(ConnectionRegion_LoginControlAndSettingsShareOneStoredValue) {
   Picker login(store, options);
   Picker settings(store, options);
 
-  login.Select(0);  // cn at sign-in
+  login.Select(1);  // cn at sign-in
   UR_EXPECT_TRUE(settings.Selected().code == "cn");
 
-  settings.Select(1);  // ir in Custom DNS
+  settings.Select(2);  // ir in Custom DNS
   UR_EXPECT_TRUE(login.Selected().code == "ir");
   UR_EXPECT_TRUE(store.value == "ir");
 }

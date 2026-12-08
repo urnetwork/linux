@@ -616,8 +616,8 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # install-kind probe, the launch throttle), when it asks GitHub again after
 # a refusal, what Settings says the last check came to, and its wiring, the
 # split-rules
-# activity row's reading of the block action reason (the safety-rule chip and
-# the route-locally offer) and its search and chips, the VLESS editor's form,
+# activity row's search and chips, and its drawing of the sdk's safety-rule
+# chip and route-locally offer, the VLESS editor's form,
 # visibility rules, settings mapping and messages and the stored network space
 # values every space write starts from, the per-app exclusion's slice, rules
 # and call sites, what a network peer row connects to, the provider card's idle
@@ -704,6 +704,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ServerRefusalTextTest.cpp',
     'tests/AccountCodeTextTest.cpp',
     'tests/CardPaymentReportTest.cpp',
+    'tests/UsedBytesWiringTest.cpp',
     'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
@@ -727,9 +728,9 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/UpdateWiringTest.cpp',
     'tests/CatalogLookupTest.cpp',
     'tests/RetiredCliCommandsTest.cpp',
-    'tests/ReferralCodeStateTest.cpp',
     'tests/ReferralShareTest.cpp',
-    'tests/ReferralTotalsStateTest.cpp',
+    'tests/ReferralSdkStateWiringTest.cpp',
+    'tests/ReferralWelcomeCopyWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -744,8 +745,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DnsLookupsScrollTest.cpp',
     'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
-    'tests/SafetyRulePresentationTest.cpp',
-    'tests/NetworkNameCheckTest.cpp',
+    'tests/RouteLocalOfferWiringTest.cpp',
+    'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
     'tests/ProUpgradeReactionTest.cpp',
@@ -756,8 +757,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
+    'tests/PasswordLengthWiringTest.cpp',
     'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
+    'tests/PrivateExtenderSaveWiringTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
     'tests/PeerLocationTest.cpp',
     'tests/LocationFeedTest.cpp',
@@ -881,6 +884,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
     'tests/ProtocolBoardWiringTest.cpp',
+    'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
@@ -1015,6 +1019,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # stylesheet, deep-link and create page call sites, and where a refused
               # sso sign-in's words reach each screen, the same way, and
               # AddSignInWiringTest the add sheet's.
+              # ReferralCodeFieldTest reads the sign-up referral code box, the
+              # create page's create call and the host the same way.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.
@@ -1062,6 +1068,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads
               # po/en.po.
+              # LeaderboardSdkFlagsWiringTest reads the points board's own flags,
+              # its controller's opening and closing and the Protocol board the
+              # same way.
               # BittensorKeyWiringTest reads the one-tap Bittensor key's store,
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit
@@ -1078,6 +1087,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's
               # reminder, Settings and main.cpp the same way.
+              # UsedBytesWiringTest reads the balance store's used data and the
+              # pages that print it the same way.
               # CardPaymentReportTest reads the upgrade sheet's card payment
               # report, refusal and web view session, the balance store's
               # confirmation stop and po/ the same way, and every source for
@@ -1098,6 +1109,11 @@ urnetwork_tests = executable('urnetwork-tests',
               # ReleaseNotesTest reads the bundled assets/release-notes.json, and
               # ReleaseNotesWiringTest the version row, its sheet, meson.build and
               # po/POTFILES.in the same way.
+              # ReferralSdkStateWiringTest reads the balance store's referral
+              # controller, the Account and Refer and earn pages, the update
+              # referral network sheet, the panel, the royal sheets and the
+              # window's celebrations the same way.
+              # ReferralWelcomeCopyWiringTest reads the royal welcome panel.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
