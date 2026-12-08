@@ -775,22 +775,6 @@ UR_TEST(StoredSpace_DefaultsAreNotTurnedIntoOverrides) {
                      written == nlohmann::json::parse(kStoredSpaceJson)["values"]);
 }
 
-// SdkHost::SetPrivateExtender's write: the stored set with the private
-// extender changed, and nothing else.
-UR_TEST(StoredSpace_APrivateExtenderWriteChangesOnlyThatValue) {
-  const auto stored = Parse(kStoredSpaceJson);
-  UR_EXPECT_TRUE(stored.has_value());
-  if (!stored) return;
-  auto values = stored->values;
-  values.net_extender = sdkshape::NetExtender{"192.0.2.7", "s3cret"};
-  nlohmann::json written = values;
-  UR_EXPECT_TRUE(written["net_extender"] ==
-                 nlohmann::json({{"ip", "192.0.2.7"}, {"secret", "s3cret"}}));
-  written.erase("net_extender");
-  UR_EXPECT_TRUE_MSG(written.dump(),
-                     written == nlohmann::json::parse(kStoredSpaceJson)["values"]);
-}
-
 // SdkHost::ApplyNetworkServer's write when the sheet re-applies the server in
 // force: the host's values and the url overrides change, and the VLESS server,
 // alt_url, sn_chain and the private extender stay.
@@ -922,10 +906,11 @@ UR_TEST(StoredSpace_TheManagerReadIsEmptyWithoutASpace) {
 
 // ---- the call sites ----------------------------------------------------------------------
 
-// The two space writers in the host start from the stored values: the private
-// extender reads the space's json (never the getters, which answer derived
-// defaults and know nothing of VLESS), and the network-server switch reads
-// what the manager stores under the key it writes.
+// The host's one space writer, the network-server switch, starts from the
+// stored values: what the manager stores under the key it writes (never the
+// getters, which answer derived defaults and know nothing of VLESS). The
+// private extender saves through the space's own setter, which applies in
+// place, as the VLESS server does.
 UR_TEST(VlessWiring_SpaceWritesStartFromTheStoredValues) {
   const std::string host = ReadVlessSource("SdkHost.cpp");
   UR_EXPECT_TRUE(!host.empty());
@@ -933,13 +918,10 @@ UR_TEST(VlessWiring_SpaceWritesStartFromTheStoredValues) {
   const std::string extender =
       VlessFunctionBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
   UR_EXPECT_TRUE(!extender.empty());
-  UR_EXPECT_TRUE(Contains(extender, "ParseStoredNetworkSpace(networkSpace_->toJson())"));
-  UR_EXPECT_TRUE(Contains(extender, "updateNetworkSpaceValues(stored->key, values)"));
-  for (const char* getter :
-       {"getExtenderDnsName", "getGossipUrl", "getExtenderRootPublicKeys", "getLinkHostName",
-        "getConfiguredApiUrl", "getBundled"}) {
-    UR_EXPECT_TRUE_MSG(getter, !Contains(extender, getter));
-  }
+  UR_EXPECT_TRUE(Contains(extender, "networkSpace_->setPrivateExtender(ip, secret)"));
+  UR_EXPECT_TRUE_MSG("a private extender save does not rebuild the space",
+                     !Contains(extender, "updateNetworkSpaceValues") &&
+                         !Contains(extender, "toJson()"));
   const std::string apply = VlessFunctionBody(host, "bool SdkHost::ApplyNetworkServer(");
   UR_EXPECT_TRUE(Contains(apply, "StoredNetworkSpaceValues(*spaceManager_, key)"));
   // the VLESS writes go through the space's own setter, which applies in place
