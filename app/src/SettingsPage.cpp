@@ -280,13 +280,6 @@ std::string TrimSpace(const std::string& text) {
   return text.substr(begin, end - begin + 1);
 }
 
-std::string Lower(const std::string& text) {
-  std::string out = text;
-  std::transform(out.begin(), out.end(), out.begin(),
-                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  return out;
-}
-
 }  // namespace
 
 // =============================================================================
@@ -621,9 +614,11 @@ class SettingsExcludedExitLocationsSheet : public Gtk::Window {
 // =============================================================================
 // §6.2 BlockedLocationsSheet — the network's blocked countries
 // =============================================================================
-// BOTH lists carry their own FieldState. Without them a 401 arrived as an
-// empty list and rendered as the reassuring "No blocked locations" — the exact
-// failure mode rule 2 of the contract exists to prevent.
+// Drawn from the sdk's BlockedLocationsViewController: the network's blocked
+// locations, the countries a block can add (every provider country not
+// blocked yet, matched by the search, whatever the location list's search or
+// post-quantum filter), and the blocks and unblocks with their errors. Both
+// lists say their own state, so a 401 never reads as "No blocked locations".
 class SettingsBlockedLocationsSheet : public Gtk::Window {
  public:
   SettingsBlockedLocationsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
@@ -669,7 +664,9 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     // a placeholder is NOT an accessible name
     kit::SetAccessibleLabel(*search_,
                             T_("select_country_to_block", "Select country to block"));
-    search_->signal_search_changed().connect([this] { RenderCountries(); });
+    search_->signal_search_changed().connect([this] {
+      if (controller_) controller_->setCandidateQuery(search_->get_text().raw());
+    });
     box->append(*search_);
 
     auto* countryScroll = Gtk::make_managed<Gtk::ScrolledWindow>();
@@ -691,140 +688,90 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     set_child(*scroller);
   }
 
+  ~SettingsBlockedLocationsSheet() override { CloseController(); }
+
   void Open() {
-    ++*epoch_;  // every in-flight list/mutation from a previous presentation dies
-    loadingCountries_ = false;
+    ++*epoch_;  // every push from a previous presentation's controller dies
     error_->set_visible(false);
     present();
-    LoadBlocked();
-    LoadCountries();
-  }
-
- private:
-  struct Country {
-    std::string id;
-    std::string name;
-  };
-
-  // The blocked list gates on IsLoggedIn — NOT on "the api exists" (that is
-  // true from SDK init, long before a login).
-  void LoadBlocked() {
+    CloseController();
+    // The lists gate on IsLoggedIn — NOT on "the api exists" (that is true
+    // from SDK init, long before a login).
     if (!host_.IsLoggedIn()) {
-      blockedState_ = SettingsFieldState::NoSession;
-      blocked_.clear();
+      noSession_ = true;
+      snapshot_.reset();
       RenderBlocked();
       RenderCountries();
       return;
     }
-    blockedState_ = SettingsFieldState::Loading;
-    RenderBlocked();
-
+    noSession_ = false;
+    controller_ = host_.api().openBlockedLocationsViewController();
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    host_.api().getNetworkBlockedLocations(
-        [this, epoch, seen](std::optional<urnet::GetNetworkBlockedLocationsResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            // the result struct carries no error field: failure IS transport
-            if (!result || err) {
-              g_warning("settings: getNetworkBlockedLocations failed: %s",
-                        err ? err->c_str() : "(no result)");
-              blockedState_ = SettingsFieldState::Failed;
-              blocked_.clear();
-            } else {
-              blocked_.clear();
-              if (result->blocked_locations) {
-                blocked_ = *result->blocked_locations;
-              }
-              std::sort(blocked_.begin(), blocked_.end(),
-                        [](const urnet::BlockedLocation& a,
-                           const urnet::BlockedLocation& b) {
-                          return a.location_name < b.location_name;
-                        });
-              blockedState_ = blocked_.empty() ? SettingsFieldState::Empty
-                                               : SettingsFieldState::Loaded;
-            }
-            RenderBlocked();
-            RenderCountries();  // an already-blocked country leaves the picker
-          });
-        });
+    // on an sdk thread, or this one inside an action: read back on the main loop
+    controllerSub_.emplace(controller_->addBlockedLocationsListener([this, epoch, seen] {
+      PostToMain([this, epoch, seen] {
+        if (*epoch != seen) return;
+        Publish();
+      });
+    }));
+    controller_->setCandidateQuery(search_->get_text().raw());
+    controller_->start();
+    Publish();
   }
 
-  void LoadCountries() {
-    // getProviderLocations answers unauthenticated, but a signed-out dev
-    // switch must not talk to production — same gate as the blocked list.
-    if (!host_.IsLoggedIn()) {
-      countriesState_ = SettingsFieldState::NoSession;
-      countries_.clear();
-      RenderCountries();
-      return;
-    }
-    if (loadingCountries_) return;  // re-entry guard
-    loadingCountries_ = true;
-    countriesState_ = SettingsFieldState::Loading;
-    RenderCountries();
+ private:
+  void CloseController() {
+    controllerSub_.reset();
+    if (controller_) controller_->close();
+    controller_.reset();
+  }
 
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
-    host_.api().getProviderLocations(
-        [this, epoch, seen](std::optional<urnet::FindLocationsResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            loadingCountries_ = false;
-            if (!result || err) {
-              g_warning("settings: getProviderLocations failed: %s",
-                        err ? err->c_str() : "(no result)");
-              countriesState_ = SettingsFieldState::Failed;
-              countries_.clear();
-              RenderCountries();
-              return;
-            }
-            countries_.clear();
-            if (result->locations) {
-              for (const auto& location : *result->locations) {
-                if (location.location_type != urnet::LocationTypeCountry) continue;
-                std::string id;
-                if (location.location_id && !location.location_id->empty()) {
-                  id = *location.location_id;
-                } else if (location.country_location_id &&
-                           !location.country_location_id->empty()) {
-                  id = *location.country_location_id;
-                }
-                if (id.empty() || location.name.empty()) continue;
-                countries_.push_back(Country{id, location.name});
-              }
-            }
-            std::sort(countries_.begin(), countries_.end(),
-                      [](const Country& a, const Country& b) { return a.name < b.name; });
-            countriesState_ = countries_.empty() ? SettingsFieldState::Empty
-                                                 : SettingsFieldState::Loaded;
-            RenderCountries();
-          });
-        });
+  // the controller's snapshot, and its error said once
+  void Publish() {
+    if (!controller_) return;
+    snapshot_ = controller_->getSnapshot();
+    if (snapshot_ && snapshot_->Error == urnet::BlockedLocationsErrorBlockFailed) {
+      ShowError(T_("blocked_location_could_not_be_added_please_try",
+                   "Blocked location could not be added. Please try again later."));
+      controller_->clearError();
+    } else if (snapshot_ && snapshot_->Error == urnet::BlockedLocationsErrorUnblockFailed) {
+      ShowError(T_("blocked_location_could_not_be_removed_please_try",
+                   "Blocked location could not be removed. Please try again later."));
+      controller_->clearError();
+    }
+    RenderBlocked();
+    RenderCountries();
   }
 
   void RenderBlocked() {
     RemoveAllChildren(*blockedPanel_);
-    if (blockedState_ != SettingsFieldState::Loaded || blocked_.empty()) {
+    std::vector<urnet::BlockedLocation> blocked;
+    if (snapshot_ && snapshot_->BlockedLocations) blocked = *snapshot_->BlockedLocations;
+    SettingsFieldState state = SettingsFieldState::Loading;
+    if (noSession_) {
+      state = SettingsFieldState::NoSession;
+    } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateFailed) {
+      state = SettingsFieldState::Failed;
+    } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateLoaded) {
+      state = blocked.empty() ? SettingsFieldState::Empty : SettingsFieldState::Loaded;
+    }
+    if (state != SettingsFieldState::Loaded || blocked.empty()) {
       // The genuine-empty case gets the SPECIFIC line; every other state gets
       // its own words, so a 401 never reads as "nothing is blocked".
-      if (blockedState_ == SettingsFieldState::Empty ||
-          (blockedState_ == SettingsFieldState::Loaded && blocked_.empty())) {
+      if (state == SettingsFieldState::Empty) {
         // the SPECIFIC line beats the generic "None"
         SetToned(*blockedEmpty_, kUrTextFaint,
                  T_("no_blocked_locations", "No blocked locations"));
       } else {
-        ApplyFieldState(*blockedEmpty_, blockedState_);
+        ApplyFieldState(*blockedEmpty_, state);
       }
       blockedEmpty_->set_visible(true);
-      return;
+      if (blocked.empty()) return;
+    } else {
+      blockedEmpty_->set_visible(false);
     }
-    blockedEmpty_->set_visible(false);
-    for (const auto& location : blocked_) {
+    for (const auto& location : blocked) {
       auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
       auto* name = Gtk::make_managed<Gtk::Label>(location.location_name);
       name->add_css_class("ur-body");
@@ -838,12 +785,14 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
       remove->set_valign(Gtk::Align::CENTER);
       kit::SetAccessibleLabel(*remove, Glib::ustring(T_("remove", "Remove")) + ". " +
                                            location.location_name);
-      const std::string id =
-          location.location_id ? *location.location_id : std::string();
       // an entry the server gave no id for cannot be unblocked — say so by
       // disabling, never by a click that silently does nothing
-      remove->set_sensitive(!id.empty());
-      remove->signal_clicked().connect([this, id] { Unblock(id); });
+      remove->set_sensitive(location.location_id.has_value() && !snapshot_->Processing);
+      remove->signal_clicked().connect([this, location] {
+        if (!controller_) return;
+        error_->set_visible(false);
+        controller_->unblock(location);
+      });
       row->append(*remove);
       blockedPanel_->append(*row);
     }
@@ -851,45 +800,42 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
 
   void RenderCountries() {
     RemoveAllChildren(*countryPanel_);
-    const std::string filter = Lower(TrimSpace(search_->get_text().raw()));
-    int shown = 0;
-    for (const auto& country : countries_) {
-      if (!filter.empty() && Lower(country.name).find(filter) == std::string::npos) {
-        continue;
+    if (snapshot_ && snapshot_->Candidates) {
+      for (const auto& country : *snapshot_->Candidates) {
+        const std::string name = country.name.value_or(std::string());
+        auto* button = Gtk::make_managed<Gtk::Button>();
+        button->add_css_class("flat");
+        auto* label = Gtk::make_managed<Gtk::Label>(name);
+        label->set_xalign(0);
+        label->set_hexpand(true);
+        label->set_ellipsize(Pango::EllipsizeMode::END);
+        button->set_child(*label);
+        kit::SetAccessibleLabel(*button, name);
+        button->set_sensitive(!snapshot_->Processing);
+        button->signal_clicked().connect([this, country] {
+          if (!controller_) return;
+          error_->set_visible(false);
+          controller_->block(country);
+        });
+        countryPanel_->append(*button);
       }
-      bool alreadyBlocked = false;
-      for (const auto& location : blocked_) {
-        if (location.location_id && *location.location_id == country.id) {
-          alreadyBlocked = true;
-          break;
-        }
-      }
-      if (alreadyBlocked) continue;
-      auto* button = Gtk::make_managed<Gtk::Button>();
-      button->add_css_class("flat");
-      auto* label = Gtk::make_managed<Gtk::Label>(country.name);
-      label->set_xalign(0);
-      label->set_hexpand(true);
-      label->set_ellipsize(Pango::EllipsizeMode::END);
-      button->set_child(*label);
-      kit::SetAccessibleLabel(*button, country.name);
-      const std::string id = country.id;
-      button->signal_clicked().connect([this, id] { Block(id); });
-      countryPanel_->append(*button);
-      ++shown;
     }
-    if (shown > 0) return;
-
-    // Zero rows has FOUR distinguishable causes; the line says WHICH.
+    // What the candidate list says, the sdk's: loading, failed, or no country
+    // matching the search. "No session" is this sheet's own.
     auto* line = Gtk::make_managed<Gtk::Label>();
     line->add_css_class("ur-caption");
     line->set_xalign(0);
     line->set_wrap(true);
-    if (countriesState_ == SettingsFieldState::Loaded && !countries_.empty()) {
-      // the list loaded and has rows — the SEARCH matched nothing
+    if (noSession_) {
+      ApplyFieldState(*line, SettingsFieldState::NoSession);
+    } else if (!snapshot_ || snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeLoading) {
+      ApplyFieldState(*line, SettingsFieldState::Loading);
+    } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeFailed) {
+      ApplyFieldState(*line, SettingsFieldState::Failed);
+    } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeNoResults) {
       SetToned(*line, kUrTextFaint, T_("no_locations_found", "No locations found"));
     } else {
-      ApplyFieldState(*line, countriesState_);
+      return;
     }
     countryPanel_->append(*line);
   }
@@ -897,64 +843,6 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   void ShowError(const Glib::ustring& message) {
     error_->set_text(message);
     error_->set_visible(true);
-  }
-
-  void Block(const std::string& locationId) {
-    if (!host_.IsLoggedIn() || locationId.empty()) return;
-    error_->set_visible(false);
-    urnet::NetworkBlockLocationArgs args{};
-    args.location_id = locationId;
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
-    host_.api().networkBlockLocation(
-        std::optional<urnet::NetworkBlockLocationArgs>(args),
-        [this, epoch, seen](std::optional<urnet::NetworkBlockLocationResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            if (!result || err || result->error) {
-              g_warning("settings: networkBlockLocation failed: %s",
-                        err ? err->c_str()
-                            : (result && result->error ? result->error->message.c_str()
-                                                       : "(no result)"));
-              ShowError(T_("blocked_location_could_not_be_added_please_try",
-                           "Blocked location could not be added. Please try again "
-                           "later."));
-            }
-            // Re-FETCH either way: the server owns the row's name and type; a
-            // locally built row would be a guess.
-            LoadBlocked();
-          });
-        });
-  }
-
-  void Unblock(const std::string& locationId) {
-    if (!host_.IsLoggedIn() || locationId.empty()) return;
-    error_->set_visible(false);
-    urnet::NetworkUnblockLocationArgs args{};
-    args.location_id = locationId;
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
-    host_.api().networkUnblockLocation(
-        std::optional<urnet::NetworkUnblockLocationArgs>(args),
-        [this, epoch, seen](std::optional<urnet::NetworkUnblockLocationResult> result,
-                            std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            if (!result || err || result->error) {
-              g_warning("settings: networkUnblockLocation failed: %s",
-                        err ? err->c_str()
-                            : (result && result->error ? result->error->message.c_str()
-                                                       : "(no result)"));
-              ShowError(T_("blocked_location_could_not_be_removed_please_try",
-                           "Blocked location could not be removed. Please try again "
-                           "later."));
-            }
-            LoadBlocked();
-          });
-        });
   }
 
   SdkHost& host_;
@@ -966,11 +854,11 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   Gtk::Box* countryPanel_ = nullptr;
   Gtk::Label* error_ = nullptr;
 
-  std::vector<urnet::BlockedLocation> blocked_;
-  std::vector<Country> countries_;
-  SettingsFieldState blockedState_ = SettingsFieldState::Loading;
-  SettingsFieldState countriesState_ = SettingsFieldState::Loading;
-  bool loadingCountries_ = false;
+  std::optional<urnet::BlockedLocationsViewController> controller_;
+  std::optional<urnet::Sub> controllerSub_;
+  // the controller's last snapshot; with no session there is none
+  std::optional<urnet::BlockedLocationsSnapshot> snapshot_;
+  bool noSession_ = false;
 };
 
 // =============================================================================
