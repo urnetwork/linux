@@ -472,7 +472,9 @@ class AccountUsageBar : public Gtk::Box {
     auto* legend = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
     legend->append(*MakeKey(T_("used_data_key", "Used"), kUrElectricBlue));
     legend->append(*MakeKey(T_("pending_data_key", "Pending"), kUrCoral));
-    legend->append(*MakeKey(T_("available_data_key", "Available"), kUrTextFaint));
+    // the available part is the bar's track: decoration (#5A5A5A in dark),
+    // the word beside its dot says what it is
+    legend->append(*MakeKey(T_("available_data_key", "Available"), kUrDecor));
     append(*legend);
   }
 
@@ -523,12 +525,12 @@ class AccountUsageBar : public Gtk::Box {
 
     const double total = static_cast<double>(used_ + pending_ + available_);
     if (total <= 0) {
-      SetSourceRgba(cr, kUrTextFaint, 0.35);
+      SetSourceRgba(cr, kUrDecor, 0.35);
       cr->paint();
       return;
     }
     double fractions[3] = {used_ / total, pending_ / total, available_ / total};
-    const Rgba colors[3] = {kUrElectricBlue, kUrCoral, kUrTextFaint};
+    const Rgba colors[3] = {kUrElectricBlue, kUrCoral, kUrDecor};
     double sum = 0;
     for (double& f : fractions) {
       if (f > 0 && f < kMinFraction) f = kMinFraction;

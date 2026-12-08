@@ -177,7 +177,7 @@ bool DnsSheet::SettingsEqual(const urnet::DnsResolverSettings& a,
 std::string DnsSheet::CountryDotMarkup(const std::string& countryCode) const {
   // SDK color hexes are 6 digits without '#'; fall back to a muted dot
   const Rgba fallback{0.5, 0.5, 0.5, 1.0};
-  // the country's data color, darkened in light (theme::ThemedDataColor)
+  // the country's data color, darkened in light and lightened in dark (theme::ThemedDataColor)
   const Rgba color = countryCode.empty()
                          ? fallback
                          : theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(countryCode), fallback));

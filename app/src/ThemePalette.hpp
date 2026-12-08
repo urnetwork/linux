@@ -156,7 +156,12 @@ inline constexpr ThemedRgba kUrPink{RgbHex(0xED8FFF), RgbHex(0xA417B4)};  // the
 inline constexpr ThemedRgba kUrCoral{RgbHex(0xFF6C58), RgbHex(0xA0221B)};
 inline constexpr ThemedRgba kUrMutedCoral{RgbHex(0xC8604F), RgbHex(0xA04030)};  // the blocked series
 inline constexpr ThemedRgba kUrAmber{RgbHex(0xF5C242), RgbHex(0x734A00)};  // idle/none
-inline constexpr ThemedRgba kUrElectricBlue = Fixed(RgbHex(0x0039DE));  // 5.9:1 on the light page
+// Blue dots and chart series (the used data, the P2P transport): #0039DE in
+// light (5.9:1 on the page); in dark, where #0039DE is a fill only (2.1:1 on
+// a card), the status dot's blue (3.4:1 on a card), one step under its
+// #2A60FF so a live switch's span recolor tells the two apart (kSpanColors;
+// the dark-theme review)
+inline constexpr ThemedRgba kUrElectricBlue{RgbHex(0x2A60FE), RgbHex(0x0039DE)};
 // transport bar carriers (apple urLightBlue / urYellow): H1 and whodis pump
 inline constexpr ThemedRgba kUrLightBlue{RgbHex(0xD6E6F4), RgbHex(0x245785)};
 inline constexpr ThemedRgba kUrYellow{RgbHex(0xE6EA23), RgbHex(0x575808)};
@@ -164,14 +169,24 @@ inline constexpr ThemedRgba kUrYellow{RgbHex(0xE6EA23), RgbHex(0x575808)};
 inline constexpr ThemedRgba kUrBackground{RgbHex(0x101010), RgbHex(0xDCDFE4)};
 inline constexpr ThemedRgba kUrCardBackground{RgbHex(0x1C1C1C), RgbHex(0xDCDFE4)};
 inline constexpr ThemedRgba kUrText{RgbHex(0xFFFFFF), RgbHex(0x101010)};
-// Body text in a span: off-white, never pure white, in dark (kUrText is pure
-// white); the page's ink in light.
-inline constexpr ThemedRgba kUrBodyText{RgbHex(0xF8F8F8), RgbHex(0x101010)};
+// Body text in a span: the primary text, white in dark (the dark-theme
+// review: one primary text, #FFFFFF), the page's ink in light.
+inline constexpr ThemedRgba kUrBodyText{RgbHex(0xFFFFFF), RgbHex(0x101010)};
 inline constexpr ThemedRgba kUrTextMuted{RgbHex(0x989898), RgbHex(0x4A4D52)};
-inline constexpr ThemedRgba kUrTextFaint{RgbHex(0x5A5A5A), RgbHex(0x5C6066)};
+// Faint text, placeholders and faint icons: in dark the secondary grey (the
+// dark-theme review: #5A5A5A was 2.5:1 on a card), one step over its #989898
+// so a live switch's span recolor tells the two apart (kSpanColors).
+inline constexpr ThemedRgba kUrTextFaint{RgbHex(0x989899), RgbHex(0x5C6066)};
+// Decoration, never text: progress tracks, the empty part of a bar,
+// dividers and disabled content, #5A5A5A in dark as faint text was; in light
+// faint text's #5C6066, one step over (#5C6067) for the span recolor.
+inline constexpr ThemedRgba kUrDecor{RgbHex(0x5A5A5A), RgbHex(0x5C6067)};
 // borders + chart axis: the hairline, ink at 16% in light
 inline constexpr ThemedRgba kUrBorderBase{RgbHex(0xFFFFFF, 0.12), RgbHex(0x101010, 0.16)};
-inline constexpr ThemedRgba kUrDanger{RgbHex(0xF8523B), RgbHex(0xA0221A)};  // danger, error text
+// Danger and error text: one red, the coral, in dark (the dark-theme review;
+// #F8523B is gone), one step over its #FF6C58 so a live switch's span recolor
+// tells danger from the coral (kSpanColors); #A0221A in light.
+inline constexpr ThemedRgba kUrDanger{RgbHex(0xFF6C59), RgbHex(0xA0221A)};
 inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5A0B)};
 // The connect status dot while idle, the one color the map keeps in both
 // schemes (3.7:1 on the light page, an icon).
@@ -237,13 +252,17 @@ inline constexpr ThemedRgba kUrFailed{RgbHex(0xFF6C58), RgbHex(0xE5351D)};
 // The connect status dot while connecting: the yellow in dark, as it was, and
 // the review's #9C7000 in light (3.3:1 on the page, a mark).
 inline constexpr ThemedRgba kUrConnecting{RgbHex(0xE6EA23), RgbHex(0x9C7000)};
-// The connect grid's providers in evaluation and the evaluated, unchosen
-// ones: the grid's grey #A9AEB6 in light (the owner, the review); dark keeps
-// each state's own color (ConnectCanvas.cpp kDotColorsDark).
+// The connect grid's grey dots. In light both the providers in evaluation and
+// the evaluated, unchosen ones (not added) are the grid's grey #A9AEB6 (the
+// owner, the light-theme review). In dark this is the not-added dots' slate
+// #6B7280 (3.5:1 on the shape; the owner: a provider not added did not fail),
+// while the dots in evaluation draw the lime #EFF7BB, not this entry
+// (ConnectCanvas.cpp kDotColorsDark).
 inline constexpr ThemedRgba kUrGridDot{RgbHex(0x6B7280), RgbHex(0xA9AEB6)};
 // The connected illustration's light blue circle: the brand light blue
-// #D6E6F4 in light; dark keeps the windows blend #DAE2F9 it had.
-inline constexpr ThemedRgba kUrConnectedLightBlue{RgbHex(0xDAE2F9), RgbHex(0xD6E6F4)};
+// #D6E6F4 in both schemes (the dark-theme review: dark had the windows blend
+// #DAE2F9).
+inline constexpr ThemedRgba kUrConnectedLightBlue{RgbHex(0xD6E6F4), RgbHex(0xD6E6F4)};
 // The 1 px ring around each of the connected illustration's circles in light,
 // ink at 24%, so the pale ones keep an edge on the white shape (the owner);
 // none in dark.
@@ -267,7 +286,7 @@ namespace theme {
 inline constexpr const ThemedRgba* kSpanColors[] = {
     &kUrGreen,     &kUrPink,     &kUrCoral,       &kUrMutedCoral, &kUrAmber,      &kUrElectricBlue,
     &kUrLightBlue, &kUrYellow,   &kUrBodyText,    &kUrTextMuted,  &kUrTextFaint,  &kUrDanger,
-    &kUrAccent,    &kUrStatusBlue, &kProGold,     &kReferralGoldLight,
+    &kUrAccent,    &kUrStatusBlue, &kProGold,     &kReferralGoldLight, &kUrDecor,
 };
 
 // `markup` with each palette color of a span's color attribute (foreground,
@@ -351,27 +370,35 @@ inline constexpr CssToken kCssTokens[] = {
     {"sheetCardHover", "#242424", "#E4E7EB"},
     {"sheetCardPress", "#2A2A2A", "#E9EBEF"},
     // text, and the ink of tints and skeletons (inside alpha())
-    {"text", "#F8F8F8", "#101010"},
+    {"text", "#FFFFFF", "#101010"},
     {"textBright", "#FFFFFF", "#101010"},
     {"textMuted", "#989898", "#4A4D52"},
-    {"textFaint", "#5A5A5A", "#5C6066"},
+    // faint text and placeholders: the secondary grey in dark (the dark-theme
+    // review); decoration (tracks, dividers, disabled) keeps #5A5A5A
+    {"textFaint", "#989898", "#5C6066"},
+    {"decor", "#5A5A5A", "#5C6066"},
     {"textInput", "#D3D3D3", "#22252A"},
     {"textHover", "#C8C8C8", "#2B2E33"},
     {"line", "#FFFFFF", "#101010"},
     {"shade", "#000000", "#FFFFFF"},
     // edges: a hairline (ink at 16% in light, white at 12% in dark), a card's
-    // under the pointer (24%), and a control's outline (35%)
+    // under the pointer (24%), a control's outline (35% in both, the dark-theme
+    // review), and a field's resting edge and an option card's outline (the
+    // control outline in dark; light keeps faint text's #5C6066)
     {"hairline", "alpha(#FFFFFF, .12)", "alpha(#101010, .16)"},
     {"hairlineHover", "alpha(#FFFFFF, .22)", "alpha(#101010, .24)"},
-    {"controlLine", "alpha(#FFFFFF, .22)", "alpha(#101010, .35)"},
+    {"controlLine", "alpha(#FFFFFF, .35)", "alpha(#101010, .35)"},
+    {"fieldLine", "alpha(#FFFFFF, .35)", "#5C6066"},
     // the one focus ring (kUrFocusRing): 2 px with a 2 px gap
     {"focusRing", "#D6E6F4", "#0039DE"},
     // the action blue: a fill, its text and links, and the ink on a fill
     // (dark ink on the dark scheme's blue, white on the light one's); a fill
-    // darkens under the pointer in light (#2152E6, pressed #1A47CC)
+    // darkens under the pointer in both schemes, never lightening under a
+    // white label (the dark-theme review: #101010 at 8% and 12% in dark,
+    // #5C81E9 and #597CE0; #2152E6 and #1A47CC in light)
     {"blue", "#638BFC", "#2A60FF"},
-    {"blueHover", "mix(#638BFC, #ffffff, 0.08)", "#2152E6"},
-    {"bluePress", "mix(#638BFC, #ffffff, 0.12)", "#1A47CC"},
+    {"blueHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
+    {"bluePress", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
     {"paneBlueHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
     {"paneBluePress", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
     {"blueText", "#638BFC", "#0039DE"},
@@ -390,14 +417,17 @@ inline constexpr CssToken kCssTokens[] = {
     {"pink", "#ED8FFF", "#A417B4"},
     {"green", "#87FB67", "#185710"},
     {"amber", "#F5C242", "#734A00"},
-    {"danger", "#F8523B", "#A0221A"},
+    // one danger red in dark, the coral (the dark-theme review)
+    {"danger", "#FF6C58", "#A0221A"},
     {"coral", "#FF6C58", "#A0221A"},
     {"coralFill", "#FF6C58", "#D42A10"},
     // a destructive button's tint: 10% at rest and 15% under the pointer in
-    // light (5.06:1 and 4.68:1), as it was in dark
-    {"dangerTint", "alpha(#F8523B, .15)", "alpha(#A0221A, .10)"},
-    {"dangerTintHover", "alpha(#F8523B, .25)", "alpha(#A0221A, .15)"},
-    {"dangerTintFlatHover", "alpha(#F8523B, .12)", "alpha(#A0221A, .15)"},
+    // both schemes (light 5.06:1 and 4.68:1; dark the coral, the dark-theme
+    // review), and a destructive fill with #101010 on it (6.8:1 in dark)
+    {"dangerTint", "alpha(#FF6C58, .10)", "alpha(#A0221A, .10)"},
+    {"dangerTintHover", "alpha(#FF6C58, .15)", "alpha(#A0221A, .15)"},
+    {"dangerTintFlatHover", "alpha(#FF6C58, .15)", "alpha(#A0221A, .15)"},
+    {"dangerFill", "#FF6C58", "#F8523B"},
     {"gold", "#FFC400", "#6A5100"},
     {"goldLine", "#FFC400", "#9B7700"},
     {"goldLight", "#FFE082", "#6A5100"},
@@ -405,23 +435,28 @@ inline constexpr CssToken kCssTokens[] = {
     {"refGoldLight", "#FFD76A", "#6A5100"},
     {"warn", "#E6EA23", "#575808"},
     {"info", "#D6E6F4", "#245785"},
-    // the pale accent: the selected nav item's bar takes the map's active tab
-    // color in light, and a primary fill the light action blue, as the pale
-    // lime has no edge against a light surface
-    {"accent", "#EFF7BB", "#C320D9"},
-    {"accentFill", "#EFF7BB", "#2A60FF"},
-    {"accentFillHover", "#F5FBD1", "#2152E6"},
-    {"accentFillActive", "#D9E3A3", "#1A47CC"},
-    {"accentLine", "#EFF7BB", "#2A60FF"},
+    // the navigation's selection bar: the active tab's pink in dark and the
+    // map's active tab color in light; a dialog's primary fill and a selected
+    // option's outline: the action blue, darkening under the pointer (lime is
+    // for earnings, the dark-theme review; #101010 on the dark blue, 6.0:1)
+    {"accent", "#ED8FFF", "#C320D9"},
+    {"accentFill", "#638BFC", "#2A60FF"},
+    {"accentFillHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
+    {"accentFillActive", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
+    {"accentLine", "#638BFC", "#2A60FF"},
+    // the navigation rail: the page colour behind its hairline in dark (the
+    // dark-theme review), raised in light
+    {"rail", "#101010", "#E9EBEF"},
     // the Advanced row's chips (design1207 Drawer.dc.html): a pill in the
     // info blue on this fill
     {"chipFill", "#2B2B2B", "#E9EBEF"},
     // the notice pills (the slow-internet pill, the kill switch notice):
     // black in dark as they were, raised in light
     {"pillFill", "#000000", "#E9EBEF"},
-    // the snackbar: #101010 with #E9EBEF text in light (15.9:1); dark as it was
+    // the snackbar: #101010 with #E9EBEF text in light (15.9:1); #1C1C1C
+    // with the primary white in dark (17.0:1), its edge the hairline
     {"snackFill", "#1C1C1C", "#101010"},
-    {"snackText", "#F8F8F8", "#E9EBEF"},
+    {"snackText", "#FFFFFF", "#E9EBEF"},
     // a floating surface's shadow in light (the snackbar): ink at 14%, blur
     // 16, 4 down; none in dark, as it was
     {"floatShadow", "none", "0 4px 16px alpha(#101010, 0.14)"},
@@ -508,6 +543,12 @@ inline bool Passes(int r, int g, int b) {
   return 3.0 <= Contrast8(r, g, b, 0xDC, 0xDF, 0xE4) && 3.0 <= Contrast8(r, g, b, 0xE9, 0xEB, 0xEF);
 }
 
+// The dark theme's rule (the dark-theme review): 3:1 on both a card #1C1C1C
+// and a hovered card #242424; white, the last step, has.
+inline bool PassesDark(int r, int g, int b) {
+  return 3.0 <= Contrast8(r, g, b, 0x1C, 0x1C, 0x1C) && 3.0 <= Contrast8(r, g, b, 0x24, 0x24, 0x24);
+}
+
 // ColorUtils.RGBToHSL and HSLToColor
 inline void ToHsl(int r, int g, int b, float hsl[3]) {
   const float rf = r / 255.0f, gf = g / 255.0f, bf = b / 255.0f;
@@ -569,11 +610,29 @@ inline Rgba DarkenedForLight(const Rgba& color) {
   return Rgba{r / 255.0, g / 255.0, b / 255.0, color.a};
 }
 
-// A data color in the scheme in force, read where it draws: as the sdk gives
-// it in dark, darkened in light. A color drawn on a surface of its own keeps
-// the sdk's: the provider globe's marks, on its land.
+// The data color lightened for the dark theme (its alpha kept): its HSL
+// lightness raised 2% at a time, the light rule's arithmetic the other way,
+// until it has 3:1 on both a card #1C1C1C and a hovered card #242424 (the
+// dark-theme review: Germany's #663F46 was 1.9:1 on a card).
+inline Rgba LightenedForDark(const Rgba& color) {
+  int r = data_color::Channel8(color.r), g = data_color::Channel8(color.g),
+      b = data_color::Channel8(color.b);
+  if (data_color::PassesDark(r, g, b)) return color;
+  float hsl[3];
+  data_color::ToHsl(r, g, b, hsl);
+  while (!data_color::PassesDark(r, g, b) && hsl[2] < 1.0f) {
+    hsl[2] = std::min(hsl[2] + 0.02f, 1.0f);
+    data_color::FromHsl(hsl, r, g, b);
+  }
+  return Rgba{r / 255.0, g / 255.0, b / 255.0, color.a};
+}
+
+// A data color in the scheme in force, read where it draws: lightened in
+// dark, darkened in light, each only as far as its marks need. A color drawn
+// on a surface of its own keeps the sdk's: the provider globe's marks, on its
+// land.
 inline Rgba ThemedDataColor(const Rgba& color) {
-  return LightInForce() ? DarkenedForLight(color) : color;
+  return LightInForce() ? DarkenedForLight(color) : LightenedForDark(color);
 }
 
 }  // namespace theme

@@ -43,6 +43,7 @@ headerbar windowhandle > box { padding: 0; }
 .ur-body-large { font-family: "PP Neue Montreal"; font-size: 18px; color: $text; }
 .ur-caption { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
 .ur-label-faint { color: $textFaint; }
+.ur-decor { color: $decor; }
 .ur-error-text { font-family: "PP Neue Montreal"; font-size: 12px; color: $coral; }
 .ur-danger-text { color: $danger; }
 
@@ -50,8 +51,10 @@ headerbar windowhandle > box { padding: 0; }
    PRIMARY   container BlueMedium #638BFC, content white
    SECONDARY container white,             content black
    radius 12, min height 48, full width, label PP NeueBit Bold 24.
-   Hover/press = a translucent layer of the CONTENT colour over the container
-   (8% / 12%), approximated with mix(); disabled = whole-button opacity .38. */
+   Hover/press: the secondary takes a layer of its content colour (8% / 12%,
+   approximated with mix()); the primary darkens, #101010 at 8% / 12% in dark
+   and one step down in light, never lightening under its white label (the
+   dark-theme review); disabled = whole-button opacity .38. */
 button.ur-btn {
   border-radius: 12px; min-height: 48px; padding: 8px 16px;
   font-family: "PP NeueBit"; font-size: 24px; font-weight: bold;
@@ -60,7 +63,8 @@ button.ur-btn {
 }
 button.ur-btn label { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; }
 button.ur-btn-primary { background-color: $blue; color: #ffffff; }
-/* a filled control darkens under the pointer in light (#2152E6, #1A47CC) */
+/* a filled control darkens under the pointer in both schemes (dark #5C81E9,
+   #597CE0; light #2152E6, #1A47CC) */
 button.ur-btn-primary:hover { background-color: $blueHover; }
 button.ur-btn-primary:active { background-color: $bluePress; }
 button.ur-btn-primary:disabled { background-color: $blue; color: #ffffff; opacity: 0.38; }
@@ -110,12 +114,13 @@ button.ur-btn.ur-tile label.ur-tile-caption {
 }
 
 /* ---- URTextInput (android URTextInput.kt / windows TextControl* keys) --
-   Not a filled box: a transparent field over a 1px underline that is
-   TextFaint at rest and BlueMedium while focused; text renders #D3D3D3. */
+   Not a filled box: a transparent field over a 1px underline that is the
+   control outline at rest (white at 35% in dark, the dark-theme review; light
+   #5C6066) and BlueMedium while focused; text renders #D3D3D3. */
 .ur-input-label { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; margin-bottom: 8px; }
 entry.ur-input, entry.ur-input:focus {
   background: none; background-color: transparent;
-  border: none; border-bottom: 1px solid $textFaint; border-radius: 0;
+  border: none; border-bottom: 1px solid $fieldLine; border-radius: 0;
   box-shadow: none; outline: none;
   padding: 0 0 8px 0; min-height: 0;
   font-family: "PP Neue Montreal"; font-size: 16px; color: $textInput;
@@ -128,7 +133,7 @@ entry.ur-input text placeholder { color: $textFaint; }
 /* the multi-line variant (the seedphrase box) wears the same underline */
 textview.ur-input-multi {
   background: none; background-color: transparent;
-  border-bottom: 1px solid $textFaint;
+  border-bottom: 1px solid $fieldLine;
   font-family: monospace; font-size: 14px; color: $textInput;
   caret-color: $textInput; padding: 4px 0 8px 0;
 }
@@ -160,9 +165,8 @@ button.ur-quiet-link:hover { color: $text; }
 button.link, button.link label { color: $blueText; }
 button.link:hover label { color: $blueTextHover; }
 
-/* the carousel's headline rides over the globe's photos: pure white on the
-   dark scheme (the only pure-white text in the app; body text is off-white),
-   the bright pink on the light one with a soft dark halo behind its letters,
+/* the carousel's headline rides over the globe's photos: white on the dark
+   scheme, the bright pink on the light one with a soft dark halo behind its letters,
    never the light scheme's ink (ThemePalette.hpp kUrOverImageText and
    kOverImageHalo; none on dark) */
 .ur-carousel-headline { color: $overImageText; text-shadow: $overImageHalo; font-weight: 600; }
@@ -288,7 +292,11 @@ button.ur-pane-row.ur-earn-own-row { background-color: $card; }
 button.ur-pane-row.ur-earn-own-row:hover { background-color: $liftPress; }
 /* a claimed row is a button: its text keeps the list's weight */
 button.ur-protocol-row { font-weight: normal; }
-.ur-protocol-dimmed { opacity: .55; }
+/* a row that cannot be measured is dimmed by colour, never opacity (the
+   dark-theme review: opacity took its secondary text to 2.8:1): its text
+   takes the secondary colour, its marks keep theirs */
+.ur-protocol-dimmed label, .ur-protocol-dimmed .ur-row-title,
+.ur-protocol-dimmed .ur-value { color: $textMuted; }
 .ur-protocol-rule { border-top: 2px dashed $blue; min-height: 0; }
 .ur-protocol-line { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 600; color: $blueText; }
 .ur-protocol-chip {
@@ -391,10 +399,12 @@ entry.ur-pane-search, entry.ur-pane-search:focus {
 }
 
 /* ---- the left navigation rail (windows NavigationView skin) ------------
-   #151515 pane with a hairline edge against the page; items 44px; the
-   selected destination wears a card-fill pill and a 3px #EFF7BB accent bar
-   (painted by the item's leading marker box, not by CSS alone). */
-.ur-nav { background-color: $raised; border-right: 1px solid $hairline; }
+   The page colour in dark and raised in light ($rail), with a hairline edge
+   against the page; items 44px; the selected destination wears a card-fill
+   pill and a 3px accent bar, the active tab's pink (painted by the item's
+   leading marker box, not by CSS alone; lime is for earnings, the dark-theme
+   review). */
+.ur-nav { background-color: $rail; border-right: 1px solid $hairline; }
 button.ur-nav-item {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 8px; min-height: 44px; padding: 0 10px; margin: 1px 8px;
@@ -508,7 +518,7 @@ button.ur-key-destructive-outline, button.ur-key-outline {
 }
 button.ur-key-primary { background-color: $blue; color: $onFill; border: none; }
 button.ur-key-light { background-color: $text; color: $onFill; border: none; }
-button.ur-key-destructive { background-color: #F8523B; color: #101010; border: none; }
+button.ur-key-destructive { background-color: $dangerFill; color: #101010; border: none; }
 button.ur-key-destructive-outline {
   background-color: transparent; color: $danger; border: 1px solid $danger;
 }
