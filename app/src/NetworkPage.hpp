@@ -39,6 +39,8 @@ namespace urnw {
 class NetworkPage : public Gtk::Box {
  public:
   explicit NetworkPage(SdkHost& host);
+  // closes the no-device controller
+  ~NetworkPage() override;
 
   // nav-select + auth-change loads: bumps the stale-async epoch, invalidates
   // the api fallback cache (the server/space may have changed), reconciles.
@@ -75,6 +77,11 @@ class NetworkPage : public Gtk::Box {
 
   void ReconcileFeeds();
   void EnsureApiLocations();
+  // the no-device controller's rows (kept while it has none yet) and state
+  void ReadApiLocations();
+  // a no-device controller's push, posted to the main loop
+  void OnApiLocationsEvent();
+  void CloseApiLocations();
   FeedState CurrentFeedState() const;
   void OnSearchChanged();
   void Render();
@@ -120,17 +127,15 @@ class NetworkPage : public Gtk::Box {
   bool presentationActive_ = true;
   bool samplePinned_ = false;
 
-  // ---- no-device api fallback (§7.3) ----------------------------------------
-  // The provider list does not need a session. With no device this page runs
-  // the LocationsViewController::FilterLocations dispatch against the
-  // in-process Api and buckets with urnet::getFilteredLocationsFromResult.
-  // TODO(sdk-wiring): SdkHost::EnsureLocations — this cache belongs in the
-  // host so the page and the modal chooser share one copy; move it there when
-  // the host grows the api path.
-  std::string apiTargetQuery_;                 // trimmed query the fallback should answer
-  std::optional<std::string> apiLoadedQuery_;  // query the Loaded cache answers
-  std::optional<std::string> apiInFlightQuery_;
-  uint64_t apiGeneration_ = 0;  // superseded answers are dropped
+  // ---- no-device list (§7.3) ------------------------------------------------
+  // The provider list does not need a session. With no device this page reads
+  // the sdk's LocationsViewController opened on the in-process Api
+  // (Api::openLocationsViewController), told the stored profile's post-quantum
+  // setting: the device feed's controller, filter and buckets.
+  std::optional<urnet::LocationsViewController> apiLocationsVc_;
+  std::optional<urnet::Sub> apiLocationsSub_;
+  std::string apiTargetQuery_;                // trimmed query the controller should answer
+  std::optional<std::string> apiAskedQuery_;  // query the controller was last asked
 };
 
 }  // namespace urnw
