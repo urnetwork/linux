@@ -58,3 +58,27 @@ UR_TEST(RouteLocalOffer_NoCopyOfTheReasonRules) {
   UR_EXPECT_FALSE(Contains(sheet, "RouteLocalOverridable"));
   UR_EXPECT_FALSE(Contains(sheet, "IsSecurity("));
 }
+
+// "Route locally" with the kill switch on makes the sdk's rule (owner,
+// 2026-12-08: "User's choice wins"): the offer opens the editor as the offer,
+// every host value checked, and Create takes the rule from
+// urnet::newRouteLocallyOverride, the hosts routed locally and allowed. The
+// offer made a plain local rule, a route override alone, which connect keeps
+// blocked under the kill switch. A row tap still makes a plain local rule.
+UR_TEST(RouteLocalOffer_TheOfferMakesTheSdksRule) {
+  const std::string sheet = ReadCode("SplitRulesSheet.cpp");
+  const std::string activity = FunctionBody(sheet, "void SplitRulesSheet::RebuildActivity()");
+  UR_EXPECT_TRUE(Contains(activity, "[this, actionCopy] { OpenEditorForAction(actionCopy, true); }"));
+  // the row tap is not the offer
+  UR_EXPECT_TRUE(
+      Contains(activity, "row.button->signal_clicked().connect([this, actionCopy] { OpenEditorForAction(actionCopy); });"));
+  const std::string open = FunctionBody(sheet, "void SplitRulesSheet::OpenEditorForAction(");
+  UR_EXPECT_TRUE(Contains(open, "if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());"));
+  UR_EXPECT_TRUE(Contains(open, "OpenEditor(hostValues, selected, std::string(), routeLocally);"));
+  const std::string editor = FunctionBody(sheet, "void SplitRulesSheet::OpenEditor(");
+  UR_EXPECT_TRUE(Contains(editor, "} else if (!hosts.empty() && routeLocally) {"));
+  UR_EXPECT_TRUE(Contains(editor, "urnet::newRouteLocallyOverride(urnet::newId(), hosts)"));
+  UR_EXPECT_TRUE(Contains(editor, "host_.AddBlockActionOverride(*rule);"));
+  // the sheet builds no allow of its own
+  UR_EXPECT_FALSE(Contains(editor, "urnet::BlockOverride"));
+}

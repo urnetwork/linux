@@ -120,7 +120,7 @@ UR_TEST(ConnectionHealthWiring_TheTableDrawsTheSdksDisplayState) {
   const std::string aggregate = HealthWiringBody(health, "inline State Aggregate(const Signals& s) {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
       aggregate, {"if (s.disconnectRequested) return State::Disconnecting;",
-                  "if (s.confirmingPurchase) return State::Processing;",
+                  "if (s.processing) return State::Processing;",
                   "if (s.insufficientBalance) return State::Blocked;",
                   "if (!SessionUp(s)) return State::Disconnected;", "switch (s.display) {",
                   "case Display::Connected:", "return State::Connected;",
@@ -142,11 +142,11 @@ UR_TEST(ConnectionHealthWiring_TheMainControlIsTheSdksRule) {
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
       status, {"health::WithPlan(",
-               "balanceDataLimit_, balanceConfirming_);",
-               "const health::Reading view = health::Render(signals);",
+               "balanceDataLimit_, statusNotice == urnet::ConnectStatusNoticeProcessing);",
+               "const health::Reading rendered = health::Render(signals);",
                "urnet::connectMainControlFor(",
                "view.state == health::State::Failed, health::SessionUp(signals),",
-               "signals.disconnectRequested, signals.insufficientBalance, signals.confirmingPurchase);",
+               "signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);",
                "const bool isDisconnect = action == \"DISCONNECT\";",
                "actionIsRetry_ = action == \"RETRY\";",
                "const bool enabled = control && control->Enabled;",
@@ -157,8 +157,36 @@ UR_TEST(ConnectionHealthWiring_TheMainControlIsTheSdksRule) {
   const std::string window = ReadHealthWiringSource("MainWindow.cpp");
   UR_EXPECT_TRUE(HealthWiringHas(
       window, "connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_, balance_.IsPolling());"));
-  UR_EXPECT_TRUE(HealthWiringHas(
-      window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());"));
+  UR_EXPECT_TRUE(HealthWiringHas(window, "urnet::connectStatusNoticeFor(balance_.IsPolling())"));
+}
+
+// The processing line is the sdk's notice and the dot of every state the sdk's
+// vocabulary shares is the sdk's tone (owner, 2026-12-08: every app shows the
+// same processing line, and degraded takes the failure colour as failed does);
+// the processing line outranks the post-quantum notice on the row and the tray.
+UR_TEST(ConnectionHealthWiring_TheProcessingLineAndTheDotAreTheSdks) {
+  const std::string page = ReadHealthWiringSource("ConnectPage.cpp");
+  const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
+  UR_EXPECT_TRUE(HealthWiringInOrder(
+      status, {"const std::string statusNotice = urnet::connectStatusNoticeFor(balanceConfirming_);",
+               "statusNotice == urnet::ConnectStatusNoticeProcessing);",
+               "const health::Reading rendered = health::Render(signals);",
+               "const char* sdkDisplayState = health::SdkDisplayState(rendered.state);",
+               "const health::Reading view = health::WithTone(",
+               "urnet::connectDotToneFor(sdkDisplayState, statusNotice)",
+               "view.state != health::State::Processing;"}));
+  const std::string window = ReadHealthWiringSource("MainWindow.cpp");
+  const std::string reading = HealthWiringBody(
+      window, "void MainWindow::ApplyConnectReading(const ConnectReading& reading) {");
+  UR_EXPECT_TRUE(HealthWiringInOrder(
+      reading, {"urnet::connectStatusNoticeFor(balance_.IsPolling()) == urnet::ConnectStatusNoticeProcessing",
+                "tray.state != health::State::Processing"}));
+  // the table sets no dot of its own for the sdk's states
+  const std::string health = ReadHealthWiringSource("Health.hpp");
+  const std::string render = HealthWiringBody(health, "inline Reading Render(const Signals& s) {");
+  for (const char* gone : {"Dot::Green", "Dot::Connecting", "Dot::Idle"}) {
+    UR_EXPECT_TRUE_MSG(gone, !HealthWiringHas(render, gone));
+  }
 }
 
 // The page writes the held line from the same reading as the status row, and
@@ -167,7 +195,7 @@ UR_TEST(ConnectionHealthWiring_ThePageShowsTheHeldLine) {
   const std::string page = ReadHealthWiringSource("ConnectPage.cpp");
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
-      status, {"const health::Reading view = health::Render(signals);",
+      status, {"const health::Reading view = health::WithTone(",
                "if (health::TrafficHeld(view, signals)) {", "host_.CurrentKillSwitchStatus();",
                "killSwitch.installed_known &&",
                "killSwitch.installed == ctl::KillSwitchState::Connected",
@@ -318,7 +346,7 @@ UR_TEST(ConnectionHealthWiring_FailedOffersDisconnectBesideRetry) {
              "paneAContent_->append(*failedDisconnectBtn_);"}));
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
-      status, {"const health::Reading view = health::Render(signals);",
+      status, {"const health::Reading view = health::WithTone(",
                "actionIsRetry_ = action == \"RETRY\";",
                "failedDisconnectBtn_->set_visible(control && control->DisconnectBeside);"}));
   const std::string relay = HealthWiringBody(page, "void ConnectPage::RelayFailedDisconnectPress() {");

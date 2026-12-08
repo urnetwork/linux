@@ -293,6 +293,17 @@ struct Country {
   std::string country;
 };
 
+// ---- the states -----------------------------------------------------------------
+
+// What the demand area shows: the sdk's ProviderDemandView Area in the
+// presentation's terms.
+enum class ChartState {
+  Loading,      // loading, in place of the bars
+  Unavailable,  // provider_status_unavailable, in place of the bars
+  Empty,        // the baseline, the axis and provider_status_histogram_empty
+  Bars,         // the 60 bars and the total
+};
+
 // The controller's state, read together (SdkHost::ProviderStatusNow), in the
 // presentation's own terms.
 struct Poll {
@@ -317,15 +328,11 @@ struct Poll {
   // epoch, 0 without one
   int64_t unpaidEpoch = 0;
   int64_t unpaidByteCount = 0;
-};
-
-// ---- the states -----------------------------------------------------------------
-
-enum class ChartState {
-  Loading,      // loading, in place of the bars
-  Unavailable,  // provider_status_unavailable, in place of the bars
-  Empty,        // the baseline, the axis and provider_status_histogram_empty
-  Bars,         // the 60 bars and the total
+  // what the demand area shows and whether "Why?" follows it: the sdk's rule
+  // over these readings (ProviderDemandViewFor, the rule of the controller's
+  // GetDemandView), one for every app
+  ChartState demandChart = ChartState::Loading;
+  bool demandShowsWhy = false;
 };
 
 struct StatusView {
@@ -338,35 +345,20 @@ struct StatusView {
 };
 
 // What the demand area shows; it shows at all only while the provider plots
-// do. Before the first successful poll: loading, or unavailable once a poll
-// failed (a 404 before the server route is deployed). The chart area is always
-// there while providing is enabled, so the layout does not jump: a poll that
-// has no status for this device shows unavailable too. With a status, "Why?"
-// shows its numbers, and the chart is unavailable without a histogram, the
-// empty state when every count is 0, and the bars otherwise. A failed poll
-// after a success keeps the last snapshot.
+// do. The area and "Why?" are the sdk's (Poll.demandChart, demandShowsWhy):
+// loading before the first poll, unavailable once a first poll failed, for a
+// poll with no status for this device and for a status with no histogram,
+// the empty state when every count is 0, the bars otherwise, and "Why?" with
+// a status. With no controller at all (it could not open) the area is
+// unavailable, never a spinner forever.
 inline StatusView StatusViewFor(const Poll& poll) {
   StatusView view;
   if (!poll.open) {
     view.chart = ChartState::Unavailable;
     return view;
   }
-  if (!poll.loaded) {
-    view.chart = poll.lastFetchError.empty() ? ChartState::Loading : ChartState::Unavailable;
-    return view;
-  }
-  if (!poll.hasStatus) {
-    view.chart = ChartState::Unavailable;
-    return view;
-  }
-  view.showWhy = true;
-  if (!poll.hasAppearances) {
-    view.chart = ChartState::Unavailable;
-  } else if (HistogramFor(poll.appearancesPerMinute).empty) {
-    view.chart = ChartState::Empty;
-  } else {
-    view.chart = ChartState::Bars;
-  }
+  view.chart = poll.demandChart;
+  view.showWhy = poll.demandShowsWhy;
   return view;
 }
 

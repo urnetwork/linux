@@ -283,8 +283,7 @@ class FakeLocalState {
 struct FakeController {
   std::string name;
   void setAtTop(bool atTop) const { effects.Add(name + " at top " + (atTop ? "yes" : "no")); }
-  std::string getFilteredLocationState() const { return "LOCATIONS_LOADED"; }
-  void filterLocations(const std::string& query) const { effects.Add(name + " filter " + query); }
+  void setQuery(const std::string& query) const { effects.Add(name + " filter " + query); }
   void start() const { effects.Add(name + " start"); }
   void stop() const { effects.Add(name + " stop"); }
   void excludedExitLocationsChanged() const { effects.Add(name + " excluded changed"); }

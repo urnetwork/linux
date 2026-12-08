@@ -383,7 +383,11 @@ class EarningsPage : public Gtk::Box {
   void LoadLeaderboard();
 
   // ---- appliers (one writer per surface) -------------------------------------
-  void ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state);
+  // the sdk's AccountPointsViewController, one per session on the Api:
+  // opened by the first load, closed at sign-out
+  void OpenAccountPoints();
+  void CloseAccountPoints();
+  void ApplyPoints(const urnet::AccountPointsSnapshot& snapshot);
   void ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state);
   // `payout` is what the same read says the wallets allow; a state other than
   // Ready, or no read (the preview, no session), knows nothing of it
@@ -803,8 +807,15 @@ class EarningsPage : public Gtk::Box {
   bool providedApplied_ = false;
 
   // ---- state -----------------------------------------------------------------
-  urnet::AccountPointsList points_;
-  Fetch pointsState_ = Fetch::Loading;
+  // the account points (owner, 2026-12-08, through the coordinator: account
+  // points join the earnings work in the sdk): the sdk's controller reads,
+  // sums and keeps them, a failed reload keeping the figures shown; its
+  // listener's subscription, a token its posts check (false once closed), and
+  // its last snapshot
+  std::optional<urnet::AccountPointsViewController> accountPointsVc_;
+  std::optional<urnet::Sub> accountPointsSub_;
+  std::shared_ptr<bool> accountPointsOpen_;
+  urnet::AccountPointsSnapshot points_{};
   std::vector<AccountEpochRow> epochs_;
   Fetch epochsState_ = Fetch::Loading;
   std::optional<SnWalletInfo> wallet_;
@@ -813,12 +824,12 @@ class EarningsPage : public Gtk::Box {
   // loads, after a failure, and with no session
   std::optional<SnWalletPayout> walletPayout_;
   std::vector<SnClaimRow> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers for the wallet
+  // (the sdk's SnClaimsTotal), drawn "-", never 0; a failed read keeps it, and
+  // its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
   Glib::ustring claimsFailure_;
-  // a claims read answered for the wallet: a failed read keeps its claims
-  // (ApplyClaims)
-  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::vector<snledger::Account> ledgerAccounts_;
   // the pools the ledger's answer left out: each an unavailable row, never a zero
