@@ -389,6 +389,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
       snapshot.timedOut = balance_.PurchaseConfirmationTimedOut();
+      // the referral figures, as the referral controller has them
+      snapshot.referral = balance_.Referral();
       accountPage_->ApplyBalance(snapshot);
     }
     // The Refer and earn page paints its card from the same store.
@@ -438,10 +440,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // Referral celebrations (the king-frog gold moments): the first referral
   // gets the full-screen crowning sheet; later batches get the gold snackbar.
   // The store only polls while the window is visible, so the celebration
-  // always has a window to land in.
+  // always has a window to land in. The bonus is the referral snapshot's (the
+  // server's terms), not a number of the app's.
   balance_.SetReferralCelebrationHandler([this](const ReferralCelebration& celebration) {
+    const urnet::ReferralSnapshot& referral = balance_.Referral();
     if (celebration.isFirst) {
-      ShowReferralCelebrationSheet(*this, celebration.joined, balance_.ReferralCode());
+      ShowReferralCelebrationSheet(*this, celebration.joined, referral.referral_code);
       return;
     }
     if (shell_) {
@@ -450,7 +454,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
                      "A friend joined with your code! +{1} GiB/day, for life.",
                      "{0} friends joined with your code! +{1} GiB/day each, for life.",
                      celebration.joined),
-                 celebration.joined, kReferralGiBPerDay),
+                 celebration.joined, referral.bonus_gib_per_day),
           kit::Snackbar::Severity::Gold);
     }
   });
@@ -2100,6 +2104,8 @@ void MainWindow::BuildHome() {
   accountPage_->on_plan_label_tap = [this] { LaunchProCelebration(); };
   // the plan value's Try again after a failed balance read: read it now
   accountPage_->on_retry_plan = [this] { balance_.FetchNow(); };
+  // ...and the referral figures' Try again: the referral controller reads again
+  accountPage_->on_retry_referral = [this] { balance_.RetryReferral(); };
   // the data-usage group's info button: the sheet reads the balance store
   accountPage_->on_open_data_info = [this] { OpenDataInfo(); };
   // The redeem sheet needs the balance store (it reads the balance once a code
@@ -2229,15 +2235,15 @@ void MainWindow::BuildHome() {
     if (tag == "account" && accountPage_) {
       accountPage_->Load();
       balance_.FetchNow();  // the plan pane is painted from the store's snapshot
+      // ...and its referral figures from the referral controller's
+      balance_.RefreshReferral();
       // the plan pane shows the trial: the sdk's tracker reads the details again
       balance_.RefreshSubscriptionState();
       // a crypto payment saved on this device shows as "Payment in progress"
       host_.CryptoInvoice().Resume();
     }
-    if (tag == "referrals" && referralsPage_) {
-      referralsPage_->Load();
-      balance_.FetchNow();  // the card is painted from the store's referral figures
-    }
+    // the page asks the store's referral controller for its figures itself
+    if (tag == "referrals" && referralsPage_) referralsPage_->Load();
     if (tag == "sessions" && sessionsPage_) sessionsPage_->Load();
     if (tag == "api_keys" && apiKeysPage_) apiKeysPage_->Load();
     // Settings owns the account-subject sheets too, so it loads for both tags.
