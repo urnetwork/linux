@@ -1857,7 +1857,6 @@ welcome_to_urnetwork
 when_unlinking_your_referral_network_you_will_no
 when_you_refer_a_friend
 where_are_you_connecting_from
-widget_provider
 widget_provider_count
 window_type_auto
 window_type_quality

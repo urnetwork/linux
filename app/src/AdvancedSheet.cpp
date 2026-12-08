@@ -24,8 +24,10 @@ namespace {
 // The editor's own pieces (design1207 AdvancedEditor.dc.html), in both
 // schemes: the stepper's pill and its buttons, the Pro badge (the Pro gold
 // with its dark ink in both), the pink text actions, the footer's rule, and
-// the speed check's queued spinner in the action blue at the progress ring's
-// size (the ring draws its own, ThemePalette.hpp kUrProgressArc).
+// the speed check's rows: the metrics line in tabular figures (its tone a
+// role class: dim-label, ur-label-faint or ur-danger-text) and the spinner in
+// the action blue at the progress ring's size (the ring draws its own,
+// ThemePalette.hpp kUrProgressArc).
 constexpr const char* kSheetCss = R"CSS(
 .ur-advanced-stepper { border: 1px solid alpha($line, .35); border-radius: 18px; }
 button.ur-advanced-step {
@@ -49,11 +51,13 @@ button.ur-advanced-open {
   padding: 0; min-height: 40px; font-weight: normal;
 }
 .ur-advanced-footer { border-top: 1px solid alpha($line, .10); }
-.ur-speed-progress { color: $blue; min-width: 14px; min-height: 14px; }
+.ur-speed-metrics { font-size: 13px; font-feature-settings: "tnum"; }
+.ur-speed-progress { color: $blue; min-width: 20px; min-height: 20px; }
 )CSS";
 
-// The speed check's spinner and ring: about the height of the row's text.
-constexpr int kSpeedIndicatorPx = 14;
+// The speed row's indicator box, always there at the row's right edge, and
+// the spinner and the ring in it.
+constexpr int kSpeedIndicatorPx = 20;
 
 void EnsureSheetCss() {
   static bool installed = false;
@@ -268,31 +272,13 @@ void AdvancedSheet::BuildUi() {
     testButton_->set_margin(0);
     testButton_->signal_clicked().connect([this] { host_.TestConnectedProviders(); });
     card->append(*testButton_);
-    // the columns over the rows, with a spacer as wide as a row's remove icon
-    speedRemoveWidth_ = Gtk::SizeGroup::create(Gtk::SizeGroup::Mode::HORIZONTAL);
-    speedHeader_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
-    auto* header = Gtk::make_managed<Gtk::Grid>();
-    header->set_column_homogeneous(true);
-    header->set_hexpand(true);
-    const Glib::ustring titles[] = {T_("widget_provider", "Provider"),
-                                    T_("advanced_latency", "Latency"),
-                                    T_("advanced_speed", "Speed")};
-    for (int column = 0; column < 3; ++column) {
-      auto* title = Gtk::make_managed<Gtk::Label>(titles[column]);
-      title->add_css_class("ur-caption");
-      title->set_xalign(0);
-      header->attach(*title, column, 0);
-    }
-    speedHeader_->append(*header);
-    auto* spacer = Gtk::make_managed<Gtk::Box>();
-    speedRemoveWidth_->add_widget(*spacer);
-    speedHeader_->append(*spacer);
-    card->append(*speedHeader_);
     // in place of the list while there is none: connect first, or the
     // providers are still being found (RefreshSpeedCheck)
     speedEmpty_ = MakeFooterLine({});
     card->append(*speedEmpty_);
-    speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    // the rows, each the place over its figures with one indicator at the
+    // right edge (MakeSpeedRow); no column header, the figures carry units
+    speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
     card->append(*speedRows_);
     removeSlow_ = Gtk::make_managed<Gtk::Button>(
         T_("advanced_remove_slow_providers", "Remove slow providers"));
@@ -542,7 +528,6 @@ void AdvancedSheet::RefreshSpeedCheck() {
     if (gone.root) speedRows_->remove(*gone.root);
   }
   speedRowList_ = std::move(next);
-  speedHeader_->set_visible(view.showList);
   speedRows_->set_visible(view.showList);
   switch (view.empty) {
     case advanced::SpeedCheckEmpty::None:
@@ -564,54 +549,48 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   SpeedRow row;
   row.key = key;
   row.clientId = clientId;
-  row.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
-  auto* cells = Gtk::make_managed<Gtk::Grid>();
-  cells->set_column_homogeneous(true);
-  cells->set_hexpand(true);
+  // one component for both figures (owner 2026-12-08): the place over the
+  // metrics line, one indicator at the right edge, then the remove icon. A
+  // group to assistive tech, named by what it shows (ApplySpeedRow); the
+  // role is construct-only, so the box comes from the C constructor.
+  row.root = Gtk::manage(Glib::wrap(GTK_BOX(g_object_new(
+      GTK_TYPE_BOX, "orientation", GTK_ORIENTATION_HORIZONTAL, "spacing", 12, "accessible-role",
+      GTK_ACCESSIBLE_ROLE_GROUP, nullptr))));
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  lines->set_hexpand(true);
+  lines->set_valign(Gtk::Align::CENTER);
+  // line 1: the place, primary text on one line
   row.place = Gtk::make_managed<Gtk::Label>();
   row.place->set_xalign(0);
   row.place->set_ellipsize(Pango::EllipsizeMode::END);
-  cells->attach(*row.place, 0, 0);
-  // each figure's cell, as the app stores show a download (owner
-  // 2026-12-07): the queued spinner, the ring under way, or the line
-  const auto makeSlot = [] {
-    SpeedSlot slot;
-    slot.box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-    slot.box->set_valign(Gtk::Align::CENTER);
-    slot.queued = Gtk::make_managed<Gtk::Spinner>();
-    slot.queued->add_css_class("ur-speed-progress");
-    slot.queued->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);
-    slot.queued->set_halign(Gtk::Align::START);
-    slot.queued->set_valign(Gtk::Align::CENTER);
-    slot.queued->set_visible(false);
-    kit::SetAccessibleLabel(*slot.queued, T_("advanced_speed_waiting", "Waiting"));
-    slot.box->append(*slot.queued);
-    slot.ring = Gtk::make_managed<ProgressRing>(kSpeedIndicatorPx);
-    slot.ring->set_halign(Gtk::Align::START);
-    slot.ring->set_visible(false);
-    slot.box->append(*slot.ring);
-    slot.label = Gtk::make_managed<Gtk::Label>();
-    slot.label->set_xalign(0);
-    slot.label->set_ellipsize(Pango::EllipsizeMode::END);
-    slot.label->set_hexpand(true);
-    slot.box->append(*slot.label);
-    return slot;
-  };
-  row.latency = makeSlot();
-  cells->attach(*row.latency.box, 1, 0);
-  row.speed = makeSlot();
-  cells->attach(*row.speed.box, 2, 0);
-  row.root->append(*cells);
-  // the word as well as the danger tone, in both schemes (the light-theme
-  // review: a slow provider was marked by its figures' color alone)
-  row.slow = Gtk::make_managed<Gtk::Label>(T_("advanced_speed_slow", "Slow"));
-  row.slow->add_css_class("ur-caption");
-  row.slow->add_css_class("ur-danger-text");
-  row.slow->set_valign(Gtk::Align::CENTER);
-  row.slow->set_visible(false);
-  row.root->append(*row.slow);
-  // the remove icon, as the provider list's: a flat button the keyboard
-  // reaches in the row's order
+  lines->append(*row.place);
+  // line 2: both figures, secondary text in tabular figures
+  row.metrics = Gtk::make_managed<Gtk::Label>();
+  row.metrics->add_css_class("ur-speed-metrics");
+  row.metrics->set_xalign(0);
+  row.metrics->set_ellipsize(Pango::EllipsizeMode::END);
+  lines->append(*row.metrics);
+  row.root->append(*lines);
+  // the indicator, vertically centred in a box that is always there, so
+  // nothing moves as it comes and goes
+  auto* indicator = Gtk::make_managed<Gtk::Box>();
+  indicator->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);
+  indicator->set_valign(Gtk::Align::CENTER);
+  row.queued = Gtk::make_managed<Gtk::Spinner>();
+  row.queued->add_css_class("ur-speed-progress");
+  row.queued->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);
+  row.queued->set_halign(Gtk::Align::CENTER);
+  row.queued->set_valign(Gtk::Align::CENTER);
+  row.queued->set_visible(false);
+  kit::SetAccessibleLabel(*row.queued, T_("advanced_speed_waiting", "Waiting"));
+  indicator->append(*row.queued);
+  row.ring = Gtk::make_managed<ProgressRing>(kSpeedIndicatorPx);
+  row.ring->set_halign(Gtk::Align::CENTER);
+  row.ring->set_visible(false);
+  indicator->append(*row.ring);
+  row.root->append(*indicator);
+  // the remove icon, trailing-most, as the provider list's: a flat button the
+  // keyboard reaches in the row's order
   row.remove = Gtk::make_managed<Gtk::Button>();
   row.remove->set_icon_name("window-close-symbolic");
   row.remove->add_css_class("flat");
@@ -621,7 +600,6 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   row.remove->set_tooltip_text(T_("advanced_remove_provider", "Remove provider"));
   row.remove->set_visible(!clientId.empty());
   row.remove->signal_clicked().connect([this, clientId] { RemoveSpeedRow(clientId); });
-  speedRemoveWidth_->add_widget(*row.remove);
   row.root->append(*row.remove);
   return row;
 }
@@ -639,65 +617,58 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResul
       place.empty() ? Glib::ustring(T_("provider_location_unknown", "Location unknown"))
                     : Glib::ustring(SanitizeExternalDisplayText(place));
   row.place->set_text(name);
-  // each figure's cell as the app stores show a download: a spinner while
-  // the running test has yet to reach it, a ring filling with the sdk's
-  // progress while it is measured, then the figure; a dash with no test to
-  // measure it
   const advanced::SpeedRowState state = advanced::SpeedRowStateFor(result.State);
-  const advanced::SpeedRowCells cells =
-      advanced::SpeedRowCellsFor(state, running, result.HasLatency, result.HasSpeed);
-  const bool slow = advanced::ShowsSlow(state, result.Slow);
-  const auto apply = [slow](SpeedSlot& slot, advanced::SpeedCell cell, double progress,
-                            const std::string& testing, const Glib::ustring& figure) {
-    // queued: the spinner, spinning only while it shows
-    const bool queued = cell == advanced::SpeedCell::Queued;
-    slot.queued->set_visible(queued);
-    slot.queued->set_spinning(queued);
-    // under way: the ring at the measurement's progress, named by the testing
-    // word and the percent done
-    const bool measuring = cell == advanced::SpeedCell::Measuring;
-    if (measuring) slot.ring->SetProgress(progress, advanced::SpeedRingName(testing, progress));
-    slot.ring->set_visible(measuring);
-    Glib::ustring text;
-    switch (cell) {
-      case advanced::SpeedCell::Empty:
-      case advanced::SpeedCell::Queued:
-      case advanced::SpeedCell::Measuring:
-        break;
-      case advanced::SpeedCell::Dash:
-        text = T_("adv_na", "—");
-        break;
-      case advanced::SpeedCell::NoAnswer:
-        text = T_("advanced_speed_no_answer", "No answer");
-        break;
-      case advanced::SpeedCell::Figure:
-        text = figure;
-        break;
-    }
-    slot.label->set_text(text);
-    slot.label->set_visible(!text.empty());
-    // a status word and the dash in the muted tone, a slow provider's figures
-    // in the danger one
-    const bool word = cell == advanced::SpeedCell::NoAnswer || cell == advanced::SpeedCell::Dash;
-    if (word) {
-      slot.label->add_css_class("dim-label");
+  const advanced::SpeedRowView view =
+      advanced::SpeedRowViewFor(state, running, result.HasLatency, result.HasSpeed, result.Slow);
+  // the app's existing words and formatting, a dash with its unit kept for a
+  // value not in
+  const std::string dash = T_("adv_na", "—");
+  advanced::SpeedRowWords words;
+  words.latency = Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis));
+  words.latencyNone = Format(T_("dns_lookup_latency", "{} ms"), dash);
+  words.speed = Format(T_("provide_share_speed_mbps", "{} Mbps"),
+                       advanced::SpeedMbps(result.SpeedBytesPerSecond));
+  words.speedNone = Format(T_("provide_share_speed_mbps", "{} Mbps"), dash);
+  words.dash = dash;
+  words.latencyHeading = T_("advanced_latency", "Latency");
+  words.speedHeading = T_("advanced_speed", "Speed");
+  words.slow = T_("advanced_speed_slow", "Slow");
+  words.noAnswer = T_("advanced_speed_no_answer", "No answer");
+  words.waiting = T_("advanced_speed_waiting", "Waiting");
+  words.testingLatency = T_("advanced_speed_testing_latency", "Testing latency…");
+  words.testingSpeed = T_("advanced_speed_testing_speed", "Testing speed…");
+  // line 2, in one tone at a time: secondary, the faint role never tested,
+  // the danger tone done and slow
+  row.metrics->set_text(advanced::SpeedMetricsLine(view, words));
+  const auto tone = [&row](const char* cssClass, bool on) {
+    if (on) {
+      row.metrics->add_css_class(cssClass);
     } else {
-      slot.label->remove_css_class("dim-label");
-    }
-    if (slow && cell == advanced::SpeedCell::Figure) {
-      slot.label->add_css_class("ur-danger-text");
-    } else {
-      slot.label->remove_css_class("ur-danger-text");
+      row.metrics->remove_css_class(cssClass);
     }
   };
-  row.slow->set_visible(slow);
-  apply(row.latency, cells.latency, result.LatencyProgress,
-        T_("advanced_speed_testing_latency", "Testing latency…"),
-        Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis)));
-  apply(row.speed, cells.speed, result.SpeedProgress,
-        T_("advanced_speed_testing_speed", "Testing speed…"),
-        Format(T_("provide_share_speed_mbps", "{} Mbps"), advanced::SpeedMbps(result.SpeedBytesPerSecond)));
-  // the remove icon's name says which provider it removes
+  tone("dim-label", view.tone == advanced::SpeedLineTone::Secondary);
+  tone("ur-label-faint", view.tone == advanced::SpeedLineTone::Faint);
+  tone("ur-danger-text", view.tone == advanced::SpeedLineTone::Slow);
+  // the indicator: the spinner, spinning only while it shows, or the ring at
+  // the measurement's progress, named by the testing word and the percent
+  // done
+  const bool spinner = view.indicator == advanced::SpeedIndicator::Spinner;
+  row.queued->set_visible(spinner);
+  row.queued->set_spinning(spinner);
+  const bool latencyRing = view.indicator == advanced::SpeedIndicator::LatencyRing;
+  const bool speedRing = view.indicator == advanced::SpeedIndicator::SpeedRing;
+  if (latencyRing) {
+    row.ring->SetProgress(result.LatencyProgress,
+                          advanced::SpeedRingName(words.testingLatency, result.LatencyProgress));
+  } else if (speedRing) {
+    row.ring->SetProgress(result.SpeedProgress,
+                          advanced::SpeedRingName(words.testingSpeed, result.SpeedProgress));
+  }
+  row.ring->set_visible(latencyRing || speedRing);
+  // the row reads the place, then its values or its state; the remove icon's
+  // name says which provider it removes
+  kit::SetAccessibleLabel(*row.root, advanced::SpeedRowName(name, view, words));
   kit::SetAccessibleLabel(*row.remove,
                           T_("advanced_remove_provider", "Remove provider") + Glib::ustring(", ") + name);
   row.root->set_visible(true);
