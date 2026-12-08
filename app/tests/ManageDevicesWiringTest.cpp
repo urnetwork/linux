@@ -214,3 +214,19 @@ UR_TEST(ManageDevicesWiring_TheSheetRendersAndClosesItsList) {
   // built into the GUI
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../meson.build"), "'src/ManageDevicesSheet.cpp',"));
 }
+
+// "Connecting this device…" is the sdk's, timed (owner, 2026-12-08: "Fix now,
+// through the SDK"): the sheet draws the snapshot's ConnectingThisDevice, which
+// the sdk sets after a removal added this device again and clears 10 s later.
+// The sheet read the add retry count, so the line stayed until it closed;
+// android and apple each timed it themselves.
+UR_TEST(ManageDevicesWiring_ConnectingIsTheSdksTimedLine) {
+  const std::string sheet = wiring::ReadCode("ManageDevicesSheet.cpp");
+  const std::string plain =
+      wiring::FunctionBody(sheet, "manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {");
+  UR_EXPECT_TRUE(wiring::Contains(plain, "plain.connectingThisDevice = snapshot.ConnectingThisDevice;"));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "AddRetryCount"));
+  const std::string presentation = wiring::ReadCode("ManageDevicesPresentation.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(presentation, "} else if (snapshot.connectingThisDevice) {"));
+  UR_EXPECT_FALSE(wiring::Contains(presentation, "addRetryCount"));
+}
