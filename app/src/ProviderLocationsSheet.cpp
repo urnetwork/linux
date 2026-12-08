@@ -73,10 +73,13 @@ class ProviderDotArea : public Gtk::DrawingArea {
   void OnDraw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
     const double cx = width / 2.0;
     const double cy = height / 2.0;
-    // the globe's glyph (ProviderGlobe.hpp), at the row dot's size
-    DrawProviderDot(cr, cx, cy, color_, rings_);
+    // the globe's glyph (ProviderGlobe.hpp), at the row dot's size, in the
+    // country's color as the scheme in force draws a data color (darkened in
+    // light, theme::ThemedDataColor)
+    const Rgba color = theme::ThemedDataColor(color_);
+    DrawProviderDot(cr, cx, cy, color, rings_);
     if (selected_) {
-      cr->set_source_rgba(color_.r, color_.g, color_.b, color_.a);
+      cr->set_source_rgba(color.r, color.g, color.b, color.a);
       cr->arc(cx, cy, kDotDiameter / 2.0 + kDotRingGap + kDotRingStroke / 2.0, 0, 2 * G_PI);
       cr->set_line_width(kDotRingStroke);
       cr->stroke();

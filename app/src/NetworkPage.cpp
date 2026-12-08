@@ -13,6 +13,7 @@
 #include "LocationSelection.hpp"
 #include "NetworkQuickPick.hpp"
 #include "PeerLocation.hpp"  // PeerDisplayName, PeerConnectLocation — shared with the chooser
+#include "ThemeHost.hpp"
 #include "UrTheme.hpp"
 
 namespace urnw {
@@ -39,7 +40,8 @@ Rgba LocationRowColor(const urnet::ConnectLocation& loc) {
     }
   }
   if (code.empty()) return kUrTextMuted;
-  return ParseHexColor(urnet::getColorHex(code), kUrTextMuted);
+  // the data color, darkened in light (theme::ThemedDataColor)
+  return theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(code), kUrTextMuted));
 }
 
 // Paint the kit list-row dot (the 7px ● species) in the row's color.
@@ -165,6 +167,9 @@ NetworkPage::NetworkPage(SdkHost& host)
   append(*paneB_.root);
 
   Render();
+  // the rows' dots are spans in the data colors of the scheme they were built
+  // in: a scheme switch renders them again (for this page's life only)
+  theme::OnSchemeChanged(sigc::track_obj([this] { Render(); }, *this));
 }
 
 void NetworkPage::Load() {
@@ -451,8 +456,8 @@ void NetworkPage::Render() {
     AppendGroup(*listHost_, T_("network_peers", "Network peers"), peerCount);
     for (const auto& peer : *peers_) {
       auto* row = MakeRow(PeerDisplayName(peer), SanitizeExternalDisplayText(peer.DeviceSpec),
-                          ParseHexColor(urnet::getColorHex(peer.ClientId.value_or("")),
-                                        kUrTextMuted),
+                          theme::ThemedDataColor(ParseHexColor(
+                              urnet::getColorHex(peer.ClientId.value_or("")), kUrTextMuted)),
                           IsPeerSelected(selected, peer), false, false, /*providing=*/true);
       const urnet::NetworkPeer copy = peer;
       row->signal_clicked().connect([this, copy] {

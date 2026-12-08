@@ -8,6 +8,7 @@
 #include "LocationFeed.hpp"
 #include "LocationSelection.hpp"
 #include "PaneKit.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -140,7 +141,14 @@ LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host)
   scroller->set_vexpand(true);
   scroller->set_child(sectionsBox_);
   root->append(*scroller);
+  // the rows' dots are spans in the data colors of the scheme they were built
+  // in: a scheme switch builds them again
+  schemeChanged_ = theme::OnSchemeChanged([this] {
+    if (get_visible()) Refresh();
+  });
 }
+
+LocationsSheet::~LocationsSheet() { schemeChanged_.disconnect(); }
 
 void LocationsSheet::Open() {
   // the connect chooser, over the window
@@ -220,7 +228,7 @@ Gtk::Button* LocationsSheet::MakeLocationRow(const urnet::ConnectLocation& locat
                                : std::string());
   // a country in the app's language, as the connection region picker names it
   const std::string name = SanitizeExternalDisplayText(LocationDisplayName(location));
-  auto row = MakeRowShell(MakeColorDot(LocationColor(location)), name, caption);
+  auto row = MakeRowShell(MakeColorDot(theme::ThemedDataColor(LocationColor(location))), name, caption);
 
   if (!location.stable) row.content->append(*MakeTrailingIcon("dialog-warning-symbolic", nullptr));
   if (location.strong_privacy) {
@@ -244,7 +252,8 @@ Gtk::Button* LocationsSheet::MakeLocationRow(const urnet::ConnectLocation& locat
 
 Gtk::Button* LocationsSheet::MakePeerRow(const urnet::NetworkPeer& peer, bool selected) {
   const Rgba fallback{0.5, 0.5, 0.5, 1.0};
-  auto* dot = MakeColorDot(ParseHexColor(urnet::getColorHex(peer.ClientId.value_or("")), fallback));
+  auto* dot = MakeColorDot(
+      theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(peer.ClientId.value_or("")), fallback)));
   // secondary line = the device spec, but only when a distinct name is shown too
   const std::string caption = (!peer.DeviceName.empty() && !peer.DeviceSpec.empty())
                                   ? SanitizeExternalDisplayText(peer.DeviceSpec)

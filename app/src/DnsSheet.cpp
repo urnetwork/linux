@@ -16,6 +16,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -176,8 +177,10 @@ bool DnsSheet::SettingsEqual(const urnet::DnsResolverSettings& a,
 std::string DnsSheet::CountryDotMarkup(const std::string& countryCode) const {
   // SDK color hexes are 6 digits without '#'; fall back to a muted dot
   const Rgba fallback{0.5, 0.5, 0.5, 1.0};
-  const Rgba color =
-      countryCode.empty() ? fallback : ParseHexColor(urnet::getColorHex(countryCode), fallback);
+  // the country's data color, darkened in light (theme::ThemedDataColor)
+  const Rgba color = countryCode.empty()
+                         ? fallback
+                         : theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(countryCode), fallback));
   return "<span foreground='" + HexForMarkup(color) + "'>●</span>";
 }
 
@@ -206,6 +209,14 @@ DnsSheet::DnsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   // and the recent lookups' controller is open only then
   lookupsShowSignal_ = signal_show().connect([this] { ShowLookups(); });
   lookupsHideSignal_ = signal_hide().connect([this] { HideLookups(); });
+  // the suggestions' country dots are spans in the data colors of the scheme
+  // they were built in: a scheme switch builds them again (for this sheet's
+  // life only)
+  theme::OnSchemeChanged(sigc::track_obj(
+      [this] {
+        if (suggestionsBox_) BuildSuggestions();
+      },
+      *this));
 }
 
 DnsSheet::~DnsSheet() {

@@ -5,34 +5,31 @@
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "ThemeHost.hpp"
 
 namespace urnw {
 namespace {
 
 // The slow-internet pill's frame (SlowInternetPill.cpp kPillCss): black,
-// square corners and the island's 35% amber outline. The 1 px border is
+// square corners and its 35% amber outline. The 1 px border is
 // inside the bounds, so with it the words sit 10 px from each side and 4 from
 // the top and bottom, and the notice is 30 px tall, as the pill is. The words
 // are the pill label's: 14 semibold amber. Two priorities above the
-// application's sheet, as the pill's own. It keeps these colors in both
-// schemes, as the pill does.
+// application's sheet, as the pill's own, and the notice pill's roles as the
+// pill's: black in dark as it was, the raised #E9EBEF in light.
 constexpr const char* kNoticeCss = R"CSS(
 .ur-kill-switch-notice {
-  background-color: #000000; border: 1px solid alpha(#F5C242, .35); border-radius: 0;
+  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;
   min-height: 22px; padding: 3px 9px;
 }
-.ur-kill-switch-notice-label { color: #F5C242; font-size: 14px; font-weight: 600; }
+.ur-kill-switch-notice-label { color: $amber; font-size: 14px; font-weight: 600; }
 )CSS";
 
 void EnsureNoticeCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  GtkCssProvider* provider = gtk_css_provider_new();
-  gtk_css_provider_load_from_string(provider, kNoticeCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+  theme::AddStylesheet(kNoticeCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
 }
 
 }  // namespace

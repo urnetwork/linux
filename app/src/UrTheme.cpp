@@ -60,14 +60,34 @@ button.ur-btn {
 }
 button.ur-btn label { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; }
 button.ur-btn-primary { background-color: $blue; color: #ffffff; }
-button.ur-btn-primary:hover { background-color: mix($blue, #ffffff, 0.08); }
-button.ur-btn-primary:active { background-color: mix($blue, #ffffff, 0.12); }
+/* a filled control darkens under the pointer in light (#2152E6, #1A47CC) */
+button.ur-btn-primary:hover { background-color: $blueHover; }
+button.ur-btn-primary:active { background-color: $bluePress; }
 button.ur-btn-primary:disabled { background-color: $blue; color: #ffffff; opacity: 0.38; }
-button.ur-btn-secondary { background-color: #ffffff; color: #000000; }
-button.ur-btn-secondary:hover { background-color: mix(#ffffff, #000000, 0.08); }
-button.ur-btn-secondary:active { background-color: mix(#ffffff, #000000, 0.12); }
-button.ur-btn-secondary:disabled { background-color: #ffffff; color: #000000; opacity: 0.38; }
-button.ur-btn-secondary image { color: #000000; }
+/* the app's own secondary button: white in dark, #F1F3F7 with a hairline in
+   light, where white belongs to other brands (the sign-in buttons below) */
+button.ur-btn-secondary { background-color: $secondaryFill; color: $secondaryInk; box-shadow: $secondaryEdge; }
+button.ur-btn-secondary:hover { background-color: $secondaryHover; box-shadow: $secondaryEdgeHover; }
+button.ur-btn-secondary:active { background-color: $secondaryPress; }
+button.ur-btn-secondary:disabled { background-color: $secondaryFill; color: $secondaryInk; opacity: 0.38; }
+button.ur-btn-secondary image { color: $secondaryInk; }
+/* other brands' surfaces stay white in both: the single sign-on buttons and
+   the login tiles (the wallets' marks among them) */
+button.ur-btn.ur-btn-secondary.ur-sso-btn, button.ur-btn.ur-btn-secondary.ur-tile {
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+button.ur-btn.ur-btn-secondary.ur-sso-btn:hover, button.ur-btn.ur-btn-secondary.ur-tile:hover {
+  background-color: mix(#ffffff, #000000, 0.08); box-shadow: none;
+}
+button.ur-btn.ur-btn-secondary.ur-sso-btn:active, button.ur-btn.ur-btn-secondary.ur-tile:active {
+  background-color: mix(#ffffff, #000000, 0.12);
+}
+button.ur-btn.ur-btn-secondary.ur-sso-btn:disabled, button.ur-btn.ur-btn-secondary.ur-tile:disabled {
+  background-color: #ffffff; color: #000000;
+}
+button.ur-btn.ur-btn-secondary.ur-sso-btn image, button.ur-btn.ur-btn-secondary.ur-tile image {
+  color: #000000;
+}
 
 /* ---- the single sign-on stack (SsoButtons.hpp) -----------------------------
    Google, Apple, Microsoft and X are one button: the SECONDARY pill above, its
@@ -119,7 +139,7 @@ textview.ur-input-multi > text { background: none; color: $textInput; }
 /* ---- UrCard (windows UrCardStyle): tinted, hairline edge, radius 12 ---- */
 .ur-card-bordered {
   background-color: $card;
-  border: 1px solid alpha($line, 0.12);
+  border: 1px solid $hairline;
   border-radius: 12px; padding: 16px;
 }
 
@@ -164,7 +184,7 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
 }
 .ur-pane-header {
   background-color: $raised;
-  border-bottom: 1px solid alpha($line, .12);
+  border-bottom: 1px solid $hairline;
   min-height: 40px; padding: 0 12px;
 }
 .ur-pane-title {
@@ -174,8 +194,8 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
 .ur-pane-meta { font-family: "PP Neue Montreal"; font-size: 11px; color: $textMuted; }
 .ur-group-header {
   background-color: $raised;
-  border-top: 1px solid alpha($line, .12);
-  border-bottom: 1px solid alpha($line, .12);
+  border-top: 1px solid $hairline;
+  border-bottom: 1px solid $hairline;
   min-height: 28px; padding: 0 12px;
 }
 .ur-group-title {
@@ -222,11 +242,11 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
 .ur-row-note.ur-error-text { color: $coral; }
 /* the signed-in user's own row in the earnings leaderboard: card fill against
    the pane, never an accent — the rank is the emphasis, not the row */
-.ur-earn-own-row { background-color: $lift; }
+.ur-earn-own-row { background-color: $card; }
 /* the rank and tier beside the points board's position indicator while it is
    dragged: card fill, hairline edge, right-aligned lines */
 .ur-earn-scrub {
-  background-color: $lift; border: 1px solid alpha($line, 0.12);
+  background-color: $card; border: 1px solid $hairline;
   border-radius: 8px; padding: 6px 10px;
 }
 /* the status chip on a history row (unclaimed / claimed / expired) */
@@ -264,8 +284,8 @@ button.ur-earn-gold-button:disabled { opacity: 0.38; }
 .ur-protocol-inside { background-color: alpha($blue, .06); }
 button.ur-pane-row.ur-protocol-inside { background-color: alpha($blue, .06); }
 button.ur-pane-row.ur-protocol-inside:hover { background-color: mix($page, $blue, .14); }
-button.ur-pane-row.ur-earn-own-row { background-color: $lift; }
-button.ur-pane-row.ur-earn-own-row:hover { background-color: $lift3; }
+button.ur-pane-row.ur-earn-own-row { background-color: $card; }
+button.ur-pane-row.ur-earn-own-row:hover { background-color: $liftPress; }
 /* a claimed row is a button: its text keeps the list's weight */
 button.ur-protocol-row { font-weight: normal; }
 .ur-protocol-dimmed { opacity: .55; }
@@ -290,7 +310,7 @@ button.ur-protocol-row { font-weight: normal; }
 .ur-protocol-arrow.ur-protocol-trend-down, .ur-key.ur-protocol-trend-down { color: $amber; }
 .ur-protocol-borderline { font-family: "PP Neue Montreal"; font-size: 12px; color: $amber; }
 .ur-protocol-prompt {
-  background-color: $raised; border: 1px solid alpha($line, .12);
+  background-color: $raised; border: 1px solid $hairline;
   border-radius: 8px; padding: 10px;
 }
 .ur-protocol-prompt button.ur-pane-primary,
@@ -304,22 +324,22 @@ button.ur-protocol-row { font-weight: normal; }
    UrPaneRowButtonStyle) */
 button.ur-pane-row {
   background: none; background-image: none; border: none; box-shadow: none;
-  border-bottom: 1px solid alpha($line, .12); border-radius: 0;
+  border-bottom: 1px solid $hairline; border-radius: 0;
   padding: 0 12px; min-height: 40px;
   font-family: "PP Neue Montreal"; font-size: 13px; color: $text;
   transition: background-color 150ms ease;
 }
-button.ur-pane-row:hover { background-color: $lift; }
-button.ur-pane-row:active { background-color: $lift3; }
+button.ur-pane-row:hover { background-color: $hover; }
+button.ur-pane-row:active { background-color: $press; }
 button.ur-pane-row:disabled { opacity: 0.38; }
-button.ur-pane-row.selected { background-color: $lift; }
+button.ur-pane-row.selected { background-color: $hover; }
 /* the icon-only command riding in a pane/group header: 28x24, no chrome
    until hovered; every instance must carry an accessible name */
 button.ur-pane-action {
   background: none; border: none; box-shadow: none; border-radius: 4px;
   min-height: 24px; min-width: 28px; padding: 0;
 }
-button.ur-pane-action:hover { background-color: $lift; }
+button.ur-pane-action:hover { background-color: $liftHover; }
 /* THE PANE'S PRIMARY ACTION (windows UrPaneActionPrimaryStyle): blue fill,
    #101010 content (contrast 5.9:1 at 14sp — white fails AA there), radius 4,
    height 40, 12px inset all round, body face SemiBold. The outlined twin is
@@ -331,12 +351,12 @@ button.ur-pane-primary {
   font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600;
   transition: background-color 150ms ease;
 }
-button.ur-pane-primary:hover { background-color: mix($blue, $onFill, 0.08); }
-button.ur-pane-primary:active { background-color: mix($blue, $onFill, 0.12); }
+button.ur-pane-primary:hover { background-color: $paneBlueHover; }
+button.ur-pane-primary:active { background-color: $paneBluePress; }
 button.ur-pane-primary:disabled { opacity: 0.38; }
 button.ur-pane-secondary {
   background-color: transparent; color: $text;
-  border: 1px solid alpha($line, .22); border-radius: 4px; box-shadow: none;
+  border: 1px solid $controlLine; border-radius: 4px; box-shadow: none;
   min-height: 40px; margin: 12px; padding: 0 12px;
   font-family: "PP Neue Montreal"; font-size: 14px; font-weight: 600;
   transition: background-color 150ms ease;
@@ -344,7 +364,7 @@ button.ur-pane-secondary {
 button.ur-pane-secondary:hover { background-color: alpha($line, .04); }
 button.ur-pane-secondary:active { background-color: alpha($line, .08); }
 /* the vertical rule BETWEEN two panes; the horizontal one between rows */
-.ur-vrule { background-color: alpha($line, .12); }
+.ur-vrule { background-color: $hairline; }
 /* the search field at the top of a list pane: squared off, transparent, on
    the pane row metrics (windows UrPaneSearchStyle) */
 entry.ur-pane-search, entry.ur-pane-search:focus {
@@ -357,7 +377,7 @@ entry.ur-pane-search, entry.ur-pane-search:focus {
 /* ---- the persistent status strip (windows UrStatusStrip*) ------------- */
 .ur-status-strip {
   background-color: $raised;
-  border-top: 1px solid alpha($line, .12);
+  border-top: 1px solid $hairline;
   padding: 7px 16px;
 }
 .ur-status-caption { font-family: "PP Neue Montreal"; font-size: 11px; color: $textFaint; }
@@ -374,17 +394,17 @@ entry.ur-pane-search, entry.ur-pane-search:focus {
    #151515 pane with a hairline edge against the page; items 44px; the
    selected destination wears a card-fill pill and a 3px #EFF7BB accent bar
    (painted by the item's leading marker box, not by CSS alone). */
-.ur-nav { background-color: $raised; border-right: 1px solid alpha($line, .12); }
+.ur-nav { background-color: $raised; border-right: 1px solid $hairline; }
 button.ur-nav-item {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 8px; min-height: 44px; padding: 0 10px; margin: 1px 8px;
   font-family: "PP Neue Montreal"; font-size: 14px; color: $textMuted;
   transition: background-color 150ms ease, color 150ms ease;
 }
-button.ur-nav-item:hover { background-color: $lift; color: $text; }
-button.ur-nav-item:active { background-color: $lift2; }
-button.ur-nav-item.selected { background-color: $lift2; color: $text; }
-button.ur-nav-item.selected:hover { background-color: $lift3; }
+button.ur-nav-item:hover { background-color: $liftHover; color: $text; }
+button.ur-nav-item:active { background-color: $liftSelect; }
+button.ur-nav-item.selected { background-color: $liftSelect; color: $text; }
+button.ur-nav-item.selected:hover { background-color: $liftPress; }
 button.ur-nav-item image { color: inherit; }
 /* the compact rail (48px): the accent bar and the icon alone */
 .ur-nav.compact button.ur-nav-item { padding: 0 6px; margin: 1px 4px; }
@@ -392,14 +412,17 @@ button.ur-nav-item image { color: inherit; }
 
 /* ---- the window-level mode notice + snackbar surfaces ------------------ */
 .ur-mode-notice {
-  background-color: $lift; border-bottom: 1px solid alpha($line, .12);
+  background-color: $card; border-bottom: 1px solid $hairline;
   padding: 8px 16px; font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted;
 }
+/* the snackbar: #101010 with #E9EBEF text in light, a floating surface's
+   hairline and shadow; its words and its dismiss icon take its ink */
 .ur-snackbar {
-  background-color: $lift; border: 1px solid alpha($line, .12);
+  background-color: $snackFill; border: 1px solid $hairline; box-shadow: $floatShadow;
   border-radius: 8px; padding: 10px 16px;
-  font-family: "PP Neue Montreal"; font-size: 13px; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 13px; color: $snackText;
 }
+.ur-snackbar label, .ur-snackbar button, .ur-snackbar image { color: $snackText; }
 .ur-snackbar-error { border-color: alpha($coral, .5); }
 .ur-snackbar-success { border-color: alpha($green, .4); }
 /* the referral gold toast (Ui.hpp kReferralGold) */
@@ -411,8 +434,8 @@ button.ur-usage-referral-row {
   border-radius: 6px; padding: 0; min-height: 0;
   transition: background-color 150ms ease;
 }
-button.ur-usage-referral-row:hover { background-color: $lift; }
-button.ur-usage-referral-row:active { background-color: $lift3; }
+button.ur-usage-referral-row:hover { background-color: $liftHover; }
+button.ur-usage-referral-row:active { background-color: $liftPress; }
 
 /* ---- DESIGNSTYLE "Placeholders, not pop-in": the shared skeleton --------
    A faint rounded bar in the EXACT box of the content it stands in for. On a
@@ -466,13 +489,13 @@ button.ur-key-banner {
   background-color: $card; background-image: none; box-shadow: none;
   border: 1px solid alpha($warn, .6); border-radius: 12px; padding: 12px;
 }
-button.ur-key-banner:hover { background-color: $lift3; }
+button.ur-key-banner:hover { background-color: $liftPress; }
 /* the cover over the hidden words */
 button.ur-key-cover {
   background-color: $card; background-image: none; box-shadow: none;
   border: 1px solid alpha($textMuted, .3); border-radius: 8px; min-height: 180px;
 }
-button.ur-key-cover:hover { background-color: $lift3; }
+button.ur-key-cover:hover { background-color: $liftPress; }
 .ur-key-words { border: 1px solid alpha($textMuted, .3); border-radius: 8px; padding: 12px; }
 .ur-key-word-cell { background-color: $card; border-radius: 6px; padding: 6px 8px; }
 .ur-key-word { font-family: monospace; font-size: 14px; color: $text; }
@@ -490,10 +513,29 @@ button.ur-key-destructive-outline {
   background-color: transparent; color: $danger; border: 1px solid $danger;
 }
 button.ur-key-outline {
-  background-color: transparent; color: $text; border: 1px solid alpha($line, .22);
+  background-color: transparent; color: $text; border: 1px solid $controlLine;
 }
 button.ur-key-primary:disabled, button.ur-key-light:disabled, button.ur-key-destructive:disabled,
 button.ur-key-destructive-outline:disabled, button.ur-key-outline:disabled { opacity: 0.38; }
+
+/* ---- cards in a sheet (the light-theme review) ----------------------------
+   A card on the page is the raised #E9EBEF; in a sheet, which is raised, its
+   cards are #DCDFE4, one step down, and their hover one and two steps up. */
+.ur-sheet .ur-card, .ur-sheet .ur-card-bordered, .ur-sheet .ur-banner,
+.ur-sheet .ur-key-disclaimer-boxed, .ur-sheet .ur-key-word-cell,
+.ur-sheet button.ur-key-banner, .ur-sheet button.ur-key-cover {
+  background-color: $sheetCard;
+}
+.ur-sheet .ur-card-tappable:hover, .ur-sheet button.ur-key-banner:hover,
+.ur-sheet button.ur-key-cover:hover { background-color: $sheetCardHover; }
+.ur-sheet .ur-card-tappable:active { background-color: $sheetCardPress; }
+
+/* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
+   focus blue in light and the light blue in dark, wherever the keyboard's
+   focus shows (the underlined fields keep their underline) */
+*:focus-visible {
+  outline-style: solid; outline-width: 2px; outline-offset: 2px; outline-color: $focusRing;
+}
 )";
 
 void AddFontFile(const std::string& dir, const char* file) {

@@ -574,6 +574,14 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   row.speed->set_ellipsize(Pango::EllipsizeMode::END);
   cells->attach(*row.speed, 2, 0);
   row.root->append(*cells);
+  // the word as well as the danger tone, in both schemes (the light-theme
+  // review: a slow provider was marked by its figures' color alone)
+  row.slow = Gtk::make_managed<Gtk::Label>(T_("advanced_speed_slow", "Slow"));
+  row.slow->add_css_class("ur-caption");
+  row.slow->add_css_class("ur-danger-text");
+  row.slow->set_valign(Gtk::Align::CENTER);
+  row.slow->set_visible(false);
+  row.root->append(*row.slow);
   // the remove icon, as the provider list's: a flat button the keyboard
   // reaches in the row's order
   row.remove = Gtk::make_managed<Gtk::Button>();
@@ -642,6 +650,7 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResul
       label.remove_css_class("ur-danger-text");
     }
   };
+  row.slow->set_visible(slow);
   apply(*row.latency, cells.latency,
         Format(T_("dns_lookup_latency", "{} ms"), advanced::LatencyMs(result.LatencyMillis)));
   apply(*row.speed, cells.speed,

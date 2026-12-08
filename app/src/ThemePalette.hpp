@@ -1,7 +1,8 @@
 // The app's two color schemes (owner, 2026-12-07): the dark one it has always
 // had, and the light one, the "dim" column of the approved map (design1207,
-// Palette.dc.html), with the Appearance setting that picks one: Dark, Light,
-// or Auto, the default, which follows the desktop's color scheme.
+// Palette.dc.html) as the light-theme review settled it (theme-review-1207,
+// "All of it"), with the Appearance setting that picks one: Dark, the
+// default, Light, or Auto, which follows the desktop's color scheme.
 //
 // A light theme changes colors only: every stylesheet keeps its rules and
 // metrics, and only the colors they name change. So a stylesheet names a color
@@ -12,18 +13,23 @@
 // the scheme: on a change it renders every stylesheet again, recolors the
 // spans already on screen (RemapMarkupColors) and redraws every widget.
 //
-// Dark values are the palette as it was: dark stays identical. Light values
-// are the map's (page #DCDFE4, raised surfaces #E9EBEF, cards #DCDFE4, text
-// #101010 and #4A4D52, the action blue #2A60FF, the pink link #A417B4, the
-// active tab #C320D9, the coral icon #E5351D), and for every color the map
-// does not cover, values derived to keep text at 4.5:1 and icons at 3:1
-// against the light surfaces they sit on. ThemePaletteTest pins both.
+// Dark values are the palette as it was: dark stays identical, but for the
+// focus ring the review gave both schemes. Light values are the map's and
+// the review's: the page #DCDFE4, raised surfaces and cards on the page
+// #E9EBEF (cards in a sheet #DCDFE4), text #101010 and #4A4D52, the action
+// blue #2A60FF darkening to #2152E6 and #1A47CC under the pointer, hover one
+// step up the ladder #DCDFE4 > #E4E7EB > #E9EBEF > #F1F3F7 and never past it,
+// hairlines of ink at 16%, the pink link #A417B4, the active tab #C320D9;
+// every text color at least 4.5:1 and every mark 3:1 on #DCDFE4 and #E9EBEF.
+// ThemePaletteTest pins both, with those floors.
 //
 // Pure: no GTK, so the tests read it as the app does. Every read and write
 // happens on the GTK main loop.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -143,11 +149,13 @@ constexpr ThemedRgba Fixed(const Rgba& color) { return ThemedRgba{color, color};
 
 // ---- the palette (apple app dark theme parity in dark; exact values) -------
 // Series/semantic colors:
-inline constexpr ThemedRgba kUrGreen{RgbHex(0x87FB67), RgbHex(0x176103)};
+inline constexpr ThemedRgba kUrGreen{RgbHex(0x87FB67), RgbHex(0x185710)};  // success text
 inline constexpr ThemedRgba kUrPink{RgbHex(0xED8FFF), RgbHex(0xA417B4)};  // the map's link
-inline constexpr ThemedRgba kUrCoral{RgbHex(0xFF6C58), RgbHex(0xA01C04)};
-inline constexpr ThemedRgba kUrMutedCoral{RgbHex(0xC8604F), RgbHex(0x8D392C)};
-inline constexpr ThemedRgba kUrAmber{RgbHex(0xF5C242), RgbHex(0x6E5006)};  // idle/none
+// the error voice: the danger red in light, one step over (#A0221B) so a live
+// switch's span recolor tells the two apart (kSpanColors)
+inline constexpr ThemedRgba kUrCoral{RgbHex(0xFF6C58), RgbHex(0xA0221B)};
+inline constexpr ThemedRgba kUrMutedCoral{RgbHex(0xC8604F), RgbHex(0xA04030)};  // the blocked series
+inline constexpr ThemedRgba kUrAmber{RgbHex(0xF5C242), RgbHex(0x734A00)};  // idle/none
 inline constexpr ThemedRgba kUrElectricBlue = Fixed(RgbHex(0x0039DE));  // 5.9:1 on the light page
 // transport bar carriers (apple urLightBlue / urYellow): H1 and whodis pump
 inline constexpr ThemedRgba kUrLightBlue{RgbHex(0xD6E6F4), RgbHex(0x245785)};
@@ -160,10 +168,10 @@ inline constexpr ThemedRgba kUrText{RgbHex(0xFFFFFF), RgbHex(0x101010)};
 // white); the page's ink in light.
 inline constexpr ThemedRgba kUrBodyText{RgbHex(0xF8F8F8), RgbHex(0x101010)};
 inline constexpr ThemedRgba kUrTextMuted{RgbHex(0x989898), RgbHex(0x4A4D52)};
-inline constexpr ThemedRgba kUrTextFaint{RgbHex(0x5A5A5A), RgbHex(0x5C6067)};
-// borders + chart axis
-inline constexpr ThemedRgba kUrBorderBase{RgbHex(0xFFFFFF, 0.12), RgbHex(0x101010, 0.12)};
-inline constexpr ThemedRgba kUrDanger{RgbHex(0xF8523B), RgbHex(0x9F1A08)};
+inline constexpr ThemedRgba kUrTextFaint{RgbHex(0x5A5A5A), RgbHex(0x5C6066)};
+// borders + chart axis: the hairline, ink at 16% in light
+inline constexpr ThemedRgba kUrBorderBase{RgbHex(0xFFFFFF, 0.12), RgbHex(0x101010, 0.16)};
+inline constexpr ThemedRgba kUrDanger{RgbHex(0xF8523B), RgbHex(0xA0221A)};  // danger, error text
 inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5A0B)};
 // The connect status dot while idle, the one color the map keeps in both
 // schemes (3.7:1 on the light page, an icon).
@@ -171,15 +179,17 @@ inline constexpr ThemedRgba kUrStatusBlue = Fixed(RgbHex(0x2A60FF));
 // Pro gold. The ONE entitlement colour (the Account plan value, the account
 // avatar's Pro ring); nothing else may wear it.
 inline constexpr ThemedRgba kProGold{RgbHex(0xFFC400), RgbHex(0x6A5100)};
-inline constexpr ThemedRgba kProGoldLight{RgbHex(0xFFE082), RgbHex(0x6B5200)};
+inline constexpr ThemedRgba kProGoldLight{RgbHex(0xFFE082), RgbHex(0x6A5100)};
 // Referral gold. The ur.io referral-panel palette, used only for the referral
 // king-frog moments -- deliberately a warmer gold than kProGold so the Pro
 // value keeps its meaning (and distinct from kUrAmber, a status colour).
 // kReferralGold is drawn only (panel washes, strokes, the progress track), so
 // its light value stays golden over the light page; the others are text.
 inline constexpr ThemedRgba kReferralGold{RgbHex(0xF5B93C), RgbHex(0xC8901A)};
-inline constexpr ThemedRgba kReferralGoldLight{RgbHex(0xFFD76A), RgbHex(0x6E5000)};
-inline constexpr ThemedRgba kReferralGoldPale{RgbHex(0xFFE38A), RgbHex(0x6B5100)};
+// gold text is #6A5100 in light; the referral gold one step over (#6A5101),
+// as the Pro gold is in the spans too (kSpanColors)
+inline constexpr ThemedRgba kReferralGoldLight{RgbHex(0xFFD76A), RgbHex(0x6A5101)};
+inline constexpr ThemedRgba kReferralGoldPale{RgbHex(0xFFE38A), RgbHex(0x6A5100)};
 inline constexpr ThemedRgba kReferralGoldInk = Fixed(RgbHex(0x241A05));  // ink on a gold fill
 // Text that was white over a dark image or illustration (the login
 // carousel's headline over its photos): white on the dark scheme, and on the
@@ -205,7 +215,7 @@ inline constexpr const char* kOverImageHalo =
 // connector shape"). The page's ink holds 15.9:1 on it, and the light connect
 // circle #2A60FF 4.2:1.
 inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xE9EBEF)};
-inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF4F5F7)};
+inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF1F3F7)};
 // The connect screen's connected green: the added providers' dots inside the
 // connect shape and the status dot beside "Connected to N providers" under
 // it, one entry so the two cannot drift; the brand green on the dark scheme,
@@ -213,6 +223,27 @@ inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF4F5
 // 'connected to N providers' should match the dot color in the connector
 // shape, dim green"). 4.1:1 on the shape and 3.7:1 on the page, a mark.
 inline constexpr ThemedRgba kUrConnectedGreen{RgbHex(0x87FB67), RgbHex(0x1B8308)};
+// A failed connection: the status dot under the connect shape and the failed
+// providers' dots inside it, one role (the light-theme review); the coral in
+// dark, as it was, and the map's coral icon in light (3.2:1 on the page).
+inline constexpr ThemedRgba kUrFailed{RgbHex(0xFF6C58), RgbHex(0xE5351D)};
+// The connect status dot while connecting: the yellow in dark, as it was, and
+// the review's #9C7000 in light (3.3:1 on the page, a mark).
+inline constexpr ThemedRgba kUrConnecting{RgbHex(0xE6EA23), RgbHex(0x9C7000)};
+// The connect grid's providers in evaluation and the evaluated, unchosen
+// ones: the grid's grey #A9AEB6 in light (the owner, the review); dark keeps
+// each state's own color (ConnectCanvas.cpp kDotColorsDark).
+inline constexpr ThemedRgba kUrGridDot{RgbHex(0x6B7280), RgbHex(0xA9AEB6)};
+// The connected illustration's light blue circle: the brand light blue
+// #D6E6F4 in light; dark keeps the windows blend #DAE2F9 it had.
+inline constexpr ThemedRgba kUrConnectedLightBlue{RgbHex(0xDAE2F9), RgbHex(0xD6E6F4)};
+// The 1 px ring around each of the connected illustration's circles in light,
+// ink at 24%, so the pale ones keep an edge on the white shape (the owner);
+// none in dark.
+inline constexpr ThemedRgba kUrConnectedRing{RgbHex(0x101010, 0.0), RgbHex(0x101010, 0.24)};
+// The one focus ring: 2 px with a 2 px gap, the focus blue in light (5.95:1)
+// and the light blue in dark (the review gave both schemes).
+inline constexpr ThemedRgba kUrFocusRing{RgbHex(0xD6E6F4), RgbHex(0x0039DE)};
 
 namespace theme {
 
@@ -223,8 +254,7 @@ namespace theme {
 inline constexpr const ThemedRgba* kSpanColors[] = {
     &kUrGreen,     &kUrPink,     &kUrCoral,       &kUrMutedCoral, &kUrAmber,      &kUrElectricBlue,
     &kUrLightBlue, &kUrYellow,   &kUrBodyText,    &kUrTextMuted,  &kUrTextFaint,  &kUrDanger,
-    &kUrAccent,    &kUrStatusBlue, &kProGold,     &kProGoldLight, &kReferralGoldLight,
-    &kReferralGoldPale,
+    &kUrAccent,    &kUrStatusBlue, &kProGold,     &kReferralGoldLight,
 };
 
 // `markup` with each palette color of a span's color attribute (foreground,
@@ -289,42 +319,77 @@ struct CssToken {
 
 inline constexpr CssToken kCssTokens[] = {
     // surfaces: the page, what sits raised on it (sheets, the nav rail, pane
-    // and group headers, the status strip), a card, and the fills a row,
-    // a nav item or a floating notice lifts to (light lifts toward white)
+    // and group headers, the status strip), a card on the page and a card in
+    // a sheet (light: #E9EBEF on the page, #DCDFE4 in a sheet, the review)
     {"page", "#101010", "#DCDFE4"},
     {"raised", "#151515", "#E9EBEF"},
-    {"card", "#1C1C1C", "#DCDFE4"},
-    {"lift", "#1C1C1C", "#F2F3F6"},
-    {"lift2", "#242424", "#F7F8FA"},
-    {"lift3", "#2A2A2A", "#FCFCFD"},
-    // text, and the ink of hairlines, tints and skeletons (inside alpha())
+    {"card", "#1C1C1C", "#E9EBEF"},
+    {"sheetCard", "#1C1C1C", "#DCDFE4"},
+    // the neutral hover ladder: a fill lightens one step and never past
+    // #F1F3F7 (light #DCDFE4 > #E4E7EB > #E9EBEF > #F1F3F7); dark keeps the
+    // #1C1C1C/#242424/#2A2A2A steps it had. On the page: hover, then press.
+    // On a raised surface or a card on the page: the top of the ladder.
+    // On a card in a sheet: one and two steps up from #DCDFE4.
+    {"hover", "#1C1C1C", "#E4E7EB"},
+    {"press", "#2A2A2A", "#E9EBEF"},
+    {"liftHover", "#1C1C1C", "#F1F3F7"},
+    {"liftSelect", "#242424", "#F1F3F7"},
+    {"liftPress", "#2A2A2A", "#F1F3F7"},
+    {"sheetCardHover", "#242424", "#E4E7EB"},
+    {"sheetCardPress", "#2A2A2A", "#E9EBEF"},
+    // text, and the ink of tints and skeletons (inside alpha())
     {"text", "#F8F8F8", "#101010"},
     {"textBright", "#FFFFFF", "#101010"},
     {"textMuted", "#989898", "#4A4D52"},
-    {"textFaint", "#5A5A5A", "#5C6067"},
+    {"textFaint", "#5A5A5A", "#5C6066"},
     {"textInput", "#D3D3D3", "#22252A"},
     {"textHover", "#C8C8C8", "#2B2E33"},
     {"line", "#FFFFFF", "#101010"},
     {"shade", "#000000", "#FFFFFF"},
+    // edges: a hairline (ink at 16% in light, white at 12% in dark), a card's
+    // under the pointer (24%), and a control's outline (35%)
+    {"hairline", "alpha(#FFFFFF, .12)", "alpha(#101010, .16)"},
+    {"hairlineHover", "alpha(#FFFFFF, .22)", "alpha(#101010, .24)"},
+    {"controlLine", "alpha(#FFFFFF, .22)", "alpha(#101010, .35)"},
+    // the one focus ring (kUrFocusRing): 2 px with a 2 px gap
+    {"focusRing", "#D6E6F4", "#0039DE"},
     // the action blue: a fill, its text and links, and the ink on a fill
-    // (dark ink on the dark scheme's blue, white on the light one's)
+    // (dark ink on the dark scheme's blue, white on the light one's); a fill
+    // darkens under the pointer in light (#2152E6, pressed #1A47CC)
     {"blue", "#638BFC", "#2A60FF"},
-    {"blueText", "#638BFC", "#0B3FD9"},
+    {"blueHover", "mix(#638BFC, #ffffff, 0.08)", "#2152E6"},
+    {"bluePress", "mix(#638BFC, #ffffff, 0.12)", "#1A47CC"},
+    {"paneBlueHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
+    {"paneBluePress", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
+    {"blueText", "#638BFC", "#0039DE"},
     {"blueTextHover", "#8AA9FF", "#0731A8"},
     {"blueSoftText", "#C4D3FE", "#0A3AC2"},
     {"onFill", "#101010", "#FFFFFF"},
+    // the app's own secondary button: white in dark as it was, #F1F3F7 with
+    // a hairline in light (white belongs to other brands' buttons)
+    {"secondaryFill", "#ffffff", "#F1F3F7"},
+    {"secondaryHover", "mix(#ffffff, #000000, 0.08)", "#F1F3F7"},
+    {"secondaryPress", "mix(#ffffff, #000000, 0.12)", "#E9EBEF"},
+    {"secondaryInk", "#000000", "#101010"},
+    {"secondaryEdge", "none", "inset 0 0 0 1px alpha(#101010, 0.16)"},
+    {"secondaryEdgeHover", "none", "inset 0 0 0 1px alpha(#101010, 0.24)"},
     // states and accents as text, icons and tints
     {"pink", "#ED8FFF", "#A417B4"},
-    {"green", "#87FB67", "#176103"},
-    {"amber", "#F5C242", "#6E5006"},
-    {"danger", "#F8523B", "#9F1A08"},
-    {"coral", "#FF6C58", "#A01C04"},
+    {"green", "#87FB67", "#185710"},
+    {"amber", "#F5C242", "#734A00"},
+    {"danger", "#F8523B", "#A0221A"},
+    {"coral", "#FF6C58", "#A0221A"},
     {"coralFill", "#FF6C58", "#D42A10"},
+    // a destructive button's tint: 10% at rest and 15% under the pointer in
+    // light (5.06:1 and 4.68:1), as it was in dark
+    {"dangerTint", "alpha(#F8523B, .15)", "alpha(#A0221A, .10)"},
+    {"dangerTintHover", "alpha(#F8523B, .25)", "alpha(#A0221A, .15)"},
+    {"dangerTintFlatHover", "alpha(#F8523B, .12)", "alpha(#A0221A, .15)"},
     {"gold", "#FFC400", "#6A5100"},
     {"goldLine", "#FFC400", "#9B7700"},
-    {"goldLight", "#FFE082", "#6B5200"},
-    {"refGold", "#F5B93C", "#704E06"},
-    {"refGoldLight", "#FFD76A", "#6E5000"},
+    {"goldLight", "#FFE082", "#6A5100"},
+    {"refGold", "#F5B93C", "#6A5100"},
+    {"refGoldLight", "#FFD76A", "#6A5100"},
     {"warn", "#E6EA23", "#575808"},
     {"info", "#D6E6F4", "#245785"},
     // the pale accent: the selected nav item's bar takes the map's active tab
@@ -337,7 +402,16 @@ inline constexpr CssToken kCssTokens[] = {
     {"accentLine", "#EFF7BB", "#2A60FF"},
     // the Advanced row's chips (design1207 Drawer.dc.html): a pill in the
     // info blue on this fill
-    {"chipFill", "#2B2B2B", "#CDD1D8"},
+    {"chipFill", "#2B2B2B", "#E9EBEF"},
+    // the notice pills (the slow-internet pill, the kill switch notice):
+    // black in dark as they were, raised in light
+    {"pillFill", "#000000", "#E9EBEF"},
+    // the snackbar: #101010 with #E9EBEF text in light (15.9:1); dark as it was
+    {"snackFill", "#1C1C1C", "#101010"},
+    {"snackText", "#F8F8F8", "#E9EBEF"},
+    // a floating surface's shadow in light (the snackbar): ink at 14%, blur
+    // 16, 4 down; none in dark, as it was
+    {"floatShadow", "none", "0 4px 16px alpha(#101010, 0.14)"},
     // text over a dark image (kUrOverImageText): white, and the bright pink
     // on the light scheme, never its ink, with the halo behind its letters
     // there (kOverImageHalo; a text-shadow, not a color)
@@ -387,6 +461,106 @@ inline std::string RenderCss(std::string_view stylesheet, Scheme scheme) {
   }
   out.append(stylesheet.substr(copied));
   return out;
+}
+
+// ---- data colors (the light-theme review; android DataColors.kt) ------------
+// A data color, a country's from the sdk (getColorHex), as the light theme
+// draws it as a mark on its page, sheets and cards: its HSL lightness lowered
+// 2% at a time until it has 3:1 on both the page #DCDFE4 and the raised
+// #E9EBEF; black, the last step, has. The sdk's bright colors are made for the
+// dark page, which draws them as they are. Android's rule, in its arithmetic
+// (8-bit channels, HSL in floats), so every app darkens a color alike.
+namespace data_color {
+
+inline double Luminance8(int r, int g, int b) {
+  const auto channel = [](int c) {
+    const double v = c / 255.0;
+    return v < 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+inline double Contrast8(int r1, int g1, int b1, int r2, int g2, int b2) {
+  const double l1 = Luminance8(r1, g1, b1);
+  const double l2 = Luminance8(r2, g2, b2);
+  return (std::max(l1, l2) + 0.05) / (std::min(l1, l2) + 0.05);
+}
+
+inline int Channel8(double value) {
+  const long rounded = std::lround(value * 255.0);
+  return static_cast<int>(rounded < 0 ? 0 : (rounded > 255 ? 255 : rounded));
+}
+
+inline bool Passes(int r, int g, int b) {
+  return 3.0 <= Contrast8(r, g, b, 0xDC, 0xDF, 0xE4) && 3.0 <= Contrast8(r, g, b, 0xE9, 0xEB, 0xEF);
+}
+
+// ColorUtils.RGBToHSL and HSLToColor
+inline void ToHsl(int r, int g, int b, float hsl[3]) {
+  const float rf = r / 255.0f, gf = g / 255.0f, bf = b / 255.0f;
+  const float max = std::max(rf, std::max(gf, bf));
+  const float min = std::min(rf, std::min(gf, bf));
+  const float delta = max - min;
+  float h = 0.0f, s = 0.0f;
+  const float l = (max + min) / 2.0f;
+  if (max != min) {
+    if (max == rf) {
+      h = std::fmod((gf - bf) / delta, 6.0f);
+    } else if (max == gf) {
+      h = ((bf - rf) / delta) + 2.0f;
+    } else {
+      h = ((rf - gf) / delta) + 4.0f;
+    }
+    s = delta / (1.0f - std::fabs(2.0f * l - 1.0f));
+  }
+  h = std::fmod(h * 60.0f, 360.0f);
+  if (h < 0) h += 360.0f;
+  hsl[0] = std::min(std::max(h, 0.0f), 360.0f);
+  hsl[1] = std::min(std::max(s, 0.0f), 1.0f);
+  hsl[2] = std::min(std::max(l, 0.0f), 1.0f);
+}
+
+inline void FromHsl(const float hsl[3], int& r, int& g, int& b) {
+  const float h = hsl[0], s = hsl[1], l = hsl[2];
+  const float c = (1.0f - std::fabs(2.0f * l - 1.0f)) * s;
+  const float m = l - 0.5f * c;
+  const float x = c * (1.0f - std::fabs(std::fmod(h / 60.0f, 2.0f) - 1.0f));
+  const int segment = static_cast<int>(h) / 60;
+  float rf = 0, gf = 0, bf = 0;
+  switch (segment) {
+    case 0: rf = c + m; gf = x + m; bf = m; break;
+    case 1: rf = x + m; gf = c + m; bf = m; break;
+    case 2: rf = m; gf = c + m; bf = x + m; break;
+    case 3: rf = m; gf = x + m; bf = c + m; break;
+    case 4: rf = x + m; gf = m; bf = c + m; break;
+    default: rf = c + m; gf = m; bf = x + m; break;
+  }
+  r = Channel8(rf);
+  g = Channel8(gf);
+  b = Channel8(bf);
+}
+
+}  // namespace data_color
+
+// The data color darkened for the light theme (its alpha kept).
+inline Rgba DarkenedForLight(const Rgba& color) {
+  int r = data_color::Channel8(color.r), g = data_color::Channel8(color.g),
+      b = data_color::Channel8(color.b);
+  if (data_color::Passes(r, g, b)) return color;
+  float hsl[3];
+  data_color::ToHsl(r, g, b, hsl);
+  while (!data_color::Passes(r, g, b) && 0.0f < hsl[2]) {
+    hsl[2] = std::max(hsl[2] - 0.02f, 0.0f);
+    data_color::FromHsl(hsl, r, g, b);
+  }
+  return Rgba{r / 255.0, g / 255.0, b / 255.0, color.a};
+}
+
+// A data color in the scheme in force, read where it draws: as the sdk gives
+// it in dark, darkened in light. A color drawn on a surface of its own keeps
+// the sdk's: the provider globe's marks, on its land.
+inline Rgba ThemedDataColor(const Rgba& color) {
+  return LightInForce() ? DarkenedForLight(color) : color;
 }
 
 }  // namespace theme

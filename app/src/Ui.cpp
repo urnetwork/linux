@@ -27,14 +27,16 @@ window.background { background-color: $page; color: $text; }
 .ur-label-faint { color: $textFaint; }
 /* amber for runtime constraint warnings (kUrAmber); symbolic icons follow it */
 .ur-amber { color: $amber; }
-/* cards: radius 12, padding 16, tinted #1c1c1c; tappable cards lighten on hover */
-.ur-card { background-color: $card; border: 1px solid alpha($line, .12);
+/* cards: radius 12, padding 16, the card fill and a hairline; a tappable card
+   lightens on hover, one step up the ladder (in a sheet: UrTheme.cpp), its
+   edge to the hovered hairline */
+.ur-card { background-color: $card; border: 1px solid $hairline;
   border-radius: 12px; padding: 16px; }
 .ur-card-tappable { transition: background-color 150ms ease, border-color 150ms ease; }
-.ur-card-tappable:hover { background-color: $lift2; border-color: alpha($line, .22); }
+.ur-card-tappable:hover { background-color: $liftSelect; border-color: $hairlineHover; }
 /* windows UrCardPressedBrush #2A2A2A */
 .ur-card-tappable:active {
-  background-color: $lift3; border-color: alpha($line, .22); }
+  background-color: $liftPress; border-color: $hairlineHover; }
 /* the same row as a real button (in the tab order, Enter or Space picks it,
    a button to a screen reader): the button's own fill, padding and bold face
    off, so it looks like the box it replaces; the focus ring stays */
@@ -98,10 +100,12 @@ button.suggested-action:hover { background-color: $accentFillHover; }
 button.suggested-action:active { background-color: $accentFillActive; }
 button.suggested-action:disabled { background-color: alpha($accentFill, .2); color: alpha(#101010, .4); }
 /* danger */
-button.destructive-action { background-color: alpha($danger, .15); color: $danger; }
-button.destructive-action:hover { background-color: alpha($danger, .25); }
+/* danger: in light the red's tint is 10% at rest and 15% under the pointer,
+   so its words keep 4.5:1 on it */
+button.destructive-action { background-color: $dangerTint; color: $danger; }
+button.destructive-action:hover { background-color: $dangerTintHover; }
 button.destructive-action.flat { background: none; }
-button.destructive-action.flat:hover { background-color: alpha($danger, .12); }
+button.destructive-action.flat:hover { background-color: $dangerTintFlatHover; }
 /* switches: brand blue when on */
 switch:checked { background-color: $blue; }
 /* usage-bar legend dots take a per-series color via inline markup; the plan
