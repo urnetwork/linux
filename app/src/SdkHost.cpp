@@ -6895,6 +6895,24 @@ void SdkHost::StepProviderSelection(int steps) {
   providerLocations->stepSelection(steps);
 }
 
+std::optional<urnet::StayOnExit> SdkHost::StayOnExitOf(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExit(clientId);
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExitLocation(clientId);
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return {};
+  return providerLocations->getStayingExtenderIp();
+}
+
 // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) -----------------------------
 
 std::optional<urnet::ExtenderStatus> SdkHost::GetExtenderStatus() {
