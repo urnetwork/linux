@@ -31,9 +31,7 @@
 //     say "please login".
 //  3. Results with NO error field (password reset, unlink, network delete,
 //     redeemed codes) are successful ONLY when a result arrived AND the
-//     transport error is empty. getReferralNetwork inverts the usual rule: a
-//     structured error IS a valid "no referral network" answer, and only a
-//     transport failure is Failed.
+//     transport error is empty.
 //  4. Destructive confirmations never commit on Enter: the default control is
 //     Cancel/Close, the destructive word appears only on the committing
 //     control, and red belongs to the confirmation context — not to the row.
@@ -62,7 +60,6 @@
 #include "ExtenderSection.hpp"
 #include "ExtenderShareSheet.hpp"
 #include "PaneKit.hpp"
-#include "ReferralTotalsState.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 
@@ -84,6 +81,17 @@ class AccountEmailChangeSheet;
 // "signed in but the daemon is not attached" must say so rather than tell a
 // signed-in user to log in.
 enum class AccountFieldState { NoSession, NoDevice, Loading, Loaded, Empty, Failed };
+
+// A referral figure's state: the referral controller's load state
+// (urnet::ReferralLoad*) with a session, NoSession without one. The sdk
+// decides the load state, a failed poll after a read staying loaded included.
+inline AccountFieldState ReferralFieldState(const urnet::ReferralSnapshot& referral,
+                                            bool session) {
+  if (!session) return AccountFieldState::NoSession;
+  if (referral.load_state == urnet::ReferralLoadLoaded) return AccountFieldState::Loaded;
+  if (referral.load_state == urnet::ReferralLoadFailed) return AccountFieldState::Failed;
+  return AccountFieldState::Loading;
+}
 
 // One non-repeating watchdog + a generation — the give-up this destination's
 // every request needs (CONTRACT rule 3: 20 s for a plain api call). This SDK
@@ -143,6 +151,10 @@ struct AccountBalance {
   bool loaded = false;      // HasFetched: a snapshot has landed at least once
   bool confirming = false;  // IsPolling: the post-checkout confirmation poll
   bool timedOut = false;    // PurchaseConfirmationTimedOut (relayed for parity)
+  // The store's referral snapshot (Referral()): the referral code's counts
+  // and terms with their load state, as the referral controller has them.
+  // Empty without a session.
+  urnet::ReferralSnapshot referral;
 };
 
 class AccountPage : public Gtk::Box {
@@ -219,6 +231,9 @@ class AccountPage : public Gtk::Box {
   // The plan value's Try again, after a balance read failed with no answer
   // since: the window reads the balance again (the store it owns).
   std::function<void()> on_retry_plan;
+  // The referral figures' Try again, after the referral read failed with none
+  // shown: the window asks the referral controller to read again.
+  std::function<void()> on_retry_referral;
   // The Redeem row: the existing RedeemCodeSheet (linux-reuse §2.15), which
   // needs the balance store the window owns.
   std::function<void()> on_open_redeem;
@@ -257,8 +272,6 @@ class AccountPage : public Gtk::Box {
 
   // ---- loads -----------------------------------------------------------------
   void LoadAccount();          // getNetworkUser: name, auth line, login methods
-  void LoadReferralInfo();     // getNetworkReferralCode: the Referrals row + pane A
-  void RetryReferralInfo();    // pane A's Try again: back to Loading, read again
   void ApplyClientId();        // DEVICE read, no round trip
 
   // ---- appliers (one writer per surface) -------------------------------------
@@ -270,7 +283,8 @@ class AccountPage : public Gtk::Box {
   // without a name. From ApplyNetworkName and ApplyBalance, which change them.
   void ApplyPlanAccount();
   void ApplyAuthLine();
-  void ApplyReferralsRow(AccountFieldState state);
+  // The Referrals row, from the relayed referral snapshot (ApplyBalance).
+  void ApplyReferralsRow();
   void RenderAuthMethods();
   void RenderBalanceCodes();
   void SettleNoSession();  // every panel on its real no-session state
@@ -448,8 +462,6 @@ class AccountPage : public Gtk::Box {
   // the account's email sign-in (urnet::networkUserEmailSignIn), the address
   // Change email replaces; empty without one, and then no Change email shows
   std::string emailSignIn_;
-  std::string referralCode_;
-  ReferralTotalsFetch referralCount_;
   std::string clientId_;
   std::vector<urnet::RedeemedBalanceCode> codes_;
 
@@ -458,7 +470,6 @@ class AccountPage : public Gtk::Box {
   // calls back. The sheets carry their own.
   AccountFlow accountFlow_;
   AccountFlow codesFlow_;
-  AccountFlow referralFlow_;
   AccountFlow nameFlow_;
   AccountFlow resetFlow_;
   AccountFlow portalFlow_;

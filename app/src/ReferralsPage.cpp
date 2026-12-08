@@ -11,7 +11,6 @@
 #include "I18n.hpp"
 #include "ReferralCodeField.hpp"
 #include "ReferralPanel.hpp"
-#include "ReferralTotalsState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -20,7 +19,6 @@ namespace {
 
 constexpr int kApiTimeoutMs = 20000;       // CONTRACT rule 3: a plain api call
 constexpr int kSheetWidth = 400;           // the referral-network sheet (MinWidth 400)
-constexpr int kMinReferralCodeLength = 6;  // ReferralNetworkSheet gate
 constexpr int kRowTall = 44;               // two-line rows
 constexpr int kCardPad = 12;               // the shared referral pieces sit on the pane's inset
 constexpr int kReferralValueChars = 24;    // referral-network value (MaxWidth 240)
@@ -77,14 +75,6 @@ Gtk::Label* MakeSizedLabel(const Glib::ustring& text, int sizePx, const char* cs
   return label;
 }
 
-std::string TrimSpace(const std::string& text) {
-  static const char* kWs = " \t\n\v\f\r";
-  const auto begin = text.find_first_not_of(kWs);
-  if (begin == std::string::npos) return {};
-  const auto end = text.find_last_not_of(kWs);
-  return text.substr(begin, end - begin + 1);
-}
-
 // Points in the app's own unit. NOTE the SDK naming trap EarningsPage documents:
 // nanoPointsToPoints divides by 1e6, not 1e9 — always the SDK helper.
 double ReferralPointsOf(const urnet::AccountPointsList& points) {
@@ -117,14 +107,31 @@ std::string FormatPointsValue(double value) {
   return text;
 }
 
-// A "Total referrals" figure in the field vocabulary.
-AccountFieldState TotalsFieldState(ReferralTotalsView view) {
-  switch (view) {
-    case ReferralTotalsView::Count: return AccountFieldState::Loaded;
-    case ReferralTotalsView::Unavailable: return AccountFieldState::Failed;
-    case ReferralTotalsView::Loading: return AccountFieldState::Loading;
-  }
+// The referral network as a field: the referral controller's state
+// (urnet::ReferralNetworkState*) with a session. A failed lookup is Failed,
+// never Empty: only the server's answer says no network is linked.
+AccountFieldState ReferralNetworkFieldState(const urnet::ReferralSnapshot& referral,
+                                            bool session) {
+  if (!session) return AccountFieldState::NoSession;
+  const std::string& state = referral.referral_network_state;
+  if (state == urnet::ReferralNetworkStateLinked) return AccountFieldState::Loaded;
+  if (state == urnet::ReferralNetworkStateNone) return AccountFieldState::Empty;
+  if (state == urnet::ReferralNetworkStateFailed) return AccountFieldState::Failed;
   return AccountFieldState::Loading;
+}
+
+// The words for a link that did not link: the controller's outcome kind
+// (urnet::ReferralNetworkUpdateOutcome*) in this app's strings. "failed" is a
+// request with no verdict on the code (a transport failure, no answer, a
+// refusal the server words otherwise), so it never reads as an invalid code.
+Glib::ustring ReferralUpdateErrorText(const std::string& outcome) {
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeInvalid) {
+    return T_("invalid_referral_code_please_try_again", "Invalid referral code. Please try again.");
+  }
+  if (outcome == urnet::ReferralNetworkUpdateOutcomeCapped) {
+    return T_("referral_code_capped", "This code has been used up");
+  }
+  return T_("something_went_wrong", "Something went wrong.");
 }
 
 // A Try again after a key/value row's value, shown only on a failed read.
@@ -147,11 +154,21 @@ Gtk::Button* AppendRowRetry(Gtk::Label& value, std::function<void()> retry) {
 // a second dialog: the inline button ARMS (and the error line states the
 // consequence), the sheet's own primary COMMITS, and Enter is bound to Close
 // throughout.
+//
+// The rest is the referral controller's, through the balance store (owner
+// 2026-12-08: "Fix now, through the SDK"): the referral network's state, the
+// code's gate (urnet::referralCodeComplete: six characters once trimmed and
+// upper-cased), one link or unlink at a time (referral_network_updating) and
+// the outcome as a kind, which the sheet words in this app's strings. A link
+// that failed in transport read "Invalid referral code"; it is "Something went
+// wrong" now. The sdk's requests end under their own timeouts, and an app
+// timer could not end the controller's change in flight, so the sheet keeps no
+// watchdog of its own.
 class ReferralNetworkSheet : public Gtk::Window {
  public:
-  ReferralNetworkSheet(Gtk::Window& parent, SdkHost& host,
-                              std::function<bool()> canAct)
-      : host_(host), canAct_(std::move(canAct)) {
+  ReferralNetworkSheet(Gtk::Window& parent, SubscriptionBalanceStore& balance,
+                       std::function<bool()> canAct)
+      : balance_(balance), canAct_(std::move(canAct)) {
     set_transient_for(parent);
     set_modal(true);
     set_title(T_("update_referral_network", "Update referral network"));
@@ -230,83 +247,48 @@ class ReferralNetworkSheet : public Gtk::Window {
 
   ~ReferralNetworkSheet() override { ++*epoch_; }
 
-  // The page's referral-network row re-reads after any change.
-  std::function<void()> on_changed;
   // fired after a successful link: the caller shows the royal welcome
   std::function<void()> on_royal;
 
   void Open() {
-    ++*epoch_;
-    loadFlow_.Abandon();
-    actionFlow_.Abandon();
-    busy_ = false;
+    ++*epoch_;  // an outcome asked for by an earlier opening lands nowhere
     Disarm();
     code_->set_text("");
     error_->set_visible(false);
-    LoadCurrent();
+    // the referral network is looked up as the sheet opens (and again, after
+    // a failed lookup, as its Try again)
+    if (CanAct()) balance_.RefreshReferralNetwork();
+    Apply();
     present();
+  }
+
+  // Draws the store's referral snapshot: the page relays every change.
+  void Apply() {
+    const urnet::ReferralSnapshot& referral = balance_.Referral();
+    const AccountFieldState state = ReferralNetworkFieldState(referral, CanAct());
+    // Another user named the network, so the line and the unlink warning show
+    // it filtered (DisplayText.hpp).
+    name_ = SanitizeExternalDisplayText(referral.referral_network_name);
+    ApplyFieldState(*current_, state, name_);
+    // Unlink is offered only for a linked network: never for a failed
+    // lookup, which would unlink on a guess (the controller refuses it too)
+    unlink_->set_visible(state == AccountFieldState::Loaded);
+    if (!armed_) code_->set_sensitive(state != AccountFieldState::NoSession);
+    Gate();
   }
 
  private:
   bool CanAct() const { return canAct_ && canAct_(); }
 
-  void ApplyCurrent(AccountFieldState state, const std::string& name) {
-    state_ = state;
-    // Another user named the network, so the line and the unlink warning show
-    // it filtered (DisplayText.hpp).
-    name_ = SanitizeExternalDisplayText(name);
-    ApplyFieldState(*current_, state, name_);
-    // Unlink is offered ONLY against a loaded, non-empty name.
-    unlink_->set_visible(state == AccountFieldState::Loaded && !name.empty());
-    Gate();
-  }
-
-  void LoadCurrent() {
-    loadFlow_.Abandon();
-    const bool session = CanAct();
-    code_->set_sensitive(session);
-    if (!session) {
-      ApplyCurrent(AccountFieldState::NoSession, {});
-      return;
-    }
-    ApplyCurrent(AccountFieldState::Loading, {});
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch_;
-    // 20 s: the current line may not sit on "Loading..." forever — the Unlink
-    // button's whole gate hangs off it.
-    const uint32_t flow = loadFlow_.Begin(
-        kApiTimeoutMs, [this] { ApplyCurrent(AccountFieldState::Failed, {}); });
-    host_.api().getReferralNetwork(
-        [this, epoch, seen, flow](std::optional<urnet::GetReferralNetworkResult> result,
-                                  std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            if (!loadFlow_.Settle(flow, "referral network read")) return;
-            // CRITICAL semantics (§3.3.3): the server answers "no referral
-            // network found" on the ERROR channel of a lookup that SUCCEEDED.
-            // Only a transport failure or a missing result is Failed.
-            if (!result || err) {
-              g_warning("account: getReferralNetwork failed: %s",
-                        err ? err->c_str() : "(no result)");
-              ApplyCurrent(AccountFieldState::Failed, {});
-              return;
-            }
-            const std::string name = result->network ? result->network->name : std::string();
-            ApplyCurrent(name.empty() ? AccountFieldState::Empty : AccountFieldState::Loaded,
-                         name);
-          });
-        });
-  }
-
   void Gate() {
+    // a link or an unlink in flight disables both actions
+    const bool updating = balance_.Referral().referral_network_updating;
     if (armed_) {
-      primary_->set_sensitive(!busy_);
+      primary_->set_sensitive(!updating);
       return;
     }
-    const std::string code = TrimSpace(code_->get_text().raw());
-    primary_->set_sensitive(!busy_ && CanAct() &&
-                            code.size() >= static_cast<size_t>(kMinReferralCodeLength));
+    primary_->set_sensitive(!updating && CanAct() &&
+                            urnet::referralCodeComplete(code_->get_text().raw()));
   }
 
   void ShowError(const Glib::ustring& message) {
@@ -335,108 +317,57 @@ class ReferralNetworkSheet : public Gtk::Window {
   }
 
   void Update() {
-    if (busy_ || !CanAct()) return;
-    const std::string code = TrimSpace(code_->get_text().raw());
-    if (code.size() < static_cast<size_t>(kMinReferralCodeLength)) return;
-    busy_ = true;
-    Gate();
+    if (!CanAct()) return;
     error_->set_visible(false);
-
-    urnet::SetNetworkReferralArgs args{};
-    args.referral_code = code;
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    // 20 s. The timeout line is NOT "Invalid referral code": the server never
-    // answered, so nothing was decided about the code — saying it was rejected
-    // would be a verdict the client made up.
-    const uint32_t flow = actionFlow_.Begin(kApiTimeoutMs, [this] {
-      busy_ = false;
-      ShowError(T_("something_went_wrong", "Something went wrong."));
-      Gate();
-    });
-    host_.api().setNetworkReferral(
-        std::optional<urnet::SetNetworkReferralArgs>(args),
-        [this, epoch, seen, flow](std::optional<urnet::SetNetworkReferralResult> result,
-                                  std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            if (!actionFlow_.Settle(flow, "referral network update")) return;
-            busy_ = false;
-            const bool ok = result.has_value() && !err.has_value() && !result->error;
-            if (!ok) {
-              g_warning("account: setNetworkReferral failed: %s",
-                        err ? err->c_str()
-                            : (result && result->error ? result->error->message.c_str()
-                                                       : "(no result)"));
-              ShowError(T_("invalid_referral_code_please_try_again",
-                           "Invalid referral code. Please try again."));
-              Gate();
-              return;
-            }
+    // The controller normalizes the code, and refuses an incomplete one or a
+    // second change while one is in flight (false, and no outcome): the gate
+    // already shows why.
+    const bool sent = balance_.UpdateReferralNetwork(
+        code_->get_text().raw(), [this, epoch, seen](const std::string& outcome) {
+          if (*epoch != seen) return;  // the sheet was opened again, or is gone
+          if (outcome == urnet::ReferralNetworkUpdateOutcomeLinked) {
             code_->set_text("");
-            LoadCurrent();
-            if (on_changed) on_changed();
-            // linking a referral network is the royal-welcome moment
+            // linking a referral network is the royal-welcome moment; the
+            // controller looks the network up and reads the counts again
             close();
             if (on_royal) on_royal();
-          });
+            return;
+          }
+          ShowError(ReferralUpdateErrorText(outcome));
+          Gate();
         });
+    if (!sent) Gate();
   }
 
   void CommitUnlink() {
-    if (busy_ || !CanAct()) return;
-    busy_ = true;
-    Gate();
+    if (!CanAct()) return;
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    const uint32_t flow = actionFlow_.Begin(kApiTimeoutMs, [this] {
-      busy_ = false;
-      Disarm();  // back to the normal shape either way
+    const bool sent = balance_.UnlinkReferralNetwork([this, epoch, seen](const std::string& outcome) {
+      if (*epoch != seen) return;
+      Disarm();  // either way, back to the normal shape
+      if (outcome == urnet::ReferralNetworkUpdateOutcomeUnlinked) {
+        error_->set_visible(false);
+        return;
+      }
       ShowError(T_("something_went_wrong", "Something went wrong."));
     });
-    host_.api().unlinkReferralNetwork(
-        [this, epoch, seen, flow](std::optional<urnet::UnlinkReferralNetworkResult> result,
-                                  std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
-                      err = std::move(err)] {
-            if (*epoch != seen) return;
-            if (!actionFlow_.Settle(flow, "referral network unlink")) return;
-            busy_ = false;
-            // No error field: success is strictly "a result AND no transport
-            // error" — anything else is a failure, never a silent success.
-            const bool ok = result.has_value() && !err.has_value();
-            Disarm();  // either way, back to the normal shape
-            if (!ok) {
-              g_warning("account: unlinkReferralNetwork failed: %s",
-                        err ? err->c_str() : "(no result)");
-              ShowError(err && !err->empty()
-                            ? Glib::ustring(*err)
-                            : Glib::ustring(T_("something_went_wrong",
-                                               "Something went wrong.")));
-              return;
-            }
-            error_->set_visible(false);
-            LoadCurrent();
-            if (on_changed) on_changed();
-          });
-        });
+    // refused: the network is not linked, or a change is in flight
+    if (!sent) Disarm();
   }
 
-  SdkHost& host_;
+  SubscriptionBalanceStore& balance_;
   std::function<bool()> canAct_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
-  AccountFlow loadFlow_;    // the current-network read
-  AccountFlow actionFlow_;  // update / unlink (never both at once)
   Gtk::Label* current_ = nullptr;
   Gtk::Entry* code_ = nullptr;
   Gtk::Button* unlink_ = nullptr;
   Gtk::Label* error_ = nullptr;
   Gtk::Button* primary_ = nullptr;
   Gtk::Button* close_ = nullptr;
-  AccountFieldState state_ = AccountFieldState::Loading;
   std::string name_;  // as shown
-  bool busy_ = false;
   bool armed_ = false;
 };
 
@@ -530,11 +461,6 @@ bool ReferralsPage::CanCallApi() {
   return !previewMode_ && host_.IsLoggedIn();
 }
 
-ReferralTerms ReferralsPage::Terms() const {
-  return ReferralTerms{balance_.MaxReferrals(), balance_.BonusGibPerDay(),
-                       balance_.ReferredBonusGibPerDay()};
-}
-
 void ReferralsPage::SetPreviewMode(bool on) { previewMode_ = on; }
 
 void ReferralsPage::ShowPreviewState() { SettleNoSession(); }
@@ -544,62 +470,61 @@ void ReferralsPage::ShowPreviewState() { SettleNoSession(); }
 void ReferralsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
   pointsFlow_.Abandon();
-  referralNetworkFlow_.Abandon();
   if (!CanCallApi()) {
     SettleNoSession();
     return;
   }
-  ApplyCard();
-  ApplyTotal(AccountFieldState::Loaded);
+  // the referral controller reads the code and its counts now and looks the
+  // referral network up; the page draws its snapshot as it moves
+  balance_.RefreshReferral();
+  balance_.RefreshReferralNetwork();
+  ApplyReferral();
   LoadPoints();
-  LoadReferralNetwork();
 }
 
 void ReferralsPage::OnBalanceChanged() {
-  ApplyCard();
-  if (CanCallApi()) ApplyTotal(AccountFieldState::Loaded);
+  ApplyReferral();
+  if (referralSheet_) referralSheet_->Apply();
 }
 
 void ReferralsPage::ResetForSignOut() {
   ++*epoch_;
   pointsFlow_.Abandon();
-  referralNetworkFlow_.Abandon();
   if (referralSheet_) referralSheet_->set_visible(false);
   SettleNoSession();
 }
 
 void ReferralsPage::SettleNoSession() {
-  ApplyCard();
-  ApplyTotal(AccountFieldState::NoSession);
+  ApplyReferral();
   ApplyPoints(AccountFieldState::NoSession, 0);
-  ApplyReferralNetworkValue(AccountFieldState::NoSession, {});
 }
 
 // ---- painters ----------------------------------------------------------------
 
-// The card is painted from the store on every change. With no session it
-// renders the uncrowned, code-less state rather than a departed account's code.
-void ReferralsPage::ApplyCard() {
-  const ReferralTerms terms = Terms();
+// The card, the total and the referral network row, from the store's
+// referral snapshot on every change. With no session the card renders the
+// uncrowned, code-less state rather than a departed account's code.
+void ReferralsPage::ApplyReferral() {
   const bool session = CanCallApi();
-  const int64_t total = session ? balance_.TotalReferrals() : 0;
-  const std::string code = session ? balance_.ReferralCode() : std::string();
-  const ReferralCodeView view = session ? balance_.ReferralView() : ReferralCodeView::Loading;
-  if (panel_) panel_->Update(code, view, total, terms);
-}
+  const urnet::ReferralSnapshot& referral =
+      session ? balance_.Referral() : urnet::ReferralSnapshot{};
+  if (panel_) panel_->Update(referral);
 
-void ReferralsPage::ApplyTotal(AccountFieldState state) {
-  // with a session, the store's figure once its referral read lands; a failed
-  // read is not "0"
-  if (state == AccountFieldState::Loaded) state = TotalsFieldState(balance_.TotalsView());
-  if (state == AccountFieldState::Loaded) {
-    ApplyFieldState(*totalValue_, state, std::to_string(balance_.TotalReferrals()));
+  // the controller's count once its read lands; a failed read is not "0"
+  const AccountFieldState total = ReferralFieldState(referral, session);
+  if (total == AccountFieldState::Loaded) {
+    ApplyFieldState(*totalValue_, total, std::to_string(referral.total_referrals));
   } else {
-    ApplyFieldState(*totalValue_, state);
+    ApplyFieldState(*totalValue_, total);
   }
-  if (totalRetry_) totalRetry_->set_visible(state == AccountFieldState::Failed);
+  if (totalRetry_) totalRetry_->set_visible(total == AccountFieldState::Failed);
   kit::SetAccessibleLabel(*totalValue_, Glib::ustring(T_("total_referrals", "Total referrals")) +
                                             ", " + totalValue_->get_text());
+
+  // the referral network: a failed lookup shows the failure (the sheet the row
+  // opens looks it up again), never "Add referral code"
+  ApplyReferralNetworkValue(ReferralNetworkFieldState(referral, session),
+                            referral.referral_network_name);
 }
 
 void ReferralsPage::ApplyPoints(AccountFieldState state, double points) {
@@ -655,41 +580,6 @@ void ReferralsPage::LoadPoints() {
       });
 }
 
-void ReferralsPage::LoadReferralNetwork() {
-  referralNetworkFlow_.Abandon();
-  if (!CanCallApi()) {
-    ApplyReferralNetworkValue(AccountFieldState::NoSession, {});
-    return;
-  }
-  ApplyReferralNetworkValue(AccountFieldState::Loading, {});
-
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  const uint32_t flow = referralNetworkFlow_.Begin(
-      kApiTimeoutMs, [this] { ApplyReferralNetworkValue(AccountFieldState::Failed, {}); });
-  host_.api().getReferralNetwork(
-      [this, epoch, seen, flow](std::optional<urnet::GetReferralNetworkResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!referralNetworkFlow_.Settle(flow, "referral network load")) return;
-          // The server answers "no referral network found" on the ERROR
-          // channel of a lookup that SUCCEEDED: a structured response, error
-          // or not, renders name-or-"None"; only transport failure is Failed.
-          if (!result || err) {
-            g_warning("referrals: getReferralNetwork failed: %s",
-                      err ? err->c_str() : "(no result)");
-            ApplyReferralNetworkValue(AccountFieldState::Failed, {});
-            return;
-          }
-          const std::string name = result->network ? result->network->name : std::string();
-          ApplyReferralNetworkValue(
-              name.empty() ? AccountFieldState::Empty : AccountFieldState::Loaded, name);
-        });
-      });
-}
-
 // ---- sheets ------------------------------------------------------------------
 
 Gtk::Window* ReferralsPage::RootWindow() { return dynamic_cast<Gtk::Window*>(get_root()); }
@@ -733,8 +623,7 @@ void ReferralsPage::ShowReferralNetworkSheet() {
     // The sheet asks the PAGE whether a server touch is allowed, every time —
     // preview mode is a page-level switch that can flip after construction.
     referralSheet_ = std::make_unique<ReferralNetworkSheet>(
-        *root, host_, [this] { return CanCallApi(); });
-    referralSheet_->on_changed = [this] { LoadReferralNetwork(); };
+        *root, balance_, [this] { return CanCallApi(); });
     referralSheet_->on_royal = [root] { ShowRoyalWelcomeSheet(*root); };
     WireSheet(*referralSheet_);
   }
