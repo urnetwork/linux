@@ -67,9 +67,9 @@ UR_TEST(earningsPageDestructorTouchesNoWidget) {
     UR_EXPECT_TRUE_MSG(std::string("~EarningsPage calls ") + call,
                        body.find(call) == std::string::npos);
   }
-  // ...and still closes the points controller on the device
+  // ...and still closes the points controller (opened on the Api)
   UR_EXPECT_TRUE_MSG("~EarningsPage no longer releases the points board",
-                     body.find("ReleasePointsBoard(/*deviceAlive=*/true)") != std::string::npos);
+                     body.find("ReleasePointsBoard();") != std::string::npos);
 }
 
 UR_TEST(earningsPageReleasePointsBoardTouchesNoWidget) {
