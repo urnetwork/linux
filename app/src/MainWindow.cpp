@@ -3082,8 +3082,10 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // a tap waiting on the command queue shows its own state (ConnectTap.hpp)
   const health::Signals folded =
       connect_tap::Fold(reading.ToSignals(/*disconnectRequested=*/false), pendingTap_);
-  const health::Signals signals =
-      health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());
+  // the processing line is the sdk's notice (owner, 2026-12-08)
+  const health::Signals signals = health::WithPlan(
+      folded, balance_.IsPro(), dataLimit_,
+      urnet::connectStatusNoticeFor(balance_.IsPolling()) == urnet::ConnectStatusNoticeProcessing);
   const health::Reading view = health::Render(signals);
   // "There is a session to disconnect from." Exactly what SdkHost::Connected()
   // used to be asked for, now asked once: the tray's label, the tray's action
@@ -3110,7 +3112,8 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // the status row's rule (ConnectPage::ApplyConnectStatus): never over a
   // connection. Its location's name is external text, filtered as the row's is.
   const std::string status =
-      reading.postQuantumUnavailable && tray.state != health::State::Connected
+      reading.postQuantumUnavailable && tray.state != health::State::Connected &&
+              tray.state != health::State::Processing
           ? Format(T_("post_quantum_no_exits", "No post-quantum exits in {} right now"),
                    SanitizeExternalDisplayText(reading.postQuantumUnavailableLocation))
           : std::string(T_(tray.textKey, tray.textEnglish));

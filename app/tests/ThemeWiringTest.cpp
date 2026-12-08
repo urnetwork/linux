@@ -206,8 +206,9 @@ UR_TEST(ThemeWiring_TheSettingsRowOnlyWrites) {
 }
 
 // The host keeps the value in the sdk's local state, publishes a tap at once,
-// re-reads at the sdk's signal, and follows the local state wherever it is
-// replaced (the launch and both network space switches).
+// re-reads at the sdk's signal, and follows the local state where it is
+// replaced: the launch and the network server switch. The private extender
+// now saves in place (sdk 15713b85), so it replaces nothing.
 UR_TEST(ThemeWiring_TheHostKeepsItInTheSdk) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   UR_EXPECT_TRUE(wiring::Contains(
@@ -230,7 +231,7 @@ UR_TEST(ThemeWiring_TheHostKeepsItInTheSdk) {
                          {"appearanceSub_.reset();", "localState_->addAppearanceChangeListener(",
                           "PostToMain([this] { RefreshAppearance(); })"}));
   const std::string replaced = "localState_ = asyncLocalState_->getLocalState();";
-  UR_EXPECT_EQ(3u, wiring::CountOf(host, replaced));
+  UR_EXPECT_EQ(2u, wiring::CountOf(host, replaced));
   for (size_t at = host.find(replaced); at != std::string::npos; at = host.find(replaced, at + 1)) {
     const std::string after = host.substr(at, 400);
     UR_EXPECT_TRUE_MSG("a local state adopted without its appearance listener",

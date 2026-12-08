@@ -10,7 +10,6 @@ namespace urnw {
 namespace {
 
 constexpr int kVerifyCodeLength = 6;       // mac codeCount
-constexpr unsigned kResendCooldownSeconds = 15;  // mac startResendButtonTimer
 
 Gtk::Label* MakePageCaption(const std::string& text) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -608,12 +607,14 @@ void VerifyPage::Resend() {
 
 void VerifyPage::StartResendCooldown() {
   resendCooldown_.disconnect();
-  resendCooldown_ = Glib::signal_timeout().connect_seconds(
+  // the sdk's hold, the same on every app (urnet::defaultVerifyResendSettings)
+  const auto resend = urnet::defaultVerifyResendSettings();
+  resendCooldown_ = Glib::signal_timeout().connect(
       [this]() -> bool {
         resendBtn_->set_sensitive(true);
         return false;
       },
-      kResendCooldownSeconds);
+      static_cast<unsigned>(resend ? resend->resend_hold_millis : 0));
 }
 
 // ---- ResetPasswordPage ---------------------------------------------------------
