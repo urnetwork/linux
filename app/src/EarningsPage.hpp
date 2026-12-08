@@ -383,7 +383,11 @@ class EarningsPage : public Gtk::Box {
   void LoadLeaderboard();
 
   // ---- appliers (one writer per surface) -------------------------------------
-  void ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state);
+  // the sdk's AccountPointsViewController, one per session on the Api:
+  // opened by the first load, closed at sign-out
+  void OpenAccountPoints();
+  void CloseAccountPoints();
+  void ApplyPoints(const urnet::AccountPointsSnapshot& snapshot);
   void ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state);
   // `payout` is what the same read says the wallets allow; a state other than
   // Ready, or no read (the preview, no session), knows nothing of it
@@ -803,8 +807,15 @@ class EarningsPage : public Gtk::Box {
   bool providedApplied_ = false;
 
   // ---- state -----------------------------------------------------------------
-  urnet::AccountPointsList points_;
-  Fetch pointsState_ = Fetch::Loading;
+  // the account points (owner, 2026-12-08, through the coordinator: account
+  // points join the earnings work in the sdk): the sdk's controller reads,
+  // sums and keeps them, a failed reload keeping the figures shown; its
+  // listener's subscription, a token its posts check (false once closed), and
+  // its last snapshot
+  std::optional<urnet::AccountPointsViewController> accountPointsVc_;
+  std::optional<urnet::Sub> accountPointsSub_;
+  std::shared_ptr<bool> accountPointsOpen_;
+  urnet::AccountPointsSnapshot points_{};
   std::vector<AccountEpochRow> epochs_;
   Fetch epochsState_ = Fetch::Loading;
   std::optional<SnWalletInfo> wallet_;

@@ -621,39 +621,10 @@ Gtk::Label* MakeLinkLabel(const Glib::ustring& text, const std::string& url,
 
 // ---- points -----------------------------------------------------------------
 
-struct PointsBreakdown {
-  double net = 0;
-  double providing = 0;
-  double referral = 0;
-  double multiplier = 0;
-  double reliability = 0;
-};
-
-// The buckets, by the server's own event ids. NOTE the SDK naming trap:
-// nanoPointsToPoints divides by 1e6, NOT 1e9 despite the name — always the SDK
-// helper, never a hand-rolled divisor.
-PointsBreakdown AggregatePoints(const urnet::AccountPointsList& points) {
-  PointsBreakdown out;
-  for (const auto& point : points) {
-    const double value = urnet::nanoPointsToPoints(point.point_value);
-    out.net += value;
-    if (point.event == "payout") {
-      out.providing += value;  // "payout" is the server's id for points from providing
-    } else if (point.event == "payout_linked_account") {
-      out.referral += value;
-    } else if (point.event == "payout_multiplier") {
-      out.multiplier += value;
-    } else if (point.event == "payout_reliability") {
-      out.reliability += value;
-    }
-  }
-  return out;
-}
-
 // The points headline: the net figure over "net points earned", then the
 // Providing / Referral / Reliability cells, then the Seeker multiplier row
 // when one is earning — its points 2x never touches the alpha.
-Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
+Gtk::Widget* BuildPointsBreakdown(const urnet::AccountPointsSnapshot& points) {
   auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
 
   auto* total = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
@@ -667,8 +638,9 @@ Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
   auto* cells = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
   cells->set_homogeneous(true);
   cells->set_margin_top(12);
-  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.providing)));
-  cells->append(*MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.referral)));
+  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.payout)));
+  cells->append(
+      *MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.linked_account)));
   cells->append(
       *MakeStatCell(T_("reliability", "Reliability"), FormatPointsValue(points.reliability)));
   column->append(*cells);
@@ -2499,6 +2471,9 @@ void EarningsPage::ResetForSignOut() {
   // flight was the departed account's, and the next sign-in opens a
   // controller of its own.
   ClosePointsBoard();
+  // ...and so does its account points controller: the next sign-in's load
+  // opens one on its own Api
+  CloseAccountPoints();
   ++rankingFlow_.generation;
   rankingFlow_.timer.disconnect();
   settingRankingPublic_ = false;
@@ -2557,7 +2532,11 @@ void EarningsPage::SettleAllEmpty() {
   claimStatus_.reset();
   claimNowOutcome_ = ClaimNowOutcome{};
   ctfWins_.Reset();
-  ApplyPoints(urnet::AccountPointsList{}, Fetch::Ready);
+  // no session: no points controller, and no points, an answer
+  CloseAccountPoints();
+  urnet::AccountPointsSnapshot noPoints;
+  noPoints.load_state = urnet::AccountPointsLoadLoaded;
+  ApplyPoints(noPoints);
   ApplyEpochs(std::vector<AccountEpochRow>{}, Fetch::Ready);
   ApplySnWallet(std::nullopt, Fetch::Ready);
   ApplyClaims(std::vector<SnClaimRow>{}, 0, Fetch::Ready);
@@ -3373,7 +3352,6 @@ void EarningsPage::LoadEarnings() {
     ownNetworkId_ = jwt->NetworkId.value_or(std::string());
   }
 
-  ApplyPoints(std::nullopt, Fetch::Loading);
   ApplyEpochs(std::nullopt, Fetch::Loading);
   ApplySnWallet(std::nullopt, Fetch::Loading);
   ApplyReliability(std::nullopt, Fetch::Loading);
@@ -3381,21 +3359,11 @@ void EarningsPage::LoadEarnings() {
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
 
-  // 1. account points (the headline)
-  host_.api().getAccountPoints(
-      [this, epoch, seen](std::optional<urnet::AccountPointsResult> result,
-                          std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (err || !result) {
-            g_warning("earnings: getAccountPoints failed: %s",
-                      err ? err->c_str() : "(no result)");
-            ApplyPoints(std::nullopt, Fetch::Failed);
-            return;
-          }
-          ApplyPoints(result->network_points, Fetch::Ready);
-        });
-      });
+  // 1. account points (the headline): the sdk's controller reads them, sums
+  // them and keeps the figures shown when a reload fails; ApplyPoints draws
+  // each snapshot it reports
+  OpenAccountPoints();
+  if (accountPointsVc_) accountPointsVc_->refresh();
 
   // 2. the per-epoch history
   sn::FetchEpochs(host_, [this, epoch, seen](std::optional<std::vector<AccountEpochRow>> rows,
@@ -3603,24 +3571,68 @@ void EarningsPage::LoadLeaderboard() {
 
 // ---- appliers ----------------------------------------------------------------
 
-void EarningsPage::ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state) {
-  pointsState_ = state;
-  if (state == Fetch::Loading) {
-    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
-    pointsCard_->set_visible(false);
+void EarningsPage::OpenAccountPoints() {
+  if (accountPointsVc_) return;  // open for this session
+  try {
+    urnet::AccountPointsViewController controller = host_.api().openAccountPointsViewController();
+    if (!controller) {
+      g_warning("earnings: the api opened no account points controller");
+      return;
+    }
+    accountPointsVc_.emplace(std::move(controller));
+    auto alive = alive_;
+    accountPointsOpen_ = std::make_shared<bool>(true);
+    auto open = accountPointsOpen_;
+    // on a goroutine of the controller's: marshal only, and drop a change of
+    // a controller since closed
+    accountPointsSub_.emplace(accountPointsVc_->addSnapshotListener(
+        [this, alive, open](std::optional<urnet::AccountPointsSnapshot> snapshot) {
+          if (!snapshot) return;
+          PostToMain([this, alive, open, snapshot = std::move(*snapshot)] {
+            if (!*alive || !*open) return;
+            ApplyPoints(snapshot);
+          });
+        }));
+    // a listener hears only later changes: the state now
+    ApplyPoints(accountPointsVc_->getSnapshot().value_or(urnet::AccountPointsSnapshot{}));
+  } catch (const std::exception& e) {
+    g_warning("earnings: the account points controller could not be opened: %s", e.what());
+    CloseAccountPoints();
+  }
+}
+
+void EarningsPage::CloseAccountPoints() {
+  // the listener first: nothing is posted for the controller that closes
+  accountPointsSub_.reset();
+  if (accountPointsOpen_) *accountPointsOpen_ = false;
+  accountPointsOpen_.reset();
+  if (accountPointsVc_) {
+    try {
+      accountPointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("earnings: the account points controller could not be closed: %s", e.what());
+    }
+    accountPointsVc_.reset();
+  }
+}
+
+void EarningsPage::ApplyPoints(const urnet::AccountPointsSnapshot& snapshot) {
+  points_ = snapshot;
+  // the sdk's load state: the card stays through a reload and a failed one;
+  // only the first load, and a failure with nothing shown, put it away
+  if (snapshot.load_state == urnet::AccountPointsLoadLoaded) {
+    kit::SetTextOrCollapse(*pointsStatus_, {});
+    pointsCard_->set_visible(true);
+    RebuildPointsCard();
     return;
   }
-  if (state == Fetch::Failed) {
-    points_.clear();
+  if (snapshot.load_state == urnet::AccountPointsLoadFailed) {
     kit::SetTextOrCollapse(*pointsStatus_, T_("something_went_wrong", "Something went wrong."));
-    pointsCard_->set_visible(false);
-    RemoveAllChildren(*pointsPanel_);
-    return;
+  } else {
+    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
   }
-  points_ = points.value_or(urnet::AccountPointsList{});
-  kit::SetTextOrCollapse(*pointsStatus_, {});
-  pointsCard_->set_visible(true);
-  RebuildPointsCard();
+  pointsCard_->set_visible(false);
+  RemoveAllChildren(*pointsPanel_);
 }
 
 void EarningsPage::ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state) {
@@ -3837,7 +3849,7 @@ void EarningsPage::ApplyLeaderboard(std::optional<urnet::LeaderboardEarnersList>
 
 void EarningsPage::RebuildPointsCard() {
   RemoveAllChildren(*pointsPanel_);
-  pointsPanel_->append(*BuildPointsBreakdown(AggregatePoints(points_)));
+  pointsPanel_->append(*BuildPointsBreakdown(points_));
 }
 
 // How and when SN payouts happen, under the points. The decision is
@@ -6372,9 +6384,9 @@ void EarningsPage::ApplyPreviewSample() {
     return out;
   };
   urnet::AccountPointsList samplePoints;
-  samplePoints.push_back(point("payout", 5120));
-  samplePoints.push_back(point("payout_linked_account", 640));
-  samplePoints.push_back(point("payout_reliability", 315));
+  samplePoints.push_back(point(urnet::AccountPointEventPayout, 5120));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutLinkedAccount, 640));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutReliability, 315));
 
   std::vector<AccountEpochRow> sampleEpochs;
   const int64_t epochShare[6][3] = {{42, 71, 1240}, {41, 64, 1105}, {40, 58, 990},
@@ -6439,7 +6451,17 @@ void EarningsPage::ApplyPreviewSample() {
   ranking.net_mib_count = 786432.f;
   ranking.leaderboard_public = true;
 
-  ApplyPoints(samplePoints, Fetch::Ready);
+  // the sample's points as the sdk sums them
+  const urnet::AccountPointsSums sampleSums =
+      urnet::accountPointsSumsOf(samplePoints).value_or(urnet::AccountPointsSums{});
+  urnet::AccountPointsSnapshot sample;
+  sample.load_state = urnet::AccountPointsLoadLoaded;
+  sample.net = sampleSums.net;
+  sample.payout = sampleSums.payout;
+  sample.linked_account = sampleSums.linked_account;
+  sample.multiplier = sampleSums.multiplier;
+  sample.reliability = sampleSums.reliability;
+  ApplyPoints(sample);
   // URNETWORK_PREVIEW_POINTS=1: the Leaderboard tab on its Points board, so
   // the position indicator can be looked at (ApplyPointsBoardSample)
   if (g_getenv("URNETWORK_PREVIEW_POINTS") != nullptr) {
