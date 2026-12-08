@@ -391,7 +391,8 @@ class EarningsPage : public Gtk::Box {
   void ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state,
                      std::optional<SnWalletPayout> payout = std::nullopt);
   // `schedule` is the current epoch's, read with the claims (absent when the
-  // SDK could not read the coordinator's policy)
+  // SDK could not read the coordinator's policy). Absent `claims` keep those
+  // the last read listed: a read under way, or one that failed with no answer.
   void ApplyClaims(std::optional<std::vector<SnClaimRow>> claims, int64_t totalClaimableRao,
                    Fetch state, const Glib::ustring& failure = {},
                    std::optional<snpayout::EpochSchedule> schedule = std::nullopt);
@@ -816,6 +817,9 @@ class EarningsPage : public Gtk::Box {
   int64_t totalClaimableRao_ = 0;
   Fetch claimsState_ = Fetch::Loading;
   Glib::ustring claimsFailure_;
+  // a claims read answered for the wallet: a failed read keeps its claims
+  // (ApplyClaims)
+  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::vector<snledger::Account> ledgerAccounts_;
   // the pools the ledger's answer left out: each an unavailable row, never a zero
