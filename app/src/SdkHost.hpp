@@ -117,6 +117,10 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind = {};
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -1729,12 +1733,13 @@ class SdkHost {
   int64_t ConnectedPeerCount();
 
   // ---- post quantum identity (PQI) -----------------------------------------
-  // The providers with an established, identity-verified e2e session, through
-  // the SDK's shared PostQuantumIdentityViewController (the apple
-  // PostQuantumIdentityStore binds the same one). The VC lives only while the
-  // tunnel runs; reads return nullopt otherwise. Changes arrive as
+  // The providers with an established, identity-verified e2e session, as the
+  // rows of the SDK's shared PostQuantumIdentityViewController (the apple
+  // PostQuantumIdentityStore binds the same one): each with its canonical key
+  // hash and the grouped form a row shows. The VC lives only while the tunnel
+  // runs; reads return nullopt otherwise. Changes arrive as
   // DrawerEvent::ProviderIdentities.
-  std::optional<urnet::ProviderIdentityList> ProviderIdentities();
+  std::optional<urnet::PostQuantumIdentityRowList> ProviderIdentityRows();
 
   // ---- connected provider locations ------------------------------------------
   // Where each provider in the current connect window is, in the SDK's shared
