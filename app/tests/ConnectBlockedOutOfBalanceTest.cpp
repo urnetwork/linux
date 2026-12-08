@@ -196,6 +196,36 @@ UR_TEST(noAppCopyOfTheStartGateRemains) {
   }
 }
 
+// With nothing connected, out of balance the main control is the upgrade,
+// "Insufficient balance", where this page drew an enabled Connect (owner,
+// 2026-12-08: every app follows android's upgrade action, never a disabled or
+// enabled Connect). The rule is the sdk's main control, asked with the start
+// gate's out of balance and its last balance read with nothing left, which the
+// window hands the page each time it tells the gate; the press opens the
+// upgrade path and starts nothing.
+UR_TEST(outOfBalanceUpgradeReplacesConnect) {
+  const std::string page = ReadSource("ConnectPage.cpp");
+  const std::string status = Body(page, "void ConnectPage::ApplyConnectStatus() {");
+  UR_EXPECT_TRUE(Has(status, "signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);"));
+  UR_EXPECT_FALSE(Has(status, "signals.disconnectRequested, signals.insufficientBalance,"));
+  UR_EXPECT_TRUE(Has(status, "actionIsUpgrade_ = action == \"UPGRADE\";"));
+  UR_EXPECT_TRUE(Has(status, ": actionIsUpgrade_ ? T_(\"insufficient_balance\", \"Insufficient balance\")"));
+  UR_EXPECT_TRUE(Has(status, "hero_->set_sensitive(enabled);"));
+  const std::string relay = Body(page, "void ConnectPage::RelayConnectPress() {");
+  const size_t upgrade = relay.find("if (actionIsUpgrade_) {");
+  const size_t open = relay.find("if (on_open_upgrade) on_open_upgrade();");
+  const size_t retry = relay.find("if (actionIsRetry_) {");
+  UR_EXPECT_TRUE(upgrade != std::string::npos && open != std::string::npos && upgrade < open &&
+                 retry != std::string::npos && open < retry);
+  const std::string set = Body(page, "void ConnectPage::SetStartGateUpgrade(bool upgrade) {");
+  UR_EXPECT_TRUE(Has(set, "startGateUpgrade_ = upgrade;"));
+  UR_EXPECT_TRUE(Has(set, "ApplyConnectStatus();"));
+  const std::string window = ReadSource("MainWindow.cpp");
+  const std::string feed = Body(window, "void MainWindow::FeedStartGate() {");
+  UR_EXPECT_TRUE(Has(feed, "connectPage_->SetStartGateUpgrade(gate->getOutOfBalance() || gate->getBalanceExhausted());"));
+  UR_EXPECT_TRUE(Has(window, "connectPage_->on_open_upgrade = [this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\"); };"));
+}
+
 UR_TEST(noConnectPathBypassesTheHost) {
   // the gate holds only if every connect goes through SdkHost::Connect,
   // SdkHost::ConnectBestAvailable or MainWindow::StartTunnelUi

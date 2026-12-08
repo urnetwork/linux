@@ -268,11 +268,13 @@ class SubscriptionBalanceStore {
   // closing the last; polling while the window shows.
   void OpenReferral();
   // Closes the controller (its listener first, so nothing more is posted for
-  // it) and forgets its snapshot.
+  // it) and shows the default snapshot in place of its own.
   void CloseReferral();
   // Reads the controller's snapshot on the main loop; a loaded one feeds the
   // celebrations and the terms the royal sheets print.
   void ReadReferral();
+  // no controller: the sdk's default snapshot, and its terms
+  void ShowDefaultReferral();
   // Wraps `done` for the controller: marshals the outcome to the main loop,
   // dropped after a sign-out or a new session.
   urnet::ReferralNetworkUpdateCallback ReferralOutcomeTo(ReferralNetworkUpdateHandler done);
@@ -348,7 +350,8 @@ class SubscriptionBalanceStore {
   // keep landing either way): only the window's visibility stops it.
   std::optional<urnet::ReferralCodeViewController> referralVc_;
   std::optional<urnet::Sub> referralSub_;
-  // its snapshot as last read on the main loop; empty without a session
+  // its snapshot as last read on the main loop; the sdk's default snapshot
+  // (the display default terms) without a session
   urnet::ReferralSnapshot referral_;
 
   PriceTierView tier_;
