@@ -160,6 +160,22 @@ UR_TEST(ConnectionRegionWiring_BothDoorsOpenTheOnePicker) {
   UR_EXPECT_TRUE(Has(picker, "const std::string stored = picker_.Select(i);"));
 }
 
+// The picker's order is the SDK's (urnet::connectionRegionOrder: Other /
+// Undisclosed first, then the regions by the locale's names, collated for the
+// user's first language). This picker kept the SDK's code order with Other /
+// Undisclosed last, where the other apps sorted by name, each its own way
+// (owner 2026-12-08: "Fix now, through the SDK").
+UR_TEST(ConnectionRegionWiring_TheOrderIsTheSdks) {
+  const std::string options =
+      Body(Source("ConnectionRegionSheet.cpp"), "std::vector<region::Option> ConnectionRegionOptions(");
+  UR_EXPECT_TRUE(Has(options, "names.push_back(nameOf(region::Lowercased(code)));"));
+  UR_EXPECT_TRUE(Has(options, "DeviceLanguages()"));
+  UR_EXPECT_TRUE(Has(options, "region::Options(SdkHost::ConnectionRegionOrder(codes, names, language), nameOf,"));
+  UR_EXPECT_TRUE(Has(Body(Source("SdkHost.cpp"), "std::vector<std::string> SdkHost::ConnectionRegionOrder("),
+                     "urnet::connectionRegionOrder(codes, names, languageTag)"));
+  UR_EXPECT_FALSE(Has(Source("ConnectionRegion.hpp"), "sort("));
+}
+
 // The English is the msgid T_ looks the translation up by.
 UR_TEST(ConnectionRegionWiring_EveryTextIsTheCatalogs) {
   const std::string catalog = ReadFile(std::string(UR_SRC_DIR) + "/../po/en.po");
