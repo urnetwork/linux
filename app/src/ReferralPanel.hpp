@@ -1,8 +1,9 @@
 // The referral panel the onboarding "Refer friends" step and the Account
 // "Refer and earn" page share (android ReferralGoldPanel): ONE implementation,
-// so the two surfaces cannot drift in wording, numbers or the crowned state. Every figure comes from the balance
-// store's ReferralTerms (the server's cap and bonus); nothing here hardcodes
-// the bonus.
+// so the two surfaces cannot drift in wording, numbers or the crowned state.
+// It draws the referral controller's snapshot as the balance store relays it
+// (urnet::ReferralSnapshot): the code's load state, the counts, the cap and
+// the bonus. Nothing here hardcodes or computes a figure.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -12,9 +13,7 @@
 #include <string>
 
 #include <gtkmm.h>
-
-#include "ReferralCodeState.hpp"
-#include "ReferralRoyalty.hpp"  // ReferralTerms
+#include <urnetwork_sdk.hpp>
 
 namespace urnw {
 
@@ -31,9 +30,8 @@ class ReferralPanel : public Gtk::Box {
  public:
   ReferralPanel();
   ~ReferralPanel() override;
-  // `view` says whether the code read is pending, answered or failed.
-  void Update(const std::string& referralCode, ReferralCodeView view, int64_t totalReferrals,
-              const ReferralTerms& terms);
+  // Draws the snapshot as it is; an empty one (no session) draws no code.
+  void Update(const urnet::ReferralSnapshot& referral);
   // Try again under a failed code read.
   std::function<void()> on_retry;
 

@@ -238,8 +238,9 @@ void ReferralPanel::StopBreath() {
   tick_ = 0;
 }
 
-void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView view,
-                           int64_t totalReferrals, const ReferralTerms& terms) {
+void ReferralPanel::Update(const urnet::ReferralSnapshot& referral) {
+  const std::string& referralCode = referral.referral_code;
+  const int64_t totalReferrals = referral.total_referrals;
   referralCode_ = referralCode;
   crowned_ = 0 < totalReferrals;
   heading_.set_text(crowned_ ? T_("referral_royalty", "You're referral royalty!")
@@ -247,21 +248,23 @@ void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView vie
                                   "Refer a friend and you both get free data"));
   detail_.set_text(Format(T_("referral_panel_detail",
                              "Every verified referral gives each of you {} GiB/day for free, for life."),
-                          terms.bonusGibPerDay));
+                          referral.bonus_gib_per_day));
   code_.set_text(referralCode);
   codePill_->set_visible(!referralCode.empty());
   share_->set_visible(!referralCode.empty());
-  codeFailed_.set_visible(view == ReferralCodeView::Unavailable);
-  retry_->set_visible(view == ReferralCodeView::Unavailable);
-  // the bar: friends joined out of the code's cap; once the cap is reached the
-  // count says so in words (android ReferralProgressBar)
-  const int64_t cap = std::max<int64_t>(1, terms.maxReferrals);
-  const int64_t joined = std::clamp<int64_t>(totalReferrals, 0, cap);
-  const bool capped = cap <= joined;
-  progressFraction_ = joined / static_cast<double>(cap);
-  progressCount_.set_text(capped ? Glib::ustring(T_("referral_code_capped", "This code has been used up"))
-                                 : Glib::ustring(std::to_string(joined) + " / " + std::to_string(cap)));
-  if (capped) {
+  // the sdk's load state: failed only while no code has been shown
+  const bool codeFailed = referral.load_state == urnet::ReferralLoadFailed;
+  codeFailed_.set_visible(codeFailed);
+  retry_->set_visible(codeFailed);
+  // the bar: the friends the network is paid for out of the code's cap; once
+  // the code is capped the count says so in words (android ReferralProgressBar)
+  const int64_t cap = referral.max_referrals;
+  const int64_t joined = referral.paid_referrals;
+  progressFraction_ = 0 < cap ? joined / static_cast<double>(cap) : 0.0;
+  progressCount_.set_text(referral.capped
+                              ? Glib::ustring(T_("referral_code_capped", "This code has been used up"))
+                              : Glib::ustring(std::to_string(joined) + " / " + std::to_string(cap)));
+  if (referral.capped) {
     progressCount_.remove_css_class("ur-onb-blue-faint");
     progressCount_.add_css_class("ur-onb-ref-gold-light");
   } else {
@@ -270,14 +273,12 @@ void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView vie
   }
   progressBar_->queue_draw();
   if (crowned_) {
-    const int64_t paid = std::min<int64_t>(totalReferrals, terms.maxReferrals <= 0 ? totalReferrals
-                                                                                     : terms.maxReferrals);
     status_.set_text(Glib::ustring("👑 ") +
                      Format(TN_("referral_crowned_congrats",
                                 "A friend has joined — you're earning +{1} GiB/day, for life.",
                                 "{0} friends have joined — you're earning +{1} GiB/day, for life.",
                                 totalReferrals),
-                            totalReferrals, paid * terms.bonusGibPerDay));
+                            totalReferrals, referral.earned_gib_per_day));
     status_.remove_css_class("ur-onb-blue-faint");
     status_.add_css_class("ur-onb-ref-gold-light");
   } else {
