@@ -21,7 +21,7 @@ namespace urnw {
 
 class Tray {
  public:
-  Tray();
+  explicit Tray(tray_network_menu::Settings settings = tray_network_menu::DefaultSettings());
   ~Tray();
 
   Tray(const Tray&) = delete;
@@ -41,8 +41,15 @@ class Tray {
   void SetSlow(int level, const std::string& text);
   // Which recovery items the menu offers (failsafe_notice::TrayRecovery).
   void SetRecovery(bool forceTunnelOff, bool liftKillSwitch);
+  // The signed-in session the menu's devices belong to, by its auth epoch;
+  // nullopt signed out, when the menu shows today's items only. Any change
+  // closes an open network menu.
   void SetNetworkMenuSession(std::optional<uint64_t> epoch);
+  // A readout of the devices for the session `epoch`. Taken only while a host
+  // has the menu open in that session; otherwise dropped.
   void SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot);
+  // Ends an opening at once: the devices are forgotten, and no click on a row
+  // they showed is taken.
   void CloseNetworkMenu();
   // A StatusNotifierWatcher has taken the icon and says a host is registered
   // to draw it, so a click can bring the window back.
@@ -55,8 +62,13 @@ class Tray {
   std::function<void()> on_force_tunnel_off;  // menu: Force the tunnel off (recovery)
   std::function<void()> on_lift_kill_switch;  // menu: Turn off the kill switch
   std::function<void(bool available)> on_availability_change;  // Available() flipped
+  // A host opened the network menu, until `deadline` (g_get_monotonic_time's
+  // clock), or it closed: the devices are read only while it is open.
   std::function<void(bool open, gint64 deadline)> on_network_menu_open;
+  // Whether the session `epoch` is still the signed-in one; asked at every
+  // menu call, and a stale session's devices leave the menu.
   std::function<bool(uint64_t epoch)> network_menu_auth_current;
+  // A row the host showed was clicked: copy `address`, for the session `epoch`.
   std::function<void(uint64_t epoch, const std::string& address)> on_copy_network_device;
 
   // Read by the D-Bus vtable callbacks (free functions in the .cpp).
@@ -126,11 +138,18 @@ class Tray {
   std::string slow_text_;
   bool force_tunnel_off_ = false;
   bool lift_kill_switch_ = false;
+  const tray_network_menu::Settings settings_;
+  // the signed-in session's auth epoch; nullopt signed out
   std::optional<uint64_t> network_menu_epoch_;
   tray_network_menu::Rows network_rows_;
+  // a host has the menu open (AboutToShow or "opened" on the root or Devices)
   bool network_menu_open_ = false;
+  // ...and that opening is the root's, so closing Devices alone keeps it open
   bool root_menu_open_ = false;
+  // the unique bus name of the host that opened it, the only one whose
+  // fetches show rows and whose clicks copy
   std::string network_menu_sender_;
+  // when the opening, or the click window after its close, ends; 0 for none
   gint64 network_menu_deadline_ = 0;
   guint network_menu_timeout_ = 0;
   guint network_menu_click_timeout_ = 0;

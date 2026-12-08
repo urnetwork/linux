@@ -1,3 +1,11 @@
+// The network in the tray menu (sidecar DESIGN-UI.md D1 and D2): this device
+// and the network's other devices, as the sdk's NetworkMenuViewController
+// lists them, drawn as rows of the tray's dbusmenu (Tray.cpp). The sdk decides
+// what is listed, in what order and what a row copies; this keeps each row's
+// menu id stable while its device, label and copy text stay the same, and
+// copies only what a host has shown. Plain data with no GTK, GLib or SDK
+// dependency, so the portable unit runner tests it.
+//
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -13,6 +21,34 @@
 #include "DisplayText.hpp"
 
 namespace urnw::tray_network_menu {
+
+// The menu's tunables (connect/CODESTYLE.md "Tunables live in settings"). The
+// tray reads openMs and closedClickMs, SdkHost controllerRetryMs.
+struct Settings {
+  // How long an opening counts as open with no close from its host, in ms, so
+  // a host that misses a close does not keep the devices being read. 10
+  // minutes is the sdk's own OpenMaxDuration (sidecar DESIGN-UI.md, "What it
+  // reads, and when"): a menu is open for seconds. Non-positive keeps an
+  // opening open until its host closes it.
+  int openMs = 0;
+  // How long after its host closes the menu a row that host has shown still
+  // takes a click, in ms: some hosts close a popup before they send the click
+  // that closed it. Non-positive takes no click after a close.
+  int closedClickMs = 0;
+  // How long SdkHost waits to try again to open the sdk's menu controller
+  // while a connection command holds the Api, in ms; the menu reads Loading
+  // meanwhile, and the GTK main loop never waits on the command. Non-positive
+  // does not try again until the menu opens again.
+  int controllerRetryMs = 0;
+};
+
+inline Settings DefaultSettings() {
+  Settings settings;
+  settings.openMs = 10 * 60 * 1000;
+  settings.closedClickMs = 150;
+  settings.controllerRetryMs = 100;
+  return settings;
+}
 
 enum class State { Loading, Ready, SignInRequired, Failed };
 

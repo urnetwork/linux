@@ -111,9 +111,6 @@ enum : int {
   kIdMoreDevices = 14,
 };
 
-constexpr int kNetworkMenuOpenMillis = 10 * 60 * 1000;
-constexpr int kNetworkMenuClickMillis = 150;
-
 std::string ConnectLabel(bool connected) {
   return connected ? T_("disconnect", "Disconnect") : T_("connect", "Connect");
 }
@@ -405,13 +402,19 @@ void Tray::OpenNetworkMenu(int id, const char* sender) {
   network_menu_sender_ = sender;
   root_menu_open_ = id == 0;
   network_menu_open_ = true;
-  network_menu_deadline_ = g_get_monotonic_time() + kNetworkMenuOpenMillis * G_TIME_SPAN_MILLISECOND;
-  network_menu_timeout_ = g_timeout_add(kNetworkMenuOpenMillis, +[](gpointer user) -> gboolean {
-    auto& tray = *static_cast<Tray*>(user);
-    tray.network_menu_timeout_ = 0;
-    tray.CloseNetworkMenu();
-    return G_SOURCE_REMOVE;
-  }, this);
+  if (settings_.openMs > 0) {
+    network_menu_deadline_ =
+        g_get_monotonic_time() + static_cast<gint64>(settings_.openMs) * G_TIME_SPAN_MILLISECOND;
+    network_menu_timeout_ = g_timeout_add(settings_.openMs, +[](gpointer user) -> gboolean {
+      auto& tray = *static_cast<Tray*>(user);
+      tray.network_menu_timeout_ = 0;
+      tray.CloseNetworkMenu();
+      return G_SOURCE_REMOVE;
+    }, this);
+  } else {
+    // open until the host closes it
+    network_menu_deadline_ = G_MAXINT64;
+  }
   if (on_network_menu_open) on_network_menu_open(true, network_menu_deadline_);
 }
 
@@ -421,13 +424,13 @@ void Tray::StopNetworkMenu(bool allowPendingClick) {
   if (network_menu_timeout_) g_source_remove(std::exchange(network_menu_timeout_, 0));
   if (network_menu_click_timeout_) g_source_remove(std::exchange(network_menu_click_timeout_, 0));
   if (wasOpen && on_network_menu_open) on_network_menu_open(false, 0);
-  if (allowPendingClick) {
+  if (allowPendingClick && settings_.closedClickMs > 0) {
     // Some hosts close a popup before emitting the click that dismissed it.
     // Keep only that sender's already displayed ids for the event handoff.
-    const gint64 clickDeadline =
-        g_get_monotonic_time() + kNetworkMenuClickMillis * G_TIME_SPAN_MILLISECOND;
+    const gint64 clickDeadline = g_get_monotonic_time() +
+        static_cast<gint64>(settings_.closedClickMs) * G_TIME_SPAN_MILLISECOND;
     network_menu_deadline_ = std::min(network_menu_deadline_, clickDeadline);
-    network_menu_click_timeout_ = g_timeout_add(kNetworkMenuClickMillis, +[](gpointer user) -> gboolean {
+    network_menu_click_timeout_ = g_timeout_add(settings_.closedClickMs, +[](gpointer user) -> gboolean {
       auto& tray = *static_cast<Tray*>(user);
       tray.network_menu_click_timeout_ = 0;
       tray.CloseNetworkMenu();
@@ -499,7 +502,7 @@ const GDBusInterfaceVTable Tray::kMenuVtable = {MenuMethod, MenuGetProp, nullptr
 
 // ---- lifecycle ------------------------------------------------------------
 
-Tray::Tray() {
+Tray::Tray(tray_network_menu::Settings settings) : settings_(std::move(settings)) {
   cancellable_ = g_cancellable_new();
   service_name_ = "org.kde.StatusNotifierItem-" + std::to_string(::getpid()) + "-1";
   owner_id_ = g_bus_own_name(

@@ -424,12 +424,23 @@ class SdkHost {
   const std::string& InitializeError() const { return initializeError_; }
   bool IsLoggedIn();
 
-  // The tray uses the network API without bringing up the tunnel. All tray
-  // methods and their deliveries run on the GTK main loop.
+  // The tray's network menu (sidecar DESIGN-UI.md D1, D2) reads the network's
+  // devices through the signed-in Api's NetworkMenuViewController, without
+  // bringing up the tunnel. All tray methods and their deliveries run on the
+  // GTK main loop.
+  //
+  // `auth` hears the signed-in session the menu may show, by its auth epoch
+  // (nullopt signed out), at once and at every sign-in, sign-out, server
+  // switch and registration; `snapshot` hears each readout while the menu is
+  // open in that session.
   void SetTrayNetworkMenuHandlers(
       std::function<void(std::optional<uint64_t>)> auth,
       std::function<void(uint64_t, const tray_network_menu::Snapshot&)> snapshot);
+  // A host opened the menu, until `deadline` (g_get_monotonic_time's clock),
+  // or closed it. Opening subscribes to the controller and tells it the menu
+  // opened, which reads the devices when due; closing ends both.
   void SetTrayNetworkMenuOpen(bool open, int64_t deadline = 0);
+  // Whether `epoch` is still the signed-in session the menu belongs to.
   bool TrayNetworkMenuAuthCurrent(uint64_t epoch);
 
   // Account discovery for the email-first login flow (Api::authLogin with just
@@ -1758,9 +1769,15 @@ class SdkHost {
   std::optional<urnet::NetworkSpaceManager> spaceManager_;
   std::optional<urnet::NetworkSpace> networkSpace_;
   std::optional<urnet::Api> api_;
+  // Closes the menu's controller and tells the tray the session it may show.
   void ResetTrayNetworkMenu(std::optional<uint64_t> epoch);
+  // Opens the controller if needed (never waiting on mutex_), subscribes and
+  // says the menu opened, then publishes what it reads now.
   void StartTrayNetworkMenu();
+  // Hands the tray the controller's readout; Failed with no subscription, or
+  // when the readout does not parse.
   void PublishTrayNetworkMenu();
+  const tray_network_menu::Settings trayMenuSettings_ = tray_network_menu::DefaultSettings();
   std::function<void(std::optional<uint64_t>)> trayMenuAuth_;
   std::function<void(uint64_t, const tray_network_menu::Snapshot&)> trayMenuSnapshot_;
   std::optional<uint64_t> trayMenuEpoch_;

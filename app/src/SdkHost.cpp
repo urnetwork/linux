@@ -727,12 +727,15 @@ void SdkHost::StartTrayNetworkMenu() {
     // is holding the Api lock, leave Loading in place without blocking GTK.
     std::unique_lock apiLock(mutex_, std::try_to_lock);
     if (!apiLock.owns_lock()) {
-      trayMenuStartRetry_ = g_timeout_add(100, +[](gpointer user) -> gboolean {
-        auto& host = *static_cast<SdkHost*>(user);
-        host.trayMenuStartRetry_ = 0;
-        host.StartTrayNetworkMenu();
-        return G_SOURCE_REMOVE;
-      }, this);
+      if (trayMenuSettings_.controllerRetryMs > 0) {
+        trayMenuStartRetry_ = g_timeout_add(
+            trayMenuSettings_.controllerRetryMs, +[](gpointer user) -> gboolean {
+              auto& host = *static_cast<SdkHost*>(user);
+              host.trayMenuStartRetry_ = 0;
+              host.StartTrayNetworkMenu();
+              return G_SOURCE_REMOVE;
+            }, this);
+      }
       return;
     }
     if (api_ && *api_ && TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) {
@@ -756,8 +759,18 @@ void SdkHost::StartTrayNetworkMenu() {
 void SdkHost::PublishTrayNetworkMenu() {
   if (trayMenuDeadline_ <= g_get_monotonic_time() || !trayMenuEpoch_ ||
       !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_) || !trayMenuSnapshot_) return;
-  trayMenuSnapshot_(*trayMenuEpoch_, TraySnapshot(
-      trayMenuSub_ ? trayMenuController_->getSnapshot() : std::nullopt));
+  // This runs inside a D-Bus method call or a main-loop idle, where an
+  // exception would end the app: a readout that does not parse reads as a
+  // failed load instead.
+  std::optional<urnet::NetworkMenuSnapshot> snapshot;
+  if (trayMenuSub_) {
+    try {
+      snapshot = trayMenuController_->getSnapshot();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] tray network menu snapshot failed: %s\n", e.what());
+    }
+  }
+  trayMenuSnapshot_(*trayMenuEpoch_, TraySnapshot(snapshot));
 }
 
 // ---- auth (mirrors the Windows SdkHost) -----------------------------------

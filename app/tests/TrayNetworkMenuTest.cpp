@@ -1,3 +1,7 @@
+// The tray menu's rows (TrayNetworkMenu.hpp): the sdk's order and labels,
+// stable ids while a row stays the same, copies only of shown rows, and the
+// menu's settings.
+//
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 #include "TrayNetworkMenu.hpp"
@@ -141,4 +145,18 @@ UR_TEST(TrayNetworkMenu_ErrorsAndClosingRetireExposedRows) {
   rows.Set(Devices());
   UR_EXPECT_FALSE(rows.CopyText(next).has_value());
   UR_EXPECT_TRUE(rows.thisDevice()->id != next);
+}
+
+// An opening lasts as long as the sdk's own (OpenMaxDuration, 10 minutes), a
+// closed menu takes a click for a moment only, and the controller is tried
+// again soon while a command holds the Api; each instance is its own.
+UR_TEST(TrayNetworkMenu_DefaultSettingsMatchTheSdkOpening) {
+  const Settings settings = DefaultSettings();
+  UR_EXPECT_EQ(10 * 60 * 1000, settings.openMs);
+  UR_EXPECT_TRUE(0 < settings.closedClickMs && settings.closedClickMs < 1000);
+  UR_EXPECT_TRUE(0 < settings.controllerRetryMs && settings.controllerRetryMs < 1000);
+  Settings changed = DefaultSettings();
+  changed.openMs = 1;
+  UR_EXPECT_EQ(1, changed.openMs);
+  UR_EXPECT_EQ(10 * 60 * 1000, DefaultSettings().openMs);
 }
