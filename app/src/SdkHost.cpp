@@ -1363,7 +1363,9 @@ void SdkHost::RefreshAdvancedMode() {
 theme::Appearance SdkHost::CurrentAppearance() {
   return theme::ParseAppearance(
       ReadOnMain<std::string>("CurrentAppearance", [&]() -> std::string {
-        return localState_ ? localState_->getAppearance() : std::string(urnet::AppearanceAuto);
+        // no local state yet (the launch's first frame): the default, dark
+        return localState_ ? localState_->getAppearance()
+                           : std::string(theme::AppearanceName(theme::kDefaultAppearance));
       }));
 }
 

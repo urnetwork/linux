@@ -240,6 +240,10 @@ class AccountPage : public Gtk::Box {
   // diagnostic the user gets).
   std::function<void(const Glib::ustring& message, bool error)> on_snackbar;
 
+  // The Appearance setting in force (SdkHost's handler, through the window):
+  // the profile's toggle shows it without writing it back.
+  void SetAppearance(theme::Appearance appearance);
+
  private:
   // ---- construction ----------------------------------------------------------
   void BuildPlanPane();
@@ -403,6 +407,13 @@ class AccountPage : public Gtk::Box {
   Gtk::Widget* authRow_ = nullptr;  // collapsed whenever its text is empty
   Gtk::Label* authText_ = nullptr;
   Gtk::Label* statusLine_ = nullptr;  // load state / save verdict / reset verdict
+  // The Appearance toggle under the profile (owner 2026-12-07): Light, Dark,
+  // Auto, the same sdk setting as Settings' control; the guard keeps
+  // SetAppearance's own writes from writing back.
+  Gtk::ToggleButton* appearanceLight_ = nullptr;
+  Gtk::ToggleButton* appearanceDark_ = nullptr;
+  Gtk::ToggleButton* appearanceAuto_ = nullptr;
+  bool applyingAppearance_ = false;
   Gtk::Button* sendResetButton_ = nullptr;
 
   // ---- pane B: security ------------------------------------------------------

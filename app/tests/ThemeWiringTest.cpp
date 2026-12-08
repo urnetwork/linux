@@ -210,6 +210,14 @@ UR_TEST(ThemeWiring_TheHostKeepsItInTheSdk) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(host, "theme::Appearance SdkHost::CurrentAppearance() {"),
       "localState_->getAppearance()"));
+  // before any local state (the launch's first frame) the default, dark,
+  // never the desktop's
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "theme::Appearance SdkHost::CurrentAppearance() {"),
+      "theme::AppearanceName(theme::kDefaultAppearance)"));
+  UR_EXPECT_FALSE(wiring::Contains(
+      wiring::FunctionBody(host, "theme::Appearance SdkHost::CurrentAppearance() {"),
+      "urnet::AppearanceAuto"));
   UR_EXPECT_TRUE(
       InOrder(wiring::FunctionBody(host, "void SdkHost::SetAppearance(theme::Appearance appearance) {"),
               {"KeepOnMain<std::string>(\"CurrentAppearance\", name);",
@@ -309,4 +317,39 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
   UR_EXPECT_TRUE(wiring::Contains(page, "schemeChanged_ = theme::OnSchemeChanged([this] { ApplyConnectStatus(); });"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "ConnectPage::~ConnectPage() {"),
                                   "schemeChanged_.disconnect();"));
+}
+
+// The profile's Appearance toggle (owner 2026-12-07: "an easy light mode/dark
+// mode/auto toggle under the profile in the account screen"): the account
+// page has no profile image menu, so it is a Light / Dark / Auto segmented row
+// in the Profile group, right under the profile's own lines and before Update
+// password. It writes the sdk's setting as Settings' control does (which
+// stays), only for a selection and never for its own showing, and the window
+// hands the setting in force to both; the app's existing words.
+UR_TEST(ThemeWiring_TheProfileHasTheAppearanceToggle) {
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  const std::string profile = wiring::FunctionBody(account, "void AccountPage::BuildProfileGroup(Gtk::Box& host) {");
+  UR_EXPECT_TRUE(InOrder(profile, {
+      "statusLine_ = prose.line;",
+      "T_(\"appearance\", \"Appearance\")",
+      "T_(\"appearance_light\", \"Light\")", "T_(\"appearance_dark\", \"Dark\")",
+      "T_(\"appearance_auto\", \"Auto\")",
+      "{appearanceLight_, theme::Appearance::Light}", "{appearanceDark_, theme::Appearance::Dark}",
+      "{appearanceAuto_, theme::Appearance::Auto}",
+      "if (applyingAppearance_ || !button->get_active()) return;",
+      "host_.SetAppearance(appearance);",
+      "SetAppearance(host_.CurrentAppearance());",
+      "sendResetButton_ = AddButtonRow("}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(account, "void AccountPage::SetAppearance(theme::Appearance appearance) {"),
+                         {"applyingAppearance_ = true;", "appearanceLight_->set_active(true);",
+                          "appearanceDark_->set_active(true);", "appearanceAuto_->set_active(true);",
+                          "applyingAppearance_ = false;"}));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(InOrder(window, {"host_.SetAppearanceHandler([this](theme::Appearance appearance) {",
+                                  "theme::ApplyAppearance(appearance);",
+                                  "if (settingsPage_) settingsPage_->SetAppearance(appearance);",
+                                  "if (accountPage_) accountPage_->SetAppearance(appearance);"}));
+  // Settings keeps its own
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("SettingsPage.cpp"),
+                                  "void SettingsPage::BuildAppearanceSection(Gtk::Box& host) {"));
 }

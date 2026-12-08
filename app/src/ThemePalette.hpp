@@ -76,9 +76,11 @@ inline void SetCurrentScheme(Scheme scheme) { detail::SchemeSlot() = scheme; }
 
 // The Appearance setting. Auto follows the desktop's color scheme (the XDG
 // portal's org.freedesktop.appearance color-scheme, read by libadwaita's
-// style manager, live), and is the default.
+// style manager, live). Dark is the default (owner 2026-12-07: "The default
+// app should be dark mode"), the sdk's for nothing stored too: a fresh install
+// is dark from its first frame and never follows the desktop until asked to.
 enum class Appearance { Dark, Light, Auto };
-inline constexpr Appearance kDefaultAppearance = Appearance::Auto;
+inline constexpr Appearance kDefaultAppearance = Appearance::Dark;
 
 // The stored form.
 inline const char* AppearanceName(Appearance appearance) {
@@ -93,10 +95,11 @@ inline const char* AppearanceName(Appearance appearance) {
   return "auto";
 }
 
-// A stored value back; anything unknown, or nothing, is the default.
+// A stored value back; anything unknown, or nothing, is the default (dark).
 inline Appearance ParseAppearance(std::string_view name) {
   if (name == "dark") return Appearance::Dark;
   if (name == "light") return Appearance::Light;
+  if (name == "auto") return Appearance::Auto;
   return kDefaultAppearance;
 }
 

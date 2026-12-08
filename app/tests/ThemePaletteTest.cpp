@@ -352,13 +352,17 @@ UR_TEST(ThemePalette_RenderWritesEveryRole) {
   THEME_EXPECT_TEXT(std::string("text line blue onFill nosuchrole "), names);
 }
 
-// The Appearance setting: Auto by default, and for anything it cannot read;
-// the sdk's three words; and what the style manager is asked for.
-UR_TEST(ThemePalette_AppearanceDefaultsToAuto) {
-  UR_EXPECT_TRUE(theme::kDefaultAppearance == theme::Appearance::Auto);
-  UR_EXPECT_TRUE(theme::ParseAppearance("") == theme::Appearance::Auto);
-  UR_EXPECT_TRUE(theme::ParseAppearance("system") == theme::Appearance::Auto);
-  UR_EXPECT_TRUE(theme::ParseAppearance("Dark") == theme::Appearance::Auto);
+// The Appearance setting: dark by default (owner 2026-12-07: "The default app
+// should be dark mode"), and for anything it cannot read, so nothing stored
+// is dark from the first frame; Auto only when asked for; the sdk's three
+// words; and what the style manager is asked for.
+UR_TEST(ThemePalette_AppearanceDefaultsToDark) {
+  UR_EXPECT_TRUE(theme::kDefaultAppearance == theme::Appearance::Dark);
+  UR_EXPECT_TRUE(theme::ParseAppearance("") == theme::Appearance::Dark);
+  UR_EXPECT_TRUE(theme::ParseAppearance("system") == theme::Appearance::Dark);
+  UR_EXPECT_TRUE(theme::ParseAppearance("Dark") == theme::Appearance::Dark);
+  UR_EXPECT_TRUE(theme::ParseAppearance("auto") == theme::Appearance::Auto);
+  UR_EXPECT_TRUE(theme::StyleRequestFor(theme::kDefaultAppearance) == theme::StyleRequest::ForceDark);
   for (const theme::Appearance appearance :
        {theme::Appearance::Dark, theme::Appearance::Light, theme::Appearance::Auto}) {
     UR_EXPECT_TRUE(theme::ParseAppearance(theme::AppearanceName(appearance)) == appearance);

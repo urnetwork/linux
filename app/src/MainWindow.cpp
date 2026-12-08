@@ -2286,7 +2286,9 @@ void MainWindow::BuildHome() {
   // The host calls on the main loop.
   host_.SetAppearanceHandler([this](theme::Appearance appearance) {
     theme::ApplyAppearance(appearance);
+    // both of its controls show it: Settings' and the profile's toggle
     if (settingsPage_) settingsPage_->SetAppearance(appearance);
+    if (accountPage_) accountPage_->SetAppearance(appearance);
   });
   host_.RefreshAppearance();
 
