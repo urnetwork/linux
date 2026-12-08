@@ -115,6 +115,10 @@ class ConnectPage : public Gtk::Box {
   // and a purchase being confirmed. Asked before the reading it goes with, so
   // the row never paints the wrong word in between.
   void SetBalancePlan(bool pro, bool dataLimit, bool confirming);
+  // The sdk start gate's out of balance, or its last balance read with nothing
+  // left (getOutOfBalance, getBalanceExhausted): with nothing connected the
+  // main control is the upgrade on it (urnet::connectMainControlFor).
+  void SetStartGateUpgrade(bool upgrade);
   // The balance recovery (balance_notice::BalanceRecovery): in the held alert
   // whether the data is reserved (with the reserved amount) or used up, and
   // under it "You'll be reconnected when data is available again." with, for
@@ -561,6 +565,8 @@ class ConnectPage : public Gtk::Box {
   // the very expression that sets the label — one reading, one answer.
   bool actionIsDisconnect_ = false;
   bool actionIsRetry_ = false;  // the Failed state's action
+  bool actionIsUpgrade_ = false;  // out of balance with nothing connected
+  bool startGateUpgrade_ = false;  // SetStartGateUpgrade
   // THE USER'S INTENT, WHICH THE SDK'S CONNECTION TOKEN DOES NOT CARRY.
   // g_get_monotonic_time() microseconds at the moment a Disconnect press was
   // relayed, or 0 for "no disconnect in flight". Until the session actually
