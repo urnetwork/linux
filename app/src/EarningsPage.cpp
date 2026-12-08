@@ -2273,7 +2273,6 @@ EarningsPage::EarningsPage(SdkHost& host)
   protocol_->on_public = [this](bool requested) { RequestPointsPublic(requested); };
   protocol_->on_mine_changed = [this] {
     RebuildTop200();
-    ApplyProtocolPublic();
     // deleting the key gives up one-tap Top 200 only until a fleet is bound
     keys_->SetTop200Registered(Top200Registered());
   };
@@ -2338,12 +2337,11 @@ EarningsPage::~EarningsPage() {
   setWalletFlow_.timer.disconnect();
   claimFlow_.timer.disconnect();
   ledgerClaimFlow_.timer.disconnect();
-  pointsPublicFlow_.timer.disconnect();
   pointsScrollConn_.disconnect();
   // controller only: by now the window's teardown may have disposed the
   // page's widgets, so nothing here may touch them (issue #13: rebuilding
   // the rows on a disposed Gtk::Box segfaulted every quit)
-  ReleasePointsBoard(/*deviceAlive=*/true);
+  ReleasePointsBoard();
   if (protocol_) protocol_->Release();
   rankingFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
@@ -2460,7 +2458,9 @@ void EarningsPage::Load() {
   if (leaderboardTab_ != nullptr && leaderboardTab_->get_active()) {
     leaderboardRequested_ = true;
     LoadLeaderboard();
-    if (pointsBoardShowing_) EnsurePointsBoard();
+    // both boards show the "Show my network name" switch, whose one source
+    // is the points controller
+    if (pointsBoardShowing_ || protocolBoardShowing_) EnsurePointsBoard();
     if (protocolBoardShowing_) protocol_->LoadList();
   } else {
     leaderboardRequested_ = false;
@@ -2494,26 +2494,15 @@ void EarningsPage::ResetForSignOut() {
   ++walletDisconnectFlow_.generation;
   walletDisconnectFlow_.timer.disconnect();
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
-  // A switch's set still in flight was the departed account's. Load's epoch
-  // drops its answer, so it is abandoned here: its watchdog would otherwise
-  // report it failed to whoever signs in next, and the switch would stay
-  // insensitive until then.
-  ++pointsPublicFlow_.generation;
-  pointsPublicFlow_.timer.disconnect();
-  settingPointsPublic_ = false;
-  if (pointsPublicToggle_ != nullptr) pointsPublicToggle_->set_sensitive(true);
+  // The session's points controller closes with it, and with it the points
+  // header's emoji and switch: a switch change or an emoji save still in
+  // flight was the departed account's, and the next sign-in opens a
+  // controller of its own.
+  ClosePointsBoard();
   ++rankingFlow_.generation;
   rankingFlow_.timer.disconnect();
   settingRankingPublic_ = false;
   publicToggle_->set_sensitive(true);
-  // the points header's emoji and switch; with the edit markers, or the old
-  // account's last edit would keep the next one's first `me` from applying
-  pointsPublic_ = false;
-  emojiTag_.clear();
-  ownFlagsClock_ = 0;
-  ownFlagsEditedAt_ = 0;
-  ownFlagsAppliedAt_ = 0;
-  SetPointsToggle(false);
   // the public leaderboard switch: ApplyRanking writes it only with a ranking
   rankingPublic_ = false;
   SetRankingToggle(false);
@@ -4431,7 +4420,7 @@ void EarningsPage::OnLedgerTabChanged() {
     leaderboardRequested_ = true;
     LoadLeaderboard();
   }
-  if (!history && pointsBoardShowing_) EnsurePointsBoard();
+  if (!history && (pointsBoardShowing_ || protocolBoardShowing_)) EnsurePointsBoard();
   if (!history && protocolBoardShowing_ && !protocol_->ListRequested()) protocol_->LoadList();
   protocol_->SetShowing(!history && protocolBoardShowing_);
   UpdatePointsIndicator();
@@ -6814,7 +6803,9 @@ void EarningsPage::OnBoardTabChanged() {
   const bool looking = leaderboardTab_ != nullptr && leaderboardTab_->get_active();
   protocol_->SetShowing(looking && protocol);
   ApplyLedgerMeta();
-  if (points) EnsurePointsBoard();
+  // both boards show the "Show my network name" switch, whose one source is
+  // the points controller
+  if (points || protocol) EnsurePointsBoard();
   // the Protocol list is asked the first time it is looked at in a load
   if (protocol && looking && !protocol_->ListRequested()) protocol_->LoadList();
   UpdatePointsIndicator();
@@ -6848,43 +6839,39 @@ void EarningsPage::ShowProtocolBoard() {
   ResetBoardList(/*pointsBoard=*/false);
 }
 
-// The shared "Show my network name" switch, before the Points board's `me`
-// (which reads the setting itself) or the user's own change: the Protocol
-// board's own place carries the name exactly when the setting is on (Q12).
-void EarningsPage::ApplyProtocolPublic() {
-  if (pointsVc_ || ownFlagsEditedAt_ != 0 || settingPointsPublic_) return;
-  const std::optional<bool> shown = protocol_->PublicName();
-  if (!shown || *shown == pointsPublic_) return;
-  pointsPublic_ = *shown;
-  RenderPointsHeader();
-}
-
 void EarningsPage::EnsurePointsBoard() {
   if (previewMode_) {
     SettlePointsBoardPreview();
     return;
   }
-  // While connect commands are outstanding the device can be closed on the
-  // worker, and IsLoggedIn waits on the lock they hold: the board stays as it
-  // is, and the queue's settle replays the device's lifecycle here.
+  // While connect commands are outstanding IsLoggedIn waits on the lock they
+  // hold: the board stays as it is, and the queue's settle replays the look.
   if (host_.CommandsBusy()) return;
-  // the controller lives on the device: no session or no device, no board
-  if (!host_.IsLoggedIn() || !host_.hasDevice()) {
-    ClosePointsBoard(/*deviceAlive=*/false);
+  // The controller lives on the Api, one per sign-in: the board and the "Show
+  // my network name" switch it is the one source of (the Protocol card's
+  // too) work with no device, which this app has only while connected.
+  if (!host_.IsLoggedIn()) {
+    ClosePointsBoard();
     kit::SetTextOrCollapse(*pointsBoardStatus_,
                            T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  const uint64_t device = host_.device().handle();
-  if (pointsVc_ && pointsVcDevice_ == device) return;  // still the device it was opened on
-  ClosePointsBoard(pointsVcDevice_ == device);
-  pointsVcDevice_ = device;
+  // the same Api and network keep it; another Api (a network server switch)
+  // or another network is another sign-in
+  const uint64_t api = host_.api().handle();
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  const std::string network = jwt && jwt->NetworkId ? *jwt->NetworkId : std::string();
+  if (pointsVc_ && pointsVcApi_ == api && pointsVcNetwork_ == network) return;
+  ClosePointsBoard();
+  pointsVcApi_ = api;
+  pointsVcNetwork_ = network;
   try {
-    pointsVc_.emplace(host_.device().openPointsLeaderboardViewController());
+    pointsVc_.emplace(host_.api().openPointsLeaderboardViewController());
   } catch (const std::exception& e) {
     g_warning("points board: could not open the controller: %s", e.what());
     pointsVc_.reset();
-    pointsVcDevice_ = 0;
+    pointsVcApi_ = 0;
+    pointsVcNetwork_.clear();
     kit::SetTextOrCollapse(*pointsBoardStatus_, T_("something_went_wrong", "Something went wrong."));
     return;
   }
@@ -6903,25 +6890,32 @@ void EarningsPage::EnsurePointsBoard() {
   ReadPointsBoard();
 }
 
-void EarningsPage::ClosePointsBoard(bool deviceAlive) {
-  ReleasePointsBoard(deviceAlive);
+void EarningsPage::ClosePointsBoard() {
+  ReleasePointsBoard();
   if (pointsRows_ != nullptr) RebuildPointsRows();
   RenderPointsHeader();
   RenderPointsFooter();
   UpdatePointsIndicator();
 }
 
-void EarningsPage::ReleasePointsBoard(bool deviceAlive) {
+void EarningsPage::ReleasePointsBoard() {
   pointsSub_.reset();  // unsubscribes
   if (pointsVc_) {
-    // the controller must be closed on the device that opened it; a device
-    // that is gone took its controllers with it
-    if (deviceAlive && host_.DeviceSteady() && host_.device().handle() == pointsVcDevice_) {
-      host_.device().closePointsLeaderboardViewController(*pointsVc_);
+    // opened on the Api: it closes by itself (and ends with the Api)
+    try {
+      pointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("points board: could not close the controller: %s", e.what());
     }
     pointsVc_.reset();
   }
-  pointsVcDevice_ = 0;
+  pointsVcApi_ = 0;
+  pointsVcNetwork_.clear();
+  // the own flags were the controller's: none without it
+  pointsMeKnown_ = false;
+  pointsPublic_ = false;
+  emojiTag_.clear();
+  settingPointsPublic_ = false;
   pointsRowsUi_.clear();
   pointsHasLoaded_ = false;
   pointsLoading_ = false;
@@ -6952,12 +6946,15 @@ void EarningsPage::ReadPointsBoard() {
     pointsTotalRanked_ = pointsVc_->getTotalRanked();
     pointsFirstPosition_ = std::max<int64_t>(1, pointsVc_->firstLoadedPosition());
     pointsHasMoreBefore_ = pointsVc_->hasMoreBefore();
+    // The own flags are the controller's, as `me` carries them: a change the
+    // user made shows from the tap until a page asked after it lands, and a
+    // failed one shows the server's value again (the sdk decides).
+    settingPointsPublic_ = pointsVc_->isSettingPublic();
     if (auto me = pointsVc_->getMe()) {
       pointsMe_ = me->Row ? std::optional<PointsRowUi>(ToPointsRowUi(*me->Row)) : std::nullopt;
-      if (ownFlagsAppliedAt_ >= ownFlagsEditedAt_) {
-        pointsPublic_ = me->PointsLeaderboardPublic;
-        emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
-      }
+      pointsPublic_ = me->PointsLeaderboardPublic;
+      emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
+      pointsMeKnown_ = true;
     }
   } catch (const std::exception& e) {
     // a malformed document must never take the page down
@@ -7186,7 +7183,7 @@ void EarningsPage::RenderPointsHeader() {
   pointsLongestLabel_->set_visible(hasMe);
 
   SetPointsToggle(pointsPublic_);
-  pointsPublicToggle_->set_sensitive(!settingPointsPublic_);
+  pointsPublicToggle_->set_sensitive(PointsSwitchSensitive());
   if (pointsPrivateHintRow_ != nullptr) pointsPrivateHintRow_->set_visible(!pointsPublic_);
 }
 
@@ -7737,16 +7734,21 @@ void EarningsPage::OnPointsRetry() {
     return;
   }
   if (pointsRowsUi_.empty()) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;  // the next `me` is newer than any local edit
     pointsVc_->refresh();
   } else {
     pointsVc_->loadMore();
   }
 }
 
+// The switch takes a change once the controller's `me` has said what it is,
+// and none while a change is out (the controller's IsSettingPublic).
+bool EarningsPage::PointsSwitchSensitive() const {
+  return pointsVc_.has_value() && pointsMeKnown_ && !settingPointsPublic_;
+}
+
 void EarningsPage::SetPointsToggle(bool on) {
   // the Protocol card carries the same switch (one setting, Q12)
-  if (protocol_) protocol_->SetPublic(on, !settingPointsPublic_);
+  if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());
   if (pointsPublicToggle_ == nullptr) return;
   // THE ECHO GUARD: the handler cannot tell a user flip from the programmatic
   // render of the server's answer, so every programmatic write goes here
@@ -7762,72 +7764,51 @@ void EarningsPage::OnPointsPublicToggled() {
 
 void EarningsPage::RequestPointsPublic(bool requested) {
   if (requested == pointsPublic_) return;
-  if (settingPointsPublic_) {
-    SetPointsToggle(pointsPublic_);  // one in flight: snap back
-    return;
-  }
   if (!CanCallApi()) {
     SetPointsToggle(pointsPublic_);
     RefuseNoSession();
     return;
   }
-  settingPointsPublic_ = true;
-  // both switches show the request while it is out, neither can be flipped
-  applyingPointsToggle_ = true;
-  pointsPublicToggle_->set_active(requested);
-  applyingPointsToggle_ = false;
-  pointsPublicToggle_->set_sensitive(false);
-  protocol_->SetPublic(requested, false);
-  const uint32_t generation = BeginFlow(pointsPublicFlow_, kApiTimeoutMs, [this] {
-    settingPointsPublic_ = false;
-    pointsPublicToggle_->set_sensitive(true);
-    SetPointsToggle(pointsPublic_);
-    Notify(T_("something_went_wrong", "Something went wrong."),
-           kit::Snackbar::Severity::Error);
-  });
-
-  urnet::SetPointsLeaderboardPublicArgs args;
-  args.public_ = requested;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().setPointsLeaderboardPublic(
-      args, [this, epoch, seen, generation, requested](
-                std::optional<urnet::SetPointsLeaderboardPublicResult> result,
-                std::optional<std::string> err) {
-        std::string detail = err.value_or(std::string());
-        if (detail.empty() && result && result->error) detail = result->error->message;
-        const bool ok = !err.has_value() && result.has_value() && !result->error;
-        PostToMain([this, epoch, seen, generation, ok, requested, detail] {
-          if (*epoch != seen) return;
-          ApplyPointsPublicResult(generation, ok, requested, detail);
-        });
-      });
-}
-
-void EarningsPage::ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                                           const std::string& serverError) {
-  if (!SettleFlow(pointsPublicFlow_, generation, "points leaderboard visibility set")) return;
-  settingPointsPublic_ = false;
-  pointsPublicToggle_->set_sensitive(true);
-  if (!ok) {
-    SetPointsToggle(pointsPublic_);
-    Notify(serverError.empty()
-               ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-               : Glib::ustring(serverError),
-           kit::Snackbar::Severity::Error);
-    return;
-  }
-  // the local value wins until a `me` newer than this edit lands
-  ownFlagsEditedAt_ = ++ownFlagsClock_;
-  pointsPublic_ = requested;
-  RenderPointsHeader();
-  // the list shows or hides the own row; `me` is re-read too
+  // The points controller holds the requested value in `me` from now until a
+  // page asked after the change lands, reads the rows again on success, puts
+  // the server's value back on failure, and takes one change at a time. Its
+  // change event repaints both switches; the answer is only for the error's
+  // snackbar and the Protocol board's own place.
+  bool sent = false;
   if (pointsVc_) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;
-    pointsVc_->refresh();
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    try {
+      sent = pointsVc_->setPublic(
+          requested, [this, epoch, seen](std::optional<urnet::SetPointsLeaderboardPublicResult> result,
+                                         std::optional<std::string> err) {
+            std::string detail = err.value_or(std::string());
+            if (detail.empty() && result && result->error) detail = result->error->message;
+            const bool ok = !err.has_value() && result.has_value() && !result->error;
+            PostToMain([this, epoch, seen, ok, detail] {
+              if (*epoch != seen) return;
+              if (ok) {
+                // the Protocol board's own row and place show or hide the name too
+                protocol_->Reload();
+                return;
+              }
+              Notify(detail.empty()
+                         ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
+                         : Glib::ustring(detail),
+                     kit::Snackbar::Severity::Error);
+            });
+          });
+    } catch (const std::exception& e) {
+      g_warning("points board: the switch could not be set: %s", e.what());
+    }
   }
-  // the Protocol board's own row and place show or hide the name too
-  protocol_->Reload();
+  if (sent) {
+    // both switches show the request, and take no other change, from now
+    ReadPointsBoard();
+  } else {
+    // one change already out, or no controller: the switches show its value
+    SetPointsToggle(pointsPublic_);
+  }
 }
 
 void EarningsPage::OnEditEmoji() {
@@ -7855,50 +7836,45 @@ void EarningsPage::OnEditEmoji() {
 }
 
 // Stores the tag (already normalized by the SDK), or an empty string to clear
-// it; `done` gets the server's message on failure, on the main loop.
+// it, through the points controller, which shows the new tag in `me` until a
+// page asked after the save lands and puts the server's back on failure;
+// `done` gets the server's message on failure, on the main loop. A save while
+// one is out is refused (no request, no answer), as it was.
 void EarningsPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> done) {
-  if (savingEmojiTag_) return;
   if (!CanCallApi()) {
     RefuseNoSession();
     if (done) done(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  savingEmojiTag_ = true;
-  urnet::SetEmojiTagArgs args;
-  args.emoji_tag = tag;
+  if (!pointsVc_) {
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+    return;
+  }
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   auto alive = alive_;
-  host_.api().setEmojiTag(
-      args, [this, epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
-                                             std::optional<std::string> err) {
-        std::string error = err.value_or(std::string());
-        if (error.empty() && result && result->error) error = result->error->message;
-        if (error.empty() && !result) error = "set emoji tag: no result";
-        const std::string stored =
-            error.empty() && result && result->emoji_tag ? *result->emoji_tag : std::string();
-        if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
-        PostToMain([this, epoch, seen, alive, done, error, stored] {
-          if (!*alive) return;
-          savingEmojiTag_ = false;
-          if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
-          if (error.empty()) {
-            ownFlagsEditedAt_ = ++ownFlagsClock_;
-            emojiTag_ = stored;
-            RenderPointsHeader();
-            if (pointsVc_) {
-              ownFlagsAppliedAt_ = ++ownFlagsClock_;
-              pointsVc_->refresh();
-            }
-          }
-          if (done) done(error);
-        });
+  try {
+    pointsVc_->setEmojiTag(tag, [epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
+                                                          std::optional<std::string> err) {
+      std::string error = err.value_or(std::string());
+      if (error.empty() && result && result->error) error = result->error->message;
+      if (error.empty() && !result) error = "set emoji tag: no result";
+      if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
+      PostToMain([epoch, seen, alive, done, error] {
+        if (!*alive) return;
+        if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
+        if (done) done(error);
       });
+    });
+  } catch (const std::exception& e) {
+    g_warning("points board: the emoji tag could not be saved: %s", e.what());
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+  }
 }
 
 // --preview-ui: the board on its real empty state, with no controller
 void EarningsPage::SettlePointsBoardPreview() {
-  ClosePointsBoard(/*deviceAlive=*/false);
+  ClosePointsBoard();
   if (samplePinned_) {
     ApplyPointsBoardSample();
     return;

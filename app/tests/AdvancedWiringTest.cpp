@@ -250,21 +250,25 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                           "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
   // which rows pick, and why one is greyed, are the sdk's (sdk 654649d9:
   // CarrierEnabled, FixedIpBackupEnabled and their AdvancedRowReason*): the
-  // note under a greyed row in the app's words, Unique IP's or "Works with
-  // Fixed IP on."; the app's own Unique IP rule and its reading of the Fixed
-  // IP switch are gone
+  // note under the greyed carrier row, and the backup row's one note (its
+  // reason while greyed, Unique IP's or "Works with Fixed IP on.", else what
+  // the backup is for), in the app's words; the app's own Unique IP rule and
+  // its reading of the Fixed IP switch are gone
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyRowReasons() {"),
                          {"if (reason == urnet::AdvancedRowReasonUniqueIp) {",
                           "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")",
                           "if (reason == urnet::AdvancedRowReasonFixedIpOff) {",
                           "T_(\"advanced_works_with_fixed_ip_on\", \"Works with Fixed IP on.\")",
-                          "if (row) row->set_sensitive(enabled);", "note->set_visible(!enabled && !text.empty());",
-                          "apply(carrierRow_, carrierReason_, snapshot_.CarrierEnabled, reasonText(snapshot_.CarrierReason));",
-                          "apply(backupRow_, backupReason_, snapshot_.FixedIpBackupEnabled, "
-                          "reasonText(snapshot_.FixedIpBackupReason));"}));
+                          "carrierRow_->set_sensitive(snapshot_.CarrierEnabled);",
+                          "reasonText(snapshot_.CarrierReason)",
+                          "carrierReason_->set_visible(!snapshot_.CarrierEnabled && !text.empty());",
+                          "backupRow_->set_sensitive(snapshot_.FixedIpBackupEnabled);",
+                          "reasonText(snapshot_.FixedIpBackupReason)",
+                          "!snapshot_.FixedIpBackupEnabled && !reason.empty()",
+                          "T_(\"advanced_fixed_ip_backup_note\","}));
   UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
   for (const char* gone : {"!snapshot_.UniqueIp", "FixedIpBackupAvailable", "ApplyUniqueIpRows", "carrierUnused_",
-                           "backupUnused_"}) {
+                           "backupUnused_", "BackupRowEnabled", "fixedIp_"}) {
     UR_EXPECT_TRUE_MSG(gone, !wiring::Contains(sheet, gone));
   }
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
@@ -284,14 +288,14 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
 }
 
 // The Fixed IP backup section in every mode (owner 2026-12-08): built with
-// the editor and never hidden; the backup or None from the snapshot and the
-// existing note always under it, Unique IP's own note while that is on.
+// the editor and never hidden; the backup or None from the snapshot, and one
+// note under the row that follows the sdk's reason, Unique IP's first.
 UR_TEST(AdvancedWiring_TheBackupSectionShowsInEveryMode) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(sheet, {"MakeSection(*form, T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\"))",
                                  "backupRow_ = MakeOpenRow(*card, T_(\"advanced_backup_exit\", \"Backup exit\"), backupValue_);",
-                                 "backupReason_ = MakeFooterLine({});",
-                                 "T_(\"advanced_fixed_ip_backup_note\","}));
+                                 "backupNote_ = MakeFooterLine({});",
+                                 "card->append(*backupNote_);"}));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupRow_->set_visible("));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupSection"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),

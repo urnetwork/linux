@@ -145,10 +145,12 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* excludedValue_ = nullptr;
   Gtk::Button* backupRow_ = nullptr;
   Gtk::Label* backupValue_ = nullptr;
-  // why each row is greyed, under it ("Not used while Unique IP is on.",
-  // "Works with Fixed IP on.")
+  // why the carrier row is greyed, under it ("Not used while Unique IP is
+  // on."), and the backup row's one note: its reason while greyed ("Not used
+  // while Unique IP is on.", "Works with Fixed IP on."), else what the backup
+  // is for
   Gtk::Label* carrierReason_ = nullptr;
-  Gtk::Label* backupReason_ = nullptr;
+  Gtk::Label* backupNote_ = nullptr;
 };
 
 }  // namespace urnw

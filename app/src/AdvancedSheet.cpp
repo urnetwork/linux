@@ -379,13 +379,10 @@ void AdvancedSheet::BuildUi() {
     backupRow_->signal_clicked().connect([this] {
       if (on_pick_backup) on_pick_backup();
     });
-    // why the row is greyed, under it, as the sdk says (ApplyRowReasons)
-    backupReason_ = MakeFooterLine({});
-    backupReason_->set_visible(false);
-    card->append(*backupReason_);
-    card->append(*MakeFooterLine(T_("advanced_fixed_ip_backup_note",
-                                    "Used only if the fixed exit goes offline. Works with Fixed IP "
-                                    "on.")));
+    // one note under the row (ApplyRowReasons): why it is greyed, as the sdk
+    // says, else what the backup is for
+    backupNote_ = MakeFooterLine({});
+    card->append(*backupNote_);
   }
 
   // Reset to defaults, and Done
@@ -478,14 +475,22 @@ void AdvancedSheet::ApplyRowReasons() {
     }
     return {};
   };
-  const auto apply = [](Gtk::Widget* row, Gtk::Label* note, bool enabled, const Glib::ustring& text) {
-    if (row) row->set_sensitive(enabled);
-    if (!note) return;
-    note->set_text(text);
-    note->set_visible(!enabled && !text.empty());
-  };
-  apply(carrierRow_, carrierReason_, snapshot_.CarrierEnabled, reasonText(snapshot_.CarrierReason));
-  apply(backupRow_, backupReason_, snapshot_.FixedIpBackupEnabled, reasonText(snapshot_.FixedIpBackupReason));
+  if (carrierRow_) carrierRow_->set_sensitive(snapshot_.CarrierEnabled);
+  if (carrierReason_) {
+    const Glib::ustring text = reasonText(snapshot_.CarrierReason);
+    carrierReason_->set_text(text);
+    carrierReason_->set_visible(!snapshot_.CarrierEnabled && !text.empty());
+  }
+  // the backup row's one note: its reason while greyed, else what it is for
+  if (backupRow_) backupRow_->set_sensitive(snapshot_.FixedIpBackupEnabled);
+  if (backupNote_) {
+    const Glib::ustring reason = reasonText(snapshot_.FixedIpBackupReason);
+    backupNote_->set_text(!snapshot_.FixedIpBackupEnabled && !reason.empty()
+                              ? reason
+                              : Glib::ustring(T_("advanced_fixed_ip_backup_note",
+                                                 "Used only if the fixed exit goes offline. Works with Fixed "
+                                                 "IP on.")));
+  }
   if (!snapshot_.CarrierEnabled && carrierPopover_ && carrierPopover_->get_visible()) {
     carrierPopover_->popdown();
   }

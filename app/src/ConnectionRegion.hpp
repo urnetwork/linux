@@ -9,9 +9,10 @@
 // sheet's "Connection region" row. Both open the same picker. The value is a
 // space value, local to the device, and applies in place from the next lookup.
 //
-// The picker offers exactly the regions the SDK has a recommendation for
-// (urnet::ingressCountryCodes), by the locale's country name, then "Other /
-// Undisclosed" (""). It shows the resolvers a choice uses.
+// The picker offers "Other / Undisclosed" ("") first, then exactly the
+// regions the SDK has a recommendation for (urnet::ingressCountryCodes) in the
+// SDK's order (urnet::connectionRegionOrder: by the locale's country names,
+// collated for the user's language). It shows the resolvers a choice uses.
 //
 // When a call to URnetwork fails at the network level (no answer at all, not
 // an auth or validation refusal), or a signed-in connect finds the platform
@@ -58,13 +59,17 @@ inline std::string Lowercased(std::string value) {
   return value;
 }
 
-// The picker's rows: the SDK's regions in its order (lower cased, blanks and
-// repeats dropped), each named by `displayName`, then Other / Undisclosed.
-inline std::vector<Option> Options(const std::vector<std::string>& sdkCodes,
+// The picker's rows in the SDK's order (urnet::connectionRegionOrder, given as
+// `sdkOrder`): Other / Undisclosed first, also when the SDK answered nothing,
+// then the regions (lower cased, blanks and repeats dropped), each named by
+// `displayName`, the code when it has no name. The order is the SDK's; this
+// sorts nothing.
+inline std::vector<Option> Options(const std::vector<std::string>& sdkOrder,
                                    const std::function<std::string(const std::string&)>& displayName,
                                    const std::string& undisclosedName) {
   std::vector<Option> out;
-  for (const std::string& raw : sdkCodes) {
+  out.push_back(Option{std::string(), undisclosedName});
+  for (const std::string& raw : sdkOrder) {
     const std::string code = Lowercased(raw);
     if (code.empty()) continue;
     if (std::any_of(out.begin(), out.end(), [&](const Option& o) { return o.code == code; })) {
@@ -73,7 +78,6 @@ inline std::vector<Option> Options(const std::vector<std::string>& sdkCodes,
     std::string name = displayName ? displayName(code) : std::string();
     out.push_back(Option{code, name.empty() ? code : name});
   }
-  out.push_back(Option{std::string(), undisclosedName});
   return out;
 }
 
@@ -92,13 +96,13 @@ inline std::string LocationDisplayName(bool isCountry, const std::string& countr
 }
 
 // The row of `stored`: a stored code the list no longer offers reads as
-// Other / Undisclosed, the last row.
+// Other / Undisclosed, the first row.
 inline size_t SelectedIndex(const std::vector<Option>& options, const std::string& stored) {
   const std::string code = Lowercased(stored);
   for (size_t i = 0; i < options.size(); ++i) {
     if (options[i].code == code) return i;
   }
-  return options.empty() ? 0 : options.size() - 1;
+  return 0;
 }
 
 // The resolvers a region uses, for the picker to show: encrypted (DoH, ahead

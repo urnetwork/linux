@@ -128,9 +128,12 @@ OfferCard::OfferCard(bool compact) : Gtk::Box(Gtk::Orientation::VERTICAL, 8), co
 
 void OfferCard::SetCardTermsShown(bool shown) {
   cardTermsShown_ = shown;
-  // a coin's card, and a tier that states no trial, describe no trial
-  const bool visible = cardTermsShown_ && 0 < trialDays_;
-  if (timeline_) timeline_->set_visible(visible);
+  // a coin's card describes no trial and no renewal: no timeline, no terms. A
+  // card whose tier states no trial keeps its terms (the first year, then the
+  // renewal; Update) without the trial's timeline.
+  const bool visible = cardTermsShown_;
+  const bool timelineVisible = cardTermsShown_ && 0 < trialDays_;
+  if (timeline_) timeline_->set_visible(timelineVisible);
   terms_->set_visible(visible);
 }
 
@@ -153,8 +156,9 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
   }
   if (reminderRow_) reminderRow_->set_visible(kReminderDaysBeforeCharge < trialDays);
   if (chargeDay_) chargeDay_->set_text(Format(T_("offer_timeline_day", "Day {}"), trialDays));
-  // the trial length selects the plural form ("1 day", "14 days"); the English
-  // must be the catalog's msgid exactly, positional markers included
+  // the trial length selects the plural form ("1 day", "14 days"); with no
+  // trial, the first year and the renewal alone. The English must be the
+  // catalog's msgid exactly, positional markers included.
   terms_->set_text(
       0 < trialDays
           ? Format(TN_("offer_terms_first_year",
@@ -162,8 +166,10 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
                        "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime.",
                        static_cast<unsigned long>(trialDays)),
                    trialDays, first, regular)
-          : "");
-  // the timeline and the terms only while there is a trial to describe
+          : Format(T_("plan_terms_first_year_price",
+                      "{0} for your first year, then {1}/year. Cancel anytime."),
+                   first, regular));
+  // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);
 }
 
