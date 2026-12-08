@@ -50,13 +50,6 @@ constexpr int kStatsChartHeight = 132;
 constexpr int kBlockedChartHeight = 66;
 constexpr int kCopiedResetMs = 1800;
 constexpr double kMultiplierHighlight = 2.0;   // a country multiplier goes lime at >= 2.0
-// A v1 claim's gas in the gas key, in TAO. The SDK signs a v1 claim with its
-// estimate plus a quarter and at least 2,700,000 gas (below that the vault
-// defers the payment), and sends it only when the key holds that limit at 1.1 x
-// the gas price, else needs_gas: about 0.0149 TAO at 5 gwei. The top-up is a v2
-// claim's (snledger::kClaimGasTao).
-constexpr double kMinGasTao = 0.015;           // below this the SDK refuses a claim
-constexpr double kSuggestedGasTao = 0.02;      // the top-up the dialog suggests
 // The one untranslatable string on this surface (store key sn_alpha_symbol,
 // translatable: false, so it is not in the catalog).
 constexpr const char* kAlphaSymbol = "SN25α";
@@ -1557,9 +1550,11 @@ int64_t ClaimAlphaSheet::ClaimableRao() const {
   return total;
 }
 
+// The sdk's rule (owner, 2026-12-08: "Hold only if one claim can't be paid"):
+// a claim came back needs_gas, or a known balance pays for no claim; a balance
+// that could not be read holds nothing, and the sdk's preflight decides.
 bool ClaimAlphaSheet::NeedsGas() const {
-  if (gasFailure_) return true;
-  return gas_ && gas_->balanceKnown && gas_->tao < kMinGasTao;
+  return urnet::snClaimNeedsGas(gasFailure_, gas_ && gas_->balanceKnown, gas_ ? gas_->tao : 0.0);
 }
 
 void ClaimAlphaSheet::RebuildRows() {
@@ -1655,7 +1650,10 @@ void ClaimAlphaSheet::RebuildRows() {
 }
 
 void ClaimAlphaSheet::RebuildGas() {
-  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), kSuggestedGasTao, copiedReset_);
+  // the sdk's top-up: one claim's gas for each epoch still to send
+  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(),
+                urnet::snClaimGasTopUpTao(static_cast<int64_t>(ClaimableEpochs().size())),
+                copiedReset_);
 }
 
 void ClaimAlphaSheet::RebuildAction() {
@@ -1935,9 +1933,11 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
 
 LedgerClaimSheet::~LedgerClaimSheet() { copiedReset_.disconnect(); }
 
+// The sdk's rule, as the v1 sheet's: a claim came back needs_gas, or a known
+// balance pays for no claim.
 bool LedgerClaimSheet::NeedsGas() const {
-  return snledger::NeedsGas(progress_->NeedsGas(), gas_ && gas_->balanceKnown,
-                            gas_ ? gas_->tao : 0.0);
+  return urnet::snClaimNeedsGas(progress_->NeedsGas(), gas_ && gas_->balanceKnown,
+                                gas_ ? gas_->tao : 0.0);
 }
 
 void LedgerClaimSheet::Rebuild() {
@@ -2026,7 +2026,11 @@ void LedgerClaimSheet::Rebuild() {
                             std::to_string(36 * PANGO_SCALE) + "'>" +
                             Glib::Markup::escape_text(FormatAlphaRao(*figure)) + "</span>");
   }
-  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), snledger::kClaimGasTao, copiedReset_);
+  // the sdk's top-up: one claim's gas for each account a press claims, as a
+  // gas key that cannot pay for their batch claims them one at a time
+  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(),
+                urnet::snClaimGasTopUpTao(static_cast<int64_t>(progress_->ClaimCount())),
+                copiedReset_);
   // the pool's account and the capture the flag account in one transaction;
   // with nothing a press claims, Claim names no amount, never "Claim 0"
   claimButton_->set_label(progress_->ClaimsBoth() && !ended
