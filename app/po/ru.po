@@ -2917,6 +2917,11 @@ msgctxt "country_multipliers"
 msgid "Country multipliers"
 msgstr "Множители по странам"
 
+#. The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.
+msgctxt "crash_report_prompt"
+msgid "The app closed unexpectedly. Send the crash report to help us fix it?"
+msgstr "Приложение неожиданно закрылось. Отправить отчёт о сбое, чтобы помочь нам исправить проблему?"
+
 #. Call to action
 msgctxt "create"
 msgid "Create"
@@ -5622,6 +5627,11 @@ msgstr "Готово"
 msgctxt "dont_see_it"
 msgid "Don't see it?"
 msgstr "Не видите письмо?"
+
+#. Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.
+msgctxt "dont_send"
+msgid "Don't send"
+msgstr "Не отправлять"
 
 #. Call to action
 msgctxt "earn_more_bullet_stay_connected"
@@ -10041,10 +10051,10 @@ msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
 msgstr "Королевский приём!"
 
-#. Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).
-msgctxt "referral_royal_welcome_detail"
-msgid "Referral confirmed — you and your friend each get +{} GiB/day of free data, for life."
-msgstr "Реферал подтверждён — вы и ваш друг получаете по +{} GiB бесплатных данных в день, навсегда."
+#. Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.
+msgctxt "referral_royal_welcome_bonuses"
+msgid "Referral confirmed — you get +{0} GiB/day and your friend gets +{1} GiB/day of free data, for life."
+msgstr "Реферал подтверждён — вы получаете +{0} GiB бесплатных данных в день, а ваш друг — +{1} GiB в день, навсегда."
 
 #. dns settings
 msgctxt "referral_royalty"
