@@ -1620,6 +1620,13 @@ void SdkHost::TestConnectedProviders() {
   });
 }
 
+void SdkHost::StopSpeedCheckTest() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    if (speedCheckVc_) speedCheckVc_->stopTest();
+  });
+}
+
 void SdkHost::RemoveSlowProviders() {
   RunCommand(ConnectCommandQueue::Kind::Device, [this] {
     std::scoped_lock lock(mutex_);

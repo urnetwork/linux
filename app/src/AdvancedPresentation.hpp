@@ -333,15 +333,26 @@ inline bool BackupRowEnabled(bool fixedIp, bool uniqueIp) { return fixedIp && !u
 // no row yet (conn_finding_providers).
 enum class SpeedCheckEmpty { None, ConnectFirst, FindingProviders };
 
+// The section's button (owner 2026-12-08: ""speed check" testing button
+// needs to turn into a "stop testing" when testing is running. There needs
+// to be a way to stop testing."): Test while no test runs, which starts one;
+// Stop testing while one runs, which stops it (ProviderSpeedCheckViewController
+// StopTest). The same button in the same place and size.
+enum class SpeedTestAction { Test, Stop };
+
 struct SpeedCheckView {
   bool showList = false;
   SpeedCheckEmpty empty = SpeedCheckEmpty::ConnectFirst;
-  bool testEnabled = false;
+  bool testEnabled = false;  // Test would start a test
+  SpeedTestAction action = SpeedTestAction::Test;
+  bool actionEnabled = false;  // the button is on
 };
 
 // The section by the sdk's reading (ProviderSpeedCheckViewController
 // GetConnected, GetRunning and its rows, sdk b4eaf673): Test starts only
-// while connected, with rows, and no test runs.
+// while connected, with rows, and no test runs, off otherwise as before;
+// while a test runs the button is Stop testing, and on, so a running test
+// can always be stopped.
 inline SpeedCheckView SpeedCheckViewFor(bool connected, bool running, size_t rows) {
   SpeedCheckView view;
   if (!connected) {
@@ -353,6 +364,8 @@ inline SpeedCheckView SpeedCheckViewFor(bool connected, bool running, size_t row
     view.empty = SpeedCheckEmpty::None;
     view.testEnabled = !running;
   }
+  view.action = running ? SpeedTestAction::Stop : SpeedTestAction::Test;
+  view.actionEnabled = running || view.testEnabled;
   return view;
 }
 

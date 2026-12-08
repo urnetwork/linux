@@ -124,6 +124,8 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* statusGetPro_ = nullptr;
   Gtk::Button* testButton_ = nullptr;
+  // the button reads Stop testing: a test runs, and a click stops it
+  bool speedTestStops_ = false;
   Gtk::Label* speedEmpty_ = nullptr;
   Gtk::Box* speedRows_ = nullptr;
   // the rows in the sdk's order

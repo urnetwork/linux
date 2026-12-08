@@ -350,3 +350,32 @@ UR_TEST(AdvancedPresentation_TheSpeedCheckSectionFollowsTheConnection) {
   UR_EXPECT_FALSE(advanced::SpeedCheckViewFor(true, true, 3).testEnabled);
   UR_EXPECT_TRUE(advanced::SpeedCheckViewFor(true, true, 3).showList);
 }
+
+// The section's button (owner 2026-12-08: ""speed check" testing button needs
+// to turn into a "stop testing" when testing is running. There needs to be a
+// way to stop testing."): Test while no test runs, on only while connected
+// with rows, as before; Stop testing while one runs, and on, so a running
+// test can always be stopped, even one the sdk still reports after a
+// disconnect.
+UR_TEST(AdvancedPresentation_TheTestButtonStopsARunningTest) {
+  using advanced::SpeedTestAction;
+  const advanced::SpeedCheckView idle = advanced::SpeedCheckViewFor(true, false, 3);
+  UR_EXPECT_TRUE(idle.action == SpeedTestAction::Test);
+  UR_EXPECT_TRUE(idle.actionEnabled);
+  const advanced::SpeedCheckView running = advanced::SpeedCheckViewFor(true, true, 3);
+  UR_EXPECT_TRUE(running.action == SpeedTestAction::Stop);
+  UR_EXPECT_TRUE(running.actionEnabled);
+  UR_EXPECT_FALSE(running.testEnabled);
+  // the disabled states as they were: not connected, or no row yet
+  for (const advanced::SpeedCheckView off :
+       {advanced::SpeedCheckViewFor(false, false, 0), advanced::SpeedCheckViewFor(false, false, 3),
+        advanced::SpeedCheckViewFor(true, false, 0)}) {
+    UR_EXPECT_TRUE(off.action == SpeedTestAction::Test);
+    UR_EXPECT_FALSE(off.actionEnabled);
+  }
+  for (const advanced::SpeedCheckView stopping :
+       {advanced::SpeedCheckViewFor(false, true, 3), advanced::SpeedCheckViewFor(true, true, 0)}) {
+    UR_EXPECT_TRUE(stopping.action == SpeedTestAction::Stop);
+    UR_EXPECT_TRUE(stopping.actionEnabled);
+  }
+}

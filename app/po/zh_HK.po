@@ -825,6 +825,11 @@ msgctxt "advanced_speed_slow"
 msgid "Slow"
 msgstr "較慢"
 
+#. Advanced provider settings, speed check: the button in place of the test button while a test runs; it stops the test, keeping what was already measured.
+msgctxt "advanced_speed_stop"
+msgid "Stop testing"
+msgstr "停止測試"
+
 #. Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.
 msgctxt "advanced_speed_testing_latency"
 msgid "Testing latency…"
