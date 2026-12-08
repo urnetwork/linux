@@ -1843,6 +1843,24 @@ class AccountEmailChangeSheet : public Gtk::Window {
   Gtk::Label* othersLine_ = nullptr;
 };
 
+// The delete-account warning's line for one store's subscription (the sdk's
+// SubscriptionStore*: the App Store, Google Play or Stripe), which takes the
+// day it renews.
+std::string DeleteAccountSubscriptionLine(const std::string& store, const std::string& date) {
+  if (store == urnet::SubscriptionStoreApple) {
+    return Format(T_("delete_account_subscription_app_store",
+                     "Your App Store subscription renews on {}."),
+                  date);
+  }
+  if (store == urnet::SubscriptionStoreGoogle) {
+    return Format(T_("delete_account_subscription_google_play",
+                     "Your Google Play subscription renews on {}."),
+                  date);
+  }
+  return Format(T_("delete_account_subscription_stripe", "Your UR Pro subscription renews on {}."),
+                date);
+}
+
 // =============================================================================
 // §3.4 DeleteAccountSheet — typed confirmation
 // =============================================================================
@@ -1850,6 +1868,16 @@ class AccountEmailChangeSheet : public Gtk::Window {
 // arguments and acts on the CURRENT jwt, so a cached name that survived a
 // sign-out could gate the destruction of the WRONG network. The gate fails
 // CLOSED: before the read lands, and on any failure, the primary stays off.
+//
+// SUBSCRIPTIONS (owner 2026-12-08: "Restore re-links + warn on delete"): a
+// subscription keeps billing after its account is deleted, so before the
+// confirmation the sheet draws the sdk's AccountDeletionViewController,
+// opened on the Api each time the sheet opens and closed as it hides. While
+// it checks, the primary waits; a failed check shows the general caution;
+// each subscription that will bill the network again shows when it renews,
+// whether deleting the account cancels it (the App Store's never), and a
+// Cancel subscription link to the page the controller gives (a Stripe billing
+// portal is made on press).
 class AccountDeleteSheet : public Gtk::Window {
  public:
   AccountDeleteSheet(Gtk::Window& parent, SdkHost& host, std::function<bool()> canAct)
@@ -1885,6 +1913,14 @@ class AccountDeleteSheet : public Gtk::Window {
                 "This permanently deletes your network, its data, and its earnings. This "
                 "cannot be undone."));
     box->append(*warning);
+
+    // the store subscriptions that will bill the network again, the sdk's
+    // (ApplySubscriptions), and a cancel page that did not open
+    subscriptions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    box->append(*subscriptions_);
+    pageError_ = MakeSizedLabel({}, 12, "ur-caption");
+    pageError_->set_visible(false);
+    box->append(*pageError_);
 
     // WHICH network goes, on its own line, carrying its own FieldState.
     nameLine_ = MakeSizedLabel({}, 14, "ur-value");
@@ -1944,9 +1980,14 @@ class AccountDeleteSheet : public Gtk::Window {
     // DefaultButton = Cancel: Enter can never destroy a network.
     cancel_->set_receives_default(true);
     set_default_widget(*cancel_);
+    // the subscriptions' controller lives while the sheet shows
+    signal_hide().connect([this] { CloseSubscriptions(); });
   }
 
-  ~AccountDeleteSheet() override { ++*epoch_; }
+  ~AccountDeleteSheet() override {
+    ++*epoch_;
+    CloseSubscriptions();
+  }
 
   // The page signs out the sign-in the deletion was made in (`signIn`, read as
   // the request went out): the session is meaningless once the network is
@@ -1971,6 +2012,7 @@ class AccountDeleteSheet : public Gtk::Window {
     backUpFirst_->set_visible(keyNeedsBackup);
     Gate();
     ReadName();
+    OpenSubscriptions();
     present();
   }
 
@@ -2027,12 +2069,156 @@ class AccountDeleteSheet : public Gtk::Window {
 
   void Gate() {
     const std::string typed = TrimSpace(confirm_->get_text().raw());
-    deleteButton_->set_sensitive(!deleting_ && !name_.empty() && typed == name_);
+    // the subscriptions' warning comes before the confirmation
+    deleteButton_->set_sensitive(!deleting_ && !checking_ && !name_.empty() && typed == name_);
+  }
+
+  // Opens the sdk's AccountDeletionViewController on the Api, which checks
+  // the network's subscriptions (start). Without a session nothing can be
+  // checked, so the sheet shows the general caution, as for a failed check.
+  void OpenSubscriptions() {
+    CloseSubscriptions();
+    urnet::AccountDeletionSnapshot failed{};
+    failed.check_failed = true;
+    if (!CanAct()) {
+      ApplySubscriptions(failed);
+      return;
+    }
+    try {
+      urnet::AccountDeletionViewController controller =
+          host_.api().openAccountDeletionViewController();
+      if (!controller) {
+        g_warning("account: the api opened no account deletion controller");
+        ApplySubscriptions(failed);
+        return;
+      }
+      deletionVc_.emplace(std::move(controller));
+      deletionOpen_ = std::make_shared<bool>(true);
+      auto open = deletionOpen_;
+      // on a goroutine of the controller's: marshal only, and drop a change
+      // of a controller since closed
+      deletionSub_.emplace(deletionVc_->addAccountDeletionListener(
+          [this, open](std::optional<urnet::AccountDeletionSnapshot> snapshot) {
+            if (!snapshot) return;
+            PostToMain([this, open, snapshot = std::move(*snapshot)] {
+              if (!*open) return;
+              ApplySubscriptions(snapshot);
+            });
+          }));
+      // a listener hears only later changes: the state now, checking until
+      // the controller says otherwise
+      urnet::AccountDeletionSnapshot checking{};
+      checking.checking = true;
+      ApplySubscriptions(deletionVc_->getSnapshot().value_or(checking));
+      deletionVc_->start();
+    } catch (const std::exception& e) {
+      g_warning("account: the account deletion controller could not be opened: %s", e.what());
+      CloseSubscriptions();
+      ApplySubscriptions(failed);
+    }
+  }
+
+  void CloseSubscriptions() {
+    // the listener first: nothing is posted for the controller that closes
+    deletionSub_.reset();
+    if (deletionOpen_) *deletionOpen_ = false;
+    deletionOpen_.reset();
+    if (deletionVc_) {
+      try {
+        deletionVc_->close();
+      } catch (const std::exception& e) {
+        g_warning("account: the account deletion controller could not be closed: %s", e.what());
+      }
+      deletionVc_.reset();
+    }
+    openingPage_ = false;
+  }
+
+  // Draws the controller's snapshot: "checking" while the primary waits, the
+  // general caution when the check failed, and each subscription's lines
+  // with its Cancel subscription link.
+  void ApplySubscriptions(const urnet::AccountDeletionSnapshot& snapshot) {
+    checking_ = snapshot.checking;
+    while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
+    if (snapshot.checking) {
+      subscriptions_->append(*MakeSizedLabel(
+          T_("delete_account_subscriptions_checking", "Checking your subscriptions…"), 13,
+          "ur-caption"));
+    } else if (snapshot.check_failed) {
+      auto* caution = MakeSizedLabel({}, 13, "ur-body");
+      SetToned(*caution, kUrDanger,
+               T_("delete_account_subscriptions_check_failed",
+                  "Couldn't check your subscriptions. Deleting your account doesn't cancel an "
+                  "App Store subscription, so if you have one, cancel it first."));
+      subscriptions_->append(*caution);
+    } else if (snapshot.show_warning && snapshot.subscriptions) {
+      for (const urnet::AccountDeletionSubscription& subscription : *snapshot.subscriptions) {
+        const std::string date = 0 < subscription.period_end_time
+                                     ? LocalDate(subscription.period_end_time / 1000)
+                                     : std::string("—");
+        subscriptions_->append(*MakeSizedLabel(
+            DeleteAccountSubscriptionLine(subscription.store, date), 13, "ur-body"));
+        auto* effect = MakeSizedLabel({}, 12, "ur-caption");
+        if (subscription.deletion_cancels) {
+          effect->set_text(T_("delete_account_subscription_cancelled",
+                              "Deleting your account cancels this subscription, and any time "
+                              "left on it is lost."));
+        } else {
+          SetToned(*effect, kUrDanger,
+                   T_("delete_account_subscription_not_cancelled",
+                      "Deleting your account doesn't cancel this subscription. Cancel it first, "
+                      "or it keeps charging you."));
+        }
+        subscriptions_->append(*effect);
+        auto* cancelPage =
+            Gtk::make_managed<Gtk::Button>(T_("site_sub_cancel", "Cancel subscription"));
+        cancelPage->add_css_class("flat");
+        cancelPage->set_halign(Gtk::Align::START);
+        const std::string store = subscription.store;
+        cancelPage->signal_clicked().connect([this, store] { OpenCancelPage(store); });
+        subscriptions_->append(*cancelPage);
+      }
+    }
+    Gate();
+  }
+
+  // The page that cancels the store's subscription, the controller's
+  // CancelPage, opened in the browser at once: a Stripe billing portal link
+  // expires minutes after it is made. It carries a session, so it is never
+  // logged.
+  void OpenCancelPage(const std::string& store) {
+    if (!deletionVc_ || openingPage_) return;
+    openingPage_ = true;
+    pageError_->set_visible(false);
+    auto open = deletionOpen_;
+    deletionVc_->cancelPage(store, [this, open](std::string url, std::string errorId) {
+      PostToMain([this, open, url = std::move(url), errorId = std::move(errorId)] {
+        if (!*open) return;
+        openingPage_ = false;
+        bool opened = false;
+        if (errorId == urnet::AccountDeletionCancelPageErrorNone && !url.empty()) {
+          GError* launchError = nullptr;
+          opened = g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError);
+          // GLib's message can quote the url, so it is not logged
+          if (!opened) g_warning("account: the cancel page did not open");
+          g_clear_error(&launchError);
+        }
+        if (!opened) {
+          SetToned(*pageError_, kUrDanger,
+                   T_("subscription_portal_open_failed",
+                      "Couldn't open the subscription portal. Please try again."));
+          pageError_->set_visible(true);
+        }
+      });
+    });
   }
 
   void Submit() {
     // belt and braces: the gate is re-checked at the commit
-    if (deleting_ || name_.empty() || TrimSpace(confirm_->get_text().raw()) != name_) return;
+    if (deleting_ || checking_ || name_.empty() ||
+        TrimSpace(confirm_->get_text().raw()) != name_) {
+      return;
+    }
     // ...and so is the SESSION (§7: the gate is IsLoggedIn() EVERYWHERE). This
     // modal outlives the session under it whenever the tray signs out or the
     // SDK's auth-invalid handler fires: name_ and the typed text are untouched
@@ -2123,6 +2309,17 @@ class AccountDeleteSheet : public Gtk::Window {
   std::string name_;  // the FRESHLY read name; empty means the gate is closed
   std::string deletedNetworkId_;
   bool deleting_ = false;
+  // the sdk's AccountDeletionViewController while the sheet shows, its
+  // listener, and whether it is still the open one (false once closed)
+  std::optional<urnet::AccountDeletionViewController> deletionVc_;
+  std::optional<urnet::Sub> deletionSub_;
+  std::shared_ptr<bool> deletionOpen_;
+  // the controller checks: the primary waits
+  bool checking_ = false;
+  // a cancel page is on its way
+  bool openingPage_ = false;
+  Gtk::Box* subscriptions_ = nullptr;
+  Gtk::Label* pageError_ = nullptr;
 };
 
 // =============================================================================
