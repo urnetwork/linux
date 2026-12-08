@@ -27,10 +27,10 @@ enum class Pending {
 };
 
 // The signals the window renders while `pending` holds. A connect reads as a
-// session coming up with no provider proven yet (the controller's own first
-// status, DESTINATION_SET, is Connecting here), whatever the reading says; a
-// disconnect reads as the teardown the user asked for. A block on the balance
-// outranks a connect, as it outranks any session.
+// session coming up with no provider active yet (the controller's own first
+// status, DESTINATION_SET, and its display state, Connecting), whatever the
+// reading says; a disconnect reads as the teardown the user asked for. A
+// block on the balance outranks a connect, as it outranks any session.
 inline health::Signals Fold(health::Signals s, Pending pending) {
   switch (pending) {
     case Pending::None:
@@ -40,8 +40,7 @@ inline health::Signals Fold(health::Signals s, Pending pending) {
       s.destinationSelected = true;
       s.tunnelBound = true;
       s.sdk = health::SdkStatus::DestinationSet;
-      s.providerCount = 0;
-      s.proofLoss = health::ProofLoss::None;
+      s.display = health::Display::Connecting;
       break;
     case Pending::Disconnect:
       s.disconnectRequested = true;
