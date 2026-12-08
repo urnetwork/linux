@@ -109,7 +109,14 @@ struct AuthResult {
   // Microsoft or X return), "" when it sent none a person can read (none, or
   // a bare code). The screen shows them, and its own line only for "" (owner
   // 2026-12-06, Question 90); `error` keeps the raw words, for the log.
+  // With apiFailed, the same for every other sign-in call, by the sdk's one
+  // rule (urnet::signInErrorText): "" for a call that failed too.
   std::string refusalText = {};
+  // The api call failed or refused the sign-in (SdkHost's SignInCallFailed and
+  // SignInRefused): a screen shows refusalText, or its own line for "", never
+  // `error` (Go's words, a raw response body). False for a failure of the
+  // app's own flow (a wallet's), which carries its words in `error`.
+  bool apiFailed = false;
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -145,7 +152,10 @@ struct LoginRouting {
   LoginRoute route = LoginRoute::Error;
   std::string userAuth;     // echoed user auth (password / create / verify)
   std::string authAllowed;  // comma-joined methods (IncorrectAuth)
-  std::string error;
+  std::string error;        // raw, never shown: for the log
+  // Error: the server's words for its refusal (AuthResult::refusalText), "" for
+  // the screen's own line
+  std::string refusalText;
   // Error, from the client limit (AuthResult::clientLimitPrompt)
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   // Error, from the account's cap of active sessions (AuthResult::sessionLimit)
@@ -552,7 +562,10 @@ class SdkHost {
   // signed-in account nobody can ever recover.
   struct InstantAccount {
     bool ok = false;
-    std::string error;
+    std::string error;  // raw, never shown: for the log
+    // the server's words for its refusal (AuthResult::refusalText), "" for the
+    // screen's own line
+    std::string refusalText;
     std::string seedphrase;  // the caller zeroes its copy after display
     // the account's cap of active sessions refused it (AuthResult::sessionLimit)
     bool sessionLimit = false;
