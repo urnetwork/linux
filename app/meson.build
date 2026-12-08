@@ -704,6 +704,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ServerRefusalTextTest.cpp',
     'tests/AccountCodeTextTest.cpp',
     'tests/CardPaymentReportTest.cpp',
+    'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
     'tests/SnClaimStatusTest.cpp',
@@ -735,6 +736,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DeleteAccountOutcomeTest.cpp',
     'tests/PasswordSignInTest.cpp',
     'tests/FeedbackSendStateTest.cpp',
+    'tests/FeedbackSdkRulesWiringTest.cpp',
     'tests/FastDnsCopyTest.cpp',
     'tests/FastDnsWiringTest.cpp',
     'tests/DnsPresetsPresentationTest.cpp',
@@ -754,6 +756,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
+    'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
     'tests/PeerLocationTest.cpp',
@@ -1077,6 +1080,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # report, refusal and web view session, the balance store's
               # confirmation stop and po/ the same way, and every source for
               # WebKit's cookie policy.
+              # StripeTrialDaysWiringTest reads the balance store's Stripe trial,
+              # the plan picker, the offer card, the onboarding and the upgrade
+              # sheet the same way.
               # SlowInternetWiringTest reads the slow-internet feed's host, window,
               # tray, Connect page and Settings call sites, meson.build and the
               # tray art the same way.

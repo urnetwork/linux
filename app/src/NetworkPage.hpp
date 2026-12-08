@@ -71,18 +71,13 @@ class NetworkPage : public Gtk::Box {
   void ApplyPreviewSample();
 
  private:
-  // §5.2 feed-state machine. No NoSession member: a state that cannot occur
-  // must not be representable.
-  enum class FeedState { Loading, Loaded, Failed };
-
   void ReconcileFeeds();
   void EnsureApiLocations();
-  // the no-device controller's rows (kept while it has none yet) and state
-  void ReadApiLocations();
+  // a controller's snapshot: the rows that show and the notice over them
+  void ReadSnapshot(std::optional<urnet::LocationsSnapshot> snapshot);
   // a no-device controller's push, posted to the main loop
   void OnApiLocationsEvent();
   void CloseApiLocations();
-  FeedState CurrentFeedState() const;
   void OnSearchChanged();
   void Render();
   void RenderDetail();
@@ -115,12 +110,12 @@ class NetworkPage : public Gtk::Box {
   Gtk::Box* detailHost_ = nullptr;     // Pane B content column
   int lastWide_ = -1;                  // breakpoint no-op guard (-1 = never applied)
 
-  // feed snapshot. The state string is stored WITH the snapshot — it is the
-  // only separator of the three empty screens (dropping it was the windows
-  // client's historical bug).
+  // feed snapshot: the rows that show and the notice over them
+  // (urnet::LocationsFeedNotice*), both the sdk's — the notice alone separates
+  // the three empty screens.
   std::string query_;
   std::optional<urnet::FilteredLocations> locations_;
-  std::string locationsState_;
+  std::string feedNotice_ = urnet::LocationsFeedNoticeLoading;
   std::optional<urnet::NetworkPeerList> peers_;
 
   bool navSelected_ = false;
@@ -134,8 +129,12 @@ class NetworkPage : public Gtk::Box {
   // setting: the device feed's controller, filter and buckets.
   std::optional<urnet::LocationsViewController> apiLocationsVc_;
   std::optional<urnet::Sub> apiLocationsSub_;
-  std::string apiTargetQuery_;                // trimmed query the controller should answer
-  std::optional<std::string> apiAskedQuery_;  // query the controller was last asked
+  // the Api the controller was opened on (its handle)
+  uint64_t apiLocationsApiHandle_ = 0;
+  // alive while the controller is open: its posted pushes check it
+  std::shared_ptr<int> apiLocationsToken_;
+  // a reload asks the open controller again (Load)
+  bool apiRefreshOwed_ = false;
 };
 
 }  // namespace urnw

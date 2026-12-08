@@ -328,7 +328,9 @@ void CreateNetworkPage::OnContinue() {
       }
       if (!r.ok) {
         const Glib::ustring refusal = SignInRefusalText(r);
-        const std::string& words = sso ? r.refusalText : r.error;
+        // the server's words by the sdk's rule (AuthResult::refusalText), never
+        // the call's own error; a wallet flow's own failure in its words
+        const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;
         errorLabel_->set_text(
             !refusal.empty()
                 ? refusal
@@ -561,13 +563,17 @@ void VerifyPage::Submit() {
         code_->set_text("");
         // A code that verified, whose sign-in the account's cap of active
         // sessions or whose device the client limit then refused, is not a bad
-        // code: say what to do about the cap or the limit instead.
+        // code: say what to do about the cap or the limit instead. A refused
+        // code says why in the server's words (AuthResult::refusalText, the
+        // sdk's SignInErrorText), and any other failure in this page's line.
         const Glib::ustring refusal = SignInRefusalText(r);
         errorLabel_->set_text(
             !refusal.empty()
                 ? refusal
-                : Glib::ustring(T_("verify_input_invalid",
-                                   "There was a problem authenticating your verification code.")));
+                : !r.refusalText.empty()
+                      ? Glib::ustring(r.refusalText)
+                      : Glib::ustring(T_("verify_input_invalid",
+                                         "There was a problem authenticating your verification code.")));
         return;
       }
       if (on_success) on_success();

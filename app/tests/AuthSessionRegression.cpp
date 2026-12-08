@@ -114,6 +114,11 @@ inline std::string signInRefusalText(const std::string& message) {
   });
   return text.empty() || code ? std::string() : text;
 }
+// A failed sign-in call's words (sdk SignInErrorText): none for a call that
+// failed, else the refusal's words.
+inline std::string signInErrorText(const std::string& callError, const std::string& refusal) {
+  return callError.empty() ? signInRefusalText(refusal) : std::string();
+}
 }
 
 struct Api {
@@ -188,10 +193,11 @@ struct AuthResult {
   bool sso = false, sso_needs_network = false, wallet_needs_network = false;
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   bool sessionLimit = false;
+  bool apiFailed = false;
 };
-struct InstantAccount { bool ok=false; std::string seedphrase, error; bool sessionLimit=false; };
+struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
+struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
 struct WalletSignature { std::string error; };
 AuthResult VerificationRequired(std::optional<std::string>) { return {false,true,""}; }
 
@@ -574,6 +580,50 @@ int main() {
               why + ": the server's words, or none for a code (the screen's own line)");
         Check(h.registrations.empty() && !h.pendingSsoAuth_ && h.signedOut_,
               why + ": nothing signs in and nothing is kept");
+      }
+    }
+    // A failed sign-in hands the screen the sdk's words (SignInErrorText,
+    // owner 2026-12-08), through the production password, code and verify
+    // bodies: none for a call that failed or a bare code, so the screen shows
+    // its own line, and the server's words for a refusal; the raw error stays
+    // for the log. They handed the screen the call's error as Go wrote it.
+    {
+      const std::string offline =
+          "Post \"https://api.example/auth/login-with-password\": dial tcp: lookup api.example: no such host";
+      const std::string wrongPassword = "Invalid user or password.";
+      struct Case { std::string what; std::optional<std::string> callError; std::optional<std::string> refusal; std::string words; };
+      const Case cases[] = {
+          {"a password sign-in offline", offline, std::nullopt, ""},
+          {"a password sign-in refused by HTTP status", std::string("400 Bad Request: invalid_request"), std::nullopt, ""},
+          {"a wrong password", std::nullopt, wrongPassword, wrongPassword},
+          {"a password sign-in refused with a bare code", std::nullopt, std::string("invalid_request"), ""},
+      };
+      for (const auto& c : cases) {
+        Fresh(); SdkHost h; std::optional<AuthResult> answer;
+        h.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { answer = std::move(r); });
+        if (c.callError) {
+          h.api_->password.back()(std::nullopt, c.callError);
+        } else {
+          h.api_->password.back()(urnet::AuthLoginWithPasswordResult{urnet::Error{*c.refusal, std::nullopt, std::nullopt}, std::nullopt, std::nullopt}, std::nullopt);
+        }
+        Drain();
+        Check(answer && !answer->ok && answer->apiFailed, c.what + ": an api failure");
+        Check(answer && answer->error == c.callError.value_or(c.refusal.value_or("")), c.what + ": the raw error stays for the log");
+        Check(answer && answer->refusalText == c.words, c.what + ": the screen's words are the sdk's");
+      }
+      {
+        Fresh(); SdkHost h; std::optional<AuthResult> answer;
+        h.LoginWithCode("synthetic-code", [&](AuthResult r) { answer = std::move(r); });
+        h.api_->code.back()(std::nullopt, offline);
+        Drain();
+        Check(answer && answer->apiFailed && answer->refusalText.empty(), "a code sign-in offline shows the screen's own line");
+      }
+      {
+        Fresh(); SdkHost h; std::optional<AuthResult> answer;
+        h.VerifyCode("person@example.com", "123456", [&](AuthResult r) { answer = std::move(r); });
+        h.api_->verify.back()(urnet::AuthVerifyResult{urnet::Error{"Invalid code.", std::nullopt, std::nullopt}, std::nullopt}, std::nullopt);
+        Drain();
+        Check(answer && answer->refusalText == "Invalid code.", "a refused verify code shows the server's words");
       }
     }
     for(int stage=0;stage<2;++stage) {
