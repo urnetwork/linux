@@ -49,7 +49,28 @@ constexpr bool kCryptoPaySupported = true;
 int64_t NowMillis() { return g_get_monotonic_time() / 1000; }
 }  // namespace
 
-SubscriptionBalanceStore::SubscriptionBalanceStore(SdkHost& host) : host_(host) {}
+// The referral snapshot a screen draws with no controller (signed out, or a
+// preview): the sdk's default, loading with the display default terms, never
+// a zero value ("0 GiB/day", "0 / 0").
+static urnet::ReferralSnapshot DefaultReferral() {
+  try {
+    if (auto snapshot = urnet::defaultReferralSnapshot()) return *snapshot;
+  } catch (const std::exception& e) {
+    g_warning("balance: the default referral snapshot could not be read: %s", e.what());
+  }
+  return urnet::ReferralSnapshot{};
+}
+
+SubscriptionBalanceStore::SubscriptionBalanceStore(SdkHost& host) : host_(host) {
+  ShowDefaultReferral();
+}
+
+// No controller: the default snapshot, and its terms for the royal sheets.
+void SubscriptionBalanceStore::ShowDefaultReferral() {
+  referral_ = DefaultReferral();
+  SetCurrentReferralTerms(ReferralTerms{referral_.max_referrals, referral_.bonus_gib_per_day,
+                                        referral_.referred_bonus_gib_per_day});
+}
 
 SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   // a read or a state change posted before this lands nowhere
@@ -582,13 +603,13 @@ void SubscriptionBalanceStore::CloseReferral() {
     }
     referralVc_.reset();
   }
-  referral_ = urnet::ReferralSnapshot{};
+  ShowDefaultReferral();
 }
 
 void SubscriptionBalanceStore::ReadReferral() {
   if (!referralVc_) return;
   try {
-    referral_ = referralVc_->getSnapshot().value_or(urnet::ReferralSnapshot{});
+    referral_ = referralVc_->getSnapshot().value_or(DefaultReferral());
   } catch (const std::exception& e) {
     g_warning("balance: the referral snapshot could not be read: %s", e.what());
     return;
