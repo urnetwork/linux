@@ -487,6 +487,36 @@ UR_TEST(ThemePalette_TheConnectShapeHasALightGreyEdge) {
   UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdgeHover.dark.a, 1e-9);
 }
 
+// The speed check's progress (owner 2026-12-07: "a progress spinner next to
+// latency and speed ... the same idea as app download indicators in the app
+// stores"): the ring's arc in the action blue, the blue role's value in both
+// schemes (the queued spinner takes $blue itself), on a track in the hairline
+// role; the arc a mark, 3:1 at least on every surface the sheet's rows can
+// sit on, in both schemes.
+UR_TEST(ThemePalette_TheSpeedProgressIsTheActionBlueOnTheHairline) {
+  THEME_EXPECT_TEXT(std::string("#638BFC"), Token("blue", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("#2A60FF"), Token("blue", theme::Scheme::Light));
+  THEME_EXPECT_TEXT(std::string("#638bfc"), urnw::HexOf(urnw::kUrProgressArc.dark));
+  THEME_EXPECT_TEXT(std::string("#2a60ff"), urnw::HexOf(urnw::kUrProgressArc.light));
+  UR_EXPECT_NEAR(1.0, urnw::kUrProgressArc.dark.a, 1e-9);
+  UR_EXPECT_NEAR(1.0, urnw::kUrProgressArc.light.a, 1e-9);
+  // the track: the hairline role, white at 12% in dark and ink at 16% in light
+  THEME_EXPECT_TEXT(std::string("alpha(#FFFFFF, .12)"), Token("hairline", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("alpha(#101010, .16)"), Token("hairline", theme::Scheme::Light));
+  THEME_EXPECT_TEXT(std::string("#ffffff"), urnw::HexOf(urnw::kUrProgressTrack.dark));
+  UR_EXPECT_NEAR(0.12, urnw::kUrProgressTrack.dark.a, 1e-9);
+  THEME_EXPECT_TEXT(std::string("#101010"), urnw::HexOf(urnw::kUrProgressTrack.light));
+  UR_EXPECT_NEAR(0.16, urnw::kUrProgressTrack.light.a, 1e-9);
+  for (const theme::Scheme scheme : {theme::Scheme::Dark, theme::Scheme::Light}) {
+    const Rgba arc = urnw::kUrProgressArc.For(scheme);
+    for (const char* surface : {"page", "raised", "card", "sheetCard"}) {
+      ExpectContrast(std::string("the ring's arc on ") + surface +
+                         (scheme == theme::Scheme::Light ? " (light)" : " (dark)"),
+                     arc, Hex(Token(surface, scheme)), 3.0);
+    }
+  }
+}
+
 // A span's palette color is written when its markup is set, so the live
 // switch recolors it: every one maps to exactly one color in the other scheme
 // and back, whatever its case, quote or attribute, and nothing else moves.

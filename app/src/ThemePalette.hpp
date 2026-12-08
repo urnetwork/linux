@@ -251,6 +251,12 @@ inline constexpr ThemedRgba kUrConnectedRing{RgbHex(0x101010, 0.0), RgbHex(0x101
 // The one focus ring: 2 px with a 2 px gap, the focus blue in light (5.95:1)
 // and the light blue in dark (the review gave both schemes).
 inline constexpr ThemedRgba kUrFocusRing{RgbHex(0xD6E6F4), RgbHex(0x0039DE)};
+// The speed check's progress ring (owner 2026-12-07: "a progress spinner next
+// to latency and speed ... the same idea as app download indicators in the
+// app stores"): the arc in the action blue, the blue role the filled controls
+// and the queued spinner take ($blue), on a track in the hairline role.
+inline constexpr ThemedRgba kUrProgressArc{RgbHex(0x638BFC), RgbHex(0x2A60FF)};
+inline constexpr ThemedRgba kUrProgressTrack = kUrBorderBase;
 
 namespace theme {
 
