@@ -758,15 +758,20 @@ void SignInChangesCloseTheSheetAndRetireItsReplies() {
 void RepliesAfterTheWindowClosesTouchNothing() {
   auto scene = std::make_unique<Scene>();
   Click(scene->SettingsDoor());
-  Check(scene->SheetShown(), "the Settings row opens the sheet");
-  if (scene->api().blockedReads.empty() || scene->api().countryReads.empty()) return;
-  auto blocked = scene->api().blockedReads[0];
-  auto countries = scene->api().countryReads[0];
+  Gtk::Window* sheet = scene->Sheet();
+  Check(sheet != nullptr, "the Settings row opens the sheet");
+  if (sheet == nullptr) return;
+  const SheetParts parts = Parts(*sheet);
+  if (parts.error == nullptr) return;
+  FakeApi& api = scene->api();
+  Answer(api.countryReads[0], Countries({Country("fr", "France")}));
+  Check(Click(PickerButton(parts, "France")), "France takes a click");
+  Check(api.blocks.size() == 1, "the block is on its way");
   scene->window.reset();
   Settle();
-  Answer(blocked, BlockedList({Blocked("al", "Albania")}));
-  Answer(countries, Countries({Country("fr", "France")}));
-  Check(true, "replies after the window closed returned without touching it");
+  Answer(api.blocks[0].second, BlockAnswer());
+  Check(api.blockedReads.size() == 1, "a write's reply after the window closed reads nothing");
+  Answer(api.blockedReads[0], BlockedList({Blocked("al", "Albania")}));
 }
 
 // The Tab key reaches every control in the sheet.
