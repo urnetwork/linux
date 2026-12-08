@@ -17,9 +17,11 @@
 #include <vector>
 
 #include <clocale>
+#include <cstdint>
 #include <csignal>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <cstdlib>
 #include <string>
 
@@ -154,6 +156,7 @@ int main(int argc, char** argv) {
   // `teardown`: a Quit; a session ending only lets the queued commands run.
   const auto endApp = [&](bool teardown) {
     if (!quit.Begin(teardown)) return;
+    if (tray) tray->SetNetworkMenuSession(std::nullopt);
     // Launches are refused from here on: whatever arrives meanwhile is read,
     // if at all, by an instance about to end. A launch that meets it waits
     // for it to end, then starts.
@@ -257,6 +260,27 @@ int main(int argc, char** argv) {
     tray->on_activate = [&] { window->present(); };
     tray->on_show = [&] { window->present(); };
     tray->on_toggle_connect = [&] { window->ToggleConnect(); };
+    tray->on_network_menu_open = [&](bool open, gint64 deadline) {
+      host->SetTrayNetworkMenuOpen(open, deadline);
+    };
+    tray->network_menu_auth_current = [&](uint64_t epoch) {
+      return host->TrayNetworkMenuAuthCurrent(epoch);
+    };
+    tray->on_copy_network_device = [&](uint64_t epoch, const std::string& address) {
+      if (window && host->TrayNetworkMenuAuthCurrent(epoch)) {
+        window->get_clipboard()->set_text(address);
+      }
+    };
+    const std::weak_ptr<urnw::Tray> trayMenu = tray;
+    host->SetTrayNetworkMenuHandlers(
+        [trayMenu, &quit](std::optional<uint64_t> epoch) {
+          if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {
+            activeTray->SetNetworkMenuSession(epoch);
+          }
+        },
+        [trayMenu](uint64_t epoch, const urnw::tray_network_menu::Snapshot& snapshot) {
+          if (const auto activeTray = trayMenu.lock()) activeTray->SetNetworkMenuSnapshot(epoch, snapshot);
+        });
     // the out-of-balance notification's Disconnect button
     app->add_action(urnw::MainWindow::kBalanceNoticeDisconnectAction, [&] {
       if (window) window->DisconnectFromBalanceNotice();
@@ -338,6 +362,9 @@ int main(int argc, char** argv) {
   // shutdown, which can run the main loop once more to store the clipboard:
   // a launch read then is refused rather than served into a closing instance.
   app->signal_shutdown().connect([] { urnw::instance::BeginExiting(); }, false);
+  app->signal_shutdown().connect([&] {
+    if (tray) tray->SetNetworkMenuSession(std::nullopt);
+  }, false);
 
   // Verification hook (the frame-capture half of the windows preview harness):
   // URNETWORK_SHOOT=<out.png> renders the window's content to a PNG ~5s after

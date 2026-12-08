@@ -15,6 +15,8 @@
 
 #include <gio/gio.h>
 
+#include "TrayNetworkMenu.hpp"
+
 namespace urnw {
 
 class Tray {
@@ -39,6 +41,9 @@ class Tray {
   void SetSlow(int level, const std::string& text);
   // Which recovery items the menu offers (failsafe_notice::TrayRecovery).
   void SetRecovery(bool forceTunnelOff, bool liftKillSwitch);
+  void SetNetworkMenuSession(std::optional<uint64_t> epoch);
+  void SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot);
+  void CloseNetworkMenu();
   // A StatusNotifierWatcher has taken the icon and says a host is registered
   // to draw it, so a click can bring the window back.
   bool Available() const { return registered_ && host_registered_; }
@@ -50,6 +55,9 @@ class Tray {
   std::function<void()> on_force_tunnel_off;  // menu: Force the tunnel off (recovery)
   std::function<void()> on_lift_kill_switch;  // menu: Turn off the kill switch
   std::function<void(bool available)> on_availability_change;  // Available() flipped
+  std::function<void(bool open, gint64 deadline)> on_network_menu_open;
+  std::function<bool(uint64_t epoch)> network_menu_auth_current;
+  std::function<void(uint64_t epoch, const std::string& address)> on_copy_network_device;
 
   // Read by the D-Bus vtable callbacks (free functions in the .cpp).
   bool sessionUp() const { return session_up_; }
@@ -63,6 +71,14 @@ class Tray {
   bool offersLiftKillSwitch() const { return lift_kill_switch_; }
 
  private:
+  struct MenuItem;
+  MenuItem BuildMenu() const;
+  static void MenuMethod(GDBusConnection*, const gchar* sender, const gchar*, const gchar*,
+                         const gchar* method, GVariant* params, GDBusMethodInvocation*, gpointer);
+  void CheckNetworkMenu();
+  void OpenNetworkMenu(int id, const char* sender);
+  void StopNetworkMenu(bool allowPendingClick);
+  void HandleMenuEvent(int id, const char* event, const char* sender);
   void OnBusAcquired(GDBusConnection* conn);
   // The item has its bus name: register it once a watcher is there too.
   void OnItemNamed();
@@ -81,7 +97,7 @@ class Tray {
   // register with the watcher under the connection's UNIQUE name.
   void OnNameLost(GDBusConnection* conn);
   // Bumps the revision and tells the host to fetch the menu again.
-  void EmitMenuLayoutUpdated();
+  void EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes = {true, false});
   // Tells the host the icon and the tooltip changed.
   void EmitIconAndToolTip();
 
@@ -110,6 +126,14 @@ class Tray {
   std::string slow_text_;
   bool force_tunnel_off_ = false;
   bool lift_kill_switch_ = false;
+  std::optional<uint64_t> network_menu_epoch_;
+  tray_network_menu::Rows network_rows_;
+  bool network_menu_open_ = false;
+  bool root_menu_open_ = false;
+  std::string network_menu_sender_;
+  gint64 network_menu_deadline_ = 0;
+  guint network_menu_timeout_ = 0;
+  guint network_menu_click_timeout_ = 0;
 
   static const GDBusInterfaceVTable kSniVtable;
   static const GDBusInterfaceVTable kMenuVtable;

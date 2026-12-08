@@ -52,6 +52,54 @@
 
 namespace urnw {
 namespace {
+
+// The SDK can already have copied the callback when a Sub is removed. A
+// notification carries neither a host pointer nor the old snapshot across
+// that boundary. On GTK the currently subscribed menus read their own state.
+std::unordered_map<SdkHost*, std::function<void()>>& TrayMenuRefreshers() {
+  static std::unordered_map<SdkHost*, std::function<void()>> refreshers;
+  return refreshers;
+}
+
+void TrayMenuChanged(void*, const char*) noexcept {
+  static std::atomic<bool> queued{false};
+  if (queued.exchange(true)) return;
+  try {
+    PostToMain([] {
+      queued.store(false);
+      const auto active = TrayMenuRefreshers();
+      for (const auto& [host, refresh] : active) {
+        if (TrayMenuRefreshers().count(host)) refresh();
+      }
+    });
+  } catch (...) {
+    queued.store(false);
+  }
+}
+
+tray_network_menu::Device TrayDevice(const urnet::NetworkMenuDevice& device) {
+  return {device.ClientId.value_or(""), device.Name, device.Platform,
+          device.Online, device.CopyText};
+}
+
+tray_network_menu::Snapshot TraySnapshot(const std::optional<urnet::NetworkMenuSnapshot>& snapshot) {
+  using tray_network_menu::State;
+  tray_network_menu::Snapshot out;
+  if (!snapshot || !snapshot->ErrorId.empty()) {
+    out.state = snapshot && snapshot->ErrorId == URNET_NETWORK_MENU_ERROR_SIGN_IN_REQUIRED
+                    ? State::SignInRequired : State::Failed;
+  } else if (snapshot->Loaded) {
+    out.state = State::Ready;
+    if (snapshot->ThisDevice) out.thisDevice = TrayDevice(*snapshot->ThisDevice);
+    if (snapshot->Peers) {
+      out.peers.reserve(snapshot->Peers->size());
+      for (const auto& peer : *snapshot->Peers) out.peers.push_back(TrayDevice(peer));
+    }
+    out.overflow = snapshot->PeerOverflowCount;
+  }
+  return out;
+}
+
 // Device identity strings (hostname device description, "linux amd64/arm64"
 // spec) and the network-space values are shared with urnetworkd through
 // NetworkSpaceConfig.hpp — the two binaries must agree on them.
@@ -394,6 +442,9 @@ SdkHost::SdkHost()
 }
 
 SdkHost::~SdkHost() {
+  trayMenuAuth_ = {};
+  trayMenuSnapshot_ = {};
+  ResetTrayNetworkMenu(std::nullopt);
   // A quit's teardown first: it holds `this` and takes mutex_, which a
   // command may still hold. Unbounded, the trade the joins below make too.
   if (shutdownWorker_.joinable()) shutdownWorker_.join();
@@ -615,6 +666,98 @@ bool SdkHost::IsLoggedIn() {
   // queued logout tail clears the local state (Logout). No lock: both halves are
   // atomics, so the main loop never waits here on a command holding mutex_.
   return !signedOut_.load() && hasClientJwt_.load();
+}
+
+void SdkHost::SetAuthStateHandler(AuthStateHandler h) {
+  onAuth_ = [this, handler = std::move(h)](bool signedIn, uint64_t epoch) {
+    if (AuthEpochCurrent(epoch)) {
+      ResetTrayNetworkMenu(signedIn ? std::optional<uint64_t>(epoch) : std::nullopt);
+    }
+    if (handler) handler(signedIn, epoch);
+  };
+}
+
+void SdkHost::SetTrayNetworkMenuHandlers(
+    std::function<void(std::optional<uint64_t>)> auth,
+    std::function<void(uint64_t, const tray_network_menu::Snapshot&)> snapshot) {
+  trayMenuAuth_ = std::move(auth);
+  trayMenuSnapshot_ = std::move(snapshot);
+  ResetTrayNetworkMenu(IsLoggedIn() ? std::optional<uint64_t>(signInEpoch_.load()) : std::nullopt);
+}
+
+bool SdkHost::TrayNetworkMenuAuthCurrent(uint64_t epoch) {
+  return trayMenuEpoch_ == epoch && AuthEpochCurrent(epoch) && IsLoggedIn();
+}
+
+void SdkHost::ResetTrayNetworkMenu(std::optional<uint64_t> epoch) {
+  SetTrayNetworkMenuOpen(false);
+  if (trayMenuController_) {
+    trayMenuController_->close();
+    trayMenuController_.reset();
+  }
+  trayMenuEpoch_ = epoch;
+  if (trayMenuAuth_) trayMenuAuth_(epoch);
+}
+
+void SdkHost::SetTrayNetworkMenuOpen(bool open, int64_t deadline) {
+  if (open) {
+    if (trayMenuDeadline_ || deadline <= g_get_monotonic_time() || !trayMenuEpoch_ ||
+        !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) return;
+    trayMenuDeadline_ = deadline;
+    StartTrayNetworkMenu();
+    return;
+  }
+  trayMenuDeadline_ = 0;
+  if (trayMenuStartRetry_) {
+    g_source_remove(trayMenuStartRetry_);
+    trayMenuStartRetry_ = 0;
+  }
+  if (trayMenuSub_) {
+    TrayMenuRefreshers().erase(this);
+    trayMenuSub_.reset();
+    trayMenuController_->menuClosed();
+  }
+}
+
+void SdkHost::StartTrayNetworkMenu() {
+  if (trayMenuDeadline_ <= g_get_monotonic_time() || !trayMenuEpoch_ ||
+      !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) return;
+  if (!trayMenuController_) {
+    // Creating the controller performs no request. If a connection command
+    // is holding the Api lock, leave Loading in place without blocking GTK.
+    std::unique_lock apiLock(mutex_, std::try_to_lock);
+    if (!apiLock.owns_lock()) {
+      trayMenuStartRetry_ = g_timeout_add(100, +[](gpointer user) -> gboolean {
+        auto& host = *static_cast<SdkHost*>(user);
+        host.trayMenuStartRetry_ = 0;
+        host.StartTrayNetworkMenu();
+        return G_SOURCE_REMOVE;
+      }, this);
+      return;
+    }
+    if (api_ && *api_ && TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) {
+      auto controller = api_->openNetworkMenuViewController();
+      if (controller) trayMenuController_ = std::move(controller);
+    }
+  }
+  if (trayMenuController_ && g_get_monotonic_time() < trayMenuDeadline_ &&
+      TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) {
+    urnet::Sub sub(urnet_network_menu_view_controller_add_network_menu_change_listener(
+        trayMenuController_->handle(), &TrayMenuChanged, nullptr));
+    if (sub) {
+      trayMenuSub_ = std::move(sub);
+      TrayMenuRefreshers().emplace(this, [this] { PublishTrayNetworkMenu(); });
+      trayMenuController_->menuOpened();
+    }
+  }
+  PublishTrayNetworkMenu();
+}
+
+void SdkHost::PublishTrayNetworkMenu() {
+  if (trayMenuDeadline_ <= g_get_monotonic_time() || !trayMenuEpoch_ ||
+      !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_) || !trayMenuSnapshot_) return;
+  trayMenuSnapshot_(*trayMenuEpoch_, TraySnapshot(
+      trayMenuSub_ ? trayMenuController_->getSnapshot() : std::nullopt));
 }
 
 // ---- auth (mirrors the Windows SdkHost) -----------------------------------
@@ -966,6 +1109,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
 
       // everything derived from the space re-derives: the Api talks to the
       // new host, the LocalState holds the new host's jwt
+      ResetTrayNetworkMenu(std::nullopt);
       api_ = networkSpace_->getApi();
       AdoptSpaceApiLocked();
       asyncLocalState_ = networkSpace_->getAsyncLocalState();
@@ -2469,6 +2613,9 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
       done({false, false, "superseded by signing out"});
       return;
     }
+    // The worker writes the new Api credential before registration publishes
+    // its auth epoch. Retire the old controller before that write can start.
+    ResetTrayNetworkMenu(std::nullopt);
     auto failure = std::make_shared<std::optional<AuthResult>>();
     RunCommand(ConnectCommandQueue::Kind::Device, [this, byJwt, done, authEpoch, failure] {
       std::scoped_lock lock(mutex_);
@@ -5073,6 +5220,7 @@ bool SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
     }
     // ...and re-derive what hangs off the space, exactly as ApplyNetworkServer
     // does: the handle is new, and a freshly derived Api carries no token.
+    ResetTrayNetworkMenu(trayMenuEpoch_);
     api_ = networkSpace_->getApi();
     AdoptSpaceApiLocked();
     asyncLocalState_ = networkSpace_->getAsyncLocalState();

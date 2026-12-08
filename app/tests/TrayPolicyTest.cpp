@@ -256,11 +256,13 @@ UR_TEST(TrayPolicy_NoConnectItemWithoutAStatus) {
 // signed out its Connect ran a start that could only be refused.
 UR_TEST(TrayPolicyWiring_TheConnectItemNeedsAStatus) {
   const std::string tray = ReadTrayPolicySource("Tray.cpp");
-  const std::string layout = TrayPolicySpan(tray, "if (g_strcmp0(method, \"GetLayout\") == 0) {",
-                                            "BuildItem(kIdShow,");
-  UR_EXPECT_TRUE(TrayPolicyInOrder(layout, {"if (ConnectItemOf(*self) != tray_policy::ConnectItem::None) {",
-                                            "BuildItem(kIdConnect,"}));
-  UR_EXPECT_TRUE(TrayPolicyHas(tray, "if (id == kIdConnect && ConnectItemOf(*self) != tray_policy::ConnectItem::None &&"));
+  const std::string layout = TrayPolicyBody(tray, "Tray::MenuItem Tray::BuildMenu() const {");
+  UR_EXPECT_TRUE(TrayPolicyInOrder(layout, {"if (ConnectItemOf(*this) != tray_policy::ConnectItem::None) {",
+                                            "items.emplace_back(kIdConnect,"}));
+  const std::string events = TrayPolicyBody(tray, "void Tray::HandleMenuEvent(");
+  UR_EXPECT_TRUE(TrayPolicyInOrder(
+      events, {"if (id == kIdConnect && ConnectItemOf(*this) != tray_policy::ConnectItem::None &&",
+               "on_toggle_connect", "on_toggle_connect();"}));
   UR_EXPECT_TRUE(TrayPolicyInOrder(
       TrayPolicyBody(tray, "void Tray::SetState(bool sessionUp, bool proven, const std::string& status, bool hasStatus) {"),
       {"has_status_ = hasStatus;"}));
