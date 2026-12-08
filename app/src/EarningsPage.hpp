@@ -813,12 +813,12 @@ class EarningsPage : public Gtk::Box {
   // loads, after a failure, and with no session
   std::optional<SnWalletPayout> walletPayout_;
   std::vector<SnClaimRow> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers for the wallet
+  // (the sdk's SnClaimsTotal), drawn "-", never 0; a failed read keeps it, and
+  // its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
   Glib::ustring claimsFailure_;
-  // a claims read answered for the wallet: a failed read keeps its claims
-  // (ApplyClaims)
-  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::vector<snledger::Account> ledgerAccounts_;
   // the pools the ledger's answer left out: each an unavailable row, never a zero
