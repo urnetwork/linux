@@ -1387,7 +1387,10 @@ void ConnectPage::BuildPaneA() {
                                 [this](bool) { PushPerformanceProfile(); },
                                 T_("fixed_ip_subtitle",
                                    "Keeps one exit for the session; changes only if that provider goes offline."));
-  fixedIpToggle_->set_sensitive(false);  // Auto pins the window size: no fixed ip
+  // on whenever the sdk says the selected window type can keep one exit
+  // (SdkHost::CanUseFixedIp; Auto can, sdk 1a47a783), as SeedConnectControls
+  // and OnConnectionModeChanged read it again
+  fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_ = addToggleRow(T_("strong_anonymization", "Strong Anonymization"), true,
                              [this](bool) { PushPerformanceProfile(); });
@@ -4025,41 +4028,46 @@ void ConnectPage::SeedConnectControls() {
   anonToggle_->set_active(!(profile && profile->allow_direct));
   pqeToggle_->set_active(profile && profile->post_quantum_encryption);
   // the sdk says whether a profile keeps one exit (the advanced settings can
-  // add a backup to it)
+  // add a backup to it), and whether the selected window type can
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
-  fixedIpToggle_->set_sensitive(!modeAuto_->get_active());
+  fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
   controlsSeeded_ = true;
 }
 
 void ConnectPage::OnConnectionModeChanged() {
   if (updatingControls_) return;
-  const bool autoMode = modeAuto_ && modeAuto_->get_active();
-  if (autoMode && fixedIpToggle_ && fixedIpToggle_->get_active()) {
-    // Auto forces Fixed IP off QUIETLY (an auto profile carries no pinned
-    // window size): inside the guard, one push after
+  // the sdk says whether the selected window type can keep one exit (Auto
+  // can, sdk 1a47a783); one that cannot turns Fixed IP off QUIETLY: inside
+  // the guard, one push after
+  const bool canFix = SdkHost::CanUseFixedIp(SelectedWindowType());
+  if (!canFix && fixedIpToggle_ && fixedIpToggle_->get_active()) {
     updatingControls_ = true;
     fixedIpToggle_->set_active(false);
     updatingControls_ = false;
   }
-  if (fixedIpToggle_) fixedIpToggle_->set_sensitive(!autoMode);
+  if (fixedIpToggle_) fixedIpToggle_->set_sensitive(canFix);
   PushPerformanceProfile();
+}
+
+std::string ConnectPage::SelectedWindowType() const {
+  if (modeWeb_ && modeWeb_->get_active()) return urnet::WindowTypeQuality;
+  if (modeStreaming_ && modeStreaming_->get_active()) return urnet::WindowTypeSpeed;
+  return urnet::WindowTypeAuto;
 }
 
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
-  const bool autoMode = modeAuto_->get_active();
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
   // range, residential, the carrier, Fixed IP's backup), and it is saved and
   // applied on the command queue; the drawer's Profile event, held while the
-  // queue is busy, reads it back once it has settled.
-  const std::string windowType =
-      autoMode ? urnet::WindowTypeAuto
-               : (modeWeb_->get_active() ? urnet::WindowTypeQuality : urnet::WindowTypeSpeed);
-  host_.SetConnectOptions(windowType, !autoMode && fixedIpToggle_->get_active(),
+  // queue is busy, reads it back once it has settled. Fixed IP rides along
+  // wherever the sdk says the window type can keep one exit, Auto included.
+  const std::string windowType = SelectedWindowType();
+  host_.SetConnectOptions(windowType, SdkHost::CanUseFixedIp(windowType) && fixedIpToggle_->get_active(),
                           !anonToggle_->get_active(), pqeToggle_->get_active());
 }
 

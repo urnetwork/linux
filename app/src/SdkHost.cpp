@@ -1535,6 +1535,10 @@ bool SdkHost::IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& p
   return urnet::isFixedIpPerformanceProfile(profile);
 }
 
+bool SdkHost::CanUseFixedIp(const std::string& windowType) {
+  return urnet::canUseFixedIp(windowType);
+}
+
 std::string SdkHost::ExitFilterStatus() {
   return ReadOnMain<std::string>("ExitFilterStatus", [&]() -> std::string {
     return device_ ? device_->getExitFilterStatus() : std::string();

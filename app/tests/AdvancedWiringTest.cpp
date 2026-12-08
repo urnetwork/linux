@@ -443,6 +443,46 @@ UR_TEST(AdvancedWiring_TheTestButtonStopsARunningTest) {
                           "std::scoped_lock lock(mutex_);", "if (speedCheckVc_) speedCheckVc_->stopTest();"}));
 }
 
+// Fixed IP in Auto (owner 2026-12-08: "Allow it in Auto"; sdk 1a47a783): the
+// connect options' Fixed IP switch is on whenever the sdk's CanUseFixedIp
+// says the selected window type can keep one exit (auto, quality, speed and
+// unset all can), at build, at seeding and at a mode change, and the profile
+// carries it wherever it can; no mode check of the app's own turns it off or
+// off-limits in Auto any more. Interim until the sdk's
+// AdvancedSettingsViewController says it.
+UR_TEST(AdvancedWiring_FixedIpFollowsTheSdkInEveryMode) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "bool SdkHost::CanUseFixedIp(const std::string& windowType) {"),
+      "return urnet::canUseFixedIp(windowType);"));
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  // at build and at seeding
+  UR_EXPECT_EQ(2u, wiring::CountOf(page, "fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::SeedConnectControls() {"),
+                         {"fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));",
+                          "fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));"}));
+  // at a mode change: off quietly only where the sdk says it cannot be on
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnConnectionModeChanged() {"),
+                         {"const bool canFix = SdkHost::CanUseFixedIp(SelectedWindowType());",
+                          "if (!canFix && fixedIpToggle_ && fixedIpToggle_->get_active()) {",
+                          "fixedIpToggle_->set_active(false);",
+                          "if (fixedIpToggle_) fixedIpToggle_->set_sensitive(canFix);",
+                          "PushPerformanceProfile();"}));
+  // and the profile carries it wherever it can, Auto included
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::PushPerformanceProfile() {"),
+                         {"const std::string windowType = SelectedWindowType();",
+                          "host_.SetConnectOptions(windowType, SdkHost::CanUseFixedIp(windowType) && "
+                          "fixedIpToggle_->get_active(),"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "std::string ConnectPage::SelectedWindowType() const {"),
+                         {"return urnet::WindowTypeQuality;", "return urnet::WindowTypeSpeed;",
+                          "return urnet::WindowTypeAuto;"}));
+  // no mode check of the app's own is left
+  for (const char* gone : {"set_sensitive(!autoMode)", "!autoMode && fixedIpToggle_",
+                           "set_sensitive(!modeAuto_->get_active())", "fixedIpToggle_->set_sensitive(false)"}) {
+    UR_EXPECT_TRUE_MSG(gone, !wiring::Contains(page, gone));
+  }
+}
+
 // The chooser picks a backup without connecting: each row's click returns
 // after the pick, the rows are the ones the sdk lets be a backup, and None
 // takes the best available row's place.
