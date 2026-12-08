@@ -305,9 +305,6 @@ class EarningsPage : public Gtk::Box {
   // The Top 200 tile's "See the Protocol leaderboard": the Leaderboard tab on
   // its Protocol board, at the top.
   void ShowProtocolBoard();
-  // The shared "Show my network name" switch seeded from the Protocol board's
-  // own place, until the user or the Points board's `me` says otherwise.
-  void ApplyProtocolPublic();
 
   // ---- the points board (android/POINTSLEADERBOARD.md) ----------------------
   // The leaderboard is three boards behind one switch: Protocol (the SN25 top
@@ -315,19 +312,21 @@ class EarningsPage : public Gtk::Box {
   // (the last-4-payments board, frozen). The Points board is the
   // SDK's PointsLeaderboardViewController rendered as it is: rows, ranks, sort
   // and pages all come from the controller; nothing here sorts, ranks or
-  // pages. The controller is opened the first time the Points board shows and
-  // closed with the page.
+  // pages. It is also the one source of the "Show my network name" switch and
+  // the emoji tag, on the Points block and the Protocol card, and changes them
+  // (owner 2026-12-08: "Fix now, through the SDK"). The controller is opened
+  // on the Api the first time a board with the switch shows (Points or
+  // Protocol), one per sign-in, and closed at sign-out and with the page.
   void BuildPointsBoard();         // pane B: the switch, the sort chips, the rows
   void BuildPointsNetworkBlock();  // pane C: this network's block
   void OnBoardTabChanged();
-  // Opens the controller on the current device (or shows why it cannot);
-  // safe to call on every look: a controller on a device that is still the
-  // device is kept.
+  // Opens the controller on the host's Api (or shows why it cannot); safe to
+  // call on every look: a controller of the same Api and network is kept.
   void EnsurePointsBoard();
-  void ClosePointsBoard(bool deviceAlive);
+  void ClosePointsBoard();
   // ClosePointsBoard without the redraw: closes the controller and resets the
   // board's state, touching no widget (the destructor's half)
-  void ReleasePointsBoard(bool deviceAlive);
+  void ReleasePointsBoard();
   // Mirrors the controller into the page: rows (value-compared, so a no-op
   // event does not re-render the table), sort, loading, end, error, `me`.
   void ReadPointsBoard();
@@ -365,11 +364,11 @@ class EarningsPage : public Gtk::Box {
   void OnPointsRetry();
   void OnPointsPublicToggled();
   // The "Show my network name" switch flipped, on the Points block or on the
-  // Protocol card: one setting (points_leaderboard_public, Q12), one request.
+  // Protocol card: one setting (points_leaderboard_public, Q12), changed
+  // through the points controller.
   void RequestPointsPublic(bool requested);
+  bool PointsSwitchSensitive() const;
   void SetPointsToggle(bool on);
-  void ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                               const std::string& serverError);
   void OnEditEmoji();
   void SaveEmojiTag(std::string tag, std::function<void(std::string)> done);
   void SettlePointsBoardPreview();
@@ -814,12 +813,12 @@ class EarningsPage : public Gtk::Box {
   // loads, after a failure, and with no session
   std::optional<SnWalletPayout> walletPayout_;
   std::vector<SnClaimRow> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers for the wallet
+  // (the sdk's SnClaimsTotal), drawn "-", never 0; a failed read keeps it, and
+  // its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
   Glib::ustring claimsFailure_;
-  // a claims read answered for the wallet: a failed read keeps its claims
-  // (ApplyClaims)
-  bool claimsRead_ = false;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::vector<snledger::Account> ledgerAccounts_;
   // the pools the ledger's answer left out: each an unavailable row, never a zero
@@ -843,7 +842,9 @@ class EarningsPage : public Gtk::Box {
   // the points board's mirror of its controller
   std::optional<urnet::PointsLeaderboardViewController> pointsVc_;
   std::optional<urnet::Sub> pointsSub_;
-  uint64_t pointsVcDevice_ = 0;  // the device handle the controller was opened on
+  // the Api handle and the network the controller was opened for
+  uint64_t pointsVcApi_ = 0;
+  std::string pointsVcNetwork_;
   bool pointsBoardShowing_ = false;
   std::vector<PointsRowUi> pointsRowsUi_;
   std::string pointsSort_ = urnet::PointsLeaderboardSortPoints;
@@ -873,17 +874,13 @@ class EarningsPage : public Gtk::Box {
   bool pointsSeekPending_ = false;  // a seek's window is on its way: scroll to its first row when it lands
   sigc::connection pointsAnchorConn_;
   std::optional<PointsRowUi> pointsMe_;
-  bool pointsPublic_ = false;  // this network's opt-in, from `me`, updated locally on toggle
-  std::string emojiTag_;       // this network's tag, from `me`, updated locally on save
+  // this network's opt-in and tag as the controller's `me` has them, and
+  // whether it has answered yet; a change in flight (IsSettingPublic)
+  bool pointsPublic_ = false;
+  std::string emojiTag_;
+  bool pointsMeKnown_ = false;
   bool settingPointsPublic_ = false;
   bool applyingPointsToggle_ = false;  // ECHO GUARD on the opt-in switch
-  bool savingEmojiTag_ = false;
-  // after a local toggle or save, `me` from an older in-flight page could
-  // briefly disagree with what the user just did; the local values win until
-  // a response newer than the edit lands
-  uint64_t ownFlagsClock_ = 0;
-  uint64_t ownFlagsEditedAt_ = 0;
-  uint64_t ownFlagsAppliedAt_ = 0;
 
   // in-flight gates
   bool connecting_ = false;      // bridge / set-wallet in flight
@@ -903,7 +900,6 @@ class EarningsPage : public Gtk::Box {
 
   Flow connectFlow_;   // 330s: the challenge's life, which signing by hand can take all of
   Flow setWalletFlow_; // 20s: POST /sn/wallet
-  Flow pointsPublicFlow_;  // 20s: POST /network/points-ranking-visibility
   Flow claimFlow_;     // 6 min an epoch and a minute: the v1 claim, past the SDK's bounds
   Flow ledgerClaimFlow_;  // 3 min + 6 per account: the v2 claim, past the SDK's bounds
   Flow rankingFlow_;   // 20s

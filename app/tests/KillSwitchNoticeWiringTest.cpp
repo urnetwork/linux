@@ -106,7 +106,7 @@ UR_TEST(KillSwitchNoticeWiring_TheSdksRuleOverTheStoredSwitchAndTheShownStatus) 
                                  "urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), "
                                  "killSwitchNoticeStatus_)"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
-                         {"const health::Reading view = health::Render(signals);",
+                         {"const health::Reading view = health::WithTone(",
                           "killSwitchNoticeStatus_ = health::SdkStatusToken(signals);",
                           "ApplyKillSwitchNotice();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),

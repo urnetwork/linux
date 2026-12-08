@@ -128,13 +128,6 @@ inline urnet::NetworkSpaceValues UrNetworkSpaceValues(bool official, const std::
   return UrNetworkSpaceValues<urnet::NetworkSpaceValues>(official, hostName);
 }
 
-// What a space stores, from its toJson() (StoredNetworkSpace.hpp): the start of
-// every write that changes some of its values.
-inline std::optional<StoredNetworkSpace<urnet::NetworkSpaceKey, urnet::NetworkSpaceValues>>
-ParseStoredNetworkSpace(const std::string& spaceJson) {
-  return ParseStoredNetworkSpace<urnet::NetworkSpaceKey, urnet::NetworkSpaceValues>(spaceJson);
-}
-
 // What the manager stores for a key; empty when it holds no space for it.
 inline urnet::NetworkSpaceValues StoredNetworkSpaceValues(const urnet::NetworkSpaceManager& manager,
                                                           const urnet::NetworkSpaceKey& key) {

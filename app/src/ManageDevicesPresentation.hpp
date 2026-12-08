@@ -85,8 +85,10 @@ struct Snapshot {
   // the client a removal is in flight for, "" with none
   std::string removingClientId;
   Error error = Error::None;
-  // removals that freed a slot and added this device again
-  int64_t addRetryCount = 0;
+  // the sdk's ConnectingThisDevice: a removal that freed a slot just added
+  // this device again, and for the sdk's time after it (10 s) the sheet says
+  // it is connecting this device
+  bool connectingThisDevice = false;
   // the network's Pro features in use, read from the same proxies list
   // (ProFeaturesStatus.Prompt): what the sheet says above the rows
   // (ProFeaturesNotice.hpp)
@@ -164,7 +166,7 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
   } else if (snapshot.error == Error::RemoveFailed) {
     status.line = &kRemoveFailedText;
     status.error = true;
-  } else if (0 < snapshot.addRetryCount) {
+  } else if (snapshot.connectingThisDevice) {
     status.line = &kConnectingText;
   }
   status.loading = !snapshot.loaded && snapshot.loading;

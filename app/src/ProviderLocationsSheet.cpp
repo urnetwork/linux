@@ -131,11 +131,9 @@ std::string FormatConnectedDuration(int64_t connectedSinceMillis, int64_t nowMil
 
 int64_t NowMillis() { return g_get_real_time() / 1000; }
 
-// The client id of the current location when it is a client id location (a
-// stayed exit or a network peer), else empty.
-std::string StayingClientId(const std::optional<urnet::ConnectLocation>& selected) {
-  if (!selected || !selected->connect_location_id) return std::string();
-  return selected->connect_location_id->client_id.value_or(std::string());
+// Keep an IP address in order inside a right-to-left translation.
+std::string IsolatedAddress(const std::string& address) {
+  return "\u2068" + address + "\u2069";
 }
 
 }  // namespace
@@ -373,11 +371,6 @@ std::vector<ProviderLocationRow> ProviderLocationsSheet::ReadRows() {
 
 void ProviderLocationsSheet::Refresh() {
   std::vector<ProviderLocationRow> rows = ReadRows();
-  // read before the list is rebuilt, which applies it; a change on its own (the
-  // same rows) is applied after the selection below
-  const std::string stayingClientId = StayingClientId(host_.SelectedLocation());
-  const bool stayingChanged = stayingClientId != stayingClientId_;
-  stayingClientId_ = stayingClientId;
   // Snapshot the verified-e2e identity set alongside the locations. The badge
   // depends on it, but it changes independently of the location rows (a
   // session verifying does not change a row's value), so it must be compared
@@ -405,7 +398,7 @@ void ProviderLocationsSheet::Refresh() {
   // left the window, so this mirrors it rather than deciding it. Refresh runs
   // on the ProviderSelection event too, which is how a wheel step lands.
   RefreshSelection();
-  if (stayingChanged && !changed) UpdateSelection();
+  UpdateStayOnExit();
 
   // The empty list means two very different things, and saying "no providers"
   // for both would be a lie: with the tunnel down there is no window to report
@@ -415,7 +408,13 @@ void ProviderLocationsSheet::Refresh() {
                              "Provider details are unavailable until connected"));
     statusLabel_->set_visible(true);
   } else if (rows_.empty()) {
-    statusLabel_->set_text(T_("provider_locations_empty", "No providers connected"));
+    const std::string extenderIp = host_.StayingExtenderIp();
+    statusLabel_->set_text(
+        extenderIp.empty()
+            ? T_("provider_locations_empty", "No providers connected")
+            : Format(T_("waiting_for_this_exit_through_extender",
+                        "Waiting for this exit through extender {}."),
+                     IsolatedAddress(extenderIp)));
     statusLabel_->set_visible(true);
   } else {
     statusLabel_->set_visible(false);
@@ -537,31 +536,25 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
     column->append(*line);
   }
 
-  // "Stay on this exit": the offer under the selected row, and the line on the
-  // provider the connection already stays on. Built hidden; UpdateSelection
-  // shows the one StayOnExitStateFor picks.
+  // The SDK decides whether this provider can be pinned or is already pinned.
+  // UpdateStayOnExit fills and shows the corresponding row.
   out.stayOffer = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
   out.stayOffer->set_margin_top(4);
-  auto* stayNote = Gtk::make_managed<Gtk::Label>(
-      T_("stay_on_this_exit_note", "Keeps this provider's IP address until it goes offline."));
-  stayNote->set_xalign(0);
-  stayNote->set_wrap(true);
-  stayNote->add_css_class("dim-label");
-  stayNote->add_css_class("ur-caption-11");
-  out.stayOffer->append(*stayNote);
+  out.stayNote = Gtk::make_managed<Gtk::Label>();
+  out.stayNote->set_xalign(0);
+  out.stayNote->set_wrap(true);
+  out.stayNote->add_css_class("dim-label");
+  out.stayNote->add_css_class("ur-caption-11");
+  out.stayOffer->append(*out.stayNote);
   auto* stay = Gtk::make_managed<Gtk::Button>(T_("stay_on_this_exit", "Stay on this exit"));
   stay->add_css_class("flat");
   stay->set_halign(Gtk::Align::START);
-  {
-    const ProviderLocationRow stayRow = row;
-    stay->signal_clicked().connect([this, stayRow] { StayOnExit(stayRow); });
-  }
+  stay->signal_clicked().connect([this, clientId = row.clientId] { StayOnExit(clientId); });
   out.stayOffer->append(*stay);
   out.stayOffer->set_visible(false);
   column->append(*out.stayOffer);
 
-  out.staying = Gtk::make_managed<Gtk::Label>(T_(
-      "staying_on_this_exit", "Staying on this exit. If it goes offline, choose another location."));
+  out.staying = Gtk::make_managed<Gtk::Label>();
   out.staying->set_xalign(0);
   out.staying->set_wrap(true);
   out.staying->add_css_class("dim-label");
@@ -617,14 +610,35 @@ void ProviderLocationsSheet::UpdateSelection() {
       address->remove_css_class("ur-label-faint");
       if (!selected) address->add_css_class("ur-label-faint");
     }
-    const StayOnExitState stay =
-        StayOnExitStateFor(rows_[i], selectedClientId_, stayingClientId_);
-    if (rowWidgets_[i].stayOffer != nullptr) {
-      rowWidgets_[i].stayOffer->set_visible(stay == StayOnExitState::Offer);
+  }
+}
+
+void ProviderLocationsSheet::UpdateStayOnExit() {
+  for (size_t i = 0; i < rows_.size(); ++i) {
+    const auto stay = host_.StayOnExitOf(rows_[i].clientId);
+    RowWidgets& widgets = rowWidgets_[i];
+    const bool offer = stay && stay->State == urnet::StayOnExitOffer;
+    if (offer) {
+      widgets.stayNote->set_text(
+          stay->ExtenderIp.empty()
+              ? T_("stay_on_this_exit_note",
+                   "Keeps this provider's IP address until it goes offline.")
+              : T_("stay_on_this_exit_extender_note",
+                   "Keeps this provider's IP address and extender until either goes offline."));
     }
-    if (rowWidgets_[i].staying != nullptr) {
-      rowWidgets_[i].staying->set_visible(stay == StayOnExitState::Staying);
+    widgets.stayOffer->set_visible(offer);
+
+    const bool staying = stay && stay->State == urnet::StayOnExitStaying;
+    if (staying) {
+      widgets.staying->set_text(
+          stay->ExtenderIp.empty()
+              ? T_("staying_on_this_exit",
+                   "Staying on this exit. If it goes offline, choose another location.")
+              : Format(T_("staying_on_this_exit_through_extender",
+                          "Staying on this exit through extender {}. If either goes offline, choose another location."),
+                       IsolatedAddress(stay->ExtenderIp)));
     }
+    widgets.staying->set_visible(staying);
   }
 }
 
@@ -642,6 +656,7 @@ void ProviderLocationsSheet::Select(const std::string& clientId) {
   // DrawerEvent::ProviderSelection, which lands in RefreshSelection
   host_.SetSelectedProviderClientId(clientId);
   RefreshSelection();
+  UpdateStayOnExit();
 }
 
 void ProviderLocationsSheet::RefreshSelection() {
@@ -704,23 +719,11 @@ void ProviderLocationsSheet::CopyExtenderAddress(const std::string& ip) {
       toastOverlay_, adw_toast_new(T_("extender_address_copied", "Extender address copied")));
 }
 
-void ProviderLocationsSheet::StayOnExit(const ProviderLocationRow& row) {
-  const std::optional<StayOnExitTarget> target = MakeStayOnExitTarget(row);
-  if (!target) return;
-  // the one provider, by its client id, as a public exit: network_peer false,
-  // so it keeps the public provide mode it carries the traffic under now
-  urnet::ConnectLocation location;
-  urnet::ConnectLocationId id;
-  id.client_id = target->clientId;
-  location.connect_location_id = id;
-  location.name = target->name;
-  location.city = target->city;
-  location.region = target->region;
-  location.country = target->country;
-  location.country_code = target->countryCode;
-  location.network_peer = false;
+void ProviderLocationsSheet::StayOnExit(const std::string& clientId) {
+  const auto location = host_.StayOnExitLocation(clientId);
+  if (!location) return;
   // the same gated connect as a location pick, then back to the home screen
-  host_.Connect(location);
+  host_.Connect(*location);
   set_visible(false);
 }
 

@@ -2473,10 +2473,29 @@ UR_TEST(SnLedgerAFailedClaimsReadKeepsTheClaimsAndSaysWhy) {
       page, "void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,");
   UR_EXPECT_TRUE(apply.find("if (claims) {") != std::string::npos);
   UR_EXPECT_TRUE(apply.find("claims_.clear();") == std::string::npos);
+  // the total a failed read keeps is the sdk's (SnLedgerTheClaimsTotalIsTheSdks)
   const std::string tile = LedgerFunctionBody(page, "void EarningsPage::RebuildUnclaimedTile()");
-  UR_EXPECT_TRUE(tile.find("const bool known = ready || (claimsState_ == Fetch::Failed && claimsRead_);") !=
+  UR_EXPECT_TRUE(tile.find("const bool known = claimsTotal_.known && claimsState_ != Fetch::Loading;") !=
                  std::string::npos);
-  UR_EXPECT_TRUE(tile.find("known ? FormatAlphaRao(totalClaimableRao_) : std::string(\"-\")") !=
+  UR_EXPECT_TRUE(tile.find("known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string(\"-\")") !=
+                 std::string::npos);
+}
+
+// The v1 claims total is the sdk's SnClaimsTotal (owner, 2026-12-08, through
+// the coordinator: a total never read shows "-" on every app): unknown until a
+// claims read answers for the wallet, the answer's after that, kept through a
+// failed read, all by urnet::snClaimsTotalAfterRead; the tile draws an unknown
+// total "-". Linux kept its own flag (claimsRead_) beside a bare total
+UR_TEST(SnLedgerTheClaimsTotalIsTheSdks) {
+  const std::string page = ReadLedgerSource("EarningsPage.cpp");
+  const std::string apply = LedgerFunctionBody(
+      page, "void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,");
+  UR_EXPECT_TRUE(apply.find("? urnet::snClaimsTotalAfterRead(claimsTotal_, true, totalClaimableRao)") !=
+                 std::string::npos);
+  UR_EXPECT_TRUE(apply.find("urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0)") != std::string::npos);
+  UR_EXPECT_TRUE(page.find("claimsRead_") == std::string::npos);
+  UR_EXPECT_TRUE(page.find("totalClaimableRao_") == std::string::npos);
+  UR_EXPECT_TRUE(ReadLedgerSource("EarningsPage.hpp").find("urnet::SnClaimsTotal claimsTotal_{};") !=
                  std::string::npos);
 }
 
@@ -2524,11 +2543,11 @@ UR_TEST(SnLedgerOneClaimAtATime) {
   // snpayout::V1ClaimEnabled's, and SnLedgerCtf_TheV1ClaimWaitsForTheClaimsRead
   // pins both Claims to it)
   UR_EXPECT_TRUE(page.find("claimButton_->set_sensitive(\n"
-                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, totalClaimableRao_, Claiming()));") !=
+                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));") !=
                  std::string::npos);
   UR_EXPECT_TRUE(page.find("payoutClaimButton_->set_sensitive(\n"
                            "      view.showClaim && snpayout::V1ClaimEnabled(claim_.InFlight(), claimsState_ == Fetch::Ready,\n"
-                           "                                                 totalClaimableRao_, Claiming()));") !=
+                           "                                                 claimsTotal_.claimable_rao, Claiming()));") !=
                  std::string::npos);
   for (const std::string* body : {&v1, &v2}) {
     size_t count = 0;
@@ -3104,7 +3123,7 @@ UR_TEST(SnLedgerCtf_TheV1ClaimsAnswersAreWired) {
   }
   // and the v1 tiles' Claim opens it while it is in flight (SnLedgerOneClaimAtATime)
   UR_EXPECT_TRUE(page.find("claimButton_->set_sensitive(\n"
-                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, totalClaimableRao_, Claiming()));") !=
+                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));") !=
                  std::string::npos);
 }
 
@@ -3425,12 +3444,12 @@ UR_TEST(SnLedgerCtf_TheV1ClaimWaitsForTheClaimsRead) {
   const std::string tile = LedgerFunctionBody(page, "void EarningsPage::RebuildUnclaimedTile()");
   UR_EXPECT_TRUE(tile.find("const bool ready = claimsState_ == Fetch::Ready;") != std::string::npos);
   UR_EXPECT_TRUE(tile.find("claimButton_->set_sensitive(\n"
-                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, totalClaimableRao_, Claiming()));") !=
+                           "      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));") !=
                  std::string::npos);
   const std::string payout = LedgerFunctionBody(page, "void EarningsPage::RebuildPayoutLine()");
   UR_EXPECT_TRUE(payout.find("payoutClaimButton_->set_sensitive(\n"
                              "      view.showClaim && snpayout::V1ClaimEnabled(claim_.InFlight(), claimsState_ == Fetch::Ready,\n"
-                             "                                                 totalClaimableRao_, Claiming()));") !=
+                             "                                                 claimsTotal_.claimable_rao, Claiming()));") !=
                  std::string::npos);
   // no other sensitivity for either, and none by the rule before
   const auto count = [&page](const std::string& what) {
@@ -3440,7 +3459,7 @@ UR_TEST(SnLedgerCtf_TheV1ClaimWaitsForTheClaimsRead) {
   };
   UR_EXPECT_EQ(1u, count("payoutClaimButton_->set_sensitive("));
   UR_EXPECT_EQ(2u, count("snpayout::V1ClaimEnabled("));
-  UR_EXPECT_EQ(0u, count("(ready && totalClaimableRao_ > 0 && !Claiming())"));
+  UR_EXPECT_EQ(0u, count("(ready && claimsTotal_.claimable_rao > 0 && !Claiming())"));
   UR_EXPECT_EQ(0u, count("(claim_.InFlight() || !Claiming())"));
   const std::string open = LedgerFunctionBody(page, "void EarningsPage::OnClaim()");
   const size_t waits = open.find("  if (!claim_.InFlight() && claimsState_ == Fetch::Loading) {\n"

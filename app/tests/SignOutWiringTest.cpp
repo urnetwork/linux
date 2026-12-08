@@ -282,21 +282,18 @@ UR_TEST(SignOutWiring_TheSignOutEndsWithASignInAndOutlivesTheApp) {
 UR_TEST(SignOutWiring_EarningsForgetsTheDepartedNetwork) {
   const std::string page = ReadSignOutSource("EarningsPage.cpp");
   const std::string reset = SignOutBody(page, "void EarningsPage::ResetForSignOut() {");
-  // a switch's set in flight is abandoned: no watchdog reports it to the next
-  // account, and the switch is free again
-  UR_EXPECT_TRUE(InOrder(reset, {"++pointsPublicFlow_.generation;",
-                                 "pointsPublicFlow_.timer.disconnect();",
-                                 "settingPointsPublic_ = false;",
-                                 "if (pointsPublicToggle_ != nullptr) "
-                                 "pointsPublicToggle_->set_sensitive(true);",
+  // the session's points controller closes, and with it a switch change or an
+  // emoji save in flight and the points header's own flags; the ranking
+  // switch's set in flight is abandoned and the switch is free again
+  UR_EXPECT_TRUE(InOrder(reset, {"ownNetworkId_.clear();", "ClosePointsBoard();",
                                  "++rankingFlow_.generation;", "rankingFlow_.timer.disconnect();",
                                  "settingRankingPublic_ = false;",
-                                 "publicToggle_->set_sensitive(true);", "Load();"}));
-  UR_EXPECT_TRUE(InOrder(reset, {"ownNetworkId_.clear();", "pointsPublic_ = false;",
-                                 "emojiTag_.clear();", "ownFlagsClock_ = 0;",
-                                 "ownFlagsEditedAt_ = 0;", "ownFlagsAppliedAt_ = 0;",
-                                 "SetPointsToggle(false);", "rankingPublic_ = false;",
+                                 "publicToggle_->set_sensitive(true);", "rankingPublic_ = false;",
                                  "SetRankingToggle(false);", "Load();"}));
+  const std::string release = SignOutBody(page, "void EarningsPage::ReleasePointsBoard() {");
+  UR_EXPECT_TRUE(InOrder(release, {"pointsVc_->close();", "pointsMeKnown_ = false;",
+                                   "pointsPublic_ = false;", "emojiTag_.clear();",
+                                   "settingPointsPublic_ = false;"}));
   UR_EXPECT_TRUE(!SignOutHas(reset, "set_active("));
   const std::string window = ReadSignOutSource("MainWindow.cpp");
   const std::string auth = SignOutBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");

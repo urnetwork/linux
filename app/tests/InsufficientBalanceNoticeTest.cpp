@@ -449,17 +449,18 @@ UR_TEST(balanceRecoveryIsWiredIntoTheWindowAndTheConnectPage) {
   const std::string page = ReadSource("ConnectPage.cpp");
   const std::string sheet = ReadSource("UpgradeSheet.cpp");
   // the gate's refused press waits on the balance; an admitted press ends a wait
-  const std::string gate =
-      FunctionBody(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
+  const std::string gate = FunctionBody(
+      window, "bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void()> retry) {");
   UR_EXPECT_TRUE(Has(gate, "if (retryingRefusedConnect_) return false;"));
-  UR_EXPECT_TRUE(Has(gate, "balanceRecovery_.StartRefused(retry, BalanceClockMillis());"));
   UR_EXPECT_TRUE(Has(gate, "ClearBalanceRecovery();"));
-  // every reading and balance change feeds it after the latch, and its retry
-  // runs past the gate and says so
+  UR_EXPECT_TRUE(Has(FunctionBody(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {"),
+                     "balanceRecovery_.StartRefused(retry, BalanceClockMillis());"));
+  // every reading and balance change feeds it after the sdk's start gate, and
+  // its retry runs past the gate and says so
   const std::string notice = FunctionBody(window, "void MainWindow::UpdateBalanceNotice() {");
-  const size_t latchAt = notice.find("outOfBalance_.Observe(observation);");
-  UR_EXPECT_TRUE(latchAt != std::string::npos &&
-                 latchAt < notice.find("ObserveBalanceRecovery();"));
+  const size_t feedAt = notice.find("FeedStartGate();");
+  UR_EXPECT_TRUE(feedAt != std::string::npos &&
+                 feedAt < notice.find("ObserveBalanceRecovery();"));
   const std::string observe = FunctionBody(window, "void MainWindow::ObserveBalanceRecovery() {");
   const size_t setAt = observe.find("retryingRefusedConnect_ = true;");
   UR_EXPECT_TRUE(setAt != std::string::npos &&
@@ -771,7 +772,7 @@ UR_TEST(dataLimitAndCaptureAreWiredIntoTheWindowAndThePage) {
   UR_EXPECT_TRUE(Has(signals, "ctl::KillSwitchState::Armed"));
   UR_EXPECT_TRUE(Has(window, "dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),"));
   // the status the tray and the page read has the plan's say over the refusal
-  UR_EXPECT_TRUE(Has(window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling())"));
+  UR_EXPECT_TRUE(Has(window, "health::WithPlan(\n      folded, balance_.IsPro(), dataLimit_,"));
   UR_EXPECT_TRUE(Has(page, "health::WithPlan(\n      connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,"));
   // a poll's answer about the capture reaches the alert
   const size_t healthAt = window.find("void MainWindow::ApplyDaemonHealth(");
