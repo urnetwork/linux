@@ -79,23 +79,31 @@ std::vector<std::string> LightSurfaces() {
 
 }  // namespace
 
-// Every role's dark value is the literal the stylesheets carried, so the dark
-// scheme renders exactly as it did.
-UR_TEST(ThemePalette_DarkStaysAsItWas) {
+// The dark palette as the dark-theme review settled it (theme-review-dark-1208,
+// the owner's "All of it"; DESIGNSTYLE at mmm c8d8df713): every role's dark
+// value and the drawing palette's, so the dark scheme renders exactly this.
+// What moved: primary text #FFFFFF; faint text the secondary #989898, with
+// #5A5A5A kept for decoration; one danger red, the coral, on a 10% and 15%
+// tint, and as a fill; control outlines white at 35%; filled blue darkening
+// under the pointer, the login button's too; dialog primaries and a selected
+// option the blue, the navigation's selection bar the active tab's pink (lime
+// is for earnings); the rail the page colour; the snackbar's text white; the
+// connected light blue #D6E6F4; blue dots and series #2A60FF.
+UR_TEST(ThemePalette_TheDarkReviewIsPinned) {
   const std::vector<std::pair<const char*, const char*>> dark = {
       {"page", "#101010"},          {"raised", "#151515"},        {"card", "#1C1C1C"},
       {"sheetCard", "#1C1C1C"},     {"hover", "#1C1C1C"},         {"press", "#2A2A2A"},
       {"liftHover", "#1C1C1C"},     {"liftSelect", "#242424"},    {"liftPress", "#2A2A2A"},
       {"sheetCardHover", "#242424"}, {"sheetCardPress", "#2A2A2A"},
-      {"text", "#F8F8F8"},          {"textBright", "#FFFFFF"},    {"textMuted", "#989898"},
-      {"textFaint", "#5A5A5A"},     {"textInput", "#D3D3D3"},     {"textHover", "#C8C8C8"},
+      {"text", "#FFFFFF"},          {"textBright", "#FFFFFF"},    {"textMuted", "#989898"},
+      {"textFaint", "#989898"},     {"decor", "#5A5A5A"},
+      {"textInput", "#D3D3D3"},     {"textHover", "#C8C8C8"},
       {"line", "#FFFFFF"},          {"shade", "#000000"},
       {"hairline", "alpha(#FFFFFF, .12)"}, {"hairlineHover", "alpha(#FFFFFF, .22)"},
-      {"controlLine", "alpha(#FFFFFF, .22)"},
-      // the one value dark gained: the review's focus ring
+      {"controlLine", "alpha(#FFFFFF, .35)"}, {"fieldLine", "alpha(#FFFFFF, .35)"},
       {"focusRing", "#D6E6F4"},
       {"blue", "#638BFC"},
-      {"blueHover", "mix(#638BFC, #ffffff, 0.08)"}, {"bluePress", "mix(#638BFC, #ffffff, 0.12)"},
+      {"blueHover", "mix(#638BFC, #101010, 0.08)"}, {"bluePress", "mix(#638BFC, #101010, 0.12)"},
       {"paneBlueHover", "mix(#638BFC, #101010, 0.08)"},
       {"paneBluePress", "mix(#638BFC, #101010, 0.12)"},
       {"blueText", "#638BFC"},      {"blueTextHover", "#8AA9FF"}, {"blueSoftText", "#C4D3FE"},
@@ -104,53 +112,182 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {"secondaryPress", "mix(#ffffff, #000000, 0.12)"}, {"secondaryInk", "#000000"},
       {"secondaryEdge", "none"},    {"secondaryEdgeHover", "none"},
       {"pink", "#ED8FFF"},          {"green", "#87FB67"},
-      {"amber", "#F5C242"},         {"danger", "#F8523B"},        {"coral", "#FF6C58"},
+      {"amber", "#F5C242"},         {"danger", "#FF6C58"},        {"coral", "#FF6C58"},
       {"coralFill", "#FF6C58"},
-      {"dangerTint", "alpha(#F8523B, .15)"}, {"dangerTintHover", "alpha(#F8523B, .25)"},
-      {"dangerTintFlatHover", "alpha(#F8523B, .12)"},
+      {"dangerTint", "alpha(#FF6C58, .10)"}, {"dangerTintHover", "alpha(#FF6C58, .15)"},
+      {"dangerTintFlatHover", "alpha(#FF6C58, .15)"}, {"dangerFill", "#FF6C58"},
       {"gold", "#FFC400"},          {"goldLine", "#FFC400"},
       {"goldLight", "#FFE082"},     {"refGold", "#F5B93C"},       {"refGoldLight", "#FFD76A"},
-      {"warn", "#E6EA23"},          {"info", "#D6E6F4"},          {"accent", "#EFF7BB"},
-      {"accentFill", "#EFF7BB"},    {"accentFillHover", "#F5FBD1"},
-      {"accentFillActive", "#D9E3A3"}, {"accentLine", "#EFF7BB"},
+      {"warn", "#E6EA23"},          {"info", "#D6E6F4"},          {"accent", "#ED8FFF"},
+      {"accentFill", "#638BFC"},    {"accentFillHover", "mix(#638BFC, #101010, 0.08)"},
+      {"accentFillActive", "mix(#638BFC, #101010, 0.12)"}, {"accentLine", "#638BFC"},
+      {"rail", "#101010"},
       {"chipFill", "#2B2B2B"},      {"pillFill", "#000000"},
-      {"snackFill", "#1C1C1C"},     {"snackText", "#F8F8F8"},     {"floatShadow", "none"},
+      {"snackFill", "#1C1C1C"},     {"snackText", "#FFFFFF"},     {"floatShadow", "none"},
       {"overImageText", "#FFFFFF"}, {"overImageHalo", "none"},
   };
   UR_EXPECT_EQ(dark.size(), sizeof(theme::kCssTokens) / sizeof(theme::kCssTokens[0]));
   for (const auto& [name, value] : dark) {
     THEME_EXPECT_TEXT(std::string(value), Token(name, theme::Scheme::Dark));
   }
+  // row arrows read (owner 2026-12-08: "Readable gray on all"): the chevrons'
+  // faint text role is the readable #989898 in dark, held to 4.5:1 on every
+  // dark surface (ThemePalette_DarkTextAndMarksKeepTheirFloors); decoration,
+  // empty-state illustrations among it, is #5A5A5A
+  THEME_EXPECT_TEXT(std::string("#989898"), Token("textFaint", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("#5A5A5A"), Token("decor", theme::Scheme::Dark));
+  THEME_EXPECT_TEXT(std::string("#5C6066"), Token("textFaint", theme::Scheme::Light));
+  // no lime on an action or a selection: lime is for earnings
+  for (const char* role : {"accent", "accentFill", "accentFillHover", "accentFillActive", "accentLine",
+                           "blue", "blueHover", "bluePress"}) {
+    UR_EXPECT_TRUE_MSG(std::string(role) + " is lime",
+                       Token(role, theme::Scheme::Dark).find("EFF7BB") == std::string::npos);
+  }
 
-  // and the drawing palette's dark values are the ones it had
+  // and the drawing palette's dark values. Three sit one step from a role's
+  // value so a live switch's span recolor tells them apart (kSpanColors):
+  // faint text #989899 by the secondary #989898, danger #FF6C59 by the coral
+  // #FF6C58, the series blue #2A60FE by the status dot's #2A60FF.
   const std::vector<std::pair<const ThemedRgba*, const char*>> palette = {
       {&urnw::kUrGreen, "#87fb67"},          {&urnw::kUrPink, "#ed8fff"},
       {&urnw::kUrCoral, "#ff6c58"},          {&urnw::kUrMutedCoral, "#c8604f"},
-      {&urnw::kUrAmber, "#f5c242"},          {&urnw::kUrElectricBlue, "#0039de"},
+      {&urnw::kUrAmber, "#f5c242"},          {&urnw::kUrElectricBlue, "#2a60fe"},
       {&urnw::kUrLightBlue, "#d6e6f4"},      {&urnw::kUrYellow, "#e6ea23"},
       {&urnw::kUrBackground, "#101010"},     {&urnw::kUrCardBackground, "#1c1c1c"},
-      {&urnw::kUrText, "#ffffff"},           {&urnw::kUrBodyText, "#f8f8f8"},
-      {&urnw::kUrTextMuted, "#989898"},      {&urnw::kUrTextFaint, "#5a5a5a"},
-      {&urnw::kUrBorderBase, "#ffffff"},     {&urnw::kUrDanger, "#f8523b"},
-      {&urnw::kUrAccent, "#eff7bb"},         {&urnw::kUrStatusBlue, "#2a60ff"},
-      {&urnw::kProGold, "#ffc400"},          {&urnw::kProGoldLight, "#ffe082"},
-      {&urnw::kReferralGold, "#f5b93c"},     {&urnw::kReferralGoldLight, "#ffd76a"},
-      {&urnw::kReferralGoldPale, "#ffe38a"}, {&urnw::kReferralGoldInk, "#241a05"},
-      {&urnw::kUrOverImageText, "#ffffff"},  {&urnw::kUrConnectShape, "#1c1c1c"},
-      {&urnw::kUrConnectShapeHover, "#242424"}, {&urnw::kUrConnectedGreen, "#87fb67"},
-      {&urnw::kUrFailed, "#ff6c58"},         {&urnw::kUrConnecting, "#e6ea23"},
-      {&urnw::kUrGridDot, "#6b7280"},        {&urnw::kUrConnectedLightBlue, "#dae2f9"},
-      // the one value dark gained: the review's focus ring
-      {&urnw::kUrFocusRing, "#d6e6f4"},
-      // the connect shape's edge: the rim's white, hovered or not
+      {&urnw::kUrText, "#ffffff"},           {&urnw::kUrBodyText, "#ffffff"},
+      {&urnw::kUrTextMuted, "#989898"},      {&urnw::kUrTextFaint, "#989899"},
+      {&urnw::kUrDecor, "#5a5a5a"},          {&urnw::kUrBorderBase, "#ffffff"},
+      {&urnw::kUrDanger, "#ff6c59"},         {&urnw::kUrAccent, "#eff7bb"},
+      {&urnw::kUrStatusBlue, "#2a60ff"},     {&urnw::kProGold, "#ffc400"},
+      {&urnw::kProGoldLight, "#ffe082"},     {&urnw::kReferralGold, "#f5b93c"},
+      {&urnw::kReferralGoldLight, "#ffd76a"}, {&urnw::kReferralGoldPale, "#ffe38a"},
+      {&urnw::kReferralGoldInk, "#241a05"},  {&urnw::kUrOverImageText, "#ffffff"},
+      {&urnw::kUrConnectShape, "#1c1c1c"},   {&urnw::kUrConnectShapeHover, "#242424"},
       {&urnw::kUrConnectShapeEdge, "#ffffff"}, {&urnw::kUrConnectShapeEdgeHover, "#ffffff"},
+      {&urnw::kUrConnectedGreen, "#87fb67"}, {&urnw::kUrFailed, "#ff6c58"},
+      {&urnw::kUrConnecting, "#e6ea23"},     {&urnw::kUrGridDot, "#6b7280"},
+      {&urnw::kUrConnectedLightBlue, "#d6e6f4"}, {&urnw::kUrFocusRing, "#d6e6f4"},
+      {&urnw::kUrProgressArc, "#638bfc"},    {&urnw::kUrProgressTrack, "#ffffff"},
   };
   for (const auto& [color, hex] : palette) THEME_EXPECT_TEXT(std::string(hex), urnw::HexOf(color->dark));
   UR_EXPECT_NEAR(0.12, urnw::kUrBorderBase.dark.a, 1e-9);
   UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdge.dark.a, 1e-9);
   UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdgeHover.dark.a, 1e-9);
-  // and the connected circles have no ring in dark
+  UR_EXPECT_NEAR(1.0, urnw::kUrDecor.dark.a, 1e-9);
+  // the connected circles have no ring in dark
   UR_EXPECT_NEAR(0.0, urnw::kUrConnectedRing.dark.a, 1e-9);
+  // the light values these entries keep (a one-step pair in light too: the
+  // decoration grey #5C6067 by faint text's #5C6066)
+  THEME_EXPECT_TEXT(std::string("#0039de"), urnw::HexOf(urnw::kUrElectricBlue.light));
+  THEME_EXPECT_TEXT(std::string("#5c6066"), urnw::HexOf(urnw::kUrTextFaint.light));
+  THEME_EXPECT_TEXT(std::string("#5c6067"), urnw::HexOf(urnw::kUrDecor.light));
+  THEME_EXPECT_TEXT(std::string("#a0221a"), urnw::HexOf(urnw::kUrDanger.light));
+  THEME_EXPECT_TEXT(std::string("#101010"), urnw::HexOf(urnw::kUrBodyText.light));
+  THEME_EXPECT_TEXT(std::string("#d6e6f4"), urnw::HexOf(urnw::kUrConnectedLightBlue.light));
+}
+
+// The dark floors (DESIGNSTYLE: each app pins both palettes with the 4.5:1 and
+// 3:1 floors, in dark on #101010, #151515, #1C1C1C and #242424): text at
+// 4.5:1 and marks at 3:1 on the page, a sheet, a card and a hovered card; a
+// chip's words on its own tint; a label on its fill, at rest and under the
+// pointer; and the control outline.
+UR_TEST(ThemePalette_DarkTextAndMarksKeepTheirFloors) {
+  const theme::Scheme dark = theme::Scheme::Dark;
+  THEME_EXPECT_TEXT(std::string("#101010"), Token("page", dark));
+  THEME_EXPECT_TEXT(std::string("#151515"), Token("raised", dark));
+  THEME_EXPECT_TEXT(std::string("#1C1C1C"), Token("card", dark));
+  THEME_EXPECT_TEXT(std::string("#242424"), Token("liftSelect", dark));
+  const std::vector<std::string> surfaces = {"#101010", "#151515", "#1C1C1C", "#242424"};
+  const char* text[] = {"text",      "textBright",   "textMuted",    "textFaint",    "textInput",
+                        "textHover", "blueText",     "blueTextHover", "blueSoftText", "pink",
+                        "green",     "amber",        "danger",       "coral",        "gold",
+                        "goldLight", "refGold",      "refGoldLight", "warn",         "info",
+                        "snackText", "overImageText"};
+  for (const char* role : text) {
+    for (const std::string& surface : surfaces) {
+      ExpectContrast(std::string(role) + " on " + surface, Hex(Token(role, dark)), Hex(surface), 4.5);
+    }
+  }
+  // the drawing palette's text, in spans and drawn text
+  const std::pair<const ThemedRgba*, const char*> spans[] = {
+      {&urnw::kUrGreen, "kUrGreen"},       {&urnw::kUrPink, "kUrPink"},
+      {&urnw::kUrCoral, "kUrCoral"},       {&urnw::kUrAmber, "kUrAmber"},
+      {&urnw::kUrLightBlue, "kUrLightBlue"}, {&urnw::kUrYellow, "kUrYellow"},
+      {&urnw::kUrText, "kUrText"},         {&urnw::kUrBodyText, "kUrBodyText"},
+      {&urnw::kUrTextMuted, "kUrTextMuted"}, {&urnw::kUrTextFaint, "kUrTextFaint"},
+      {&urnw::kUrDanger, "kUrDanger"},     {&urnw::kUrAccent, "kUrAccent"},
+      {&urnw::kProGold, "kProGold"},       {&urnw::kProGoldLight, "kProGoldLight"},
+      {&urnw::kReferralGoldLight, "kReferralGoldLight"},
+      {&urnw::kReferralGoldPale, "kReferralGoldPale"},
+  };
+  for (const auto& [color, name] : spans) {
+    for (const std::string& surface : surfaces) {
+      ExpectContrast(std::string(name) + " on " + surface, color->dark, Hex(surface), 4.5);
+    }
+  }
+  // marks: the status dot, the series blue, the provider and status dots, the
+  // focus ring, the progress arc, the blocked series, the blue fill and the
+  // navigation's selection bar
+  const std::pair<Rgba, const char*> marks[] = {
+      {urnw::kUrStatusBlue.dark, "the idle status dot"},
+      {urnw::kUrElectricBlue.dark, "the series blue"},
+      {urnw::kUrFailed.dark, "the failed dot"},
+      {urnw::kUrConnectedGreen.dark, "the connected green"},
+      {urnw::kUrConnecting.dark, "the connecting dot"},
+      {urnw::kUrFocusRing.dark, "the focus ring"},
+      {urnw::kUrProgressArc.dark, "the progress arc"},
+      {urnw::kUrMutedCoral.dark, "the blocked series"},
+      {Hex(Token("blue", dark)), "the blue"},
+      {Hex(Token("accent", dark)), "the selection bar"},
+  };
+  for (const auto& [mark, name] : marks) {
+    for (const std::string& surface : surfaces) {
+      ExpectContrast(std::string(name) + " on " + surface, mark, Hex(surface), 3.0);
+    }
+  }
+  // the control outline, white at 35%, against each surface it rests on
+  for (const std::string& surface : surfaces) {
+    ExpectContrast("the control outline on " + surface, Over(Hex("#FFFFFF"), 0.35, Hex(surface)),
+                   Hex(surface), 3.0);
+  }
+  // a chip's words over its own tint (Ui.cpp .ur-chip-*), on the page and a card
+  const std::pair<const char*, double> chips[] = {
+      {"green", 0.14}, {"gold", 0.14}, {"coral", 0.14}, {"amber", 0.14}, {"textMuted", 0.16}};
+  for (const auto& [role, alpha] : chips) {
+    for (const char* surface : {"#101010", "#1C1C1C"}) {
+      const Rgba ink = Hex(Token(role, dark));
+      ExpectContrast(std::string(role) + " chip on " + surface, ink, Over(ink, alpha, Hex(surface)), 4.5);
+    }
+  }
+  // a destructive button's words on its tint, at rest and under the pointer
+  for (const char* surface : {"#101010", "#151515", "#1C1C1C"}) {
+    const Rgba danger = Hex(Token("danger", dark));
+    ExpectContrast(std::string("danger on its 10% tint on ") + surface, danger,
+                   Over(danger, 0.10, Hex(surface)), 4.5);
+    ExpectContrast(std::string("danger on its 15% tint on ") + surface, danger,
+                   Over(danger, 0.15, Hex(surface)), 4.5);
+  }
+  // a label on its fill: #101010 on the blue at rest, hovered (#5C81E9) and
+  // pressed (#597CE0), on a dialog's primary, the coral chip and the
+  // destructive fill; the white 24 px bold label on the primary at 3:1
+  const Rgba ink = Hex(Token("onFill", dark));
+  const Rgba blue = Hex(Token("blue", dark));
+  const Rgba blueHover = Over(Hex("#101010"), 0.08, blue);
+  const Rgba bluePress = Over(Hex("#101010"), 0.12, blue);
+  THEME_EXPECT_TEXT(std::string("#5c81e9"), urnw::HexOf(blueHover));
+  THEME_EXPECT_TEXT(std::string("#597ce0"), urnw::HexOf(bluePress));
+  for (const auto& [fill, name] : std::vector<std::pair<Rgba, const char*>>{
+           {blue, "the blue"}, {blueHover, "the blue hovered"}, {bluePress, "the blue pressed"},
+           {Hex(Token("accentFill", dark)), "a dialog's primary"},
+           {Hex(Token("coralFill", dark)), "the coral chip"},
+           {Hex(Token("dangerFill", dark)), "the destructive fill"}}) {
+    ExpectContrast(std::string("#101010 on ") + name, ink, fill, 4.5);
+  }
+  for (const Rgba& fill : {blue, blueHover, bluePress}) {
+    ExpectContrast("the white 24 px label on the primary", Hex("#FFFFFF"), fill, 3.0);
+  }
+  ExpectContrast("info on the chip fill", Hex(Token("info", dark)), Hex(Token("chipFill", dark)), 4.5);
+  ExpectContrast("the snackbar's words", Hex(Token("snackText", dark)), Hex(Token("snackFill", dark)), 4.5);
 }
 
 // The light values the approved map names (design1207 Palette.dc.html, the dim
@@ -369,6 +506,46 @@ UR_TEST(ThemePalette_DataColorsDarkenForLight) {
   theme::SetCurrentScheme(theme::Scheme::Dark);
 }
 
+// The sdk's country colors on the dark theme (the dark-theme review): the HSL
+// lightness raised 2% at a time, the light rule's arithmetic the other way,
+// until 3:1 on both a card #1C1C1C and a hovered card #242424; a color that
+// passes stays as it is. Eleven of the sdk's 67 change, as the review found
+// (Germany's #663F46, 1.9:1 on a card, becomes #985E69, 3.4:1).
+UR_TEST(ThemePalette_DataColorsLightenForDark) {
+  const Rgba card = Hex("#1C1C1C");
+  const Rgba hover = Hex("#242424");
+  const std::pair<const char*, const char*> eleven[] = {
+      {"#663F46", "#985e69"}, {"#9B4A91", "#a9519e"}, {"#B41F43", "#d72550"}, {"#C6362F", "#ce3831"},
+      {"#64113F", "#cd2381"}, {"#6B4D57", "#8f6774"}, {"#596869", "#627374"}, {"#813405", "#bc4c07"},
+      {"#3A1772", "#8650dc"}, {"#586189", "#646e9c"}, {"#7F675B", "#856c5f"}};
+  for (const auto& [given, lightened] : eleven) {
+    const Rgba out = theme::LightenedForDark(Hex(given));
+    THEME_EXPECT_TEXT(std::string(lightened), urnw::HexOf(out));
+    ExpectContrast(std::string(given) + " lightened, on a card", out, card, 3.0);
+    ExpectContrast(std::string(given) + " lightened, on a hovered card", out, hover, 3.0);
+    // each needed it: under 3:1 on one of the two as the sdk gives it
+    UR_EXPECT_TRUE_MSG(std::string(given) + " was under 3:1",
+                       Contrast(Hex(given), card) < 3.0 || Contrast(Hex(given), hover) < 3.0);
+  }
+  // any color reaches the floor, black included (white, the last step, has it)
+  for (const char* given : {"#000000", "#101010", "#0039DE", "#3A1772", "#7F0000", "#003300"}) {
+    const Rgba out = theme::LightenedForDark(Hex(given));
+    ExpectContrast(std::string(given) + " lightened, on a card", out, card, 3.0);
+    ExpectContrast(std::string(given) + " lightened, on a hovered card", out, hover, 3.0);
+  }
+  // one that passes stays as it is, and the alpha is kept
+  THEME_EXPECT_TEXT(std::string("#87fb67"), urnw::HexOf(theme::LightenedForDark(Hex("#87FB67"))));
+  THEME_EXPECT_TEXT(std::string("#ed8fff"), urnw::HexOf(theme::LightenedForDark(Hex("#ED8FFF"))));
+  UR_EXPECT_NEAR(0.5, theme::LightenedForDark(urnw::RgbHex(0x663F46, 0.5)).a, 1e-9);
+  // read where it draws: lightened in dark, darkened in light
+  theme::SetCurrentScheme(theme::Scheme::Dark);
+  THEME_EXPECT_TEXT(std::string("#985e69"), urnw::HexOf(theme::ThemedDataColor(Hex("#663F46"))));
+  theme::SetCurrentScheme(theme::Scheme::Light);
+  THEME_EXPECT_TEXT(urnw::HexOf(theme::DarkenedForLight(Hex("#663F46"))),
+                    urnw::HexOf(theme::ThemedDataColor(Hex("#663F46"))));
+  theme::SetCurrentScheme(theme::Scheme::Dark);
+}
+
 // Text that was white over a dark image stays light on the light scheme: the
 // bright pink, never the light scheme's ink (owner 2026-12-07: "if there was
 // white text and it is over a dark image, use pink not black"), with a soft
@@ -562,7 +739,7 @@ UR_TEST(ThemePalette_RenderWritesEveryRole) {
   const std::string sheet =
       ".a { color: $text; background-color: alpha($line, .12); }\n"
       ".b { border-color: mix($blue, $onFill, 0.08); color: $nosuchrole; }";
-  THEME_EXPECT_TEXT(std::string(".a { color: #F8F8F8; background-color: alpha(#FFFFFF, .12); }\n"
+  THEME_EXPECT_TEXT(std::string(".a { color: #FFFFFF; background-color: alpha(#FFFFFF, .12); }\n"
                            ".b { border-color: mix(#638BFC, #101010, 0.08); color: $nosuchrole; }"),
                theme::RenderCss(sheet, theme::Scheme::Dark));
   THEME_EXPECT_TEXT(std::string(".a { color: #101010; background-color: alpha(#101010, .12); }\n"

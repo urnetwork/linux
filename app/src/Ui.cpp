@@ -18,13 +18,17 @@ namespace {
 // The brand visual system, in both schemes: a template whose colors are roles,
 // `$name`, written out for the scheme in force (ThemePalette.hpp, ThemeHost.hpp).
 // The literals left keep their color in both: the highlighted chips' bright
-// fills under dark ink. The alpha() color function comes from the GTK CSS
-// parser; adw_init runs before any window builds.
+// fills under dark ink (the coral chip's ink is the fill ink role: #101010
+// on the dark coral, 6.8:1, white on the light one). The alpha() color
+// function comes from the GTK CSS parser; adw_init runs before any window
+// builds.
 constexpr const char* kDrawerCss = R"(
 /* surfaces + text */
 window.background { background-color: $page; color: $text; }
 .dim-label { color: $textMuted; opacity: 1; }
 .ur-label-faint { color: $textFaint; }
+/* decoration, never text nor a row's arrow: empty-state illustrations */
+.ur-decor { color: $decor; }
 /* amber for runtime constraint warnings (kUrAmber); symbolic icons follow it */
 .ur-amber { color: $amber; }
 /* cards: radius 12, padding 16, the card fill and a hairline; a tappable card
@@ -62,14 +66,14 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }
 .ur-chip-gold-hi { color: #101010; background-image: linear-gradient(#FFE082, #FFC400); }
 .ur-chip-coral { color: $coral; background-color: alpha($coral, .14); }
-.ur-chip-coral-hi { color: #ffffff; background-color: $coralFill; }
+.ur-chip-coral-hi { color: $onFill; background-color: $coralFill; }
 .ur-chip-amber { color: $amber; background-color: alpha($amber, .14); }
 .ur-chip-amber-hi { color: #101010; background-color: #F5C242; }
 .ur-chip-muted { color: $textMuted; background-color: alpha($textMuted, .16); }
 .ur-chip-muted-hi { color: $onFill; background-color: $textMuted; }
 /* status dots + values */
 .ur-dot-on { color: $green; }
-.ur-dot-off { color: alpha($textFaint, .4); }
+.ur-dot-off { color: alpha($decor, .4); }
 .ur-value-on { color: $green; }
 /* monospace values (ids, IPs, URLs, identity key hashes) */
 .ur-mono-13 { font-family: monospace; font-size: 13px; font-weight: 500; }
@@ -94,7 +98,9 @@ button.ur-newchip { background-color: $accentFill; color: $onFill; border-radius
   padding: 6px 12px; min-height: 0; }
 button.ur-newchip:hover { background-color: $accentFillHover; }
 button.ur-newchip:active { background-color: $accentFillActive; }
-/* accent: pale yellow primary actions with dark text (mac UrButton parity) */
+/* a dialog's primary action: the action blue with dark ink (#101010 on the
+   dark blue, 6.0:1; white on the light one), darkening under the pointer;
+   lime is for earnings (the dark-theme review) */
 button.suggested-action { background-color: $accentFill; color: $onFill; }
 button.suggested-action:hover { background-color: $accentFillHover; }
 button.suggested-action:active { background-color: $accentFillActive; }
@@ -110,8 +116,9 @@ button.destructive-action.flat:hover { background-color: $dangerTintFlatHover; }
 switch:checked { background-color: $blue; }
 /* usage-bar legend dots take a per-series color via inline markup; the plan
    card and upgrade sheet reuse the card system above. */
-/* upgrade product option cards: outlined, accent border when selected */
-button.ur-option { background: none; border: 2px solid $textFaint; border-radius: 8px; padding: 14px 16px; }
+/* upgrade product option cards: the control outline, the action blue's
+   border when selected */
+button.ur-option { background: none; border: 2px solid $fieldLine; border-radius: 8px; padding: 14px 16px; }
 button.ur-option:hover { background-color: alpha($line, .04); }
 button.ur-option:checked { border-color: $accentLine; background: none; }
 /* verification code entry: large centered glyphs (the mac OTP boxes) */
