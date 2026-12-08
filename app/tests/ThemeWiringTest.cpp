@@ -321,7 +321,8 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
 
 // The profile's Appearance toggle (owner 2026-12-07: "an easy light mode/dark
 // mode/auto toggle under the profile in the account screen"): the account
-// page has no profile image menu, so it is a Light / Dark / Auto segmented row
+// page has no profile image menu, so it is a Dark / Light / Auto segmented row,
+// in the order of Settings' control and every app's,
 // in the Profile group, right under the profile's own lines and before Update
 // password. It writes the sdk's setting as Settings' control does (which
 // stays), only for a selection and never for its own showing, and the window
@@ -332,17 +333,17 @@ UR_TEST(ThemeWiring_TheProfileHasTheAppearanceToggle) {
   UR_EXPECT_TRUE(InOrder(profile, {
       "statusLine_ = prose.line;",
       "T_(\"appearance\", \"Appearance\")",
-      "T_(\"appearance_light\", \"Light\")", "T_(\"appearance_dark\", \"Dark\")",
+      "T_(\"appearance_dark\", \"Dark\")", "T_(\"appearance_light\", \"Light\")",
       "T_(\"appearance_auto\", \"Auto\")",
-      "{appearanceLight_, theme::Appearance::Light}", "{appearanceDark_, theme::Appearance::Dark}",
+      "{appearanceDark_, theme::Appearance::Dark}", "{appearanceLight_, theme::Appearance::Light}",
       "{appearanceAuto_, theme::Appearance::Auto}",
       "if (applyingAppearance_ || !button->get_active()) return;",
       "host_.SetAppearance(appearance);",
       "SetAppearance(host_.CurrentAppearance());",
       "sendResetButton_ = AddButtonRow("}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(account, "void AccountPage::SetAppearance(theme::Appearance appearance) {"),
-                         {"applyingAppearance_ = true;", "appearanceLight_->set_active(true);",
-                          "appearanceDark_->set_active(true);", "appearanceAuto_->set_active(true);",
+                         {"applyingAppearance_ = true;", "appearanceDark_->set_active(true);",
+                          "appearanceLight_->set_active(true);", "appearanceAuto_->set_active(true);",
                           "applyingAppearance_ = false;"}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(InOrder(window, {"host_.SetAppearanceHandler([this](theme::Appearance appearance) {",

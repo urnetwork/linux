@@ -3001,14 +3001,14 @@ void AccountPage::BuildExtendersGroup(Gtk::Box& host) {
 }
 
 void AccountPage::SetAppearance(theme::Appearance appearance) {
-  if (!appearanceLight_) return;
+  if (!appearanceDark_) return;
   applyingAppearance_ = true;
   switch (appearance) {
-    case theme::Appearance::Light:
-      appearanceLight_->set_active(true);
-      break;
     case theme::Appearance::Dark:
       appearanceDark_->set_active(true);
+      break;
+    case theme::Appearance::Light:
+      appearanceLight_->set_active(true);
       break;
     case theme::Appearance::Auto:
       appearanceAuto_->set_active(true);
@@ -3094,7 +3094,8 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
   }
 
   // 4b. the Appearance toggle (owner 2026-12-07: "an easy light mode/dark
-  //     mode/auto toggle under the profile"): Light, Dark, Auto in one
+  //     mode/auto toggle under the profile"): Dark, Light, Auto, in the order
+  //     of Settings' control and every app's, in one
   //     segmented row right under the profile's own lines, writing the sdk's
   //     setting as Settings' control does; the value in force comes back
   //     through SetAppearance and applies live. The app's own words and
@@ -3108,14 +3109,14 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
     segmented->set_margin_bottom(8);
     segmented->set_margin_start(kit::kRowIconInset);
     kit::SetAccessibleLabel(*segmented, T_("appearance", "Appearance"));
-    appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
     appearanceDark_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_dark", "Dark"));
+    appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
     appearanceAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_auto", "Auto"));
-    appearanceDark_->set_group(*appearanceLight_);
-    appearanceAuto_->set_group(*appearanceLight_);
+    appearanceLight_->set_group(*appearanceDark_);
+    appearanceAuto_->set_group(*appearanceDark_);
     const std::pair<Gtk::ToggleButton*, theme::Appearance> choices[] = {
-        {appearanceLight_, theme::Appearance::Light},
         {appearanceDark_, theme::Appearance::Dark},
+        {appearanceLight_, theme::Appearance::Light},
         {appearanceAuto_, theme::Appearance::Auto},
     };
     for (const auto& choice : choices) {
