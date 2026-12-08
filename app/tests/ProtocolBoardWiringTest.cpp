@@ -205,8 +205,8 @@ UR_TEST(ProtocolBoardWiring_TheTop200TileReadsTheOwnPlace) {
 }
 
 // One "Show my network name" for both boards (Q12): the Protocol card's switch
-// asks through the Points board's request, and every programmatic write of it
-// goes through the echo guard.
+// asks through the Points board's request, whose one source is the points
+// controller, and every programmatic write of it goes through the echo guard.
 UR_TEST(ProtocolBoardWiring_OneSwitchForBothBoards) {
   const std::string page = ReadCode("EarningsPage.cpp");
   UR_EXPECT_TRUE(Contains(
@@ -214,9 +214,12 @@ UR_TEST(ProtocolBoardWiring_OneSwitchForBothBoards) {
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::OnPointsPublicToggled()"),
                           "RequestPointsPublic(pointsPublicToggle_->get_active());"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::SetPointsToggle(bool on)"),
-                          "if (protocol_) protocol_->SetPublic(on, !settingPointsPublic_);"));
-  UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::RequestPointsPublic(bool requested)"),
-                          "protocol_->SetPublic(requested, false);"));
+                          "if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());"));
+  const std::string request =
+      FunctionBody(page, "void EarningsPage::RequestPointsPublic(bool requested)");
+  UR_EXPECT_TRUE(Contains(request, "pointsVc_->setPublic("));
+  // both switches show the controller's state at once
+  UR_EXPECT_TRUE(Contains(request, "ReadPointsBoard();"));
   UR_EXPECT_TRUE(Contains(page, "protocol_->Reload();"));
   const std::string board = ReadCode("ProtocolBoard.cpp");
   const std::string set = FunctionBody(board, "void ProtocolSide::SetPublic(bool on, bool sensitive)");

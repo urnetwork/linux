@@ -616,8 +616,8 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # install-kind probe, the launch throttle), when it asks GitHub again after
 # a refusal, what Settings says the last check came to, and its wiring, the
 # split-rules
-# activity row's reading of the block action reason (the safety-rule chip and
-# the route-locally offer) and its search and chips, the VLESS editor's form,
+# activity row's search and chips, and its drawing of the sdk's safety-rule
+# chip and route-locally offer, the VLESS editor's form,
 # visibility rules, settings mapping and messages and the stored network space
 # values every space write starts from, the per-app exclusion's slice, rules
 # and call sites, what a network peer row connects to, the provider card's idle
@@ -744,7 +744,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DnsLookupsScrollTest.cpp',
     'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
-    'tests/SafetyRulePresentationTest.cpp',
+    'tests/RouteLocalOfferWiringTest.cpp',
     'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
@@ -880,6 +880,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
     'tests/ProtocolBoardWiringTest.cpp',
+    'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
@@ -1063,6 +1064,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads
               # po/en.po.
+              # LeaderboardSdkFlagsWiringTest reads the points board's own flags,
+              # its controller's opening and closing and the Protocol board the
+              # same way.
               # BittensorKeyWiringTest reads the one-tap Bittensor key's store,
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit
