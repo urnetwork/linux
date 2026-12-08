@@ -122,7 +122,8 @@ UR_TEST(TrayPolicy_OnlyAHiddenWindowWithNoTraySurfaces) {
 // availability with it. A reply after the tray is gone touches nothing.
 UR_TEST(TrayPolicyWiring_TheTrayIsAvailableOnlyOnTheWatchersReply) {
   const std::string tray = ReadTrayPolicySource("Tray.cpp");
-  const std::string ctor = TrayPolicyBody(tray, "Tray::Tray() {");
+  const std::string ctor = TrayPolicyBody(
+      tray, "Tray::Tray(tray_network_menu::Settings settings) : settings_(std::move(settings)) {");
   UR_EXPECT_TRUE(TrayPolicyInOrder(
       ctor, {"g_bus_own_name(", "OnItemNamed();", "g_bus_watch_name(", "kWatcherName",
              "OnWatcherAppeared();", "OnWatcherVanished();"}));
