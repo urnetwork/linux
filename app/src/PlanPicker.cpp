@@ -193,6 +193,8 @@ class GoldPlanCard : public Gtk::Overlay {
     savingRenews_ = savingRenews;
     equivalentText_ = equivalent;
     trial_.set_text(trial);
+    // no trial line while the server states no trial
+    trial_.set_visible(!trial.empty());
     Layout();
   }
   // Only a card subscription starts with the free trial and renews (CONTRACT
@@ -452,7 +454,7 @@ PlanPicker::PlanPicker() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 }
 
 void PlanPicker::SetPrices(const PriceTierView& tier, const OfferView& offer) {
-  SetTexts(ComposePlanCardTexts(tier, offer, kFreeTrialDays));
+  SetTexts(ComposePlanCardTexts(tier, offer));
 }
 
 void PlanPicker::SetTexts(const PlanCardTexts& texts) {
@@ -464,6 +466,7 @@ void PlanPicker::SetTexts(const PlanCardTexts& texts) {
     reservedLines_[1]->set_text(texts.yearlySecondary.empty() ? texts.yearlyEquivalent
                                                               : texts.yearlySecondary);
     reservedLines_[2]->set_text(texts.yearlyTrial);
+    reservedLines_[2]->set_visible(!texts.yearlyTrial.empty());
   }
   monthlyText_->set_text(texts.monthlyPrice);
   monthlyLine_->set_text(texts.monthlyLine);
@@ -498,8 +501,9 @@ void PlanPicker::Select(bool yearly) {
   Paint();
 }
 
-std::string PlanPicker::CtaLabel(bool yearly) {
-  return yearly ? T_("start_free_trial", "Start free trial") : T_("subscribe", "Subscribe");
+std::string PlanPicker::CtaLabel(bool yearly, int64_t trialDays) {
+  return yearly && 0 < trialDays ? T_("start_free_trial", "Start free trial")
+                                 : T_("subscribe", "Subscribe");
 }
 
 void PlanPicker::Paint() {

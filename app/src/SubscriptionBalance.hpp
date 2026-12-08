@@ -168,6 +168,8 @@ class SubscriptionBalanceStore {
   // The plan response's price tier (standard/regional, from the storefront
   // country the server resolved), the network's welcome offer and the
   // experiment assignments (mmm/onboarding/PLAN.md). Defaults until fetched.
+  // The tier's yearly trial is the Stripe prices' instead (FetchStripeTrial):
+  // 0 until they answer.
   const PriceTierView& Tier() const { return tier_; }
   const OfferView& Offer() const { return offer_; }
   bool OfferActive() const { return offer_.active; }
@@ -244,6 +246,12 @@ class SubscriptionBalanceStore {
   void MaybeCelebrateReferrals(int64_t count);
   void EnsureReferralPolling();
   void FetchSubscriptionBalance();
+  // The yearly plan's free trial from the server's Stripe prices
+  // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
+  // tier_.yearlyTrialDays: asked with each balance read until the server
+  // answers once per session (a failed call is asked again), then emitted
+  // when it changed. The app keeps no trial number of its own.
+  void FetchStripeTrial();
   void FetchReferralCode();
   void UpdateIsPro(bool isPro);  // mac updateIsPro: flips the polling mode
   // the 30s background poll; `fetchNow` reads at once too (not when Pro just
@@ -282,6 +290,8 @@ class SubscriptionBalanceStore {
   bool started_ = false;
   bool windowVisible_ = false;
   bool isLoading_ = false;
+  bool trialLoading_ = false;  // FetchStripeTrial in flight
+  bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
   bool errorFetching_ = false;
   bool hasFetched_ = false;
 

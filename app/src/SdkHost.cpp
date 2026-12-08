@@ -35,7 +35,6 @@
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
-#include "LocationFeed.hpp"
 #include "LocationSelection.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PeerLocation.hpp"
@@ -5195,21 +5194,14 @@ void SdkHost::SubscribeDrawer() {
         EmitDrawerEvent(DrawerEvent::Locations);
       }));
   // The query outlives a controller: a box that already holds a search (the
-  // chooser's, the Network page's) is what this one runs. start() is a
-  // goroutine running filterLocations(""), which could land after and replace
-  // that search, so a held query runs instead.
+  // chooser's, the Network page's) is what this one asks for, at once.
   {
     std::string wanted;
     {
       std::scoped_lock queryLock(locationsQueryMutex_);
-      locationsQueryDirty_ = false;
       wanted = wantedLocationQuery_;
     }
-    if (wanted.empty()) {
-      locationsVc_->start();
-    } else {
-      locationsVc_->filterLocations(wanted);
-    }
+    locationsVc_->setQuery(wanted);
   }
   peerVc_ = device_->openPeerViewController();
   presentationSubs_.push_back(peerVc_->addPeersListener(
@@ -6599,9 +6591,9 @@ int64_t SdkHost::ContractsPendingCount() {
   });
 }
 
-std::optional<urnet::FilteredLocations> SdkHost::GetFilteredLocations() {
-  return ReadOnMain<std::optional<urnet::FilteredLocations>>("GetFilteredLocations", [&]() -> std::optional<urnet::FilteredLocations> {
-    if (locationsVc_) return locationsVc_->getFilteredLocations();
+std::optional<urnet::LocationsSnapshot> SdkHost::GetLocationsSnapshot() {
+  return ReadOnMain<std::optional<urnet::LocationsSnapshot>>("GetLocationsSnapshot", [&]() -> std::optional<urnet::LocationsSnapshot> {
+    if (locationsVc_) return locationsVc_->getSnapshot();
     return std::nullopt;
   });
 }
@@ -6710,14 +6702,10 @@ void SdkHost::SetExcludedExitLocation(const urnet::ConnectLocation& location, bo
 void SdkHost::FilterLocations(const std::string& query) {
   // The filter is one, shared by the chooser and the Network page, and it
   // outlives either: each says what its own box holds when it shows, and the
-  // controller runs it only when it moved or its last answer failed.
+  // controller asks only when it moved or its last answer failed (setQuery).
   {
     std::scoped_lock queryLock(locationsQueryMutex_);
-    std::string trimmed = TrimLocationQuery(query);
-    if (trimmed != wantedLocationQuery_) {
-      wantedLocationQuery_ = std::move(trimmed);
-      locationsQueryDirty_ = true;
-    }
+    wantedLocationQuery_ = query;
   }
   // Called per keystroke on the main loop, and a device command holds mutex_
   // through its whole rpc (a connect): the run is queued behind the commands
@@ -6733,25 +6721,14 @@ void SdkHost::FilterLocations(const std::string& query) {
 void SdkHost::RunWantedLocationFilterLocked() {
   locationsFilterOwed_.store(false);
   if (!locationsVc_) return;  // the next controller runs it (SubscribeDrawer)
-  bool changed = false;
   std::string query;
   {
     std::scoped_lock queryLock(locationsQueryMutex_);
-    changed = locationsQueryDirty_;
-    locationsQueryDirty_ = false;
     query = wantedLocationQuery_;
   }
-  // The SDK schedules no retry after a failed load, so every arming is one.
-  if (LocationFilterRunNeeded(changed, locationsVc_->getFilteredLocationState())) {
-    locationsVc_->filterLocations(query);
-  }
-}
-
-std::string SdkHost::GetFilteredLocationState() {
-  return ReadOnMain<std::string>("GetFilteredLocationState", [&]() -> std::string {
-    if (locationsVc_) return locationsVc_->getFilteredLocationState();
-    return std::string();
-  });
+  // The SDK schedules no retry after a failed load, so every arming is one:
+  // setQuery asks when the query moved or the last answer failed.
+  locationsVc_->setQuery(query);
 }
 
 std::optional<urnet::NetworkPeerList> SdkHost::ConnectedProvidePeers() {
