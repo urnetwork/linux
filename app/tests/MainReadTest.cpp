@@ -216,15 +216,10 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(",
       // the Appearance setting's write (owner 2026-12-07)
       "void SdkHost::SetAppearance(",
-      // the Advanced editor's writes and the speed check (owner 2026-12-07)
-      "void SdkHost::SetMinProviders(", "void SdkHost::SetMaxProviders(",
-      "void SdkHost::SetResidentialOnly(", "void SdkHost::SetUniqueIp(",
-      "void SdkHost::SetCarrier(", "void SdkHost::SetFixedIpBackup(",
-      "void SdkHost::ResetAdvancedToDefaults(", "void SdkHost::SetConnectOptions(",
-      "void SdkHost::SetSpeedCheckShown(", "void SdkHost::TestConnectedProviders(",
-      "void SdkHost::RemoveSlowProviders(",
-      // the speed check row's remove icon (owner 2026-12-07)
-      "void SdkHost::RemoveSpeedCheckProvider("};
+      // the connect options' profile build, and every action of the Advanced
+      // panel's controller (sdk AdvancedSettingsViewController: the editor's
+      // writes, the carriers wanted, the speed check and a row's remove icon)
+      "void SdkHost::SetConnectOptions(", "void SdkHost::AdvancedPanelAction("};
   for (const char* signature : setters) {
     const std::string body = wiring::FunctionBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
