@@ -3740,6 +3740,9 @@ void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,
     // a failed read keeps the total, unknown if no read has answered
     claimsTotal_ =
         urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0).value_or(urnet::SnClaimsTotal{});
+  } else if (state == Fetch::Loading) {
+    // a read out keeps the last known total, the sdk's rule: never "-" again
+    claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_).value_or(urnet::SnClaimsTotal{});
   }
   RebuildPayoutLine();
   RebuildUnclaimedTile();
@@ -3921,9 +3924,9 @@ void EarningsPage::RebuildUnclaimedTile() {
   if (!connected) return;
   const bool ready = claimsState_ == Fetch::Ready;
   // a failed read shows the claims the last read listed, with why; a total no
-  // read has answered is unknown, the sdk's word, and "-", as while a read is
-  // out
-  const bool known = claimsTotal_.known && claimsState_ != Fetch::Loading;
+  // read has answered is unknown, the sdk's word, and "-"; a read out keeps
+  // the last known total (owner, 2026-12-08, through the coordinator)
+  const bool known = claimsTotal_.known;
   const std::string figure = known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string("-");
   unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
                               std::to_string(34 * PANGO_SCALE) + "'>" +

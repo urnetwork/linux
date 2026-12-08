@@ -2475,8 +2475,7 @@ UR_TEST(SnLedgerAFailedClaimsReadKeepsTheClaimsAndSaysWhy) {
   UR_EXPECT_TRUE(apply.find("claims_.clear();") == std::string::npos);
   // the total a failed read keeps is the sdk's (SnLedgerTheClaimsTotalIsTheSdks)
   const std::string tile = LedgerFunctionBody(page, "void EarningsPage::RebuildUnclaimedTile()");
-  UR_EXPECT_TRUE(tile.find("const bool known = claimsTotal_.known && claimsState_ != Fetch::Loading;") !=
-                 std::string::npos);
+  UR_EXPECT_TRUE(tile.find("const bool known = claimsTotal_.known;") != std::string::npos);
   UR_EXPECT_TRUE(tile.find("known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string(\"-\")") !=
                  std::string::npos);
 }
@@ -2486,6 +2485,20 @@ UR_TEST(SnLedgerAFailedClaimsReadKeepsTheClaimsAndSaysWhy) {
 // claims read answers for the wallet, the answer's after that, kept through a
 // failed read, all by urnet::snClaimsTotalAfterRead; the tile draws an unknown
 // total "-". Linux kept its own flag (claimsRead_) beside a bare total
+// A claims read out keeps the last known total (owner, 2026-12-08, through the
+// coordinator: every app keeps it while a re-read is out; the sdk's
+// SnClaimsTotalReadStarted): Linux drew "-" while every read was out
+UR_TEST(SnLedgerARereadKeepsTheTotal) {
+  const std::string page = ReadLedgerSource("EarningsPage.cpp");
+  const std::string apply = LedgerFunctionBody(
+      page, "void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,");
+  UR_EXPECT_TRUE(apply.find("claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_)") !=
+                 std::string::npos);
+  const std::string tile = LedgerFunctionBody(page, "void EarningsPage::RebuildUnclaimedTile()");
+  UR_EXPECT_TRUE(tile.find("const bool known = claimsTotal_.known;") != std::string::npos);
+  UR_EXPECT_TRUE(tile.find("claimsState_ != Fetch::Loading") == std::string::npos);
+}
+
 UR_TEST(SnLedgerTheClaimsTotalIsTheSdks) {
   const std::string page = ReadLedgerSource("EarningsPage.cpp");
   const std::string apply = LedgerFunctionBody(
