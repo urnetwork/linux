@@ -157,7 +157,8 @@ GuestConversionSheet::GuestConversionSheet(Gtk::Window& parent, SdkHost& host,
   add_ = Gtk::make_managed<Gtk::Button>(T_("add", "Add"));
   add_->add_css_class("suggested-action");
   add_->signal_clicked().connect([this] {
-    conversion_->SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw());
+    conversion_->SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw(),
+                              urnet::passwordLongEnough(password_->get_text().raw()));
   });
   signInActions->append(*add_);
   signIn->append(*signInActions);
@@ -275,7 +276,7 @@ void GuestConversionSheet::Render() {
       auth_->set_sensitive(!busy);
       password_->set_sensitive(!busy);
       add_->set_sensitive(!busy && GuestConversion::CanSubmitSignIn(auth_->get_text().raw(),
-                                                                     password_->get_text().raw()));
+                                                                     urnet::passwordLongEnough(password_->get_text().raw())));
       return;
     case GuestConversionStep::EnterCode:
     case GuestConversionStep::Verifying:
