@@ -4,17 +4,20 @@
 // network's redeemed-code list when the redeem did not credit, and answers a
 // classification (sdk balance_code_redeem.go). The server sends ONE payload
 // ("Unknown balance code.") for a code that never existed and for a data code
-// this network already redeemed, refuses a gift another network redeemed in
-// words only, and a lost response may hide a redeem that committed: the SDK
-// reads all three, and the sheet draws its outcome.
+// this network already redeemed, refuses a code that is already redeemed (a
+// gift, whoever redeemed it) with its code, and a lost response may hide a
+// redeem that committed: the SDK reads all three, and the sheet draws its
+// outcome, each in the reader's language: an invalid code is
+// invalid_balance_code, never the server's English, and another network's
+// code (redeemed_elsewhere) says so (balance_code_redeemed_elsewhere_message),
+// never that the data is on the balance.
 //
 // A redeemed outcome is the data a data code added, or a gift code's year of
 // Pro (the classification's pro): "A year of Pro is yours."
 // (gift_pro_redeemed), or the day a year queued after a paid Pro period starts
 // (gift_pro_redeemed_queued). A gift this network already holds, found on its
-// list after a lost answer, has only the end of its year, so it confirms with
-// the plain line. The lists say "A year of Pro" (balance_code_pro_year) for a
-// gift, never "+0 B".
+// list after a lost answer, has the year the list gives, queued too. The lists
+// say "A year of Pro" (balance_code_pro_year) for a gift, never "+0 B".
 //
 // A year from a discounted gift pack (2 or more gift years bought in one order,
 // at the lower price) is refused on the account that bought the pack, and on
@@ -32,24 +35,30 @@
 namespace urnw {
 
 enum class BalanceCodeRedeemNotice {
-  Redeemed,         // the data or the gift's year is this network's: the success state
-  AlreadyRedeemed,  // a data code this network already has, or another network's code
-  Invalid,          // the server refused it and this network never redeemed it
+  Redeemed,           // the data or the gift's year is this network's: the success state
+  AlreadyRedeemed,    // a data code this network already has (or the list did not load)
+  RedeemedElsewhere,  // another network redeemed the code (in practice a gift)
+  Invalid,            // the server refused it and this network never redeemed it
   OwnGift,          // a discounted gift pack's year, on the account that bought it
   WelcomeOffer,     // a discounted gift pack's year, on an account that got the welcome offer
   Unknown,          // no answer: the redeem may have committed, check the balance
 };
 
-// The SDK's outcomes for a discounted gift pack's refused year
-// (urnet::BalanceCodeRedeemOutcomeOwnGift and BalanceCodeRedeemOutcomeWelcomeOffer,
+// The SDK's outcomes for a discounted gift pack's refused year, and for a code
+// another network redeemed (urnet::BalanceCodeRedeemOutcomeOwnGift,
+// BalanceCodeRedeemOutcomeWelcomeOffer and BalanceCodeRedeemOutcomeRedeemedElsewhere,
 // asserted in RedeemCodeSheet.cpp).
 inline constexpr const char* kBalanceCodeRedeemOutcomeOwnGift = "own_gift";
 inline constexpr const char* kBalanceCodeRedeemOutcomeWelcomeOffer = "welcome_offer";
+inline constexpr const char* kBalanceCodeRedeemOutcomeRedeemedElsewhere = "redeemed_elsewhere";
 
 // the SDK's BalanceCodeRedeemOutcome* values
 inline BalanceCodeRedeemNotice BalanceCodeRedeemNoticeFor(const std::string& outcome) {
   if (outcome == "redeemed") return BalanceCodeRedeemNotice::Redeemed;
   if (outcome == "already_redeemed") return BalanceCodeRedeemNotice::AlreadyRedeemed;
+  if (outcome == kBalanceCodeRedeemOutcomeRedeemedElsewhere) {
+    return BalanceCodeRedeemNotice::RedeemedElsewhere;
+  }
   if (outcome == "invalid") return BalanceCodeRedeemNotice::Invalid;
   if (outcome == kBalanceCodeRedeemOutcomeOwnGift) return BalanceCodeRedeemNotice::OwnGift;
   if (outcome == kBalanceCodeRedeemOutcomeWelcomeOffer) return BalanceCodeRedeemNotice::WelcomeOffer;

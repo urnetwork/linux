@@ -11,6 +11,10 @@
 //
 // The compact form (the upgrade sheet) is the deadline line and the terms
 // only. All texts come from the store; the numbers from the offer and tier.
+// With no trial, the terms are the first year and the renewal alone
+// (plan_terms_first_year_price), under no timeline:
+//
+//   $30 for your first year, then $40/year. Cancel anytime.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -46,7 +50,8 @@ class OfferCard : public Gtk::Box {
  public:
   explicit OfferCard(bool compact = false);
   // Reprints the card; the trial is the tier's (yearlyTrialDays, from the
-  // server): with none, the timeline and the terms, which describe one, go.
+  // server): with none, the timeline, which describes one, goes, and the
+  // terms say the first year and the renewal alone.
   void Update(const OfferView& offer, const PriceTierView& tier);
   // The trial timeline and the terms describe the card subscription (a trial,
   // then a charge, then renewals); a coin buys the first year once
