@@ -164,7 +164,8 @@ UR_TEST(ConnectionHealthWiring_TheTrayIconMeansProven) {
   // connected means proven, and that the tooltip leads with the status words)
   UR_EXPECT_TRUE(HealthWiringHas(
       tray, "tray_policy::IconNameFor(self->provenForIcon(), self->slowLevelForIcon())"));
-  UR_EXPECT_TRUE(HealthWiringHas(tray, "ConnectLabel(self->sessionUp())"));
+  UR_EXPECT_TRUE(HealthWiringHas(HealthWiringBody(tray, "Tray::MenuItem Tray::BuildMenu() const {"),
+                                 "items.emplace_back(kIdConnect, Kind::Action, ConnectLabel(sessionUp()));"));
   UR_EXPECT_TRUE(HealthWiringHas(tray, "<property name=\"ToolTip\" type=\"(sa(iiay)ss)\""));
   UR_EXPECT_TRUE(HealthWiringHas(
       tray, "tray_policy::ToolTipFor(self->statusForToolTip(), self->slowForToolTip())"));
@@ -174,8 +175,9 @@ UR_TEST(ConnectionHealthWiring_TheTrayIconMeansProven) {
       {"EmitIconAndToolTip();", "EmitMenuLayoutUpdated();"}));
   UR_EXPECT_TRUE(HealthWiringInOrder(HealthWiringBody(tray, "void Tray::EmitIconAndToolTip() {"),
                                      {"\"NewIcon\"", "\"NewToolTip\""}));
-  UR_EXPECT_TRUE(HealthWiringHas(HealthWiringBody(tray, "void Tray::EmitMenuLayoutUpdated() {"),
-                                 "\"LayoutUpdated\""));
+  UR_EXPECT_TRUE(HealthWiringHas(
+      HealthWiringBody(tray, "void Tray::EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes) {"),
+      "\"LayoutUpdated\""));
 }
 
 // The window's diagnosis is read only while it can matter, the page renders it
