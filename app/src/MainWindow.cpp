@@ -4079,7 +4079,10 @@ void MainWindow::CancelBalanceCheck() {
 }
 void MainWindow::FeedStartGate() {
   const std::shared_ptr<urnet::ConnectStartGate> gate = host_.StartGate();
-  if (!gate) return;
+  if (!gate) {
+    if (connectPage_) connectPage_->SetStartGateUpgrade(false);
+    return;
+  }
   try {
     gate->setContractInsufficientBalance(reading_.insufficientBalance);
     gate->setAccountPro(balance_.IsPro());
@@ -4089,6 +4092,11 @@ void MainWindow::FeedStartGate() {
       gate->setAccountBalance(balance_.AvailableByteCount(), balance_.PendingByteCount(),
                               balance_.IsPro(),
                               std::max<int64_t>(0, BalanceClockMillis() - balance_.FetchedAtMillis()));
+    }
+    // with nothing connected, the main control is the upgrade on what the
+    // gate holds now (urnet::connectMainControlFor)
+    if (connectPage_) {
+      connectPage_->SetStartGateUpgrade(gate->getOutOfBalance() || gate->getBalanceExhausted());
     }
   } catch (const std::exception& e) {
     g_warning("connect: the start gate could not be told the balance: %s", e.what());

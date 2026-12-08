@@ -2206,6 +2206,11 @@ void ConnectPage::ClearDisconnectIntent() {
 // the relay stays because the page re-renders BEFORE relaying, and a question
 // asked after the relay would get the POST-press answer.
 void ConnectPage::RelayConnectPress() {
+  // the upgrade opens the upgrade path and starts nothing
+  if (actionIsUpgrade_) {
+    if (on_open_upgrade) on_open_upgrade();
+    return;
+  }
   // Retry stops the failed session and connects again; it is no disconnect
   // for the user to wait on
   if (actionIsRetry_) {
@@ -2359,20 +2364,25 @@ void ConnectPage::ApplyConnectStatus() {
   // asked for is still running (a second press on a button still reading
   // "Disconnect" would otherwise start a tunnel out of a disconnect; the
   // intent expires on its own, kDisconnectIntentUs, so this cannot latch off).
-  // A press that connects is refused out of balance and while a purchase is
-  // being confirmed. Cached because it is also the answer every caller gets to
+  // With nothing connected, out of balance (the sdk start gate's, the last
+  // balance read with nothing left included) it is the upgrade, "Insufficient
+  // balance", always taken, where this page drew an enabled Connect (owner,
+  // 2026-12-08). A press that connects is refused while a purchase is being
+  // confirmed. Cached because it is also the answer every caller gets to
   // "what does the next press do" (ConnectActionIsDisconnect, and the action
   // RelayConnectPress hands to MainWindow) — deriving the action anywhere else
   // is what let a button labelled Disconnect run the connect path.
   const std::optional<urnet::ConnectMainControl> control = urnet::connectMainControlFor(
       view.state == health::State::Failed, health::SessionUp(signals),
-      signals.disconnectRequested, signals.insufficientBalance, signals.confirmingPurchase);
+      signals.disconnectRequested, startGateUpgrade_, signals.confirmingPurchase);
   const std::string action = control ? control->Action : std::string();
   const bool isDisconnect = action == "DISCONNECT";
   actionIsDisconnect_ = isDisconnect;
   actionIsRetry_ = action == "RETRY";
+  actionIsUpgrade_ = action == "UPGRADE";
   connectBtn_->set_label(actionIsRetry_ ? T_("retry", "Retry")
                          : isDisconnect ? T_("disconnect", "Disconnect")
+                         : actionIsUpgrade_ ? T_("insufficient_balance", "Insufficient balance")
                                         : T_("connect", "Connect"));
   connectBtn_->remove_css_class(isDisconnect ? "ur-pane-primary" : "ur-pane-secondary");
   connectBtn_->add_css_class(isDisconnect ? "ur-pane-secondary" : "ur-pane-primary");
@@ -2398,6 +2408,12 @@ void ConnectPage::SetBalancePlan(bool pro, bool dataLimit, bool confirming) {
   balancePro_ = pro;
   balanceDataLimit_ = dataLimit;
   balanceConfirming_ = confirming;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetStartGateUpgrade(bool upgrade) {
+  if (upgrade == startGateUpgrade_) return;
+  startGateUpgrade_ = upgrade;
   ApplyConnectStatus();
 }
 

@@ -146,7 +146,7 @@ UR_TEST(ConnectionHealthWiring_TheMainControlIsTheSdksRule) {
                "const health::Reading view = health::Render(signals);",
                "urnet::connectMainControlFor(",
                "view.state == health::State::Failed, health::SessionUp(signals),",
-               "signals.disconnectRequested, signals.insufficientBalance, signals.confirmingPurchase);",
+               "signals.disconnectRequested, startGateUpgrade_, signals.confirmingPurchase);",
                "const bool isDisconnect = action == \"DISCONNECT\";",
                "actionIsRetry_ = action == \"RETRY\";",
                "const bool enabled = control && control->Enabled;",
