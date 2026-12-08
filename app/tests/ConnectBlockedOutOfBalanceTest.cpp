@@ -158,9 +158,10 @@ UR_TEST(theWindowFeedsTheStartGate) {
        at = host.find("RenewStartGateLocked();", at + 1)) {
     ++renewals;
   }
-  // Initialize, ApplyNetworkServer and SetPrivateExtender, beside the space's
-  // other per-space objects
-  UR_EXPECT_EQ(size_t{3}, renewals);
+  // Initialize and ApplyNetworkServer, beside the space's other per-space
+  // objects. The private extender saves in place on the same space, whose
+  // gate is the same one, so it renews nothing.
+  UR_EXPECT_EQ(size_t{2}, renewals);
 }
 
 // No copy of the gate is left in the app: the latch, the decision, its inputs,
@@ -205,7 +206,7 @@ UR_TEST(noAppCopyOfTheStartGateRemains) {
 UR_TEST(outOfBalanceUpgradeReplacesConnect) {
   const std::string page = ReadSource("ConnectPage.cpp");
   const std::string status = Body(page, "void ConnectPage::ApplyConnectStatus() {");
-  UR_EXPECT_TRUE(Has(status, "signals.disconnectRequested, startGateUpgrade_, signals.confirmingPurchase);"));
+  UR_EXPECT_TRUE(Has(status, "signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);"));
   UR_EXPECT_FALSE(Has(status, "signals.disconnectRequested, signals.insufficientBalance,"));
   UR_EXPECT_TRUE(Has(status, "actionIsUpgrade_ = action == \"UPGRADE\";"));
   UR_EXPECT_TRUE(Has(status, ": actionIsUpgrade_ ? T_(\"insufficient_balance\", \"Insufficient balance\")"));

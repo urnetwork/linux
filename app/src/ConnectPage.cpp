@@ -2260,10 +2260,19 @@ void ConnectPage::ApplyConnectStatus() {
   // flight too, and a connect as a session coming up (ConnectTap.hpp): the
   // reading can be from before the tap until then.
   const bool disconnecting = intent || tapPending_ == connect_tap::Pending::Disconnect;
+  // The status row's notice is the sdk's (owner, 2026-12-08): the processing
+  // line every app shows while a purchase is confirmed.
+  const std::string statusNotice = urnet::connectStatusNoticeFor(balanceConfirming_);
   const health::Signals signals = health::WithPlan(
       connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,
-      balanceDataLimit_, balanceConfirming_);
-  const health::Reading view = health::Render(signals);
+      balanceDataLimit_, statusNotice == urnet::ConnectStatusNoticeProcessing);
+  const health::Reading rendered = health::Render(signals);
+  // and so is the dot's tone, for the state the row renders: degraded and
+  // failed in the failure colour, on every app
+  const char* sdkDisplayState = health::SdkDisplayState(rendered.state);
+  const health::Reading view = health::WithTone(
+      rendered,
+      sdkDisplayState ? urnet::connectDotToneFor(sdkDisplayState, statusNotice) : std::string());
   renderedState_ = view.state;
   // the kill switch notice reads the status shown, in the sdk's words
   killSwitchNoticeStatus_ = health::SdkStatusToken(signals);
@@ -2297,8 +2306,10 @@ void ConnectPage::ApplyConnectStatus() {
   // decision is the SDK's (ConnectViewController::getPostQuantumUnavailable),
   // so this only renders it, never over a connection that has providers.
   // Windows' ConnectPage::ApplyConnectStatus does the same.
-  const bool postQuantumNotice =
-      reading_.postQuantumUnavailable && view.state != health::State::Connected;
+  // the processing line outranks it, as it does on every app
+  const bool postQuantumNotice = reading_.postQuantumUnavailable &&
+                                 view.state != health::State::Connected &&
+                                 view.state != health::State::Processing;
   if (postQuantumNotice) {
     // the location's name is external text, filtered as the location row's is
     text = Format(T_("post_quantum_no_exits", "No post-quantum exits in {} right now"),
@@ -2374,7 +2385,7 @@ void ConnectPage::ApplyConnectStatus() {
   // is what let a button labelled Disconnect run the connect path.
   const std::optional<urnet::ConnectMainControl> control = urnet::connectMainControlFor(
       view.state == health::State::Failed, health::SessionUp(signals),
-      signals.disconnectRequested, startGateUpgrade_, signals.confirmingPurchase);
+      signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);
   const std::string action = control ? control->Action : std::string();
   const bool isDisconnect = action == "DISCONNECT";
   actionIsDisconnect_ = isDisconnect;

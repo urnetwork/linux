@@ -85,7 +85,6 @@ constexpr int kRingPx = 14;              // the confirmation ring
 constexpr int kSheetWidth = 400;         // the delete sheet (MinWidth 400)
 constexpr int kSheetWidthNarrow = 380;   // add-auth / auth-code sheets
 constexpr int kConfirmWidth = 320;       // the remove-method confirm (MinWidth 320)
-constexpr int kMinPasswordLength = 12;   // AddAuthSheet gate
 constexpr double kAuthCodeMinutes = 5.0;   // matches the caption
 constexpr int64_t kAuthCodeUses = 1;
 constexpr int kAuthCodeAbbreviateAbove = 14;  // longer than this -> 6…6
@@ -848,7 +847,8 @@ class AccountAddAuthSheet : public Gtk::Window {
     add_->add_css_class("suggested-action");  // the dialog-primary role
     add_->set_sensitive(false);
     add_->signal_clicked().connect([this] {
-      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw());
+      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw(),
+                               urnet::passwordLongEnough(password_->get_text().raw()));
     });
     actions->append(*add_);
     box->append(*actions);
@@ -1128,7 +1128,7 @@ class AccountAddAuthSheet : public Gtk::Window {
         }
         add_->set_sensitive(!busy && session &&
                             GuestConversion::CanSubmitSignIn(auth_->get_text().raw(),
-                                                             password_->get_text().raw()));
+                                                             urnet::passwordLongEnough(password_->get_text().raw())));
         return;
       }
       case GuestConversionStep::EnterCode:

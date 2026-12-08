@@ -117,6 +117,10 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind = {};
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -1729,12 +1733,13 @@ class SdkHost {
   int64_t ConnectedPeerCount();
 
   // ---- post quantum identity (PQI) -----------------------------------------
-  // The providers with an established, identity-verified e2e session, through
-  // the SDK's shared PostQuantumIdentityViewController (the apple
-  // PostQuantumIdentityStore binds the same one). The VC lives only while the
-  // tunnel runs; reads return nullopt otherwise. Changes arrive as
+  // The providers with an established, identity-verified e2e session, as the
+  // rows of the SDK's shared PostQuantumIdentityViewController (the apple
+  // PostQuantumIdentityStore binds the same one): each with its canonical key
+  // hash and the grouped form a row shows. The VC lives only while the tunnel
+  // runs; reads return nullopt otherwise. Changes arrive as
   // DrawerEvent::ProviderIdentities.
-  std::optional<urnet::ProviderIdentityList> ProviderIdentities();
+  std::optional<urnet::PostQuantumIdentityRowList> ProviderIdentityRows();
 
   // ---- connected provider locations ------------------------------------------
   // Where each provider in the current connect window is, in the SDK's shared
@@ -1883,9 +1888,12 @@ class SdkHost {
   void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
 
   // The LEGACY private extender (F1: NetExtender stays), an advanced override
-  // on the network space values written through updateNetworkSpaceValues --
-  // the same path ApplyNetworkServer uses -- over what the space stores, so no
-  // other value moves. Empty ip AND secret clears it.
+  // on the network space values, read and saved through the space's own
+  // getPrivateExtender and setPrivateExtender, the sdk's one rule for every
+  // app: it trims both fields, a blank address clears the whole value with its
+  // secret, and it saves in place (sdk updateInPlaceValues), writing nothing
+  // when nothing changed, so networkSpace_ and everything derived from it stay
+  // valid.
   //
   // This writes the GUI's own space, the one its api/auth calls dial. urnetworkd
   // builds its devices from the space the GUI sends with start_tunnel and
@@ -2320,7 +2328,8 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
-  // The private extender's save itself (SetPrivateExtender). Requires mutex_.
+  // The private extender's save itself (SetPrivateExtender): false when it
+  // could not run. Requires mutex_.
   bool SetPrivateExtenderLocked(const std::string& ip, const std::string& secret);
   // The extender role's switches' writes, to each switch's taker (the device,
   // or the daemon with none). Each requires mutex_.
