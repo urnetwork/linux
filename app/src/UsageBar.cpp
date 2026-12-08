@@ -17,12 +17,12 @@ constexpr double kBarHeight = 32.0;   // mac chart frame height
 constexpr double kBarRadius = 12.0;   // mac cornerRadius
 constexpr double kMinFraction = 0.015;  // mac minNonZeroValue: 1.5% floor
 
-// series colors (mac chartForegroundStyleScale: Used electric blue, Pending
-// coral, Available faint)
+// series colors (mac chartForegroundStyleScale: Used the series blue, Pending
+// coral, Available the bar's track, decoration: the dark-theme review)
 // (the scheme's in force at the call: read where it is drawn)
 Rgba UsedColor() { return kUrElectricBlue; }
 Rgba PendingColor() { return kUrCoral; }
-Rgba AvailableColor() { return kUrTextFaint; }
+Rgba AvailableColor() { return kUrDecor; }
 
 // legend dot + muted label
 Gtk::Box* MakeLegendKey(const std::string& label, const Rgba& color) {
@@ -173,8 +173,8 @@ void UsageBar::DrawBar(const Cairo::RefPtr<Cairo::Context>& cr, int width, int h
   const int64_t available = data_.availableByteCount;
   const double total = static_cast<double>(used + pending + available);
   if (total <= 0) {
-    // empty state: a faint full-width track
-    const Rgba& c = kUrTextFaint;
+    // empty state: a full-width track, decoration
+    const Rgba& c = kUrDecor;
     cr->set_source_rgba(c.r, c.g, c.b, 0.35);
     cr->paint();
     return;

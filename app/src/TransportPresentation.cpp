@@ -48,9 +48,10 @@ ThemedRgba Color(const std::string& transportType) {
   if (transportType == urnet::TransportTypeDns) return kUrPink;
   if (transportType == urnet::TransportTypeDnsPump) return kUrYellow;
   if (transportType == urnet::TransportTypeP2p) return kUrElectricBlue;
-  // queued, and anything this app does not know: a dark neutral -- muted gray
-  // read too close to the pale H1 blue in the bar
-  return kUrTextFaint;
+  // queued, and anything this app does not know: a dark neutral, the
+  // decoration grey -- muted gray read too close to the pale H1 blue in the
+  // bar (and faint text is that gray in dark now)
+  return kUrDecor;
 }
 
 Gtk::DrawingArea* MakeDot(const std::string& transportType, int size, bool hollow) {

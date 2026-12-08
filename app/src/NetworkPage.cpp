@@ -40,7 +40,7 @@ Rgba LocationRowColor(const urnet::ConnectLocation& loc) {
     }
   }
   if (code.empty()) return kUrTextMuted;
-  // the data color, darkened in light (theme::ThemedDataColor)
+  // the data color, darkened in light and lightened in dark (theme::ThemedDataColor)
   return theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(code), kUrTextMuted));
 }
 

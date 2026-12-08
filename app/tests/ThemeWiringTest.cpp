@@ -333,6 +333,83 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
                                   "schemeChanged_.disconnect();"));
 }
 
+// The dark-theme review in the app (theme-review-dark-1208, the owner's "All
+// of it"): the rail on its own role (the page colour in dark), the selection
+// bar on the accent role (the active tab's pink in dark), a dialog's primary
+// the action blue with dark ink, darkening under the pointer as the login
+// button now does, the "Blocked" chip's ink the fill ink role (#101010 on
+// the dark coral), the destructive fills one coral role, a field's resting
+// edge and an option card's outline the control outline in dark, an
+// unmeasurable leaderboard row dimmed by colour, never opacity, the usage
+// bars' track, the queued transport and the onboarding's steps ahead in the
+// decoration grey, and the country colours lightened in dark where they draw.
+UR_TEST(ThemeWiring_TheDarkReviewIsInTheApp) {
+  const std::string brand = wiring::ReadCode("UrTheme.cpp");
+  for (const char* line : {
+           ".ur-nav { background-color: $rail; border-right: 1px solid $hairline; }",
+           ".ur-nav-accent { background-color: $accent; border-radius: 2px; }",
+           "button.ur-btn-primary:hover { background-color: $blueHover; }",
+           "button.ur-btn-primary:active { background-color: $bluePress; }",
+           "border: none; border-bottom: 1px solid $fieldLine; border-radius: 0;",
+           "entry.ur-input text placeholder { color: $textFaint; }",
+           "button.ur-key-destructive { background-color: $dangerFill; color: #101010; border: none; }",
+           ".ur-protocol-dimmed .ur-value { color: $textMuted; }",
+           ".ur-snackbar label, .ur-snackbar button, .ur-snackbar image { color: $snackText; }"}) {
+    UR_EXPECT_TRUE_MSG(line, wiring::Contains(brand, line));
+  }
+  UR_EXPECT_EQ(2u, wiring::CountOf(brand, "1px solid $fieldLine"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, ".ur-protocol-dimmed { opacity"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, "#F8523B"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, "solid $textFaint"));
+  const std::string drawer = wiring::ReadCode("Ui.cpp");
+  for (const char* line : {
+           "button.suggested-action { background-color: $accentFill; color: $onFill; }",
+           "button.suggested-action:hover { background-color: $accentFillHover; }",
+           ".ur-chip-coral-hi { color: $onFill; background-color: $coralFill; }",
+           ".ur-dot-off { color: alpha($decor, .4); }",
+           "button.ur-option { background: none; border: 2px solid $fieldLine;",
+           "button.ur-option:checked { border-color: $accentLine; background: none; }",
+           "button.destructive-action { background-color: $dangerTint; color: $danger; }",
+           "button.destructive-action:hover { background-color: $dangerTintHover; }"}) {
+    UR_EXPECT_TRUE_MSG(line, wiring::Contains(drawer, line));
+  }
+  UR_EXPECT_FALSE(wiring::Contains(drawer, ".ur-chip-coral-hi { color: #ffffff;"));
+  // decoration, never text: the bars' track, the queued transport, the steps ahead
+  const std::string usage = wiring::ReadCode("UsageBar.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(usage, "Rgba AvailableColor() { return kUrDecor; }"));
+  UR_EXPECT_TRUE(wiring::Contains(usage, "const Rgba& c = kUrDecor;"));
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(account, "const Rgba colors[3] = {kUrElectricBlue, kUrCoral, kUrDecor};"));
+  UR_EXPECT_TRUE(wiring::Contains(account, "SetSourceRgba(cr, kUrDecor, 0.35);"));
+  UR_EXPECT_TRUE(wiring::Contains(account, "MakeKey(T_(\"available_data_key\", \"Available\"), kUrDecor)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("DataInfoSheet.cpp"),
+                                  "T_(\"available_data_key\", \"Available\"), kUrDecor,"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("TransportPresentation.cpp"), "return kUrDecor;"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("Onboarding.cpp"), "else SetSourceRgba(cr, kUrDecor, 1);"));
+  // the country colours: lightened in dark, darkened in light, where they draw
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("ThemePalette.hpp"),
+                                  "return LightInForce() ? DarkenedForLight(color) : LightenedForDark(color);"));
+  // row arrows read (owner 2026-12-08: "Readable gray on all"): every chevron
+  // takes the faint text role, #989898 in dark, staying decorative to a screen
+  // reader; empty-state illustrations stay decoration
+  for (const auto& [file, chevron] : std::vector<std::pair<const char*, const char*>>{
+           {"TransportBar.cpp", "chevron->add_css_class(\"ur-label-faint\");"},
+           {"PaneKit.cpp", "chevron->add_css_class(\"ur-label-faint\");"},
+           {"AdvancedSheet.cpp", "chevron->add_css_class(\"ur-label-faint\");"},
+           {"ConnectPage.cpp", "chevron->add_css_class(\"ur-label-faint\");"},
+           {"SessionsPage.cpp", "group.chevron->add_css_class(\"ur-label-faint\");"}}) {
+    const std::string code = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(std::string(file) + " chevron", wiring::Contains(code, chevron));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(drawer, ".ur-label-faint { color: $textFaint; }"));
+  UR_EXPECT_TRUE(wiring::Contains(brand, ".ur-label-faint { color: $textFaint; }"));
+  UR_EXPECT_TRUE(wiring::Contains(drawer, ".ur-decor { color: $decor; }"));
+  const std::string empty = wiring::FunctionBody(
+      wiring::ReadCode("PaneKit.cpp"), "Gtk::Widget* MakeEmptyState(const char* iconName, const Glib::ustring& text) {");
+  UR_EXPECT_TRUE(wiring::Contains(empty, "icon->add_css_class(\"ur-decor\");"));
+  UR_EXPECT_FALSE(wiring::Contains(empty, "ur-label-faint"));
+}
+
 // The profile's Appearance toggle (owner 2026-12-07: "an easy light mode/dark
 // mode/auto toggle under the profile in the account screen"): the account
 // page has no profile image menu, so it is a Dark / Light / Auto segmented row,

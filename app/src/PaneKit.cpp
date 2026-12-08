@@ -130,7 +130,9 @@ Gtk::Widget* MakeEmptyState(const char* iconName, const Glib::ustring& text) {
   auto* icon = Gtk::make_managed<Gtk::Image>();
   icon->set_from_icon_name(iconName);
   icon->set_pixel_size(28);
-  icon->add_css_class("ur-label-faint");
+  // an illustration, decoration (#5A5A5A in dark); a row's arrow reads in the
+  // faint text role instead (owner 2026-12-08: "Readable gray on all")
+  icon->add_css_class("ur-decor");
   icon->set_halign(Gtk::Align::CENTER);
   MarkDecorative(*icon);
   column->append(*icon);

@@ -3283,7 +3283,7 @@ void ConnectPage::ApplyDnsRecommendationPill() {
     dnsPillDot_->set_visible(false);
   } else {
     Rgba dot{0.5, 0.5, 0.5, 1.0};
-    // the country's data color, darkened in light (theme::ThemedDataColor)
+    // the country's data color, darkened in light and lightened in dark (theme::ThemedDataColor)
     dot = theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(countryCode), dot));
     dnsPillDot_->set_markup("<span foreground='" + HexForMarkup(dot) + "'>●</span>");
     dnsPillDot_->set_visible(true);

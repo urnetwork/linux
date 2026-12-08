@@ -138,10 +138,12 @@ class StepBubbles : public Gtk::DrawingArea {
     for (int i = 1; i <= count_; ++i) {
       const bool current = i == step_;
       const double w = current ? 22 : 8;
-      // the text color: white in dark, ink in light
+      // the text color: white in dark, ink in light; the steps ahead in the
+      // decoration grey (faint text is the secondary grey in dark now, which
+      // would match the steps behind)
       if (current) SetSourceRgba(cr, kUrText, 1);
       else if (i < step_) SetSourceRgba(cr, kUrText, 0.55);
-      else SetSourceRgba(cr, kUrTextFaint, 1);
+      else SetSourceRgba(cr, kUrDecor, 1);
       RoundedRectPath(cr, x, 0, w, 8, 4);
       cr->fill();
       x += w + 6;
