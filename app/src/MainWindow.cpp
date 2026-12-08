@@ -621,11 +621,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         settingsPage_->OnHotspotProxyEvent();
       }
       // the Advanced editor, while it shows: the exit filter's status, which a
-      // device coming or going also changes, and the speed check
+      // device coming or going also changes, the speed check, and the Fixed
+      // IP switch's reading, which the backup row follows
       if (advancedSheet_ && advancedSheet_->get_visible()) {
         if (event == DrawerEvent::ExitFilterStatus || event == DrawerEvent::DeviceLifecycle) {
           advancedSheet_->RefreshStatus();
         }
+        if (event == DrawerEvent::Profile) advancedSheet_->RefreshSettings();
         if (event == DrawerEvent::SpeedCheck || event == DrawerEvent::DeviceLifecycle) {
           advancedSheet_->RefreshSpeedCheck();
         }

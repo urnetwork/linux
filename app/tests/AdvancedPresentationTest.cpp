@@ -315,6 +315,17 @@ UR_TEST(AdvancedPresentation_TheSpeedRingReadsTheSdksProgress) {
   UR_EXPECT_TRUE(advanced::SpeedRingName("Testing speed…", 0.99) == "Testing speed…, 99%");
 }
 
+// The Fixed IP backup row (owner 2026-12-08: "always show the Fixed IP backup
+// section in the Advanced editor, in every mode, not only when Fixed IP is
+// on"): it picks a backup only with Fixed IP on and Unique IP off, and is
+// there, greyed, otherwise.
+UR_TEST(AdvancedPresentation_TheBackupRowPicksOnlyWithFixedIpOn) {
+  UR_EXPECT_TRUE(advanced::BackupRowEnabled(true, false));
+  UR_EXPECT_FALSE(advanced::BackupRowEnabled(false, false));
+  UR_EXPECT_FALSE(advanced::BackupRowEnabled(true, true));
+  UR_EXPECT_FALSE(advanced::BackupRowEnabled(false, true));
+}
+
 // The section (sdk b4eaf673): not connected shows "Connect to test your
 // providers." in place of the list and Test is off; connected with no row yet
 // shows "Finding providers…" and Test is off; with rows the list shows, and

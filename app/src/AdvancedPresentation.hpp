@@ -319,6 +319,14 @@ inline std::string SpeedRowName(const std::string& place, const SpeedRowView& vi
   return name;
 }
 
+// The Fixed IP backup row (owner 2026-12-08: the section shows in every
+// mode, not only with Fixed IP on): it picks a backup only while Fixed IP is
+// on (the switch's reading, SdkHost::IsFixedIpProfile) and Unique IP is off,
+// which makes the sdk ignore the backup; otherwise it is there, greyed, with
+// the backup or None and its notes ("Works with Fixed IP on.", and Unique
+// IP's own).
+inline bool BackupRowEnabled(bool fixedIp, bool uniqueIp) { return fixedIp && !uniqueIp; }
+
 // What the section shows in place of the list while there is none: nothing
 // (the list shows), "Connect to test your providers." while not connected
 // (advanced_speed_connect_first), or "Finding providers…" while connected with

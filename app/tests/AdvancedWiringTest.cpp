@@ -169,10 +169,12 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                           "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
   // Unique IP on greys out the carrier and Fixed IP's backup, which the sdk
   // ignores then, each with the note under it: as the settings read back, and
-  // at the user's own switch
+  // at the user's own switch (the backup row also with Fixed IP off,
+  // AdvancedWiring_TheBackupSectionShowsInEveryMode)
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
                          {"const bool usable = !settings_.uniqueIp;",
-                          "carrierRow_->set_sensitive(usable);", "backupRow_->set_sensitive(usable);",
+                          "carrierRow_->set_sensitive(usable);",
+                          "backupRow_->set_sensitive(advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp));",
                           "carrierUnused_->set_visible(!usable);", "backupUnused_->set_visible(!usable);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
@@ -187,6 +189,32 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                           "settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());",
                           "locationsSheet_->OpenToPickBackup(", "host_.SetFixedIpBackup(location);",
                           "advancedSheet_->Open();"}));
+}
+
+// The Fixed IP backup section in every mode (owner 2026-12-08: "always show
+// the Fixed IP backup section in the Advanced editor, in every mode, not only
+// when Fixed IP is on"): built with the editor and never hidden; its row
+// greyed while Fixed IP is off (the switch's reading, as the connect options
+// read it, with the settings and again at a profile change) or Unique IP is
+// on; the backup or None and the existing note always under it, Unique IP's
+// own note while that is on. No new string.
+UR_TEST(AdvancedWiring_TheBackupSectionShowsInEveryMode) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(sheet, {"MakeSection(*form, T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\"))",
+                                 "backupRow_ = MakeOpenRow(*card, T_(\"advanced_backup_exit\", \"Backup exit\"), backupValue_);",
+                                 "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")",
+                                 "T_(\"advanced_fixed_ip_backup_note\","}));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "backupRow_->set_visible("));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "backupSection"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSettings() {"),
+                         {"host_.GetPerformanceProfile();", "if (!profile) profile = urnet::defaultPerformanceProfile();",
+                          "fixedIp_ = SdkHost::IsFixedIpProfile(profile);", "ApplyUniqueIpRows();",
+                          "PlaceName(*settings_.fixedIpBackup)", "T_(\"none\", \"None\")"}));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
+      "backupRow_->set_sensitive(advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp));"));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(window, "if (event == DrawerEvent::Profile) advancedSheet_->RefreshSettings();"));
 }
 
 // The speed check's controller is open while the editor shows, and closes
