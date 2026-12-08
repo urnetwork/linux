@@ -1413,14 +1413,6 @@ void SdkHost::AdoptAppearanceLocalStateLocked() {
 
 // ---- Advanced provider settings (owner 2026-12-07; sdk b01066b9) -------------
 
-urnet::AdvancedSummaryItemList SdkHost::AdvancedSummary() {
-  return ReadOnMain<urnet::AdvancedSummaryItemList>(
-      "AdvancedSummary", [&]() -> urnet::AdvancedSummaryItemList {
-        if (!localState_) return {};
-        return localState_->getAdvancedSummary().value_or(urnet::AdvancedSummaryItemList{});
-      });
-}
-
 bool SdkHost::CanBeFixedIpBackup(const urnet::ConnectLocation& location) {
   return urnet::canBeFixedIpBackup(location);
 }
@@ -1471,34 +1463,15 @@ bool SdkHost::CanUseFixedIp(const std::string& windowType) {
   return urnet::canUseFixedIp(windowType);
 }
 
-void SdkHost::SetAdvancedPanelShown(bool shown) {
-  // the main loop's copy of the last read goes with the editor
-  if (!shown) KeepOnMain<urnet::AdvancedSettingsSnapshot>("AdvancedPanel", urnet::AdvancedSettingsSnapshot{});
-  // The open and the close take the device's state lock, which a command
-  // keeps through its rpc: behind the commands, as the DNS sheet's lookups.
-  RunCommand(
-      ConnectCommandQueue::Kind::Device,
-      [this, shown] {
-        std::scoped_lock lock(mutex_);
-        advancedPanelShown_ = shown;
-        if (shown) {
-          OpenAdvancedPanelLocked();
-        } else {
-          CloseAdvancedPanelLocked();
-        }
-      },
-      [this, shown] {
-        // the editor draws the GetSnapshot of the controller it opened at once,
-        // before its first change (or none with no device)
-        if (shown) EmitDrawerEvent(DrawerEvent::AdvancedPanel);
-      });
-}
-
 void SdkHost::OpenAdvancedPanelLocked() {
-  if (!advancedPanelShown_ || !device_ || advancedPanelVc_) return;
+  if (!device_ || advancedPanelVc_) return;
+  // its first snapshot is loaded as it opens, with the stored settings, their
+  // bounds and the chips (the row and the editor draw it at once, at the
+  // presentation's DeviceLifecycle); it asks the api for nothing until the
+  // editor's picker wants the carriers
   advancedPanelVc_ = device_->openAdvancedSettingsViewController();
-  // AdvancedSettingsChanged(snapshot): the editor reads the snapshot again on
-  // the main loop (AdvancedPanel)
+  // AdvancedSettingsChanged(snapshot): the row and the editor read the
+  // snapshot again on the main loop (AdvancedPanel)
   advancedPanelSub_.emplace(advancedPanelVc_->addListener(
       [this](std::optional<urnet::AdvancedSettingsSnapshot>) { EmitDrawerEvent(DrawerEvent::AdvancedPanel); }));
 }
@@ -5039,7 +5012,7 @@ void SdkHost::SubscribeDrawer() {
       [this] { EmitDrawerEvent(DrawerEvent::BlockStats); }));
   // the DNS sheet's recent lookups, in the same window, while the sheet shows
   OpenDnsLookupsLocked();
-  // the Advanced editor's controller, while the editor shows
+  // the Advanced panel's controller: the connect options' row and its editor
   OpenAdvancedPanelLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
       [this](std::optional<urnet::BlockActionOverrideList>) {
@@ -5222,7 +5195,7 @@ void SdkHost::ClosePresentationLocked() {
   // the DNS sheet's lookups go with the presentation; a sheet still showing
   // opens them again with the next one
   CloseDnsLookupsLocked();
-  // and so does the Advanced editor's controller
+  // and so does the Advanced panel's controller
   CloseAdvancedPanelLocked();
   // and so do the Hotspot proxy sheet's devices
   CloseHotspotProxyDevicesLocked();

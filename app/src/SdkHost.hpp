@@ -201,12 +201,11 @@ enum class DrawerEvent {
   // its open settled
   HotspotProxyDevices,
   // the Advanced settings in the local state changed (a signal: read again);
-  // the connect page builds and sets the profile again, and its row's chips
-  // read them again
+  // the connect page builds and sets the profile again
   AdvancedSettings,
-  // the Advanced editor's controller changed its snapshot (open while the
-  // editor shows): a setting, the carriers, Fixed IP's backup or whether it
-  // applies, the exit filter's status, or the speed check
+  // the Advanced panel's controller changed its snapshot (open with the
+  // presentation): a setting, the row's chips, the carriers, Fixed IP's
+  // backup, a row's reason, the exit filter's status, or the speed check
   AdvancedPanel,
 };
 
@@ -1166,10 +1165,6 @@ class SdkHost {
   void RefreshAppearance();
 
   // ---- Advanced provider settings (owner 2026-12-07; sdk b01066b9) ----------
-  // The settings that are not their default, in the editor's order: the
-  // connect options' Advanced row's chips; empty when every one is its
-  // default. A change is DrawerEvent::AdvancedSettings (a signal: read again).
-  urnet::AdvancedSummaryItemList AdvancedSummary();
   // A location Fixed IP's backup may be (the sdk's rule).
   static bool CanBeFixedIpBackup(const urnet::ConnectLocation& location);
   // The connect options as a profile: the sdk builds it from them and the
@@ -1188,21 +1183,23 @@ class SdkHost {
   // interim until the sdk's AdvancedSettingsViewController says it.
   static bool CanUseFixedIp(const std::string& windowType);
 
-  // ---- the Advanced editor (sdk AdvancedSettingsViewController, 9f44b02a) ---
-  // The editor draws one controller of the sdk's and nothing else (connect
-  // CODESTYLE, SDK): its snapshot holds the settings with the steppers'
-  // bounds, the chips, the carriers (with loading and failed), Fixed IP's
-  // backup and whether it applies, the exit filter's status, and the speed
+  // ---- the Advanced panel (sdk AdvancedSettingsViewController, 654649d9) ---
+  // The connect options' Advanced row and its editor draw one controller of
+  // the sdk's and nothing else (connect CODESTYLE, SDK): its snapshot holds
+  // the settings with the steppers' bounds, the row's chips, the carriers
+  // (asked only while the editor's picker wants them), Fixed IP's backup, which
+  // rows pick and why one is greyed, the exit filter's status, and the speed
   // check (its button, and its rows with what each draws). The controller is
-  // open while the editor shows and a device is there (SetAdvancedPanelShown);
-  // each change of its snapshot is DrawerEvent::AdvancedPanel (read again).
-  void SetAdvancedPanelShown(bool shown);
+  // open with the presentation while a device is there, asking nothing of the
+  // api until the picker wants the carriers; each change of its snapshot is
+  // DrawerEvent::AdvancedPanel (read again).
   // The snapshot as last read; a zero one (Loaded false) with no controller.
   urnet::AdvancedSettingsSnapshot AdvancedPanel();
-  // One of the controller's actions (its Set*, Step*, ReloadCarriers,
-  // ResetToDefaults, TestConnectedProviders, StopTest, RemoveSlowProviders,
-  // RemoveProvider), queued behind the commands as the editor's writes were;
-  // nothing with no controller. The snapshot follows from what it changed.
+  // One of the controller's actions (its Set*, Step*, SetCarriersWanted,
+  // ReloadCarriers, ResetToDefaults, TestConnectedProviders, StopTest,
+  // RemoveSlowProviders, RemoveProvider), queued behind the commands as the
+  // editor's writes were; nothing with no controller. The snapshot follows
+  // from what it changed.
   void AdvancedPanelAction(std::function<void(const urnet::AdvancedSettingsViewController&)> action);
 
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
@@ -2344,8 +2341,8 @@ class SdkHost {
   // localState_ was replaced: the appearance listener moves to the new one,
   // and the new one's appearance is published. Requires mutex_.
   void AdoptAppearanceLocalStateLocked();
-  // the Advanced editor's controller, opened while the editor shows and a
-  // device is there, closed with the presentation. Require mutex_.
+  // the Advanced panel's controller, opened with the presentation while a
+  // device is there and closed with it. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
   // A sign-out began (Logout): the sign-in now has no stored sign-in until
@@ -2937,9 +2934,8 @@ class SdkHost {
   // SetConnectOptions' builds, counted as they are asked for: the last one's
   // profile answers the main loop's reads (main loop)
   uint64_t connectOptionsGeneration_ = 0;
-  // the Advanced editor's controller (mutex_) and its listener, while the
-  // editor shows and a device is there
-  bool advancedPanelShown_ = false;
+  // the Advanced panel's controller (mutex_) and its listener, with the
+  // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
 

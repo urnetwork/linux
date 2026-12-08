@@ -92,8 +92,6 @@ AdvancedSheet::AdvancedSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_hide_on_close(true);
   AddEscapeToClose(*this);
   BuildUi();
-  // the sdk's controller is open while the sheet shows
-  signal_hide().connect([this] { host_.SetAdvancedPanelShown(false); });
 }
 
 AdvancedSheet::~AdvancedSheet() {
@@ -102,18 +100,17 @@ AdvancedSheet::~AdvancedSheet() {
 }
 
 void AdvancedSheet::Open() {
-  host_.SetAdvancedPanelShown(true);
+  // the controller is open with the presentation: its GetSnapshot, at once
   Refresh();
   present();
 }
 
 void AdvancedSheet::Refresh() {
   if (!testButton_) return;
-  // The controller's GetSnapshot, drawn at once as it opens (its open emits
-  // DrawerEvent::AdvancedPanel) and again at each change. Until it has read
-  // its sources every field of it is zero: what shows stays, greyed, so a
-  // count never reads 0 nor a control acts on nothing; the read lands as a
-  // change.
+  // The controller's GetSnapshot, drawn at once as the sheet opens and again
+  // at each change. With no controller (no device) every field is zero: what
+  // shows stays, greyed, so a count never reads 0 nor a control acts on
+  // nothing.
   const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();
   if (!snapshot.Loaded) {
     form_->set_sensitive(false);
@@ -343,6 +340,11 @@ void AdvancedSheet::BuildUi() {
     carrierRow_->signal_clicked().connect([this] { OpenCarrierPicker(); });
     carrierPopover_ = Gtk::make_managed<Gtk::Popover>();
     carrierPopover_->set_parent(*carrierRow_);
+    // the carriers are asked for only while the picker shows
+    carrierPopover_->signal_closed().connect([this] {
+      host_.AdvancedPanelAction(
+          [](const urnet::AdvancedSettingsViewController& vc) { vc.setCarriersWanted(false); });
+    });
     auto* scroll = Gtk::make_managed<Gtk::ScrolledWindow>();
     scroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
     scroll->set_max_content_height(320);
@@ -350,11 +352,10 @@ void AdvancedSheet::BuildUi() {
     carrierList_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     scroll->set_child(*carrierList_);
     carrierPopover_->set_child(*scroll);
-    // while Unique IP is on, under the greyed row (ApplyUniqueIpRows)
-    carrierUnused_ = MakeFooterLine(
-        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
-    carrierUnused_->set_visible(false);
-    card->append(*carrierUnused_);
+    // why the row is greyed, under it, as the sdk says (ApplyRowReasons)
+    carrierReason_ = MakeFooterLine({});
+    carrierReason_->set_visible(false);
+    card->append(*carrierReason_);
     card->append(*MakeFooterLine(
         T_("advanced_carrier_note", "Needs carrier data on each provider first.")));
   }
@@ -378,10 +379,10 @@ void AdvancedSheet::BuildUi() {
     backupRow_->signal_clicked().connect([this] {
       if (on_pick_backup) on_pick_backup();
     });
-    backupUnused_ = MakeFooterLine(
-        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
-    backupUnused_->set_visible(false);
-    card->append(*backupUnused_);
+    // why the row is greyed, under it, as the sdk says (ApplyRowReasons)
+    backupReason_ = MakeFooterLine({});
+    backupReason_->set_visible(false);
+    card->append(*backupReason_);
     card->append(*MakeFooterLine(T_("advanced_fixed_ip_backup_note",
                                     "Used only if the fixed exit goes offline. Works with Fixed IP "
                                     "on.")));
@@ -420,7 +421,7 @@ void AdvancedSheet::ApplySettings() {
                snapshot_.MaxProvidersUpperBound);
   if (residential_) residential_->set_active(snapshot_.ResidentialOnly);
   if (uniqueIp_) uniqueIp_->set_active(snapshot_.UniqueIp);
-  ApplyUniqueIpRows();
+  ApplyRowReasons();
   if (carrierValue_) {
     carrierValue_->set_text(snapshot_.CarrierId.empty()
                                 ? Glib::ustring(T_("advanced_carrier_any", "Any"))
@@ -464,17 +465,30 @@ void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {
   });
 }
 
-void AdvancedSheet::ApplyUniqueIpRows() {
-  // the sdk ignores the carrier and Fixed IP's backup while Unique IP is on,
-  // so their rows grey out with it, each with the note under it (the app's
-  // until the snapshot says it); the backup row greys out too while Fixed IP
-  // does not apply to the connection's mode (FixedIpBackupAvailable)
-  const bool usable = !snapshot_.UniqueIp;
-  if (carrierRow_) carrierRow_->set_sensitive(usable);
-  if (backupRow_) backupRow_->set_sensitive(usable && snapshot_.FixedIpBackupAvailable);
-  if (carrierUnused_) carrierUnused_->set_visible(!usable);
-  if (backupUnused_) backupUnused_->set_visible(!usable);
-  if (!usable && carrierPopover_ && carrierPopover_->get_visible()) carrierPopover_->popdown();
+void AdvancedSheet::ApplyRowReasons() {
+  // which rows pick, and why one is greyed, are the sdk's (CarrierEnabled,
+  // FixedIpBackupEnabled and their reasons): the note under a greyed row
+  // says why, Unique IP's first
+  const auto reasonText = [](const std::string& reason) -> Glib::ustring {
+    if (reason == urnet::AdvancedRowReasonUniqueIp) {
+      return T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on.");
+    }
+    if (reason == urnet::AdvancedRowReasonFixedIpOff) {
+      return T_("advanced_works_with_fixed_ip_on", "Works with Fixed IP on.");
+    }
+    return {};
+  };
+  const auto apply = [](Gtk::Widget* row, Gtk::Label* note, bool enabled, const Glib::ustring& text) {
+    if (row) row->set_sensitive(enabled);
+    if (!note) return;
+    note->set_text(text);
+    note->set_visible(!enabled && !text.empty());
+  };
+  apply(carrierRow_, carrierReason_, snapshot_.CarrierEnabled, reasonText(snapshot_.CarrierReason));
+  apply(backupRow_, backupReason_, snapshot_.FixedIpBackupEnabled, reasonText(snapshot_.FixedIpBackupReason));
+  if (!snapshot_.CarrierEnabled && carrierPopover_ && carrierPopover_->get_visible()) {
+    carrierPopover_->popdown();
+  }
 }
 
 void AdvancedSheet::ApplyStatus() {
@@ -736,11 +750,11 @@ void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {
 }
 
 void AdvancedSheet::OpenCarrierPicker() {
-  // the carriers are the sdk's, asked when the controller opened and again
-  // with each move of the connect location; a failed ask is asked again here
-  if (snapshot_.CarriersFailed) {
-    host_.AdvancedPanelAction([](const urnet::AdvancedSettingsViewController& vc) { vc.reloadCarriers(); });
-  }
+  // the carriers are the sdk's, asked for while the picker shows (at once,
+  // and again with each move of the connect location), and no longer once it
+  // closes (the popover's closed signal)
+  host_.AdvancedPanelAction(
+      [](const urnet::AdvancedSettingsViewController& vc) { vc.setCarriersWanted(true); });
   ShowCarriers();
   carrierPopover_->popup();
 }

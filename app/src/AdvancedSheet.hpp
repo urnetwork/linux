@@ -7,17 +7,17 @@
 // defaults and Done.
 //
 // The sheet draws one controller of the sdk's, AdvancedSettingsViewController
-// (sdk 9f44b02a; connect CODESTYLE, SDK), and calls its actions: its snapshot
+// (sdk 654649d9; connect CODESTYLE, SDK), and calls its actions: its snapshot
 // (SdkHost::AdvancedPanel) holds the settings with the steppers' bounds, the
-// chips, the carriers, Fixed IP's backup and whether it applies, the exit
-// filter's status and the speed check, each row with what it draws. A control
-// calls an action (SdkHost::AdvancedPanelAction), and the sheet shows the
-// snapshot the controller reads back at the next DrawerEvent::AdvancedPanel.
-// The controller is open while the sheet shows (SdkHost::SetAdvancedPanelShown).
-// The sheet keeps its drawing, its words and the plan's gate: a non-Pro tap on
-// an exit type switch takes the existing upgrade flow (on_upgrade). One rule
-// is still the app's until the snapshot says it: the carrier and backup rows
-// grey out while Unique IP is on.
+// chips, the carriers, Fixed IP's backup, which rows pick and why one is
+// greyed, the exit filter's status and the speed check, each row with what it
+// draws. A control calls an action (SdkHost::AdvancedPanelAction), and the
+// sheet shows the snapshot the controller reads back at the next
+// DrawerEvent::AdvancedPanel. The controller is open with the presentation
+// (the connect options' row draws its chips); the carriers are asked for only
+// while the carrier picker shows (SetCarriersWanted). The sheet keeps its
+// drawing, its words and the plan's gate: a non-Pro tap on an exit type switch
+// takes the existing upgrade flow (on_upgrade).
 //
 // A sheet as the others are: a modal window transient for the main window,
 // hidden on close, kept for its next showing. GTK main loop only.
@@ -102,10 +102,9 @@ class AdvancedSheet : public Gtk::Window {
   void ApplySettings();
   void ApplyStatus();
   void ApplySpeedCheck();
-  // The carrier and Fixed IP backup rows grey out while Unique IP is on (the
-  // sdk ignores both then; the app's until the snapshot says it), and the
-  // backup row while Fixed IP does not apply (FixedIpBackupAvailable).
-  void ApplyUniqueIpRows();
+  // The carrier and Fixed IP backup rows as the sdk says: whether each picks,
+  // and the note under a greyed one saying why.
+  void ApplyRowReasons();
   // The speed check's rows: a new one, one row drawn again, and a row's remove
   // icon (the focus moves to the next row's icon first).
   SpeedRow MakeSpeedRow(const std::string& key, const std::string& clientId);
@@ -146,9 +145,10 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* excludedValue_ = nullptr;
   Gtk::Button* backupRow_ = nullptr;
   Gtk::Label* backupValue_ = nullptr;
-  // "Not used while Unique IP is on." under each greyed row
-  Gtk::Label* carrierUnused_ = nullptr;
-  Gtk::Label* backupUnused_ = nullptr;
+  // why each row is greyed, under it ("Not used while Unique IP is on.",
+  // "Works with Fixed IP on.")
+  Gtk::Label* carrierReason_ = nullptr;
+  Gtk::Label* backupReason_ = nullptr;
 };
 
 }  // namespace urnw

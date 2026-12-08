@@ -4073,9 +4073,17 @@ void ConnectPage::PushPerformanceProfile() {
 
 void ConnectPage::RefreshAdvancedRow() {
   if (!advancedRow_ || !advancedChips_) return;
+  // the chips of the Advanced panel's controller (its snapshot's Chips), drawn
+  // again only when they change: the speed check moves the snapshot often
+  const urnet::AdvancedSummaryItemList chips =
+      host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{});
+  const std::string chipsSig = nlohmann::json(chips).dump();
+  if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;
+  advancedChipsDrawn_ = true;
+  advancedChipsSig_ = chipsSig;
   while (Gtk::Widget* child = advancedChips_->get_first_child()) advancedChips_->remove(*child);
   Glib::ustring name = T_("advanced", "Advanced");
-  for (const urnet::AdvancedSummaryItem& item : host_.AdvancedSummary()) {
+  for (const urnet::AdvancedSummaryItem& item : chips) {
     advanced::SummaryItem summary;
     summary.kind = item.kind;
     summary.minProviders = item.min_providers.value_or(0);
@@ -4608,9 +4616,8 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::AdvancedSettings:
       // the sdk builds the profile from the advanced settings: build and set
       // it again from the options as they stand (once they show the stored
-      // profile, never from their defaults), and read the row's chips
+      // profile, never from their defaults)
       if (controlsSeeded_) PushPerformanceProfile();
-      RefreshAdvancedRow();
       break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
@@ -4651,7 +4658,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
       break;
     case DrawerEvent::AdvancedPanel:
-      // the Advanced editor's controller (MainWindow's sheet)
+      // the Advanced panel's controller: the row's chips (its editor is
+      // MainWindow's sheet)
+      RefreshAdvancedRow();
       break;
   }
 }

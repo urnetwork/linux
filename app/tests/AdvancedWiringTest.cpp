@@ -46,7 +46,7 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                 "moreOptionsHost_->append(*advancedRow_);",
                                 "blockerToggle_ = addToggleRow("}));
   const std::string refresh = wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {");
-  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedSummary()", "advanced::ChipFor(summary)",
+  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedPanel().Chips", "advanced::ChipFor(summary)",
                                    "T_(\"advanced_chip_providers\", \"{0}–{1} providers\")",
                                    "TN_(\"widget_provider_count\", \"{} provider\", \"{} providers\"",
                                    "T_(\"advanced_chip_residential_only\", \"Residential only\")",
@@ -74,7 +74,8 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
   UR_EXPECT_FALSE(wiring::Contains(seed, "window_size_min"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
                          {"case DrawerEvent::AdvancedSettings:",
-                          "if (controlsSeeded_) PushPerformanceProfile();", "RefreshAdvancedRow();"}));
+                          "if (controlsSeeded_) PushPerformanceProfile();", "case DrawerEvent::AdvancedPanel:",
+                          "RefreshAdvancedRow();"}));
   // never from the options' construction defaults
   UR_EXPECT_TRUE(wiring::Contains(seed, "controlsSeeded_ = true;"));
 
@@ -127,8 +128,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   size_t calls = 0;
   for (size_t at = sheet.find("host_."); at != std::string::npos; at = sheet.find("host_.", at + 1)) {
     const std::string call = sheet.substr(at, sheet.find('(', at) - at);
-    UR_EXPECT_TRUE_MSG(call, call == "host_.SetAdvancedPanelShown" || call == "host_.AdvancedPanel" ||
-                                 call == "host_.AdvancedPanelAction");
+    UR_EXPECT_TRUE_MSG(call, call == "host_.AdvancedPanel" || call == "host_.AdvancedPanelAction");
     ++calls;
   }
   UR_EXPECT_TRUE(calls >= 12);
@@ -136,6 +136,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   for (const char* action : {"vc.stepMinProviders(delta);", "vc.stepMaxProviders(delta);",
                              "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);",
                              "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
+                             "vc.setCarriersWanted(true);", "vc.setCarriersWanted(false);",
                              "vc.setFixedIpBackup(location);", "vc.resetToDefaults();",
                              "vc.testConnectedProviders();", "vc.stopTest();", "vc.removeSlowProviders();",
                              "vc.removeProvider(clientId);"}) {
@@ -150,11 +151,9 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                           "if (!snapshot.Loaded) {", "form_->set_sensitive(false);", "return;",
                           "snapshot_ = snapshot;", "form_->set_sensitive(true);", "ApplySettings();",
                           "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"),
-                         {"host_.SetAdvancedPanelShown(true);", "Refresh();", "present();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"), {"Refresh();", "present();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
                          {"form->set_sensitive(false);", "form_ = form;"}));
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "signal_hide().connect([this] { host_.SetAdvancedPanelShown(false); });"));
   // nothing of its own
   for (const char* gone : {"GetPerformanceProfile", "IsFixedIpProfile", "SelectedLocation", "FindProviderCarriers",
                            "CurrentAdvancedSettings", "AdvancedSummary", "ExitFilterStatus()", "CurrentSpeedCheck",
@@ -177,15 +176,17 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                            "localState_->setResidentialOnly", "localState_->setUniqueIp",
                            "localState_->setCarrier", "localState_->setFixedIpBackup",
                            "localState_->resetAdvancedToDefaults", "DrawerEvent::SpeedCheck",
-                           "DrawerEvent::ExitFilterStatus"}) {
+                           "DrawerEvent::ExitFilterStatus", "SetAdvancedPanelShown", "AdvancedSummary",
+                           "getAdvancedSummary"}) {
     UR_EXPECT_TRUE_MSG(std::string("the host still has ") + gone, !wiring::Contains(host, gone));
   }
-  // the host opens it from the device while the editor shows, hears
-  // AdvancedSettingsChanged, reads its snapshot for the main loop, queues its
-  // actions behind the commands, and closes it with the editor and the
-  // presentation
+  // the host opens it from the device with the presentation (the connect
+  // options' row and its editor draw it; it asks the api for nothing until
+  // the picker wants the carriers), hears AdvancedSettingsChanged, reads its
+  // snapshot for the main loop, queues its actions behind the commands, and
+  // closes it with the presentation
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
-                         {"if (!advancedPanelShown_ || !device_ || advancedPanelVc_) return;",
+                         {"if (!device_ || advancedPanelVc_) return;",
                           "device_->openAdvancedSettingsViewController();", "advancedPanelVc_->addListener(",
                           "EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseAdvancedPanelLocked() {"),
@@ -195,10 +196,8 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::AdvancedPanelAction("),
                          {"RunCommand(ConnectCommandQueue::Kind::Device,", "std::scoped_lock lock(mutex_);",
                           "if (advancedPanelVc_) action(*advancedPanelVc_);"}));
-  // the open's own event draws its GetSnapshot at once, before any change
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::SetAdvancedPanelShown(bool shown) {"),
-                         {"advancedPanelShown_ = shown;", "OpenAdvancedPanelLocked();", "CloseAdvancedPanelLocked();",
-                          "if (shown) EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::SubscribeDrawer() {"),
+                                  "OpenAdvancedPanelLocked();"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
                                   "CloseAdvancedPanelLocked();"));
   UR_EXPECT_TRUE(wiring::Contains(host, "  OpenAdvancedPanelLocked();"));
@@ -213,6 +212,23 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
                           "advancedSheet_->SetFixedIpBackup(location);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
+}
+
+// The connect options' Advanced row draws the chips of the Advanced panel's
+// controller (sdk 654649d9: its first snapshot carries the stored chips, and
+// it asks the api for nothing while the picker does not want carriers), drawn
+// again at each of its changes only when they change; the local state's
+// summary read is gone.
+UR_TEST(AdvancedWiring_TheRowDrawsTheControllersChips) {
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {"),
+                         {"host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{})",
+                          "nlohmann::json(chips).dump()",
+                          "if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;",
+                          "advanced::ChipFor(summary)"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
+                         {"case DrawerEvent::AdvancedPanel:", "RefreshAdvancedRow();"}));
+  UR_EXPECT_FALSE(wiring::Contains(page, "AdvancedSummary("));
 }
 
 // The exit type is Pro: turning a switch on without Pro puts it back as the
@@ -232,20 +248,30 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                           "\"advanced_no_residential_supply\"", "\"advanced_carrier_note\"",
                           "\"advanced_no_unique_supply\"", "\"advanced_unique_rate_limited\"",
                           "statusGetPro_->set_visible(advanced::OffersGetPro(line));"}));
-  // Unique IP on greys out the carrier and Fixed IP's backup, each with the
-  // note under it (the app's rule until the snapshot says it); the backup row
-  // also while Fixed IP does not apply (the snapshot's FixedIpBackupAvailable)
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyUniqueIpRows() {"),
-                         {"const bool usable = !snapshot_.UniqueIp;",
-                          "carrierRow_->set_sensitive(usable);",
-                          "backupRow_->set_sensitive(usable && snapshot_.FixedIpBackupAvailable);",
-                          "carrierUnused_->set_visible(!usable);", "backupUnused_->set_visible(!usable);"}));
-  UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
+  // which rows pick, and why one is greyed, are the sdk's (sdk 654649d9:
+  // CarrierEnabled, FixedIpBackupEnabled and their AdvancedRowReason*): the
+  // note under a greyed row in the app's words, Unique IP's or "Works with
+  // Fixed IP on."; the app's own Unique IP rule and its reading of the Fixed
+  // IP switch are gone
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyRowReasons() {"),
+                         {"if (reason == urnet::AdvancedRowReasonUniqueIp) {",
+                          "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")",
+                          "if (reason == urnet::AdvancedRowReasonFixedIpOff) {",
+                          "T_(\"advanced_works_with_fixed_ip_on\", \"Works with Fixed IP on.\")",
+                          "if (row) row->set_sensitive(enabled);", "note->set_visible(!enabled && !text.empty());",
+                          "apply(carrierRow_, carrierReason_, snapshot_.CarrierEnabled, reasonText(snapshot_.CarrierReason));",
+                          "apply(backupRow_, backupReason_, snapshot_.FixedIpBackupEnabled, "
+                          "reasonText(snapshot_.FixedIpBackupReason));"}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")"));
+  for (const char* gone : {"!snapshot_.UniqueIp", "FixedIpBackupAvailable", "ApplyUniqueIpRows", "carrierUnused_",
+                           "backupUnused_"}) {
+    UR_EXPECT_TRUE_MSG(gone, !wiring::Contains(sheet, gone));
+  }
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
                          {"snapshot_.MinProviders, snapshot_.MinProvidersLowerBound",
                           "snapshot_.MaxProviders, snapshot_.MaxProvidersLowerBound",
                           "residential_->set_active(snapshot_.ResidentialOnly);",
-                          "uniqueIp_->set_active(snapshot_.UniqueIp);", "ApplyUniqueIpRows();",
+                          "uniqueIp_->set_active(snapshot_.UniqueIp);", "ApplyRowReasons();",
                           "snapshot_.CarrierName", "PlaceName(*snapshot_.FixedIpBackup)",
                           "snapshot_.Chips.value_or("}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
@@ -264,24 +290,26 @@ UR_TEST(AdvancedWiring_TheBackupSectionShowsInEveryMode) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(sheet, {"MakeSection(*form, T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\"))",
                                  "backupRow_ = MakeOpenRow(*card, T_(\"advanced_backup_exit\", \"Backup exit\"), backupValue_);",
-                                 "T_(\"advanced_unused_with_unique_ip\", \"Not used while Unique IP is on.\")",
+                                 "backupReason_ = MakeFooterLine({});",
                                  "T_(\"advanced_fixed_ip_backup_note\","}));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupRow_->set_visible("));
   UR_EXPECT_FALSE(wiring::Contains(sheet, "backupSection"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
-                         {"ApplyUniqueIpRows();", "PlaceName(*snapshot_.FixedIpBackup)", "T_(\"none\", \"None\")"}));
+                         {"ApplyRowReasons();", "PlaceName(*snapshot_.FixedIpBackup)", "T_(\"none\", \"None\")"}));
 }
 
-// The carriers are the controller's (asked when it opens and again with each
-// move of the connect location): Any, then the snapshot's carriers with their
-// provider counts; while they are asked for, "Loading..."; when the ask
-// failed, "Something went wrong." with Try again, and the picker asks again as
-// it opens; a pick is the controller's SetCarrier.
+// The carriers are the controller's, asked for only while the picker shows
+// (SetCarriersWanted, sdk 654649d9: at once, and again with each move of the
+// connect location; nothing at the controller's open): Any, then the
+// snapshot's carriers with their provider counts; while they are asked for,
+// "Loading..."; when the ask failed, "Something went wrong." with Try again
+// (ReloadCarriers); a pick is the controller's SetCarrier.
 UR_TEST(AdvancedWiring_TheCarriersAreTheControllers) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::OpenCarrierPicker() {"),
-                         {"if (snapshot_.CarriersFailed) {", "vc.reloadCarriers();", "ShowCarriers();",
-                          "carrierPopover_->popup();"}));
+                         {"vc.setCarriersWanted(true);", "ShowCarriers();", "carrierPopover_->popup();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"carrierPopover_->signal_closed().connect([this] {", "vc.setCarriersWanted(false);"}));
   const std::string show = wiring::FunctionBody(sheet, "void AdvancedSheet::ShowCarriers() {");
   UR_EXPECT_TRUE(InOrder(show, {"vc.setCarrier(id, carrierName);", "T_(\"advanced_carrier_any\", \"Any\")",
                                 "if (snapshot_.CarriersLoading) {", "T_(\"loading\", \"Loading...\")",
