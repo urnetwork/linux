@@ -981,6 +981,24 @@ if build_gui
   endforeach
 endif
 
+# Drive the real tray (src/Tray.cpp) over D-Bus the way a desktop's tray host
+# does: its StatusNotifierItem registers with a watcher, and its network menu
+# opens, lists the devices in order, copies a shown row and closes, on a bus the
+# fixture holds (no session bus, no display, no GTK). Each control removes one
+# guard and must be caught. A runner without gio-2.0 or nlohmann_json skips them
+# (exit 77). With --session-bus the fixture takes DBUS_SESSION_BUS_ADDRESS
+# instead (dbus-run-session on Linux).
+tray_menu_sni_smoke_args = [meson.current_source_dir() / 'tests/TrayMenuSniSmoke.py']
+tray_menu_sni_smoke_env = ['CXX=' + ' '.join(cpp.cmd_array())]
+test('tray-menu-sni-smoke', auth_session_python, args : tray_menu_sni_smoke_args,
+     env : tray_menu_sni_smoke_env, timeout : 300)
+foreach control : ['sender-guard', 'shown-guard', 'submenu-close', 'offline-header',
+                   'stale-session', 'old-readout']
+  test('tray-menu-sni-smoke-' + control + '-control', auth_session_python,
+       args : tray_menu_sni_smoke_args + ['--negative-control', control],
+       env : tray_menu_sni_smoke_env, timeout : 300)
+endforeach
+
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode')

@@ -1,0 +1,1223 @@
+// The tray's StatusNotifierItem and its dbusmenu, driven over D-Bus the way a
+// desktop's tray host drives them (TrayMenuSniSmoke.py builds and runs this).
+// One process holds a private message bus, a StatusNotifierWatcher, two tray
+// hosts and the real urnw::Tray (src/Tray.cpp), with SdkHost's side scripted:
+// the session's auth epoch and the devices' readouts. The checks register the
+// icon, open the menu, read its order, click its rows and close it, from the
+// opening host and from another, and end openings by every way they end.
+//
+// The bus is this file's own (PrivateBus): a GDBusServer that routes by
+// destination and answers the parts of org.freedesktop.DBus that GDBus
+// clients call. It is no dbus-daemon: it keeps no match rules (each client
+// filters its own signals), activates nothing and queues no name, so a taken
+// name answers EXISTS. Like a Flatpak's bus proxy, it can refuse a name. With
+// --session-bus the smoke runs on DBUS_SESSION_BUS_ADDRESS instead, which is
+// how a Linux runner puts it on a real session bus (dbus-run-session); there
+// the check that needs a refused name is skipped.
+//
+// Prints "ok: <check>" or "FAIL: <check>: <why>" for each check; exits 1 if
+// any failed, 2 if the bus or a connection could not be set up.
+//
+// SPDX-License-Identifier: MPL-2.0
+#include <gio/gio.h>
+#include <unistd.h>
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "Tray.hpp"
+#include "TrayNetworkMenu.hpp"
+
+namespace {
+
+using urnw::tray_network_menu::Device;
+using urnw::tray_network_menu::Snapshot;
+using urnw::tray_network_menu::State;
+
+// The fixture's own bounds, in ms. A wait ends at its event; these only end a
+// wait whose event never comes, so a broken tray fails instead of hanging.
+struct SmokeSettings {
+  int callTimeoutMs = 10 * 1000;
+  int waitBoundMs = 15 * 1000;
+};
+
+const SmokeSettings kSmoke{};
+
+constexpr const char* kBusName = "org.freedesktop.DBus";
+constexpr const char* kBusPath = "/org/freedesktop/DBus";
+constexpr const char* kWatcherName = "org.kde.StatusNotifierWatcher";
+constexpr const char* kWatcherPath = "/StatusNotifierWatcher";
+constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
+// Tray.cpp's ids for the fixed rows (0 is the root).
+constexpr int kIdDevices = 8;
+constexpr int kIdConnectionStatus = 9;
+constexpr int kIdThisDevice = 10;
+constexpr int kIdOffline = 13;
+constexpr int kIdMoreDevices = 14;
+
+int failures = 0;
+int checks = 0;
+
+void Check(bool ok, const std::string& name, const std::string& why = std::string()) {
+  ++checks;
+  if (ok) {
+    std::printf("ok: %s\n", name.c_str());
+  } else {
+    ++failures;
+    std::printf("FAIL: %s: %s\n", name.c_str(), why.empty() ? "not as expected" : why.c_str());
+  }
+  std::fflush(stdout);
+}
+
+// Runs the main loop until `done` holds or the bound passes; says whether it holds.
+bool WaitFor(const std::function<bool()>& done, int boundMs = kSmoke.waitBoundMs) {
+  bool expired = false;
+  const guint timer = g_timeout_add(
+      boundMs, +[](gpointer user) -> gboolean {
+        *static_cast<bool*>(user) = true;
+        return G_SOURCE_REMOVE;
+      },
+      &expired);
+  while (!done() && !expired) g_main_context_iteration(nullptr, TRUE);
+  if (!expired) g_source_remove(timer);
+  return done();
+}
+
+// ---- the private bus --------------------------------------------------------
+
+class PrivateBus {
+ public:
+  PrivateBus() = default;
+  PrivateBus(const PrivateBus&) = delete;
+  PrivateBus& operator=(const PrivateBus&) = delete;
+  ~PrivateBus() { Stop(); }
+
+  bool Start(const std::string& dir) {
+    gchar* guid = g_dbus_generate_guid();
+    guid_ = guid;
+    g_free(guid);
+    const std::string address = "unix:tmpdir=" + dir;
+    GError* error = nullptr;
+    server_ = g_dbus_server_new_sync(address.c_str(), G_DBUS_SERVER_FLAGS_NONE, guid_.c_str(),
+                                     nullptr, nullptr, &error);
+    if (!server_) {
+      std::printf("bus: cannot listen at %s: %s\n", address.c_str(), error->message);
+      g_error_free(error);
+      return false;
+    }
+    g_signal_connect(server_, "new-connection", G_CALLBACK(&PrivateBus::OnNewConnection), this);
+    g_dbus_server_start(server_);
+    address_ = g_dbus_server_get_client_address(server_);
+    return true;
+  }
+
+  const std::string& Address() const { return address_; }
+
+  // From now on RequestName for `name` answers AccessDenied, as a Flatpak's
+  // bus proxy answers for a name its sandbox may not own.
+  void Refuse(const std::string& name) {
+    std::lock_guard<std::mutex> lock(stateLock_);
+    refused_.insert(name);
+  }
+
+  void Stop() {
+    if (!server_) return;
+    g_dbus_server_stop(server_);
+    std::map<GDBusConnection*, Peer> peers;
+    {
+      std::lock_guard<std::mutex> lock(stateLock_);
+      peers.swap(peers_);
+      names_.clear();
+    }
+    for (auto& [connection, peer] : peers) {
+      g_signal_handlers_disconnect_by_data(connection, this);
+      g_dbus_connection_remove_filter(connection, peer.filterId);
+      g_dbus_connection_close_sync(connection, nullptr, nullptr);
+      g_object_unref(connection);
+    }
+    g_object_unref(server_);
+    server_ = nullptr;
+  }
+
+ private:
+  struct Peer {
+    std::string unique;  // empty before Hello
+    guint filterId = 0;
+  };
+
+  static gboolean OnNewConnection(GDBusServer*, GDBusConnection* connection, gpointer user) {
+    auto* bus = static_cast<PrivateBus*>(user);
+    g_object_ref(connection);
+    const guint filterId = g_dbus_connection_add_filter(connection, &PrivateBus::Filter, bus, nullptr);
+    {
+      std::lock_guard<std::mutex> lock(bus->stateLock_);
+      bus->peers_[connection] = Peer{std::string(), filterId};
+    }
+    g_signal_connect(connection, "closed", G_CALLBACK(&PrivateBus::OnClosed), bus);
+    return TRUE;
+  }
+
+  static void OnClosed(GDBusConnection* connection, gboolean, GError*, gpointer user) {
+    auto* bus = static_cast<PrivateBus*>(user);
+    std::string unique;
+    std::vector<std::string> owned;
+    guint filterId = 0;
+    {
+      std::lock_guard<std::mutex> lock(bus->stateLock_);
+      auto peer = bus->peers_.find(connection);
+      if (peer == bus->peers_.end()) return;
+      unique = peer->second.unique;
+      filterId = peer->second.filterId;
+      bus->peers_.erase(peer);
+      for (auto name = bus->names_.begin(); name != bus->names_.end();) {
+        if (name->second == connection) {
+          if (name->first != unique) owned.push_back(name->first);
+          name = bus->names_.erase(name);
+        } else {
+          ++name;
+        }
+      }
+    }
+    g_signal_handlers_disconnect_by_data(connection, bus);
+    g_dbus_connection_remove_filter(connection, filterId);
+    for (const auto& name : owned) bus->Broadcast(bus->OwnerChanged(name, unique, ""));
+    if (!unique.empty()) bus->Broadcast(bus->OwnerChanged(unique, unique, ""));
+    g_object_unref(connection);
+  }
+
+  // Runs on GDBus's worker thread for every message a peer sends.
+  static GDBusMessage* Filter(GDBusConnection* connection, GDBusMessage* message, gboolean incoming,
+                              gpointer user) {
+    if (!incoming) return message;
+    static_cast<PrivateBus*>(user)->Route(connection, message);
+    g_object_unref(message);
+    return nullptr;
+  }
+
+  void Route(GDBusConnection* from, GDBusMessage* message) {
+    std::string sender;
+    {
+      std::lock_guard<std::mutex> lock(stateLock_);
+      auto peer = peers_.find(from);
+      if (peer == peers_.end()) return;
+      sender = peer->second.unique;
+    }
+    const GDBusMessageType type = g_dbus_message_get_message_type(message);
+    const char* destination = g_dbus_message_get_destination(message);
+    const bool toBus = destination && g_str_equal(destination, kBusName);
+    if (sender.empty()) {
+      // the first message must be Hello
+      if (toBus && type == G_DBUS_MESSAGE_TYPE_METHOD_CALL &&
+          g_strcmp0(g_dbus_message_get_member(message), "Hello") == 0) {
+        Hello(from, message);
+      }
+      return;
+    }
+    if (toBus) {
+      if (type == G_DBUS_MESSAGE_TYPE_METHOD_CALL) BusCall(from, sender, message);
+      return;
+    }
+    if (!destination) {
+      // a signal to whoever listens: each client filters its own
+      if (type != G_DBUS_MESSAGE_TYPE_SIGNAL) return;
+      for (GDBusConnection* to : Listeners()) {
+        Send(to, Forwarded(message, sender), true);
+        g_object_unref(to);
+      }
+      return;
+    }
+    GDBusConnection* to = Owner(destination);
+    if (!to) {
+      if (type == G_DBUS_MESSAGE_TYPE_METHOD_CALL && WantsReply(message)) {
+        ReplyError(from, sender, message, "org.freedesktop.DBus.Error.ServiceUnknown",
+                   std::string("The name ") + destination + " is not owned");
+      }
+      return;
+    }
+    Send(to, Forwarded(message, sender), true);
+    g_object_unref(to);
+  }
+
+  void Hello(GDBusConnection* from, GDBusMessage* message) {
+    std::string unique;
+    {
+      std::lock_guard<std::mutex> lock(stateLock_);
+      auto peer = peers_.find(from);
+      if (peer == peers_.end()) return;
+      unique = ":1." + std::to_string(nextUnique_++);
+      peer->second.unique = unique;
+      names_[unique] = from;
+    }
+    Reply(from, unique, message, g_variant_new("(s)", unique.c_str()));
+    Broadcast(OwnerChanged(unique, "", unique));
+    Send(from, BusSignal("NameAcquired", g_variant_new("(s)", unique.c_str()), unique), false);
+  }
+
+  void BusCall(GDBusConnection* from, const std::string& sender, GDBusMessage* message) {
+    const char* interface = g_dbus_message_get_interface(message);
+    const std::string member = g_dbus_message_get_member(message) ? g_dbus_message_get_member(message) : "";
+    GVariant* body = g_dbus_message_get_body(message);
+    const auto bodyIs = [&](const char* type) {
+      return body ? g_variant_is_of_type(body, G_VARIANT_TYPE(type)) : g_str_equal(type, "()");
+    };
+    const auto reply = [&](GVariant* value) {
+      if (WantsReply(message)) {
+        Reply(from, sender, message, value);
+      } else if (value) {
+        g_variant_unref(g_variant_ref_sink(value));
+      }
+    };
+    if (interface && g_str_equal(interface, "org.freedesktop.DBus.Peer")) {
+      if (member == "Ping") return reply(nullptr);
+      if (member == "GetMachineId") return reply(g_variant_new("(s)", guid_.c_str()));
+    } else if (member == "Hello") {
+      return ReplyError(from, sender, message, "org.freedesktop.DBus.Error.Failed",
+                        "Already handled an Hello message");
+    } else if (member == "RequestName" && bodyIs("(su)")) {
+      const gchar* name = nullptr;
+      guint32 flags = 0;
+      g_variant_get(body, "(&su)", &name, &flags);
+      if (!g_dbus_is_name(name) || g_dbus_is_unique_name(name) || g_str_equal(name, kBusName)) {
+        return ReplyError(from, sender, message, "org.freedesktop.DBus.Error.InvalidArgs",
+                          "Cannot request that name");
+      }
+      guint32 result = 0;  // refused
+      {
+        std::lock_guard<std::mutex> lock(stateLock_);
+        auto owner = names_.find(name);
+        if (refused_.count(name)) {
+          result = 0;
+        } else if (owner == names_.end()) {
+          names_[name] = from;
+          result = 1;  // the primary owner
+        } else {
+          result = owner->second == from ? 4 : 3;  // already the owner; exists
+        }
+      }
+      if (result == 0) {
+        return ReplyError(from, sender, message, "org.freedesktop.DBus.Error.AccessDenied",
+                          std::string("Connection \"") + sender + "\" is not allowed to own the service \"" +
+                              name + "\"");
+      }
+      reply(g_variant_new("(u)", result));
+      if (result == 1) {
+        Send(from, BusSignal("NameAcquired", g_variant_new("(s)", name), sender), false);
+        Broadcast(OwnerChanged(name, "", sender));
+      }
+      return;
+    } else if (member == "ReleaseName" && bodyIs("(s)")) {
+      const gchar* name = nullptr;
+      g_variant_get(body, "(&s)", &name);
+      guint32 result = 2;  // non-existent
+      {
+        std::lock_guard<std::mutex> lock(stateLock_);
+        auto owner = names_.find(name);
+        if (owner != names_.end() && !g_dbus_is_unique_name(name)) {
+          if (owner->second == from) {
+            names_.erase(owner);
+            result = 1;  // released
+          } else {
+            result = 3;  // not the owner
+          }
+        }
+      }
+      reply(g_variant_new("(u)", result));
+      if (result == 1) {
+        Send(from, BusSignal("NameLost", g_variant_new("(s)", name), sender), false);
+        Broadcast(OwnerChanged(name, sender, ""));
+      }
+      return;
+    } else if (member == "GetNameOwner" && bodyIs("(s)")) {
+      const gchar* name = nullptr;
+      g_variant_get(body, "(&s)", &name);
+      if (g_str_equal(name, kBusName)) return reply(g_variant_new("(s)", kBusName));
+      const std::string owner = UniqueOf(name);
+      if (owner.empty()) {
+        return ReplyError(from, sender, message, "org.freedesktop.DBus.Error.NameHasNoOwner",
+                          std::string("The name ") + name + " does not have an owner");
+      }
+      return reply(g_variant_new("(s)", owner.c_str()));
+    } else if (member == "NameHasOwner" && bodyIs("(s)")) {
+      const gchar* name = nullptr;
+      g_variant_get(body, "(&s)", &name);
+      return reply(g_variant_new("(b)", g_str_equal(name, kBusName) || !UniqueOf(name).empty()));
+    } else if (member == "ListNames") {
+      GVariantBuilder names;
+      g_variant_builder_init(&names, G_VARIANT_TYPE("as"));
+      g_variant_builder_add(&names, "s", kBusName);
+      {
+        std::lock_guard<std::mutex> lock(stateLock_);
+        for (const auto& [name, owner] : names_) g_variant_builder_add(&names, "s", name.c_str());
+      }
+      return reply(g_variant_new("(as)", &names));
+    } else if (member == "AddMatch" || member == "RemoveMatch") {
+      return reply(nullptr);
+    } else if (member == "GetId") {
+      return reply(g_variant_new("(s)", guid_.c_str()));
+    } else if (member == "StartServiceByName" && bodyIs("(su)")) {
+      const gchar* name = nullptr;
+      guint32 flags = 0;
+      g_variant_get(body, "(&su)", &name, &flags);
+      if (!UniqueOf(name).empty()) return reply(g_variant_new("(u)", 2u));  // already running
+      return ReplyError(from, sender, message, "org.freedesktop.DBus.Error.ServiceUnknown",
+                        std::string("The name ") + name + " was not provided by any .service files");
+    }
+    ReplyError(from, sender, message, "org.freedesktop.DBus.Error.UnknownMethod",
+               "This private bus does not answer " + member);
+  }
+
+  static bool WantsReply(GDBusMessage* message) {
+    return !(g_dbus_message_get_flags(message) & G_DBUS_MESSAGE_FLAGS_NO_REPLY_EXPECTED);
+  }
+
+  std::string UniqueOf(const std::string& name) {
+    std::lock_guard<std::mutex> lock(stateLock_);
+    auto owner = names_.find(name);
+    if (owner == names_.end()) return std::string();
+    auto peer = peers_.find(owner->second);
+    return peer == peers_.end() ? std::string() : peer->second.unique;
+  }
+
+  // A reference to the connection owning `name`, or null.
+  GDBusConnection* Owner(const std::string& name) {
+    std::lock_guard<std::mutex> lock(stateLock_);
+    auto owner = names_.find(name);
+    return owner == names_.end() ? nullptr : static_cast<GDBusConnection*>(g_object_ref(owner->second));
+  }
+
+  // References to every connection that said Hello.
+  std::vector<GDBusConnection*> Listeners() {
+    std::vector<GDBusConnection*> listeners;
+    std::lock_guard<std::mutex> lock(stateLock_);
+    for (const auto& [connection, peer] : peers_) {
+      if (!peer.unique.empty()) listeners.push_back(static_cast<GDBusConnection*>(g_object_ref(connection)));
+    }
+    return listeners;
+  }
+
+  static GDBusMessage* Forwarded(GDBusMessage* message, const std::string& sender) {
+    GError* error = nullptr;
+    GDBusMessage* copy = g_dbus_message_copy(message, &error);
+    if (!copy) {
+      std::printf("bus: cannot copy a message: %s\n", error->message);
+      g_error_free(error);
+      return nullptr;
+    }
+    g_dbus_message_set_sender(copy, sender.c_str());
+    return copy;
+  }
+
+  // Sends and releases `message`; `preserveSerial` for a forwarded one, whose
+  // serial its replies name.
+  static void Send(GDBusConnection* to, GDBusMessage* message, bool preserveSerial) {
+    if (!message) return;
+    g_dbus_connection_send_message(
+        to, message,
+        preserveSerial ? G_DBUS_SEND_MESSAGE_FLAGS_PRESERVE_SERIAL : G_DBUS_SEND_MESSAGE_FLAGS_NONE,
+        nullptr, nullptr);
+    g_object_unref(message);
+  }
+
+  static void Reply(GDBusConnection* to, const std::string& unique, GDBusMessage* call, GVariant* body) {
+    GDBusMessage* reply = g_dbus_message_new_method_reply(call);
+    g_dbus_message_set_sender(reply, kBusName);
+    g_dbus_message_set_destination(reply, unique.c_str());
+    if (body) g_dbus_message_set_body(reply, body);
+    Send(to, reply, false);
+  }
+
+  static void ReplyError(GDBusConnection* to, const std::string& unique, GDBusMessage* call,
+                         const char* name, const std::string& text) {
+    GDBusMessage* reply = g_dbus_message_new_method_error_literal(call, name, text.c_str());
+    g_dbus_message_set_sender(reply, kBusName);
+    g_dbus_message_set_destination(reply, unique.c_str());
+    Send(to, reply, false);
+  }
+
+  static GDBusMessage* BusSignal(const char* member, GVariant* body, const std::string& destination) {
+    GDBusMessage* signal = g_dbus_message_new_signal(kBusPath, kBusName, member);
+    g_dbus_message_set_sender(signal, kBusName);
+    if (!destination.empty()) g_dbus_message_set_destination(signal, destination.c_str());
+    g_dbus_message_set_body(signal, body);
+    return signal;
+  }
+
+  GDBusMessage* OwnerChanged(const std::string& name, const std::string& oldOwner,
+                             const std::string& newOwner) {
+    return BusSignal("NameOwnerChanged",
+                     g_variant_new("(sss)", name.c_str(), oldOwner.c_str(), newOwner.c_str()),
+                     std::string());
+  }
+
+  // Sends `signal` to every connection that said Hello, and releases it.
+  void Broadcast(GDBusMessage* signal) {
+    for (GDBusConnection* to : Listeners()) {
+      GError* error = nullptr;
+      if (GDBusMessage* copy = g_dbus_message_copy(signal, &error)) {
+        Send(to, copy, false);
+      } else {
+        g_error_free(error);
+      }
+      g_object_unref(to);
+    }
+    g_object_unref(signal);
+  }
+
+  GDBusServer* server_ = nullptr;
+  std::string guid_;
+  std::string address_;
+  std::mutex stateLock_;
+  std::map<GDBusConnection*, Peer> peers_;
+  // well-known and unique names to the connection owning them
+  std::map<std::string, GDBusConnection*> names_;
+  // names RequestName refuses
+  std::set<std::string> refused_;
+  int nextUnique_ = 1;
+};
+
+// ---- clients ------------------------------------------------------------------
+
+// Waits on the main loop for a connection `start` begins, so the private bus,
+// which accepts on this loop, can answer its handshake.
+GDBusConnection* AwaitConnection(const std::function<void(GAsyncReadyCallback, gpointer)>& start,
+                                 GDBusConnection* (*finish)(GAsyncResult*, GError**),
+                                 const std::string& what) {
+  struct Pending {
+    GDBusConnection* (*finish)(GAsyncResult*, GError**) = nullptr;
+    bool done = false;
+    GDBusConnection* connection = nullptr;
+    std::string error;
+  } pending;
+  pending.finish = finish;
+  start(
+      +[](GObject*, GAsyncResult* result, gpointer user) {
+        auto* p = static_cast<Pending*>(user);
+        GError* error = nullptr;
+        p->connection = p->finish(result, &error);
+        if (error) {
+          p->error = error->message;
+          g_error_free(error);
+        }
+        p->done = true;
+      },
+      &pending);
+  // the connection's own handshake ends this wait, success or not
+  WaitFor([&] { return pending.done; }, kSmoke.callTimeoutMs * 3);
+  if (!pending.done) {
+    std::printf("connect: no answer from %s\n", what.c_str());
+    std::fflush(stdout);
+    std::_Exit(2);
+  }
+  if (!pending.connection) std::printf("connect: %s: %s\n", what.c_str(), pending.error.c_str());
+  return pending.connection;
+}
+
+GDBusConnection* Connect(const std::string& address) {
+  return AwaitConnection(
+      [&](GAsyncReadyCallback done, gpointer user) {
+        g_dbus_connection_new_for_address(
+            address.c_str(),
+            static_cast<GDBusConnectionFlags>(G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT |
+                                              G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION),
+            nullptr, nullptr, done, user);
+      },
+      &g_dbus_connection_new_for_address_finish, address);
+}
+
+// The session bus connection every tray's g_bus_own_name takes. Held for the
+// run, it is one connection as in the app, and it is closed here rather than
+// finalized while GDBus's worker still polls it (on macOS that poll fails).
+GDBusConnection* SessionConnection() {
+  GDBusConnection* session = AwaitConnection(
+      [](GAsyncReadyCallback done, gpointer user) { g_bus_get(G_BUS_TYPE_SESSION, nullptr, done, user); },
+      &g_bus_get_finish, "the session bus");
+  // the fixture's checks fail on a lost bus; the process does not exit
+  if (session) g_dbus_connection_set_exit_on_close(session, FALSE);
+  return session;
+}
+
+struct CallResult {
+  GVariant* reply = nullptr;  // owned
+  std::string error;
+};
+
+// A method call, waited for on the main loop: the tray answers from it. The
+// call's own timeout answers before the wait's bound; `pending` is shared with
+// the callback, which can still come after a wait that gave up.
+CallResult Call(GDBusConnection* connection, const std::string& destination, const char* path,
+                const char* interface, const char* method, GVariant* parameters,
+                const char* replyType) {
+  struct Pending {
+    bool done = false;
+    CallResult result;
+  };
+  auto pending = std::make_shared<Pending>();
+  auto* held = new std::shared_ptr<Pending>(pending);
+  g_dbus_connection_call(
+      connection, destination.c_str(), path, interface, method, parameters,
+      replyType ? G_VARIANT_TYPE(replyType) : nullptr, G_DBUS_CALL_FLAGS_NONE, kSmoke.callTimeoutMs,
+      nullptr,
+      +[](GObject* source, GAsyncResult* result, gpointer user) {
+        auto* p = static_cast<std::shared_ptr<Pending>*>(user);
+        GError* error = nullptr;
+        (*p)->result.reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+        if (error) {
+          (*p)->result.error = error->message;
+          g_error_free(error);
+        }
+        (*p)->done = true;
+        delete p;
+      },
+      held);
+  WaitFor([&] { return pending->done; }, kSmoke.callTimeoutMs * 2);
+  if (!pending->done) pending->result.error = "no answer";
+  CallResult result = pending->result;
+  pending->result.reply = nullptr;
+  return result;
+}
+
+// The StatusNotifierWatcher: takes items and says a host draws them.
+class Watcher {
+ public:
+  explicit Watcher(GDBusConnection* connection) : connection_(connection) {}
+  Watcher(const Watcher&) = delete;
+  Watcher& operator=(const Watcher&) = delete;
+  ~Watcher() {
+    Release();
+    if (registration_) g_dbus_connection_unregister_object(connection_, registration_);
+    if (info_) g_dbus_node_info_unref(info_);
+  }
+
+  bool Register() {
+    static const char* kXml = R"XML(
+<node>
+  <interface name="org.kde.StatusNotifierWatcher">
+    <method name="RegisterStatusNotifierItem"><arg name="service" type="s" direction="in"/></method>
+    <method name="RegisterStatusNotifierHost"><arg name="service" type="s" direction="in"/></method>
+    <property name="RegisteredStatusNotifierItems" type="as" access="read"/>
+    <property name="IsStatusNotifierHostRegistered" type="b" access="read"/>
+    <property name="ProtocolVersion" type="i" access="read"/>
+    <signal name="StatusNotifierItemRegistered"><arg type="s"/></signal>
+    <signal name="StatusNotifierHostRegistered"/>
+  </interface>
+</node>)XML";
+    GError* error = nullptr;
+    info_ = g_dbus_node_info_new_for_xml(kXml, &error);
+    if (!info_) {
+      std::printf("watcher: %s\n", error->message);
+      g_error_free(error);
+      return false;
+    }
+    static const GDBusInterfaceVTable kVtable = {&Watcher::Method, &Watcher::Property, nullptr, {nullptr}};
+    registration_ = g_dbus_connection_register_object(connection_, kWatcherPath, info_->interfaces[0],
+                                                      &kVtable, this, nullptr, &error);
+    if (!registration_) {
+      std::printf("watcher: %s\n", error->message);
+      g_error_free(error);
+      return false;
+    }
+    return true;
+  }
+
+  // Takes org.kde.StatusNotifierWatcher and waits until the bus says so.
+  bool Own() {
+    owned_ = false;
+    ownerId_ = g_bus_own_name_on_connection(
+        connection_, kWatcherName, G_BUS_NAME_OWNER_FLAGS_NONE,
+        +[](GDBusConnection*, const gchar*, gpointer user) { static_cast<Watcher*>(user)->owned_ = true; },
+        nullptr, this, nullptr);
+    return WaitFor([&] { return owned_; });
+  }
+
+  void Release() {
+    if (ownerId_) g_bus_unown_name(std::exchange(ownerId_, 0));
+    owned_ = false;
+  }
+
+  // The services items registered, in order, and the bus name each came from.
+  std::vector<std::pair<std::string, std::string>> items;
+
+ private:
+  static void Method(GDBusConnection*, const gchar* sender, const gchar*, const gchar*,
+                     const gchar* method, GVariant* parameters, GDBusMethodInvocation* invocation,
+                     gpointer user) {
+    auto* self = static_cast<Watcher*>(user);
+    if (g_str_equal(method, "RegisterStatusNotifierItem")) {
+      const gchar* service = nullptr;
+      g_variant_get(parameters, "(&s)", &service);
+      self->items.emplace_back(service, sender ? sender : "");
+    }
+    g_dbus_method_invocation_return_value(invocation, nullptr);
+  }
+
+  static GVariant* Property(GDBusConnection*, const gchar*, const gchar*, const gchar*,
+                            const gchar* property, GError**, gpointer user) {
+    auto* self = static_cast<Watcher*>(user);
+    if (g_str_equal(property, "IsStatusNotifierHostRegistered")) return g_variant_new_boolean(TRUE);
+    if (g_str_equal(property, "ProtocolVersion")) return g_variant_new_int32(0);
+    GVariantBuilder services;
+    g_variant_builder_init(&services, G_VARIANT_TYPE("as"));
+    for (const auto& item : self->items) g_variant_builder_add(&services, "s", item.first.c_str());
+    return g_variant_builder_end(&services);
+  }
+
+  GDBusConnection* connection_;
+  GDBusNodeInfo* info_ = nullptr;
+  guint registration_ = 0;
+  guint ownerId_ = 0;
+  bool owned_ = false;
+};
+
+// One item of a dbusmenu layout.
+struct Item {
+  int id = -1;
+  std::string label;
+  bool enabled = true;  // dbusmenu's default when the property is absent
+  bool separator = false;
+  bool submenu = false;
+  std::vector<Item> children;
+};
+
+Item ParseItem(GVariant* layout) {
+  Item item;
+  GVariant* properties = nullptr;
+  GVariant* children = nullptr;
+  g_variant_get(layout, "(i@a{sv}@av)", &item.id, &properties, &children);
+  GVariantIter iter;
+  g_variant_iter_init(&iter, properties);
+  const gchar* key = nullptr;
+  GVariant* value = nullptr;
+  while (g_variant_iter_next(&iter, "{&sv}", &key, &value)) {
+    if (g_str_equal(key, "label") && g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)) {
+      item.label = g_variant_get_string(value, nullptr);
+    } else if (g_str_equal(key, "enabled") && g_variant_is_of_type(value, G_VARIANT_TYPE_BOOLEAN)) {
+      item.enabled = g_variant_get_boolean(value);
+    } else if (g_str_equal(key, "type") && g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)) {
+      item.separator = g_str_equal(g_variant_get_string(value, nullptr), "separator");
+    } else if (g_str_equal(key, "children-display") && g_variant_is_of_type(value, G_VARIANT_TYPE_STRING)) {
+      item.submenu = g_str_equal(g_variant_get_string(value, nullptr), "submenu");
+    }
+    g_variant_unref(value);
+  }
+  GVariantIter childIter;
+  g_variant_iter_init(&childIter, children);
+  GVariant* child = nullptr;
+  while (g_variant_iter_next(&childIter, "v", &child)) {
+    item.children.push_back(ParseItem(child));
+    g_variant_unref(child);
+  }
+  g_variant_unref(properties);
+  g_variant_unref(children);
+  return item;
+}
+
+// "label" for an enabled row, "(label)" for a disabled one, "-" for a separator.
+std::vector<std::string> Shape(const Item& menu) {
+  std::vector<std::string> shape;
+  for (const Item& item : menu.children) {
+    if (item.separator) {
+      shape.push_back("-");
+    } else {
+      shape.push_back(item.enabled ? item.label : "(" + item.label + ")");
+    }
+  }
+  return shape;
+}
+
+std::string Join(const std::vector<std::string>& parts) {
+  std::string joined;
+  for (const auto& part : parts) joined += (joined.empty() ? "" : " | ") + part;
+  return joined;
+}
+
+const Item* FindItem(const Item& menu, int id) {
+  if (menu.id == id) return &menu;
+  for (const Item& child : menu.children) {
+    if (const Item* found = FindItem(child, id)) return found;
+  }
+  return nullptr;
+}
+
+// A desktop's tray host: it shows the item's menu and sends its events.
+class Host {
+ public:
+  explicit Host(GDBusConnection* connection) : connection_(connection) {
+    subscription_ = g_dbus_connection_signal_subscribe(
+        connection_, nullptr, kMenuInterface, "LayoutUpdated", "/MenuBar", nullptr,
+        G_DBUS_SIGNAL_FLAGS_NONE,
+        +[](GDBusConnection*, const gchar*, const gchar*, const gchar*, const gchar*,
+            GVariant* parameters, gpointer user) {
+          guint32 revision = 0;
+          gint32 parent = 0;
+          g_variant_get(parameters, "(ui)", &revision, &parent);
+          static_cast<Host*>(user)->layoutUpdates.emplace_back(revision, parent);
+        },
+        this, nullptr);
+  }
+  Host(const Host&) = delete;
+  Host& operator=(const Host&) = delete;
+  ~Host() { g_dbus_connection_signal_unsubscribe(connection_, subscription_); }
+
+  void SetItem(const std::string& service) { item_ = service; }
+
+  std::optional<Item> Layout(int parent = 0, int depth = -1) {
+    CallResult result = Call(connection_, item_, "/MenuBar", kMenuInterface, "GetLayout",
+                             g_variant_new("(ii@as)", parent, depth, g_variant_new_strv(nullptr, 0)),
+                             "(u(ia{sv}av))");
+    if (!result.reply) {
+      lastError = result.error;
+      return std::nullopt;
+    }
+    GVariant* layout = nullptr;
+    g_variant_get(result.reply, "(u@(ia{sv}av))", &revision, &layout);
+    Item menu = ParseItem(layout);
+    g_variant_unref(layout);
+    g_variant_unref(result.reply);
+    return menu;
+  }
+
+  // AboutToShow's needUpdate, or nullopt when the call failed.
+  std::optional<bool> AboutToShow(int id) {
+    CallResult result = Call(connection_, item_, "/MenuBar", kMenuInterface, "AboutToShow",
+                             g_variant_new("(i)", id), "(b)");
+    if (!result.reply) {
+      lastError = result.error;
+      return std::nullopt;
+    }
+    gboolean needUpdate = FALSE;
+    g_variant_get(result.reply, "(b)", &needUpdate);
+    g_variant_unref(result.reply);
+    return needUpdate;
+  }
+
+  bool Event(int id, const char* event) {
+    CallResult result = Call(connection_, item_, "/MenuBar", kMenuInterface, "Event",
+                             g_variant_new("(isvu)", id, event, g_variant_new_int32(0), 0u), nullptr);
+    if (!result.reply) {
+      lastError = result.error;
+      return false;
+    }
+    g_variant_unref(result.reply);
+    return true;
+  }
+
+  std::optional<std::string> ItemProperty(const char* property) {
+    CallResult result = Call(connection_, item_, "/StatusNotifierItem", "org.freedesktop.DBus.Properties",
+                             "Get", g_variant_new("(ss)", "org.kde.StatusNotifierItem", property), "(v)");
+    if (!result.reply) {
+      lastError = result.error;
+      return std::nullopt;
+    }
+    GVariant* value = nullptr;
+    g_variant_get(result.reply, "(v)", &value);
+    std::string text = g_variant_is_of_type(value, G_VARIANT_TYPE_STRING) ||
+                               g_variant_is_of_type(value, G_VARIANT_TYPE_OBJECT_PATH)
+                           ? g_variant_get_string(value, nullptr)
+                           : std::string();
+    g_variant_unref(value);
+    g_variant_unref(result.reply);
+    return text;
+  }
+
+  // Whether a LayoutUpdated for `parent` came after the first `since` updates.
+  bool UpdatedSince(size_t since, int parent) const {
+    for (size_t at = since; at < layoutUpdates.size(); ++at) {
+      if (layoutUpdates[at].second == parent) return true;
+    }
+    return false;
+  }
+
+  std::vector<std::pair<guint32, gint32>> layoutUpdates;
+  guint32 revision = 0;
+  std::string lastError;
+
+ private:
+  GDBusConnection* connection_;
+  std::string item_;
+  guint subscription_ = 0;
+};
+
+// SdkHost's side of the tray, scripted: the signed-in session and the readouts.
+struct ScriptedSdk {
+  uint64_t epoch = 7;
+  bool authCurrent = true;
+  // every on_network_menu_open, in order
+  std::vector<std::pair<bool, gint64>> opens;
+  std::vector<std::pair<uint64_t, std::string>> copies;
+
+  void Wire(urnw::Tray& tray) {
+    tray.network_menu_auth_current = [this](uint64_t session) { return authCurrent && session == epoch; };
+    tray.on_network_menu_open = [this, &tray](bool open, gint64 deadline) {
+      opens.emplace_back(open, deadline);
+      // SdkHost publishes the controller's readout at once: Loading before the first read
+      if (open) tray.SetNetworkMenuSnapshot(epoch, Snapshot{});
+    };
+    tray.on_copy_network_device = [this](uint64_t session, const std::string& address) {
+      copies.emplace_back(session, address);
+    };
+  }
+
+  bool Open() const { return !opens.empty() && opens.back().first; }
+};
+
+Snapshot Devices() {
+  Snapshot snapshot;
+  snapshot.state = State::Ready;
+  snapshot.thisDevice = Device{"client-self", "desk_top", "Linux", true, "client-self"};
+  snapshot.peers = {
+      Device{"client-a", "Alpha", "macOS", true, "client-a"},
+      Device{"client-b", "beta", "Windows", true, "client-b"},
+      Device{"client-c", "Gamma\nphone", "Android", false, "client-c"},
+      Device{"client-d", "Delta", "", false, "client-d"},
+  };
+  snapshot.overflow = 3;
+  return snapshot;
+}
+
+// The id of the row labeled `label` among `menu`'s rows and the Devices rows.
+int RowId(const Item& menu, const std::string& label) {
+  for (const Item& item : menu.children) {
+    if (item.label == label) return item.id;
+    for (const Item& child : item.children) {
+      if (child.label == label) return child.id;
+    }
+  }
+  return -1;
+}
+
+// Builds the tray, waits until the watcher took it and a host may draw it.
+std::unique_ptr<urnw::Tray> StartTray(const urnw::tray_network_menu::Settings& settings,
+                                      ScriptedSdk& sdk, Watcher& watcher, const std::string& name) {
+  const size_t registered = watcher.items.size();
+  auto tray = std::make_unique<urnw::Tray>(settings);
+  sdk.Wire(*tray);
+  tray->SetState(false, false, "Disconnected", true);
+  tray->SetNetworkMenuSession(sdk.epoch);
+  const bool available =
+      WaitFor([&] { return watcher.items.size() > registered && tray->Available(); });
+  Check(available, name + ": the watcher takes the icon and the tray is available",
+        "items=" + std::to_string(watcher.items.size()) +
+            " available=" + std::to_string(tray->Available()));
+  return tray;
+}
+
+// The checks, on three connections to the bus; `bus` is the fixture's own,
+// null on a session bus. The watcher, the hosts and the trays all end here,
+// before their connections close.
+void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
+                 GDBusConnection* hostConnection, GDBusConnection* otherConnection) {
+  Watcher watcher(watcherConnection);
+  if (!watcher.Register() || !watcher.Own()) {
+    std::printf("watcher: could not own %s\n", kWatcherName);
+    std::_Exit(2);
+  }
+  Host host(hostConnection);
+  Host other(otherConnection);
+  ScriptedSdk sdk;
+
+  // A click shown before the close is taken long after it; a close is the host's.
+  urnw::tray_network_menu::Settings settings = urnw::tray_network_menu::DefaultSettings();
+  settings.closedClickMs = 60 * 60 * 1000;
+  auto tray = StartTray(settings, sdk, watcher, "register");
+  const std::string service = "org.kde.StatusNotifierItem-" + std::to_string(::getpid()) + "-1";
+  Check(!watcher.items.empty() && watcher.items.back().first == service,
+        "register: the item registers under its well-known name",
+        watcher.items.empty() ? "none" : watcher.items.back().first);
+  host.SetItem(service);
+  other.SetItem(service);
+  Check(host.ItemProperty("Menu") == std::optional<std::string>("/MenuBar"),
+        "register: the item names its menu", host.lastError);
+
+  // Before any opening the devices read Loading, and nothing is read.
+  {
+    const auto menu = host.Layout();
+    const std::string want =
+        "(Disconnected) | (This device) | (Loading...) | Devices | Connect | - | Show URnetwork | Quit";
+    Check(menu && Join(Shape(*menu)) == want, "closed: the menu reads Loading and today's items",
+          menu ? Join(Shape(*menu)) : host.lastError);
+    const Item* devices = menu ? FindItem(*menu, kIdDevices) : nullptr;
+    Check(devices && devices->submenu && Join(Shape(*devices)) == "(Loading...)",
+          "closed: Devices is a submenu reading Loading",
+          devices ? Join(Shape(*devices)) : "no Devices");
+    Check(sdk.opens.empty(), "closed: fetching the layout opens nothing");
+  }
+
+  // Open: AboutToShow on the root opens the menu, and a readout lays it out.
+  int alpha = -1, beta = -1, gamma = -1, delta = -1, own = -1;
+  {
+    const auto needUpdate = host.AboutToShow(0);
+    Check(needUpdate.has_value() && sdk.Open() && sdk.opens.back().second > g_get_monotonic_time(),
+          "open: AboutToShow on the root opens the menu until a deadline ahead", host.lastError);
+    const size_t before = host.layoutUpdates.size();
+    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    Check(WaitFor([&] { return host.UpdatedSince(before, 0) && host.UpdatedSince(before, kIdDevices); }),
+          "open: a readout tells the host the root and Devices changed");
+    const auto menu = host.Layout();
+    const std::string wantRoot =
+        "(Disconnected) | (This device) | desk__top — Linux | Devices | Connect | - | Show URnetwork | Quit";
+    Check(menu && Join(Shape(*menu)) == wantRoot,
+          "order: this device's row follows its header, its mnemonic escaped",
+          menu ? Join(Shape(*menu)) : host.lastError);
+    const Item* devices = menu ? FindItem(*menu, kIdDevices) : nullptr;
+    const std::string wantDevices =
+        "Alpha — macOS | beta — Windows | (Offline) | Gamma phone — Android | Delta | (3 more)";
+    Check(devices && Join(Shape(*devices)) == wantDevices,
+          "order: Devices lists online devices, then Offline, then offline devices, then the rest's count",
+          devices ? Join(Shape(*devices)) : "no Devices");
+    if (menu) {
+      alpha = RowId(*menu, "Alpha — macOS");
+      beta = RowId(*menu, "beta — Windows");
+      gamma = RowId(*menu, "Gamma phone — Android");
+      delta = RowId(*menu, "Delta");
+      own = RowId(*menu, "desk__top — Linux");
+      const std::set<int> ids{alpha, beta, gamma, delta, own};
+      Check(ids.size() == 5 && *ids.begin() >= 100 &&
+                FindItem(*menu, kIdOffline) && FindItem(*menu, kIdMoreDevices) &&
+                FindItem(*menu, kIdConnectionStatus) && FindItem(*menu, kIdThisDevice),
+            "order: device rows take their own ids past the fixed rows");
+    }
+  }
+
+  // Stable slots: a renamed device takes a new id; the others keep theirs.
+  {
+    Snapshot renamed = Devices();
+    renamed.peers[0].name = "Alpha Two";
+    const size_t before = host.layoutUpdates.size();
+    tray->SetNetworkMenuSnapshot(sdk.epoch, renamed);
+    const auto menu = host.Layout();
+    Check(menu && RowId(*menu, "beta — Windows") == beta && RowId(*menu, "Delta") == delta &&
+              RowId(*menu, "desk__top — Linux") == own,
+          "slots: unchanged rows keep their ids across a readout");
+    const int alphaTwo = menu ? RowId(*menu, "Alpha Two — macOS") : -1;
+    Check(alphaTwo >= 100 && alphaTwo != alpha, "slots: a renamed device's row takes a new id");
+    Check(host.UpdatedSince(before, kIdDevices) && !host.UpdatedSince(before, 0),
+          "slots: a change among the other devices updates Devices, not the root");
+    // the old id belongs to a row no longer in the menu
+    const size_t copies = sdk.copies.size();
+    host.Event(alpha, "clicked");
+    Check(alpha >= 100 && sdk.copies.size() == copies && sdk.Open(),
+          "slots: the renamed row's old id copies nothing");
+    alpha = alphaTwo;
+  }
+
+  // Another host's click copies nothing, even on a row the opener was shown.
+  {
+    const size_t copies = sdk.copies.size();
+    Check(other.Event(beta, "clicked") && sdk.copies.size() == copies && sdk.Open(),
+          "click: another host's click copies nothing and leaves the menu open", other.lastError);
+  }
+
+  // A row the opener never fetched copies nothing: another host read it.
+  {
+    Snapshot more = Devices();
+    more.peers[0].name = "Alpha Two";
+    more.peers.insert(more.peers.begin() + 2, Device{"client-e", "Epsilon", "iOS", true, "client-e"});
+    tray->SetNetworkMenuSnapshot(sdk.epoch, more);
+    const auto seenByOther = other.Layout();
+    const int epsilon = seenByOther ? RowId(*seenByOther, "Epsilon — iOS") : -1;
+    const size_t copies = sdk.copies.size();
+    Check(epsilon >= 100 && host.Event(epsilon, "clicked") && sdk.copies.size() == copies,
+          "click: a row the opening host was never shown copies nothing",
+          "epsilon=" + std::to_string(epsilon));
+    // shown now, it copies
+    const auto shown = host.Layout();
+    Check(shown && host.Event(epsilon, "clicked") && sdk.copies.size() == copies + 1 &&
+              sdk.copies.back() == std::make_pair(sdk.epoch, std::string("client-e")),
+          "click: once shown, its click copies its address for the session");
+    Check(!sdk.Open(), "click: a copy closes the menu");
+  }
+
+  // Close the root: the devices go back to Loading; a shown row's click still
+  // lands within the click window.
+  {
+    host.AboutToShow(0);
+    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    const auto menu = host.Layout();
+    const int shownBeta = menu ? RowId(*menu, "beta — Windows") : -1;
+    host.Event(kIdDevices, "opened");
+    host.Event(kIdDevices, "closed");
+    Check(sdk.Open(), "close: closing Devices inside the open root keeps the menu open");
+    const size_t before = host.layoutUpdates.size();
+    host.Event(0, "closed");
+    Check(!sdk.Open(), "close: closing the root closes the menu");
+    Check(WaitFor([&] { return host.UpdatedSince(before, 0); }),
+          "close: the host is told to fetch the closed menu");
+    const auto closed = host.Layout();
+    const Item* devices = closed ? FindItem(*closed, kIdDevices) : nullptr;
+    Check(devices && Join(Shape(*devices)) == "(Loading...)",
+          "close: a closed menu reads Loading again", devices ? Join(Shape(*devices)) : "no Devices");
+    const size_t copies = sdk.copies.size();
+    Check(host.Event(shownBeta, "clicked") && sdk.copies.size() == copies + 1 &&
+              sdk.copies.back().second == "client-b",
+          "close: the click that closed the popup still copies the row it showed");
+    const size_t after = sdk.copies.size();
+    host.Event(shownBeta, "clicked");
+    Check(sdk.copies.size() == after, "close: the window ends with that click");
+  }
+
+  // Devices opened alone closes with Devices.
+  {
+    host.Event(kIdDevices, "opened");
+    Check(sdk.Open(), "submenu: Devices opened alone opens the menu");
+    host.Event(kIdDevices, "closed");
+    Check(!sdk.Open(), "submenu: closing Devices then closes it");
+  }
+
+  // A stale session's devices leave the menu.
+  {
+    host.AboutToShow(0);
+    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    const auto shown = host.Layout();
+    const int shownAlpha = shown ? RowId(*shown, "Alpha — macOS") : -1;
+    sdk.authCurrent = false;
+    const auto stale = host.Layout();
+    Check(stale && Join(Shape(*stale)) == "Connect | - | Show URnetwork | Quit" && !sdk.Open(),
+          "session: a session no longer current leaves today's items only",
+          stale ? Join(Shape(*stale)) : host.lastError);
+    const size_t copies = sdk.copies.size();
+    host.Event(shownAlpha, "clicked");
+    Check(sdk.copies.size() == copies, "session: its rows copy nothing");
+    sdk.authCurrent = true;
+    sdk.epoch += 1;
+    tray->SetNetworkMenuSession(sdk.epoch);
+    host.AboutToShow(0);
+    tray->SetNetworkMenuSnapshot(sdk.epoch - 1, Devices());
+    const auto next = host.Layout();
+    Check(next && RowId(*next, "Alpha — macOS") < 0, "session: a readout of the old session is dropped");
+    host.Event(0, "closed");
+  }
+
+  // The watcher going away closes the menu; its return takes the icon again.
+  {
+    host.AboutToShow(0);
+    const size_t registered = watcher.items.size();
+    watcher.Release();
+    Check(WaitFor([&] { return !tray->Available(); }) && !sdk.Open(),
+          "watcher: losing the watcher closes the menu and the icon is off the tray");
+    watcher.Own();
+    Check(WaitFor([&] { return watcher.items.size() > registered && tray->Available(); }),
+          "watcher: a new watcher takes the icon again");
+  }
+  host.AboutToShow(0);
+  const bool openBeforeTeardown = sdk.Open();
+  tray.reset();
+  Check(openBeforeTeardown && !sdk.Open(), "teardown: a tray going away closes its open menu");
+
+  // With no click window, nothing is taken after a close.
+  {
+    ScriptedSdk quick;
+    urnw::tray_network_menu::Settings noWindow = urnw::tray_network_menu::DefaultSettings();
+    noWindow.closedClickMs = 0;
+    auto second = StartTray(noWindow, quick, watcher, "no click window");
+    host.AboutToShow(0);
+    second->SetNetworkMenuSnapshot(quick.epoch, Devices());
+    const auto menu = host.Layout();
+    const int shownBeta = menu ? RowId(*menu, "beta — Windows") : -1;
+    host.Event(0, "closed");
+    host.Event(shownBeta, "clicked");
+    Check(shownBeta >= 100 && quick.copies.empty(),
+          "no click window: a click after the close copies nothing");
+  }
+
+  // An opening its host never closes ends by itself.
+  {
+    ScriptedSdk forgetful;
+    urnw::tray_network_menu::Settings shortOpen = urnw::tray_network_menu::DefaultSettings();
+    shortOpen.openMs = 1;
+    auto third = StartTray(shortOpen, forgetful, watcher, "open deadline");
+    host.AboutToShow(0);
+    // its 1 ms can pass before AboutToShow's answer: the first call is the opening
+    Check(!forgetful.opens.empty() && forgetful.opens.front().first, "open deadline: the menu opens");
+    Check(WaitFor([&] { return !forgetful.Open(); }), "open deadline: an opening with no close ends");
+  }
+
+  // Inside a Flatpak the sandbox's bus proxy refuses the item's hyphenated
+  // name, and the item registers under its connection's unique name.
+  if (!bus) {
+    std::printf("skip: unique name: only the fixture's own bus refuses a name\n");
+  } else {
+    bus->Refuse(service);
+    ScriptedSdk sandboxed;
+    const size_t registered = watcher.items.size();
+    auto fourth = StartTray(urnw::tray_network_menu::DefaultSettings(), sandboxed, watcher, "unique name");
+    const bool unique = watcher.items.size() > registered &&
+                        g_dbus_is_unique_name(watcher.items.back().first.c_str()) &&
+                        watcher.items.back().first == watcher.items.back().second;
+    Check(unique, "unique name: the item registers under its connection's unique name",
+          watcher.items.empty() ? "none" : watcher.items.back().first);
+    if (unique) {
+      host.SetItem(watcher.items.back().first);
+      const auto needUpdate = host.AboutToShow(0);
+      fourth->SetNetworkMenuSnapshot(sandboxed.epoch, Devices());
+      const auto menu = host.Layout();
+      Check(needUpdate.has_value() && menu && RowId(*menu, "Alpha — macOS") >= 100,
+            "unique name: its menu opens and lists the devices", host.lastError);
+      host.Event(0, "closed");
+    }
+  }
+}
+
+void RunChecks(const std::string& address, PrivateBus* bus) {
+  GDBusConnection* watcherConnection = Connect(address);
+  GDBusConnection* hostConnection = Connect(address);
+  GDBusConnection* otherConnection = Connect(address);
+  if (!watcherConnection || !hostConnection || !otherConnection) std::_Exit(2);
+  RunChecksOn(bus, watcherConnection, hostConnection, otherConnection);
+  for (GDBusConnection* connection : {watcherConnection, hostConnection, otherConnection}) {
+    g_dbus_connection_close_sync(connection, nullptr, nullptr);
+    g_object_unref(connection);
+  }
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  bool sessionBus = false;
+  std::string busDir;
+  for (int at = 1; at < argc; ++at) {
+    const std::string arg = argv[at];
+    if (arg == "--session-bus") {
+      sessionBus = true;
+    } else if (arg == "--bus-dir" && at + 1 < argc) {
+      busDir = argv[++at];
+    } else {
+      std::printf("usage: %s (--bus-dir <dir> | --session-bus)\n", argv[0]);
+      return 2;
+    }
+  }
+  PrivateBus bus;
+  std::string address;
+  if (sessionBus) {
+    const char* session = g_getenv("DBUS_SESSION_BUS_ADDRESS");
+    if (!session || !*session) {
+      std::printf("--session-bus: DBUS_SESSION_BUS_ADDRESS is not set\n");
+      return 2;
+    }
+    address = session;
+    std::printf("bus: the session bus\n");
+  } else {
+    if (busDir.empty() || !bus.Start(busDir)) return 2;
+    address = bus.Address();
+    // the tray takes the session bus; here that is the private bus
+    g_setenv("DBUS_SESSION_BUS_ADDRESS", address.c_str(), TRUE);
+    std::printf("bus: private, at %s\n", address.c_str());
+  }
+  GDBusConnection* session = SessionConnection();
+  if (!session) return 2;
+  RunChecks(address, sessionBus ? nullptr : &bus);
+  g_dbus_connection_close_sync(session, nullptr, nullptr);
+  g_object_unref(session);
+  bus.Stop();
+  std::printf("%d checks, %d failed\n", checks, failures);
+  return failures ? 1 : 0;
+}

@@ -1,6 +1,7 @@
 // The tray menu's rows (TrayNetworkMenu.hpp): the sdk's order and labels,
 // stable ids while a row stays the same, copies only of shown rows, and the
-// menu's settings.
+// menu's settings. TrayMenuSniSmoke.py runs the same rows through Tray.cpp's
+// dbusmenu over D-Bus.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
