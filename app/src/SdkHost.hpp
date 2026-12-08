@@ -1764,6 +1764,12 @@ class SdkHost {
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
 
+  // The same controller decides whether a row can be pinned and builds its
+  // connect location. The device getters return cached state on the main loop.
+  std::optional<urnet::StayOnExit> StayOnExitOf(const std::string& clientId);
+  std::optional<urnet::ConnectLocation> StayOnExitLocation(const std::string& clientId);
+  std::string StayingExtenderIp();
+
   // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) ---------------------------
   // The extender directory + gossip status, read off the DEVICE (K5: it lives
   // on DeviceLocal and reaches DeviceRemote over the rpc with the last value
