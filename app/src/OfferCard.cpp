@@ -5,7 +5,6 @@
 #include <urnetwork_sdk.hpp>
 
 #include "I18n.hpp"
-#include "PlanPicker.hpp"  // kFreeTrialDays
 #include "ReferralPanel.hpp"  // EnsureOnboardingCss
 #include "Ui.hpp"
 
@@ -26,7 +25,9 @@ Gtk::Label* MakeLine(const Glib::ustring& text, const char* cssClass) {
   return label;
 }
 
-Gtk::Box* MakeTimelineRow(const Glib::ustring& when, Gtk::Label*& what) {
+// `whenOut`, when given, receives the day label, for a host that numbers it later
+Gtk::Box* MakeTimelineRow(const Glib::ustring& when, Gtk::Label*& what,
+                          Gtk::Label** whenOut = nullptr) {
   auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_markup("<span foreground='" + HexForMarkup(kProGold) + "'>●</span>");
@@ -38,6 +39,7 @@ Gtk::Box* MakeTimelineRow(const Glib::ustring& when, Gtk::Label*& what) {
   whenLabel->set_size_request(64, -1);
   whenLabel->set_valign(Gtk::Align::START);
   row->append(*whenLabel);
+  if (whenOut) *whenOut = whenLabel;
   what = MakeLine("", "ur-onb-muted");
   what->set_hexpand(true);
   row->append(*what);
@@ -46,8 +48,7 @@ Gtk::Box* MakeTimelineRow(const Glib::ustring& when, Gtk::Label*& what) {
 
 }  // namespace
 
-PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer,
-                                   int64_t trialDays) {
+PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer) {
   PlanCardTexts texts;
   PriceEquivalentView eq;
   if (auto computed = urnet::computePriceEquivalent(tier.yearly, tier.monthly, 2)) {
@@ -73,7 +74,11 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
           ? Format(T_("plan_monthly_equivalent_line", "≈ {}/month · billed once a year"),
                    FormatMoney(eq.monthlyEquivalent, tier.currency))
           : "";
-  texts.yearlyTrial = Format(T_("includes_free_trial_days", "Includes {} day free trial"), trialDays);
+  // the server's trial; no trial line while it states none
+  texts.yearlyTrial =
+      0 < tier.yearlyTrialDays
+          ? Format(T_("includes_free_trial_days", "Includes {} day free trial"), tier.yearlyTrialDays)
+          : "";
   texts.monthlyPrice = Format(T_("plan_price_per_month", "{}/month"), monthly);
   texts.monthlyLine = T_("plan_billed_monthly_cancel_anytime", "Billed monthly · cancel anytime");
   return texts;
@@ -108,13 +113,12 @@ OfferCard::OfferCard(bool compact) : Gtk::Box(Gtk::Orientation::VERTICAL, 8), co
     Gtk::Label* today = nullptr;
     timeline->append(*MakeTimelineRow(T_("offer_timeline_today", "Today"), today));
     today->set_text(T_("offer_timeline_trial_starts", "Free trial starts"));
+    // the two days are numbered from the server's trial (Update)
     Gtk::Label* reminder = nullptr;
-    timeline->append(*MakeTimelineRow(
-        Format(T_("offer_timeline_day", "Day {}"), kFreeTrialDays - kReminderDaysBeforeCharge),
-        reminder));
+    reminderRow_ = MakeTimelineRow("", reminder, &reminderDay_);
+    timeline->append(*reminderRow_);
     reminder->set_text(T_("offer_timeline_reminder", "Reminder before the charge"));
-    timeline->append(*MakeTimelineRow(Format(T_("offer_timeline_day", "Day {}"), kFreeTrialDays),
-                                      chargeLine_));
+    timeline->append(*MakeTimelineRow("", chargeLine_, &chargeDay_));
     append(*timeline);
   }
   terms_ = MakeLine("", "ur-onb-muted");
@@ -123,11 +127,16 @@ OfferCard::OfferCard(bool compact) : Gtk::Box(Gtk::Orientation::VERTICAL, 8), co
 }
 
 void OfferCard::SetCardTermsShown(bool shown) {
-  if (timeline_) timeline_->set_visible(shown);
-  terms_->set_visible(shown);
+  cardTermsShown_ = shown;
+  // a coin's card, and a tier that states no trial, describe no trial
+  const bool visible = cardTermsShown_ && 0 < trialDays_;
+  if (timeline_) timeline_->set_visible(visible);
+  terms_->set_visible(visible);
 }
 
-void OfferCard::Update(const OfferView& offer, const PriceTierView& tier, int64_t trialDays) {
+void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
+  const int64_t trialDays = tier.yearlyTrialDays;
+  trialDays_ = trialDays;
   const std::string first = FormatMoney(offer.firstYear, offer.currency);
   const std::string regular = FormatMoney(0 < offer.regularYear ? offer.regularYear : tier.yearly,
                                           offer.currency.empty() ? tier.currency : offer.currency);
@@ -138,14 +147,24 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier, int64_
     chargeLine_->set_text(
         Format(T_("offer_timeline_first_charge", "{} for the year, cancel anytime before"), first));
   }
+  if (reminderDay_) {
+    reminderDay_->set_text(
+        Format(T_("offer_timeline_day", "Day {}"), trialDays - kReminderDaysBeforeCharge));
+  }
+  if (reminderRow_) reminderRow_->set_visible(kReminderDaysBeforeCharge < trialDays);
+  if (chargeDay_) chargeDay_->set_text(Format(T_("offer_timeline_day", "Day {}"), trialDays));
   // the trial length selects the plural form ("1 day", "14 days"); the English
   // must be the catalog's msgid exactly, positional markers included
   terms_->set_text(
-      Format(TN_("offer_terms_first_year",
-                 "{0} day free, then {1} for your first year, then {2}/year. Cancel anytime.",
-                 "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime.",
-                 static_cast<unsigned long>(trialDays)),
-             trialDays, first, regular));
+      0 < trialDays
+          ? Format(TN_("offer_terms_first_year",
+                       "{0} day free, then {1} for your first year, then {2}/year. Cancel anytime.",
+                       "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime.",
+                       static_cast<unsigned long>(trialDays)),
+                   trialDays, first, regular)
+          : "");
+  // the timeline and the terms only while there is a trial to describe
+  SetCardTermsShown(cardTermsShown_);
 }
 
 }  // namespace urnw

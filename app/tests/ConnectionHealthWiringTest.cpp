@@ -1,11 +1,14 @@
-// Where the degrade hold (Health.hpp DegradeHold) runs, as Windows has its
-// one Tracker: SdkHost folds it over every reading it hands out, so the
-// Connect page, the status strip and the tray read one verdict; it reads
-// again when a running hold ends, because nothing else may; and every
-// deliberate connect or disconnect starts it over. The Connect page shows the
-// held line under the status and the SDK's reason for a stall, and offers
-// Retry when the attempt failed; the tray's connected icon means proven while
-// its item follows the session and its tooltip names the state.
+// Where the connect status comes from: the sdk's display state
+// (ConnectSnapshot.DisplayState; owner, 2026-12-08: "Extras for all apps").
+// SdkHost reads it into every reading it hands out, latched for the session,
+// so the Connect page, the status strip and the tray read one verdict, and the
+// controller's snapshot listener brings a reading when its degrade hold runs
+// out. This app keeps no hold, no Connected rule and no attempt of its own.
+// The Connect page's main control is the sdk's rule
+// (urnet::connectMainControlFor). The page shows the held line under the
+// status and the SDK's reason for a stall, and offers Retry when the attempt
+// failed; the tray's connected icon means proven while its item follows the
+// session and its tooltip names the state.
 // SdkHost, ConnectPage, MainWindow and the tray need glib, gtkmm and the SDK,
 // so this reads their sources with the comments blanked.
 //
@@ -73,49 +76,89 @@ bool HealthWiringInOrder(const std::string& text, const std::vector<std::string>
 
 }  // namespace
 
-// Every reading is the facts with the hold folded over them, and a running
-// hold arms one timeout that hands a fresh reading on when it ends.
-UR_TEST(ConnectionHealthWiring_EveryReadingCarriesTheHold) {
+// Every reading carries the controller's display state, the sdk's verdict
+// with its degrade hold, latched for the session as the status is and cleared
+// with it; the snapshot listener hands a reading on when the hold runs out,
+// which no status or grid event does. Nothing here holds or folds a verdict of
+// its own.
+UR_TEST(ConnectionHealthWiring_EveryReadingCarriesTheSdksDisplayState) {
   const std::string host = ReadHealthWiringSource("SdkHost.cpp");
   const std::string reading =
       HealthWiringBody(host, "ConnectReading SdkHost::ReadConnectReading() {");
+  UR_EXPECT_TRUE(HealthWiringHas(reading, "return ReadConnectFacts();"));
+  UR_EXPECT_FALSE(HealthWiringHas(reading, "g_timeout_add("));
+  const std::string facts = HealthWiringBody(host, "ConnectReading SdkHost::ReadConnectFacts() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
-      reading, {"ConnectReading r = ReadConnectFacts();", "std::scoped_lock lock(degradeMutex_);",
-                "degradeHold_.Update(sessionUp, r.sdk == health::SdkStatus::Connected, nowMillis);",
-                "degradeHold_.ReevalAtMillis();", "g_timeout_add(",
-                "self->onReading_(self->CurrentConnectReading());", "return r;"}));
+      facts, {"if (auto snapshot = connectVc_->getSnapshot()) display = "
+              "health::ParseDisplay(snapshot->DisplayState);",
+              "if (!sessionUp) {",
+              "lastKnownDisplay_.store(static_cast<int>(health::Display::Unknown));",
+              "r.display = health::Display::Unknown;", "return r;",
+              "lastKnownDisplay_.store(static_cast<int>(display));", "r.display = display;",
+              "r.display = static_cast<health::Display>(lastKnownDisplay_.load());"}));
   // the verdict is part of the reading: compared, and handed to the table
   const std::string header = ReadHealthWiringSource("SdkHost.hpp");
-  UR_EXPECT_TRUE(HealthWiringHas(header, "proofLoss == o.proofLoss"));
-  UR_EXPECT_TRUE(HealthWiringHas(header, "s.proofLoss = proofLoss;"));
-  // the timeout holds `this`, so it goes with the host
-  UR_EXPECT_TRUE(HealthWiringInOrder(HealthWiringBody(host, "SdkHost::~SdkHost() {"),
-                                     {"std::scoped_lock degradeLock(degradeMutex_);",
-                                      "g_source_remove(degradeReevalId_);"}));
+  UR_EXPECT_TRUE(HealthWiringHas(header, "display == o.display"));
+  UR_EXPECT_TRUE(HealthWiringHas(header, "s.display = display;"));
+  // the hold's end reaches the reading through the snapshot listener
+  UR_EXPECT_TRUE(HealthWiringInOrder(HealthWiringBody(host, "void SdkHost::SubscribeStats() {"),
+                                     {"presentationSubs_.push_back(connectVc_->addSnapshotListener(",
+                                      "PublishConnectReading();"}));
+  // and no copy of the hold, or of an attempt to start it over, is left
+  for (const char* gone : {"degradeHold_", "degradeMutex_", "degradeReevalId_",
+                           "NoteNewConnectAttempt", "ProofLoss", "proofLoss"}) {
+    UR_EXPECT_TRUE_MSG(gone, !HealthWiringHas(host, gone));
+    UR_EXPECT_TRUE_MSG(gone, !HealthWiringHas(header, gone));
+  }
 }
 
-// A deliberate connect or disconnect starts the hold over, after the balance
-// gate let it through.
-UR_TEST(ConnectionHealthWiring_EveryGestureStartsANewAttempt) {
-  const std::string host = ReadHealthWiringSource("SdkHost.cpp");
-  // the gate on the caller's thread, then the queued command, whose body
-  // starts the new attempt before it takes the lock
-  for (const char* signature : {"void SdkHost::ConnectBestAvailable() {",
-                                "void SdkHost::Connect(const std::optional"}) {
-    UR_EXPECT_TRUE_MSG(signature, HealthWiringInOrder(HealthWiringBody(host, signature),
-                                                      {"connectGate_(", "RunCommand("}));
-  }
-  for (const char* signature : {"void SdkHost::ConnectBestAvailableNow() {",
-                                "void SdkHost::ConnectNow(const std::optional"}) {
-    UR_EXPECT_TRUE_MSG(signature, HealthWiringInOrder(HealthWiringBody(host, signature),
-                                                      {"NoteNewConnectAttempt();",
-                                                       "std::scoped_lock lock(mutex_);"}));
-  }
-  UR_EXPECT_TRUE(HealthWiringInOrder(HealthWiringBody(host, "void SdkHost::DisconnectNow() {"),
-                                     {"NoteNewConnectAttempt();",
-                                      "control_.StopTunnel(nullptr, /*disconnect=*/true);"}));
-  UR_EXPECT_TRUE(HealthWiringHas(HealthWiringBody(host, "void SdkHost::NoteNewConnectAttempt() {"),
-                                 "degradeHold_.NoteNewAttempt();"));
+// The status table draws the sdk's display state: Connected, finding
+// providers, degraded and failed are the sdk's words over a session, never
+// this app's reading of the status or the provider window.
+UR_TEST(ConnectionHealthWiring_TheTableDrawsTheSdksDisplayState) {
+  const std::string health = ReadHealthWiringSource("Health.hpp");
+  const std::string aggregate = HealthWiringBody(health, "inline State Aggregate(const Signals& s) {");
+  UR_EXPECT_TRUE(HealthWiringInOrder(
+      aggregate, {"if (s.disconnectRequested) return State::Disconnecting;",
+                  "if (s.confirmingPurchase) return State::Processing;",
+                  "if (s.insufficientBalance) return State::Blocked;",
+                  "if (!SessionUp(s)) return State::Disconnected;", "switch (s.display) {",
+                  "case Display::Connected:", "return State::Connected;",
+                  "case Display::FindingProviders:", "return State::Evaluating;",
+                  "case Display::Degraded:", "return State::Degraded;", "case Display::Failed:",
+                  "return State::Failed;"}));
+  UR_EXPECT_FALSE(HealthWiringHas(aggregate, "SdkStatus::Connected"));
+  UR_EXPECT_FALSE(HealthWiringHas(aggregate, "providerCount"));
+  UR_EXPECT_FALSE(HealthWiringHas(health, "class DegradeHold"));
+  UR_EXPECT_FALSE(HealthWiringHas(health, "kDegradeHoldMillis"));
+}
+
+// The main control is the sdk's rule, asked with the reading that wrote the
+// headline: its failed state, the daemon's session, a teardown in flight, the
+// block and a purchase being confirmed. Its press is taken as the rule says,
+// so a Disconnect is never held while a connection is still being made.
+UR_TEST(ConnectionHealthWiring_TheMainControlIsTheSdksRule) {
+  const std::string page = ReadHealthWiringSource("ConnectPage.cpp");
+  const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
+  UR_EXPECT_TRUE(HealthWiringInOrder(
+      status, {"health::WithPlan(",
+               "balanceDataLimit_, balanceConfirming_);",
+               "const health::Reading view = health::Render(signals);",
+               "urnet::connectMainControlFor(",
+               "view.state == health::State::Failed, health::SessionUp(signals),",
+               "signals.disconnectRequested, signals.insufficientBalance, signals.confirmingPurchase);",
+               "const bool isDisconnect = action == \"DISCONNECT\";",
+               "actionIsRetry_ = action == \"RETRY\";",
+               "const bool enabled = control && control->Enabled;",
+               "connectBtn_->set_sensitive(enabled);", "hero_->set_sensitive(enabled);"}));
+  UR_EXPECT_FALSE(HealthWiringHas(status, "set_sensitive(!intent)"));
+  UR_EXPECT_FALSE(HealthWiringHas(status, "view.action"));
+  // the page hears the purchase confirmation poll, which the plan pushes
+  const std::string window = ReadHealthWiringSource("MainWindow.cpp");
+  UR_EXPECT_TRUE(HealthWiringHas(
+      window, "connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_, balance_.IsPolling());"));
+  UR_EXPECT_TRUE(HealthWiringHas(
+      window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());"));
 }
 
 // The page writes the held line from the same reading as the status row, and
@@ -142,7 +185,7 @@ UR_TEST(ConnectionHealthWiring_TheTrayIconMeansProven) {
   UR_EXPECT_TRUE(HealthWiringInOrder(
       reading,
       {"const health::Reading view = health::Render(signals);",
-       "connected_ = view.action != health::Action::Connect;",
+       "connected_ = health::PressStops(signals);",
        "health::TrayReading(",
        "view, signals, connect_tap::StatusObserved(reading.statusObserved, pendingTap_));",
        "const bool proven = health::Proven(tray);",
@@ -243,7 +286,7 @@ UR_TEST(ConnectionHealthWiring_TheStallReasonAndRetry) {
   UR_EXPECT_TRUE(HealthWiringInOrder(
       status, {"health::ReasonLineFor(view.state, reading_.stallReason);",
                "kit::SetTextOrCollapse(*statusReasonText_,",
-               "actionIsRetry_ = view.action == health::Action::Retry;",
+               "actionIsRetry_ = action == \"RETRY\";",
                "connectBtn_->set_label(actionIsRetry_ ? T_(\"retry\", \"Retry\")"}));
   const std::string relay = HealthWiringBody(page, "void ConnectPage::RelayConnectPress() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
@@ -257,8 +300,8 @@ UR_TEST(ConnectionHealthWiring_TheStallReasonAndRetry) {
       {"host_.Disconnect();", "StartTunnelUi(\"retry\", SdkHost::ConnectTarget{});"}));
 }
 
-// The failed state offers Disconnect beside Retry (health::Reading
-// disconnectBeside): Retry holds the traffic again while the held line says to
+// The failed state offers Disconnect beside Retry (the sdk's main control,
+// DisconnectBeside): Retry holds the traffic again while the held line says to
 // disconnect, so with Retry alone the tray was the only way out. The page
 // builds it hidden after the connect button, shows it from the reading that
 // labels Retry, and its press relays a disconnect, never a retry.
@@ -275,8 +318,8 @@ UR_TEST(ConnectionHealthWiring_FailedOffersDisconnectBesideRetry) {
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
       status, {"const health::Reading view = health::Render(signals);",
-               "actionIsRetry_ = view.action == health::Action::Retry;",
-               "failedDisconnectBtn_->set_visible(view.disconnectBeside);"}));
+               "actionIsRetry_ = action == \"RETRY\";",
+               "failedDisconnectBtn_->set_visible(control && control->DisconnectBeside);"}));
   const std::string relay = HealthWiringBody(page, "void ConnectPage::RelayFailedDisconnectPress() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
       relay, {"disconnectRequestedAtUs_ = g_get_monotonic_time();", "ApplyConnectStatus();",

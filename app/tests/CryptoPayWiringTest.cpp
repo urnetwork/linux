@@ -81,7 +81,7 @@ UR_TEST(CryptoPayWiring_TheSheetsRowSitsAboveTheButton) {
                   "methodRow_->SetUnavailable(coin && method_ == unavailableAsset_);"});
   InOrder(FunctionBody(sheet, "Glib::ustring UpgradeSheet::JoinLabel() const {"),
           {"T_(\"crypto_pay_button\", \"Pay with {}\")", "PaymentMethodName(method_)",
-           "PlanPicker::CtaLabel(plans_->Yearly())"});
+           "PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays)"});
   // the tabs come from the SDK's answer over the balance, and the opening
   // selection is the device's last method
   Has(FunctionBody(sheet, "bool UpgradeSheet::RefreshMethods() {"),
@@ -397,8 +397,10 @@ UR_TEST(CryptoPayWiring_ACoinShowsNoRenewalOrTrialWording) {
   InOrder(FunctionBody(offer, "PlanCardTexts ComposePlanCardTexts("),
           {"if (offer.active) {", "T_(\"offer_then_regular_price\", \"then {}/year\")",
            "texts.yearlySecondaryRenews = true;", "} else {"});
+  // a tier with no trial takes them off too (StripeTrialDaysWiringTest)
   InOrder(FunctionBody(offer, "void OfferCard::SetCardTermsShown(bool shown) {"),
-          {"timeline_->set_visible(shown);", "terms_->set_visible(shown);"});
+          {"cardTermsShown_ = shown;", "const bool visible = cardTermsShown_ && 0 < trialDays_;",
+           "timeline_->set_visible(visible);", "terms_->set_visible(visible);"});
   const std::string picker = ReadCode("PlanPicker.cpp");
   Has(picker, "texts.yearlyTrial, texts.yearlySecondaryRenews);");
   const std::string layout = FunctionBody(picker, "void Layout() {");
@@ -444,7 +446,8 @@ UR_TEST(CryptoPayWiring_TheOnboardingPagesCarryTheRow) {
   InOrder(FunctionBody(onboarding, "void OnboardingWindow::ApplyMethod() {"),
           {"plans_->SetMonthlyAllowed(!coin);", "plans_->SetCardTermsShown(!coin);", "SelectPlan(true);",
            "welcomeOffer_->SetCardTermsShown(!coin);", "offerCard_->SetCardTermsShown(!coin);",
-           "offerThen_->set_visible(!coin);", "offerTrial_->set_visible(!coin);",
+           "offerThen_->set_visible(!coin);",
+           "offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);",
            "offerCta_->set_label(OfferCtaLabel());"});
   // both pages pick the one method, remembered on this device
   UR_EXPECT_EQ(size_t{2}, CountOf(onboarding, "host_.CryptoInvoice().SetPaymentMethod(method);"));

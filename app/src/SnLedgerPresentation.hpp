@@ -309,19 +309,6 @@ inline SectionView SectionFor(bool hasColdkey, Load load, const std::vector<Acco
 
 // ---- the claim -------------------------------------------------------------------
 
-// What a v2 claim needs in the gas key, in TAO. The SDK sends a claim only when
-// the key covers its whole gas limit (the estimate, about 2.5M, plus a quarter)
-// at the price it signs with: about 0.0173 TAO at a 5 gwei gas price, for about
-// 236k gas used. The sheet suggests this top-up too.
-constexpr double kClaimGasTao = 0.02;
-
-// Whether the sheet shows the gas top-up and holds Claim: a claim came back
-// needs_gas, or the gas key's balance is known and below what a v2 claim needs.
-// An unknown balance holds nothing: the SDK checks it before it sends.
-inline bool NeedsGas(bool claimNeededGas, bool balanceKnown, double balanceTao) {
-  return claimNeededGas || (balanceKnown && balanceTao < kClaimGasTao);
-}
-
 // How long the page waits for a claim's Done before it gives up on it: past the
 // SDK's own bounds, 2 minutes to read the ledger and vault2, then up to 6 to
 // send and confirm each account's claim alone in turn, and a minute more. Two
@@ -557,6 +544,15 @@ class ClaimProgress {
       if (Takes(row)) total += row.amountRao;
     }
     return total;
+  }
+  // The rows a press claims, a claim each, which the top-up asks gas for
+  // (urnet::snClaimGasTopUpTao).
+  size_t ClaimCount() const {
+    size_t count = 0;
+    for (const ClaimRow& row : rows_) {
+      if (Takes(row)) ++count;
+    }
+    return count;
   }
   // ClaimableRao is a figure to show, as on the other apps' sheets: a row a
   // press takes holds a known amount, or no row is left at all (every row

@@ -158,7 +158,7 @@ UR_TEST(balanceNoticeGateKeepsDisconnectAsTheAction) {
   s.destinationSelected = true;
   s.tunnelBound = true;
   s.insufficientBalance = true;
-  UR_EXPECT_TRUE(urnw::health::Render(s).action == urnw::health::Action::Disconnect);
+  UR_EXPECT_TRUE(urnw::health::PressStops(s));
 }
 
 UR_TEST(balanceNoticeIsWiredIntoTheWindow) {
@@ -771,7 +771,7 @@ UR_TEST(dataLimitAndCaptureAreWiredIntoTheWindowAndThePage) {
   UR_EXPECT_TRUE(Has(signals, "ctl::KillSwitchState::Armed"));
   UR_EXPECT_TRUE(Has(window, "dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),"));
   // the status the tray and the page read has the plan's say over the refusal
-  UR_EXPECT_TRUE(Has(window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_)"));
+  UR_EXPECT_TRUE(Has(window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling())"));
   UR_EXPECT_TRUE(Has(page, "health::WithPlan(\n      connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,"));
   // a poll's answer about the capture reaches the alert
   const size_t healthAt = window.find("void MainWindow::ApplyDaemonHealth(");
