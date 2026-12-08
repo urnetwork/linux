@@ -75,6 +75,9 @@ class SupportPage : public Gtk::Box {
   void OnSendFeedback();
   void UploadLogs(const std::string& feedbackId);
   void SetSending(bool sending);
+  // Send's sensitivity and label for the send in flight and the sdk's rule
+  // for the form (text or a rating)
+  void ApplySendButton();
   void Snack(const Glib::ustring& message, bool error);
 
   SdkHost& host_;
@@ -93,16 +96,15 @@ class SupportPage : public Gtk::Box {
   std::optional<bool> wide_;  // last applied gate; empty until first apply
 
   // form state
-  // Windows RatingControl default: no initial Value = -1 ("unset"), and the
-  // send flow submits that -1 AS-IS (spec FLAG: near-perfect parity means
-  // replicating it; clamping is the owner's call, not this port's).
+  // Windows RatingControl default: no initial Value = -1 ("unset"), which the
+  // sdk sends as no rating, star_count 0 (urnet::feedbackSendArgsForForm)
   int rating_ = -1;
   std::vector<Gtk::Image*> starIcons_;
   Gtk::TextView* feedbackView_ = nullptr;
   Gtk::CheckButton* includeLogs_ = nullptr;
   Gtk::Button* sendButton_ = nullptr;
   Gtk::Label* sendLabel_ = nullptr;
-  bool sending_ = false;  // in-flight: Send disabled and "Sending…", nothing else gated
+  bool sending_ = false;  // in-flight: Send disabled and "Sending…"
   // the why= of the email link that opened the form (PrefillFromCampaign),
   // sent with the next feedback as its email reason and cleared once one is
   // sent; the sdk sends only the emails' reason ids, never free text
