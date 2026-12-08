@@ -357,6 +357,9 @@ Poll Loaded() {
   poll.hasAppearances = true;
   poll.appearancesPerMinute = Minutes(0);
   poll.appearancesPerMinute[42] = 3;
+  // what the sdk says of it (ProviderDemandViewFor)
+  poll.demandChart = ChartState::Bars;
+  poll.demandShowsWhy = true;
   return poll;
 }
 
@@ -369,30 +372,37 @@ UR_TEST(ProviderStatusStatesBeforeTheFirstSuccessfulPoll) {
   poll.open = true;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), ChartState::Loading, false));
   poll.lastFetchError = "404 page not found";
+  poll.demandChart = ChartState::Unavailable;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), ChartState::Unavailable, false));
   // no controller (it could not open): unavailable, never a spinner forever
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(Poll{}), ChartState::Unavailable, false));
 }
 
-UR_TEST(ProviderStatusStatesAfterAPoll) {
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(Loaded()), ChartState::Bars, true));
-  Poll empty = Loaded();
-  empty.appearancesPerMinute = Minutes(0);
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(empty), ChartState::Empty, true));
-  Poll noHistogram = Loaded();
-  noHistogram.hasAppearances = false;
-  noHistogram.appearancesPerMinute.clear();
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(noHistogram), ChartState::Unavailable, true));
-  // loaded with no status for this device: the chart area stays (unavailable)
-  // so the layout does not jump, and there are no numbers to explain
+// The area and "Why?" are the sdk's (ProviderDemandViewFor, owner 2026-12-08:
+// "Fix now, through the SDK"): the presentation draws what the poll carries
+// and derives nothing from the status itself. It ran its own copy of the
+// rule, as every app did, and the apps disagreed on a poll with no status for
+// this device (apple and windows hid the area).
+UR_TEST(ProviderStatusTheAreaIsTheSdks) {
+  for (const ChartState chart :
+       {ChartState::Loading, ChartState::Unavailable, ChartState::Empty, ChartState::Bars}) {
+    for (const bool showsWhy : {false, true}) {
+      Poll poll = Loaded();
+      poll.demandChart = chart;
+      poll.demandShowsWhy = showsWhy;
+      UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), chart, showsWhy));
+    }
+  }
+  // what the sdk says wins over the readings it was read from: an all-zero
+  // histogram the sdk calls bars is drawn as bars
+  Poll zeros = Loaded();
+  zeros.appearancesPerMinute = Minutes(0);
+  UR_EXPECT_TRUE(ViewIs(StatusViewFor(zeros), ChartState::Bars, true));
   Poll noStatus;
   noStatus.open = true;
   noStatus.loaded = true;
+  noStatus.demandChart = ChartState::Unavailable;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(noStatus), ChartState::Unavailable, false));
-  // a failed poll after a success keeps the last snapshot
-  Poll stale = Loaded();
-  stale.lastFetchError = "timeout";
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(stale), ChartState::Bars, true));
 }
 
 // ---- what SN25 counted (feature 14) ----------------------------------------------
