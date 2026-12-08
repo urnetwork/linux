@@ -4650,10 +4650,8 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
       break;
-    case DrawerEvent::ExitFilterStatus:
-    case DrawerEvent::SpeedCheck:
-      // the Advanced editor's line under Exit type and its speed check
-      // (MainWindow's sheet)
+    case DrawerEvent::AdvancedPanel:
+      // the Advanced editor's controller (MainWindow's sheet)
       break;
   }
 }

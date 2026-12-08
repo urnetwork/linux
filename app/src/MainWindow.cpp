@@ -553,7 +553,6 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       // behind the commands), and the reads below follow when it settles.
       if (event == DrawerEvent::AdvancedSettings) {
         if (connectPage_) connectPage_->OnHostEvent(event);
-        if (advancedSheet_ && advancedSheet_->get_visible()) advancedSheet_->RefreshSettings();
         if (host_.CommandsBusy()) drawerEventsOwed_ = true;
         return;
       }
@@ -620,17 +619,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
            event == DrawerEvent::HotspotProxyDevices || event == DrawerEvent::DeviceLifecycle)) {
         settingsPage_->OnHotspotProxyEvent();
       }
-      // the Advanced editor, while it shows: the exit filter's status, which a
-      // device coming or going also changes, the speed check, and the Fixed
-      // IP switch's reading, which the backup row follows
-      if (advancedSheet_ && advancedSheet_->get_visible()) {
-        if (event == DrawerEvent::ExitFilterStatus || event == DrawerEvent::DeviceLifecycle) {
-          advancedSheet_->RefreshStatus();
-        }
-        if (event == DrawerEvent::Profile) advancedSheet_->RefreshSettings();
-        if (event == DrawerEvent::SpeedCheck || event == DrawerEvent::DeviceLifecycle) {
-          advancedSheet_->RefreshSpeedCheck();
-        }
+      // the Advanced editor, while it shows: its controller's snapshot, and a
+      // device coming or going (which opens or closes the controller)
+      if (advancedSheet_ && advancedSheet_->get_visible() &&
+          (event == DrawerEvent::AdvancedPanel || event == DrawerEvent::DeviceLifecycle)) {
+        advancedSheet_->Refresh();
       }
     });
   });
@@ -3141,12 +3134,8 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
     if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
       providerLocationsSheet_->Refresh();
     }
-    // the Advanced editor's reads, held back with the rest
-    if (advancedSheet_ && advancedSheet_->get_visible()) {
-      advancedSheet_->RefreshSettings();
-      advancedSheet_->RefreshStatus();
-      advancedSheet_->RefreshSpeedCheck();
-    }
+    // the Advanced editor's read, held back with the rest
+    if (advancedSheet_ && advancedSheet_->get_visible()) advancedSheet_->Refresh();
     SyncLocationOverrideTarget();
   }
 }
@@ -4197,10 +4186,11 @@ void MainWindow::OpenAdvanced() {
     };
     advancedSheet_->on_pick_backup = [this] {
       if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
+      // the backup the editor's snapshot holds, and the pick to its controller
       locationsSheet_->OpenToPickBackup(
-          *advancedSheet_, host_.CurrentAdvancedSettings().fixedIpBackup,
+          *advancedSheet_, advancedSheet_->FixedIpBackup(),
           [this](const std::optional<urnet::ConnectLocation>& location) {
-            host_.SetFixedIpBackup(location);
+            if (advancedSheet_) advancedSheet_->SetFixedIpBackup(location);
           });
     };
   }

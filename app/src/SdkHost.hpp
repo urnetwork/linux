@@ -202,13 +202,12 @@ enum class DrawerEvent {
   HotspotProxyDevices,
   // the Advanced settings in the local state changed (a signal: read again);
   // the connect page builds and sets the profile again, and its row's chips
-  // and the editor read them again
+  // read them again
   AdvancedSettings,
-  // the device's exit filter status changed (the editor's line under Exit type)
-  ExitFilterStatus,
-  // the editor's speed check changed: a test started or finished, or slow
-  // providers were removed (open while the editor shows)
-  SpeedCheck,
+  // the Advanced editor's controller changed its snapshot (open while the
+  // editor shows): a setting, the carriers, Fixed IP's backup or whether it
+  // applies, the exit filter's status, or the speed check
+  AdvancedPanel,
 };
 
 // Outcome of StartTunnel. Everything except Started is a degraded state the
@@ -1167,40 +1166,10 @@ class SdkHost {
   void RefreshAppearance();
 
   // ---- Advanced provider settings (owner 2026-12-07; sdk b01066b9) ----------
-  // The Advanced editor's settings: the provider range, residential exits
-  // only, a unique IP, a mobile carrier and Fixed IP's backup. The sdk keeps
-  // them in the network space's local state for the account (a sign-out
-  // clears them), clamps every write and builds the connection's profile from
-  // them (SetConnectOptions); the app holds no rule of its own. Reads answer
-  // the main loop at once; writes queue behind the commands, and each change
-  // the sdk reports is DrawerEvent::AdvancedSettings (a signal: read again).
-  struct AdvancedSettings {
-    int64_t minProviders = 0;
-    int64_t maxProviders = 0;
-    // the steppers' bounds
-    int64_t minProvidersLower = 0;
-    int64_t minProvidersUpper = 0;
-    int64_t maxProvidersLower = 0;
-    int64_t maxProvidersUpper = 0;
-    bool residentialOnly = false;
-    bool uniqueIp = false;
-    // "" is Any
-    std::string carrierId;
-    std::string carrierName;
-    // none is None
-    std::optional<urnet::ConnectLocation> fixedIpBackup;
-  };
-  AdvancedSettings CurrentAdvancedSettings();
   // The settings that are not their default, in the editor's order: the
-  // Advanced row's chips; empty when every one is its default.
+  // connect options' Advanced row's chips; empty when every one is its
+  // default. A change is DrawerEvent::AdvancedSettings (a signal: read again).
   urnet::AdvancedSummaryItemList AdvancedSummary();
-  void SetMinProviders(int64_t minProviders);
-  void SetMaxProviders(int64_t maxProviders);
-  void SetResidentialOnly(bool on);
-  void SetUniqueIp(bool on);
-  void SetCarrier(const std::string& carrierId, const std::string& carrierName);
-  void SetFixedIpBackup(const std::optional<urnet::ConnectLocation>& location);
-  void ResetAdvancedToDefaults();
   // A location Fixed IP's backup may be (the sdk's rule).
   static bool CanBeFixedIpBackup(const urnet::ConnectLocation& location);
   // The connect options as a profile: the sdk builds it from them and the
@@ -1219,42 +1188,22 @@ class SdkHost {
   // interim until the sdk's AdvancedSettingsViewController says it.
   static bool CanUseFixedIp(const std::string& windowType);
 
-  // The device's exit filter status (sdk b01066b9): "" (nothing to say),
-  // "upgrade_required", "no_residential_supply" or "carrier_unsupported"; ""
-  // with no device. A change is DrawerEvent::ExitFilterStatus, and a device
-  // coming or going DrawerEvent::DeviceLifecycle.
-  std::string ExitFilterStatus();
-
-  // The mobile carriers with providers at `location` (Api
-  // FindProviderCarriers): `done` runs on the main loop with them, or with
-  // none when the read failed.
-  void FindProviderCarriers(const std::optional<urnet::ConnectLocation>& location,
-                            std::function<void(std::optional<urnet::ProviderCarrierList>)> done);
-
-  // The editor's speed check (sdk b01066b9): the device's speed check
-  // controller, open while the editor shows and a device is there (as the DNS
-  // sheet's lookups: SetSpeedCheckShown); a change is DrawerEvent::SpeedCheck.
-  struct SpeedCheck {
-    bool available = false;  // a controller is open: a device is there
-    // the device is connected (GetConnected, sdk b4eaf673); never without a
-    // controller
-    bool connected = false;
-    bool running = false;
-    bool tested = false;
-    bool hasSlowProviders = false;
-    urnet::ProviderSpeedResultList results;
-  };
-  void SetSpeedCheckShown(bool shown);
-  SpeedCheck CurrentSpeedCheck();
-  void TestConnectedProviders();
-  // Stop testing (owner 2026-12-08): the running test stops
-  // (ProviderSpeedCheckViewController StopTest).
-  void StopSpeedCheckTest();
-  void RemoveSlowProviders();
-  // A row's remove icon (sdk 7118bd0a): the provider with that row's
-  // ClientId leaves the connection, its row drops at once and the rest of its
-  // test is skipped.
-  void RemoveSpeedCheckProvider(const std::string& clientId);
+  // ---- the Advanced editor (sdk AdvancedSettingsViewController, 9f44b02a) ---
+  // The editor draws one controller of the sdk's and nothing else (connect
+  // CODESTYLE, SDK): its snapshot holds the settings with the steppers'
+  // bounds, the chips, the carriers (with loading and failed), Fixed IP's
+  // backup and whether it applies, the exit filter's status, and the speed
+  // check (its button, and its rows with what each draws). The controller is
+  // open while the editor shows and a device is there (SetAdvancedPanelShown);
+  // each change of its snapshot is DrawerEvent::AdvancedPanel (read again).
+  void SetAdvancedPanelShown(bool shown);
+  // The snapshot as last read; a zero one (Loaded false) with no controller.
+  urnet::AdvancedSettingsSnapshot AdvancedPanel();
+  // One of the controller's actions (its Set*, Step*, ReloadCarriers,
+  // ResetToDefaults, TestConnectedProviders, StopTest, RemoveSlowProviders,
+  // RemoveProvider), queued behind the commands as the editor's writes were;
+  // nothing with no controller. The snapshot follows from what it changed.
+  void AdvancedPanelAction(std::function<void(const urnet::AdvancedSettingsViewController&)> action);
 
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
@@ -2395,10 +2344,10 @@ class SdkHost {
   // localState_ was replaced: the appearance listener moves to the new one,
   // and the new one's appearance is published. Requires mutex_.
   void AdoptAppearanceLocalStateLocked();
-  // the editor's speed check controller, opened while the editor shows and a
+  // the Advanced editor's controller, opened while the editor shows and a
   // device is there, closed with the presentation. Require mutex_.
-  void OpenSpeedCheckLocked();
-  void CloseSpeedCheckLocked();
+  void OpenAdvancedPanelLocked();
+  void CloseAdvancedPanelLocked();
   // A sign-out began (Logout): the sign-in now has no stored sign-in until
   // the wipe's read publishes. Main loop.
   void HoldStoredSignIn();
@@ -2988,11 +2937,11 @@ class SdkHost {
   // SetConnectOptions' builds, counted as they are asked for: the last one's
   // profile answers the main loop's reads (main loop)
   uint64_t connectOptionsGeneration_ = 0;
-  // the editor's speed check (mutex_): its controller and listener while the
+  // the Advanced editor's controller (mutex_) and its listener, while the
   // editor shows and a device is there
-  bool speedCheckShown_ = false;
-  std::optional<urnet::ProviderSpeedCheckViewController> speedCheckVc_;
-  std::optional<urnet::Sub> speedCheckSub_;
+  bool advancedPanelShown_ = false;
+  std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
+  std::optional<urnet::Sub> advancedPanelSub_;
 
   AuthStateHandler onAuth_;
   ConnectGate connectGate_;

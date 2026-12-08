@@ -6,12 +6,18 @@
 // Excluded locations (Settings' list), Fixed IP backup, then Reset to
 // defaults and Done.
 //
-// Every setting and every decision is the sdk's (SdkHost's Advanced
-// accessors, sdk b01066b9): a control writes, and the sheet shows what the sdk
-// reads back at the next DrawerEvent::AdvancedSettings, with no rule of its
-// own. The plan gates the exit type: a non-Pro tap on either switch takes the
-// existing upgrade flow (on_upgrade) instead of writing. The speed check's
-// controller is open while the sheet shows (SdkHost::SetSpeedCheckShown).
+// The sheet draws one controller of the sdk's, AdvancedSettingsViewController
+// (sdk 9f44b02a; connect CODESTYLE, SDK), and calls its actions: its snapshot
+// (SdkHost::AdvancedPanel) holds the settings with the steppers' bounds, the
+// chips, the carriers, Fixed IP's backup and whether it applies, the exit
+// filter's status and the speed check, each row with what it draws. A control
+// calls an action (SdkHost::AdvancedPanelAction), and the sheet shows the
+// snapshot the controller reads back at the next DrawerEvent::AdvancedPanel.
+// The controller is open while the sheet shows (SdkHost::SetAdvancedPanelShown).
+// The sheet keeps its drawing, its words and the plan's gate: a non-Pro tap on
+// an exit type switch takes the existing upgrade flow (on_upgrade). One rule
+// is still the app's until the snapshot says it: the carrier and backup rows
+// grey out while Unique IP is on.
 //
 // A sheet as the others are: a modal window transient for the main window,
 // hidden on close, kept for its next showing. GTK main loop only.
@@ -37,15 +43,15 @@ class AdvancedSheet : public Gtk::Window {
   AdvancedSheet(Gtk::Window& parent, SdkHost& host);
   ~AdvancedSheet() override;
 
-  // Reads everything again and presents; the speed check opens with it.
+  // Opens the controller, draws its snapshot and presents.
   void Open();
-  // DrawerEvent::AdvancedSettings: the settings and the summary, read again.
-  void RefreshSettings();
-  // DrawerEvent::ExitFilterStatus, and a device coming or going: the line
-  // under Exit type, read again.
-  void RefreshStatus();
-  // DrawerEvent::SpeedCheck: the speed check, read again.
-  void RefreshSpeedCheck();
+  // DrawerEvent::AdvancedPanel, a device coming or going, and the commands
+  // settling: the snapshot, read and drawn again.
+  void Refresh();
+  // Fixed IP's backup as the snapshot holds it (the chooser marks it), and the
+  // chooser's pick, the controller's SetFixedIpBackup.
+  std::optional<urnet::ConnectLocation> FixedIpBackup() const;
+  void SetFixedIpBackup(const std::optional<urnet::ConnectLocation>& location);
 
   // Whether the plan is Pro: the exit type's switches write only for Pro.
   std::function<bool()> is_pro;
@@ -70,14 +76,15 @@ class AdvancedSheet : public Gtk::Window {
   // there, then the remove icon.
   struct SpeedRow {
     std::string key;       // the row's ClientId, or its place in the list without one
-    std::string clientId;  // empty: the row has no remove icon
+    std::string clientId;  // RemoveProvider names it by this
     Gtk::Box* root = nullptr;  // a group to assistive tech, named by advanced::SpeedRowName
     Gtk::Label* place = nullptr;
     Gtk::Label* metrics = nullptr;  // "42 ms · 24 Mbps", or "No answer"
-    // the indicator: the spinner while a value is still to come and none is
-    // measured, the ring while one is
+    // the indicator the sdk says (AdvancedSpeedRow.Indicator): the spinner,
+    // the ring at its progress, or a dash
     Gtk::Spinner* queued = nullptr;
     ProgressRing* ring = nullptr;
+    Gtk::Label* dash = nullptr;
     Gtk::Button* remove = nullptr;
   };
 
@@ -88,32 +95,33 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Switch* MakeSwitchRow(Gtk::Box& card, const Glib::ustring& title,
                              const Glib::ustring& note);
   Gtk::Button* MakeOpenRow(Gtk::Box& card, const Glib::ustring& title, Gtk::Label*& value);
-  // A stepper tap: the setting moved one step within the sdk's bounds.
-  void StepMin(int delta);
-  void StepMax(int delta);
-  // An exit type switch flipped by the user: written for Pro, else put back
-  // and the upgrade flow opened.
+  // An exit type switch flipped by the user: the controller's action for Pro,
+  // else put back and the upgrade flow opened.
   void OnExitTypeToggled(Gtk::Switch& source, bool residential);
-  // The carrier and Fixed IP backup rows grey out while Unique IP is on: the
-  // sdk ignores both then. The backup row greys out with Fixed IP off too
-  // (advanced::BackupRowEnabled); the section shows either way.
+  // The snapshot drawn: the settings, the line under Exit type, the speed check.
+  void ApplySettings();
+  void ApplyStatus();
+  void ApplySpeedCheck();
+  // The carrier and Fixed IP backup rows grey out while Unique IP is on (the
+  // sdk ignores both then; the app's until the snapshot says it), and the
+  // backup row while Fixed IP does not apply (FixedIpBackupAvailable).
   void ApplyUniqueIpRows();
-  // The speed check's rows: a new one, one row read again, and a row's remove
+  // The speed check's rows: a new one, one row drawn again, and a row's remove
   // icon (the focus moves to the next row's icon first).
   SpeedRow MakeSpeedRow(const std::string& key, const std::string& clientId);
-  void ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result, bool running);
+  void ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& result);
   void RemoveSpeedRow(const std::string& clientId);
-  // The carriers at the selected location, then a list to pick one from.
+  // The carrier picker: the snapshot's carriers (asked again after a failed
+  // ask), drawn again with each snapshot while it shows.
   void OpenCarrierPicker();
-  void ShowCarriers(const std::optional<urnet::ProviderCarrierList>& carriers);
+  void ShowCarriers();
 
   SdkHost& host_;
-  // false once destroyed: a carrier read lands on the main loop later
-  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
-  SdkHost::AdvancedSettings settings_;
-  // the connect options' Fixed IP switch reads on (the performance profile
-  // keeps one exit), read with the settings
-  bool fixedIp_ = false;
+  // the controller's snapshot as last drawn, a loaded one
+  urnet::AdvancedSettingsSnapshot snapshot_;
+  // every section of the form: greyed while the controller has not read its
+  // sources
+  Gtk::Box* form_ = nullptr;
   bool syncing_ = false;  // guards the switches while the sheet writes them
 
   Stepper min_;
