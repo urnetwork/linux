@@ -319,7 +319,6 @@ inline std::string SpeedRowName(const std::string& place, const SpeedRowView& vi
   return name;
 }
 
-
 // What the section shows in place of the list while there is none: nothing
 // (the list shows), "Connect to test your providers." while not connected
 // (advanced_speed_connect_first), or "Finding providers…" while connected with
