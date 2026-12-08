@@ -877,6 +877,11 @@ msgctxt "advanced_unused_with_unique_ip"
 msgid "Not used while Unique IP is on."
 msgstr "Non usato finché IP univoco è attivo."
 
+#. Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).
+msgctxt "advanced_works_with_fixed_ip_on"
+msgid "Works with Fixed IP on."
+msgstr "Funziona con IP fisso attivo."
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr "Tutti i contenuti del mondo da URnetwork"
@@ -12306,11 +12311,6 @@ msgstr "Grazie per il feedback!"
 msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "Non è stato possibile completare l’acquisto. Riprova."
-
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "Si è verificato un errore durante il controllo del nome della rete"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"

@@ -88,7 +88,8 @@ bool FunnelInOrder(const std::string& text, const std::vector<std::string>& need
 }
 
 const char* const kStartToTarget =
-    "void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {";
+    "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
+    "                               const SdkHost::ConnectTarget& target) {";
 
 }  // namespace
 
@@ -107,7 +108,8 @@ UR_TEST(ConnectFunnelWiring_TheButtonConnectsToTheSelection) {
   // the start (ConnectFunnelWiring_TheStartConnectsItsTarget)
   const std::string selected =
       FunnelBody(window, "void MainWindow::StartTunnelUi(const char* reason) {");
-  UR_EXPECT_TRUE(FunnelHas(selected, "StartTunnelUi(reason, SdkHost::ConnectTarget{});"));
+  UR_EXPECT_TRUE(
+      FunnelHas(selected, "StartTunnelUi(reason, urnet::ConnectGestureConnectButton, SdkHost::ConnectTarget{});"));
 }
 
 // After the start, the target or the best available, and no second read of

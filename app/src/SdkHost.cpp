@@ -895,6 +895,9 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // ...and beside it the space's in-app re-engagement rules, which record
     // on that queue (Reengage)
     RenewReengageLocked();
+    // and the space's start gate, which every connect entry point asks
+    // (StartGate)
+    RenewStartGateLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
@@ -916,7 +919,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     if (!launch.byJwt.empty()) api_->setByJwt(launch.byJwt);
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+    OpenNetworkNameVcLocked();
     // our SDK build, exact-match checked against the daemon's at hello: the
     // gob device rpc has no version negotiation of its own
     control_.SetLocalSdkVersion(urnet::version());
@@ -947,6 +950,27 @@ void SdkHost::RenewReengageLocked() {
   }
   std::scoped_lock lock(reengageMutex_);
   reengage_ = std::move(reengage);
+}
+
+std::shared_ptr<urnet::ConnectStartGate> SdkHost::StartGate() {
+  std::scoped_lock lock(startGateMutex_);
+  return startGate_;
+}
+
+void SdkHost::RenewStartGateLocked() {
+  // requires mutex_ (networkSpace_). The space keeps one gate for its life, so
+  // the same space gives the same gate back, and its latch outlives every
+  // device the daemon's sessions bind.
+  std::shared_ptr<urnet::ConnectStartGate> gate;
+  if (networkSpace_) {
+    try {
+      gate = std::make_shared<urnet::ConnectStartGate>(networkSpace_->getConnectStartGate());
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the sdk gave no start gate for this network space: %s", e.what());
+    }
+  }
+  std::scoped_lock lock(startGateMutex_);
+  startGate_ = std::move(gate);
 }
 
 // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
@@ -1793,9 +1817,11 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // device is ALREADY signed in to would leave every authenticated read
             // 401ing while the app still looked signed in.
             if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
-            networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+            OpenNetworkNameVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
+            // and its start gate (StartGate)
+            RenewStartGateLocked();
             loggedIn = !stored.byClientJwt.empty();
             std::scoped_lock authLock(authStateMutex_);
             authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -2085,6 +2111,13 @@ std::vector<std::string> SdkHost::IngressCountryCodes() {
   return StringsOrEmpty("ingressCountryCodes", [] { return urnet::ingressCountryCodes(); });
 }
 
+std::vector<std::string> SdkHost::ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag) {
+  return StringsOrEmpty("connectionRegionOrder",
+                        [&] { return urnet::connectionRegionOrder(codes, names, languageTag); });
+}
+
 std::vector<std::string> SdkHost::IngressDohUrls(const std::string& countryCode) {
   return StringsOrEmpty("ingressDohUrls", [&] { return urnet::ingressDohUrls(countryCode); });
 }
@@ -2319,28 +2352,59 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
   });
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  std::scoped_lock lock(mutex_);
-  if (!networkNameVc_) { done(false, false); return; }
-  networkNameVc_->networkCheck(networkName,
-                               [done](std::optional<urnet::NetworkCheckResult> result,
-                                      std::optional<std::string> err) {
-                                 if (err || !result) { done(false, false); return; }
-                                 done(true, result->available);
-                               });
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
+        }
+        if (changed) changed();
+      });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] network name check close failed: %s\n", e.what());
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
 }
 
-void SdkHost::ValidateReferralCode(const std::string& referralCode,
-                                   std::function<void(bool ok, bool valid, bool capped)> done) {
-  urnet::ValidateReferralCodeArgs args;
-  args.referral_code = referralCode;
-  api_->validateReferralCode(args,
-                             [done](std::optional<urnet::ValidateReferralCodeResult> result,
-                                    std::optional<std::string> err) {
-                               if (err || !result) { done(false, false, false); return; }
-                               done(true, result->is_valid, result->is_capped);
-                             });
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check edit failed: %s\n", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check read failed: %s\n", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 // ---- balance plumbing --------------------------------------------------------
@@ -6862,6 +6926,24 @@ void SdkHost::StepProviderSelection(int steps) {
   const auto providerLocations = ProviderLocationsController();
   if (!providerLocations) return;
   providerLocations->stepSelection(steps);
+}
+
+std::optional<urnet::StayOnExit> SdkHost::StayOnExitOf(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExit(clientId);
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExitLocation(clientId);
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return {};
+  return providerLocations->getStayingExtenderIp();
 }
 
 // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) -----------------------------

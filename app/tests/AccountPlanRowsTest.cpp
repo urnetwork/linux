@@ -110,7 +110,7 @@ UR_TEST(AccountPlanRowsWiring_ThePaneBuildsTheRowsInOrder) {
 }
 
 // Every figure goes through the one rule, and the referral rule reads the
-// terms the bonus is computed with, not a fixed amount.
+// referral controller's terms (the relayed snapshot), not a fixed amount.
 UR_TEST(AccountPlanRowsWiring_TheBalanceRelayFillsEveryFigure) {
   const std::string page = ReadPlanRowsSource("AccountPage.cpp");
   const std::string figure = PlanRowsBody(page, "void ApplyBalanceFigure(");
@@ -127,7 +127,7 @@ UR_TEST(AccountPlanRowsWiring_TheBalanceRelayFillsEveryFigure) {
               "ApplyBalanceFigure(*pendingValue_,", "balance_.pendingByteCount",
               "ApplyBalanceFigure(*availableValue_,", "balance_.availableByteCount",
               "referralDetail_->set_text(Format(T_(\"referral_panel_detail\"",
-              "CurrentReferralTerms().bonusGibPerDay"}));
+              "referral.bonus_gib_per_day"}));
   // no figure row writes a byte count of its own
   UR_EXPECT_TRUE(relay.find("FormatByteCountCompact") == std::string::npos);
 }
