@@ -111,9 +111,10 @@ class ConnectPage : public Gtk::Box {
   // Pro, Manage devices and a close. Nothing here disconnects or holds a
   // connect back.
   void ApplyProFeaturesNotice(const pro_features::Notice& notice);
-  // The plan's say over the status row (health::WithPlan). Asked before the
-  // reading it goes with, so the row never paints the wrong word in between.
-  void SetBalancePlan(bool pro, bool dataLimit);
+  // The plan's say over the status row (health::WithPlan): Pro, a data limit,
+  // and a purchase being confirmed. Asked before the reading it goes with, so
+  // the row never paints the wrong word in between.
+  void SetBalancePlan(bool pro, bool dataLimit, bool confirming);
   // The balance recovery (balance_notice::BalanceRecovery): in the held alert
   // whether the data is reserved (with the reserved amount) or used up, and
   // under it "You'll be reconnected when data is available again." with, for
@@ -658,6 +659,7 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* heldAlertUpgrade_ = nullptr;
   bool balancePro_ = false;                 // SetBalancePlan
   bool balanceDataLimit_ = false;
+  bool balanceConfirming_ = false;
   FreeRefreshTicker freeRefreshTicker_;     // keeps it current while it shows
   Gtk::Label* balanceKindLabel_ = nullptr;  // reserved or used up (ApplyBalanceRecovery)
   // "You'll be reconnected when data is available again." and its Cancel

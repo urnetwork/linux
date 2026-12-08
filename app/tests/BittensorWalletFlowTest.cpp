@@ -416,7 +416,7 @@ UR_TEST(BittensorWalletFlow_ARefusedProofReadsInTheServersWords) {
   // a wallet sign-up's refusal is the server's message (r.error); an sso
   // sign-up's reads in the words the sdk kept (refusalText)
   const std::string views = ReadFile("AuthViews.cpp");
-  UR_EXPECT_TRUE_MSG("create", views.find("const std::string& words = sso ? r.refusalText : r.error;") !=
+  UR_EXPECT_TRUE_MSG("create", views.find("const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;") !=
                                    std::string::npos);
   UR_EXPECT_TRUE_MSG("create words", views.find(": Glib::ustring(words));") != std::string::npos);
   UR_EXPECT_TRUE_MSG("add", ReadFile("AccountPage.cpp")

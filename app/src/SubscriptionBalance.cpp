@@ -74,6 +74,8 @@ void SubscriptionBalanceStore::Start() {
   // the epoch bump orphans a read in flight; a FetchBalanceThen waiter is
   // served by this session's first read instead
   isLoading_ = false;
+  trialLoading_ = false;
+  trialRead_ = false;
   totals_.Reset();
   referral_.Reset();
   // the coins and the crypto term belong to the network the fetch answers
@@ -117,6 +119,8 @@ void SubscriptionBalanceStore::Stop() {
   StopPolling();
   referralTimer_.disconnect();
   isLoading_ = false;
+  trialLoading_ = false;
+  trialRead_ = false;
   isLoadingReferral_ = false;
   hasFetched_ = false;
   proTracker_.reset();
@@ -238,8 +242,36 @@ void SubscriptionBalanceStore::UpdateIsPro(bool isPro) {
   if (!isPro) StartBackgroundPolling(/*fetchNow=*/false);
 }
 
+void SubscriptionBalanceStore::FetchStripeTrial() {
+  if (trialRead_ || trialLoading_) return;
+  trialLoading_ = true;
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  // no storefront on the desktop: Stripe prices from the server's own reading
+  host_.api().stripePrices(
+      "", [this, epoch, issued](std::optional<urnet::StripePricesResult> result,
+                                std::optional<std::string> err) {
+        PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
+          if (*epoch != issued) return;  // logged out (or re-logged-in) since
+          trialLoading_ = false;
+          if (err || !result) {
+            if (err) std::fprintf(stderr, "[balance] stripe prices failed: %s\n", err->c_str());
+            return;  // asked again with the next read
+          }
+          trialRead_ = true;
+          // the sdk's reading: 0 (no trial words) for refused prices or none
+          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
+          if (trialDays == tier_.yearlyTrialDays) return;
+          tier_.yearlyTrialDays = trialDays;
+          Emit();
+        });
+      });
+}
+
 void SubscriptionBalanceStore::FetchSubscriptionBalance() {
   if (isLoading_) return;
+  // the plan cards' trial, until the server has stated it this session
+  FetchStripeTrial();
   isLoading_ = true;
   auto epoch = epoch_;
   const uint64_t issued = *epoch;

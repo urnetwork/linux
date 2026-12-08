@@ -58,7 +58,10 @@ std::string LocalDateText(const std::string& rfc3339) {
 // device's client, what to do (an upgrade, or a freed slot: the sdk's
 // prompt); never the server's words for either (with x402 on the client
 // limit's were the payment terms; session_limit::SignInRefusalBody). Otherwise
-// the server's message, or the screen's own line when it sent none.
+// `error`: the server's words for an api call's refusal, by the sdk's one rule
+// for a failed sign-in's words on every app (AuthResult::refusalText,
+// urnet::signInErrorText), or the screen's own line when there are none, and
+// never Go's words for a call that failed.
 Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLimitPrompt,
                                 const std::string& error, const char* screenLine) {
   if (const client_limit::Text* body =
@@ -69,20 +72,23 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
-  return SignInFailureText(r.sessionLimit, r.clientLimitPrompt, r.error, screenLine);
+  // an api call's failure in the sdk's words; a wallet flow's own failure in
+  // the words it carries
+  return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
+                           r.apiFailed ? r.refusalText : r.error, screenLine);
 }
 }  // namespace
 namespace {
 
-// a user auth is an email or a phone number (light shape check gating the
-// discovery call; the server is the real validator — Windows/mac parity)
-bool LooksLikeUserAuth(const std::string& value) {
-  if (value.find('@') != std::string::npos) return value.size() >= 3;
-  size_t digits = 0;
-  for (char c : value) {
-    if ('0' <= c && c <= '9') ++digits;
-  }
-  return digits >= 7;
+// Get started is enabled by the sdk's one rule for the email or phone field on
+// every app (urnet::classifyUserAuth): an email address, a phone number, or a
+// phone number in a format the login does not send, for which it says how to
+// write it. Empty or other text keeps it disabled. The app's own rule (an "@",
+// or 7 digits) sent "(555) 123-4567" as typed, and enabled Get started for
+// "abc", which then did nothing.
+bool UserAuthCanContinue(const std::string& userAuth) {
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  return classification && classification->can_continue;
 }
 
 // Shown and not minimized — deliberately NOT focus (windows §7.15: the
@@ -1064,7 +1070,7 @@ void MainWindow::BuildLogin() {
     loginError_.set_text("");
     if (getStartedBtn_) {
       getStartedBtn_->set_sensitive(!discoveringLogin_ &&
-                                    !TrimWhitespace(email_.get_text()).empty());
+                                    UserAuthCanContinue(TrimWhitespace(email_.get_text())));
     }
   });
   email_.signal_activate().connect(sigc::mem_fun(*this, &MainWindow::OnGetStarted));
@@ -1641,8 +1647,8 @@ void MainWindow::SetLoginBusy(bool busy) {
     if (widget) widget->set_sensitive(!busy);
   }
   if (!busy && getStartedBtn_) {
-    // Get started also depends on the field having something in it
-    getStartedBtn_->set_sensitive(!TrimWhitespace(email_.get_text()).empty());
+    // Get started also depends on what the field holds (UserAuthCanContinue)
+    getStartedBtn_->set_sensitive(UserAuthCanContinue(TrimWhitespace(email_.get_text())));
   }
 }
 
@@ -1963,7 +1969,7 @@ void MainWindow::OnInstantSubmit() {
       if (!account.ok) {
         // the account's cap of active sessions says where to sign sessions out
         instantError_->set_text(SignInFailureText(
-            account.sessionLimit, client_limit::Prompt::None, account.error,
+            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
             T_("instant_account_failed", "Could not create the account. Please try again.")));
         return;
       }
@@ -2354,7 +2360,16 @@ void MainWindow::NavigateVerify(const std::string& userAuth) {
 // (Windows ApplyLoginRouting / mac LoginInitialViewModel.getStarted).
 void MainWindow::OnGetStarted() {
   const std::string userAuth = TrimWhitespace(email_.get_text());
-  if (discoveringLogin_ || !LooksLikeUserAuth(userAuth)) return;
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  if (discoveringLogin_ || !classification || !classification->can_continue) return;
+  if (classification->continue_shows_phone_format) {
+    // a phone number in a format the login does not send, such as
+    // "(555) 123-4567": say how to write it instead of sending it
+    SetLoginError(T_("user_auth_phone_format",
+                     "Check the phone number format. Use the country code and digits only, "
+                     "as in +15551234567."));
+    return;
+  }
   discoveringLogin_ = true;
   SetLoginBusy(true);
   loginError_.set_text("");
@@ -2390,7 +2405,7 @@ void MainWindow::OnGetStarted() {
           break;
         case LoginRoute::Error:
           loginError_.set_text(SignInFailureText(
-              routing.sessionLimit, routing.clientLimitPrompt, routing.error,
+              routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,
               T_("there_was_an_error_logging_in", "There was an error logging in")));
           break;
       }
@@ -3048,13 +3063,15 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // a tap waiting on the command queue shows its own state (ConnectTap.hpp)
   const health::Signals folded =
       connect_tap::Fold(reading.ToSignals(/*disconnectRequested=*/false), pendingTap_);
-  const health::Signals signals = health::WithPlan(folded, balance_.IsPro(), dataLimit_);
+  const health::Signals signals =
+      health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());
   const health::Reading view = health::Render(signals);
   // "There is a session to disconnect from." Exactly what SdkHost::Connected()
   // used to be asked for, now asked once: the tray's label, the tray's action
   // and this window's press logging all read this one bit, so the menu can no
-  // longer say "Connect" over a press that disconnects.
-  connected_ = view.action != health::Action::Connect;
+  // longer say "Connect" over a press that disconnects. It is the session the
+  // page's main control asks the sdk's rule about.
+  connected_ = health::PressStops(signals);
   // A session this window held has ended: the next disconnected poll reads why.
   if (connected_ != wasConnected) stopExplanationOwed_ = wasConnected;
   if (view.state == health::State::Connected) NoteConnected();
@@ -3217,9 +3234,13 @@ void MainWindow::UpdateBalanceNotice() {
   // row from the reading the window holds
   const bool saidBefore = planSaysRefusal_;
   const bool dataLimitBefore = dataLimit_;
+  const bool confirmingBefore = planConfirming_;
   ObserveDataLimit();
   planSaysRefusal_ = reading_.insufficientBalance && balance_.IsPro();
-  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore) && readingApplied_) {
+  planConfirming_ = balance_.IsPolling();
+  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore ||
+       planConfirming_ != confirmingBefore) &&
+      readingApplied_) {
     readingApplied_ = false;
     ApplyConnectReading(reading_);
     return;  // which came back through here with the new say
@@ -4036,7 +4057,9 @@ void MainWindow::ClearBalanceRecovery() {
 void MainWindow::ObserveDataLimit() {
   dataLimit_ = dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),
                                       balance_.IsPro(), balance_.IsPolling());
-  if (connectPage_) connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_);
+  if (connectPage_) {
+    connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_, balance_.IsPolling());
+  }
 }
 
 balance_notice::Signals MainWindow::BalanceSignals() const {
