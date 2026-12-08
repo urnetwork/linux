@@ -245,54 +245,68 @@ UR_TEST(ThemeWiring_TextOverADarkImageIsThePink) {
   }
 }
 
-// Inside the light connect shape (the brand light yellow) everything drawn
-// keeps the dark scheme's real brand values in every state: the circle, its
-// ring, halo and pulse the electric blue #0039DE (the palette's, the same in
-// both schemes), the wash and orbits white, the dots
-// as in dark, the glyphs the dark faint; the grid is light grey, its lines
-// and its evaluated, unchosen dots. The rim and the focus ring, at the edge
-// and outside, keep the light values (the owner's approved light connect
-// screen, 2026-12-07).
-UR_TEST(ThemeWiring_InsideTheConnectShapeTheBrandColorsStay) {
+// The light connect screen as revised (the owner, 2026-12-07: "actually use a
+// white connector shape, and use the dimmer dot colors. below it use the green
+// dot next to 'connected to N providers' should match the dot color in the
+// connector shape, dim green. only the cover colors should remain the
+// undimmed brand colors"): the shape white, everything inside it the light,
+// dim values (the circle the light connect circle, the failed dots the dim
+// red, the grid and its in-evaluation and unchosen dots light grey, the added
+// dots the connected green), the status dot under it the same green from the
+// same palette entry, and the connected circles alone the brand colors.
+UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
   const std::string canvas = wiring::ReadCode("ConnectCanvas.cpp");
   for (const char* line : {
            "constexpr ThemedRgba kGlobeFill = kUrConnectShape;",
            "constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;",
-           "constexpr ThemedRgba kElectric = kUrElectricBlue;",
+           "constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x2A60FF)};",
            "constexpr ThemedRgba kGridLine{RgbHex(0x101010), RgbHex(0xC9CCD1)};",
-           "constexpr ThemedRgba kFaint = Fixed(kUrTextFaint.dark);",
-           "constexpr ThemedRgba kInnerHairline = Fixed(RgbHex(0xFFFFFF));",
-           "constexpr ThemedRgba kExtenderRingFallback = Fixed(RgbHex(0xF8F8F8));",
+           "constexpr ThemedRgba kFaint = kUrTextFaint;",
            "constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};",
-           "constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};"}) {
+           "constexpr ThemedRgba kExtenderRingFallback{RgbHex(0xF8F8F8), RgbHex(0x4A4D52)};"}) {
     UR_EXPECT_TRUE_MSG(line, wiring::Contains(canvas, line));
   }
+  UR_EXPECT_FALSE(wiring::Contains(canvas, "kInnerHairline"));
+  UR_EXPECT_FALSE(wiring::Contains(canvas, "kUrElectricBlue"));
   // the light dots, in the states' order (InEvaluation, EvaluationFailed,
-  // NotAdded, Added): the grid's light grey for the providers in evaluation
-  // and the evaluated, unchosen ones, the dark coral and green for the rest;
-  // never the accent, which is the shape's own yellow, nor the slate. The
-  // dark dots keep the accent.
+  // NotAdded, Added): the grid's grey, the dim red, the grid's grey, the
+  // connected green from its palette entry; never a brand value nor the slate
   const size_t dark = canvas.find("constexpr Argb kDotColorsDark[] = {");
   const size_t light = canvas.find("constexpr Argb kDotColorsLight[] = {");
   UR_EXPECT_TRUE(dark != std::string::npos && light != std::string::npos);
   if (dark == std::string::npos || light == std::string::npos) return;
   const std::string lightDots = canvas.substr(light, canvas.find("};", light) - light);
   UR_EXPECT_TRUE(InOrder(lightDots, {"{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
-                                     "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
+                                     "{1.0, 0xE5 / 255.0, 0x35 / 255.0, 0x1D / 255.0},",
                                      "{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
-                                     "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}));
-  UR_EXPECT_FALSE(wiring::Contains(lightDots, "{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},"));
-  UR_EXPECT_FALSE(wiring::Contains(lightDots, "0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0"));
+                                     "{1.0, kUrConnectedGreen.light.r, kUrConnectedGreen.light.g, "
+                                     "kUrConnectedGreen.light.b},"}));
+  for (const char* brand : {"0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0", "0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0",
+                            "0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0", "0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0"}) {
+    UR_EXPECT_TRUE_MSG(brand, !wiring::Contains(lightDots, brand));
+  }
+  // the dark dots as they were
   const std::string darkDots = canvas.substr(dark, canvas.find("};", dark) - dark);
   UR_EXPECT_TRUE(InOrder(darkDots, {"{1.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},",
                                     "{1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},",
                                     "{1.0, 0x6B / 255.0, 0x72 / 255.0, 0x80 / 255.0},",
                                     "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}));
-  // the grid's lines and the wash and orbits are drawn in the inner colors;
-  // the rim keeps the edge's
+  // the connected circles keep the brand colors, the same in both schemes
+  UR_EXPECT_TRUE(wiring::Contains(canvas, "constexpr Rgb kBlobColors[] = {"));
+  // the grid's lines in its grey; the wash, the orbits and the rim in ink
   const std::string draw = wiring::FunctionBody(canvas, "void ConnectCanvas::DrawCanvas(");
-  UR_EXPECT_TRUE(InOrder(draw, {"cr->set_source_rgba(inner.r, inner.g, inner.b, 0.04);",
+  UR_EXPECT_TRUE(InOrder(draw, {"cr->set_source_rgba(hairline.r, hairline.g, hairline.b, 0.04);",
                                 "cr->set_source_rgb(gridLine.r, gridLine.g, gridLine.b);",
-                                "cr->set_source_rgba(inner.r, inner.g, inner.b, kOrbitAlpha);",
+                                "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);",
                                 "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);"}));
+  // the status dot under the shape: the connected green, rendered again at a
+  // scheme switch (its dark value is the brand green's, whose span pair is
+  // the light green)
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "constexpr ThemedRgba kDotConnectedGreen = kUrConnectedGreen;"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
+                                  "case health::Dot::Green: dotColor = &kDotConnectedGreen; break;"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "schemeChanged_ = theme::OnSchemeChanged([this] { ApplyConnectStatus(); });"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "ConnectPage::~ConnectPage() {"),
+                                  "schemeChanged_.disconnect();"));
 }

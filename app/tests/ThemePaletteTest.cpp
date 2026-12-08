@@ -116,7 +116,7 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {&urnw::kReferralGold, "#f5b93c"},     {&urnw::kReferralGoldLight, "#ffd76a"},
       {&urnw::kReferralGoldPale, "#ffe38a"}, {&urnw::kReferralGoldInk, "#241a05"},
       {&urnw::kUrOverImageText, "#ffffff"},  {&urnw::kUrConnectShape, "#1c1c1c"},
-      {&urnw::kUrConnectShapeHover, "#242424"},
+      {&urnw::kUrConnectShapeHover, "#242424"}, {&urnw::kUrConnectedGreen, "#87fb67"},
   };
   for (const auto& [color, hex] : palette) THEME_EXPECT_TEXT(std::string(hex), urnw::HexOf(color->dark));
   UR_EXPECT_NEAR(0.12, urnw::kUrBorderBase.dark.a, 1e-9);
@@ -268,33 +268,32 @@ UR_TEST(ThemePalette_TextOverADarkImageStaysLight) {
   }
 }
 
-// The connect screen's connect shape on the light scheme is the brand light
-// yellow (Yellow200), hovered to the brand's own hover of that fill (the
-// owner's approved light connect screen, 2026-12-07); the page stays #DCDFE4
-// and the drawer's outer surface #E9EBEF, and dark is as it was. The page's
-// ink holds 16.9:1 on it, and the circle inside it, the dark scheme's
-// electric blue in both schemes, 7.1:1.
-UR_TEST(ThemePalette_TheConnectShapeIsTheLightYellow) {
-  THEME_EXPECT_TEXT(std::string("#eff7bb"), urnw::HexOf(urnw::kUrConnectShape.light));
-  THEME_EXPECT_TEXT(std::string("#f5fbd1"), urnw::HexOf(urnw::kUrConnectShapeHover.light));
+// The connect screen's connect shape on the light scheme is white again, its
+// hover toward white, and the connected green, the added dots' inside it and
+// the status dot's under it, the dim green (the owner's revised light connect
+// screen, 2026-12-07); the page stays #DCDFE4 and dark is as it was. The
+// page's ink holds 15.9:1 on the shape, the light connect circle 4.2:1, the
+// green 4.1:1 there and 3.7:1 on the page, the dim red 3.6:1.
+UR_TEST(ThemePalette_TheConnectShapeIsWhiteWithTheDimColors) {
+  THEME_EXPECT_TEXT(std::string("#e9ebef"), urnw::HexOf(urnw::kUrConnectShape.light));
+  THEME_EXPECT_TEXT(std::string("#f4f5f7"), urnw::HexOf(urnw::kUrConnectShapeHover.light));
   THEME_EXPECT_TEXT(std::string("#DCDFE4"), Token("page", theme::Scheme::Light));
-  THEME_EXPECT_TEXT(std::string("#E9EBEF"), Token("raised", theme::Scheme::Light));
-  // the shape is the brand's yellow, and its hover the brand's hover of it
-  THEME_EXPECT_TEXT(std::string("#EFF7BB"), Token("accentFill", theme::Scheme::Dark));
-  THEME_EXPECT_TEXT(std::string("#F5FBD1"), Token("accentFillHover", theme::Scheme::Dark));
-  for (const ThemedRgba* shape : {&urnw::kUrConnectShape, &urnw::kUrConnectShapeHover}) {
-    ExpectContrast("ink on the connect shape " + urnw::HexOf(shape->light), urnw::kUrText.light,
-                   shape->light, 4.5);
-  }
-  UR_EXPECT_NEAR(16.9, Contrast(urnw::kUrText.light, urnw::kUrConnectShape.light), 0.05);
-  // the circle, its ring, halo and pulse: #0039DE in both schemes, as in dark
-  THEME_EXPECT_TEXT(std::string("#0039de"), urnw::HexOf(urnw::kUrElectricBlue.dark));
-  THEME_EXPECT_TEXT(std::string("#0039de"), urnw::HexOf(urnw::kUrElectricBlue.light));
-  for (const ThemedRgba* shape : {&urnw::kUrConnectShape, &urnw::kUrConnectShapeHover}) {
-    ExpectContrast("the circle on the connect shape " + urnw::HexOf(shape->light),
-                   urnw::kUrElectricBlue.light, shape->light, 3.0);
-  }
-  UR_EXPECT_NEAR(7.1, Contrast(urnw::kUrElectricBlue.light, urnw::kUrConnectShape.light), 0.05);
+  THEME_EXPECT_TEXT(std::string("#87fb67"), urnw::HexOf(urnw::kUrConnectedGreen.dark));
+  THEME_EXPECT_TEXT(std::string("#1b8308"), urnw::HexOf(urnw::kUrConnectedGreen.light));
+  const Rgba shape = urnw::kUrConnectShape.light;
+  const Rgba page = Hex(Token("page", theme::Scheme::Light));
+  const Rgba circle = Hex("#2A60FF");
+  const Rgba red = Hex("#E5351D");
+  ExpectContrast("ink on the connect shape", urnw::kUrText.light, shape, 4.5);
+  UR_EXPECT_NEAR(15.9, Contrast(urnw::kUrText.light, shape), 0.05);
+  ExpectContrast("the circle on the connect shape", circle, shape, 3.0);
+  UR_EXPECT_NEAR(4.2, Contrast(circle, shape), 0.05);
+  ExpectContrast("the connected green on the connect shape", urnw::kUrConnectedGreen.light, shape, 3.0);
+  ExpectContrast("the connected green on the page", urnw::kUrConnectedGreen.light, page, 3.0);
+  UR_EXPECT_NEAR(4.1, Contrast(urnw::kUrConnectedGreen.light, shape), 0.06);
+  UR_EXPECT_NEAR(3.7, Contrast(urnw::kUrConnectedGreen.light, page), 0.06);
+  ExpectContrast("the dim red on the connect shape", red, shape, 3.0);
+  UR_EXPECT_NEAR(3.6, Contrast(red, shape), 0.06);
 }
 
 // A span's palette color is written when its markup is set, so the live
