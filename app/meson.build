@@ -730,6 +730,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/RetiredCliCommandsTest.cpp',
     'tests/ReferralShareTest.cpp',
     'tests/ReferralSdkStateWiringTest.cpp',
+    'tests/ReferralWelcomeCopyWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -756,6 +757,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
+    'tests/PasswordLengthWiringTest.cpp',
     'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
@@ -1109,6 +1111,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # controller, the Account and Refer and earn pages, the update
               # referral network sheet, the panel, the royal sheets and the
               # window's celebrations the same way.
+              # ReferralWelcomeCopyWiringTest reads the royal welcome panel.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
