@@ -75,18 +75,6 @@ Gtk::Label* MakeSizedLabel(const Glib::ustring& text, int sizePx, const char* cs
   return label;
 }
 
-// Points in the app's own unit. NOTE the SDK naming trap EarningsPage documents:
-// nanoPointsToPoints divides by 1e6, not 1e9 — always the SDK helper.
-double ReferralPointsOf(const urnet::AccountPointsList& points) {
-  double total = 0;
-  for (const auto& point : points) {
-    if (point.event == "payout_linked_account") {
-      total += urnet::nanoPointsToPoints(point.point_value);
-    }
-  }
-  return total;
-}
-
 // The Earnings page's points formatter, verbatim: integer when it rounds
 // clean, else two decimals, hand-grouped thousands.
 std::string FormatPointsValue(double value) {
@@ -574,8 +562,11 @@ void ReferralsPage::LoadPoints() {
             ApplyPoints(AccountFieldState::Failed, 0);
             return;
           }
+          // the referral points are the sdk's sum (payout_linked_account)
           ApplyPoints(AccountFieldState::Loaded,
-                      ReferralPointsOf(result->network_points.value_or(urnet::AccountPointsList{})));
+                      urnet::accountPointsSumsOf(result->network_points)
+                          .value_or(urnet::AccountPointsSums{})
+                          .linked_account);
         });
       });
 }
