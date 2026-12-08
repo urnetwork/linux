@@ -880,6 +880,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
     'tests/ProtocolBoardWiringTest.cpp',
+    'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
@@ -1061,6 +1062,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads
               # po/en.po.
+              # LeaderboardSdkFlagsWiringTest reads the points board's own flags,
+              # its controller's opening and closing and the Protocol board the
+              # same way.
               # BittensorKeyWiringTest reads the one-tap Bittensor key's store,
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit

@@ -88,5 +88,5 @@ UR_TEST(earningsPageReleasePointsBoardTouchesNoWidget) {
                        body.find(call) == std::string::npos);
   }
   UR_EXPECT_TRUE_MSG("ReleasePointsBoard does not close the controller",
-                     body.find("closePointsLeaderboardViewController(") != std::string::npos);
+                     body.find("pointsVc_->close();") != std::string::npos);
 }
