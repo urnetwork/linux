@@ -43,11 +43,9 @@ class RedeemCodeSheet : public Gtk::Window {
  private:
   void BuildUi();
   void Redeem();
-  // the sheet's answer: urnet::classifyBalanceCodeRedeem's outcome, after the
-  // redeemed-code list when the redeem did not credit
-  // (BalanceCodeRedeemNoticeAfterList)
-  void ShowRedeemOutcome(BalanceCodeRedeemNotice notice,
-                         const std::optional<urnet::RedeemBalanceCodeResult>& result);
+  // the sheet's answer: the SDK's classification of the redeem
+  // (urnet::Api::redeemBalanceCodeAndClassify; nullopt is no answer)
+  void ShowRedeemOutcome(const std::optional<urnet::BalanceCodeRedeemClassification>& classification);
   void SetRedeeming(bool redeeming);
   void RefreshCodes();  // Api::getNetworkRedeemedBalanceCodes -> the history list
 
