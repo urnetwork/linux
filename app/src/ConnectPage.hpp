@@ -317,6 +317,8 @@ class ConnectPage : public Gtk::Box {
   // writer back to the SDK.
   void SeedConnectControls();
   void PushPerformanceProfile();
+  // The window type the mode segments select (auto, quality or speed).
+  std::string SelectedWindowType() const;
   // The Advanced row's chips, from the sdk's summary of what is not default
   // (SdkHost::AdvancedSummary): the row reads "Advanced" alone without any.
   void RefreshAdvancedRow();

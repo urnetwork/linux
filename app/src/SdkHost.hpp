@@ -1213,6 +1213,11 @@ class SdkHost {
                          bool postQuantumEncryption);
   // Whether a profile keeps one exit (the Fixed IP switch's reading).
   static bool IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile);
+  // Whether Fixed IP can be on for a window type (sdk 1a47a783 CanUseFixedIp:
+  // auto, quality, speed and unset all can, the owner 2026-12-08: "Allow it
+  // in Auto"). The switch follows this, never a mode check of the app's own;
+  // interim until the sdk's AdvancedSettingsViewController says it.
+  static bool CanUseFixedIp(const std::string& windowType);
 
   // The device's exit filter status (sdk b01066b9): "" (nothing to say),
   // "upgrade_required", "no_residential_supply" or "carrier_unsupported"; ""
