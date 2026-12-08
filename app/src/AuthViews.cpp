@@ -522,8 +522,10 @@ void VerifyPage::Configure(const std::string& userAuth) {
   resendStatus_->set_text("");
   resendBtn_->set_sensitive(true);
   SetSubmitting(false);
-  // "You've got mail" for an email auth, "Check your phone" for a number
-  title_->set_text(userAuth.find('@') != std::string::npos
+  // "You've got mail" for an email auth, "Check your phone" for a number, by
+  // the field's one rule (urnet::classifyUserAuth)
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  title_->set_text(classification && classification->kind == urnet::UserAuthKindEmail
                        ? T_("login_verify_header", "You've got mail")
                        : T_("login_verify_check_phone", "Check your phone"));
   code_->grab_focus();
