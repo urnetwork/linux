@@ -20,6 +20,41 @@ advanced::SummaryItem Item(const char* kind) {
   return item;
 }
 
+// A speed row's words as the app writes them in English.
+advanced::SpeedRowWords EnglishSpeedWords() {
+  advanced::SpeedRowWords words;
+  words.latency = "42 ms";
+  words.latencyNone = "— ms";
+  words.speed = "24 Mbps";
+  words.speedNone = "— Mbps";
+  words.dash = "—";
+  words.latencyHeading = "Latency";
+  words.speedHeading = "Speed";
+  words.slow = "Slow";
+  words.noAnswer = "No answer";
+  words.waiting = "Waiting";
+  words.testingLatency = "Testing latency…";
+  words.testingSpeed = "Testing speed…";
+  return words;
+}
+
+// What a speed row shows and reads for one reading of the sdk.
+struct SpeedRowShown {
+  advanced::SpeedIndicator indicator = advanced::SpeedIndicator::None;
+  advanced::SpeedLineTone tone = advanced::SpeedLineTone::Secondary;
+  std::string line;
+  std::string name;
+};
+
+SpeedRowShown Shown(advanced::SpeedRowState state, bool running, bool hasLatency, bool hasSpeed,
+                    bool slow) {
+  const advanced::SpeedRowView view =
+      advanced::SpeedRowViewFor(state, running, hasLatency, hasSpeed, slow);
+  const advanced::SpeedRowWords words = EnglishSpeedWords();
+  return {view.indicator, view.tone, advanced::SpeedMetricsLine(view, words),
+          advanced::SpeedRowName("Berlin, Germany", view, words)};
+}
+
 }  // namespace
 
 // A range of providers reads "3–6 providers"; one count of them the plural.
@@ -121,72 +156,136 @@ UR_TEST(AdvancedPresentation_ASpeedRowReadsTheSdksState) {
   UR_EXPECT_TRUE(advanced::SpeedRowStateFor("a_state_from_a_newer_sdk") == SpeedRowState::Waiting);
 }
 
-// A row's two cells as its test runs, as the app stores show downloads
-// (owner 2026-12-07: "When the test is not running, instead of showing
-// "waiting", just show an indefinite spinner. When the test is running, show
-// the progress spinner"): a cell the running test has yet to reach is queued
-// (the spinner), the cell being measured shows its progress (the ring), each
-// figure shows as soon as it is measured, and a cell no test will measure now
-// shows a dash; a provider that never answered says so; slow only once done.
-UR_TEST(AdvancedPresentation_ASpeedRowUpdatesAsItsTestRuns) {
-  using advanced::SpeedCell;
+// The speed row as one component (owner 2026-12-08: "the latency and speed
+// should be combined into a single component with a single progress spinner.
+// when any meausrement is in progress, show the spinner for that measurement.
+// when there is no active measurement and a pending value, show the
+// indefinite spinner"): the place over one metrics line, one indicator.
+// Never tested with no test running: both figures a dash with its unit, in
+// the faint role, and no indicator; it reads the dashes.
+UR_TEST(AdvancedPresentation_ASpeedRowNeverTestedIsFaintDashes) {
   using advanced::SpeedRowState;
-  const auto cells = [](SpeedRowState state, bool running, bool hasLatency, bool hasSpeed) {
-    return advanced::SpeedRowCellsFor(state, running, hasLatency, hasSpeed);
-  };
-  // the test running: a row it has not reached is queued in both cells
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, false, false).latency == SpeedCell::Queued);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, false, false).speed == SpeedCell::Queued);
-  // its latency measured, the speed queued
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, true, false, false).latency == SpeedCell::Measuring);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, true, false, false).speed == SpeedCell::Queued);
-  // between the two the sdk's row waits again with its latency in: the
-  // figure, and the speed still queued
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, true, false).latency == SpeedCell::Figure);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, true, false).speed == SpeedCell::Queued);
-  // the latency shows while the speed is measured
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, true, false).latency == SpeedCell::Figure);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, true, false).speed == SpeedCell::Measuring);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false, false).latency == SpeedCell::Dash);
-  // done: the figures, and a dash for one never measured, whether or not
-  // the test still runs for other rows
-  for (const bool running : {true, false}) {
-    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, true).latency == SpeedCell::Figure);
-    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, true).speed == SpeedCell::Figure);
-    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, false).speed == SpeedCell::Dash);
-    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, false, false).latency == SpeedCell::Dash);
-    // "No answer" as before
-    UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, running, false, false).latency == SpeedCell::NoAnswer);
-    UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, running, false, false).speed == SpeedCell::Empty);
-  }
-  UR_EXPECT_TRUE(advanced::ShowsSlow(SpeedRowState::Done, true));
-  UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::TestingSpeed, true));
-  UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::Done, false));
+  const SpeedRowShown row = Shown(SpeedRowState::Waiting, false, false, false, false);
+  UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::None);
+  UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Faint);
+  UR_EXPECT_TRUE(row.line == "— ms · — Mbps");
+  UR_EXPECT_TRUE(row.name == "Berlin, Germany, Latency, —, Speed, —");
 }
 
-// No test running, nothing spins: a row never measured shows a dash in both
-// cells, never the old "Waiting", and a figure it has stays.
-UR_TEST(AdvancedPresentation_ASpeedRowWithNoTestRunningShowsADash) {
-  using advanced::SpeedCell;
+// A test runs and has yet to reach the row: a value pending and none
+// measured, the indeterminate spinner; the dashes in secondary text.
+UR_TEST(AdvancedPresentation_AQueuedSpeedRowSpins) {
   using advanced::SpeedRowState;
-  const advanced::SpeedRowCells idle = advanced::SpeedRowCellsFor(SpeedRowState::Waiting, false, false, false);
-  UR_EXPECT_TRUE(idle.latency == SpeedCell::Dash);
-  UR_EXPECT_TRUE(idle.speed == SpeedCell::Dash);
-  const advanced::SpeedRowCells kept = advanced::SpeedRowCellsFor(SpeedRowState::Waiting, false, true, false);
-  UR_EXPECT_TRUE(kept.latency == SpeedCell::Figure);
-  UR_EXPECT_TRUE(kept.speed == SpeedCell::Dash);
-  // a row read as measuring a moment before the test is read as running
-  // still shows its ring; the cell after it has nothing to wait for
-  const advanced::SpeedRowCells early = advanced::SpeedRowCellsFor(SpeedRowState::TestingLatency, false, false, false);
-  UR_EXPECT_TRUE(early.latency == SpeedCell::Measuring);
-  UR_EXPECT_TRUE(early.speed == SpeedCell::Dash);
-  // no state ever spins with no test running
-  for (const SpeedRowState state : {SpeedRowState::Waiting, SpeedRowState::TestingLatency, SpeedRowState::TestingSpeed,
-                                    SpeedRowState::Done, SpeedRowState::NoAnswer}) {
-    for (const bool hasLatency : {false, true}) {
-      for (const bool hasSpeed : {false, true}) {
-        const advanced::SpeedRowCells cells = advanced::SpeedRowCellsFor(state, false, hasLatency, hasSpeed);
-        UR_EXPECT_TRUE(cells.latency != SpeedCell::Queued && cells.speed != SpeedCell::Queued);
+  const SpeedRowShown row = Shown(SpeedRowState::Waiting, true, false, false, false);
+  UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::Spinner);
+  UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Secondary);
+  UR_EXPECT_TRUE(row.line == "— ms · — Mbps");
+  UR_EXPECT_TRUE(row.name == "Berlin, Germany, Waiting");
+}
+
+// testing_latency: the ring at the latency's progress.
+UR_TEST(AdvancedPresentation_ASpeedRowMeasuringItsLatencyShowsTheLatencyRing) {
+  using advanced::SpeedRowState;
+  const SpeedRowShown row = Shown(SpeedRowState::TestingLatency, true, false, false, false);
+  UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::LatencyRing);
+  UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Secondary);
+  UR_EXPECT_TRUE(row.line == "— ms · — Mbps");
+  UR_EXPECT_TRUE(row.name == "Berlin, Germany, Testing latency…");
+}
+
+// Between its latency and its speed the sdk's row waits again with its
+// latency in: the figure, and the speed pending with none measured, the
+// spinner.
+UR_TEST(AdvancedPresentation_ASpeedRowBetweenItsMeasurementsSpins) {
+  using advanced::SpeedRowState;
+  const SpeedRowShown row = Shown(SpeedRowState::Waiting, true, true, false, false);
+  UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::Spinner);
+  UR_EXPECT_TRUE(row.line == "42 ms · — Mbps");
+  UR_EXPECT_TRUE(row.name == "Berlin, Germany, Latency, 42 ms, Waiting");
+}
+
+// testing_speed: the ring at the speed's progress, the latency's figure in.
+UR_TEST(AdvancedPresentation_ASpeedRowMeasuringItsSpeedShowsTheSpeedRing) {
+  using advanced::SpeedRowState;
+  const SpeedRowShown row = Shown(SpeedRowState::TestingSpeed, true, true, false, false);
+  UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::SpeedRing);
+  UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Secondary);
+  UR_EXPECT_TRUE(row.line == "42 ms · — Mbps");
+  UR_EXPECT_TRUE(row.name == "Berlin, Germany, Latency, 42 ms, Testing speed…");
+}
+
+// Done: both figures and no indicator, while the test still runs for other
+// rows too.
+UR_TEST(AdvancedPresentation_ADoneSpeedRowShowsBothFigures) {
+  using advanced::SpeedRowState;
+  for (const bool running : {true, false}) {
+    const SpeedRowShown row = Shown(SpeedRowState::Done, running, true, true, false);
+    UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::None);
+    UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Secondary);
+    UR_EXPECT_TRUE(row.line == "42 ms · 24 Mbps");
+    UR_EXPECT_TRUE(row.name == "Berlin, Germany, Latency, 42 ms, Speed, 24 Mbps");
+  }
+}
+
+// Done and slow: the whole line in the danger tone with " · Slow"; a speed
+// test that did not work (slow, sdk 5db36a68) keeps its dash. Slow before the
+// row is done shows nothing of it.
+UR_TEST(AdvancedPresentation_ASlowSpeedRowSaysSoInItsLine) {
+  using advanced::SpeedRowState;
+  const SpeedRowShown slow = Shown(SpeedRowState::Done, false, true, true, true);
+  UR_EXPECT_TRUE(slow.indicator == advanced::SpeedIndicator::None);
+  UR_EXPECT_TRUE(slow.tone == advanced::SpeedLineTone::Slow);
+  UR_EXPECT_TRUE(slow.line == "42 ms · 24 Mbps · Slow");
+  UR_EXPECT_TRUE(slow.name == "Berlin, Germany, Latency, 42 ms, Speed, 24 Mbps, Slow");
+  const SpeedRowShown failed = Shown(SpeedRowState::Done, true, true, false, true);
+  UR_EXPECT_TRUE(failed.indicator == advanced::SpeedIndicator::None);
+  UR_EXPECT_TRUE(failed.tone == advanced::SpeedLineTone::Slow);
+  UR_EXPECT_TRUE(failed.line == "42 ms · — Mbps · Slow");
+  UR_EXPECT_TRUE(failed.name == "Berlin, Germany, Latency, 42 ms, Speed, —, Slow");
+  const SpeedRowShown early = Shown(SpeedRowState::TestingSpeed, true, true, false, true);
+  UR_EXPECT_TRUE(early.tone == advanced::SpeedLineTone::Secondary);
+  UR_EXPECT_TRUE(early.line == "42 ms · — Mbps");
+}
+
+// No answer: "No answer" in place of the line, in secondary text, and no
+// indicator (the sdk counts it slow; it says no answer, not slow).
+UR_TEST(AdvancedPresentation_ASpeedRowWithNoAnswerSaysSo) {
+  using advanced::SpeedRowState;
+  for (const bool running : {true, false}) {
+    const SpeedRowShown row = Shown(SpeedRowState::NoAnswer, running, false, false, true);
+    UR_EXPECT_TRUE(row.indicator == advanced::SpeedIndicator::None);
+    UR_EXPECT_TRUE(row.tone == advanced::SpeedLineTone::Secondary);
+    UR_EXPECT_TRUE(row.line == "No answer");
+    UR_EXPECT_TRUE(row.name == "Berlin, Germany, No answer");
+  }
+}
+
+// One indicator at most, by the rules alone: the ring only while a value is
+// measured, the spinner only while a test runs, nothing spinning with no
+// test running and nothing for a row with every value in.
+UR_TEST(AdvancedPresentation_ASpeedRowHasOneIndicatorByTheRules) {
+  using advanced::SpeedIndicator;
+  using advanced::SpeedRowState;
+  for (const SpeedRowState state : {SpeedRowState::Waiting, SpeedRowState::TestingLatency,
+                                    SpeedRowState::TestingSpeed, SpeedRowState::Done,
+                                    SpeedRowState::NoAnswer}) {
+    for (const bool running : {false, true}) {
+      for (const bool hasLatency : {false, true}) {
+        for (const bool hasSpeed : {false, true}) {
+          const SpeedIndicator indicator =
+              advanced::SpeedRowViewFor(state, running, hasLatency, hasSpeed, false).indicator;
+          UR_EXPECT_TRUE((indicator == SpeedIndicator::LatencyRing) ==
+                         (state == SpeedRowState::TestingLatency));
+          UR_EXPECT_TRUE((indicator == SpeedIndicator::SpeedRing) ==
+                         (state == SpeedRowState::TestingSpeed));
+          if (!running) UR_EXPECT_TRUE(indicator != SpeedIndicator::Spinner);
+          if (state == SpeedRowState::Waiting && hasLatency && hasSpeed) {
+            UR_EXPECT_TRUE(indicator == SpeedIndicator::None);
+          }
+          if (state == SpeedRowState::Done || state == SpeedRowState::NoAnswer) {
+            UR_EXPECT_TRUE(indicator == SpeedIndicator::None);
+          }
+        }
       }
     }
   }

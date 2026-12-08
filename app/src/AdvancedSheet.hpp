@@ -63,28 +63,21 @@ class AdvancedSheet : public Gtk::Window {
     Gtk::Button* fewer = nullptr;
     Gtk::Button* more = nullptr;
   };
-  // One of a speed row's two figures, latency and speed, as the app stores
-  // show a download: a spinner while the test has yet to reach it (queued), a
-  // ring filling while it is measured, or a line (the figure, "No answer", a
-  // dash); one of them at a time.
-  struct SpeedSlot {
-    Gtk::Box* box = nullptr;
-    Gtk::Spinner* queued = nullptr;
-    ProgressRing* ring = nullptr;
-    Gtk::Label* label = nullptr;
-  };
   // One provider's row of the speed check, kept while the sdk lists it and
   // updated in place, so a live change never rebuilds the list, reorders it
-  // or takes the keyboard focus away.
+  // or takes the keyboard focus away (owner 2026-12-08): the place over one
+  // metrics line, one indicator at the right edge in a box that is always
+  // there, then the remove icon.
   struct SpeedRow {
     std::string key;       // the row's ClientId, or its place in the list without one
     std::string clientId;  // empty: the row has no remove icon
-    Gtk::Box* root = nullptr;
+    Gtk::Box* root = nullptr;  // a group to assistive tech, named by advanced::SpeedRowName
     Gtk::Label* place = nullptr;
-    SpeedSlot latency;
-    SpeedSlot speed;
-    // "Slow", on a provider the sdk found slow once its test is done
-    Gtk::Label* slow = nullptr;
+    Gtk::Label* metrics = nullptr;  // "42 ms · 24 Mbps", or "No answer"
+    // the indicator: the spinner while a value is still to come and none is
+    // measured, the ring while one is
+    Gtk::Spinner* queued = nullptr;
+    ProgressRing* ring = nullptr;
     Gtk::Button* remove = nullptr;
   };
 
@@ -127,13 +120,10 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* statusGetPro_ = nullptr;
   Gtk::Button* testButton_ = nullptr;
-  Gtk::Box* speedHeader_ = nullptr;
   Gtk::Label* speedEmpty_ = nullptr;
   Gtk::Box* speedRows_ = nullptr;
-  // the rows in the sdk's order, and the remove icons' one width (the header's
-  // spacer takes it too, so the columns line up)
+  // the rows in the sdk's order
   std::vector<SpeedRow> speedRowList_;
-  Glib::RefPtr<Gtk::SizeGroup> speedRemoveWidth_;
   Gtk::Button* removeSlow_ = nullptr;
   Gtk::Button* carrierRow_ = nullptr;
   Gtk::Label* carrierValue_ = nullptr;

@@ -153,47 +153,6 @@ inline SpeedRowState SpeedRowStateFor(std::string_view state) {
   return SpeedRowState::Waiting;
 }
 
-// What one of a row's two cells, latency and speed, shows (owner 2026-12-07:
-// "a progress spinner next to latency and speed to show progress of the test
-// ... the same idea as app download indicators in the app stores"): nothing;
-// a dash, for a figure no test will measure now (adv_na); an indeterminate
-// spinner while the test runs and has yet to reach the cell, a queued
-// download (named advanced_speed_waiting); a ring filling with the
-// measurement's progress while it is measured, a download under way (named
-// by the testing word and the percent done, SpeedRingName); "No answer"
-// (advanced_speed_no_answer); or the figure measured ("{} ms", "{} Mbps").
-enum class SpeedCell { Empty, Dash, Queued, Measuring, NoAnswer, Figure };
-
-struct SpeedRowCells {
-  SpeedCell latency = SpeedCell::Empty;
-  SpeedCell speed = SpeedCell::Empty;
-};
-
-// A row's cells by its state, whether a test runs (GetRunning) and the
-// figures it has: a ring in the cell being measured, each figure as soon as
-// it is measured, a spinner in a cell the running test has yet to reach, and
-// a dash in one with no figure and no test to reach it. Between its latency
-// and its speed a row waits again (the sdk's waiting, its latency in), so the
-// latency shows while the speed is queued. A provider that never answered
-// says so, as before.
-inline SpeedRowCells SpeedRowCellsFor(SpeedRowState state, bool running, bool hasLatency,
-                                      bool hasSpeed) {
-  const SpeedCell ahead = running ? SpeedCell::Queued : SpeedCell::Dash;
-  const auto figureOr = [](bool has, SpeedCell otherwise) {
-    return has ? SpeedCell::Figure : otherwise;
-  };
-  switch (state) {
-    case SpeedRowState::Waiting: return {figureOr(hasLatency, ahead), figureOr(hasSpeed, ahead)};
-    case SpeedRowState::TestingLatency: return {SpeedCell::Measuring, figureOr(hasSpeed, ahead)};
-    case SpeedRowState::TestingSpeed:
-      return {figureOr(hasLatency, SpeedCell::Dash), SpeedCell::Measuring};
-    case SpeedRowState::Done:
-      return {figureOr(hasLatency, SpeedCell::Dash), figureOr(hasSpeed, SpeedCell::Dash)};
-    case SpeedRowState::NoAnswer: return {SpeedCell::NoAnswer, SpeedCell::Empty};
-  }
-  return {};
-}
-
 // A measurement's progress as its ring draws it: the sdk's 0 to 1
 // (ProviderSpeedResult.LatencyProgress and SpeedProgress, sdk 3b1ddb37),
 // held to 0..1, and 0 for a value that is not a number.
@@ -219,6 +178,147 @@ inline std::string SpeedRingName(const std::string& testing, double progress) {
 
 // The row's figures read as slow (the danger tone) only once its test is done.
 inline bool ShowsSlow(SpeedRowState state, bool slow) { return state == SpeedRowState::Done && slow; }
+
+// ---- a speed row (owner 2026-12-08: "the latency and speed should be
+// combined into a single component with a single progress spinner. when any
+// meausrement is in progress, show the spinner for that measurement. when
+// there is no active measurement and a pending value, show the indefinite
+// spinner. the spinner should be aligned to the right side of the row") -----
+// Line 1 the place; line 2 one metrics line, "42 ms · 24 Mbps"; one indicator
+// at the right edge in a box that is always there; then the remove icon.
+
+// The row's one indicator: the ring at the latency's progress while the
+// latency is measured, at the speed's while the speed is, the indeterminate
+// spinner while a test runs with a value still to come and none measured,
+// else nothing (its box stays).
+enum class SpeedIndicator { None, Spinner, LatencyRing, SpeedRing };
+
+// The metrics line's tone: secondary text; the faint role for a row never
+// tested with no test running; the danger tone, " · Slow" after it, for one
+// done and slow.
+enum class SpeedLineTone { Secondary, Faint, Slow };
+
+struct SpeedRowView {
+  SpeedIndicator indicator = SpeedIndicator::None;
+  SpeedLineTone tone = SpeedLineTone::Secondary;
+  bool noAnswer = false;  // "No answer" in place of the line
+  bool hasLatency = false;
+  bool hasSpeed = false;
+  // a value the running test will still measure: the one measured now, and
+  // one after it while the test runs
+  bool latencyPending = false;
+  bool speedPending = false;
+  bool slow = false;  // done and slow
+};
+
+// A row by its state, whether a test runs (GetRunning), the figures it has
+// and the sdk's slow. Between its latency and its speed the sdk's row waits
+// again with its latency in: its speed is still to come, so the spinner.
+inline SpeedRowView SpeedRowViewFor(SpeedRowState state, bool running, bool hasLatency,
+                                    bool hasSpeed, bool slow) {
+  SpeedRowView view;
+  view.hasLatency = hasLatency;
+  view.hasSpeed = hasSpeed;
+  view.noAnswer = state == SpeedRowState::NoAnswer;
+  view.slow = ShowsSlow(state, slow);
+  switch (state) {
+    case SpeedRowState::Waiting:
+      view.latencyPending = running && !hasLatency;
+      view.speedPending = running && !hasSpeed;
+      break;
+    case SpeedRowState::TestingLatency:
+      view.latencyPending = true;
+      view.speedPending = running && !hasSpeed;
+      view.indicator = SpeedIndicator::LatencyRing;
+      break;
+    case SpeedRowState::TestingSpeed:
+      view.speedPending = true;
+      view.indicator = SpeedIndicator::SpeedRing;
+      break;
+    case SpeedRowState::Done:
+    case SpeedRowState::NoAnswer:
+      break;
+  }
+  if (view.indicator == SpeedIndicator::None && running &&
+      (view.latencyPending || view.speedPending)) {
+    view.indicator = SpeedIndicator::Spinner;
+  }
+  if (view.slow) {
+    view.tone = SpeedLineTone::Slow;
+  } else if (state == SpeedRowState::Waiting && !running && !hasLatency && !hasSpeed) {
+    view.tone = SpeedLineTone::Faint;
+  }
+  return view;
+}
+
+// The app's own words a row is made of, translated and formatted by the
+// caller (the existing strings, no new key).
+struct SpeedRowWords {
+  std::string latency;      // the latency figure, "42 ms" (dns_lookup_latency)
+  std::string latencyNone;  // a dash with its unit kept, "— ms" (adv_na in it)
+  std::string speed;        // the speed figure, "24 Mbps" (provide_share_speed_mbps)
+  std::string speedNone;    // "— Mbps"
+  std::string dash;         // adv_na, "—"
+  std::string latencyHeading;  // advanced_latency
+  std::string speedHeading;    // advanced_speed
+  std::string slow;            // advanced_speed_slow
+  std::string noAnswer;        // advanced_speed_no_answer
+  std::string waiting;         // advanced_speed_waiting
+  std::string testingLatency;  // advanced_speed_testing_latency
+  std::string testingSpeed;    // advanced_speed_testing_speed
+};
+
+// The separator of the metrics line's parts.
+inline constexpr const char* kSpeedLineSeparator = " · ";
+
+// Line 2: "42 ms · 24 Mbps", a dash with its unit kept for a value not in,
+// " · Slow" after it once done and slow; "No answer" in its place.
+inline std::string SpeedMetricsLine(const SpeedRowView& view, const SpeedRowWords& words) {
+  if (view.noAnswer) return words.noAnswer;
+  std::string line = (view.hasLatency ? words.latency : words.latencyNone) + kSpeedLineSeparator +
+                     (view.hasSpeed ? words.speed : words.speedNone);
+  if (view.slow) line += kSpeedLineSeparator + words.slow;
+  return line;
+}
+
+// The row to assistive tech, a group named by it: the place, then its values
+// or its state, the kit's "Label, value" ("Berlin, Latency, 42 ms, Speed,
+// 24 Mbps"). A value in reads with its heading; one the running test will
+// still measure is left to the state ("Berlin, Latency, 42 ms, Testing
+// speed…"); one no test will measure now reads as the dash.
+inline std::string SpeedRowName(const std::string& place, const SpeedRowView& view,
+                                const SpeedRowWords& words) {
+  std::string name = place;
+  const auto add = [&name](const std::string& part) { name += ", " + part; };
+  if (view.noAnswer) {
+    add(words.noAnswer);
+    return name;
+  }
+  if (view.hasLatency || !view.latencyPending) {
+    add(words.latencyHeading);
+    add(view.hasLatency ? words.latency : words.dash);
+  }
+  if (view.hasSpeed || !view.speedPending) {
+    add(words.speedHeading);
+    add(view.hasSpeed ? words.speed : words.dash);
+  }
+  if (view.slow) add(words.slow);
+  switch (view.indicator) {
+    case SpeedIndicator::None:
+      break;
+    case SpeedIndicator::Spinner:
+      add(words.waiting);
+      break;
+    case SpeedIndicator::LatencyRing:
+      add(words.testingLatency);
+      break;
+    case SpeedIndicator::SpeedRing:
+      add(words.testingSpeed);
+      break;
+  }
+  return name;
+}
+
 
 // What the section shows in place of the list while there is none: nothing
 // (the list shows), "Connect to test your providers." while not connected
