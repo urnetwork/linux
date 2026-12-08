@@ -4,6 +4,7 @@
 // milliseconds, megabits and places. The sdk decides each; this pins what
 // shows for what it decided.
 // SPDX-License-Identifier: MPL-2.0
+#include <cmath>
 #include <string>
 
 #include "AdvancedPresentation.hpp"
@@ -120,31 +121,99 @@ UR_TEST(AdvancedPresentation_ASpeedRowReadsTheSdksState) {
   UR_EXPECT_TRUE(advanced::SpeedRowStateFor("a_state_from_a_newer_sdk") == SpeedRowState::Waiting);
 }
 
-// A row's two cells as its test runs: the state's word in the cell being
-// measured, each figure as soon as it is measured, both figures once done; a
-// provider that never answered says so; slow only once done.
+// A row's two cells as its test runs, as the app stores show downloads
+// (owner 2026-12-07: "When the test is not running, instead of showing
+// "waiting", just show an indefinite spinner. When the test is running, show
+// the progress spinner"): a cell the running test has yet to reach is queued
+// (the spinner), the cell being measured shows its progress (the ring), each
+// figure shows as soon as it is measured, and a cell no test will measure now
+// shows a dash; a provider that never answered says so; slow only once done.
 UR_TEST(AdvancedPresentation_ASpeedRowUpdatesAsItsTestRuns) {
   using advanced::SpeedCell;
   using advanced::SpeedRowState;
-  const auto cells = [](SpeedRowState state, bool hasLatency, bool hasSpeed) {
-    return advanced::SpeedRowCellsFor(state, hasLatency, hasSpeed);
+  const auto cells = [](SpeedRowState state, bool running, bool hasLatency, bool hasSpeed) {
+    return advanced::SpeedRowCellsFor(state, running, hasLatency, hasSpeed);
   };
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, false, false).latency == SpeedCell::Waiting);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, false, false).speed == SpeedCell::Empty);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, false, false).latency == SpeedCell::TestingLatency);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, false, false).speed == SpeedCell::Empty);
+  // the test running: a row it has not reached is queued in both cells
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, false, false).latency == SpeedCell::Queued);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, false, false).speed == SpeedCell::Queued);
+  // its latency measured, the speed queued
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, true, false, false).latency == SpeedCell::Measuring);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingLatency, true, false, false).speed == SpeedCell::Queued);
+  // between the two the sdk's row waits again with its latency in: the
+  // figure, and the speed still queued
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, true, false).latency == SpeedCell::Figure);
+  UR_EXPECT_TRUE(cells(SpeedRowState::Waiting, true, true, false).speed == SpeedCell::Queued);
   // the latency shows while the speed is measured
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false).latency == SpeedCell::Figure);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false).speed == SpeedCell::TestingSpeed);
-  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, false, false).latency == SpeedCell::Empty);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, true).latency == SpeedCell::Figure);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, true).speed == SpeedCell::Figure);
-  UR_EXPECT_TRUE(cells(SpeedRowState::Done, true, false).speed == SpeedCell::Empty);
-  UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, false, false).latency == SpeedCell::NoAnswer);
-  UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, false, false).speed == SpeedCell::Empty);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, true, false).latency == SpeedCell::Figure);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, true, false).speed == SpeedCell::Measuring);
+  UR_EXPECT_TRUE(cells(SpeedRowState::TestingSpeed, true, false, false).latency == SpeedCell::Dash);
+  // done: the figures, and a dash for one never measured, whether or not
+  // the test still runs for other rows
+  for (const bool running : {true, false}) {
+    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, true).latency == SpeedCell::Figure);
+    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, true).speed == SpeedCell::Figure);
+    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, true, false).speed == SpeedCell::Dash);
+    UR_EXPECT_TRUE(cells(SpeedRowState::Done, running, false, false).latency == SpeedCell::Dash);
+    // "No answer" as before
+    UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, running, false, false).latency == SpeedCell::NoAnswer);
+    UR_EXPECT_TRUE(cells(SpeedRowState::NoAnswer, running, false, false).speed == SpeedCell::Empty);
+  }
   UR_EXPECT_TRUE(advanced::ShowsSlow(SpeedRowState::Done, true));
   UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::TestingSpeed, true));
   UR_EXPECT_FALSE(advanced::ShowsSlow(SpeedRowState::Done, false));
+}
+
+// No test running, nothing spins: a row never measured shows a dash in both
+// cells, never the old "Waiting", and a figure it has stays.
+UR_TEST(AdvancedPresentation_ASpeedRowWithNoTestRunningShowsADash) {
+  using advanced::SpeedCell;
+  using advanced::SpeedRowState;
+  const advanced::SpeedRowCells idle = advanced::SpeedRowCellsFor(SpeedRowState::Waiting, false, false, false);
+  UR_EXPECT_TRUE(idle.latency == SpeedCell::Dash);
+  UR_EXPECT_TRUE(idle.speed == SpeedCell::Dash);
+  const advanced::SpeedRowCells kept = advanced::SpeedRowCellsFor(SpeedRowState::Waiting, false, true, false);
+  UR_EXPECT_TRUE(kept.latency == SpeedCell::Figure);
+  UR_EXPECT_TRUE(kept.speed == SpeedCell::Dash);
+  // a row read as measuring a moment before the test is read as running
+  // still shows its ring; the cell after it has nothing to wait for
+  const advanced::SpeedRowCells early = advanced::SpeedRowCellsFor(SpeedRowState::TestingLatency, false, false, false);
+  UR_EXPECT_TRUE(early.latency == SpeedCell::Measuring);
+  UR_EXPECT_TRUE(early.speed == SpeedCell::Dash);
+  // no state ever spins with no test running
+  for (const SpeedRowState state : {SpeedRowState::Waiting, SpeedRowState::TestingLatency, SpeedRowState::TestingSpeed,
+                                    SpeedRowState::Done, SpeedRowState::NoAnswer}) {
+    for (const bool hasLatency : {false, true}) {
+      for (const bool hasSpeed : {false, true}) {
+        const advanced::SpeedRowCells cells = advanced::SpeedRowCellsFor(state, false, hasLatency, hasSpeed);
+        UR_EXPECT_TRUE(cells.latency != SpeedCell::Queued && cells.speed != SpeedCell::Queued);
+      }
+    }
+  }
+}
+
+// The ring reads the sdk's progress (ProviderSpeedResult.LatencyProgress and
+// SpeedProgress, 0 to 1, sdk 3b1ddb37): held to 0..1, 0 for a value that is
+// not a number; its name the testing word and the percent done, a whole
+// number, as the app writes a percent elsewhere.
+UR_TEST(AdvancedPresentation_TheSpeedRingReadsTheSdksProgress) {
+  UR_EXPECT_NEAR(0.0, advanced::SpeedRingFraction(0.0), 1e-12);
+  UR_EXPECT_NEAR(0.4, advanced::SpeedRingFraction(0.4), 1e-12);
+  UR_EXPECT_NEAR(1.0, advanced::SpeedRingFraction(1.0), 1e-12);
+  UR_EXPECT_NEAR(0.0, advanced::SpeedRingFraction(-0.2), 1e-12);
+  UR_EXPECT_NEAR(1.0, advanced::SpeedRingFraction(1.7), 1e-12);
+  UR_EXPECT_NEAR(0.0, advanced::SpeedRingFraction(std::nan("")), 1e-12);
+  UR_EXPECT_EQ(0, advanced::SpeedRingPercent(0.0));
+  UR_EXPECT_EQ(40, advanced::SpeedRingPercent(0.404));
+  UR_EXPECT_EQ(41, advanced::SpeedRingPercent(0.405));
+  // the sdk holds a running measurement at 0.99 at most
+  UR_EXPECT_EQ(99, advanced::SpeedRingPercent(0.99));
+  UR_EXPECT_EQ(100, advanced::SpeedRingPercent(1.0));
+  UR_EXPECT_EQ(100, advanced::SpeedRingPercent(3.0));
+  UR_EXPECT_EQ(0, advanced::SpeedRingPercent(std::nan("")));
+  UR_EXPECT_TRUE(advanced::SpeedRingName("Testing latency…", 0.4) == "Testing latency…, 40%");
+  UR_EXPECT_TRUE(advanced::SpeedRingName("Testing speed…", 0.0) == "Testing speed…, 0%");
+  UR_EXPECT_TRUE(advanced::SpeedRingName("Testing speed…", 0.99) == "Testing speed…, 99%");
 }
 
 // The section (sdk b4eaf673): not connected shows "Connect to test your

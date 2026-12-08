@@ -217,8 +217,10 @@ executable('urnetwork-gui',
     # the two color schemes: the Appearance setting through libadwaita's style
     # manager, the themed stylesheets, the live switch (ThemePalette.hpp)
     'src/ThemeHost.cpp',
-    # the connect options' Advanced editor (owner 2026-12-07)
+    # the connect options' Advanced editor (owner 2026-12-07), and its speed
+    # check's progress rings
     'src/AdvancedSheet.cpp',
+    'src/ProgressRing.cpp',
     'src/PaneKit.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',

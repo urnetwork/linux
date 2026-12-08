@@ -153,31 +153,68 @@ inline SpeedRowState SpeedRowStateFor(std::string_view state) {
   return SpeedRowState::Waiting;
 }
 
-// What one of a row's two cells, latency and speed, says: nothing, a status
-// word (advanced_speed_waiting, advanced_speed_testing_latency,
-// advanced_speed_testing_speed, advanced_speed_no_answer), or the figure
-// measured ("{} ms", "{} Mbps").
-enum class SpeedCell { Empty, Waiting, TestingLatency, TestingSpeed, NoAnswer, Figure };
+// What one of a row's two cells, latency and speed, shows (owner 2026-12-07:
+// "a progress spinner next to latency and speed to show progress of the test
+// ... the same idea as app download indicators in the app stores"): nothing;
+// a dash, for a figure no test will measure now (adv_na); an indeterminate
+// spinner while the test runs and has yet to reach the cell, a queued
+// download (named advanced_speed_waiting); a ring filling with the
+// measurement's progress while it is measured, a download under way (named
+// by the testing word and the percent done, SpeedRingName); "No answer"
+// (advanced_speed_no_answer); or the figure measured ("{} ms", "{} Mbps").
+enum class SpeedCell { Empty, Dash, Queued, Measuring, NoAnswer, Figure };
 
 struct SpeedRowCells {
   SpeedCell latency = SpeedCell::Empty;
   SpeedCell speed = SpeedCell::Empty;
 };
 
-// A row's cells: the state word in the cell being measured, each figure as
-// soon as it is measured, and both figures when the test is done.
-inline SpeedRowCells SpeedRowCellsFor(SpeedRowState state, bool hasLatency, bool hasSpeed) {
+// A row's cells by its state, whether a test runs (GetRunning) and the
+// figures it has: a ring in the cell being measured, each figure as soon as
+// it is measured, a spinner in a cell the running test has yet to reach, and
+// a dash in one with no figure and no test to reach it. Between its latency
+// and its speed a row waits again (the sdk's waiting, its latency in), so the
+// latency shows while the speed is queued. A provider that never answered
+// says so, as before.
+inline SpeedRowCells SpeedRowCellsFor(SpeedRowState state, bool running, bool hasLatency,
+                                      bool hasSpeed) {
+  const SpeedCell ahead = running ? SpeedCell::Queued : SpeedCell::Dash;
+  const auto figureOr = [](bool has, SpeedCell otherwise) {
+    return has ? SpeedCell::Figure : otherwise;
+  };
   switch (state) {
-    case SpeedRowState::Waiting: return {SpeedCell::Waiting, SpeedCell::Empty};
-    case SpeedRowState::TestingLatency: return {SpeedCell::TestingLatency, SpeedCell::Empty};
+    case SpeedRowState::Waiting: return {figureOr(hasLatency, ahead), figureOr(hasSpeed, ahead)};
+    case SpeedRowState::TestingLatency: return {SpeedCell::Measuring, figureOr(hasSpeed, ahead)};
     case SpeedRowState::TestingSpeed:
-      return {hasLatency ? SpeedCell::Figure : SpeedCell::Empty, SpeedCell::TestingSpeed};
+      return {figureOr(hasLatency, SpeedCell::Dash), SpeedCell::Measuring};
     case SpeedRowState::Done:
-      return {hasLatency ? SpeedCell::Figure : SpeedCell::Empty,
-              hasSpeed ? SpeedCell::Figure : SpeedCell::Empty};
+      return {figureOr(hasLatency, SpeedCell::Dash), figureOr(hasSpeed, SpeedCell::Dash)};
     case SpeedRowState::NoAnswer: return {SpeedCell::NoAnswer, SpeedCell::Empty};
   }
   return {};
+}
+
+// A measurement's progress as its ring draws it: the sdk's 0 to 1
+// (ProviderSpeedResult.LatencyProgress and SpeedProgress, sdk 3b1ddb37),
+// held to 0..1, and 0 for a value that is not a number.
+inline double SpeedRingFraction(double progress) {
+  if (!(progress > 0)) return 0;  // NaN too
+  return progress < 1 ? progress : 1;
+}
+
+// The percent done a ring's name reads, a whole number from 0 to 100 (the
+// sdk holds a running measurement under 1, so a ring reads 99% at most
+// before its figure takes its place).
+inline int SpeedRingPercent(double progress) {
+  return static_cast<int>(std::lround(SpeedRingFraction(progress) * 100.0));
+}
+
+// A ring's name, the kit's "Label, value": the testing word
+// (advanced_speed_testing_latency or advanced_speed_testing_speed) and the
+// percent done, as the app writes a percent elsewhere ("Testing latency…,
+// 40%").
+inline std::string SpeedRingName(const std::string& testing, double progress) {
+  return testing + ", " + std::to_string(SpeedRingPercent(progress)) + "%";
 }
 
 // The row's figures read as slow (the danger tone) only once its test is done.

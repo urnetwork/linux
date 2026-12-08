@@ -30,6 +30,8 @@
 
 namespace urnw {
 
+class ProgressRing;
+
 class AdvancedSheet : public Gtk::Window {
  public:
   AdvancedSheet(Gtk::Window& parent, SdkHost& host);
@@ -61,6 +63,16 @@ class AdvancedSheet : public Gtk::Window {
     Gtk::Button* fewer = nullptr;
     Gtk::Button* more = nullptr;
   };
+  // One of a speed row's two figures, latency and speed, as the app stores
+  // show a download: a spinner while the test has yet to reach it (queued), a
+  // ring filling while it is measured, or a line (the figure, "No answer", a
+  // dash); one of them at a time.
+  struct SpeedSlot {
+    Gtk::Box* box = nullptr;
+    Gtk::Spinner* queued = nullptr;
+    ProgressRing* ring = nullptr;
+    Gtk::Label* label = nullptr;
+  };
   // One provider's row of the speed check, kept while the sdk lists it and
   // updated in place, so a live change never rebuilds the list, reorders it
   // or takes the keyboard focus away.
@@ -69,8 +81,8 @@ class AdvancedSheet : public Gtk::Window {
     std::string clientId;  // empty: the row has no remove icon
     Gtk::Box* root = nullptr;
     Gtk::Label* place = nullptr;
-    Gtk::Label* latency = nullptr;
-    Gtk::Label* speed = nullptr;
+    SpeedSlot latency;
+    SpeedSlot speed;
     // "Slow", on a provider the sdk found slow once its test is done
     Gtk::Label* slow = nullptr;
     Gtk::Button* remove = nullptr;
@@ -95,7 +107,7 @@ class AdvancedSheet : public Gtk::Window {
   // The speed check's rows: a new one, one row read again, and a row's remove
   // icon (the focus moves to the next row's icon first).
   SpeedRow MakeSpeedRow(const std::string& key, const std::string& clientId);
-  void ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result);
+  void ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result, bool running);
   void RemoveSpeedRow(const std::string& clientId);
   // The carriers at the selected location, then a list to pick one from.
   void OpenCarrierPicker();

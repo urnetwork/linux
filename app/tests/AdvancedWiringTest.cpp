@@ -212,10 +212,11 @@ UR_TEST(AdvancedWiring_TheSpeedCheckLivesWithTheEditor) {
 // a remove icon next to each result"; sdk 7118bd0a, b4eaf673): a row for
 // every provider the sdk lists, in its order, each kept and read again in
 // place at every change (never rebuilt, so nothing moves and the keyboard
-// focus stays), named as the provider list names it, its cells the state's
-// word or the figures; a remove icon on each, reachable by keyboard and
-// named advanced_remove_provider; in place of the list, connect first or
-// finding providers, with Test off.
+// focus stays), named as the provider list names it, its cells the progress
+// or the figures (AdvancedWiring_TheSpeedCellsShowProgressAsTheStoresDo); a
+// remove icon on each, reachable by keyboard and named
+// advanced_remove_provider; in place of the list, connect first or finding
+// providers, with Test off.
 UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
   const std::string refresh = wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {");
@@ -229,24 +230,24 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
       "result.ClientId.value_or(std::string())",
       "speedRows_->reorder_child_after(*row.root, *previous);",
       "speedRows_->insert_child_after(*row.root, *previous);",
-      "ApplySpeedRow(row, result);",
+      "ApplySpeedRow(row, result, check.running);",
       "if (gone.root) speedRows_->remove(*gone.root);",
       "speedRows_->set_visible(view.showList);",
       "T_(\"advanced_speed_connect_first\", \"Connect to test your providers.\")",
       "T_(\"conn_finding_providers\", \"Finding providers…\")",
       "removeSlow_->set_sensitive("}));
   const std::string apply = wiring::FunctionBody(
-      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result) {");
+      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result,");
   UR_EXPECT_TRUE(InOrder(apply, {
       "PlaceLabel(location)", "T_(\"provider_location_unknown\", \"Location unknown\")",
       "advanced::SpeedRowStateFor(result.State)",
-      "advanced::SpeedRowCellsFor(state, result.HasLatency, result.HasSpeed)",
+      "advanced::SpeedRowCellsFor(state, running, result.HasLatency, result.HasSpeed)",
       "advanced::ShowsSlow(state, result.Slow)",
-      "T_(\"advanced_speed_waiting\", \"Waiting\")",
-      "T_(\"advanced_speed_testing_latency\", \"Testing latency…\")",
-      "T_(\"advanced_speed_testing_speed\", \"Testing speed…\")",
       "T_(\"advanced_speed_no_answer\", \"No answer\")",
-      "T_(\"dns_lookup_latency\", \"{} ms\")", "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
+      "T_(\"advanced_speed_testing_latency\", \"Testing latency…\")",
+      "T_(\"dns_lookup_latency\", \"{} ms\")",
+      "T_(\"advanced_speed_testing_speed\", \"Testing speed…\")",
+      "T_(\"provide_share_speed_mbps\", \"{} Mbps\")",
       "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));
   const std::string make = wiring::FunctionBody(
       sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,");
@@ -277,6 +278,79 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "SdkHost::SpeedCheck SdkHost::CurrentSpeedCheck() {"),
                          {"out.connected = speedCheckVc_->getConnected();",
                           "out.results = speedCheckVc_->getResults()"}));
+}
+
+// The speed check's cells as the app stores show downloads (owner
+// 2026-12-07: "I would really like the advances speed check rows to have a
+// progress spinner next to latency and speed to show progress of the test.
+// When the test is not running, instead of showing "waiting", just show an
+// indefinite spinner. When the test is running, show the progress spinner."):
+// each figure's cell holds a spinner, a ring and a line, one showing at a
+// time. Queued, the spinner (Gtk.Spinner, spinning only while it shows,
+// named advanced_speed_waiting); measured, the ring at the sdk's
+// LatencyProgress or SpeedProgress (sdk 3b1ddb37), named by the testing word
+// and the percent done; then the figure as before; a dash (adv_na) with no
+// test to measure it, and "Waiting" never shows as a word. Both indicators
+// about the text's height, in the action blue: the spinner by the sheet's
+// stylesheet ($blue), the ring by the palette (kUrProgressArc on
+// kUrProgressTrack), drawn again at a scheme switch; the ring is a progress
+// bar to assistive tech.
+UR_TEST(AdvancedWiring_TheSpeedCellsShowProgressAsTheStoresDo) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-speed-progress { color: $blue; min-width: 14px; min-height: 14px; }"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "constexpr int kSpeedIndicatorPx = 14;"));
+  const std::string make = wiring::FunctionBody(
+      sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,");
+  UR_EXPECT_TRUE(InOrder(make, {
+      "const auto makeSlot = [] {",
+      "slot.queued = Gtk::make_managed<Gtk::Spinner>();",
+      "slot.queued->add_css_class(\"ur-speed-progress\");",
+      "slot.queued->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);",
+      "slot.queued->set_visible(false);",
+      "kit::SetAccessibleLabel(*slot.queued, T_(\"advanced_speed_waiting\", \"Waiting\"));",
+      "slot.ring = Gtk::make_managed<ProgressRing>(kSpeedIndicatorPx);",
+      "slot.ring->set_visible(false);",
+      "slot.label = Gtk::make_managed<Gtk::Label>();",
+      "row.latency = makeSlot();", "cells->attach(*row.latency.box, 1, 0);",
+      "row.speed = makeSlot();", "cells->attach(*row.speed.box, 2, 0);"}));
+  const std::string apply = wiring::FunctionBody(
+      sheet, "void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::ProviderSpeedResult& result,");
+  UR_EXPECT_TRUE(InOrder(apply, {
+      "advanced::SpeedRowCellsFor(state, running, result.HasLatency, result.HasSpeed)",
+      "const bool queued = cell == advanced::SpeedCell::Queued;",
+      "slot.queued->set_visible(queued);", "slot.queued->set_spinning(queued);",
+      "const bool measuring = cell == advanced::SpeedCell::Measuring;",
+      "if (measuring) slot.ring->SetProgress(progress, advanced::SpeedRingName(testing, progress));",
+      "slot.ring->set_visible(measuring);",
+      "case advanced::SpeedCell::Dash:", "text = T_(\"adv_na\", \"—\");",
+      "slot.label->set_text(text);", "slot.label->set_visible(!text.empty());",
+      "apply(row.latency, cells.latency, result.LatencyProgress,",
+      "T_(\"advanced_speed_testing_latency\", \"Testing latency…\")",
+      "apply(row.speed, cells.speed, result.SpeedProgress,",
+      "T_(\"advanced_speed_testing_speed\", \"Testing speed…\")"}));
+  // "Waiting" names the spinner and never shows as a word
+  UR_EXPECT_FALSE(wiring::Contains(apply, "advanced_speed_waiting"));
+  UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "T_(\"advanced_speed_waiting\", \"Waiting\")"));
+
+  const std::string ring = wiring::ReadCode("ProgressRing.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(ring, "ProgressRing::ProgressRing(int sizePx)"),
+                         {"g_object_set(gobj(), \"accessible-role\", GTK_ACCESSIBLE_ROLE_PROGRESS_BAR, nullptr);",
+                          "theme::OnSchemeChanged(sigc::track_obj([this] { queue_draw(); }, *this));"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(ring, "void ProgressRing::SetProgress(double fraction, const Glib::ustring& name)"),
+                         {"advanced::SpeedRingFraction(fraction)", "queue_draw();",
+                          "kit::SetAccessibleLabel(*this, name_);"}));
+  // the track all the way round, then the arc from twelve o'clock clockwise
+  // as far as the progress, each in its palette entry read at the draw
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(ring, "void ProgressRing::snapshot_vfunc("),
+                         {"const Rgba track = kUrProgressTrack;", "const Rgba arc = kUrProgressArc;",
+                          "cr->arc(cx, cy, radius, 0, 2 * G_PI);",
+                          "cr->set_source_rgba(track.r, track.g, track.b, track.a);", "cr->stroke();",
+                          "if (fraction_ <= 0) return;", "const double start = -G_PI / 2;",
+                          "cr->arc(cx, cy, radius, start, start + 2 * G_PI * fraction_);",
+                          "cr->set_source_rgba(arc.r, arc.g, arc.b, arc.a);", "cr->stroke();"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(ring, "void ProgressRing::measure_vfunc("),
+                                  "minimum = natural = size_;"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../meson.build"), "'src/ProgressRing.cpp',"));
 }
 
 // The chooser picks a backup without connecting: each row's click returns
