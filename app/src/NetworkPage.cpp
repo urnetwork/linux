@@ -9,6 +9,7 @@
 #include "ConnectionRegionSheet.hpp"
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "LocationFeed.hpp"  // TrimLocationQuery, LocationFilterRunNeeded
 #include "LocationRowName.hpp"
 #include "LocationSelection.hpp"
 #include "NetworkQuickPick.hpp"
@@ -50,15 +51,6 @@ void PaintRowDot(Gtk::Label& dot, const Rgba& color) {
                  HexForMarkup(color) + "'>●</span>");
 }
 
-// Go strings.TrimSpace parity for the api search path: a box of spaces is the
-// idle list, not a search for " ".
-std::string TrimSpace(const std::string& text) {
-  static const char* kWs = " \t\n\v\f\r";
-  const auto begin = text.find_first_not_of(kWs);
-  if (begin == std::string::npos) return {};
-  const auto end = text.find_last_not_of(kWs);
-  return text.substr(begin, end - begin + 1);
-}
 
 // MakePaneRow returns a bordered host; content goes in its inset first child.
 Gtk::Box* RowInner(Gtk::Box* host) {
@@ -172,14 +164,15 @@ NetworkPage::NetworkPage(SdkHost& host)
   theme::OnSchemeChanged(sigc::track_obj([this] { Render(); }, *this));
 }
 
+NetworkPage::~NetworkPage() { CloseApiLocations(); }
+
 void NetworkPage::Load() {
   ++*epoch_;  // drop every async completion armed for the previous load
-  ++apiGeneration_;
-  apiInFlightQuery_.reset();
-  // The auth/server space may have changed under us: forget the Loaded marker
-  // so the next arming refetches (the previous buckets stay on screen beneath
-  // LOADING — same as the view controller, which never blanks).
-  apiLoadedQuery_.reset();
+  // The auth/server space may have changed under us: the no-device controller
+  // was opened on the Api of then, so the next arming opens one on the Api of
+  // now (the previous buckets stay on screen beneath LOADING — the controller
+  // never blanks either).
+  CloseApiLocations();
   navSelected_ = true;
   ReconcileFeeds();
 }
@@ -240,55 +233,61 @@ void NetworkPage::ReconcileFeeds() {
 
 void NetworkPage::EnsureApiLocations() {
   if (samplePinned_ || host_.hasDevice()) return;
-  const std::string query = apiTargetQuery_;
-  // cache rules: skip if a fetch for this exact query is in flight, or the
-  // cache is LOADED for this exact query. An error cache is not good.
-  if (apiInFlightQuery_ && *apiInFlightQuery_ == query) return;
-  if (apiLoadedQuery_ && *apiLoadedQuery_ == query &&
-      locationsState_ == urnet::LocationsLoaded && locations_) {
-    return;
-  }
-  apiInFlightQuery_ = query;
-  // publish LOADING immediately; the previous result stays underneath (the
-  // view controller re-pushes its snapshot with LOADING rather than blanking)
-  locationsState_ = urnet::LocationsLoading;
-  Render();
-
-  const uint64_t generation = ++apiGeneration_;
-  const auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  // No app-side timer anywhere on this surface: staleness is this generation
-  // counter (api path) / per-query sequence numbers (device path).
-  auto done = [this, epoch, seen, generation, query](
-                  std::optional<urnet::FindLocationsResult> result,
-                  std::optional<std::string> err) {
-    PostToMain([this, epoch, seen, generation, query, result = std::move(result),
-                err = std::move(err)] {
-      if (*epoch != seen) return;             // page re-loaded since
-      if (generation != apiGeneration_) return;  // superseded query
-      if (samplePinned_) return;              // pinned sample must not be clobbered
-      apiInFlightQuery_.reset();
-      if (!result || err) {
-        // the last good buckets stay on screen; only the state records the
-        // failure — the next arming (destination re-entry, window return,
-        // next search) is the retry
-        locationsState_ = urnet::LocationsError;
-      } else {
-        // bucket with the query the RESULT answers, not the current box text
-        locations_ = urnet::getFilteredLocationsFromResult(result, query);
-        locationsState_ = urnet::LocationsLoaded;
-        apiLoadedQuery_ = query;
-      }
-      Render();
-    });
-  };
-  if (query.empty()) {
-    host_.api().getProviderLocations(done);
+  // The sdk's LocationsViewController on the in-process Api, the device feed's
+  // controller with no device: it fences its requests, keeps its rows through a
+  // failure, and while the stored profile (the one a connect applies) has
+  // post-quantum encryption on, lists only the locations with post-quantum
+  // supply. Each arming tells it the setting (a change asks again) and runs
+  // the filter when the query moved or the last answer failed: the sdk
+  // schedules no retry, so this arming IS the retry.
+  auto profile = host_.GetPerformanceProfile();
+  if (!profile) profile = urnet::defaultPerformanceProfile();
+  const bool postQuantum = profile && profile->post_quantum_encryption;
+  if (!apiLocationsVc_) {
+    apiLocationsVc_ = host_.api().openLocationsViewController();
+    apiLocationsVc_->setPostQuantumEncryption(postQuantum);
+    // The listener runs on an sdk thread, and inside filterLocations on this
+    // one: it only posts, and the page reads the controller on the main loop.
+    const auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    apiLocationsSub_.emplace(apiLocationsVc_->addFilteredLocationsListener(
+        [this, epoch, seen](std::optional<urnet::FilteredLocations>, std::string) {
+          PostToMain([this, epoch, seen] {
+            if (*epoch != seen) return;  // page re-loaded since
+            OnApiLocationsEvent();
+          });
+        }));
+    apiAskedQuery_.reset();
   } else {
-    urnet::FindLocationsArgs args;
-    args.query = query;
-    host_.api().findProviderLocations(args, done);
+    apiLocationsVc_->setPostQuantumEncryption(postQuantum);
   }
+  const std::string query = apiTargetQuery_;
+  const bool queryMoved = !apiAskedQuery_ || *apiAskedQuery_ != query;
+  if (LocationFilterRunNeeded(queryMoved, apiLocationsVc_->getFilteredLocationState())) {
+    apiAskedQuery_ = query;
+    apiLocationsVc_->filterLocations(query);  // its LOADING comes back through the listener
+  }
+  ReadApiLocations();
+}
+
+void NetworkPage::ReadApiLocations() {
+  // A new controller's first pushes carry no rows: the last rows stay on
+  // screen beneath its LOADING, as the controller keeps its own.
+  if (auto locations = apiLocationsVc_->getFilteredLocations()) locations_ = std::move(locations);
+  locationsState_ = apiLocationsVc_->getFilteredLocationState();
+}
+
+void NetworkPage::OnApiLocationsEvent() {
+  if (samplePinned_ || host_.hasDevice() || !apiLocationsVc_) return;
+  ReadApiLocations();
+  Render();
+}
+
+void NetworkPage::CloseApiLocations() {
+  apiLocationsSub_.reset();
+  if (apiLocationsVc_) apiLocationsVc_->close();
+  apiLocationsVc_.reset();
+  apiAskedQuery_.reset();
 }
 
 NetworkPage::FeedState NetworkPage::CurrentFeedState() const {
@@ -334,8 +333,8 @@ void NetworkPage::OnSearchChanged() {
       // numbers drop late answers); results re-emit as a Locations event
       host_.FilterLocations(query_);
     } else {
-      apiTargetQuery_ = TrimSpace(query_);  // Go strings.TrimSpace parity
-      EnsureApiLocations();                 // dedupes unchanged/in-flight queries
+      apiTargetQuery_ = TrimLocationQuery(query_);  // as the controller trims it
+      EnsureApiLocations();                         // runs only a query that moved
     }
   }
   // Render immediately: the idle/searching branch (best-available row vs Top

@@ -185,6 +185,9 @@ void SupportPage::BuildMainStack() {
   feedbackView_->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
   feedbackView_->set_size_request(-1, 96);
   kit::SetAccessibleLabel(*feedbackView_, T_("anything_else", "Anything else?"));
+  // Send follows the sdk's rule for the form (ApplySendButton), so each edit
+  // of the text reads it again
+  feedbackView_->get_buffer()->signal_changed().connect([this] { ApplySendButton(); });
   fieldColumn->append(*feedbackView_);
   card->append(*fieldColumn);
 
@@ -270,6 +273,7 @@ void SupportPage::PrefillFromCampaign(const std::string& token, int rating,
   if (1 <= rating && rating <= kStarCount) {
     rating_ = rating;
     PaintStars();
+    ApplySendButton();
   }
   // the reason goes with the send as the feedback's email reason; the text
   // stays the user's own words (it used to get the raw reason id)
@@ -287,6 +291,7 @@ void SupportPage::SetRating(int value) {
   // back to unset (-1)
   rating_ = (rating_ == value) ? -1 : value;
   PaintStars();
+  ApplySendButton();
 }
 
 void SupportPage::PaintStars() {
@@ -315,21 +320,17 @@ void SupportPage::OnSendFeedback() {
     return;
   }
 
-  // 2. Build the args. An untouched rating reports -1 and that -1 is sent
-  //    as-is (windows parity, flagged to the owner). Empty text => needs
-  //    omitted entirely.
-  urnet::FeedbackSendArgs args{};
-  args.star_count = static_cast<int64_t>(rating_);
+  // 2. The sdk builds what goes out: the text, the rating with an untouched
+  //    one (-1) as star_count 0, the server's no rating (the -1 used to go
+  //    out as is), and the email reason. Nothing, when the form has nothing
+  //    to send.
   const Glib::ustring text = feedbackView_->get_buffer()->get_text();
-  if (!text.empty()) {
-    urnet::FeedbackSendNeeds needs{};
-    needs.other = text.raw();  // UTF-8
-    args.needs = needs;
-  }
   const std::string sentEmailReason = emailReason_;
-  if (!sentEmailReason.empty()) args.email_reason = sentEmailReason;
+  const std::optional<urnet::FeedbackSendArgs> args =
+      urnet::feedbackSendArgsForForm(text.raw(), rating_, sentEmailReason);
+  if (!args) return;
   const bool attachLogs = includeLogs_->get_active();  // captured NOW, pre-async
-  const int64_t sentRating = args.star_count;   // for feedback.submitted
+  const int64_t sentRating = args->star_count;  // for feedback.submitted
   const std::string sentText = text.raw();
 
   // 3. Disable Send and say "Sending…" — the only in-flight gating.
@@ -340,7 +341,7 @@ void SupportPage::OnSendFeedback() {
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   host_.api().sendFeedback(
-      std::optional<urnet::FeedbackSendArgs>(args),
+      args,
       [this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason](
           std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
         PostToMain([this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason,
@@ -348,31 +349,28 @@ void SupportPage::OnSendFeedback() {
           if (*epoch != seen) return;  // stale: a newer Load() owns the page
           SetSending(false);  // on EVERY path
 
-          // 5. Success test: FeedbackSendResult carries no error field, only
-          //    an optional feedback_id — ok = no transport error AND a result
-          //    arrived. Never report success unconditionally.
-          const bool ok = !err.has_value() && result.has_value();
-          if (!ok) {
-            // Failure: the transport error VERBATIM when non-empty (often the
-            // user's only diagnostic), else the store fallback. Persists.
+          // 5. The sdk's rule for the answer: accepted is a result and no
+          //    error (FeedbackSendResult carries only the feedback id),
+          //    anything else a failure kind. Never report success
+          //    unconditionally.
+          const std::string errorKind = urnet::feedbackSendErrorKindFor(result, err.value_or(""));
+          if (!errorKind.empty()) {
+            // Failure: every kind reads as the store line, never the
+            // transport error's text (it used to show it verbatim). Persists.
             // Nothing is cleared; no upload happens.
-            const std::string detail = err.value_or(std::string());
-            g_warning("support: sendFeedback failed: %s",
-                      detail.empty() ? "(no transport error text)" : detail.c_str());
-            Snack(detail.empty()
-                      ? Glib::ustring(T_("error_sending_feedback",
-                                         "There was an error sending your feedback. "
-                                         "Please try again later."))
-                      : Glib::ustring(detail),
+            g_warning("support: sendFeedback failed: %s (%s)", errorKind.c_str(),
+                      err.value_or("no transport error text").c_str());
+            Snack(T_("error_sending_feedback",
+                     "There was an error sending your feedback. Please try again later."),
                   true);
             return;
           }
 
           // Success: timed snackbar; clear the text and the checkbox. The
           // star rating is deliberately NOT reset (windows parity).
-          // the email's answer went with this feedback; a later one is not
-          // the email's
-          if (emailReason_ == sentEmailReason) emailReason_.clear();
+          // the email's answer went with this feedback; a reason a newer
+          // link set meanwhile stays for the next one (the sdk's rule)
+          emailReason_ = urnet::feedbackEmailReasonAfterSend(emailReason_, sentEmailReason);
           host_.events().FeedbackSubmitted(sentRating, sentEmailReason, sentText);
           Snack(T_("thanks_for_the_feedback", "Thanks for the feedback!"), false);
           feedbackView_->get_buffer()->set_text("");
@@ -392,8 +390,16 @@ void SupportPage::OnSendFeedback() {
 // is also the button's accessible name (its content is a box).
 void SupportPage::SetSending(bool sending) {
   sending_ = sending;
-  if (!sendButton_ || !sendLabel_) return;
-  const feedback::SendButton button = feedback::SendButtonFor(sending);
+  ApplySendButton();
+}
+
+void SupportPage::ApplySendButton() {
+  if (!sendButton_ || !sendLabel_ || !feedbackView_) return;
+  // Send needs text or a rating (the sdk's rule): an empty form used to send
+  // feedback with no text and no stars
+  const bool formSendable =
+      urnet::feedbackSendEnabled(feedbackView_->get_buffer()->get_text().raw(), rating_);
+  const feedback::SendButton button = feedback::SendButtonFor(sending_, formSendable);
   const char* label = g_dpgettext2(GETTEXT_PACKAGE, button.labelKey, button.labelEnglish);
   sendButton_->set_sensitive(button.sensitive);
   sendLabel_->set_text(label);
