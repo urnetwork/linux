@@ -651,21 +651,17 @@ UR_TEST(SnLedgerFailureCodes) {
   UR_EXPECT_TRUE(FailureFor("") == Failure::Other);
 }
 
-// APPS-SPEC.md claim rule 3 (CL-4): a v2 claim needs about 0.02 TAO in the gas
-// key, so below that the sheet shows the top-up and holds Claim; so does a
-// claim that came back needs_gas; an unknown balance holds nothing
-UR_TEST(SnLedgerAV2ClaimNeedsItsGasLimitInTheGasKey) {
-  using urnw::snledger::kClaimGasTao;
-  using urnw::snledger::NeedsGas;
-  UR_EXPECT_TRUE(kClaimGasTao == 0.02);
-  UR_EXPECT_TRUE(NeedsGas(false, true, 0.0));
-  UR_EXPECT_TRUE(NeedsGas(false, true, 0.005));  // the v1 sheet's old top-up is not enough
-  UR_EXPECT_TRUE(NeedsGas(false, true, 0.0199));
-  UR_EXPECT_FALSE(NeedsGas(false, true, 0.02));
-  UR_EXPECT_FALSE(NeedsGas(false, true, 0.5));
-  UR_EXPECT_FALSE(NeedsGas(false, false, 0.0));
-  UR_EXPECT_TRUE(NeedsGas(true, true, 0.5));
-  UR_EXPECT_TRUE(NeedsGas(true, false, 0.0));
+// The top-up asks the sdk for one claim's gas for each account a press claims
+// (urnet::snClaimGasTopUpTao; owner, 2026-12-08: "Hold only if one claim can't
+// be paid"), so the count is the press's: never an account claimed, or one
+// under the floor
+UR_TEST(SnLedgerTheTopUpCountsTheAccountsAPressClaims) {
+  urnw::snledger::ClaimProgress both({OnePool(), CtfAccount(96'051'320)}, {}, 0);
+  UR_EXPECT_EQ(size_t{2}, both.ClaimCount());
+  both.Confirmed(1, 42, "0xa", 3'241'000'000);
+  UR_EXPECT_EQ(size_t{1}, both.ClaimCount());
+  const urnw::snledger::ClaimProgress floor({OnePool(), CtfAccount(48'025'660)}, {}, 100'000'000);
+  UR_EXPECT_EQ(size_t{1}, floor.ClaimCount());
 }
 
 // APPS-SPEC.md claim (CL-4): the page gives up on a claim only past the SDK's
@@ -2429,14 +2425,14 @@ UR_TEST(SnLedgerClaimSheetWiring) {
   const std::string rebuild = LedgerFunctionBody(page, "void LedgerClaimSheet::Rebuild()");
   UR_EXPECT_TRUE(rebuild.find("MakeLinkLabel(ShortHex(row.txHash), url, on_open_link)") !=
                  std::string::npos);
-  // the v1 sheet's gas panel, at what a v2 claim needs
-  UR_EXPECT_TRUE(rebuild.find("BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), "
-                              "snledger::kClaimGasTao, copiedReset_);") != std::string::npos);
-  UR_EXPECT_TRUE(page.find("BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), kSuggestedGasTao, "
-                           "copiedReset_);") != std::string::npos);
+  // the v1 sheet's gas panel, asking the sdk for the accounts a press claims
+  UR_EXPECT_TRUE(rebuild.find("BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(),\n"
+                              "                urnet::snClaimGasTopUpTao(static_cast<int64_t>("
+                              "progress_->ClaimCount())),") != std::string::npos);
+  // the sdk's rule: a claim came back needs_gas, or a known balance pays for no claim
   const std::string needsGas = LedgerFunctionBody(page, "bool LedgerClaimSheet::NeedsGas() const");
-  UR_EXPECT_TRUE(needsGas.find("return snledger::NeedsGas(progress_->NeedsGas(), gas_ &&") !=
-                 std::string::npos);
+  UR_EXPECT_TRUE(needsGas.find("return urnet::snClaimNeedsGas(progress_->NeedsGas(), gas_ && "
+                               "gas_->balanceKnown,") != std::string::npos);
   const std::string start = LedgerFunctionBody(page, "void EarningsPage::StartLedgerClaim()");
   const size_t settle =
       start.find("if (!SettleFlow(ledgerClaimFlow_, generation, \"v2 claim\")) return;");
@@ -2452,37 +2448,29 @@ UR_TEST(SnLedgerClaimSheetWiring) {
                      .find("sn::FetchLedger(") != std::string::npos);
 }
 
-// VERSION2-LAUNCH.md §2.6: the SDK signs every v1 claim with at least 2,700,000
-// gas (below that the vault defers the payment) and sends it only when the gas
-// key holds that limit at 1.1 x the gas price, else needs_gas. So the v1 sheet
-// shows the top-up and holds Claim below that limit's cost at 5 gwei, and the
-// top-up asks for a v2 claim's 0.02 TAO, which covers it
-UR_TEST(SnLedgerAV1ClaimNeedsItsGasFloorInTheGasKey) {
+// The claim sheets' gas is the sdk's (sdk sn_claim_gas.go; owner, 2026-12-08:
+// "Fix now, through the SDK"; gas: "Hold only if one claim can't be paid"):
+// the v1 and v2 sheets show the top-up and hold Claim only when a claim came
+// back needs_gas or a known balance is under one claim's 0.02 TAO, never on a
+// balance that could not be read, and the top-up asks for 0.02 TAO for each
+// claim still to send. The v1 sheet held Claim under a known 0.015 TAO of its
+// own and asked for 0.02 whatever was left; the page keeps no figure now
+UR_TEST(SnLedgerAV1ClaimAsksTheSdkForItsGas) {
   const std::string page = ReadLedgerSource("EarningsPage.cpp");
-  // the value of the page's `constexpr double <name> = <value>;`, or -1
-  const auto constant = [&page](const std::string& name) {
-    const std::string declaration = "\nconstexpr double " + name + " = ";
-    const size_t at = page.find(declaration);
-    if (at == std::string::npos) return -1.0;
-    return std::strtod(page.c_str() + at + declaration.size(), nullptr);
-  };
-  const double floorTao = 2'700'000 * 1.1 * 5e9 / 1e18;  // 0.01485
-  const double minimum = constant("kMinGasTao");
-  const double suggested = constant("kSuggestedGasTao");
-  UR_EXPECT_TRUE(minimum == 0.015);
-  UR_EXPECT_TRUE(suggested == 0.02);
-  UR_EXPECT_TRUE(suggested == urnw::snledger::kClaimGasTao);
-  UR_EXPECT_TRUE(floorTao <= minimum && minimum <= suggested);
+  for (const char* gone : {"kMinGasTao", "kSuggestedGasTao", "kClaimGasTao", "snledger::NeedsGas"}) {
+    UR_EXPECT_TRUE(page.find(gone) == std::string::npos);
+  }
+  UR_EXPECT_TRUE(ReadLedgerSource("SnLedgerPresentation.hpp").find("kClaimGasTao") == std::string::npos);
   UR_EXPECT_TRUE(LedgerFunctionBody(page, "bool ClaimAlphaSheet::NeedsGas() const")
-                     .find("return gas_ && gas_->balanceKnown && gas_->tao < kMinGasTao;") !=
-                 std::string::npos);
+                     .find("return urnet::snClaimNeedsGas(gasFailure_, gas_ && gas_->balanceKnown, "
+                           "gas_ ? gas_->tao : 0.0);") != std::string::npos);
   UR_EXPECT_TRUE(LedgerFunctionBody(page, "void ClaimAlphaSheet::RebuildAction()")
                      .find("claimButton_->set_sensitive(claimsAvailable_ && !busy_ && rao > 0 && "
                            "!NeedsGas() &&\n                              !(claim_held && claim_held()));") !=
                  std::string::npos);
   UR_EXPECT_TRUE(LedgerFunctionBody(page, "void ClaimAlphaSheet::RebuildGas()")
-                     .find("BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), kSuggestedGasTao, "
-                           "copiedReset_);") != std::string::npos);
+                     .find("urnet::snClaimGasTopUpTao(static_cast<int64_t>(ClaimableEpochs().size())),") !=
+                 std::string::npos);
 }
 
 // CL-4: one gas key sends one claim at a time: v1 and v2 refuse to start
