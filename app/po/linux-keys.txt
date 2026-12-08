@@ -1779,6 +1779,7 @@ used_data_key
 user_auth_input_label
 user_auth_input_placeholder
 user_auth_label
+user_auth_phone_format
 user_auth_placeholder
 uses_ur_protocol
 verification_code_sent

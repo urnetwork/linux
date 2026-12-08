@@ -74,15 +74,15 @@ Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
 }  // namespace
 namespace {
 
-// a user auth is an email or a phone number (light shape check gating the
-// discovery call; the server is the real validator — Windows/mac parity)
-bool LooksLikeUserAuth(const std::string& value) {
-  if (value.find('@') != std::string::npos) return value.size() >= 3;
-  size_t digits = 0;
-  for (char c : value) {
-    if ('0' <= c && c <= '9') ++digits;
-  }
-  return digits >= 7;
+// Get started is enabled by the sdk's one rule for the email or phone field on
+// every app (urnet::classifyUserAuth): an email address, a phone number, or a
+// phone number in a format the login does not send, for which it says how to
+// write it. Empty or other text keeps it disabled. The app's own rule (an "@",
+// or 7 digits) sent "(555) 123-4567" as typed, and enabled Get started for
+// "abc", which then did nothing.
+bool UserAuthCanContinue(const std::string& userAuth) {
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  return classification && classification->can_continue;
 }
 
 // Shown and not minimized — deliberately NOT focus (windows §7.15: the
@@ -1071,7 +1071,7 @@ void MainWindow::BuildLogin() {
     loginError_.set_text("");
     if (getStartedBtn_) {
       getStartedBtn_->set_sensitive(!discoveringLogin_ &&
-                                    !TrimWhitespace(email_.get_text()).empty());
+                                    UserAuthCanContinue(TrimWhitespace(email_.get_text())));
     }
   });
   email_.signal_activate().connect(sigc::mem_fun(*this, &MainWindow::OnGetStarted));
@@ -1648,8 +1648,8 @@ void MainWindow::SetLoginBusy(bool busy) {
     if (widget) widget->set_sensitive(!busy);
   }
   if (!busy && getStartedBtn_) {
-    // Get started also depends on the field having something in it
-    getStartedBtn_->set_sensitive(!TrimWhitespace(email_.get_text()).empty());
+    // Get started also depends on what the field holds (UserAuthCanContinue)
+    getStartedBtn_->set_sensitive(UserAuthCanContinue(TrimWhitespace(email_.get_text())));
   }
 }
 
@@ -2361,7 +2361,16 @@ void MainWindow::NavigateVerify(const std::string& userAuth) {
 // (Windows ApplyLoginRouting / mac LoginInitialViewModel.getStarted).
 void MainWindow::OnGetStarted() {
   const std::string userAuth = TrimWhitespace(email_.get_text());
-  if (discoveringLogin_ || !LooksLikeUserAuth(userAuth)) return;
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  if (discoveringLogin_ || !classification || !classification->can_continue) return;
+  if (classification->continue_shows_phone_format) {
+    // a phone number in a format the login does not send, such as
+    // "(555) 123-4567": say how to write it instead of sending it
+    SetLoginError(T_("user_auth_phone_format",
+                     "Check the phone number format. Use the country code and digits only, "
+                     "as in +15551234567."));
+    return;
+  }
   discoveringLogin_ = true;
   SetLoginBusy(true);
   loginError_.set_text("");
