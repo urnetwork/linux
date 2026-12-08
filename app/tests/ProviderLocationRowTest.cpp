@@ -374,7 +374,10 @@ UR_TEST(providerLocationsSheetListsTheExtendersUnderTheConnectedTime) {
   UR_EXPECT_TRUE(source.find("row.extenders = PairProviderExtenders(location.ExtenderIps, "
                              "location.ExtenderColorHexes);") != std::string::npos);
   UR_EXPECT_TRUE(source.find("dot->SetRings(RowDotRings(row));") != std::string::npos);
-  UR_EXPECT_TRUE(source.find("DrawProviderDot(cr, cx, cy, color_, rings_);") != std::string::npos);
+  // the dot in the country's data color as the scheme draws it (darkened in
+  // light, the light-theme review)
+  UR_EXPECT_TRUE(source.find("const Rgba color = theme::ThemedDataColor(color_);") != std::string::npos);
+  UR_EXPECT_TRUE(source.find("DrawProviderDot(cr, cx, cy, color, rings_);") != std::string::npos);
 
   const size_t duration = source.find("column->append(*out.duration);");
   const size_t lines = source.find("for (const ProviderExtender& onRoute : row.extenders) {");

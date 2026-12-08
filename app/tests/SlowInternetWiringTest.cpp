@@ -292,10 +292,11 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   UR_EXPECT_TRUE(InOrder(pill, {"\"accessible-role\", GTK_ACCESSIBLE_ROLE_STATUS",
                                 "kit::MarkDecorative(*frame_);"}));
   // the look: square corners, the 35% amber outline, tabular digits, the
-  // green check
-  UR_EXPECT_TRUE(InOrder(pill, {"border: 1px solid alpha(#F5C242, .35); border-radius: 0;",
+  // green check, on the notice pill's roles (the light-theme review)
+  UR_EXPECT_TRUE(InOrder(pill, {"background-color: $pillFill;",
+                                "border: 1px solid alpha($amber, .35); border-radius: 0;",
                                 "font-feature-settings: \"tnum\";",
-                                "background-color: #87FB67;"}));
+                                "background-color: $green; color: $onFill;"}));
   // a readout, not a button: nothing opens from it
   for (const char* control : {"MenuButton", "Popover", "GestureClick", "signal_clicked"}) {
     UR_EXPECT_FALSE(wiring::Contains(pill, control));

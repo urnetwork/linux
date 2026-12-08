@@ -255,6 +255,13 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
                                 "T_(\"advanced_remove_provider\", \"Remove provider\")",
                                 "row.remove->set_visible(!clientId.empty());",
                                 "RemoveSpeedRow(clientId);"}));
+  // a slow provider says so in words as well as in its figures' tone, in both
+  // schemes (the light-theme review)
+  UR_EXPECT_TRUE(InOrder(make, {"row.slow = Gtk::make_managed<Gtk::Label>(T_(\"advanced_speed_slow\", \"Slow\"));",
+                                "row.slow->add_css_class(\"ur-danger-text\");",
+                                "row.slow->set_visible(false);"}));
+  UR_EXPECT_TRUE(InOrder(apply, {"const bool slow = advanced::ShowsSlow(state, result.Slow);",
+                                 "row.slow->set_visible(slow);"}));
   // a remove moves the keyboard on before its row goes
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::RemoveSpeedRow(const std::string& clientId) {"),
                          {"focus->grab_focus();", "at->root->set_visible(false);",

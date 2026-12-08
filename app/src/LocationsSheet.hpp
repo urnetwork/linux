@@ -28,6 +28,7 @@ namespace urnw {
 class LocationsSheet : public Gtk::Window {
  public:
   LocationsSheet(Gtk::Window& parent, SdkHost& host);
+  ~LocationsSheet() override;
 
   void Open();
   // The chooser as Fixed IP's backup picker (the Advanced editor; owner
@@ -60,6 +61,8 @@ class LocationsSheet : public Gtk::Window {
 
   SdkHost& host_;
   Gtk::Window& parent_;
+  // the rows built again at a scheme switch (their dots' data colors)
+  sigc::connection schemeChanged_;
   // the backup pick while picking (OpenToPickBackup), else empty
   std::function<void(const std::optional<urnet::ConnectLocation>&)> pick_;
   std::optional<urnet::ConnectLocation> pickCurrent_;

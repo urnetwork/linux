@@ -63,8 +63,9 @@ constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;
 constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x2A60FF)};
 // the error and processing glyphs
 constexpr ThemedRgba kFaint = kUrTextFaint;
-// the focus ring, outside the shape
-constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};
+// the focus ring, outside the shape: the app's one ring (ThemePalette.hpp
+// kUrFocusRing), 2 px with a 2 px gap
+constexpr ThemedRgba kFocusRing = kUrFocusRing;
 // white on the dark globe, ink on the light one: the wash, the orbits, the rim
 constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};
 // An extender ring whose color the SDK did not fill in (an older SDK, a point
@@ -97,9 +98,9 @@ constexpr Argb kDotColorsDark[] = {
 // one, and the connected green (ThemePalette.hpp kUrConnectedGreen, the
 // status dot's under the shape) for an added one
 constexpr Argb kDotColorsLight[] = {
-    {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // InEvaluation  the grid's light grey
-    {1.0, 0xE5 / 255.0, 0x35 / 255.0, 0x1D / 255.0},  // EvaluationFailed  the dim red
-    {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // NotAdded  the grid's light grey
+    {1.0, kUrGridDot.light.r, kUrGridDot.light.g, kUrGridDot.light.b},  // InEvaluation  the grid's dot grey
+    {1.0, kUrFailed.light.r, kUrFailed.light.g, kUrFailed.light.b},  // EvaluationFailed  the failed role
+    {1.0, kUrGridDot.light.r, kUrGridDot.light.g, kUrGridDot.light.b},  // NotAdded  the grid's dot grey
     {1.0, kUrConnectedGreen.light.r, kUrConnectedGreen.light.g, kUrConnectedGreen.light.b},  // Added
     {0.0, 0xE9 / 255.0, 0xEB / 255.0, 0xEF / 255.0},  // Removed  the shape @ 0
 };
@@ -107,6 +108,8 @@ const Argb* DotColors() { return theme::LightInForce() ? kDotColorsLight : kDotC
 
 // the five blob colors (index-stable; the shuffle permutes ORDER), the same in
 // both schemes: the connected globe is the brand illustration
+// (the light blue is the palette's connected light blue in light, ThemePalette.hpp
+// kUrConnectedLightBlue: BlobColor)
 constexpr Rgb kBlobColors[] = {
     {0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},  // coral
     {0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // green
@@ -114,6 +117,15 @@ constexpr Rgb kBlobColors[] = {
     {0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},  // accent
     {0xED / 255.0, 0x8F / 255.0, 0xFF / 255.0},  // pink
 };
+// A blob's color in the scheme in force: the brand colors in both, the light
+// blue the palette's connected light blue (#D6E6F4 in light).
+Rgb BlobColor(int index) {
+  if (index == 2) {
+    const Rgba lightBlue = kUrConnectedLightBlue;
+    return Rgb{lightBlue.r, lightBlue.g, lightBlue.b};
+  }
+  return kBlobColors[index];
+}
 // offsets in canvas-widths (x side)
 constexpr double kBlobEntry[][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {1, 0}};
 constexpr double kBlobFinal[][2] = {{-1 / 3.5, -1.0 / 4}, {1.0 / 4, -1.0 / 3},
@@ -620,16 +632,17 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   const Rgba restingBase = kGlobeFill;  // coreGap keeps the resting base
   const Rgba electric = kElectric;
   const Rgba faint = kFaint;
-  const Rgba offWhite = kOffWhite;
+  const Rgba focusRing = kFocusRing;
   const Rgba hairline = kHairline;
   const Argb* dotColors = DotColors();
 
   // keyboard focus ring: OUTSIDE the clip, the silhouette at side+8
   if (focusRing_) {
     cr->save();
-    const double ringSide = side + 8;
+    // 2 px wide, 2 px out from the silhouette: its middle 3 px out
+    const double ringSide = side + 6;
     AddGlobePath(cr, cx - ringSide / 2.0, cy - ringSide / 2.0, ringSide);
-    cr->set_source_rgb(offWhite.r, offWhite.g, offWhite.b);
+    cr->set_source_rgb(focusRing.r, focusRing.g, focusRing.b);
     cr->set_line_width(2.0);  // unscaled
     cr->stroke();
     cr->restore();
@@ -725,10 +738,20 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
       const double t = blobProgress_;
       const double bx = cx + (entry[0] + (fin[0] - entry[0]) * t) * side;
       const double by = cy + (entry[1] + (fin[1] - entry[1]) * t) * side;
-      const Rgb& color = kBlobColors[blobColorOrder_[i]];
+      const Rgb color = BlobColor(blobColorOrder_[i]);
       cr->set_source_rgb(color.r, color.g, color.b);
       cr->arc(bx, by, (kBlobD * s) / 2.0, 0, 2 * G_PI);
-      cr->fill();
+      cr->fill_preserve();
+      // in light, a 1 px ring of ink at 24% so the pale circles keep an edge on
+      // the white shape (ThemePalette.hpp kUrConnectedRing); none in dark
+      const Rgba ring = kUrConnectedRing;
+      if (ring.a > 0) {
+        cr->set_source_rgba(ring.r, ring.g, ring.b, ring.a);
+        cr->set_line_width(1.0);  // unscaled hairline
+        cr->stroke();
+      } else {
+        cr->begin_new_path();
+      }
     }
   }
 

@@ -69,6 +69,9 @@ const Sheet kSheets[] = {
     {"ConnectPage.cpp", "constexpr const char* kPageCss = R\"CSS(", ")CSS\";"},
     {"ReferralPanel.cpp", "theme::AddStylesheet(R\"css(", ")css\","},
     {"AdvancedSheet.cpp", "constexpr const char* kSheetCss = R\"CSS(", ")CSS\";"},
+    // the notice pills, on the notice pill's roles since the light-theme review
+    {"SlowInternetPill.cpp", "constexpr const char* kPillCss = R\"CSS(", ")CSS\";"},
+    {"KillSwitchNotice.cpp", "constexpr const char* kNoticeCss = R\"CSS(", ")CSS\";"},
 };
 
 }  // namespace
@@ -132,17 +135,17 @@ UR_TEST(ThemeWiring_EveryThemedStylesheetIsATemplateTheHostInstalls) {
     UR_EXPECT_TRUE_MSG(std::string(sheet.file) + " installs its stylesheet past the theme host",
                        wiring::Contains(wiring::ReadCode(sheet.file), "theme::AddStylesheet("));
   }
-  for (const char* island : {"SlowInternetPill.cpp", "KillSwitchNotice.cpp"}) {
-    const std::string code = wiring::ReadCode(island);
-    UR_EXPECT_TRUE(wiring::Contains(code, "background-color: #000000;"));
-    UR_EXPECT_TRUE(theme::CssTokenNames(code).empty());
+  // the notice pills name no color of their own: black in dark and the raised
+  // fill in light come from the pill's role
+  for (const char* pill : {"SlowInternetPill.cpp", "KillSwitchNotice.cpp"}) {
+    const std::string code = wiring::ReadRaw(pill);
+    UR_EXPECT_TRUE(wiring::Contains(code, "background-color: $pillFill;"));
+    UR_EXPECT_FALSE(wiring::Contains(code, "#000000"));
+    UR_EXPECT_FALSE(wiring::Contains(code, "#F5C242"));
   }
   // no other stylesheet is loaded anywhere
   for (const std::string& file : SourceFiles()) {
-    if (file == "ThemeHost.cpp" || file == "SlowInternetPill.cpp" ||
-        file == "KillSwitchNotice.cpp") {
-      continue;
-    }
+    if (file == "ThemeHost.cpp") continue;
     const std::string code = wiring::ReadCode(file);
     UR_EXPECT_TRUE_MSG(file + " loads a stylesheet of its own",
                        !wiring::Contains(code, "gtk_css_provider_load_from_string") &&
@@ -277,16 +280,17 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
   UR_EXPECT_FALSE(wiring::Contains(canvas, "kInnerHairline"));
   UR_EXPECT_FALSE(wiring::Contains(canvas, "kUrElectricBlue"));
   // the light dots, in the states' order (InEvaluation, EvaluationFailed,
-  // NotAdded, Added): the grid's grey, the dim red, the grid's grey, the
-  // connected green from its palette entry; never a brand value nor the slate
+  // NotAdded, Added): the grid's dot grey, the failed role, the grid's dot
+  // grey, the connected green, each from its palette entry; never a brand
+  // value nor the slate (the light-theme review: #A9AEB6 and #E5351D)
   const size_t dark = canvas.find("constexpr Argb kDotColorsDark[] = {");
   const size_t light = canvas.find("constexpr Argb kDotColorsLight[] = {");
   UR_EXPECT_TRUE(dark != std::string::npos && light != std::string::npos);
   if (dark == std::string::npos || light == std::string::npos) return;
   const std::string lightDots = canvas.substr(light, canvas.find("};", light) - light);
-  UR_EXPECT_TRUE(InOrder(lightDots, {"{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
-                                     "{1.0, 0xE5 / 255.0, 0x35 / 255.0, 0x1D / 255.0},",
-                                     "{1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},",
+  UR_EXPECT_TRUE(InOrder(lightDots, {"{1.0, kUrGridDot.light.r, kUrGridDot.light.g, kUrGridDot.light.b},",
+                                     "{1.0, kUrFailed.light.r, kUrFailed.light.g, kUrFailed.light.b},",
+                                     "{1.0, kUrGridDot.light.r, kUrGridDot.light.g, kUrGridDot.light.b},",
                                      "{1.0, kUrConnectedGreen.light.r, kUrConnectedGreen.light.g, "
                                      "kUrConnectedGreen.light.b},"}));
   for (const char* brand : {"0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0", "0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0",
@@ -314,7 +318,8 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
   UR_EXPECT_TRUE(wiring::Contains(page, "constexpr ThemedRgba kDotConnectedGreen = kUrConnectedGreen;"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
                                   "case health::Dot::Green: dotColor = &kDotConnectedGreen; break;"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "schemeChanged_ = theme::OnSchemeChanged([this] { ApplyConnectStatus(); });"));
+  UR_EXPECT_TRUE(InOrder(page, {"schemeChanged_ = theme::OnSchemeChanged([this] {", "ApplyConnectStatus();",
+                                "ApplyDnsRecommendationPill();"}));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "ConnectPage::~ConnectPage() {"),
                                   "schemeChanged_.disconnect();"));
 }
@@ -353,4 +358,77 @@ UR_TEST(ThemeWiring_TheProfileHasTheAppearanceToggle) {
   // Settings keeps its own
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("SettingsPage.cpp"),
                                   "void SettingsPage::BuildAppearanceSection(Gtk::Box& host) {"));
+}
+
+// The light-theme review in the app (theme-review-1207, the owner's "All of
+// it"): every stylesheet names the review's roles where it decided one, the
+// connect hero draws the ring, the light blue, the dots' roles and the one
+// focus ring, the status dot takes the failed and connecting roles, the
+// country dots read the darkened data color, and nothing names a lift that
+// rests or reaches past #F1F3F7.
+UR_TEST(ThemeWiring_TheLightThemeReviewIsInTheApp) {
+  const std::string brand = wiring::ReadRaw("UrTheme.cpp");
+  for (const char* rule : {
+           "button.ur-btn-primary:hover { background-color: $blueHover; }",
+           "button.ur-btn-primary:active { background-color: $bluePress; }",
+           "button.ur-pane-primary:hover { background-color: $paneBlueHover; }",
+           "button.ur-pane-primary:active { background-color: $paneBluePress; }",
+           "button.ur-btn-secondary { background-color: $secondaryFill; color: $secondaryInk; box-shadow: $secondaryEdge; }",
+           "button.ur-btn.ur-btn-secondary.ur-sso-btn, button.ur-btn.ur-btn-secondary.ur-tile {",
+           "button.ur-pane-row:hover { background-color: $hover; }",
+           "button.ur-pane-row:active { background-color: $press; }",
+           "button.ur-nav-item:hover { background-color: $liftHover; color: $text; }",
+           "background-color: $snackFill; border: 1px solid $hairline; box-shadow: $floatShadow;",
+           ".ur-snackbar label, .ur-snackbar button, .ur-snackbar image { color: $snackText; }",
+           "background-color: $sheetCard;",
+           "outline-style: solid; outline-width: 2px; outline-offset: 2px; outline-color: $focusRing;",
+           "border: 1px solid $controlLine;"}) {
+    UR_EXPECT_TRUE_MSG(rule, wiring::Contains(brand, rule));
+  }
+  const std::string drawer = wiring::ReadRaw("Ui.cpp");
+  for (const char* rule : {
+           ".ur-card { background-color: $card; border: 1px solid $hairline;",
+           ".ur-card-tappable:hover { background-color: $liftSelect; border-color: $hairlineHover; }",
+           "button.destructive-action { background-color: $dangerTint; color: $danger; }",
+           "button.destructive-action:hover { background-color: $dangerTintHover; }"}) {
+    UR_EXPECT_TRUE_MSG(rule, wiring::Contains(drawer, rule));
+  }
+  // no lift role is left, and no hairline at the old 12% in light
+  for (const char* file : {"UrTheme.cpp", "Ui.cpp", "ConnectPage.cpp", "AdvancedSheet.cpp",
+                           "ReferralPanel.cpp", "SlowInternetPill.cpp", "KillSwitchNotice.cpp"}) {
+    const std::string css = wiring::ReadRaw(file);
+    for (const std::string& name : theme::CssTokenNames(css)) {
+      UR_EXPECT_TRUE_MSG(std::string(file) + " names $" + name,
+                         name != "lift" && name != "lift2" && name != "lift3");
+    }
+  }
+  UR_EXPECT_FALSE(wiring::Contains(brand, "alpha($line, .12)"));
+  UR_EXPECT_FALSE(wiring::Contains(brand, "alpha($line, 0.12)"));
+
+  // the connect hero
+  const std::string canvas = wiring::ReadCode("ConnectCanvas.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(canvas, "constexpr ThemedRgba kFocusRing = kUrFocusRing;"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(canvas, "void ConnectCanvas::DrawCanvas("),
+                         {"const double ringSide = side + 6;",
+                          "cr->set_source_rgb(focusRing.r, focusRing.g, focusRing.b);",
+                          "const Rgb color = BlobColor(blobColorOrder_[i]);", "cr->fill_preserve();",
+                          "const Rgba ring = kUrConnectedRing;", "cr->set_line_width(1.0);",
+                          "cr->stroke();"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(canvas, "Rgb BlobColor(int index) {"),
+                                  "const Rgba lightBlue = kUrConnectedLightBlue;"));
+  // the status dot's failed and connecting roles
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "constexpr ThemedRgba kDotConnecting = kUrConnecting;"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "constexpr ThemedRgba kDotFailed = kUrFailed;"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
+                                  "case health::Dot::Coral: dotColor = &kDotFailed; break;"));
+  // the country dots in the darkened data color, where they draw
+  for (const char* file : {"LocationsSheet.cpp", "ProviderLocationsSheet.cpp", "ConnectPage.cpp",
+                           "DnsSheet.cpp", "NetworkPage.cpp"}) {
+    UR_EXPECT_TRUE_MSG(file, wiring::Contains(wiring::ReadCode(file), "theme::ThemedDataColor("));
+  }
+  // the span-dot views build again at a scheme switch
+  for (const char* file : {"LocationsSheet.cpp", "DnsSheet.cpp", "NetworkPage.cpp"}) {
+    UR_EXPECT_TRUE_MSG(file, wiring::Contains(wiring::ReadCode(file), "theme::OnSchemeChanged("));
+  }
 }

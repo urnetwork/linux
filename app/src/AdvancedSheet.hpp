@@ -71,6 +71,8 @@ class AdvancedSheet : public Gtk::Window {
     Gtk::Label* place = nullptr;
     Gtk::Label* latency = nullptr;
     Gtk::Label* speed = nullptr;
+    // "Slow", on a provider the sdk found slow once its test is done
+    Gtk::Label* slow = nullptr;
     Gtk::Button* remove = nullptr;
   };
 

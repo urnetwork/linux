@@ -10,6 +10,7 @@
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 #include "UrMotion.hpp"
 
@@ -17,44 +18,39 @@ namespace urnw {
 namespace {
 
 // The pill's look (apple/DELAY.md §5.2): black, square corners and the
-// island's 35% amber outline. The 1 px border is inside the bounds, so with
+// 35% amber outline. The 1 px border is inside the bounds, so with
 // it the copy sits 6 px from the leading edge and 10 from the trailing one,
 // and the pill is 30 px tall. The label 14 and the numbers 13, semibold, the
 // numbers in tabular digits; the arrows 10 bold at 55%, the worse
 // direction's in amber. The recovered check is a 16 px green square. Two
 // priorities above the application's sheet, as the Connect page's own. The
-// island keeps these colors in both schemes: it is black on a light page too,
-// so its tunnel keeps the amber the application sheet's .ur-amber darkens in
-// light.
+// notice pill's roles (the light-theme review): black in dark as it was, the
+// raised #E9EBEF in light, its words the scheme's ink and amber.
 constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill {
-  background-color: #000000; border: 1px solid alpha(#F5C242, .35); border-radius: 0;
+  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;
   min-height: 28px; padding: 0 9px 0 5px;
 }
-.ur-slow-pill-label { color: #F5C242; font-size: 14px; font-weight: 600; }
+.ur-slow-pill-label { color: $amber; font-size: 14px; font-weight: 600; }
 .ur-slow-pill-number {
-  color: #F8F8F8; font-size: 13px; font-weight: 600; font-feature-settings: "tnum";
+  color: $text; font-size: 13px; font-weight: 600; font-feature-settings: "tnum";
 }
-.ur-slow-pill-arrow { color: alpha(#F8F8F8, .55); font-size: 10px; font-weight: 700; }
-.ur-slow-pill-worse .ur-slow-pill-number { color: #F5C242; }
-.ur-slow-pill-worse .ur-slow-pill-arrow { color: alpha(#F5C242, .75); }
-.ur-slow-pill-recovered { color: #F8F8F8; font-size: 13px; font-weight: 600; }
+.ur-slow-pill-arrow { color: alpha($text, .55); font-size: 10px; font-weight: 700; }
+.ur-slow-pill-worse .ur-slow-pill-number { color: $amber; }
+.ur-slow-pill-worse .ur-slow-pill-arrow { color: alpha($amber, .75); }
+.ur-slow-pill-recovered { color: $text; font-size: 13px; font-weight: 600; }
 .ur-slow-pill-check {
-  background-color: #87FB67; color: #101010; border-radius: 0;
+  background-color: $green; color: $onFill; border-radius: 0;
   min-width: 16px; min-height: 16px; -gtk-icon-size: 12px;
 }
-.ur-slow-pill .ur-amber { color: #F5C242; }
+.ur-slow-pill .ur-amber { color: $amber; }
 )CSS";
 
 void EnsurePillCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  GtkCssProvider* provider = gtk_css_provider_new();
-  gtk_css_provider_load_from_string(provider, kPillCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+  theme::AddStylesheet(kPillCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
 }
 
 std::string Text(const slow_internet::Copy& copy) { return T_(copy.key, copy.english); }

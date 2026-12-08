@@ -161,9 +161,11 @@ UR_TEST(KillSwitchNoticeWiring_UnderThePillInOneColumn) {
 UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
   const std::string notice = wiring::ReadCode("KillSwitchNotice.cpp");
   const std::string pill = wiring::ReadCode("SlowInternetPill.cpp");
+  // the notice pill's roles (the light-theme review): black and amber in dark
+  // as before, the raised fill and the light amber in light
   const std::string frame =
-      "background-color: #000000; border: 1px solid alpha(#F5C242, .35); border-radius: 0;";
-  const std::string words = "{ color: #F5C242; font-size: 14px; font-weight: 600; }";
+      "background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;";
+  const std::string words = "{ color: $amber; font-size: 14px; font-weight: 600; }";
   UR_EXPECT_TRUE(wiring::Contains(pill, frame));
   UR_EXPECT_TRUE(wiring::Contains(pill, ".ur-slow-pill-label " + words));
   UR_EXPECT_TRUE(InOrder(notice, {".ur-kill-switch-notice {", frame,

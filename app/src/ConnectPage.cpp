@@ -119,8 +119,12 @@ constexpr ThemedRgba kDotGreen = kUrGreen;
 // the added providers' green inside the shape, from the one palette entry
 // (the owner's revised light connect screen, 2026-12-07)
 constexpr ThemedRgba kDotConnectedGreen = kUrConnectedGreen;
-constexpr ThemedRgba kDotConnecting = kUrYellow;
+// the connect status dot while connecting (the review's #9C7000 in light)
+constexpr ThemedRgba kDotConnecting = kUrConnecting;
 constexpr ThemedRgba kDotCoral = kUrCoral;
+// a failed connection's status dot: the failed role, the failed providers'
+// dots' inside the connect shape (ThemePalette.hpp kUrFailed)
+constexpr ThemedRgba kDotFailed = kUrFailed;
 constexpr ThemedRgba kDotIdle = kUrStatusBlue;
 // the third verdict: sent AROUND the tunnel — allowed and unprotected
 constexpr ThemedRgba kDotAmber = kUrAmber;
@@ -538,7 +542,11 @@ ConnectPage::ConnectPage(SdkHost& host)
   // the connected green's dark value is the brand green's, whose pair is the
   // light green: the status line is rendered again in the scheme in force,
   // its dot the connected green's (kDotConnectedGreen).
-  schemeChanged_ = theme::OnSchemeChanged([this] { ApplyConnectStatus(); });
+  schemeChanged_ = theme::OnSchemeChanged([this] {
+    ApplyConnectStatus();
+    // the DNS pill's country dot is a span in a data color
+    ApplyDnsRecommendationPill();
+  });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
   // session must still SETTLE on its empty/unavailable readings rather than
@@ -2258,7 +2266,7 @@ void ConnectPage::ApplyConnectStatus() {
   switch (view.dot) {
     case health::Dot::Green: dotColor = &kDotConnectedGreen; break;
     case health::Dot::Connecting: dotColor = &kDotConnecting; break;
-    case health::Dot::Coral: dotColor = &kDotCoral; break;
+    case health::Dot::Coral: dotColor = &kDotFailed; break;
     case health::Dot::Amber: dotColor = &kDotAmber; break;
     case health::Dot::Idle: dotColor = &kDotIdle; break;
   }
@@ -2287,7 +2295,7 @@ void ConnectPage::ApplyConnectStatus() {
     // the location's name is external text, filtered as the location row's is
     text = Format(T_("post_quantum_no_exits", "No post-quantum exits in {} right now"),
                   SanitizeExternalDisplayText(reading_.postQuantumUnavailableLocation));
-    dotColor = &kDotCoral;
+    dotColor = &kDotFailed;
     // a settled state, not a transition: no climbing dots
     heroState = ConnectCanvas::State::Error;
   }
@@ -3272,7 +3280,8 @@ void ConnectPage::ApplyDnsRecommendationPill() {
     dnsPillDot_->set_visible(false);
   } else {
     Rgba dot{0.5, 0.5, 0.5, 1.0};
-    dot = ParseHexColor(urnet::getColorHex(countryCode), dot);
+    // the country's data color, darkened in light (theme::ThemedDataColor)
+    dot = theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(countryCode), dot));
     dnsPillDot_->set_markup("<span foreground='" + HexForMarkup(dot) + "'>●</span>");
     dnsPillDot_->set_visible(true);
   }

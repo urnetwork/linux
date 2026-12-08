@@ -820,6 +820,11 @@ msgctxt "advanced_speed_no_answer"
 msgid "No answer"
 msgstr "无响应"
 
+#. Advanced provider settings, speed check: shown on a provider's row once its test is done and it counts as slow, compared with the other providers or because its test did not work. It describes the provider (masculine where the language needs a gender).
+msgctxt "advanced_speed_slow"
+msgid "Slow"
+msgstr "较慢"
+
 #. Advanced provider settings, speed check: a provider row's status while its latency (round trip time) is being measured.
 msgctxt "advanced_speed_testing_latency"
 msgid "Testing latency…"
