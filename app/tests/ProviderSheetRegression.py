@@ -2,12 +2,14 @@
 """Compile the provider-locations sheet's real SdkHost calls against a fake sdk.
 
 The sheet makes them on the GTK main loop: the selection read back, a row tap,
-the globe's wheel and a row's remove. The tap, the wheel and the remove took
-mutex_, which a command holds across its rpc to the daemon, so the window
-stopped until the command ended, and the remove also waited there for its own
-rpc. ProviderSheetRegression.cpp makes each call while a command holds mutex_,
-and the remove while the daemon holds its answer; each must answer, and the
-effects must keep the order the calls were made. The negative controls take
+the globe's wheel, a row's remove, and the sdk's "Stay on this exit" on a row,
+the location a stay connects to and the current location's pinned extender
+(connect EXTENDER.md K10), read on every refresh. The tap, the wheel and the
+remove took mutex_, which a command holds across its rpc to the daemon, so the
+window stopped until the command ended, and the remove also waited there for
+its own rpc. ProviderSheetRegression.cpp makes each call while a command holds
+mutex_, and the remove while the daemon holds its answer; each must answer, and
+the effects must keep the order the calls were made. The negative controls take
 mutex_ first again in each call, or make the remove's rpc on the main loop, and
 must be caught.
 """
@@ -39,6 +41,10 @@ calls = {
     'SelectedProviderClientId': definition('std::string SdkHost::SelectedProviderClientId('),
     'SetSelectedProviderClientId': definition('void SdkHost::SetSelectedProviderClientId('),
     'StepProviderSelection': definition('void SdkHost::StepProviderSelection('),
+    'StayOnExitOf': definition('std::optional<urnet::StayOnExit> SdkHost::StayOnExitOf('),
+    'StayOnExitLocation': definition(
+        'std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation('),
+    'StayingExtenderIp': definition('std::string SdkHost::StayingExtenderIp('),
 }
 used = [definition('bool SdkHost::RunCommand('),
         definition('template <typename T>\nT SdkHost::ReadOnMain(')]

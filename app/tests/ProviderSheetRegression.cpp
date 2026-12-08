@@ -1,7 +1,9 @@
 // Compiled with the actual SdkHost methods ProviderSheetRegression.py extracts:
 // the provider-locations sheet's calls, which it makes on the main loop (the
-// selection read back, a row tap, the globe's wheel, a row's remove), and the
-// command queue's RunCommand, over the real ConnectCommandQueue and a fake sdk.
+// selection read back, a row tap, the globe's wheel, a row's remove, and the
+// sdk's stay on a row, its location and the current location's pin, connect
+// EXTENDER.md K10), and the command queue's RunCommand, over the real
+// ConnectCommandQueue and a fake sdk.
 // A view controller over three providers west to east hands the selection of a
 // removed provider to the nearest one west of it (else east); the device's
 // removal is an rpc that waits while the daemon holds its answer. mutex_ and
@@ -9,8 +11,8 @@
 //
 // Each call is made on the main loop once while a command holds mutex_ (a
 // barrier, not a sleep), and the remove once more while the daemon holds the
-// removal's answer: it must answer, and the selection read must answer the
-// controller's selection. Then the effects: the controller took the calls in
+// removal's answer: it must answer, and the reads must answer the controller's
+// selection and stay. Then the effects: the controller took the calls in
 // the order made, the daemon took the removals in that order, and the removed
 // selection was handed on. The 30 s bounds only end a run that does neither.
 // SPDX-License-Identifier: MPL-2.0
@@ -127,11 +129,25 @@ class DeviceRemote {
   std::shared_ptr<Daemon> daemon_;
 };
 
-// The view controller's window and selection.
+// What a provider row shows for "Stay on this exit", and the location a stay
+// connects to, as the generated urnetwork_sdk.hpp names them.
+struct StayOnExit {
+  std::string State;
+  std::string ExtenderIp;
+};
+struct ConnectLocation {
+  std::string name;
+  std::string extender_ip;
+};
+
+// The view controller's window and selection, the extender a stay on the
+// selected row pins, and the one the current location's stay pins.
 struct ProviderWindow {
   std::mutex lock;
   std::vector<std::string> wheel;
   std::string selected;
+  std::string extenderIp;
+  std::string pinnedExtenderIp;
   std::vector<std::string> calls;
 };
 
@@ -146,6 +162,25 @@ class ProviderLocationsViewController {
   std::string getSelectedClientId() const {
     std::lock_guard<std::mutex> guard(window_->lock);
     return window_->selected;
+  }
+  // the stay, decided from the window and the device's getters, which answer
+  // at once: the selected row offers it through its extender, any provider of
+  // the window has a location to stay on, and the current location's pin
+  std::optional<StayOnExit> getStayOnExit(const std::string& clientId) const {
+    std::lock_guard<std::mutex> guard(window_->lock);
+    if (clientId != window_->selected) return StayOnExit{"none", ""};
+    return StayOnExit{"offer", window_->extenderIp};
+  }
+  std::optional<ConnectLocation> getStayOnExitLocation(const std::string& clientId) const {
+    std::lock_guard<std::mutex> guard(window_->lock);
+    for (const std::string& provider : window_->wheel) {
+      if (provider == clientId) return ConnectLocation{"stay " + clientId, window_->extenderIp};
+    }
+    return std::nullopt;
+  }
+  std::string getStayingExtenderIp() const {
+    std::lock_guard<std::mutex> guard(window_->lock);
+    return window_->pinnedExtenderIp;
   }
   void setSelectedClientId(const std::string& clientId) const {
     std::lock_guard<std::mutex> guard(window_->lock);
@@ -221,6 +256,9 @@ class SdkHost {
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
+  std::optional<urnet::StayOnExit> StayOnExitOf(const std::string& clientId);
+  std::optional<urnet::ConnectLocation> StayOnExitLocation(const std::string& clientId);
+  std::string StayingExtenderIp();
   bool CommandsBusy() const { return commands_.Busy(); }
 
   std::shared_ptr<urnet::ProviderLocationsViewController> ProviderLocationsController();
@@ -320,6 +358,8 @@ int main() {
   auto window = std::make_shared<urnet::ProviderWindow>();
   window->wheel = {"provider-west", "provider-middle", "provider-east"};
   window->selected = "provider-middle";
+  window->extenderIp = "192.0.2.10";
+  window->pinnedExtenderIp = "198.51.100.20";
   int failures = 0;
   {
     SdkHost host;
@@ -327,7 +367,8 @@ int main() {
     OpenController(host.providerLocationsVc_, window, daemon);
 
     // the sheet's calls in the order a user makes them: the selection read
-    // back, a row tap, a wheel step west and the selected row's remove
+    // back, a row tap, a wheel step west, the selected row's stay, its
+    // location and the current location's pin, and the selected row's remove
     const std::vector<Call> commandCalls = {
         {"SelectedProviderClientId",
          [](SdkHost& h) {
@@ -348,6 +389,19 @@ int main() {
            h.StepProviderSelection(-1);
            return true;
          }},
+        {"StayOnExitOf",
+         [](SdkHost& h) {
+           const std::optional<urnet::StayOnExit> stay = h.StayOnExitOf("provider-middle");
+           return stay && stay->State == "offer" && stay->ExtenderIp == "192.0.2.10";
+         }},
+        {"StayOnExitLocation",
+         [](SdkHost& h) {
+           const std::optional<urnet::ConnectLocation> location =
+               h.StayOnExitLocation("provider-middle");
+           return location && location->name == "stay provider-middle" &&
+                  location->extender_ip == "192.0.2.10";
+         }},
+        {"StayingExtenderIp", [](SdkHost& h) { return h.StayingExtenderIp() == "198.51.100.20"; }},
         {"RemoveConnectedProvider",
          [](SdkHost& h) {
            h.RemoveConnectedProvider("provider-middle");
