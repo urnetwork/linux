@@ -164,11 +164,12 @@ UR_TEST(SessionLimitWiring_EverySignInScreenShowsIt) {
              "return T_(body->key, body->english);", "error.empty()"}));
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window, "Glib::ustring SignInFailureText(const AuthResult& r,"),
-      "return SignInFailureText(r.sessionLimit, r.clientLimitPrompt, r.error, screenLine);"));
+      "return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,\n"
+      "                           r.apiFailed ? r.refusalText : r.error, screenLine);"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::OnGetStarted() {"),
-                                  "routing.sessionLimit, routing.clientLimitPrompt, routing.error,"));
+                                  "routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::OnInstantSubmit() {"),
-                                  "account.sessionLimit, client_limit::Prompt::None, account.error,"));
+                                  "account.sessionLimit, client_limit::Prompt::None, account.refusalText,"));
   for (const char* screen :
        {"void MainWindow::OnSignIn() {", "void MainWindow::OnSeedphraseSubmit() {",
         "void MainWindow::OnUseCode() {", "void MainWindow::OnWalletAuth(const AuthResult& result) {",

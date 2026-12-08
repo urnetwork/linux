@@ -56,10 +56,11 @@ UR_TEST(LocationsPostQuantumWiring_TheNoDeviceListIsTheSdkControllerOnTheApi) {
   UR_EXPECT_TRUE(PostQuantumListBefore(ensure, "apiLocationsVc_ = host_.api().openLocationsViewController();",
                                        "apiLocationsVc_->setPostQuantumEncryption(postQuantum);"));
   UR_EXPECT_TRUE(PostQuantumListBefore(ensure, "apiLocationsVc_->setPostQuantumEncryption(postQuantum);",
-                                       "apiLocationsVc_->filterLocations(query);"));
-  // a reload drops the controller of the Api of then
-  const std::string load = PostQuantumListBody(page, "void NetworkPage::Load() {");
-  UR_EXPECT_TRUE(PostQuantumListBefore(load, "CloseApiLocations();", "ReconcileFeeds();"));
+                                       "apiLocationsVc_->setQuery(query_);"));
+  // a controller of an Api the host replaced is closed first
+  UR_EXPECT_TRUE(PostQuantumListBefore(
+      ensure, "if (apiLocationsVc_ && apiLocationsApiHandle_ != host_.api().handle()) CloseApiLocations();",
+      "apiLocationsVc_ = host_.api().openLocationsViewController();"));
 }
 
 // The port of the controller's fetch and buckets is gone.
