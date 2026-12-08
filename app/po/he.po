@@ -12379,11 +12379,6 @@ msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "לא ניתן היה להשלים את הרכישה. נסו שוב."
 
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "אירעה שגיאה בבדיקת שם הרשת"
-
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
 msgid "There was an error logging in"

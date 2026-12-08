@@ -13837,11 +13837,6 @@ msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "无法完成购买。请重试。"
 
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "检查网络名称时出错"
-
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
 msgid "There was an error logging in"

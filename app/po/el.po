@@ -12307,11 +12307,6 @@ msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "Η αγορά δεν ήταν δυνατό να ολοκληρωθεί. Δοκιμάστε ξανά."
 
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "Παρουσιάστηκε σφάλμα κατά τον έλεγχο του ονόματος δικτύου"
-
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
 msgid "There was an error logging in"
