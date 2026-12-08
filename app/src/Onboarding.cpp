@@ -491,7 +491,7 @@ void OnboardingWindow::ApplyPrices() {
   if (plans_) plans_->SetPrices(tier, pickerOffer);
   if (welcomeOffer_) {
     welcomeOffer_->set_visible(showOffer);
-    if (showOffer) welcomeOffer_->Update(offer, tier, kFreeTrialDays);
+    if (showOffer) welcomeOffer_->Update(offer, tier);
   }
   // the final page always prints the offer's numbers (a page the holdout never sees);
   // the headline states the offer itself, 25% off the first year ("3 months of
@@ -512,11 +512,17 @@ void OnboardingWindow::ApplyPrices() {
                                 FormatMoney(offer.regularYear, offer.currency)));
   }
   if (offerTrial_) {
+    // the server's trial; no trial line while it states none, nor for a coin
     offerTrial_->set_text(
-        Format(T_("includes_free_trial_days", "Includes {} day free trial"), kFreeTrialDays));
+        0 < tier.yearlyTrialDays
+            ? Format(T_("includes_free_trial_days", "Includes {} day free trial"), tier.yearlyTrialDays)
+            : "");
+    offerTrial_->set_visible(!crypto_pay::IsCoin(method_) && 0 < tier.yearlyTrialDays);
   }
-  if (offerCard_) offerCard_->Update(offer, tier, kFreeTrialDays);
+  if (offerCard_) offerCard_->Update(offer, tier);
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
+  // the buttons say Start free trial only while the server states a trial
+  if (startButton_) startButton_->set_label(StartLabel());
   // the intro surface's shown event, once the offer is actually on the page
   if (showOffer && step_ == kOnboardingStepWelcome && !introOfferShown_) {
     introOfferShown_ = true;
@@ -581,6 +587,9 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
 }
 
 void OnboardingWindow::OnBalanceChanged() {
+  // the prices and the trial can change with any read (the trial lands once
+  // the server's Stripe prices answer)
+  ApplyPrices();
   // the sheet built in StartCheckout is not the main window's, so the
   // window's fan-out reaches it only through here
   if (checkout_) checkout_->OnBalanceChanged();
@@ -692,7 +701,7 @@ void OnboardingWindow::BuildWelcome() {
   };
   top->append(*welcomeMethods_);
 
-  startButton_ = Gtk::make_managed<Gtk::Button>(PlanPicker::CtaLabel(true));
+  startButton_ = Gtk::make_managed<Gtk::Button>(PlanPicker::CtaLabel(true, balance_.Tier().yearlyTrialDays));
   auto* start = startButton_;
   start->add_css_class("ur-btn-primary");
   start->add_css_class("pill");
@@ -789,7 +798,7 @@ void OnboardingWindow::ApplyMethod() {
   if (welcomeOffer_) welcomeOffer_->SetCardTermsShown(!coin);
   if (offerCard_) offerCard_->SetCardTermsShown(!coin);
   if (offerThen_) offerThen_->set_visible(!coin);
-  if (offerTrial_) offerTrial_->set_visible(!coin);
+  if (offerTrial_) offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   if (welcomeFinePrint_) welcomeFinePrint_->set_visible(coin);
   if (offerFinePrint_) offerFinePrint_->set_visible(coin);
@@ -799,13 +808,15 @@ Glib::ustring OnboardingWindow::StartLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
-  return PlanPicker::CtaLabel(yearly_);
+  return PlanPicker::CtaLabel(yearly_, balance_.Tier().yearlyTrialDays);
 }
 
 Glib::ustring OnboardingWindow::OfferCtaLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
+  // the trial only while the server states one
+  if (balance_.Tier().yearlyTrialDays <= 0) return T_("subscribe", "Subscribe");
   const OfferView& offer = balance_.Offer();
   return Format(T_("offer_cta_start_trial_percent_off", "Start free trial with {}% off your first year"),
                 offer.percentOff);
