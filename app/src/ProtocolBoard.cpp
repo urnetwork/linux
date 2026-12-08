@@ -257,6 +257,7 @@ pb::SdkTile TileOf(const urnet::SnTopTile& t) {
     out.action = pb::SdkTileAction::Sign;
   }
   out.closeToLine = t.close_to_line;
+  out.demotionWarning = t.demotion_warning;
   return out;
 }
 

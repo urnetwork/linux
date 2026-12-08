@@ -53,7 +53,10 @@ UR_TEST(referralCodeFieldDrawsTheEntrysVerdict) {
   UR_EXPECT_TRUE(Before(apply, "urnet::ReferralCodeVerdictCapped", "T_(\"referral_code_capped\""));
   // a check that did not answer is no verdict on the code
   UR_EXPECT_TRUE(
-      Before(apply, "urnet::ReferralCodeVerdictCheckFailed", "T_(\"something_went_wrong\""));
+      Before(apply, "urnet::ReferralCodeVerdictCheckFailed", "T_(\"referral_code_check_failed\""));
+  UR_EXPECT_TRUE(Before(apply, "if (message && !checkFailed)",
+                         "supporting_->add_css_class(\"ur-error-text\");"));
+  UR_EXPECT_TRUE(Contains(apply, "supporting_->remove_css_class(\"ur-error-text\");"));
   UR_EXPECT_TRUE(
       Contains(apply, "appliedRow_->set_visible(verdict == urnet::ReferralCodeVerdictValid);"));
 }

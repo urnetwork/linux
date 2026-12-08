@@ -397,10 +397,11 @@ UR_TEST(CryptoPayWiring_ACoinShowsNoRenewalOrTrialWording) {
   InOrder(FunctionBody(offer, "PlanCardTexts ComposePlanCardTexts("),
           {"if (offer.active) {", "T_(\"offer_then_regular_price\", \"then {}/year\")",
            "texts.yearlySecondaryRenews = true;", "} else {"});
-  // a tier with no trial takes them off too (StripeTrialDaysWiringTest)
+  // a tier with no trial takes the timeline off too (StripeTrialDaysWiringTest)
   InOrder(FunctionBody(offer, "void OfferCard::SetCardTermsShown(bool shown) {"),
-          {"cardTermsShown_ = shown;", "const bool visible = cardTermsShown_ && 0 < trialDays_;",
-           "timeline_->set_visible(visible);", "terms_->set_visible(visible);"});
+          {"cardTermsShown_ = shown;", "const bool visible = cardTermsShown_;",
+           "const bool timelineVisible = cardTermsShown_ && 0 < trialDays_;",
+           "timeline_->set_visible(timelineVisible);", "terms_->set_visible(visible);"});
   const std::string picker = ReadCode("PlanPicker.cpp");
   Has(picker, "texts.yearlyTrial, texts.yearlySecondaryRenews);");
   const std::string layout = FunctionBody(picker, "void Layout() {");

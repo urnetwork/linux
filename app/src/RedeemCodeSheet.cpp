@@ -17,6 +17,8 @@ static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) ==
               kBalanceCodeRedeemOutcomeOwnGift);
 static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) ==
               kBalanceCodeRedeemOutcomeWelcomeOffer);
+static_assert(std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere) ==
+              kBalanceCodeRedeemOutcomeRedeemedElsewhere);
 
 namespace {
 // first 3 ... last 3 of a redeemed code's secret (mac TransferBalanceCodesView)
@@ -357,8 +359,8 @@ void RedeemCodeSheet::ShowRedeemOutcome(
       return;
     case BalanceCodeRedeemNotice::AlreadyRedeemed:
       // this network has the data code: the data is on the balance (a retry
-      // after a lost-but-credited response lands here); or another network
-      // holds the code. Not an error on the entry.
+      // after a lost-but-credited response lands here). Not an error on the
+      // entry.
       errorLabel_->set_text(
           T_("balance_code_already_redeemed_message",
              "This balance code has already been redeemed. If you redeemed it earlier, the data "
@@ -368,13 +370,18 @@ void RedeemCodeSheet::ShowRedeemOutcome(
       RefreshCodes();
       if (on_redeemed) on_redeemed();
       return;
+    case BalanceCodeRedeemNotice::RedeemedElsewhere:
+      // another network redeemed the code (a gift someone else used): its own
+      // line, never the data line above. Nothing changed here, and the code
+      // as typed is real, so the entry is not marked wrong.
+      errorLabel_->set_text(T_("balance_code_redeemed_elsewhere_message",
+                               "This code has already been redeemed by another account."));
+      errorLabel_->set_visible(true);
+      return;
     case BalanceCodeRedeemNotice::Invalid:
-      // the server rejected the code: surface its reason when it gives one,
-      // falling back to the generic invalid-code copy
-      errorLabel_->set_text(classification && classification->refusal_message &&
-                                    !classification->refusal_message->empty()
-                                ? Glib::ustring(*classification->refusal_message)
-                                : T_("invalid_balance_code", "Invalid balance code"));
+      // the server rejected the code: the SDK's outcome in the reader's
+      // language, never the server's English words
+      errorLabel_->set_text(T_("invalid_balance_code", "Invalid balance code"));
       errorLabel_->set_visible(true);
       codeEntry_->add_css_class("error");
       return;

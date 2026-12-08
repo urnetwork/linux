@@ -338,13 +338,8 @@ void AdvancedSheet::BuildUi() {
     backupRow_->signal_clicked().connect([this] {
       if (on_pick_backup) on_pick_backup();
     });
-    backupUnused_ = MakeFooterLine(
-        T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
-    backupUnused_->set_visible(false);
-    card->append(*backupUnused_);
-    card->append(*MakeFooterLine(T_("advanced_fixed_ip_backup_note",
-                                    "Used only if the fixed exit goes offline. Works with Fixed IP "
-                                    "on.")));
+    backupNote_ = MakeFooterLine("");
+    card->append(*backupNote_);
   }
 
   // Reset to defaults, and Done
@@ -458,10 +453,20 @@ void AdvancedSheet::ApplyUniqueIpRows() {
   // row greys out with Fixed IP off as well, its section still there with
   // the backup or None and "Works with Fixed IP on." (owner 2026-12-08)
   const bool usable = !settings_.uniqueIp;
+  const bool backupEnabled = advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp);
   if (carrierRow_) carrierRow_->set_sensitive(usable);
-  if (backupRow_) backupRow_->set_sensitive(advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp));
+  if (backupRow_) backupRow_->set_sensitive(backupEnabled);
   if (carrierUnused_) carrierUnused_->set_visible(!usable);
-  if (backupUnused_) backupUnused_->set_visible(!usable);
+  if (backupNote_) {
+    if (!usable) {
+      backupNote_->set_text(T_("advanced_unused_with_unique_ip", "Not used while Unique IP is on."));
+    } else if (!backupEnabled) {
+      backupNote_->set_text(T_("advanced_works_with_fixed_ip_on", "Works with Fixed IP on."));
+    } else {
+      backupNote_->set_text(T_("advanced_fixed_ip_backup_note",
+                               "Used only if the fixed exit goes offline. Works with Fixed IP on."));
+    }
+  }
   if (!usable && carrierPopover_ && carrierPopover_->get_visible()) carrierPopover_->popdown();
 }
 
