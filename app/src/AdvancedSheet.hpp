@@ -95,7 +95,8 @@ class AdvancedSheet : public Gtk::Window {
   // and the upgrade flow opened.
   void OnExitTypeToggled(Gtk::Switch& source, bool residential);
   // The carrier and Fixed IP backup rows grey out while Unique IP is on: the
-  // sdk ignores both then.
+  // sdk ignores both then. The backup row greys out with Fixed IP off too
+  // (advanced::BackupRowEnabled); the section shows either way.
   void ApplyUniqueIpRows();
   // The speed check's rows: a new one, one row read again, and a row's remove
   // icon (the focus moves to the next row's icon first).
@@ -110,6 +111,9 @@ class AdvancedSheet : public Gtk::Window {
   // false once destroyed: a carrier read lands on the main loop later
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   SdkHost::AdvancedSettings settings_;
+  // the connect options' Fixed IP switch reads on (the performance profile
+  // keeps one exit), read with the settings
+  bool fixedIp_ = false;
   bool syncing_ = false;  // guards the switches while the sheet writes them
 
   Stepper min_;

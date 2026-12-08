@@ -358,6 +358,11 @@ void AdvancedSheet::BuildUi() {
 
 void AdvancedSheet::RefreshSettings() {
   settings_ = host_.CurrentAdvancedSettings();
+  // the Fixed IP switch's reading, as the connect options read it (a nil
+  // profile is the sdk's default): the backup row picks only with it on
+  std::optional<urnet::PerformanceProfile> profile = host_.GetPerformanceProfile();
+  if (!profile) profile = urnet::defaultPerformanceProfile();
+  fixedIp_ = SdkHost::IsFixedIpProfile(profile);
   syncing_ = true;
   const auto applyStepper = [](Stepper& stepper, int64_t value, int64_t lower, int64_t upper) {
     if (!stepper.value) return;
@@ -441,10 +446,12 @@ void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {
 
 void AdvancedSheet::ApplyUniqueIpRows() {
   // the sdk ignores the carrier and Fixed IP's backup while Unique IP is on,
-  // so their rows grey out with it, each with the note under it
+  // so their rows grey out with it, each with the note under it; the backup
+  // row greys out with Fixed IP off as well, its section still there with
+  // the backup or None and "Works with Fixed IP on." (owner 2026-12-08)
   const bool usable = !settings_.uniqueIp;
   if (carrierRow_) carrierRow_->set_sensitive(usable);
-  if (backupRow_) backupRow_->set_sensitive(usable);
+  if (backupRow_) backupRow_->set_sensitive(advanced::BackupRowEnabled(fixedIp_, settings_.uniqueIp));
   if (carrierUnused_) carrierUnused_->set_visible(!usable);
   if (backupUnused_) backupUnused_->set_visible(!usable);
   if (!usable && carrierPopover_ && carrierPopover_->get_visible()) carrierPopover_->popdown();
