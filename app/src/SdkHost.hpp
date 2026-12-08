@@ -109,7 +109,14 @@ struct AuthResult {
   // Microsoft or X return), "" when it sent none a person can read (none, or
   // a bare code). The screen shows them, and its own line only for "" (owner
   // 2026-12-06, Question 90); `error` keeps the raw words, for the log.
+  // With apiFailed, the same for every other sign-in call, by the sdk's one
+  // rule (urnet::signInErrorText): "" for a call that failed too.
   std::string refusalText = {};
+  // The api call failed or refused the sign-in (SdkHost's SignInCallFailed and
+  // SignInRefused): a screen shows refusalText, or its own line for "", never
+  // `error` (Go's words, a raw response body). False for a failure of the
+  // app's own flow (a wallet's), which carries its words in `error`.
+  bool apiFailed = false;
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -145,7 +152,10 @@ struct LoginRouting {
   LoginRoute route = LoginRoute::Error;
   std::string userAuth;     // echoed user auth (password / create / verify)
   std::string authAllowed;  // comma-joined methods (IncorrectAuth)
-  std::string error;
+  std::string error;        // raw, never shown: for the log
+  // Error: the server's words for its refusal (AuthResult::refusalText), "" for
+  // the screen's own line
+  std::string refusalText;
   // Error, from the client limit (AuthResult::clientLimitPrompt)
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   // Error, from the account's cap of active sessions (AuthResult::sessionLimit)
@@ -277,11 +287,12 @@ struct ConnectReading {
   bool destinationSelected = false;
   // A DeviceRemote is still bound over the CURRENT control session.
   bool tunnelBound = false;
-  int64_t providerCount = 0;  // grid.getWindowCurrentSize()
+  // The connect controller's display state (ConnectSnapshot.DisplayState),
+  // latched to the last KNOWN value for the life of the session as `sdk` is,
+  // so the page, the strip and the tray read the sdk's one verdict, its
+  // degrade hold included. Unknown = no controller has said one this session.
+  health::Display display = health::Display::Unknown;
   bool insufficientBalance = false;
-  // The degrade hold's verdict on this session (health::DegradeHold), so the
-  // page, the strip and the tray read one verdict.
-  health::ProofLoss proofLoss = health::ProofLoss::None;
   // A controller status is in hand: the presentation is open, or this session
   // latched one before it closed. False for a session started while the
   // window was hidden, where the tray keeps the session's own claim.
@@ -310,8 +321,8 @@ struct ConnectReading {
   bool operator==(const ConnectReading& o) const {
     return sdk == o.sdk && rawStatus == o.rawStatus &&
            destinationSelected == o.destinationSelected && tunnelBound == o.tunnelBound &&
-           providerCount == o.providerCount && insufficientBalance == o.insufficientBalance &&
-           proofLoss == o.proofLoss && statusObserved == o.statusObserved &&
+           display == o.display && insufficientBalance == o.insufficientBalance &&
+           statusObserved == o.statusObserved &&
            stallReason == o.stallReason &&
            postQuantumUnavailable == o.postQuantumUnavailable &&
            postQuantumUnavailableLocation == o.postQuantumUnavailableLocation;
@@ -323,10 +334,9 @@ struct ConnectReading {
     s.sdk = sdk;
     s.destinationSelected = destinationSelected;
     s.tunnelBound = tunnelBound;
-    s.providerCount = providerCount;
+    s.display = display;
     s.insufficientBalance = insufficientBalance;
     s.disconnectRequested = disconnectRequested;
-    s.proofLoss = proofLoss;
     return s;
   }
 };
@@ -552,7 +562,10 @@ class SdkHost {
   // signed-in account nobody can ever recover.
   struct InstantAccount {
     bool ok = false;
-    std::string error;
+    std::string error;  // raw, never shown: for the log
+    // the server's words for its refusal (AuthResult::refusalText), "" for the
+    // screen's own line
+    std::string refusalText;
     std::string seedphrase;  // the caller zeroes its copy after display
     // the account's cap of active sessions refused it (AuthResult::sessionLimit)
     bool sessionLimit = false;
@@ -2217,18 +2230,11 @@ class SdkHost {
   // GTK loop, and with mutex_ already held, both by the locked paths that
   // change the session (StartTunnelLocked, Connect, Disconnect, the teardowns)
   // and by the listeners a connect write tells inline on the GTK thread (the
-  // connect view controller's status and grid, a DeviceRemote's location).
-  // The reading's facts, then the degrade hold folded over them.
+  // connect view controller's status, snapshot and grid, a DeviceRemote's
+  // location). The degrade hold is the sdk's (the controller's snapshot),
+  // whose listener brings the reading taken when a running hold ends.
   ConnectReading ReadConnectReading();
   ConnectReading ReadConnectFacts();
-  // The degrade hold (health::DegradeHold) over every reading, under its own
-  // lock because readings are taken on any thread, and the one-shot timeout
-  // that reads again when a running hold ends, since nothing else may.
-  std::mutex degradeMutex_;
-  health::DegradeHold degradeHold_;
-  int64_t degradeReevalAtMillis_ = 0;  // the hold end the timeout is armed for
-  unsigned int degradeReevalId_ = 0;    // g_timeout source id; 0 = unarmed
-  void NoteNewConnectAttempt();
   void PublishConnectReading();  // ReadConnectReading() -> onReading_
 
   // ---- kill switch internals ------------------------------------------------
@@ -3020,6 +3026,10 @@ class SdkHost {
   // clears it the moment the session stops being up, so it can never outlive
   // the thing it describes.
   std::atomic<int> lastKnownSdk_{static_cast<int>(health::SdkStatus::Unknown)};
+  // ...and its display state (ConnectSnapshot.DisplayState), latched the same
+  // way for the same reason: the session's last word stands while the window
+  // is hidden, and a reopened controller cannot regress it.
+  std::atomic<int> lastKnownDisplay_{static_cast<int>(health::Display::Unknown)};
   // The daemon stopped the tunnel underneath us (PollDaemonHealth saw it).
   // Forces tunnelBound false in EVERY subsequent reading until a new
   // start_tunnel clears it — see ReadConnectReading. Atomic because the poll
