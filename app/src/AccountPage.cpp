@@ -3000,6 +3000,23 @@ void AccountPage::BuildExtendersGroup(Gtk::Box& host) {
   host.append(*extenderSection_);
 }
 
+void AccountPage::SetAppearance(theme::Appearance appearance) {
+  if (!appearanceLight_) return;
+  applyingAppearance_ = true;
+  switch (appearance) {
+    case theme::Appearance::Light:
+      appearanceLight_->set_active(true);
+      break;
+    case theme::Appearance::Dark:
+      appearanceDark_->set_active(true);
+      break;
+    case theme::Appearance::Auto:
+      appearanceAuto_->set_active(true);
+      break;
+  }
+  applyingAppearance_ = false;
+}
+
 void AccountPage::BuildProfileGroup(Gtk::Box& host) {
   host.append(*kit::MakePaneGroupHeader(T_("profile", "Profile")).root);
 
@@ -3074,6 +3091,48 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
     statusLine_ = prose.line;
     statusLine_->set_margin_start(kit::kRowIconInset);
     host.append(*prose.root);
+  }
+
+  // 4b. the Appearance toggle (owner 2026-12-07: "an easy light mode/dark
+  //     mode/auto toggle under the profile"): Light, Dark, Auto in one
+  //     segmented row right under the profile's own lines, writing the sdk's
+  //     setting as Settings' control does; the value in force comes back
+  //     through SetAppearance and applies live. The app's own words and
+  //     roles, no new ones.
+  {
+    auto* row = kit::MakePaneRow(0);  // height 0: the control sets the height
+    auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+    segmented->add_css_class("linked");
+    segmented->set_hexpand(true);
+    segmented->set_margin_top(8);
+    segmented->set_margin_bottom(8);
+    segmented->set_margin_start(kit::kRowIconInset);
+    kit::SetAccessibleLabel(*segmented, T_("appearance", "Appearance"));
+    appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
+    appearanceDark_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_dark", "Dark"));
+    appearanceAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_auto", "Auto"));
+    appearanceDark_->set_group(*appearanceLight_);
+    appearanceAuto_->set_group(*appearanceLight_);
+    const std::pair<Gtk::ToggleButton*, theme::Appearance> choices[] = {
+        {appearanceLight_, theme::Appearance::Light},
+        {appearanceDark_, theme::Appearance::Dark},
+        {appearanceAuto_, theme::Appearance::Auto},
+    };
+    for (const auto& choice : choices) {
+      Gtk::ToggleButton* button = choice.first;
+      const theme::Appearance appearance = choice.second;
+      button->set_hexpand(true);
+      segmented->append(*button);
+      button->signal_toggled().connect([this, button, appearance] {
+        // one write per selection, never the member toggling off, and never
+        // SetAppearance's own write
+        if (applyingAppearance_ || !button->get_active()) return;
+        host_.SetAppearance(appearance);
+      });
+    }
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) inner->append(*segmented);
+    host.append(*row);
+    SetAppearance(host_.CurrentAppearance());
   }
 
   // 5. update password: the action resets it by mail.
