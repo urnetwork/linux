@@ -280,8 +280,8 @@ void CreateNetworkPage::OnNameStateChanged(NetworkNameState state) {
                         "ur-error-text");
       break;
     case NetworkNameState::CheckFailed:
-      SetNameSupporting(T_("there_was_an_error_checking_the_network_name",
-                           "There was an error checking the network name"),
+      SetNameSupporting(T_("network_name_check_failed",
+                           "Couldn't check availability. You can still continue."),
                         "ur-error-text");
       break;
   }
