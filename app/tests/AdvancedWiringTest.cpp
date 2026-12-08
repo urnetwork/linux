@@ -156,7 +156,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"form->set_sensitive(false);", "form_ = form;"}));
   // nothing of its own
   for (const char* gone : {"GetPerformanceProfile", "IsFixedIpProfile", "SelectedLocation", "FindProviderCarriers",
-                           "CurrentAdvancedSettings", "AdvancedSummary", "ExitFilterStatus()", "CurrentSpeedCheck",
+                           "CurrentAdvancedSettings", "host_.AdvancedSummary", "ExitFilterStatus()", "CurrentSpeedCheck",
                            "std::clamp", "SpeedRowViewFor", "SpeedCheckViewFor", "BackupRowEnabled",
                            "SpeedRowStateFor", "ShowsSlow", "advanced::LatencyMs", "advanced::SpeedMbps",
                            "PlaceLabel", "ProviderSpeedResult"}) {
