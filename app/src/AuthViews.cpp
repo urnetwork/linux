@@ -563,17 +563,17 @@ void VerifyPage::Submit() {
         code_->set_text("");
         // A code that verified, whose sign-in the account's cap of active
         // sessions or whose device the client limit then refused, is not a bad
-        // code: say what to do about the cap or the limit instead. A refused
-        // code says why in the server's words (AuthResult::refusalText, the
-        // sdk's SignInErrorText), and any other failure in this page's line.
+        // code: say what to do about the cap or the limit instead. Otherwise
+        // the sdk's kind of the failed verify (urnet::verifyRefusalKindFor)
+        // in this app's words: a refused code, or any other failure. Never
+        // the server's English.
         const Glib::ustring refusal = SignInRefusalText(r);
         errorLabel_->set_text(
-            !refusal.empty()
-                ? refusal
-                : !r.refusalText.empty()
-                      ? Glib::ustring(r.refusalText)
-                      : Glib::ustring(T_("verify_input_invalid",
-                                         "There was a problem authenticating your verification code.")));
+            !refusal.empty() ? refusal
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindCode
+                ? Glib::ustring(T_("verify_input_invalid",
+                                   "There was a problem authenticating your verification code."))
+                : Glib::ustring(T_("there_was_an_error_logging_in", "There was an error logging in")));
         return;
       }
       if (on_success) on_success();
