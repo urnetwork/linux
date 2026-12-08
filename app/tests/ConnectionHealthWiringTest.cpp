@@ -297,7 +297,8 @@ UR_TEST(ConnectionHealthWiring_TheStallReasonAndRetry) {
       HealthWiringHas(window, "connectPage_->on_retry_connect = [this] { RetryConnect(); };"));
   UR_EXPECT_TRUE(HealthWiringInOrder(
       HealthWiringBody(window, "void MainWindow::RetryConnect() {"),
-      {"host_.Disconnect();", "StartTunnelUi(\"retry\", SdkHost::ConnectTarget{});"}));
+      {"host_.Disconnect();",
+       "StartTunnelUi(\"retry\", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});"}));
 }
 
 // The failed state offers Disconnect beside Retry (the sdk's main control,
