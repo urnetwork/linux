@@ -137,7 +137,7 @@ UR_TEST(ClientLimitWiring_EverySignInScreenSaysWhatToDo) {
   UR_EXPECT_TRUE(wiring::Contains(window, "SignInFailureText(r, T_(\"seedphrase_login_failed\""));
   UR_EXPECT_TRUE(wiring::Contains(window, "r, T_(\"instant_account_failed\""));
   UR_EXPECT_TRUE(wiring::Contains(window, "SignInFailureText(r, T_(\"code_sign_in_failed\""));
-  UR_EXPECT_TRUE(wiring::Contains(window, "routing.sessionLimit, routing.clientLimitPrompt, routing.error,"));
+  UR_EXPECT_TRUE(wiring::Contains(window, "routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,"));
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window, "void MainWindow::OnWalletAuth(const AuthResult& result) {"),
       "SetLoginError(SignInFailureText("));

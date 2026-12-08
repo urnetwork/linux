@@ -3,9 +3,14 @@
 // This defect was reported FOUR times and survived three fixes, every one of
 // which added a condition to ApplyConnectStatus and none of which was
 // exercised by anything. The table below is the review that did not happen:
-// every row states an input combination and the exact four channels it must
+// every row states an input combination and the exact three channels it must
 // produce, so a change that moves one channel without the others fails here
 // rather than on the owner's screen.
+//
+// Connected, "Finding providers…", the degrade hold and "Connection degraded"
+// are the sdk's (ConnectSnapshot.DisplayState; owner, 2026-12-08: "Extras for
+// all apps"), as is the main control's rule (urnet::connectMainControlFor):
+// the sdk's tests pin those, and this table pins that the row draws them.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "Health.hpp"
@@ -19,20 +24,20 @@ using namespace urnw::health;
 
 // A session that is up: a destination is selected AND the daemon's tunnel is
 // still ours. Everything the row can say beyond "Disconnected" needs this.
-Signals Session(SdkStatus sdk, int64_t providerCount = 0) {
+Signals Session(Display display, SdkStatus sdk = SdkStatus::Connecting) {
   Signals s;
   s.sdk = sdk;
+  s.display = display;
   s.destinationSelected = true;
   s.tunnelBound = true;
-  s.providerCount = providerCount;
   return s;
 }
 
-// Assert all four channels of one row at once. Taking them together is the
-// point: three previous fixes moved the headline without the button, or the
-// button without the headline.
+// Assert all three channels of one row at once. Taking them together is the
+// point: three previous fixes moved the headline without the hero, or the
+// hero without the headline.
 void ExpectRow(const char* what, const Signals& in, State state, const char* textEnglish, Dot dot,
-               Hero hero, Action action) {
+               Hero hero) {
   const Reading r = Render(in);
   if (r.state != state) UR_FAIL(std::string(what) + ": wrong state");
   if (std::string(r.textEnglish) != textEnglish) {
@@ -41,7 +46,6 @@ void ExpectRow(const char* what, const Signals& in, State state, const char* tex
   }
   if (r.dot != dot) UR_FAIL(std::string(what) + ": wrong dot");
   if (r.hero != hero) UR_FAIL(std::string(what) + ": wrong hero pose");
-  if (r.action != action) UR_FAIL(std::string(what) + ": wrong button action");
 }
 
 }  // namespace
@@ -62,89 +66,136 @@ UR_TEST(sdkStatusParsesTheControllersOwnAlphabet) {
   UR_EXPECT_TRUE(ParseSdkStatus("WAT") == SdkStatus::Unknown);
 }
 
+// The sdk's ConnectDisplay* values, and nothing else.
+UR_TEST(displayParsesTheSdksDisplayStates) {
+  UR_EXPECT_TRUE(ParseDisplay("CONNECTED") == Display::Connected);
+  UR_EXPECT_TRUE(ParseDisplay("FINDING_PROVIDERS") == Display::FindingProviders);
+  UR_EXPECT_TRUE(ParseDisplay("CONNECTING") == Display::Connecting);
+  UR_EXPECT_TRUE(ParseDisplay("DEGRADED") == Display::Degraded);
+  UR_EXPECT_TRUE(ParseDisplay("FAILED") == Display::Failed);
+  UR_EXPECT_TRUE(ParseDisplay("DISCONNECTED") == Display::Disconnected);
+  UR_EXPECT_TRUE(ParseDisplay("") == Display::Unknown);
+  UR_EXPECT_TRUE(ParseDisplay("SOMETHING_NEW") == Display::Unknown);
+}
+
 // ---- THE STATE TABLE -------------------------------------------------------
 
 UR_TEST(stateTableConnected) {
   // The requirement, verbatim: "Connected" appears whenever the tunnel is up
-  // AND the SDK has provider sessions.
-  ExpectRow("carrying", Session(SdkStatus::Connected, 11), State::Connected, "Connected",
-            Dot::Green, Hero::Connected, Action::Disconnect);
-  // and the provider window's size is irrelevant once the controller says so
-  ExpectRow("carrying, silent grid", Session(SdkStatus::Connected, 0), State::Connected,
-            "Connected", Dot::Green, Hero::Connected, Action::Disconnect);
+  // AND the SDK says connected.
+  ExpectRow("carrying", Session(Display::Connected, SdkStatus::Connected), State::Connected,
+            "Connected", Dot::Green, Hero::Connected);
+  // the sdk's degrade hold: its window dropped below the minimum and the
+  // status says connecting, and the sdk still says connected while it holds
+  ExpectRow("a blip in the sdk's hold", Session(Display::Connected, SdkStatus::Connecting),
+            State::Connected, "Connected", Dot::Green, Hero::Connected);
 }
 
 UR_TEST(stateTableConnectingAndEvaluating) {
   // "Connecting to providers" ONLY before that, and only over a live session.
-  ExpectRow("dialling", Session(SdkStatus::Connecting, 0), State::Connecting,
-            "Connecting to providers", Dot::Connecting, Hero::Connecting, Action::Disconnect);
-  // providers in the window but none proven: the Windows-parity middle row
-  ExpectRow("evaluating", Session(SdkStatus::Connecting, 4), State::Evaluating,
-            "Finding providers…", Dot::Connecting, Hero::Connecting, Action::Disconnect);
-  // a controller that has not reported yet is still "coming up", not connected
-  ExpectRow("no status yet", Session(SdkStatus::Unknown, 0), State::Connecting,
-            "Connecting to providers", Dot::Connecting, Hero::Connecting, Action::Disconnect);
+  ExpectRow("dialling", Session(Display::Connecting), State::Connecting,
+            "Connecting to providers", Dot::Connecting, Hero::Connecting);
+  // providers active and the window short of its minimum: the sdk's finding
+  // providers. Android and apple said "Connecting to providers" here and
+  // windows "Connected"; the sdk now says it for all four.
+  ExpectRow("finding providers", Session(Display::FindingProviders), State::Evaluating,
+            "Finding providers…", Dot::Connecting, Hero::Connecting);
+  UR_EXPECT_TRUE(std::string(Render(Session(Display::FindingProviders)).textKey) ==
+                 "conn_finding_providers");
+  // a controller that has not reported yet is still "coming up", not connected,
+  // and so is one freshly opened that still says disconnected
+  ExpectRow("no status yet", Session(Display::Unknown, SdkStatus::Unknown), State::Connecting,
+            "Connecting to providers", Dot::Connecting, Hero::Connecting);
+  ExpectRow("a reopened controller", Session(Display::Disconnected, SdkStatus::Disconnected),
+            State::Connecting, "Connecting to providers", Dot::Connecting, Hero::Connecting);
+  // the status alone no longer says connected: the sdk's display state does
+  ExpectRow("connected status, connecting display", Session(Display::Connecting, SdkStatus::Connected),
+            State::Connecting, "Connecting to providers", Dot::Connecting, Hero::Connecting);
 }
 
 UR_TEST(stateTableFailedAndDisconnected) {
-  // the failed state's one action is Retry: stop, then connect again
-  ExpectRow("window failed", Session(SdkStatus::Failed, 0), State::Failed, "Couldn't connect",
-            Dot::Coral, Hero::Error, Action::Retry);
-  // Retry holds the traffic in the tunnel again while the held line says to
-  // disconnect, so Disconnect is offered beside it (the tray was the only way
-  // out); nowhere else
-  UR_EXPECT_TRUE(Render(Session(SdkStatus::Failed, 0)).disconnectBeside);
-  UR_EXPECT_TRUE(!Render(Session(SdkStatus::Connected, 4)).disconnectBeside);
-  UR_EXPECT_TRUE(!Render(Session(SdkStatus::Connecting, 0)).disconnectBeside);
-  ExpectRow("idle", Signals{}, State::Disconnected, "Disconnected", Dot::Idle, Hero::Disconnected,
-            Action::Connect);
+  ExpectRow("window failed", Session(Display::Failed, SdkStatus::Failed), State::Failed,
+            "Couldn't connect", Dot::Coral, Hero::Error);
+  ExpectRow("idle", Signals{}, State::Disconnected, "Disconnected", Dot::Idle, Hero::Disconnected);
   UR_EXPECT_TRUE(Render(Signals{}).showNotProtected);
-  UR_EXPECT_TRUE(!Render(Session(SdkStatus::Connected)).showNotProtected);
+  UR_EXPECT_TRUE(!Render(Session(Display::Connected, SdkStatus::Connected)).showNotProtected);
 }
 
 UR_TEST(stateTableDisconnectingAndBalance) {
   // "Disconnecting…" ONLY while a teardown the user asked for is in flight —
   // and it outranks the balance override, because an insufficient balance is
   // not the answer to "what is happening right now".
-  Signals tearingDown = Session(SdkStatus::Connected, 11);
+  Signals tearingDown = Session(Display::Connected, SdkStatus::Connected);
   tearingDown.disconnectRequested = true;
   tearingDown.insufficientBalance = true;
+  tearingDown.confirmingPurchase = true;
   ExpectRow("teardown in flight", tearingDown, State::Disconnecting, "Disconnecting…", Dot::Amber,
-            Hero::Processing, Action::Disconnect);
+            Hero::Processing);
 
-  Signals blocked = Session(SdkStatus::Connected, 11);
+  // The balance row replaces the headline; the session stays disconnectable
+  // (the sdk's main control: a press that disconnects is always taken).
+  Signals blocked = Session(Display::Connected, SdkStatus::Connected);
   blocked.insufficientBalance = true;
-  // The balance row replaces the headline but NEVER the action: an
-  // out-of-balance session still has to be disconnectable.
   ExpectRow("out of balance", blocked, State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error,
-            Action::Disconnect);
+            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+  UR_EXPECT_TRUE(PressStops(blocked));
 
-  // ... and with no session it keeps the action the session warrants, which is
-  // Connect. The headline is the thing the user has to act on either way.
+  // ... and with no session there is nothing for a press to stop. The
+  // headline is the thing the user has to act on either way.
   Signals blockedIdle;
   blockedIdle.insufficientBalance = true;
   ExpectRow("out of balance, no session", blockedIdle, State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error,
-            Action::Connect);
+            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+  UR_EXPECT_FALSE(PressStops(blockedIdle));
+}
+
+// While the purchase confirmation poll runs, the row says processing, with
+// the processing hero, as android, apple and windows have it; it used to say
+// "Insufficient balance — add balance or a plan" with the error hero for a
+// balance the purchase was about to clear (WithPlan took no poll flag).
+UR_TEST(aPurchaseBeingConfirmedSaysProcessingNotInsufficientBalance) {
+  Signals refused = Session(Display::Connected, SdkStatus::Connected);
+  refused.insufficientBalance = true;
+  ExpectRow("confirming over a refusal",
+            WithPlan(refused, /*pro=*/false, /*dataLimit=*/false, /*confirmingPurchase=*/true),
+            State::Processing, "Processing subscription balance...", Dot::Connecting,
+            Hero::Processing);
+  UR_EXPECT_TRUE(std::string(Render(WithPlan(refused, false, false, true)).textKey) ==
+                 "processing_subscription_balance");
+  ExpectRow("confirming over a data limit", WithPlan(refused, true, true, true),
+            State::Processing, "Processing subscription balance...", Dot::Connecting,
+            Hero::Processing);
+  // over no session too: the poll is the account's, not the connection's
+  Signals idle;
+  idle.insufficientBalance = true;
+  ExpectRow("confirming with no session", WithPlan(idle, false, false, true), State::Processing,
+            "Processing subscription balance...", Dot::Connecting, Hero::Processing);
+  // once the poll ends, the refusal it did not clear stands
+  ExpectRow("the poll ended", WithPlan(refused, false, false, false), State::Blocked,
+            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+  // processing is not proven, and holds no traffic
+  const Signals confirming = WithPlan(refused, false, false, true);
+  UR_EXPECT_FALSE(Proven(Render(confirming)));
+  UR_EXPECT_FALSE(TrafficHeld(Render(confirming), confirming));
 }
 
 // A paying account is not told to add balance. Its refusal reads as the data limit,
 // the same row in words for the limit, with its Disconnect. A refusal from before
 // the purchase that has not cleared says nothing, and the connection reading stands.
 UR_TEST(aPayingAccountsRefusalReadsAsItsDataLimit) {
-  Signals refused = Session(SdkStatus::Connected, 11);
+  Signals refused = Session(Display::Connected, SdkStatus::Connected);
   refused.insufficientBalance = true;
-  ExpectRow("at the limit", WithPlan(refused, /*pro=*/true, /*dataLimit=*/true), State::Blocked,
-            "Data limit reached", Dot::Coral, Hero::Error, Action::Disconnect);
-  ExpectRow("the refusal from before the purchase", WithPlan(refused, /*pro=*/true, /*dataLimit=*/false),
-            State::Connected, "Connected", Dot::Green, Hero::Connected, Action::Disconnect);
-  ExpectRow("not Pro", WithPlan(refused, /*pro=*/false, /*dataLimit=*/false), State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error,
-            Action::Disconnect);
-  Signals fine = Session(SdkStatus::Connected, 11);
-  ExpectRow("no refusal, Pro", WithPlan(fine, /*pro=*/true, /*dataLimit=*/false), State::Connected,
-            "Connected", Dot::Green, Hero::Connected, Action::Disconnect);
+  ExpectRow("at the limit", WithPlan(refused, /*pro=*/true, /*dataLimit=*/true, false),
+            State::Blocked, "Data limit reached", Dot::Coral, Hero::Error);
+  ExpectRow("the refusal from before the purchase",
+            WithPlan(refused, /*pro=*/true, /*dataLimit=*/false, false), State::Connected,
+            "Connected", Dot::Green, Hero::Connected);
+  ExpectRow("not Pro", WithPlan(refused, /*pro=*/false, /*dataLimit=*/false, false),
+            State::Blocked, "Insufficient balance — add balance or a plan", Dot::Coral,
+            Hero::Error);
+  Signals fine = Session(Display::Connected, SdkStatus::Connected);
+  ExpectRow("no refusal, Pro", WithPlan(fine, /*pro=*/true, /*dataLimit=*/false, false),
+            State::Connected, "Connected", Dot::Green, Hero::Connected);
 }
 
 // ---- THE REPORTED DEFECT ---------------------------------------------------
@@ -159,20 +210,19 @@ UR_TEST(destinationSetOverACarryingTunnelIsNotConnecting) {
   // megabytes, beside a button reading "Disconnect".
   //
   // A token can no longer decide this on its own. What settles it is whether
-  // the controller has said CONNECTED.
-  Signals carrying = Session(SdkStatus::Connected, 11);
-  carrying.providerCount = 11;
+  // the sdk says connected.
+  Signals carrying = Session(Display::Connected, SdkStatus::DestinationSet);
   const Reading connected = Render(carrying);
   UR_EXPECT_TRUE(connected.state == State::Connected);
   UR_EXPECT_TRUE(std::string(connected.textEnglish) == "Connected");
   UR_EXPECT_TRUE(connected.dot == Dot::Green);
 
   // The same session before the providers attached: still a live session, so
-  // still a Disconnect button, but honestly yellow.
-  Signals comingUp = Session(SdkStatus::DestinationSet, 0);
+  // still something for a press to stop, but honestly yellow.
+  Signals comingUp = Session(Display::Connecting, SdkStatus::DestinationSet);
   const Reading dialling = Render(comingUp);
   UR_EXPECT_TRUE(dialling.state == State::Connecting);
-  UR_EXPECT_TRUE(dialling.action == Action::Disconnect);
+  UR_EXPECT_TRUE(PressStops(comingUp));
 }
 
 UR_TEST(aStaleTokenWithNoSessionCannotClaimAnythingIsHappening) {
@@ -180,74 +230,60 @@ UR_TEST(aStaleTokenWithNoSessionCannotClaimAnythingIsHappening) {
   // providers" — or offer Disconnect — off a token left over from a session
   // that is gone. Every one of these has a status that used to be enough on
   // its own to render Connecting.
-  for (const SdkStatus sdk : {SdkStatus::Connecting, SdkStatus::DestinationSet,
-                              SdkStatus::Connected, SdkStatus::Failed}) {
+  for (const Display display : {Display::Connecting, Display::FindingProviders,
+                                Display::Connected, Display::Degraded, Display::Failed}) {
     Signals noTunnel;
-    noTunnel.sdk = sdk;
+    noTunnel.display = display;
+    noTunnel.sdk = SdkStatus::Connected;
     noTunnel.destinationSelected = true;  // the token's own precondition
     noTunnel.tunnelBound = false;         // ... but the daemon's tunnel is gone
     const Reading r = Render(noTunnel);
     UR_EXPECT_TRUE(r.state == State::Disconnected);
-    UR_EXPECT_TRUE(r.action == Action::Connect);
+    UR_EXPECT_FALSE(PressStops(noTunnel));
     UR_EXPECT_TRUE(r.showNotProtected);
 
     Signals noDestination;
-    noDestination.sdk = sdk;
+    noDestination.display = display;
     noDestination.destinationSelected = false;
     noDestination.tunnelBound = true;
     UR_EXPECT_TRUE(Render(noDestination).state == State::Disconnected);
-    UR_EXPECT_TRUE(Render(noDestination).action == Action::Connect);
+    UR_EXPECT_FALSE(PressStops(noDestination));
   }
 }
 
-UR_TEST(theButtonAndTheHeadlineComeFromTheSameReading) {
+UR_TEST(theSessionAndTheHeadlineComeFromTheSameReading) {
   // THE INVARIANT THE FOUR REPORTS WERE ABOUT. Over every representable
-  // combination of the reading's inputs, the button offers Disconnect exactly
-  // when the row describes something to disconnect from — never a "Disconnect"
-  // beside "Disconnected", never a "Connect" beside "Connected".
-  for (int sdkI = 0; sdkI <= static_cast<int>(SdkStatus::Failed); ++sdkI) {
+  // combination of the reading's inputs, a press stops something exactly when
+  // the row describes something to disconnect from — never a "Disconnect"
+  // beside "Disconnected". The main control's word is the sdk's rule over
+  // this same session (urnet::connectMainControlFor), so it cannot disagree.
+  for (int displayI = 0; displayI <= static_cast<int>(Display::Failed); ++displayI) {
     for (int destination = 0; destination < 2; ++destination) {
       for (int bound = 0; bound < 2; ++bound) {
-        for (int providers = 0; providers < 3; providers += 2) {
-          for (int balance = 0; balance < 2; ++balance) {
+        for (int balance = 0; balance < 2; ++balance) {
+          for (int confirming = 0; confirming < 2; ++confirming) {
             for (int intent = 0; intent < 2; ++intent) {
               Signals s;
-              s.sdk = static_cast<SdkStatus>(sdkI);
+              s.display = static_cast<Display>(displayI);
               s.destinationSelected = destination != 0;
               s.tunnelBound = bound != 0;
-              s.providerCount = providers;
               s.insufficientBalance = balance != 0;
+              s.confirmingPurchase = confirming != 0;
               s.disconnectRequested = intent != 0;
               const Reading r = Render(s);
-              // Retry stops the failed session before it connects again
-              const bool offersDisconnect = r.action != Action::Connect;
-              const bool somethingToStop = SessionUp(s) || s.disconnectRequested;
-              if ((r.action == Action::Retry) != (r.state == State::Failed)) {
-                UR_FAIL("Retry is offered outside the failed state, or not in it");
-              }
-              // the Disconnect beside Retry comes with Retry and only with it,
-              // and always over a session it can stop
-              if (r.disconnectBeside != (r.action == Action::Retry)) {
-                UR_FAIL("Disconnect beside Retry is missing in the failed state, or shown outside it");
-              }
-              if (r.disconnectBeside && !SessionUp(s)) {
-                UR_FAIL("Disconnect beside Retry is offered with no session to stop");
-              }
-              if (offersDisconnect != somethingToStop) {
-                UR_FAIL("button action disagrees with the session reading");
-              }
               // The settled-idle row is the ONLY one that may claim the user's
-              // traffic is unprotected, and it is the only one that offers
-              // Connect.
+              // traffic is unprotected.
               if (r.showNotProtected != (r.state == State::Disconnected)) {
                 UR_FAIL("\"not protected\" appeared on a non-idle row");
               }
-              // A row that says "Disconnected" must offer Connect. (Not the
-              // converse: the out-of-balance row replaces the headline over a
-              // session that may or may not exist, and it keeps whichever
-              // action the session warrants.)
-              if (r.state == State::Disconnected && offersDisconnect) {
-                UR_FAIL("a Disconnected row offered Disconnect");
+              // A row that says "Disconnected" has nothing for a press to stop.
+              if (r.state == State::Disconnected && PressStops(s)) {
+                UR_FAIL("a Disconnected row over something to stop");
+              }
+              // The failed row is only ever over a session, so its Retry
+              // always has a session for the Disconnect beside it to stop.
+              if (r.state == State::Failed && !SessionUp(s)) {
+                UR_FAIL("a failed row with no session");
               }
               // A green dot and the Connected hero are reachable from exactly
               // one state, so no other row can look connected.
@@ -259,8 +295,8 @@ UR_TEST(theButtonAndTheHeadlineComeFromTheSameReading) {
               }
               // "Connected" requires BOTH halves of the requirement.
               if (r.state == State::Connected &&
-                  !(SessionUp(s) && s.sdk == SdkStatus::Connected)) {
-                UR_FAIL("\"Connected\" without a live session AND provider sessions");
+                  !(SessionUp(s) && s.display == Display::Connected)) {
+                UR_FAIL("\"Connected\" without a live session AND the sdk saying connected");
               }
             }
           }
@@ -270,55 +306,20 @@ UR_TEST(theButtonAndTheHeadlineComeFromTheSameReading) {
   }
 }
 
-// ---- the degrade hold (Windows' Tracker, over CONNECTED) -------------------
+// ---- the sdk's degrade hold ---------------------------------------------------
 
-UR_TEST(degradeHoldKeepsABlipConnectedAndCallsALossDegraded) {
-  DegradeHold hold;
-  UR_EXPECT_TRUE(hold.Update(true, false, 0) == ProofLoss::None);  // never proven: nothing held
-  UR_EXPECT_TRUE(hold.Update(true, true, 1000) == ProofLoss::None);
-  // the controller stops saying CONNECTED: held for the hold, then lost
-  UR_EXPECT_TRUE(hold.Update(true, false, 2000) == ProofLoss::Held);
-  UR_EXPECT_EQ(2000 + DegradeHold::kDegradeHoldMillis, hold.ReevalAtMillis());
-  UR_EXPECT_TRUE(hold.Update(true, false, 2000 + DegradeHold::kDegradeHoldMillis - 1) ==
-                 ProofLoss::Held);
-  UR_EXPECT_TRUE(hold.Update(true, false, 2000 + DegradeHold::kDegradeHoldMillis) ==
-                 ProofLoss::Lost);
-  UR_EXPECT_EQ(0, hold.ReevalAtMillis());
-  // one CONNECTED recovers at once, and the next loss starts a fresh hold
-  UR_EXPECT_TRUE(hold.Update(true, true, 20000) == ProofLoss::None);
-  UR_EXPECT_TRUE(hold.Update(true, false, 21000) == ProofLoss::Held);
-  UR_EXPECT_EQ(21000 + DegradeHold::kDegradeHoldMillis, hold.ReevalAtMillis());
-}
-
-UR_TEST(degradeHoldStartsOverWithTheSessionOrANewAttempt) {
-  DegradeHold hold;
-  hold.Update(true, true, 0);
-  // a session that goes down takes its proof with it
-  UR_EXPECT_TRUE(hold.Update(false, false, 1000) == ProofLoss::None);
-  UR_EXPECT_TRUE(hold.Update(true, false, 2000) == ProofLoss::None);
-  // and so does a deliberate connect: a new location's window is not a loss
-  hold.Update(true, true, 3000);
-  hold.NoteNewAttempt();
-  UR_EXPECT_TRUE(hold.Update(true, false, 4000) == ProofLoss::None);
-  UR_EXPECT_TRUE(hold.Update(true, false, 4000 + 10 * DegradeHold::kDegradeHoldMillis) ==
-                 ProofLoss::None);
-  UR_EXPECT_EQ(0, hold.ReevalAtMillis());
-}
-
+// The hold itself is the sdk's (connect_view_controller_snapshot.go); the row
+// draws its verdict.
 UR_TEST(stateTableDegraded) {
-  Signals held = Session(SdkStatus::Connecting, 4);
-  held.proofLoss = ProofLoss::Held;
-  ExpectRow("a blip in the hold", held, State::Connected, "Connected", Dot::Green,
-            Hero::Connected, Action::Disconnect);
-  Signals lost = Session(SdkStatus::Connecting, 4);
-  lost.proofLoss = ProofLoss::Lost;
+  Signals lost = Session(Display::Degraded, SdkStatus::Connecting);
   ExpectRow("a loss past the hold", lost, State::Degraded, "Connection degraded — reconnecting",
-            Dot::Coral, Hero::Connecting, Action::Disconnect);
+            Dot::Coral, Hero::Connecting);
   UR_EXPECT_TRUE(std::string(Render(lost).textKey) == "conn_degraded");
-  // a session that was working and settled on failure since is degraded
+  // a session that was working and settled on failure since is still the
+  // sdk's degraded
   lost.sdk = SdkStatus::Failed;
   ExpectRow("lost, then failed", lost, State::Degraded, "Connection degraded — reconnecting",
-            Dot::Coral, Hero::Connecting, Action::Disconnect);
+            Dot::Coral, Hero::Connecting);
   // the user's Disconnect and a session that is down still outrank it
   lost.disconnectRequested = true;
   UR_EXPECT_TRUE(Render(lost).state == State::Disconnecting);
@@ -329,15 +330,14 @@ UR_TEST(stateTableDegraded) {
 }
 
 UR_TEST(trafficIsHeldOnlyWhileNothingProvenCarriesASession) {
-  Signals evaluating = Session(SdkStatus::Connecting, 4);
+  Signals evaluating = Session(Display::FindingProviders);
   UR_EXPECT_TRUE(TrafficHeld(Render(evaluating), evaluating));
-  Signals failed = Session(SdkStatus::Failed, 4);
+  Signals failed = Session(Display::Failed, SdkStatus::Failed);
   UR_EXPECT_TRUE(TrafficHeld(Render(failed), failed));
-  Signals lost = Session(SdkStatus::Connecting, 4);
-  lost.proofLoss = ProofLoss::Lost;
+  Signals lost = Session(Display::Degraded);
   UR_EXPECT_TRUE(TrafficHeld(Render(lost), lost));
-  for (const Signals& s : {Session(SdkStatus::Connected, 4), Session(SdkStatus::Connecting, 0),
-                           Signals{}}) {
+  for (const Signals& s : {Session(Display::Connected, SdkStatus::Connected),
+                           Session(Display::Connecting), Signals{}}) {
     UR_EXPECT_FALSE(TrafficHeld(Render(s), s));
   }
   // the held line claims "blocked, not exposed" only with the floor in force
@@ -348,18 +348,18 @@ UR_TEST(trafficIsHeldOnlyWhileNothingProvenCarriesASession) {
 // The tray's connected icon means proven: a held blip still is, and nothing
 // that is building, held, degraded, failed, blocked or going down is.
 UR_TEST(onlyAProvenConnectionIsProven) {
-  Signals held = Session(SdkStatus::Connecting, 4);
-  held.proofLoss = ProofLoss::Held;
-  UR_EXPECT_TRUE(Proven(Render(Session(SdkStatus::Connected, 4))));
+  // the sdk's hold says connected over a connecting status, and is proven
+  Signals held = Session(Display::Connected, SdkStatus::Connecting);
+  UR_EXPECT_TRUE(Proven(Render(Session(Display::Connected, SdkStatus::Connected))));
   UR_EXPECT_TRUE(Proven(Render(held)));
-  Signals lost = held;
-  lost.proofLoss = ProofLoss::Lost;
-  Signals blocked = Session(SdkStatus::Connected, 4);
+  Signals lost = Session(Display::Degraded);
+  Signals blocked = Session(Display::Connected, SdkStatus::Connected);
   blocked.insufficientBalance = true;
-  Signals leaving = Session(SdkStatus::Connected, 4);
+  Signals leaving = Session(Display::Connected, SdkStatus::Connected);
   leaving.disconnectRequested = true;
-  for (const Signals& s : {Session(SdkStatus::Connecting, 0), Session(SdkStatus::Connecting, 4),
-                           Session(SdkStatus::Failed, 4), lost, blocked, leaving, Signals{}}) {
+  for (const Signals& s : {Session(Display::Connecting), Session(Display::FindingProviders),
+                           Session(Display::Failed, SdkStatus::Failed), lost, blocked, leaving,
+                           Signals{}}) {
     UR_EXPECT_FALSE(Proven(Render(s)));
   }
 }
@@ -368,13 +368,13 @@ UR_TEST(onlyAProvenConnectionIsProven) {
 // it (started or still unproven with the window hidden), icon and words, and
 // never upgrades one that was observed.
 UR_TEST(theTrayKeepsTheSessionsClaimWithNoStatusObserved) {
-  const Signals hidden = Session(SdkStatus::Unknown, 0);
+  const Signals hidden = Session(Display::Unknown, SdkStatus::Unknown);
   const Reading claimed = TrayReading(Render(hidden), hidden, /*statusObserved=*/false);
   UR_EXPECT_TRUE(Proven(claimed));
   UR_EXPECT_TRUE(std::string(claimed.textKey) == "connected");
   UR_EXPECT_TRUE(std::string(claimed.textEnglish) == "Connected");
   // an observed Connecting, or one building in the window, is not proven
-  const Signals building = Session(SdkStatus::Connecting, 0);
+  const Signals building = Session(Display::Connecting);
   const Reading observed = TrayReading(Render(building), building, /*statusObserved=*/true);
   UR_EXPECT_FALSE(Proven(observed));
   UR_EXPECT_TRUE(std::string(observed.textEnglish) == "Connecting to providers");
@@ -390,7 +390,7 @@ UR_TEST(theTrayKeepsTheSessionsClaimWithNoStatusObserved) {
     UR_EXPECT_TRUE(tray.state == Render(s).state);
   }
   // an observed proof stays proven
-  const Signals carrying = Session(SdkStatus::Connected, 4);
+  const Signals carrying = Session(Display::Connected, SdkStatus::Connected);
   UR_EXPECT_TRUE(Proven(TrayReading(Render(carrying), carrying, /*statusObserved=*/true)));
 }
 

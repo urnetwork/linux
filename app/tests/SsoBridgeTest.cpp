@@ -581,5 +581,5 @@ UR_TEST(refusalWiring_TheScreensShowTheWordsElseTheirLine) {
   const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
   UR_EXPECT_TRUE(wiring::Contains(create, "const bool sso = mode_ == Mode::Sso;"));
   UR_EXPECT_TRUE(wiring::Before(create, "SignInRefusalText(r)",
-                                "const std::string& words = sso ? r.refusalText : r.error;"));
+                                "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
 }

@@ -344,7 +344,14 @@ void LocationsSheet::RebuildSections() {
     }
   }
 
-  const auto filtered = host_.GetFilteredLocations();
+  // The rows that show and the notice over them, as the sdk decides them
+  // (LocationsSnapshot). With no device there is no feed: no rows, no notice.
+  std::optional<urnet::FilteredLocations> filtered;
+  std::string feedNotice = urnet::LocationsFeedNoticeNone;
+  if (auto snapshot = host_.GetLocationsSnapshot()) {
+    if (snapshot->ShowLocations) filtered = std::move(snapshot->Locations);
+    feedNotice = std::move(snapshot->FeedNotice);
+  }
 
   // 2. searching -> best search matches; idle -> the single best-available row
   //    (both apps ignore the SDK Promoted list; the header is just a label)
@@ -365,36 +372,13 @@ void LocationsSheet::RebuildSections() {
     AppendLocationSection(T_("devices", "Devices"), filtered->Devices, selected);
   }
 
-  // The feed's state, when the sections do not answer the query. BestMatches
-  // only renders while searching, so it only counts then.
-  auto nonEmpty = [](const std::optional<urnet::ConnectLocationList>& list) {
-    return list && !list->empty();
-  };
-  const bool anyLocation =
-      filtered && ((searching && nonEmpty(filtered->BestMatches)) ||
-                   nonEmpty(filtered->Countries) || nonEmpty(filtered->Regions) ||
-                   nonEmpty(filtered->Cities) || nonEmpty(filtered->Devices));
-  LocationFeedNotice notice = LocationFeedNotice::None;
-  if (host_.hasDevice()) {
-    notice = ChooserFeedNotice(host_.GetFilteredLocationState(), filtered.has_value(),
-                               anyLocation || 0 < peerCount, searching);
-  } else if (searching && !anyLocation && peerCount == 0) {
-    // no feed without a device: only the search can come up empty
-    notice = LocationFeedNotice::NoResults;
-  }
   std::string text;
-  switch (notice) {
-    case LocationFeedNotice::None:
-      break;
-    case LocationFeedNotice::Loading:
-      text = T_("loading", "Loading...");
-      break;
-    case LocationFeedNotice::Failed:
-      text = T_("adv_providers_load_failed", "Could not load the provider list.");
-      break;
-    case LocationFeedNotice::NoResults:
-      text = T_("no_providers_found", "We could not find any providers.");
-      break;
+  if (feedNotice == urnet::LocationsFeedNoticeLoading) {
+    text = T_("loading", "Loading...");
+  } else if (feedNotice == urnet::LocationsFeedNoticeFailed) {
+    text = T_("adv_providers_load_failed", "Could not load the provider list.");
+  } else if (feedNotice == urnet::LocationsFeedNoticeNoResults) {
+    text = T_("no_providers_found", "We could not find any providers.");
   }
   statusLabel_.set_text(text);
   statusLabel_.set_visible(!text.empty());
