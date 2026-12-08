@@ -809,11 +809,6 @@ msgctxt "advanced_speed_check"
 msgid "Speed check"
 msgstr "Перевірка швидкості"
 
-#. Advanced provider settings, speed check table: shown in place of the rows before any test has run.
-msgctxt "advanced_speed_check_empty"
-msgid "Run a test to see each provider here."
-msgstr "Запустіть перевірку, щоб побачити тут кожного провайдера."
-
 #. Advanced provider settings: the note under the Speed check heading.
 msgctxt "advanced_speed_check_note"
 msgid "Measure latency and speed through each connected provider, then drop the slow ones."

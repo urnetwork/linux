@@ -805,11 +805,6 @@ msgctxt "advanced_speed_check"
 msgid "Speed check"
 msgstr "속도 확인"
 
-#. Advanced provider settings, speed check table: shown in place of the rows before any test has run.
-msgctxt "advanced_speed_check_empty"
-msgid "Run a test to see each provider here."
-msgstr "테스트를 실행하면 여기에 각 제공자가 표시됩니다."
-
 #. Advanced provider settings: the note under the Speed check heading.
 msgctxt "advanced_speed_check_note"
 msgid "Measure latency and speed through each connected provider, then drop the slow ones."
