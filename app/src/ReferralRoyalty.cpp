@@ -192,7 +192,7 @@ void ShowReferralCelebrationSheet(Gtk::Window& parent, int64_t joined,
   sheet->present();
 }
 
-void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals,
+void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals, int64_t earnedGibPerDay,
                     const std::string& referralCode) {
   const bool crowned = 0 < totalReferrals;
 
@@ -219,8 +219,7 @@ void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals,
                 "A friend has joined — you're earning +{1} GiB/day, for life.",
                 "{0} friends have joined — you're earning +{1} GiB/day, for life.",
                 totalReferrals),
-            totalReferrals,
-            CurrentReferralTerms().PaidReferrals(totalReferrals) * CurrentReferralTerms().bonusGibPerDay)) +
+            totalReferrals, earnedGibPerDay)) +
         "</span>");
     congrats->set_wrap(true);
     congrats->set_justify(Gtk::Justification::CENTER);

@@ -714,6 +714,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   balance_notice::DataLimitGate dataLimitGate_;
   bool dataLimit_ = false;
   bool planSaysRefusal_ = false;  // a refusal stands over a Pro plan (health::WithPlan)
+  bool planConfirming_ = false;   // a purchase is being confirmed (health::WithPlan)
   // The held alert's signals, as UpdateBalanceNotice builds them, and the
   // balance as the gate reads it, for the recovery and its lines.
   balance_notice::Signals BalanceSignals() const;

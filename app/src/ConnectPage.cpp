@@ -2257,7 +2257,7 @@ void ConnectPage::ApplyConnectStatus() {
   const bool disconnecting = intent || tapPending_ == connect_tap::Pending::Disconnect;
   const health::Signals signals = health::WithPlan(
       connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,
-      balanceDataLimit_);
+      balanceDataLimit_, balanceConfirming_);
   const health::Reading view = health::Render(signals);
   renderedState_ = view.state;
   // the kill switch notice reads the status shown, in the sdk's words
@@ -2352,31 +2352,36 @@ void ConnectPage::ApplyConnectStatus() {
   // the action: filled Connect vs outlined Disconnect (four channels — word,
   // fill, dot, status line)
   //
-  // IT CAME OUT OF THE SAME Render() CALL AS THE HEADLINE ABOVE. There is no
-  // second expression here to keep in step with the first: `view.action` is a
-  // field of the value that produced `text`, `dot` and `heroState`. Cached
-  // because it is also the answer every caller gets to "what does the next
-  // press do" (ConnectActionIsDisconnect, and the action RelayConnectPress
-  // hands to MainWindow) — deriving the action anywhere else is what let a
-  // button labelled Disconnect run the connect path.
-  const bool isDisconnect = view.action == health::Action::Disconnect;
+  // THE SDK'S RULE (owner, 2026-12-08: "Fix now, through the SDK"), asked with
+  // the same reading as the headline above: its failed state, and this
+  // platform's own facts, the daemon's session and a teardown in flight. A
+  // press that disconnects is always taken, except while a teardown the user
+  // asked for is still running (a second press on a button still reading
+  // "Disconnect" would otherwise start a tunnel out of a disconnect; the
+  // intent expires on its own, kDisconnectIntentUs, so this cannot latch off).
+  // A press that connects is refused out of balance and while a purchase is
+  // being confirmed. Cached because it is also the answer every caller gets to
+  // "what does the next press do" (ConnectActionIsDisconnect, and the action
+  // RelayConnectPress hands to MainWindow) — deriving the action anywhere else
+  // is what let a button labelled Disconnect run the connect path.
+  const std::optional<urnet::ConnectMainControl> control = urnet::connectMainControlFor(
+      view.state == health::State::Failed, health::SessionUp(signals),
+      signals.disconnectRequested, signals.insufficientBalance, signals.confirmingPurchase);
+  const std::string action = control ? control->Action : std::string();
+  const bool isDisconnect = action == "DISCONNECT";
   actionIsDisconnect_ = isDisconnect;
-  actionIsRetry_ = view.action == health::Action::Retry;
+  actionIsRetry_ = action == "RETRY";
   connectBtn_->set_label(actionIsRetry_ ? T_("retry", "Retry")
                          : isDisconnect ? T_("disconnect", "Disconnect")
                                         : T_("connect", "Connect"));
   connectBtn_->remove_css_class(isDisconnect ? "ur-pane-primary" : "ur-pane-secondary");
   connectBtn_->add_css_class(isDisconnect ? "ur-pane-secondary" : "ur-pane-primary");
-  // A teardown the user asked for is IN FLIGHT, not offered again. Leaving the
-  // control live here would let a second press — on a button still reading
-  // "Disconnect" while the reading has not caught up — take the connect branch
-  // and start a tunnel out of a disconnect. The intent expires on its own
-  // (kDisconnectIntentUs), so this can never latch off.
-  connectBtn_->set_sensitive(!intent);
-  hero_->set_sensitive(!intent);
-  // the failed state's Disconnect beside Retry, from the same reading; a
-  // press reads Disconnecting, which is not Failed, so it hides at once
-  failedDisconnectBtn_->set_visible(view.disconnectBeside);
+  const bool enabled = control && control->Enabled;
+  connectBtn_->set_sensitive(enabled);
+  hero_->set_sensitive(enabled);
+  // the failed state's Disconnect beside Retry, from the same rule; a press
+  // reads Disconnecting, which is not Failed, so it hides at once
+  failedDisconnectBtn_->set_visible(control && control->DisconnectBeside);
   // the strip says what this row says, from this render
   if (on_status_rendered) on_status_rendered(text, dot);
 }
@@ -2386,10 +2391,13 @@ void ConnectPage::RepublishStatus() {
   ApplyLocationRow();
 }
 
-void ConnectPage::SetBalancePlan(bool pro, bool dataLimit) {
-  if (pro == balancePro_ && dataLimit == balanceDataLimit_) return;
+void ConnectPage::SetBalancePlan(bool pro, bool dataLimit, bool confirming) {
+  if (pro == balancePro_ && dataLimit == balanceDataLimit_ && confirming == balanceConfirming_) {
+    return;
+  }
   balancePro_ = pro;
   balanceDataLimit_ = dataLimit;
+  balanceConfirming_ = confirming;
   ApplyConnectStatus();
 }
 

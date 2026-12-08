@@ -277,7 +277,7 @@ UR_TEST(SolanaWalletFailure_EveryFlowShowsTheMessage) {
   // (r.error); an sso sign-up's reads in the words the sdk kept (refusalText)
   const std::string views = wiring::ReadCode("AuthViews.cpp");
   const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue()");
-  UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = sso ? r.refusalText : r.error;"));
+  UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
   UR_EXPECT_TRUE(wiring::Contains(create, ": Glib::ustring(words));"));
 }
 

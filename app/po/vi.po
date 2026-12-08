@@ -875,6 +875,11 @@ msgctxt "advanced_unused_with_unique_ip"
 msgid "Not used while Unique IP is on."
 msgstr "Không dùng khi IP riêng biệt đang bật."
 
+#. Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).
+msgctxt "advanced_works_with_fixed_ip_on"
+msgid "Works with Fixed IP on."
+msgstr "Hoạt động khi bật IP cố định."
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr "Tất cả nội dung trên thế giới từ URnetwork"
@@ -12270,11 +12275,6 @@ msgstr "Cảm ơn phản hồi của bạn!"
 msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "Không thể hoàn tất giao dịch mua. Vui lòng thử lại."
-
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "Đã xảy ra lỗi khi kiểm tra tên mạng"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"

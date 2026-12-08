@@ -127,6 +127,27 @@ std::string SnErrorCode(const std::string& text) {
   return code;
 }
 
+// A failed v1 claims read's line: the store's words for the sdk's kind of its
+// error (urnet::snClaimsReadErrorKind; owner, 2026-12-08: "Fix now, through
+// the SDK"), or the error's own words. `err` is the SDK's "code: message", or a
+// transport's words with no code.
+Glib::ustring ClaimsReadFailureText(const std::string& err) {
+  const std::string code = SnErrorCode(err);
+  std::string detail = err;
+  if (!code.empty()) {
+    const size_t start = err.find_first_not_of(": ", code.size());
+    detail = start == std::string::npos ? std::string() : err.substr(start);
+  }
+  const std::string kind = urnet::snClaimsReadErrorKind(code, detail);
+  if (kind == urnet::SnClaimsReadErrorKindUnreachable) {
+    return T_("chain_rpc_unreachable", "The chain RPC is unreachable. Try again.");
+  }
+  if (kind == urnet::SnClaimsReadErrorKindConnectWallet) {
+    return T_("connect_wallet_first", "Connect a Bittensor wallet first.");
+  }
+  return detail;
+}
+
 Glib::ustring SnErrorMessage(const std::string& text, const Glib::ustring& fallback) {
   const std::string code = SnErrorCode(text);
   if (code == "invalid_ss58_address") {
@@ -3485,22 +3506,16 @@ void EarningsPage::LoadWalletLayer() {
       if (!claimsReads_.Current(claimsRead)) return;  // a newer read of the claims decides
       if (!claims) {
         g_warning("earnings: sn claims failed: %s", err.c_str());
-        Glib::ustring text;
         if (err == sn::kNoDevice) {
-          // no device this session yet: the wallet is known, the vault is not
-          text = T_("claim_unavailable_linux", "Claiming is not available on this device yet.");
-        } else {
-          const std::string code = SnErrorCode(err);
-          const std::string lower = Lowercase(err);
-          const bool rpc = code == "chain_rpc_unreachable" || code == "chain_rpc_error" ||
-                           (code.empty() && (lower.find("rpc") != std::string::npos ||
-                                             lower.find("unreachable") != std::string::npos ||
-                                             lower.find("timeout") != std::string::npos));
-          text = rpc ? Glib::ustring(T_("chain_rpc_unreachable",
-                                        "The chain RPC is unreachable. Try again."))
-                     : Glib::ustring(T_("something_went_wrong", "Something went wrong."));
+          // no device this session yet: the wallet is known, the vault is
+          // not, and there are no claims to keep
+          ApplyClaims(std::vector<SnClaimRow>{}, 0, Fetch::Failed,
+                      T_("claim_unavailable_linux", "Claiming is not available on this device yet."));
+          return;
         }
-        ApplyClaims(std::nullopt, 0, Fetch::Failed, text);
+        // no answer: the claims the last read listed stay, and the line
+        // says why in the sdk's kind of the error
+        ApplyClaims(std::nullopt, 0, Fetch::Failed, ClaimsReadFailureText(err));
         return;
       }
       ApplyClaims(std::move(claims), total, Fetch::Ready, {}, schedule);
@@ -3669,6 +3684,7 @@ void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state
     totalClaimableRao_ = 0;
     claimsState_ = Fetch::Ready;
     claimsFailure_.clear();
+    claimsRead_ = false;
     schedule_.reset();
     ledgerAccounts_.clear();
     ledgerUnavailable_.clear();
@@ -3687,14 +3703,16 @@ void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,
                                std::optional<snpayout::EpochSchedule> schedule) {
   claimsState_ = state;
   claimsFailure_ = failure;
-  if (state == Fetch::Ready) {
-    claims_ = claims.value_or(std::vector<SnClaimRow>{});
+  // An answer replaces the claims: a read's (Ready), or none to keep (no
+  // device this session). A read that failed with no answer keeps the claims
+  // the last read listed and says why (owner, 2026-12-08: "Fix now, through
+  // the SDK"; Android's behaviour on every app); the sheet's Claim still waits
+  // for a read that answers (claimsState_).
+  if (claims) {
+    claims_ = std::move(*claims);
     totalClaimableRao_ = totalClaimableRao;
-    schedule_ = schedule;
-  } else if (state == Fetch::Failed) {
-    claims_.clear();
-    totalClaimableRao_ = 0;
-    schedule_.reset();
+    schedule_ = state == Fetch::Ready ? schedule : std::nullopt;
+    claimsRead_ = state == Fetch::Ready && wallet_.has_value();
   }
   RebuildPayoutLine();
   RebuildUnclaimedTile();
@@ -3875,14 +3893,16 @@ void EarningsPage::RebuildUnclaimedTile() {
   unclaimedCard_->set_visible(connected);
   if (!connected) return;
   const bool ready = claimsState_ == Fetch::Ready;
+  // a failed read shows the claims the last read listed, with why
+  const bool known = ready || (claimsState_ == Fetch::Failed && claimsRead_);
   unclaimedValue_->set_markup(
       "<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
       std::to_string(34 * PANGO_SCALE) + "'>" +
-      Glib::Markup::escape_text(ready ? FormatAlphaRao(totalClaimableRao_) : std::string("-")) +
+      Glib::Markup::escape_text(known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")) +
       "</span>");
   kit::SetAccessibleLabel(*unclaimedValue_,
                           Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " +
-                              (ready ? FormatAlphaRao(totalClaimableRao_) : std::string("-")));
+                              (known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")));
   Glib::ustring status;
   if (claimsState_ == Fetch::Loading) {
     status = T_("loading", "Loading...");

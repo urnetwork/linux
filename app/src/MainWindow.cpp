@@ -58,7 +58,10 @@ std::string LocalDateText(const std::string& rfc3339) {
 // device's client, what to do (an upgrade, or a freed slot: the sdk's
 // prompt); never the server's words for either (with x402 on the client
 // limit's were the payment terms; session_limit::SignInRefusalBody). Otherwise
-// the server's message, or the screen's own line when it sent none.
+// `error`: the server's words for an api call's refusal, by the sdk's one rule
+// for a failed sign-in's words on every app (AuthResult::refusalText,
+// urnet::signInErrorText), or the screen's own line when there are none, and
+// never Go's words for a call that failed.
 Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLimitPrompt,
                                 const std::string& error, const char* screenLine) {
   if (const client_limit::Text* body =
@@ -69,7 +72,10 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
-  return SignInFailureText(r.sessionLimit, r.clientLimitPrompt, r.error, screenLine);
+  // an api call's failure in the sdk's words; a wallet flow's own failure in
+  // the words it carries
+  return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
+                           r.apiFailed ? r.refusalText : r.error, screenLine);
 }
 }  // namespace
 namespace {
@@ -389,6 +395,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
       snapshot.timedOut = balance_.PurchaseConfirmationTimedOut();
+      // the referral figures, as the referral controller has them
+      snapshot.referral = balance_.Referral();
       accountPage_->ApplyBalance(snapshot);
     }
     // The Refer and earn page paints its card from the same store.
@@ -438,10 +446,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // Referral celebrations (the king-frog gold moments): the first referral
   // gets the full-screen crowning sheet; later batches get the gold snackbar.
   // The store only polls while the window is visible, so the celebration
-  // always has a window to land in.
+  // always has a window to land in. The bonus is the referral snapshot's (the
+  // server's terms), not a number of the app's.
   balance_.SetReferralCelebrationHandler([this](const ReferralCelebration& celebration) {
+    const urnet::ReferralSnapshot& referral = balance_.Referral();
     if (celebration.isFirst) {
-      ShowReferralCelebrationSheet(*this, celebration.joined, balance_.ReferralCode());
+      ShowReferralCelebrationSheet(*this, celebration.joined, referral.referral_code);
       return;
     }
     if (shell_) {
@@ -450,7 +460,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
                      "A friend joined with your code! +{1} GiB/day, for life.",
                      "{0} friends joined with your code! +{1} GiB/day each, for life.",
                      celebration.joined),
-                 celebration.joined, kReferralGiBPerDay),
+                 celebration.joined, referral.bonus_gib_per_day),
           kit::Snackbar::Severity::Gold);
     }
   });
@@ -1976,7 +1986,7 @@ void MainWindow::OnInstantSubmit() {
       if (!account.ok) {
         // the account's cap of active sessions says where to sign sessions out
         instantError_->set_text(SignInFailureText(
-            account.sessionLimit, client_limit::Prompt::None, account.error,
+            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
             T_("instant_account_failed", "Could not create the account. Please try again.")));
         return;
       }
@@ -2106,6 +2116,8 @@ void MainWindow::BuildHome() {
   accountPage_->on_plan_label_tap = [this] { LaunchProCelebration(); };
   // the plan value's Try again after a failed balance read: read it now
   accountPage_->on_retry_plan = [this] { balance_.FetchNow(); };
+  // ...and the referral figures' Try again: the referral controller reads again
+  accountPage_->on_retry_referral = [this] { balance_.RetryReferral(); };
   // the data-usage group's info button: the sheet reads the balance store
   accountPage_->on_open_data_info = [this] { OpenDataInfo(); };
   // The redeem sheet needs the balance store (it reads the balance once a code
@@ -2235,15 +2247,15 @@ void MainWindow::BuildHome() {
     if (tag == "account" && accountPage_) {
       accountPage_->Load();
       balance_.FetchNow();  // the plan pane is painted from the store's snapshot
+      // ...and its referral figures from the referral controller's
+      balance_.RefreshReferral();
       // the plan pane shows the trial: the sdk's tracker reads the details again
       balance_.RefreshSubscriptionState();
       // a crypto payment saved on this device shows as "Payment in progress"
       host_.CryptoInvoice().Resume();
     }
-    if (tag == "referrals" && referralsPage_) {
-      referralsPage_->Load();
-      balance_.FetchNow();  // the card is painted from the store's referral figures
-    }
+    // the page asks the store's referral controller for its figures itself
+    if (tag == "referrals" && referralsPage_) referralsPage_->Load();
     if (tag == "sessions" && sessionsPage_) sessionsPage_->Load();
     if (tag == "api_keys" && apiKeysPage_) apiKeysPage_->Load();
     // Settings owns the account-subject sheets too, so it loads for both tags.
@@ -2412,7 +2424,7 @@ void MainWindow::OnGetStarted() {
           break;
         case LoginRoute::Error:
           loginError_.set_text(SignInFailureText(
-              routing.sessionLimit, routing.clientLimitPrompt, routing.error,
+              routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,
               T_("there_was_an_error_logging_in", "There was an error logging in")));
           break;
       }
@@ -3070,13 +3082,15 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // a tap waiting on the command queue shows its own state (ConnectTap.hpp)
   const health::Signals folded =
       connect_tap::Fold(reading.ToSignals(/*disconnectRequested=*/false), pendingTap_);
-  const health::Signals signals = health::WithPlan(folded, balance_.IsPro(), dataLimit_);
+  const health::Signals signals =
+      health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());
   const health::Reading view = health::Render(signals);
   // "There is a session to disconnect from." Exactly what SdkHost::Connected()
   // used to be asked for, now asked once: the tray's label, the tray's action
   // and this window's press logging all read this one bit, so the menu can no
-  // longer say "Connect" over a press that disconnects.
-  connected_ = view.action != health::Action::Connect;
+  // longer say "Connect" over a press that disconnects. It is the session the
+  // page's main control asks the sdk's rule about.
+  connected_ = health::PressStops(signals);
   // A session this window held has ended: the next disconnected poll reads why.
   if (connected_ != wasConnected) stopExplanationOwed_ = wasConnected;
   if (view.state == health::State::Connected) NoteConnected();
@@ -3243,9 +3257,13 @@ void MainWindow::UpdateBalanceNotice() {
   // row from the reading the window holds
   const bool saidBefore = planSaysRefusal_;
   const bool dataLimitBefore = dataLimit_;
+  const bool confirmingBefore = planConfirming_;
   ObserveDataLimit();
   planSaysRefusal_ = reading_.insufficientBalance && balance_.IsPro();
-  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore) && readingApplied_) {
+  planConfirming_ = balance_.IsPolling();
+  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore ||
+       planConfirming_ != confirmingBefore) &&
+      readingApplied_) {
     readingApplied_ = false;
     ApplyConnectReading(reading_);
     return;  // which came back through here with the new say
@@ -4085,7 +4103,9 @@ void MainWindow::ClearBalanceRecovery() {
 void MainWindow::ObserveDataLimit() {
   dataLimit_ = dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),
                                       balance_.IsPro(), balance_.IsPolling());
-  if (connectPage_) connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_);
+  if (connectPage_) {
+    connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_, balance_.IsPolling());
+  }
 }
 
 balance_notice::Signals MainWindow::BalanceSignals() const {

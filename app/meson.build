@@ -704,6 +704,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ServerRefusalTextTest.cpp',
     'tests/AccountCodeTextTest.cpp',
     'tests/CardPaymentReportTest.cpp',
+    'tests/UsedBytesWiringTest.cpp',
     'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
@@ -727,9 +728,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/UpdateWiringTest.cpp',
     'tests/CatalogLookupTest.cpp',
     'tests/RetiredCliCommandsTest.cpp',
-    'tests/ReferralCodeStateTest.cpp',
     'tests/ReferralShareTest.cpp',
-    'tests/ReferralTotalsStateTest.cpp',
+    'tests/ReferralSdkStateWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -745,7 +745,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
     'tests/SafetyRulePresentationTest.cpp',
-    'tests/NetworkNameCheckTest.cpp',
+    'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
     'tests/ProUpgradeReactionTest.cpp',
@@ -756,10 +756,12 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
+    'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
     'tests/PeerLocationTest.cpp',
     'tests/LocationFeedTest.cpp',
+    'tests/BlockedLocationsWiringTest.cpp',
     'tests/LocationsPostQuantumWiringTest.cpp',
     'tests/ProviderIdleReasonTest.cpp',
     'tests/ProviderStatusPresentationTest.cpp',
@@ -1012,6 +1014,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # stylesheet, deep-link and create page call sites, and where a refused
               # sso sign-in's words reach each screen, the same way, and
               # AddSignInWiringTest the add sheet's.
+              # ReferralCodeFieldTest reads the sign-up referral code box, the
+              # create page's create call and the host the same way.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.
@@ -1075,6 +1079,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's
               # reminder, Settings and main.cpp the same way.
+              # UsedBytesWiringTest reads the balance store's used data and the
+              # pages that print it the same way.
               # CardPaymentReportTest reads the upgrade sheet's card payment
               # report, refusal and web view session, the balance store's
               # confirmation stop and po/ the same way, and every source for
@@ -1095,6 +1101,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # ReleaseNotesTest reads the bundled assets/release-notes.json, and
               # ReleaseNotesWiringTest the version row, its sheet, meson.build and
               # po/POTFILES.in the same way.
+              # ReferralSdkStateWiringTest reads the balance store's referral
+              # controller, the Account and Refer and earn pages, the update
+              # referral network sheet, the panel, the royal sheets and the
+              # window's celebrations the same way.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
