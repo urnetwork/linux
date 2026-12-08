@@ -141,7 +141,7 @@ UR_TEST(connectGateNeverAppliesToAnAlreadyConnectedSession) {
   OutOfBalanceLatch latch;
   for (int i = 0; i < 5; ++i) latch.Observe(Observe(HeldSession(), true, 0));
   UR_EXPECT_FALSE(Blocked(HeldSession(), latch, false, false));
-  UR_EXPECT_TRUE(urnw::health::Render(HeldSession()).action == urnw::health::Action::Disconnect);
+  UR_EXPECT_TRUE(urnw::health::PressStops(HeldSession()));
 }
 
 UR_TEST(trayConnectAfterDisconnectWhileOutOfBalanceIsBlocked) {
@@ -150,7 +150,7 @@ UR_TEST(trayConnectAfterDisconnectWhileOutOfBalanceIsBlocked) {
   OutOfBalanceLatch latch;
   latch.Observe(Observe(HeldSession(), true, 0));
   latch.Observe(Observe(AfterDisconnect(), true, 0));
-  UR_EXPECT_TRUE(urnw::health::Render(AfterDisconnect()).action == urnw::health::Action::Connect);
+  UR_EXPECT_FALSE(urnw::health::PressStops(AfterDisconnect()));
   UR_EXPECT_TRUE(latch.OutOfBalance());
   UR_EXPECT_TRUE(Blocked(AfterDisconnect(), latch, false, false));
   // Pro and a purchase poll lift the block, as they do the held alert
@@ -164,7 +164,7 @@ UR_TEST(connectGateBlocksAStaleSessionStillReadingOutOfBalance) {
   urnw::health::Signals stale = HeldSession();
   stale.tunnelBound = false;
   OutOfBalanceLatch latch;
-  UR_EXPECT_TRUE(urnw::health::Render(stale).action == urnw::health::Action::Connect);
+  UR_EXPECT_FALSE(urnw::health::PressStops(stale));
   UR_EXPECT_TRUE(Blocked(stale, latch, false, false));
 }
 
@@ -269,7 +269,7 @@ UR_TEST(aLiveSessionIsNeverBlockedOrHeldByTheBalance) {
       UR_FAIL("a live session was refused for case " + std::to_string(bits));
     }
   }
-  UR_EXPECT_TRUE(urnw::health::Render(HeldSession()).action == urnw::health::Action::Disconnect);
+  UR_EXPECT_TRUE(urnw::health::PressStops(HeldSession()));
 }
 
 UR_TEST(theLatchAndTheLiveReadingStillBlockAStart) {

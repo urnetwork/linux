@@ -311,8 +311,9 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             fetchedAtMillis_ = BootMillis();
             availableByteCount_ = result->balance_byte_count;
             pendingByteCount_ = result->open_transfer_byte_count;
-            usedByteCount_ =
-                result->start_balance_byte_count - availableByteCount_ - pendingByteCount_;
+            // the SDK's rule: never below 0 (the three counts are sampled on
+            // their own, and the raw difference can go negative)
+            usedByteCount_ = urnet::usedBalanceByteCount(result);
             startBalanceByteCount_ = result->start_balance_byte_count;
             if (result->price_tier) {
               tier_.name = result->price_tier->name.empty() ? kPriceTierStandard

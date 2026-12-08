@@ -26,6 +26,10 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
     methods.append(source[start:end])
 start = source.index('std::string NormalizeSeedphrase(')
 methods.insert(0, source[start:source.index('\n}\n', start) + 3])
+# the sign-in failures' words, by the sdk's rule (SignInErrorText)
+for signature in ('AuthResult SignInRefused(', 'AuthResult SignInCallFailed('):
+    start = source.index(signature)
+    methods.insert(0, source[start:source.index('\n}\n', start) + 3])
 start = source.index('client_limit::Prompt ToClientLimitPrompt(const std::string&')
 end = source.index('\n}\n', source.index('client_limit::Prompt ToClientLimitPrompt(const std::optional', start)) + 3
 methods.insert(0, source[start:end])
