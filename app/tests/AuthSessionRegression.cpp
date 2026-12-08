@@ -114,6 +114,16 @@ inline std::string signInRefusalText(const std::string& message) {
   });
   return text.empty() || code ? std::string() : text;
 }
+// A failed verify's kind (sdk VerifyRefusalKindFor).
+inline constexpr const char* VerifyRefusalKindCode = "code";
+inline constexpr const char* VerifyRefusalKindFailed = "failed";
+inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
+                                        const std::string& code, const std::string& message) {
+  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+  if (code == "session_limit_reached") return "session_limit";
+  if (!code.empty() || !message.empty()) return VerifyRefusalKindCode;
+  return std::string();
+}
 // A failed sign-in call's words (sdk SignInErrorText): none for a call that
 // failed, else the refusal's words.
 inline std::string signInErrorText(const std::string& callError, const std::string& refusal) {
@@ -194,6 +204,7 @@ struct AuthResult {
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   bool sessionLimit = false;
   bool apiFailed = false;
+  std::string verifyRefusalKind = {};
 };
 struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
@@ -623,7 +634,8 @@ int main() {
         h.VerifyCode("person@example.com", "123456", [&](AuthResult r) { answer = std::move(r); });
         h.api_->verify.back()(urnet::AuthVerifyResult{urnet::Error{"Invalid code.", std::nullopt, std::nullopt}, std::nullopt}, std::nullopt);
         Drain();
-        Check(answer && answer->refusalText == "Invalid code.", "a refused verify code shows the server's words");
+        Check(answer && answer->verifyRefusalKind == urnet::VerifyRefusalKindCode,
+              "a refused verify code is the code's kind, which the page words itself");
       }
     }
     for(int stage=0;stage<2;++stage) {
