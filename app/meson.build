@@ -728,9 +728,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/UpdateWiringTest.cpp',
     'tests/CatalogLookupTest.cpp',
     'tests/RetiredCliCommandsTest.cpp',
-    'tests/ReferralCodeStateTest.cpp',
     'tests/ReferralShareTest.cpp',
-    'tests/ReferralTotalsStateTest.cpp',
+    'tests/ReferralSdkStateWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -746,7 +745,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
     'tests/SafetyRulePresentationTest.cpp',
-    'tests/NetworkNameCheckTest.cpp',
+    'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
     'tests/ProUpgradeReactionTest.cpp',
@@ -1102,6 +1101,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # ReleaseNotesTest reads the bundled assets/release-notes.json, and
               # ReleaseNotesWiringTest the version row, its sheet, meson.build and
               # po/POTFILES.in the same way.
+              # ReferralSdkStateWiringTest reads the balance store's referral
+              # controller, the Account and Refer and earn pages, the update
+              # referral network sheet, the panel, the royal sheets and the
+              # window's celebrations the same way.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)

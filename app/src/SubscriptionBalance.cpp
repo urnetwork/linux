@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SubscriptionBalance.hpp"
 
-#include <cmath>
-
 #include "ReferralRoyalty.hpp"
 
 #include "GuestConversion.hpp"
@@ -12,6 +10,7 @@
 #include "CryptoPay.hpp"
 #include "ManageSubscription.hpp"
 #include "SuspendClock.hpp"
+#include "UsageBarReferralRow.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -30,6 +29,9 @@ static_assert(std::string_view(urnet::ShownPlanFree) == account_plan::kShownPlan
 static_assert(std::string_view(urnet::ShownPlanUnknown) == account_plan::kShownPlanUnknown);
 // ...and ManageSubscription.hpp a gift year's store family
 static_assert(std::string_view(urnet::SubscriptionStoreGift) == kStoreFamilyGift);
+// ...and UsageBarReferralRow.hpp the referral controller's load states
+static_assert(std::string_view(urnet::ReferralLoadLoaded) == kReferralLoadLoaded);
+static_assert(std::string_view(urnet::ReferralLoadFailed) == kReferralLoadFailed);
 
 namespace {
 constexpr unsigned kBackgroundPollingSeconds = 30;   // mac backgroundPollingInterval
@@ -53,6 +55,7 @@ SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   // a read or a state change posted before this lands nowhere
   ++*epoch_;
   CloseSubscriptionState();
+  CloseReferral();
   backgroundTimer_.disconnect();
   pollingTimer_.disconnect();
 }
@@ -76,15 +79,15 @@ void SubscriptionBalanceStore::Start() {
   isLoading_ = false;
   trialLoading_ = false;
   trialRead_ = false;
-  totals_.Reset();
-  referral_.Reset();
   // the coins and the crypto term belong to the network the fetch answers
-  // for, and so does the subscription state: a tracker of this session's,
-  // after the epoch bump, so the last one's posts land nowhere
+  // for, and so do the subscription state and the referral program: a
+  // tracker and a controller of this session's, after the epoch bump, so the
+  // last ones' posts land nowhere
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
   OpenSubscriptionState();
+  OpenReferral();
 
   // Offline Pro: the jwt's Pro (and GuestMode) claims are readable without a
   // network call. The sdk's decision reads a Pro claim until the first fetch
@@ -106,7 +109,6 @@ void SubscriptionBalanceStore::Start() {
     } else {
       FetchNow();  // Pro networks don't poll (mac parity), but the bar needs data once
     }
-    EnsureReferralPolling();  // referrals poll for Pro networks too
   }
   // a connect waiting on a read (FetchBalanceThen) gets one with the window hidden too
   if (!fetchWaiters_.empty()) FetchSubscriptionBalance();
@@ -117,11 +119,9 @@ void SubscriptionBalanceStore::Stop() {
   ++*epoch_;  // drop in-flight results
   started_ = false;
   StopPolling();
-  referralTimer_.disconnect();
   isLoading_ = false;
   trialLoading_ = false;
   trialRead_ = false;
-  isLoadingReferral_ = false;
   hasFetched_ = false;
   proTracker_.reset();
   isPro_ = false;
@@ -133,13 +133,13 @@ void SubscriptionBalanceStore::Stop() {
   usedByteCount_ = pendingByteCount_ = availableByteCount_ = startBalanceByteCount_ = 0;
   fetchedAtMillis_ = 0;
   fetchWaiters_.clear();
-  totals_.Reset();
-  referral_.Reset();
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
-  // the session's tracker closes with it (one tracker per signed-in session)
+  // the session's tracker and referral controller close with it (one each
+  // per signed-in session)
   CloseSubscriptionState();
+  CloseReferral();
   purchaseConfirmationTimedOut_ = false;
   Emit();
 }
@@ -151,14 +151,29 @@ void SubscriptionBalanceStore::SetWindowVisible(bool visible) {
   const bool resume = gate_.SetVisible(visible, NowMillis());
   if (!visible) {
     // Do not keep periodic main-loop wakeups merely to discover that the
-    // window is still hidden.
+    // window is still hidden. The referral controller stops its poll; a read
+    // in flight still lands.
     backgroundTimer_.disconnect();
     pollingTimer_.disconnect();
-    referralTimer_.disconnect();
+    if (referralVc_) {
+      try {
+        referralVc_->stop();
+      } catch (const std::exception& e) {
+        g_warning("balance: the referral poll could not be stopped: %s", e.what());
+      }
+    }
     return;
   }
   if (!started_ || wasVisible) return;
-  EnsureReferralPolling();
+  // the referral code and counts are read now, then every 30 s while shown
+  // (Pro networks too: referrals keep landing either way)
+  if (referralVc_) {
+    try {
+      referralVc_->start();
+    } catch (const std::exception& e) {
+      g_warning("balance: the referral poll could not be started: %s", e.what());
+    }
+  }
   if (gate_.Confirming()) {
     // immediate poll with the banked budget, unless the app is still unfocused
     if (resume) ResumeConfirmationPolling();
@@ -190,7 +205,6 @@ void SubscriptionBalanceStore::SetAppFocused(bool focused) {
 void SubscriptionBalanceStore::FetchNow() {
   if (!started_) return;
   FetchSubscriptionBalance();
-  FetchReferralCode();
 }
 
 void SubscriptionBalanceStore::FetchBalanceThen(std::function<void(bool ok)> done) {
@@ -515,52 +529,78 @@ std::string SubscriptionBalanceStore::ExperimentId(const std::string& surface) c
   return "";
 }
 
-// The referral row of the usage bar (mac ReferralLinkViewModel, folded into
-// this store's poll). Api only: ReferralCodeViewController streams just the
-// code string and needs an open device — total_referrals comes from this call.
-void SubscriptionBalanceStore::FetchReferralCode() {
-  if (isLoadingReferral_) return;
-  isLoadingReferral_ = true;
-  auto epoch = epoch_;
-  const uint64_t issued = *epoch;
-  host_.api().getNetworkReferralCode(
-      [this, epoch, issued](std::optional<urnet::GetNetworkReferralCodeResult> result,
-                            std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
-          if (*epoch != issued) return;
-          isLoadingReferral_ = false;
-          if (err || !result || result->error) {
-            g_warning("balance: getNetworkReferralCode failed: %s",
-                      err ? err->c_str()
-                          : (result && result->error ? result->error->message.c_str()
-                                                     : "(no result)"));
-            // the rows keep their last value (the poll retries), but a panel
-            // with no code says the read failed
-            totals_.Fail();
-            if (referral_.Fail()) Emit();
-            return;
-          }
-          totals_.Succeed(result->total_referrals);
-          referral_.Succeed(result->referral_code.value_or(std::string()));
-          // the program terms ride along (server pro.yml); zero means the
-          // server reported none, so the display defaults stay
-          auto gibPerDay = [](int64_t bytes, int64_t periodSeconds) -> int64_t {
-            if (bytes <= 0 || periodSeconds <= 0) return 0;
-            const double perDay = static_cast<double>(bytes) * 86400.0 / periodSeconds;
-            return static_cast<int64_t>(std::llround(perDay / (1024.0 * 1024.0 * 1024.0)));
-          };
-          if (0 < result->max_referrals) maxReferrals_ = result->max_referrals;
-          if (const int64_t gib = gibPerDay(result->bonus_per_referral_bytes, result->bonus_period_seconds); 0 < gib) {
-            bonusGibPerDay_ = gib;
-          }
-          if (const int64_t gib = gibPerDay(result->referred_bonus_bytes, result->bonus_period_seconds); 0 < gib) {
-            referredBonusGibPerDay_ = gib;
-          }
-          SetCurrentReferralTerms(ReferralTerms{maxReferrals_, bonusGibPerDay_, referredBonusGibPerDay_});
-          MaybeCelebrateReferrals(result->total_referrals);
-          Emit();
-        });
-      });
+// ---- the referral program (urnet::ReferralCodeViewController) --------------
+
+// One controller per signed-in session, on the Api this process holds: the
+// app's device exists only while the daemon connects, and the referral figures
+// show while disconnected too. The controller decides what every referral
+// surface draws (the load state of the code and its counts, the terms with
+// their display defaults, the referral network's state, a link's or an
+// unlink's outcome); this store marshals its snapshot to the main loop and
+// keeps only the celebrations' baseline. Its poll runs while the window shows.
+void SubscriptionBalanceStore::OpenReferral() {
+  CloseReferral();
+  try {
+    urnet::ReferralCodeViewController controller = host_.api().openReferralCodeViewController();
+    if (!controller) {
+      g_warning("balance: the api opened no referral controller");
+      return;
+    }
+    referralVc_.emplace(std::move(controller));
+    auto epoch = epoch_;
+    const uint64_t issued = *epoch;
+    // Coalesced, on a goroutine of the controller's: marshal only. The main
+    // loop reads the latest snapshot, so a post that lands late still shows
+    // the newest, and the epoch drops a change of a controller another Start
+    // or a Stop has replaced.
+    referralSub_.emplace(referralVc_->addSnapshotListener(
+        [this, epoch, issued](std::optional<urnet::ReferralSnapshot>) {
+          PostToMain([this, epoch, issued] {
+            if (*epoch != issued) return;
+            ReadReferral();
+            Emit();
+          });
+        }));
+    // a listener hears only later changes: the state now
+    ReadReferral();
+    // the code and its counts are read now, then every 30 s while shown
+    if (windowVisible_) referralVc_->start();
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral controller could not be opened: %s", e.what());
+    CloseReferral();
+  }
+}
+
+void SubscriptionBalanceStore::CloseReferral() {
+  // the listener first: nothing is posted for the controller that closes
+  referralSub_.reset();
+  if (referralVc_) {
+    try {
+      referralVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("balance: the referral controller could not be closed: %s", e.what());
+    }
+    referralVc_.reset();
+  }
+  referral_ = urnet::ReferralSnapshot{};
+}
+
+void SubscriptionBalanceStore::ReadReferral() {
+  if (!referralVc_) return;
+  try {
+    referral_ = referralVc_->getSnapshot().value_or(urnet::ReferralSnapshot{});
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral snapshot could not be read: %s", e.what());
+    return;
+  }
+  // the terms the royal sheets print, as the controller has them (with the
+  // display defaults while the server reports none)
+  SetCurrentReferralTerms(ReferralTerms{referral_.max_referrals, referral_.bonus_gib_per_day,
+                                        referral_.referred_bonus_gib_per_day});
+  // the counts the screens show: a failed poll after a read keeps them loaded
+  if (referral_.load_state == urnet::ReferralLoadLoaded) {
+    MaybeCelebrateReferrals(referral_.total_referrals);
+  }
 }
 
 // The celebration baseline is the count the last celebration (or the first
@@ -591,25 +631,82 @@ void SubscriptionBalanceStore::MaybeCelebrateReferrals(int64_t count) {
 }
 
 void SubscriptionBalanceStore::RetryReferral() {
-  if (!started_) return;
-  referral_.Retry();
-  totals_.Retry();
-  Emit();
-  FetchReferralCode();  // an in-flight read answers this retry instead
+  if (!referralVc_) return;
+  try {
+    referralVc_->retry();
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral read could not be retried: %s", e.what());
+  }
 }
 
-// Unlike the balance poll, referral polling never stops for a Pro network:
-// referrals keep landing either way, and the crowning should fire while the
-// user is looking at the app rather than a session later.
-void SubscriptionBalanceStore::EnsureReferralPolling() {
-  referralTimer_.disconnect();
-  if (!started_ || !windowVisible_) return;
-  referralTimer_ = Glib::signal_timeout().connect_seconds(
-      [this]() -> bool {
-        FetchReferralCode();
-        return true;
-      },
-      kBackgroundPollingSeconds);
+void SubscriptionBalanceStore::RefreshReferral() {
+  // hidden, the poll is stopped and no screen shows the figures
+  if (!referralVc_ || !windowVisible_) return;
+  try {
+    referralVc_->start();  // a Start while polling reads now
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral code could not be read again: %s", e.what());
+  }
+}
+
+void SubscriptionBalanceStore::RefreshReferralNetwork() {
+  if (!referralVc_) return;
+  try {
+    referralVc_->refreshReferralNetwork();
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral network could not be looked up: %s", e.what());
+  }
+}
+
+bool SubscriptionBalanceStore::UpdateReferralNetwork(const std::string& code,
+                                                     ReferralNetworkUpdateHandler done) {
+  if (!referralVc_) return false;
+  bool sent = false;
+  try {
+    sent = referralVc_->updateReferralNetwork(code, ReferralOutcomeTo(std::move(done)));
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral network could not be linked: %s", e.what());
+    return false;
+  }
+  // in flight from here: the update sheet's actions go disabled now
+  if (sent) {
+    ReadReferral();
+    Emit();
+  }
+  return sent;
+}
+
+bool SubscriptionBalanceStore::UnlinkReferralNetwork(ReferralNetworkUpdateHandler done) {
+  if (!referralVc_) return false;
+  bool sent = false;
+  try {
+    sent = referralVc_->unlinkReferralNetwork(ReferralOutcomeTo(std::move(done)));
+  } catch (const std::exception& e) {
+    g_warning("balance: the referral network could not be unlinked: %s", e.what());
+    return false;
+  }
+  if (sent) {
+    ReadReferral();
+    Emit();
+  }
+  return sent;
+}
+
+urnet::ReferralNetworkUpdateCallback SubscriptionBalanceStore::ReferralOutcomeTo(
+    ReferralNetworkUpdateHandler done) {
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  // Once, on an sdk goroutine: marshal only. The controller applied the
+  // change before it called back, so the snapshot read first is the one the
+  // outcome describes. A sign-out or a new session since drops it.
+  return [this, epoch, issued, done = std::move(done)](std::string outcome) {
+    PostToMain([this, epoch, issued, done, outcome = std::move(outcome)] {
+      if (*epoch != issued) return;
+      ReadReferral();
+      Emit();
+      if (done) done(outcome);
+    });
+  };
 }
 
 void SubscriptionBalanceStore::StartBackgroundPolling(bool fetchNow) {

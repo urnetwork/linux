@@ -177,8 +177,9 @@ UR_TEST(DisplayText_TheDisplaySitesFilterExternalNames) {
       {"EarningsPage.cpp", "SanitizeExternalDisplayText(jwt->NetworkName)"},
       {"ReferralsPage.cpp",
        "ApplyFieldState(*referralNetworkRow_.value, state, SanitizeExternalDisplayText(name));"},
-      {"ReferralsPage.cpp", "name_ = SanitizeExternalDisplayText(name);\n"
-                            "    ApplyFieldState(*current_, state, name_);"},
+      {"ReferralsPage.cpp",
+       "name_ = SanitizeExternalDisplayText(referral.referral_network_name);\n"
+       "    ApplyFieldState(*current_, state, name_);"},
   };
   for (const Site& site : sites) {
     const std::string source = ReadDisplaySource(site.file);
