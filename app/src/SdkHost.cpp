@@ -2111,6 +2111,13 @@ std::vector<std::string> SdkHost::IngressCountryCodes() {
   return StringsOrEmpty("ingressCountryCodes", [] { return urnet::ingressCountryCodes(); });
 }
 
+std::vector<std::string> SdkHost::ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag) {
+  return StringsOrEmpty("connectionRegionOrder",
+                        [&] { return urnet::connectionRegionOrder(codes, names, languageTag); });
+}
+
 std::vector<std::string> SdkHost::IngressDohUrls(const std::string& countryCode) {
   return StringsOrEmpty("ingressDohUrls", [&] { return urnet::ingressDohUrls(countryCode); });
 }

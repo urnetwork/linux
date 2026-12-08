@@ -690,6 +690,13 @@ class SdkHost {
   // resolvers a region uses (encrypted DoH ahead of the defaults, and the plain
   // last resort for URnetwork's names). Empty when none or the call threw.
   static std::vector<std::string> IngressCountryCodes();
+  // The connection region picker's codes in the SDK's order
+  // (urnet::connectionRegionOrder): "" (Other / Undisclosed) first, then
+  // `codes` by `names`, paired by index, collated for `languageTag`. Empty
+  // when the call threw.
+  static std::vector<std::string> ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag);
   static std::vector<std::string> IngressDohUrls(const std::string& countryCode);
   static std::vector<std::string> IngressPlainDnsServers(const std::string& countryCode);
   // A call to URnetwork failed at the network level (urnet::isCantReachError):
