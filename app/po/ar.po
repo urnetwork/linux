@@ -2935,6 +2935,11 @@ msgctxt "country_multipliers"
 msgid "Country multipliers"
 msgstr "مضاعفات الدول"
 
+#. The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.
+msgctxt "crash_report_prompt"
+msgid "The app closed unexpectedly. Send the crash report to help us fix it?"
+msgstr "أُغلق التطبيق بشكل غير متوقع. هل تريد إرسال تقرير التعطل لمساعدتنا في إصلاحه؟"
+
 #. Call to action
 msgctxt "create"
 msgid "Create"
@@ -5646,6 +5651,11 @@ msgstr "تم"
 msgctxt "dont_see_it"
 msgid "Don't see it?"
 msgstr "ألا تراه؟"
+
+#. Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.
+msgctxt "dont_send"
+msgid "Don't send"
+msgstr "عدم الإرسال"
 
 #. Call to action
 msgctxt "earn_more_bullet_stay_connected"
@@ -10125,10 +10135,10 @@ msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
 msgstr "ترحيب ملكي!"
 
-#. Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).
-msgctxt "referral_royal_welcome_detail"
-msgid "Referral confirmed — you and your friend each get +{} GiB/day of free data, for life."
-msgstr "تم تأكيد الإحالة — تحصل أنت وصديقك على +{} GiB يوميًا من البيانات المجانية، مدى الحياة."
+#. Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.
+msgctxt "referral_royal_welcome_bonuses"
+msgid "Referral confirmed — you get +{0} GiB/day and your friend gets +{1} GiB/day of free data, for life."
+msgstr "تم تأكيد الإحالة — تحصل على +{0} GiB يوميًا ويحصل صديقك على +{1} GiB يوميًا من البيانات المجانية، مدى الحياة."
 
 #. dns settings
 msgctxt "referral_royalty"

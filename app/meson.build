@@ -616,8 +616,8 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # install-kind probe, the launch throttle), when it asks GitHub again after
 # a refusal, what Settings says the last check came to, and its wiring, the
 # split-rules
-# activity row's reading of the block action reason (the safety-rule chip and
-# the route-locally offer) and its search and chips, the VLESS editor's form,
+# activity row's search and chips, and its drawing of the sdk's safety-rule
+# chip and route-locally offer, the VLESS editor's form,
 # visibility rules, settings mapping and messages and the stored network space
 # values every space write starts from, the per-app exclusion's slice, rules
 # and call sites, what a network peer row connects to, the provider card's idle
@@ -730,6 +730,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/RetiredCliCommandsTest.cpp',
     'tests/ReferralShareTest.cpp',
     'tests/ReferralSdkStateWiringTest.cpp',
+    'tests/ReferralWelcomeCopyWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -744,7 +745,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DnsLookupsScrollTest.cpp',
     'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
-    'tests/SafetyRulePresentationTest.cpp',
+    'tests/RouteLocalOfferWiringTest.cpp',
     'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
@@ -756,6 +757,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
+    'tests/PasswordLengthWiringTest.cpp',
     'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
@@ -1109,6 +1111,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # controller, the Account and Refer and earn pages, the update
               # referral network sheet, the panel, the royal sheets and the
               # window's celebrations the same way.
+              # ReferralWelcomeCopyWiringTest reads the royal welcome panel.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
