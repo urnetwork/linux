@@ -1360,12 +1360,6 @@ void ProtocolBoard::RetryMine() {
   binding_.RefreshMe();
 }
 
-std::optional<bool> ProtocolBoard::PublicName() const {
-  const pb::MeState& mine = binding_.Mine();
-  if (!mine.loaded || !mine.me) return std::nullopt;
-  return !api_keys::Trimmed(SanitizeExternalDisplayText(mine.me->row.name)).empty();
-}
-
 void ProtocolBoard::SetPublic(bool on, bool sensitive) {
   wide_->SetPublic(on, sensitive);
   compactSide_->SetPublic(on, sensitive);
