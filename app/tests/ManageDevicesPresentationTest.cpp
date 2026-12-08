@@ -128,14 +128,20 @@ UR_TEST(ManageDevicesPresentation_FailuresSayWhatFailed) {
   UR_EXPECT_TRUE(status.error && !status.offersRetry && status.showsRows);
 }
 
-// A removal freed a slot and the sdk is adding this device again.
+// A removal freed a slot and the sdk is adding this device again: the line
+// shows while the sdk says it is connecting this device, and goes when the
+// sdk's time passes, with the sheet still open. It used to show while the
+// retry count was above 0, so it stayed until the sheet closed.
 UR_TEST(ManageDevicesPresentation_ARemovalThatFreedASlotSaysConnecting) {
   md::Snapshot snapshot;
   snapshot.loaded = true;
-  snapshot.addRetryCount = 1;
-  const md::Status status = md::StatusOf(snapshot, true);
+  snapshot.connectingThisDevice = true;
+  md::Status status = md::StatusOf(snapshot, true);
   UR_EXPECT_TRUE(SameText(status.line, md::kConnectingText));
   UR_EXPECT_FALSE(status.error);
+  snapshot.connectingThisDevice = false;
+  status = md::StatusOf(snapshot, true);
+  UR_EXPECT_TRUE(status.line == nullptr);
 }
 
 // The spinner only for the first load; a refresh over a loaded list keeps it.

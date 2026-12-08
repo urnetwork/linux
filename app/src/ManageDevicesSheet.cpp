@@ -41,7 +41,9 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
   } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveFailed) {
     plain.error = manage_devices::Error::RemoveFailed;
   }
-  plain.addRetryCount = snapshot.AddRetryCount;
+  // the sdk times "Connecting this device…": it says so for a while after a
+  // removal added this device again, not for as long as the sheet shows
+  plain.connectingThisDevice = snapshot.ConnectingThisDevice;
   // the network's Pro features in use, by the sdk's prompt values; a list
   // from a daemon on an older sdk carries none, and says nothing
   if (snapshot.ProFeatures) {
