@@ -66,10 +66,15 @@ class SplitRulesSheet : public Gtk::Window {
   void RebuildRules();
   void RebuildActivity();
   void OpenEditorForRule(const RuleItem& rule);
-  void OpenEditorForAction(const ActionItem& action);
+  // routeLocally is the "Route locally" offer: every host value pre-checked,
+  // and the rule it creates is the sdk's (urnet::newRouteLocallyOverride, the
+  // hosts routed locally and allowed); a row tap leaves them unchecked and
+  // creates a plain local rule.
+  void OpenEditorForAction(const ActionItem& action, bool routeLocally = false);
   // ruleId empty -> create a new rule from the selected candidates.
   void OpenEditor(const std::vector<std::string>& candidates,
-                  const std::set<std::string>& selected, const std::string& ruleId);
+                  const std::set<std::string>& selected, const std::string& ruleId,
+                  bool routeLocally = false);
 
   SdkHost& host_;
   Gtk::Label countsLabel_;      // "A allowed · B blocked"
