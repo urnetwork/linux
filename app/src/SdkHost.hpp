@@ -1242,6 +1242,9 @@ class SdkHost {
   void SetSpeedCheckShown(bool shown);
   SpeedCheck CurrentSpeedCheck();
   void TestConnectedProviders();
+  // Stop testing (owner 2026-12-08): the running test stops
+  // (ProviderSpeedCheckViewController StopTest).
+  void StopSpeedCheckTest();
   void RemoveSlowProviders();
   // A row's remove icon (sdk 7118bd0a): the provider with that row's
   // ClientId leaves the connection, its row drops at once and the rest of its

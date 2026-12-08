@@ -270,7 +270,15 @@ void AdvancedSheet::BuildUi() {
         T_("advanced_test_providers", "Test connected providers"));
     testButton_->add_css_class("ur-pane-secondary");
     testButton_->set_margin(0);
-    testButton_->signal_clicked().connect([this] { host_.TestConnectedProviders(); });
+    // Test, or Stop testing while a test runs (RefreshSpeedCheck): the
+    // secondary style either way, the card's width, so it never moves
+    testButton_->signal_clicked().connect([this] {
+      if (speedTestStops_) {
+        host_.StopSpeedCheckTest();
+      } else {
+        host_.TestConnectedProviders();
+      }
+    });
     card->append(*testButton_);
     // in place of the list while there is none: connect first, or the
     // providers are still being found (RefreshSpeedCheck)
@@ -491,11 +499,13 @@ void AdvancedSheet::RefreshSpeedCheck() {
   const SdkHost::SpeedCheck check = host_.CurrentSpeedCheck();
   const advanced::SpeedCheckView view =
       advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size());
-  testButton_->set_label(check.running
-                             ? Glib::ustring(T_("advanced_testing_providers", "Testing…"))
+  // Test, or Stop testing while a test runs, which a click then stops
+  speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;
+  testButton_->set_label(speedTestStops_
+                             ? Glib::ustring(T_("advanced_speed_stop", "Stop testing"))
                              : Glib::ustring(T_("advanced_test_providers",
                                                 "Test connected providers")));
-  testButton_->set_sensitive(view.testEnabled);
+  testButton_->set_sensitive(view.actionEnabled);
   // The rows in the sdk's order (a row for every connected provider, as soon
   // as the controller opens): each one the sdk still lists is kept and read
   // again in place, a new one goes in after the row before it, and one it no

@@ -252,8 +252,9 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
   UR_EXPECT_TRUE(InOrder(refresh, {
       "host_.CurrentSpeedCheck()",
       "advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size())",
-      "\"advanced_testing_providers\"", "\"advanced_test_providers\"",
-      "testButton_->set_sensitive(view.testEnabled);",
+      "speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;",
+      "T_(\"advanced_speed_stop\", \"Stop testing\")", "\"advanced_test_providers\"",
+      "testButton_->set_sensitive(view.actionEnabled);",
       "for (size_t index = 0; index < check.results.size(); ++index) {",
       "result.ClientId.value_or(std::string())",
       "speedRows_->reorder_child_after(*row.root, *previous);",
@@ -411,6 +412,35 @@ UR_TEST(AdvancedWiring_TheSpeedRowIsOneComponent) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(ring, "void ProgressRing::measure_vfunc("),
                                   "minimum = natural = size_;"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../meson.build"), "'src/ProgressRing.cpp',"));
+}
+
+// Stop testing (owner 2026-12-08: ""speed check" testing button needs to turn
+// into a "stop testing" when testing is running. There needs to be a way to
+// stop testing."): while a test runs the Test button reads Stop testing and a
+// click stops the test through the speed check's controller (StopTest); idle
+// it is Test as before. One button, its place and size and its secondary
+// style kept; its disabled states the section's as before.
+UR_TEST(AdvancedWiring_TheTestButtonStopsARunningTest) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(sheet, {"testButton_ = Gtk::make_managed<Gtk::Button>(",
+                                 "testButton_->add_css_class(\"ur-pane-secondary\");",
+                                 "testButton_->signal_clicked().connect([this] {", "if (speedTestStops_) {",
+                                 "host_.StopSpeedCheckTest();", "} else {", "host_.TestConnectedProviders();",
+                                 "card->append(*testButton_);"}));
+  const std::string refresh = wiring::FunctionBody(sheet, "void AdvancedSheet::RefreshSpeedCheck() {");
+  UR_EXPECT_TRUE(InOrder(refresh, {"advanced::SpeedCheckViewFor(check.connected, check.running, check.results.size())",
+                                   "speedTestStops_ = view.action == advanced::SpeedTestAction::Stop;",
+                                   "testButton_->set_label(speedTestStops_",
+                                   "T_(\"advanced_speed_stop\", \"Stop testing\")",
+                                   "T_(\"advanced_test_providers\",",
+                                   "testButton_->set_sensitive(view.actionEnabled);"}));
+  // the one button, never rebuilt nor restyled: its label alone changes
+  UR_EXPECT_EQ(1u, wiring::CountOf(sheet, "testButton_ = Gtk::make_managed<Gtk::Button>("));
+  UR_EXPECT_FALSE(wiring::Contains(refresh, "css_class("));
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::StopSpeedCheckTest() {"),
+                         {"RunCommand(ConnectCommandQueue::Kind::Device, [this] {",
+                          "std::scoped_lock lock(mutex_);", "if (speedCheckVc_) speedCheckVc_->stopTest();"}));
 }
 
 // The chooser picks a backup without connecting: each row's click returns
