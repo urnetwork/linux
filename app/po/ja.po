@@ -3290,6 +3290,41 @@ msgctxt "delete_account_2"
 msgid "Delete account"
 msgstr "アカウントを削除"
 
+#. Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
+msgctxt "delete_account_subscription_app_store"
+msgid "Your App Store subscription renews on {}."
+msgstr "App Store のサブスクリプションは {} に更新されます。"
+
+#. Delete account sheet: under a subscription's line, for one that deleting the account cancels (the server cancels Google Play and Stripe subscriptions when it deletes the account; the sdk's deletion_cancels true).
+msgctxt "delete_account_subscription_cancelled"
+msgid "Deleting your account cancels this subscription, and any time left on it is lost."
+msgstr "アカウントを削除すると、このサブスクリプションは解約され、残りの期間は失われます。"
+
+#. Delete account sheet: the warning's line for a Google Play subscription that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
+msgctxt "delete_account_subscription_google_play"
+msgid "Your Google Play subscription renews on {}."
+msgstr "Google Play のサブスクリプションは {} に更新されます。"
+
+#. Delete account sheet: under a subscription's line, for one that deleting the account does not cancel (an App Store subscription: only its customer can cancel it; the sdk's deletion_cancels false).
+msgctxt "delete_account_subscription_not_cancelled"
+msgid "Deleting your account doesn't cancel this subscription. Cancel it first, or it keeps charging you."
+msgstr "アカウントを削除しても、このサブスクリプションは解約されません。先に解約しないと、請求が続きます。"
+
+#. Delete account sheet: the warning's line for a UR Pro subscription billed by Stripe (bought on ur.io or with a card in the app) that will bill again. {date} is the end of its current period, already formatted by the app ("Jan 8, 2027"), inserted as is.
+msgctxt "delete_account_subscription_stripe"
+msgid "Your UR Pro subscription renews on {}."
+msgstr "UR Pro のサブスクリプションは {} に更新されます。"
+
+#. Delete account sheet: shown when the app could not check the account's subscriptions (the sdk's AccountDeletionViewController, check_failed). Deleting the account cancels Google Play and Stripe subscriptions, but never an App Store one, so the caution names the App Store.
+msgctxt "delete_account_subscriptions_check_failed"
+msgid "Couldn't check your subscriptions. Deleting your account doesn't cancel an App Store subscription, so if you have one, cancel it first."
+msgstr "サブスクリプションを確認できませんでした。アカウントを削除しても App Store のサブスクリプションは解約されません。お持ちの場合は先に解約してください。"
+
+#. Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.
+msgctxt "delete_account_subscriptions_checking"
+msgid "Checking your subscriptions…"
+msgstr "サブスクリプションを確認しています…"
+
 #. Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.
 msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
