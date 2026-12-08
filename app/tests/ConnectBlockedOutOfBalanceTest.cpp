@@ -158,9 +158,10 @@ UR_TEST(theWindowFeedsTheStartGate) {
        at = host.find("RenewStartGateLocked();", at + 1)) {
     ++renewals;
   }
-  // Initialize, ApplyNetworkServer and SetPrivateExtender, beside the space's
-  // other per-space objects
-  UR_EXPECT_EQ(size_t{3}, renewals);
+  // Initialize and ApplyNetworkServer, beside the space's other per-space
+  // objects. The private extender saves in place on the same space, whose
+  // gate is the same one, so it renews nothing.
+  UR_EXPECT_EQ(size_t{2}, renewals);
 }
 
 // No copy of the gate is left in the app: the latch, the decision, its inputs,
