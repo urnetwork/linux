@@ -223,7 +223,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
           {"if (crypto_pay::IsCoin(method_)) {",
            "if (!refusal_.empty() && plans_->Yearly() == attemptYearly_) return T_(\"try_again\", "
            "\"Try again\");",
-           "PlanPicker::CtaLabel(plans_->Yearly())"});
+           "PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays)"});
   // every state is placed
   const std::string stages = FunctionBody(sheet, "CardRefusalStage UpgradeSheet::RefusalStage() const {");
   InOrder(stages, {"case State::Options:", "return CardRefusalStage::Options;",

@@ -234,7 +234,8 @@ void UpgradeSheet::BuildUi() {
   joinSpinner_->set_visible(false);
   joinContent->append(*joinSpinner_);
   // only the yearly plan carries the trial: the button says what the click does
-  joinLabel_ = Gtk::make_managed<Gtk::Label>(PlanPicker::CtaLabel(plans_->Yearly()));
+  joinLabel_ = Gtk::make_managed<Gtk::Label>(
+      PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays));
   joinContent->append(*joinLabel_);
   joinBtn_->set_child(*joinContent);
   joinBtn_->add_css_class("suggested-action");
@@ -513,7 +514,7 @@ void UpgradeSheet::ApplyPrices() {
   if (plans_) plans_->SetPrices(tier, offer);
   if (offerLine_) {
     offerLine_->set_visible(offer.active);
-    if (offer.active) offerLine_->Update(offer, tier, kFreeTrialDays);
+    if (offer.active) offerLine_->Update(offer, tier);
   }
 }
 
@@ -625,7 +626,7 @@ void UpgradeSheet::OpenCheckout(bool yearly) {
   RefreshMethods();
   SelectMethod(crypto_pay::kMethodCard);
   if (plans_) plans_->Select(yearly);
-  if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly));
+  if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly, balance_.Tier().yearlyTrialDays));
   present();
   StartCheckout();
 }
@@ -1319,6 +1320,12 @@ void UpgradeSheet::TeardownWebView() {
 #endif  // UR_HAVE_WEBKIT
 
 void UpgradeSheet::OnBalanceChanged() {
+  // The prices and the trial can change with any fetch (the trial lands once
+  // the server's Stripe prices answer): reprinted while the options show.
+  if (state_ == State::Options) {
+    ApplyPrices();
+    joinLabel_->set_text(JoinLabel());
+  }
   // The coins the server lists can change with any fetch: the row follows
   // while the options are what is on screen, keeping a method picked in this
   // open when it is still offered.
@@ -1375,7 +1382,7 @@ Glib::ustring UpgradeSheet::JoinLabel() const {
   // with a new payment sheet or checkout session
   if (!refusal_.empty() && plans_->Yearly() == attemptYearly_) return T_("try_again", "Try again");
   // only the yearly plan carries the trial: the button says what the click does
-  return PlanPicker::CtaLabel(plans_->Yearly());
+  return PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays);
 }
 
 void UpgradeSheet::StartCrypto(const std::string& plan) {
