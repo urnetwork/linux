@@ -2448,6 +2448,38 @@ UR_TEST(SnLedgerClaimSheetWiring) {
                      .find("sn::FetchLedger(") != std::string::npos);
 }
 
+// A failed v1 claims read keeps the claims the last read listed and says why,
+// in a line chosen by the sdk's kind of its error (urnet::snClaimsReadErrorKind:
+// unreachable, connect_wallet or other, with its tests in the sdk; owner,
+// 2026-12-08: "Fix now, through the SDK"; Android's behaviour on every app).
+// Linux cleared the claims to "-" and said "Something went wrong" for all but an
+// rpc it guessed from the error's words
+UR_TEST(SnLedgerAFailedClaimsReadKeepsTheClaimsAndSaysWhy) {
+  const std::string page = ReadLedgerSource("EarningsPage.cpp");
+  const std::string text =
+      LedgerFunctionBody(page, "Glib::ustring ClaimsReadFailureText(const std::string& err)");
+  UR_EXPECT_TRUE(text.find("const std::string kind = urnet::snClaimsReadErrorKind(code, detail);") !=
+                 std::string::npos);
+  UR_EXPECT_TRUE(text.find("if (kind == urnet::SnClaimsReadErrorKindUnreachable) {") != std::string::npos);
+  UR_EXPECT_TRUE(text.find("if (kind == urnet::SnClaimsReadErrorKindConnectWallet) {") !=
+                 std::string::npos);
+  const std::string load = LedgerFunctionBody(page, "void EarningsPage::LoadWalletLayer()");
+  UR_EXPECT_TRUE(load.find("ApplyClaims(std::nullopt, 0, Fetch::Failed, ClaimsReadFailureText(err));") !=
+                 std::string::npos);
+  // no line of the page's own, and no guessing from the words
+  UR_EXPECT_TRUE(load.find("something_went_wrong") == std::string::npos);
+  UR_EXPECT_TRUE(load.find("lower.find(") == std::string::npos);
+  const std::string apply = LedgerFunctionBody(
+      page, "void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,");
+  UR_EXPECT_TRUE(apply.find("if (claims) {") != std::string::npos);
+  UR_EXPECT_TRUE(apply.find("claims_.clear();") == std::string::npos);
+  const std::string tile = LedgerFunctionBody(page, "void EarningsPage::RebuildUnclaimedTile()");
+  UR_EXPECT_TRUE(tile.find("const bool known = ready || (claimsState_ == Fetch::Failed && claimsRead_);") !=
+                 std::string::npos);
+  UR_EXPECT_TRUE(tile.find("known ? FormatAlphaRao(totalClaimableRao_) : std::string(\"-\")") !=
+                 std::string::npos);
+}
+
 // The claim sheets' gas is the sdk's (sdk sn_claim_gas.go; owner, 2026-12-08:
 // "Fix now, through the SDK"; gas: "Hold only if one claim can't be paid"):
 // the v1 and v2 sheets show the top-up and hold Claim only when a claim came
@@ -3170,7 +3202,8 @@ UR_TEST(SnLedgerCtf_TheReadsOfTheClaimableStateAreWired) {
        "PostToMain([this, epoch, seen, claimsRead, ",
        "      if (*epoch != seen) return;\n"
        "      if (!claimsReads_.Current(claimsRead)) return;",
-       {"ApplyClaims(std::nullopt, 0, Fetch::Failed, text);", "ApplyClaims(std::move(claims), total, Fetch::Ready"}},
+       {"ApplyClaims(std::nullopt, 0, Fetch::Failed, ClaimsReadFailureText(err));",
+        "ApplyClaims(std::move(claims), total, Fetch::Ready"}},
       {"accounts", &layer, "sn::FetchLedger(host_, [this, epoch, seen, ledgerRead](",
        "PostToMain([this, epoch, seen, ledgerRead, ",
        "      if (*epoch != seen) return;\n"
