@@ -1090,23 +1090,20 @@ void OnboardingWindow::BuildOffer() {
 }
 
 void OnboardingWindow::RefreshReferral() {
-  const ReferralTerms terms{balance_.MaxReferrals(), balance_.BonusGibPerDay(),
-                            balance_.ReferredBonusGibPerDay()};
+  // the referral controller's snapshot, as the balance store relays it
+  const urnet::ReferralSnapshot& referral = balance_.Referral();
   if (perkYou_) {
     auto* label = dynamic_cast<Gtk::Label*>(perkYou_->get_last_child());
     if (label) label->set_text(Format(T_("refer_friends_perks", "You get +{} GiB/day for life"),
-                                      terms.bonusGibPerDay));
+                                      referral.bonus_gib_per_day));
   }
   if (perkFriend_) {
     auto* label = dynamic_cast<Gtk::Label*>(perkFriend_->get_last_child());
     if (label) label->set_text(Format(T_("refer_friends_they_get_data",
                                          "Your friend gets +{} GiB/day for life"),
-                                      terms.referredBonusGibPerDay));
+                                      referral.referred_bonus_gib_per_day));
   }
-  if (referralPanel_) {
-    referralPanel_->Update(balance_.ReferralCode(), balance_.ReferralView(),
-                           balance_.TotalReferrals(), terms);
-  }
+  if (referralPanel_) referralPanel_->Update(referral);
 }
 
 // ---- the flow

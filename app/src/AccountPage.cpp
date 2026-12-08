@@ -3,8 +3,6 @@
 #include "AccountPlanRows.hpp"
 #include "CryptoPay.hpp"
 
-#include "ReferralRoyalty.hpp"
-
 #include <glib.h>
 #include <adwaita.h>
 #include <gtk/gtk.h>
@@ -87,7 +85,6 @@ constexpr int kRingPx = 14;              // the confirmation ring
 constexpr int kSheetWidth = 400;         // the delete sheet (MinWidth 400)
 constexpr int kSheetWidthNarrow = 380;   // add-auth / auth-code sheets
 constexpr int kConfirmWidth = 320;       // the remove-method confirm (MinWidth 320)
-constexpr int kMinPasswordLength = 12;   // AddAuthSheet gate
 constexpr double kAuthCodeMinutes = 5.0;   // matches the caption
 constexpr int64_t kAuthCodeUses = 1;
 constexpr int kAuthCodeAbbreviateAbove = 14;  // longer than this -> 6…6
@@ -850,7 +847,8 @@ class AccountAddAuthSheet : public Gtk::Window {
     add_->add_css_class("suggested-action");  // the dialog-primary role
     add_->set_sensitive(false);
     add_->signal_clicked().connect([this] {
-      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw());
+      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw(),
+                               urnet::passwordLongEnough(password_->get_text().raw()));
     });
     actions->append(*add_);
     box->append(*actions);
@@ -1130,7 +1128,7 @@ class AccountAddAuthSheet : public Gtk::Window {
         }
         add_->set_sensitive(!busy && session &&
                             GuestConversion::CanSubmitSignIn(auth_->get_text().raw(),
-                                                             password_->get_text().raw()));
+                                                             urnet::passwordLongEnough(password_->get_text().raw())));
         return;
       }
       case GuestConversionStep::EnterCode:
@@ -2165,7 +2163,6 @@ AccountPage::~AccountPage() {
   // wrong place to paint.
   accountFlow_.Abandon();
   codesFlow_.Abandon();
-  referralFlow_.Abandon();
   nameFlow_.Abandon();
   resetFlow_.Abandon();
   portalFlow_.Abandon();
@@ -2218,8 +2215,9 @@ void AccountPage::Load() {
   // Each load gates itself on the session and settles its own panel on
   // NoSession WITHOUT a request — a 401 must never arrive to be mistaken for
   // an empty account, and nothing may sit on a spinner.
+  // The referral figures are no load of this page's: the window relays the
+  // referral controller's snapshot with the balance (ApplyBalance).
   LoadAccount();
-  LoadReferralInfo();
   LoadBalanceCodes();
 }
 
@@ -2253,7 +2251,6 @@ void AccountPage::ReleaseInFlight() {
   // Failed over whatever replaced it. Each load re-arms its own flow.
   accountFlow_.Abandon();
   codesFlow_.Abandon();
-  referralFlow_.Abandon();
   nameFlow_.Abandon();
   resetFlow_.Abandon();
   portalFlow_.Abandon();
@@ -2305,8 +2302,6 @@ void AccountPage::SettleNoSession() {
   userAuthVerified_ = false;
   needsNameClaim_ = false;
   acknowledgedName_.clear();
-  referralCode_.clear();
-  referralCount_.Reset();
   authMethods_.clear();
   emailSignIn_.clear();
   codes_.clear();
@@ -2319,7 +2314,6 @@ void AccountPage::SettleNoSession() {
 
   methodsState_ = AccountFieldState::NoSession;
   RenderAuthMethods();
-  ApplyReferralsRow(AccountFieldState::NoSession);
   codesState_ = AccountFieldState::NoSession;
   RenderBalanceCodes();
   ApplyClientId();
@@ -2476,35 +2470,33 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   ApplyBalanceFigure(*availableValue_, T_("available_data_key", "Available"),
                      balance_.availableByteCount, balance_.loaded, canCallApi);
 
-  // 6. the referral pair (repainted whenever the referral load lands, which
-  //    calls back through here): the count once the read lands. It used to
-  //    start at 0 and stay 0 on a failed read; like the daily figure it now
-  //    renders its state until then, and a failed read offers Try again.
-  const ReferralTotalsView referralView = referralCount_.View();
-  if (referralView == ReferralTotalsView::Count) {
-    const int64_t totalReferrals = referralCount_.Total();
+  // 6. the referral pair, from the referral controller's snapshot the relay
+  //    carries: the count and the GiB per day it earns once the read lands,
+  //    until then its state, and a failed read offers Try again. The sdk
+  //    decides which, and works the figures out from the server's terms.
+  const urnet::ReferralSnapshot& referral = balance_.referral;
+  const AccountFieldState referralState = ReferralFieldState(referral, canCallApi);
+  if (referralState == AccountFieldState::Loaded) {
     referralTotals_->set_text(
-        Format(T_("total_referrals_lld", "Total Referrals: {}"), totalReferrals));
-    const ReferralTerms& terms = CurrentReferralTerms();
-    const Glib::ustring bonus =
-        Format(T_("referral_bonus", "+{} GiB/Day"),
-               terms.PaidReferrals(totalReferrals) * terms.bonusGibPerDay);
-    SetToned(*referralBonus_, kUrBodyText, bonus);
+        Format(T_("total_referrals_lld", "Total Referrals: {}"), referral.total_referrals));
+    SetToned(*referralBonus_, kUrBodyText,
+             Format(T_("referral_bonus", "+{} GiB/Day"), referral.earned_gib_per_day));
   } else {
     referralTotals_->set_text(T_("total_referrals", "Total referrals"));
-    ApplyFieldState(*referralBonus_, referralView == ReferralTotalsView::Unavailable
-                                         ? AccountFieldState::Failed
-                                     : CanCallApi() ? AccountFieldState::Loading
-                                                    : AccountFieldState::NoSession);
+    ApplyFieldState(*referralBonus_, referralState);
   }
   kit::SetAccessibleLabel(*referralBonus_,
                           referralTotals_->get_text() + ", " + referralBonus_->get_text());
-  referralRetry_->set_visible(referralView == ReferralTotalsView::Unavailable);
-  // the program's rule under its numbers, from the same terms as the bonus
+  referralRetry_->set_visible(referralState == AccountFieldState::Failed);
+  // the program's rule under its numbers, from the same terms as the bonus;
+  // without a session there are no terms to state
   referralDetail_->set_text(Format(T_("referral_panel_detail",
                                       "Every verified referral gives each of you {} GiB/day for "
                                       "free, for life."),
-                                   CurrentReferralTerms().bonusGibPerDay));
+                                   referral.bonus_gib_per_day));
+  referralDetail_->set_visible(canCallApi);
+  // ...and pane B's Referrals row, from the same snapshot
+  ApplyReferralsRow();
 }
 
 // ---- PANE A: PLAN (360) ------------------------------------------------------
@@ -2757,7 +2749,9 @@ void AccountPage::BuildPlanPane() {
     referralRetry_->set_valign(Gtk::Align::CENTER);
     referralRetry_->set_margin_start(8);
     referralRetry_->set_visible(false);
-    referralRetry_->signal_clicked().connect([this] { RetryReferralInfo(); });
+    referralRetry_->signal_clicked().connect([this] {
+      if (on_retry_referral) on_retry_referral();
+    });
     if (auto* inner = dynamic_cast<Gtk::Box*>(referralBonus_->get_parent())) {
       inner->append(*referralRetry_);
     }
@@ -3891,71 +3885,20 @@ void AccountPage::ApplyClientId() {
 
 // ---- §3.3 referrals ----------------------------------------------------------
 
-void AccountPage::ApplyReferralsRow(AccountFieldState state) {
+void AccountPage::ApplyReferralsRow() {
+  const urnet::ReferralSnapshot& referral = balance_.referral;
+  const AccountFieldState state = ReferralFieldState(referral, CanCallApi());
+  // §3.3.4: a read that landed renders the count — a network with referrals
+  // but no code still earned them
   if (state == AccountFieldState::Loaded) {
     ApplyFieldState(*referralsRow_.value, state,
                     Format(T_("total_referrals_lld", "Total Referrals: {}"),
-                           referralCount_.Total()));
+                           referral.total_referrals));
   } else {
     ApplyFieldState(*referralsRow_.value, state);
   }
   kit::SetAccessibleLabel(*referralsRow_.root, Glib::ustring(T_("referrals", "Referrals")) +
                                                    ", " + referralsRow_.value->get_text());
-}
-
-void AccountPage::LoadReferralInfo() {
-  referralFlow_.Abandon();
-  if (!CanCallApi()) {
-    referralCode_.clear();
-    referralCount_.Reset();
-    ApplyReferralsRow(AccountFieldState::NoSession);
-    ApplyBalance(balance_);  // pane A's referral rows follow the same figure
-    return;
-  }
-  ApplyReferralsRow(AccountFieldState::Loading);
-
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  // 20 s: the Referrals row and pane A's referral lines both hang off this one.
-  const uint32_t flow = referralFlow_.Begin(kApiTimeoutMs, [this] {
-    referralCode_.clear();
-    referralCount_.Fail();
-    ApplyReferralsRow(AccountFieldState::Failed);
-    ApplyBalance(balance_);
-  });
-  host_.api().getNetworkReferralCode(
-      [this, epoch, seen, flow](std::optional<urnet::GetNetworkReferralCodeResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!referralFlow_.Settle(flow, "referral code load")) return;
-          if (!result || err || result->error) {
-            g_warning("account: getNetworkReferralCode failed: %s",
-                      err ? err->c_str()
-                          : (result && result->error ? result->error->message.c_str()
-                                                     : "(no result)"));
-            referralCode_.clear();
-            referralCount_.Fail();  // a count already shown stays
-            ApplyReferralsRow(AccountFieldState::Failed);
-            ApplyBalance(balance_);
-            return;
-          }
-          referralCode_ = result->referral_code.value_or(std::string());
-          referralCount_.Succeed(result->total_referrals);
-          // §3.3.4: a successful read gets exactly ONE render, the count —
-          // a network with referrals but no code still earned them.
-          ApplyReferralsRow(AccountFieldState::Loaded);
-          // the referral load repaints pane A's two referral lines
-          ApplyBalance(balance_);
-        });
-      });
-}
-
-void AccountPage::RetryReferralInfo() {
-  referralCount_.Retry();
-  ApplyBalance(balance_);
-  LoadReferralInfo();
 }
 
 // ---- sheets ------------------------------------------------------------------

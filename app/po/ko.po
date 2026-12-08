@@ -875,6 +875,11 @@ msgctxt "advanced_unused_with_unique_ip"
 msgid "Not used while Unique IP is on."
 msgstr "고유 IP가 켜져 있는 동안에는 사용되지 않습니다."
 
+#. Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).
+msgctxt "advanced_works_with_fixed_ip_on"
+msgid "Works with Fixed IP on."
+msgstr "고정 IP가 켜져 있을 때 작동합니다."
+
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
 msgstr "URnetwork의 전 세계 콘텐츠"
@@ -1327,6 +1332,11 @@ msgstr "Pro 1년"
 msgctxt "balance_code_redeemed"
 msgid "Balance code redeemed."
 msgstr "잔액 코드를 사용했습니다."
+
+#. Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.
+msgctxt "balance_code_redeemed_elsewhere_message"
+msgid "This code has already been redeemed by another account."
+msgstr "이 코드는 이미 다른 계정에서 사용되었습니다."
 
 #. Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.
 msgctxt "balance_code_transport_error"
@@ -2809,6 +2819,11 @@ msgstr "국가"
 msgctxt "country_multipliers"
 msgid "Country multipliers"
 msgstr "국가별 배수"
+
+#. The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.
+msgctxt "crash_report_prompt"
+msgid "The app closed unexpectedly. Send the crash report to help us fix it?"
+msgstr "앱이 예기치 않게 종료되었습니다. 문제 해결에 도움이 되도록 충돌 보고서를 보낼까요?"
 
 #. Call to action
 msgctxt "create"
@@ -5511,6 +5526,11 @@ msgstr "완료"
 msgctxt "dont_see_it"
 msgid "Don't see it?"
 msgstr "메일이 보이지 않나요?"
+
+#. Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.
+msgctxt "dont_send"
+msgid "Don't send"
+msgstr "보내지 않기"
 
 #. Call to action
 msgctxt "earn_more_bullet_stay_connected"
@@ -8802,7 +8822,7 @@ msgctxt "plan_save_percent"
 msgid "Save {}%"
 msgstr "{}% 절약"
 
-#. Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
+#. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
 msgid "{0} for your first year, then {1}/year. Cancel anytime."
 msgstr "첫해 {0}, 이후 {1}/년. 언제든지 취소할 수 있습니다."
@@ -9834,6 +9854,11 @@ msgctxt "referral_code_capped"
 msgid "This code has been used up"
 msgstr "이 코드는 이미 모두 사용되었습니다"
 
+#. Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.
+msgctxt "referral_code_check_failed"
+msgid "Couldn't check this code. It will be checked when you create your network."
+msgstr "이 코드를 확인할 수 없습니다. 네트워크를 만들 때 확인됩니다."
+
 #. Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.
 msgctxt "referral_code_load_failed"
 msgid "Your referral code could not be loaded."
@@ -9890,10 +9915,10 @@ msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
 msgstr "왕실급 환영입니다!"
 
-#. Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).
-msgctxt "referral_royal_welcome_detail"
-msgid "Referral confirmed — you and your friend each get +{} GiB/day of free data, for life."
-msgstr "추천이 확인되었습니다. 나와 친구 모두 평생 매일 +{} GiB의 무료 데이터를 받습니다."
+#. Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.
+msgctxt "referral_royal_welcome_bonuses"
+msgid "Referral confirmed — you get +{0} GiB/day and your friend gets +{1} GiB/day of free data, for life."
+msgstr "추천이 확인되었습니다. 나는 평생 매일 +{0} GiB, 친구는 매일 +{1} GiB의 무료 데이터를 받습니다."
 
 #. dns settings
 msgctxt "referral_royalty"
@@ -12270,11 +12295,6 @@ msgstr "피드백 감사합니다!"
 msgctxt "the_purchase_could_not_be_completed"
 msgid "The purchase could not be completed. Please try again."
 msgstr "구매를 완료할 수 없습니다. 다시 시도하세요."
-
-#. Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.
-msgctxt "there_was_an_error_checking_the_network_name"
-msgid "There was an error checking the network name"
-msgstr "네트워크 이름을 확인하는 중 오류가 발생했습니다"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"

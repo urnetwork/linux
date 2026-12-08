@@ -82,7 +82,7 @@ UR_TEST(SignInErrorWordsWiring_TheScreensShowTheSdksWords) {
                                 "account.sessionLimit, client_limit::Prompt::None, account.refusalText,"));
   const std::string views = ReadCode("AuthViews.cpp");
   UR_EXPECT_TRUE(SignInWordsHas(views, "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
+  // the verify page words the sdk's kind instead (VerifyRefusalKindWiringTest)
   const std::string verify = SignInWordsBody(views, "void VerifyPage::Submit(");
-  UR_EXPECT_TRUE(SignInWordsHas(verify, ": !r.refusalText.empty()"));
-  UR_EXPECT_TRUE(SignInWordsHas(verify, "Glib::ustring(r.refusalText)"));
+  UR_EXPECT_TRUE(SignInWordsHas(verify, "r.verifyRefusalKind == urnet::VerifyRefusalKindCode"));
 }

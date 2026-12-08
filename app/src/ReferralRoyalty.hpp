@@ -18,24 +18,18 @@ namespace urnw {
 
 class SdkHost;
 
-// Display defaults for the referral program's numbers (pro.yml referral:
-// bonus_per_referral / referred_bonus over 24h, max_referrals). The live
-// values come from the server with the referral code, through
-// GetNetworkReferralCodeResult; read CurrentReferralTerms(), not these.
-inline constexpr int64_t kReferralGiBPerDay = 3;
-inline constexpr int64_t kReferralMaxReferrals = 20;
-
+// The referral program's numbers as the sheets print them: the referral
+// controller's terms (urnet::ReferralSnapshot max_referrals,
+// bonus_gib_per_day, referred_bonus_gib_per_day), which carry the display
+// defaults while the server reports none. The app keeps no defaults or GiB
+// conversion of its own.
 struct ReferralTerms {
-  int64_t maxReferrals = kReferralMaxReferrals;  // 0 = no cap
-  int64_t bonusGibPerDay = kReferralGiBPerDay;
-  int64_t referredBonusGibPerDay = kReferralGiBPerDay;
-  int64_t PaidReferrals(int64_t total) const {
-    if (total <= 0) return 0;
-    return (0 < maxReferrals && maxReferrals < total) ? maxReferrals : total;
-  }
+  int64_t maxReferrals = 0;
+  int64_t bonusGibPerDay = 0;
+  int64_t referredBonusGibPerDay = 0;
 };
 
-// The terms the balance store last received from the server (defaults until then).
+// The terms of the balance store's last referral snapshot (set with each).
 const ReferralTerms& CurrentReferralTerms();
 void SetCurrentReferralTerms(const ReferralTerms& terms);
 
@@ -56,7 +50,8 @@ void ShowReferralCelebrationSheet(Gtk::Window& parent, int64_t joined,
 
 // The refer-friends panel in the gold king-frog theme (the ur.io referral
 // panel): heading (crowned once totalReferrals > 0), code, copy actions.
-void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals,
+// `earnedGibPerDay` is the referral snapshot's earned_gib_per_day.
+void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals, int64_t earnedGibPerDay,
                     const std::string& referralCode);
 
 }  // namespace urnw

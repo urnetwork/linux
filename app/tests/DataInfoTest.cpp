@@ -216,7 +216,7 @@ UR_TEST(DataInfo_WhenEachEntryPointShows) {
 UR_TEST(DataInfo_OnlyTheStartConnectBlockMarksTheUpgradeSheet) {
   const std::string window = ReadSource("MainWindow.cpp");
   const std::string gate =
-      Body(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
+      Body(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
   const std::string mark =
       "nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());";
   const auto markAt = gate.find(mark);

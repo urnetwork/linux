@@ -1,14 +1,15 @@
 // The redeem sheet's answer for a balance-code redeem (BalanceCodeRedeem.hpp)
-// and its wiring to the SDK classifier (UPGRADE.md D2). The server refuses an
-// unknown code and one this network already redeemed with the SAME payload,
-// and a lost response may have committed, so the sheet must classify through
-// urnet::classifyBalanceCodeRedeem with the network's redeemed-code list
-// before it says "invalid" -- a retry after a lost-but-credited response must
-// read "already redeemed". An empty answer is unknown, never success. A gift
-// code's year of Pro confirms as "A year of Pro is yours." or the day a queued
-// year starts, also when the list is all a lost answer leaves, and reads "A
-// year of Pro" in both redeemed-code lists, never "+0 B"; the list is searched
-// for the code as the server reads a typed one. The sheet needs GTK and the
+// and its wiring to the SDK (UPGRADE.md D2). What the redeem did is the SDK's
+// (owner 2026-12-08: "Fix now, through the SDK"):
+// urnet::Api::redeemBalanceCodeAndClassify sends the code as typed, reads the
+// network's redeemed-code list when the redeem did not credit, and
+// classifies, so a retry after a lost-but-credited response reads "already
+// redeemed", never "invalid" (its rules are the SDK's Go tests). The sheet ran
+// that flow itself, with a port of Go's unicode tables to search the list and
+// a read of the server's "already redeemed" words; both are gone. An empty
+// answer is unknown, never success. A gift code's year of Pro confirms as "A
+// year of Pro is yours." or the day a queued year starts, and reads "A year of
+// Pro" in both redeemed-code lists, never "+0 B". The sheet needs GTK and the
 // SDK, so its wiring is read as text.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -27,21 +28,10 @@
 
 namespace {
 
-using urnw::BalanceCodeRedeemNeedsCodeList;
 using urnw::BalanceCodeRedeemNotice;
-using urnw::BalanceCodeRedeemNoticeAfterList;
 using urnw::BalanceCodeRedeemNoticeFor;
 using urnw::IsProGiftCode;
-using urnw::NormalizeBalanceCode;
-using urnw::RedeemedCodeKind;
-using urnw::RefusalSaysAlreadyRedeemed;
 using urnw::ShowsQueuedGiftLine;
-
-// a row of the network's redeemed list, as the SDK's RedeemedBalanceCode has it
-struct Listed {
-  std::string secret;
-  std::string kind;
-};
 
 std::string ReadSource(const std::string& relative) {
   std::ifstream in(std::string(UR_SRC_DIR) + "/" + relative, std::ios::binary);
@@ -63,6 +53,11 @@ UR_TEST(balanceCodeOutcomesMapToTheirNotices) {
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("redeemed") == BalanceCodeRedeemNotice::Redeemed);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("already_redeemed") ==
                  BalanceCodeRedeemNotice::AlreadyRedeemed);
+  // another network's code has its own notice, never the data line
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("redeemed_elsewhere") ==
+                 BalanceCodeRedeemNotice::RedeemedElsewhere);
+  UR_EXPECT_TRUE(std::string(urnw::kBalanceCodeRedeemOutcomeRedeemedElsewhere) ==
+                 "redeemed_elsewhere");
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("invalid") == BalanceCodeRedeemNotice::Invalid);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("unknown") == BalanceCodeRedeemNotice::Unknown);
   // a discounted gift pack's refused year: the buyer's own account, or one
@@ -77,27 +72,27 @@ UR_TEST(balanceCodeOutcomesMapToTheirNotices) {
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("something_new") == BalanceCodeRedeemNotice::Unknown);
 }
 
-UR_TEST(balanceCodeOnlyACreditedRedeemSkipsTheCodeList) {
-  UR_EXPECT_FALSE(BalanceCodeRedeemNeedsCodeList("redeemed"));
-  // a refusal and a lost response both consult the redeemed-code list
-  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("invalid"));
-  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("unknown"));
-  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("own_gift"));
-  UR_EXPECT_TRUE(BalanceCodeRedeemNeedsCodeList("welcome_offer"));
-}
-
-UR_TEST(redeemSheetClassifiesWithTheSdkAndTheRedeemedCodeList) {
+// The sheet redeems through the SDK's flow and maps its classification; its
+// own flow, list search and server-words read are gone, from the sheet and
+// from BalanceCodeRedeem.hpp.
+UR_TEST(redeemSheetRedeemsThroughTheSdk) {
   const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
-  // first without the list, then again with it
-  UR_EXPECT_EQ(2, Count(sheet, "urnet::classifyBalanceCodeRedeem("));
-  UR_EXPECT_TRUE(Count(sheet, "BalanceCodeRedeemNeedsCodeList(") > 0);
-  UR_EXPECT_TRUE(Count(sheet, "getNetworkRedeemedBalanceCodes(") >= 2);  // history + classify
+  UR_EXPECT_EQ(1, Count(sheet, "host_.api().redeemBalanceCodeAndClassify("));
+  UR_EXPECT_EQ(1, Count(sheet, "ShowRedeemOutcome(classification);"));
+  UR_EXPECT_EQ(1, Count(sheet, "BalanceCodeRedeemNoticeFor(classification ? classification->outcome : std::string());"));
   UR_EXPECT_TRUE(Count(sheet, "\"balance_code_already_redeemed_message\"") > 0);
+  // the history list still reads the network's codes
+  UR_EXPECT_EQ(1, Count(sheet, "getNetworkRedeemedBalanceCodes("));
   // the SDK's format gate, not a hardcoded 26
   UR_EXPECT_TRUE(Count(sheet, "urnet::isBalanceCodeFormatValid(") >= 2);
   UR_EXPECT_EQ(0, Count(sheet, "kBalanceCodeLength"));
-  // the sheet never decides success itself from a result without a transfer balance
-  UR_EXPECT_EQ(0, Count(sheet, "if (result->error) {"));
+  const std::string header = ReadSource("BalanceCodeRedeem.hpp");
+  for (const char* gone : {"urnet::classifyBalanceCodeRedeem(", "host_.api().redeemBalanceCode(",
+                           "RedeemedCodeKind(", "RefusalSaysAlreadyRedeemed(",
+                           "BalanceCodeRedeemNoticeAfterList(", "BalanceCodeRedeemNeedsCodeList(",
+                           "NormalizeBalanceCode(", "NextCodePoint("}) {
+    UR_EXPECT_TRUE_MSG(gone, Count(sheet, gone) == 0 && Count(header, gone) == 0);
+  }
 }
 
 // A redeem is committed when the server answers: a data code's data is on the
@@ -115,7 +110,7 @@ UR_TEST(redeemSheetConfirmsTheDataAddedAndReadsTheBalanceOnce) {
   const std::string redeemed = sheet.substr(start, end - start);
   UR_EXPECT_EQ(0, Count(redeemed, "StartConfirmationPolling("));
   UR_EXPECT_EQ(1, Count(redeemed, "balance_.FetchNow();"));
-  UR_EXPECT_TRUE(Count(redeemed, "transfer_balance->balance_byte_count") > 0);
+  UR_EXPECT_TRUE(Count(redeemed, "classification->added_byte_count") > 0);
   UR_EXPECT_EQ(0, Count(sheet, "\"processing_subscription_balance\""));
 }
 
@@ -142,21 +137,18 @@ UR_TEST(redeemSheetAndCodesPaneShowAGiftsYearOfPro) {
   if (start == std::string::npos) return;
   const std::string redeemed =
       sheet.substr(start, sheet.find("case BalanceCodeRedeemNotice::", start + 1) - start);
-  const size_t gift = redeemed.find(
-      "if (notice == BalanceCodeRedeemNotice::GiftRedeemed || (result && result->pro)) {");
-  const size_t line = redeemed.find(
-      "GiftRedeemedText(notice == BalanceCodeRedeemNotice::Redeemed ? result : std::nullopt)");
-  const size_t bytes = redeemed.find("transfer_balance->balance_byte_count");
+  const size_t gift = redeemed.find("if (classification->pro) {");
+  const size_t line = redeemed.find("GiftRedeemedText(*classification->pro)");
+  const size_t bytes = redeemed.find("classification->added_byte_count");
   UR_EXPECT_TRUE(gift != std::string::npos && line != std::string::npos && gift < line &&
                  line < bytes);
-  UR_EXPECT_EQ(1, Count(sheet, "case BalanceCodeRedeemNotice::GiftRedeemed:\n"
-                               "    case BalanceCodeRedeemNotice::Redeemed:"));
+  UR_EXPECT_EQ(0, Count(sheet, "BalanceCodeRedeemNotice::GiftRedeemed"));
   const size_t text = sheet.find("std::string GiftRedeemedText(");
   UR_EXPECT_TRUE(text != std::string::npos);
   if (text == std::string::npos) return;
   const std::string confirm = sheet.substr(text, sheet.find("\n}\n", text) - text);
-  for (const char* want : {"const bool queued = result && result->pro && result->pro->queued;",
-                           "LocalDateText(*result->pro->start_time)",
+  for (const char* want : {"const bool queued = pro.queued;",
+                           "LocalDateText(*pro.start_time)",
                            "ShowsQueuedGiftLine(queued, !date.empty())",
                            "T_(\"gift_pro_redeemed_queued\",",
                            "T_(\"gift_pro_redeemed\", \"A year of Pro is yours.\")"}) {
@@ -189,97 +181,10 @@ UR_TEST(redeemSheetRefreshesTheAccountCodesPane) {
                     "        if (accountPage_) accountPage_->LoadBalanceCodes();") == 1);
 }
 
-// A redeem that did not credit, once the list is read: the code is looked for
-// as the server reads a typed one, a gift found there confirms as the gift, and
-// a refusal saying the code is redeemed reads "already redeemed". The entry has
-// room for a code in groups of four, as a card prints it.
-UR_TEST(redeemSheetLooksForALostAnswerInTheList) {
+// The entry has room for a code in groups of four, as a card prints it.
+UR_TEST(redeemSheetTakesACodeAsACardPrintsIt) {
   const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
-  for (const char* want :
-       {"ShowRedeemOutcome(BalanceCodeRedeemNoticeFor(outcome), result);",
-        "codes ? RedeemedCodeKind(code, *codes) : std::nullopt;",
-        "result && result->error && RefusalSaysAlreadyRedeemed(result->error->message);",
-        "BalanceCodeRedeemNoticeAfterList(urnet::classifyBalanceCodeRedeem(result, codes, code),",
-        "codeEntry_->set_max_length(static_cast<int>(2 * urnet::BalanceCodeLength));"}) {
-    UR_EXPECT_TRUE_MSG(want, Count(sheet, want) == 1);
-  }
-}
-
-// A typed code as the server reads it: no whitespace, dashes or dots, upper
-// case, and 0, 1, 8 as O, I, B (server normalizeBalanceCodeSecret and its
-// lookalikes; the SDK's twin).
-UR_TEST(balanceCodeIsReadAsTheServerReadsATypedCode) {
-  const std::string code = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  UR_EXPECT_TRUE(NormalizeBalanceCode(code) == code);
-  UR_EXPECT_TRUE(NormalizeBalanceCode("abcd efgh ijkl mnop qrst uvwx yz") == code);
-  UR_EXPECT_TRUE(NormalizeBalanceCode(" ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ\n") == code);
-  UR_EXPECT_TRUE(
-      NormalizeBalanceCode("ABCD.EFGH\tIJKL–MNOP—QRST UVWX　YZ") == code);
-  UR_EXPECT_TRUE(
-      NormalizeBalanceCode("ABCD－EFGH‐IJKL‑MNOP‒QRST―UVWX⸺YZ") == code);
-  UR_EXPECT_TRUE(NormalizeBalanceCode("0O1I8B") == "OOIIBB");
-  UR_EXPECT_TRUE(NormalizeBalanceCode("2345679") == "2345679");
-  UR_EXPECT_TRUE(NormalizeBalanceCode("ıſ") == "IS");
-  // a minus sign is no dash, a zero-width space no space
-  UR_EXPECT_TRUE(NormalizeBalanceCode("AB−CD") == "AB−CD");
-  UR_EXPECT_TRUE(NormalizeBalanceCode("AB​CD") == "AB​CD");
-  // malformed UTF-8 is malformed, never a letter: an overlong A, a surrogate
-  UR_EXPECT_TRUE(NormalizeBalanceCode("\xC1\x81") == "\xEF\xBF\xBD\xEF\xBF\xBD");
-  UR_EXPECT_TRUE(NormalizeBalanceCode("A\xED\xA0\x80" "B") ==
-                 "A\xEF\xBF\xBD\xEF\xBF\xBD\xEF\xBF\xBD" "B");
-  UR_EXPECT_TRUE(NormalizeBalanceCode("").empty() && NormalizeBalanceCode(" - . ").empty());
-}
-
-UR_TEST(balanceCodeIsFoundInTheRedeemedList) {
-  const std::string data = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const std::string gift = "GIFTCODEQRSTUVWXYZ234567AB";
-  const std::vector<Listed> list{{data, "data"}, {gift, "pro_gift"}};
-  UR_EXPECT_TRUE(RedeemedCodeKind(data, list) == std::optional<std::string>("data"));
-  // typed as the card prints it, and with 1, 0 and 8 for I, O and B
-  UR_EXPECT_TRUE(RedeemedCodeKind("gift-code-qrst-uvwx-yz23-4567-ab", list) ==
-                 std::optional<std::string>("pro_gift"));
-  UR_EXPECT_TRUE(RedeemedCodeKind("G1FTC0DEQRSTUVWXYZ234567A8", list) ==
-                 std::optional<std::string>("pro_gift"));
-  UR_EXPECT_FALSE(RedeemedCodeKind("ZZZZEFGHIJKLMNOPQRSTUVWXYZ", list).has_value());
-  UR_EXPECT_FALSE(RedeemedCodeKind(data, std::vector<Listed>{}).has_value());
-  UR_EXPECT_FALSE(RedeemedCodeKind(" ", std::vector<Listed>{{"", "pro_gift"}}).has_value());
-}
-
-// the server's words for a gift code that is redeemed, by any network
-UR_TEST(balanceCodeRefusalSaysAlreadyRedeemed) {
-  UR_EXPECT_TRUE(RefusalSaysAlreadyRedeemed("Balance code already redeemed."));
-  UR_EXPECT_TRUE(RefusalSaysAlreadyRedeemed("ALREADY REDEEMED"));
-  UR_EXPECT_FALSE(RefusalSaysAlreadyRedeemed("Unknown balance code."));
-  UR_EXPECT_FALSE(RefusalSaysAlreadyRedeemed("Balance code expired."));
-  UR_EXPECT_FALSE(RefusalSaysAlreadyRedeemed("Balance code was refunded."));
-  UR_EXPECT_FALSE(RefusalSaysAlreadyRedeemed(""));
-}
-
-// What a redeem that did not credit says once the list is read: a gift this
-// network holds confirms as the gift; a data code it holds, and a code the
-// server calls redeemed that another network holds, read "already redeemed";
-// anything else is as before.
-UR_TEST(balanceCodeAnswerAfterTheList) {
-  using Notice = BalanceCodeRedeemNotice;
-  const std::optional<std::string> none;
-  const std::optional<std::string> gift("pro_gift");
-  const std::optional<std::string> data("data");
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("already_redeemed", gift, true) ==
-                 Notice::GiftRedeemed);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("already_redeemed", gift, false) ==
-                 Notice::GiftRedeemed);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("already_redeemed", data, false) ==
-                 Notice::AlreadyRedeemed);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("invalid", none, true) ==
-                 Notice::AlreadyRedeemed);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("invalid", none, false) == Notice::Invalid);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("unknown", none, false) == Notice::Unknown);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("already_redeemed", none, false) ==
-                 Notice::AlreadyRedeemed);
-  // a discounted gift pack's refused year keeps its reason after the list
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("own_gift", none, false) == Notice::OwnGift);
-  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeAfterList("welcome_offer", none, false) ==
-                 Notice::WelcomeOffer);
+  UR_EXPECT_EQ(1, Count(sheet, "codeEntry_->set_max_length(static_cast<int>(2 * urnet::BalanceCodeLength));"));
 }
 
 // The sheet says why a discounted gift pack's year was refused, by the store's
@@ -310,6 +215,33 @@ UR_TEST(redeemSheetWordsTheGiftRefusals) {
   }
   UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) =="));
   UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) =="));
+}
+
+// Every outcome is worded from the SDK's kind, in the reader's language: a
+// code another network redeemed (redeemed_elsewhere, in practice a gift
+// someone else used) has its own line, not the already-redeemed line, which
+// says the data is on the balance; and an invalid code is
+// invalid_balance_code, never the server's English words (the
+// classification's refusal_message), which the sheet showed before.
+UR_TEST(redeemSheetWordsEveryOutcomeItself) {
+  const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
+  UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere) =="));
+  const size_t elsewhere = sheet.find("case BalanceCodeRedeemNotice::RedeemedElsewhere:");
+  const size_t invalid = sheet.find("case BalanceCodeRedeemNotice::Invalid:");
+  const size_t own = sheet.find("case BalanceCodeRedeemNotice::OwnGift:");
+  UR_EXPECT_TRUE(elsewhere != std::string::npos && invalid != std::string::npos &&
+                 own != std::string::npos && elsewhere < invalid && invalid < own);
+  if (elsewhere == std::string::npos || invalid == std::string::npos || own == std::string::npos ||
+      invalid < elsewhere || own < invalid) {
+    return;
+  }
+  const std::string elsewhereCase = sheet.substr(elsewhere, invalid - elsewhere);
+  const std::string invalidCase = sheet.substr(invalid, own - invalid);
+  UR_EXPECT_EQ(1, Count(elsewhereCase, "T_(\"balance_code_redeemed_elsewhere_message\","));
+  UR_EXPECT_EQ(0, Count(elsewhereCase, "balance_code_already_redeemed_message"));
+  UR_EXPECT_EQ(0, Count(elsewhereCase, "add_css_class(\"error\")"));
+  UR_EXPECT_EQ(1, Count(invalidCase, "T_(\"invalid_balance_code\", \"Invalid balance code\")"));
+  UR_EXPECT_EQ(0, Count(sheet, "refusal_message"));
 }
 
 // the queued line needs a queued year and a start date that reads
