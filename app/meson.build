@@ -958,6 +958,28 @@ test('auth-session-retired-epoch-control', auth_session_python,
 test('auth-session-async-logout-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'async-logout'])
 
+# Run the real Blocked locations sheet, both of its doors (the Settings row and
+# the Network page's detail row) and the window's sheet guard and auth handler on
+# GTK 4 widgets, with the SDK's four calls scripted. Each control removes one
+# guard and must be caught. GUI builds only; a runner with no display skips them
+# (exit 77).
+if build_gui
+  blocked_locations_sheet_args = [meson.current_source_dir() /
+                                  'tests/BlockedLocationsSheetRegression.py',
+                                  '--sdk-include', sdk_root]
+  foreach flag : sdk_warn_args
+    blocked_locations_sheet_args += ['--cxxflag=' + flag]
+  endforeach
+  blocked_locations_sheet_env = ['CXX=' + ' '.join(cpp.cmd_array())]
+  test('blocked-locations-sheet', auth_session_python, args : blocked_locations_sheet_args,
+       env : blocked_locations_sheet_env, timeout : 300)
+  foreach control : ['stale-reply', 'auth-turnover', 'window-guard']
+    test('blocked-locations-sheet-' + control + '-control', auth_session_python,
+         args : blocked_locations_sheet_args + ['--negative-control', control],
+         env : blocked_locations_sheet_env, timeout : 300)
+  endforeach
+endif
+
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode')
