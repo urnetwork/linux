@@ -142,9 +142,13 @@ UR_TEST(ThemePalette_DarkStaysAsItWas) {
       {&urnw::kUrGridDot, "#6b7280"},        {&urnw::kUrConnectedLightBlue, "#dae2f9"},
       // the one value dark gained: the review's focus ring
       {&urnw::kUrFocusRing, "#d6e6f4"},
+      // the connect shape's edge: the rim's white, hovered or not
+      {&urnw::kUrConnectShapeEdge, "#ffffff"}, {&urnw::kUrConnectShapeEdgeHover, "#ffffff"},
   };
   for (const auto& [color, hex] : palette) THEME_EXPECT_TEXT(std::string(hex), urnw::HexOf(color->dark));
   UR_EXPECT_NEAR(0.12, urnw::kUrBorderBase.dark.a, 1e-9);
+  UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdge.dark.a, 1e-9);
+  UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdgeHover.dark.a, 1e-9);
   // and the connected circles have no ring in dark
   UR_EXPECT_NEAR(0.0, urnw::kUrConnectedRing.dark.a, 1e-9);
 }
@@ -441,6 +445,46 @@ UR_TEST(ThemePalette_TheConnectShapeIsWhiteWithTheDimColors) {
   UR_EXPECT_NEAR(3.7, Contrast(urnw::kUrConnectedGreen.light, page), 0.06);
   ExpectContrast("the dim red on the connect shape", red, shape, 3.0);
   UR_EXPECT_NEAR(3.6, Contrast(red, shape), 0.06);
+}
+
+// The connect shape's outer edge (the owner, 2026-12-07: "i thought you were
+// putting a light gray outline around the connect shape on the connect
+// screen?"): a 1 px hairline on the light theme's role, ink at 16%, which
+// reads as a light grey, about #BBBEC2, on the #DCDFE4 page; under the
+// pointer, with the #F1F3F7 fill, ink at 24%; dark keeps the rim's white at
+// 12%, hovered or not.
+UR_TEST(ThemePalette_TheConnectShapeHasALightGreyEdge) {
+  const theme::Scheme light = theme::Scheme::Light;
+  const Rgba edge = urnw::kUrConnectShapeEdge.light;
+  const Rgba edgeHover = urnw::kUrConnectShapeEdgeHover.light;
+  THEME_EXPECT_TEXT(std::string("#101010"), urnw::HexOf(edge));
+  UR_EXPECT_NEAR(0.16, edge.a, 1e-9);
+  THEME_EXPECT_TEXT(std::string("#101010"), urnw::HexOf(edgeHover));
+  UR_EXPECT_NEAR(0.24, edgeHover.a, 1e-9);
+  // the hairline role's values, at rest and under the pointer
+  THEME_EXPECT_TEXT(std::string("alpha(#101010, .16)"), Token("hairline", light));
+  THEME_EXPECT_TEXT(std::string("alpha(#101010, .24)"), Token("hairlineHover", light));
+  UR_EXPECT_NEAR(urnw::kUrBorderBase.light.a, edge.a, 1e-9);
+  // a light grey on the page, darker than the shape's fill it rims
+  const Rgba page = Hex(Token("page", light));
+  THEME_EXPECT_TEXT(std::string("#bbbec2"), urnw::HexOf(Over(edge, edge.a, page)));
+  THEME_EXPECT_TEXT(std::string("#abadb1"), urnw::HexOf(Over(edgeHover, edgeHover.a, page)));
+  const Rgba shape = urnw::kUrConnectShape.light;
+  const Rgba shapeHover = urnw::kUrConnectShapeHover.light;
+  THEME_EXPECT_TEXT(std::string("#f1f3f7"), urnw::HexOf(shapeHover));
+  UR_EXPECT_TRUE(Luminance(Over(edge, edge.a, page)) < Luminance(page));
+  UR_EXPECT_TRUE(Luminance(Over(edge, edge.a, shape)) < Luminance(shape));
+  UR_EXPECT_TRUE(Luminance(Over(edgeHover, edgeHover.a, shapeHover)) < Luminance(shapeHover));
+  // it stands out from the page more than the shape's own fill does, and
+  // more under the pointer
+  UR_EXPECT_TRUE(Contrast(Over(edge, edge.a, page), page) > Contrast(shape, page));
+  UR_EXPECT_TRUE(Contrast(Over(edgeHover, edgeHover.a, page), page) >
+                 Contrast(Over(edge, edge.a, page), page));
+  // dark: the rim's white at 12%, the same under the pointer
+  THEME_EXPECT_TEXT(std::string("#ffffff"), urnw::HexOf(urnw::kUrConnectShapeEdge.dark));
+  THEME_EXPECT_TEXT(std::string("#ffffff"), urnw::HexOf(urnw::kUrConnectShapeEdgeHover.dark));
+  UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdge.dark.a, 1e-9);
+  UR_EXPECT_NEAR(0.12, urnw::kUrConnectShapeEdgeHover.dark.a, 1e-9);
 }
 
 // A span's palette color is written when its markup is set, so the live
