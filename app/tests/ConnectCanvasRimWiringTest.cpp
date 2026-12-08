@@ -54,14 +54,10 @@ UR_TEST(ConnectCanvasRimWiring_OrbitsAndHaloRestBehindTheCore) {
                  std::string::npos);
   UR_EXPECT_TRUE(canvas.find("constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};") !=
                  std::string::npos);
-  // the orbits are inside the connect shape: white in both schemes, as in
-  // dark (the owner's approved light connect screen, 2026-12-07)
-  UR_EXPECT_TRUE(canvas.find("constexpr ThemedRgba kInnerHairline = Fixed(RgbHex(0xFFFFFF));") !=
-                 std::string::npos);
   const std::string draw = CanvasBody(canvas, "void ConnectCanvas::DrawCanvas(");
   UR_EXPECT_TRUE(CanvasInOrder(
       draw, {"if (idleOpacity_ > 0.01) {", "cr->push_group();", "cr->set_line_width(1.0);",
-             "cr->set_source_rgba(inner.r, inner.g, inner.b, kOrbitAlpha);",
+             "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);",
              "kOrbit1D * s / 2.0", "kOrbit2D * s / 2.0",
              "kHaloAlpha);", "kHaloD * s / 2.0", "if (pulseOpacity_ > 0.001) {",
              "kCoreRingD * s / 2.0", "cr->pop_group_to_source();",

@@ -40,14 +40,15 @@ constexpr size_t kMaxPoints = 1024;
 // ground fixed: the hero sits on an opaque .ur-pane (the page color) by
 // construction; the true even-odd clip removes the windows overlay's ground
 // dependency. Every color is the scheme's in force at the draw. In light the
-// globe is the connect shape's brand light yellow (ThemePalette.hpp
-// kUrConnectShape), and everything drawn inside it keeps the dark scheme's
-// real brand values in every state (the owner's approved light connect
-// screen, 2026-12-07: "use the real non dim brand colors for the connect
-// shape, and use light gray grid not dark"): the circle, its ring, halo and
-// pulse the dark scheme's electric blue #0039DE, the dots, the wash and the
-// orbits as in dark, the grid light grey. Only the rim and the focus ring, which meet the page around
-// the shape, keep the light values.
+// globe is the connect shape's white (ThemePalette.hpp kUrConnectShape) and
+// everything drawn inside it the light, dim values (the owner's revised
+// light connect screen, 2026-12-07: "actually use a white connector shape,
+// and use the dimmer dot colors ... only the cover colors should remain the
+// undimmed brand colors"): the circle, its ring, halo and pulse the light
+// connect circle #2A60FF, the added dots the dim green, the failed the dim
+// red, the grid and its in-evaluation and unchosen dots light grey, and the
+// wash, the orbits and the rim ink where they were white. The connected
+// circles alone keep the brand colors in both schemes.
 struct Rgb {
   double r, g, b;
 };
@@ -57,22 +58,19 @@ constexpr ThemedRgba kGridLine{RgbHex(0x101010), RgbHex(0xC9CCD1)};
 // the lit globe base, resting and hovered: the palette's connect shape
 constexpr ThemedRgba kGlobeFill = kUrConnectShape;
 constexpr ThemedRgba kGlobeFillHover = kUrConnectShapeHover;
-// the circle, its ring, halo and pulse: the electric blue, the dark scheme's
-// value in both, inside the light shape too (7.1:1 on its yellow)
-constexpr ThemedRgba kElectric = kUrElectricBlue;
-// the error and processing glyphs, inside the shape: the dark value in both
-constexpr ThemedRgba kFaint = Fixed(kUrTextFaint.dark);
+// the circle, its ring, halo and pulse: the electric blue in dark, the light
+// connect circle on the white shape
+constexpr ThemedRgba kElectric{RgbHex(0x0039DE), RgbHex(0x2A60FF)};
+// the error and processing glyphs
+constexpr ThemedRgba kFaint = kUrTextFaint;
 // the focus ring, outside the shape
 constexpr ThemedRgba kOffWhite{RgbHex(0xF8F8F8), RgbHex(0x101010)};
-// the rim, the shape's own edge against the page: white on dark, ink on light
+// white on the dark globe, ink on the light one: the wash, the orbits, the rim
 constexpr ThemedRgba kHairline{RgbHex(0xFFFFFF), RgbHex(0x101010)};
-// the wash and the orbits, inside the shape: white in both, as in dark
-constexpr ThemedRgba kInnerHairline = Fixed(RgbHex(0xFFFFFF));
 // An extender ring whose color the SDK did not fill in (an older SDK, a point
 // built before the colors landed) still draws -- in this neutral. Dropping the
 // ring would hide a live extender, which is the one thing the ring exists for.
-// Inside the shape, so the dark value in both.
-constexpr ThemedRgba kExtenderRingFallback = Fixed(RgbHex(0xF8F8F8));
+constexpr ThemedRgba kExtenderRingFallback{RgbHex(0xF8F8F8), RgbHex(0x4A4D52)};
 
 struct Argb {
   double a, r, g, b;
@@ -93,17 +91,17 @@ constexpr Argb kDotColorsDark[] = {
     {1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // Added  green
     {0.0, 0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0},  // Removed  urBlack @ 0
 };
-// the same states inside the light connect shape: the dark scheme's real
-// brand values, and the grid light grey ("use light gray grid not dark"):
-// the providers in evaluation (the dark scheme's accent, which is the light
-// shape's own yellow and would not show on it) and the evaluated, unchosen
-// ones (not the slate)
+// the same states inside the light connect shape, in the dim values: the
+// grid's light grey for the providers in evaluation and the evaluated,
+// unchosen ones ("use light gray grid not dark"), the map's red for a failed
+// one, and the connected green (ThemePalette.hpp kUrConnectedGreen, the
+// status dot's under the shape) for an added one
 constexpr Argb kDotColorsLight[] = {
     {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // InEvaluation  the grid's light grey
-    {1.0, 0xFF / 255.0, 0x6C / 255.0, 0x58 / 255.0},  // EvaluationFailed  coral
+    {1.0, 0xE5 / 255.0, 0x35 / 255.0, 0x1D / 255.0},  // EvaluationFailed  the dim red
     {1.0, 0xC9 / 255.0, 0xCC / 255.0, 0xD1 / 255.0},  // NotAdded  the grid's light grey
-    {1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},  // Added  green
-    {0.0, 0xEF / 255.0, 0xF7 / 255.0, 0xBB / 255.0},  // Removed  the shape @ 0
+    {1.0, kUrConnectedGreen.light.r, kUrConnectedGreen.light.g, kUrConnectedGreen.light.b},  // Added
+    {0.0, 0xE9 / 255.0, 0xEB / 255.0, 0xEF / 255.0},  // Removed  the shape @ 0
 };
 const Argb* DotColors() { return theme::LightInForce() ? kDotColorsLight : kDotColorsDark; }
 
@@ -623,8 +621,7 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   const Rgba electric = kElectric;
   const Rgba faint = kFaint;
   const Rgba offWhite = kOffWhite;
-  const Rgba hairline = kHairline;  // the rim, at the shape's edge
-  const Rgba inner = kInnerHairline;  // the wash and the orbits, inside it
+  const Rgba hairline = kHairline;
   const Argb* dotColors = DotColors();
 
   // keyboard focus ring: OUTSIDE the clip, the silhouette at side+8
@@ -657,9 +654,9 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   // 2) gridLayer (connector lattice + live dots)
   if (gridOpacity_ > 0.01) {
     cr->push_group();
-    // 2a wash: globe path filled white @4%, in both schemes — under the clip
-    // a plain paint is identical
-    cr->set_source_rgba(inner.r, inner.g, inner.b, 0.04);
+    // 2a wash: globe path filled white (ink in light) @4% — under the clip a
+    // plain paint is identical
+    cr->set_source_rgba(hairline.r, hairline.g, hairline.b, 0.04);
     cr->paint();
     // 2b equator: band top 126·s, height 2·s, the grid's line (the page color
     // in dark, light grey in light)
@@ -738,12 +735,12 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
   // 4) idleLayer — orbits, halo, pulse, coreRing, coreGap, core
   if (idleOpacity_ > 0.01) {
     cr->push_group();
-    // the two orbits (white @ 8%, in both schemes) and the core's halo
-    // (electric blue @ 35%):
+    // the two orbits (white, ink in light, @ 8%) and the core's halo (electric
+    // blue @ 35%):
     // static hairlines that fade with the layer, so only Disconnected shows
     // them. They speak the pulse's sonar language while it rests.
     cr->set_line_width(1.0);  // unscaled hairline
-    cr->set_source_rgba(inner.r, inner.g, inner.b, kOrbitAlpha);
+    cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);
     cr->arc(cx, cy, kOrbit1D * s / 2.0, 0, 2 * G_PI);
     cr->stroke();
     cr->arc(cx, cy, kOrbit2D * s / 2.0, 0, 2 * G_PI);

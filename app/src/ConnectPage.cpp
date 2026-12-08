@@ -115,6 +115,10 @@ void EnsurePageCss() {
 
 // status dot colors (§8.1), the palette's in both schemes
 constexpr ThemedRgba kDotGreen = kUrGreen;
+// the status dot beside "Connected to N providers" under the connect shape:
+// the added providers' green inside the shape, from the one palette entry
+// (the owner's revised light connect screen, 2026-12-07)
+constexpr ThemedRgba kDotConnectedGreen = kUrConnectedGreen;
 constexpr ThemedRgba kDotConnecting = kUrYellow;
 constexpr ThemedRgba kDotCoral = kUrCoral;
 constexpr ThemedRgba kDotIdle = kUrStatusBlue;
@@ -530,6 +534,11 @@ ConnectPage::ConnectPage(SdkHost& host)
   showTopRight();
   paneA_.header->append(*topRight_);
   ApplyConnectStatus();
+  // A scheme switch recolors the spans on screen by the palette's pairs, and
+  // the connected green's dark value is the brand green's, whose pair is the
+  // light green: the status line is rendered again in the scheme in force,
+  // its dot the connected green's (kDotConnectedGreen).
+  schemeChanged_ = theme::OnSchemeChanged([this] { ApplyConnectStatus(); });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
   // session must still SETTLE on its empty/unavailable readings rather than
@@ -569,6 +578,8 @@ ConnectPage::~ConnectPage() {
   // the top right column follows its two children, which die after this page
   slowPillShown_.disconnect();
   killSwitchNoticeShown_.disconnect();
+  // and the theme host outlives it
+  schemeChanged_.disconnect();
   // the row menu is parented by hand, so it is unparented by hand
   if (rowMenu_) rowMenu_->unparent();
 }
@@ -2245,7 +2256,7 @@ void ConnectPage::ApplyConnectStatus() {
   Glib::ustring text = T_(view.textKey, view.textEnglish);
   const ThemedRgba* dotColor = &kDotIdle;
   switch (view.dot) {
-    case health::Dot::Green: dotColor = &kDotGreen; break;
+    case health::Dot::Green: dotColor = &kDotConnectedGreen; break;
     case health::Dot::Connecting: dotColor = &kDotConnecting; break;
     case health::Dot::Coral: dotColor = &kDotCoral; break;
     case health::Dot::Amber: dotColor = &kDotAmber; break;

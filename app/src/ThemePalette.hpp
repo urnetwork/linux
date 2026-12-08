@@ -197,12 +197,19 @@ inline constexpr const char* kOverImageHalo =
     "0 0 6px #000000, 0 0 6px #000000";
 // The connect screen's connect shape (the connect hero's lit globe), resting
 // and hovered: the ground lifted by 0x0C and 0x14 in dark, as it was; on the
-// light scheme the brand light yellow (Yellow200), hovered to the brand's own
-// hover of that fill (the owner's approved light connect screen, 2026-12-07).
-// The page's ink holds 16.9:1 on it, and the circle's electric blue, the dark
-// scheme's #0039DE inside it too (kUrElectricBlue), 7.1:1.
-inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xEFF7BB)};
-inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF5FBD1)};
+// light scheme the white of the map's connect shape, hovered toward white
+// (the owner's revised light connect screen, 2026-12-07: "actually use a white
+// connector shape"). The page's ink holds 15.9:1 on it, and the light connect
+// circle #2A60FF 4.2:1.
+inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xE9EBEF)};
+inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF4F5F7)};
+// The connect screen's connected green: the added providers' dots inside the
+// connect shape and the status dot beside "Connected to N providers" under
+// it, one entry so the two cannot drift; the brand green on the dark scheme,
+// as it was, the dim green on the light one ("the green dot next to
+// 'connected to N providers' should match the dot color in the connector
+// shape, dim green"). 4.1:1 on the shape and 3.7:1 on the page, a mark.
+inline constexpr ThemedRgba kUrConnectedGreen{RgbHex(0x87FB67), RgbHex(0x1B8308)};
 
 namespace theme {
 

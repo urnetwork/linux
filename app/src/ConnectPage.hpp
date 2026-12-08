@@ -621,6 +621,8 @@ class ConnectPage : public Gtk::Box {
   // the column's visibility following each of the two, cut in the destructor
   sigc::connection slowPillShown_;
   sigc::connection killSwitchNoticeShown_;
+  // the status line rendered again at a scheme switch (theme::OnSchemeChanged)
+  sigc::connection schemeChanged_;
   // The status the page last showed, in the sdk's words
   // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
   // so no notice, until ApplyConnectStatus has run.
