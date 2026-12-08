@@ -3064,13 +3064,15 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // a tap waiting on the command queue shows its own state (ConnectTap.hpp)
   const health::Signals folded =
       connect_tap::Fold(reading.ToSignals(/*disconnectRequested=*/false), pendingTap_);
-  const health::Signals signals = health::WithPlan(folded, balance_.IsPro(), dataLimit_);
+  const health::Signals signals =
+      health::WithPlan(folded, balance_.IsPro(), dataLimit_, balance_.IsPolling());
   const health::Reading view = health::Render(signals);
   // "There is a session to disconnect from." Exactly what SdkHost::Connected()
   // used to be asked for, now asked once: the tray's label, the tray's action
   // and this window's press logging all read this one bit, so the menu can no
-  // longer say "Connect" over a press that disconnects.
-  connected_ = view.action != health::Action::Connect;
+  // longer say "Connect" over a press that disconnects. It is the session the
+  // page's main control asks the sdk's rule about.
+  connected_ = health::PressStops(signals);
   // A session this window held has ended: the next disconnected poll reads why.
   if (connected_ != wasConnected) stopExplanationOwed_ = wasConnected;
   if (view.state == health::State::Connected) NoteConnected();
@@ -3237,9 +3239,13 @@ void MainWindow::UpdateBalanceNotice() {
   // row from the reading the window holds
   const bool saidBefore = planSaysRefusal_;
   const bool dataLimitBefore = dataLimit_;
+  const bool confirmingBefore = planConfirming_;
   ObserveDataLimit();
   planSaysRefusal_ = reading_.insufficientBalance && balance_.IsPro();
-  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore) && readingApplied_) {
+  planConfirming_ = balance_.IsPolling();
+  if ((dataLimit_ != dataLimitBefore || planSaysRefusal_ != saidBefore ||
+       planConfirming_ != confirmingBefore) &&
+      readingApplied_) {
     readingApplied_ = false;
     ApplyConnectReading(reading_);
     return;  // which came back through here with the new say
@@ -4056,7 +4062,9 @@ void MainWindow::ClearBalanceRecovery() {
 void MainWindow::ObserveDataLimit() {
   dataLimit_ = dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),
                                       balance_.IsPro(), balance_.IsPolling());
-  if (connectPage_) connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_);
+  if (connectPage_) {
+    connectPage_->SetBalancePlan(balance_.IsPro(), dataLimit_, balance_.IsPolling());
+  }
 }
 
 balance_notice::Signals MainWindow::BalanceSignals() const {

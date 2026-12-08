@@ -670,15 +670,10 @@ SdkHost::~SdkHost() {
     g_source_remove(providerStatsPollId_);
     providerStatsPollId_ = 0;
   }
-  // ...and so does a settling row click's, and the degrade hold's.
+  // ...and so does a settling row click's.
   if (rowConnectTimerId_ != 0) {
     g_source_remove(rowConnectTimerId_);
     rowConnectTimerId_ = 0;
-  }
-  {
-    std::scoped_lock degradeLock(degradeMutex_);
-    if (degradeReevalId_ != 0) g_source_remove(degradeReevalId_);
-    degradeReevalId_ = 0;
   }
   // Last, and unconditionally: the reservation is the only member that is a
   // kernel resource rather than an SDK handle, and leaking it would keep the
@@ -4866,6 +4861,11 @@ void SdkHost::SubscribeStats() {
   };
   presentationSubs_.push_back(connectVc_->addConnectionStatusListener(pub));
   presentationSubs_.push_back(connectVc_->addGridListener(pub));  // provider window size
+  // The controller's snapshot: its display state can change with no status
+  // or grid event, when its degrade hold runs out, and the reading has to
+  // follow it then
+  presentationSubs_.push_back(connectVc_->addSnapshotListener(
+      [this](std::optional<urnet::ConnectSnapshot>) { PublishConnectReading(); }));
   // the notice that the selected location has no post-quantum exits, which
   // the status row reads off the connect reading
   presentationSubs_.push_back(connectVc_->addPostQuantumUnavailableListener(pub));
@@ -4980,53 +4980,9 @@ void SdkHost::NoteDaemonTunnelGone() {
 }
 
 ConnectReading SdkHost::ReadConnectReading() {
-  ConnectReading r = ReadConnectFacts();
-  const bool sessionUp = health::SessionUp(r.ToSignals(/*disconnectRequested=*/false));
-  const int64_t nowMillis = g_get_monotonic_time() / 1000;
-  int64_t armInMillis = -1;
-  {
-    std::scoped_lock lock(degradeMutex_);
-    r.proofLoss =
-        degradeHold_.Update(sessionUp, r.sdk == health::SdkStatus::Connected, nowMillis);
-    const int64_t reevalAt = degradeHold_.ReevalAtMillis();
-    if (reevalAt != 0 && reevalAt != degradeReevalAtMillis_) {
-      degradeReevalAtMillis_ = reevalAt;
-      if (degradeReevalId_ != 0) g_source_remove(degradeReevalId_);
-      degradeReevalId_ = 0;
-      armInMillis = reevalAt - nowMillis;
-    }
-  }
-  if (armInMillis >= 0) {
-    // one millisecond past the end, so the reading taken then is past it
-    const guint id = g_timeout_add(
-        static_cast<guint>(armInMillis + 1),
-        [](gpointer data) -> gboolean {
-          auto* self = static_cast<SdkHost*>(data);
-          {
-            std::scoped_lock lock(self->degradeMutex_);
-            self->degradeReevalId_ = 0;
-          }
-          // on the main loop: not while connect commands hold the locks this
-          // read takes. Their settle reads the hold again, and with the
-          // armed time cleared that read arms the re-evaluation anew.
-          if (self->CommandsBusy()) {
-            std::scoped_lock lock(self->degradeMutex_);
-            self->degradeReevalAtMillis_ = 0;
-            return G_SOURCE_REMOVE;
-          }
-          if (self->onReading_) self->onReading_(self->CurrentConnectReading());
-          return G_SOURCE_REMOVE;
-        },
-        this);
-    std::scoped_lock lock(degradeMutex_);
-    degradeReevalId_ = id;
-  }
-  return r;
-}
-
-void SdkHost::NoteNewConnectAttempt() {
-  std::scoped_lock lock(degradeMutex_);
-  degradeHold_.NoteNewAttempt();
+  // the degrade hold is the controller's (its snapshot's display state), so a
+  // reading is its facts and nothing folded over them
+  return ReadConnectFacts();
 }
 
 ConnectReading SdkHost::ReadConnectFacts() {
@@ -5046,10 +5002,12 @@ ConnectReading SdkHost::ReadConnectFacts() {
   // Cleared only by a NEW start_tunnel (StartTunnelLocked), because that is the
   // one event that makes the old verdict obsolete.
   if (daemonTunnelGone_.load()) r.tunnelBound = false;
+  // the controller's display state, the sdk's verdict on the connection
+  health::Display display = health::Display::Unknown;
   if (connectVc_) {
     r.rawStatus = connectVc_->getConnectionStatus();
     r.destinationSelected = connectVc_->getConnected();
-    if (auto grid = connectVc_->getGrid()) r.providerCount = grid.getWindowCurrentSize();
+    if (auto snapshot = connectVc_->getSnapshot()) display = health::ParseDisplay(snapshot->DisplayState);
     // The SDK decides the no-post-quantum-exits notice; this only carries it
     // to the status row. A controller read like the two above, no rpc.
     if (auto notice = connectVc_->getPostQuantumUnavailable()) {
@@ -5083,6 +5041,8 @@ ConnectReading SdkHost::ReadConnectFacts() {
     // its producer: the next reading over a new session starts from Unknown.
     lastKnownSdk_.store(static_cast<int>(health::SdkStatus::Unknown));
     r.sdk = health::SdkStatus::Unknown;
+    lastKnownDisplay_.store(static_cast<int>(health::Display::Unknown));
+    r.display = health::Display::Unknown;
     // ... and so does the token the Advanced strip shows. Reporting the
     // controller's last word ("CONNECTING") beside a torn-down session is the
     // same lie in miniature.
@@ -5103,13 +5063,22 @@ ConnectReading SdkHost::ReadConnectFacts() {
     // said.
     r.sdk = static_cast<health::SdkStatus>(lastKnownSdk_.load());
   }
+  // the display state the same way: a reopened controller says Disconnected
+  // until it has heard its window, and with none open the session's last word
+  // stands
+  if (display != health::Display::Unknown && display != health::Display::Disconnected) {
+    lastKnownDisplay_.store(static_cast<int>(display));
+    r.display = display;
+  } else {
+    r.display = static_cast<health::Display>(lastKnownDisplay_.load());
+  }
   // With the presentation closed since before the session's first status
   // there is no evidence at all, and the tray keeps the session's claim. The
   // device's no-post-quantum-exits notice is evidence: the SDK says it only
   // while the connection is not CONNECTED, so the tray says it in place of
   // connecting rather than claim a connection.
   r.statusObserved = connectVc_.has_value() || r.sdk != health::SdkStatus::Unknown ||
-                     r.postQuantumUnavailable;
+                     r.display != health::Display::Unknown || r.postQuantumUnavailable;
   // Why the window is not there yet, for the line under the status. A device
   // rpc, so only while the attempt is still building or has failed, and with
   // the presentation open, as the grid's size is.
@@ -7617,8 +7586,6 @@ void SdkHost::ConnectBestAvailable() {
 }
 
 void SdkHost::ConnectBestAvailableNow() {
-  // a deliberate connect: proof the last destination earned does not carry over
-  NoteNewConnectAttempt();
   std::scoped_lock lock(mutex_);
   // THE CALLER GOT HERE BELIEVING THERE IS A SESSION. Verify that with the
   // daemon before driving anything: if the service restarted (or another
@@ -7698,7 +7665,6 @@ void SdkHost::Connect(const std::optional<urnet::ConnectLocation>& location) {
 }
 
 void SdkHost::ConnectNow(const std::optional<urnet::ConnectLocation>& location) {
-  NoteNewConnectAttempt();
   std::scoped_lock lock(mutex_);
   if (connectVc_) {
     connectVc_->connect(location);
@@ -7785,7 +7751,6 @@ void SdkHost::Disconnect() {
 }
 
 void SdkHost::DisconnectNow() {
-  NoteNewConnectAttempt();
   [this] {
     std::scoped_lock lock(mutex_);
     // Bring the daemon's tunnel down. Ending the provider session does not
