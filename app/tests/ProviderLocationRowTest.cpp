@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "ProviderLocationRow.hpp"
+#include "WiringSource.hpp"
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -174,6 +175,62 @@ UR_TEST(providerLocationsSheetStaysOnTheExitThroughTheGatedConnect) {
   const std::string body = source.substr(stay, source.find("\n}\n", stay) - stay);
   UR_EXPECT_TRUE(body.find("host_.StayOnExitLocation(clientId)") != std::string::npos);
   UR_EXPECT_TRUE(body.find("host_.Connect(*location);") != std::string::npos);
+}
+
+// The pin's words (connect EXTENDER.md K10), each picked by the sdk's answer:
+// the offer's note when the stay would pin the row's extender, the staying
+// line naming the pin, and the empty sheet waiting for the exit through it.
+// The lines are drawn on every refresh and every tap, not on a change the app
+// tracks itself, so an answer that changes only in the sdk (a device process
+// that turns out to keep the pin) is drawn too.
+UR_TEST(providerLocationsSheetWordsTheSdkPin) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string sheet = wiring::ReadCode("ProviderLocationsSheet.cpp");
+  const std::string update =
+      wiring::FunctionBody(sheet, "void ProviderLocationsSheet::UpdateStayOnExit(");
+  UR_EXPECT_TRUE(wiring::Contains(update, "\"stay_on_this_exit_extender_note\""));
+  UR_EXPECT_TRUE(wiring::Contains(update, "\"staying_on_this_exit_through_extender\""));
+  const std::string refresh = wiring::FunctionBody(sheet, "void ProviderLocationsSheet::Refresh(");
+  UR_EXPECT_TRUE(wiring::Before(refresh, "host_.StayingExtenderIp()",
+                                "\"waiting_for_this_exit_through_extender\""));
+  UR_EXPECT_TRUE(wiring::Contains(refresh, "UpdateStayOnExit();"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(sheet, "void ProviderLocationsSheet::Select("), "UpdateStayOnExit();"));
+}
+
+// The stay is the sdk's alone (ProviderLocationsViewController's GetStayOnExit,
+// GetStayOnExitLocation and GetStayingExtenderIp, tested in the sdk's
+// provider_locations_stay_test.go): the host reads all three from the
+// controller, and the app keeps no copy of the decision, of the stay's name or
+// of the location it connects to. The copy the sdk replaced never set
+// ConnectLocation.ExtenderIp, so a stay through an extender was not held to it
+// (owner 2026-12-08: "Fix now, through the SDK"; connect CODESTYLE.md, SDK).
+UR_TEST(providerLocationsStayKeepsNoCopyOfTheSdk) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "std::optional<urnet::StayOnExit> SdkHost::StayOnExitOf("),
+      "return providerLocations->getStayOnExit(clientId);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host,
+                           "std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation("),
+      "return providerLocations->getStayOnExitLocation(clientId);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(host, "std::string SdkHost::StayingExtenderIp("),
+      "return providerLocations->getStayingExtenderIp();"));
+  // the sheet neither reads the stay off the current location nor builds the
+  // location a stay connects to
+  const std::string sheet = wiring::ReadCode("ProviderLocationsSheet.cpp");
+  for (const char* copy : {"StayOnExitState", "StayOnExitTarget", "connect_location_id",
+                           "extender_ip", "network_peer"}) {
+    UR_EXPECT_TRUE_MSG(copy, !wiring::Contains(sheet, copy));
+  }
+  const std::string row =
+      wiring::ReadCode("ProviderLocationRow.hpp") + wiring::ReadCode("ProviderLocationRow.cpp");
+  for (const char* copy :
+       {"StayOnExitState", "StayOnExitName", "StayOnExitTarget", "ShortClientId"}) {
+    UR_EXPECT_TRUE_MSG(copy, !wiring::Contains(row, copy));
+  }
 }
 
 // ---- extenders: the SDK's pairs, the row's value, the row dot's rings -------
