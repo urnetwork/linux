@@ -6795,10 +6795,10 @@ int64_t SdkHost::ConnectedPeerCount() {
 
 // ---- post quantum identity (PQI) --------------------------------------------
 
-std::optional<urnet::ProviderIdentityList> SdkHost::ProviderIdentities() {
-  return ReadOnMain<std::optional<urnet::ProviderIdentityList>>("ProviderIdentities", [&]() -> std::optional<urnet::ProviderIdentityList> {
+std::optional<urnet::PostQuantumIdentityRowList> SdkHost::ProviderIdentityRows() {
+  return ReadOnMain<std::optional<urnet::PostQuantumIdentityRowList>>("ProviderIdentityRows", [&]() -> std::optional<urnet::PostQuantumIdentityRowList> {
     if (!pqiVc_) return std::nullopt;
-    return pqiVc_->getProviderIdentities();
+    return pqiVc_->getProviderIdentityRows();
   });
 }
 

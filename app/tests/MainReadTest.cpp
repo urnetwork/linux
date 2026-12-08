@@ -44,7 +44,7 @@ const std::vector<std::string>& MainReadGetters() {
       "GetProviderTransportStatus", "BlockActions", "BlockStatsSnapshot", "BlockActionOverrides",
       "ClientId", "ContractRows", "ContractsPendingCount", "GetFilteredLocations",
       "GetFilteredLocationState", "ConnectedProvidePeers", "ConnectedPeerCount",
-      "ProviderIdentities", "ConnectedProviderLocations",
+      "ProviderIdentityRows", "ConnectedProviderLocations",
       "GetExtenderStatus", "GetExtenderProvideStatus", "ProviderExtenderProvideStatus",
       "GetProvideExtender", "MeasurementsSwitchWritable", "GetMeasurementsEnabled",
       "PortMappingSwitchWritable", "GetProvideExtenderPortMapping",
