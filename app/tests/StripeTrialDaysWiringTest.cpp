@@ -81,7 +81,8 @@ UR_TEST(StripeTrialDaysWiring_TheSurfacesDrawTheTiersTrial) {
           {"const int64_t trialDays = tier.yearlyTrialDays;", "trialDays_ = trialDays;",
            "trialDays - kReminderDaysBeforeCharge", "reminderRow_->set_visible(kReminderDaysBeforeCharge < trialDays);",
            "chargeDay_->set_text(Format(T_(\"offer_timeline_day\", \"Day {}\"), trialDays));",
-           "0 < trialDays", "TN_(\"offer_terms_first_year\"", "SetCardTermsShown(cardTermsShown_);"});
+           "0 < trialDays", "TN_(\"offer_terms_first_year\"", "T_(\"plan_terms_first_year_price\"",
+           "SetCardTermsShown(cardTermsShown_);"});
 
   const std::string onboarding = ReadCode("Onboarding.cpp");
   InOrder(FunctionBody(onboarding, "void OnboardingWindow::ApplyPrices() {"),
@@ -101,4 +102,21 @@ UR_TEST(StripeTrialDaysWiring_TheSurfacesDrawTheTiersTrial) {
           {"offerLine_->Update(offer, tier);"});
   InOrder(FunctionBody(sheet, "void UpgradeSheet::OnBalanceChanged() {"),
           {"if (state_ == State::Options) {", "ApplyPrices();", "joinLabel_->set_text(JoinLabel());"});
+}
+
+// With no trial the offer keeps its terms line: the first year, then the
+// renewal (plan_terms_first_year_price, as the mobile apps' plan picker says
+// it), without the trial's timeline; a coin's card still shows neither.
+// Before, the line was emptied and hidden whenever the trial was 0, so a card
+// offer stated no renewal price at all.
+UR_TEST(StripeTrialDaysWiring_TheOfferKeepsItsTermsWithoutATrial) {
+  const std::string offer = ReadCode("OfferCard.cpp");
+  InOrder(FunctionBody(offer, "void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {"),
+          {"0 < trialDays", "TN_(\"offer_terms_first_year\"",
+           ": Format(T_(\"plan_terms_first_year_price\",",
+           "\"{0} for your first year, then {1}/year. Cancel anytime.\"),", "first, regular));"});
+  InOrder(FunctionBody(offer, "void OfferCard::SetCardTermsShown(bool shown) {"),
+          {"const bool visible = cardTermsShown_;",
+           "const bool timelineVisible = cardTermsShown_ && 0 < trialDays_;",
+           "timeline_->set_visible(timelineVisible);", "terms_->set_visible(visible);"});
 }

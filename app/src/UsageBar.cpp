@@ -113,7 +113,8 @@ void UsageBar::SetData(const UsageBarData& data) {
   ApplyReferralRow();
 }
 
-// GiB per referral per DAY, on the server's terms (pro.yml referral)
+// the referral controller's count and the GiB per DAY it earns (the sdk's
+// earned_gib_per_day, on the server's terms)
 void UsageBar::ApplyReferralRow() {
   if (!referralCount_ || !referralBonus_) return;
   const UsageBarReferralRow row = UsageBarReferralRowFor(data_);
@@ -123,7 +124,7 @@ void UsageBar::ApplyReferralRow() {
           Format(TN_("total_referral_count", "Total referrals: {}", "Total referrals: {}",
                      row.totalReferrals),
                  row.totalReferrals));
-      referralBonus_->set_text(Format(T_("referral_bonus", "+{} GiB/Day"), row.bonusGibPerDay));
+      referralBonus_->set_text(Format(T_("referral_bonus", "+{} GiB/Day"), row.earnedGibPerDay));
       break;
     case UsageBarReferralKind::Loading:
       // the count is not known yet: not "+0"

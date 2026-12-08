@@ -117,6 +117,10 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
+  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // line, never the server's English (owner 2026-12-08). "" otherwise.
+  std::string verifyRefusalKind = {};
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -690,6 +694,13 @@ class SdkHost {
   // resolvers a region uses (encrypted DoH ahead of the defaults, and the plain
   // last resort for URnetwork's names). Empty when none or the call threw.
   static std::vector<std::string> IngressCountryCodes();
+  // The connection region picker's codes in the SDK's order
+  // (urnet::connectionRegionOrder): "" (Other / Undisclosed) first, then
+  // `codes` by `names`, paired by index, collated for `languageTag`. Empty
+  // when the call threw.
+  static std::vector<std::string> ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag);
   static std::vector<std::string> IngressDohUrls(const std::string& countryCode);
   static std::vector<std::string> IngressPlainDnsServers(const std::string& countryCode);
   // A call to URnetwork failed at the network level (urnet::isCantReachError):
@@ -821,12 +832,16 @@ class SdkHost {
   // The reset link send's outcome, decided like a verification code send.
   void SendPasswordResetLink(const std::string& userAuth,
                              std::function<void(VerifySendNotice notice)> done);
-  // Network-name availability through the SDK's shared
-  // NetworkNameValidationViewController (the caller debounces).
-  void CheckNetworkName(const std::string& networkName,
-                        std::function<void(bool ok, bool available)> done);
-  void ValidateReferralCode(const std::string& referralCode,
-                            std::function<void(bool ok, bool valid, bool capped)> done);
+  // The sign-up form's network name check, which the sdk's
+  // NetworkNameValidationViewController runs: it debounces, checks, times out
+  // and re-runs a failed check, and decides whether the name allows create
+  // (sdk network_name_check.go). The form reports each edit of its name field
+  // (SetCreateNetworkName, "" to start the form over), draws
+  // CreateNetworkNameCheck, and hears each change through the one listener it
+  // sets, which runs on an sdk thread.
+  void SetCreateNetworkName(const std::string& networkName);
+  urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
+  void SetCreateNetworkNameListener(std::function<void()> changed);
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
@@ -960,11 +975,12 @@ class SdkHost {
   // chooser passes an SDK-supplied ConnectLocation as-is, or one built from a peer
   // (client id + display name). No-op with the tunnel down (no connect VC).
   void Connect(const std::optional<urnet::ConnectLocation>& location);
-  // The start-connect gate (InsufficientBalanceNotice.hpp DecideStartConnect),
-  // installed by MainWindow. Returns true when the connect must not happen now;
-  // it shows the upgrade path itself, or reads a stale balance first and then
-  // calls retry, which repeats the same connect. Called on the caller's thread
-  // (the GTK main loop) before mutex_ is taken, so it may touch window state.
+  // The start-connect gate (MainWindow::ConnectBlockedByBalance over the sdk's
+  // StartGate), installed by MainWindow. Returns true when the connect must not
+  // happen now: it shows the upgrade path itself, or, while the sdk reads a
+  // stale balance, waits and then calls retry, which repeats the same connect
+  // past the gate once the answer admits it. Called on the caller's thread (the
+  // GTK main loop) before mutex_ is taken, so it may touch window state.
   using ConnectGate = std::function<bool(std::function<void()> retry)>;
   void SetConnectGate(ConnectGate gate) { connectGate_ = std::move(gate); }
   // A location row's click, from the chooser and the Network page (nullopt is
@@ -1083,9 +1099,6 @@ class SdkHost {
   // from any process, so it only opens the screen; it never acts on a device.
   static bool IsHotspotProxyDevicesLink(const std::string& link);
   void OpenHotspotProxyLink(const std::string& link);
-  // The sheet showed the focused device: the controller forgets it, so the
-  // next showing is not focused.
-  void ClearHotspotProxyFocus();
   // Whether the system lets the app's notifications through
   // (DesktopNotifications.hpp), which the controller's
   // getNotificationsBlocked answers from with the notify setting.
@@ -1717,12 +1730,13 @@ class SdkHost {
   int64_t ConnectedPeerCount();
 
   // ---- post quantum identity (PQI) -----------------------------------------
-  // The providers with an established, identity-verified e2e session, through
-  // the SDK's shared PostQuantumIdentityViewController (the apple
-  // PostQuantumIdentityStore binds the same one). The VC lives only while the
-  // tunnel runs; reads return nullopt otherwise. Changes arrive as
+  // The providers with an established, identity-verified e2e session, as the
+  // rows of the SDK's shared PostQuantumIdentityViewController (the apple
+  // PostQuantumIdentityStore binds the same one): each with its canonical key
+  // hash and the grouped form a row shows. The VC lives only while the tunnel
+  // runs; reads return nullopt otherwise. Changes arrive as
   // DrawerEvent::ProviderIdentities.
-  std::optional<urnet::ProviderIdentityList> ProviderIdentities();
+  std::optional<urnet::PostQuantumIdentityRowList> ProviderIdentityRows();
 
   // ---- connected provider locations ------------------------------------------
   // Where each provider in the current connect window is, in the SDK's shared
@@ -1759,6 +1773,12 @@ class SdkHost {
   std::string SelectedProviderClientId();
   void SetSelectedProviderClientId(const std::string& clientId);
   void StepProviderSelection(int steps);
+
+  // The same controller decides whether a row can be pinned and builds its
+  // connect location. The device getters return cached state on the main loop.
+  std::optional<urnet::StayOnExit> StayOnExitOf(const std::string& clientId);
+  std::optional<urnet::ConnectLocation> StayOnExitLocation(const std::string& clientId);
+  std::string StayingExtenderIp();
 
   // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) ---------------------------
   // The extender directory + gossip status, read off the DEVICE (K5: it lives
@@ -1865,9 +1885,12 @@ class SdkHost {
   void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
 
   // The LEGACY private extender (F1: NetExtender stays), an advanced override
-  // on the network space values written through updateNetworkSpaceValues --
-  // the same path ApplyNetworkServer uses -- over what the space stores, so no
-  // other value moves. Empty ip AND secret clears it.
+  // on the network space values, read and saved through the space's own
+  // getPrivateExtender and setPrivateExtender, the sdk's one rule for every
+  // app: it trims both fields, a blank address clears the whole value with its
+  // secret, and it saves in place (sdk updateInPlaceValues), writing nothing
+  // when nothing changed, so networkSpace_ and everything derived from it stay
+  // valid.
   //
   // This writes the GUI's own space, the one its api/auth calls dial. urnetworkd
   // builds its devices from the space the GUI sends with start_tunnel and
@@ -2026,6 +2049,14 @@ class SdkHost {
   // object is safe for concurrent use; reengageMutex_ guards only which one is
   // current, so a main-loop caller never waits on mutex_.
   std::shared_ptr<urnet::ReengageInApp> Reengage();
+  // The network space's start gate (sdk connect_start_gate.go): whether a
+  // connect gesture may start, the out-of-balance latch that outlives a
+  // Disconnect, and the start that waits on a stale balance. One per space,
+  // made with the space in Initialize and taken again wherever the space is
+  // replaced (ApplyNetworkServer, SetPrivateExtender). Null before Initialize.
+  // The sdk object is safe for concurrent use; startGateMutex_ guards only
+  // which one is current, so a main-loop caller never waits on mutex_.
+  std::shared_ptr<urnet::ConnectStartGate> StartGate();
   // The signed-in network's crypto invoice (CryptoInvoiceHost.hpp): the upgrade
   // sheets and the onboarding start it and show it, the window signs it in and
   // out. Main loop.
@@ -2294,7 +2325,8 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
-  // The private extender's save itself (SetPrivateExtender). Requires mutex_.
+  // The private extender's save itself (SetPrivateExtender): false when it
+  // could not run. Requires mutex_.
   bool SetPrivateExtenderLocked(const std::string& ip, const std::string& secret);
   // The extender role's switches' writes, to each switch's taker (the device,
   // or the daemon with none). Each requires mutex_.
@@ -2507,6 +2539,11 @@ class SdkHost {
   void RenewReengageLocked();
   std::mutex reengageMutex_;
   std::shared_ptr<urnet::ReengageInApp> reengage_;  // guarded by reengageMutex_
+  // StartGate(): the current space's gate, taken by RenewStartGateLocked,
+  // which requires mutex_ (it reads networkSpace_)
+  void RenewStartGateLocked();
+  std::mutex startGateMutex_;
+  std::shared_ptr<urnet::ConnectStartGate> startGate_;  // guarded by startGateMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space
@@ -2552,8 +2589,22 @@ class SdkHost {
   std::optional<urnet::ProxyViewController> proxyVc_;
   std::optional<urnet::Sub> proxyDevicesSub_;
   bool proxyDevicesShown_ = false;  // the sheet is on screen (guarded by mutex_)
+  // the sign-up form's name check listener (SetCreateNetworkNameListener),
+  // copied out under its own lock by the sdk thread that calls it. Declared
+  // before the Sub below, so the Sub is destroyed first.
+  std::mutex networkNameListenerMutex_;
+  std::function<void()> networkNameChanged_;
+  // guards networkNameVc_ and networkNameSub_: the form calls the check on the
+  // main loop, which should not wait on mutex_. Taken after mutex_, never
+  // before.
+  std::mutex networkNameVcMutex_;
   // sign-up network-name availability (SDK shared view controller)
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  // its listener, which calls the form's (networkNameChanged_)
+  std::optional<urnet::Sub> networkNameSub_;
+  // The sign-up name check over the api in use now (api_), with the form's
+  // listener; it closes the last one. Caller holds mutex_.
+  void OpenNetworkNameVcLocked();
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities

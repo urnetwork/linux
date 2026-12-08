@@ -31,24 +31,6 @@ std::vector<uint8_t> DecodeBase64(const std::string& base64) {
   return out;
 }
 
-// split the canonical hash into 4-char groups
-std::vector<std::string> HashGroups(const std::string& hash) {
-  std::vector<std::string> groups;
-  for (size_t i = 0; i < hash.size(); i += 4) {
-    groups.push_back(hash.substr(i, 4));
-  }
-  return groups;
-}
-
-std::string JoinGroups(const std::vector<std::string>& groups) {
-  std::string out;
-  for (const auto& group : groups) {
-    if (!out.empty()) out += ' ';
-    out += group;
-  }
-  return out;
-}
-
 // the standard identicon rounding: radius = size / 6, everywhere
 void RoundedRectPath(const Cairo::RefPtr<Cairo::Context>& cr, double inset, double size,
                      double radius) {
@@ -66,13 +48,12 @@ void RoundedRectPath(const Cairo::RefPtr<Cairo::Context>& cr, double inset, doub
 }  // namespace
 
 // The providers with an established, identity-verified e2e session, decoded
-// from the JSON-crossing ProviderIdentityList (PublicKey crosses as base64).
-// The hash is computed through the canonical SDK rule, like apple's
-// identity.getPublicKeyHash(). Exposed (see the header) so the
-// provider-locations badge joins against the same set.
+// from the JSON-crossing PostQuantumIdentityRowList (PublicKey crosses as
+// base64). The hash and its display form are the SDK's, on the row. Exposed
+// (see the header) so the provider-locations badge joins against the same set.
 std::vector<IdentityRow> ReadProviderIdentityRows(SdkHost& host) {
   std::vector<IdentityRow> rows;
-  if (auto list = host.ProviderIdentities()) {
+  if (auto list = host.ProviderIdentityRows()) {
     rows.reserve(list->size());
     for (const auto& identity : *list) {
       if (!identity.ClientId || identity.ClientId->empty()) continue;
@@ -80,7 +61,8 @@ std::vector<IdentityRow> ReadProviderIdentityRows(SdkHost& host) {
       if (key.empty()) continue;
       IdentityRow row;
       row.clientId = *identity.ClientId;
-      row.hash = urnet::publicIdentityKeyHash(key.data(), static_cast<int32_t>(key.size()));
+      row.hash = identity.PublicKeyHash;
+      row.displayHash = identity.DisplayHash;
       row.key = std::move(key);
       rows.push_back(std::move(row));
     }
@@ -94,17 +76,6 @@ bool SameIdentityRows(const std::vector<IdentityRow>& a, const std::vector<Ident
     if (a[i].clientId != b[i].clientId || a[i].hash != b[i].hash) return false;
   }
   return true;
-}
-
-// ---- hash display rules (apple PostQuantumIdentityStore) --------------------
-
-std::string FormatIdentityKeyHashForDisplay(const std::string& hash) {
-  const std::vector<std::string> groups = HashGroups(hash);
-  if (groups.size() <= 6) return JoinGroups(groups);
-  std::vector<std::string> shown(groups.begin(), groups.begin() + 4);
-  shown.push_back("…");
-  shown.insert(shown.end(), groups.end() - 2, groups.end());
-  return JoinGroups(shown);
 }
 
 // ---- identicon raster cache -------------------------------------------------
@@ -224,8 +195,9 @@ void ProviderIdentitiesSheet::Refresh() {
     column->set_hexpand(true);
     column->set_valign(Gtk::Align::CENTER);
 
-    // the identity key hash, click to copy the full hash
-    auto* hashLabel = Gtk::make_managed<Gtk::Label>(FormatIdentityKeyHashForDisplay(row.hash));
+    // the identity key hash as the SDK groups it for a row, click to copy the
+    // full hash
+    auto* hashLabel = Gtk::make_managed<Gtk::Label>(row.displayHash);
     hashLabel->add_css_class("ur-mono-13");
     hashLabel->set_xalign(0);
     hashLabel->set_wrap(true);

@@ -179,9 +179,6 @@ class ProtocolBoard {
   bool SignedIn() const;
   const protocol_board::MeState& Mine() const { return binding_.Mine(); }
   const protocol_board::ListState& List() const { return binding_.List(); }
-  // Whether the caller's name shows on the boards, as its own place says
-  // (nullopt before that lands, or when the network is not ranked).
-  std::optional<bool> PublicName() const;
   // The shared "Show my network name" switch, as EarningsPage holds it.
   void SetPublic(bool on, bool sensitive);
   // "Claim on Earnings" is the screen's one primary button only while the

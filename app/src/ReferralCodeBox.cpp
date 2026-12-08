@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ReferralCodeBox.hpp"
 
-#include <glibmm/main.h>
-
 #include "I18n.hpp"
 #include "ReferralRoyalty.hpp"
 #include "Ui.hpp"
@@ -28,7 +26,6 @@ ReferralCodeBox::ReferralCodeBox(SdkHost& host)
 
   supporting_ = Gtk::make_managed<Gtk::Label>();
   supporting_->add_css_class("caption");
-  supporting_->add_css_class("ur-error-text");
   supporting_->set_xalign(0);
   supporting_->set_wrap(true);
   supporting_->set_visible(false);
@@ -46,73 +43,117 @@ ReferralCodeBox::ReferralCodeBox(SdkHost& host)
   appliedRow_->append(*appliedLabel);
   appliedRow_->set_visible(false);
   append(*appliedRow_);
+
+  Reset();
 }
 
 ReferralCodeBox::~ReferralCodeBox() {
   *alive_ = false;
-  checkTimer_.disconnect();
+  CloseEntry();
+}
+
+void ReferralCodeBox::OpenEntry() {
+  CloseEntry();
+  try {
+    urnet::ReferralCodeEntry entry = urnet::newReferralCodeEntry(host_.api());
+    if (!entry) {
+      g_warning("referral code: the api opened no field");
+      return;
+    }
+    entry_.emplace(std::move(entry));
+    auto alive = alive_;
+    // Coalesced, on a goroutine of the entry's: marshal only. The main loop
+    // reads the latest snapshot.
+    entrySub_.emplace(
+        entry_->addListener([this, alive](std::optional<urnet::ReferralCodeEntrySnapshot>) {
+          PostToMain([this, alive] {
+            if (!*alive) return;
+            ApplyVerdict();
+          });
+        }));
+  } catch (const std::exception& e) {
+    g_warning("referral code: the field could not be opened: %s", e.what());
+    CloseEntry();
+  }
+}
+
+void ReferralCodeBox::CloseEntry() {
+  entrySub_.reset();
+  if (entry_) {
+    try {
+      entry_->close();
+    } catch (const std::exception& e) {
+      g_warning("referral code: the field could not be closed: %s", e.what());
+    }
+    entry_.reset();
+  }
+}
+
+std::string ReferralCodeBox::CreateCode() const {
+  if (!entry_) return std::string();
+  try {
+    // the entry's own choice: any typed code its check has not refused
+    if (const auto snapshot = entry_->getSnapshot()) return snapshot->create_code;
+  } catch (const std::exception& e) {
+    g_warning("referral code: the field could not be read: %s", e.what());
+  }
+  return std::string();
 }
 
 void ReferralCodeBox::Reset() {
-  checkTimer_.disconnect();
-  entry_.Reset();
-  code_->set_text("");  // an unchanged empty code: no edit, no check
+  OpenEntry();
+  code_->set_text("");  // the new entry has no code: no edit, no check
   ApplyVerdict();
 }
 
 void ReferralCodeBox::OnChanged() {
   if (on_edit) on_edit();
-  checkTimer_.disconnect();
-  const bool check = entry_.Edit(code_->get_text());
-  ApplyVerdict();
-  if (check) {
-    checkTimer_ = Glib::signal_timeout().connect(
-        [this]() -> bool {
-          CheckNow();
-          return false;  // one shot
-        },
-        kReferralCheckDelayMs);
+  if (!entry_) return;
+  try {
+    // every edit: the entry normalizes it and checks it once typing pauses
+    entry_->setCode(code_->get_text().raw());
+  } catch (const std::exception& e) {
+    g_warning("referral code: the edit could not be set: %s", e.what());
   }
+  ApplyVerdict();
 }
 
 void ReferralCodeBox::CheckNow() {
-  checkTimer_.disconnect();
-  const auto edit = entry_.BeginCheck();
-  if (!edit) return;
-  ApplyVerdict();
-  auto alive = alive_;
-  const uint64_t asked = *edit;
-  host_.ValidateReferralCode(entry_.Code(), [this, alive, asked](bool ok, bool valid, bool capped) {
-    PostToMain([this, alive, asked, ok, valid, capped] {
-      if (!*alive) return;
-      // the text changed while the check was out: its answer is stale
-      if (entry_.Answer(asked, ok, valid, capped)) ApplyVerdict();
-    });
-  });
+  if (!entry_) return;
+  try {
+    entry_->checkNow();
+  } catch (const std::exception& e) {
+    g_warning("referral code: the code could not be checked: %s", e.what());
+  }
 }
 
 void ReferralCodeBox::ApplyVerdict() {
-  const char* error = nullptr;
-  switch (entry_.Verdict()) {
-    case ReferralCodeVerdict::Invalid:
-      error = T_("invalid_referral_code", "This code is not valid");
-      break;
-    case ReferralCodeVerdict::Capped:
-      error = T_("referral_code_capped", "This code has been used up");
-      break;
-    case ReferralCodeVerdict::CheckFailed:
-      // the check itself failed (no response, or the api refused the call):
-      // say so instead of calling a code the server never judged
-      error = T_("something_went_wrong", "Something went wrong.");
-      break;
-    case ReferralCodeVerdict::Unchecked:
-    case ReferralCodeVerdict::Checking:
-    case ReferralCodeVerdict::Valid:
-      break;
+  std::string verdict;
+  if (entry_) {
+    try {
+      if (const auto snapshot = entry_->getSnapshot()) verdict = snapshot->verdict;
+    } catch (const std::exception& e) {
+      g_warning("referral code: the field could not be read: %s", e.what());
+    }
   }
-  supporting_->set_text(error ? error : "");
-  supporting_->set_visible(error != nullptr);
-  appliedRow_->set_visible(entry_.Verdict() == ReferralCodeVerdict::Valid);
+  const bool checkFailed = verdict == urnet::ReferralCodeVerdictCheckFailed;
+  const char* message = nullptr;
+  if (verdict == urnet::ReferralCodeVerdictInvalid) {
+    message = T_("invalid_referral_code", "This code is not valid");
+  } else if (verdict == urnet::ReferralCodeVerdictCapped) {
+    message = T_("referral_code_capped", "This code has been used up");
+  } else if (checkFailed) {
+    message = T_("referral_code_check_failed",
+                 "Couldn't check this code. It will be checked when you create your network.");
+  }
+  if (message && !checkFailed) {
+    supporting_->add_css_class("ur-error-text");
+  } else {
+    supporting_->remove_css_class("ur-error-text");
+  }
+  supporting_->set_text(message ? message : "");
+  supporting_->set_visible(message != nullptr);
+  appliedRow_->set_visible(verdict == urnet::ReferralCodeVerdictValid);
 }
 
 }  // namespace urnw

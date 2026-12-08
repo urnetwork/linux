@@ -743,7 +743,7 @@ void SdkHost::ReleaseDeviceRpcDefaultPort() {
 }
 
 // Every Api the GUI takes from its space comes through here, right after the
-// assignment (Initialize, ApplyNetworkServer, SetPrivateExtender): a freshly
+// assignment (Initialize, ApplyNetworkServer): a freshly
 // derived Api reports the unknown client until it is told what it is, and
 // the account's Sessions list would then show this machine's uses as
 // "Unknown device".
@@ -895,11 +895,14 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // ...and beside it the space's in-app re-engagement rules, which record
     // on that queue (Reengage)
     RenewReengageLocked();
+    // and the space's start gate, which every connect entry point asks
+    // (StartGate)
+    RenewStartGateLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
-    // (RegisterNetworkClient), by the two space re-derivations
-    // (ApplyNetworkServer, SetPrivateExtender), by RestoreApiAuthorizationLocked
+    // (RegisterNetworkClient), by the space re-derivation
+    // (ApplyNetworkServer), by RestoreApiAuthorizationLocked
     // after a device teardown that leaves the person signed in, and by
     // Logout's clear, so the token otherwise lives only in the Api of the
     // process that did the login. A relaunch rebuilds
@@ -916,7 +919,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     if (!launch.byJwt.empty()) api_->setByJwt(launch.byJwt);
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+    OpenNetworkNameVcLocked();
     // our SDK build, exact-match checked against the daemon's at hello: the
     // gob device rpc has no version negotiation of its own
     control_.SetLocalSdkVersion(urnet::version());
@@ -947,6 +950,27 @@ void SdkHost::RenewReengageLocked() {
   }
   std::scoped_lock lock(reengageMutex_);
   reengage_ = std::move(reengage);
+}
+
+std::shared_ptr<urnet::ConnectStartGate> SdkHost::StartGate() {
+  std::scoped_lock lock(startGateMutex_);
+  return startGate_;
+}
+
+void SdkHost::RenewStartGateLocked() {
+  // requires mutex_ (networkSpace_). The space keeps one gate for its life, so
+  // the same space gives the same gate back, and its latch outlives every
+  // device the daemon's sessions bind.
+  std::shared_ptr<urnet::ConnectStartGate> gate;
+  if (networkSpace_) {
+    try {
+      gate = std::make_shared<urnet::ConnectStartGate>(networkSpace_->getConnectStartGate());
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the sdk gave no start gate for this network space: %s", e.what());
+    }
+  }
+  std::scoped_lock lock(startGateMutex_);
+  startGate_ = std::move(gate);
 }
 
 // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
@@ -1793,9 +1817,11 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // device is ALREADY signed in to would leave every authenticated read
             // 401ing while the app still looked signed in.
             if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
-            networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+            OpenNetworkNameVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
+            // and its start gate (StartGate)
+            RenewStartGateLocked();
             loggedIn = !stored.byClientJwt.empty();
             std::scoped_lock authLock(authStateMutex_);
             authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -1982,8 +2008,8 @@ void SdkHost::SetControlDohUrls(const std::vector<std::string>& urls, ControlDoh
         std::scoped_lock lock(mutex_);
         if (!networkSpace_) return;
         try {
-          // Through the space's own setter, not the values write
-          // SetPrivateExtender makes: the setter validates every line (an
+          // Through the space's own setter, not a values write: the setter
+          // validates every line (an
           // https url on an ip literal), drops repeats, normalizes and answers
           // the error id, and it applies in place (sdk updateInPlaceValues) --
           // the strategy's DoH cache is swapped and networkSpace_, with
@@ -2083,6 +2109,13 @@ std::vector<std::string> StringsOrEmpty(const char* name,
 
 std::vector<std::string> SdkHost::IngressCountryCodes() {
   return StringsOrEmpty("ingressCountryCodes", [] { return urnet::ingressCountryCodes(); });
+}
+
+std::vector<std::string> SdkHost::ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag) {
+  return StringsOrEmpty("connectionRegionOrder",
+                        [&] { return urnet::connectionRegionOrder(codes, names, languageTag); });
 }
 
 std::vector<std::string> SdkHost::IngressDohUrls(const std::string& countryCode) {
@@ -2264,21 +2297,30 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
-    if (!result) { done(SignInCallFailed("no result")); return; }
+    // the sdk's kind of a failed verify, which the verify page words itself
+    const auto withKind = [&result](AuthResult r, const std::string& callError,
+                                    const std::string& refusalCode,
+                                    const std::string& refusalMessage) {
+      r.verifyRefusalKind =
+          urnet::verifyRefusalKindFor(callError, result.has_value(), refusalCode, refusalMessage);
+      return r;
+    };
+    if (err) { done(withKind(SignInCallFailed(*err), *err, "", "")); return; }
+    if (!result) { done(withKind(SignInCallFailed("no result"), "", "", "")); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused = SignInRefused(result->error->message);
+      AuthResult refused = withKind(SignInRefused(result->error->message), "",
+                                    result->error->code.value_or(""), result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { done(SignInRefused(result->error->message)); return; }
+    if (result->error && !result->error->message.empty()) { done(withKind(SignInRefused(result->error->message), "", result->error->code.value_or(""), result->error->message)); return; }
     if (result->network && !result->network->by_jwt.empty()) {
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    done(SignInCallFailed("verify returned no network"));
+    done(withKind(SignInCallFailed("verify returned no network"), "verify returned no network", "", ""));
   });
 }
 
@@ -2319,28 +2361,59 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
   });
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  std::scoped_lock lock(mutex_);
-  if (!networkNameVc_) { done(false, false); return; }
-  networkNameVc_->networkCheck(networkName,
-                               [done](std::optional<urnet::NetworkCheckResult> result,
-                                      std::optional<std::string> err) {
-                                 if (err || !result) { done(false, false); return; }
-                                 done(true, result->available);
-                               });
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
+        }
+        if (changed) changed();
+      });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] network name check close failed: %s\n", e.what());
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
 }
 
-void SdkHost::ValidateReferralCode(const std::string& referralCode,
-                                   std::function<void(bool ok, bool valid, bool capped)> done) {
-  urnet::ValidateReferralCodeArgs args;
-  args.referral_code = referralCode;
-  api_->validateReferralCode(args,
-                             [done](std::optional<urnet::ValidateReferralCodeResult> result,
-                                    std::optional<std::string> err) {
-                               if (err || !result) { done(false, false, false); return; }
-                               done(true, result->is_valid, result->is_capped);
-                             });
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check edit failed: %s\n", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check read failed: %s\n", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 // ---- balance plumbing --------------------------------------------------------
@@ -6795,10 +6868,10 @@ int64_t SdkHost::ConnectedPeerCount() {
 
 // ---- post quantum identity (PQI) --------------------------------------------
 
-std::optional<urnet::ProviderIdentityList> SdkHost::ProviderIdentities() {
-  return ReadOnMain<std::optional<urnet::ProviderIdentityList>>("ProviderIdentities", [&]() -> std::optional<urnet::ProviderIdentityList> {
+std::optional<urnet::PostQuantumIdentityRowList> SdkHost::ProviderIdentityRows() {
+  return ReadOnMain<std::optional<urnet::PostQuantumIdentityRowList>>("ProviderIdentityRows", [&]() -> std::optional<urnet::PostQuantumIdentityRowList> {
     if (!pqiVc_) return std::nullopt;
-    return pqiVc_->getProviderIdentities();
+    return pqiVc_->getProviderIdentityRows();
   });
 }
 
@@ -6862,6 +6935,24 @@ void SdkHost::StepProviderSelection(int steps) {
   const auto providerLocations = ProviderLocationsController();
   if (!providerLocations) return;
   providerLocations->stepSelection(steps);
+}
+
+std::optional<urnet::StayOnExit> SdkHost::StayOnExitOf(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExit(clientId);
+}
+
+std::optional<urnet::ConnectLocation> SdkHost::StayOnExitLocation(const std::string& clientId) {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return std::nullopt;
+  return providerLocations->getStayOnExitLocation(clientId);
+}
+
+std::string SdkHost::StayingExtenderIp() {
+  const auto providerLocations = ProviderLocationsController();
+  if (!providerLocations) return {};
+  return providerLocations->getStayingExtenderIp();
 }
 
 // ---- extenders (EXTENDER.md K4 to K8, N2 to N8) -----------------------------
@@ -7186,9 +7277,9 @@ std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
   return ReadOnMain<std::optional<urnet::NetExtender>>("GetPrivateExtender", [&]() -> std::optional<urnet::NetExtender> {
     if (!networkSpace_) return std::nullopt;
     try {
-      return networkSpace_->getNetExtender();
+      return networkSpace_->getPrivateExtender();
     } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] getNetExtender failed: %s\n", e.what());
+      std::fprintf(stderr, "[sdk] getPrivateExtender failed: %s\n", e.what());
       return std::nullopt;
     }
   });
@@ -7196,9 +7287,9 @@ std::optional<urnet::NetExtender> SdkHost::GetPrivateExtender() {
 
 void SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secret,
                                  std::function<void(bool saved)> done) {
-  // An edit (the editors' writes): it rebuilds the space and its Api under
-  // mutex_, on the command queue; what was saved answers the main loop's reads
-  // once it applied, and `done` there.
+  // An edit (the editors' writes): the space saves it in place under mutex_,
+  // on the command queue; what was saved answers the main loop's reads once it
+  // applied, and `done` there.
   auto saved = std::make_shared<bool>(false);
   auto stored = std::make_shared<std::optional<urnet::NetExtender>>();
   RunCommand(
@@ -7208,9 +7299,9 @@ void SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
         *saved = SetPrivateExtenderLocked(ip, secret);
         if (!*saved || !networkSpace_) return;
         try {
-          *stored = networkSpace_->getNetExtender();
+          *stored = networkSpace_->getPrivateExtender();
         } catch (const std::exception& e) {
-          std::fprintf(stderr, "[sdk] getNetExtender failed: %s\n", e.what());
+          std::fprintf(stderr, "[sdk] getPrivateExtender failed: %s\n", e.what());
         }
       },
       [this, saved, stored, done] {
@@ -7220,67 +7311,17 @@ void SdkHost::SetPrivateExtender(const std::string& ip, const std::string& secre
 }
 
 bool SdkHost::SetPrivateExtenderLocked(const std::string& ip, const std::string& secret) {
-  if (!spaceManager_ || !networkSpace_) return false;
+  if (!networkSpace_) return false;
   try {
-    // updateNetworkSpaceValues takes the WHOLE value set, not a patch, so the
-    // write starts from what the space STORES (its toJson) and changes the
-    // private extender alone. Not from the getters: they answer EFFECTIVE
-    // values, so writing them back pinned every derived default (the extender
-    // dns name, the gossip url, the bundled root keys) as an explicit
-    // override, and the values no getter reads -- alt_url, sn_chain, the VLESS
-    // server -- were silently dropped.
-    const auto stored = ParseStoredNetworkSpace(networkSpace_->toJson());
-    if (!stored) {
-      // without a readable key the write would land in a different space
-      std::fprintf(stderr, "[sdk] set private extender refused: the space json does not read\n");
-      return false;
-    }
-    urnet::NetworkSpaceValues values = stored->values;
-
-    // both fields empty = "no private extender": the advanced override is off
-    // and discovery resumes
-    values.net_extender.reset();
-    if (!ip.empty() || !secret.empty()) {
-      urnet::NetExtender netExtender;
-      netExtender.ip = ip;
-      netExtender.secret = secret;
-      values.net_extender = netExtender;
-    }
-    // Saving what is already stored is not a write: the manager REBUILDS a
-    // space it is handed unchanged values for, closing the one everything here
-    // is derived from (a changed extender is applied in place instead).
-    const auto& before = stored->values.net_extender;
-    const auto& after = values.net_extender;
-    if (before.has_value() == after.has_value() &&
-        (!after || (before->ip == after->ip && before->secret == after->secret))) {
-      return true;
-    }
-
-    networkSpace_ = spaceManager_->updateNetworkSpaceValues(stored->key, values);
-    // the space stays the active one, unless it is the override's, which is
-    // bound for this process only
-    if (!IsLaunchOverrideSpace(LaunchOverrideFromEnvironment(),
-                               stored->key.host_name.value_or(std::string()),
-                               stored->key.env_name.value_or(std::string()))) {
-      spaceManager_->setActiveNetworkSpace(*networkSpace_);
-    }
-    // ...and re-derive what hangs off the space, exactly as ApplyNetworkServer
-    // does: the handle is new, and a freshly derived Api carries no token.
-    api_ = networkSpace_->getApi();
-    AdoptSpaceApiLocked();
-    asyncLocalState_ = networkSpace_->getAsyncLocalState();
-    localState_ = asyncLocalState_->getLocalState();
-    AdoptStoredSignInLocalStateLocked();
-    AdoptAppearanceLocalStateLocked();
-    // the same storage, so the same stored sign-in: read once, for the new
-    // Api's token and for the main loop's reads (StoredSignIn)
-    if (const std::string byJwt = ReadStoredSignInNow().byJwt; !byJwt.empty()) {
-      api_->setByJwt(byJwt);
-    }
-    // the re-engagement rules over the new handle, the same state (Reengage)
-    RenewReengageLocked();
-    // a provider-only device takes the new space now
-    ReconcileProviderAfterSpaceChange("private extender saved");
+    // The sdk's one save of the private extender, every app's: both fields
+    // trimmed, a blank address clears the whole value with its secret, and it
+    // applies in place, writing nothing when nothing changed. It answers
+    // whether the value changed; the space handle and everything derived
+    // from it stay as they are.
+    const bool changed = networkSpace_->setPrivateExtender(ip, secret);
+    // a running provider-only device takes the new value now (start_provider
+    // again); an unchanged save reconciles nothing
+    if (changed) ReconcileProviderAfterSpaceChange("private extender saved");
     return true;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "[sdk] set private extender failed: %s\n", e.what());
@@ -8174,12 +8215,6 @@ bool SdkHost::IsHotspotProxyDevicesLink(const std::string& link) {
 void SdkHost::OpenHotspotProxyLink(const std::string& link) {
   RunHotspotProxyDevicesAction("a link opened", [link](const urnet::ProxyViewController& vc) {
     vc.openLink(link);
-  });
-}
-
-void SdkHost::ClearHotspotProxyFocus() {
-  RunHotspotProxyDevicesAction("the focus seen", [](const urnet::ProxyViewController& vc) {
-    vc.setFocusDeviceId("");
   });
 }
 

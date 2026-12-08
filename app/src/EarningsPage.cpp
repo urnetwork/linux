@@ -640,39 +640,10 @@ Gtk::Label* MakeLinkLabel(const Glib::ustring& text, const std::string& url,
 
 // ---- points -----------------------------------------------------------------
 
-struct PointsBreakdown {
-  double net = 0;
-  double providing = 0;
-  double referral = 0;
-  double multiplier = 0;
-  double reliability = 0;
-};
-
-// The buckets, by the server's own event ids. NOTE the SDK naming trap:
-// nanoPointsToPoints divides by 1e6, NOT 1e9 despite the name — always the SDK
-// helper, never a hand-rolled divisor.
-PointsBreakdown AggregatePoints(const urnet::AccountPointsList& points) {
-  PointsBreakdown out;
-  for (const auto& point : points) {
-    const double value = urnet::nanoPointsToPoints(point.point_value);
-    out.net += value;
-    if (point.event == "payout") {
-      out.providing += value;  // "payout" is the server's id for points from providing
-    } else if (point.event == "payout_linked_account") {
-      out.referral += value;
-    } else if (point.event == "payout_multiplier") {
-      out.multiplier += value;
-    } else if (point.event == "payout_reliability") {
-      out.reliability += value;
-    }
-  }
-  return out;
-}
-
 // The points headline: the net figure over "net points earned", then the
 // Providing / Referral / Reliability cells, then the Seeker multiplier row
 // when one is earning — its points 2x never touches the alpha.
-Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
+Gtk::Widget* BuildPointsBreakdown(const urnet::AccountPointsSnapshot& points) {
   auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
 
   auto* total = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
@@ -686,8 +657,9 @@ Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
   auto* cells = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
   cells->set_homogeneous(true);
   cells->set_margin_top(12);
-  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.providing)));
-  cells->append(*MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.referral)));
+  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.payout)));
+  cells->append(
+      *MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.linked_account)));
   cells->append(
       *MakeStatCell(T_("reliability", "Reliability"), FormatPointsValue(points.reliability)));
   column->append(*cells);
@@ -2292,7 +2264,6 @@ EarningsPage::EarningsPage(SdkHost& host)
   protocol_->on_public = [this](bool requested) { RequestPointsPublic(requested); };
   protocol_->on_mine_changed = [this] {
     RebuildTop200();
-    ApplyProtocolPublic();
     // deleting the key gives up one-tap Top 200 only until a fleet is bound
     keys_->SetTop200Registered(Top200Registered());
   };
@@ -2357,12 +2328,11 @@ EarningsPage::~EarningsPage() {
   setWalletFlow_.timer.disconnect();
   claimFlow_.timer.disconnect();
   ledgerClaimFlow_.timer.disconnect();
-  pointsPublicFlow_.timer.disconnect();
   pointsScrollConn_.disconnect();
   // controller only: by now the window's teardown may have disposed the
   // page's widgets, so nothing here may touch them (issue #13: rebuilding
   // the rows on a disposed Gtk::Box segfaulted every quit)
-  ReleasePointsBoard(/*deviceAlive=*/true);
+  ReleasePointsBoard();
   if (protocol_) protocol_->Release();
   rankingFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
@@ -2479,7 +2449,9 @@ void EarningsPage::Load() {
   if (leaderboardTab_ != nullptr && leaderboardTab_->get_active()) {
     leaderboardRequested_ = true;
     LoadLeaderboard();
-    if (pointsBoardShowing_) EnsurePointsBoard();
+    // both boards show the "Show my network name" switch, whose one source
+    // is the points controller
+    if (pointsBoardShowing_ || protocolBoardShowing_) EnsurePointsBoard();
     if (protocolBoardShowing_) protocol_->LoadList();
   } else {
     leaderboardRequested_ = false;
@@ -2513,26 +2485,18 @@ void EarningsPage::ResetForSignOut() {
   ++walletDisconnectFlow_.generation;
   walletDisconnectFlow_.timer.disconnect();
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
-  // A switch's set still in flight was the departed account's. Load's epoch
-  // drops its answer, so it is abandoned here: its watchdog would otherwise
-  // report it failed to whoever signs in next, and the switch would stay
-  // insensitive until then.
-  ++pointsPublicFlow_.generation;
-  pointsPublicFlow_.timer.disconnect();
-  settingPointsPublic_ = false;
-  if (pointsPublicToggle_ != nullptr) pointsPublicToggle_->set_sensitive(true);
+  // The session's points controller closes with it, and with it the points
+  // header's emoji and switch: a switch change or an emoji save still in
+  // flight was the departed account's, and the next sign-in opens a
+  // controller of its own.
+  ClosePointsBoard();
+  // ...and so does its account points controller: the next sign-in's load
+  // opens one on its own Api
+  CloseAccountPoints();
   ++rankingFlow_.generation;
   rankingFlow_.timer.disconnect();
   settingRankingPublic_ = false;
   publicToggle_->set_sensitive(true);
-  // the points header's emoji and switch; with the edit markers, or the old
-  // account's last edit would keep the next one's first `me` from applying
-  pointsPublic_ = false;
-  emojiTag_.clear();
-  ownFlagsClock_ = 0;
-  ownFlagsEditedAt_ = 0;
-  ownFlagsAppliedAt_ = 0;
-  SetPointsToggle(false);
   // the public leaderboard switch: ApplyRanking writes it only with a ranking
   rankingPublic_ = false;
   SetRankingToggle(false);
@@ -2587,7 +2551,11 @@ void EarningsPage::SettleAllEmpty() {
   claimStatus_.reset();
   claimNowOutcome_ = ClaimNowOutcome{};
   ctfWins_.Reset();
-  ApplyPoints(urnet::AccountPointsList{}, Fetch::Ready);
+  // no session: no points controller, and no points, an answer
+  CloseAccountPoints();
+  urnet::AccountPointsSnapshot noPoints;
+  noPoints.load_state = urnet::AccountPointsLoadLoaded;
+  ApplyPoints(noPoints);
   ApplyEpochs(std::vector<AccountEpochRow>{}, Fetch::Ready);
   ApplySnWallet(std::nullopt, Fetch::Ready);
   ApplyClaims(std::vector<SnClaimRow>{}, 0, Fetch::Ready);
@@ -3403,7 +3371,6 @@ void EarningsPage::LoadEarnings() {
     ownNetworkId_ = jwt->NetworkId.value_or(std::string());
   }
 
-  ApplyPoints(std::nullopt, Fetch::Loading);
   ApplyEpochs(std::nullopt, Fetch::Loading);
   ApplySnWallet(std::nullopt, Fetch::Loading);
   ApplyReliability(std::nullopt, Fetch::Loading);
@@ -3411,21 +3378,11 @@ void EarningsPage::LoadEarnings() {
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
 
-  // 1. account points (the headline)
-  host_.api().getAccountPoints(
-      [this, epoch, seen](std::optional<urnet::AccountPointsResult> result,
-                          std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (err || !result) {
-            g_warning("earnings: getAccountPoints failed: %s",
-                      err ? err->c_str() : "(no result)");
-            ApplyPoints(std::nullopt, Fetch::Failed);
-            return;
-          }
-          ApplyPoints(result->network_points, Fetch::Ready);
-        });
-      });
+  // 1. account points (the headline): the sdk's controller reads them, sums
+  // them and keeps the figures shown when a reload fails; ApplyPoints draws
+  // each snapshot it reports
+  OpenAccountPoints();
+  if (accountPointsVc_) accountPointsVc_->refresh();
 
   // 2. the per-epoch history
   sn::FetchEpochs(host_, [this, epoch, seen](std::optional<std::vector<AccountEpochRow>> rows,
@@ -3633,24 +3590,68 @@ void EarningsPage::LoadLeaderboard() {
 
 // ---- appliers ----------------------------------------------------------------
 
-void EarningsPage::ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state) {
-  pointsState_ = state;
-  if (state == Fetch::Loading) {
-    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
-    pointsCard_->set_visible(false);
+void EarningsPage::OpenAccountPoints() {
+  if (accountPointsVc_) return;  // open for this session
+  try {
+    urnet::AccountPointsViewController controller = host_.api().openAccountPointsViewController();
+    if (!controller) {
+      g_warning("earnings: the api opened no account points controller");
+      return;
+    }
+    accountPointsVc_.emplace(std::move(controller));
+    auto alive = alive_;
+    accountPointsOpen_ = std::make_shared<bool>(true);
+    auto open = accountPointsOpen_;
+    // on a goroutine of the controller's: marshal only, and drop a change of
+    // a controller since closed
+    accountPointsSub_.emplace(accountPointsVc_->addSnapshotListener(
+        [this, alive, open](std::optional<urnet::AccountPointsSnapshot> snapshot) {
+          if (!snapshot) return;
+          PostToMain([this, alive, open, snapshot = std::move(*snapshot)] {
+            if (!*alive || !*open) return;
+            ApplyPoints(snapshot);
+          });
+        }));
+    // a listener hears only later changes: the state now
+    ApplyPoints(accountPointsVc_->getSnapshot().value_or(urnet::AccountPointsSnapshot{}));
+  } catch (const std::exception& e) {
+    g_warning("earnings: the account points controller could not be opened: %s", e.what());
+    CloseAccountPoints();
+  }
+}
+
+void EarningsPage::CloseAccountPoints() {
+  // the listener first: nothing is posted for the controller that closes
+  accountPointsSub_.reset();
+  if (accountPointsOpen_) *accountPointsOpen_ = false;
+  accountPointsOpen_.reset();
+  if (accountPointsVc_) {
+    try {
+      accountPointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("earnings: the account points controller could not be closed: %s", e.what());
+    }
+    accountPointsVc_.reset();
+  }
+}
+
+void EarningsPage::ApplyPoints(const urnet::AccountPointsSnapshot& snapshot) {
+  points_ = snapshot;
+  // the sdk's load state: the card stays through a reload and a failed one;
+  // only the first load, and a failure with nothing shown, put it away
+  if (snapshot.load_state == urnet::AccountPointsLoadLoaded) {
+    kit::SetTextOrCollapse(*pointsStatus_, {});
+    pointsCard_->set_visible(true);
+    RebuildPointsCard();
     return;
   }
-  if (state == Fetch::Failed) {
-    points_.clear();
+  if (snapshot.load_state == urnet::AccountPointsLoadFailed) {
     kit::SetTextOrCollapse(*pointsStatus_, T_("something_went_wrong", "Something went wrong."));
-    pointsCard_->set_visible(false);
-    RemoveAllChildren(*pointsPanel_);
-    return;
+  } else {
+    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
   }
-  points_ = points.value_or(urnet::AccountPointsList{});
-  kit::SetTextOrCollapse(*pointsStatus_, {});
-  pointsCard_->set_visible(true);
-  RebuildPointsCard();
+  pointsCard_->set_visible(false);
+  RemoveAllChildren(*pointsPanel_);
 }
 
 void EarningsPage::ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state) {
@@ -3700,10 +3701,9 @@ void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state
     claimsReads_.Start();
     ledgerReads_.Start();
     claims_.clear();
-    totalClaimableRao_ = 0;
+    claimsTotal_ = {};
     claimsState_ = Fetch::Ready;
     claimsFailure_.clear();
-    claimsRead_ = false;
     schedule_.reset();
     ledgerAccounts_.clear();
     ledgerUnavailable_.clear();
@@ -3729,9 +3729,17 @@ void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,
   // for a read that answers (claimsState_).
   if (claims) {
     claims_ = std::move(*claims);
-    totalClaimableRao_ = totalClaimableRao;
+    // an answer for the wallet sets the total, by the sdk's rule; none to keep
+    // leaves it unknown, "-"
+    claimsTotal_ = state == Fetch::Ready && wallet_.has_value()
+                       ? urnet::snClaimsTotalAfterRead(claimsTotal_, true, totalClaimableRao)
+                             .value_or(urnet::SnClaimsTotal{})
+                       : urnet::SnClaimsTotal{};
     schedule_ = state == Fetch::Ready ? schedule : std::nullopt;
-    claimsRead_ = state == Fetch::Ready && wallet_.has_value();
+  } else if (state == Fetch::Failed) {
+    // a failed read keeps the total, unknown if no read has answered
+    claimsTotal_ =
+        urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0).value_or(urnet::SnClaimsTotal{});
   }
   RebuildPayoutLine();
   RebuildUnclaimedTile();
@@ -3860,7 +3868,7 @@ void EarningsPage::ApplyLeaderboard(std::optional<urnet::LeaderboardEarnersList>
 
 void EarningsPage::RebuildPointsCard() {
   RemoveAllChildren(*pointsPanel_);
-  pointsPanel_->append(*BuildPointsBreakdown(AggregatePoints(points_)));
+  pointsPanel_->append(*BuildPointsBreakdown(points_));
 }
 
 // How and when SN payouts happen, under the points. The decision is
@@ -3875,7 +3883,7 @@ void EarningsPage::RebuildPayoutLine() {
   const bool paysKeyHere = keys_->Card().pays_key_on_this_device;
   const snpayout::PayoutLineView view = snpayout::PayoutLineFor(
       walletState_ == Fetch::Ready || paysKeyHere, wallet_.has_value() || paysKeyHere,
-      totalClaimableRao_, schedule_,
+      claimsTotal_.claimable_rao, schedule_,
       g_get_real_time() / 1000, [](int64_t millis) {
         return snpayout::FormatScheduleTime(millis, LocalUtcOffsetMinutes(millis));
       });
@@ -3903,7 +3911,7 @@ void EarningsPage::RebuildPayoutLine() {
   // still count what a claim paid
   payoutClaimButton_->set_sensitive(
       view.showClaim && snpayout::V1ClaimEnabled(claim_.InFlight(), claimsState_ == Fetch::Ready,
-                                                 totalClaimableRao_, Claiming()));
+                                                 claimsTotal_.claimable_rao, Claiming()));
 }
 
 void EarningsPage::RebuildUnclaimedTile() {
@@ -3912,16 +3920,16 @@ void EarningsPage::RebuildUnclaimedTile() {
   unclaimedCard_->set_visible(connected);
   if (!connected) return;
   const bool ready = claimsState_ == Fetch::Ready;
-  // a failed read shows the claims the last read listed, with why
-  const bool known = ready || (claimsState_ == Fetch::Failed && claimsRead_);
-  unclaimedValue_->set_markup(
-      "<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-      std::to_string(34 * PANGO_SCALE) + "'>" +
-      Glib::Markup::escape_text(known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")) +
-      "</span>");
+  // a failed read shows the claims the last read listed, with why; a total no
+  // read has answered is unknown, the sdk's word, and "-", as while a read is
+  // out
+  const bool known = claimsTotal_.known && claimsState_ != Fetch::Loading;
+  const std::string figure = known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string("-");
+  unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
+                              std::to_string(34 * PANGO_SCALE) + "'>" +
+                              Glib::Markup::escape_text(figure) + "</span>");
   kit::SetAccessibleLabel(*unclaimedValue_,
-                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " +
-                              (known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")));
+                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " + figure);
   Glib::ustring status;
   if (claimsState_ == Fetch::Loading) {
     status = T_("loading", "Loading...");
@@ -3929,7 +3937,7 @@ void EarningsPage::RebuildUnclaimedTile() {
     status = claimsFailure_.empty()
                  ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
                  : claimsFailure_;
-  } else if (totalClaimableRao_ <= 0) {
+  } else if (claimsTotal_.claimable_rao <= 0) {
     status = T_("no_claims_yet_linux",
                 "Nothing to claim yet. Alpha accrues from the next finalized epoch.");
   }
@@ -3939,7 +3947,7 @@ void EarningsPage::RebuildUnclaimedTile() {
   // does for its claim; and it waits for the claims read, which a claim's Done
   // starts again
   claimButton_->set_sensitive(
-      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, totalClaimableRao_, Claiming()));
+      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));
   // the first claim tile shown carries the claim card's disclaimer
   SetBittensorFundsDisclaimer(*unclaimedDisclaimer_, keys_->Card().claim_funds_disclaimer);
 }
@@ -4450,7 +4458,7 @@ void EarningsPage::OnLedgerTabChanged() {
     leaderboardRequested_ = true;
     LoadLeaderboard();
   }
-  if (!history && pointsBoardShowing_) EnsurePointsBoard();
+  if (!history && (pointsBoardShowing_ || protocolBoardShowing_)) EnsurePointsBoard();
   if (!history && protocolBoardShowing_ && !protocol_->ListRequested()) protocol_->LoadList();
   protocol_->SetShowing(!history && protocolBoardShowing_);
   UpdatePointsIndicator();
@@ -5245,7 +5253,8 @@ void EarningsPage::FeedKeyEarnings() {
   for (const snledger::Account& account : ledgerAccounts_) ledgerClaimableRao += account.claimableRao;
   const int64_t relayClaimableRao =
       claimStatus_ && !claimStatus_->error ? claimStatus_->claimable_rao : 0;
-  const bool claimable = 0 < totalClaimableRao_ || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
+  const bool claimable =
+      0 < claimsTotal_.claimable_rao || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
   keys_->EarningsRead(schedule_ ? schedule_->epoch : 0, schedule_ ? schedule_->claimOpenMillis : 0,
                       schedule_ ? schedule_->epochBlocks : 0, claimable);
 }
@@ -6044,15 +6053,17 @@ void EarningsPage::StartClaim(std::vector<int64_t> epochs) {
     PostToMain([this, alive, claim, claimEpoch, txHash = std::move(txHash), amountRao] {
       if (!*alive || !claim_.Current(claim)) return;
       claimAnswers_.Confirmed(claimEpoch, txHash, amountRao);
-      totalClaimableRao_ = 0;
+      // what the claims still list as claimable: the claim moved the rest
+      int64_t claimable = 0;
       for (auto& row : claims_) {
         if (row.epoch == claimEpoch) {
           row.status = "claimed";
           if (!txHash.empty()) row.txHash = txHash;
           if (amountRao > 0) row.amountRao = amountRao;
         }
-        if (row.status == "claimable") totalClaimableRao_ += row.amountRao;
+        if (row.status == "claimable") claimable += row.amountRao;
       }
+      claimsTotal_.claimable_rao = claimable;
       RebuildUnclaimedTile();
       RebuildHistory();
       if (auto open = claimSheet_.lock()) open->OnConfirmed(claimEpoch, txHash, amountRao);
@@ -6392,9 +6403,9 @@ void EarningsPage::ApplyPreviewSample() {
     return out;
   };
   urnet::AccountPointsList samplePoints;
-  samplePoints.push_back(point("payout", 5120));
-  samplePoints.push_back(point("payout_linked_account", 640));
-  samplePoints.push_back(point("payout_reliability", 315));
+  samplePoints.push_back(point(urnet::AccountPointEventPayout, 5120));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutLinkedAccount, 640));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutReliability, 315));
 
   std::vector<AccountEpochRow> sampleEpochs;
   const int64_t epochShare[6][3] = {{42, 71, 1240}, {41, 64, 1105}, {40, 58, 990},
@@ -6459,7 +6470,17 @@ void EarningsPage::ApplyPreviewSample() {
   ranking.net_mib_count = 786432.f;
   ranking.leaderboard_public = true;
 
-  ApplyPoints(samplePoints, Fetch::Ready);
+  // the sample's points as the sdk sums them
+  const urnet::AccountPointsSums sampleSums =
+      urnet::accountPointsSumsOf(samplePoints).value_or(urnet::AccountPointsSums{});
+  urnet::AccountPointsSnapshot sample;
+  sample.load_state = urnet::AccountPointsLoadLoaded;
+  sample.net = sampleSums.net;
+  sample.payout = sampleSums.payout;
+  sample.linked_account = sampleSums.linked_account;
+  sample.multiplier = sampleSums.multiplier;
+  sample.reliability = sampleSums.reliability;
+  ApplyPoints(sample);
   // URNETWORK_PREVIEW_POINTS=1: the Leaderboard tab on its Points board, so
   // the position indicator can be looked at (ApplyPointsBoardSample)
   if (g_getenv("URNETWORK_PREVIEW_POINTS") != nullptr) {
@@ -6833,7 +6854,9 @@ void EarningsPage::OnBoardTabChanged() {
   const bool looking = leaderboardTab_ != nullptr && leaderboardTab_->get_active();
   protocol_->SetShowing(looking && protocol);
   ApplyLedgerMeta();
-  if (points) EnsurePointsBoard();
+  // both boards show the "Show my network name" switch, whose one source is
+  // the points controller
+  if (points || protocol) EnsurePointsBoard();
   // the Protocol list is asked the first time it is looked at in a load
   if (protocol && looking && !protocol_->ListRequested()) protocol_->LoadList();
   UpdatePointsIndicator();
@@ -6867,43 +6890,39 @@ void EarningsPage::ShowProtocolBoard() {
   ResetBoardList(/*pointsBoard=*/false);
 }
 
-// The shared "Show my network name" switch, before the Points board's `me`
-// (which reads the setting itself) or the user's own change: the Protocol
-// board's own place carries the name exactly when the setting is on (Q12).
-void EarningsPage::ApplyProtocolPublic() {
-  if (pointsVc_ || ownFlagsEditedAt_ != 0 || settingPointsPublic_) return;
-  const std::optional<bool> shown = protocol_->PublicName();
-  if (!shown || *shown == pointsPublic_) return;
-  pointsPublic_ = *shown;
-  RenderPointsHeader();
-}
-
 void EarningsPage::EnsurePointsBoard() {
   if (previewMode_) {
     SettlePointsBoardPreview();
     return;
   }
-  // While connect commands are outstanding the device can be closed on the
-  // worker, and IsLoggedIn waits on the lock they hold: the board stays as it
-  // is, and the queue's settle replays the device's lifecycle here.
+  // While connect commands are outstanding IsLoggedIn waits on the lock they
+  // hold: the board stays as it is, and the queue's settle replays the look.
   if (host_.CommandsBusy()) return;
-  // the controller lives on the device: no session or no device, no board
-  if (!host_.IsLoggedIn() || !host_.hasDevice()) {
-    ClosePointsBoard(/*deviceAlive=*/false);
+  // The controller lives on the Api, one per sign-in: the board and the "Show
+  // my network name" switch it is the one source of (the Protocol card's
+  // too) work with no device, which this app has only while connected.
+  if (!host_.IsLoggedIn()) {
+    ClosePointsBoard();
     kit::SetTextOrCollapse(*pointsBoardStatus_,
                            T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  const uint64_t device = host_.device().handle();
-  if (pointsVc_ && pointsVcDevice_ == device) return;  // still the device it was opened on
-  ClosePointsBoard(pointsVcDevice_ == device);
-  pointsVcDevice_ = device;
+  // the same Api and network keep it; another Api (a network server switch)
+  // or another network is another sign-in
+  const uint64_t api = host_.api().handle();
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  const std::string network = jwt && jwt->NetworkId ? *jwt->NetworkId : std::string();
+  if (pointsVc_ && pointsVcApi_ == api && pointsVcNetwork_ == network) return;
+  ClosePointsBoard();
+  pointsVcApi_ = api;
+  pointsVcNetwork_ = network;
   try {
-    pointsVc_.emplace(host_.device().openPointsLeaderboardViewController());
+    pointsVc_.emplace(host_.api().openPointsLeaderboardViewController());
   } catch (const std::exception& e) {
     g_warning("points board: could not open the controller: %s", e.what());
     pointsVc_.reset();
-    pointsVcDevice_ = 0;
+    pointsVcApi_ = 0;
+    pointsVcNetwork_.clear();
     kit::SetTextOrCollapse(*pointsBoardStatus_, T_("something_went_wrong", "Something went wrong."));
     return;
   }
@@ -6922,25 +6941,32 @@ void EarningsPage::EnsurePointsBoard() {
   ReadPointsBoard();
 }
 
-void EarningsPage::ClosePointsBoard(bool deviceAlive) {
-  ReleasePointsBoard(deviceAlive);
+void EarningsPage::ClosePointsBoard() {
+  ReleasePointsBoard();
   if (pointsRows_ != nullptr) RebuildPointsRows();
   RenderPointsHeader();
   RenderPointsFooter();
   UpdatePointsIndicator();
 }
 
-void EarningsPage::ReleasePointsBoard(bool deviceAlive) {
+void EarningsPage::ReleasePointsBoard() {
   pointsSub_.reset();  // unsubscribes
   if (pointsVc_) {
-    // the controller must be closed on the device that opened it; a device
-    // that is gone took its controllers with it
-    if (deviceAlive && host_.DeviceSteady() && host_.device().handle() == pointsVcDevice_) {
-      host_.device().closePointsLeaderboardViewController(*pointsVc_);
+    // opened on the Api: it closes by itself (and ends with the Api)
+    try {
+      pointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("points board: could not close the controller: %s", e.what());
     }
     pointsVc_.reset();
   }
-  pointsVcDevice_ = 0;
+  pointsVcApi_ = 0;
+  pointsVcNetwork_.clear();
+  // the own flags were the controller's: none without it
+  pointsMeKnown_ = false;
+  pointsPublic_ = false;
+  emojiTag_.clear();
+  settingPointsPublic_ = false;
   pointsRowsUi_.clear();
   pointsHasLoaded_ = false;
   pointsLoading_ = false;
@@ -6971,12 +6997,15 @@ void EarningsPage::ReadPointsBoard() {
     pointsTotalRanked_ = pointsVc_->getTotalRanked();
     pointsFirstPosition_ = std::max<int64_t>(1, pointsVc_->firstLoadedPosition());
     pointsHasMoreBefore_ = pointsVc_->hasMoreBefore();
+    // The own flags are the controller's, as `me` carries them: a change the
+    // user made shows from the tap until a page asked after it lands, and a
+    // failed one shows the server's value again (the sdk decides).
+    settingPointsPublic_ = pointsVc_->isSettingPublic();
     if (auto me = pointsVc_->getMe()) {
       pointsMe_ = me->Row ? std::optional<PointsRowUi>(ToPointsRowUi(*me->Row)) : std::nullopt;
-      if (ownFlagsAppliedAt_ >= ownFlagsEditedAt_) {
-        pointsPublic_ = me->PointsLeaderboardPublic;
-        emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
-      }
+      pointsPublic_ = me->PointsLeaderboardPublic;
+      emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
+      pointsMeKnown_ = true;
     }
   } catch (const std::exception& e) {
     // a malformed document must never take the page down
@@ -7205,7 +7234,7 @@ void EarningsPage::RenderPointsHeader() {
   pointsLongestLabel_->set_visible(hasMe);
 
   SetPointsToggle(pointsPublic_);
-  pointsPublicToggle_->set_sensitive(!settingPointsPublic_);
+  pointsPublicToggle_->set_sensitive(PointsSwitchSensitive());
   if (pointsPrivateHintRow_ != nullptr) pointsPrivateHintRow_->set_visible(!pointsPublic_);
 }
 
@@ -7756,16 +7785,21 @@ void EarningsPage::OnPointsRetry() {
     return;
   }
   if (pointsRowsUi_.empty()) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;  // the next `me` is newer than any local edit
     pointsVc_->refresh();
   } else {
     pointsVc_->loadMore();
   }
 }
 
+// The switch takes a change once the controller's `me` has said what it is,
+// and none while a change is out (the controller's IsSettingPublic).
+bool EarningsPage::PointsSwitchSensitive() const {
+  return pointsVc_.has_value() && pointsMeKnown_ && !settingPointsPublic_;
+}
+
 void EarningsPage::SetPointsToggle(bool on) {
   // the Protocol card carries the same switch (one setting, Q12)
-  if (protocol_) protocol_->SetPublic(on, !settingPointsPublic_);
+  if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());
   if (pointsPublicToggle_ == nullptr) return;
   // THE ECHO GUARD: the handler cannot tell a user flip from the programmatic
   // render of the server's answer, so every programmatic write goes here
@@ -7781,72 +7815,51 @@ void EarningsPage::OnPointsPublicToggled() {
 
 void EarningsPage::RequestPointsPublic(bool requested) {
   if (requested == pointsPublic_) return;
-  if (settingPointsPublic_) {
-    SetPointsToggle(pointsPublic_);  // one in flight: snap back
-    return;
-  }
   if (!CanCallApi()) {
     SetPointsToggle(pointsPublic_);
     RefuseNoSession();
     return;
   }
-  settingPointsPublic_ = true;
-  // both switches show the request while it is out, neither can be flipped
-  applyingPointsToggle_ = true;
-  pointsPublicToggle_->set_active(requested);
-  applyingPointsToggle_ = false;
-  pointsPublicToggle_->set_sensitive(false);
-  protocol_->SetPublic(requested, false);
-  const uint32_t generation = BeginFlow(pointsPublicFlow_, kApiTimeoutMs, [this] {
-    settingPointsPublic_ = false;
-    pointsPublicToggle_->set_sensitive(true);
-    SetPointsToggle(pointsPublic_);
-    Notify(T_("something_went_wrong", "Something went wrong."),
-           kit::Snackbar::Severity::Error);
-  });
-
-  urnet::SetPointsLeaderboardPublicArgs args;
-  args.public_ = requested;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().setPointsLeaderboardPublic(
-      args, [this, epoch, seen, generation, requested](
-                std::optional<urnet::SetPointsLeaderboardPublicResult> result,
-                std::optional<std::string> err) {
-        std::string detail = err.value_or(std::string());
-        if (detail.empty() && result && result->error) detail = result->error->message;
-        const bool ok = !err.has_value() && result.has_value() && !result->error;
-        PostToMain([this, epoch, seen, generation, ok, requested, detail] {
-          if (*epoch != seen) return;
-          ApplyPointsPublicResult(generation, ok, requested, detail);
-        });
-      });
-}
-
-void EarningsPage::ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                                           const std::string& serverError) {
-  if (!SettleFlow(pointsPublicFlow_, generation, "points leaderboard visibility set")) return;
-  settingPointsPublic_ = false;
-  pointsPublicToggle_->set_sensitive(true);
-  if (!ok) {
-    SetPointsToggle(pointsPublic_);
-    Notify(serverError.empty()
-               ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-               : Glib::ustring(serverError),
-           kit::Snackbar::Severity::Error);
-    return;
-  }
-  // the local value wins until a `me` newer than this edit lands
-  ownFlagsEditedAt_ = ++ownFlagsClock_;
-  pointsPublic_ = requested;
-  RenderPointsHeader();
-  // the list shows or hides the own row; `me` is re-read too
+  // The points controller holds the requested value in `me` from now until a
+  // page asked after the change lands, reads the rows again on success, puts
+  // the server's value back on failure, and takes one change at a time. Its
+  // change event repaints both switches; the answer is only for the error's
+  // snackbar and the Protocol board's own place.
+  bool sent = false;
   if (pointsVc_) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;
-    pointsVc_->refresh();
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    try {
+      sent = pointsVc_->setPublic(
+          requested, [this, epoch, seen](std::optional<urnet::SetPointsLeaderboardPublicResult> result,
+                                         std::optional<std::string> err) {
+            std::string detail = err.value_or(std::string());
+            if (detail.empty() && result && result->error) detail = result->error->message;
+            const bool ok = !err.has_value() && result.has_value() && !result->error;
+            PostToMain([this, epoch, seen, ok, detail] {
+              if (*epoch != seen) return;
+              if (ok) {
+                // the Protocol board's own row and place show or hide the name too
+                protocol_->Reload();
+                return;
+              }
+              Notify(detail.empty()
+                         ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
+                         : Glib::ustring(detail),
+                     kit::Snackbar::Severity::Error);
+            });
+          });
+    } catch (const std::exception& e) {
+      g_warning("points board: the switch could not be set: %s", e.what());
+    }
   }
-  // the Protocol board's own row and place show or hide the name too
-  protocol_->Reload();
+  if (sent) {
+    // both switches show the request, and take no other change, from now
+    ReadPointsBoard();
+  } else {
+    // one change already out, or no controller: the switches show its value
+    SetPointsToggle(pointsPublic_);
+  }
 }
 
 void EarningsPage::OnEditEmoji() {
@@ -7874,50 +7887,45 @@ void EarningsPage::OnEditEmoji() {
 }
 
 // Stores the tag (already normalized by the SDK), or an empty string to clear
-// it; `done` gets the server's message on failure, on the main loop.
+// it, through the points controller, which shows the new tag in `me` until a
+// page asked after the save lands and puts the server's back on failure;
+// `done` gets the server's message on failure, on the main loop. A save while
+// one is out is refused (no request, no answer), as it was.
 void EarningsPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> done) {
-  if (savingEmojiTag_) return;
   if (!CanCallApi()) {
     RefuseNoSession();
     if (done) done(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  savingEmojiTag_ = true;
-  urnet::SetEmojiTagArgs args;
-  args.emoji_tag = tag;
+  if (!pointsVc_) {
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+    return;
+  }
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   auto alive = alive_;
-  host_.api().setEmojiTag(
-      args, [this, epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
-                                             std::optional<std::string> err) {
-        std::string error = err.value_or(std::string());
-        if (error.empty() && result && result->error) error = result->error->message;
-        if (error.empty() && !result) error = "set emoji tag: no result";
-        const std::string stored =
-            error.empty() && result && result->emoji_tag ? *result->emoji_tag : std::string();
-        if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
-        PostToMain([this, epoch, seen, alive, done, error, stored] {
-          if (!*alive) return;
-          savingEmojiTag_ = false;
-          if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
-          if (error.empty()) {
-            ownFlagsEditedAt_ = ++ownFlagsClock_;
-            emojiTag_ = stored;
-            RenderPointsHeader();
-            if (pointsVc_) {
-              ownFlagsAppliedAt_ = ++ownFlagsClock_;
-              pointsVc_->refresh();
-            }
-          }
-          if (done) done(error);
-        });
+  try {
+    pointsVc_->setEmojiTag(tag, [epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
+                                                          std::optional<std::string> err) {
+      std::string error = err.value_or(std::string());
+      if (error.empty() && result && result->error) error = result->error->message;
+      if (error.empty() && !result) error = "set emoji tag: no result";
+      if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
+      PostToMain([epoch, seen, alive, done, error] {
+        if (!*alive) return;
+        if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
+        if (done) done(error);
       });
+    });
+  } catch (const std::exception& e) {
+    g_warning("points board: the emoji tag could not be saved: %s", e.what());
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+  }
 }
 
 // --preview-ui: the board on its real empty state, with no controller
 void EarningsPage::SettlePointsBoardPreview() {
-  ClosePointsBoard(/*deviceAlive=*/false);
+  ClosePointsBoard();
   if (samplePinned_) {
     ApplyPointsBoardSample();
     return;

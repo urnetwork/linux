@@ -2,8 +2,8 @@
 // Authenticate/ views):
 //
 //   * CreateNetworkPage — CreateNetworkView/ViewModel: network name with
-//     debounced availability through the SDK's shared
-//     NetworkNameValidationViewController, password (12+ chars), the terms
+//     the sdk's name check (NetworkNameValidationViewController, which
+//     debounces, times out and re-runs it), password (12+ chars), the terms
 //     switch, and the optional referral code field above Continue
 //     (ReferralCodeBox). Three modes share the form the way the mac
 //     view does: password sign-up (email + password), wallet sign-up (the
@@ -27,7 +27,6 @@
 
 #include <gtkmm.h>
 
-#include "NetworkNameCheck.hpp"
 #include "ReferralCodeBox.hpp"
 #include "SdkHost.hpp"
 
@@ -42,8 +41,8 @@ class CreateNetworkPage : public Gtk::Box {
   };
 
   explicit CreateNetworkPage(SdkHost& host);
-  // the pending name check timer captures this page
-  ~CreateNetworkPage() override { nameDebounce_.disconnect(); }
+  // the sdk's name check listener posts to this page
+  ~CreateNetworkPage() override;
 
   // Reset the form for a fresh navigation. userAuth prefills the email field
   // (it stays editable — the login page may not have one yet), and
@@ -64,7 +63,7 @@ class CreateNetworkPage : public Gtk::Box {
  private:
   void BuildUi();
   void OnNetworkNameChanged();
-  void OnNameStateChanged(NetworkNameState state);
+  void ShowNameCheck();
   void SetNameSupporting(const char* text, const char* cssClass);
   void UpdateFormValid();
   void OnContinue();
@@ -73,9 +72,8 @@ class CreateNetworkPage : public Gtk::Box {
   SdkHost& host_;
   Mode mode_ = Mode::Password;
   bool creating_ = false;
-  // the pending debounce or recheck timer of nameChecker_
-  sigc::connection nameDebounce_;
-  NetworkNameChecker nameChecker_;
+  // alive while the page is: the name check listener's posts check it
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // invalidates in-flight SDK completions across Configure()
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
 

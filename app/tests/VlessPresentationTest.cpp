@@ -775,22 +775,6 @@ UR_TEST(StoredSpace_DefaultsAreNotTurnedIntoOverrides) {
                      written == nlohmann::json::parse(kStoredSpaceJson)["values"]);
 }
 
-// SdkHost::SetPrivateExtender's write: the stored set with the private
-// extender changed, and nothing else.
-UR_TEST(StoredSpace_APrivateExtenderWriteChangesOnlyThatValue) {
-  const auto stored = Parse(kStoredSpaceJson);
-  UR_EXPECT_TRUE(stored.has_value());
-  if (!stored) return;
-  auto values = stored->values;
-  values.net_extender = sdkshape::NetExtender{"192.0.2.7", "s3cret"};
-  nlohmann::json written = values;
-  UR_EXPECT_TRUE(written["net_extender"] ==
-                 nlohmann::json({{"ip", "192.0.2.7"}, {"secret", "s3cret"}}));
-  written.erase("net_extender");
-  UR_EXPECT_TRUE_MSG(written.dump(),
-                     written == nlohmann::json::parse(kStoredSpaceJson)["values"]);
-}
-
 // SdkHost::ApplyNetworkServer's write when the sheet re-applies the server in
 // force: the host's values and the url overrides change, and the VLESS server,
 // alt_url, sn_chain and the private extender stay.
@@ -820,13 +804,14 @@ UR_TEST(StoredSpace_ReapplyingTheServerKeepsVless) {
   UR_EXPECT_TRUE(values.platform_url == std::optional<std::string>("wss://connect2.example.test"));
 }
 
-// The bootstrap DNS-over-HTTPS servers survive all three writers: the launch
-// bootstrap of the bundled space, the network-server switch and the private
-// extender. None of them names the servers, and updateNetworkSpaceValues
-// replaces the whole value set, so each keeps them only because it starts from
-// what the space stores. A space that dropped them on a network blocking the
-// built-in DoH servers could no longer resolve its own api.
-UR_TEST(StoredSpace_ControlDohUrlsSurviveTheThreeWriters) {
+// The bootstrap DNS-over-HTTPS servers survive both writers of the whole
+// value set: the launch bootstrap of the bundled space and the network-server
+// switch. Neither names the servers, and updateNetworkSpaceValues replaces the
+// whole value set, so each keeps them only because it starts from what the
+// space stores. (The private extender saves through the space's own setter,
+// in place, and writes no value set.) A space that dropped them on a network
+// blocking the built-in DoH servers could no longer resolve its own api.
+UR_TEST(StoredSpace_ControlDohUrlsSurviveTheWriters) {
   const std::vector<std::string> v4 = {"https://192.0.2.53/dns-query",
                                        "https://198.51.100.53/dns-query"};
   const std::vector<std::string> v6 = {"https://[2001:db8::53]/dns-query"};
@@ -867,20 +852,6 @@ UR_TEST(StoredSpace_ControlDohUrlsSurviveTheThreeWriters) {
                      applied.control_doh_urls_ipv4 == std::optional(v4));
   UR_EXPECT_TRUE_MSG("the server switch dropped the v6 servers",
                      applied.control_doh_urls_ipv6 == std::optional(v6));
-
-  // SdkHost::SetPrivateExtender: the space's own toJson, the private extender
-  // changed
-  const auto space = Parse(stored("example.test"));
-  UR_EXPECT_TRUE(space.has_value());
-  if (!space) return;
-  auto values = space->values;
-  values.net_extender = sdkshape::NetExtender{"192.0.2.7", "s3cret"};
-  const nlohmann::json written = values;
-  UR_EXPECT_TRUE_MSG("the private extender write dropped the servers: " + written.dump(),
-                     written.value("control_doh_urls_ipv4", nlohmann::json()) ==
-                             nlohmann::json(v4) &&
-                         written.value("control_doh_urls_ipv6", nlohmann::json()) ==
-                             nlohmann::json(v6));
 }
 
 // A document that does not read, or names no host, refuses: a default key
@@ -922,10 +893,11 @@ UR_TEST(StoredSpace_TheManagerReadIsEmptyWithoutASpace) {
 
 // ---- the call sites ----------------------------------------------------------------------
 
-// The two space writers in the host start from the stored values: the private
-// extender reads the space's json (never the getters, which answer derived
-// defaults and know nothing of VLESS), and the network-server switch reads
-// what the manager stores under the key it writes.
+// The host's one space writer, the network-server switch, starts from the
+// stored values: what the manager stores under the key it writes (never the
+// getters, which answer derived defaults and know nothing of VLESS). The
+// private extender saves through the space's own setter, which applies in
+// place, as the VLESS server does.
 UR_TEST(VlessWiring_SpaceWritesStartFromTheStoredValues) {
   const std::string host = ReadVlessSource("SdkHost.cpp");
   UR_EXPECT_TRUE(!host.empty());
@@ -933,13 +905,10 @@ UR_TEST(VlessWiring_SpaceWritesStartFromTheStoredValues) {
   const std::string extender =
       VlessFunctionBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
   UR_EXPECT_TRUE(!extender.empty());
-  UR_EXPECT_TRUE(Contains(extender, "ParseStoredNetworkSpace(networkSpace_->toJson())"));
-  UR_EXPECT_TRUE(Contains(extender, "updateNetworkSpaceValues(stored->key, values)"));
-  for (const char* getter :
-       {"getExtenderDnsName", "getGossipUrl", "getExtenderRootPublicKeys", "getLinkHostName",
-        "getConfiguredApiUrl", "getBundled"}) {
-    UR_EXPECT_TRUE_MSG(getter, !Contains(extender, getter));
-  }
+  UR_EXPECT_TRUE(Contains(extender, "networkSpace_->setPrivateExtender(ip, secret)"));
+  UR_EXPECT_TRUE_MSG("a private extender save does not rebuild the space",
+                     !Contains(extender, "updateNetworkSpaceValues") &&
+                         !Contains(extender, "toJson()"));
   const std::string apply = VlessFunctionBody(host, "bool SdkHost::ApplyNetworkServer(");
   UR_EXPECT_TRUE(Contains(apply, "StoredNetworkSpaceValues(*spaceManager_, key)"));
   // the VLESS writes go through the space's own setter, which applies in place

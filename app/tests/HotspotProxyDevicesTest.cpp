@@ -635,7 +635,6 @@ UR_TEST(HotspotProxyDeviceWritesGoThroughTheController) {
       {"void SdkHost::SetHotspotProxyDeviceLabel(", "vc.setDeviceLabel(deviceId, label);"},
       {"void SdkHost::SetHotspotProxyNotifyOnJoin(", "vc.setNotifyOnJoin(notifyOnJoin);"},
       {"void SdkHost::OpenHotspotProxyLink(", "vc.openLink(link);"},
-      {"void SdkHost::ClearHotspotProxyFocus(", "vc.setFocusDeviceId(\"\");"},
       {"void SdkHost::SetHotspotProxySystemNotificationsAllowed(",
        "vc.setSystemNotificationsAllowed(allowed);"},
       {"void SdkHost::SetHotspotProxyEnabled(", "vc.setEnabled(enabled);"},
@@ -761,19 +760,32 @@ UR_TEST(HotspotProxyJoinNotificationOpensItsLink) {
                           "kHotspotProxyLinkAction = \"hotspot-proxy-link\";"));
   UR_EXPECT_TRUE(Contains(ReadCode("SettingsPage.hpp"),
                           "void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }"));
-  // the sheet keeps the focus for the showing it saw it in, and the
-  // controller forgets it
+  // the sheet marks the controller's focus
   const std::string sheet = ReadCode("HotspotProxySheet.cpp");
-  const std::string apply = FunctionBody(sheet, "void HotspotProxySheet::Apply(");
-  UR_EXPECT_TRUE(Before(apply, "!reading.devices->focusDeviceId.empty() && get_visible()",
-                        "focusDeviceId_ = reading.devices->focusDeviceId;"));
-  UR_EXPECT_TRUE(Before(apply, "focusDeviceId_ = reading.devices->focusDeviceId;",
-                        "host_.ClearHotspotProxyFocus();"));
-  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::OnHidden() {"), "focusDeviceId_.clear();"));
-  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::RenderDevices() {"),
-                          "focusDeviceId_, canOpenNotificationSettings_);"));
   UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void HotspotProxySheet::UpdateDeviceRow("),
                           "view.marker->set_opacity(row.focused ? 1.0 : 0.0);"));
+}
+
+// The focus is the controller's, one rule for every app (owner, 2026-12-08:
+// "Fix now, through the SDK"): the sdk's ProxyViewController clears it when
+// the showing that showed it ends, and the sheet's controller closes with the
+// sheet. The sheet cleared the controller's focus on its first draw and kept
+// its own copy for the showing; android cleared it as its screen hid or the
+// device's sheet opened, and apple 4 s after it showed.
+UR_TEST(HotspotProxyFocusIsTheControllers) {
+  const std::string sheet = ReadCode("HotspotProxySheet.cpp");
+  const std::string render = FunctionBody(sheet, "void HotspotProxySheet::RenderDevices() {");
+  UR_EXPECT_TRUE(Contains(render, "reading_.devices ? reading_.devices->focusDeviceId : std::string()"));
+  UR_EXPECT_TRUE(Contains(render, "focusDeviceId, canOpenNotificationSettings_);"));
+  // no copy of its own, and no clear of the controller's
+  UR_EXPECT_FALSE(Contains(sheet, "focusDeviceId_"));
+  UR_EXPECT_FALSE(Contains(ReadCode("HotspotProxySheet.hpp"), "focusDeviceId_"));
+  UR_EXPECT_FALSE(Contains(sheet, "ClearHotspotProxyFocus"));
+  const std::string host = ReadCode("SdkHost.cpp");
+  UR_EXPECT_FALSE(Contains(host, "ClearHotspotProxyFocus"));
+  UR_EXPECT_FALSE(Contains(host, "setFocusDeviceId("));
+  // the focus the sheet draws is the controller's, read with the devices
+  UR_EXPECT_TRUE(Contains(host, "devices.focusDeviceId = controller.getFocusDeviceId();"));
 }
 
 UR_TEST(HotspotProxySystemNotificationsAreReportedToTheController) {

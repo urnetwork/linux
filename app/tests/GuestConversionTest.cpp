@@ -63,7 +63,7 @@ UR_TEST(refreshedLegacyGuestIsStillAGuest) {
 UR_TEST(conversionAddsAndVerifiesOnTheSameNetwork) {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("  guest@example.com ", "correct horse battery");
+  conversion.SubmitSignIn("  guest@example.com ", "correct horse battery", true);
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::AddingSignIn);
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterCode);
@@ -85,7 +85,7 @@ UR_TEST(addFailureStaysOnTheSignInStep) {
   FakeSession session;
   GuestConversion conversion(session);
   session.addError = "User auth already exists.";
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterSignIn);
   UR_EXPECT_TRUE(conversion.Error() == "User auth already exists.");
@@ -96,7 +96,7 @@ UR_TEST(addFailureStaysOnTheSignInStep) {
 UR_TEST(wrongCodeStaysOnTheCodeStep) {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   session.AnswerAdd();
   session.verifyError = "Invalid code.";
   conversion.SubmitCode("000000");
@@ -107,8 +107,8 @@ UR_TEST(wrongCodeStaysOnTheCodeStep) {
 UR_TEST(shortPasswordIsNotSubmitted) {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "short");
-  conversion.SubmitSignIn("   ", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "short", false);
+  conversion.SubmitSignIn("   ", "correct horse battery", true);
   UR_EXPECT_TRUE(session.calls.empty());
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterSignIn);
 }
@@ -116,7 +116,7 @@ UR_TEST(shortPasswordIsNotSubmitted) {
 UR_TEST(answerAfterResetIsDropped) {
   FakeSession session;
   GuestConversion conversion(session);
-  conversion.SubmitSignIn("guest@example.com", "correct horse battery");
+  conversion.SubmitSignIn("guest@example.com", "correct horse battery", true);
   conversion.Reset();  // the sheet was closed and reopened
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterSignIn);
@@ -137,7 +137,7 @@ size_t CountSends(const std::vector<std::string>& calls) {
 UR_TEST(addedSignInIsNotDoneUntilVerified) {
   FakeSession session;
   GuestConversion conversion(session, [] { return int64_t{0}; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterCode);
   UR_EXPECT_EQ(size_t{1}, CountSends(session.calls));
@@ -158,7 +158,7 @@ UR_TEST(resendWaitsOutTheRateLimit) {
   session.sendNotice = urnw::DecideVerifySendNotice(false, urnw::kVerifySendErrorCodeRateLimited,
                                                     "rate limited", 120);
   GuestConversion conversion(session, [&now] { return now; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   UR_EXPECT_EQ(size_t{1}, CountSends(session.calls));
   UR_EXPECT_TRUE(conversion.CoolingDown());
@@ -192,7 +192,7 @@ UR_TEST(sendErrorsAreShownAndResendStaysAvailable) {
   session.sendNotice =
       urnw::DecideVerifySendNotice(false, urnw::kVerifySendErrorCodeSendFailed, "", 0);
   GuestConversion conversion(session, [] { return int64_t{0}; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.ShownNotice()->kind == VerifySendNoticeKind::SendFailed);
   UR_EXPECT_TRUE(conversion.CanResend());
@@ -216,7 +216,7 @@ UR_TEST(resetClearsTheCooldown) {
   session.sendNotice = urnw::DecideVerifySendNotice(false, urnw::kVerifySendErrorCodeRateLimited,
                                                     "", 600);
   GuestConversion conversion(session, [&now] { return now; });
-  conversion.SubmitSignIn("user@example.com", "correct horse battery");
+  conversion.SubmitSignIn("user@example.com", "correct horse battery", true);
   session.AnswerAdd();
   UR_EXPECT_TRUE(conversion.CoolingDown());
   conversion.Reset();

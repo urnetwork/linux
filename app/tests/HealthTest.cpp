@@ -33,12 +33,30 @@ Signals Session(Display display, SdkStatus sdk = SdkStatus::Connecting) {
   return s;
 }
 
+// The tone the sdk gives a row with this dot (ConnectDotTone*), so a row reads
+// as the page draws it: Render's dot for this platform's own states, the sdk's
+// tone for the rest (the sdk's tests pin which tone each display state takes).
+const char* ToneOf(Dot dot) {
+  switch (dot) {
+    case Dot::Green:
+      return "CONNECTED";
+    case Dot::Connecting:
+      return "CONNECTING";
+    case Dot::Coral:
+      return "FAILURE";
+    case Dot::Idle:
+    case Dot::Amber:
+      break;
+  }
+  return "IDLE";
+}
+
 // Assert all three channels of one row at once. Taking them together is the
 // point: three previous fixes moved the headline without the hero, or the
 // hero without the headline.
 void ExpectRow(const char* what, const Signals& in, State state, const char* textEnglish, Dot dot,
                Hero hero) {
-  const Reading r = Render(in);
+  const Reading r = WithTone(Render(in), ToneOf(dot));
   if (r.state != state) UR_FAIL(std::string(what) + ": wrong state");
   if (std::string(r.textEnglish) != textEnglish) {
     UR_FAIL(std::string(what) + ": headline is \"" + r.textEnglish + "\", expected \"" +
@@ -128,7 +146,7 @@ UR_TEST(stateTableDisconnectingAndBalance) {
   Signals tearingDown = Session(Display::Connected, SdkStatus::Connected);
   tearingDown.disconnectRequested = true;
   tearingDown.insufficientBalance = true;
-  tearingDown.confirmingPurchase = true;
+  tearingDown.processing = true;
   ExpectRow("teardown in flight", tearingDown, State::Disconnecting, "Disconnecting…", Dot::Amber,
             Hero::Processing);
 
@@ -157,7 +175,7 @@ UR_TEST(aPurchaseBeingConfirmedSaysProcessingNotInsufficientBalance) {
   Signals refused = Session(Display::Connected, SdkStatus::Connected);
   refused.insufficientBalance = true;
   ExpectRow("confirming over a refusal",
-            WithPlan(refused, /*pro=*/false, /*dataLimit=*/false, /*confirmingPurchase=*/true),
+            WithPlan(refused, /*pro=*/false, /*dataLimit=*/false, /*processing=*/true),
             State::Processing, "Processing subscription balance...", Dot::Connecting,
             Hero::Processing);
   UR_EXPECT_TRUE(std::string(Render(WithPlan(refused, false, false, true)).textKey) ==
@@ -215,7 +233,8 @@ UR_TEST(destinationSetOverACarryingTunnelIsNotConnecting) {
   const Reading connected = Render(carrying);
   UR_EXPECT_TRUE(connected.state == State::Connected);
   UR_EXPECT_TRUE(std::string(connected.textEnglish) == "Connected");
-  UR_EXPECT_TRUE(connected.dot == Dot::Green);
+  // and its dot is the sdk's tone for connected
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(connected.state)) == "CONNECTED");
 
   // The same session before the providers attached: still a live session, so
   // still something for a press to stop, but honestly yellow.
@@ -268,7 +287,7 @@ UR_TEST(theSessionAndTheHeadlineComeFromTheSameReading) {
               s.destinationSelected = destination != 0;
               s.tunnelBound = bound != 0;
               s.insufficientBalance = balance != 0;
-              s.confirmingPurchase = confirming != 0;
+              s.processing = confirming != 0;
               s.disconnectRequested = intent != 0;
               const Reading r = Render(s);
               // The settled-idle row is the ONLY one that may claim the user's
@@ -285,11 +304,12 @@ UR_TEST(theSessionAndTheHeadlineComeFromTheSameReading) {
               if (r.state == State::Failed && !SessionUp(s)) {
                 UR_FAIL("a failed row with no session");
               }
-              // A green dot and the Connected hero are reachable from exactly
-              // one state, so no other row can look connected.
-              if ((r.dot == Dot::Green) != (r.state == State::Connected)) {
-                UR_FAIL("a green dot on a row that is not Connected");
+              // The dot of a state the sdk shares is the sdk's tone: this table
+              // sets none of its own, so no row looks connected but by the sdk.
+              if (SdkDisplayState(r.state) != nullptr && r.dot != Dot::Idle) {
+                UR_FAIL("the table set a dot the sdk's tone decides");
               }
+              if (r.dot == Dot::Green) UR_FAIL("the table set a green dot of its own");
               if ((r.hero == Hero::Connected) != (r.state == State::Connected)) {
                 UR_FAIL("the Connected hero pose on a row that is not Connected");
               }
@@ -307,6 +327,41 @@ UR_TEST(theSessionAndTheHeadlineComeFromTheSameReading) {
 }
 
 // ---- the sdk's degrade hold ---------------------------------------------------
+
+// The dot of every state this table shares with the sdk's display vocabulary is
+// the sdk's tone (urnet::connectDotToneFor, applied by WithTone): degraded and
+// failed take the failure colour on every app (owner, 2026-12-08). This
+// platform's own states, a teardown in flight and a block on the balance, keep
+// theirs whatever the tone.
+UR_TEST(theDotIsTheSdksToneForItsStates) {
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Connected)) == "CONNECTED");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Evaluating)) == "FINDING_PROVIDERS");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Degraded)) == "DEGRADED");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Failed)) == "FAILED");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Connecting)) == "CONNECTING");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Disconnected)) == "DISCONNECTED");
+  UR_EXPECT_TRUE(std::string(SdkDisplayState(State::Processing)).empty());
+  UR_EXPECT_TRUE(SdkDisplayState(State::Disconnecting) == nullptr);
+  UR_EXPECT_TRUE(SdkDisplayState(State::Blocked) == nullptr);
+
+  UR_EXPECT_TRUE(DotForTone("CONNECTED") == Dot::Green);
+  UR_EXPECT_TRUE(DotForTone("CONNECTING") == Dot::Connecting);
+  UR_EXPECT_TRUE(DotForTone("FAILURE") == Dot::Coral);
+  UR_EXPECT_TRUE(DotForTone("IDLE") == Dot::Idle);
+  UR_EXPECT_TRUE(DotForTone("SOMETHING_NEW") == Dot::Idle);
+
+  // the sdk's states take the tone; Render leaves their dot to it
+  const Signals degraded = Session(Display::Degraded);
+  UR_EXPECT_TRUE(Render(degraded).dot == Dot::Idle);
+  UR_EXPECT_TRUE(WithTone(Render(degraded), "FAILURE").dot == Dot::Coral);
+  // this platform's own states keep theirs
+  Signals leaving = Session(Display::Connected, SdkStatus::Connected);
+  leaving.disconnectRequested = true;
+  UR_EXPECT_TRUE(WithTone(Render(leaving), "CONNECTED").dot == Dot::Amber);
+  Signals blocked = Session(Display::Connected, SdkStatus::Connected);
+  blocked.insufficientBalance = true;
+  UR_EXPECT_TRUE(WithTone(Render(blocked), "CONNECTED").dot == Dot::Coral);
+}
 
 // The hold itself is the sdk's (connect_view_controller_snapshot.go); the row
 // draws its verdict.

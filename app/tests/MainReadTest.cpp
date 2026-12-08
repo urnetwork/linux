@@ -42,9 +42,9 @@ const std::vector<std::string>& MainReadGetters() {
       "ExtenderThroughputPoints", "HasProviderStats", "DeviceHasProviderStats",
       "GetTransportSettings", "GetProviderTransportSettings", "GetTransportStatus",
       "GetProviderTransportStatus", "BlockActions", "BlockStatsSnapshot", "BlockActionOverrides",
-      "ClientId", "ContractRows", "ContractsPendingCount", "GetFilteredLocations",
-      "GetFilteredLocationState", "ConnectedProvidePeers", "ConnectedPeerCount",
-      "ProviderIdentities", "ConnectedProviderLocations",
+      "ClientId", "ContractRows", "ContractsPendingCount", "GetLocationsSnapshot",
+      "ConnectedProvidePeers", "ConnectedPeerCount",
+      "ProviderIdentityRows", "ConnectedProviderLocations",
       "GetExtenderStatus", "GetExtenderProvideStatus", "ProviderExtenderProvideStatus",
       "GetProvideExtender", "MeasurementsSwitchWritable", "GetMeasurementsEnabled",
       "PortMappingSwitchWritable", "GetProvideExtenderPortMapping",
@@ -166,8 +166,7 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   const size_t wipe = logoutNow.find("ReadStoredSignInNow(");
   UR_EXPECT_TRUE(wipe != std::string::npos &&
                  wiring::Contains(logoutNow.substr(wipe, logoutNow.find(';', wipe) - wipe), "true)"));
-  for (const char* signature : {"bool SdkHost::Initialize(", "bool SdkHost::ApplyNetworkServer(",
-                                "bool SdkHost::SetPrivateExtenderLocked("}) {
+  for (const char* signature : {"bool SdkHost::Initialize(", "bool SdkHost::ApplyNetworkServer("}) {
     UR_EXPECT_TRUE_MSG(signature, wiring::Before(wiring::FunctionBody(host, signature),
                                                  "localState_ = asyncLocalState_->getLocalState();",
                                                  "AdoptStoredSignInLocalStateLocked();"));

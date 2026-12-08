@@ -151,6 +151,7 @@ advanced_unique_ip
 advanced_unique_ip_note
 advanced_unique_rate_limited
 advanced_unused_with_unique_ip
+advanced_works_with_fixed_ip_on
 allowed
 allowed_blocked_counts
 always
@@ -209,6 +210,7 @@ balance_code
 balance_code_already_redeemed_message
 balance_code_pro_year
 balance_code_redeemed
+balance_code_redeemed_elsewhere_message
 balance_code_transport_error
 balance_code_where_to_buy
 balance_codes_load_error
@@ -1171,6 +1173,7 @@ network_menu_listeners
 network_menu_more
 network_menu_offline
 network_menu_review_in_app
+network_name_check_failed
 network_name_label
 network_name_length_error
 network_name_taken
@@ -1249,6 +1252,7 @@ plan_monthly_equivalent_line
 plan_price_per_month
 plan_price_per_year
 plan_save_percent
+plan_terms_first_year_price
 please_login_to_urnetwork
 plus_amount
 points
@@ -1410,6 +1414,7 @@ referral_bonus
 referral_bonus_applied_2
 referral_celebration_detail
 referral_code_capped
+referral_code_check_failed
 referral_code_optional
 referral_crowned_congrats
 referral_network
@@ -1418,7 +1423,7 @@ referral_panel_heading
 referral_panel_none
 referral_points
 referral_royal_welcome
-referral_royal_welcome_detail
+referral_royal_welcome_bonuses
 referral_royalty
 referral_share_message
 referral_toast_joined
@@ -1660,9 +1665,11 @@ sso_browser_open_failed
 start_free_trial
 stay_in_touch
 stay_on_this_exit
+stay_on_this_exit_extender_note
 stay_on_this_exit_note
 stay_private
 staying_on_this_exit
+staying_on_this_exit_through_extender
 streak
 strong_anonymization
 subscribe
@@ -1678,7 +1685,6 @@ sync_device_location_with_provider
 tao_amount_linux
 thanks_for_building_the_new_internet_with_us
 thanks_for_the_feedback
-there_was_an_error_checking_the_network_name
 there_was_an_error_logging_in
 top200
 top200_bound_detail
@@ -1833,6 +1839,7 @@ vless_short_id
 vless_user_id
 wait_for_refresh
 waiting_for_approval
+waiting_for_this_exit_through_extender
 wallet
 wallet_blocked
 wallet_connect_failed

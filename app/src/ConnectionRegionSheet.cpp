@@ -11,6 +11,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "ClientEvents.hpp"  // DeviceLanguages
 #include "I18n.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
@@ -72,18 +73,23 @@ std::string LocationDisplayName(const urnet::ConnectLocation& location) {
 }
 
 std::vector<region::Option> ConnectionRegionOptions() {
-  std::vector<region::Option> options = region::Options(
-      SdkHost::IngressCountryCodes(),
-      [](const std::string& code) {
-        const std::string name = CountryDisplayName(code);
-        if (!name.empty()) return name;
-        std::string upper = code;  // no iso-codes: the code itself
-        std::transform(upper.begin(), upper.end(), upper.begin(),
-                       [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-        return upper;
-      },
-      T_("connection_region_undisclosed", "Other / Undisclosed"));
-  return options;
+  const auto nameOf = [](const std::string& code) {
+    const std::string name = CountryDisplayName(code);
+    if (!name.empty()) return name;
+    std::string upper = code;  // no iso-codes: the code itself
+    std::transform(upper.begin(), upper.end(), upper.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return upper;
+  };
+  // The names are the locale's (iso-codes, in the user's first language), the
+  // order the SDK's, collated for that language.
+  const std::vector<std::string> codes = SdkHost::IngressCountryCodes();
+  std::vector<std::string> names;
+  for (const std::string& code : codes) names.push_back(nameOf(region::Lowercased(code)));
+  const std::vector<std::string> languages = DeviceLanguages();
+  const std::string language = languages.empty() ? std::string() : languages.front();
+  return region::Options(SdkHost::ConnectionRegionOrder(codes, names, language), nameOf,
+                         T_("connection_region_undisclosed", "Other / Undisclosed"));
 }
 
 std::string ConnectionRegionName(SdkHost& host) {
