@@ -2,10 +2,11 @@
 // never its referral terms, so its "+N GiB/Day" always used the bar's own
 // defaults (20 referrals, 3 GiB/day) instead of the terms the server returned
 // with the referral code. Every usage bar now reads its figures and the
-// server's terms together through UsageBarDataFrom, and the bar keeps no terms
-// of its own; the store-fed bar left is onboarding's. Onboarding and UsageBar
-// need GTK and the SDK, so their sources are read as text, the same way
-// UpdateWiringTest does.
+// referral controller's snapshot together through UsageBarDataFrom (the sdk
+// works the GiB per day out from the server's terms), and the bar keeps no
+// terms of its own; the store-fed bar left is onboarding's. Onboarding and
+// UsageBar need GTK and the SDK, so their sources are read as text, the same
+// way UpdateWiringTest does.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -21,22 +22,26 @@
 
 namespace {
 
-using urnw::ReferralTotalsView;
 using urnw::UsageBarDataFrom;
 using urnw::UsageBarReferralKind;
 using urnw::UsageBarReferralRowFor;
 
-// The balance store's getters, with server terms that differ from the
-// defaults (20 referrals, 3 GiB/day).
+// The fields of urnet::ReferralSnapshot the bar reads, with the sdk's figures
+// on terms that differ from the defaults (20 referrals, 3 GiB/day): 8
+// referrals, 5 of them paid at 7 GiB/day.
+struct FakeReferral {
+  std::string load_state = "loaded";
+  int64_t total_referrals = 8;
+  int64_t earned_gib_per_day = 35;
+};
+
+// The balance store's getters.
 struct FakeBalance {
   int64_t UsedByteCount() const { return 1; }
   int64_t PendingByteCount() const { return 2; }
   int64_t AvailableByteCount() const { return 3; }
   int64_t StartBalanceByteCount() const { return 4; }
-  ReferralTotalsView TotalsView() const { return ReferralTotalsView::Count; }
-  int64_t TotalReferrals() const { return 8; }
-  int64_t MaxReferrals() const { return 5; }
-  int64_t BonusGibPerDay() const { return 7; }
+  FakeReferral Referral() const { return {}; }
 };
 
 std::string ReadSource(const std::string& relative) {
@@ -71,13 +76,12 @@ UR_TEST(usageBarDataCarriesTheServersReferralTerms) {
   UR_EXPECT_EQ(int64_t{2}, data.pendingByteCount);
   UR_EXPECT_EQ(int64_t{3}, data.availableByteCount);
   UR_EXPECT_EQ(int64_t{4}, data.dailyBalanceByteCount);
-  UR_EXPECT_EQ(int64_t{5}, data.maxReferrals);
-  UR_EXPECT_EQ(int64_t{7}, data.bonusGibPerDay);
-  // 8 referrals, 5 paid at 7 GiB/day: 35, not the default terms' 8 * 3 = 24
+  UR_EXPECT_TRUE(data.referralLoadState == "loaded");
+  // the snapshot's 35, not the default terms' 8 * 3 = 24
   const auto row = UsageBarReferralRowFor(data);
   UR_EXPECT_TRUE(row.kind == UsageBarReferralKind::Earned);
   UR_EXPECT_EQ(int64_t{8}, row.totalReferrals);
-  UR_EXPECT_EQ(int64_t{35}, row.bonusGibPerDay);
+  UR_EXPECT_EQ(int64_t{35}, row.earnedGibPerDay);
 }
 
 UR_TEST(theOnboardingUsageBarGetsTheServersReferralTerms) {
