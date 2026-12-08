@@ -804,13 +804,14 @@ UR_TEST(StoredSpace_ReapplyingTheServerKeepsVless) {
   UR_EXPECT_TRUE(values.platform_url == std::optional<std::string>("wss://connect2.example.test"));
 }
 
-// The bootstrap DNS-over-HTTPS servers survive all three writers: the launch
-// bootstrap of the bundled space, the network-server switch and the private
-// extender. None of them names the servers, and updateNetworkSpaceValues
-// replaces the whole value set, so each keeps them only because it starts from
-// what the space stores. A space that dropped them on a network blocking the
-// built-in DoH servers could no longer resolve its own api.
-UR_TEST(StoredSpace_ControlDohUrlsSurviveTheThreeWriters) {
+// The bootstrap DNS-over-HTTPS servers survive both writers of the whole
+// value set: the launch bootstrap of the bundled space and the network-server
+// switch. Neither names the servers, and updateNetworkSpaceValues replaces the
+// whole value set, so each keeps them only because it starts from what the
+// space stores. (The private extender saves through the space's own setter,
+// in place, and writes no value set.) A space that dropped them on a network
+// blocking the built-in DoH servers could no longer resolve its own api.
+UR_TEST(StoredSpace_ControlDohUrlsSurviveTheWriters) {
   const std::vector<std::string> v4 = {"https://192.0.2.53/dns-query",
                                        "https://198.51.100.53/dns-query"};
   const std::vector<std::string> v6 = {"https://[2001:db8::53]/dns-query"};
@@ -851,20 +852,6 @@ UR_TEST(StoredSpace_ControlDohUrlsSurviveTheThreeWriters) {
                      applied.control_doh_urls_ipv4 == std::optional(v4));
   UR_EXPECT_TRUE_MSG("the server switch dropped the v6 servers",
                      applied.control_doh_urls_ipv6 == std::optional(v6));
-
-  // SdkHost::SetPrivateExtender: the space's own toJson, the private extender
-  // changed
-  const auto space = Parse(stored("example.test"));
-  UR_EXPECT_TRUE(space.has_value());
-  if (!space) return;
-  auto values = space->values;
-  values.net_extender = sdkshape::NetExtender{"192.0.2.7", "s3cret"};
-  const nlohmann::json written = values;
-  UR_EXPECT_TRUE_MSG("the private extender write dropped the servers: " + written.dump(),
-                     written.value("control_doh_urls_ipv4", nlohmann::json()) ==
-                             nlohmann::json(v4) &&
-                         written.value("control_doh_urls_ipv6", nlohmann::json()) ==
-                             nlohmann::json(v6));
 }
 
 // A document that does not read, or names no host, refuses: a default key
