@@ -1015,6 +1015,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # stylesheet, deep-link and create page call sites, and where a refused
               # sso sign-in's words reach each screen, the same way, and
               # AddSignInWiringTest the add sheet's.
+              # ReferralCodeFieldTest reads the sign-up referral code box, the
+              # create page's create call and the host the same way.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.

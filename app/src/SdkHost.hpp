@@ -831,8 +831,6 @@ class SdkHost {
   void SetCreateNetworkName(const std::string& networkName);
   urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
   void SetCreateNetworkNameListener(std::function<void()> changed);
-  void ValidateReferralCode(const std::string& referralCode,
-                            std::function<void(bool ok, bool valid, bool capped)> done);
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
