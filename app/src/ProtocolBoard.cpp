@@ -216,6 +216,7 @@ pb::Row RowOf(const urnet::SnTopRow& r) {
   out.label = r.label;
   out.measurable = r.measurable;
   out.claimPrompt = r.claim_prompt;
+  out.closeToLine = r.close_to_line;
   out.isMe = r.is_me;
   if (r.fleets) {
     for (const urnet::SnTopFleet& fleet : *r.fleets) out.fleets.push_back(FleetOf(fleet));
@@ -236,6 +237,26 @@ pb::Me MeOf(const urnet::SnTopMe& m) {
       out.history.push_back(pb::HistoryPoint{point.day, point.rank, point.score});
     }
   }
+  return out;
+}
+
+// The Earnings tile the sdk decided (SnTopTile), by its SnTopTileKind* and
+// SnTopTileAction* values.
+pb::SdkTile TileOf(const urnet::SnTopTile& t) {
+  pb::SdkTile out;
+  if (t.kind == urnet::SnTopTileKindClaim) {
+    out.kind = pb::SdkTileKind::Claim;
+  } else if (t.kind == urnet::SnTopTileKindClaimed) {
+    out.kind = pb::SdkTileKind::Claimed;
+  }
+  if (t.action == urnet::SnTopTileActionClaim) {
+    out.action = pb::SdkTileAction::Claim;
+  } else if (t.action == urnet::SnTopTileActionClaimingSoon) {
+    out.action = pb::SdkTileAction::ClaimingSoon;
+  } else if (t.action == urnet::SnTopTileActionSign) {
+    out.action = pb::SdkTileAction::Sign;
+  }
+  out.closeToLine = t.close_to_line;
   return out;
 }
 
@@ -275,7 +296,11 @@ pb::MeAnswer MeAnswerOf(const std::optional<urnet::SnTopMeResult>& result,
   }
   answer.snapshot = SnapshotOf(*result->snapshot);
   // no row: the network is not on the board
-  if (result->me && result->me->row) answer.me = MeOf(*result->me);
+  if (result->me && result->me->row) {
+    answer.me = MeOf(*result->me);
+    // the Earnings tile the sdk decided for this place
+    if (result->tile) answer.me->tile = TileOf(*result->tile);
+  }
   return answer;
 }
 
@@ -396,6 +421,16 @@ class SampleService final : public pb::Service {
                                             std::max<int64_t>(1, std::llround(rank)), 0.0});
     }
     me.history.back().rank = me.row.position;
+    // the tile the sdk decides for this place, as sample data: the claim flow
+    // for a prompted row, its fleets for a claimed one
+    if (me.row.claimPrompt) {
+      me.tile.kind = pb::SdkTileKind::Claim;
+      me.tile.action = BindingOpen() ? pb::SdkTileAction::Claim : pb::SdkTileAction::ClaimingSoon;
+    } else if (!me.row.fleets.empty()) {
+      me.tile.kind = pb::SdkTileKind::Claimed;
+      me.tile.action = BindingOpen() ? pb::SdkTileAction::Sign : pb::SdkTileAction::None;
+    }
+    me.tile.closeToLine = me.row.closeToLine;
     answer.me = me;
     done(answer);
   }
@@ -478,6 +513,8 @@ class SampleService final : public pb::Service {
     if (row.isMe && state_ == "open") row.label = "borderline";
     // the server's flag: measurable, inside the top 200, no active claimed fleet
     row.claimPrompt = row.measurable && position <= pb::kHeadSeats && row.fleets.empty();
+    // close to the line, by the sdk's rule, as it decodes a real row
+    row.closeToLine = urnet::snTopCloseToLine(row.label, row.margin);
     return row;
   }
 
@@ -499,6 +536,7 @@ class SampleService final : public pb::Service {
       row.claimPrompt = false;
       row.margin = -0.41;
       row.trend = 0;
+      row.closeToLine = urnet::snTopCloseToLine(row.label, row.margin);
     }
     return row;
   }

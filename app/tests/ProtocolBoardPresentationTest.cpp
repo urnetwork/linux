@@ -8,11 +8,12 @@
 // only) and how a screen reader reads it, where the Top 200 line falls, the
 // list's screen in every state, the progress chart (up is better, the 200
 // line always in range, the nearest day under a press), the claim prompt with
-// binding closed and open and the borderline warning, why a network is not
-// measurable, the own-status card in every state, the claimed detail sheet,
-// and the Earnings page's Top 200 tile. The words are the English sources
-// (the catalog with no translation loaded), pinned against po/en.po at the
-// end; dates are fixed strings, so nothing here depends on time or locale.
+// binding closed and open and its close-to-the-line warning (the sdk's), why
+// a network is not measurable, the own-status card in every state, the claimed
+// detail sheet, and the Earnings page's Top 200 tile from the sdk's tile. The
+// words are the English sources (the catalog with no translation loaded),
+// pinned against po/en.po at the end; dates are fixed strings, so nothing here
+// depends on time or locale.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -103,7 +104,8 @@ p::Fleet FleetOf(int64_t uid) {
   return fleet;
 }
 
-p::MeState MeStateOf(const p::Row& row, bool bindingOpen) {
+// `tile` is the sdk's for the place (SnTopTile); none by default
+p::MeState MeStateOf(const p::Row& row, bool bindingOpen, p::SdkTile tile = {}) {
   p::MeState state;
   state.loaded = true;
   state.snapshot = SnapshotOf(bindingOpen);
@@ -113,8 +115,17 @@ p::MeState MeStateOf(const p::Row& row, bool bindingOpen) {
   me.soloScore = 21.43;
   me.distinctPrefixes = 18;
   me.sharedPrefixes = 3;
+  me.tile = tile;
   state.me = me;
   return state;
+}
+
+p::SdkTile SdkTileOf(p::SdkTileKind kind, p::SdkTileAction action, bool closeToLine = false) {
+  p::SdkTile tile;
+  tile.kind = kind;
+  tile.action = action;
+  tile.closeToLine = closeToLine;
+  return tile;
 }
 
 }  // namespace
@@ -172,21 +183,23 @@ UR_TEST(ProtocolBoard_AnUnmeasurableNetworkIsOnlyNotMeasurable) {
   UR_EXPECT_TEXT("Not measurable", p::LabelText(p::Label::NotMeasurable).english);
 }
 
-// The "close to the line" warning goes with the Borderline label (Q13); while
-// every row is an estimate (Q17), the prompt has its warning without it.
-UR_TEST(ProtocolBoard_BorderlineIsTheLabel) {
+// The claim prompt's "close to the line" warning is the sdk's one rule, on the
+// row as it decodes (Row::closeToLine: the borderline label, or, while every
+// row is an estimate, within 20% of the line; owner, 2026-12-08: "Fix now,
+// through the SDK"). Linux keyed it on the borderline label alone, so an
+// estimate row close to the line, the board's state until fleets bind, never
+// heard it.
+UR_TEST(ProtocolBoard_CloseToTheLineIsTheSdks) {
+  const p::Words words = EnglishWords();
   p::Row row = RowAt(196);
-  row.label = "borderline";
-  UR_EXPECT_TRUE(p::IsBorderline(row));
-  row.label = "likely";
-  row.margin = 0.05;  // the server's label, not the app's arithmetic
-  UR_EXPECT_FALSE(p::IsBorderline(row));
-  row.label = "estimate";
   row.margin = 0.03;
-  UR_EXPECT_FALSE(p::IsBorderline(row));
-  row.label = "borderline";
-  row.measurable = false;  // an unmeasurable network is only "Not measurable"
-  UR_EXPECT_FALSE(p::IsBorderline(row));
+  row.closeToLine = true;  // an estimate within 20%, as the sdk decides
+  UR_EXPECT_TEXT("You're close to the line, and rankings change every tempo.",
+                 p::ClaimPromptFor(row, SnapshotOf(true), words).borderline);
+  row.closeToLine = false;
+  UR_EXPECT_TEXT("", p::ClaimPromptFor(row, SnapshotOf(true), words).borderline);
+  row.label = "borderline";  // the app keeps no rule of its own, by label or margin
+  UR_EXPECT_TEXT("", p::ClaimPromptFor(row, SnapshotOf(true), words).borderline);
 }
 
 // ---- the margin and the trend ------------------------------------------------------
@@ -544,6 +557,7 @@ UR_TEST(ProtocolBoard_WithBindingOpenTheClaimPromptIsTheButton) {
   p::Row row = RowAt(196);
   row.margin = 0.03;
   row.label = "borderline";
+  row.closeToLine = true;
   const p::ClaimPrompt prompt = p::ClaimPromptFor(row, SnapshotOf(true), words);
   UR_EXPECT_TRUE(prompt.show);
   UR_EXPECT_TRUE(prompt.button);
@@ -564,7 +578,8 @@ UR_TEST(ProtocolBoard_TheServersFlagAloneDecidesTheClaimPrompt) {
   claimed.fleets = {FleetOf(90)};
   claimed.claimPrompt = false;
   UR_EXPECT_FALSE(p::ClaimPromptFor(claimed, SnapshotOf(true), words).show);
-  const p::MeState state = MeStateOf(claimed, /*bindingOpen=*/true);
+  const p::MeState state = MeStateOf(claimed, /*bindingOpen=*/true,
+                                     SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign));
   const p::Card card = p::CardFor(state, std::nullopt, true, words);
   UR_EXPECT_TRUE(card.body == p::CardBody::Ranked);
   UR_EXPECT_FALSE(card.claim.show);
@@ -842,7 +857,10 @@ UR_TEST(ProtocolBoard_TheTileHidesUntilThereIsAPromptOrAClaim) {
 
 UR_TEST(ProtocolBoard_WithBindingClosedTheTileSaysClaimingOpensSoon) {
   const p::Words words = EnglishWords();
-  const p::Tile tile = p::TileFor(MeStateOf(RowAt(173), /*bindingOpen=*/false), true, words);
+  const p::Tile tile = p::TileFor(
+      MeStateOf(RowAt(173), /*bindingOpen=*/false,
+                SdkTileOf(p::SdkTileKind::Claim, p::SdkTileAction::ClaimingSoon)),
+      true, words);
   UR_EXPECT_TRUE(tile.kind == p::TileKind::Unclaimed);
   UR_EXPECT_TEXT("Top 200", tile.title);
   UR_EXPECT_TEXT("Estimate", tile.labelText);
@@ -869,7 +887,10 @@ UR_TEST(ProtocolBoard_WithBindingOpenTheTileKeepsTheClaimFlow) {
   p::Row row = RowAt(196);
   row.margin = 0.03;
   row.label = "borderline";
-  const p::Tile tile = p::TileFor(MeStateOf(row, /*bindingOpen=*/true), true, words);
+  const p::Tile tile = p::TileFor(
+      MeStateOf(row, /*bindingOpen=*/true,
+                SdkTileOf(p::SdkTileKind::Claim, p::SdkTileAction::Claim, /*closeToLine=*/true)),
+      true, words);
   UR_EXPECT_TRUE(tile.kind == p::TileKind::Unclaimed);
   UR_EXPECT_TRUE(tile.showClaim);
   UR_EXPECT_TEXT("Claim your spot", tile.claimText);
@@ -888,7 +909,8 @@ UR_TEST(ProtocolBoard_AClaimedTileShowsTheFleetsUidRankAndSelection) {
   fleet.validatorRank = 1;
   fleet.selected = true;
   row.fleets = {fleet, FleetOf(92)};
-  const p::Tile tile = p::TileFor(MeStateOf(row, true), true, words);
+  const p::Tile tile =
+      p::TileFor(MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign)), true, words);
   UR_EXPECT_TRUE(tile.kind == p::TileKind::Claimed);
   UR_EXPECT_EQ(2u, tile.fleets.size());
   if (tile.fleets.size() == 2u) {
@@ -904,15 +926,39 @@ UR_TEST(ProtocolBoard_AClaimedTileShowsTheFleetsUidRankAndSelection) {
   UR_EXPECT_TEXT("", tile.demotion);
   UR_EXPECT_TRUE(tile.showSign);
   UR_EXPECT_FALSE(tile.showClaim);
-  // close to the line: the eviction warning
+  // close to the line, as the sdk says: the eviction warning
   row.margin = 0.1;
-  UR_EXPECT_TEXT("Your score is close to the eviction floor. Add routable IPs to keep the spot.",
-                 p::TileFor(MeStateOf(row, true), true, words).demotion);
+  UR_EXPECT_TEXT(
+      "Your score is close to the eviction floor. Add routable IPs to keep the spot.",
+      p::TileFor(MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign, true)),
+                 true, words)
+          .demotion);
   // a claimed network outside the top 200 still has its tile
   row = RowAt(250);
   row.fleets = {FleetOf(7)};
-  UR_EXPECT_TRUE(p::TileFor(MeStateOf(row, false), true, words).kind == p::TileKind::Claimed);
-  UR_EXPECT_FALSE(p::TileFor(MeStateOf(row, false), true, words).showSign);
+  const p::SdkTile closed = SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::None);
+  UR_EXPECT_TRUE(p::TileFor(MeStateOf(row, false, closed), true, words).kind == p::TileKind::Claimed);
+  UR_EXPECT_FALSE(p::TileFor(MeStateOf(row, false, closed), true, words).showSign);
+  // more than M below the line it still warns, as before the sdk decided,
+  // until the owner says whether a tile below the line warns
+  row.margin = -0.4;
+  UR_EXPECT_TEXT("Your score is close to the eviction floor. Add routable IPs to keep the spot.",
+                 p::TileFor(MeStateOf(row, false, closed), true, words).demotion);
+}
+
+// The tile is the sdk's (SnTopTile): a row the server prompts is the claim flow
+// whatever fleets it lists, and the app decides no tile of its own
+UR_TEST(ProtocolBoard_TheTileIsTheSdks) {
+  const p::Words words = EnglishWords();
+  p::Row row = RowAt(150);
+  row.fleets = {FleetOf(81)};
+  row.claimPrompt = true;
+  const p::Tile prompted = p::TileFor(
+      MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claim, p::SdkTileAction::Claim)), true, words);
+  UR_EXPECT_TRUE(prompted.kind == p::TileKind::Unclaimed);
+  UR_EXPECT_TRUE(prompted.showClaim);
+  // no tile from the sdk: none, whatever the row says
+  UR_EXPECT_TRUE(p::TileFor(MeStateOf(row, true), true, words).kind == p::TileKind::Hidden);
 }
 
 // A 404 or any error from GET /sn/top/me (before the route is deployed, or a
@@ -933,7 +979,8 @@ UR_TEST(ProtocolBoard_AFailedOwnPlaceLeavesTheTileHiddenOrAsItWas) {
   unranked.loaded = true;
   UR_EXPECT_TRUE(p::TileFor(unranked, true, words).kind == p::TileKind::Hidden);
   // a refresh that failed after an answer: the last answer, as it was
-  p::MeState kept = MeStateOf(RowAt(173), /*bindingOpen=*/false);
+  p::MeState kept = MeStateOf(RowAt(173), /*bindingOpen=*/false,
+                              SdkTileOf(p::SdkTileKind::Claim, p::SdkTileAction::ClaimingSoon));
   kept.loadFailed = true;
   const p::Tile tile = p::TileFor(kept, true, words);
   UR_EXPECT_TRUE(tile.kind == p::TileKind::Unclaimed);
