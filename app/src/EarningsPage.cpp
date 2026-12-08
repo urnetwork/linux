@@ -3670,10 +3670,9 @@ void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state
     claimsReads_.Start();
     ledgerReads_.Start();
     claims_.clear();
-    totalClaimableRao_ = 0;
+    claimsTotal_ = {};
     claimsState_ = Fetch::Ready;
     claimsFailure_.clear();
-    claimsRead_ = false;
     schedule_.reset();
     ledgerAccounts_.clear();
     ledgerUnavailable_.clear();
@@ -3699,9 +3698,17 @@ void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,
   // for a read that answers (claimsState_).
   if (claims) {
     claims_ = std::move(*claims);
-    totalClaimableRao_ = totalClaimableRao;
+    // an answer for the wallet sets the total, by the sdk's rule; none to keep
+    // leaves it unknown, "-"
+    claimsTotal_ = state == Fetch::Ready && wallet_.has_value()
+                       ? urnet::snClaimsTotalAfterRead(claimsTotal_, true, totalClaimableRao)
+                             .value_or(urnet::SnClaimsTotal{})
+                       : urnet::SnClaimsTotal{};
     schedule_ = state == Fetch::Ready ? schedule : std::nullopt;
-    claimsRead_ = state == Fetch::Ready && wallet_.has_value();
+  } else if (state == Fetch::Failed) {
+    // a failed read keeps the total, unknown if no read has answered
+    claimsTotal_ =
+        urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0).value_or(urnet::SnClaimsTotal{});
   }
   RebuildPayoutLine();
   RebuildUnclaimedTile();
@@ -3845,7 +3852,7 @@ void EarningsPage::RebuildPayoutLine() {
   const bool paysKeyHere = keys_->Card().pays_key_on_this_device;
   const snpayout::PayoutLineView view = snpayout::PayoutLineFor(
       walletState_ == Fetch::Ready || paysKeyHere, wallet_.has_value() || paysKeyHere,
-      totalClaimableRao_, schedule_,
+      claimsTotal_.claimable_rao, schedule_,
       g_get_real_time() / 1000, [](int64_t millis) {
         return snpayout::FormatScheduleTime(millis, LocalUtcOffsetMinutes(millis));
       });
@@ -3873,7 +3880,7 @@ void EarningsPage::RebuildPayoutLine() {
   // still count what a claim paid
   payoutClaimButton_->set_sensitive(
       view.showClaim && snpayout::V1ClaimEnabled(claim_.InFlight(), claimsState_ == Fetch::Ready,
-                                                 totalClaimableRao_, Claiming()));
+                                                 claimsTotal_.claimable_rao, Claiming()));
 }
 
 void EarningsPage::RebuildUnclaimedTile() {
@@ -3882,16 +3889,16 @@ void EarningsPage::RebuildUnclaimedTile() {
   unclaimedCard_->set_visible(connected);
   if (!connected) return;
   const bool ready = claimsState_ == Fetch::Ready;
-  // a failed read shows the claims the last read listed, with why
-  const bool known = ready || (claimsState_ == Fetch::Failed && claimsRead_);
-  unclaimedValue_->set_markup(
-      "<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-      std::to_string(34 * PANGO_SCALE) + "'>" +
-      Glib::Markup::escape_text(known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")) +
-      "</span>");
+  // a failed read shows the claims the last read listed, with why; a total no
+  // read has answered is unknown, the sdk's word, and "-", as while a read is
+  // out
+  const bool known = claimsTotal_.known && claimsState_ != Fetch::Loading;
+  const std::string figure = known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string("-");
+  unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
+                              std::to_string(34 * PANGO_SCALE) + "'>" +
+                              Glib::Markup::escape_text(figure) + "</span>");
   kit::SetAccessibleLabel(*unclaimedValue_,
-                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " +
-                              (known ? FormatAlphaRao(totalClaimableRao_) : std::string("-")));
+                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " + figure);
   Glib::ustring status;
   if (claimsState_ == Fetch::Loading) {
     status = T_("loading", "Loading...");
@@ -3899,7 +3906,7 @@ void EarningsPage::RebuildUnclaimedTile() {
     status = claimsFailure_.empty()
                  ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
                  : claimsFailure_;
-  } else if (totalClaimableRao_ <= 0) {
+  } else if (claimsTotal_.claimable_rao <= 0) {
     status = T_("no_claims_yet_linux",
                 "Nothing to claim yet. Alpha accrues from the next finalized epoch.");
   }
@@ -3909,7 +3916,7 @@ void EarningsPage::RebuildUnclaimedTile() {
   // does for its claim; and it waits for the claims read, which a claim's Done
   // starts again
   claimButton_->set_sensitive(
-      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, totalClaimableRao_, Claiming()));
+      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));
   // the first claim tile shown carries the claim card's disclaimer
   SetBittensorFundsDisclaimer(*unclaimedDisclaimer_, keys_->Card().claim_funds_disclaimer);
 }
@@ -5215,7 +5222,8 @@ void EarningsPage::FeedKeyEarnings() {
   for (const snledger::Account& account : ledgerAccounts_) ledgerClaimableRao += account.claimableRao;
   const int64_t relayClaimableRao =
       claimStatus_ && !claimStatus_->error ? claimStatus_->claimable_rao : 0;
-  const bool claimable = 0 < totalClaimableRao_ || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
+  const bool claimable =
+      0 < claimsTotal_.claimable_rao || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
   keys_->EarningsRead(schedule_ ? schedule_->epoch : 0, schedule_ ? schedule_->claimOpenMillis : 0,
                       schedule_ ? schedule_->epochBlocks : 0, claimable);
 }
@@ -6014,15 +6022,17 @@ void EarningsPage::StartClaim(std::vector<int64_t> epochs) {
     PostToMain([this, alive, claim, claimEpoch, txHash = std::move(txHash), amountRao] {
       if (!*alive || !claim_.Current(claim)) return;
       claimAnswers_.Confirmed(claimEpoch, txHash, amountRao);
-      totalClaimableRao_ = 0;
+      // what the claims still list as claimable: the claim moved the rest
+      int64_t claimable = 0;
       for (auto& row : claims_) {
         if (row.epoch == claimEpoch) {
           row.status = "claimed";
           if (!txHash.empty()) row.txHash = txHash;
           if (amountRao > 0) row.amountRao = amountRao;
         }
-        if (row.status == "claimable") totalClaimableRao_ += row.amountRao;
+        if (row.status == "claimable") claimable += row.amountRao;
       }
+      claimsTotal_.claimable_rao = claimable;
       RebuildUnclaimedTile();
       RebuildHistory();
       if (auto open = claimSheet_.lock()) open->OnConfirmed(claimEpoch, txHash, amountRao);

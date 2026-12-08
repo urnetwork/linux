@@ -2080,8 +2080,13 @@ class AccountDeleteSheet : public Gtk::Window {
             // A refused deletion is a result with an error (HTTP 200): the
             // account still exists, so only a result with no error signs out.
             const bool serverError = result && result->error.has_value();
+            // the sdk's kind of the outcome: a failed call shows the generic line
+            // alone, never the call's own error
+            static_assert(account::kDeleteAccountErrorKindRefused ==
+                          urnet::DeleteAccountErrorKindRefused);
             const auto outcome = account::DecideDeleteAccount(
-                err ? &*err : nullptr, result.has_value(), serverError,
+                urnet::deleteAccountErrorKindFor(err.value_or(std::string()), result.has_value(),
+                                                 serverError),
                 serverError ? result->error->message : std::string());
             if (!outcome.deleted) {
               g_warning("account: networkDelete failed: %s",

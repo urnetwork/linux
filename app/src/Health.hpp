@@ -51,10 +51,12 @@
 //
 // and returns text, dot and hero pose TOGETHER, in one value, so no caller can
 // take them from different readings. That is the property the four reports
-// were about; it is not a fourth condition. The main control is the sdk's rule
-// too (urnet::connectMainControlFor), asked by the page with this reading's
-// state and the facts that are this platform's own: the daemon's tunnel and a
-// disconnect in flight.
+// were about; it is not a fourth condition. The dot of a state the sdk's
+// vocabulary shares is the sdk's tone (urnet::connectDotToneFor, WithTone), the
+// processing line is the sdk's notice (urnet::connectStatusNoticeFor), and the
+// main control is the sdk's rule (urnet::connectMainControlFor), each asked by
+// the page with this reading's state and the facts that are this platform's
+// own: the daemon's tunnel and a disconnect in flight.
 //
 // Pure C++17 on purpose — no GTK, no SDK, no glib. It is a decision table, and
 // it is exercised without a display by app/tests/HealthTest.cpp.
@@ -149,10 +151,11 @@ struct Signals {
   // The refusal is a paying account's data limit, not a lack of balance
   // (balance_notice::DataLimitGate): the same state, in words for the limit.
   bool dataLimit = false;
-  // The purchase confirmation poll is running (SubscriptionBalance::
-  // IsPolling): the balance is mid-flight, so the row says processing rather
-  // than a block the purchase is about to clear.
-  bool confirmingPurchase = false;
+  // The sdk's status notice says processing (urnet::connectStatusNoticeFor
+  // over SubscriptionBalance::IsPolling): a purchase is being confirmed, the
+  // balance is mid-flight, and every app's row says so rather than a block
+  // the purchase is about to clear.
+  bool processing = false;
   // The user pressed Disconnect and the teardown is still in flight. Bounded
   // by the caller (ConnectPage::DisconnectIntentLive: it clears the moment the
   // session actually reads down, and in any case after 8s).
@@ -181,7 +184,7 @@ inline State Aggregate(const Signals& s) {
   // A purchase being confirmed outranks the block it is about to clear, as
   // android, apple and windows have it: the balance is mid-flight, and telling
   // the user to add balance they have just paid for would be wrong.
-  if (s.confirmingPurchase) return State::Processing;
+  if (s.processing) return State::Processing;
   // Balance outranks the connection reading (an error the user must act on
   // beats a description of the transport), but never the teardown above.
   if (s.insufficientBalance) return State::Blocked;
@@ -221,6 +224,9 @@ struct Reading {
   bool showNotProtected = false;
 };
 
+// The dot of a state this table shares with the sdk's display vocabulary is
+// the sdk's tone (WithTone, below); Render sets only this platform's own
+// states' dots, a teardown in flight and a block on the balance.
 inline Reading Render(const Signals& s) {
   Reading r;
   r.state = Aggregate(s);
@@ -228,7 +234,6 @@ inline Reading Render(const Signals& s) {
     case State::Connected:
       r.textKey = "connected";
       r.textEnglish = "Connected";
-      r.dot = Dot::Green;
       r.hero = Hero::Connected;
       break;
     case State::Degraded:
@@ -236,25 +241,21 @@ inline Reading Render(const Signals& s) {
       // rather than asking for a press the recovery does not need
       r.textKey = "conn_degraded";
       r.textEnglish = "Connection degraded — reconnecting";
-      r.dot = Dot::Coral;
       r.hero = Hero::Connecting;
       break;
     case State::Evaluating:
       r.textKey = "conn_finding_providers";
       r.textEnglish = "Finding providers…";
-      r.dot = Dot::Connecting;
       r.hero = Hero::Connecting;
       break;
     case State::Connecting:
       r.textKey = "connecting_status_indicator";
       r.textEnglish = "Connecting to providers";
-      r.dot = Dot::Connecting;
       r.hero = Hero::Connecting;
       break;
     case State::Failed:
       r.textKey = "conn_failed";
       r.textEnglish = "Couldn't connect";
-      r.dot = Dot::Coral;
       r.hero = Hero::Error;
       break;
     case State::Disconnecting:
@@ -264,11 +265,9 @@ inline Reading Render(const Signals& s) {
       r.hero = Hero::Processing;
       break;
     case State::Processing:
-      // android's and apple's words for the poll; windows shows the same
-      // processing hero
+      // the words every app shows for the poll (the sdk's notice)
       r.textKey = "processing_subscription_balance";
       r.textEnglish = "Processing subscription balance...";
-      r.dot = Dot::Connecting;
       r.hero = Hero::Processing;
       break;
     case State::Blocked:
@@ -285,7 +284,6 @@ inline Reading Render(const Signals& s) {
     case State::Disconnected:
       r.textKey = "disconnected";
       r.textEnglish = "Disconnected";
-      r.dot = Dot::Idle;
       r.hero = Hero::Disconnected;
       r.showNotProtected = true;
       break;
@@ -298,11 +296,56 @@ inline Reading Render(const Signals& s) {
 // purchase that has not cleared yet and says nothing (DataLimitGate), and then the
 // connection reading stands. A purchase being confirmed says processing over
 // either (Aggregate).
-inline Signals WithPlan(Signals s, bool pro, bool dataLimit, bool confirmingPurchase) {
+inline Signals WithPlan(Signals s, bool pro, bool dataLimit, bool processing) {
   s.dataLimit = dataLimit;
   if (pro && !dataLimit) s.insufficientBalance = false;
-  s.confirmingPurchase = confirmingPurchase;
+  s.processing = processing;
   return s;
+}
+
+// The sdk's display vocabulary for a state this table shares with it, for the
+// sdk's dot tone (urnet::connectDotToneFor; owner, 2026-12-08); nullptr for
+// this platform's own states, a teardown in flight and a block on the
+// balance, whose dots are Render's. Processing names no display state: the
+// sdk's notice decides its tone.
+inline const char* SdkDisplayState(State state) {
+  switch (state) {
+    case State::Connected:
+      return "CONNECTED";
+    case State::Evaluating:
+      return "FINDING_PROVIDERS";
+    case State::Degraded:
+      return "DEGRADED";
+    case State::Failed:
+      return "FAILED";
+    case State::Connecting:
+      return "CONNECTING";
+    case State::Disconnected:
+      return "DISCONNECTED";
+    case State::Processing:
+      return "";
+    case State::Disconnecting:
+    case State::Blocked:
+      return nullptr;
+  }
+  return nullptr;
+}
+
+// This page's dot for each of the sdk's tones (ConnectDotTone*): green for
+// connected, the connecting yellow, the failure coral (degraded and failed
+// alike), and idle.
+inline Dot DotForTone(const std::string& tone) {
+  if (tone == "CONNECTED") return Dot::Green;
+  if (tone == "CONNECTING") return Dot::Connecting;
+  if (tone == "FAILURE") return Dot::Coral;
+  return Dot::Idle;
+}
+
+// The reading with the sdk's tone as its dot, for a state whose dot is the
+// sdk's (SdkDisplayState); this platform's own states keep Render's.
+inline Reading WithTone(Reading r, const std::string& tone) {
+  if (SdkDisplayState(r.state) != nullptr) r.dot = DotForTone(tone);
+  return r;
 }
 
 // "There is a session to disconnect from, or a teardown the user asked for is
