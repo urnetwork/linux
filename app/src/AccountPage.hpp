@@ -407,11 +407,11 @@ class AccountPage : public Gtk::Box {
   Gtk::Widget* authRow_ = nullptr;  // collapsed whenever its text is empty
   Gtk::Label* authText_ = nullptr;
   Gtk::Label* statusLine_ = nullptr;  // load state / save verdict / reset verdict
-  // The Appearance toggle under the profile (owner 2026-12-07): Light, Dark,
+  // The Appearance toggle under the profile (owner 2026-12-07): Dark, Light,
   // Auto, the same sdk setting as Settings' control; the guard keeps
   // SetAppearance's own writes from writing back.
-  Gtk::ToggleButton* appearanceLight_ = nullptr;
   Gtk::ToggleButton* appearanceDark_ = nullptr;
+  Gtk::ToggleButton* appearanceLight_ = nullptr;
   Gtk::ToggleButton* appearanceAuto_ = nullptr;
   bool applyingAppearance_ = false;
   Gtk::Button* sendResetButton_ = nullptr;
