@@ -258,7 +258,8 @@ enum class BalanceStep {
 //     seconds of the first contract asked for, far inside the shortest window,
 //     and with no answer at all there is nothing to tell a dead tunnel from a
 //     billing state by, which is the failure the failsafe exists for. A start
-//     out of balance is refused before it gets here (DecideStartConnect).
+//     out of balance is refused before it gets here (the sdk's start gate,
+//     MainWindow::ConnectBlockedByBalance).
 //   - Once the account is back in balance but no new provider has been admitted
 //     since a reset, the session stays held: nothing has said so yet. A funded
 //     account whose rebuilt window never forms is the one left captured until

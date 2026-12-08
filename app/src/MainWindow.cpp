@@ -656,9 +656,11 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       [](std::function<void()> apply) { PostToMain(std::move(apply)); });
 
   // The location picks (Network page, location chooser) connect through the
-  // host directly; the host asks the same gate.
-  host_.SetConnectGate(
-      [this](std::function<void()> retry) { return ConnectBlockedByBalance(std::move(retry)); });
+  // host directly; the host asks the same gate, for a location pick (another
+  // location while held is a new connect, owner 2026-12-08).
+  host_.SetConnectGate([this](std::function<void()> retry) {
+    return ConnectBlockedByBalance(urnet::ConnectGestureLocation, std::move(retry));
+  });
   // ...and a pick starts the tunnel when there is none, through the same start
   // path as the Connect button (its notices, its gate), to the row's location.
   host_.SetRowConnect([this](const std::optional<urnet::ConnectLocation>& location) {
@@ -769,7 +771,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
 // control client (DaemonAuthOutcome). It is rendered from its own copy table
 // below and never through the DaemonUnreachable arm.
 void MainWindow::StartTunnelUi(const char* reason) {
-  StartTunnelUi(reason, SdkHost::ConnectTarget{});
+  StartTunnelUi(reason, urnet::ConnectGestureConnectButton, SdkHost::ConnectTarget{});
 }
 
 void MainWindow::StartTunnelUi(const char* reason,
@@ -777,15 +779,19 @@ void MainWindow::StartTunnelUi(const char* reason,
   SdkHost::ConnectTarget to;
   to.selection = false;
   to.location = target;
-  StartTunnelUi(reason, to);
+  StartTunnelUi(reason, urnet::ConnectGestureLocation, to);
 }
 
-void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {
+void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
+                               const SdkHost::ConnectTarget& target) {
   // Out of balance, a new connection is not started at all: no tunnel, no
-  // routes, the upgrade path instead. Every caller (the Connect press, connect
-  // on launch, the post-sign-in connect) passes through here, and a stale
-  // balance read repeats the whole start, connect included, once it lands.
-  if (ConnectBlockedByBalance([this, reason, target] { StartTunnelUi(reason, target); })) {
+  // routes, the upgrade path instead. Every caller (the Connect press, a
+  // location row, Retry, connect on launch, the post-sign-in connect) passes
+  // through here, and a press that waited on a stale balance runs the whole
+  // start, connect included, once the sdk admits it.
+  if (ConnectBlockedByBalance(gesture, [this, reason, gesture, target] {
+        StartTunnelUi(reason, gesture, target);
+      })) {
     return;
   }
   // what the daemon said about the last session does not describe this one
@@ -2851,8 +2857,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);
-  // a known out-of-balance state belongs to the session that observed it
-  outOfBalance_.Reset();
+  // (a known out-of-balance state belongs to the sign-in that observed it: the
+  // sdk's start gate starts over with the space's next sign-in)
   ForgetDaemonStatus();
   if (loggedIn) {
     // a sign-in ends what the last sign-out owed the sign-in page
@@ -3032,7 +3038,7 @@ void MainWindow::RetryConnect() {
   // across the disconnect (SdkHost::SelectedLocation), so it is the same one.
   host_.Disconnect();
   ForgetDaemonStatus();
-  StartTunnelUi("retry", SdkHost::ConnectTarget{});
+  StartTunnelUi("retry", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});
 }
 
 // THE DAEMON'S OWN VERDICT, WRITTEN INTO THE READING. The status poll has just
@@ -3267,17 +3273,12 @@ void MainWindow::UpdateBalanceNotice() {
   Sink sink{balanceNoticeQuietTime_};
   balanceNotice_.Observe(signals, sink);
 
-  balance_notice::OutOfBalanceLatch::Observation observation;
-  observation.insufficientBalance = reading_.insufficientBalance;
-  observation.providersConnected =
-      reading_.sdk == health::SdkStatus::Connected &&
-      health::SessionUp(reading_.ToSignals(/*disconnectRequested=*/false));
-  observation.balanceKnown = balance_.HasFetched();
-  observation.availableBytes = balance_.AvailableByteCount();
-  outOfBalance_.Observe(observation);
+  // the sdk's start gate latches out of balance past the user's Disconnect
+  FeedStartGate();
 
   ObserveBalanceRecovery();
 }
+
 
 void MainWindow::DisconnectFromBalanceNotice() {
   // the user's own Disconnect path, disconnect only
@@ -3978,38 +3979,69 @@ namespace {
 int64_t BalanceClockMillis() { return BootMillis(); }
 }  // namespace
 
-bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {
-  // the balance recovery runs a refused press again: it decided on a fresh
-  // balance already, and it is not a new press
+bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void()> retry) {
+  // the balance recovery runs a refused press again, and a press the gate
+  // admitted after its balance read runs: neither is a new press
   if (retryingRefusedConnect_) return false;
-  balance_notice::StartConnectInputs in;
-  in.insufficientBalance = reading_.insufficientBalance;
-  in.latched = outOfBalance_.OutOfBalance();
-  in.pro = balance_.IsPro();
-  in.polling = balance_.IsPolling();
-  in.sessionUp = health::SessionUp(reading_.ToSignals(/*disconnectRequested=*/false));
-  in.balance.known = balance_.HasFetched();
-  in.balance.pro = balance_.IsPro();
-  in.balance.availableBytes = balance_.AvailableByteCount();
-  in.balance.openTransferBytes = balance_.PendingByteCount();
-  in.balance.fetchedAtMillis = balance_.FetchedAtMillis();
-  in.failedCheckAtMillis = balanceCheckFailedAtMillis_;
-  in.nowMillis = BalanceClockMillis();
-  switch (balance_notice::DecideStartConnect(in)) {
-    case balance_notice::StartConnectStep::Start:
-      // this press replaces one still waiting on the balance
-      ClearBalanceRecovery();
-      return false;
-    case balance_notice::StartConnectStep::FetchBalance:
-      // nothing starts until the balance is read again (or the read gives up),
-      // and the tap shows connecting meanwhile, so the next press ends the wait
-      g_message("connect: reading the balance before starting");
-      CheckBalanceThen(std::move(retry));
-      NoteTap(connect_tap::Pending::Connect);
-      return true;
-    case balance_notice::StartConnectStep::Upgrade:
-      break;
+  const std::shared_ptr<urnet::ConnectStartGate> gate = host_.StartGate();
+  // no network space yet: nothing to gate
+  if (!gate) return false;
+  // the gate answers at once, or reads a stale balance and answers on the
+  // sdk's thread; a newer press, a disconnect or a sign-out ends this one
+  const uint64_t check = ++balanceCheck_;
+  std::string admission;
+  try {
+    admission = gate->admitConnect(gesture, [this, check](std::string answer) {
+      PostToMain([this, check, answer] { OnStartGateAnswered(check, answer); });
+    });
+  } catch (const std::exception& e) {
+    g_warning("connect: the start gate did not answer (%s); starting", e.what());
+    return false;
   }
+  if (admission == urnet::ConnectAdmissionAdmitted) {
+    // this press replaces one still waiting on the balance
+    ClearBalanceRecovery();
+    return false;
+  }
+  if (admission == urnet::ConnectAdmissionWaiting) {
+    // nothing starts until the sdk has read the balance, and the tap shows
+    // connecting meanwhile, so the next press ends the wait
+    g_message("connect: reading the balance before starting");
+    pendingConnect_ = std::move(retry);
+    balanceCheckPending_ = true;
+    NoteTap(connect_tap::Pending::Connect);
+    return true;
+  }
+  ShowStartBlocked(std::move(retry));
+  return true;
+}
+
+void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admission) {
+  // a newer press, a disconnect or a sign-out replaced this one
+  if (!balanceCheckPending_ || check != balanceCheck_) return;
+  balanceCheckPending_ = false;
+  std::function<void()> retry = std::move(pendingConnect_);
+  pendingConnect_ = nullptr;
+  if (admission == urnet::ConnectAdmissionAdmitted) {
+    // this press replaces one still waiting on the balance, and starts past
+    // the gate, which has answered it
+    ClearBalanceRecovery();
+    retryingRefusedConnect_ = true;
+    if (retry) retry();
+    retryingRefusedConnect_ = false;
+    return;
+  }
+  if (admission == urnet::ConnectAdmissionBlocked) {
+    ShowStartBlocked(std::move(retry));
+    return;
+  }
+  // ended unanswered: the tap shows the reading again
+  if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
+    NoteTap(connect_tap::Pending::None);
+  }
+}
+
+void MainWindow::ShowStartBlocked(std::function<void()> retry) {
   // nothing is started; the press opens the way to add balance instead, in
   // front of the user even when it came from the tray with the window hidden
   g_message("connect: not started, the account is out of balance; opening the upgrade path");
@@ -4026,43 +4058,40 @@ bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {
   nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());
   OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
   nextUpgradeFreeRefresh_ = false;
-  return true;
-}
-
-void MainWindow::CheckBalanceThen(std::function<void()> retry) {
-  // one press, one attempt: a newer press waiting on the same read replaces it
-  pendingConnect_ = std::move(retry);
-  if (balanceCheckPending_) return;
-  balanceCheckPending_ = true;
-  const uint64_t check = ++balanceCheck_;
-  auto finish = [this, check](bool ok) {
-    if (!balanceCheckPending_ || check != balanceCheck_) return;
-    balanceCheckPending_ = false;
-    balanceCheckTimeout_.disconnect();
-    // a failed read lets the connect go ahead (DecideStartConnect)
-    balanceCheckFailedAtMillis_ = ok ? -1 : BalanceClockMillis();
-    std::function<void()> connect = std::move(pendingConnect_);
-    pendingConnect_ = nullptr;
-    if (connect) connect();
-  };
-  balanceCheckTimeout_ = Glib::signal_timeout().connect(
-      [finish] {
-        finish(false);
-        return false;
-      },
-      static_cast<unsigned>(balance_notice::kBalanceCheckTimeoutMillis));
-  balance_.FetchBalanceThen(finish);
 }
 
 void MainWindow::CancelBalanceCheck() {
   balanceCheckPending_ = false;
   ++balanceCheck_;
-  balanceCheckTimeout_.disconnect();
   pendingConnect_ = nullptr;
-  balanceCheckFailedAtMillis_ = -1;
+  // the sdk's read goes on for the balance, and starts nothing
+  if (const std::shared_ptr<urnet::ConnectStartGate> gate = host_.StartGate()) {
+    try {
+      gate->cancelStartWait();
+    } catch (const std::exception& e) {
+      g_warning("connect: the start gate could not end the wait: %s", e.what());
+    }
+  }
   // the start that waited on it shows connecting no more
   if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
     NoteTap(connect_tap::Pending::None);
+  }
+}
+void MainWindow::FeedStartGate() {
+  const std::shared_ptr<urnet::ConnectStartGate> gate = host_.StartGate();
+  if (!gate) return;
+  try {
+    gate->setContractInsufficientBalance(reading_.insufficientBalance);
+    gate->setAccountPro(balance_.IsPro());
+    gate->setConfirmingPurchase(balance_.IsPolling());
+    if (balance_.HasFetched()) {
+      // the read as the store last made it, with its age on the store's clock
+      gate->setAccountBalance(balance_.AvailableByteCount(), balance_.PendingByteCount(),
+                              balance_.IsPro(),
+                              std::max<int64_t>(0, BalanceClockMillis() - balance_.FetchedAtMillis()));
+    }
+  } catch (const std::exception& e) {
+    g_warning("connect: the start gate could not be told the balance: %s", e.what());
   }
 }
 

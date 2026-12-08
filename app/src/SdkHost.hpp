@@ -690,6 +690,13 @@ class SdkHost {
   // resolvers a region uses (encrypted DoH ahead of the defaults, and the plain
   // last resort for URnetwork's names). Empty when none or the call threw.
   static std::vector<std::string> IngressCountryCodes();
+  // The connection region picker's codes in the SDK's order
+  // (urnet::connectionRegionOrder): "" (Other / Undisclosed) first, then
+  // `codes` by `names`, paired by index, collated for `languageTag`. Empty
+  // when the call threw.
+  static std::vector<std::string> ConnectionRegionOrder(const std::vector<std::string>& codes,
+                                                        const std::vector<std::string>& names,
+                                                        const std::string& languageTag);
   static std::vector<std::string> IngressDohUrls(const std::string& countryCode);
   static std::vector<std::string> IngressPlainDnsServers(const std::string& countryCode);
   // A call to URnetwork failed at the network level (urnet::isCantReachError):
@@ -964,11 +971,12 @@ class SdkHost {
   // chooser passes an SDK-supplied ConnectLocation as-is, or one built from a peer
   // (client id + display name). No-op with the tunnel down (no connect VC).
   void Connect(const std::optional<urnet::ConnectLocation>& location);
-  // The start-connect gate (InsufficientBalanceNotice.hpp DecideStartConnect),
-  // installed by MainWindow. Returns true when the connect must not happen now;
-  // it shows the upgrade path itself, or reads a stale balance first and then
-  // calls retry, which repeats the same connect. Called on the caller's thread
-  // (the GTK main loop) before mutex_ is taken, so it may touch window state.
+  // The start-connect gate (MainWindow::ConnectBlockedByBalance over the sdk's
+  // StartGate), installed by MainWindow. Returns true when the connect must not
+  // happen now: it shows the upgrade path itself, or, while the sdk reads a
+  // stale balance, waits and then calls retry, which repeats the same connect
+  // past the gate once the answer admits it. Called on the caller's thread (the
+  // GTK main loop) before mutex_ is taken, so it may touch window state.
   using ConnectGate = std::function<bool(std::function<void()> retry)>;
   void SetConnectGate(ConnectGate gate) { connectGate_ = std::move(gate); }
   // A location row's click, from the chooser and the Network page (nullopt is
@@ -2036,6 +2044,14 @@ class SdkHost {
   // object is safe for concurrent use; reengageMutex_ guards only which one is
   // current, so a main-loop caller never waits on mutex_.
   std::shared_ptr<urnet::ReengageInApp> Reengage();
+  // The network space's start gate (sdk connect_start_gate.go): whether a
+  // connect gesture may start, the out-of-balance latch that outlives a
+  // Disconnect, and the start that waits on a stale balance. One per space,
+  // made with the space in Initialize and taken again wherever the space is
+  // replaced (ApplyNetworkServer, SetPrivateExtender). Null before Initialize.
+  // The sdk object is safe for concurrent use; startGateMutex_ guards only
+  // which one is current, so a main-loop caller never waits on mutex_.
+  std::shared_ptr<urnet::ConnectStartGate> StartGate();
   // The signed-in network's crypto invoice (CryptoInvoiceHost.hpp): the upgrade
   // sheets and the onboarding start it and show it, the window signs it in and
   // out. Main loop.
@@ -2517,6 +2533,11 @@ class SdkHost {
   void RenewReengageLocked();
   std::mutex reengageMutex_;
   std::shared_ptr<urnet::ReengageInApp> reengage_;  // guarded by reengageMutex_
+  // StartGate(): the current space's gate, taken by RenewStartGateLocked,
+  // which requires mutex_ (it reads networkSpace_)
+  void RenewStartGateLocked();
+  std::mutex startGateMutex_;
+  std::shared_ptr<urnet::ConnectStartGate> startGate_;  // guarded by startGateMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space
