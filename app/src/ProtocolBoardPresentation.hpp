@@ -112,6 +112,10 @@ struct SdkTile {
   SdkTileKind kind = SdkTileKind::None;
   SdkTileAction action = SdkTileAction::None;
   bool closeToLine = false;
+  // a claimed tile warns that its spot is at risk: close to the line, or 20%
+  // or more below it (SnTopTile.demotion_warning; owner, 2026-12-08: "Show the
+  // warning")
+  bool demotionWarning = false;
 };
 
 // The caller's network in detail (GET /sn/top/me). The server always sends
@@ -289,10 +293,10 @@ inline constexpr int64_t kHeadSeats = 200;
 // The list shows the top 400 (Q5), paged 50 at a time.
 inline constexpr int64_t kListPositions = 400;
 inline constexpr int kPageSize = 50;
-// Q13's M: within 20% of the line is borderline. The sdk decides whether a
-// network is close to the line (Row::closeToLine); a claimed tile further below
-// the line than M still warns, as it did before the sdk decided, until the
-// owner says whether it should (TileFor).
+// Q13's M: within 20% of the line is borderline, as the server labels rows;
+// the sample board labels its own by it. Whether a network is close to the
+// line, and whether a claimed tile warns, are the sdk's (Row::closeToLine,
+// SdkTile).
 inline constexpr double kBorderlineMargin = 0.20;
 // The progress chart spans the last 90 days (Q11).
 inline constexpr int64_t kHistoryDays = 90;
@@ -1043,12 +1047,9 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
       tile.fleets.push_back(std::move(out));
     }
     tile.boundDetail = words.lookup(kBoundDetailText);
-    // close to the line, the sdk's rule; and, as before the sdk decided it, a
-    // claimed fleet more than M below the line, until the owner says whether
-    // a tile below the line warns
-    if (sdk.closeToLine || (std::isfinite(row.margin) && row.margin <= -kBorderlineMargin)) {
-      tile.demotion = words.lookup(kDemotionText);
-    }
+    // the spot is at risk, the sdk's word: close to the line, or 20% or more
+    // below it
+    if (sdk.demotionWarning) tile.demotion = words.lookup(kDemotionText);
     return tile;
   }
   if (tile.bindingOpen) {
