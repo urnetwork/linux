@@ -1099,9 +1099,6 @@ class SdkHost {
   // from any process, so it only opens the screen; it never acts on a device.
   static bool IsHotspotProxyDevicesLink(const std::string& link);
   void OpenHotspotProxyLink(const std::string& link);
-  // The sheet showed the focused device: the controller forgets it, so the
-  // next showing is not focused.
-  void ClearHotspotProxyFocus();
   // Whether the system lets the app's notifications through
   // (DesktopNotifications.hpp), which the controller's
   // getNotificationsBlocked answers from with the notify setting.

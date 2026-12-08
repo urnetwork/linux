@@ -132,8 +132,6 @@ class HotspotProxySheet : public Gtk::Window {
   Gtk::Button* notificationSettings_ = nullptr;
   // the desktop's notification settings open here (GNOME Settings)
   bool canOpenNotificationSettings_ = false;
-  // the device a join notification's link opened this showing on
-  std::string focusDeviceId_;
   // the flow's open dialog, cleared as GTK finalizes it
   GtkWidget* deviceDialog_ = nullptr;
   GtkWidget* confirmDialog_ = nullptr;

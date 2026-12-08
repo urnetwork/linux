@@ -8218,12 +8218,6 @@ void SdkHost::OpenHotspotProxyLink(const std::string& link) {
   });
 }
 
-void SdkHost::ClearHotspotProxyFocus() {
-  RunHotspotProxyDevicesAction("the focus seen", [](const urnet::ProxyViewController& vc) {
-    vc.setFocusDeviceId("");
-  });
-}
-
 void SdkHost::SetHotspotProxySystemNotificationsAllowed(bool allowed) {
   RunHotspotProxyDevicesAction(
       allowed ? "notifications allowed" : "notifications blocked",

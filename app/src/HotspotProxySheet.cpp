@@ -388,13 +388,6 @@ void HotspotProxySheet::Refresh() {
 
 void HotspotProxySheet::Apply(const SdkHost::HotspotProxyReading& reading) {
   reading_ = reading;
-  // A join notification's link named a device: it comes first and marked for
-  // this showing, and is seen, so the controller forgets it and the next
-  // showing is not focused.
-  if (reading.devices && !reading.devices->focusDeviceId.empty() && get_visible()) {
-    focusDeviceId_ = reading.devices->focusDeviceId;
-    host_.ClearHotspotProxyFocus();
-  }
   const std::optional<hotspot_proxy::Status>& status = reading.status;
   status_ = status;
   const hotspot_proxy::Screen screen = hotspot_proxy::ScreenFor(status);
@@ -472,9 +465,15 @@ void HotspotProxySheet::RenderRows(const std::vector<hotspot_proxy::CopyRow>& ro
 }
 
 void HotspotProxySheet::RenderDevices() {
+  // A join notification's link named a device: the controller's focus, first
+  // and marked. The controller clears it (sdk ProxyViewController: the mark
+  // lasts the showing that showed it), and it closes with the sheet, so the
+  // next showing is not focused; the sheet keeps no copy and clears nothing.
+  const std::string focusDeviceId =
+      reading_.devices ? reading_.devices->focusDeviceId : std::string();
   const hotspot_proxy::DevicesScreen screen =
       hotspot_proxy::DevicesScreenFor(reading_.status, reading_.devices, NowMillis(),
-                                      focusDeviceId_, canOpenNotificationSettings_);
+                                      focusDeviceId, canOpenNotificationSettings_);
   devices_->set_visible(screen.shown);
 
   count_->set_text(screen.count.full
@@ -791,10 +790,9 @@ void HotspotProxySheet::OnHidden() {
   clockTick_.disconnect();
   host_.SetHotspotProxyDevicesShown(false);
   CloseFlowDialogs();
-  // no device stays on a hidden sheet, where it would outlive the window, and
-  // a link's focus was this showing's
+  // no device stays on a hidden sheet, where it would outlive the window, nor
+  // a link's focus, which was the closed controller's
   reading_.devices.reset();
-  focusDeviceId_.clear();
   RenderDevices();
 }
 
