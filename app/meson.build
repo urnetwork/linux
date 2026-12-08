@@ -752,6 +752,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/BrowserSignInGateTest.cpp',
     'tests/TrayPolicyTest.cpp',
     'tests/TrayNetworkMenuTest.cpp',
+    'tests/TrayNetworkMenuWiringTest.cpp',
     'tests/AccountPlanRowsTest.cpp',
     'tests/AppPrefsTest.cpp',
     'tests/WindowGeometryTest.cpp',
@@ -891,6 +892,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # same way.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
+              # TrayNetworkMenuWiringTest reads the network menu's main.cpp and
+              # SdkHost halves the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.
               # AppPrefsTest reads AppPrefs.hpp's calls into PrefsFile.hpp the same way.
               # WindowGeometryTest reads the window's restore and save and their
