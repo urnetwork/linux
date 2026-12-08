@@ -704,6 +704,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ServerRefusalTextTest.cpp',
     'tests/AccountCodeTextTest.cpp',
     'tests/CardPaymentReportTest.cpp',
+    'tests/UsedBytesWiringTest.cpp',
     'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
@@ -1077,6 +1078,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's
               # reminder, Settings and main.cpp the same way.
+              # UsedBytesWiringTest reads the balance store's used data and the
+              # pages that print it the same way.
               # CardPaymentReportTest reads the upgrade sheet's card payment
               # report, refusal and web view session, the balance store's
               # confirmation stop and po/ the same way, and every source for
