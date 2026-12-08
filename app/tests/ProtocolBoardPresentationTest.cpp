@@ -120,11 +120,13 @@ p::MeState MeStateOf(const p::Row& row, bool bindingOpen, p::SdkTile tile = {}) 
   return state;
 }
 
-p::SdkTile SdkTileOf(p::SdkTileKind kind, p::SdkTileAction action, bool closeToLine = false) {
+p::SdkTile SdkTileOf(p::SdkTileKind kind, p::SdkTileAction action, bool closeToLine = false,
+                     bool demotionWarning = false) {
   p::SdkTile tile;
   tile.kind = kind;
   tile.action = action;
   tile.closeToLine = closeToLine;
+  tile.demotionWarning = demotionWarning;
   return tile;
 }
 
@@ -926,24 +928,34 @@ UR_TEST(ProtocolBoard_AClaimedTileShowsTheFleetsUidRankAndSelection) {
   UR_EXPECT_TEXT("", tile.demotion);
   UR_EXPECT_TRUE(tile.showSign);
   UR_EXPECT_FALSE(tile.showClaim);
-  // close to the line, as the sdk says: the eviction warning
+  // the spot at risk, as the sdk says: the eviction warning
   row.margin = 0.1;
   UR_EXPECT_TEXT(
       "Your score is close to the eviction floor. Add routable IPs to keep the spot.",
-      p::TileFor(MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign, true)),
+      p::TileFor(MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign, true, true)),
                  true, words)
           .demotion);
+  // close to the line without the sdk's word: no warning of the app's own
+  UR_EXPECT_TEXT(
+      "", p::TileFor(MeStateOf(row, true, SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::Sign, true)),
+                     true, words)
+              .demotion);
   // a claimed network outside the top 200 still has its tile
   row = RowAt(250);
   row.fleets = {FleetOf(7)};
   const p::SdkTile closed = SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::None);
   UR_EXPECT_TRUE(p::TileFor(MeStateOf(row, false, closed), true, words).kind == p::TileKind::Claimed);
   UR_EXPECT_FALSE(p::TileFor(MeStateOf(row, false, closed), true, words).showSign);
-  // more than M below the line it still warns, as before the sdk decided,
-  // until the owner says whether a tile below the line warns
+  // 20% or more below the line the sdk warns too (owner, 2026-12-08: "Show
+  // the warning"); the app reckons none from the margin
   row.margin = -0.4;
-  UR_EXPECT_TEXT("Your score is close to the eviction floor. Add routable IPs to keep the spot.",
-                 p::TileFor(MeStateOf(row, false, closed), true, words).demotion);
+  UR_EXPECT_TEXT("", p::TileFor(MeStateOf(row, false, closed), true, words).demotion);
+  UR_EXPECT_TEXT(
+      "Your score is close to the eviction floor. Add routable IPs to keep the spot.",
+      p::TileFor(MeStateOf(row, false,
+                           SdkTileOf(p::SdkTileKind::Claimed, p::SdkTileAction::None, false, true)),
+                 true, words)
+          .demotion);
 }
 
 // The tile is the sdk's (SnTopTile): a row the server prompts is the claim flow

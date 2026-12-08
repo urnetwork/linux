@@ -138,9 +138,9 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* excludedValue_ = nullptr;
   Gtk::Button* backupRow_ = nullptr;
   Gtk::Label* backupValue_ = nullptr;
-  // "Not used while Unique IP is on." under each greyed row
+  // "Not used while Unique IP is on." under the greyed carrier row.
   Gtk::Label* carrierUnused_ = nullptr;
-  Gtk::Label* backupUnused_ = nullptr;
+  Gtk::Label* backupNote_ = nullptr;
 };
 
 }  // namespace urnw

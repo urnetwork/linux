@@ -520,18 +520,19 @@ UR_TEST(theGuiBootstrapsTheSpaceWhereItCreatesTheManager) {
                      Has(apply, "spaceManager_->setActiveNetworkSpace(*networkSpace_);") &&
                          Position(apply, "if (!IsLaunchOverrideSpace(launchOverride, hostName, envName)) {") <
                              Position(apply, "spaceManager_->setActiveNetworkSpace(*networkSpace_);"));
-  // the save itself, which the setter queues (SdkHost's editors' writes)
+  // the private extender's save, which the setter queues (SdkHost's editors'
+  // writes), changes the space in place through the sdk's own setter: no new
+  // space, so it activates none, the override's or another
   const std::string extender = FunctionBody(source, "bool SdkHost::SetPrivateExtenderLocked(");
-  UR_EXPECT_TRUE_MSG("a private extender saved in the override's space leaves the active one",
-                     Has(extender, "spaceManager_->setActiveNetworkSpace(*networkSpace_);") &&
-                         Position(extender, "if (!IsLaunchOverrideSpace(LaunchOverrideFromEnvironment(),") <
-                             Position(extender, "spaceManager_->setActiveNetworkSpace(*networkSpace_);"));
+  UR_EXPECT_TRUE_MSG("a private extender saves in place on the space in force",
+                     Has(extender, "networkSpace_->setPrivateExtender(ip, secret)") &&
+                         !Has(extender, "setActiveNetworkSpace("));
   size_t activations = 0;
   for (size_t at = source.find("setActiveNetworkSpace("); at != std::string::npos;
        at = source.find("setActiveNetworkSpace(", at + 1)) {
     ++activations;
   }
-  UR_EXPECT_EQ(2, activations);
+  UR_EXPECT_EQ(1, activations);
 }
 
 UR_TEST(theDaemonMovesTheLegacySpaceWhereItCreatesItsManager) {

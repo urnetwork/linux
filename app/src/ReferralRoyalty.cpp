@@ -140,10 +140,13 @@ Gtk::Box* MakeRoyalWelcomePanel() {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   AppendFrog(*box, kFrogSmallPx);
   box->append(*MakeGoldLabel(T_("referral_royal_welcome", "A royal welcome!"), 18));
+  // what each side gets, from the referral controller's terms: this network
+  // the referred bonus, the friend the bonus per referral
   box->append(*MakeBodyLabel(
-      Format(T_("referral_royal_welcome_detail",
-                "Referral confirmed — you and your friend each get +{} GiB/day of free "
-                "data, for life."),
+      Format(T_("referral_royal_welcome_bonuses",
+                "Referral confirmed — you get +{0} GiB/day and your friend gets +{1} "
+                "GiB/day of free data, for life."),
+             CurrentReferralTerms().referredBonusGibPerDay,
              CurrentReferralTerms().bonusGibPerDay)));
   return box;
 }

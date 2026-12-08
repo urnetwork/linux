@@ -1,10 +1,11 @@
 // Post Quantum Identity (PQI) surfaces — port of the apple
-// ProviderIdentitiesView (+ PostQuantumIdentityStore's formatting and caching
-// rules): ProviderIdentitiesSheet, the live "Provider Identities" list that
-// Settings opens, with one row per provider with an established,
-// identity-verified e2e session (identicon | grouped hash | client id; the
-// texts click-copy), and the identicon pieces the provider-locations badge
-// shares.
+// ProviderIdentitiesView (+ PostQuantumIdentityStore's caching rules):
+// ProviderIdentitiesSheet, the live "Provider Identities" list that Settings
+// opens, with one row per provider with an established, identity-verified e2e
+// session (identicon | grouped hash | client id; the texts click-copy), and the
+// identicon pieces the provider-locations badge shares. The hash and its
+// grouped form are the SDK's (PostQuantumIdentityViewController's rows), the
+// same on every platform.
 //
 // Identicons are ALWAYS the canonical SDK raster
 // (urnet::renderIdenticonPng, rendered at 2x the display size for
@@ -26,12 +27,6 @@
 #include "SdkHost.hpp"
 
 namespace urnw {
-
-// The canonical identity key hash display rule, shared by every platform:
-// split the 52-char hash into 4-char groups and show the first 4 groups, an
-// ellipsis, then the last 2 groups. Copy always uses the full un-grouped
-// hash, never this display form.
-std::string FormatIdentityKeyHashForDisplay(const std::string& hash);
 
 // Identicon raster cache, keyed by (key hash, display size) — the raster
 // derives from the key, which the hash captures. Renders through the
@@ -63,11 +58,14 @@ class IdenticonWidget : public Gtk::DrawingArea {
 };
 
 // One identity row (each provider in the list and the provider-locations
-// badge join): the client id, the canonical hash, and the raw public identity
-// key the identicons render from.
+// badge join): the client id, the canonical hash (what a copy takes), the
+// SDK's display form of it (urnet::PostQuantumIdentityRow DisplayHash: groups
+// of 4, the first 4, an ellipsis, the last 2), and the raw public identity key
+// the identicons render from.
 struct IdentityRow {
   std::string clientId;
   std::string hash;
+  std::string displayHash;
   std::vector<uint8_t> key;
 };
 
@@ -76,9 +74,9 @@ struct IdentityRow {
 constexpr int kBadgeIdenticonSize = 16;
 
 // The providers with an established, identity-verified e2e session, read
-// through the SdkHost PQI accessor and decoded (PublicKey crosses as base64,
-// the hash computed through the canonical SDK rule). Shared by the identities
-// list and the provider-locations badge join.
+// through the SdkHost PQI accessor (the view controller's rows, with the SDK's
+// hash and display hash) and decoded (PublicKey crosses as base64). Shared by
+// the identities list and the provider-locations badge join.
 std::vector<IdentityRow> ReadProviderIdentityRows(SdkHost& host);
 
 // value equality on (client id, hash) — the identicons derive from the key,
