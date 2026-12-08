@@ -1883,9 +1883,12 @@ class SdkHost {
   void ImportExtenderShare(const std::string& text, bool useSettings, ExtenderImportDone done);
 
   // The LEGACY private extender (F1: NetExtender stays), an advanced override
-  // on the network space values written through updateNetworkSpaceValues --
-  // the same path ApplyNetworkServer uses -- over what the space stores, so no
-  // other value moves. Empty ip AND secret clears it.
+  // on the network space values, read and saved through the space's own
+  // getPrivateExtender and setPrivateExtender, the sdk's one rule for every
+  // app: it trims both fields, a blank address clears the whole value with its
+  // secret, and it saves in place (sdk updateInPlaceValues), writing nothing
+  // when nothing changed, so networkSpace_ and everything derived from it stay
+  // valid.
   //
   // This writes the GUI's own space, the one its api/auth calls dial. urnetworkd
   // builds its devices from the space the GUI sends with start_tunnel and
@@ -2320,7 +2323,8 @@ class SdkHost {
   bool HoldDeviceRpcDefaultPortLocked(std::string* error);
   void ReleaseDeviceRpcDefaultPort();
 
-  // The private extender's save itself (SetPrivateExtender). Requires mutex_.
+  // The private extender's save itself (SetPrivateExtender): false when it
+  // could not run. Requires mutex_.
   bool SetPrivateExtenderLocked(const std::string& ip, const std::string& secret);
   // The extender role's switches' writes, to each switch's taker (the device,
   // or the daemon with none). Each requires mutex_.

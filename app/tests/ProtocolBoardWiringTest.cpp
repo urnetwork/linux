@@ -131,7 +131,8 @@ UR_TEST(ProtocolBoardWiring_TheRequestsAreTheGuiApisAndTheirAnswersOnlyPost) {
 // the SDK"): read off its answers, never decided here. Linux keyed the
 // prompt's "close to the line" on the borderline label alone, so an estimate
 // row, the board's state until fleets bind, never heard it, and decided the
-// tile from the row itself.
+// tile from the row itself. A claimed tile's warning is the sdk's word too
+// (demotion_warning), where Linux reckoned it from the margin.
 UR_TEST(ProtocolBoardWiring_CloseToTheLineAndTheTileAreTheSdks) {
   const std::string board = ReadCode("ProtocolBoard.cpp");
   UR_EXPECT_TRUE(Contains(FunctionBody(board, "pb::Row RowOf(const urnet::SnTopRow& r)"),
@@ -141,7 +142,8 @@ UR_TEST(ProtocolBoardWiring_CloseToTheLineAndTheTileAreTheSdks) {
   const std::string tile = FunctionBody(board, "pb::SdkTile TileOf(const urnet::SnTopTile& t)");
   for (const char* value : {"urnet::SnTopTileKindClaim", "urnet::SnTopTileKindClaimed",
                             "urnet::SnTopTileActionClaim", "urnet::SnTopTileActionClaimingSoon",
-                            "urnet::SnTopTileActionSign", "out.closeToLine = t.close_to_line;"}) {
+                            "urnet::SnTopTileActionSign", "out.closeToLine = t.close_to_line;",
+                            "out.demotionWarning = t.demotion_warning;"}) {
     UR_EXPECT_TRUE_MSG(value, Contains(tile, value));
   }
   // the sample board asks the sdk's rule too
@@ -153,6 +155,11 @@ UR_TEST(ProtocolBoardWiring_CloseToTheLineAndTheTileAreTheSdks) {
   UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.kind == SdkTileKind::None) return tile;"));
   UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.closeToLine) tile.borderline = words.lookup(kClaimBorderlineText);"));
   UR_EXPECT_FALSE(Contains(tileFor, "row.claimPrompt"));
+  // a claimed tile's warning is the sdk's word (SnTopTile.demotion_warning;
+  // owner, 2026-12-08: "Show the warning"), never reckoned from the margin
+  UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.demotionWarning) tile.demotion = words.lookup(kDemotionText);"));
+  UR_EXPECT_FALSE(Contains(tileFor, "kBorderlineMargin"));
+  UR_EXPECT_FALSE(Contains(tileFor, "row.margin <"));
 }
 
 // No session: no service and no request, and the departed account's place goes.

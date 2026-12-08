@@ -136,28 +136,23 @@ void ReferralCodeBox::ApplyVerdict() {
       g_warning("referral code: the field could not be read: %s", e.what());
     }
   }
-  const char* line = nullptr;
-  bool refused = false;
+  const bool checkFailed = verdict == urnet::ReferralCodeVerdictCheckFailed;
+  const char* message = nullptr;
   if (verdict == urnet::ReferralCodeVerdictInvalid) {
-    line = T_("invalid_referral_code", "This code is not valid");
-    refused = true;
+    message = T_("invalid_referral_code", "This code is not valid");
   } else if (verdict == urnet::ReferralCodeVerdictCapped) {
-    line = T_("referral_code_capped", "This code has been used up");
-    refused = true;
-  } else if (verdict == urnet::ReferralCodeVerdictCheckFailed) {
-    // the check itself failed: no verdict on the code, which still goes with
-    // create, where the server checks it. A neutral note in the plain caption
-    // style, not the error red
-    line = T_("referral_code_check_failed",
-              "Couldn't check this code. It will be checked when you create your network.");
+    message = T_("referral_code_capped", "This code has been used up");
+  } else if (checkFailed) {
+    message = T_("referral_code_check_failed",
+                 "Couldn't check this code. It will be checked when you create your network.");
   }
-  supporting_->set_text(line ? line : "");
-  if (refused) {
+  if (message && !checkFailed) {
     supporting_->add_css_class("ur-error-text");
   } else {
     supporting_->remove_css_class("ur-error-text");
   }
-  supporting_->set_visible(line != nullptr);
+  supporting_->set_text(message ? message : "");
+  supporting_->set_visible(message != nullptr);
   appliedRow_->set_visible(verdict == urnet::ReferralCodeVerdictValid);
 }
 

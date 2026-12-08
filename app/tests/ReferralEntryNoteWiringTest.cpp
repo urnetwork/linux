@@ -23,7 +23,8 @@ UR_TEST(ReferralEntryNote_ACheckThatFailedIsANeutralNote) {
                         "T_(\"referral_code_check_failed\","));
   UR_EXPECT_FALSE(Contains(apply, "something_went_wrong"));
   // the error red only for a refused code: the line takes it per verdict
-  UR_EXPECT_TRUE(Before(apply, "if (refused) {", "supporting_->add_css_class(\"ur-error-text\");"));
+  UR_EXPECT_TRUE(Before(apply, "if (message && !checkFailed) {",
+                        "supporting_->add_css_class(\"ur-error-text\");"));
   UR_EXPECT_TRUE(Contains(apply, "supporting_->remove_css_class(\"ur-error-text\");"));
   UR_EXPECT_FALSE(Contains(FunctionBody(box, "ReferralCodeBox::ReferralCodeBox("),
                            "supporting_->add_css_class(\"ur-error-text\");"));

@@ -53,6 +53,11 @@ UR_TEST(balanceCodeOutcomesMapToTheirNotices) {
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("redeemed") == BalanceCodeRedeemNotice::Redeemed);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("already_redeemed") ==
                  BalanceCodeRedeemNotice::AlreadyRedeemed);
+  // another network's code has its own notice, never the data line
+  UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("redeemed_elsewhere") ==
+                 BalanceCodeRedeemNotice::RedeemedElsewhere);
+  UR_EXPECT_TRUE(std::string(urnw::kBalanceCodeRedeemOutcomeRedeemedElsewhere) ==
+                 "redeemed_elsewhere");
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("invalid") == BalanceCodeRedeemNotice::Invalid);
   UR_EXPECT_TRUE(BalanceCodeRedeemNoticeFor("unknown") == BalanceCodeRedeemNotice::Unknown);
   // a discounted gift pack's refused year: the buyer's own account, or one
@@ -210,6 +215,33 @@ UR_TEST(redeemSheetWordsTheGiftRefusals) {
   }
   UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeOwnGift) =="));
   UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeWelcomeOffer) =="));
+}
+
+// Every outcome is worded from the SDK's kind, in the reader's language: a
+// code another network redeemed (redeemed_elsewhere, in practice a gift
+// someone else used) has its own line, not the already-redeemed line, which
+// says the data is on the balance; and an invalid code is
+// invalid_balance_code, never the server's English words (the
+// classification's refusal_message), which the sheet showed before.
+UR_TEST(redeemSheetWordsEveryOutcomeItself) {
+  const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
+  UR_EXPECT_EQ(1, Count(sheet, "std::string_view(urnet::BalanceCodeRedeemOutcomeRedeemedElsewhere) =="));
+  const size_t elsewhere = sheet.find("case BalanceCodeRedeemNotice::RedeemedElsewhere:");
+  const size_t invalid = sheet.find("case BalanceCodeRedeemNotice::Invalid:");
+  const size_t own = sheet.find("case BalanceCodeRedeemNotice::OwnGift:");
+  UR_EXPECT_TRUE(elsewhere != std::string::npos && invalid != std::string::npos &&
+                 own != std::string::npos && elsewhere < invalid && invalid < own);
+  if (elsewhere == std::string::npos || invalid == std::string::npos || own == std::string::npos ||
+      invalid < elsewhere || own < invalid) {
+    return;
+  }
+  const std::string elsewhereCase = sheet.substr(elsewhere, invalid - elsewhere);
+  const std::string invalidCase = sheet.substr(invalid, own - invalid);
+  UR_EXPECT_EQ(1, Count(elsewhereCase, "T_(\"balance_code_redeemed_elsewhere_message\","));
+  UR_EXPECT_EQ(0, Count(elsewhereCase, "balance_code_already_redeemed_message"));
+  UR_EXPECT_EQ(0, Count(elsewhereCase, "add_css_class(\"error\")"));
+  UR_EXPECT_EQ(1, Count(invalidCase, "T_(\"invalid_balance_code\", \"Invalid balance code\")"));
+  UR_EXPECT_EQ(0, Count(sheet, "refusal_message"));
 }
 
 // the queued line needs a queued year and a start date that reads
