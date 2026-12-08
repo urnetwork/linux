@@ -1411,6 +1411,7 @@ referral_bonus
 referral_bonus_applied_2
 referral_celebration_detail
 referral_code_capped
+referral_code_check_failed
 referral_code_optional
 referral_crowned_congrats
 referral_network

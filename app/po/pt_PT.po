@@ -1337,6 +1337,11 @@ msgctxt "balance_code_redeemed"
 msgid "Balance code redeemed."
 msgstr "Código de saldo resgatado."
 
+#. Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.
+msgctxt "balance_code_redeemed_elsewhere_message"
+msgid "This code has already been redeemed by another account."
+msgstr "Este código já foi resgatado por outra conta."
+
 #. Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.
 msgctxt "balance_code_transport_error"
 msgid "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again."
@@ -8836,7 +8841,7 @@ msgctxt "plan_save_percent"
 msgid "Save {}%"
 msgstr "Poupe {}%"
 
-#. Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
+#. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
 msgid "{0} for your first year, then {1}/year. Cancel anytime."
 msgstr "{0} no primeiro ano, depois {1}/ano. Cancele quando quiser."
@@ -9875,6 +9880,11 @@ msgstr "Código de referência"
 msgctxt "referral_code_capped"
 msgid "This code has been used up"
 msgstr "Este código já foi utilizado"
+
+#. Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.
+msgctxt "referral_code_check_failed"
+msgid "Couldn't check this code. It will be checked when you create your network."
+msgstr "Não foi possível verificar este código. Será verificado quando criar a sua rede."
 
 #. Shown in the referral panel in place of the code when fetching the referral code failed; a Retry button follows.
 msgctxt "referral_code_load_failed"

@@ -731,6 +731,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ReferralShareTest.cpp',
     'tests/ReferralSdkStateWiringTest.cpp',
     'tests/ReferralWelcomeCopyWiringTest.cpp',
+    'tests/ReferralEntryNoteWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
@@ -1111,6 +1112,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # referral network sheet, the panel, the royal sheets and the
               # window's celebrations the same way.
               # ReferralWelcomeCopyWiringTest reads the royal welcome panel.
+              # ReferralEntryNoteWiringTest reads the sign-up referral code box.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)

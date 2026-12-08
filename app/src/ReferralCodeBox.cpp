@@ -26,7 +26,6 @@ ReferralCodeBox::ReferralCodeBox(SdkHost& host)
 
   supporting_ = Gtk::make_managed<Gtk::Label>();
   supporting_->add_css_class("caption");
-  supporting_->add_css_class("ur-error-text");
   supporting_->set_xalign(0);
   supporting_->set_wrap(true);
   supporting_->set_visible(false);
@@ -137,18 +136,28 @@ void ReferralCodeBox::ApplyVerdict() {
       g_warning("referral code: the field could not be read: %s", e.what());
     }
   }
-  const char* error = nullptr;
+  const char* line = nullptr;
+  bool refused = false;
   if (verdict == urnet::ReferralCodeVerdictInvalid) {
-    error = T_("invalid_referral_code", "This code is not valid");
+    line = T_("invalid_referral_code", "This code is not valid");
+    refused = true;
   } else if (verdict == urnet::ReferralCodeVerdictCapped) {
-    error = T_("referral_code_capped", "This code has been used up");
+    line = T_("referral_code_capped", "This code has been used up");
+    refused = true;
   } else if (verdict == urnet::ReferralCodeVerdictCheckFailed) {
-    // the check itself failed (no response, or the api refused the call):
-    // say so instead of calling a code the server never judged
-    error = T_("something_went_wrong", "Something went wrong.");
+    // the check itself failed: no verdict on the code, which still goes with
+    // create, where the server checks it. A neutral note in the plain caption
+    // style, not the error red
+    line = T_("referral_code_check_failed",
+              "Couldn't check this code. It will be checked when you create your network.");
   }
-  supporting_->set_text(error ? error : "");
-  supporting_->set_visible(error != nullptr);
+  supporting_->set_text(line ? line : "");
+  if (refused) {
+    supporting_->add_css_class("ur-error-text");
+  } else {
+    supporting_->remove_css_class("ur-error-text");
+  }
+  supporting_->set_visible(line != nullptr);
   appliedRow_->set_visible(verdict == urnet::ReferralCodeVerdictValid);
 }
 
