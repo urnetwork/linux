@@ -56,6 +56,28 @@
 
 namespace urnw {
 namespace {
+// A sign-in call that failed: offline, a timeout, a refusal by HTTP status, or
+// an answer with no usable result. `error` keeps the call's own words for the
+// log; refusalText is what the sign-in screens show, by the sdk's one rule for
+// a failed sign-in's words on every app (urnet::signInErrorText): nothing, so
+// the screen shows its own line, never Go's words or a raw response body
+// (owner 2026-12-08: "Fix now, through the SDK").
+AuthResult SignInCallFailed(const std::string& error) {
+  AuthResult r{false, false, error};
+  r.apiFailed = true;
+  r.refusalText = urnet::signInErrorText(error, std::string());
+  return r;
+}
+
+// A sign-in route's refusal, in the server's message: the server's words for
+// the screens by the same rule, "" for a bare code or none.
+AuthResult SignInRefused(const std::string& message) {
+  AuthResult r{false, false, message};
+  r.apiFailed = true;
+  r.refusalText = urnet::signInErrorText(std::string(), message);
+  return r;
+}
+
 // Device identity strings (hostname device description, "linux amd64/arm64"
 // spec) and the network-space values are shared with urnetworkd through
 // NetworkSpaceConfig.hpp — the two binaries must agree on them.
@@ -1080,8 +1102,13 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
     routing.userAuth = userAuth;
     if (!AuthEpochCurrent(authEpoch)) { routing.error = "superseded by signing out"; done(routing); return; }
     NoteApiError(err);
-    if (err) { routing.error = *err; done(routing); return; }
-    if (!result) { routing.error = "no result"; done(routing); return; }
+    if (err || !result) {
+      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      routing.error = failed.error;
+      routing.refusalText = failed.refusalText;
+      done(routing);
+      return;
+    }
     if (result->user_auth && !result->user_auth->empty()) {
       routing.userAuth = *result->user_auth;  // the normalized echo
     }
@@ -1094,7 +1121,10 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
       return;
     }
     if (result->error && !result->error->message.empty()) {
-      routing.error = result->error->message;
+      // the server's words for the screen (SignInRefused)
+      const AuthResult refused = SignInRefused(result->error->message);
+      routing.error = refused.error;
+      routing.refusalText = refused.refusalText;
       done(routing);
       return;
     }
@@ -1104,6 +1134,7 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
         LoginRouting routed;
         routed.route = r.ok ? LoginRoute::Login : LoginRoute::Error;
         routed.error = r.error;
+        routed.refusalText = r.refusalText;
         routed.clientLimitPrompt = r.clientLimitPrompt;
         routed.sessionLimit = r.sessionLimit;
         done(routed);
@@ -1144,16 +1175,16 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
                                                  std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done({false, false, *err}); return; }
-    if (!result) { done({false, false, "no result"}); return; }
+    if (err) { done(SignInCallFailed(*err)); return; }
+    if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not an incorrect password
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused{false, false, result->error->message};
+      AuthResult refused = SignInRefused(result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { done({false, false, result->error->message}); return; }
+    if (result->error && !result->error->message.empty()) { done(SignInRefused(result->error->message)); return; }
     if (result->verification_required) {
       done(VerificationRequired(result->verification_required->send_error));
       return;
@@ -1162,7 +1193,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
       RegisterNetworkClient(*result->network->by_jwt, done, authEpoch);
       return;
     }
-    done({false, false, "login returned no network"});
+    done(SignInCallFailed("login returned no network"));
   });
 }
 
@@ -1174,18 +1205,18 @@ void SdkHost::LoginWithCode(const std::string& authCode, std::function<void(Auth
                                          std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done({false, false, *err}); return; }
-    if (!result) { done({false, false, "no result"}); return; }
+    if (err) { done(SignInCallFailed(*err)); return; }
+    if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions (a code sign-in is a session of its own)
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused{false, false, result->error->message};
+      AuthResult refused = SignInRefused(result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { done({false, false, result->error->message}); return; }
+    if (result->error && !result->error->message.empty()) { done(SignInRefused(result->error->message)); return; }
     if (!result->by_jwt.empty()) { RegisterNetworkClient(result->by_jwt, done, authEpoch); return; }
-    done({false, false, "code login returned no jwt"});
+    done(SignInCallFailed("code login returned no jwt"));
   });
 }
 
@@ -1223,18 +1254,18 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                      std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done({false, false, *err}); return; }
-    if (!result) { done({false, false, "no result"}); return; }
+    if (err) { done(SignInCallFailed(*err)); return; }
+    if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not a wrong phrase
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused{false, false, result->error->message};
+      AuthResult refused = SignInRefused(result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
     if (result->error && !result->error->message.empty()) {
       // a wrong phrase is a form error, not a session error
-      done({false, false, result->error->message});
+      done(SignInRefused(result->error->message));
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
@@ -1260,7 +1291,9 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
     if (!AuthEpochCurrent(authEpoch)) { out.error = "superseded by signing out"; if (done) done(out); return; }
     NoteApiError(err);
     if (err || !result) {
-      out.error = err ? *err : "no result";
+      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      out.error = failed.error;
+      out.refusalText = failed.refusalText;
       if (done) done(out);
       return;
     }
@@ -1272,7 +1305,10 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
       return;
     }
     if (result->error && !result->error->message.empty()) {
-      out.error = result->error->message;
+      // the server's words for the screen (SignInRefused)
+      const AuthResult refused = SignInRefused(result->error->message);
+      out.error = refused.error;
+      out.refusalText = refused.refusalText;
       if (done) done(out);
       return;
     }
@@ -2081,18 +2117,18 @@ void SdkHost::HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult
                                         uint64_t authEpoch) {
   if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
   NoteApiError(err);
-  if (err) { done({false, false, *err}); return; }
-  if (!result) { done({false, false, "no result"}); return; }
+  if (err) { done(SignInCallFailed(*err)); return; }
+  if (!result) { done(SignInCallFailed("no result")); return; }
   // the account's cap of active sessions, which the sdk reads on every route
   // that starts one
   if (result->error && session_limit::Refused(result->error->code)) {
-    AuthResult refused{false, false, result->error->message};
+    AuthResult refused = SignInRefused(result->error->message);
     refused.sessionLimit = true;
     done(refused);
     return;
   }
   if (result->error && !result->error->message.empty()) {
-    done({false, false, result->error->message});
+    done(SignInRefused(result->error->message));
     return;
   }
   if (result->verification_required) {
@@ -2234,21 +2270,21 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
                                       std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done({false, false, *err}); return; }
-    if (!result) { done({false, false, "no result"}); return; }
+    if (err) { done(SignInCallFailed(*err)); return; }
+    if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused{false, false, result->error->message};
+      AuthResult refused = SignInRefused(result->error->message);
       refused.sessionLimit = true;
       done(refused);
       return;
     }
-    if (result->error && !result->error->message.empty()) { done({false, false, result->error->message}); return; }
+    if (result->error && !result->error->message.empty()) { done(SignInRefused(result->error->message)); return; }
     if (result->network && !result->network->by_jwt.empty()) {
       RegisterNetworkClient(result->network->by_jwt, done, authEpoch);
       return;
     }
-    done({false, false, "verify returned no network"});
+    done(SignInCallFailed("verify returned no network"));
   });
 }
 
@@ -3502,17 +3538,17 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       walletAuthDone_ = nullptr;
     }
     NoteApiError(err);
-    if (err) { if (done) done({false, false, *err}); return; }
-    if (!result) { if (done) done({false, false, "no result"}); return; }
+    if (err) { if (done) done(SignInCallFailed(*err)); return; }
+    if (!result) { if (done) done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not the wallet's proof
     if (result->error && session_limit::Refused(result->error->code)) {
-      AuthResult refused{false, false, result->error->message};
+      AuthResult refused = SignInRefused(result->error->message);
       refused.sessionLimit = true;
       if (done) done(refused);
       return;
     }
     if (result->error && !result->error->message.empty()) {
-      if (done) done({false, false, result->error->message});
+      if (done) done(SignInRefused(result->error->message));
       return;
     }
     if (result->network && !result->network->by_jwt.empty()) {
@@ -3586,14 +3622,14 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
               return;
             }
             NoteApiError(err);
-            if (err) { done({false, false, *err}); return; }
-            if (!result) { done({false, false, "no result"}); return; }
+            if (err) { done(SignInCallFailed(*err)); return; }
+            if (!result) { done(SignInCallFailed("no result")); return; }
             // The network's concurrent client limit refused this device: the
             // sdk decided what it offers (an upgrade, or a freed slot), and the
             // sign-in screens say that instead of the server's words, the 402's
             // payment terms included (client_limit::SignInRefusalBody).
             if (result->error) {
-              AuthResult refused{false, false, result->error->message};
+              AuthResult refused = SignInRefused(result->error->message);
               refused.clientLimitPrompt = ToClientLimitPrompt(result->error->client_limit_prompt);
               if (refused.clientLimitPrompt != client_limit::Prompt::None) {
                 g_message("sign-in: refused by the network's client limit");
@@ -3621,10 +3657,10 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
               }
             }
             if (result->error && !result->error->message.empty()) {
-              done({false, false, result->error->message});
+              done(SignInRefused(result->error->message));
               return;
             }
-            if (!result->by_client_jwt) { done({false, false, "no client jwt"}); return; }
+            if (!result->by_client_jwt) { done(SignInCallFailed("no client jwt")); return; }
             FinishNetworkClientRegistration(*result->by_client_jwt, result->client_id, done,
                                             authEpoch);
           });
