@@ -55,7 +55,10 @@ struct AuthVerifyResult { std::optional<Error> error; std::optional<Network> net
 struct NetworkCreateArgs { std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt; bool terms = false, verify_use_numeric = false; };
 struct NetworkCreateResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; std::optional<std::string> seedphrase; };
 struct AuthNetworkClientArgs { std::string description, device_spec; };
-struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::string> by_client_jwt; };
+struct AuthNetworkClientResult {
+  std::optional<Error> error;
+  std::optional<std::string> by_client_jwt, client_id;
+};
 template<class T> using Callback = std::function<void(std::optional<T>, std::optional<std::string>)>;
 using AuthNetworkClientCallback = Callback<AuthNetworkClientResult>;
 }
@@ -124,6 +127,8 @@ struct SdkHost {
   std::function<void(const std::string&)> onApiUnreachable_;
   std::vector<urnet::AuthNetworkClientCallback> registrations;
   std::vector<std::string> registrationTokens;
+  std::vector<std::string> notedAbandonedClientIds, removedAbandonedClientIds;
+  std::vector<std::string> serverSignOutTokens;
   Wallet wallet_;
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_=std::make_unique<CryptoInvoiceHost>();
   Flow walletFlows_;
@@ -156,6 +161,13 @@ struct SdkHost {
   void AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs&,urnet::AuthNetworkClientCallback cb) {
     registrations.push_back(cb); registrationTokens.push_back(api_->jwt);
   }
+  void NoteAbandonedClient(const std::optional<std::string>& clientId) {
+    if (clientId && !clientId->empty()) notedAbandonedClientIds.push_back(*clientId);
+  }
+  void RemoveAbandonedClientLocked(const std::optional<std::string>& clientId) {
+    if (clientId && !clientId->empty()) removedAbandonedClientIds.push_back(*clientId);
+  }
+  void ServerSignOutLocked() { serverSignOutTokens.push_back(api_->jwt); }
   uint64_t CaptureAuthEpoch();
   void NoteApiError(const std::optional<std::string>&);
   static bool OnMainLoop() { return true; }
@@ -172,13 +184,19 @@ struct SdkHost {
   void AuthLoginWithSso(const std::string&,const std::string&);
   void AuthLoginWithWallet(const std::string&,const std::string&,const std::string&,const std::string&);
   void RegisterNetworkClient(const std::string&,std::function<void(AuthResult)>,uint64_t);
-  void FinishNetworkClientRegistration(const std::string&,std::function<void(AuthResult)>,uint64_t);
+  void FinishNetworkClientRegistration(const std::string&, const std::optional<std::string>&,
+                                       std::function<void(AuthResult)>, uint64_t);
   void Logout();
   void LogoutNow();
 };
 struct MainWindow {
+  struct Settings {
+    std::vector<uint64_t> blockedLocationsAuthEpochs;
+    void SetBlockedLocationsAuthEpoch(uint64_t epoch) { blockedLocationsAuthEpochs.push_back(epoch); }
+  };
   SdkHost& host_;
   std::vector<bool> shown;
+  Settings* settingsPage_ = nullptr;
   void ApplyAuthState(bool in) { shown.push_back(in); }
   void InstallAuthHandler();
 };
@@ -193,7 +211,7 @@ void SignIn(SdkHost& host,const std::string& name) {
   host.RegisterNetworkClient(name,[&](AuthResult r) { Check(r.ok,"new account must sign in"); done=true; },host.CaptureAuthEpoch());
   Drain();
   Check(!host.registrations.empty(),"registration request exists");
-  host.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,name+"-client"},std::nullopt);
+  host.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,name+"-client",name+"-id"},std::nullopt);
   Drain(); Check(done,"sign-in completes");
 }
 void ExpectB(SdkHost& h,const std::string& why) {
@@ -249,17 +267,30 @@ int main() {
       Fresh(); SdkHost h; bool cancelled=false;
       h.RegisterNetworkClient("A",[&](AuthResult r) { cancelled=!r.ok; },h.CaptureAuthEpoch()); Drain();
       auto old=h.registrations.front(); h.Logout(); Drain(); SignIn(h,"B");
-      Respond(old,urnet::AuthNetworkClientResult{std::nullopt,"A-client"},outcome); Drain();
+      const std::optional<std::string> abandonedId =
+          outcome == 0 ? std::optional<std::string>{"A-id"} : std::nullopt;
+      Respond(old,urnet::AuthNetworkClientResult{std::nullopt,"A-client",abandonedId},outcome); Drain();
       ExpectB(h,"late network-client response"); Check(cancelled,"old client callback cancels");
+      const auto noted = abandonedId ? std::vector<std::string>{*abandonedId} : std::vector<std::string>{};
+      Check(h.notedAbandonedClientIds == noted && h.removedAbandonedClientIds.empty(),
+            "a late registration records its abandoned client for a later sign-out tail");
+      Check(h.serverSignOutTokens == std::vector<std::string>{"A"},
+            "server sign-out runs with the retiring network credential");
     }
     for(int stage=0;stage<2;++stage) {
       Fresh(); SdkHost h; bool cancelled=false;
       if(stage==0) h.localState_->onJwt=[&] { h.Logout(); };
       else h.localState_->onClient=[&] { h.Logout(); };
       h.RegisterNetworkClient("A",[&](AuthResult r) { cancelled=!r.ok; },h.CaptureAuthEpoch()); Drain();
-      if(stage==1) { h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain(); }
+      if (stage == 1) {
+        h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt, "A-client", "A-id"}, std::nullopt);
+        Drain();
+      }
       Check(cancelled && h.signedOut_ && !h.hasClientJwt_,"logout during persistence never republishes login");
       Check(h.localState_->jwt.empty() && h.localState_->client.empty(),"tail clears the retired synchronous write");
+      const auto removed = stage == 1 ? std::vector<std::string>{"A-id"} : std::vector<std::string>{};
+      Check(h.removedAbandonedClientIds == removed && h.notedAbandonedClientIds.empty(),
+            "logout during client persistence requests removal of the retired client on the worker");
       SignIn(h,"B"); ExpectB(h,"later account survives persistence race");
     }
     {
@@ -270,8 +301,10 @@ int main() {
       Check(h.registrations.empty(),"new registration waits behind local logout");
       Drain();
       Check(!h.registrations.empty(),"deferred new account is admitted after tail");
-      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"B-client"},std::nullopt); Drain(); AsyncStorage();
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"B-client","B-id"},std::nullopt); Drain(); AsyncStorage();
       Check(bDone,"deferred account completes"); ExpectB(h,"tail never erases a later account");
+      Check(h.notedAbandonedClientIds.empty() && h.removedAbandonedClientIds.empty(),
+            "a published registration keeps both cleanup queues empty");
     }
     {
       Fresh(); SdkHost h; h.Logout(); size_t queued=workerTasks.size(); h.Logout();
@@ -286,12 +319,17 @@ int main() {
       Check(h.NetworkServerChangeAllowed(),"space switch can retry after tail settles");
     }
     {
-      Fresh(); SdkHost h; MainWindow ui{h,{}}; ui.InstallAuthHandler();
+      Fresh(); SdkHost h; MainWindow ui{h,{}};
+      MainWindow::Settings settings;
+      ui.settingsPage_ = &settings;
+      ui.InstallAuthHandler();
       h.RegisterNetworkClient("A",[](AuthResult){},h.CaptureAuthEpoch()); Drain();
-      h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Main();
+      h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client","A-id"},std::nullopt); Main();
       Step(workerTasks); Step(mainTasks); // success event is now queued for GTK
       h.Logout(); Drain();
       Check(std::find(ui.shown.begin(),ui.shown.end(),true)==ui.shown.end(),"queued old auth event cannot switch GTK back to logged in");
+      Check(settings.blockedLocationsAuthEpochs == std::vector<uint64_t>{h.signInEpoch_.load()},
+            "only the verified replacement epoch reaches the blocked locations sheet");
     }
     for(int newer=0;newer<2;++newer) {
       Fresh(); SdkHost h; bool signedIn=false;
@@ -302,7 +340,7 @@ int main() {
       Drain(); h.ConfirmInstantAccount([&](AuthResult r) { signedIn=r.ok; }); Drain();
       if(newer) {
         Check(!h.registrations.empty(),"new held instant account survives old tail");
-        h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"instant-client"},std::nullopt); Drain();
+        h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"instant-client","instant-id"},std::nullopt); Drain();
         Check(signedIn,"new held instant account confirms");
       } else Check(!signedIn && h.registrations.empty(),"retired instant token cannot register");
     }
@@ -320,8 +358,14 @@ int main() {
       h.hasClientJwt_=false; h.signedOut_=true;
       if(stage==0) h.localState_->failJwt=true; else h.localState_->failClient=true;
       h.RegisterNetworkClient("A",[&](AuthResult r){failed=!r.ok && r.error=="could not save session";},h.CaptureAuthEpoch()); Drain();
-      if(stage==1) { h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain(); }
+      if (stage == 1) {
+        h.registrations.front()(urnet::AuthNetworkClientResult{std::nullopt, "A-client", "A-id"}, std::nullopt);
+        Drain();
+      }
       Check(failed && h.signedOut_ && !h.hasClientJwt_,"persistence exception cannot publish a sign-in");
+      const auto removed = stage == 1 ? std::vector<std::string>{"A-id"} : std::vector<std::string>{};
+      Check(h.removedAbandonedClientIds == removed && h.notedAbandonedClientIds.empty(),
+            "a client persistence exception requests removal of the abandoned client on the worker");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

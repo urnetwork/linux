@@ -24,6 +24,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -62,6 +63,8 @@ class NetworkPage : public Gtk::Box {
   // included) once the host grows it.
   void OnLocationsEvent();
   void OnPeersEvent();
+
+  std::function<void()> on_open_blocked_locations;
 
   // --preview-ui + URNETWORK_PREVIEW_SAMPLE=1 (BOTH required; the window
   // checks the gate): pin synthetic buckets so every surface of this page

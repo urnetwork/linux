@@ -124,6 +124,7 @@ class SettingsPage : public Gtk::Box {
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
   void ShowBlockedLocationsSheet();
+  void SetBlockedLocationsAuthEpoch(uint64_t epoch);
 
   // Feed slots the window's DrawerEvent dispatcher forwards (already
   // marshalled onto the GTK loop). RouteLocal keeps the kill switch honest
@@ -142,6 +143,9 @@ class SettingsPage : public Gtk::Box {
   // "Notify me when my internet is slow" changed (already saved): the window
   // applies it to the notification at once.
   std::function<void(bool on)> on_slow_internet_notify;
+  // Both doors to Blocked locations use the window's sheet guard.
+  std::function<bool()> sheet_open;
+  std::function<void(bool open)> on_sheet_open_changed;
 
  private:
   // ---- construction --------------------------------------------------------
@@ -273,6 +277,9 @@ class SettingsPage : public Gtk::Box {
   // ---- sheets --------------------------------------------------------------
   std::unique_ptr<SettingsDeviceNameSheet> deviceNameSheet_;
   std::unique_ptr<SettingsBlockedLocationsSheet> blockedSheet_;
+  sigc::connection blockedSheetVisibility_;
+  // SdkHost starts at epoch zero. MainWindow forwards its verified replacements.
+  uint64_t blockedLocationsAuthEpoch_ = 0;
   std::unique_ptr<SplitRulesSheet> splitRulesSheet_;
   std::unique_ptr<ProviderIdentitiesSheet> identitiesSheet_;
   std::unique_ptr<LicensesSheet> licensesSheet_;

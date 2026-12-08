@@ -358,7 +358,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host) {
   // Auth-state transitions are marshaled onto the GTK loop and flip the view.
   host_.SetAuthStateHandler([this](bool loggedIn, uint64_t epoch) {
     PostToMain([this, loggedIn, epoch] {
-      if (host_.AuthEpochCurrent(epoch)) ApplyAuthState(loggedIn);
+      if (!host_.AuthEpochCurrent(epoch)) return;
+      if (settingsPage_) settingsPage_->SetBlockedLocationsAuthEpoch(epoch);
+      ApplyAuthState(loggedIn);
     });
   });
   // The server rejected the stored auth (e.g. the client was removed, or this
@@ -1983,7 +1985,12 @@ void MainWindow::BuildHome() {
     }
   };
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
+  settingsPage_->sheet_open = [this] { return sheetOpen_; };
+  settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   shell_->SetPage("settings", *settingsPage_);
+  networkPage_->on_open_blocked_locations = [this] {
+    if (settingsPage_) settingsPage_->ShowBlockedLocationsSheet();
+  };
   // the windows tag->load mapping: each destination loads on selection (and
   // again on auth change, through ApplyAuthState)
   shell_->on_navigate = [this](const std::string& tag) {
