@@ -216,6 +216,13 @@ inline constexpr const char* kOverImageHalo =
 // circle #2A60FF 4.2:1.
 inline constexpr ThemedRgba kUrConnectShape{RgbHex(0x1C1C1C), RgbHex(0xE9EBEF)};
 inline constexpr ThemedRgba kUrConnectShapeHover{RgbHex(0x242424), RgbHex(0xF1F3F7)};
+// The connect shape's outer edge, a 1 px hairline on its stepped silhouette
+// (the owner, 2026-12-07: "a light gray outline around the connect shape"):
+// the hairline role, ink at 16% in light (a light grey, about #BBBEC2, on the
+// page) and white at 12% in dark as it was; under the pointer, on the #F1F3F7
+// fill, the hairline's hover in light, ink at 24%, and dark unchanged.
+inline constexpr ThemedRgba kUrConnectShapeEdge = kUrBorderBase;
+inline constexpr ThemedRgba kUrConnectShapeEdgeHover{RgbHex(0xFFFFFF, 0.12), RgbHex(0x101010, 0.24)};
 // The connect screen's connected green: the added providers' dots inside the
 // connect shape and the status dot beside "Connected to N providers" under
 // it, one entry so the two cannot drift; the brand green on the dark scheme,

@@ -24,7 +24,7 @@ constexpr double kPulseD = 56.0, kCoreRingD = 52.0, kCoreGapD = 50.0, kCoreD = 4
 // the resting hero's static structure (windows cac798d): two orbits and a
 // halo around the core, 1px hairlines; no animation
 constexpr double kOrbit1D = 128.0, kOrbit2D = 192.0, kHaloD = 64.0;
-constexpr double kOrbitAlpha = 0.08, kHaloAlpha = 0.35, kRimAlpha = 0.12;
+constexpr double kOrbitAlpha = 0.08, kHaloAlpha = 0.35;
 constexpr double kPulseScaleTo = 1.5, kPulseOpacityFrom = 0.5;
 constexpr int kPulseMs = 1500, kIdlePulseBursts = 3;
 constexpr int kStateFadeMs = 500;
@@ -823,9 +823,10 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
 
   cr->restore();
 
-  // 6) rim — the silhouette as a hairline (white @ 12%, ink in light, the
-  // border token) in
-  // every state, so the connected circles end on a clean edge. Drawn after
+  // 6) rim — the shape's outer edge, the silhouette as a hairline in every
+  // state (ThemePalette.hpp kUrConnectShapeEdge: white @ 12% in dark, ink @
+  // 16% in light and 24% under the pointer), so the connected circles end on
+  // a clean edge and the white shape keeps one on the page. Drawn after
   // the clip, which would cut its outer half; the hover lift still applies.
   cr->save();
   if (hoverScale_ != 1.0) {
@@ -834,7 +835,8 @@ void ConnectCanvas::DrawCanvas(const Cairo::RefPtr<Cairo::Context>& cr, double w
     cr->translate(-cx, -cy);
   }
   AddGlobePath(cr, ox, oy, side);
-  cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);
+  const Rgba edge = hovered_ ? kUrConnectShapeEdgeHover : kUrConnectShapeEdge;
+  cr->set_source_rgba(edge.r, edge.g, edge.b, edge.a);
   cr->set_line_width(1.0);  // unscaled hairline
   cr->stroke();
   cr->restore();

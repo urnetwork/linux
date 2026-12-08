@@ -305,12 +305,21 @@ UR_TEST(ThemeWiring_TheLightConnectScreenIsWhiteWithTheDimColors) {
                                     "{1.0, 0x87 / 255.0, 0xFB / 255.0, 0x67 / 255.0},"}));
   // the connected circles keep the brand colors, the same in both schemes
   UR_EXPECT_TRUE(wiring::Contains(canvas, "constexpr Rgb kBlobColors[] = {"));
-  // the grid's lines in its grey; the wash, the orbits and the rim in ink
+  // the grid's lines in its grey; the wash and the orbits in ink; the rim,
+  // the shape's outer edge, the light grey of the hairline role (owner
+  // 2026-12-07), deeper under the pointer as the fill lightens
+  const std::string palette = wiring::ReadCode("ThemePalette.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(palette, "inline constexpr ThemedRgba kUrConnectShapeEdge = kUrBorderBase;"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      palette,
+      "inline constexpr ThemedRgba kUrConnectShapeEdgeHover{RgbHex(0xFFFFFF, 0.12), RgbHex(0x101010, 0.24)};"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      canvas, "const Rgba edge = hovered_ ? kUrConnectShapeEdgeHover : kUrConnectShapeEdge;"));
   const std::string draw = wiring::FunctionBody(canvas, "void ConnectCanvas::DrawCanvas(");
   UR_EXPECT_TRUE(InOrder(draw, {"cr->set_source_rgba(hairline.r, hairline.g, hairline.b, 0.04);",
                                 "cr->set_source_rgb(gridLine.r, gridLine.g, gridLine.b);",
                                 "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kOrbitAlpha);",
-                                "cr->set_source_rgba(hairline.r, hairline.g, hairline.b, kRimAlpha);"}));
+                                "cr->set_source_rgba(edge.r, edge.g, edge.b, edge.a);"}));
   // the status dot under the shape: the connected green, rendered again at a
   // scheme switch (its dark value is the brand green's, whose span pair is
   // the light green)
