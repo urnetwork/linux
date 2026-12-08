@@ -1733,12 +1733,13 @@ class SdkHost {
   int64_t ConnectedPeerCount();
 
   // ---- post quantum identity (PQI) -----------------------------------------
-  // The providers with an established, identity-verified e2e session, through
-  // the SDK's shared PostQuantumIdentityViewController (the apple
-  // PostQuantumIdentityStore binds the same one). The VC lives only while the
-  // tunnel runs; reads return nullopt otherwise. Changes arrive as
+  // The providers with an established, identity-verified e2e session, as the
+  // rows of the SDK's shared PostQuantumIdentityViewController (the apple
+  // PostQuantumIdentityStore binds the same one): each with its canonical key
+  // hash and the grouped form a row shows. The VC lives only while the tunnel
+  // runs; reads return nullopt otherwise. Changes arrive as
   // DrawerEvent::ProviderIdentities.
-  std::optional<urnet::ProviderIdentityList> ProviderIdentities();
+  std::optional<urnet::PostQuantumIdentityRowList> ProviderIdentityRows();
 
   // ---- connected provider locations ------------------------------------------
   // Where each provider in the current connect window is, in the SDK's shared
