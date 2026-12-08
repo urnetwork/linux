@@ -808,10 +808,16 @@ class SdkHost {
   // The reset link send's outcome, decided like a verification code send.
   void SendPasswordResetLink(const std::string& userAuth,
                              std::function<void(VerifySendNotice notice)> done);
-  // Network-name availability through the SDK's shared
-  // NetworkNameValidationViewController (the caller debounces).
-  void CheckNetworkName(const std::string& networkName,
-                        std::function<void(bool ok, bool available)> done);
+  // The sign-up form's network name check, which the sdk's
+  // NetworkNameValidationViewController runs: it debounces, checks, times out
+  // and re-runs a failed check, and decides whether the name allows create
+  // (sdk network_name_check.go). The form reports each edit of its name field
+  // (SetCreateNetworkName, "" to start the form over), draws
+  // CreateNetworkNameCheck, and hears each change through the one listener it
+  // sets, which runs on an sdk thread.
+  void SetCreateNetworkName(const std::string& networkName);
+  urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
+  void SetCreateNetworkNameListener(std::function<void()> changed);
   void ValidateReferralCode(const std::string& referralCode,
                             std::function<void(bool ok, bool valid, bool capped)> done);
 
@@ -2544,8 +2550,22 @@ class SdkHost {
   std::optional<urnet::ProxyViewController> proxyVc_;
   std::optional<urnet::Sub> proxyDevicesSub_;
   bool proxyDevicesShown_ = false;  // the sheet is on screen (guarded by mutex_)
+  // the sign-up form's name check listener (SetCreateNetworkNameListener),
+  // copied out under its own lock by the sdk thread that calls it. Declared
+  // before the Sub below, so the Sub is destroyed first.
+  std::mutex networkNameListenerMutex_;
+  std::function<void()> networkNameChanged_;
+  // guards networkNameVc_ and networkNameSub_: the form calls the check on the
+  // main loop, which should not wait on mutex_. Taken after mutex_, never
+  // before.
+  std::mutex networkNameVcMutex_;
   // sign-up network-name availability (SDK shared view controller)
   std::optional<urnet::NetworkNameValidationViewController> networkNameVc_;
+  // its listener, which calls the form's (networkNameChanged_)
+  std::optional<urnet::Sub> networkNameSub_;
+  // The sign-up name check over the api in use now (api_), with the form's
+  // listener; it closes the last one. Caller holds mutex_.
+  void OpenNetworkNameVcLocked();
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities

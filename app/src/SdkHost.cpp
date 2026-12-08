@@ -900,7 +900,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     if (!launch.byJwt.empty()) api_->setByJwt(launch.byJwt);
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
-    networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+    OpenNetworkNameVcLocked();
     // our SDK build, exact-match checked against the daemon's at hello: the
     // gob device rpc has no version negotiation of its own
     control_.SetLocalSdkVersion(urnet::version());
@@ -1763,7 +1763,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // device is ALREADY signed in to would leave every authenticated read
             // 401ing while the app still looked signed in.
             if (!stored.byJwt.empty()) api_->setByJwt(stored.byJwt);
-            networkNameVc_ = urnet::newNetworkNameValidationViewController(*api_);
+            OpenNetworkNameVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
             loggedIn = !stored.byClientJwt.empty();
@@ -2289,16 +2289,59 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
   });
 }
 
-void SdkHost::CheckNetworkName(const std::string& networkName,
-                               std::function<void(bool ok, bool available)> done) {
-  std::scoped_lock lock(mutex_);
-  if (!networkNameVc_) { done(false, false); return; }
-  networkNameVc_->networkCheck(networkName,
-                               [done](std::optional<urnet::NetworkCheckResult> result,
-                                      std::optional<std::string> err) {
-                                 if (err || !result) { done(false, false); return; }
-                                 done(true, result->available);
-                               });
+void SdkHost::OpenNetworkNameVcLocked() {
+  auto vc = urnet::newNetworkNameValidationViewController(*api_);
+  // the form reads the state itself (CreateNetworkNameCheck) when it hears of
+  // a change; the listener reads only networkNameChanged_, under its own lock
+  auto sub = vc.addNetworkNameCheckListener(
+      [this](std::optional<urnet::NetworkNameCheckSnapshot>) {
+        std::function<void()> changed;
+        {
+          std::scoped_lock lock(networkNameListenerMutex_);
+          changed = networkNameChanged_;
+        }
+        if (changed) changed();
+      });
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  networkNameSub_.reset();
+  if (networkNameVc_) {
+    try {
+      networkNameVc_->close();
+    } catch (const std::exception& e) {
+      std::fprintf(stderr, "[sdk] network name check close failed: %s\n", e.what());
+    }
+  }
+  networkNameVc_ = std::move(vc);
+  networkNameSub_ = std::move(sub);
+}
+
+void SdkHost::SetCreateNetworkName(const std::string& networkName) {
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return;
+  try {
+    networkNameVc_->setNetworkName(networkName);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check edit failed: %s\n", e.what());
+  }
+}
+
+urnet::NetworkNameCheckSnapshot SdkHost::CreateNetworkNameCheck() {
+  // before Initialize there is no check: the form shows an empty name
+  urnet::NetworkNameCheckSnapshot empty;
+  empty.state = urnet::NetworkNameCheckStateEmpty;
+  std::scoped_lock nameLock(networkNameVcMutex_);
+  if (!networkNameVc_) return empty;
+  try {
+    return networkNameVc_->getNetworkNameCheck().value_or(empty);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[sdk] network name check read failed: %s\n", e.what());
+    return empty;
+  }
+}
+
+void SdkHost::SetCreateNetworkNameListener(std::function<void()> changed) {
+  std::scoped_lock lock(networkNameListenerMutex_);
+  networkNameChanged_ = std::move(changed);
 }
 
 void SdkHost::ValidateReferralCode(const std::string& referralCode,
