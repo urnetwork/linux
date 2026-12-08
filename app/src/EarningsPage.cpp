@@ -559,6 +559,25 @@ providerstatus::Poll ProviderStatusPollOf(const SdkHost::ProviderStatusSnapshot&
   // the network's unpaid data provided does not need this device's status
   poll.unpaidEpoch = snapshot.providedEpoch;
   poll.unpaidByteCount = snapshot.unpaidByteCount;
+  // What the demand area shows, and whether "Why?" follows it: the sdk's rule
+  // over the controller's readings (ProviderDemandViewFor, which the
+  // controller's GetDemandView applies too), so it holds as well for the
+  // readings the daemon's controller sends while disconnected. A poll with no
+  // status for this device is unavailable, as on every app.
+  if (const auto demand = urnet::providerDemandViewFor(
+          snapshot.loaded, !snapshot.lastFetchError.empty(), snapshot.status)) {
+    if (demand->Area == urnet::ProviderDemandAreaLoading) {
+      poll.demandChart = providerstatus::ChartState::Loading;
+    } else if (demand->Area == urnet::ProviderDemandAreaEmpty) {
+      poll.demandChart = providerstatus::ChartState::Empty;
+    } else if (demand->Area == urnet::ProviderDemandAreaBars) {
+      poll.demandChart = providerstatus::ChartState::Bars;
+    } else {
+      // ProviderDemandAreaUnavailable, or an area this build does not know
+      poll.demandChart = providerstatus::ChartState::Unavailable;
+    }
+    poll.demandShowsWhy = demand->ShowsWhy;
+  }
   if (!snapshot.status) return poll;
   const urnet::ProviderStatus& status = *snapshot.status;
   poll.hasStatus = true;
