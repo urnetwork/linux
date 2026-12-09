@@ -322,8 +322,10 @@ void AdvancedSheet::BuildUi() {
     // right edge (MakeSpeedRow); no column header, the figures carry units
     speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
     card->append(*speedRows_);
+    // the slow and the legacy providers (owner, 2026-12-09: "Call it remove
+    // slow and legacy providers"), as the sdk decides
     removeSlow_ = Gtk::make_managed<Gtk::Button>(
-        T_("advanced_remove_slow_providers", "Remove slow providers"));
+        T_("advanced_remove_slow_legacy_providers", "Remove slow and legacy providers"));
     removeSlow_->add_css_class("ur-advanced-link");
     removeSlow_->set_halign(Gtk::Align::START);
     removeSlow_->signal_clicked().connect([this] {
@@ -676,6 +678,7 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& 
   words.speedHeading = T_("advanced_speed", "Speed");
   words.slow = T_("advanced_speed_slow", "Slow");
   words.noAnswer = T_("advanced_speed_no_answer", "No answer");
+  words.notSupported = T_("advanced_speed_not_supported", "Speed test not supported");
   // the indicator the sdk says, and the word that names it
   const bool ring = result.Indicator == urnet::ProviderSpeedIndicatorRing;
   const bool spinner = result.Indicator == urnet::ProviderSpeedIndicatorSpinner;
@@ -687,6 +690,7 @@ void AdvancedSheet::ApplySpeedRow(SpeedRow& row, const urnet::AdvancedSpeedRow& 
   facts.hasLatency = result.HasLatency;
   facts.hasSpeed = result.HasSpeed;
   facts.slow = result.Slow;
+  facts.legacy = result.Legacy;
   if (ring) facts.stateWord = testing;
   if (spinner) facts.stateWord = T_("advanced_speed_waiting", "Waiting");
   // line 2, in the tone the sdk says, one class at a time: secondary, the
