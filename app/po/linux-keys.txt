@@ -821,6 +821,7 @@ done
 dont_see_it
 earnings
 earnings_address_placeholder
+earnings_emails_setting
 earnings_top200_body
 earnings_top200_claiming_soon
 earnings_top200_claiming_soon_body

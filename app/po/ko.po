@@ -5612,6 +5612,11 @@ msgctxt "earnings_date_column"
 msgid "Date"
 msgstr "날짜"
 
+#. Account settings, a switch beside "Send me product updates": the email the account gets after each epoch it earned in, with its points, share, rank and claimable rewards. Off stops the email, as the unsubscribe link in it does; on sends it again. Shown only to accounts that sign in with an email.
+msgctxt "earnings_emails_setting"
+msgid "Send me earnings emails"
+msgstr "수익 이메일 받기"
+
 #. Column header of the per-epoch history table.
 msgctxt "earnings_epoch_column"
 msgid "Epoch"
@@ -9058,7 +9063,7 @@ msgctxt "product_updates_email_empty"
 msgid "Enter your email address to turn this on."
 msgstr "켜려면 이메일 주소를 입력하세요."
 
-#. Account settings: the product-updates change did not reach the server, so nothing changed.
+#. Account settings: a change of the product-updates row, or of the earnings emails switch beside it, did not reach the server, so nothing changed.
 msgctxt "product_updates_email_failed"
 msgid "Couldn't save. Check your connection and try again."
 msgstr "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
