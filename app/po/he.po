@@ -6988,7 +6988,7 @@ msgctxt "i_ve_saved_my_seedphrase"
 msgid "I've Saved My Seedphrase"
 msgstr "שמרתי את ביטוי הסיד שלי"
 
-#. Post quantum identity: toast after tapping an identity key hash to copy it.
+#. Identity key panel: toast after tapping an identity key hash to copy it.
 msgctxt "identity_key_hash_copied"
 msgid "Provider identity key hash copied"
 msgstr "גיבוב מפתח זהות הספק הועתק"
@@ -8824,12 +8824,12 @@ msgctxt "payment_received_title"
 msgid "Payment received"
 msgstr "התשלום התקבל"
 
-#. Post quantum identity panel: peer identity count indicator, singular.
+#. Identity key panel: peer identity count indicator, singular.
 msgctxt "peer_count_one"
 msgid "1 peer"
 msgstr "עמית אחד"
 
-#. Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
+#. Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
 msgctxt "peer_count_other"
 msgid "%d peers"
 msgstr "%d עמיתים"
@@ -9016,12 +9016,12 @@ msgctxt "post_quantum_encryption_fallback_note"
 msgid "Fallback enabled (temporary)"
 msgstr "מצב גיבוי מופעל (זמני)"
 
-#. Account tab: post quantum identity panel title.
+#. Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.
 msgctxt "post_quantum_identity"
-msgid "Post Quantum Provider Identity"
-msgstr "זהות ספק פוסט-קוונטית"
+msgid "Identity key"
+msgstr "מפתח זהות"
 
-#. Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.
+#. Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.
 msgctxt "post_quantum_identity_explanation"
 msgid "Your provider identity key is stored locally on this device. If any peer's key appears different than their locally stored key, it means the network operator cannot be trusted."
 msgstr "מפתח זהות הספק שלך מאוחסן מקומית במכשיר הזה. אם המפתח של עמית כלשהו נראה שונה מהמפתח השמור מקומית עבורו, המשמעות היא שלא ניתן לסמוך על מפעיל הרשת."
@@ -9325,7 +9325,7 @@ msgstr[1] "{} ספקים"
 msgstr[2] "{} ספקים"
 msgstr[3] "{} ספקים"
 
-#. Post quantum identity: title of the connected provider identity key details view.
+#. Identity key panel: title of the connected provider identity key details view.
 msgctxt "provider_identities"
 msgid "Provider Identities"
 msgstr "זהויות ספקים"

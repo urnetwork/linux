@@ -7100,7 +7100,7 @@ msgctxt "i_ve_saved_my_seedphrase"
 msgid "I've Saved My Seedphrase"
 msgstr "حفظت عبارة الاسترداد"
 
-#. Post quantum identity: toast after tapping an identity key hash to copy it.
+#. Identity key panel: toast after tapping an identity key hash to copy it.
 msgctxt "identity_key_hash_copied"
 msgid "Provider identity key hash copied"
 msgstr "تم نسخ بصمة مفتاح هوية المزوّد"
@@ -8952,12 +8952,12 @@ msgctxt "payment_received_title"
 msgid "Payment received"
 msgstr "تم استلام الدفعة"
 
-#. Post quantum identity panel: peer identity count indicator, singular.
+#. Identity key panel: peer identity count indicator, singular.
 msgctxt "peer_count_one"
 msgid "1 peer"
 msgstr "قرين واحد"
 
-#. Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
+#. Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
 msgctxt "peer_count_other"
 msgid "%d peers"
 msgstr "%d قرين"
@@ -9148,12 +9148,12 @@ msgctxt "post_quantum_encryption_fallback_note"
 msgid "Fallback enabled (temporary)"
 msgstr "الرجوع الاحتياطي مفعّل (مؤقتًا)"
 
-#. Account tab: post quantum identity panel title.
+#. Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.
 msgctxt "post_quantum_identity"
-msgid "Post Quantum Provider Identity"
-msgstr "هوية المزوّد ما بعد الكمومية"
+msgid "Identity key"
+msgstr "مفتاح الهوية"
 
-#. Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.
+#. Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.
 msgctxt "post_quantum_identity_explanation"
 msgid "Your provider identity key is stored locally on this device. If any peer's key appears different than their locally stored key, it means the network operator cannot be trusted."
 msgstr "يُخزَّن مفتاح هوية المزوّد الخاص بك محليًا على هذا الجهاز. إذا ظهر مفتاح أي قرين مختلفًا عن مفتاحه المخزَّن محليًا، فهذا يعني أنه لا يمكن الوثوق بمشغّل الشبكة."
@@ -9459,7 +9459,7 @@ msgstr[3] "{} مزودين"
 msgstr[4] "{} مزودًا"
 msgstr[5] "{} مزود"
 
-#. Post quantum identity: title of the connected provider identity key details view.
+#. Identity key panel: title of the connected provider identity key details view.
 msgctxt "provider_identities"
 msgid "Provider Identities"
 msgstr "هويات المزودين"
