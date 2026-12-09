@@ -532,6 +532,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   host_.SetHotspotProxyDeviceEventHandler([this](hotspot_proxy::DeviceEvent event) {
     PostToMain([this, event] { OnHotspotProxyDeviceEvent(event); });
   });
+  // Settings' earnings email row, ungated too: its controller lives with the
+  // sign-in and keeps its row while the window sits in the tray, so the page
+  // is drawn from it at each change and shows it as it is.
+  host_.SetEarningsEmailHandler([this] {
+    PostToMain([this] {
+      if (settingsPage_) settingsPage_->OnEarningsEmailEvent();
+    });
+  });
   // A sign-in the client limit refused, whichever screen signed in, offers its
   // device list; the list's retry of it says how it went.
   host_.SetClientLimitRefusalHandler([this](client_limit::Prompt prompt) {

@@ -261,6 +261,8 @@ struct SdkHost {
   void ForgetRpcSession() {}
   // Logout closes the tray menu's network rows (NetworkMenuPresentation.hpp)
   void CloseNetworkMenu() {}
+  // ...and Settings' earnings email controller
+  void CloseAccountPreferences() {}
   void DropDaemonProviderStatsLocked() {}
   int SignOutDaemonLocked() { return 0; }
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {

@@ -982,12 +982,17 @@ void SettingsPage::Load() {
     productUpdatesUpdating_ = false;
     FillProductUpdatesEmail({});
     ApplyProductUpdatesView(urnet::ProductUpdatesView{});
+    // ...and the earnings email row, which nothing draws signed out
+    ApplyEarningsEmail();
     return;
   }
 
   // 3. Signed in: the two server reads this destination owns.
   LoadDeviceInfo();
   LoadPreferences();
+  // ...and the earnings email row as its controller has it, read again
+  ApplyEarningsEmail();
+  host_.RefreshEarningsEmail();
 }
 
 void SettingsPage::ApplyLocalDeviceState() {
@@ -1059,8 +1064,12 @@ void SettingsPage::LoadPreferences(bool quiet) {
 }
 
 void SettingsPage::RefreshPreferences() {
-  // nothing to read with no session, and a change in flight brings the row
-  if (!host_.IsLoggedIn() || productUpdatesUpdating_) return;
+  // nothing to read with no session
+  if (!host_.IsLoggedIn()) return;
+  // the earnings email too, which its unsubscribe link stops outside the app
+  host_.RefreshEarningsEmail();
+  // a change in flight brings the row
+  if (productUpdatesUpdating_) return;
   LoadPreferences(/*quiet=*/true);
 }
 
@@ -1258,6 +1267,30 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
     productUpdatesEmailRow_->set_visible(false);
     host.append(*row);
   }
+
+  // The earnings email, beside product updates (owner 2026-12-09: "Keep it,
+  // add a toggle (Recommended)"): the email after each epoch the network
+  // earned in, which its unsubscribe link stops. The sdk's account
+  // preferences controller holds every rule (sdk earnings_email.go) and the
+  // row only draws it (ApplyEarningsEmail): shown for a network that signs in
+  // with an email, on a server that serves the setting.
+  earningsEmail_ = AddToggleRow(host, T_("earnings_emails_setting", "Send me earnings emails"), {},
+                                &earningsEmailRow_);
+  earningsEmail_->property_active().signal_changed().connect([this] { OnEarningsEmailToggled(); });
+  {
+    // the line under it for a change that did not reach the server, the
+    // product-updates row's alert
+    auto* row = kit::MakePaneRow(0);  // height 0: the line sets the height
+    earningsEmailError_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_ALERT);
+    earningsEmailError_->set_margin_top(kStatePadY);
+    earningsEmailError_->set_margin_bottom(kStatePadY);
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) {
+      inner->append(*earningsEmailError_);
+    }
+    earningsEmailErrorRow_ = row;
+    host.append(*row);
+  }
+  ApplyEarningsEmail();
 
   // Row 1c — the trial reminder (owner 2026-11-30), on by default: a local
   // preference with this toggle its only writer, like the rows below. The
@@ -2296,6 +2329,38 @@ void SettingsPage::FillProductUpdatesEmail(const std::string& email) {
   if (productUpdatesEmail_->get_text().raw() != email) productUpdatesEmail_->set_text(email);
   applyingProductUpdatesEmail_ = false;
   productUpdatesEmailEdited_ = false;
+}
+
+// The one writer of the earnings email row, from the sdk's row as its
+// controller has it now: never a value of the page's own.
+void SettingsPage::ApplyEarningsEmail() {
+  const SdkHost::EarningsEmailRow row = host_.CurrentEarningsEmail();
+  const bool shown = row.view && row.view->Shown;
+  earningsEmailRow_->set_visible(shown);
+  applyingEarningsEmail_ = true;  // echo guard around the programmatic write
+  earningsEmail_->set_active(shown && row.view->Checked);
+  applyingEarningsEmail_ = false;
+  // a change on its way: the switch waits for the server's answer
+  earningsEmail_->set_sensitive(shown && !row.view->Updating);
+  // no words for none, nor for no email login, which hides the row; an
+  // unknown refusal reads as a failure, as the product-updates row's does
+  Glib::ustring error;
+  if (shown && !row.error.empty() && row.error != urnet::EarningsEmailErrorNoEmailLogin) {
+    error = T_("product_updates_email_failed", "Couldn't save. Check your connection and try again.");
+  }
+  // the row first, so the line is on screen when it is announced
+  if (!error.empty()) earningsEmailErrorRow_->set_visible(true);
+  ShowAnnouncedLine(*earningsEmailError_, error, kUrDanger);
+  if (error.empty()) earningsEmailErrorRow_->set_visible(false);
+}
+
+// The user's switch: the controller takes the change, and the row is drawn
+// again at once, so the switch waits at the server's setting until the
+// answer moves it.
+void SettingsPage::OnEarningsEmailToggled() {
+  if (applyingEarningsEmail_) return;  // echo guard: a redraw is no tap
+  host_.UpdateEarningsEmail(earningsEmail_->get_active());
+  ApplyEarningsEmail();
 }
 
 // ONE writer for the state line under the switch. It never touches the switch

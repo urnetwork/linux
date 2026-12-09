@@ -170,6 +170,10 @@ class SettingsPage : public Gtk::Box {
   // The Hotspot proxy sheet, shown: a join notification's click
   // (MainWindow::OpenHotspotProxyLink).
   void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }
+  // The earnings email row's controller told a change, or closed (the host's
+  // SetEarningsEmailHandler, already marshalled onto the GTK loop): the row is
+  // drawn again from it.
+  void OnEarningsEmailEvent() { ApplyEarningsEmail(); }
 
   // The snackbar surface belongs to the shell (windows binds SettingsPage's
   // snackbar_ to the SUPPORT destination's InfoBar — a flagged quirk this port
@@ -326,6 +330,18 @@ class SettingsPage : public Gtk::Box {
   // The email row's change outlives a reload of the page, so its answer lands
   // in the row it changed: bumped by a sign-out and the destructor only.
   std::shared_ptr<uint64_t> productUpdatesEpoch_ = std::make_shared<uint64_t>(0);
+  // The earnings email switch beside product updates (owner 2026-12-09),
+  // drawn whole from the sdk's row (SdkHost::CurrentEarningsEmail) at each
+  // change: hidden unless the row shows, at the server's setting, insensitive
+  // while a change is on its way, and over the line for a change that failed.
+  // The switch only asks; the server's answer moves it.
+  Gtk::Switch* earningsEmail_ = nullptr;
+  Gtk::Widget* earningsEmailRow_ = nullptr;
+  Gtk::Label* earningsEmailError_ = nullptr;      // an alert, hidden when empty
+  Gtk::Widget* earningsEmailErrorRow_ = nullptr;  // hidden with the line
+  bool applyingEarningsEmail_ = false;  // echo guard: a redraw is no tap
+  void ApplyEarningsEmail();
+  void OnEarningsEmailToggled();
   // Local preference (trial_reminder::kEnabledPrefKey), on by default: sole
   // writer, no echo guard.
   Gtk::Switch* trialReminder_ = nullptr;
