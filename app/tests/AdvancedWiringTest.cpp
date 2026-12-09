@@ -364,9 +364,17 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
       "T_(\"advanced_speed_no_answer\", \"No answer\")",
       "row.remove->set_visible(result.Removable && !row.clientId.empty());",
       "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));
-  // a slow provider says so in words, as the sdk judged it
-  UR_EXPECT_TRUE(InOrder(row, {"words.slow = T_(\"advanced_speed_slow\", \"Slow\");", "facts.slow = result.Slow;",
+  // a slow provider says so in words, as the sdk judged it, and a legacy one
+  // that its speed test is not supported (owner, 2026-12-09)
+  UR_EXPECT_TRUE(InOrder(row, {"words.slow = T_(\"advanced_speed_slow\", \"Slow\");",
+                               "words.notSupported = T_(\"advanced_speed_not_supported\", \"Speed test not supported\");",
+                               "facts.slow = result.Slow;", "facts.legacy = result.Legacy;",
                                "row.metrics->set_text(advanced::SpeedMetricsLine(facts, words));"}));
+  // its one remove of the slow and the legacy providers (owner, 2026-12-09:
+  // "Call it remove slow and legacy providers")
+  UR_EXPECT_TRUE(wiring::Contains(
+      sheet, "T_(\"advanced_remove_slow_legacy_providers\", \"Remove slow and legacy providers\")"));
+  UR_EXPECT_FALSE(wiring::Contains(sheet, "advanced_remove_slow_providers"));
   const std::string make = wiring::FunctionBody(
       sheet, "AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,");
   UR_EXPECT_TRUE(InOrder(make, {"row.remove = Gtk::make_managed<Gtk::Button>();",

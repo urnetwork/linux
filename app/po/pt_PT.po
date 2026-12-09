@@ -772,10 +772,10 @@ msgctxt "advanced_remove_provider"
 msgid "Remove provider"
 msgstr "Remover fornecedor"
 
-#. Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others; the connection keeps at least its fewest providers.
-msgctxt "advanced_remove_slow_providers"
-msgid "Remove slow providers"
-msgstr "Remover fornecedores lentos"
+#. Advanced provider settings: a link-style button that disconnects the providers the speed check found slow compared with the others, and the legacy ones, too old to answer its speed test.
+msgctxt "advanced_remove_slow_legacy_providers"
+msgid "Remove slow and legacy providers"
+msgstr "Remover fornecedores lentos e obsoletos"
 
 #. Advanced provider settings: a link-style button at the bottom that puts every advanced setting back to its default.
 msgctxt "advanced_reset_defaults"
@@ -821,6 +821,11 @@ msgstr "Ligue-se para testar os seus fornecedores."
 msgctxt "advanced_speed_no_answer"
 msgid "No answer"
 msgstr "Sem resposta"
+
+#. Advanced provider settings, speed check: in a provider row, in place of the speed after its latency, for a legacy provider, one running software too old to answer the speed test's download.
+msgctxt "advanced_speed_not_supported"
+msgid "Speed test not supported"
+msgstr "Teste de velocidade não suportado"
 
 #. Advanced provider settings, speed check: shown on a provider's row once its test is done and it counts as slow, compared with the other providers or because its test did not work. It describes the provider (masculine where the language needs a gender).
 msgctxt "advanced_speed_slow"

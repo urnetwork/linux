@@ -32,6 +32,7 @@ advanced::SpeedRowWords EnglishSpeedWords() {
   words.speedHeading = "Speed";
   words.slow = "Slow";
   words.noAnswer = "No answer";
+  words.notSupported = "Speed test not supported";
   return words;
 }
 
@@ -157,6 +158,13 @@ UR_TEST(AdvancedPresentation_ASpeedRowsWordsFollowTheSdk) {
   const advanced::SpeedRowFacts silent = Facts(true, false, false, true, "");
   UR_EXPECT_TRUE(advanced::SpeedMetricsLine(silent, words) == "No answer");
   UR_EXPECT_TRUE(advanced::SpeedRowName(place, silent, words) == "Berlin, Germany, No answer");
+  // legacy (owner, 2026-12-09: "show them as speed test not supported"): its
+  // latency, then the words in place of its speed, read the same
+  advanced::SpeedRowFacts legacy = Facts(false, true, false, false, "");
+  legacy.legacy = true;
+  UR_EXPECT_TRUE(advanced::SpeedMetricsLine(legacy, words) == "42 ms · Speed test not supported");
+  UR_EXPECT_TRUE(advanced::SpeedRowName(place, legacy, words) ==
+                 "Berlin, Germany, Latency, 42 ms, Speed, Speed test not supported");
 }
 
 // The ring reads the sdk's progress (AdvancedSpeedRow.IndicatorProgress, 0 to

@@ -165,6 +165,7 @@ struct SpeedRowWords {
   std::string speedHeading;    // advanced_speed
   std::string slow;            // advanced_speed_slow
   std::string noAnswer;        // advanced_speed_no_answer
+  std::string notSupported;    // advanced_speed_not_supported, a legacy provider's speed
 };
 
 // The separator of the metrics line's parts.
@@ -181,15 +182,27 @@ struct SpeedRowFacts {
   bool hasLatency = false;
   bool hasSpeed = false;
   bool slow = false;
+  // too old to answer the speed test (the sdk's Legacy): "Speed test not
+  // supported" in place of its speed
+  bool legacy = false;
   std::string stateWord;
 };
 
+// The speed's part of the row: its figure, a dash with its unit kept while
+// not in, or "Speed test not supported" for a legacy provider (owner,
+// 2026-12-09: "show them as speed test not supported").
+inline std::string SpeedFigure(const SpeedRowFacts& row, const SpeedRowWords& words, const std::string& none) {
+  if (row.legacy) return words.notSupported;
+  return row.hasSpeed ? words.speed : none;
+}
+
 // Line 2: "42 ms · 24 Mbps", a dash with its unit kept for a figure not in,
-// " · Slow" after it when the sdk found it slow; "No answer" in its place.
+// "Speed test not supported" in place of a legacy provider's speed, " · Slow"
+// after it when the sdk found it slow; "No answer" in its place.
 inline std::string SpeedMetricsLine(const SpeedRowFacts& row, const SpeedRowWords& words) {
   if (row.noAnswer) return words.noAnswer;
   std::string line = (row.hasLatency ? words.latency : words.latencyNone) + kSpeedLineSeparator +
-                     (row.hasSpeed ? words.speed : words.speedNone);
+                     SpeedFigure(row, words, words.speedNone);
   if (row.slow) line += kSpeedLineSeparator + words.slow;
   return line;
 }
@@ -209,7 +222,7 @@ inline std::string SpeedRowName(const std::string& place, const SpeedRowFacts& r
   add(words.latencyHeading);
   add(row.hasLatency ? words.latency : words.dash);
   add(words.speedHeading);
-  add(row.hasSpeed ? words.speed : words.dash);
+  add(SpeedFigure(row, words, words.dash));
   if (row.slow) add(words.slow);
   if (!row.stateWord.empty()) add(row.stateWord);
   return name;
