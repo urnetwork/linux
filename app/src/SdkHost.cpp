@@ -1555,49 +1555,71 @@ void SdkHost::AdvancedPanelAction(
 }
 
 // ---- Settings' earnings email row (sdk earnings_email.go) -------------------
-// The controller lives with the device: BindRemoteDeviceLocked opens it and
-// TeardownDeviceLocked closes it. Its listener only tells the handler, which
-// marshals; the page reads the row again on the main loop through the leaf
-// lock, never under mutex_. A signed-out app reads none and changes nothing:
-// the leaving account's controller closes behind the sign-out's queued tail.
+// The controller is opened on the account api, so the row draws while signed
+// in, connected or not: at a sign-in's first refresh (Settings loaded), again
+// for a new Api, and closed at the sign-out (Logout) and as the Api is
+// replaced (ApplyNetworkServer). Its listener only tells the handler, which
+// marshals; the page reads the row again on the main loop. These take
+// accountPreferencesMutex_ alone, never mutex_; on the main loop they reach
+// the Api as the pages and the tray menu's rows do (api_). A signed-out app
+// reads none and changes nothing.
 
-void SdkHost::OpenAccountPreferencesLocked() {
-  if (!device_ || AccountPreferencesController()) return;
+void SdkHost::OpenAccountPreferences() {
+  // signed out: none, and none left from the last account
+  if (!IsLoggedIn() || !api_) {
+    CloseAccountPreferences();
+    return;
+  }
+  const uint64_t apiHandle = api_->handle();
+  {
+    std::scoped_lock lock(accountPreferencesMutex_);
+    if (accountPreferencesVc_ && accountPreferencesApi_ == apiHandle) return;
+  }
+  // the network space changed, and its Api with it: a controller on the new one
+  CloseAccountPreferences();
   try {
     auto controller = std::make_shared<urnet::AccountPreferencesViewController>(
-        device_->openAccountPreferencesViewController());
-    if (!*controller) return;
-    // published before its listener is added, so a change it tells is read
-    // back from this controller
+        api_->openAccountPreferencesViewController());
+    if (!*controller) {
+      g_warning("sdkhost: the api opened no earnings email controller");
+      return;
+    }
+    // a signal only: the page reads the row again
+    urnet::Sub sub = controller->addEarningsEmailViewListener(
+        [this](std::optional<urnet::EarningsEmailView>, std::string) {
+          if (onEarningsEmail_) onEarningsEmail_();
+        });
     {
       std::scoped_lock lock(accountPreferencesMutex_);
       accountPreferencesVc_ = controller;
+      accountPreferencesApi_ = apiHandle;
+      accountPreferencesSub_.emplace(std::move(sub));
     }
-    // a signal only: the page reads the row again
-    accountPreferencesSub_.emplace(controller->addEarningsEmailViewListener(
-        [this](std::optional<urnet::EarningsEmailView>, std::string) {
-          if (onEarningsEmail_) onEarningsEmail_();
-        }));
     // reads the setting, with the preferences beside it: the row shows once
     // the server answers
     controller->start();
   } catch (const std::exception& e) {
-    // never the device's bind: the row stays undrawn
     g_warning("sdkhost: the earnings email controller did not open: %s", e.what());
   }
 }
 
-void SdkHost::CloseAccountPreferencesLocked() {
-  // the listener goes first, so nothing fires for a controller being closed
-  accountPreferencesSub_.reset();
+void SdkHost::CloseAccountPreferences() {
   std::shared_ptr<urnet::AccountPreferencesViewController> controller;
+  std::optional<urnet::Sub> sub;
   {
     std::scoped_lock lock(accountPreferencesMutex_);
     controller = std::move(accountPreferencesVc_);
+    accountPreferencesApi_ = 0;
+    if (accountPreferencesSub_) {
+      sub.emplace(std::move(*accountPreferencesSub_));
+      accountPreferencesSub_.reset();
+    }
   }
+  // the listener goes first, so nothing fires for a controller being closed
+  sub.reset();
   if (!controller) return;
-  // it closes itself (the device has no typed close for it); a main-loop
-  // call still holding a reference finishes on the closed controller
+  // it closes itself; a main-loop call still holding a reference finishes on
+  // the closed controller
   controller->stop();
   controller->close();
   // the row goes with it
@@ -1605,7 +1627,11 @@ void SdkHost::CloseAccountPreferencesLocked() {
 }
 
 std::shared_ptr<urnet::AccountPreferencesViewController> SdkHost::AccountPreferencesController() {
+  if (!api_) return nullptr;
+  const uint64_t apiHandle = api_->handle();
   std::scoped_lock lock(accountPreferencesMutex_);
+  // one on a replaced Api answers nothing; the next refresh opens another
+  if (accountPreferencesApi_ != apiHandle) return nullptr;
   return accountPreferencesVc_;
 }
 
@@ -1632,7 +1658,12 @@ void SdkHost::UpdateEarningsEmail(bool checked) {
 
 void SdkHost::RefreshEarningsEmail() {
   if (!IsLoggedIn()) return;
-  if (const auto controller = AccountPreferencesController()) controller->refresh();
+  if (const auto controller = AccountPreferencesController()) {
+    controller->refresh();
+    return;
+  }
+  // a sign-in's first, or a new Api's: its start reads
+  OpenAccountPreferences();
 }
 
 // ---- network server (iOS NetworkServerSheet / windows parity) ---------------
@@ -1735,6 +1766,9 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
               spaceManager_->setActiveNetworkSpace(*networkSpace_);
             }
 
+            // the earnings email controller goes with the Api it was opened on;
+            // the next refresh opens one on the new Api
+            CloseAccountPreferences();
             // everything derived from the space re-derives: the Api talks to the
             // new host, the LocalState holds the new host's jwt
             api_ = networkSpace_->getApi();
@@ -4346,9 +4380,6 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The hotspot proxy's joins, for the desktop notification the same way:
     // it follows them while the window sits in the tray.
     BindHotspotProxyDeviceEventsLocked();
-    // Settings' earnings email row, whose controller lives with the device,
-    // so its row outlasts the window's hide and show
-    OpenAccountPreferencesLocked();
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -8587,8 +8618,6 @@ void SdkHost::TeardownDeviceLocked() {
   // outlive the device either way.
   unsavedSession_.reset();
   ClosePresentationLocked();
-  // the earnings email row's controller, which lives with the device
-  CloseAccountPreferencesLocked();
   subs_.clear();
   // the slow-internet feed goes with its device: nothing shows until another binds
   ClearTransportDelay();
@@ -8705,6 +8734,8 @@ void SdkHost::Logout() {
   // The tray menu's network rows go with the account. Their own lock, never
   // mutex_, so this does not wait on a command.
   CloseNetworkMenu();
+  // ...and so does Settings' earnings email controller, on its own leaf lock
+  CloseAccountPreferences();
   // A second logout can retire an attempt started while this tail runs,
   // without scheduling another tail that could reach a later account.
   if (commands_.SigningOut()) {

@@ -533,7 +533,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     PostToMain([this, event] { OnHotspotProxyDeviceEvent(event); });
   });
   // Settings' earnings email row, ungated too: its controller lives with the
-  // device and keeps its row while the window sits in the tray, so the page
+  // sign-in and keeps its row while the window sits in the tray, so the page
   // is drawn from it at each change and shows it as it is.
   host_.SetEarningsEmailHandler([this] {
     PostToMain([this] {
