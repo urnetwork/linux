@@ -283,7 +283,7 @@ Linux tree — flag 5).
 ### 2.9 PQI panel → Settings PQI row + PostQuantumIdentitySheet
 
 **Today** (`PostQuantumIdentityPanel`, `.ur-card`, drawer bottom):
-- Title `post_quantum_identity` → "Post Quantum Identity" (dim, margin-bottom 12).
+- Title `post_quantum_identity` → "Identity key" (dim, margin-bottom 12).
 - **Own identity block** (hidden until device exposes the key; visibility =
   `!PublicIdentityKeyHash().empty() && !PublicIdentityKey().empty()`): identicon 80px
   (kPanelIdenticonSize; click → share sheet), hash label `.ur-mono-13` (display rule:

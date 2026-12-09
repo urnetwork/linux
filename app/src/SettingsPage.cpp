@@ -1964,7 +1964,7 @@ void SettingsPage::BuildDeviceSection(Gtk::Box& host) {
 
 void SettingsPage::BuildIdentitySection(Gtk::Box& host) {
   host.append(
-      *kit::MakePaneGroupHeader(T_("post_quantum_identity", "Post Quantum Provider Identity")).root);
+      *kit::MakePaneGroupHeader(T_("post_quantum_identity", "Identity key")).root);
 
   auto row = kit::MakePaneTwoLineRowButton(T_("provider_identities", "Provider Identities"),
                                            {}, kRowTall);

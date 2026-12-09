@@ -6966,7 +6966,7 @@ msgctxt "i_ve_saved_my_seedphrase"
 msgid "I've Saved My Seedphrase"
 msgstr "मैंने अपना सीड फ़्रेज़ सहेज लिया"
 
-#. Post quantum identity: toast after tapping an identity key hash to copy it.
+#. Identity key panel: toast after tapping an identity key hash to copy it.
 msgctxt "identity_key_hash_copied"
 msgid "Provider identity key hash copied"
 msgstr "प्रदाता पहचान कुंजी का हैश कॉपी किया गया"
@@ -8786,12 +8786,12 @@ msgctxt "payment_received_title"
 msgid "Payment received"
 msgstr "भुगतान मिल गया"
 
-#. Post quantum identity panel: peer identity count indicator, singular.
+#. Identity key panel: peer identity count indicator, singular.
 msgctxt "peer_count_one"
 msgid "1 peer"
 msgstr "1 पीयर"
 
-#. Post quantum identity panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
+#. Identity key panel: peer identity count indicator. The argument is the number of peers with an identity-verified e2e session.
 msgctxt "peer_count_other"
 msgid "%d peers"
 msgstr "%d पीयर"
@@ -8974,12 +8974,12 @@ msgctxt "post_quantum_encryption_fallback_note"
 msgid "Fallback enabled (temporary)"
 msgstr "फ़ॉलबैक चालू (अस्थायी)"
 
-#. Account tab: post quantum identity panel title.
+#. Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.
 msgctxt "post_quantum_identity"
-msgid "Post Quantum Provider Identity"
-msgstr "पोस्ट-क्वांटम प्रदाता पहचान"
+msgid "Identity key"
+msgstr "पहचान कुंजी"
 
-#. Account tab: explanation under the post quantum identity panel — what the identity key is and how verifying provider keys detects interception.
+#. Account tab: explanation under the identity key panel — what the identity key is and how verifying provider keys detects interception.
 msgctxt "post_quantum_identity_explanation"
 msgid "Your provider identity key is stored locally on this device. If any peer's key appears different than their locally stored key, it means the network operator cannot be trusted."
 msgstr "आपकी प्रदाता पहचान कुंजी इस डिवाइस पर स्थानीय रूप से संग्रहीत होती है। अगर किसी पीयर की कुंजी स्थानीय रूप से संग्रहीत कुंजी से अलग दिखती है, तो इसका मतलब है कि नेटवर्क ऑपरेटर पर भरोसा नहीं किया जा सकता।"
@@ -9281,7 +9281,7 @@ msgid_plural "{} providers"
 msgstr[0] "{} प्रदाता"
 msgstr[1] "{} प्रदाता"
 
-#. Post quantum identity: title of the connected provider identity key details view.
+#. Identity key panel: title of the connected provider identity key details view.
 msgctxt "provider_identities"
 msgid "Provider Identities"
 msgstr "प्रदाताओं की पहचान"
