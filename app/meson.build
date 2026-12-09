@@ -1222,6 +1222,17 @@ test('tarball-update-release-source',
      protocol : 'exitcode',
      timeout : 90)
 
+# install.sh's apt channel on Debian/Ubuntu: apt.ur.io is added only with the
+# signing key install.sh pins by fingerprint; a keyring holding any other key
+# (fetched, or already in /etc/apt/keyrings) is refused before apt uses it, and
+# the tarball install runs instead. Fake curl, apt-get and dpkg; no network,
+# and nothing outside a scratch directory is written. About 5 seconds natively;
+# the timeout leaves room for the emulated amd64 daemon builder.
+test('tarball-apt-channel',
+     find_program('../packaging/tarball-apt.test.sh'),
+     protocol : 'exitcode',
+     timeout : 90)
+
 # urnetwork-exclude: the command runs in the user's urnetwork-exclude.slice,
 # created and let out by urnetworkd before the command starts, and a host
 # without the cgroup v2 unified hierarchy is refused. Fake systemd-run/sleep,

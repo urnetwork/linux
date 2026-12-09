@@ -20,6 +20,8 @@
 # it adds https://apt.ur.io (keyring in /etc/apt/keyrings, deb822 source in
 # /etc/apt/sources.list.d/urnetwork.sources) and runs
 # `apt-get install urnetwork-daemon`, so apt owns the files and upgrades them.
+# The repository's signing key is used only when its fingerprint is one this
+# script pins (APT_KEY_FINGERPRINTS); any other key is refused.
 # If that fails, the repository files it added are removed again and the
 # tarball install runs instead, with a warning. An existing tarball install
 # stays a tarball install (apt would silently take over its files); run
@@ -195,6 +197,9 @@ MISSING_PKGS=''
 # end: a privacy defect that scrolls off the top of a successful install has
 # not been reported.
 DNS_WARNING=''
+# Set when the apt signing key was refused (apt_key_check) and the tarball
+# install ran instead. Reprinted at the end too.
+APT_KEY_WARNING=''
 
 # ---------------------------------------------------------------------------
 # polkit: the authorizer that replaced "join a group and log out"
@@ -746,6 +751,136 @@ APT_REPO_URL='https://apt.ur.io'
 APT_KEY_URL="${APT_REPO_URL}/urnetwork-archive-keyring.gpg"
 APT_KEYRING="${TEST_ROOT}/etc/apt/keyrings/urnetwork-archive-keyring.gpg"
 APT_SOURCES="${TEST_ROOT}/etc/apt/sources.list.d/urnetwork.sources"
+# The repository's signing keys, pinned: the full OpenPGP v4 fingerprint (40
+# hex digits, upper case) of every key the apt keyring may hold. The keyring
+# is fetched from APT_KEY_URL, but apt is pointed at it only when every key in
+# it is listed here, so the key apt trusts is decided by this script, which
+# ships inside the release, and not by the server that hosts the repository.
+# To rotate: add the new fingerprint a release before the repository is
+# signed with the new key; remove the old one once nothing is signed with it.
+#   17C720E7019C7726FE603515E9C0F6EDD7712D5E  URnetwork apt <ops@ur.io>, ed25519, 2026-11-25
+APT_KEY_FINGERPRINTS=(
+    '17C720E7019C7726FE603515E9C0F6EDD7712D5E'
+)
+
+# sha1_hex -> the SHA-1 of stdin, lowercase hex
+sha1_hex() {
+    if command -v sha1sum >/dev/null 2>&1; then
+        sha1sum | awk '{ print $1 }'
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 1 | awk '{ print $1 }'
+    elif command -v openssl >/dev/null 2>&1; then
+        openssl dgst -sha1 -r | awk '{ print $1 }'
+    else
+        return 1
+    fi
+}
+
+# openpgp_byte <0-255> -> that byte on stdout
+openpgp_byte() { printf '%b' "\\0$(printf '%03o' "$1")"; }
+
+# openpgp_key_fingerprints <file> -> the fingerprint of every primary key in a
+# binary OpenPGP keyring, one per line, as 40 upper-case hex digits: the SHA-1
+# of 0x99, the key packet's two-byte length and its body (RFC 4880 12.2).
+# It walks every packet and fails (returns 1) on anything it cannot account
+# for, so no key in the file goes unchecked: ASCII armor, a key version other
+# than 4, a secret key, a partial or indeterminate length, a packet type a
+# public keyring does not carry, a truncated packet, or a file over 64 KiB.
+# It needs no gpg: a fresh Debian or Ubuntu host may not have it (apt checks
+# signatures with gpgv or sqv), and gpg passes over a key packet whose version
+# it does not know instead of failing.
+openpgp_key_fingerprints() {
+    local file="$1" size n i=0 b0 tag len lt fpr count=0
+    local -a b
+    [ -f "${file}" ] || return 1
+    size="$(wc -c <"${file}" | tr -d ' ')"
+    [ "${size}" -gt 0 ] && [ "${size}" -le 65536 ] || return 1
+    read -r -a b <<<"$(od -An -v -t u1 "${file}" | tr '\n' ' ')"
+    n=${#b[@]}
+    [ "${n}" -eq "${size}" ] || return 1
+    while [ "${i}" -lt "${n}" ]; do
+        b0=${b[i]}
+        i=$((i + 1))
+        # Bit 7 starts every packet; armor and other text never have it.
+        [ $((b0 & 128)) -ne 0 ] && [ "${i}" -lt "${n}" ] || return 1
+        if [ $((b0 & 64)) -ne 0 ]; then
+            # new packet format (RFC 4880 4.2.2)
+            tag=$((b0 & 63))
+            len=${b[i]}
+            i=$((i + 1))
+            if [ "${len}" -ge 192 ] && [ "${len}" -le 223 ]; then
+                [ "${i}" -lt "${n}" ] || return 1
+                len=$((((len - 192) << 8) + b[i] + 192))
+                i=$((i + 1))
+            elif [ "${len}" -eq 255 ]; then
+                [ $((i + 4)) -le "${n}" ] || return 1
+                len=$(((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]))
+                i=$((i + 4))
+            elif [ "${len}" -ge 224 ]; then
+                return 1    # a partial length: only data packets use it
+            fi
+        else
+            # old packet format (4.2.1): 1, 2 or 4 length bytes; 3 is indeterminate
+            tag=$(((b0 >> 2) & 15))
+            case $((b0 & 3)) in
+                0) lt=1 ;;
+                1) lt=2 ;;
+                2) lt=4 ;;
+                *) return 1 ;;
+            esac
+            [ $((i + lt)) -le "${n}" ] || return 1
+            len=0
+            while [ "${lt}" -gt 0 ]; do
+                len=$(((len << 8) | b[i]))
+                i=$((i + 1))
+                lt=$((lt - 1))
+            done
+        fi
+        [ "${len}" -gt 0 ] && [ $((i + len)) -le "${n}" ] || return 1
+        case "${tag}" in
+            6)  # a primary public key
+                [ "${b[i]}" -eq 4 ] && [ "${len}" -le 65535 ] || return 1
+                fpr="$({ openpgp_byte 153; openpgp_byte $((len >> 8)); openpgp_byte $((len & 255))
+                         dd if="${file}" bs=1 skip="${i}" count="${len}" 2>/dev/null; } | sha1_hex)" || return 1
+                fpr="$(printf '%s' "${fpr}" | tr 'a-f' 'A-F')"
+                printf '%s' "${fpr}" | grep -Eq '^[0-9A-F]{40}$' || return 1
+                printf '%s\n' "${fpr}"
+                count=$((count + 1))
+                ;;
+            14) # a subkey: apt uses it only under its primary key's binding signature
+                [ "${b[i]}" -eq 4 ] || return 1
+                ;;
+            2|13|17) ;;   # signature, user ID, user attribute
+            *) return 1 ;;
+        esac
+        i=$((i + len))
+    done
+    [ "${count}" -gt 0 ]
+}
+
+# apt_key_check <keyring file> <what it is, for messages> -> 0 when every key
+# in the file is pinned in APT_KEY_FINGERPRINTS; otherwise says why (also kept
+# in APT_KEY_WARNING, for the end of the install) and returns 1.
+apt_key_check() {
+    local fprs fpr pinned ok
+    if ! fprs="$(openpgp_key_fingerprints "$1")"; then
+        APT_KEY_WARNING="$2 is not an OpenPGP keyring this installer can check -- refusing it; the apt repository was not used"
+        warn "${APT_KEY_WARNING}"
+        return 1
+    fi
+    while read -r fpr; do
+        ok=0
+        for pinned in "${APT_KEY_FINGERPRINTS[@]}"; do
+            if [ "${fpr}" = "${pinned}" ]; then ok=1; fi
+        done
+        if [ "${ok}" = 0 ]; then
+            APT_KEY_WARNING="$2 has key fingerprint ${fpr}, which is not URnetwork's apt signing key (${APT_KEY_FINGERPRINTS[*]}) -- refusing it; the apt repository was not used"
+            warn "${APT_KEY_WARNING}"
+            return 1
+        fi
+    done <<<"${fprs}"
+    log "apt signing key fingerprint verified: $(printf '%s' "${fprs}" | tr '\n' ' ')"
+}
 
 apt_eligible() {
     [ "${NO_APT}" = 0 ] || return 1
@@ -780,20 +915,31 @@ need_root_for_apt() {
 apt_install() {
     local added_key=0 added_sources=0 tmpkey
     run install -d -m 0755 "${TEST_ROOT}/etc/apt/keyrings"
-    if [ ! -f "${APT_KEYRING}" ]; then
-        if [ "${DRY_RUN}" = 1 ]; then
-            printf 'would run: curl -fsSL %s -o %s\n' "${APT_KEY_URL}" "${APT_KEYRING}"
-        else
-            tmpkey="$(mktemp "${TMPDIR:-/tmp}/urnetwork-key.XXXXXX")"
-            if ! curl -fsSL "${CURL_SAFE[@]}" -o "${tmpkey}" "${APT_KEY_URL}" || [ ! -s "${tmpkey}" ]; then
-                rm -f "${tmpkey}"
-                warn "could not fetch the apt signing key from ${APT_KEY_URL}"
-                return 1
-            fi
-            install -m 0644 "${tmpkey}" "${APT_KEYRING}"
-            rm -f "${tmpkey}"
-            added_key=1
+    if [ -f "${APT_KEYRING}" ]; then
+        # A keyring already there (an earlier install, or added by hand) is
+        # held to the same pin before apt is pointed at it. It is not ours to
+        # remove.
+        if ! apt_key_check "${APT_KEYRING}" "the existing ${APT_KEYRING}"; then
+            warn "remove ${APT_KEYRING} and run this installer again to fetch and check the key"
+            return 1
         fi
+    elif [ "${DRY_RUN}" = 1 ]; then
+        printf 'would fetch %s and install it as %s only if its key fingerprint is %s\n' \
+            "${APT_KEY_URL}" "${APT_KEYRING}" "${APT_KEY_FINGERPRINTS[*]}"
+    else
+        tmpkey="$(mktemp "${TMPDIR:-/tmp}/urnetwork-key.XXXXXX")"
+        if ! curl -fsSL "${CURL_SAFE[@]}" -o "${tmpkey}" "${APT_KEY_URL}" || [ ! -s "${tmpkey}" ]; then
+            rm -f "${tmpkey}"
+            warn "could not fetch the apt signing key from ${APT_KEY_URL}"
+            return 1
+        fi
+        if ! apt_key_check "${tmpkey}" "the apt signing key from ${APT_KEY_URL}"; then
+            rm -f "${tmpkey}"
+            return 1
+        fi
+        install -m 0644 "${tmpkey}" "${APT_KEYRING}"
+        rm -f "${tmpkey}"
+        added_key=1
     fi
     if [ ! -f "${APT_SOURCES}" ]; then
         if [ "${DRY_RUN}" = 1 ]; then
@@ -2072,5 +2218,14 @@ if [ -n "${DNS_WARNING}" ] && [ -z "${PREFIX}" ]; then
     log "  =========================================================================="
     printf '%s\n' "${DNS_WARNING}" | sed 's/^/  /'
     log "  =========================================================================="
+fi
+if [ -n "${APT_KEY_WARNING}" ]; then
+    log ""
+    warn "${APT_KEY_WARNING}"
+    if [ "${DRY_RUN}" = 1 ]; then
+        warn "${PKG_NAME} would be installed from this tarball instead"
+    else
+        warn "${PKG_NAME} was installed from this tarball instead"
+    fi
 fi
 log "You can delete the extracted installer directory: rm -rf '${SELF_DIR}'"

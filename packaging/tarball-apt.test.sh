@@ -8,6 +8,11 @@
 # existing tarball install keep the tarball path; a failed apt attempt removes
 # the repository files it added and falls back to the tarball install.
 #
+# The repository's signing key is pinned: the keyring fetched from apt.ur.io,
+# or one already in /etc/apt/keyrings, is used only when every key in it has a
+# fingerprint install.sh lists in APT_KEY_FINGERPRINTS. testdata/ holds the
+# repository's public key and a throwaway key whose private half was not kept.
+#
 # No network and no root: uname, id, curl, apt-get and dpkg are fakes on PATH,
 # and install.sh's test-only UR_INSTALL_TEST_ROOT roots /etc/os-release,
 # /etc/apt and the install manifests in a scratch directory. The installer is
@@ -42,8 +47,9 @@ cat >"$bin/id" <<'EOF'
 [ "$1" = -u ] && { echo 0; exit 0; }
 exec /usr/bin/id "$@"
 EOF
-# curl: the apt key URL answers $FAKE_KEY (or fails when FAKE_KEY_FAIL=1);
-# every URL is logged; anything else fails like an unresolvable host.
+# curl: the apt key URL answers the bytes of $FAKE_KEY_FILE (or fails when
+# FAKE_KEY_FAIL=1); every URL is logged; anything else fails like an
+# unresolvable host.
 cat >"$bin/curl" <<'EOF'
 #!/bin/sh
 out='' url=''
@@ -57,7 +63,7 @@ while [ $# -gt 0 ]; do
 done
 printf '%s\n' "$url" >>"$FAKE_LOG.curl"
 if [ "$url" = 'https://apt.ur.io/urnetwork-archive-keyring.gpg' ] && [ "${FAKE_KEY_FAIL:-0}" != 1 ]; then
-    printf 'fake-keyring-bytes\n' >"$out"; exit 0
+    cat "$FAKE_KEY_FILE" >"$out"; exit 0
 fi
 echo "curl: (6) Could not resolve host" >&2
 exit 6
@@ -101,11 +107,19 @@ setup_case() {  # setup_case <name> <os-release body>
     : >"$case_dir/log.apt"; : >"$case_dir/log.curl"; : >"$case_dir/dpkg-status"
 }
 
+# The repository's public key (the bytes apt.ur.io serves), and a throwaway
+# ed25519 key made for this test.
+real_key="$here/testdata/apt-key-urnetwork.gpg"
+real_fpr='17C720E7019C7726FE603515E9C0F6EDD7712D5E'
+foreign_key="$here/testdata/apt-key-foreign.gpg"
+foreign_fpr='FC68C6A05111FE18369DD9497C270F797B0729C3'
+
 rc=0
 run_install() {
     rc=0
     env PATH="$bin:$PATH" TMPDIR="$case_dir/tmp" UR_INSTALL_TEST_ROOT="$root" \
         FAKE_LOG="$case_dir/log" FAKE_DPKG_STATUS="$case_dir/dpkg-status" \
+        FAKE_KEY_FILE="${FAKE_KEY_FILE:-$real_key}" \
         bash "$installer" "$@" >"$case_dir/out" 2>"$case_dir/err" </dev/null || rc=$?
 }
 
@@ -137,8 +151,9 @@ sources="$root/etc/apt/sources.list.d/urnetwork.sources"
 run_install --yes
 [ "$rc" -eq 0 ] || { fail "debian: exit $rc"; show; }
 [ "$(cat "$sources" 2>/dev/null)" = "$expected_sources" ] || fail "debian: urnetwork.sources is wrong: $(cat "$sources" 2>/dev/null)"
-[ -s "$root/etc/apt/keyrings/urnetwork-archive-keyring.gpg" ] || fail "debian: keyring not installed"
+cmp -s "$real_key" "$root/etc/apt/keyrings/urnetwork-archive-keyring.gpg" || fail "debian: keyring not installed as fetched"
 grep -qxF 'https://apt.ur.io/urnetwork-archive-keyring.gpg' "$case_dir/log.curl" || fail "debian: key not fetched from apt.ur.io"
+grep -qF "apt signing key fingerprint verified: $real_fpr" "$case_dir/out" || fail "debian: the key's fingerprint was not checked"
 [ "$(tr '\n' '|' <"$case_dir/log.apt")" = 'update|install -y urnetwork-daemon|' ] || \
     fail "debian: apt-get calls were: $(tr '\n' '|' <"$case_dir/log.apt")"
 tarball_ran && fail "debian: the tarball install ALSO ran after apt succeeded"
@@ -218,9 +233,89 @@ run_install --dry-run
 apt_ran && fail "dryrun: executed apt-get"
 [ -e "$root/etc/apt/sources.list.d/urnetwork.sources" ] && fail "dryrun: wrote the apt source"
 grep -q 'would run: apt-get install -y urnetwork-daemon' "$case_dir/out" || { fail "dryrun: the plan does not show the apt install"; sed 's/^/    | /' "$case_dir/out" >&2; }
+grep -qF "only if its key fingerprint is $real_fpr" "$case_dir/out" || fail "dryrun: the plan does not show the pinned key"
+
+# ---- the signing key is pinned ----------------------------------------------
+
+keyring="$run_dir/none"
+key_refused() {  # key_refused <case> -- apt was not set up, the tarball install ran
+    [ -e "$keyring" ] && fail "$1: installed the refused key"
+    [ -e "$sources" ] && fail "$1: wrote the apt source"
+    apt_ran && fail "$1: ran apt-get"
+    tarball_ran || { fail "$1: the tarball path did not run"; show; }
+    return 0
+}
+key_case() {  # key_case <name> -- a fresh Debian case and its paths
+    setup_case "$1" "$debian"
+    keyring="$root/etc/apt/keyrings/urnetwork-archive-keyring.gpg"
+    sources="$root/etc/apt/sources.list.d/urnetwork.sources"
+}
+
+# 13. apt.ur.io serves another key: refused before it is installed.
+key_case foreign-key
+FAKE_KEY_FILE="$foreign_key" run_install --yes
+key_refused foreign-key
+stderr_has "has key fingerprint $foreign_fpr, which is not URnetwork's apt signing key ($real_fpr) -- refusing it" || \
+    { fail "foreign-key: the refusal does not name both keys"; show; }
+
+# 14. URnetwork's key with another key after it: apt would trust both, so the
+#     file is refused as a whole.
+key_case extra-key
+cat "$real_key" "$foreign_key" >"$case_dir/both.gpg"
+FAKE_KEY_FILE="$case_dir/both.gpg" run_install --yes
+key_refused extra-key
+stderr_has "has key fingerprint $foreign_fpr" || { fail "extra-key: the refusal does not name the extra key"; show; }
+
+# 15. A version 6 key packet after URnetwork's key. gpg passes over a key
+#     version it does not know; install.sh refuses what it cannot check.
+key_case v6-key
+{
+    cat "$real_key"
+    # new-format key packet, 42 bytes: version 6, created, Ed25519 (27), a
+    # 32-byte key; then a user ID
+    printf '\306\052\006\151\000\000\000\033\000\000\000\040'
+    head -c 32 /dev/zero
+    printf '\315\004test'
+} >"$case_dir/v6.gpg"
+FAKE_KEY_FILE="$case_dir/v6.gpg" run_install --yes
+key_refused v6-key
+stderr_has "is not an OpenPGP keyring this installer can check -- refusing it" || { fail "v6-key: no refusal"; show; }
+
+# 16. An ASCII-armored key: the Signed-By file must be the binary keyring.
+key_case armored
+printf -- '-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmDMEaSYqahYJKwYBBAHaRw8BAQdA\n-----END PGP PUBLIC KEY BLOCK-----\n' >"$case_dir/armored.asc"
+FAKE_KEY_FILE="$case_dir/armored.asc" run_install --yes
+key_refused armored
+
+# 17. The same key with a new-format packet header (gpg writes old-format
+#     ones): another framing, the same fingerprint, accepted.
+key_case new-format
+[ "$(od -An -t x1 -N 2 "$real_key" | tr -d ' \n')" = 9833 ] || fail "new-format: testdata key no longer starts with an old-format 51-byte key packet"
+{ printf '\306\063'; tail -c +3 "$real_key"; } >"$case_dir/new-format.gpg"
+FAKE_KEY_FILE="$case_dir/new-format.gpg" run_install --yes
+if [ "$rc" -ne 0 ] || ! apt_has 'install -y urnetwork-daemon'; then fail "new-format: refused URnetwork's key"; show; fi
+
+# 18. A keyring already in /etc/apt/keyrings is held to the same pin: another
+#     key is not used, and not removed either (this run did not add it).
+key_case existing-foreign
+mkdir -p "${keyring%/*}"; cp "$foreign_key" "$keyring"
+run_install --yes
+apt_ran && fail "existing-foreign: ran apt-get with the existing foreign keyring"
+cmp -s "$foreign_key" "$keyring" || fail "existing-foreign: changed a keyring it did not add"
+[ -e "$sources" ] && fail "existing-foreign: wrote the apt source"
+grep -q 'urnetwork-archive-keyring' "$case_dir/log.curl" && fail "existing-foreign: fetched a key anyway"
+stderr_has "the existing $keyring has key fingerprint $foreign_fpr" || { fail "existing-foreign: no refusal"; show; }
+tarball_ran || { fail "existing-foreign: the tarball path did not run"; show; }
+
+# 19. An existing keyring with URnetwork's key is used as it is.
+key_case existing-real
+mkdir -p "${keyring%/*}"; cp "$real_key" "$keyring"
+run_install --yes
+if [ "$rc" -ne 0 ] || ! apt_has 'install -y urnetwork-daemon'; then fail "existing-real: did not use the pinned keyring"; show; fi
+grep -q 'urnetwork-archive-keyring' "$case_dir/log.curl" && fail "existing-real: fetched the key again"
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures failure(s)" >&2
     exit 1
 fi
-echo "ok: install.sh uses apt on Debian/Ubuntu, falls back and stays out of the way as specified"
+echo "ok: install.sh uses apt on Debian/Ubuntu with its pinned signing key, falls back and stays out of the way as specified"
