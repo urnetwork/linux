@@ -1554,6 +1554,87 @@ void SdkHost::AdvancedPanelAction(
   });
 }
 
+// ---- Settings' earnings email row (sdk earnings_email.go) -------------------
+// The controller lives with the device: BindRemoteDeviceLocked opens it and
+// TeardownDeviceLocked closes it. Its listener only tells the handler, which
+// marshals; the page reads the row again on the main loop through the leaf
+// lock, never under mutex_. A signed-out app reads none and changes nothing:
+// the leaving account's controller closes behind the sign-out's queued tail.
+
+void SdkHost::OpenAccountPreferencesLocked() {
+  if (!device_ || AccountPreferencesController()) return;
+  try {
+    auto controller = std::make_shared<urnet::AccountPreferencesViewController>(
+        device_->openAccountPreferencesViewController());
+    if (!*controller) return;
+    // published before its listener is added, so a change it tells is read
+    // back from this controller
+    {
+      std::scoped_lock lock(accountPreferencesMutex_);
+      accountPreferencesVc_ = controller;
+    }
+    // a signal only: the page reads the row again
+    accountPreferencesSub_.emplace(controller->addEarningsEmailViewListener(
+        [this](std::optional<urnet::EarningsEmailView>, std::string) {
+          if (onEarningsEmail_) onEarningsEmail_();
+        }));
+    // reads the setting, with the preferences beside it: the row shows once
+    // the server answers
+    controller->start();
+  } catch (const std::exception& e) {
+    // never the device's bind: the row stays undrawn
+    g_warning("sdkhost: the earnings email controller did not open: %s", e.what());
+  }
+}
+
+void SdkHost::CloseAccountPreferencesLocked() {
+  // the listener goes first, so nothing fires for a controller being closed
+  accountPreferencesSub_.reset();
+  std::shared_ptr<urnet::AccountPreferencesViewController> controller;
+  {
+    std::scoped_lock lock(accountPreferencesMutex_);
+    controller = std::move(accountPreferencesVc_);
+  }
+  if (!controller) return;
+  // it closes itself (the device has no typed close for it); a main-loop
+  // call still holding a reference finishes on the closed controller
+  controller->stop();
+  controller->close();
+  // the row goes with it
+  if (onEarningsEmail_) onEarningsEmail_();
+}
+
+std::shared_ptr<urnet::AccountPreferencesViewController> SdkHost::AccountPreferencesController() {
+  std::scoped_lock lock(accountPreferencesMutex_);
+  return accountPreferencesVc_;
+}
+
+SdkHost::EarningsEmailRow SdkHost::CurrentEarningsEmail() {
+  if (!IsLoggedIn()) return {};
+  const auto controller = AccountPreferencesController();
+  if (!controller) return {};
+  EarningsEmailRow row;
+  try {
+    row.view = controller->getEarningsEmailView();
+    row.error = controller->getEarningsEmailError();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the earnings email row could not be read: %s", e.what());
+    return {};
+  }
+  return row;
+}
+
+void SdkHost::UpdateEarningsEmail(bool checked) {
+  if (!IsLoggedIn()) return;
+  // the row says Updating before this returns, and the answer moves it
+  if (const auto controller = AccountPreferencesController()) controller->updateEarningsEmail(checked);
+}
+
+void SdkHost::RefreshEarningsEmail() {
+  if (!IsLoggedIn()) return;
+  if (const auto controller = AccountPreferencesController()) controller->refresh();
+}
+
 // ---- network server (iOS NetworkServerSheet / windows parity) ---------------
 
 SdkHost::NetworkServer SdkHost::CurrentNetworkServer() {
@@ -4265,6 +4346,9 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The hotspot proxy's joins, for the desktop notification the same way:
     // it follows them while the window sits in the tray.
     BindHotspotProxyDeviceEventsLocked();
+    // Settings' earnings email row, whose controller lives with the device,
+    // so its row outlasts the window's hide and show
+    OpenAccountPreferencesLocked();
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -8503,6 +8587,8 @@ void SdkHost::TeardownDeviceLocked() {
   // outlive the device either way.
   unsavedSession_.reset();
   ClosePresentationLocked();
+  // the earnings email row's controller, which lives with the device
+  CloseAccountPreferencesLocked();
   subs_.clear();
   // the slow-internet feed goes with its device: nothing shows until another binds
   ClearTransportDelay();

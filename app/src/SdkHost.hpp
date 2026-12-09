@@ -1228,6 +1228,34 @@ class SdkHost {
   // from what it changed.
   void AdvancedPanelAction(std::function<void(const urnet::AdvancedSettingsViewController&)> action);
 
+  // ---- Settings' earnings email row (sdk earnings_email.go) ------------------
+  // The switch beside product updates (owner 2026-12-09: "Keep it, add a
+  // toggle (Recommended)") draws one controller of the sdk's and nothing else
+  // (connect CODESTYLE, SDK): AccountPreferencesViewController's earnings
+  // email row, which says whether the row shows, the switch, a change on its
+  // way and the last change's error. The controller is opened from the device
+  // as it binds and closed with it (a sign-out, a device change), so its row
+  // outlasts the window's hide and show; with no device there is none, and no
+  // row. Its calls make no rpc and never wait on mutex_: the main loop makes
+  // them.
+  struct EarningsEmailRow {
+    std::optional<urnet::EarningsEmailView> view;  // none: no controller, or signed out
+    std::string error;  // the last change's urnet::EarningsEmailError*, "" for none
+  };
+  // The row as the controller has it now.
+  EarningsEmailRow CurrentEarningsEmail();
+  // The user's switch. The controller takes it only while the row shows and
+  // no change is on its way; nothing with no controller.
+  void UpdateEarningsEmail(bool checked);
+  // The setting read again, with the preferences beside it: Settings loaded,
+  // or back in front (the email's unsubscribe link stops it outside the app).
+  void RefreshEarningsEmail();
+  // Told when the row changed and when its controller closed: read it again.
+  // Fired on sdk threads, under mutex_ as a teardown closes the controller,
+  // and on the main loop inside UpdateEarningsEmail: the handler must only
+  // marshal.
+  void SetEarningsEmailHandler(std::function<void()> h) { onEarningsEmail_ = std::move(h); }
+
   void SetAuthStateHandler(AuthStateHandler h) { onAuth_ = std::move(h); }
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
@@ -2385,6 +2413,13 @@ class SdkHost {
   // device is there and closed with it. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
+  // Settings' earnings email controller, opened from the device as it binds
+  // (BindRemoteDeviceLocked) and closed with it (TeardownDeviceLocked); the
+  // close tells the handler. Require mutex_.
+  void OpenAccountPreferencesLocked();
+  void CloseAccountPreferencesLocked();
+  // A reference to accountPreferencesVc_, null with no controller.
+  std::shared_ptr<urnet::AccountPreferencesViewController> AccountPreferencesController();
   // A sign-out began (Logout): the sign-in now has no stored sign-in until
   // the wipe's read publishes. Main loop.
   void HoldStoredSignIn();
@@ -2995,6 +3030,15 @@ class SdkHost {
   // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+  // Settings' earnings email row: the handler, then its controller, a
+  // shared_ptr under accountPreferencesMutex_, a leaf held only to copy or
+  // swap it, as the extender controller's (the main loop calls it without
+  // mutex_; set and reset with mutex_ held too), then its listener (mutex_),
+  // declared last so it closes before the controller and the handler.
+  std::function<void()> onEarningsEmail_;
+  std::shared_ptr<urnet::AccountPreferencesViewController> accountPreferencesVc_;
+  std::mutex accountPreferencesMutex_;
+  std::optional<urnet::Sub> accountPreferencesSub_;
 
   AuthStateHandler onAuth_;
   ConnectGate connectGate_;
