@@ -672,7 +672,19 @@ void DnsSheet::RebuildListRows(size_t index) {
     valueLabel->set_xalign(0);
     valueLabel->set_hexpand(true);
     valueLabel->set_ellipsize(Pango::EllipsizeMode::MIDDLE);
-    row->append(*valueLabel);
+    // a DoH server whose resolver is not post-quantum shows its label under
+    // the url (the sdk answers from a table, with no I/O)
+    const std::string postQuantum =
+        lf.doh ? KeyLine(urnet::getDnsResolverPostQuantumKey(value), std::string()) : std::string();
+    if (postQuantum.empty()) {
+      row->append(*valueLabel);
+    } else {
+      auto* cell = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+      cell->set_hexpand(true);
+      cell->append(*valueLabel);
+      cell->append(*MakeNote(postQuantum));
+      row->append(*cell);
+    }
     auto* removeBtn = Gtk::make_managed<Gtk::Button>();
     removeBtn->set_icon_name("window-close-symbolic");
     removeBtn->add_css_class("flat");
@@ -947,6 +959,9 @@ Gtk::Widget* DnsSheet::BuildPickRow(const urnet::DnsPick& pick, Gtk::CheckButton
   // what it blocks, or the line under a pick that is no preset
   const std::string copy = KeyLine(pick.CopyKey, pick.Preset ? provider : country);
   if (!copy.empty()) details->append(*MakeNote(copy));
+  // a preset whose resolvers are not post-quantum says so
+  const std::string postQuantum = KeyLine(pick.PostQuantumKey, std::string());
+  if (!postQuantum.empty()) details->append(*MakeNote(postQuantum));
   if (!pick.Preset) return row;
   const urnet::DnsPreset& preset = *pick.Preset;
   // where its operator answers to, and its privacy policy (O10, F1 item 2)
