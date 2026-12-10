@@ -2350,6 +2350,8 @@ class SdkHost {
   std::atomic<bool> hasClientJwt_{false};
 
   // ---- the stored sign-in (ParseByJwt, StoredByJwt) ----
+  // The auth/session and stored-sign-in regression fixtures copy this block.
+  //
   // The sdk's LocalState reads the stored sign-in from disk under its auth
   // lock, which every write holds through its sync to disk: a sign-in, a jwt
   // refresh, a network token renewal, a sign-out's wipe (factury crash/ios
@@ -2407,25 +2409,6 @@ class SdkHost {
   // localState_ was replaced: the reads go to the new one, and a read of the
   // old one asked for before never publishes. Requires mutex_.
   void AdoptStoredSignInLocalStateLocked();
-  // localState_ was replaced: the appearance listener moves to the new one,
-  // and the new one's appearance is published. Requires mutex_.
-  void AdoptAppearanceLocalStateLocked();
-  // the Advanced panel's controller, opened with the presentation while a
-  // device is there and closed with it. Require mutex_.
-  void OpenAdvancedPanelLocked();
-  void CloseAdvancedPanelLocked();
-  // Settings' earnings email controller on the account api. The open is a
-  // no-op with one open on the Api in use, closes one left from the last
-  // account when signed out, and starts the one it opens; the close drops the
-  // listener first, then stops and closes it and tells the handler. Both take
-  // accountPreferencesMutex_ alone, never mutex_: the open runs on the main
-  // loop, the close there (a sign-out, a replaced Api's) and on the worker
-  // (ApplyNetworkServer).
-  void OpenAccountPreferences();
-  void CloseAccountPreferences();
-  // The controller open on the Api in use now; null with none, or with one on
-  // a replaced Api. Main loop, which reads api_ as the pages do.
-  std::shared_ptr<urnet::AccountPreferencesViewController> AccountPreferencesController();
   // A sign-out began (Logout): the sign-in now has no stored sign-in until
   // the wipe's read publishes. Main loop.
   void HoldStoredSignIn();
@@ -3027,6 +3010,11 @@ class SdkHost {
   // appearance, replaced with it (mutex_)
   std::function<void(theme::Appearance)> onAppearance_;
   std::optional<urnet::Sub> appearanceSub_;
+
+  // localState_ was replaced: the appearance listener moves to the new one,
+  // and the new one's appearance is published. Requires mutex_.
+  void AdoptAppearanceLocalStateLocked();
+
   // the listener on localState_'s advanced settings, replaced with it (mutex_)
   std::optional<urnet::Sub> advancedSub_;
   // SetConnectOptions' builds, counted as they are asked for: the last one's
@@ -3036,6 +3024,12 @@ class SdkHost {
   // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+
+  // the Advanced panel's controller, opened with the presentation while a
+  // device is there and closed with it. Require mutex_.
+  void OpenAdvancedPanelLocked();
+  void CloseAdvancedPanelLocked();
+
   // Settings' earnings email row: the handler, then its controller, the Api
   // handle it was opened on and its listener, under accountPreferencesMutex_,
   // a leaf held only to copy or swap them, as the extender controller's (the
@@ -3046,6 +3040,19 @@ class SdkHost {
   std::shared_ptr<urnet::AccountPreferencesViewController> accountPreferencesVc_;
   uint64_t accountPreferencesApi_ = 0;
   std::optional<urnet::Sub> accountPreferencesSub_;
+
+  // Settings' earnings email controller on the account api. The open is a
+  // no-op with one open on the Api in use, closes one left from the last
+  // account when signed out, and starts the one it opens; the close drops the
+  // listener first, then stops and closes it and tells the handler. Both take
+  // accountPreferencesMutex_ alone, never mutex_: the open runs on the main
+  // loop, the close there (a sign-out, a replaced Api's) and on the worker
+  // (ApplyNetworkServer).
+  void OpenAccountPreferences();
+  void CloseAccountPreferences();
+  // The controller open on the Api in use now; null with none, or with one on
+  // a replaced Api. Main loop, which reads api_ as the pages do.
+  std::shared_ptr<urnet::AccountPreferencesViewController> AccountPreferencesController();
 
   AuthStateHandler onAuth_;
   ConnectGate connectGate_;
