@@ -50,9 +50,11 @@ inline constexpr const char* kPersonalIdsHelpUrl = "https://ur.io/docs/faq#dns-p
 // line, the line under it, the verification and its link
 // (DnsStatusSummary.StatusKey, StatusDetailKey, VerificationKey,
 // VerificationLinkKey), a personal preset's notes
-// (DnsPreset.PersonalIdWhereKey, PersonalIdFormatKey, QuotaNoteKey), and a
+// (DnsPreset.PersonalIdWhereKey, PersonalIdFormatKey, QuotaNoteKey), a
 // recent lookup's result and who answered it (DnsLookupSummary.ResultKey,
-// SourceKey). An id of a newer sdk has an empty key.
+// SourceKey), and the label of a preset or a DoH server a user names whose
+// resolvers are not post-quantum (DnsPick.PostQuantumKey,
+// getDnsResolverPostQuantumKey). An id of a newer sdk has an empty key.
 inline Text KeyText(std::string_view key) {
   static constexpr Text kTexts[] = {
       // the group headings, in the screen's order
@@ -101,6 +103,9 @@ inline Text KeyText(std::string_view key) {
       {"dns_summary_custom", "DNS: Custom"},
       {"dns_summary_custom_unencrypted", "DNS: Custom (unencrypted)"},
       {"dns_summary_regional", "DNS: Regional (unencrypted)"},
+      // under a preset, or a DoH server a user names, whose resolvers are not
+      // post-quantum
+      {"dns_not_post_quantum", "Not post-quantum"},
       // the status line, which takes the preset's name, and the line under it
       {"dns_status_provider", "DNS: {}"},
       {"dns_status_paused", "Ad blocking paused: {} isn't answering"},

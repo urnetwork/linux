@@ -5307,6 +5307,11 @@ msgctxt "dns_lookups_title"
 msgid "Recent lookups"
 msgstr "عمليات البحث الأخيرة"
 
+#. DNS settings: the label under a DNS preset, or a DNS over HTTPS server the user entered, whose servers do not use a post-quantum key exchange. With Post Quantum Encryption on, lookups through it still go out with a classical key exchange.
+msgctxt "dns_not_post_quantum"
+msgid "Not post-quantum"
+msgstr "بدون التشفير ما بعد الكمومي"
+
 #. A label displayed in a row of a custom dns settings.
 msgctxt "dns_over_https"
 msgid "DNS over HTTPS"
@@ -13170,6 +13175,51 @@ msgstr "يحصل كل وكيل على عنوان IP خروج خاص به لا ت
 msgctxt "site_usdc_offer_term"
 msgid "{1} months plus {0} days of Pro"
 msgstr "{1} شهرًا بالإضافة إلى {0} يومًا من Pro"
+
+#. Create proxy and proxies list: the label of the box that shows a WireGuard config's text
+msgctxt "site_wg_config_label"
+msgid "WireGuard config"
+msgstr "إعدادات WireGuard"
+
+#. Proxies list: under a WireGuard proxy whose config has a shared secret, so the list cannot show it again; a new config can be made, and the one in use keeps working 30 days
+msgctxt "site_wg_config_list_note"
+msgid "This config was shown only once, when it was made. If you need it again, make a new config. The old one keeps working for 30 days."
+msgstr "عُرضت هذه الإعدادات مرة واحدة فقط عند إنشائها. إذا احتجت إليها مرة أخرى، فأنشئ إعدادات جديدة. تظل الإعدادات القديمة تعمل لمدة 30 يومًا."
+
+#. Proxies list: under a WireGuard proxy's new config; the config used until now keeps working 30 days
+msgctxt "site_wg_config_previous_works"
+msgid "The config you used before keeps working for 30 days."
+msgstr "تظل الإعدادات التي استخدمتها من قبل تعمل لمدة 30 يومًا."
+
+#. Create proxy and proxies list: under a WireGuard config with a shared secret, which is shown only in the answer that makes it; a new one can be made from the proxies list
+msgctxt "site_wg_config_shown_once"
+msgid "Save this config now. It's shown only once, and we don't keep a copy. If you lose it, you can make a new one from your proxies list."
+msgstr "احفظ هذه الإعدادات الآن. تُعرض مرة واحدة فقط، ولا نحتفظ بنسخة منها. إذا فقدتها، يمكنك إنشاء إعدادات جديدة من قائمة الوكلاء."
+
+#. Proxies list: make this WireGuard proxy a new config, since its config was shown only once, when it was made
+msgctxt "site_wg_new_config"
+msgid "New config"
+msgstr "إعدادات جديدة"
+
+#. Proxies list: a new WireGuard config request failed without the server's own words
+msgctxt "site_wg_new_config_error"
+msgid "Couldn't make a new config. Try again in a minute."
+msgstr "تعذّر إنشاء إعدادات جديدة. حاول مرة أخرى بعد دقيقة."
+
+#. Proxies list: a new WireGuard config was refused by the per-proxy limit (one a minute, 20 a day)
+msgctxt "site_wg_new_config_limited"
+msgid "A proxy can get one new config a minute and up to 20 a day. Try again later."
+msgstr "يمكن للوكيل الحصول على إعدادات جديدة مرة واحدة في الدقيقة وحتى 20 مرة في اليوم. حاول مرة أخرى لاحقًا."
+
+#. Proxies list: the title over a WireGuard proxy's new config, shown this once
+msgctxt "site_wg_new_config_title"
+msgid "Your new WireGuard config"
+msgstr "إعدادات WireGuard الجديدة"
+
+#. Proxies list: the proxy's host cannot set a shared secret right now, so no new WireGuard config was made; the config in use keeps working
+msgctxt "site_wg_new_config_unavailable"
+msgid "A new config can't be made for this proxy right now. The config you have keeps working. Try again later, or create a new proxy."
+msgstr "لا يمكن إنشاء إعدادات جديدة لهذا الوكيل الآن. تظل إعداداتك الحالية تعمل. حاول مرة أخرى لاحقًا، أو أنشئ وكيلًا جديدًا."
 
 #. Upgrade sheet: the win-back offer line while a returning subscriber's offer is active (the monthly plan's first month at a discount). {percent} whole number, {when} a local date and time.
 msgctxt "site_winback_sheet_line"

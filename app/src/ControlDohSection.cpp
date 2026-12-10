@@ -3,8 +3,10 @@
 
 #include <glib.h>
 
+#include <algorithm>
 #include <optional>
 
+#include "DnsPresetsPresentation.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "Ui.hpp"
@@ -58,6 +60,7 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   urls_->get_buffer()->signal_changed().connect([this] {
     // a user edit: the last save's verdict no longer describes the box
     if (!applying_) ClearResult();
+    UpdatePostQuantum();
   });
   auto* scroll = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -65,6 +68,9 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   scroll->set_child(*urls_);
   append(*scroll);
   append(*MakeHint(T_("control_doh_urls_hint", "One URL per line, starting with https:// and an IP address, such as https://223.5.5.5/dns-query.")));
+  postQuantum_ = MakeHint(Glib::ustring());
+  postQuantum_->set_visible(false);
+  append(*postQuantum_);
 
   china_ = Gtk::make_managed<Gtk::Button>(T_("control_doh_use_china", "Use China resolvers"));
   china_->set_halign(Gtk::Align::START);
@@ -162,6 +168,27 @@ void ControlDohSection::SetBox(const std::string& text) {
   applying_ = true;
   urls_->get_buffer()->set_text(text);
   applying_ = false;
+}
+
+void ControlDohSection::UpdatePostQuantum() {
+  // the box's handler is connected before the line is made
+  if (!postQuantum_) return;
+  // each server typed, once, in the order typed, with the label of one whose
+  // resolver is not post-quantum (the sdk answers from a table, with no I/O)
+  Glib::ustring lines;
+  std::vector<std::string> shown;
+  for (const auto& dohUrl : extender::SplitControlDohLines(urls_->get_buffer()->get_text().raw())) {
+    if (std::find(shown.begin(), shown.end(), dohUrl) != shown.end()) continue;
+    shown.push_back(dohUrl);
+    const dns_presets::Text text = dns_presets::KeyText(urnet::getDnsResolverPostQuantumKey(dohUrl));
+    if (text.key.empty()) continue;
+    if (!lines.empty()) lines += "\n";
+    lines += dohUrl + " \xC2\xB7 " +
+             g_dpgettext2(GETTEXT_PACKAGE, std::string(text.key).c_str(),
+                          std::string(text.english).c_str());
+  }
+  postQuantum_->set_text(lines);
+  postQuantum_->set_visible(!lines.empty());
 }
 
 void ControlDohSection::ApplyEnabled() {

@@ -50,6 +50,8 @@ class ControlDohSection : public Gtk::Box {
   void Save(const std::vector<std::string>& urls);
   // The box's text, without its echo counting as an edit.
   void SetBox(const std::string& text);
+  // Re-texts postQuantum_ from the box's lines.
+  void UpdatePostQuantum();
   void ApplyEnabled();
   // The two lines under Save: the result, then the next-connect note. An error
   // is the danger tone, else the green one.
@@ -64,6 +66,9 @@ class ControlDohSection : public Gtk::Box {
   bool applying_ = false;  // echo guard: SetBox's writes are not edits
 
   Gtk::TextView* urls_ = nullptr;
+  // the servers in the box whose resolver is not post-quantum, each with its
+  // label, hidden when there is none
+  Gtk::Label* postQuantum_ = nullptr;
   Gtk::Button* china_ = nullptr;
   Gtk::Button* reset_ = nullptr;
   Gtk::Button* save_ = nullptr;
