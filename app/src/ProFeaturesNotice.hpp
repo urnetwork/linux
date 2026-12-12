@@ -37,16 +37,17 @@ struct Text {
 inline constexpr Text kInUseTitle{"pro_features_in_use", "Pro features in use"};
 inline constexpr Text kUpgradeBody{
     "pro_features_upgrade_message",
-    "SOCKS and WireGuard proxies are part of Pro. Upgrade to keep using them."};
+    "SOCKS, WireGuard and OpenVPN proxies are part of Pro. Upgrade to keep using them."};
 // After enforcement (ProFeaturesPromptStopped): HTTP and HTTPS still work.
-inline constexpr Text kStoppedTitle{"pro_features_stopped", "SOCKS and WireGuard stopped working"};
+inline constexpr Text kStoppedTitle{"pro_features_stopped", "SOCKS, WireGuard and OpenVPN stopped working"};
 inline constexpr Text kStoppedBody{
     "pro_features_stopped_message",
-    "SOCKS and WireGuard are part of Pro, so they no longer work on your proxies. HTTP and HTTPS "
-    "still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect."};
+    "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS "
+    "still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect, "
+    "and OpenVPN devices need to connect again."};
 
 // The sdk's prompt: ProFeaturesPromptUpgrade, ProFeaturesPromptStopped, or none
-// (a Pro network, no SOCKS or WireGuard proxy, a server that does not report
+// (a Pro network, no SOCKS, WireGuard or OpenVPN proxy, a server that does not report
 // the plan, a list not loaded yet, a daemon or sdk too old to say, or a
 // Connect page notice the user closed).
 enum class Prompt { None, Upgrade, Stopped };
