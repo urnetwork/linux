@@ -696,17 +696,43 @@ Gtk::Widget* BuildPointsBreakdown(const urnet::AccountPointsSnapshot& points) {
 }
 
 // ---- the reliability chart ---------------------------------------------------
+// A stretch of a reliability chart's buckets (urnet::ReliabilityChartRun): the
+// first bucket and the one after the last.
+using ChartRun = std::pair<size_t, size_t>;
+
+std::vector<ChartRun> ChartRuns(const std::optional<urnet::ReliabilityChartRunList>& runs) {
+  std::vector<ChartRun> ranges;
+  if (!runs) return ranges;
+  for (const urnet::ReliabilityChartRun& run : *runs) {
+    if (run.start_index < 0 || run.end_index <= run.start_index) continue;
+    ranges.emplace_back(static_cast<size_t>(run.start_index), static_cast<size_t>(run.end_index));
+  }
+  return ranges;
+}
+
+// The narrowest band over an excused stretch, in px: it shows even when the
+// buckets are a fraction of a pixel apart.
+constexpr double kExcusedBandMinWidth = 3.0;
+
 // Three polylines on one canvas with INDEPENDENT scales: weights and the mean
 // normalize against max(mean, max(weights)); clients against max(clients). The
 // series are captured BY VALUE.
+//
+// The weights and clients draw over the sdk's draw runs (urnet::ReliabilityChart):
+// an excused bucket, a network-wide event that counts against no one, is a gap
+// in both, never a point, and a run of one bucket is a dot. Behind the gap is a
+// band in the hairline colour, from the last drawn bucket before it to the
+// first after it, and at least kExcusedBandMinWidth wide; the legend explains
+// it. The mean does not break.
 Gtk::Widget* MakeReliabilityChart(std::vector<double> weights, std::vector<double> clients,
-                                  double mean) {
+                                  double mean, std::vector<ChartRun> drawRuns,
+                                  std::vector<ChartRun> excusedRuns) {
   auto* area = Gtk::make_managed<Gtk::DrawingArea>();
   area->set_content_height(kReliabilityChartHeight);
   area->set_hexpand(true);
   kit::MarkDecorative(*area);  // the legend beside it carries the words
-  area->set_draw_func([weights, clients, mean](const Cairo::RefPtr<Cairo::Context>& cr,
-                                               int width, int height) {
+  area->set_draw_func([weights, clients, mean, drawRuns, excusedRuns](
+                          const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
     const double w = static_cast<double>(width);
     const double h = static_cast<double>(height);
     double weightMax = mean;
@@ -714,35 +740,80 @@ Gtk::Widget* MakeReliabilityChart(std::vector<double> weights, std::vector<doubl
     double clientMax = 0.0;
     for (const double value : clients) clientMax = std::max(clientMax, value);
 
+    const size_t bucketCount = std::max(weights.size(), clients.size());
+    if (bucketCount >= 2 && !excusedRuns.empty()) {
+      const double step = w / static_cast<double>(bucketCount - 1);
+      const Rgba band = kUrBorderBase;
+      cr->save();
+      cr->set_source_rgba(band.r, band.g, band.b, band.a);
+      for (const auto& [first, end] : excusedRuns) {
+        const double gapStart = static_cast<double>(0 < first ? first - 1 : 0) * step;
+        const double gapEnd = static_cast<double>(std::min(end, bucketCount - 1)) * step;
+        const double bandWidth = std::min(std::max(gapEnd - gapStart, kExcusedBandMinWidth), w);
+        const double bandStart =
+            std::clamp((gapStart + gapEnd - bandWidth) / 2, 0.0, std::max(w - bandWidth, 0.0));
+        cr->rectangle(bandStart, 0.0, bandWidth, h);
+      }
+      cr->fill();
+      cr->restore();
+    }
+
     auto plot = [&](const std::vector<double>& series, double scale, const Rgba& color,
-                    double lineWidth, bool dashed) {
+                    double lineWidth, bool dashed, const std::vector<ChartRun>& runs) {
       if (series.size() < 2 || scale <= 0.0) return;
       cr->save();
       cr->set_line_width(lineWidth);
+      // round caps draw the zero-length segment of a run of one bucket as a dot
+      if (!dashed) cr->set_line_cap(Cairo::Context::LineCap::ROUND);
       cr->set_source_rgba(color.r, color.g, color.b, color.a);
       if (dashed) cr->set_dash(std::vector<double>{5.0, 3.0}, 0.0);
       const double step = w / static_cast<double>(series.size() - 1);
-      for (size_t index = 0; index < series.size(); ++index) {
-        const double norm = std::min(1.0, std::max(0.0, series[index] / scale));
-        const double x = step * static_cast<double>(index);
-        const double y = h - norm * h;
-        if (index == 0) {
-          cr->move_to(x, y);
-        } else {
-          cr->line_to(x, y);
-        }
+      auto x = [&](size_t index) { return step * static_cast<double>(index); };
+      auto y = [&](size_t index) {
+        return h - std::min(1.0, std::max(0.0, series[index] / scale)) * h;
+      };
+      for (const auto& [first, end] : runs) {
+        if (series.size() <= first) continue;
+        const size_t last = std::min(end, series.size()) - 1;
+        cr->move_to(x(first), y(first));
+        if (last == first) cr->line_to(x(first), y(first));
+        for (size_t index = first + 1; index <= last; ++index) cr->line_to(x(index), y(index));
       }
       cr->stroke();
       cr->restore();
     };
 
     if (weightMax > 0.0 && weights.size() >= 2) {
-      plot(std::vector<double>(weights.size(), mean), weightMax, kUrTextMuted, 1.5, true);
+      plot(std::vector<double>(weights.size(), mean), weightMax, kUrTextMuted, 1.5, true,
+           {ChartRun{0, weights.size()}});
     }
-    plot(clients, clientMax, kUrGreen, 2.0, false);
-    plot(weights, weightMax, kUrPink, 2.0, false);
+    plot(clients, clientMax, kUrGreen, 2.0, false, drawRuns);
+    plot(weights, weightMax, kUrPink, 2.0, false, drawRuns);
   });
   return area;
+}
+
+// The band's legend entry: an 8px swatch painted in the hairline colour where
+// it draws, since a span's colour cannot carry the hairline's alpha, beside its
+// 12sp words.
+Gtk::Widget* MakeChartBandLegendEntry(const Glib::ustring& label) {
+  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* swatch = Gtk::make_managed<Gtk::DrawingArea>();
+  swatch->set_content_width(8);
+  swatch->set_content_height(8);
+  swatch->set_valign(Gtk::Align::CENTER);
+  kit::MarkDecorative(*swatch);
+  swatch->set_draw_func([](const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
+    const Rgba band = kUrBorderBase;
+    cr->set_source_rgba(band.r, band.g, band.b, band.a);
+    cr->arc(width / 2.0, height / 2.0, std::min(width, height) / 2.0, 0.0, 2 * M_PI);
+    cr->fill();
+  });
+  entry->append(*swatch);
+  auto* text = Gtk::make_managed<Gtk::Label>(label);
+  text->add_css_class("ur-caption");
+  entry->append(*text);
+  return entry;
 }
 
 // One legend entry: an 8px dot in the series colour beside its 12sp word.
@@ -4389,8 +4460,19 @@ void EarningsPage::RebuildReliabilityCard() {
     }
   }
   if (weights.size() >= 2 || clients.size() >= 2) {
-    reliabilityPanel_->append(
-        *MakeReliabilityChart(weights, clients, window.mean_reliability_weight));
+    // how the window draws (urnet::ReliabilityChart): an excused bucket, a
+    // network-wide event that counts against no one, is a gap under a band.
+    // Without an answer every bucket draws, as before the flag.
+    std::vector<ChartRun> drawRuns{{0, std::max(weights.size(), clients.size())}};
+    std::vector<ChartRun> excusedRuns;
+    bool showExcusedLegend = false;
+    if (const std::optional<urnet::ReliabilityChart> chart = urnet::reliabilityChartOf(window)) {
+      drawRuns = ChartRuns(chart->draw_runs);
+      excusedRuns = ChartRuns(chart->excused_runs);
+      showExcusedLegend = chart->show_excused_legend;
+    }
+    reliabilityPanel_->append(*MakeReliabilityChart(
+        weights, clients, window.mean_reliability_weight, drawRuns, excusedRuns));
     auto* legend = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
     legend->append(
         *MakeChartLegendEntry(kUrPink, T_("reliability_weight", "Reliability Weight")));
@@ -4398,6 +4480,11 @@ void EarningsPage::RebuildReliabilityCard() {
     legend->append(
         *MakeChartLegendEntry(kUrTextMuted, T_("average_reliability_2", "Average Reliability")));
     reliabilityPanel_->append(*legend);
+    // the band's meaning, on its own line, only while the chart has one
+    if (showExcusedLegend) {
+      reliabilityPanel_->append(*MakeChartBandLegendEntry(
+          T_("reliability_network_event_not_counted", "Network-wide event, not counted")));
+    }
   }
 
   std::vector<urnet::CountryMultiplier> multipliers;
@@ -6429,12 +6516,23 @@ void EarningsPage::ApplyPreviewSample() {
   window.bucket_duration_seconds = 3600;
   urnet::Float64List weights;
   urnet::IntList clients;
+  urnet::BoolList excused;
   for (int bucket = 0; bucket < 24; ++bucket) {
+    // buckets 14 and 15: a network-wide event, filled from the bucket before
+    // as the server fills it, so the preview shows the band
+    const bool eventBucket = bucket == 14 || bucket == 15;
+    excused.push_back(eventBucket);
+    if (eventBucket) {
+      weights.push_back(weights.back());
+      clients.push_back(clients.back());
+      continue;
+    }
     weights.push_back(0.45 + 0.35 * std::sin(bucket * 0.5));
     clients.push_back(60 + (bucket * 7) % 120);
   }
   window.reliability_weights = weights;
   window.total_client_counts = clients;
+  window.excused = excused;
   urnet::CountryMultiplierList multipliers;
   auto multiplier = [](const char* country, const char* code, double factor) {
     urnet::CountryMultiplier out;
