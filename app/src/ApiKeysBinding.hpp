@@ -266,6 +266,8 @@ class Binding {
     CreateDone done = std::move(createDone_);
     createDone_ = nullptr;
     const bool ok = answer.ok && !answer.apiKey.empty();
+    // the sheet words a failure by its kind (CreateFailedTextFor)
+    snapshot_.createFailureKind = ok ? std::string() : answer.kind;
     if (!ok) Wipe(answer.apiKey);
     Changed();
     if (done) done(ok, std::move(answer.apiKey));

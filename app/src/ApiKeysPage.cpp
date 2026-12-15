@@ -123,7 +123,9 @@ api_keys::CreateAnswer CreateAnswerOf(std::optional<urnet::CreateApiKeyResult>& 
   } else if (result && result->error) {
     g_warning("api keys: the server refused the create: %s", result->error->message.c_str());
   } else {
-    g_warning("api keys: the create had no answer from the api");
+    // the kind of the very error the callback was handed, read on its thread
+    answer.kind = ApiFailureOf(err).kind;
+    g_warning("api keys: the create had no answer from the api (%s)", answer.kind.c_str());
   }
   if (result && result->api_key) api_keys::Wipe(*result->api_key);
   return answer;

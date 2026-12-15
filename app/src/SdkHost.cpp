@@ -2338,7 +2338,10 @@ void SdkHost::ResendVerifyCode(const std::string& userAuth,
                                     std::optional<std::string> err) {
     NoteApiError(err);
     if (err || !result) {
-      done(DecideVerifySendNotice(true, "", "", 0));
+      VerifySendNotice notice = DecideVerifySendNotice(true, "", "", 0);
+      // the kind of the very error this callback was handed (LIN-13)
+      notice.apiErrorKind = ApiFailureOf(err).kind;
+      done(notice);
       return;
     }
     done(SendErrorNotice(result->error));
@@ -2356,7 +2359,9 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
                                        std::optional<std::string> err) {
     NoteApiError(err);
     if (err || !result) {
-      done(DecideVerifySendNotice(true, "", "", 0));
+      VerifySendNotice notice = DecideVerifySendNotice(true, "", "", 0);
+      notice.apiErrorKind = ApiFailureOf(err).kind;
+      done(notice);
       return;
     }
     done(SendErrorNotice(result->error));

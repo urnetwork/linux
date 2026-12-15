@@ -273,6 +273,34 @@ UR_TEST(ApiKeysBinding_AKeyedCreateOutlivesThePlainGiveUp) {
   UR_EXPECT_EQ(listsBefore + 1, f.calls->lists.size());
 }
 
+// A create whose outcome is unknown may have made a live key whose secret was
+// in the lost answer: the snapshot keeps the kind, so the sheet says so
+// (CreateFailedTextFor), and the list is read again, where the key shows
+// (linux audit LIN-11).
+UR_TEST(ApiKeysBinding_AnUnknownCreateSaysSoAndListsAgain) {
+  Fixture f;
+  LoadTwo(f);
+  bool failed = false;
+  f.binding.Create("home server", [&](bool ok, std::string) { failed = !ok; });
+  const size_t listsBefore = f.calls->lists.size();
+  k::CreateAnswer unknown;
+  unknown.kind = "outcome_unknown";
+  f.calls->creates[0].second(unknown);
+  UR_EXPECT_TRUE(failed);
+  UR_EXPECT_TRUE(f.binding.Read().createFailureKind == "outcome_unknown");
+  UR_EXPECT_TRUE(std::string(k::CreateFailedTextFor(f.binding.Read().createFailureKind).key) ==
+                 "api_keys_create_outcome_unknown");
+  UR_EXPECT_EQ(listsBefore + 1, f.calls->lists.size());
+  // the next create's success clears it
+  f.calls->lists.back()(Listed({}));
+  f.binding.Create("laptop", [](bool, std::string) {});
+  k::CreateAnswer made;
+  made.ok = true;
+  made.apiKey = "urn_k3y-secret-0005";
+  f.calls->creates[1].second(made);
+  UR_EXPECT_TRUE(f.binding.Read().createFailureKind.empty());
+}
+
 UR_TEST(ApiKeysBinding_OneCreateAtATimeAndOnlyANameThatCanBeSent) {
   Fixture f;
   const auto ignore = [](bool, std::string) {};

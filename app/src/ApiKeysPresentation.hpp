@@ -96,9 +96,24 @@ inline constexpr Text kLoadFailedText{"api_keys_load_failed",
                                       "Couldn't load your API keys. Try again."};
 inline constexpr Text kCreateFailedText{"api_keys_create_failed",
                                         "Couldn't create the API key. Try again."};
-// A failed create's line by its kind: today the screen's line for every one.
+// A create whose outcome is unknown may have made a live key whose secret was
+// only in the lost answer (linux audit LIN-11).
+inline constexpr Text kCreateUnconfirmedText{
+    "api_keys_create_outcome_unknown",
+    "We couldn't confirm the API key was created. If a new key appears in the list, its secret "
+    "can't be shown again: delete it and create another."};
+inline constexpr Text kCreateBusyText{"api_error_busy",
+                                      "The service is busy right now. Try again in a moment."};
+inline constexpr Text kCreateSignInAgainText{"api_error_sign_in_again",
+                                             "Sign in again, then try once more."};
+
+// A failed create's line by the sdk's kind of the call's error: couldn't
+// confirm (the list is read again after every create, so a key it made shows
+// there), busy, sign in again, else the screen's line.
 inline Text CreateFailedTextFor(const std::string& kind) {
-  (void)kind;
+  if (kind == "outcome_unknown" || kind == "in_progress") return kCreateUnconfirmedText;
+  if (kind == "retry_shortly") return kCreateBusyText;
+  if (kind == "not_sent") return kCreateSignInAgainText;
   return kCreateFailedText;
 }
 inline constexpr Text kDeleteFailedText{"api_keys_delete_failed",

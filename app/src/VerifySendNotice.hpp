@@ -53,13 +53,15 @@ inline constexpr ApiLine kResetSendUnconfirmedLine{
     "password_reset_outcome_unknown",
     "We couldn't confirm the reset link was sent. Check your inbox before asking for another."};
 
-// The line for a send whose request failed (transportError): the screen's
-// `failed` line. `unconfirmed` is its "couldn't confirm" line.
+// The line for a send whose request failed (transportError), by the sdk's
+// kind of its error (linux audit LIN-13): `unconfirmed` (the screen's
+// "couldn't confirm", check the inbox) for an unknown outcome, since a code or
+// link may be on its way and asking again resends the live one; busy; sign in
+// again; else the screen's `failed` line.
 inline ApiLine VerifySendFailedLine(const VerifySendNotice& notice, const ApiLine& failed,
                                     const ApiLine& unconfirmed) {
-  (void)notice;
-  (void)unconfirmed;
-  return failed;
+  if (!notice.transportError) return failed;
+  return ApiFailureLine(notice.apiErrorKind, failed, unconfirmed);
 }
 
 // transportError is any request error (including the HTTP 429 / 502 an older
