@@ -78,6 +78,7 @@ class AccountAddAuthSheet;
 class AccountAuthCodeSheet;
 class AccountDeleteSheet;
 class AccountEmailChangeSheet;
+class SeedphraseSheet;
 
 // §0.4 — the terminal states of EVERY async field on this destination and its
 // sheets. NoDevice is not a nicety: the client id comes off the DEVICE, so
@@ -397,6 +398,16 @@ class AccountPage : public Gtk::Box {
   // the sdk offers it)
   Gtk::Widget* paymentFailedRow_ = nullptr;
   Gtk::Label* paymentFailedLine_ = nullptr;
+  // A new account whose recovery phrase was never confirmed (owner decision
+  // 10; RecoveryPhraseNotice.hpp): the notice and Show recovery phrase, its
+  // Regenerate (a keyed call) and the sheet that shows the new phrase once.
+  Gtk::Widget* phraseNoticeRow_ = nullptr;
+  Gtk::Button* showPhraseButton_ = nullptr;
+  keyed::Flow regenerateFlow_{MainLoopSchedule()};
+  std::unique_ptr<SeedphraseSheet> phraseSheet_;
+  void ApplyRecoveryPhraseNotice();
+  void ConfirmShowRecoveryPhrase();
+  void RegenerateRecoveryPhrase();
   Gtk::Button* retryPaymentButton_ = nullptr;
   Gtk::Button* updatePaymentButton_ = nullptr;
   Gtk::Button* payWithCryptoButton_ = nullptr;

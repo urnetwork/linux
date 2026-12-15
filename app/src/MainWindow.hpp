@@ -394,6 +394,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // registers the client alone (SdkHost::RetryClientStep), never a second
   // account.
   bool instantClientStep_ = false;
+  // the instant account's phrase sheet was confirmed (the phrase is saved),
+  // so its saved sign-in marks nothing unconfirmed
+  bool instantPhraseConfirmed_ = true;
   void FinishInstantSignIn();
   void ShowInstantClientStepFailure(const AuthResult& r);
   // A recovery-phrase sign-up waits to resume: the form is held to it

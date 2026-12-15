@@ -28,6 +28,7 @@
 #include "UrTheme.hpp"
 #include "I18n.hpp"
 #include "KeyedFlow.hpp"
+#include "RecoveryPhraseNotice.hpp"
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
 #include "SsoButtons.hpp"
@@ -557,6 +558,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   });
   // A sign-in the client limit refused, whichever screen signed in, offers its
   // device list; the list's retry of it says how it went.
+  // A new account's sign-in was saved before its phrase was confirmed (owner
+  // decision 10): its phrase is unconfirmed until the sheet is confirmed, and
+  // the Account page offers Show recovery phrase meanwhile, a restart
+  // included (RecoveryPhraseNotice.hpp).
+  host_.SetSignInSavedHandler([this](const std::string& networkId) {
+    if (!instantPhraseConfirmed_) prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, networkId);
+  });
   host_.SetClientLimitRefusalHandler([this](client_limit::Prompt prompt) {
     PostToMain([this, prompt] { OfferSignInManageDevices(prompt); });
   });
@@ -2041,6 +2049,10 @@ void MainWindow::OnInstantSubmit() {
   if (creatingInstant_ || instantHolding_ || !instantTerms_ || !instantTerms_->get_active()) return;
   creatingInstant_ = true;
   ArmInstantSlowNotice();
+  // a new account's phrase is unconfirmed from its save (SetSignInSavedHandler,
+  // which can run before this create's answer reaches the window) until its
+  // sheet is confirmed
+  instantPhraseConfirmed_ = false;
   instantCreate_->set_sensitive(false);
   instantTerms_->set_sensitive(false);
   instantReferralCode_->set_sensitive(false);
@@ -2085,6 +2097,9 @@ void MainWindow::OnInstantSubmit() {
       // only way out of the sheet, and the only path to a session
       seedphraseSheet_ = std::make_unique<SeedphraseSheet>(*this, account.seedphrase);
       seedphraseSheet_->on_confirm = [this] {
+        // the person says the phrase is saved: nothing is unconfirmed now
+        instantPhraseConfirmed_ = true;
+        prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
         host_.ConfirmInstantAccount([this](AuthResult r) {
           PostToMain([this, r] {
             if (!r.ok) {

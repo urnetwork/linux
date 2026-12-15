@@ -368,6 +368,7 @@ struct SdkHost {
   bool HasPendingSignUp() const;
   void RetryPendingSignUp(std::function<void(AuthResult)>);
   void SaveSignIn(const std::string&, uint64_t);
+  std::function<void(const std::string&)> onSignInSaved_;
   void SendSignUp(urnet::NetworkCreateArgs, WaitingSignUp, std::function<void(AuthResult)>);
   static signup::Settings SignUpSettings();
   signup::Decision PendingSignUpDecision() const;
@@ -891,6 +892,13 @@ int main() {
             "the new account's sign-in is saved before its phrase is confirmed");
       Check(h.registrations.empty() && h.signedOut_ && h.localState_->client.empty(),
             "nothing registers or signs in before the confirmation");
+      std::string marked;
+      Fresh(); SdkHost m; m.hasClientJwt_=false; m.signedOut_=true;
+      m.onSignInSaved_ = [&](const std::string& networkId) { marked = networkId; };
+      m.CreateInstantAccount("", [](InstantAccount) {});
+      m.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("C")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(marked == "C", "the window hears the saved account's network, to mark its phrase unconfirmed");
       // ...and a sign-out before the save keeps nothing of it
       Fresh(); SdkHost g; g.hasClientJwt_=false; g.signedOut_=true;
       g.CreateInstantAccount("", [](InstantAccount) {});

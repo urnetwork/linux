@@ -15,8 +15,11 @@
 #include <vector>
 
 #include "AccountCodeText.hpp"
+#include "AppPrefs.hpp"
 #include "AuthCodeFailure.hpp"
 #include "EmailChangeFlow.hpp"
+#include "RecoveryPhraseNotice.hpp"
+#include "SeedphraseSheet.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthViews.hpp"
 #include "BalanceCodeRedeem.hpp"  // IsProGiftCode: a gift code's row
@@ -2498,6 +2501,7 @@ AccountPage::AccountPage(SdkHost& host)
 AccountPage::~AccountPage() {
   ++*epoch_;       // orphan every in-flight completion
   ++*keyedEpoch_;  // ...the keyed calls' too
+  regenerateFlow_.Abandon();
   *alive_ = false;  // ...and every marshaled cleanup
   // ...and disarm every watchdog before the widgets they would write to go.
   // (AccountFlow's own destructor does this too; doing it here makes the order
@@ -2563,6 +2567,106 @@ void AccountPage::Load() {
   // referral controller's snapshot with the balance (ApplyBalance).
   LoadAccount();
   LoadBalanceCodes();
+  ApplyRecoveryPhraseNotice();
+}
+
+// The notice shows for the signed-in network whose phrase was never
+// confirmed (RecoveryPhraseNotice.hpp), and never in the preview.
+void AccountPage::ApplyRecoveryPhraseNotice() {
+  if (!phraseNoticeRow_) return;
+  std::string networkId;
+  if (CanCallApi()) {
+    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
+      networkId = jwt->NetworkId.value_or(std::string());
+    }
+  }
+  phraseNoticeRow_->set_visible(recovery_phrase::ShowsNotice(
+      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()), networkId));
+  showPhraseButton_->set_sensitive(!regenerateFlow_.Running());
+}
+
+// Show recovery phrase: the first phrase is not kept, so a new one is made and
+// shown once, after a warning that any phrase saved before stops working.
+void AccountPage::ConfirmShowRecoveryPhrase() {
+  if (regenerateFlow_.Running() || !CanCallApi()) return;
+  Gtk::Window* root = RootWindow();
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(
+      root ? root->gobj() : nullptr,
+      T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english),
+      T_(recovery_phrase::kShowWarningLine.key, recovery_phrase::kShowWarningLine.english));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"), "show",
+      T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english), nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "show",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  struct Ctx {
+    AccountPage* self;
+    std::shared_ptr<bool> alive;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (!*ctx->alive) return;
+        if (g_strcmp0(response, "show") == 0) ctx->self->RegenerateRecoveryPhrase();
+      }),
+      new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      G_CONNECT_DEFAULT);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+// Regenerate, a keyed call: its phrase is shown once, and its sheet's
+// confirmation ends the notice. A failure is worded by its kind: an unknown
+// outcome keeps the notice, since the old phrase may no longer work.
+void AccountPage::RegenerateRecoveryPhrase() {
+  if (!CanCallApi()) return;
+  const uint32_t flow = regenerateFlow_.Begin(
+      [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
+  if (flow == 0) return;
+  showPhraseButton_->set_sensitive(false);
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  host_.api().regenerateSeedphrase(
+      urnet::RegenerateSeedphraseArgs{},
+      [this, epoch, seen, flow](std::optional<urnet::RegenerateSeedphraseResult> result,
+                                std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        std::string kind = ApiFailureOf(err).kind;
+        std::string phrase;
+        if (result && !err && !result->error) {
+          phrase = std::move(result->seedphrase);
+        } else if (kind.empty()) {
+          kind = api_error::kFailed;  // a refusal or no answer: nothing was made
+        }
+        PostToMain([this, epoch, seen, flow, kind, phrase = std::move(phrase)]() mutable {
+          if (*epoch != seen) {
+            std::fill(phrase.begin(), phrase.end(), '\0');
+            return;
+          }
+          if (!regenerateFlow_.Settle(flow)) return;
+          showPhraseButton_->set_sensitive(true);
+          if (phrase.empty()) {
+            g_warning("account: the recovery phrase was not made (%s)", kind.c_str());
+            const ApiLine line = recovery_phrase::RegenerateFailureLine(kind);
+            Snack(T_(line.key, line.english), true);
+            return;
+          }
+          Gtk::Window* root = RootWindow();
+          if (!root) return;
+          phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
+          phraseSheet_->on_confirm = [this] {
+            prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
+            ApplyRecoveryPhraseNotice();
+          };
+          phraseSheet_->present();
+          // the sheet holds its own copy
+          std::fill(phrase.begin(), phrase.end(), '\0');
+        });
+      });
 }
 
 void AccountPage::ApplyBreakpoint(int widthDip) {
@@ -2608,6 +2712,7 @@ void AccountPage::ReleaseInFlight(bool sessionEnded) {
     ++*keyedEpoch_;
     resetFlow_.Abandon();
     updatePaymentFlow_.Abandon();
+    regenerateFlow_.Abandon();
   }
   savingName_ = false;
   sendingReset_ = resetFlow_.Running();
@@ -2972,6 +3077,30 @@ void AccountPage::BuildPlanPane() {
     row.content->append(*actions);
     paymentFailedRow_ = row.root;
     paymentFailedRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // 1a'. a new account whose recovery phrase was never confirmed as saved
+  //      (owner decision 10; RecoveryPhraseNotice.hpp): the notice, and Show
+  //      recovery phrase, which makes a new one after a warning and shows it
+  //      once (ApplyRecoveryPhraseNotice)
+  {
+    auto row = MakePaddedRow(kProsePadY);
+    auto* line = Gtk::make_managed<Gtk::Label>(
+        T_(recovery_phrase::kUnconfirmedLine.key, recovery_phrase::kUnconfirmedLine.english));
+    line->add_css_class("ur-caption");
+    line->set_xalign(0);
+    line->set_wrap(true);
+    row.content->append(*line);
+    showPhraseButton_ = Gtk::make_managed<Gtk::Button>(
+        T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english));
+    showPhraseButton_->add_css_class("ur-pane-primary");
+    showPhraseButton_->set_halign(Gtk::Align::START);
+    showPhraseButton_->set_margin_top(8);
+    showPhraseButton_->signal_clicked().connect([this] { ConfirmShowRecoveryPhrase(); });
+    row.content->append(*showPhraseButton_);
+    phraseNoticeRow_ = row.root;
+    phraseNoticeRow_->set_visible(false);
     content->append(*row.root);
   }
 

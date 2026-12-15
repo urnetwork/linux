@@ -5015,13 +5015,20 @@ void SdkHost::SaveSignIn(const std::string& byJwt, uint64_t authEpoch) {
       std::scoped_lock lock(mutex_);
       // a device bound to a sign-in that went through is not this account's
       if (!AuthEpochCurrent(authEpoch) || device_) return;
+      std::string networkId;
       try {
         api_->setByJwt(byJwt);
         localState_->setByJwt(byJwt);
-        ReadStoredSignInNow();
+        const StoredSignIn saved = ReadStoredSignInNow();
+        if (saved.claims) networkId = saved.claims->NetworkId.value_or(std::string());
       } catch (const std::exception& e) {
         g_warning("sdkhost: the new account's sign-in was not saved: %s", e.what());
+        return;
       }
+      // the window marks the account's phrase unconfirmed until its sheet is
+      // confirmed (RecoveryPhraseNotice.hpp)
+      const auto handler = onSignInSaved_;
+      if (handler && !networkId.empty()) PostToMain([handler, networkId] { handler(networkId); });
     });
   });
 }

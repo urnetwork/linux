@@ -882,6 +882,12 @@ class SdkHost {
   // Main loop.
   bool CanFinishSigningIn();
   void FinishSigningIn(std::function<void(AuthResult)> done);
+  // A new account's sign-in was saved before its phrase was confirmed (owner
+  // decision 10): its network id, on the main loop. Set once, before any
+  // sign-up.
+  void SetSignInSavedHandler(std::function<void(const std::string& networkId)> handler) {
+    onSignInSaved_ = std::move(handler);
+  }
   // An email, phone, sign-in provider or wallet sign-up whose create ended in
   // an unknown outcome (outcome_unknown, in_progress) or a busy server
   // (retry_shortly), kept exactly as sent, in memory only: a wallet's signed
@@ -3059,6 +3065,7 @@ class SdkHost {
                   std::function<void(AuthResult)> done);
   // The policy's settings: the app's hold and the sdk's resume window.
   static signup::Settings SignUpSettings();
+  std::function<void(const std::string& networkId)> onSignInSaved_;
   // A new account's sign-in, saved as it is created, before its phrase is
   // confirmed (owner decision 10): the token on the Api and in the
   // LocalState, as RegisterNetworkClient writes it, on the command worker.
