@@ -2497,6 +2497,7 @@ AccountPage::AccountPage(SdkHost& host)
 
 AccountPage::~AccountPage() {
   ++*epoch_;       // orphan every in-flight completion
+  ++*keyedEpoch_;  // ...the keyed calls' too
   *alive_ = false;  // ...and every marshaled cleanup
   // ...and disarm every watchdog before the widgets they would write to go.
   // (AccountFlow's own destructor does this too; doing it here makes the order
@@ -2545,8 +2546,9 @@ void AccountPage::Load() {
   // completion the epoch guard discards is STILL a completion for flag
   // purposes: without this, a nav-select (or an auth-state change) landing
   // between a mutation and its answer strands the flag true, and the control
-  // that flag disabled is dead for the rest of the process.
-  ReleaseInFlight();
+  // that flag disabled is dead for the rest of the process. A keyed call
+  // still out is kept: its answer is still applied (owner decision 8).
+  ReleaseInFlight(/*sessionEnded=*/false);
 
   // Local first: the client id is a DEVICE read, correct with no session and
   // no round trip, and so are the extender settings (the SDK's view
@@ -2586,7 +2588,7 @@ void AccountPage::ResetForSignOut() {
   SettleNoSession();
 }
 
-void AccountPage::ReleaseInFlight() {
+void AccountPage::ReleaseInFlight(bool sessionEnded) {
   // EVERY watchdog, loads included: an epoch bump means this page is about to
   // repaint from scratch (a fresh Load, or the no-session settle), and a give-up
   // still armed from the previous session would fire up to 20 s later and paint
@@ -2594,19 +2596,26 @@ void AccountPage::ReleaseInFlight() {
   accountFlow_.Abandon();
   codesFlow_.Abandon();
   nameFlow_.Abandon();
-  resetFlow_.Abandon();
   portalFlow_.Abandon();
   removeFlow_.Abandon();
-  // an auth code still being created belongs to the session that asked: no
-  // browser opens for it
-  updatePaymentFlow_.Abandon();
+  // A keyed call (the reset link, the auth code for Manage subscription)
+  // outlives a load: navigating away cancels nothing, its answer lands, and
+  // its action stays busy meanwhile, so no second operation starts (owner
+  // decision 8). Only the end of the session drops it: an auth code still
+  // being created belongs to the session that asked, and no browser opens for
+  // it.
+  if (sessionEnded) {
+    ++*keyedEpoch_;
+    resetFlow_.Abandon();
+    updatePaymentFlow_.Abandon();
+  }
   savingName_ = false;
-  sendingReset_ = false;
+  sendingReset_ = resetFlow_.Running();
   openingPortal_ = false;
-  openingUpdatePayment_ = false;
+  openingUpdatePayment_ = updatePaymentFlow_.Running();
   removingAuth_ = false;
   portalRow_->set_sensitive(true);
-  updatePaymentButton_->set_sensitive(true);
+  updatePaymentButton_->set_sensitive(!openingUpdatePayment_);
   // saveNameButton_ and sendResetButton_ are re-gated by the ApplyAccountState
   // that every caller of this runs next, and they read these flags — which is
   // exactly why the flags have to be false BEFORE that gate runs.
@@ -2635,7 +2644,7 @@ void AccountPage::CloseSheets() {
 }
 
 void AccountPage::SettleNoSession() {
-  ReleaseInFlight();
+  ReleaseInFlight(/*sessionEnded=*/true);
   // Every per-account value is dropped. userAuth_ is the dangerous one: the
   // password reset mails a link to it, so a leftover value would mail the
   // PREVIOUS owner.
@@ -3256,8 +3265,10 @@ void AccountPage::OpenUpdatePayment() {
   urnet::AuthCodeCreateArgs args{};
   args.duration_minutes = kAuthCodeMinutes;
   args.uses = kAuthCodeUses;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   // A keyed call: the sdk's operation is its only cut-off (owner decision 8),
   // and a code that could not be created opens the page without one, which
   // asks the user to sign in. Past about 10 s the page says it is still
@@ -3983,8 +3994,10 @@ void AccountPage::SendPasswordReset() {
 
   const std::string target = passwordResetUserAuth_;
 
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   // A keyed call: the sdk's operation is its only cut-off (owner decision 8).
   // Past about 10 s the status line says it is still working; Send stays
   // greyed out until the answer.

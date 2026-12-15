@@ -356,9 +356,12 @@ UR_TEST(paymentPastDueUpdatePaymentSignsInWithAOneTimeCode) {
                    "T_(\"something_went_wrong\", \"Something went wrong.\")"});
   UR_EXPECT_FALSE(Contains(finish, "authCode.c_str()"));
   UR_EXPECT_EQ(size_t{1}, CountOf(finish, "url.c_str()"));
-  // a sign-out or a reload drops the code in flight and frees the button
-  const std::string release = FunctionBody(page, "void AccountPage::ReleaseInFlight() {");
-  InOrder(release, {"updatePaymentFlow_.Abandon();", "openingUpdatePayment_ = false;",
-                    "updatePaymentButton_->set_sensitive(true);"});
+  // a sign-out drops the code in flight and frees the button; a reload keeps
+  // a code still being created, and its button busy (owner decision 8)
+  const std::string release =
+      FunctionBody(page, "void AccountPage::ReleaseInFlight(bool sessionEnded) {");
+  InOrder(release, {"if (sessionEnded) {", "updatePaymentFlow_.Abandon();",
+                    "openingUpdatePayment_ = updatePaymentFlow_.Running();",
+                    "updatePaymentButton_->set_sensitive(!openingUpdatePayment_);"});
   Has(FunctionBody(page, "AccountPage::~AccountPage() {"), "updatePaymentFlow_.Abandon();");
 }

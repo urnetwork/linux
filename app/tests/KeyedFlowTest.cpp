@@ -146,3 +146,40 @@ UR_TEST(KeyedFlowWiring_EveryKeyedCallRunsBehindAKeyedFlow) {
   // the auth code and email change sheets' flows
   UR_EXPECT_EQ(2u, urnw::testing::wiring::CountOf(account, "keyed::Flow flow_{MainLoopSchedule()};"));
 }
+
+// Navigating away cancels no keyed call (owner decision 8): a page's load
+// keeps it out, its action busy and its answer's guard, and only the end of
+// the session drops it. A load used to abandon the reset link, the auth code
+// for Manage subscription, the wallet disconnect and Claim now, enable their
+// action again, and drop the answer, so a second press was a second
+// operation while the first still ran.
+UR_TEST(KeyedFlowWiring_ALoadKeepsAKeyedCall) {
+  using urnw::testing::wiring::Before;
+  using urnw::testing::wiring::Contains;
+  using urnw::testing::wiring::FunctionBody;
+  using urnw::testing::wiring::ReadCode;
+  const std::string account = ReadCode("AccountPage.cpp");
+  // the comment naming the argument is blanked: read the call without spaces
+  std::string accountLoad;
+  for (const char c : FunctionBody(account, "void AccountPage::Load() {")) {
+    if (c != ' ' && c != '\n') accountLoad += c;
+  }
+  UR_EXPECT_TRUE(Contains(accountLoad, "ReleaseInFlight(false);"));
+  const std::string release = FunctionBody(account, "void AccountPage::ReleaseInFlight(bool sessionEnded) {");
+  UR_EXPECT_TRUE(Before(release, "if (sessionEnded) {", "resetFlow_.Abandon();"));
+  UR_EXPECT_TRUE(Before(release, "if (sessionEnded) {", "updatePaymentFlow_.Abandon();"));
+  UR_EXPECT_TRUE(Contains(release, "sendingReset_ = resetFlow_.Running();"));
+  for (const char* signature : {"void AccountPage::OpenUpdatePayment() {", "void AccountPage::SendPasswordReset() {"}) {
+    UR_EXPECT_TRUE_MSG(signature, Contains(FunctionBody(account, signature), "auto epoch = keyedEpoch_;"));
+  }
+  const std::string earnings = ReadCode("EarningsPage.cpp");
+  for (const char* signature : {"void EarningsPage::SendWalletDisconnectCode() {",
+                                "void EarningsPage::DisconnectWallet(const std::string& code) {",
+                                "void EarningsPage::StartClaimNow() {"}) {
+    UR_EXPECT_TRUE_MSG(signature, Contains(FunctionBody(earnings, signature), "auto epoch = keyedEpoch_;"));
+  }
+  const std::string load = FunctionBody(earnings, "void EarningsPage::Load() {");
+  UR_EXPECT_FALSE(Contains(load, "claimingNow_ = false;"));
+  UR_EXPECT_FALSE(Contains(load, "keyedEpoch_"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(earnings, "void EarningsPage::ResetForSignOut() {"), "++*keyedEpoch_;"));
+}

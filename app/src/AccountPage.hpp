@@ -351,7 +351,9 @@ class AccountPage : public Gtk::Box {
   // machine. Without this, one nav-select landing between a Send and its
   // answer disables that Send for the rest of the process, and neither a
   // sign-out nor a sign-in clears it.
-  void ReleaseInFlight();
+  // `sessionEnded`: the keyed calls go too (a sign-out, no session); a load
+  // keeps them (owner decision 8).
+  void ReleaseInFlight(bool sessionEnded);
   // Sign-out dismisses every modal this page owns. An open sheet is a SURFACE:
   // §1 wipes all per-account state, and a sheet left up keeps the previous
   // account's referral network, freshly minted auth code or network name on
@@ -362,6 +364,9 @@ class AccountPage : public Gtk::Box {
   // stale-async guard: bumped by Load(), ResetForSignOut() and the destructor;
   // a completion carrying an older value is dropped before it touches the page
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  // the session's: a keyed call's answer is dropped only when the session
+  // ends, never by a load (ReleaseInFlight)
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   // liveness token for marshaled work that must survive a Load() (the sheet
   // close edge): the epoch answers "is this stale", this answers "am I alive"
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);

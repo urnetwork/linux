@@ -2393,6 +2393,7 @@ EarningsPage::EarningsPage(SdkHost& host)
 
 EarningsPage::~EarningsPage() {
   ++*epoch_;        // orphan every in-flight completion
+  ++*keyedEpoch_;   // ...the keyed calls' too
   *alive_ = false;  // ... and every marshaled cleanup
   checkDebounce_.disconnect();
   connectFlow_.timer.disconnect();
@@ -2511,9 +2512,9 @@ void EarningsPage::OpenLink(const std::string& url) {
 
 void EarningsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
-  // a Claim now still out was the previous load's: its answer is dropped
-  claimingNow_ = false;
-  claimNowOutcome_ = ClaimNowOutcome{};
+  // a Claim now still out is a keyed call: it stays out, and its answer lands
+  // (owner decision 8); only the last one's outcome goes
+  if (!claimingNow_) claimNowOutcome_ = ClaimNowOutcome{};
   if (samplePinned_) return;
   LoadEarnings();
   // the leaderboard is a one-shot per LOOK, never per PROCESS
@@ -2531,6 +2532,11 @@ void EarningsPage::Load() {
 }
 
 void EarningsPage::ResetForSignOut() {
+  // the keyed calls in flight were the departed account's: no answer of one
+  // lands now (the disconnect's flow is abandoned below)
+  ++*keyedEpoch_;
+  claimingNow_ = false;
+  claimNowOutcome_ = ClaimNowOutcome{};
   // what marks the own row on the boards; the next load reads it from the jwt
   ownNetworkId_.clear();
   // the departed account's wins are not read again after its claim, its lines
@@ -4937,8 +4943,10 @@ void EarningsPage::SendWalletDisconnectCode() {
   });
   if (generation == 0) return;
   open->SetBusy();
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   host_.api().snWalletDisconnectCode(
       [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectCodeResult> result,
                                       std::optional<std::string> err) {
@@ -5023,8 +5031,10 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
   });
   if (generation == 0) return;
   open->SetBusy();
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   // the sdk normalizes the code as an email change code; its re-check helper
   // reads the wallets when the outcome is unknown, so a disconnect that
   // happened is done, never "code expired" (linux audit LIN-7)
@@ -5979,8 +5989,10 @@ void EarningsPage::StartClaimNow() {
   claimingNow_ = true;
   ApplyClaimRelaySheet();
   const std::string coldkey = claimStatus_->coldkey_ss58.value_or(std::string());
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // Claim now is a keyed money call: the session's epoch, so a load's answer
+  // still lands (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   sn::ClaimNow(host_, coldkey, [this, epoch, seen](ClaimNowOutcome outcome) {
     PostToMain([this, epoch, seen, outcome = std::move(outcome)]() mutable {
       if (*epoch != seen) return;

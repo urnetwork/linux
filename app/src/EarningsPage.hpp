@@ -624,6 +624,9 @@ class EarningsPage : public Gtk::Box {
 
   SdkHost& host_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);  // stale-async guard
+  // the session's: a keyed call's answer (the wallet disconnect and its code,
+  // Claim now) is dropped only at a sign-out, never by a load
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   // ---- pane shell ------------------------------------------------------------
