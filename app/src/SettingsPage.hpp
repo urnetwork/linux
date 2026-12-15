@@ -244,6 +244,7 @@ class SettingsPage : public Gtk::Box {
   // The one writer of the row from the sdk's view: the tick, and for a
   // network with no email login the field, the confirmation's state line and
   // its resend.
+  void RereadProductUpdates(std::function<void(std::optional<urnet::ProductUpdatesView>)> done);
   void ApplyProductUpdatesView(const urnet::ProductUpdatesView& view);
   // What may change now: nothing while a change is in flight, and the field
   // only while the tick is off (on, it shows the address on file).

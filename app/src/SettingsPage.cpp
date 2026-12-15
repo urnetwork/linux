@@ -207,8 +207,14 @@ void ShowAnnouncedLine(Gtk::Label& line, const Glib::ustring& text, const Rgba& 
 
 // The row's error code ProductUpdatesFailure.hpp decides is the sdk's.
 static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) ==
-                  product_updates::kErrorFailed,
-              "the product-updates failure code is the sdk's");
+                      product_updates::kErrorFailed &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==
+                      product_updates::kErrorOutcomeUnknown &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorNotSent) ==
+                      product_updates::kErrorNotSent &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==
+                      product_updates::kErrorRetryShortly,
+              "the product-updates failure codes are the sdk's");
 
 // The words for why the product-updates tick stayed off or its change was
 // refused (urnet::ProductUpdatesEmailError*): "" for none, and for an email
@@ -224,6 +230,17 @@ Glib::ustring ProductUpdatesErrorText(const std::string& code) {
   if (code == urnet::ProductUpdatesEmailErrorRateLimited) {
     return T_("product_updates_email_rate_limited",
               "We've sent several links already. Try again later.");
+  }
+  // a change the read could not show: the row shows what's saved (LIN-10)
+  if (code == urnet::ProductUpdatesEmailErrorOutcomeUnknown) {
+    return T_("product_updates_email_outcome_unknown",
+              "We couldn't confirm the change. This shows what's saved.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorNotSent) {
+    return T_(kApiSignInAgain.key, kApiSignInAgain.english);
+  }
+  if (code == urnet::ProductUpdatesEmailErrorRetryShortly) {
+    return T_(kApiBusy.key, kApiBusy.english);
   }
   return T_("product_updates_email_failed", "Couldn't save. Check your connection and try again.");
 }
@@ -2168,21 +2185,44 @@ void SettingsPage::OnProductUpdatesToggled() {
       std::optional<urnet::AccountPreferencesSetArgs>(args),
       [this, epoch, seen, allow](std::optional<urnet::AccountPreferencesSetResult> result,
                                  std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, allow, result = std::move(result),
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, allow, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          productUpdates_->set_sensitive(true);  // on EVERY path
           // AccountPreferencesSetResult carries no error field: success is a
           // result AND no transport error. Never report success blindly.
-          if (result.has_value() && !err.has_value()) return;
-          g_warning("settings: accountPreferencesUpdate failed: %s",
-                    err ? err->c_str() : "(no result)");
+          if (result.has_value() && !err.has_value()) {
+            productUpdates_->set_sensitive(true);
+            return;
+          }
+          g_warning("settings: accountPreferencesUpdate failed (%s)", callKind.c_str());
+          const product_updates::AfterSetFailure after =
+              product_updates::AfterSetFailureFor(callKind);
+          if (after.rereadRow) {
+            // the change may have taken effect: the switch shows what the
+            // server holds, and says so only when that is not the change
+            RereadProductUpdates([this, allow](std::optional<urnet::ProductUpdatesView> view) {
+              productUpdates_->set_sensitive(true);
+              const bool held = view ? view->Checked : !allow;
+              applyingPreference_ = true;
+              productUpdates_->set_active(held);
+              applyingPreference_ = false;
+              const std::string code = view ? product_updates::AfterReread(allow, held)
+                                            : std::string(product_updates::kErrorOutcomeUnknown);
+              if (!code.empty()) Snack(ProductUpdatesErrorText(code), true);
+            });
+            return;
+          }
+          productUpdates_->set_sensitive(true);  // on EVERY path
           // Snap the switch back to what the server still holds.
           applyingPreference_ = true;
           productUpdates_->set_active(!allow);
           applyingPreference_ = false;
-          Snack(T_("couldnt_update_preferences",
-                   "Couldn't update your preferences. Please try again."),
+          Snack(after.errorCode == product_updates::kErrorFailed
+                    ? Glib::ustring(T_("couldnt_update_preferences",
+                                       "Couldn't update your preferences. Please try again."))
+                    : ProductUpdatesErrorText(after.errorCode),
                 true);
         });
       });
@@ -2241,18 +2281,37 @@ void SettingsPage::SendProductUpdates(bool checked, const std::string& email) {
   auto epoch = productUpdatesEpoch_;
   const uint64_t seen = *epoch;
   host_.api().accountPreferencesUpdate(
-      args, [this, epoch, seen](std::optional<urnet::AccountPreferencesSetResult> result,
-                                std::optional<std::string> err) {
+      args, [this, epoch, seen, checked](std::optional<urnet::AccountPreferencesSetResult> result,
+                                         std::optional<std::string> err) {
         // the kind of the very error this callback was handed
         const std::string callKind = ApiFailureOf(err).kind;
-        PostToMain([this, epoch, seen, callKind, result = std::move(result), err = std::move(err)] {
+        PostToMain([this, epoch, seen, checked, callKind, result = std::move(result),
+                    err = std::move(err)] {
           if (*epoch != seen) return;  // signed out, or the page is gone
           productUpdatesUpdating_ = false;
           std::string code;
           if (err || !result) {
-            g_warning("settings: accountPreferencesUpdate failed: %s",
-                      err ? err->c_str() : "(no result)");
-            code = product_updates::AfterSetFailureFor(callKind).errorCode;
+            g_warning("settings: accountPreferencesUpdate failed (%s)", callKind.c_str());
+            const product_updates::AfterSetFailure after =
+                product_updates::AfterSetFailureFor(callKind);
+            if (after.rereadRow) {
+              // the change may have taken effect: the row as the server holds
+              // it, and the unknown outcome only when it is not the change
+              const bool requested = checked;
+              productUpdatesUpdating_ = true;
+              RereadProductUpdates([this, epoch, seen, requested](
+                                       std::optional<urnet::ProductUpdatesView> view) {
+                if (*epoch != seen) return;
+                productUpdatesUpdating_ = false;
+                if (view) ApplyProductUpdatesView(*view);
+                else ApplyProductUpdatesView(productUpdatesView_);
+                ShowProductUpdatesError(
+                    view ? product_updates::AfterReread(requested, view->Checked)
+                         : std::string(product_updates::kErrorOutcomeUnknown));
+              });
+              return;
+            }
+            code = after.errorCode;
           } else {
             try {
               code = urnet::productUpdatesSetResultError(result);
@@ -2276,6 +2335,25 @@ void SettingsPage::SendProductUpdates(bool checked, const std::string& email) {
             ApplyProductUpdatesView(productUpdatesView_);
           }
           ShowProductUpdatesError(code);
+        });
+      });
+}
+
+// Reads the product-updates row again after a change whose outcome is
+// unknown (LIN-10): the row as the server holds it, or none when the read
+// failed. Main loop.
+void SettingsPage::RereadProductUpdates(
+    std::function<void(std::optional<urnet::ProductUpdatesView>)> done) {
+  auto epoch = epoch_;
+  const uint64_t seen = *epoch_;
+  host_.api().accountPreferencesGet(
+      [this, epoch, seen, done](std::optional<urnet::AccountPreferencesGetResult> result,
+                                std::optional<std::string> err) {
+        PostToMain([this, epoch, seen, done, result = std::move(result), err = std::move(err)] {
+          if (*epoch != seen) return;
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && !err) view = ProductUpdatesViewOf(*result);
+          done(view);
         });
       });
 }
