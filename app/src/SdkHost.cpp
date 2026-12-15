@@ -3713,6 +3713,7 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
                   std::scoped_lock lock(refusedSignInMutex_);
                   refusedSignIn_ = RefusedSignIn{byJwt, authEpoch};
                 }
+                refused.clientStepPending = true;
                 if (onClientLimitRefusal_) onClientLimitRefusal_(refused.clientLimitPrompt);
                 done(refused);
                 return;
@@ -4915,6 +4916,31 @@ void SdkHost::CloseManageDevices() {
 bool SdkHost::HasRefusedSignIn() const {
   std::scoped_lock lock(refusedSignInMutex_);
   return refusedSignIn_.has_value();
+}
+
+bool SdkHost::HasPendingClientStep() const {
+  return HasRefusedSignIn();
+}
+
+void SdkHost::RetryClientStep(std::function<void(AuthResult)> done) {
+  std::optional<RefusedSignIn> refused;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    refused = refusedSignIn_;
+  }
+  if (!refused) {
+    done(SignInCallFailed("no client step pending"));
+    return;
+  }
+  RegisterNetworkClient(refused->byJwt, std::move(done), refused->epoch);
+}
+
+bool SdkHost::HasPendingSignUp() const {
+  return false;
+}
+
+void SdkHost::RetryPendingSignUp(std::function<void(AuthResult)> done) {
+  done(SignInCallFailed("no sign-up pending"));
 }
 
 void SdkHost::RetryRefusedSignIn() {

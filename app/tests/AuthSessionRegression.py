@@ -18,9 +18,10 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
              'AuthLoginWithWallet', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
-             'HasRefusedSignIn', 'RetryRefusedSignIn',
+             'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
+             'HasPendingSignUp', 'RetryPendingSignUp',
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
-    result_type = 'uint64_t' if name == 'CaptureAuthEpoch' else 'bool' if name in ('NetworkServerChangeAllowed', 'HasRefusedSignIn') else 'void'
+    result_type = 'uint64_t' if name == 'CaptureAuthEpoch' else 'bool' if name in ('NetworkServerChangeAllowed', 'HasRefusedSignIn', 'HasPendingClientStep', 'HasPendingSignUp') else 'void'
     start = source.index(result_type + ' SdkHost::' + name + '(')
     end = source.index('\n}\n', start) + 3
     methods.append(source[start:end])

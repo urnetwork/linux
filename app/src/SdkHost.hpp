@@ -131,6 +131,10 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // The account exists (its token came back) and only this device's client is
+  // missing: the screen's primary action retries that step alone
+  // (SdkHost::RetryClientStep), never the create or the verify again.
+  bool clientStepPending = false;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
   // (urnet::verifyRefusalKindFor), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
@@ -849,6 +853,19 @@ class SdkHost {
                                    const std::string& referralCode,
                                    std::function<void(AuthResult)> done);
   bool HasPendingSsoAuth();
+
+  // ---- a sign-up or sign-in to finish (linux audit LIN-2 to LIN-4) ---------
+  // A sign-in whose device client did not register after its account answered
+  // with its token: RetryClientStep registers it again with the same token,
+  // never by creating the network again. Today only a client limit's refusal
+  // is kept (HasRefusedSignIn). Any thread.
+  bool HasPendingClientStep() const;
+  void RetryClientStep(std::function<void(AuthResult)> done);
+  // A sign-up whose outcome is unknown, kept to send again unchanged
+  // (RetryPendingSignUp): none is kept today. Any thread.
+  bool HasPendingSignUp() const;
+  void RetryPendingSignUp(std::function<void(AuthResult)> done);
+
   // Verify-code entry (Api::authVerify) and resend (Api::authVerifySend).
   void VerifyCode(const std::string& userAuth, const std::string& code,
                   std::function<void(AuthResult)> done);

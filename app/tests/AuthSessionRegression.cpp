@@ -233,6 +233,7 @@ struct AuthResult {
   std::string verifyRefusalKind = {};
   std::string apiErrorKind = {};
   int64_t retryAfterMillis = 0;
+  bool clientStepPending = false;
 };
 struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
@@ -321,6 +322,10 @@ struct SdkHost {
   void ServerSignOutLocked();
   bool HasRefusedSignIn() const;
   void RetryRefusedSignIn();
+  bool HasPendingClientStep() const;
+  void RetryClientStep(std::function<void(AuthResult)>);
+  bool HasPendingSignUp() const;
+  void RetryPendingSignUp(std::function<void(AuthResult)>);
   void Logout();
   void LogoutNow();
   std::string StoredByJwt();
