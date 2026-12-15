@@ -505,6 +505,7 @@ class EarningsPage : public Gtk::Box {
   void ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal);
   void ApplyWalletDisconnectVerdict(const wallet_disconnect::Verdict& verdict,
                                     const std::optional<urnet::SnWalletDisconnectError>& refusal);
+  void HoldWalletDisconnect(int64_t ms);
 
   // ---- the network payout consent (NetworkConsent.hpp) -------------------------
   // The section beside the Settlement v2 tile, drawn from the flow's view only.
@@ -923,6 +924,9 @@ class EarningsPage : public Gtk::Box {
   // the disconnect's code, then the disconnect: keyed calls
   keyed::Flow walletDisconnectFlow_{MainLoopSchedule()};
   wallet_disconnect::Settings walletDisconnectSettings_ = wallet_disconnect::DefaultSettings();
+  // the dialog's actions wait (HoldWalletDisconnect)
+  bool walletDisconnectHeld_ = false;
+  sigc::connection walletDisconnectHoldTimer_;
 
   // the payout consent (NetworkConsent.hpp); its ports reach host_ and epoch_
   consent::Flow consent_;

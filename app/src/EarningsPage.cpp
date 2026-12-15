@@ -34,6 +34,11 @@
 #include "WalletBridgeRoute.hpp"
 
 namespace urnw {
+// The re-check outcomes WalletDisconnectFlow reads are the sdk's.
+static_assert(std::string_view(urnet::RecheckOutcomeDone) == wallet_disconnect::kRecheckDone &&
+                  std::string_view(urnet::RecheckOutcomeUnknown) == wallet_disconnect::kRecheckUnknown,
+              "the re-check outcomes are the sdk's");
+
 namespace {
 
 // ---- the numbers the destination is built from ------------------------------
@@ -2090,6 +2095,12 @@ class WalletDisconnectSheet : public Gtk::Window {
   // the keyed call out has run past keyed::Settings::slowNoticeMs: the step
   // says it is still working, and the actions still wait
   void ShowStillWorking();
+  // a code request whose outcome is unknown: the code step with `notice` in
+  // place of the addresses (a code may be on its way)
+  void ShowCodeUnconfirmed(const Glib::ustring& notice);
+  // the actions wait for a hold (WalletDisconnectFlow's): a code that may be
+  // on its way, a first copy that may still run, a busy server
+  void SetHeld(bool held);
   // the code went to `sentTo` (the masked sign-in addresses, joined): the code
   // step
   void ShowCodeSent(const std::string& sentTo);
@@ -2102,6 +2113,7 @@ class WalletDisconnectSheet : public Gtk::Window {
 
   bool busy_ = false;
   bool slow_ = false;
+  bool held_ = false;
   bool codeStep_ = false;
   Glib::ustring error_;
   Gtk::Stack stack_;
@@ -2222,6 +2234,22 @@ void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
   code_->grab_focus();
 }
 
+void WalletDisconnectSheet::ShowCodeUnconfirmed(const Glib::ustring& notice) {
+  busy_ = false;
+  slow_ = false;
+  codeStep_ = true;
+  codeSent_->set_text(notice);
+  code_->set_text("");
+  error_.clear();
+  Render();
+  code_->grab_focus();
+}
+
+void WalletDisconnectSheet::SetHeld(bool held) {
+  held_ = held;
+  Render();
+}
+
 void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewCode) {
   busy_ = false;
   slow_ = false;
@@ -2249,9 +2277,10 @@ void WalletDisconnectSheet::Render() {
   }
   kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : line);
   kit::SetTextOrCollapse(*codeError_, codeStep_ ? line : Glib::ustring());
-  sendCode_->set_sensitive(!busy_);
+  sendCode_->set_sensitive(!busy_ && !held_);
   code_->set_sensitive(!busy_);
-  disconnect_->set_sensitive(!busy_ && !TrimWhitespace(code_->get_text().raw()).empty());
+  disconnect_->set_sensitive(!busy_ && !held_ &&
+                             !TrimWhitespace(code_->get_text().raw()).empty());
 }
 
 // ---- EarningsPage ------------------------------------------------------------
@@ -2364,6 +2393,7 @@ EarningsPage::~EarningsPage() {
   rankingFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
   walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
   consent_.on_changed = nullptr;
   consent_.on_error = nullptr;
   // the key's flow ends with the page: nothing of it may reach a widget now
@@ -2510,6 +2540,8 @@ void EarningsPage::ResetForSignOut() {
   // a wallet disconnect in flight, and its sheet, were the departed account's:
   // its watchdog goes too, so it cannot report to the next account
   walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = false;
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
   // The session's points controller closes with it, and with it the points
   // header's emoji and switch: a switch change or an emoji save still in
@@ -4871,6 +4903,8 @@ void EarningsPage::OnDisconnectWallet() {
     sheet->SetBusy();
     if (walletDisconnectFlow_.Slow()) sheet->ShowStillWorking();
   }
+  // a code that may be on its way still holds Email me a code
+  if (walletDisconnectHeld_) sheet->SetHeld(true);
   PresentSheet(sheet);
 }
 
@@ -4910,8 +4944,11 @@ void EarningsPage::SendWalletDisconnectCode() {
           }
         }
         if (!answer.answered) {
-          g_warning("earnings: the wallet disconnect code failed: %s",
-                    err ? err->c_str() : "(no result)");
+          // the kind of the very error this callback was handed
+          const ApiFailure failure = ApiFailureOf(err);
+          answer.errorKind = failure.kind;
+          answer.retryAfterMillis = failure.retryAfterMillis;
+          g_warning("earnings: the wallet disconnect code failed (%s)", answer.errorKind.c_str());
         }
         PostToMain([this, epoch, seen, generation, answer, refusal] {
           if (*epoch != seen) return;
@@ -4928,12 +4965,19 @@ void EarningsPage::ApplyWalletDisconnectVerdict(
     const wallet_disconnect::Verdict& verdict,
     const std::optional<urnet::SnWalletDisconnectError>& refusal) {
   std::shared_ptr<WalletDisconnectSheet> sheet = walletDisconnectSheet_.lock();
+  HoldWalletDisconnect(verdict.holdMs);
   switch (verdict.next) {
     case wallet_disconnect::Next::Refusal:
       if (refusal) ApplyWalletDisconnectRefusal(*refusal);
       return;
     case wallet_disconnect::Next::CodeStep:
-      if (sheet) sheet->ShowCodeSent(verdict.sentTo);
+      if (!sheet) return;
+      if (verdict.sentTo.empty() && verdict.line.key[0] != '\0') {
+        // a code may be on its way: enter it if it arrives
+        sheet->ShowCodeUnconfirmed(T_(verdict.line.key, verdict.line.english));
+      } else {
+        sheet->ShowCodeSent(verdict.sentTo);
+      }
       return;
     case wallet_disconnect::Next::Done:
       // the network has no payout wallet now: the sheet closes, the card
@@ -4966,24 +5010,33 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
   open->SetBusy();
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  // the sdk normalizes the code as an email change code
-  host_.api().snWalletDisconnect(
-      code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectResult> result,
+  // the sdk normalizes the code as an email change code; its re-check helper
+  // reads the wallets when the outcome is unknown, so a disconnect that
+  // happened is done, never "code expired" (linux audit LIN-7)
+  host_.api().snWalletDisconnectAndRecheck(
+      code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectRecheck> recheck,
                                             std::optional<std::string> err) {
         wallet_disconnect::DisconnectAnswer answer;
-        answer.answered = result.has_value() && !err;
         std::optional<urnet::SnWalletDisconnectError> refusal;
-        if (result) {
-          answer.disconnected = result->disconnected;
-          if (result->error) {
-            refusal = result->error;
-            answer.refusalCode = result->error->code;
-            answer.refusalMessage = result->error->message;
+        if (recheck) {
+          answer.outcome = recheck->outcome;
+          answer.errorKind = SdkText(recheck->error_kind);
+          answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+          if (recheck->result) {
+            answer.answered = true;
+            answer.disconnected = recheck->result->disconnected;
+            if (recheck->result->error) {
+              refusal = recheck->result->error;
+              answer.refusalCode = recheck->result->error->code;
+              answer.refusalMessage = recheck->result->error->message;
+            }
           }
+        } else {
+          answer.errorKind = ApiFailureOf(err).kind;
         }
         if (!answer.answered) {
-          g_warning("earnings: the wallet disconnect failed: %s",
-                    err ? err->c_str() : "(not disconnected)");
+          g_warning("earnings: the wallet disconnect was not answered (%s, %s)",
+                    answer.outcome.c_str(), answer.errorKind.c_str());
         }
         PostToMain([this, epoch, seen, generation, answer, refusal] {
           if (*epoch != seen) return;
@@ -4992,6 +5045,23 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
               wallet_disconnect::DecideDisconnect(answer, walletDisconnectSettings_), refusal);
         });
       });
+}
+
+// The dialog's actions wait `ms`: a code that may be on its way holds Email
+// me a code a minute, a first copy that may run or a busy server a few
+// seconds. The hold is the page's, so a reopened dialog keeps it.
+void EarningsPage::HoldWalletDisconnect(int64_t ms) {
+  if (ms <= 0) return;
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = true;
+  if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(true);
+  walletDisconnectHoldTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        walletDisconnectHeld_ = false;
+        if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(false);
+        return false;
+      },
+      static_cast<unsigned int>(ms));
 }
 
 void EarningsPage::ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal) {

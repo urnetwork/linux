@@ -894,6 +894,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SignUpWiringTest.cpp',
     'tests/SignUpRetryPolicyTest.cpp',
     'tests/EmailChangeFlowTest.cpp',
+    'tests/WalletDisconnectFlowTest.cpp',
     'tests/ApiKeysWiringTest.cpp',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
@@ -1081,7 +1082,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # KeyedFlowTest reads the Account and Earnings pages' keyed calls
               # the same way; SignUpWiringTest the window's and the sign-up
               # pages' calls of SdkHost's sign-up steps; EmailChangeFlowTest the
-              # email change sheet's calls.
+              # email change sheet's calls; WalletDisconnectFlowTest the payout
+              # wallet disconnect's.
               # ProtocolBoardWiringTest reads the Protocol board, the Earnings
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads
