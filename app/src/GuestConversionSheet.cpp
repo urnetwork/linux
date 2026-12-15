@@ -15,9 +15,11 @@ namespace {
 
 constexpr int kSheetWidth = 380;
 
+// The server's own words for a refusal, else the sheet's line; a call's own
+// error text goes to the log, never the screen (owner decision 5).
 std::string FirstMessage(const std::string& serverMessage, const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) return *err;
+  if (err && !err->empty()) g_message("guest conversion: a call failed: %s", err->c_str());
   return T_("something_went_wrong", "Something went wrong.");
 }
 

@@ -406,12 +406,14 @@ std::vector<std::string> ParseAuthMethods(const urnet::NetworkUser& user) {
   return methods;
 }
 
-// The server's own words first (they say WHAT was wrong), then the transport
-// error, then nothing — the caller decides the fallback line.
+// The server's own words for a refusal (they say WHAT was wrong), else
+// nothing, and the caller shows its own line. A call's own error text (Go's
+// words, a response body) never reaches the screen (owner decision 5): it
+// goes to the log.
 std::string FirstMessage(const std::string& serverMessage,
                          const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) return *err;
+  if (err && !err->empty()) g_message("account: a call failed: %s", err->c_str());
   return {};
 }
 

@@ -99,3 +99,16 @@ UR_TEST(SignUpWiring_AWaitingSignUpIsSentAgainUnchanged) {
   // the wallet sign-up's Continue never asks for a new challenge while one waits
   UR_EXPECT_TRUE(Before(onContinue, "if (waiting_ && !clientStep_)", "CreateNetworkWithPendingWallet("));
 }
+
+// The Account page's and the guest conversion's other calls (adding and
+// removing a sign-in, its verify, the billing portal, the network name) show
+// a refusal's words or their own line, never a call's own error text (owner
+// decision 5; the linux audit's section 7): FirstMessage logs it.
+UR_TEST(SignUpWiring_NoCallTextReachesAScreen) {
+  for (const char* file : {"AccountPage.cpp", "GuestConversionSheet.cpp"}) {
+    const std::string body =
+        FunctionBody(ReadCode(file), "std::string FirstMessage(const std::string& serverMessage,");
+    UR_EXPECT_TRUE_MSG(file, !body.empty());
+    UR_EXPECT_TRUE_MSG(file, !Contains(body, "return *err;"));
+  }
+}

@@ -296,7 +296,8 @@ UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
 }
 
 // Manage subscription words the billing portal's refusal with it; a request
-// that got no answer still shows the SDK's words, or the row's own line.
+// that got no answer shows the row's own line, never the call's words
+// (FirstMessage keeps only the server's).
 UR_TEST(ServerRefusalText_ManageSubscriptionWordsTheRefusal) {
   const std::string page = ReadFile("AccountPage.cpp");
   if (page.empty()) {
