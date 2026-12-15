@@ -80,6 +80,7 @@ not** degrade — these four unit directives are load-bearing:
 | `RuntimeDirectoryPreserve=yes` | Keeps `/run/urnetwork/kill-switch-armed` across a restart *and* keeps the directory inode stable so a **Flatpak GUI's bind-mount does not become `/urnetwork//deleted`** — measured, and it presented as a bogus "group membership" failure **[M-src]** |
 | `ExecStopPost=-… --revert-unless-armed` | The **only** teardown that runs on SIGKILL / OOM / stop-timeout. nftables state is not process-bound, so without it a killed daemon leaves the machine filtered. |
 | `StartLimitIntervalSec=0` | A crash loop that lands in `failed` while the fail-closed table is in the kernel = a machine off the network with no control socket. Restarting forever is strictly safer. |
+| `RestartSec=5`, `RestartSteps=6`, `RestartMaxDelaySec=5min` | The sdk's restart backoff, as on every app: a crash loop slows to one start in 5 minutes instead of one every 2 s, and a daemon that stays up 5 minutes resets the count (`ResetFailedUnit`, `app/src/daemon/RestartCount.hpp`). The two step keys need systemd 254; an older systemd ignores them with a warning and restarts every 5 s. |
 | **`NoNewPrivileges` deliberately unset** | Setting it breaks the daemon outright on every SELinux-enforcing distro: `nft` is `iptables_exec_t`, `ip` is `ifconfig_exec_t`, both require a domain transition, and NNP forbids it → `execve` EACCES → no ruleset, no routes **[M-src, measured on Bazzite]** |
 
 There is **no polkit anywhere in the daemon** **[M-src]**. Authorization is
@@ -573,7 +574,8 @@ from a dead one's, so under a running daemon it would delete the live session's 
 firewall and DNS while the app still says Connected. `--revert --force` sweeps anyway. A
 second `urnetworkd` refuses to start beside a running one for the same reason, and the
 unit's `--revert-unless-armed` leaves another running daemon's state alone. A unit start
-refused that way is retried every 2 s (`Restart=on-failure`), one refusal in the journal
+refused that way is retried at the unit's restart pace (`Restart=on-failure`: 5 s, about
+doubling, at most 5 minutes; every 5 s before systemd 254), one refusal in the journal
 per attempt, until the other daemon is gone, and then the unit serves again by itself;
 stop the unit before running a daemon by hand. With the daemon alive, disconnecting in
 the app always works: the control channel is AF_UNIX, which no rule this daemon can emit

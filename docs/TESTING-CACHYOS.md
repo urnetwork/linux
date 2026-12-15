@@ -241,7 +241,7 @@ Read the failure in this order:
 | `error while loading shared libraries: libURnetworkSdk.so` | The SDK `.so` is not beside the binary. The daemon's RPATH is `$ORIGIN` (`app/meson.build`), so the two files must sit in the same directory. | `ls -l /usr/lib/urnetwork/`; report. |
 | `Unit urnetworkd.service not found` | The unit file did not land in a directory systemd loads. **This is unknown-on-Arch item #2** (`/lib` → `/usr/lib` symlink). | `ls -l /usr/lib/systemd/system/urnetworkd.service /lib/systemd/system/urnetworkd.service`; `systemctl daemon-reload`; report. |
 | Starts, then `[daemon] N required host component(s) are missing` | `ip` or `nft` is not installed, or there is no cgroup v2. The daemon deliberately **still serves the control socket** so the GUI gets a real answer; the first Connect is what fails. | §2 prerequisites. |
-| The unit restarts in a loop | There is **no start rate limit** (`StartLimitIntervalSec=0`, deliberate — a `failed` unit with a live kill-switch table has no control socket and no way back). | Stop it, then run the recovery sequence above. |
+| The unit restarts in a loop | There is **no start rate limit** (`StartLimitIntervalSec=0`, deliberate — a `failed` unit with a live kill-switch table has no control socket and no way back). The restarts slow down instead: 5 s, about doubling, at most 5 minutes apart (systemd 254 or later; every 5 s on an older one), and the app says the VPN keeps stopping as it starts. | Stop it, then run the recovery sequence above. |
 
 The recovery text is also reachable offline from the machine itself:
 `/usr/lib/urnetwork/urnetworkd --help`, `/usr/lib/urnetwork/urnetworkd --diagnose`, and `systemctl cat urnetworkd`.

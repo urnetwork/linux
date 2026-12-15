@@ -97,6 +97,10 @@ class ConnectPage : public Gtk::Box {
   // (failsafe_notice::ShowsArmedWarning): the notice line warns that it will be
   // turned off unless something gets through, when no daemon notice holds it.
   void SetFailsafeArmed(bool armed);
+  // urnetworkd keeps stopping as it starts (SdkHost::ObserveDaemonRun): a line
+  // of its own under the daemon notice, in the failure colour, so it never
+  // hides that notice's actionable words.
+  void SetServiceKeepsStopping(bool keepsStopping);
   // The out-of-balance held alert under the connect action (urnetwork/android#483):
   // shown when balance_notice::HeldAlert holds, with Upgrade and Disconnect.
   void ApplyBalanceNotice(const balance_notice::Signals& signals);
@@ -582,6 +586,7 @@ class ConnectPage : public Gtk::Box {
   LiveStats stats_;
   Glib::ustring daemonNotice_;
   bool failsafeArmed_ = false;
+  bool serviceKeepsStopping_ = false;
   std::string selectedConnectionId_;
 
   // ---- the feed caches (§5) --------------------------------------------------
@@ -653,6 +658,7 @@ class ConnectPage : public Gtk::Box {
   Gtk::Label* trafficHeldText_ = nullptr;
   Gtk::Label* statusReasonText_ = nullptr;
   Gtk::Label* daemonNoticeText_ = nullptr;
+  Gtk::Label* serviceKeepsStoppingText_ = nullptr;
   // the two choices of the no-post-quantum-exits notice (owner, 2026-11-24),
   // shown only with it; one writer, ApplyConnectStatus
   Gtk::Box* postQuantumNoticeActions_ = nullptr;

@@ -13418,6 +13418,11 @@ msgctxt "vpn_notification_protected"
 msgid "Protected · {}"
 msgstr "보호됨 · {}"
 
+#. Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.
+msgctxt "vpn_tunnel_keeps_stopping"
+msgid "The VPN keeps stopping as it starts. URnetwork will keep trying, less often."
+msgstr "VPN이 시작될 때마다 계속 멈춥니다. URnetwork가 간격을 늘려 계속 다시 시도합니다."
+
 #. Upgrade screen, when a connect blocked by insufficient balance opened it: closes the screen to wait for the free daily data instead of upgrading.
 msgctxt "wait_for_refresh"
 msgid "Wait for refresh"

@@ -667,6 +667,11 @@ void ConnectPage::BuildPaneA() {
   // are DISTINCT actionable states, never a blank — MIGRATION.md)
   daemonNoticeText_ = MakeSupportingLine();
   statusColumn->append(*daemonNoticeText_);
+  // the service keeps stopping as it starts: the line every app shows, under
+  // the daemon's own notice and never in its place
+  serviceKeepsStoppingText_ = MakeSupportingLine();
+  serviceKeepsStoppingText_->add_css_class("ur-error-text");
+  statusColumn->append(*serviceKeepsStoppingText_);
   // owner 2026-11-24, "Tell them, let them choose": the two choices of the
   // no-post-quantum-exits notice the status line carries. Stacked, so a
   // longer translation never pushes the narrow rail wider. Shown only with
@@ -2359,6 +2364,12 @@ void ConnectPage::ApplyConnectStatus() {
     notice = T_(armed.key, armed.english);
   }
   kit::SetTextOrCollapse(*daemonNoticeText_, notice);
+  kit::SetTextOrCollapse(*serviceKeepsStoppingText_,
+                         serviceKeepsStopping_
+                             ? T_("vpn_tunnel_keeps_stopping",
+                                  "The VPN keeps stopping as it starts. URnetwork will keep "
+                                  "trying, less often.")
+                             : "");
 
   canvas_->SetState(heroState);
   // the hero's accessible name IS the current status text (its content is a
@@ -2494,6 +2505,12 @@ void ConnectPage::SetDaemonNotice(const Glib::ustring& notice) {
 void ConnectPage::SetFailsafeArmed(bool armed) {
   if (armed == failsafeArmed_) return;
   failsafeArmed_ = armed;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
+  if (keepsStopping == serviceKeepsStopping_) return;
+  serviceKeepsStopping_ = keepsStopping;
   ApplyConnectStatus();
 }
 
@@ -3047,6 +3064,7 @@ void ConnectPage::ResetForSignOut() {
   OnConnectionsClearFilters();
   // what the service did to the leaving account's session is not the next one's
   SetDaemonNotice({});
+  SetServiceKeepsStopping(false);
 }
 
 // The one-click reset: the state first, then the controls behind the echo

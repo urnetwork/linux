@@ -7445,6 +7445,35 @@ bool SdkHost::RequestDaemonStatus(std::function<void(std::optional<ctl::StatusRe
   return true;
 }
 
+bool SdkHost::ObserveDaemonRun(bool answered) {
+  const int64_t nowMillis = g_get_real_time() / 1000;
+  try {
+    if (!daemonRunBackoff_) daemonRunBackoff_ = urnet::newTunnelStartBackoffWithDefaults();
+    // a change of the wanted state starts the backoff over, and the next read
+    // that reaches the daemon opens a run of its own
+    const bool wanted = IsLoggedIn();
+    if (wanted != daemonRunWanted_) {
+      daemonRunWanted_ = wanted;
+      daemonRunBackoff_->setWanted(wanted);
+      daemonRuns_.Forget();
+    }
+    const daemon_runs::Step step =
+        daemonRuns_.Observe(daemon_runs::Reading{answered, control_.SessionGeneration()});
+    if (step.stop) {
+      g_message("daemon: urnetworkd went away");
+      daemonRunBackoff_->stopped(nowMillis);
+    }
+    if (step.start) {
+      daemonRunBackoff_->started(nowMillis);
+      daemonRunBackoff_->connected(nowMillis);
+    }
+    return daemonRunBackoff_->failing(nowMillis);
+  } catch (const std::exception& e) {
+    g_warning("daemon: the sdk's tunnel start backoff failed: %s", e.what());
+    return false;
+  }
+}
+
 bool SdkHost::RequestReliability(ReliabilityRead scope,
                                  std::function<void(ReliabilitySnapshot)> done) {
   if (!done) return false;
