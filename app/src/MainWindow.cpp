@@ -352,9 +352,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
   });
   signal_unmap().connect([this] { SettleReveal(); });
-  // the carousel runs only on the initial login step
-  stack_.property_visible_child_name().signal_changed().connect(
-      [this] { UpdateCarouselRunning(); });
+  // the carousel runs only on the initial login step, which offers a sign-in
+  // to finish whenever it shows
+  stack_.property_visible_child_name().signal_changed().connect([this] {
+    UpdateCarouselRunning();
+    if (stack_.get_visible_child_name() == "login") RefreshFinishSigningIn();
+  });
 
   // Balance/plan changes land on the GTK loop already (the store marshals);
   // fan out to the upgrade sheet's states, the pages and the balance gate.
@@ -1024,6 +1027,13 @@ void MainWindow::BuildLogin() {
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  // a sign-in to finish comes first: its account exists, and only this
+  // device's client is missing (owner decision 10)
+  finishSignInBtn_ =
+      MakeUrButton(T_(kFinishSigningIn.key, kFinishSigningIn.english), /*primary=*/true);
+  finishSignInBtn_->set_visible(false);
+  finishSignInBtn_->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnFinishSigningIn));
+  pillGroup->append(*finishSignInBtn_);
   // the single sign-on stack: the sdk's with no api list (no read when the
   // screen opens, owner 2026-12-07)
   ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
@@ -1164,7 +1174,8 @@ void MainWindow::BuildLogin() {
   });
   loginPanel_->append(*networkServerLink);
 
-  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana};
+  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana,
+                       finishSignInBtn_};
   // every single sign-on button, shown or not: one in flight disables them all
   for (Gtk::Button* button : ssoStack_->Buttons()) loginAffordances_.push_back(button);
 
@@ -1546,6 +1557,30 @@ void MainWindow::OnAppReturned(int64_t awayMillis) {
   SetLoginBusy(false);
   // the "Opening your wallet" progress notice is stale now; an error stays
   if (loginError_.has_css_class("dim-label")) loginError_.set_text("");
+}
+
+void MainWindow::RefreshFinishSigningIn() {
+  if (finishSignInBtn_) finishSignInBtn_->set_visible(host_.CanFinishSigningIn());
+}
+
+// Finish signing in: this device's client alone, with the account's token
+// (SdkHost::FinishSigningIn), worded by the client step's kind when it fails.
+void MainWindow::OnFinishSigningIn() {
+  SetLoginBusy(true);
+  loginError_.set_text("");
+  host_.FinishSigningIn([this](AuthResult r) {
+    PostToMain([this, r] {
+      SetLoginBusy(false);
+      if (r.ok) {
+        StartTunnelUi("finish signing in");  // auth handler flips the view
+        return;
+      }
+      const ApiLine line = ClientStepLine(r.apiErrorKind);
+      SetLoginError(SignInFailureText(r.sessionLimit, r.clientLimitPrompt, std::string(),
+                                      T_(line.key, line.english)));
+      RefreshFinishSigningIn();
+    });
+  });
 }
 
 void MainWindow::UpdateCarouselRunning() {
@@ -2904,6 +2939,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
   if (!loggedIn) RefreshConnectionRegionControl();
+  if (!loggedIn) RefreshFinishSigningIn();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);

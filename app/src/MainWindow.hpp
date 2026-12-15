@@ -337,6 +337,11 @@ class MainWindow : public Gtk::ApplicationWindow {
 
   Gtk::Entry email_;
   Gtk::Button* getStartedBtn_ = nullptr;  // disabled while a discovery is in flight
+  // A sign-in to finish (SdkHost::CanFinishSigningIn, owner decision 10):
+  // shown while the login screen shows and there is one.
+  Gtk::Button* finishSignInBtn_ = nullptr;
+  void RefreshFinishSigningIn();
+  void OnFinishSigningIn();
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;

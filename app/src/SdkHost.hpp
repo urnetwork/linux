@@ -864,6 +864,13 @@ class SdkHost {
   // a sign-out end it. Any thread.
   bool HasPendingClientStep() const;
   void RetryClientStep(std::function<void(AuthResult)> done);
+  // A sign-in to finish (owner decision 10): a pending client step, or a
+  // stored sign-in without this device's client, as a new account leaves it
+  // when the app quits on its phrase sheet or its client step failed before a
+  // restart. FinishSigningIn registers this device alone, with that token.
+  // Main loop.
+  bool CanFinishSigningIn();
+  void FinishSigningIn(std::function<void(AuthResult)> done);
   // A sign-up whose outcome is unknown, kept to send again unchanged
   // (RetryPendingSignUp): none is kept today. Any thread.
   bool HasPendingSignUp() const;
@@ -2979,6 +2986,11 @@ class SdkHost {
   std::optional<RefusedSignIn> pendingClientStep_;
   ClientLimitRefusalHandler onClientLimitRefusal_;
   RefusedSignInRetryHandler onRefusedSignInRetry_;
+  // A new account's sign-in, saved as it is created, before its phrase is
+  // confirmed (owner decision 10): the token on the Api and in the
+  // LocalState, as RegisterNetworkClient writes it, on the command worker.
+  // Nothing for a sign-in a sign-out retired.
+  void SaveSignIn(const std::string& byJwt, uint64_t authEpoch);
   // The device list freed a slot for it (ManageDevicesSignInRetry, on a
   // goroutine of the sdk's): its registration again, with the same token and
   // epoch. Its outcome reaches the window through the auth handler and

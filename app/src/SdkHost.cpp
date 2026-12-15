@@ -1383,6 +1383,11 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
       }
     }
     if (!out.error.empty()) { if (done) done(out); return; }
+    // The account exists from here: its sign-in is saved now, before the
+    // phrase is confirmed (owner decision 10), so a quit, a crash or a failed
+    // client step leaves it to finish (FinishSigningIn), never to create
+    // again. The phrase itself is never written.
+    SaveSignIn(*result->network->by_jwt, authEpoch);
     out.ok = true;
     out.seedphrase = *result->seedphrase;
     if (done) done(out);
@@ -4954,6 +4959,47 @@ void SdkHost::RetryClientStep(std::function<void(AuthResult)> done) {
   g_message("sdkhost: the client step registers this device again");
   // the same token, the same epoch: only this device's client is made
   RegisterNetworkClient(pending->byJwt, std::move(done), pending->epoch);
+}
+
+void SdkHost::SaveSignIn(const std::string& byJwt, uint64_t authEpoch) {
+  // as RegisterNetworkClient writes it: on the command worker, after any
+  // logout already admitted, and only for the sign-in still current
+  PostToMain([this, byJwt, authEpoch] {
+    if (!AuthEpochCurrent(authEpoch)) return;
+    RunCommand(ConnectCommandQueue::Kind::Device, [this, byJwt, authEpoch] {
+      std::scoped_lock lock(mutex_);
+      // a device bound to a sign-in that went through is not this account's
+      if (!AuthEpochCurrent(authEpoch) || device_) return;
+      try {
+        api_->setByJwt(byJwt);
+        localState_->setByJwt(byJwt);
+        ReadStoredSignInNow();
+      } catch (const std::exception& e) {
+        g_warning("sdkhost: the new account's sign-in was not saved: %s", e.what());
+      }
+    });
+  });
+}
+
+bool SdkHost::CanFinishSigningIn() {
+  if (HasPendingClientStep()) return true;
+  // a stored sign-in without this device's client: a client step that
+  // failed, or a new account whose phrase sheet the app quit on
+  return !IsLoggedIn() && !StoredByJwt().empty();
+}
+
+void SdkHost::FinishSigningIn(std::function<void(AuthResult)> done) {
+  if (HasPendingClientStep()) {
+    RetryClientStep(std::move(done));
+    return;
+  }
+  const std::string byJwt = IsLoggedIn() ? std::string() : StoredByJwt();
+  if (byJwt.empty()) {
+    done(SignInCallFailed("no sign-in to finish"));
+    return;
+  }
+  g_message("sdkhost: the stored sign-in registers this device");
+  RegisterNetworkClient(byJwt, std::move(done), CaptureAuthEpoch());
 }
 
 bool SdkHost::HasPendingSignUp() const {

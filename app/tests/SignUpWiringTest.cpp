@@ -45,3 +45,19 @@ UR_TEST(SignUpWiring_AClientStepIsFinishedAlone) {
   const std::string submitCode = FunctionBody(views, "void VerifyPage::Submit() {");
   UR_EXPECT_TRUE(Before(submitCode, "r.clientStepPending", "code_->set_text(\"\");"));
 }
+
+// A stored sign-in without this device's client is finished from the login
+// screen, which offers it whenever it shows (owner decision 10).
+UR_TEST(SignUpWiring_TheLoginScreenFinishesASignIn) {
+  const std::string window = ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(Contains(FunctionBody(window, "void MainWindow::OnFinishSigningIn() {"),
+                          "host_.FinishSigningIn("));
+  UR_EXPECT_TRUE(Contains(FunctionBody(window, "void MainWindow::RefreshFinishSigningIn() {"),
+                          "host_.CanFinishSigningIn()"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {"),
+                          "RefreshFinishSigningIn();"));
+  // the new account's sign-in is saved as it is created
+  const std::string host = ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(Before(FunctionBody(host, "void SdkHost::CreateInstantAccount("),
+                        "SaveSignIn(*result->network->by_jwt, authEpoch);", "out.ok = true;"));
+}

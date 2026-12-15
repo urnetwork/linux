@@ -336,6 +336,10 @@ struct SdkHost {
   void RetryClientStep(std::function<void(AuthResult)>);
   bool HasPendingSignUp() const;
   void RetryPendingSignUp(std::function<void(AuthResult)>);
+  void SaveSignIn(const std::string&, uint64_t);
+  bool CanFinishSigningIn();
+  void FinishSigningIn(std::function<void(AuthResult)>);
+  bool IsLoggedIn() { return !signedOut_.load() && hasClientJwt_.load(); }
   void Logout();
   void LogoutNow();
   std::string StoredByJwt();
@@ -822,6 +826,47 @@ int main() {
       h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
       Check(answer && answer->ok && !h.HasPendingClientStep(), what + ": the retry signs in");
       if (kind == 0) Check(!h.pendingSsoAuth_, what + ": the spent token is not kept");
+    }
+    // A new instant account's sign-in is saved as it is created, before its
+    // phrase is confirmed (owner decision 10): its token is on the Api and in
+    // the LocalState, and nothing is registered or signed in until the
+    // confirmation. It used to be held in memory only, so a quit or a crash
+    // on the phrase sheet lost the account.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.CreateInstantAccount("", [](InstantAccount) {});
+      h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(h.localState_->jwt == "A" && h.api_->jwt == "A",
+            "the new account's sign-in is saved before its phrase is confirmed");
+      Check(h.registrations.empty() && h.signedOut_ && h.localState_->client.empty(),
+            "nothing registers or signs in before the confirmation");
+      // ...and a sign-out before the save keeps nothing of it
+      Fresh(); SdkHost g; g.hasClientJwt_=false; g.signedOut_=true;
+      g.CreateInstantAccount("", [](InstantAccount) {});
+      g.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("B")},std::nullopt,std::string("phrase")},std::nullopt);
+      g.Logout(); Drain();
+      Check(g.localState_->jwt.empty(), "a sign-out before the save keeps nothing of the account");
+    }
+    // A stored sign-in without this device's client, as a launch finds it
+    // after a quit on the phrase sheet or a failed client step: Finish
+    // signing in registers this device alone, with that token (owner
+    // decision 10, audit Q6).
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=false;
+      h.localState_->jwt = "A";
+      h.ReadStoredSignInNow();  // the launch's read
+      Check(h.CanFinishSigningIn(), "a stored sign-in without a client can be finished");
+      std::optional<AuthResult> answer;
+      h.FinishSigningIn([&](AuthResult r) { answer = std::move(r); }); Drain();
+      Check(h.registrations.size() == 1 && h.registrationTokens.back() == "A" && h.api_->create.empty(),
+            "finishing registers this device with the stored token and creates nothing");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(answer && answer->ok && h.IsLoggedIn() && !h.CanFinishSigningIn(),
+            "...and signs in, with nothing left to finish");
+      Fresh(); SdkHost none; none.hasClientJwt_=false; none.signedOut_=true;
+      none.ReadStoredSignInNow();
+      Check(!none.CanFinishSigningIn(), "no stored sign-in, nothing to finish");
     }
     // A sign-out ends a pending client step: nothing of the account that left
     // registers.
