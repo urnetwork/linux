@@ -3,6 +3,7 @@
 
 
 #include "Formatters.hpp"
+#include "KeyedFlow.hpp"
 #include "I18n.hpp"
 #include "Ui.hpp"
 
@@ -85,6 +86,7 @@ CreateNetworkPage::CreateNetworkPage(SdkHost& host)
 
 CreateNetworkPage::~CreateNetworkPage() {
   holdTimer_.disconnect();
+  slowTimer_.disconnect();
   host_.SetCreateNetworkNameListener(nullptr);
 }
 
@@ -312,6 +314,17 @@ void CreateNetworkPage::UpdateFormValid() {
 
 void CreateNetworkPage::SetCreating(bool creating) {
   creating_ = creating;
+  // a sign-up is a keyed call: past about 10 s the page says it is still
+  // working, and nothing ends it but the sdk's deadline (owner decisions 4, 8)
+  slowTimer_.disconnect();
+  if (creating) {
+    slowTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          if (creating_) errorLabel_->set_text(T_(kStillWorking.key, kStillWorking.english));
+          return false;
+        },
+        static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
+  }
   spinner_->set_visible(creating);
   if (creating) {
     spinner_->start();
@@ -542,6 +555,7 @@ VerifyPage::VerifyPage(SdkHost& host) : Gtk::Box(Gtk::Orientation::VERTICAL, 12)
 }
 
 VerifyPage::~VerifyPage() {
+  slowTimer_.disconnect();
   resendCooldown_.disconnect();
   rateLimitTick_.disconnect();
 }
@@ -699,6 +713,16 @@ void VerifyPage::Configure(const std::string& userAuth) {
 
 void VerifyPage::SetSubmitting(bool submitting) {
   submitting_ = submitting;
+  // the verify's sign-in and its client step: past about 10 s, still working
+  slowTimer_.disconnect();
+  if (submitting) {
+    slowTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          if (submitting_) errorLabel_->set_text(T_(kStillWorking.key, kStillWorking.english));
+          return false;
+        },
+        static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
+  }
   spinner_->set_visible(submitting);
   if (submitting) {
     spinner_->start();

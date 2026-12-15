@@ -112,3 +112,21 @@ UR_TEST(SignUpWiring_NoCallTextReachesAScreen) {
     UR_EXPECT_TRUE_MSG(file, !Contains(body, "return *err;"));
   }
 }
+
+// A sign-up, a verify and their client step say they are still working past
+// the keyed calls' slow notice, as every keyed call does (owner decisions 4
+// and 8).
+UR_TEST(SignUpWiring_ASlowSignUpSaysItIsStillWorking) {
+  const std::string views = ReadCode("AuthViews.cpp");
+  for (const char* signature : {"void CreateNetworkPage::SetCreating(bool creating) {",
+                                "void VerifyPage::SetSubmitting(bool submitting) {"}) {
+    const std::string body = FunctionBody(views, signature);
+    UR_EXPECT_TRUE_MSG(signature, Contains(body, "keyed::DefaultSettings().slowNoticeMs"));
+    UR_EXPECT_TRUE_MSG(signature, Contains(body, "kStillWorking"));
+  }
+  const std::string window = ReadCode("MainWindow.cpp");
+  const std::string arm = FunctionBody(window, "void MainWindow::ArmInstantSlowNotice() {");
+  UR_EXPECT_TRUE(Contains(arm, "keyed::DefaultSettings().slowNoticeMs") && Contains(arm, "kStillWorking"));
+  UR_EXPECT_TRUE(Before(FunctionBody(window, "void MainWindow::OnInstantSubmit() {"),
+                        "ArmInstantSlowNotice();", "host_.CreateInstantAccount("));
+}

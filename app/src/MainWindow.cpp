@@ -27,6 +27,7 @@
 #include "Formatters.hpp"
 #include "UrTheme.hpp"
 #include "I18n.hpp"
+#include "KeyedFlow.hpp"
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
 #include "SsoButtons.hpp"
@@ -1498,6 +1499,7 @@ MainWindow::~MainWindow() {
   slowNoticeTimer_.disconnect();
   instantHoldTimer_.disconnect();
   instantWindowTimer_.disconnect();
+  instantSlowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
@@ -2038,6 +2040,7 @@ void MainWindow::OnInstantSubmit() {
   }
   if (creatingInstant_ || instantHolding_ || !instantTerms_ || !instantTerms_->get_active()) return;
   creatingInstant_ = true;
+  ArmInstantSlowNotice();
   instantCreate_->set_sensitive(false);
   instantTerms_->set_sensitive(false);
   instantReferralCode_->set_sensitive(false);
@@ -2050,6 +2053,8 @@ void MainWindow::OnInstantSubmit() {
   host_.CreateInstantAccount(referralCode, [this](SdkHost::InstantAccount account) {
     PostToMain([this, account = std::move(account)]() mutable {
       creatingInstant_ = false;
+      instantSlowTimer_.disconnect();
+      instantError_->set_text("");  // the still-working notice ends with the answer
       instantCreate_->set_sensitive(instantTerms_->get_active());
       if (!account.ok && signup::Waits(account.apiErrorKind)) {
         // the first copy may have made the account and its phrase: the sdk
@@ -2104,6 +2109,21 @@ void MainWindow::OnInstantSubmit() {
       account.seedphrase.clear();
     });
   });
+}
+
+// The instant sign-up and its client step are keyed calls: past about 10 s
+// the page says it is still working, and nothing ends them but the sdk's
+// deadline (owner decisions 4 and 8).
+void MainWindow::ArmInstantSlowNotice() {
+  instantSlowTimer_.disconnect();
+  instantSlowTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        if (creatingInstant_ && instantError_) {
+          instantError_->set_text(T_(kStillWorking.key, kStillWorking.english));
+        }
+        return false;
+      },
+      static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
 }
 
 // A recovery-phrase sign-up waits to resume (SdkHost::WaitingInstantSignUp):
@@ -2207,6 +2227,7 @@ void MainWindow::ShowInstantClientStepFailure(const AuthResult& r) {
 void MainWindow::FinishInstantSignIn() {
   if (creatingInstant_) return;
   creatingInstant_ = true;
+  ArmInstantSlowNotice();
   instantCreate_->set_sensitive(false);
   instantError_->set_text("");
   host_.RetryClientStep([this](AuthResult r) {

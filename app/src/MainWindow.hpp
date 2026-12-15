@@ -403,6 +403,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   bool instantHolding_ = false;
   sigc::connection instantHoldTimer_;
   sigc::connection instantWindowTimer_;
+  sigc::connection instantSlowTimer_;  // the still-working notice
+  void ArmInstantSlowNotice();
   void HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis);
   void ReleaseInstantHold(bool windowEnded);
   // the optional referral code on the instant path, always visible above

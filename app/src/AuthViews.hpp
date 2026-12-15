@@ -92,6 +92,8 @@ class CreateNetworkPage : public Gtk::Box {
   bool waiting_ = false;
   bool holding_ = false;
   sigc::connection holdTimer_;
+  // the still-working notice of a create that runs long
+  sigc::connection slowTimer_;
   // alive while the page is: the name check listener's posts check it
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // invalidates in-flight SDK completions across Configure()
@@ -157,6 +159,8 @@ class VerifyPage : public Gtk::Box {
   // the code verified and only this device's client is missing
   // (AuthResult::clientStepPending)
   bool clientStep_ = false;
+  // the still-working notice of a verify or client step that runs long
+  sigc::connection slowTimer_;
   sigc::connection resendCooldown_;
   ResendCooldown rateLimit_;
   sigc::connection rateLimitTick_;
