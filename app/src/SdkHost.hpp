@@ -42,6 +42,7 @@
 #include "NetworkMenuPresentation.hpp"
 #include "OrderedWorker.hpp"
 #include "ControlClient.hpp"
+#include "DaemonRuns.hpp"
 #include "ExtenderReset.hpp"
 #include "LogUpload.hpp"
 #include "Health.hpp"
@@ -1989,6 +1990,16 @@ class SdkHost {
   // has moved on, so it carries its own staleness guard.
   bool RequestDaemonStatus(std::function<void(std::optional<ctl::StatusReply>)> done);
 
+  // The daemon's runs (DaemonRuns.hpp), from the health poll's read: whether
+  // its status read reached the daemon. Reports them to the sdk's tunnel start
+  // backoff, wanted while signed in, and returns whether the connect page says
+  // the service keeps stopping as it starts (vpn_tunnel_keeps_stopping): three
+  // runs in a row that went away before the sdk's stable uptime, while the
+  // daemon is gone. Never starts anything: systemd restarts the daemon, and the
+  // tunnel starts only on the user's press. Main loop only; false when the
+  // sdk's backoff cannot be made.
+  bool ObserveDaemonRun(bool answered);
+
   // ---- Top 200 fleet binding (Top200Binding.hpp, support inbox 7934) --------
   // Both run ONE device rpc on a worker (the DeviceRemote forwards them over
   // the existing loopback device rpc to the daemon's DeviceLocal, which holds
@@ -2761,6 +2772,12 @@ class SdkHost {
   std::atomic<bool> daemonStatusBusy_{false};
   std::mutex daemonStatusWorkerMutex_;
   std::thread daemonStatusWorker_;
+  // ObserveDaemonRun's state, main loop only: the runs the health poll saw,
+  // the sdk's backoff they are reported to (made on the first read), and the
+  // wanted state it was last given.
+  daemon_runs::Tracker daemonRuns_;
+  std::optional<urnet::TunnelStartBackoff> daemonRunBackoff_;
+  bool daemonRunWanted_ = false;
   // The Top 200 fleet identity read and sign's worker, guarded the same two
   // ways; ~SdkHost joins it.
   std::atomic<bool> snFleetBusy_{false};

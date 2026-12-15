@@ -52,14 +52,15 @@ Wants=network-pre.target
 Before=network-online.target
 
 # NO START RATE LIMIT, and this is a safety decision, not an oversight.
-# systemd's default is 5 starts in 10s; at RestartSec=2 a crash loop hits it in
-# about 8 seconds and the unit lands in `failed` -- while the kernel is still
+# systemd's default is 5 starts in 10s; a crash loop at a short RestartSec hits
+# it within seconds and the unit lands in `failed` -- while the kernel is still
 # holding this daemon's fail-closed table. That state has NO control socket, so
 # the app cannot toggle the kill switch off, and it does not come back by
 # itself: the machine is off the network until a human types the recovery
 # command above. A daemon that keeps restarting is strictly better: it is
-# blocked, but it is answerable, and one click in the app lifts it. Journald
-# rate-limits the log spam of a genuine crash loop.
+# blocked, but it is answerable, and one click in the app lifts it. The restart
+# pace below slows a crash loop down instead of ending it, and journald
+# rate-limits the log spam of what is left.
 # (StartLimit* belong to [Unit], not [Service], since systemd 229.)
 StartLimitIntervalSec=0
 
@@ -175,20 +176,40 @@ ProtectHome=yes
 PrivateTmp=yes
 LimitNOFILE=65536
 
+# THE RESTART PACE, the same on every app (owner 2026-12-15). A daemon that
+# stops as it starts used to be started again every 2 s, forever: each start
+# loads the SDK and the app's next poll rebuilds its provider on it. It now
+# waits the sdk's tunnel start backoff (TunnelStartBackoffSettings): 5 s after
+# the first failure, about doubling with each failure in a row (RestartSteps:
+# 5, 9.9, 19.6, 38.7, 76.6, 151.6 s), and at most 5 minutes from then on. It
+# never stops coming back, the same "always come back" as the missing start
+# limit above.
+#
+# systemd counts these restarts until a manual start or stop, not until a run
+# that stayed up. So a daemon that has run for the sdk's stable uptime (5
+# minutes) resets its own count (ResetFailedUnit, src/daemon/RestartCount.hpp),
+# and its next failure waits 5 s again, as the sdk's backoff starts over after
+# a stable run.
+#
+# RestartSteps= and RestartMaxDelaySec= need systemd 254. An older systemd
+# (Ubuntu 22.04 has 249, Debian 12 has 252) logs them as unknown keys, ignores
+# them, and restarts every RestartSec, 5 s.
+#
 # This also restarts a start that was refused because another urnetworkd is
-# running (one started by hand, which exits the refused one with 1): every 2 s
-# for as long as that daemon runs, one refusal in the journal and one
-# ExecStopPost probe per attempt. That is deliberate, the same "always come
-# back" as the missing start limit above: once the other daemon is gone, this
-# unit serves again without anyone starting it. Stop the unit before running a
-# daemon by hand.
+# running (one started by hand, which exits the refused one with 1): at this
+# pace for as long as that daemon runs, one refusal in the journal and one
+# ExecStopPost probe per attempt. That is deliberate: once the other daemon is
+# gone, this unit serves again without anyone starting it, within the pace's
+# longest wait. Stop the unit before running a daemon by hand.
 #
 # It is also how the daemon gets out of an SDK that stopped answering: it gives
 # the machine back, leaves the reason for the next daemon and exits with status
 # 75 (src/daemon/SelfRestart.hpp), and this starts a clean one. 75 must never
 # be in RestartPreventExitStatus= or SuccessExitStatus=.
 Restart=on-failure
-RestartSec=2
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=5min
 # A wedged SIGTERM teardown must not hold the machine hostage for the 90s
 # default: after this, systemd SIGKILLs the daemon and ExecStopPost below runs
 # anyway, which is what actually guarantees the table does not outlive the
