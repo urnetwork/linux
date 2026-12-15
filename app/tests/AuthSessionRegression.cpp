@@ -17,6 +17,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "ApiFailureText.hpp"
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
 #include "SessionLimitNotice.hpp"
@@ -129,7 +130,32 @@ inline std::string verifyRefusalKindFor(const std::string& callError, bool hasRe
 inline std::string signInErrorText(const std::string& callError, const std::string& refusal) {
   return callError.empty() ? signInRefusalText(refusal) : std::string();
 }
+// The sdk's kind of a failed call's error (ApiErrorKindFor), faked: a test's
+// error text "E:<kind>" or "E:<kind>:<wait ms>" has that kind and wait; any
+// other text is failed, and no error none.
+inline std::string apiErrorKindFor(const std::optional<std::string>& err) {
+  if (!err) return std::string();
+  if (err->rfind("E:", 0) != 0) return "failed";
+  const size_t end = err->find(':', 2);
+  return err->substr(2, end == std::string::npos ? std::string::npos : end - 2);
 }
+inline int64_t apiErrorRetryAfterMillisFor(const std::optional<std::string>& err) {
+  if (!err || err->rfind("E:", 0) != 0) return 0;
+  const size_t at = err->find(':', 2);
+  return at == std::string::npos ? 0 : std::stoll(err->substr(at + 1));
+}
+}
+
+// SdkHost.hpp's: the kind of the text the callback was handed.
+inline urnw::ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
+  urnw::ApiFailure failure;
+  if (!err) return failure;
+  failure.kind = urnet::apiErrorKindFor(err);
+  failure.retryAfterMillis = urnet::apiErrorRetryAfterMillisFor(err);
+  return failure;
+}
+using urnw::ApiFailure;
+namespace api_error = urnw::api_error;
 
 struct Api {
   std::string jwt;
@@ -205,10 +231,12 @@ struct AuthResult {
   bool sessionLimit = false;
   bool apiFailed = false;
   std::string verifyRefusalKind = {};
+  std::string apiErrorKind = {};
+  int64_t retryAfterMillis = 0;
 };
-struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; };
+struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
+struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 struct WalletSignature { std::string error; };
 AuthResult VerificationRequired(std::optional<std::string>) { return {false,true,""}; }
 
@@ -666,6 +694,49 @@ int main() {
       Check(h.localState_->jwt.empty() && h.StoredByJwt().empty(),"the wipe's read answers the sign-out");
       told="(not told)"; SignIn(h,"C");
       Check(told=="C" && h.StoredByJwt()=="C","the next sign-in's stored sign-in shows");
+    }
+    // A sign-in call that failed carries the sdk's kind of its error and the
+    // server's wait (SignInCallErrored), read in the sdk's callback; a text
+    // the app made is failed. The client step reads its kind in its callback,
+    // before the post to the main loop, never from a text replayed later.
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.LoginWithCode("synthetic-code", [&](AuthResult r) { answer = std::move(r); });
+      h.api_->code.back()(std::nullopt, std::string("E:outcome_unknown"));
+      Drain();
+      Check(answer && !answer->ok && answer->apiErrorKind == api_error::kOutcomeUnknown,
+            "a code sign-in whose outcome is unknown says so");
+      Check(answer->refusalText.empty(), "...and shows no call text");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { answer = std::move(r); });
+      h.api_->password.back()(std::nullopt, std::string("E:retry_shortly:1000"));
+      Drain();
+      Check(answer && answer->apiErrorKind == api_error::kRetryShortly && answer->retryAfterMillis == 1000,
+            "a busy server's sign-in carries its kind and wait");
+      Fresh(); SdkHost g; std::optional<AuthResult> other;
+      g.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { other = std::move(r); });
+      g.api_->password.back()(std::nullopt, std::nullopt);
+      Drain();
+      Check(other && other->apiErrorKind == api_error::kFailed, "an answer with no result is failed");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<LoginRouting> routing;
+      h.StartLogin("person@example.com", [&](LoginRouting r) { routing = std::move(r); });
+      h.api_->login.back()(std::nullopt, std::string("E:in_progress"));
+      Drain();
+      Check(routing && routing->route == LoginRoute::Error && routing->apiErrorKind == api_error::kInProgress,
+            "discovery carries the kind");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.RegisterNetworkClient("A", [&](AuthResult r) { answer = std::move(r); }, h.CaptureAuthEpoch()); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown"));
+      Check(!answer, "the client step's answer waits for the main loop");
+      Drain();
+      Check(answer && answer->apiErrorKind == api_error::kOutcomeUnknown,
+            "the client step carries the kind its callback read");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

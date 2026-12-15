@@ -65,6 +65,19 @@ AuthResult SignInCallFailed(const std::string& error) {
   AuthResult r{false, false, error};
   r.apiFailed = true;
   r.refusalText = urnet::signInErrorText(error, std::string());
+  r.apiErrorKind = api_error::kFailed;
+  return r;
+}
+
+// A sign-in call that failed with the sdk's error `err`: as SignInCallFailed,
+// with the sdk's kind of that very error and the server's wait
+// (ApiFailureOf), read here, in the callback, before anything posts it. A
+// screen words an unknown outcome as "couldn't confirm", busy as busy.
+AuthResult SignInCallErrored(const std::string& err) {
+  AuthResult r = SignInCallFailed(err);
+  const ApiFailure failure = ApiFailureOf(err);
+  r.apiErrorKind = failure.kind;
+  r.retryAfterMillis = failure.retryAfterMillis;
   return r;
 }
 
@@ -98,6 +111,14 @@ static_assert(std::string_view(sso::kProviderX) == urnet::AuthJwtTypeX,
               "the X provider id is the sdk's auth_jwt_type");
 static_assert(std::string_view(sso::kPlatform) == urnet::OAuthPlatformLinux,
               "the api attempts' platform claim");
+// The kinds the screens word (ApiFailureText.hpp) are the sdk's
+// (urnet::ApiErrorKind*, API-FOR-APPS.md section 1).
+static_assert(std::string_view(urnet::ApiErrorKindOutcomeUnknown) == api_error::kOutcomeUnknown &&
+                  std::string_view(urnet::ApiErrorKindInProgress) == api_error::kInProgress &&
+                  std::string_view(urnet::ApiErrorKindNotSent) == api_error::kNotSent &&
+                  std::string_view(urnet::ApiErrorKindRetryShortly) == api_error::kRetryShortly &&
+                  std::string_view(urnet::ApiErrorKindFailed) == api_error::kFailed,
+              "the app's api error kinds are the sdk's");
 // The single sign-on stack's ids are the api's (sdk SignInMethod*).
 static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
                   std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
@@ -1121,9 +1142,11 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
     if (!AuthEpochCurrent(authEpoch)) { routing.error = "superseded by signing out"; done(routing); return; }
     NoteApiError(err);
     if (err || !result) {
-      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      const AuthResult failed = err ? SignInCallErrored(*err) : SignInCallFailed("no result");
       routing.error = failed.error;
       routing.refusalText = failed.refusalText;
+      routing.apiErrorKind = failed.apiErrorKind;
+      routing.retryAfterMillis = failed.retryAfterMillis;
       done(routing);
       return;
     }
@@ -1193,7 +1216,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
                                                  std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not an incorrect password
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1223,7 +1246,7 @@ void SdkHost::LoginWithCode(const std::string& authCode, std::function<void(Auth
                                          std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions (a code sign-in is a session of its own)
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1272,7 +1295,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                      std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not a wrong phrase
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1309,9 +1332,11 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
     if (!AuthEpochCurrent(authEpoch)) { out.error = "superseded by signing out"; if (done) done(out); return; }
     NoteApiError(err);
     if (err || !result) {
-      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      const AuthResult failed = err ? SignInCallErrored(*err) : SignInCallFailed("no result");
       out.error = failed.error;
       out.refusalText = failed.refusalText;
+      out.apiErrorKind = failed.apiErrorKind;
+      out.retryAfterMillis = failed.retryAfterMillis;
       if (done) done(out);
       return;
     }
@@ -2113,7 +2138,7 @@ void SdkHost::HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult
                                         uint64_t authEpoch) {
   if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
   NoteApiError(err);
-  if (err) { done(SignInCallFailed(*err)); return; }
+  if (err) { done(SignInCallErrored(*err)); return; }
   if (!result) { done(SignInCallFailed("no result")); return; }
   // the account's cap of active sessions, which the sdk reads on every route
   // that starts one
@@ -2274,7 +2299,7 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
           urnet::verifyRefusalKindFor(callError, result.has_value(), refusalCode, refusalMessage);
       return r;
     };
-    if (err) { done(withKind(SignInCallFailed(*err), *err, "", "")); return; }
+    if (err) { done(withKind(SignInCallErrored(*err), *err, "", "")); return; }
     if (!result) { done(withKind(SignInCallFailed("no result"), "", "", "")); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3224,15 +3249,17 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       done = std::move(walletAuthDone_);
       walletAuthDone_ = nullptr;
     }
-    auto fail = [&done](const std::string& message) {
+    auto fail = [&done](const std::string& message, const ApiFailure& failure) {
       AuthResult r;
       r.error = message;
       r.sso = true;
+      r.apiErrorKind = failure.kind;
+      r.retryAfterMillis = failure.retryAfterMillis;
       if (done) done(r);
     };
     NoteApiError(err);
-    if (err) { fail(*err); return; }
-    if (!result) { fail("no result"); return; }
+    if (err) { fail(*err, ApiFailureOf(err)); return; }
+    if (!result) { fail("no result", ApiFailure{api_error::kFailed, 0}); return; }
     // the account's cap of active sessions: the screen says where to sign
     // sessions out, not the sso attempt's generic line
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3574,7 +3601,7 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       walletAuthDone_ = nullptr;
     }
     NoteApiError(err);
-    if (err) { if (done) done(SignInCallFailed(*err)); return; }
+    if (err) { if (done) done(SignInCallErrored(*err)); return; }
     if (!result) { if (done) done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not the wallet's proof
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3649,7 +3676,10 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
         args.device_spec = UrDeviceSpec();
         AuthNetworkClientWithLocale(args, [this, byJwt, done, authEpoch](
             std::optional<urnet::AuthNetworkClientResult> result, std::optional<std::string> err) {
-          PostToMain([this, byJwt, done, authEpoch, result, err] {
+          // the kind of the very error the sdk handed this callback, read
+          // here, on the sdk's thread (ApiFailureOf)
+          const ApiFailure failure = ApiFailureOf(err);
+          PostToMain([this, byJwt, done, authEpoch, result, err, failure] {
             if (!AuthEpochCurrent(authEpoch)) {
               // a client the server created for a sign-in signed out meanwhile:
               // the next sign-out tail removes it (the main loop takes no mutex_)
@@ -3658,7 +3688,13 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
               return;
             }
             NoteApiError(err);
-            if (err) { done(SignInCallFailed(*err)); return; }
+            if (err) {
+              AuthResult failed = SignInCallFailed(*err);
+              failed.apiErrorKind = failure.kind;
+              failed.retryAfterMillis = failure.retryAfterMillis;
+              done(failed);
+              return;
+            }
             if (!result) { done(SignInCallFailed("no result")); return; }
             // The network's concurrent client limit refused this device: the
             // sdk decided what it offers (an upgrade, or a freed slot), and the

@@ -57,7 +57,10 @@ UR_TEST(SignInErrorWordsWiring_EveryPathHandsTheSdksWords) {
         "void SdkHost::RegisterNetworkClient("}) {
     const std::string body = SignInWordsBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
-    UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInCallFailed(*err)"));
+    // a call that failed carries the sdk's words, and since the kinds its kind
+    // (SignInCallErrored, or the client step's own read of it)
+    UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInCallErrored(*err)") ||
+                                      SignInWordsHas(body, "SignInCallFailed(*err)"));
     UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInRefused(result->error->message)"));
     UR_EXPECT_TRUE_MSG(signature, !SignInWordsHas(body, "done({false, false, *err});"));
     UR_EXPECT_TRUE_MSG(signature, !SignInWordsHas(body, "done({false, false, result->error->message});"));

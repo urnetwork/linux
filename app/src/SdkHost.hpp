@@ -54,6 +54,7 @@
 #include "SlowInternet.hpp"
 #include "VerifySendNotice.hpp"
 #include "AddSignInFlow.hpp"
+#include "ApiFailureText.hpp"
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
@@ -64,6 +65,19 @@
 namespace urnw {
 
 class CryptoInvoiceHost;
+
+// The sdk's kind of a failed call's error and its wait (ApiFailureText.hpp),
+// read from the very text the sdk's callback was handed. Call it in the
+// callback, on the sdk's thread, before anything posts the error: the C ABI
+// resolves a text only among the errors it handed out most recently. No
+// error is no kind; never pass a text the app made.
+inline ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
+  ApiFailure failure;
+  if (!err) return failure;
+  failure.kind = urnet::apiErrorKindFor(err);
+  failure.retryAfterMillis = urnet::apiErrorRetryAfterMillisFor(err);
+  return failure;
+}
 
 struct AuthResult {
   bool ok = false;
@@ -121,6 +135,13 @@ struct AuthResult {
   // (urnet::verifyRefusalKindFor), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
+  // A call that failed (SignInCallErrored): the sdk's kind of its error
+  // (api_error, urnet::apiErrorKindFor), read on the sdk's thread, and the
+  // server's wait; `failed` for a failure the app made itself ("no result"),
+  // "" for a refusal or a success. Screens word an outcome_unknown as
+  // "couldn't confirm", never as failed (owner decision 2).
+  std::string apiErrorKind = {};
+  int64_t retryAfterMillis = 0;
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -164,6 +185,9 @@ struct LoginRouting {
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   // Error, from the account's cap of active sessions (AuthResult::sessionLimit)
   bool sessionLimit = false;
+  // Error, from a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
+  std::string apiErrorKind;
+  int64_t retryAfterMillis = 0;
 };
 
 // Change notifications for the connect drawer (charts, block actions, dns,
@@ -571,6 +595,9 @@ class SdkHost {
     std::string seedphrase;  // the caller zeroes its copy after display
     // the account's cap of active sessions refused it (AuthResult::sessionLimit)
     bool sessionLimit = false;
+    // a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
+    std::string apiErrorKind;
+    int64_t retryAfterMillis = 0;
   };
   // Instant accounts can be referred too: a validated referral code rides
   // along on the create (empty = none).
