@@ -72,6 +72,11 @@ class CreateNetworkPage : public Gtk::Box {
   SdkHost& host_;
   Mode mode_ = Mode::Password;
   bool creating_ = false;
+  // The network exists and only this device's client is missing
+  // (AuthResult::clientStepPending): the form stays locked, and Continue
+  // reads Finish signing in and registers the client alone
+  // (SdkHost::RetryClientStep), never a second create.
+  bool clientStep_ = false;
   // alive while the page is: the name check listener's posts check it
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // invalidates in-flight SDK completions across Configure()
@@ -91,6 +96,7 @@ class CreateNetworkPage : public Gtk::Box {
   Gtk::Switch* productUpdates_ = nullptr;
   ReferralCodeBox* referralCode_ = nullptr;
   Gtk::Button* continueBtn_ = nullptr;
+  Gtk::Label* continueLabel_ = nullptr;
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;
 };
@@ -121,6 +127,8 @@ class VerifyPage : public Gtk::Box {
   void BuildUi();
   void Submit();
   void Resend();
+  void ShowClientStepFailure(const AuthResult& r);
+  void FinishSigningIn();
   void SetSubmitting(bool submitting);
   void StartResendCooldown();
   void ShowNoticeText(const VerifySendNotice& notice);
@@ -131,6 +139,9 @@ class VerifyPage : public Gtk::Box {
   std::string userAuth_;
   bool submitting_ = false;
   bool sending_ = false;
+  // the code verified and only this device's client is missing
+  // (AuthResult::clientStepPending)
+  bool clientStep_ = false;
   sigc::connection resendCooldown_;
   ResendCooldown rateLimit_;
   sigc::connection rateLimitTick_;
@@ -141,6 +152,7 @@ class VerifyPage : public Gtk::Box {
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;
   Gtk::Button* resendBtn_ = nullptr;
+  Gtk::Button* finishBtn_ = nullptr;
   Gtk::Label* resendStatus_ = nullptr;
 };
 

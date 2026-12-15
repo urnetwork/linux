@@ -14,7 +14,8 @@ root = Path(__file__).resolve().parents[1]
 source = (root / 'src/SdkHost.cpp').read_text()
 methods = []
 for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPassword', 'LoginWithCode',
-             'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateInstantAccount',
+             'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateNetworkWithPendingSso',
+             'FinishCreateNetworkWithWallet', 'CreateInstantAccount',
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
              'AuthLoginWithWallet', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',

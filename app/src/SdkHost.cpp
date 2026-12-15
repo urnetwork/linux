@@ -3351,7 +3351,9 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
     HandleNetworkCreateResult(
         std::move(result), std::move(err),
         [this, done, authEpoch, refusalText](AuthResult r) {
-          if (r.ok) {
+          // the network exists once its client step ran: the token is spent,
+          // and RetryClientStep finishes the sign-in
+          if (r.ok || r.clientStepPending) {
             std::scoped_lock lock(mutex_);
             if (pendingSsoAuthEpoch_ == authEpoch) {
               pendingSsoAuth_ = false;
@@ -3635,8 +3637,23 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
   });
 }
 
-void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
+void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> answer,
                                     uint64_t authEpoch) {
+  // The account answered with its token, so it exists: a client step that
+  // fails keeps the token to register this device again (RetryClientStep),
+  // never to create or verify the account again (linux audit LIN-2, LIN-3).
+  // Not a sign-in a sign-out retired, nor one the account's cap of active
+  // sessions refused, which nothing here frees. Main loop.
+  auto done = [this, byJwt, authEpoch, answer = std::move(answer)](AuthResult r) {
+    if (!r.ok && !r.sessionLimit && AuthEpochCurrent(authEpoch)) {
+      {
+        std::scoped_lock lock(refusedSignInMutex_);
+        pendingClientStep_ = RefusedSignIn{byJwt, authEpoch};
+      }
+      r.clientStepPending = true;
+    }
+    answer(r);
+  };
   // The callback keeps the epoch from before its first auth request. Queueing
   // on GTK orders all credential writes after any logout already admitted.
   PostToMain([this, byJwt, done, authEpoch] {
@@ -3713,7 +3730,6 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
                   std::scoped_lock lock(refusedSignInMutex_);
                   refusedSignIn_ = RefusedSignIn{byJwt, authEpoch};
                 }
-                refused.clientStepPending = true;
                 if (onClientLimitRefusal_) onClientLimitRefusal_(refused.clientLimitPrompt);
                 done(refused);
                 return;
@@ -3791,10 +3807,12 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
     // The new sign-in's stored sign-in, read here, before the apply tells the
     // window, so its first reads on the main loop answer it (StoredSignIn).
     if (published) ReadStoredSignInNow();
-    // A sign-in the client limit refused earlier has nothing left to retry.
+    // A sign-in the client limit refused earlier, or whose client step
+    // failed, has nothing left to retry.
     if (published) {
       std::scoped_lock refusedLock(refusedSignInMutex_);
       refusedSignIn_.reset();
+      pendingClientStep_.reset();
     }
   }, [this, done, answer, publishedEpoch] {
     if (!AuthEpochCurrent(*publishedEpoch)) {
@@ -4919,20 +4937,23 @@ bool SdkHost::HasRefusedSignIn() const {
 }
 
 bool SdkHost::HasPendingClientStep() const {
-  return HasRefusedSignIn();
+  std::scoped_lock lock(refusedSignInMutex_);
+  return pendingClientStep_.has_value();
 }
 
 void SdkHost::RetryClientStep(std::function<void(AuthResult)> done) {
-  std::optional<RefusedSignIn> refused;
+  std::optional<RefusedSignIn> pending;
   {
     std::scoped_lock lock(refusedSignInMutex_);
-    refused = refusedSignIn_;
+    pending = pendingClientStep_;
   }
-  if (!refused) {
+  if (!pending) {
     done(SignInCallFailed("no client step pending"));
     return;
   }
-  RegisterNetworkClient(refused->byJwt, std::move(done), refused->epoch);
+  g_message("sdkhost: the client step registers this device again");
+  // the same token, the same epoch: only this device's client is made
+  RegisterNetworkClient(pending->byJwt, std::move(done), pending->epoch);
 }
 
 bool SdkHost::HasPendingSignUp() const {
@@ -8771,11 +8792,12 @@ bool SdkHost::LogoutIfStill(const auth_logout::Report& signIn) {
 // first, and the main loop never waits on the device's lock or the daemon
 // (apple 9e5468cb; APPLE_FIXES.md, the device close at sign-out).
 void SdkHost::Logout() {
-  // A sign-in the client limit refused belongs to whoever is leaving: its
-  // device list has nothing left to register again.
+  // A sign-in the client limit refused, or whose client step failed, belongs
+  // to whoever is leaving: nothing is left to register again.
   {
     std::scoped_lock refusedLock(refusedSignInMutex_);
     refusedSignIn_.reset();
+    pendingClientStep_.reset();
   }
   // A sign-out already under way, or done, is this one: nothing is torn down
   // twice, and a second one never reaches the account signed in next.

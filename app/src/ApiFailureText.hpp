@@ -80,4 +80,21 @@ inline ApiLine ApiFailureLine(std::string_view kind, const ApiLine& failed,
   return failed;
 }
 
+// ---- a sign-in to finish (SdkHost::RetryClientStep) ---------------------------
+// The account exists (a create, a verify or a sign-in answered with its
+// token), and only this device's client did not register: the screen's
+// primary action becomes Finish signing in, which registers it alone, never
+// a create or a verify again (owner decision 10, 2026-12-15).
+inline constexpr ApiLine kFinishSigningIn{"finish_signing_in", "Finish signing in"};
+inline constexpr ApiLine kClientStepFailed{
+    "sign_in_client_step_failed",
+    "Your account is ready, but this device couldn't finish signing in. Try again."};
+inline constexpr ApiLine kClientStepUnconfirmed{
+    "login_client_outcome_unknown", "We couldn't confirm this device was signed in. Try again."};
+
+// The client step's failure, by its kind.
+inline ApiLine ClientStepLine(std::string_view kind) {
+  return ApiFailureLine(kind, kClientStepFailed, kClientStepUnconfirmed);
+}
+
 }  // namespace urnw

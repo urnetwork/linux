@@ -72,7 +72,12 @@ struct AuthCodeLoginArgs { std::string auth_code; };
 struct AuthCodeLoginResult { std::optional<Error> error; std::string by_jwt; };
 struct AuthVerifyArgs { std::string user_auth, verify_code; };
 struct AuthVerifyResult { std::optional<Error> error; std::optional<Network> network; };
-struct NetworkCreateArgs { std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt; bool terms = false, verify_use_numeric = false; };
+struct NetworkCreateArgs {
+  std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt;
+  bool terms = false, verify_use_numeric = false, result_errors = false;
+  std::optional<bool> product_updates;
+  std::optional<WalletAuthArgs> wallet_auth;
+};
 struct NetworkCreateResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; std::optional<std::string> seedphrase; };
 struct AuthNetworkClientArgs { std::string description, device_spec; };
 struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::string> by_client_jwt, client_id; };
@@ -166,12 +171,13 @@ struct Api {
   std::vector<urnet::Callback<urnet::AuthCodeLoginResult>> code;
   std::vector<urnet::Callback<urnet::AuthVerifyResult>> verify;
   std::vector<urnet::Callback<urnet::NetworkCreateResult>> create;
+  std::vector<urnet::NetworkCreateArgs> createArgs;  // each create's request, as sent
   void setByJwt(const std::string& value) { jwt = value; writes.push_back(value); }
   void authLogin(urnet::AuthLoginArgs, urnet::Callback<urnet::AuthLoginResult> cb) { login.push_back(cb); }
   void authLoginWithPassword(urnet::AuthLoginWithPasswordArgs, urnet::Callback<urnet::AuthLoginWithPasswordResult> cb) { password.push_back(cb); }
   void authCodeLogin(urnet::AuthCodeLoginArgs, urnet::Callback<urnet::AuthCodeLoginResult> cb) { code.push_back(cb); }
   void authVerify(urnet::AuthVerifyArgs, urnet::Callback<urnet::AuthVerifyResult> cb) { verify.push_back(cb); }
-  void networkCreate(urnet::NetworkCreateArgs, urnet::Callback<urnet::NetworkCreateResult> cb) { create.push_back(cb); }
+  void networkCreate(urnet::NetworkCreateArgs args, urnet::Callback<urnet::NetworkCreateResult> cb) { createArgs.push_back(args); create.push_back(cb); }
   void removeNetworkClient(urnet::RemoveNetworkClientArgs args, urnet::Callback<urnet::RemoveNetworkClientResult> cb) {
     removedClients.push_back(args.client_id); removedClientTokens.push_back(jwt);
     cb(urnet::RemoveNetworkClientResult{}, std::nullopt);
@@ -214,7 +220,7 @@ struct AsyncLocalState {
 struct Tracker { bool in = false; void SignedIn() { in=true; } void SignedOut() { in=false; } };
 struct Flow { uint64_t value=0; uint64_t Begin() { return ++value; } uint64_t Latest() const { return value; } bool IsCurrent(uint64_t f) const { return value==f; } };
 struct WalletSession { int state() { return urnet::BittensorWalletStateSigned; } void cancel() {} };
-struct Wallet { std::shared_ptr<WalletSession> bittensorSession() { return {}; } };
+struct Wallet { std::string key = "A"; std::shared_ptr<WalletSession> bittensorSession() { return {}; } std::string publicKey() const { return key; } };
 struct CryptoInvoiceHost { int signOuts=0; void SignOut() { ++signOuts; } };
 struct Control { void StopTunnel() {} };
 struct Events { void NewSession() {} };
@@ -247,6 +253,7 @@ struct SdkHost {
   mutable std::mutex refusedSignInMutex_;
   struct RefusedSignIn { std::string byJwt; uint64_t epoch=0; };
   std::optional<RefusedSignIn> refusedSignIn_;
+  std::optional<RefusedSignIn> pendingClientStep_;
   std::function<void(client_limit::Prompt)> onClientLimitRefusal_;
   std::function<void(AuthResult)> onRefusedSignInRetry_;
   std::vector<std::string> abandonedClientIds_;
@@ -271,6 +278,7 @@ struct SdkHost {
   std::function<void(WalletSignature)> walletSignDone_;
   uint64_t walletAuthEpoch_=0,pendingWalletAuthEpoch_=0,pendingSsoAuthEpoch_=0,pendingInstantAuthEpoch_=0;
   std::optional<urnet::WalletAuthArgs> pendingWalletAuth_;
+  std::string pendingWalletNetworkName_,pendingWalletReferralCode_;
   bool pendingSsoAuth_=false;
   std::string pendingSsoType_,pendingSsoJwt_;
   std::optional<std::string> pendingInstantJwt_;
@@ -310,6 +318,8 @@ struct SdkHost {
   void LoginWithSeedphrase(const std::string&,std::function<void(AuthResult)>);
   void VerifyCode(const std::string&,const std::string&,std::function<void(AuthResult)>);
   void CreateNetwork(const std::string&,const std::string&,const std::string&,const std::string&,std::function<void(AuthResult)>);
+  void CreateNetworkWithPendingSso(const std::string&,const std::string&,std::function<void(AuthResult)>);
+  void FinishCreateNetworkWithWallet(const std::string&);
   void CreateInstantAccount(const std::string&,std::function<void(InstantAccount)>);
   void ConfirmInstantAccount(std::function<void(AuthResult)>);
   void HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult>,std::optional<std::string>,std::function<void(AuthResult)>,uint64_t);
@@ -742,6 +752,89 @@ int main() {
       Drain();
       Check(answer && answer->apiErrorKind == api_error::kOutcomeUnknown,
             "the client step carries the kind its callback read");
+    }
+    // An instant account whose client step fails after its phrase was shown
+    // exists: the sign-in is kept, and only this device's client is
+    // registered again, with the same token (linux audit LIN-2). It used to
+    // be dropped before the client step's outcome, so the page's only way on
+    // was Create, a second account with a second phrase.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      std::optional<InstantAccount> made;
+      h.CreateInstantAccount("", [&](InstantAccount a) { made = std::move(a); });
+      h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(made && made->ok, "the instant account is made");
+      std::optional<AuthResult> confirmed;
+      h.ConfirmInstantAccount([&](AuthResult r) { confirmed = std::move(r); }); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      Check(confirmed && !confirmed->ok && confirmed->apiErrorKind == api_error::kOutcomeUnknown,
+            "the client step's unknown outcome reaches the page with its kind");
+      Check(confirmed->clientStepPending && h.HasPendingClientStep(),
+            "the account's sign-in is kept for its client step");
+      std::optional<AuthResult> retried;
+      h.RetryClientStep([&](AuthResult r) { retried = std::move(r); }); Drain();
+      Check(h.api_->create.size() == 1 && h.registrations.size() == 2 && h.registrationTokens.back() == "A",
+            "the retry registers this device with the same account and creates nothing");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(retried && retried->ok && !h.HasPendingClientStep() && !h.signedOut_,
+            "the retry signs in, and nothing is left pending");
+    }
+    // After an SSO or wallet sign-up's create, or an email verify, answered
+    // with the account's token, a failed client step is retried alone: no
+    // second create (a new sign-up, refused for the person's own account),
+    // no second verify (a spent code), and the wallet's sign-in needs no
+    // pending wallet auth any more (linux audit LIN-3).
+    for (int kind = 0; kind < 3; ++kind) {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      std::optional<AuthResult> answer;
+      auto done = [&](AuthResult r) { answer = std::move(r); };
+      if (kind == 0) {
+        h.pendingSsoAuth_ = true; h.pendingSsoType_ = "google"; h.pendingSsoJwt_ = "sso-token";
+        h.pendingSsoAuthEpoch_ = h.CaptureAuthEpoch();
+        h.CreateNetworkWithPendingSso("example_network", "", done);
+      } else if (kind == 1) {
+        h.pendingWalletAuthEpoch_ = h.CaptureAuthEpoch();
+        h.pendingWalletAuth_ = urnet::WalletAuthArgs{std::string("A"), std::nullopt, std::string("challenge"), std::string("solana")};
+        h.walletCreateDone_ = done;
+        h.pendingWalletNetworkName_ = "example_network";
+        h.FinishCreateNetworkWithWallet("sig1");
+      } else {
+        h.VerifyCode("person@example.com", "123456", done);
+      }
+      const std::string what = kind == 0 ? "sso sign-up" : kind == 1 ? "wallet sign-up" : "verify";
+      if (kind < 2) {
+        h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::nullopt},std::nullopt);
+      } else {
+        h.api_->verify.back()(urnet::AuthVerifyResult{std::nullopt,urnet::Network{"A"}},std::nullopt);
+      }
+      Drain();
+      h.registrations.back()(std::nullopt, std::string("E:retry_shortly:1000")); Drain();
+      Check(answer && !answer->ok && answer->clientStepPending && answer->apiErrorKind == api_error::kRetryShortly,
+            what + ": the client step's failure is the client step's, with its kind");
+      Check(h.HasPendingClientStep(), what + ": the sign-in is kept for its client step");
+      answer.reset();
+      h.RetryClientStep(done); Drain();
+      Check(h.api_->create.size() == (kind < 2 ? 1u : 0u) && h.api_->verify.size() == (kind < 2 ? 0u : 1u),
+            what + ": nothing is created or verified again");
+      Check(h.registrations.size() == 2 && h.registrationTokens.back() == "A",
+            what + ": the client step runs again with the account's token");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(answer && answer->ok && !h.HasPendingClientStep(), what + ": the retry signs in");
+      if (kind == 0) Check(!h.pendingSsoAuth_, what + ": the spent token is not kept");
+    }
+    // A sign-out ends a pending client step: nothing of the account that left
+    // registers.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.RegisterNetworkClient("A", [](AuthResult) {}, h.CaptureAuthEpoch()); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      Check(h.HasPendingClientStep(), "a failed client step is kept");
+      h.Logout(); Drain();
+      Check(!h.HasPendingClientStep(), "a sign-out ends it");
+      bool answered = false;
+      h.RetryClientStep([&](AuthResult r) { answered = !r.ok; }); Drain();
+      Check(answered && h.registrations.size() == 1, "nothing registers after it");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

@@ -178,7 +178,8 @@ void CreateNetworkPage::BuildUi() {
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
   spinner_->set_visible(false);
   continueContent->append(*spinner_);
-  continueContent->append(*Gtk::make_managed<Gtk::Label>(T_("continue_txt", "Continue")));
+  continueLabel_ = Gtk::make_managed<Gtk::Label>(T_("continue_txt", "Continue"));
+  continueContent->append(*continueLabel_);
   continueBtn_->set_child(*continueContent);
   continueBtn_->add_css_class("suggested-action");
   continueBtn_->add_css_class("pill");
@@ -197,6 +198,8 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   ++*epoch_;
   mode_ = mode;
   creating_ = false;
+  clientStep_ = false;
+  continueLabel_->set_text(T_("continue_txt", "Continue"));
   // the form starts over: a name checked on an earlier visit is checked again
   host_.SetCreateNetworkName(std::string());
 
@@ -273,6 +276,11 @@ void CreateNetworkPage::UpdateFormValid() {
   // mac validateForm: name available (or its check failed; the server
   // re-checks on create), terms agreed, and (for the password auth type) a
   // 12+ character password
+  // the network exists: Finish signing in needs nothing from the form
+  if (clientStep_) {
+    continueBtn_->set_sensitive(!creating_);
+    return;
+  }
   bool valid = host_.CreateNetworkNameCheck().allows_create && termsSwitch_->get_active();
   if (mode_ != Mode::Wallet && mode_ != Mode::Sso) {
     valid = valid && !TrimWhitespace(email_->get_text()).empty() &&
@@ -290,11 +298,14 @@ void CreateNetworkPage::SetCreating(bool creating) {
   } else {
     spinner_->stop();
   }
-  networkName_->set_sensitive(!creating);
-  email_->set_sensitive(!creating);
-  password_->set_sensitive(!creating);
-  termsSwitch_->set_sensitive(!creating);
-  referralCode_->set_sensitive(!creating);
+  // the details of a network that exists are no longer the form's
+  const bool editable = !creating && !clientStep_;
+  networkName_->set_sensitive(editable);
+  email_->set_sensitive(editable);
+  password_->set_sensitive(editable);
+  termsSwitch_->set_sensitive(editable);
+  referralCode_->set_sensitive(editable);
+  if (productUpdates_) productUpdates_->set_sensitive(editable);
   UpdateFormValid();
 }
 
@@ -313,12 +324,10 @@ void CreateNetworkPage::OnContinue() {
 
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
-  // an sso sign-up shows the server's own words for a refusal (sdk
-  // SignInRefusalText, AuthResult::refusalText), and this page's line only
-  // when it sent none
-  const bool sso = mode_ == Mode::Sso;
-  auto done = [this, epoch, issued, userAuth, sso](AuthResult r) {
-    PostToMain([this, epoch, issued, userAuth, sso, r] {
+  // a refusal shows the server's own words (sdk SignInRefusalText,
+  // AuthResult::refusalText), and this page's line only when it sent none
+  auto done = [this, epoch, issued, userAuth](AuthResult r) {
+    PostToMain([this, epoch, issued, userAuth, r] {
       if (*epoch != issued) return;
       SetCreating(false);
       if (r.verification_required) {
@@ -327,9 +336,20 @@ void CreateNetworkPage::OnContinue() {
       }
       if (!r.ok) {
         const Glib::ustring refusal = SignInRefusalText(r);
+        if (r.clientStepPending) {
+          // the network exists: Continue finishes signing this device in
+          // (linux audit LIN-3), and the form stays locked to it
+          clientStep_ = true;
+          continueLabel_->set_text(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+          SetCreating(false);
+          const ApiLine line = ClientStepLine(r.apiErrorKind);
+          errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
+          return;
+        }
         // the server's words by the sdk's rule (AuthResult::refusalText), never
-        // the call's own error; a wallet flow's own failure in its words
-        const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;
+        // the call's own error, nor a wallet flow's own English (owner
+        // decision 5)
+        const std::string& words = r.refusalText;
         errorLabel_->set_text(
             !refusal.empty()
                 ? refusal
@@ -342,6 +362,11 @@ void CreateNetworkPage::OnContinue() {
       if (on_success) on_success();
     });
   };
+
+  if (clientStep_) {
+    host_.RetryClientStep(done);
+    return;
+  }
 
   switch (mode_) {
     case Mode::Password:
@@ -441,6 +466,15 @@ void VerifyPage::BuildUi() {
   errorLabel_->set_wrap(true);
   card->append(*errorLabel_);
 
+  // the code verified and only this device's client is missing: this signs
+  // it in alone (SdkHost::RetryClientStep); the code is spent
+  finishBtn_ = Gtk::make_managed<Gtk::Button>(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+  finishBtn_->add_css_class("suggested-action");
+  finishBtn_->add_css_class("pill");
+  finishBtn_->set_visible(false);
+  finishBtn_->signal_clicked().connect([this] { FinishSigningIn(); });
+  card->append(*finishBtn_);
+
   auto* resendRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
   resendRow->set_halign(Gtk::Align::CENTER);
   auto* dontSee = Gtk::make_managed<Gtk::Label>(T_("dont_see_it", "Don't see it?"));
@@ -515,6 +549,8 @@ void VerifyPage::Configure(const std::string& userAuth) {
   userAuth_ = userAuth;
   submitting_ = false;
   sending_ = false;
+  clientStep_ = false;
+  finishBtn_->set_visible(false);
   resendCooldown_.disconnect();
   rateLimitTick_.disconnect();
   rateLimit_.Clear();
@@ -540,7 +576,7 @@ void VerifyPage::SetSubmitting(bool submitting) {
   } else {
     spinner_->stop();
   }
-  code_->set_sensitive(!submitting);
+  code_->set_sensitive(!submitting && !clientStep_);
 }
 
 void VerifyPage::Submit() {
@@ -556,6 +592,12 @@ void VerifyPage::Submit() {
     PostToMain([this, epoch, issued, r] {
       if (*epoch != issued) return;
       SetSubmitting(false);
+      if (!r.ok && r.clientStepPending) {
+        // the code verified, so it is spent, and the account exists: retyping
+        // it would read as a wrong code (linux audit LIN-3)
+        ShowClientStepFailure(r);
+        return;
+      }
       if (!r.ok) {
         // clear the code so retyping re-triggers the auto-submit (mac parity;
         // the changed handler clears the error, so set the message after)
@@ -573,6 +615,40 @@ void VerifyPage::Submit() {
                 ? Glib::ustring(T_("verify_input_invalid",
                                    "There was a problem authenticating your verification code."))
                 : Glib::ustring(T_("there_was_an_error_logging_in", "There was an error logging in")));
+        return;
+      }
+      if (on_success) on_success();
+    });
+  });
+}
+
+// The client step failed after the code verified: the code entry closes,
+// and Finish signing in registers this device alone.
+void VerifyPage::ShowClientStepFailure(const AuthResult& r) {
+  clientStep_ = true;
+  code_->set_text("");
+  code_->set_sensitive(false);
+  finishBtn_->set_visible(true);
+  finishBtn_->set_sensitive(true);
+  const Glib::ustring refusal = SignInRefusalText(r);
+  const ApiLine line = ClientStepLine(r.apiErrorKind);
+  errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
+}
+
+void VerifyPage::FinishSigningIn() {
+  if (submitting_ || !clientStep_) return;
+  SetSubmitting(true);
+  code_->set_sensitive(false);
+  finishBtn_->set_sensitive(false);
+  errorLabel_->set_text("");
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  host_.RetryClientStep([this, epoch, issued](AuthResult r) {
+    PostToMain([this, epoch, issued, r] {
+      if (*epoch != issued) return;
+      SetSubmitting(false);
+      if (!r.ok) {
+        ShowClientStepFailure(r);
         return;
       }
       if (on_success) on_success();

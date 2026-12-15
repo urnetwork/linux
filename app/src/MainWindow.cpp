@@ -1035,6 +1035,9 @@ void MainWindow::BuildLogin() {
   instant->signal_clicked().connect([this] {
     loginError_.set_text("");
     creatingInstant_ = false;
+    // a client step left pending is finished from the login screen
+    instantClientStep_ = false;
+    if (instantCreate_) instantCreate_->set_label(T_("create_account_2", "Create Account"));
     if (instantTerms_) {
       instantTerms_->set_active(false);
       instantTerms_->set_sensitive(true);
@@ -1968,6 +1971,10 @@ void MainWindow::BuildInstantStep() {
 }
 
 void MainWindow::OnInstantSubmit() {
+  if (instantClientStep_) {
+    FinishInstantSignIn();
+    return;
+  }
   if (creatingInstant_ || !instantTerms_ || !instantTerms_->get_active()) return;
   creatingInstant_ = true;
   instantCreate_->set_sensitive(false);
@@ -1998,6 +2005,11 @@ void MainWindow::OnInstantSubmit() {
         host_.ConfirmInstantAccount([this](AuthResult r) {
           PostToMain([this, r] {
             if (!r.ok) {
+              // the account exists: only this device's client is missing
+              if (r.clientStepPending) {
+                ShowInstantClientStepFailure(r);
+                return;
+              }
               instantError_->set_text(SignInFailureText(
                   r, T_("instant_account_failed",
                         "Could not create the account. Please try again.")));
@@ -2012,6 +2024,43 @@ void MainWindow::OnInstantSubmit() {
       // this frame held the app's copy of the credential; the sheet has its own
       std::fill(account.seedphrase.begin(), account.seedphrase.end(), '\0');
       account.seedphrase.clear();
+    });
+  });
+}
+
+// The instant account's client step failed after its phrase was shown: the
+// account exists, so its details lock, Create reads Finish signing in, and the
+// line says why by the client step's kind (linux audit LIN-2). The account's
+// cap of active sessions and the client limit say what to do about them.
+void MainWindow::ShowInstantClientStepFailure(const AuthResult& r) {
+  instantClientStep_ = true;
+  creatingInstant_ = false;
+  instantTerms_->set_sensitive(false);
+  instantReferralCode_->set_sensitive(false);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(false);
+  instantCreate_->set_label(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+  instantCreate_->set_sensitive(true);
+  const ApiLine line = ClientStepLine(r.apiErrorKind);
+  instantError_->set_text(SignInFailureText(r.sessionLimit, r.clientLimitPrompt, std::string(),
+                                            T_(line.key, line.english)));
+}
+
+// Finish signing in: this device's client alone, with the account's token.
+void MainWindow::FinishInstantSignIn() {
+  if (creatingInstant_) return;
+  creatingInstant_ = true;
+  instantCreate_->set_sensitive(false);
+  instantError_->set_text("");
+  host_.RetryClientStep([this](AuthResult r) {
+    PostToMain([this, r] {
+      creatingInstant_ = false;
+      if (!r.ok) {
+        ShowInstantClientStepFailure(r);
+        return;
+      }
+      instantClientStep_ = false;
+      prefs::Set(kOnboardingPendingKey, true);  // an instant account is a new network
+      StartTunnelUi("instant account");  // auth handler flips the view
     });
   });
 }

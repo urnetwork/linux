@@ -856,9 +856,12 @@ class SdkHost {
 
   // ---- a sign-up or sign-in to finish (linux audit LIN-2 to LIN-4) ---------
   // A sign-in whose device client did not register after its account answered
-  // with its token: RetryClientStep registers it again with the same token,
-  // never by creating the network again. Today only a client limit's refusal
-  // is kept (HasRefusedSignIn). Any thread.
+  // with its token (a create, a verify, a sign-in): RetryClientStep registers
+  // it again with the same token, never by creating or verifying the account
+  // again, which would be a new sign-up refused for the person's own account,
+  // or a spent code. Kept for any failure of the client step but a sign-out
+  // or the account's cap of active sessions; a sign-in that goes through and
+  // a sign-out end it. Any thread.
   bool HasPendingClientStep() const;
   void RetryClientStep(std::function<void(AuthResult)> done);
   // A sign-up whose outcome is unknown, kept to send again unchanged
@@ -2971,6 +2974,9 @@ class SdkHost {
   };
   mutable std::mutex refusedSignInMutex_;
   std::optional<RefusedSignIn> refusedSignIn_;
+  // The sign-in whose client step failed last, under the same leaf lock
+  // (HasPendingClientStep): its token and epoch, in memory only.
+  std::optional<RefusedSignIn> pendingClientStep_;
   ClientLimitRefusalHandler onClientLimitRefusal_;
   RefusedSignInRetryHandler onRefusedSignInRetry_;
   // The device list freed a slot for it (ManageDevicesSignInRetry, on a

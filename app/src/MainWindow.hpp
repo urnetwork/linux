@@ -383,6 +383,13 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Button* instantCreate_ = nullptr;
   Gtk::Label* instantError_ = nullptr;
   bool creatingInstant_ = false;
+  // The instant account exists and only this device's client is missing
+  // (AuthResult::clientStepPending): Create reads Finish signing in, and
+  // registers the client alone (SdkHost::RetryClientStep), never a second
+  // account.
+  bool instantClientStep_ = false;
+  void FinishInstantSignIn();
+  void ShowInstantClientStepFailure(const AuthResult& r);
   // the optional referral code on the instant path, always visible above
   // Create Account (android/apple parity)
   ReferralCodeBox* instantReferralCode_ = nullptr;
