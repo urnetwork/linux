@@ -59,10 +59,18 @@ class CreateNetworkPage : public Gtk::Box {
   // verification required; notice says whether the code was sent
   std::function<void(std::string userAuth, VerifySendNotice notice)> on_verify;
   std::function<void()> on_back;
+  // the discovery sign-in found an email or phone account for a sign-up
+  // past its window: its password sign-in, saying the account may exist
+  std::function<void(std::string userAuth)> on_account_may_exist;
 
  private:
   void BuildUi();
   void OnNetworkNameChanged();
+  std::function<void(AuthResult)> Answer(const std::string& userAuth);
+  void ApplyAnswer(const std::string& userAuth, const AuthResult& r);
+  void ShowWaiting(const std::string& kind);
+  void Hold(int64_t ms);
+  void Discover();
   void ShowNameCheck();
   void SetNameSupporting(const char* text, const char* cssClass);
   void UpdateFormValid();
@@ -77,6 +85,13 @@ class CreateNetworkPage : public Gtk::Box {
   // reads Finish signing in and registers the client alone
   // (SdkHost::RetryClientStep), never a second create.
   bool clientStep_ = false;
+  // A sign-up whose create ended unknown or busy waits to resume
+  // (SdkHost::HasPendingSignUp): the form stays locked to it, and Continue
+  // sends the same request again (linux audit LIN-4), held while the first
+  // copy may run or the server asked for a pause.
+  bool waiting_ = false;
+  bool holding_ = false;
+  sigc::connection holdTimer_;
   // alive while the page is: the name check listener's posts check it
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // invalidates in-flight SDK completions across Configure()

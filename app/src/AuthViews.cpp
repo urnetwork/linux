@@ -80,7 +80,10 @@ CreateNetworkPage::CreateNetworkPage(SdkHost& host)
   });
 }
 
-CreateNetworkPage::~CreateNetworkPage() { host_.SetCreateNetworkNameListener(nullptr); }
+CreateNetworkPage::~CreateNetworkPage() {
+  holdTimer_.disconnect();
+  host_.SetCreateNetworkNameListener(nullptr);
+}
 
 void CreateNetworkPage::BuildUi() {
   auto* back = MakeBackButton();
@@ -199,7 +202,16 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   mode_ = mode;
   creating_ = false;
   clientStep_ = false;
+  holding_ = false;
+  holdTimer_.disconnect();
   continueLabel_->set_text(T_("continue_txt", "Continue"));
+  // a sign-up of this page's kind still waits to resume: the form is held to
+  // it, and Continue sends it again (SdkHost keeps the request as sent)
+  const std::optional<SdkHost::SignUpKind> pendingKind = host_.PendingSignUpKind();
+  waiting_ = pendingKind &&
+             *pendingKind == (mode == Mode::Wallet ? SdkHost::SignUpKind::Wallet
+                              : mode == Mode::Sso  ? SdkHost::SignUpKind::Sso
+                                                   : SdkHost::SignUpKind::Password);
   // the form starts over: a name checked on an earlier visit is checked again
   host_.SetCreateNetworkName(std::string());
 
@@ -224,6 +236,10 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   // the suggested name, set last so its change runs the availability check
   // against the reset form (OnNetworkNameChanged)
   if (!networkName.empty()) networkName_->set_text(networkName);
+  if (waiting_) {
+    SetCreating(false);
+    errorLabel_->set_text(T_(kCreateNetworkWaiting.key, kCreateNetworkWaiting.english));
+  }
 }
 
 void CreateNetworkPage::FocusFirstField() {
@@ -276,9 +292,10 @@ void CreateNetworkPage::UpdateFormValid() {
   // mac validateForm: name available (or its check failed; the server
   // re-checks on create), terms agreed, and (for the password auth type) a
   // 12+ character password
-  // the network exists: Finish signing in needs nothing from the form
-  if (clientStep_) {
-    continueBtn_->set_sensitive(!creating_);
+  // the network exists: Finish signing in needs nothing from the form; a
+  // sign-up that waits sends its own request again, after its hold
+  if (clientStep_ || waiting_) {
+    continueBtn_->set_sensitive(!creating_ && !holding_);
     return;
   }
   bool valid = host_.CreateNetworkNameCheck().allows_create && termsSwitch_->get_active();
@@ -298,8 +315,9 @@ void CreateNetworkPage::SetCreating(bool creating) {
   } else {
     spinner_->stop();
   }
-  // the details of a network that exists are no longer the form's
-  const bool editable = !creating && !clientStep_;
+  // the details of a network that exists, or of a sign-up that waits to
+  // resume, are no longer the form's: a changed detail would be a new sign-up
+  const bool editable = !creating && !clientStep_ && !waiting_;
   networkName_->set_sensitive(editable);
   email_->set_sensitive(editable);
   password_->set_sensitive(editable);
@@ -311,6 +329,27 @@ void CreateNetworkPage::SetCreating(bool creating) {
 
 void CreateNetworkPage::OnContinue() {
   if (creating_) return;
+  // a sign-up that waits to resume: its own request again, or past the
+  // sdk's window the discovery sign-in first (linux audit LIN-4)
+  if (waiting_ && !clientStep_) {
+    const signup::Decision decision = host_.PendingSignUpDecision();
+    if (decision.action == signup::Action::Wait) {
+      Hold(decision.waitMs);
+      return;
+    }
+    if (decision.action == signup::Action::Discover) {
+      Discover();
+      return;
+    }
+    if (decision.action == signup::Action::Resend) {
+      SetCreating(true);
+      errorLabel_->set_text("");
+      host_.RetryPendingSignUp(Answer(TrimWhitespace(email_->get_text())));
+      return;
+    }
+    // nothing waits any more: a new sign-up from the form
+    waiting_ = false;
+  }
   SetCreating(true);
   errorLabel_->set_text("");
 
@@ -322,47 +361,7 @@ void CreateNetworkPage::OnContinue() {
   // the marketing opt-out rides on the create call (absent = opted in)
   host_.SetProductUpdatesOptOut(productUpdates_ && !productUpdates_->get_active());
 
-  auto epoch = epoch_;
-  const uint64_t issued = *epoch;
-  // a refusal shows the server's own words (sdk SignInRefusalText,
-  // AuthResult::refusalText), and this page's line only when it sent none
-  auto done = [this, epoch, issued, userAuth](AuthResult r) {
-    PostToMain([this, epoch, issued, userAuth, r] {
-      if (*epoch != issued) return;
-      SetCreating(false);
-      if (r.verification_required) {
-        if (on_verify) on_verify(userAuth, r.sendNotice);
-        return;
-      }
-      if (!r.ok) {
-        const Glib::ustring refusal = SignInRefusalText(r);
-        if (r.clientStepPending) {
-          // the network exists: Continue finishes signing this device in
-          // (linux audit LIN-3), and the form stays locked to it
-          clientStep_ = true;
-          continueLabel_->set_text(T_(kFinishSigningIn.key, kFinishSigningIn.english));
-          SetCreating(false);
-          const ApiLine line = ClientStepLine(r.apiErrorKind);
-          errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
-          return;
-        }
-        // the server's words by the sdk's rule (AuthResult::refusalText), never
-        // the call's own error, nor a wallet flow's own English (owner
-        // decision 5)
-        const std::string& words = r.refusalText;
-        errorLabel_->set_text(
-            !refusal.empty()
-                ? refusal
-                : words.empty()
-                      ? Glib::ustring(T_("error_creating_network",
-                                         "There was an error creating your network. Please try again later."))
-                      : Glib::ustring(words));
-        return;
-      }
-      if (on_success) on_success();
-    });
-  };
-
+  const auto done = Answer(userAuth);
   if (clientStep_) {
     host_.RetryClientStep(done);
     return;
@@ -379,6 +378,128 @@ void CreateNetworkPage::OnContinue() {
       host_.CreateNetworkWithPendingSso(networkName, referralCode, done);
       break;
   }
+}
+
+std::function<void(AuthResult)> CreateNetworkPage::Answer(const std::string& userAuth) {
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  return [this, epoch, issued, userAuth](AuthResult r) {
+    PostToMain([this, epoch, issued, userAuth, r] {
+      if (*epoch != issued) return;
+      ApplyAnswer(userAuth, r);
+    });
+  };
+}
+
+void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {
+  SetCreating(false);
+  if (r.verification_required) {
+    waiting_ = false;
+    if (on_verify) on_verify(userAuth, r.sendNotice);
+    return;
+  }
+  if (r.ok) {
+    waiting_ = false;
+    if (on_success) on_success();
+    return;
+  }
+  const Glib::ustring refusal = SignInRefusalText(r);
+  if (r.clientStepPending) {
+    // the network exists: Continue finishes signing this device in (linux
+    // audit LIN-3), and the form stays locked to it
+    waiting_ = false;
+    clientStep_ = true;
+    continueLabel_->set_text(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+    SetCreating(false);
+    const ApiLine line = ClientStepLine(r.apiErrorKind);
+    errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
+    return;
+  }
+  if (signup::Waits(r.apiErrorKind) && host_.HasPendingSignUp()) {
+    // the first copy may have made the account: the sign-up waits, the form
+    // is locked to it, and Continue sends the same request again (owner
+    // decision 3), after the hold an in_progress or a busy server asks for
+    ShowWaiting(r.apiErrorKind);
+    return;
+  }
+  waiting_ = false;
+  SetCreating(false);
+  // the server's words by the sdk's rule (AuthResult::refusalText), never
+  // the call's own error, nor a wallet flow's own English (owner decision 5)
+  const std::string& words = r.refusalText;
+  const ApiLine failed = ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
+  errorLabel_->set_text(!refusal.empty() ? refusal
+                        : !words.empty() ? Glib::ustring(words)
+                                         : Glib::ustring(T_(failed.key, failed.english)));
+}
+
+// A sign-up waits to resume after `kind`: its words, the form locked, and
+// Continue held while the first copy may still run or the server asked.
+void CreateNetworkPage::ShowWaiting(const std::string& kind) {
+  waiting_ = true;
+  SetCreating(false);
+  const ApiLine line = ApiFailureLine(kind, kCreateNetworkFailed, kCreateNetworkUnconfirmed);
+  errorLabel_->set_text(T_(line.key, line.english));
+  const signup::Decision decision = host_.PendingSignUpDecision();
+  if (decision.action == signup::Action::Wait) Hold(decision.waitMs);
+}
+
+// Continue waits `ms`, then sends the waiting sign-up again when pressed.
+void CreateNetworkPage::Hold(int64_t ms) {
+  holdTimer_.disconnect();
+  holding_ = true;
+  UpdateFormValid();
+  holdTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        holding_ = false;
+        UpdateFormValid();
+        return false;
+      },
+      static_cast<unsigned int>(ms < 0 ? 0 : ms));
+}
+
+// Past the sdk's window a resend would be a new sign-up, refused for an
+// account the first copy made: find it first.
+void CreateNetworkPage::Discover() {
+  SetCreating(true);
+  errorLabel_->set_text("");
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  host_.DiscoverPendingSignUp([this, epoch, issued](SdkHost::SignUpDiscovery found) {
+    PostToMain([this, epoch, issued, found] {
+      if (*epoch != issued) return;
+      using Found = SdkHost::SignUpDiscovery::Found;
+      switch (found.found) {
+        case Found::SignedIn:
+          ApplyAnswer(TrimWhitespace(email_->get_text()), found.result);
+          return;
+        case Found::Password:
+          waiting_ = false;
+          SetCreating(false);
+          if (on_account_may_exist) on_account_may_exist(found.userAuth);
+          return;
+        case Found::WalletSignIn:
+          // the wallet's sign-in finds its network, with a new signature
+          waiting_ = false;
+          SetCreating(false);
+          errorLabel_->set_text(T_(kCreateNetworkWalletSignInAgain.key,
+                                   kCreateNetworkWalletSignInAgain.english));
+          continueBtn_->set_sensitive(false);
+          return;
+        case Found::Unknown:
+          SetCreating(false);
+          errorLabel_->set_text(T_(kCreateNetworkAccountMayExist.key,
+                                   kCreateNetworkAccountMayExist.english));
+          return;
+        case Found::None:
+          // no account: the form's sign-up, new
+          waiting_ = false;
+          SetCreating(false);
+          OnContinue();
+          return;
+      }
+    });
+  });
 }
 
 // ---- send notices ---------------------------------------------------------------

@@ -395,6 +395,15 @@ class MainWindow : public Gtk::ApplicationWindow {
   bool instantClientStep_ = false;
   void FinishInstantSignIn();
   void ShowInstantClientStepFailure(const AuthResult& r);
+  // A recovery-phrase sign-up waits to resume: the form is held to it
+  // (HoldInstantToWaitingSignUp), Create waits out a hold, and the sdk's
+  // window ends the hold.
+  bool instantWaiting_ = false;
+  bool instantHolding_ = false;
+  sigc::connection instantHoldTimer_;
+  sigc::connection instantWindowTimer_;
+  void HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis);
+  void ReleaseInstantHold(bool windowEnded);
   // the optional referral code on the instant path, always visible above
   // Create Account (android/apple parity)
   ReferralCodeBox* instantReferralCode_ = nullptr;

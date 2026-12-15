@@ -418,7 +418,7 @@ UR_TEST(BittensorWalletFlow_ARefusedProofReadsInTheServersWords) {
   const std::string views = ReadFile("AuthViews.cpp");
   UR_EXPECT_TRUE_MSG("create", views.find("const std::string& words = r.refusalText;") !=
                                    std::string::npos);
-  UR_EXPECT_TRUE_MSG("create words", views.find(": Glib::ustring(words));") != std::string::npos);
+  UR_EXPECT_TRUE_MSG("create words", views.find("? Glib::ustring(words)") != std::string::npos);
   UR_EXPECT_TRUE_MSG("add", ReadFile("AccountPage.cpp")
                                 .find("providerError_ = result.error.empty()") != std::string::npos);
 }

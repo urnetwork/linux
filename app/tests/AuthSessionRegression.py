@@ -21,9 +21,16 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
              'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
              'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
-             'FinishSigningIn',
+             'FinishSigningIn', 'SendSignUp', 'SignUpSettings', 'PendingSignUpDecision',
+             'DropPendingSignUp', 'DiscoverPendingSignUp', 'WaitingInstantSignUp',
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
-    result_type = 'uint64_t' if name == 'CaptureAuthEpoch' else 'bool' if name in ('NetworkServerChangeAllowed', 'HasRefusedSignIn', 'HasPendingClientStep', 'HasPendingSignUp', 'CanFinishSigningIn') else 'void'
+    result_type = {
+        'CaptureAuthEpoch': 'uint64_t',
+        'NetworkServerChangeAllowed': 'bool', 'HasRefusedSignIn': 'bool', 'HasPendingClientStep': 'bool',
+        'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
+        'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
+        'WaitingInstantSignUp': 'std::optional<SdkHost::PendingInstantSignUp>',
+    }.get(name, 'void')
     start = source.index(result_type + ' SdkHost::' + name + '(')
     end = source.index('\n}\n', start) + 3
     methods.append(source[start:end])

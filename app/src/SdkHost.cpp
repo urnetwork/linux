@@ -2185,10 +2185,13 @@ void SdkHost::CreateNetwork(const std::string& networkName, const std::string& u
   args.terms = true;  // the page's continue button is gated on the terms switch
   args.verify_use_numeric = true;
   if (!referralCode.empty()) args.referral_code = referralCode;
-  api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
-                                         std::optional<std::string> err) {
-    HandleNetworkCreateResult(std::move(result), std::move(err), done, authEpoch);
-  });
+  // a new sign-up: it replaces any that waits (SendSignUp)
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Password;
+  waiting.userAuth = userAuth;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
 }
 
 void SdkHost::CreateNetworkWithPendingWallet(const std::string& networkName,
@@ -3347,8 +3350,43 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
   args.network_name = networkName;
   args.terms = true;  // the page's continue button is gated on the terms switch
   if (!referralCode.empty()) args.referral_code = referralCode;
-  api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
-                                         std::optional<std::string> err) {
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Sso;
+  waiting.ssoType = type;
+  waiting.ssoJwt = jwt;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
+}
+
+// The create of an email, phone, sign-in provider or wallet sign-up, sent
+// first or again. Its kind is read in the sdk's callback: an unknown outcome
+// or a busy server keeps the request waiting, exactly as sent, for
+// RetryPendingSignUp; anything else ends it (linux audit LIN-4).
+void SdkHost::SendSignUp(urnet::NetworkCreateArgs args, WaitingSignUp waiting,
+                         std::function<void(AuthResult)> done) {
+  const uint64_t authEpoch = waiting.epoch;
+  waiting.args = args;
+  api_->networkCreate(args, [this, waiting, done, authEpoch](
+                                std::optional<urnet::NetworkCreateResult> result,
+                                std::optional<std::string> err) mutable {
+    const ApiFailure failure = ApiFailureOf(err);
+    {
+      std::scoped_lock lock(pendingSignUpMutex_);
+      if (err && signup::Waits(failure.kind) && AuthEpochCurrent(authEpoch)) {
+        waiting.failedAtMs = g_get_monotonic_time() / 1000;
+        waiting.apiErrorKind = failure.kind;
+        waiting.retryAfterMillis = failure.retryAfterMillis;
+        pendingSignUp_ = waiting;
+      } else {
+        // a definitive answer, or a failure that leaves nothing waiting
+        pendingSignUp_.reset();
+      }
+    }
+    if (waiting.kind != SignUpKind::Sso) {
+      HandleNetworkCreateResult(std::move(result), std::move(err), std::move(done), authEpoch);
+      return;
+    }
     // a refused sso sign-up's server words, "" for none a person can read
     // (sdk SignInRefusalText): the create page shows them or its own line
     const std::string refusalText =
@@ -3534,11 +3572,13 @@ void SdkHost::FinishCreateNetworkWithWallet(const std::string& signature) {
   // result.error, in the server's words (a 401 error otherwise)
   args.result_errors = true;
   args.wallet_auth = walletAuth;
-  api_->networkCreate(args, [this, authEpoch, done = std::move(done)](
-                                std::optional<urnet::NetworkCreateResult> result,
-                                std::optional<std::string> err) mutable {
-    HandleNetworkCreateResult(std::move(result), std::move(err), std::move(done), authEpoch);
-  });
+  // the signed request is kept as sent if it waits, and sent again unchanged
+  // (owner decision 6): a new challenge would be a new sign-up
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Wallet;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
 }
 
 void SdkHost::SetProductUpdatesOptOut(bool optOut) {
@@ -5003,11 +5043,143 @@ void SdkHost::FinishSigningIn(std::function<void(AuthResult)> done) {
 }
 
 bool SdkHost::HasPendingSignUp() const {
-  return false;
+  std::scoped_lock lock(pendingSignUpMutex_);
+  return pendingSignUp_.has_value();
 }
 
 void SdkHost::RetryPendingSignUp(std::function<void(AuthResult)> done) {
-  done(SignInCallFailed("no sign-up pending"));
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  if (!waiting || !AuthEpochCurrent(waiting->epoch)) {
+    done(SignInCallFailed("no sign-up pending"));
+    return;
+  }
+  g_message("sdkhost: the waiting sign-up is sent again, unchanged");
+  // the same request, byte for byte: the sdk resends its first key, and the
+  // server answers with what the first copy did
+  urnet::NetworkCreateArgs args = waiting->args;
+  SendSignUp(std::move(args), std::move(*waiting), std::move(done));
+}
+
+signup::Settings SdkHost::SignUpSettings() {
+  signup::Settings settings = signup::DefaultSettings();
+  // the sdk's window, which its api keeps the key for
+  const auto resume = urnet::defaultSignUpResumeSettings();
+  settings.resumeWindowMs = resume ? resume->resume_timeout_millis : 0;
+  return settings;
+}
+
+signup::Decision SdkHost::PendingSignUpDecision() const {
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  if (!waiting) return signup::Decision{};
+  return signup::Decide(waiting->apiErrorKind, waiting->startedAtMs, waiting->failedAtMs,
+                        g_get_monotonic_time() / 1000, waiting->retryAfterMillis,
+                        SignUpSettings());
+}
+
+std::optional<SdkHost::SignUpKind> SdkHost::PendingSignUpKind() const {
+  std::scoped_lock lock(pendingSignUpMutex_);
+  if (!pendingSignUp_) return std::nullopt;
+  return pendingSignUp_->kind;
+}
+
+void SdkHost::DropPendingSignUp() {
+  std::scoped_lock lock(pendingSignUpMutex_);
+  pendingSignUp_.reset();
+}
+
+void SdkHost::DiscoverPendingSignUp(std::function<void(SignUpDiscovery)> done) {
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  SignUpDiscovery out;
+  if (!waiting || !AuthEpochCurrent(waiting->epoch)) {
+    done(out);
+    return;
+  }
+  // past the window nothing resumes it: whatever discovery finds, it is over
+  const auto settle = [this] {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    pendingSignUp_.reset();
+  };
+  if (waiting->kind == SignUpKind::Wallet) {
+    // a wallet's sign-in finds its network, with a new signature
+    settle();
+    out.found = SignUpDiscovery::Found::WalletSignIn;
+    done(out);
+    return;
+  }
+  urnet::AuthLoginArgs args;
+  if (waiting->kind == SignUpKind::Sso) {
+    args.auth_jwt_type = waiting->ssoType;
+    args.auth_jwt = waiting->ssoJwt;
+  } else {
+    args.user_auth = waiting->userAuth;
+  }
+  const uint64_t authEpoch = waiting->epoch;
+  const std::string userAuth = waiting->userAuth;
+  api_->authLogin(args, [this, done, settle, authEpoch, userAuth](
+                            std::optional<urnet::AuthLoginResult> result,
+                            std::optional<std::string> err) {
+    SignUpDiscovery out;
+    if (!AuthEpochCurrent(authEpoch)) {
+      done(out);
+      return;
+    }
+    NoteApiError(err);
+    if (err || !result || result->error) {
+      // the account may exist: the page says so, and asks again
+      out.found = SignUpDiscovery::Found::Unknown;
+      done(out);
+      return;
+    }
+    settle();
+    if (result->network && !result->network->by_jwt.empty()) {
+      // the provider's token found the network the first copy made
+      RegisterNetworkClient(
+          result->network->by_jwt,
+          [done](AuthResult r) {
+            SignUpDiscovery signedIn;
+            signedIn.found = SignUpDiscovery::Found::SignedIn;
+            signedIn.result = std::move(r);
+            done(signedIn);
+          },
+          authEpoch);
+      return;
+    }
+    if (result->auth_allowed && !result->auth_allowed->empty()) {
+      // the email or phone has an account: sign in to it
+      out.found = SignUpDiscovery::Found::Password;
+      out.userAuth = result->user_auth && !result->user_auth->empty() ? *result->user_auth : userAuth;
+      done(out);
+      return;
+    }
+    done(out);
+  });
+}
+
+std::optional<SdkHost::PendingInstantSignUp> SdkHost::WaitingInstantSignUp() {
+  try {
+    const std::optional<urnet::PendingSignUp> pending = api_->pendingSignUp(true);
+    if (!pending) return std::nullopt;
+    PendingInstantSignUp out;
+    out.productUpdatesOptOut = pending->product_updates_opt_out;
+    out.referralCode = pending->referral_code.value_or(std::string());
+    out.remainingMillis = pending->remaining_millis;
+    return out;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the waiting sign-up could not be read: %s", e.what());
+    return std::nullopt;
+  }
 }
 
 void SdkHost::RetryRefusedSignIn() {
@@ -8844,6 +9016,11 @@ void SdkHost::Logout() {
     std::scoped_lock refusedLock(refusedSignInMutex_);
     refusedSignIn_.reset();
     pendingClientStep_.reset();
+  }
+  // ...and so does a sign-up waiting to resume
+  {
+    std::scoped_lock signUpLock(pendingSignUpMutex_);
+    pendingSignUp_.reset();
   }
   // A sign-out already under way, or done, is this one: nothing is torn down
   // twice, and a second one never reaches the account signed in next.

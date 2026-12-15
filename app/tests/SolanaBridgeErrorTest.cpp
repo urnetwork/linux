@@ -277,9 +277,10 @@ UR_TEST(SolanaWalletFailure_EveryFlowShowsTheMessage) {
   // words the sdk kept (refusalText), never a wallet flow's own English
   // (linux audit LIN-3)
   const std::string views = wiring::ReadCode("AuthViews.cpp");
-  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue()");
+  const std::string create = wiring::FunctionBody(
+      views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {");
   UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = r.refusalText;"));
-  UR_EXPECT_TRUE(wiring::Contains(create, ": Glib::ustring(words));"));
+  UR_EXPECT_TRUE(wiring::Contains(create, "? Glib::ustring(words)"));
 }
 
 // g_dpgettext2 answers a string with no translation (no catalog for the

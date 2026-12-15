@@ -34,10 +34,12 @@ UR_TEST(SignUpWiring_AClientStepIsFinishedAlone) {
   const std::string views = ReadCode("AuthViews.cpp");
   // the create page: a pending client step is retried before any create
   const std::string onContinue = FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
-  UR_EXPECT_TRUE(Contains(onContinue, "r.clientStepPending"));
+  const std::string answer = FunctionBody(
+      views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {");
+  UR_EXPECT_TRUE(Contains(answer, "r.clientStepPending"));
   UR_EXPECT_TRUE(Before(onContinue, "host_.RetryClientStep(done);", "host_.CreateNetwork("));
   // never the call's own words, nor a wallet flow's own English
-  UR_EXPECT_FALSE(Contains(onContinue, "r.error"));
+  UR_EXPECT_FALSE(Contains(answer, "r.error"));
   // the verify page: a spent code is not retyped; Finish signing in retries
   const std::string verified = FunctionBody(views, "void VerifyPage::FinishSigningIn() {");
   UR_EXPECT_TRUE(Contains(verified, "host_.RetryClientStep("));
@@ -60,4 +62,40 @@ UR_TEST(SignUpWiring_TheLoginScreenFinishesASignIn) {
   const std::string host = ReadCode("SdkHost.cpp");
   UR_EXPECT_TRUE(Before(FunctionBody(host, "void SdkHost::CreateInstantAccount("),
                         "SaveSignIn(*result->network->by_jwt, authEpoch);", "out.ok = true;"));
+}
+
+// A sign-up whose create ended unknown or busy waits to resume, and its pages
+// send the same request again rather than one built from the form (linux
+// audit LIN-4; owner decisions 3, 6 and 7).
+UR_TEST(SignUpWiring_AWaitingSignUpIsSentAgainUnchanged) {
+  const std::string views = ReadCode("AuthViews.cpp");
+  const std::string onContinue = FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
+  // the waiting sign-up goes first: its own request, the policy's hold, or
+  // the discovery past the window, before any create from the form
+  UR_EXPECT_TRUE(Before(onContinue, "host_.PendingSignUpDecision()", "host_.CreateNetwork("));
+  UR_EXPECT_TRUE(Before(onContinue, "host_.RetryPendingSignUp(", "host_.CreateNetwork("));
+  UR_EXPECT_TRUE(Before(onContinue, "Discover();", "host_.CreateNetworkWithPendingWallet("));
+  UR_EXPECT_TRUE(Contains(FunctionBody(views, "void CreateNetworkPage::Discover() {"),
+                          "host_.DiscoverPendingSignUp("));
+  // the form is locked while it waits
+  UR_EXPECT_TRUE(Contains(FunctionBody(views, "void CreateNetworkPage::SetCreating(bool creating) {"),
+                          "!waiting_"));
+
+  const std::string window = ReadCode("MainWindow.cpp");
+  // the instant page holds its form to the sdk's waiting sign-up on open and
+  // after an unknown create, the referral code included
+  const std::string hold = FunctionBody(
+      window, "void MainWindow::HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis) {");
+  UR_EXPECT_TRUE(Contains(hold, "host_.WaitingInstantSignUp()"));
+  UR_EXPECT_TRUE(Contains(hold, "instantReferralCode_->Hold(waiting->referralCode);"));
+  UR_EXPECT_TRUE(Contains(hold, "instantProductUpdates_->set_active(!waiting->productUpdatesOptOut);"));
+  const std::string submit = FunctionBody(window, "void MainWindow::OnInstantSubmit() {");
+  UR_EXPECT_TRUE(Contains(submit, "HoldInstantToWaitingSignUp(account.apiErrorKind"));
+  UR_EXPECT_TRUE(Contains(submit, "instantReferralCode_->CreateCode()"));
+  // a held referral code is sent exactly as it was
+  const std::string box = ReadCode("ReferralCodeBox.cpp");
+  UR_EXPECT_TRUE(Before(FunctionBody(box, "std::string ReferralCodeBox::CreateCode() const {"),
+                        "if (held_) return *held_;", "entry_->getSnapshot()"));
+  // the wallet sign-up's Continue never asks for a new challenge while one waits
+  UR_EXPECT_TRUE(Before(onContinue, "if (waiting_ && !clientStep_)", "CreateNetworkWithPendingWallet("));
 }

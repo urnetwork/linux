@@ -34,6 +34,12 @@ class ReferralCodeBox : public Gtk::Box {
   std::string CreateCode() const;
   // A fresh form: empty, nothing pending.
   void Reset();
+  // A sign-up waits to resume with `code` (SdkHost::PendingInstantSignUp, the
+  // sdk's PendingSignUp.referral_code): the field shows it, and CreateCode
+  // answers it exactly, whatever the entry's check says, until Release. A
+  // changed code would be a new sign-up (owner decision 7).
+  void Hold(const std::string& code);
+  void Release();
 
   // Every edit of the code (the page clears its error line).
   std::function<void()> on_edit;
@@ -50,6 +56,8 @@ class ReferralCodeBox : public Gtk::Box {
   void ApplyVerdict();
 
   SdkHost& host_;
+  // the code a waiting sign-up was sent with (Hold)
+  std::optional<std::string> held_;
   // the form's field, on the Api with no session yet: one per fresh form
   // (Reset), closed with the box
   std::optional<urnet::ReferralCodeEntry> entry_;

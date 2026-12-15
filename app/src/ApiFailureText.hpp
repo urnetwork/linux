@@ -92,6 +92,52 @@ inline constexpr ApiLine kClientStepFailed{
 inline constexpr ApiLine kClientStepUnconfirmed{
     "login_client_outcome_unknown", "We couldn't confirm this device was signed in. Try again."};
 
+// ---- a sign-up that may resume (SdkHost::RetryPendingSignUp) -----------------
+// The instant page's own failure line.
+inline constexpr ApiLine kInstantAccountFailed{"instant_account_failed",
+                                               "Could not create the account. Please try again."};
+// outcome_unknown, in_progress on the instant page: Create sends the same
+// sign-up again, which answers with the first copy's account and phrase.
+inline constexpr ApiLine kCreateInstantUnconfirmed{
+    "create_instant_outcome_unknown",
+    "We couldn't confirm your account was created. Tap Create Account again now, without "
+    "changing anything: if it was created, its recovery phrase will be shown."};
+// The instant page opens on a recovery-phrase sign-up that still waits.
+inline constexpr ApiLine kCreateInstantWaiting{
+    "create_instant_waiting",
+    "Your account may already be created. Tap Create Account to finish: its recovery phrase "
+    "will be shown."};
+// The sdk's window ended: nothing can find a recovery-phrase account without
+// its phrase, and a Create now makes a new one.
+inline constexpr ApiLine kCreateInstantWindowEnded{
+    "create_instant_window_ended",
+    "Your first attempt may have created an account whose recovery phrase can't be shown. "
+    "Creating an account now makes a new one."};
+// The create page's own failure line (no "later": a new attempt may start).
+inline constexpr ApiLine kCreateNetworkFailed{"create_network_failed",
+                                              "We couldn't create your network. Try again."};
+// outcome_unknown, in_progress: the first copy may have made the account, and
+// Continue sends the same sign-up again, which the sdk resumes.
+inline constexpr ApiLine kCreateNetworkUnconfirmed{
+    "create_network_outcome_unknown",
+    "We couldn't confirm your account was created. Tap Continue again without changing "
+    "anything: if it was created, you'll be signed in to it."};
+// The page opens on a sign-up of its kind that still waits.
+inline constexpr ApiLine kCreateNetworkWaiting{
+    "create_network_waiting", "Your account may already be created. Tap Continue to finish."};
+// Past the window the discovery sign-in could not tell.
+inline constexpr ApiLine kCreateNetworkAccountMayExist{
+    "create_network_account_may_exist",
+    "Your account may already have been created. Sign in to continue before creating it again."};
+// Past the window the discovery found the email's account: its password step.
+inline constexpr ApiLine kSignUpSignInToContinue{
+    "sign_up_sign_in_to_continue",
+    "Your account may already have been created. Sign in to continue."};
+// Past the window, a wallet sign-up: a new wallet sign-in finds the network.
+inline constexpr ApiLine kCreateNetworkWalletSignInAgain{
+    "create_network_wallet_sign_in_again",
+    "Your account may already have been created. Sign in with your wallet again to continue."};
+
 // The client step's failure, by its kind.
 inline ApiLine ClientStepLine(std::string_view kind) {
   return ApiFailureLine(kind, kClientStepFailed, kClientStepUnconfirmed);

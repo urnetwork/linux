@@ -50,6 +50,7 @@
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
 #include "SessionLimitNotice.hpp"
+#include "SignUpRetryPolicy.hpp"
 #include "SignOut.hpp"
 #include "SlowInternet.hpp"
 #include "VerifySendNotice.hpp"
@@ -871,10 +872,51 @@ class SdkHost {
   // Main loop.
   bool CanFinishSigningIn();
   void FinishSigningIn(std::function<void(AuthResult)> done);
-  // A sign-up whose outcome is unknown, kept to send again unchanged
-  // (RetryPendingSignUp): none is kept today. Any thread.
+  // An email, phone, sign-in provider or wallet sign-up whose create ended in
+  // an unknown outcome (outcome_unknown, in_progress) or a busy server
+  // (retry_shortly), kept exactly as sent, in memory only: a wallet's signed
+  // challenge included, never a key (owner decision 6). The sdk keeps its
+  // key for its resume window (urnet::defaultSignUpResumeSettings), and
+  // RetryPendingSignUp sends the same request again, which resumes it: the
+  // server answers with what the first copy did. A definitive answer, a
+  // sign-out and DropPendingSignUp end it. Any thread.
   bool HasPendingSignUp() const;
   void RetryPendingSignUp(std::function<void(AuthResult)> done);
+  // Which sign-up waits: a page holds its form only for its own.
+  enum class SignUpKind { Password, Sso, Wallet };
+  std::optional<SignUpKind> PendingSignUpKind() const;
+  // What the page does with it now (SignUpRetryPolicy.hpp), on the main
+  // loop's clock: resend, wait, or past the window discover first.
+  signup::Decision PendingSignUpDecision() const;
+  // The sign-up's details changed, which makes a new sign-up: the waiting one
+  // is dropped (the page warned first).
+  void DropPendingSignUp();
+  // Past the resume window a resend would be a new sign-up, refused for an
+  // account the first copy made: the discovery sign-in finds it first
+  // (API-FOR-APPS.md section 5, AND-2).
+  struct SignUpDiscovery {
+    enum class Found {
+      None,          // no account: a new sign-up may start
+      SignedIn,      // the provider's token found it: `result` is the sign-in
+      Password,      // an email or phone account: sign in to it with its password
+      WalletSignIn,  // a wallet's: a new wallet sign-in finds it
+      Unknown,       // the discovery failed: the account may exist
+    };
+    Found found = Found::None;
+    std::string userAuth;  // Password
+    AuthResult result;     // SignedIn
+  };
+  void DiscoverPendingSignUp(std::function<void(SignUpDiscovery)> done);
+  // The recovery-phrase sign-up the sdk keeps waiting to resume, across a
+  // restart (Api::pendingSignUp(true)): the switches it was sent with, which
+  // the instant page holds the form to (owner decision 7; the referral code,
+  // linux audit Q3), and how much longer it waits. None when none waits.
+  struct PendingInstantSignUp {
+    bool productUpdatesOptOut = false;
+    std::string referralCode;
+    int64_t remainingMillis = 0;
+  };
+  std::optional<PendingInstantSignUp> WaitingInstantSignUp();
 
   // Verify-code entry (Api::authVerify) and resend (Api::authVerifySend).
   void VerifyCode(const std::string& userAuth, const std::string& code,
@@ -2986,6 +3028,27 @@ class SdkHost {
   std::optional<RefusedSignIn> pendingClientStep_;
   ClientLimitRefusalHandler onClientLimitRefusal_;
   RefusedSignInRetryHandler onRefusedSignInRetry_;
+  // The sign-up RetryPendingSignUp sends again (HasPendingSignUp), under
+  // pendingSignUpMutex_, a leaf lock.
+  struct WaitingSignUp {
+    urnet::NetworkCreateArgs args;  // as sent
+    SignUpKind kind = SignUpKind::Password;
+    std::string userAuth;             // Password: the email or phone
+    std::string ssoType, ssoJwt;      // Sso: the provider's token
+    int64_t startedAtMs = 0;          // its first request, monotonic ms
+    int64_t failedAtMs = 0;           // its last create's failure
+    std::string apiErrorKind;         // ...and that failure's kind
+    int64_t retryAfterMillis = 0;
+    uint64_t epoch = 0;
+  };
+  mutable std::mutex pendingSignUpMutex_;
+  std::optional<WaitingSignUp> pendingSignUp_;
+  // Sends a sign-up's create and keeps it waiting after an unknown outcome
+  // or a busy server; `startedAtMs` is its first request's.
+  void SendSignUp(urnet::NetworkCreateArgs args, WaitingSignUp waiting,
+                  std::function<void(AuthResult)> done);
+  // The policy's settings: the app's hold and the sdk's resume window.
+  static signup::Settings SignUpSettings();
   // A new account's sign-in, saved as it is created, before its phrase is
   // confirmed (owner decision 10): the token on the Api and in the
   // LocalState, as RegisterNetworkClient writes it, on the command worker.

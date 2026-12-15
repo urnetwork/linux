@@ -9,6 +9,7 @@
 #include <glib.h>
 #include <urnetwork_sdk.h>
 
+#include <algorithm>
 #include <cstdio>
 
 #include <glibmm/datetime.h>
@@ -1054,6 +1055,10 @@ void MainWindow::BuildLogin() {
     }
     if (instantError_) instantError_->set_text("");
     if (instantCreate_) instantCreate_->set_sensitive(false);
+    ReleaseInstantHold(false);
+    // a recovery-phrase sign-up the sdk keeps waiting, a restart included:
+    // the form is held to what it was sent with (owner decision 7)
+    HoldInstantToWaitingSignUp(std::string(), 0);
     stack_.set_visible_child("instant");
   });
   pillGroup->append(*instant);
@@ -1474,6 +1479,8 @@ MainWindow::~MainWindow() {
   host_.CryptoInvoice().Unsubscribe(cryptoInvoiceSubscription_);
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
+  instantHoldTimer_.disconnect();
+  instantWindowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
@@ -2010,11 +2017,12 @@ void MainWindow::OnInstantSubmit() {
     FinishInstantSignIn();
     return;
   }
-  if (creatingInstant_ || !instantTerms_ || !instantTerms_->get_active()) return;
+  if (creatingInstant_ || instantHolding_ || !instantTerms_ || !instantTerms_->get_active()) return;
   creatingInstant_ = true;
   instantCreate_->set_sensitive(false);
   instantTerms_->set_sensitive(false);
   instantReferralCode_->set_sensitive(false);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(false);
   instantError_->set_text("");
 
   const std::string referralCode = instantReferralCode_->CreateCode();
@@ -2023,16 +2031,32 @@ void MainWindow::OnInstantSubmit() {
   host_.CreateInstantAccount(referralCode, [this](SdkHost::InstantAccount account) {
     PostToMain([this, account = std::move(account)]() mutable {
       creatingInstant_ = false;
-      instantTerms_->set_sensitive(true);
-      instantReferralCode_->set_sensitive(true);
       instantCreate_->set_sensitive(instantTerms_->get_active());
-      if (!account.ok) {
-        // the account's cap of active sessions says where to sign sessions out
-        instantError_->set_text(SignInFailureText(
-            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
-            T_("instant_account_failed", "Could not create the account. Please try again.")));
+      if (!account.ok && signup::Waits(account.apiErrorKind)) {
+        // the first copy may have made the account and its phrase: the sdk
+        // keeps the sign-up waiting, and Create sends the same request again,
+        // which answers with that account and phrase (owner decisions 3 and
+        // 7; linux audit LIN-4)
+        HoldInstantToWaitingSignUp(account.apiErrorKind, account.retryAfterMillis);
         return;
       }
+      if (!instantWaiting_) {
+        instantTerms_->set_sensitive(true);
+        instantReferralCode_->set_sensitive(true);
+        if (instantProductUpdates_) instantProductUpdates_->set_sensitive(true);
+      }
+      if (!account.ok) {
+        // the account's cap of active sessions says where to sign sessions
+        // out; a busy server or a sign-in to redo say so
+        const ApiLine line = ApiFailureLine(account.apiErrorKind, kInstantAccountFailed,
+                                            kInstantAccountFailed);
+        instantError_->set_text(SignInFailureText(
+            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
+            T_(line.key, line.english)));
+        return;
+      }
+      // answered: nothing waits any more
+      ReleaseInstantHold(false);
       // the phrase is shown BEFORE the device registers: confirming is the
       // only way out of the sheet, and the only path to a session
       seedphraseSheet_ = std::make_unique<SeedphraseSheet>(*this, account.seedphrase);
@@ -2061,6 +2085,89 @@ void MainWindow::OnInstantSubmit() {
       account.seedphrase.clear();
     });
   });
+}
+
+// A recovery-phrase sign-up waits to resume (SdkHost::WaitingInstantSignUp):
+// the terms, the product-updates switch and the referral code are held to
+// what it was sent with, since a changed one would be a new sign-up, a second
+// account with the first one's phrase lost (owner decision 7); Create sends
+// it again. `kind` is the create's failure on this page, "" when the page
+// opens on one. The form unlocks when the sign-up resolves, or when the sdk's
+// window ends: nothing can find a recovery-phrase account without its phrase.
+void MainWindow::HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis) {
+  const std::optional<SdkHost::PendingInstantSignUp> waiting = host_.WaitingInstantSignUp();
+  if (!waiting) {
+    ReleaseInstantHold(false);
+    if (!kind.empty()) {
+      const ApiLine line = ApiFailureLine(kind, kInstantAccountFailed, kCreateInstantUnconfirmed);
+      instantError_->set_text(T_(line.key, line.english));
+      instantTerms_->set_sensitive(true);
+      instantReferralCode_->set_sensitive(true);
+      if (instantProductUpdates_) instantProductUpdates_->set_sensitive(true);
+    }
+    return;
+  }
+  instantWaiting_ = true;
+  instantTerms_->set_active(true);  // a create was sent, so its terms were agreed
+  instantTerms_->set_sensitive(false);
+  if (instantProductUpdates_) {
+    instantProductUpdates_->set_active(!waiting->productUpdatesOptOut);
+    instantProductUpdates_->set_sensitive(false);
+  }
+  instantReferralCode_->Hold(waiting->referralCode);
+  instantReferralCode_->set_sensitive(false);
+  const ApiLine line = kind.empty()
+                           ? kCreateInstantWaiting
+                           : ApiFailureLine(kind, kInstantAccountFailed, kCreateInstantUnconfirmed);
+  instantError_->set_text(T_(line.key, line.english));
+  // Create waits while the first copy may run, or as long as the server asked
+  int64_t holdMs = std::max<int64_t>(retryAfterMillis, 0);
+  if (kind == api_error::kInProgress) {
+    holdMs = std::max(holdMs, signup::DefaultSettings().inProgressHoldMs);
+  }
+  instantHoldTimer_.disconnect();
+  instantHolding_ = 0 < holdMs;
+  instantCreate_->set_sensitive(!instantHolding_);
+  if (instantHolding_) {
+    instantHoldTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          instantHolding_ = false;
+          if (!creatingInstant_) instantCreate_->set_sensitive(true);
+          return false;
+        },
+        static_cast<unsigned int>(holdMs));
+  }
+  // past the window a Create is a new sign-up
+  instantWindowTimer_.disconnect();
+  instantWindowTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        ReleaseInstantHold(true);
+        return false;
+      },
+      static_cast<unsigned int>(std::max<int64_t>(waiting->remainingMillis, 0)));
+}
+
+// Nothing waits any more: the form is the person's again. `windowEnded`: the
+// first attempt may have made an account whose phrase can't be shown, and a
+// Create now makes a new one; the line says so.
+void MainWindow::ReleaseInstantHold(bool windowEnded) {
+  instantHoldTimer_.disconnect();
+  instantWindowTimer_.disconnect();
+  instantHolding_ = false;
+  if (!instantWaiting_) return;
+  instantWaiting_ = false;
+  if (instantReferralCode_) {
+    instantReferralCode_->Release();
+    instantReferralCode_->set_sensitive(!creatingInstant_);
+  }
+  if (instantTerms_) instantTerms_->set_sensitive(!creatingInstant_);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(!creatingInstant_);
+  if (instantCreate_ && instantTerms_) {
+    instantCreate_->set_sensitive(!creatingInstant_ && instantTerms_->get_active());
+  }
+  if (windowEnded && instantError_) {
+    instantError_->set_text(T_(kCreateInstantWindowEnded.key, kCreateInstantWindowEnded.english));
+  }
 }
 
 // The instant account's client step failed after its phrase was shown: the
@@ -2427,6 +2534,17 @@ void MainWindow::BuildAuthPages() {
   };
   createPage_->on_back = [this] {
     stack_.set_visible_child(createPageFromHome_ ? "home" : "login");
+  };
+  // a sign-up past the sdk's window whose discovery found the email's
+  // account: its password sign-in, saying the account may already exist
+  // (linux audit LIN-4)
+  createPage_->on_account_may_exist = [this](std::string userAuth) {
+    loginUserAuth_ = userAuth;
+    passwordUserAuth_.set_text(loginUserAuth_);
+    password_.set_text("");
+    passwordError_.set_text(T_(kSignUpSignInToContinue.key, kSignUpSignInToContinue.english));
+    stack_.set_visible_child("password");
+    password_.grab_focus();
   };
   stack_.add(*wrapInScroller(*createPage_), "create");
 
