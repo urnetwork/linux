@@ -338,9 +338,9 @@ UR_TEST(paymentPastDueUpdatePaymentSignsInWithAOneTimeCode) {
   InOrder(open, {"if (openingUpdatePayment_) return;", "if (!CanCallApi()) {",
                  "openingUpdatePayment_ = true;", "updatePaymentButton_->set_sensitive(false);",
                  "args.duration_minutes = kAuthCodeMinutes;", "args.uses = kAuthCodeUses;",
-                 "updatePaymentFlow_.Begin(kApiTimeoutMs, [this] { FinishUpdatePayment(std::string()); });",
+                 "updatePaymentFlow_.Begin([this] { FinishUpdatePayment(std::string()); });",
                  "host_.api().authCodeCreate(", "if (*epoch != seen) return;",
-                 "if (!updatePaymentFlow_.Settle(flow,",
+                 "if (!updatePaymentFlow_.Settle(flow)) return;",
                  "const std::string code = result && !err && !result->error",
                  "? result->auth_code.value_or(std::string())", ": std::string();",
                  "FinishUpdatePayment(code);"});

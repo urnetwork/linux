@@ -59,6 +59,8 @@
 #include "ExtenderImportSheet.hpp"
 #include "ExtenderSection.hpp"
 #include "ExtenderShareSheet.hpp"
+#include "KeyedFlow.hpp"
+#include "MainLoopSchedule.hpp"
 #include "PaneKit.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -471,10 +473,10 @@ class AccountPage : public Gtk::Box {
   AccountFlow accountFlow_;
   AccountFlow codesFlow_;
   AccountFlow nameFlow_;
-  AccountFlow resetFlow_;
+  keyed::Flow resetFlow_{MainLoopSchedule()};  // a keyed call
   AccountFlow portalFlow_;
   AccountFlow removeFlow_;
-  AccountFlow updatePaymentFlow_;  // the past-due notice's auth code
+  keyed::Flow updatePaymentFlow_{MainLoopSchedule()};  // the past-due notice's auth code, keyed
 
   // re-entry flags (§7): a button disabled in flight, re-enabled on EVERY path
   bool savingName_ = false;

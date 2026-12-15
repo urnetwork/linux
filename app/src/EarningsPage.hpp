@@ -82,7 +82,9 @@
 #include "ClaimRelay.hpp"
 #include "DemandChart.hpp"
 #include "ExtenderProvidePresentation.hpp"
+#include "KeyedFlow.hpp"
 #include "LeaderboardIndicator.hpp"
+#include "MainLoopSchedule.hpp"
 #include "NetworkConsent.hpp"
 #include "PaneKit.hpp"
 #include "ProtocolBoard.hpp"
@@ -915,7 +917,8 @@ class EarningsPage : public Gtk::Box {
   Flow ledgerClaimFlow_;  // 3 min + 6 per account: the v2 claim, past the SDK's bounds
   Flow rankingFlow_;   // 20s
   Flow consentStep_;  // the consent's step: the wallet's minutes, 20s for a call
-  Flow walletDisconnectFlow_;  // 20s: the disconnect's code, then the disconnect
+  // the disconnect's code, then the disconnect: keyed calls
+  keyed::Flow walletDisconnectFlow_{MainLoopSchedule()};
 
   // the payout consent (NetworkConsent.hpp); its ports reach host_ and epoch_
   consent::Flow consent_;

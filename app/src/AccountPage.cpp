@@ -1307,7 +1307,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
     const uint64_t seen = *epoch_;
     // 20 s: a ring that spins forever over a dead Create button is the hang
     // §0.4's terminal states exist to prevent.
-    const uint32_t flow = flow_.Begin(kApiTimeoutMs, [this] {
+    const uint32_t flow = flow_.Begin([this] {
       creating_ = false;
       create_->set_sensitive(CanAct());
       spinner_->stop();
@@ -1322,7 +1322,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
           PostToMain([this, epoch, seen, flow, result = std::move(result),
                       err = std::move(err)] {
             if (*epoch != seen) return;
-            if (!flow_.Settle(flow, "auth code create")) return;
+            if (!flow_.Settle(flow)) return;
             creating_ = false;
             create_->set_sensitive(CanAct());
             spinner_->stop();
@@ -1367,7 +1367,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
   SdkHost& host_;
   std::function<bool()> canAct_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
-  AccountFlow flow_;
+  keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
   Gtk::Button* create_ = nullptr;
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Box* codePanel_ = nullptr;
@@ -1625,7 +1625,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
     // 20 s: an answer that never comes must not leave Send codes greyed out
-    const uint32_t flow = flow_.Begin(kApiTimeoutMs, [this] {
+    const uint32_t flow = flow_.Begin([this] {
       busy_ = false;
       error_ = T_("something_went_wrong", "Something went wrong.");
       Render();
@@ -1637,7 +1637,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
           PostToMain([this, epoch, seen, flow, email, result = std::move(result),
                       err = std::move(err)] {
             if (*epoch != seen) return;  // a newer Open() (or the close) owns it
-            if (!flow_.Settle(flow, "email change")) return;
+            if (!flow_.Settle(flow)) return;
             busy_ = false;
             if (err || !result) {
               error_ = NoAnswerText(err);
@@ -1688,7 +1688,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     Render();
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    const uint32_t flow = flow_.Begin(kApiTimeoutMs, [this] {
+    const uint32_t flow = flow_.Begin([this] {
       busy_ = false;
       error_ = T_("something_went_wrong", "Something went wrong.");
       Render();
@@ -1700,7 +1700,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
           PostToMain([this, epoch, seen, flow, result = std::move(result),
                       err = std::move(err)] {
             if (*epoch != seen) return;
-            if (!flow_.Settle(flow, "email change confirm")) return;
+            if (!flow_.Settle(flow)) return;
             busy_ = false;
             if (err || !result) {
               error_ = NoAnswerText(err);
@@ -1817,7 +1817,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   SdkHost& host_;
   std::function<bool()> canAct_;  // the PAGE's gate: preview first, then session
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
-  AccountFlow flow_;
+  keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
   sigc::connection hideConnection_;
   Step step_ = Step::Address;
   bool busy_ = false;  // a request in flight: the actions wait
@@ -3121,7 +3121,7 @@ void AccountPage::OpenUpdatePayment() {
   // a code that never comes is a code that could not be created: the page
   // opens without one and asks the user to sign in
   const uint32_t flow =
-      updatePaymentFlow_.Begin(kApiTimeoutMs, [this] { FinishUpdatePayment(std::string()); });
+      updatePaymentFlow_.Begin([this] { FinishUpdatePayment(std::string()); });
   host_.api().authCodeCreate(
       std::optional<urnet::AuthCodeCreateArgs>(args),
       [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
@@ -3129,7 +3129,7 @@ void AccountPage::OpenUpdatePayment() {
         PostToMain([this, epoch, seen, flow, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          if (!updatePaymentFlow_.Settle(flow, "update payment auth code")) return;
+          if (!updatePaymentFlow_.Settle(flow)) return;
           // an error or a blank code opens the page without one
           const std::string code = result && !err && !result->error
                                        ? result->auth_code.value_or(std::string())
@@ -3844,7 +3844,7 @@ void AccountPage::SendPasswordReset() {
   const uint64_t seen = *epoch_;
   // 20 s: a Send that never answers must not stay greyed out with a status
   // line that says nothing happened.
-  const uint32_t flow = resetFlow_.Begin(kApiTimeoutMs, [this] {
+  const uint32_t flow = resetFlow_.Begin([this] {
     sendingReset_ = false;
     sendResetButton_->set_sensitive(accountState_ == AccountFieldState::Loaded &&
                                     !passwordResetUserAuth_.empty());
@@ -3858,7 +3858,7 @@ void AccountPage::SendPasswordReset() {
   host_.SendPasswordResetLink(target, [this, epoch, seen, flow, target](VerifySendNotice notice) {
     PostToMain([this, epoch, seen, flow, target, notice] {
       if (*epoch != seen) return;
-      if (!resetFlow_.Settle(flow, "password reset")) return;
+      if (!resetFlow_.Settle(flow)) return;
       sendingReset_ = false;
       resetRateLimit_.Start(notice, MonotonicSeconds());
       ApplyResetRateLimit();

@@ -2336,7 +2336,7 @@ EarningsPage::~EarningsPage() {
   if (protocol_) protocol_->Release();
   rankingFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
-  walletDisconnectFlow_.timer.disconnect();
+  walletDisconnectFlow_.Abandon();
   consent_.on_changed = nullptr;
   consent_.on_error = nullptr;
   // the key's flow ends with the page: nothing of it may reach a widget now
@@ -2482,8 +2482,7 @@ void EarningsPage::ResetForSignOut() {
   if (auto open = ledgerClaimSheet_.lock()) open->set_visible(false);
   // a wallet disconnect in flight, and its sheet, were the departed account's:
   // its watchdog goes too, so it cannot report to the next account
-  ++walletDisconnectFlow_.generation;
-  walletDisconnectFlow_.timer.disconnect();
+  walletDisconnectFlow_.Abandon();
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
   // The session's points controller closes with it, and with it the points
   // header's emoji and switch: a switch change or an emoji save still in
@@ -4852,7 +4851,7 @@ void EarningsPage::SendWalletDisconnectCode() {
   open->SetBusy();
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  const uint32_t generation = BeginFlow(walletDisconnectFlow_, kApiTimeoutMs, [this] {
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
     if (auto sheet = walletDisconnectSheet_.lock()) {
       sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
     }
@@ -4863,7 +4862,7 @@ void EarningsPage::SendWalletDisconnectCode() {
         PostToMain([this, epoch, seen, generation, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          if (!SettleFlow(walletDisconnectFlow_, generation, "wallet disconnect code")) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
           if (err || !result) {
             g_warning("earnings: the wallet disconnect code failed: %s",
                       err ? err->c_str() : "(no result)");
@@ -4897,7 +4896,7 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
   open->SetBusy();
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  const uint32_t generation = BeginFlow(walletDisconnectFlow_, kApiTimeoutMs, [this] {
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
     if (auto sheet = walletDisconnectSheet_.lock()) {
       sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
     }
@@ -4909,7 +4908,7 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
         PostToMain([this, epoch, seen, generation, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          if (!SettleFlow(walletDisconnectFlow_, generation, "wallet disconnect")) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
           if (err || !result || (!result->error && !result->disconnected)) {
             g_warning("earnings: the wallet disconnect failed: %s",
                       err ? err->c_str() : "(not disconnected)");
