@@ -52,7 +52,15 @@ class <Name>Page : public Gtk::Box {
 3. **Async discipline**: SDK/API completions land on SDK threads — marshal
    with `PostToMain`, guard with the epoch (bump in `Load()`), and use
    generation counters for debounced checks exactly as the spec states.
-   Watchdogs/timeouts per spec (20s API, 180s browser bridge).
+   Watchdogs/timeouts per spec (20s for a plain API call such as a read,
+   180s browser bridge). A **keyed** call (one the sdk sends with an
+   idempotency key: an email change or its confirmation, a wallet disconnect
+   or its code, an auth code, a reset link, an API key, a sign-up) gets **no
+   app-side timer**: the sdk's 60s operation is its only cut-off, ending in
+   `outcome_unknown` or `in_progress`, which the screen words as "couldn't
+   confirm" with a re-check. Show "Still working…" after about 10s
+   (`keyed::Flow`, `src/KeyedFlow.hpp`); navigating away doesn't cancel the
+   call, and a late answer is still applied (owner decision 8, 2026-12-15).
 4. **Missing SDK surface**: if the spec requires a call that neither
    SdkHost.hpp nor the wiring table provides, render the real
    empty/unavailable state and mark the site `// TODO(sdk-wiring): <call>` —

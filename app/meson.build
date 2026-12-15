@@ -889,6 +889,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SessionsWiringTest.cpp',
     'tests/ApiKeysPresentationTest.cpp',
     'tests/ApiKeysBindingTest.cpp',
+    'tests/KeyedFlowTest.cpp',
     'tests/ApiKeysWiringTest.cpp',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
@@ -1073,6 +1074,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # ApiKeysWiringTest reads the API keys page, its Account row, the
               # window's navigation and the rail the same way;
               # ApiKeysPresentationTest reads po/en.po.
+              # KeyedFlowTest reads the Account and Earnings pages' keyed calls
+              # the same way.
               # ProtocolBoardWiringTest reads the Protocol board, the Earnings
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads

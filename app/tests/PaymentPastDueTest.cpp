@@ -329,22 +329,25 @@ UR_TEST(paymentPastDuePayWithCryptoOpensTheCryptoPayment) {
 }
 
 // The action creates a one-time auth code, then opens Manage Subscription with
-// it, or without one when it could not be created: an error, a blank code or
-// no answer in time. An answer for a session that has ended opens nothing, and
-// neither the code nor the link carrying it is logged.
+// it, or without one when it could not be created: an error or a blank code.
+// The create is a keyed call with no app timer (owner decision 8): past about
+// 10 s the page says it is still working, and the sdk's operation ends it. An
+// answer for a session that has ended opens nothing, and neither the code nor
+// the link carrying it is logged.
 UR_TEST(paymentPastDueUpdatePaymentSignsInWithAOneTimeCode) {
   const std::string page = ReadCode("AccountPage.cpp");
   const std::string open = FunctionBody(page, "void AccountPage::OpenUpdatePayment() {");
   InOrder(open, {"if (openingUpdatePayment_) return;", "if (!CanCallApi()) {",
                  "openingUpdatePayment_ = true;", "updatePaymentButton_->set_sensitive(false);",
                  "args.duration_minutes = kAuthCodeMinutes;", "args.uses = kAuthCodeUses;",
-                 "updatePaymentFlow_.Begin([this] { FinishUpdatePayment(std::string()); });",
+                 "updatePaymentFlow_.Begin(", "kStillWorking", "if (flow == 0) return;",
                  "host_.api().authCodeCreate(", "if (*epoch != seen) return;",
                  "if (!updatePaymentFlow_.Settle(flow)) return;",
                  "const std::string code = result && !err && !result->error",
                  "? result->auth_code.value_or(std::string())", ": std::string();",
                  "FinishUpdatePayment(code);"});
   UR_EXPECT_FALSE(Contains(open, "code.c_str()"));
+  UR_EXPECT_FALSE(Contains(open, "kApiTimeoutMs"));
   const std::string finish =
       FunctionBody(page, "void AccountPage::FinishUpdatePayment(const std::string& authCode) {");
   InOrder(finish, {"openingUpdatePayment_ = false;", "updatePaymentButton_->set_sensitive(true);",

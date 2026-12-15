@@ -15,6 +15,7 @@
 #include <utility>
 
 #include "AccountCodeText.hpp"
+#include "ApiFailureText.hpp"
 #include "BittensorKeyScreen.hpp"
 #include "BittensorKeyText.hpp"
 #include "BittensorWalletChooser.hpp"
@@ -39,7 +40,7 @@ constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // earnings | history | network
 constexpr int kTwoPaneDip = 900;     // earnings | history
-constexpr int kApiTimeoutMs = 20000;      // plain api calls
+constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
 constexpr int kSheetMinWidth = 480;
 constexpr int kClaimSheetMaxHeight = 560;
@@ -2085,6 +2086,9 @@ class WalletDisconnectSheet : public Gtk::Window {
 
   // a call went out: the actions wait for its answer
   void SetBusy();
+  // the keyed call out has run past keyed::Settings::slowNoticeMs: the step
+  // says it is still working, and the actions still wait
+  void ShowStillWorking();
   // the code went to `sentTo` (the masked sign-in addresses, joined): the code
   // step
   void ShowCodeSent(const std::string& sentTo);
@@ -2096,6 +2100,7 @@ class WalletDisconnectSheet : public Gtk::Window {
   void Render();
 
   bool busy_ = false;
+  bool slow_ = false;
   bool codeStep_ = false;
   Glib::ustring error_;
   Gtk::Stack stack_;
@@ -2192,12 +2197,20 @@ WalletDisconnectSheet::WalletDisconnectSheet(Gtk::Window& parent) {
 
 void WalletDisconnectSheet::SetBusy() {
   busy_ = true;
+  slow_ = false;
   error_.clear();
+  Render();
+}
+
+void WalletDisconnectSheet::ShowStillWorking() {
+  if (!busy_) return;
+  slow_ = true;
   Render();
 }
 
 void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
   busy_ = false;
+  slow_ = false;
   codeStep_ = true;
   codeSent_->set_text(Format(
       T_("wallet_disconnect_code_sent", "We sent a code to {}. Enter it to disconnect the wallet."),
@@ -2210,6 +2223,7 @@ void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
 
 void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewCode) {
   busy_ = false;
+  slow_ = false;
   if (askNewCode) {
     codeStep_ = false;
     code_->set_text("");
@@ -2220,8 +2234,20 @@ void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewC
 
 void WalletDisconnectSheet::Render() {
   stack_.set_visible_child(codeStep_ ? "code" : "confirm");
-  kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : error_);
-  kit::SetTextOrCollapse(*codeError_, codeStep_ ? error_ : Glib::ustring());
+  // a slow keyed call reads as still working, in the plain caption color
+  const Glib::ustring line =
+      busy_ && slow_ ? Glib::ustring(T_(kStillWorking.key, kStillWorking.english)) : error_;
+  for (Gtk::Label* label : {confirmError_, codeError_}) {
+    if (busy_ && slow_) {
+      label->remove_css_class("ur-danger-text");
+      label->add_css_class("ur-caption");
+    } else {
+      label->remove_css_class("ur-caption");
+      label->add_css_class("ur-danger-text");
+    }
+  }
+  kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : line);
+  kit::SetTextOrCollapse(*codeError_, codeStep_ ? line : Glib::ustring());
   sendCode_->set_sensitive(!busy_);
   code_->set_sensitive(!busy_);
   disconnect_->set_sensitive(!busy_ && !TrimWhitespace(code_->get_text().raw()).empty());
@@ -4838,6 +4864,12 @@ void EarningsPage::OnDisconnectWallet() {
   sheet->on_send_code = [this] { SendWalletDisconnectCode(); };
   sheet->on_disconnect = [this](const std::string& code) { DisconnectWallet(code); };
   walletDisconnectSheet_ = sheet;
+  // a keyed call of an earlier opening is still out: this sheet waits for its
+  // answer, which it shows (owner decision 8)
+  if (walletDisconnectFlow_.Running()) {
+    sheet->SetBusy();
+    if (walletDisconnectFlow_.Slow()) sheet->ShowStillWorking();
+  }
   PresentSheet(sheet);
 }
 
@@ -4848,14 +4880,15 @@ void EarningsPage::SendWalletDisconnectCode() {
     open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
+  // a keyed call: the sdk's operation is its only cut-off (owner decision 8),
+  // and past about 10 s the sheet says it is still working
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
+  });
+  if (generation == 0) return;
   open->SetBusy();
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
-    if (auto sheet = walletDisconnectSheet_.lock()) {
-      sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-    }
-  });
   host_.api().snWalletDisconnectCode(
       [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectCodeResult> result,
                                       std::optional<std::string> err) {
@@ -4893,14 +4926,13 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
     open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
+  });
+  if (generation == 0) return;
   open->SetBusy();
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
-    if (auto sheet = walletDisconnectSheet_.lock()) {
-      sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-    }
-  });
   // the sdk normalizes the code as an email change code
   host_.api().snWalletDisconnect(
       code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectResult> result,

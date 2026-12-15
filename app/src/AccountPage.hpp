@@ -56,6 +56,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "ApiFailureText.hpp"
 #include "ExtenderImportSheet.hpp"
 #include "ExtenderSection.hpp"
 #include "ExtenderShareSheet.hpp"
@@ -96,7 +97,8 @@ inline AccountFieldState ReferralFieldState(const urnet::ReferralSnapshot& refer
 }
 
 // One non-repeating watchdog + a generation — the give-up this destination's
-// every request needs (CONTRACT rule 3: 20 s for a plain api call). This SDK
+// every plain request needs (CONTRACT rule 3: 20 s for a plain api call; a
+// keyed call runs behind keyed::Flow, KeyedFlow.hpp, with none). This SDK
 // is known to drop callbacks, and EarningsPage carries the same pattern for
 // the same reason: without it a load parks its panel on "Loading..." forever
 // and a mutation leaves its button disabled for the rest of the process, which
@@ -468,8 +470,9 @@ class AccountPage : public Gtk::Box {
   std::vector<urnet::RedeemedBalanceCode> codes_;
 
   // 20 s watchdogs (CONTRACT rule 3), one per load and one per page-level
-  // mutation: every one of them ends in a verdict even when the SDK never
-  // calls back. The sheets carry their own.
+  // plain mutation: every one of them ends in a verdict even when the SDK
+  // never calls back. A keyed call's flow has no give-up: the sdk's operation
+  // ends it (owner decision 8). The sheets carry their own.
   AccountFlow accountFlow_;
   AccountFlow codesFlow_;
   AccountFlow nameFlow_;

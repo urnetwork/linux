@@ -116,10 +116,12 @@ UR_TEST(ApiKeysWiring_TheRequestsAreTheGuiApisAndTheirAnswersOnlyPost) {
   // initializers)
   UR_EXPECT_TRUE(Contains(page, "binding_(settings_, [alive = alive_](int delayMs, std::function<void()> fire) {"));
   UR_EXPECT_TRUE(Contains(page, "if (*alive) fire();"));
+  // (the create sheet too: a create past its slow notice says it is still
+  // working)
   UR_EXPECT_TRUE(Before(page, "ApiKeysPage::ApiKeysPage(SdkHost& host)",
-                        "binding_.on_changed = [this] { Render(); };"));
-  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] { Render(); };",
-                        "ApiKeysPage::~ApiKeysPage()"));
+                        "binding_.on_changed = [this] {"));
+  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] {", "ApiKeysPage::~ApiKeysPage()"));
+  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] {", "RenderCreateSheet();"));
   // alive_ is set up before the binding whose timers read it
   UR_EXPECT_TRUE(Before(ReadCode("ApiKeysPage.hpp"), "std::shared_ptr<bool> alive_",
                         "api_keys::Binding binding_;"));

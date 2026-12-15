@@ -12,10 +12,17 @@
 //     anyway. Delete removes one key, one request per key at a time; a
 //     deleted key leaves the list at once, and a list that was already on its
 //     way when it went cannot bring it back.
-//   - Every request is given up on after Settings::requestTimeoutMs: the sdk
-//     is known to drop callbacks, and a request that never answers must not
-//     leave its progress up for good. The give-up is final: the late answer
-//     is dropped, and a dropped create answer's key is wiped unread.
+//   - A list or a delete is given up on after Settings::requestTimeoutMs:
+//     the sdk is known to drop callbacks, and a request that never answers
+//     must not leave its progress up for good. The give-up is final: the late
+//     answer is dropped.
+//   - A create is a keyed call, and nothing gives it up (owner decision 8,
+//     2026-12-15): the sdk's operation, up to 60 s, is its only cut-off. A
+//     give-up under it reported a create still running as failed and wiped
+//     the key its answer brought unread, though the key was live, and the
+//     next press made a second key. After Settings::createSlowNoticeMs the
+//     snapshot says the create is slow, so the sheet says it is still
+//     working; its answer is handed over whenever it comes.
 //   - Release drops the service and orphans every answer still on its way: an
 //     answer carries the token of its request, and only a request still
 //     pending takes one. No answer lands after a release, a sign-out or the
@@ -43,10 +50,15 @@ namespace urnw::api_keys {
 
 // The page's tunables (connect/CODESTYLE.md "Tunables live in settings").
 struct Settings {
-  // How long a request may go unanswered before it is given up on, in ms.
-  // 20 s is the app's give-up for a plain api call (docs/parity/CONTRACT.md
-  // rule 3, AccountPage's AccountFlow). Non-positive never gives up.
+  // How long a list or a delete may go unanswered before it is given up on,
+  // in ms. 20 s is the app's give-up for a plain api call
+  // (docs/parity/CONTRACT.md rule 3, AccountPage's AccountFlow). A create, a
+  // keyed call, is never given up on. Non-positive never gives up.
   int requestTimeoutMs = 0;
+  // How long a create runs before the snapshot says it is slow, in ms: about
+  // 10 s (owner decision 8, keyed::DefaultSettings). It ends nothing.
+  // Non-positive never says so.
+  int createSlowNoticeMs = 0;
   // How long Copy key reads Copied after a press, in ms: long enough to read,
   // short enough that a second press is answered again. Non-positive keeps
   // Copied until the sheet closes.
@@ -56,6 +68,7 @@ struct Settings {
 inline Settings DefaultSettings() {
   Settings settings;
   settings.requestTimeoutMs = 20 * 1000;
+  settings.createSlowNoticeMs = 10 * 1000;
   settings.copiedMs = 2 * 1000;
   return settings;
 }
@@ -157,10 +170,18 @@ class Binding {
     createToken_ = token;
     createDone_ = std::move(done);
     snapshot_.creating = true;
+    snapshot_.createSlow = false;
     Changed();
     service_->Create(*sendable,
                      [this, token](CreateAnswer answer) { OnCreate(token, std::move(answer)); });
-    GiveUpLater([this, token] { OnCreate(token, CreateAnswer{}); });
+    // no give-up: the sdk's operation ends a create
+    if (0 < settings_.createSlowNoticeMs && schedule_) {
+      schedule_(settings_.createSlowNoticeMs, [this, token] {
+        if (token != createToken_) return;
+        snapshot_.createSlow = true;
+        Changed();
+      });
+    }
     return true;
   }
 
@@ -231,8 +252,8 @@ class Binding {
     }
   }
 
-  // The create's answer, or its give-up. A key no request waits for is wiped
-  // unread.
+  // The create's answer, whenever it comes. A key no request waits for (a
+  // release came first) is wiped unread.
   void OnCreate(uint64_t token, CreateAnswer answer) {
     if (token == 0 || token != createToken_) {
       Wipe(answer.apiKey);
@@ -240,6 +261,7 @@ class Binding {
     }
     createToken_ = 0;
     snapshot_.creating = false;
+    snapshot_.createSlow = false;
     CreateDone done = std::move(createDone_);
     createDone_ = nullptr;
     const bool ok = answer.ok && !answer.apiKey.empty();

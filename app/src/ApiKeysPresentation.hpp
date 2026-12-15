@@ -55,7 +55,7 @@ struct Snapshot {
   bool loading = false;                      // a list request is out
   bool loadFailed = false;                   // the latest list request failed or was given up on
   bool creating = false;                     // a create request is out
-  bool createSlow = false;                   // ...and its sheet says it is still working
+  bool createSlow = false;                   // ...and has run past Settings::createSlowNoticeMs
   std::vector<std::string> deletingIds;      // delete requests out
   std::vector<std::string> deleteFailedIds;  // keys whose latest delete failed
 };

@@ -71,6 +71,8 @@ constexpr int kTwoPaneDip = 900;     // plan | account
 // CONTRACT rule 3: a plain api call gets 20 s and then a verdict. There is no
 // browser-bridge flow on this destination — the customer portal hands off to
 // the system browser and never reports back — so 20 s is the only budget here.
+// A keyed call gets none: the sdk's operation (up to 60 s) is its only
+// cut-off, and keyed::Flow only says it is still working (owner decision 8).
 constexpr int kApiTimeoutMs = 20000;
 constexpr int kRowTall = 44;         // two-line rows
 constexpr int kRowSingle = 40;       // single-line rows (Redeem)
@@ -1266,8 +1268,15 @@ class AccountAuthCodeSheet : public Gtk::Window {
   ~AccountAuthCodeSheet() override { ++*epoch_; }
 
   void Open() {
+    // A create still out, or one that answered while the sheet was closed,
+    // is shown as it stands: navigating away cancels no keyed call, and its
+    // answer is still applied (owner decision 8).
+    if (flow_.Running() || unseen_) {
+      unseen_ = false;
+      present();
+      return;
+    }
     ++*epoch_;
-    flow_.Abandon();
     creating_ = false;
     code_.clear();
     codePanel_->set_visible(false);
@@ -1305,16 +1314,13 @@ class AccountAuthCodeSheet : public Gtk::Window {
 
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    // 20 s: a ring that spins forever over a dead Create button is the hang
-    // §0.4's terminal states exist to prevent.
+    // A keyed call: the sdk's operation is its only cut-off. Past about 10 s
+    // the ring says it is still working; the answer lands whenever it comes.
     const uint32_t flow = flow_.Begin([this] {
-      creating_ = false;
-      create_->set_sensitive(CanAct());
-      spinner_->stop();
-      spinner_->set_visible(false);
-      Fail(T_("auth_code_error",
-              "Error authenticating code. Please try again or generate a new code."));
+      SetToned(*status_, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
+      status_->set_visible(true);
     });
+    if (flow == 0) return;
     host_.api().authCodeCreate(
         std::optional<urnet::AuthCodeCreateArgs>(args),
         [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
@@ -1327,6 +1333,9 @@ class AccountAuthCodeSheet : public Gtk::Window {
             create_->set_sensitive(CanAct());
             spinner_->stop();
             spinner_->set_visible(false);
+            status_->set_visible(false);
+            // closed meanwhile: the next Open shows this answer
+            unseen_ = !get_visible();
 
             // (a) the limit is its OWN case: it is not a failure the user can
             //     retry away, it is a wait.
@@ -1376,6 +1385,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
   Gtk::Label* status_ = nullptr;
   std::string code_;  // the FULL code; the display is abbreviated
   bool creating_ = false;
+  bool unseen_ = false;  // an answer landed while the sheet was closed
 };
 
 // =============================================================================
@@ -1470,14 +1480,11 @@ class AccountEmailChangeSheet : public Gtk::Window {
     stack_.set_vhomogeneous(false);
     set_child(stack_);
     // leaving the codes page any way but done ends the request, so its codes
-    // stop working; an answer still out is the closed sheet's
+    // stop working. A keyed call still out is not cancelled (owner decision
+    // 8): its answer decides when it lands (LeftCodes).
     hideConnection_ = signal_hide().connect([this] {
-      if (step_ != Step::Codes) return;
-      step_ = Step::Address;
-      ++*epoch_;
-      flow_.Abandon();
-      busy_ = false;
-      Cancel();
+      if (step_ != Step::Codes || flow_.Running()) return;
+      LeftCodes();
     });
   }
 
@@ -1491,8 +1498,13 @@ class AccountEmailChangeSheet : public Gtk::Window {
   std::function<void()> on_changed;
 
   void Open() {
+    // a keyed call still out is shown as it stands, and its answer applied
+    if (flow_.Running()) {
+      Render();
+      present();
+      return;
+    }
     ++*epoch_;
-    flow_.Abandon();
     busy_ = false;
     step_ = Step::Address;
     currentEmail_.clear();
@@ -1624,12 +1636,10 @@ class AccountEmailChangeSheet : public Gtk::Window {
     args.new_email = email;
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    // 20 s: an answer that never comes must not leave Send codes greyed out
-    const uint32_t flow = flow_.Begin([this] {
-      busy_ = false;
-      error_ = T_("something_went_wrong", "Something went wrong.");
-      Render();
-    });
+    // a keyed call: the sdk's operation is its only cut-off, and past about
+    // 10 s the sheet says it is still working
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
     host_.api().authEmailChange(
         std::optional<urnet::AuthEmailChangeArgs>(args),
         [this, epoch, seen, flow, email](std::optional<urnet::AuthEmailChangeResult> result,
@@ -1688,11 +1698,8 @@ class AccountEmailChangeSheet : public Gtk::Window {
     Render();
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    const uint32_t flow = flow_.Begin([this] {
-      busy_ = false;
-      error_ = T_("something_went_wrong", "Something went wrong.");
-      Render();
-    });
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
     host_.api().authEmailChangeConfirm(
         std::optional<urnet::AuthEmailChangeConfirmArgs>(args),
         [this, epoch, seen, flow](std::optional<urnet::AuthEmailChangeConfirmResult> result,
@@ -1729,9 +1736,23 @@ class AccountEmailChangeSheet : public Gtk::Window {
             currentConfirmed_ = currentConfirmed_ || result->current_confirmed;
             newConfirmed_ = newConfirmed_ || result->new_confirmed;
             if (result->error) error_ = RefusalText(result->error->code, result->error->message);
+            // closed while the confirmation ran: the codes page was left
+            if (!get_visible()) {
+              LeftCodes();
+              return;
+            }
             Render();
           });
         });
+  }
+
+  // The codes page was left any way but done: the request ends, so its codes
+  // stop working.
+  void LeftCodes() {
+    step_ = Step::Address;
+    ++*epoch_;
+    busy_ = false;
+    Cancel();
   }
 
   // Ends the waiting request; nothing waits for its answer.
@@ -1798,11 +1819,17 @@ class AccountEmailChangeSheet : public Gtk::Window {
     }
   }
 
-  // The page's error line: why the sheet cannot act, else the last refusal.
+  // The page's error line: why the sheet cannot act, else that a keyed call
+  // is still working, else the last refusal.
   void ShowError(Gtk::Label& line, bool session) {
     if (!session) {
       // never a disabled field with no explanation
       ApplyFieldState(line, AccountFieldState::NoSession);
+      line.set_visible(true);
+      return;
+    }
+    if (flow_.Slow()) {
+      SetToned(line, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
       line.set_visible(true);
       return;
     }
@@ -3118,10 +3145,13 @@ void AccountPage::OpenUpdatePayment() {
   args.uses = kAuthCodeUses;
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  // a code that never comes is a code that could not be created: the page
-  // opens without one and asks the user to sign in
-  const uint32_t flow =
-      updatePaymentFlow_.Begin([this] { FinishUpdatePayment(std::string()); });
+  // A keyed call: the sdk's operation is its only cut-off (owner decision 8),
+  // and a code that could not be created opens the page without one, which
+  // asks the user to sign in. Past about 10 s the page says it is still
+  // working.
+  const uint32_t flow = updatePaymentFlow_.Begin(
+      [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
+  if (flow == 0) return;
   host_.api().authCodeCreate(
       std::optional<urnet::AuthCodeCreateArgs>(args),
       [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
@@ -3842,17 +3872,14 @@ void AccountPage::SendPasswordReset() {
 
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  // 20 s: a Send that never answers must not stay greyed out with a status
-  // line that says nothing happened.
+  // A keyed call: the sdk's operation is its only cut-off (owner decision 8).
+  // Past about 10 s the status line says it is still working; Send stays
+  // greyed out until the answer.
   const uint32_t flow = resetFlow_.Begin([this] {
-    sendingReset_ = false;
-    sendResetButton_->set_sensitive(accountState_ == AccountFieldState::Loaded &&
-                                    !passwordResetUserAuth_.empty());
-    ApplySupporting(*statusLine_,
-                    T_("error_sending_password_reset_link",
-                       "Error sending password reset link"),
-                    kit::ValidationState::Invalid);
+    ApplySupporting(*statusLine_, T_(kStillWorking.key, kStillWorking.english),
+                    kit::ValidationState::Validating);
   });
+  if (flow == 0) return;
   // the server reports a link it did not send (failed, rate limited) in the
   // result's error; a result alone is not a sent link
   host_.SendPasswordResetLink(target, [this, epoch, seen, flow, target](VerifySendNotice notice) {

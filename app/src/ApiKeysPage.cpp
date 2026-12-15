@@ -9,6 +9,7 @@
 #include <optional>
 #include <utility>
 
+#include "ApiFailureText.hpp"
 #include "BrandIcons.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -218,7 +219,10 @@ ApiKeysPage::ApiKeysPage(SdkHost& host)
   set_vexpand(true);
   BuildPane();
   append(*pane_.root);
-  binding_.on_changed = [this] { Render(); };
+  binding_.on_changed = [this] {
+    Render();
+    RenderCreateSheet();
+  };
   Render();
 }
 
@@ -777,8 +781,13 @@ void ApiKeysPage::RenderCreateSheet() {
     sheet_.spinner->stop();
   }
   kit::SetBusy(*sheet_.nameStep, creating);
-  sheet_.failure->set_visible(createFlow_.Failed());
-  if (createFlow_.Failed()) {
+  // a create past about 10 s is still working, never failed: the sdk's
+  // operation ends it (owner decision 8)
+  const bool slow = creating && binding_.Read().createSlow;
+  sheet_.failure->set_visible(createFlow_.Failed() || slow);
+  if (slow) {
+    SetToned(*sheet_.failure, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
+  } else if (createFlow_.Failed()) {
     SetToned(*sheet_.failure, kUrDanger, Lookup(api_keys::kCreateFailedText));
   }
 
