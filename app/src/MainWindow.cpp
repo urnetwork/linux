@@ -1288,6 +1288,11 @@ void MainWindow::ForgetDaemonStatus() {
 }
 
 void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status) {
+  // The daemon's runs, read or missed, for the sdk's restart backoff: while
+  // urnetworkd keeps stopping as it starts, the connect page says so, beside
+  // whatever notice the daemon's state holds (DaemonRuns.hpp).
+  const bool serviceKeepsStopping = host_.ObserveDaemonRun(status.has_value());
+  if (connectPage_) connectPage_->SetServiceKeepsStopping(serviceKeepsStopping);
   // the strip's Routes, with a session or without one, when the kill
   // switch's floor can be armed with no tunnel
   if (status) {

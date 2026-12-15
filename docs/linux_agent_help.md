@@ -1994,7 +1994,8 @@ replacing it, keeping its version/SDK-match enforcement.
   2026-08-05 after two `urnetworkd.service` copies diverged on Type=notify vs Type=exec):
   `urnetworkd.service` (Type=notify, After/Wants `network-pre.target`,
   `RuntimeDirectory=urnetwork` 0750, `StateDirectory`/`LogsDirectory` 0700,
-  `NoNewPrivileges`, `ProtectHome`, `Restart=on-failure`/`RestartSec=2`),
+  `NoNewPrivileges`, `ProtectHome`, `Restart=on-failure`/`RestartSec=5`, `RestartSteps=6`,
+  `RestartMaxDelaySec=5min`: the sdk's restart backoff),
   `com.bringyour.network.desktop` (`Exec=urnetwork %u`,
   `MimeType=x-scheme-handler/urnetwork;`, `StartupWMClass=com.bringyour.network`),
   `urnetwork-launcher` (installed `/usr/bin/urnetwork`; search order `$URNETWORK_APPIMAGE` →

@@ -848,6 +848,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/TeardownOrderWiringTest.cpp',
     'tests/SelfRestartTest.cpp',
     'tests/SelfRestartWiringTest.cpp',
+    'tests/RestartPaceTest.cpp',
+    'tests/DaemonRunsTest.cpp',
     'tests/SettingsFoldTest.cpp',
     'tests/SettingsFoldDoorsWiringTest.cpp',
     'tests/StatusStripWiringTest.cpp',
@@ -1008,6 +1010,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # refusal and the stop that carries it, and the window, the same way.
               # TeardownOrderWiringTest reads TunnelHost's teardowns the same way.
               # SelfRestartWiringTest reads the daemon's self-restart and the unit the same way.
+              # RestartPaceTest reads the unit's restart pace and the daemon's reset of
+              # systemd's restart count the same way.
+              # DaemonRunsTest reads the health poll's report of the daemon's runs, the
+              # host's backoff calls, the connect page's line and po/ the same way.
               # StatusStripWiringTest reads the status strip's writers in MainWindow.cpp
               # and ConnectPage.cpp the same way.
               # LocationSelectionTest reads the location rows' pages the same way.

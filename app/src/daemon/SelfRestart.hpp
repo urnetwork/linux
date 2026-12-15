@@ -11,8 +11,9 @@
 // with it, until systemd's SIGKILL 45 s into a stop. So once the machine is
 // given back (routes, DNS and the firewall's landing, none of which waits on
 // the device), TunnelHost ends the process, and Restart=on-failure starts a
-// clean daemon 2 s later, as the Windows service restarts itself under its
-// service manager. A thread inside the SDK can be neither cancelled nor
+// clean daemon at the unit's restart pace (5 s after a run that stayed up, up
+// to 5 minutes in a crash loop), as the Windows service restarts itself under
+// its service manager. A thread inside the SDK can be neither cancelled nor
 // joined, so the exit is _exit: unwinding would run destructors that call
 // into it.
 //
@@ -45,10 +46,14 @@ inline constexpr int kExitStatus = 75;
 // Beside the control socket and the armed marker, on tmpfs.
 inline constexpr const char* kStopRecordPath = "/run/urnetwork/last-stop.json";
 
-// Far longer than a restart takes (RestartSec=2, ExecStopPost's sweep and the
-// next start), and short enough that a daemon started by hand much later does
-// not report a stop nobody is waiting to hear about.
-inline constexpr int64_t kStopRecordMaxAgeMillis = 120000;
+// The unit's longest restart wait (RestartMaxDelaySec=5min, the sdk's tunnel
+// start backoff bound), plus the 2 minutes this window used to be in all, for
+// ExecStopPost's sweep and the next start: a record left by a daemon in a
+// crash loop is still read by the one systemd starts after the longest wait.
+// Short enough that a daemon started by hand much later does not report a stop
+// nobody is waiting to hear about.
+inline constexpr int64_t kRestartMaxDelayMillis = 5 * 60 * 1000;
+inline constexpr int64_t kStopRecordMaxAgeMillis = kRestartMaxDelayMillis + 2 * 60 * 1000;
 
 // What the stopping daemon's status said. `writtenMillis` is on
 // CLOCK_BOOTTIME, which both daemons share and no clock change moves.
