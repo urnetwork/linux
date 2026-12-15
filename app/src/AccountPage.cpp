@@ -20,6 +20,7 @@
 #include "EmailChangeFlow.hpp"
 #include "RecoveryPhraseNotice.hpp"
 #include "SeedphraseSheet.hpp"
+#include "SignInMethodFailure.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthViews.hpp"
 #include "BalanceCodeRedeem.hpp"  // IsProGiftCode: a gift code's row
@@ -604,6 +605,26 @@ class AccountUsageBar : public Gtk::Box {
 class AccountAddAuthSheet : public Gtk::Window {
   // The SDK side of the flow, gated by the page and guarded by the sheet's
   // epoch; every answer is posted to the main loop.
+  // An add whose answer may be lost: the network user's sign-in methods are
+  // read again, and an add they show is done; else, or when the read fails,
+  // the sheet says it couldn't confirm (SignInMethodFailure.hpp).
+  void RereadAfterAdd(const std::string& method, std::function<void(std::string error)> done) {
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    host_.api().getNetworkUser([epoch, seen, method, done](
+                                   std::optional<urnet::GetNetworkUserResult> result,
+                                   std::optional<std::string> err) {
+      const bool shows = result && !err && !result->error && result->network_user &&
+                         sign_in_method::AddShows(ParseAuthMethods(*result->network_user), method);
+      PostToMain([epoch, seen, done, shows] {
+        if (*epoch != seen) return;
+        done(shows ? std::string()
+                   : std::string(T_(sign_in_method::kUnconfirmed.key,
+                                    sign_in_method::kUnconfirmed.english)));
+      });
+    });
+  }
+
   class Session : public GuestConversionSession {
    public:
     explicit Session(AccountAddAuthSheet& sheet) : sheet_(sheet) {}
@@ -621,17 +642,24 @@ class AccountAddAuthSheet : public Gtk::Window {
 
       auto epoch = sheet.epoch_;
       const uint64_t seen = *sheet.epoch_;
+      // the auth type the add makes, which a read of the methods shows
+      const auto kind = urnet::classifyUserAuth(userAuth);
+      const std::string method =
+          kind && kind->kind == urnet::UserAuthKindEmail ? "email" : "phone";
       // 20 s: an answer that never comes must not leave Add greyed out forever
-      // with no line of explanation under it.
-      const uint32_t flow = sheet.flow_.Begin(kApiTimeoutMs, [done] {
-        done(T_("something_went_wrong", "Something went wrong."));
+      // with no line of explanation under it. Its add may have gone through:
+      // the methods read again decide (SignInMethodFailure.hpp).
+      const uint32_t flow = sheet.flow_.Begin(kApiTimeoutMs, [&sheet, method, done] {
+        sheet.RereadAfterAdd(method, done);
       });
       sheet.host_.api().addAuth(
           std::optional<urnet::AddAuthArgs>(args),
-          [&sheet, epoch, seen, flow, done](std::optional<urnet::AddAuthResult> result,
-                                            std::optional<std::string> err) {
-            PostToMain([&sheet, epoch, seen, flow, done, result = std::move(result),
-                        err = std::move(err)] {
+          [&sheet, epoch, seen, flow, method, done](std::optional<urnet::AddAuthResult> result,
+                                                    std::optional<std::string> err) {
+            // the kind of the very error this callback was handed
+            const std::string callKind = ApiFailureOf(err).kind;
+            PostToMain([&sheet, epoch, seen, flow, method, done, callKind,
+                        result = std::move(result), err = std::move(err)] {
               if (*epoch != seen) return;  // a newer Open() (or teardown) owns it
               if (!sheet.flow_.Settle(flow, "add login method")) return;
               const bool ok = result.has_value() && !err.has_value() && !result->error;
@@ -639,12 +667,20 @@ class AccountAddAuthSheet : public Gtk::Window {
                 done(std::string());
                 return;
               }
-              std::string message = FirstMessage(
+              // a refusal's own words, else the add's line; a call's failure
+              // by its kind, never its text (owner decision 5)
+              const std::string words = FirstMessage(
                   result && result->error ? result->error->message : std::string(), err);
-              g_warning("account: addAuth failed: %s",
-                        message.empty() ? "(no error text)" : message.c_str());
-              if (message.empty()) message = T_("something_went_wrong", "Something went wrong.");
-              done(message);
+              g_warning("account: addAuth failed (%s)", callKind.c_str());
+              const sign_in_method::Verdict verdict = sign_in_method::AfterFailure(
+                  err.has_value(), callKind, words, sign_in_method::kAddFailed);
+              if (verdict.next == sign_in_method::Next::Reread) {
+                sheet.RereadAfterAdd(method, done);
+                return;
+              }
+              done(verdict.next == sign_in_method::Next::Words
+                       ? words
+                       : std::string(T_(verdict.line.key, verdict.line.english)));
             });
           });
     }
@@ -4297,30 +4333,39 @@ void AccountPage::RemoveAuth(const std::string& authType) {
   args.auth_type = authType;
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  // 20 s. §3.2.2 reloads the network user EITHER WAY — a give-up is a way.
-  const uint32_t flow = removeFlow_.Begin(kApiTimeoutMs, [this] {
+  // 20 s. §3.2.2 reloads the network user EITHER WAY — a give-up is a way. Its
+  // remove may have gone through: the methods read again decide.
+  const uint32_t flow = removeFlow_.Begin(kApiTimeoutMs, [this, authType] {
     removingAuth_ = false;
-    Snack(T_("something_went_wrong", "Something went wrong."), true);
-    LoadAccount();
+    RereadAfterRemove(authType);
   });
   host_.api().removeAuth(
       std::optional<urnet::RemoveAuthArgs>(args),
-      [this, epoch, seen, flow](std::optional<urnet::RemoveAuthResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
+      [this, epoch, seen, flow, authType](std::optional<urnet::RemoveAuthResult> result,
+                                          std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, authType, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
           if (!removeFlow_.Settle(flow, "remove login method")) return;
           removingAuth_ = false;
-          const std::string message = FirstMessage(
-              result && result->error ? result->error->message : std::string(), err);
           const bool ok = result.has_value() && !err.has_value() && !result->error;
           if (!ok) {
-            g_warning("account: removeAuth failed: %s",
-                      message.empty() ? "(no error text)" : message.c_str());
-            Snack(message.empty()
-                      ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                      : Glib::ustring(message),
+            // a refusal's own words, else the remove's line; a call's failure
+            // by its kind, never its text (owner decision 5)
+            const std::string words = FirstMessage(
+                result && result->error ? result->error->message : std::string(), err);
+            g_warning("account: removeAuth failed (%s)", callKind.c_str());
+            const sign_in_method::Verdict verdict = sign_in_method::AfterFailure(
+                err.has_value(), callKind, words, sign_in_method::kRemoveFailed);
+            if (verdict.next == sign_in_method::Next::Reread) {
+              RereadAfterRemove(authType);
+              return;
+            }
+            Snack(verdict.next == sign_in_method::Next::Words
+                      ? Glib::ustring(words)
+                      : Glib::ustring(T_(verdict.line.key, verdict.line.english)),
                   true);
           }
           // Reload EITHER WAY: the server owns the list, and a failed remove
@@ -4328,6 +4373,28 @@ void AccountPage::RemoveAuth(const std::string& authType) {
           LoadAccount();
         });
       });
+}
+
+// A remove whose answer may be lost: the list is read again (LoadAccount, as
+// after every remove), and when the method is still there, or the read
+// fails, the page says it couldn't confirm (SignInMethodFailure.hpp).
+void AccountPage::RereadAfterRemove(const std::string& authType) {
+  auto epoch = epoch_;
+  const uint64_t seen = *epoch_;
+  host_.api().getNetworkUser([this, epoch, seen, authType](
+                                 std::optional<urnet::GetNetworkUserResult> result,
+                                 std::optional<std::string> err) {
+    const bool shows = result && !err && !result->error && result->network_user &&
+                       sign_in_method::RemoveShows(ParseAuthMethods(*result->network_user),
+                                                   authType);
+    PostToMain([this, epoch, seen, shows] {
+      if (*epoch != seen) return;
+      if (!shows) {
+        Snack(T_(sign_in_method::kUnconfirmed.key, sign_in_method::kUnconfirmed.english), true);
+      }
+      LoadAccount();
+    });
+  });
 }
 
 // ---- §3.2.5 the client id (a DEVICE read) ------------------------------------

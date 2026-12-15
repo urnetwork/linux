@@ -317,6 +317,7 @@ class AccountPage : public Gtk::Box {
   void FinishUpdatePayment(const std::string& authCode);
   void ConfirmRemoveAuth(const std::string& authType, const Glib::ustring& label);
   void RemoveAuth(const std::string& authType);
+  void RereadAfterRemove(const std::string& authType);
 
   // ---- sheets ----------------------------------------------------------------
   Gtk::Window* RootWindow();
