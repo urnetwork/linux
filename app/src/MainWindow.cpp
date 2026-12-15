@@ -43,6 +43,10 @@ namespace urnw {
 
 namespace {
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// the auth code sign-in's line for a sign-in whose outcome is unknown
+constexpr ApiLine kCodeSignInUnconfirmedLine{
+    "auth_code_outcome_unknown",
+    "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."};
 
 // An RFC 3339 time as the locale's date ("10/20/2026"), "" when unreadable:
 // the date a crypto year's renewal notice names.
@@ -73,6 +77,12 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
+  // a busy server, or a call that needs a sign-in, by the sdk's kind of the
+  // call's error (linux audit LIN-12); a sign-in whose outcome is unknown
+  // keeps the screen's line, since its retry sends a fresh request
+  const ApiLine line = ApiFailureLine(r.apiErrorKind, ApiLine{"", screenLine},
+                                      ApiLine{"", screenLine});
+  if (line.key[0] != '\0') screenLine = T_(line.key, line.english);
   // an api call's failure in the sdk's words; a wallet flow's own failure in
   // the words it carries
   return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
@@ -2738,7 +2748,12 @@ void MainWindow::OnUseCode() {
         self->host_.LoginWithCode(code, [self](AuthResult r) {
           PostToMain([self, r] {
             self->SetLoginBusy(false);
-            if (!r.ok) {
+            if (!r.ok && api_error::Unconfirmed(r.apiErrorKind)) {
+              // a sign-in whose outcome is unknown may have used a single-use
+              // code: a new code, not the same one again (linux audit LIN-12)
+              self->loginError_.set_text(SignInFailureText(
+                  r, T_(kCodeSignInUnconfirmedLine.key, kCodeSignInUnconfirmedLine.english)));
+            } else if (!r.ok) {
               self->loginError_.set_text(
                   SignInFailureText(r, T_("code_sign_in_failed", "Code sign in failed")));
             } else {

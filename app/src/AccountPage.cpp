@@ -1333,7 +1333,9 @@ class AccountAuthCodeSheet : public Gtk::Window {
         std::optional<urnet::AuthCodeCreateArgs>(args),
         [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
                                   std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
+          // the kind of the very error this callback was handed
+          const std::string callKind = ApiFailureOf(err).kind;
+          PostToMain([this, epoch, seen, flow, callKind, result = std::move(result),
                       err = std::move(err)] {
             if (*epoch != seen) return;
             if (!flow_.Settle(flow)) return;
@@ -1360,7 +1362,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
               g_warning("account: authCodeCreate failed: %s",
                         serverMessage.empty() ? "(no words)" : serverMessage.c_str());
               const auth_code::FailureText text = auth_code::FailureTextFor(
-                  limit, serverMessage, err.value_or(std::string()), std::string());
+                  limit, serverMessage, err.value_or(std::string()), callKind);
               Fail(text.words.empty() ? Glib::ustring(T_(text.line.key, text.line.english))
                                       : Glib::ustring(text.words));
               return;
