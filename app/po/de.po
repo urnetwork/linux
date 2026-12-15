@@ -950,10 +950,20 @@ msgctxt "anything_else"
 msgid "Anything else?"
 msgstr "Sonst noch etwas?"
 
+#. Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.
+msgctxt "api_error_busy"
+msgid "The service is busy right now. Try again in a moment."
+msgstr "Der Dienst ist gerade ausgelastet. Versuche es gleich noch einmal."
+
 #. Call to action
 msgctxt "api_error_contact"
 msgid "If the problem persists, contact us at {0} or join our {1} for direct support."
 msgstr "Wenn das Problem weiterhin besteht, kontaktiere uns unter {0} oder tritt unserem {1} für direkten Support bei."
+
+#. Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.
+msgctxt "api_error_sign_in_again"
+msgid "Sign in again, then try once more."
+msgstr "Melde dich erneut an und versuche es dann noch einmal."
 
 #. API keys screen (Account > API keys): shown briefly in place of Copy key (api_keys_copy) after the key was copied. Apple reads this English from the crypto_invoice_copied entry (one catalog entry per English text), so this key is not tagged apple.
 msgctxt "api_keys_copied"
@@ -974,6 +984,11 @@ msgstr "API-Schlüssel erstellen"
 msgctxt "api_keys_create_failed"
 msgid "Couldn't create the API key. Try again."
 msgstr "Der API-Schlüssel konnte nicht erstellt werden. Versuche es erneut."
+
+#. API keys screen (Account > API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.
+msgctxt "api_keys_create_outcome_unknown"
+msgid "We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another."
+msgstr "Wir konnten nicht bestätigen, dass der API-Schlüssel erstellt wurde. Wenn ein neuer Schlüssel in der Liste erscheint, kann sein Geheimnis nicht erneut angezeigt werden: Lösche ihn und erstelle einen neuen."
 
 #. API keys screen (Account > API keys): a key's row, the line under its name. {date} is the date the key was created, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it.
 msgctxt "api_keys_created_at"
@@ -1217,6 +1232,16 @@ msgctxt "auth_code_create"
 msgid "Auth Code Create"
 msgstr "Auth-Code erstellen"
 
+#. Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).
+msgctxt "auth_code_create_failed"
+msgid "We couldn't create an auth code. Try again."
+msgstr "Wir konnten keinen Authentifizierungscode erstellen. Versuche es erneut."
+
+#. Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.
+msgctxt "auth_code_create_outcome_unknown"
+msgid "We couldn't confirm the code was created. Create another: a code that isn't used expires on its own."
+msgstr "Wir konnten nicht bestätigen, dass der Code erstellt wurde. Erstelle einen neuen: Ein Code, der nicht verwendet wird, läuft von selbst ab."
+
 #. Call to action
 msgctxt "auth_code_created"
 msgid "Auth code created"
@@ -1256,6 +1281,11 @@ msgstr "Mit Authentifizierungscode anmelden"
 msgctxt "auth_code_login_sheet_header"
 msgid "Auth code login"
 msgstr "Anmeldung mit Authentifizierungscode"
+
+#. Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.
+msgctxt "auth_code_outcome_unknown"
+msgid "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."
+msgstr "Wir konnten die Anmeldung nicht bestätigen. Der Code wurde vielleicht schon verwendet: Hol dir einen neuen Code und versuche es erneut."
 
 #. Call to action
 msgctxt "authentication"
@@ -2951,10 +2981,55 @@ msgctxt "create_instant_account"
 msgid "Create Instant Account"
 msgstr "Sofortkonto erstellen"
 
+#. Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.
+msgctxt "create_instant_outcome_unknown"
+msgid "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown."
+msgstr "Wir konnten nicht bestätigen, dass dein Konto erstellt wurde. Versuche es jetzt erneut, ohne etwas zu ändern: Falls es erstellt wurde, wird seine Seedphrase angezeigt."
+
+#. Instant (recovery phrase) sign-up, android: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
+msgctxt "create_instant_sign_in_changed"
+msgid "Sign-in changed. Keep this recovery phrase to access the created account."
+msgstr "Die Anmeldung hat sich geändert. Bewahre diese Seedphrase auf, um auf das erstellte Konto zuzugreifen."
+
+#. Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.
+msgctxt "create_instant_unable_to_connect"
+msgid "Unable to connect. Please try again."
+msgstr "Verbindung nicht möglich. Bitte versuche es erneut."
+
+#. Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.
+msgctxt "create_instant_waiting"
+msgid "Your account may already be created. To finish, try again without changing anything: its recovery phrase will be shown."
+msgstr "Dein Konto wurde möglicherweise schon erstellt. Versuche es zum Abschließen erneut, ohne etwas zu ändern: Seine Seedphrase wird dann angezeigt."
+
+#. Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.
+msgctxt "create_network_account_may_exist"
+msgid "Your account may already have been created. Sign in to continue."
+msgstr "Dein Konto wurde möglicherweise schon erstellt. Melde dich an, um fortzufahren."
+
+#. Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.
+msgctxt "create_network_client_failed"
+msgid "Your account was created, but this device couldn't finish signing in. Try again."
+msgstr "Dein Konto wurde erstellt, aber dieses Gerät konnte die Anmeldung nicht abschließen. Versuche es erneut."
+
 #. Call to action
 msgctxt "create_network_error"
 msgid "Something went wrong. Try again."
 msgstr "Etwas ist schiefgelaufen. Versuche es erneut."
+
+#. Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).
+msgctxt "create_network_outcome_unknown"
+msgid "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it."
+msgstr "Wir konnten nicht bestätigen, dass dein Konto erstellt wurde. Versuche es erneut, ohne etwas zu ändern: Falls es erstellt wurde, wirst du darin angemeldet."
+
+#. Sign-up with email or phone, android, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
+msgctxt "create_network_waiting"
+msgid "Your account may already be created. To finish, enter the same password and continue."
+msgstr "Dein Konto wurde möglicherweise schon erstellt. Gib zum Abschließen dasselbe Passwort ein und fahre fort."
+
+#. Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.
+msgctxt "create_network_wallet_sign_in_again"
+msgid "Your account may already have been created. Sign in with your wallet again to continue."
+msgstr "Dein Konto wurde möglicherweise schon erstellt. Melde dich erneut mit deiner Wallet an, um fortzufahren."
 
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "created_auth_codes_expire_after_5_minutes"
@@ -3045,6 +3120,11 @@ msgstr "Memo, falls du manuell sendest"
 msgctxt "crypto_invoice_open_wallet"
 msgid "Open in wallet"
 msgstr "In Wallet öffnen"
+
+#. Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.
+msgctxt "crypto_invoice_outcome_unknown"
+msgid "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it."
+msgstr "Wir konnten nicht bestätigen, dass die Rechnung geöffnet wurde. Starte erneut: Falls sie geöffnet wurde, siehst du sie."
 
 #. Crypto invoice: link that closes the invoice and goes back to the payment methods.
 msgctxt "crypto_invoice_pay_another_way"
@@ -5835,6 +5915,16 @@ msgctxt "email_change_codes_sent"
 msgid "We sent a code to {0} and another to {1}."
 msgstr "Wir haben einen Code an {0} und einen weiteren an {1} gesendet."
 
+#. Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.
+msgctxt "email_change_confirm_again"
+msgid "Your email isn't changed yet. Try again: a code that wasn't used still works."
+msgstr "Deine E-Mail-Adresse ist noch nicht geändert. Versuche es erneut: Ein Code, der nicht verwendet wurde, funktioniert noch."
+
+#. Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.
+msgctxt "email_change_confirm_outcome_unknown"
+msgid "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works."
+msgstr "Wir konnten die Änderung noch nicht bestätigen. Warte einen Moment und versuche es dann erneut: Ein Code, der nicht verwendet wurde, funktioniert noch."
+
 #. The email change sheet, once both codes were confirmed. The argument is the new email.
 msgctxt "email_change_done"
 msgid "Your email is now {}."
@@ -5889,6 +5979,11 @@ msgstr "Das ist bereits deine E-Mail-Adresse."
 msgctxt "email_change_send_codes"
 msgid "Send codes"
 msgstr "Codes senden"
+
+#. Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.
+msgctxt "email_change_send_outcome_unknown"
+msgid "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working."
+msgstr "Wir konnten nicht bestätigen, dass die Codes gesendet wurden. Sieh in deinem Posteingang nach und warte einen Moment, bevor du sie erneut anforderst: Eine neue Anfrage macht die ersten Codes ungültig."
 
 #. Email change: the app holds no network sign-in to send the change with (the sdk's network credential), or the server answered owner_only.
 msgctxt "email_change_sign_in_required"
@@ -6525,6 +6620,11 @@ msgctxt "extension_location_unchanged"
 msgid "The browser is still connected at the previous location."
 msgstr "Der Browser ist weiterhin mit dem vorherigen Standort verbunden."
 
+#. Browser extension popup, under the status line while connected. The extension's traffic goes through a hosted HTTPS proxy, whose end of the connection runs inside the operator, so it has no sealed session; the native apps are the most private path. The same words as site_https_socks_no_seal and site_wireguard_no_seal. Keep URnetwork as is.
+msgctxt "extension_no_seal"
+msgid "The extension has no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path."
+msgstr "Die Erweiterung hat keine versiegelte Sitzung: Die Verbindung endet auf unseren Servern. Wo ein Gerät die URnetwork-App ausführen kann, ist die App der privateste Weg."
+
 #. Browser extension popup, under the settings toggles, beside the Turn on alerts button (extension_turn_on_alerts): what the alerts are. Once the user allows it, the browser shows one notification when the account's data runs out, also while the popup is closed.
 msgctxt "extension_out_of_data_alerts_note"
 msgid "Get a notification when your data runs out."
@@ -6655,6 +6755,11 @@ msgctxt "feedback_send_failed"
 msgid "Your feedback wasn't sent. Check your connection and try again."
 msgstr "Dein Feedback wurde nicht gesendet. Prüfe deine Verbindung und versuche es erneut."
 
+#. Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.
+msgctxt "feedback_send_outcome_unknown"
+msgid "We couldn't confirm your feedback was sent. It may have arrived, so check before sending it again."
+msgstr "Wir konnten nicht bestätigen, dass dein Feedback gesendet wurde. Es ist vielleicht schon angekommen, also prüfe das, bevor du es erneut sendest."
+
 #. Feedback screen: label of the Send button while the feedback is being sent.
 msgctxt "feedback_sending"
 msgid "Sending…"
@@ -6671,6 +6776,16 @@ msgstr[1] "{} Sterne"
 msgctxt "feedback_submitted"
 msgid "Feedback submitted."
 msgstr "Feedback gesendet."
+
+#. Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.
+msgctxt "finish_signing_in"
+msgid "Finish signing in"
+msgstr "Anmeldung abschließen"
+
+#. Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).
+msgctxt "finish_signing_in_notice"
+msgid "This device hasn't finished signing in to your account."
+msgstr "Dieses Gerät hat die Anmeldung bei deinem Konto noch nicht abgeschlossen."
 
 #. A toggle that allows users to enable or disable a fixed IP for their connection.
 msgctxt "fixed_ip"
@@ -7153,7 +7268,7 @@ msgctxt "instant_account_explainer"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
 msgstr "Keine E-Mail, Telefonnummer oder Passwort nötig. Dein Konto ist durch eine Seedphrase gesichert."
 
-#. Instant account: error when the account could not be created.
+#. Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.
 msgctxt "instant_account_failed"
 msgid "Could not create the account. Please try again."
 msgstr "Das Konto konnte nicht erstellt werden. Bitte versuche es erneut."
@@ -7847,6 +7962,11 @@ msgstr "Lass die statische Standortquelle von GeoClue aktiviert. Sie ist standar
 msgctxt "login_client_error"
 msgid "Something went wrong authenticating the client. Try again."
 msgstr "Beim Authentifizieren des Clients ist ein Fehler aufgetreten. Versuche es erneut."
+
+#. Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.
+msgctxt "login_client_outcome_unknown"
+msgid "We couldn't confirm this device was signed in. Try again."
+msgstr "Wir konnten nicht bestätigen, dass dieses Gerät angemeldet wurde. Versuche es erneut."
 
 #. Call to action
 msgctxt "login_error"
@@ -8736,6 +8856,11 @@ msgctxt "password_reset_link_sent_to"
 msgid "Password reset link sent to {}."
 msgstr "Link zum Zurücksetzen des Passworts an {} gesendet."
 
+#. Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.
+msgctxt "password_reset_outcome_unknown"
+msgid "We couldn't confirm the reset link was sent. Check your inbox before asking for another."
+msgstr "Wir konnten nicht bestätigen, dass der Link zum Zurücksetzen gesendet wurde. Sieh in deinem Posteingang nach, bevor du einen weiteren anforderst."
+
 #. Hint for password input length requirements.
 msgctxt "password_support_txt"
 msgid "Password must be at least 12 characters"
@@ -9188,6 +9313,11 @@ msgstr "Gib deine E-Mail-Adresse ein, um das einzuschalten."
 msgctxt "product_updates_email_failed"
 msgid "Couldn't save. Check your connection and try again."
 msgstr "Speichern fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal."
+
+#. Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.
+msgctxt "product_updates_email_outcome_unknown"
+msgid "We couldn't confirm the change. This shows what's saved."
+msgstr "Wir konnten die Änderung nicht bestätigen. Hier siehst du, was gespeichert ist."
 
 #. Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.
 msgctxt "product_updates_email_pending"
@@ -10400,6 +10530,21 @@ msgctxt "seedphrase_copied_to_clipboard"
 msgid "Seedphrase copied to clipboard"
 msgstr "Seedphrase in die Zwischenablage kopiert"
 
+#. Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.
+msgctxt "seedphrase_generate_failed"
+msgid "Couldn't make a recovery phrase. Try again."
+msgstr "Es konnte keine Seedphrase erstellt werden. Versuche es erneut."
+
+#. Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.
+msgctxt "seedphrase_generate_outcome_made"
+msgid "A recovery phrase was made, but it couldn't be shown. Make a new one now to see it."
+msgstr "Eine Seedphrase wurde erstellt, konnte aber nicht angezeigt werden. Erstelle jetzt eine neue, um sie zu sehen."
+
+#. Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.
+msgctxt "seedphrase_generate_outcome_unknown"
+msgid "We couldn't confirm whether a recovery phrase was made. Wait a moment, then check this screen before trying again: if it offers Regenerate, one was made."
+msgstr "Wir konnten nicht bestätigen, ob eine Seedphrase erstellt wurde. Warte einen Moment und prüfe diesen Bildschirm, bevor du es erneut versuchst: Wenn er „Neu erzeugen“ anbietet, wurde eine erstellt."
+
 #. Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.
 msgctxt "seedphrase_invalid_word_count"
 msgid "Seedphrase must be 12 or 24 words"
@@ -10425,15 +10570,45 @@ msgctxt "seedphrase_paste_hint"
 msgid "Paste your 12 or 24-word seedphrase here"
 msgstr "Füge hier deine Seedphrase mit 12 oder 24 Wörtern ein"
 
+#. Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.
+msgctxt "seedphrase_regenerate_failed"
+msgid "Couldn't make a new recovery phrase. Try again."
+msgstr "Es konnte keine neue Seedphrase erstellt werden. Versuche es erneut."
+
+#. Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.
+msgctxt "seedphrase_regenerate_outcome_unknown"
+msgid "We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now."
+msgstr "Wir konnten nicht bestätigen, ob eine neue Seedphrase erstellt wurde. Deine bisherige Seedphrase funktioniert möglicherweise nicht mehr. Erstelle jetzt eine neue."
+
 #. Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.
 msgctxt "seedphrase_required"
 msgid "Please enter a seedphrase"
 msgstr "Bitte gib eine Seedphrase ein"
 
+#. Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.
+msgctxt "seedphrase_show"
+msgid "Show recovery phrase"
+msgstr "Seedphrase anzeigen"
+
+#. The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.
+msgctxt "seedphrase_show_warning"
+msgid "Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working."
+msgstr "Deine Seedphrase kann nicht noch einmal angezeigt werden, deshalb wird eine neue erstellt und einmal angezeigt. Jede Seedphrase, die du vorher gespeichert hast, funktioniert dann nicht mehr."
+
 #. Seedphrase sheet: advice to write the seedphrase down and store it safely.
 msgctxt "seedphrase_store_safely"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Schreib sie auf und bewahre sie an einem sicheren Ort auf. Wenn du sie verlierst, verlierst du den Zugang zu deinem Konto."
+
+#. Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.
+msgctxt "seedphrase_unable_to_connect"
+msgid "Unable to connect. Please try again."
+msgstr "Verbindung nicht möglich. Bitte versuche es erneut."
+
+#. Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.
+msgctxt "seedphrase_unconfirmed"
+msgid "You haven't confirmed that you saved your recovery phrase. Without it, you can't recover this account."
+msgstr "Du hast nicht bestätigt, dass du deine Seedphrase gespeichert hast. Ohne sie kannst du dieses Konto nicht wiederherstellen."
 
 #. Login: warning when the pasted seedphrase has {count} words instead of 12 or 24.
 msgctxt "seedphrase_word_count_warning"
@@ -11004,10 +11179,25 @@ msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "Anmeldung fehlgeschlagen"
 
+#. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
+msgctxt "sign_in_method_add_failed"
+msgid "We couldn't add the sign-in method. Try again."
+msgstr "Wir konnten die Anmeldemethode nicht hinzufügen. Versuche es erneut."
+
 #. Snackbar message displayed when a sign-in method is successfully added.
 msgctxt "sign_in_method_added_successfully"
 msgid "Sign-in method added successfully"
 msgstr "Anmeldemethode erfolgreich hinzugefügt"
+
+#. Account > sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.
+msgctxt "sign_in_method_outcome_unknown"
+msgid "We couldn't confirm the change to your sign-in methods. Check the list before trying again."
+msgstr "Wir konnten die Änderung an deinen Anmeldemethoden nicht bestätigen. Sieh in der Liste nach, bevor du es erneut versuchst."
+
+#. Account > sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
+msgctxt "sign_in_method_remove_failed"
+msgid "We couldn't remove the sign-in method. Try again."
+msgstr "Wir konnten die Anmeldemethode nicht entfernen. Versuche es erneut."
 
 msgctxt "sign_in_methods"
 msgid "Sign-In Methods"
@@ -12147,6 +12337,11 @@ msgctxt "site_create_proxy_error"
 msgid "Could not create the proxy."
 msgstr "Der Proxy konnte nicht erstellt werden."
 
+#. ur.io account panel, Create proxy: the create's outcome is unknown. The proxies list is read again; a proxy the lost call made is there, with its credentials.
+msgctxt "site_create_proxy_outcome_unknown"
+msgid "We couldn't confirm the proxy was created. Check the list: if it was, it's there with its credentials."
+msgstr "Wir konnten nicht bestätigen, dass der Proxy erstellt wurde. Sieh in der Liste nach: Falls er erstellt wurde, steht er dort mit seinen Zugangsdaten."
+
 #. ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
@@ -12256,6 +12451,16 @@ msgstr "Etwas ist schiefgelaufen. Bitte erneut versuchen."
 msgctxt "site_gift_discount_redeem_rule"
 msgid "Discounted packs of 2 or more gift years can't be redeemed by your own account, or by an account that got the welcome offer."
 msgstr "Vergünstigte Pakete ab 2 Geschenkjahren können weder mit deinem eigenen Konto noch mit einem Konto eingelöst werden, das das Willkommensangebot erhalten hat."
+
+#. ur.io gift dialog, Pay with Gamma: the gift order's start outcome is unknown and the server's re-check (GET /pay/gift/gamma-orders) could not tell. A deposit that already holds the price is charged on the biller's next run, so a second Give could pay twice. Keep Gamma as is.
+msgctxt "site_gift_gamma_outcome_unknown"
+msgid "We couldn't confirm the gift order. If your Gamma deposit holds the price, it may already be paid: check your email before giving again."
+msgstr "Wir konnten die Geschenkbestellung nicht bestätigen. Wenn dein Gamma-Depot den Preis deckt, ist sie vielleicht schon bezahlt: Sieh in deinen E-Mails nach, bevor du erneut schenkst."
+
+#. Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path
+msgctxt "site_https_socks_no_seal"
+msgid "HTTPS and SOCKS have no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path."
+msgstr "HTTPS und SOCKS haben keine versiegelte Sitzung: Die Verbindung endet auf unseren Servern. Wo ein Gerät die URnetwork-App ausführen kann, ist die App der privateste Weg."
 
 #. Mobile app panel: install-the-native-app CTA
 msgctxt "site_install_app"
@@ -12541,6 +12746,11 @@ msgstr "Es konnte kein neues Profil erstellt werden. Versuche es in einer Minute
 msgctxt "site_openvpn_new_profile_limited"
 msgid "A proxy can get one new profile a minute and up to 20 a day. Try again later."
 msgstr "Ein Proxy kann einmal pro Minute und bis zu 20-mal am Tag ein neues Profil bekommen. Versuche es später erneut."
+
+#. ur.io proxies list, New profile (OpenVPN): the request's outcome is unknown. The proxy's profiles are read again; a profile the lost call made was never shown.
+msgctxt "site_openvpn_new_profile_outcome_unknown"
+msgid "We couldn't confirm a new profile was made. Check the list before making another: the profile you used before keeps working for 30 days unless you revoke it."
+msgstr "Wir konnten nicht bestätigen, dass ein neues Profil erstellt wurde. Sieh in der Liste nach, bevor du ein weiteres erstellst: Das Profil, das du bisher verwendet hast, funktioniert noch 30 Tage weiter, außer du widerrufst es."
 
 #. Proxies list: the title over an OpenVPN proxy's new profile, shown this once
 msgctxt "site_openvpn_new_profile_title"
@@ -13249,6 +13459,11 @@ msgctxt "site_wg_new_config_limited"
 msgid "A proxy can get one new config a minute and up to 20 a day. Try again later."
 msgstr "Ein Proxy kann einmal pro Minute und bis zu 20-mal am Tag eine neue Konfiguration bekommen. Versuche es später erneut."
 
+#. ur.io proxies list, New config (WireGuard): the request's outcome is unknown. A config the lost call made was never shown; the one in use keeps working 30 days, and a proxy gets one new config a minute.
+msgctxt "site_wg_new_config_outcome_unknown"
+msgid "We couldn't confirm a new config was made. The config you used before keeps working for 30 days. Wait a minute before making another."
+msgstr "Wir konnten nicht bestätigen, dass eine neue Konfiguration erstellt wurde. Die Konfiguration, die du bisher verwendet hast, funktioniert noch 30 Tage weiter. Warte eine Minute, bevor du eine weitere erstellst."
+
 #. Proxies list: the title over a WireGuard proxy's new config, shown this once
 msgctxt "site_wg_new_config_title"
 msgid "Your new WireGuard config"
@@ -13263,6 +13478,11 @@ msgstr "Für diesen Proxy kann gerade keine neue Konfiguration erstellt werden. 
 msgctxt "site_winback_sheet_line"
 msgid "Welcome back: {0}% off your first month, until {1}"
 msgstr "Willkommen zurück: {0}% Rabatt auf deinen ersten Monat, bis {1}"
+
+#. Create proxy and proxies list: under the WireGuard choice and every new WireGuard config; the proxy's end of the tunnel runs inside the operator, so it has no sealed session, and the native apps are the most private path
+msgctxt "site_wireguard_no_seal"
+msgid "WireGuard has no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path."
+msgstr "WireGuard hat keine versiegelte Sitzung: Die Verbindung endet auf unseren Servern. Wo ein Gerät die URnetwork-App ausführen kann, ist die App der privateste Weg."
 
 #. Small muted button at the top of the post-login onboarding flow that leaves the whole flow.
 msgctxt "skip"
@@ -13338,6 +13558,16 @@ msgstr "Upload-Verzögerung"
 msgctxt "sn_alpha_symbol"
 msgid "SN25α"
 msgstr "SN25α"
+
+#. Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.
+msgctxt "sn_claim_now_failed"
+msgid "The claim couldn't be asked for. Try again later."
+msgstr "Die Einlösung konnte nicht angefordert werden. Versuche es später erneut."
+
+#. Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.
+msgctxt "sn_claim_now_outcome_unknown"
+msgid "We couldn't confirm the claim. Checking its status."
+msgstr "Wir konnten die Einlösung nicht bestätigen. Ihr Status wird geprüft."
 
 #. Earnings, the settlement v2 tile and the claim sheet: a Claim now for this address went through, so the next one opens on this date, 30 days after that claim went through (the limit the queued note names). The placeholder is a date, as Dec 3. Claim now is the button's label; keep it recognizable as that label.
 msgctxt "sn_claim_relay_again_on"
@@ -13901,6 +14131,11 @@ msgstr "Schritt 1"
 msgctxt "step_two"
 msgid "Step 2"
 msgstr "Schritt 2"
+
+#. Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).
+msgctxt "still_working"
+msgid "Still working…"
+msgstr "Wird noch bearbeitet…"
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"
@@ -15008,6 +15243,11 @@ msgctxt "verify_send_error"
 msgid "Error"
 msgstr "Fehler"
 
+#. Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.
+msgctxt "verify_send_outcome_unknown"
+msgid "We couldn't confirm the code was sent. Check your inbox before asking for another."
+msgstr "Wir konnten nicht bestätigen, dass der Code gesendet wurde. Sieh in deinem Posteingang nach, bevor du einen weiteren anforderst."
+
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "version_and_build_info"
 msgid "Version and Build info"
@@ -15298,6 +15538,11 @@ msgctxt "wallet_disconnect_body"
 msgid "With no payout wallet, your earnings can't be paid out. Earnings already paid stay claimable by the wallet they were paid to. To confirm, we'll email a code to your account."
 msgstr "Ohne Auszahlungs-Wallet können deine Einnahmen nicht ausgezahlt werden. Bereits ausgezahlte Einnahmen kann die Wallet, an die sie gingen, weiterhin abrufen. Zur Bestätigung senden wir einen Code an die E-Mail-Adresse deines Kontos."
 
+#. Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.
+msgctxt "wallet_disconnect_code_outcome_unknown"
+msgid "We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute."
+msgstr "Wir konnten nicht bestätigen, dass ein Code gesendet wurde. Wenn einer ankommt, gib ihn ein. Andernfalls fordere in einer Minute einen neuen an."
+
 #. Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).
 msgctxt "wallet_disconnect_code_sent"
 msgid "We sent a code to {}. Enter it to disconnect the wallet."
@@ -15312,6 +15557,16 @@ msgstr "Deine signierte Auszahlungszustimmung schickt deine Einnahmen an diese W
 msgctxt "wallet_disconnect_email_required"
 msgid "Add an email sign-in to your account first. The confirmation code is sent to it."
 msgstr "Füge deinem Konto zuerst eine E-Mail-Anmeldung hinzu. Der Bestätigungscode wird dorthin gesendet."
+
+#. Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.
+msgctxt "wallet_disconnect_outcome_unknown"
+msgid "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used."
+msgstr "Wir konnten nicht bestätigen, dass die Wallet getrennt wurde. Versuche es erneut: Der Code funktioniert noch, wenn er nicht verwendet wurde."
+
+#. Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.
+msgctxt "wallet_disconnect_send_again"
+msgid "Send a new code"
+msgstr "Neuen Code senden"
 
 #. Earnings, the dialog that disconnects the payout wallet: the button that emails the confirmation code to the account's sign-in addresses.
 msgctxt "wallet_disconnect_send_code"
@@ -15357,6 +15612,11 @@ msgstr "Wallet-Anmeldung fehlgeschlagen"
 msgctxt "wallet_sign_in_method_added"
 msgid "Wallet sign-in method added"
 msgstr "Wallet-Anmeldemethode hinzugefügt"
+
+#. Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
+msgctxt "wallet_sign_in_outcome_unknown"
+msgid "We couldn't confirm the sign-in. Sign with your wallet again."
+msgstr "Wir konnten die Anmeldung nicht bestätigen. Signiere erneut mit deiner Wallet."
 
 #. Error when the bridge signed with a different wallet than the address the user typed.
 msgctxt "wallet_signature_mismatch_linux"

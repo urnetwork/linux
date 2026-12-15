@@ -952,10 +952,20 @@ msgctxt "anything_else"
 msgid "Anything else?"
 msgstr "Щось іще?"
 
+#. Any screen, after an api call the sdk classifies as retry_shortly (ApiErrorKindFor: a 503, such as the idempotency store being unavailable): nothing ran. The action is held for the server's Retry-After, at least a few seconds, then may be tried again. Shared by every keyed and plain call.
+msgctxt "api_error_busy"
+msgid "The service is busy right now. Try again in a moment."
+msgstr "Сервіс зараз перевантажений. Спробуйте ще раз трохи згодом."
+
 #. Call to action
 msgctxt "api_error_contact"
 msgid "If the problem persists, contact us at {0} or join our {1} for direct support."
 msgstr "Якщо проблема не зникає, зв'яжіться з нами на {0} або приєднайтеся до нашого {1}, щоб отримати пряму підтримку."
+
+#. Any screen, after a call the sdk classifies as not_sent (ApiErrorKindFor), or when the app holds no network credential to send it with: nothing ran, and every retry fails the same way until the person signs in again.
+msgctxt "api_error_sign_in_again"
+msgid "Sign in again, then try once more."
+msgstr "Увійдіть знову, а потім спробуйте ще раз."
 
 #. API keys screen (Account > API keys): shown briefly in place of Copy key (api_keys_copy) after the key was copied. Apple reads this English from the crypto_invoice_copied entry (one catalog entry per English text), so this key is not tagged apple.
 msgctxt "api_keys_copied"
@@ -976,6 +986,11 @@ msgstr "Створити ключ API"
 msgctxt "api_keys_create_failed"
 msgid "Couldn't create the API key. Try again."
 msgstr "Не вдалося створити ключ API. Спробуйте ще раз."
+
+#. API keys screen (Account > API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.
+msgctxt "api_keys_create_outcome_unknown"
+msgid "We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another."
+msgstr "Не вдалося підтвердити, що ключ API створено. Якщо в списку з'явиться новий ключ, його секрет не можна показати знову: видаліть його та створіть інший."
 
 #. API keys screen (Account > API keys): a key's row, the line under its name. {date} is the date the key was created, already formatted by the app ("Oct 29, 2026"), inserted as is, so no case ending or preposition can attach to it.
 msgctxt "api_keys_created_at"
@@ -1221,6 +1236,16 @@ msgctxt "auth_code_create"
 msgid "Auth Code Create"
 msgstr "Створити код автентифікації"
 
+#. Create auth code (a code to sign in another device, in Settings): a definitive failure (the sdk's failed kind).
+msgctxt "auth_code_create_failed"
+msgid "We couldn't create an auth code. Try again."
+msgstr "Не вдалося створити код автентифікації. Спробуйте ще раз."
+
+#. Create auth code (Settings, the sign-in code sheet, Manage subscription): the outcome is unknown. A code the lost call made expires unused, so making another is safe.
+msgctxt "auth_code_create_outcome_unknown"
+msgid "We couldn't confirm the code was created. Create another: a code that isn't used expires on its own."
+msgstr "Не вдалося підтвердити, що код створено. Створіть інший: невикористаний код спливає сам."
+
 #. Call to action
 msgctxt "auth_code_created"
 msgid "Auth code created"
@@ -1260,6 +1285,11 @@ msgstr "Увійти за кодом авторизації"
 msgctxt "auth_code_login_sheet_header"
 msgid "Auth code login"
 msgstr "Вхід за кодом авторизації"
+
+#. Sign in with an auth code: the sign-in's outcome is unknown. A single-use code the first copy used is refused if sent again, so the field is cleared for a new code.
+msgctxt "auth_code_outcome_unknown"
+msgid "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."
+msgstr "Не вдалося підтвердити вхід. Можливо, код уже використано: отримайте новий код і спробуйте ще раз."
 
 #. Call to action
 msgctxt "authentication"
@@ -2867,10 +2897,55 @@ msgctxt "create_instant_account"
 msgid "Create Instant Account"
 msgstr "Створити миттєвий обліковий запис"
 
+#. Instant (recovery phrase) sign-up: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same sign-up for 4 minutes, so trying again with the form unchanged (it is locked to the first attempt's terms, product-updates switch and referral code) answers with the first account and its phrase; a changed form would make a second account.
+msgctxt "create_instant_outcome_unknown"
+msgid "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown."
+msgstr "Не вдалося підтвердити, що ваш обліковий запис створено. Спробуйте ще раз зараз, нічого не змінюючи: якщо його створено, буде показано його сід-фразу."
+
+#. Instant (recovery phrase) sign-up, android: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
+msgctxt "create_instant_sign_in_changed"
+msgid "Sign-in changed. Keep this recovery phrase to access the created account."
+msgstr "Вхід змінився. Збережіть цю сід-фразу, щоб отримати доступ до створеного облікового запису."
+
+#. Instant (recovery phrase) sign-up, android: the fallback line when the create failed (the sdk's failed kind) and the sign-in rule has no words of its own.
+msgctxt "create_instant_unable_to_connect"
+msgid "Unable to connect. Please try again."
+msgstr "Не вдалося підключитися. Спробуйте ще раз."
+
+#. Instant (recovery phrase) sign-up, as the screen opens: the sdk reports a sign-up still waiting to resume (pendingSignUp; on the web, the pending record shared by tabs). The form is locked to the waiting sign-up's terms, product-updates switch and referral code, and trying again finishes it and shows its phrase.
+msgctxt "create_instant_waiting"
+msgid "Your account may already be created. To finish, try again without changing anything: its recovery phrase will be shown."
+msgstr "Можливо, ваш обліковий запис уже створено. Щоб завершити, спробуйте ще раз, нічого не змінюючи: буде показано його сід-фразу."
+
+#. Sign-up with email, phone or single sign-on: a refusal (such as the network name taken) followed an unknown outcome on this screen, and the discovery sign-in found the account or could not tell. Shown as the app goes to that account's sign-in, or in place of the refusal.
+msgctxt "create_network_account_may_exist"
+msgid "Your account may already have been created. Sign in to continue."
+msgstr "Можливо, ваш обліковий запис уже створено. Увійдіть, щоб продовжити."
+
+#. Sign-up of any kind (the instant one too, after its phrase was confirmed): the account was created, but the client step (registering this device) failed. Trying again, or Finish signing in, repeats only the client step with the saved account token, never the create.
+msgctxt "create_network_client_failed"
+msgid "Your account was created, but this device couldn't finish signing in. Try again."
+msgstr "Ваш обліковий запис створено, але цьому пристрою не вдалося завершити вхід. Спробуйте ще раз."
+
 #. Call to action
 msgctxt "create_network_error"
 msgid "Something went wrong. Try again."
 msgstr "Щось пішло не так. Спробуйте ще раз."
+
+#. Sign-up with email or phone, single sign-on or a wallet: the create's outcome is unknown (outcome_unknown or in_progress). The sdk resends the same request for 4 minutes and the form is held (a wallet's signed request is kept and resent unchanged), so trying again answers with the first copy's account (for email or phone, its verification step).
+msgctxt "create_network_outcome_unknown"
+msgid "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it."
+msgstr "Не вдалося підтвердити, що ваш обліковий запис створено. Спробуйте ще раз, нічого не змінюючи: якщо його створено, ви ввійдете в нього."
+
+#. Sign-up with email or phone, android, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
+msgctxt "create_network_waiting"
+msgid "Your account may already be created. To finish, enter the same password and continue."
+msgstr "Можливо, ваш обліковий запис уже створено. Щоб завершити, введіть той самий пароль і продовжте."
+
+#. Wallet sign-up: a refusal followed an unknown outcome, or the sdk's 4-minute resume window has passed, so the account may exist. The wallet sign-in (a new challenge and signature) finds it.
+msgctxt "create_network_wallet_sign_in_again"
+msgid "Your account may already have been created. Sign in with your wallet again to continue."
+msgstr "Можливо, ваш обліковий запис уже створено. Щоб продовжити, знову увійдіть за допомогою гаманця."
 
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "created_auth_codes_expire_after_5_minutes"
@@ -2961,6 +3036,11 @@ msgstr "Memo, якщо надсилаєте вручну"
 msgctxt "crypto_invoice_open_wallet"
 msgid "Open in wallet"
 msgstr "Відкрити в гаманці"
+
+#. Paying with crypto (the upgrade, onboarding and introduction sheets, and ur.io's): the invoice start's outcome is unknown (the state's error code is outcome_unknown or in_progress). Starting again with the same asset and item returns the open invoice if one was made. Never show the state's error message with it.
+msgctxt "crypto_invoice_outcome_unknown"
+msgid "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it."
+msgstr "Не вдалося підтвердити, що рахунок відкрито. Почніть знову: якщо його відкрито, ви його побачите."
 
 #. Crypto invoice: link that closes the invoice and goes back to the payment methods.
 msgctxt "crypto_invoice_pay_another_way"
@@ -5753,6 +5833,16 @@ msgctxt "email_change_codes_sent"
 msgid "We sent a code to {0} and another to {1}."
 msgstr "Ми надіслали код на {0} і ще один на {1}."
 
+#. Change email, entering the codes: the sdk's re-check after an unknown confirmation found the change still waiting. The codes step stays, with the sides the re-check confirmed marked done.
+msgctxt "email_change_confirm_again"
+msgid "Your email isn't changed yet. Try again: a code that wasn't used still works."
+msgstr "Адресу пошти ще не змінено. Спробуйте ще раз: невикористаний код усе ще дійсний."
+
+#. Change email, entering the codes: the confirmation's outcome is unknown and the sdk's re-check could not tell. The codes step stays, the next attempt is held a few seconds, and a code the first copy did not use still works.
+msgctxt "email_change_confirm_outcome_unknown"
+msgid "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works."
+msgstr "Поки що не вдалося підтвердити зміну. Зачекайте трохи, а потім спробуйте ще раз: невикористаний код усе ще дійсний."
+
 #. The email change sheet, once both codes were confirmed. The argument is the new email.
 msgctxt "email_change_done"
 msgid "Your email is now {}."
@@ -5807,6 +5897,11 @@ msgstr "Це вже ваша адреса пошти."
 msgctxt "email_change_send_codes"
 msgid "Send codes"
 msgstr "Надіслати коди"
+
+#. Change email, Send codes: the request's outcome is unknown and the sdk's re-check (the change's status) could not tell. Asking again starts a second change, which voids the codes already sent, so Send codes is held a few seconds; closing the sheet now cancels the change it may have left.
+msgctxt "email_change_send_outcome_unknown"
+msgid "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working."
+msgstr "Не вдалося підтвердити, що коди надіслано. Перевірте вхідні й зачекайте трохи, перш ніж запитувати знову: новий запит робить перші коди недійсними."
 
 #. Email change: the app holds no network sign-in to send the change with (the sdk's network credential), or the server answered owner_only.
 msgctxt "email_change_sign_in_required"
@@ -6443,6 +6538,11 @@ msgctxt "extension_location_unchanged"
 msgid "The browser is still connected at the previous location."
 msgstr "Браузер досі підключений до попередньої локації."
 
+#. Browser extension popup, under the status line while connected. The extension's traffic goes through a hosted HTTPS proxy, whose end of the connection runs inside the operator, so it has no sealed session; the native apps are the most private path. The same words as site_https_socks_no_seal and site_wireguard_no_seal. Keep URnetwork as is.
+msgctxt "extension_no_seal"
+msgid "The extension has no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path."
+msgstr "Розширення не має запечатаного сеансу: з’єднання закінчується на наших серверах. Якщо пристрій може запустити застосунок URnetwork, застосунок — найприватніший шлях."
+
 #. Browser extension popup, under the settings toggles, beside the Turn on alerts button (extension_turn_on_alerts): what the alerts are. Once the user allows it, the browser shows one notification when the account's data runs out, also while the popup is closed.
 msgctxt "extension_out_of_data_alerts_note"
 msgid "Get a notification when your data runs out."
@@ -6573,6 +6673,11 @@ msgctxt "feedback_send_failed"
 msgid "Your feedback wasn't sent. Check your connection and try again."
 msgstr "Ваш відгук не надіслано. Перевірте з’єднання і спробуйте ще раз."
 
+#. Feedback screen: the send's outcome is unknown. The message stays in the field; sending it again may deliver it twice.
+msgctxt "feedback_send_outcome_unknown"
+msgid "We couldn't confirm your feedback was sent. It may have arrived, so check before sending it again."
+msgstr "Не вдалося підтвердити, що ваш відгук надіслано. Можливо, він уже надійшов, тож перевірте, перш ніж надсилати знову."
+
 #. Feedback screen: label of the Send button while the feedback is being sent.
 msgctxt "feedback_sending"
 msgid "Sending…"
@@ -6590,6 +6695,16 @@ msgstr[2] "{} зірок"
 msgctxt "feedback_submitted"
 msgid "Feedback submitted."
 msgstr "Відгук надіслано."
+
+#. Button: repeats only the client step (registering this device) for an account whose token is saved but has no device client, after a failed client step or after a restart (owner decision 10). It never creates the account again.
+msgctxt "finish_signing_in"
+msgid "Finish signing in"
+msgstr "Завершити вхід"
+
+#. Shown with Finish signing in: the app holds a saved account token, but this device's client step never finished (owner decision 10).
+msgctxt "finish_signing_in_notice"
+msgid "This device hasn't finished signing in to your account."
+msgstr "Цей пристрій ще не завершив вхід у ваш обліковий запис."
 
 #. A toggle that allows users to enable or disable a fixed IP for their connection.
 msgctxt "fixed_ip"
@@ -7075,7 +7190,7 @@ msgctxt "instant_account_explainer"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
 msgstr "Не потрібні ні пошта, ні телефон, ні пароль. Ваш обліковий запис захищено сід-фразою."
 
-#. Instant account: error when the account could not be created.
+#. Instant (recovery phrase) sign-up: the account could not be created, a definitive failure (the sdk's failed kind, or a refusal with no words of its own). Trying again is a new sign-up; an unknown outcome reads create_instant_outcome_unknown instead.
 msgctxt "instant_account_failed"
 msgid "Could not create the account. Please try again."
 msgstr "Не вдалося створити обліковий запис. Спробуйте ще раз."
@@ -7772,6 +7887,11 @@ msgstr "Залиште статичне джерело місцезнаходж�
 msgctxt "login_client_error"
 msgid "Something went wrong authenticating the client. Try again."
 msgstr "Щось пішло не так під час автентифікації клієнта. Спробуйте ще раз."
+
+#. Sign-in or sign-up, the client step (registering this device, auth-client): its outcome is unknown. Trying again repeats only the client step with the saved account token, never the create or the verify.
+msgctxt "login_client_outcome_unknown"
+msgid "We couldn't confirm this device was signed in. Try again."
+msgstr "Не вдалося підтвердити, що на цьому пристрої виконано вхід. Спробуйте ще раз."
 
 #. Call to action
 msgctxt "login_error"
@@ -8665,6 +8785,11 @@ msgctxt "password_reset_link_sent_to"
 msgid "Password reset link sent to {}."
 msgstr "Посилання для скидання пароля надіслано на {}."
 
+#. Sending a password reset link (sign-in, its after-send screen, Profile): the outcome is unknown. A link may be on its way; asking again resends it.
+msgctxt "password_reset_outcome_unknown"
+msgid "We couldn't confirm the reset link was sent. Check your inbox before asking for another."
+msgstr "Не вдалося підтвердити, що посилання для скидання надіслано. Перевірте вхідні, перш ніж запитувати інше."
+
 #. Hint for password input length requirements.
 msgctxt "password_support_txt"
 msgid "Password must be at least 12 characters"
@@ -9119,6 +9244,11 @@ msgstr "Введіть адресу електронної пошти, щоб у
 msgctxt "product_updates_email_failed"
 msgid "Couldn't save. Check your connection and try again."
 msgstr "Не вдалося зберегти. Перевірте з'єднання та спробуйте ще раз."
+
+#. Account settings, the product-updates row: a change's outcome was unknown, and the row was read again (by the sdk's AccountPreferencesViewController, or the app's re-read), so the row now shows what the server holds.
+msgctxt "product_updates_email_outcome_unknown"
+msgid "We couldn't confirm the change. This shows what's saved."
+msgstr "Не вдалося підтвердити зміну. Тут показано те, що збережено."
 
 #. Account settings, under the email field: the "Send me product updates" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.
 msgctxt "product_updates_email_pending"
@@ -10340,6 +10470,21 @@ msgctxt "seedphrase_copied_to_clipboard"
 msgid "Seedphrase copied to clipboard"
 msgstr "Сід-фразу скопійовано в буфер обміну"
 
+#. Settings, recovery phrase: Generate failed (the sdk's failed kind), so no phrase was made.
+msgctxt "seedphrase_generate_failed"
+msgid "Couldn't make a recovery phrase. Try again."
+msgstr "Не вдалося створити сід-фразу. Спробуйте ще раз."
+
+#. Settings, recovery phrase: Generate's outcome was unknown, and the account read after it shows a phrase exists, so one was made but its words were lost with the answer. The action turns to Regenerate, which makes and shows a new one.
+msgctxt "seedphrase_generate_outcome_made"
+msgid "A recovery phrase was made, but it couldn't be shown. Make a new one now to see it."
+msgstr "Сід-фразу створено, але її не вдалося показати. Створіть нову зараз, щоб побачити її."
+
+#. Settings, recovery phrase: Generate's outcome was unknown, and the account read could not tell (or a first copy may still run). Regenerate is the action the screen offers once a phrase exists; each language names it as its regenerate key does.
+msgctxt "seedphrase_generate_outcome_unknown"
+msgid "We couldn't confirm whether a recovery phrase was made. Wait a moment, then check this screen before trying again: if it offers Regenerate, one was made."
+msgstr "Не вдалося підтвердити, чи було створено сід-фразу. Зачекайте трохи й перед новою спробою перевірте цей екран: якщо на ньому є «Створити заново», фразу створено."
+
 #. Seed sign-in sheet: error when the pasted seedphrase is not 12 or 24 words long.
 msgctxt "seedphrase_invalid_word_count"
 msgid "Seedphrase must be 12 or 24 words"
@@ -10365,15 +10510,45 @@ msgctxt "seedphrase_paste_hint"
 msgid "Paste your 12 or 24-word seedphrase here"
 msgstr "Вставте сюди сід-фразу з 12 або 24 слів"
 
+#. Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): a definitive failure (the sdk's failed kind), so the previous phrase still works.
+msgctxt "seedphrase_regenerate_failed"
+msgid "Couldn't make a new recovery phrase. Try again."
+msgstr "Не вдалося створити нову сід-фразу. Спробуйте ще раз."
+
+#. Recovery phrase, Regenerate (in Settings, and behind Show recovery phrase on every app): the outcome is unknown. Only one phrase is live, so if the lost call took effect the previous phrase no longer works and the new one was never shown; making a new one now shows a working phrase.
+msgctxt "seedphrase_regenerate_outcome_unknown"
+msgid "We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now."
+msgstr "Не вдалося підтвердити, чи було створено нову сід-фразу. Ваша попередня фраза може більше не працювати. Створіть нову зараз."
+
 #. Seed sign-in sheet: error when Sign in is tapped with an empty seedphrase field.
 msgctxt "seedphrase_required"
 msgid "Please enter a seedphrase"
 msgstr "Введіть сід-фразу"
 
+#. Button, with seedphrase_unconfirmed: gives the account a recovery phrase to save through the Regenerate flow, since the first one was never confirmed and is not kept (owner decision 10). Its confirmation is seedphrase_show_warning.
+msgctxt "seedphrase_show"
+msgid "Show recovery phrase"
+msgstr "Показати сід-фразу"
+
+#. The confirmation before Show recovery phrase runs Regenerate (owner decision 10): the first phrase is not kept, so a new one is made and shown once, and any phrase saved before stops working.
+msgctxt "seedphrase_show_warning"
+msgid "Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working."
+msgstr "Вашу сід-фразу не можна показати знову, тому буде створено нову, і її буде показано один раз. Будь-яка сід-фраза, яку ви зберегли раніше, перестане працювати."
+
 #. Seedphrase sheet: advice to write the seedphrase down and store it safely.
 msgctxt "seedphrase_store_safely"
 msgid "Write it down and store it somewhere safe. If you lose it, you'll lose access to your account."
 msgstr "Запишіть її та зберігайте в надійному місці. Якщо втратите, втратите доступ до облікового запису."
+
+#. Settings, recovery phrase, android: the sdk's api is not ready, so nothing was sent.
+msgctxt "seedphrase_unable_to_connect"
+msgid "Unable to connect. Please try again."
+msgstr "Не вдалося підключитися. Спробуйте ще раз."
+
+#. Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.
+msgctxt "seedphrase_unconfirmed"
+msgid "You haven't confirmed that you saved your recovery phrase. Without it, you can't recover this account."
+msgstr "Ви не підтвердили, що зберегли сід-фразу. Без неї цей обліковий запис не вдасться відновити."
 
 #. Login: warning when the pasted seedphrase has {count} words instead of 12 or 24.
 msgctxt "seedphrase_word_count_warning"
@@ -10946,10 +11121,25 @@ msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "Не вдалося увійти"
 
+#. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
+msgctxt "sign_in_method_add_failed"
+msgid "We couldn't add the sign-in method. Try again."
+msgstr "Не вдалося додати спосіб входу. Спробуйте ще раз."
+
 #. Snackbar message displayed when a sign-in method is successfully added.
 msgctxt "sign_in_method_added_successfully"
 msgid "Sign-in method added successfully"
 msgstr "Спосіб входу успішно додано"
+
+#. Account > sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.
+msgctxt "sign_in_method_outcome_unknown"
+msgid "We couldn't confirm the change to your sign-in methods. Check the list before trying again."
+msgstr "Не вдалося підтвердити зміну способів входу. Перевірте список, перш ніж пробувати знову."
+
+#. Account > sign-in methods, Remove: the remove-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
+msgctxt "sign_in_method_remove_failed"
+msgid "We couldn't remove the sign-in method. Try again."
+msgstr "Не вдалося видалити спосіб входу. Спробуйте ще раз."
 
 msgctxt "sign_in_methods"
 msgid "Sign-In Methods"
@@ -11589,6 +11779,16 @@ msgctxt "sn_alpha_symbol"
 msgid "SN25α"
 msgstr "SN25α"
 
+#. Earnings, Claim now: the server failed the request (the sdk's SnErrorCodeServer). The error's own text is never shown.
+msgctxt "sn_claim_now_failed"
+msgid "The claim couldn't be asked for. Try again later."
+msgstr "Не вдалося надіслати запит на отримання. Спробуйте пізніше."
+
+#. Earnings, Claim now (the SN25α claim relay): the request's outcome is unknown (the sdk's SnErrorCodeOutcomeUnknown or SnErrorCodeInProgress). The claim status is read again; a second tap is safe, since the route deduplicates.
+msgctxt "sn_claim_now_outcome_unknown"
+msgid "We couldn't confirm the claim. Checking its status."
+msgstr "Не вдалося підтвердити запит на отримання. Перевіряємо його статус."
+
 #. Earnings, the settlement v2 tile and the claim sheet: a Claim now for this address went through, so the next one opens on this date, 30 days after that claim went through (the limit the queued note names). The placeholder is a date, as Dec 3. Claim now is the button's label; keep it recognizable as that label.
 msgctxt "sn_claim_relay_again_on"
 msgid "Your next Claim now opens on {}."
@@ -12155,6 +12355,11 @@ msgstr "Крок 1"
 msgctxt "step_two"
 msgid "Step 2"
 msgstr "Крок 2"
+
+#. Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).
+msgctxt "still_working"
+msgid "Still working…"
+msgstr "Ще триває…"
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"
@@ -13264,6 +13469,11 @@ msgctxt "verify_send_error"
 msgid "Error"
 msgstr "Помилка"
 
+#. Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.
+msgctxt "verify_send_outcome_unknown"
+msgid "We couldn't confirm the code was sent. Check your inbox before asking for another."
+msgstr "Не вдалося підтвердити, що код надіслано. Перевірте вхідні, перш ніж запитувати інший."
+
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "version_and_build_info"
 msgid "Version and Build info"
@@ -13554,6 +13764,11 @@ msgctxt "wallet_disconnect_body"
 msgid "With no payout wallet, your earnings can't be paid out. Earnings already paid stay claimable by the wallet they were paid to. To confirm, we'll email a code to your account."
 msgstr "Без гаманця для виплат ваш заробіток не може бути виплачено. Уже виплачений заробіток і надалі може отримати гаманець, на який його виплатили. Для підтвердження ми надішлемо код на електронну пошту вашого облікового запису."
 
+#. Disconnect payout wallet, Email me a code: the request's outcome is unknown. The server may still be mailing the code (it can take a few minutes), so the code step opens with no address and a new request is held for a minute; a new code voids the first.
+msgctxt "wallet_disconnect_code_outcome_unknown"
+msgid "We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute."
+msgstr "Не вдалося підтвердити, що код надіслано. Якщо код надійде, введіть його. Інакше запросіть новий за хвилину."
+
 #. Earnings, the dialog that disconnects the payout wallet, once the code is sent. The argument is the masked sign-in email addresses it went to, joined with commas (j…@example.com).
 msgctxt "wallet_disconnect_code_sent"
 msgid "We sent a code to {}. Enter it to disconnect the wallet."
@@ -13568,6 +13783,16 @@ msgstr "Ваша підписана згода на виплати спрямо�
 msgctxt "wallet_disconnect_email_required"
 msgid "Add an email sign-in to your account first. The confirmation code is sent to it."
 msgstr "Спершу додайте до облікового запису вхід через електронну пошту. Код підтвердження надсилається туди."
+
+#. Disconnect payout wallet, code step: the disconnect's outcome is unknown and the sdk's re-check (a wallet read) could not tell. The code step stays with its code, which still works if the lost call did not use it.
+msgctxt "wallet_disconnect_outcome_unknown"
+msgid "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used."
+msgstr "Не вдалося підтвердити, що гаманець від'єднано. Спробуйте ще раз: код дійсний, якщо його не використали."
+
+#. Disconnect payout wallet, code step after a code request whose outcome was unknown: the button that asks for a new code once its hold (a minute) has passed. A new code voids the first.
+msgctxt "wallet_disconnect_send_again"
+msgid "Send a new code"
+msgstr "Надіслати новий код"
 
 #. Earnings, the dialog that disconnects the payout wallet: the button that emails the confirmation code to the account's sign-in addresses.
 msgctxt "wallet_disconnect_send_code"
@@ -13613,6 +13838,11 @@ msgstr "Не вдалося увійти за допомогою гаманця"
 msgctxt "wallet_sign_in_method_added"
 msgid "Wallet sign-in method added"
 msgstr "Спосіб входу через гаманець додано"
+
+#. Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.
+msgctxt "wallet_sign_in_outcome_unknown"
+msgid "We couldn't confirm the sign-in. Sign with your wallet again."
+msgstr "Не вдалося підтвердити вхід. Підпишіть знову за допомогою гаманця."
 
 #. Error when the bridge signed with a different wallet than the address the user typed.
 msgctxt "wallet_signature_mismatch_linux"
