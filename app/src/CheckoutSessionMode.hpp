@@ -36,4 +36,17 @@ inline CheckoutSessionMode CheckoutSessionModeFor(bool embedded) {
   return {"hosted", "", false};
 }
 
+// What the upgrade sheet does after a checkout leg's call failed with `kind`
+// (the sdk's kind of its error, ApiFailureText.hpp): the payment sheet falls
+// through to an embedded session, and that to a hosted one, each a keyed
+// money call. After a 503 (retry_shortly) nothing ran and the server asked
+// for a pause, so the sheet stops and says the service is busy, rather than
+// sending two more at once (linux audit LIN-15). Anything else goes on: a new
+// session is harmless, since nothing is charged until the person pays.
+enum class CheckoutFallthrough { Next, Stop };
+
+inline CheckoutFallthrough CheckoutFallthroughFor(const std::string& kind) {
+  return kind == "retry_shortly" ? CheckoutFallthrough::Stop : CheckoutFallthrough::Next;
+}
+
 }  // namespace urnw

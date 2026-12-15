@@ -65,6 +65,19 @@ AuthResult SignInCallFailed(const std::string& error) {
   AuthResult r{false, false, error};
   r.apiFailed = true;
   r.refusalText = urnet::signInErrorText(error, std::string());
+  r.apiErrorKind = api_error::kFailed;
+  return r;
+}
+
+// A sign-in call that failed with the sdk's error `err`: as SignInCallFailed,
+// with the sdk's kind of that very error and the server's wait
+// (ApiFailureOf), read here, in the callback, before anything posts it. A
+// screen words an unknown outcome as "couldn't confirm", busy as busy.
+AuthResult SignInCallErrored(const std::string& err) {
+  AuthResult r = SignInCallFailed(err);
+  const ApiFailure failure = ApiFailureOf(err);
+  r.apiErrorKind = failure.kind;
+  r.retryAfterMillis = failure.retryAfterMillis;
   return r;
 }
 
@@ -98,6 +111,14 @@ static_assert(std::string_view(sso::kProviderX) == urnet::AuthJwtTypeX,
               "the X provider id is the sdk's auth_jwt_type");
 static_assert(std::string_view(sso::kPlatform) == urnet::OAuthPlatformLinux,
               "the api attempts' platform claim");
+// The kinds the screens word (ApiFailureText.hpp) are the sdk's
+// (urnet::ApiErrorKind*, API-FOR-APPS.md section 1).
+static_assert(std::string_view(urnet::ApiErrorKindOutcomeUnknown) == api_error::kOutcomeUnknown &&
+                  std::string_view(urnet::ApiErrorKindInProgress) == api_error::kInProgress &&
+                  std::string_view(urnet::ApiErrorKindNotSent) == api_error::kNotSent &&
+                  std::string_view(urnet::ApiErrorKindRetryShortly) == api_error::kRetryShortly &&
+                  std::string_view(urnet::ApiErrorKindFailed) == api_error::kFailed,
+              "the app's api error kinds are the sdk's");
 // The single sign-on stack's ids are the api's (sdk SignInMethod*).
 static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
                   std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
@@ -1121,9 +1142,11 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
     if (!AuthEpochCurrent(authEpoch)) { routing.error = "superseded by signing out"; done(routing); return; }
     NoteApiError(err);
     if (err || !result) {
-      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      const AuthResult failed = err ? SignInCallErrored(*err) : SignInCallFailed("no result");
       routing.error = failed.error;
       routing.refusalText = failed.refusalText;
+      routing.apiErrorKind = failed.apiErrorKind;
+      routing.retryAfterMillis = failed.retryAfterMillis;
       done(routing);
       return;
     }
@@ -1193,7 +1216,7 @@ void SdkHost::LoginWithPassword(const std::string& userAuth, const std::string& 
                                                  std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not an incorrect password
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1223,7 +1246,7 @@ void SdkHost::LoginWithCode(const std::string& authCode, std::function<void(Auth
                                          std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions (a code sign-in is a session of its own)
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1272,7 +1295,7 @@ void SdkHost::LoginWithSeedphrase(const std::string& seedphrase,
                                      std::optional<std::string> err) {
     if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
     NoteApiError(err);
-    if (err) { done(SignInCallFailed(*err)); return; }
+    if (err) { done(SignInCallErrored(*err)); return; }
     if (!result) { done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not a wrong phrase
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -1309,9 +1332,11 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
     if (!AuthEpochCurrent(authEpoch)) { out.error = "superseded by signing out"; if (done) done(out); return; }
     NoteApiError(err);
     if (err || !result) {
-      const AuthResult failed = SignInCallFailed(err ? *err : "no result");
+      const AuthResult failed = err ? SignInCallErrored(*err) : SignInCallFailed("no result");
       out.error = failed.error;
       out.refusalText = failed.refusalText;
+      out.apiErrorKind = failed.apiErrorKind;
+      out.retryAfterMillis = failed.retryAfterMillis;
       if (done) done(out);
       return;
     }
@@ -1358,6 +1383,11 @@ void SdkHost::CreateInstantAccount(const std::string& referralCode,
       }
     }
     if (!out.error.empty()) { if (done) done(out); return; }
+    // The account exists from here: its sign-in is saved now, before the
+    // phrase is confirmed (owner decision 10), so a quit, a crash or a failed
+    // client step leaves it to finish (FinishSigningIn), never to create
+    // again. The phrase itself is never written.
+    SaveSignIn(*result->network->by_jwt, authEpoch);
     out.ok = true;
     out.seedphrase = *result->seedphrase;
     if (done) done(out);
@@ -2113,7 +2143,7 @@ void SdkHost::HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult
                                         uint64_t authEpoch) {
   if (!AuthEpochCurrent(authEpoch)) { done({false, false, "superseded by signing out"}); return; }
   NoteApiError(err);
-  if (err) { done(SignInCallFailed(*err)); return; }
+  if (err) { done(SignInCallErrored(*err)); return; }
   if (!result) { done(SignInCallFailed("no result")); return; }
   // the account's cap of active sessions, which the sdk reads on every route
   // that starts one
@@ -2155,10 +2185,13 @@ void SdkHost::CreateNetwork(const std::string& networkName, const std::string& u
   args.terms = true;  // the page's continue button is gated on the terms switch
   args.verify_use_numeric = true;
   if (!referralCode.empty()) args.referral_code = referralCode;
-  api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
-                                         std::optional<std::string> err) {
-    HandleNetworkCreateResult(std::move(result), std::move(err), done, authEpoch);
-  });
+  // a new sign-up: it replaces any that waits (SendSignUp)
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Password;
+  waiting.userAuth = userAuth;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
 }
 
 void SdkHost::CreateNetworkWithPendingWallet(const std::string& networkName,
@@ -2274,7 +2307,7 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
           urnet::verifyRefusalKindFor(callError, result.has_value(), refusalCode, refusalMessage);
       return r;
     };
-    if (err) { done(withKind(SignInCallFailed(*err), *err, "", "")); return; }
+    if (err) { done(withKind(SignInCallErrored(*err), *err, "", "")); return; }
     if (!result) { done(withKind(SignInCallFailed("no result"), "", "", "")); return; }
     // the account's cap of active sessions: the code itself was good
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -2305,7 +2338,10 @@ void SdkHost::ResendVerifyCode(const std::string& userAuth,
                                     std::optional<std::string> err) {
     NoteApiError(err);
     if (err || !result) {
-      done(DecideVerifySendNotice(true, "", "", 0));
+      VerifySendNotice notice = DecideVerifySendNotice(true, "", "", 0);
+      // the kind of the very error this callback was handed (LIN-13)
+      notice.apiErrorKind = ApiFailureOf(err).kind;
+      done(notice);
       return;
     }
     done(SendErrorNotice(result->error));
@@ -2323,7 +2359,9 @@ void SdkHost::SendPasswordResetLink(const std::string& userAuth,
                                        std::optional<std::string> err) {
     NoteApiError(err);
     if (err || !result) {
-      done(DecideVerifySendNotice(true, "", "", 0));
+      VerifySendNotice notice = DecideVerifySendNotice(true, "", "", 0);
+      notice.apiErrorKind = ApiFailureOf(err).kind;
+      done(notice);
       return;
     }
     done(SendErrorNotice(result->error));
@@ -3224,15 +3262,17 @@ void SdkHost::AuthLoginWithSso(const std::string& provider, const std::string& j
       done = std::move(walletAuthDone_);
       walletAuthDone_ = nullptr;
     }
-    auto fail = [&done](const std::string& message) {
+    auto fail = [&done](const std::string& message, const ApiFailure& failure) {
       AuthResult r;
       r.error = message;
       r.sso = true;
+      r.apiErrorKind = failure.kind;
+      r.retryAfterMillis = failure.retryAfterMillis;
       if (done) done(r);
     };
     NoteApiError(err);
-    if (err) { fail(*err); return; }
-    if (!result) { fail("no result"); return; }
+    if (err) { fail(*err, ApiFailureOf(err)); return; }
+    if (!result) { fail("no result", ApiFailure{api_error::kFailed, 0}); return; }
     // the account's cap of active sessions: the screen says where to sign
     // sessions out, not the sso attempt's generic line
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3315,8 +3355,43 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
   args.network_name = networkName;
   args.terms = true;  // the page's continue button is gated on the terms switch
   if (!referralCode.empty()) args.referral_code = referralCode;
-  api_->networkCreate(args, [this, done, authEpoch](std::optional<urnet::NetworkCreateResult> result,
-                                         std::optional<std::string> err) {
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Sso;
+  waiting.ssoType = type;
+  waiting.ssoJwt = jwt;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
+}
+
+// The create of an email, phone, sign-in provider or wallet sign-up, sent
+// first or again. Its kind is read in the sdk's callback: an unknown outcome
+// or a busy server keeps the request waiting, exactly as sent, for
+// RetryPendingSignUp; anything else ends it (linux audit LIN-4).
+void SdkHost::SendSignUp(urnet::NetworkCreateArgs args, WaitingSignUp waiting,
+                         std::function<void(AuthResult)> done) {
+  const uint64_t authEpoch = waiting.epoch;
+  waiting.args = args;
+  api_->networkCreate(args, [this, waiting, done, authEpoch](
+                                std::optional<urnet::NetworkCreateResult> result,
+                                std::optional<std::string> err) mutable {
+    const ApiFailure failure = ApiFailureOf(err);
+    {
+      std::scoped_lock lock(pendingSignUpMutex_);
+      if (err && signup::Waits(failure.kind) && AuthEpochCurrent(authEpoch)) {
+        waiting.failedAtMs = g_get_monotonic_time() / 1000;
+        waiting.apiErrorKind = failure.kind;
+        waiting.retryAfterMillis = failure.retryAfterMillis;
+        pendingSignUp_ = waiting;
+      } else {
+        // a definitive answer, or a failure that leaves nothing waiting
+        pendingSignUp_.reset();
+      }
+    }
+    if (waiting.kind != SignUpKind::Sso) {
+      HandleNetworkCreateResult(std::move(result), std::move(err), std::move(done), authEpoch);
+      return;
+    }
     // a refused sso sign-up's server words, "" for none a person can read
     // (sdk SignInRefusalText): the create page shows them or its own line
     const std::string refusalText =
@@ -3324,7 +3399,9 @@ void SdkHost::CreateNetworkWithPendingSso(const std::string& networkName,
     HandleNetworkCreateResult(
         std::move(result), std::move(err),
         [this, done, authEpoch, refusalText](AuthResult r) {
-          if (r.ok) {
+          // the network exists once its client step ran: the token is spent,
+          // and RetryClientStep finishes the sign-in
+          if (r.ok || r.clientStepPending) {
             std::scoped_lock lock(mutex_);
             if (pendingSsoAuthEpoch_ == authEpoch) {
               pendingSsoAuth_ = false;
@@ -3500,11 +3577,13 @@ void SdkHost::FinishCreateNetworkWithWallet(const std::string& signature) {
   // result.error, in the server's words (a 401 error otherwise)
   args.result_errors = true;
   args.wallet_auth = walletAuth;
-  api_->networkCreate(args, [this, authEpoch, done = std::move(done)](
-                                std::optional<urnet::NetworkCreateResult> result,
-                                std::optional<std::string> err) mutable {
-    HandleNetworkCreateResult(std::move(result), std::move(err), std::move(done), authEpoch);
-  });
+  // the signed request is kept as sent if it waits, and sent again unchanged
+  // (owner decision 6): a new challenge would be a new sign-up
+  WaitingSignUp waiting;
+  waiting.kind = SignUpKind::Wallet;
+  waiting.startedAtMs = g_get_monotonic_time() / 1000;
+  waiting.epoch = authEpoch;
+  SendSignUp(std::move(args), std::move(waiting), std::move(done));
 }
 
 void SdkHost::SetProductUpdatesOptOut(bool optOut) {
@@ -3574,7 +3653,7 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
       walletAuthDone_ = nullptr;
     }
     NoteApiError(err);
-    if (err) { if (done) done(SignInCallFailed(*err)); return; }
+    if (err) { if (done) done(SignInCallErrored(*err)); return; }
     if (!result) { if (done) done(SignInCallFailed("no result")); return; }
     // the account's cap of active sessions: not the wallet's proof
     if (result->error && session_limit::Refused(result->error->code)) {
@@ -3608,8 +3687,23 @@ void SdkHost::AuthLoginWithWallet(const std::string& address, const std::string&
   });
 }
 
-void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> done,
+void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void(AuthResult)> answer,
                                     uint64_t authEpoch) {
+  // The account answered with its token, so it exists: a client step that
+  // fails keeps the token to register this device again (RetryClientStep),
+  // never to create or verify the account again (linux audit LIN-2, LIN-3).
+  // Not a sign-in a sign-out retired, nor one the account's cap of active
+  // sessions refused, which nothing here frees. Main loop.
+  auto done = [this, byJwt, authEpoch, answer = std::move(answer)](AuthResult r) {
+    if (!r.ok && !r.sessionLimit && AuthEpochCurrent(authEpoch)) {
+      {
+        std::scoped_lock lock(refusedSignInMutex_);
+        pendingClientStep_ = RefusedSignIn{byJwt, authEpoch};
+      }
+      r.clientStepPending = true;
+    }
+    answer(r);
+  };
   // The callback keeps the epoch from before its first auth request. Queueing
   // on GTK orders all credential writes after any logout already admitted.
   PostToMain([this, byJwt, done, authEpoch] {
@@ -3649,7 +3743,10 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
         args.device_spec = UrDeviceSpec();
         AuthNetworkClientWithLocale(args, [this, byJwt, done, authEpoch](
             std::optional<urnet::AuthNetworkClientResult> result, std::optional<std::string> err) {
-          PostToMain([this, byJwt, done, authEpoch, result, err] {
+          // the kind of the very error the sdk handed this callback, read
+          // here, on the sdk's thread (ApiFailureOf)
+          const ApiFailure failure = ApiFailureOf(err);
+          PostToMain([this, byJwt, done, authEpoch, result, err, failure] {
             if (!AuthEpochCurrent(authEpoch)) {
               // a client the server created for a sign-in signed out meanwhile:
               // the next sign-out tail removes it (the main loop takes no mutex_)
@@ -3658,7 +3755,13 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
               return;
             }
             NoteApiError(err);
-            if (err) { done(SignInCallFailed(*err)); return; }
+            if (err) {
+              AuthResult failed = SignInCallFailed(*err);
+              failed.apiErrorKind = failure.kind;
+              failed.retryAfterMillis = failure.retryAfterMillis;
+              done(failed);
+              return;
+            }
             if (!result) { done(SignInCallFailed("no result")); return; }
             // The network's concurrent client limit refused this device: the
             // sdk decided what it offers (an upgrade, or a freed slot), and the
@@ -3754,10 +3857,12 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
     // The new sign-in's stored sign-in, read here, before the apply tells the
     // window, so its first reads on the main loop answer it (StoredSignIn).
     if (published) ReadStoredSignInNow();
-    // A sign-in the client limit refused earlier has nothing left to retry.
+    // A sign-in the client limit refused earlier, or whose client step
+    // failed, has nothing left to retry.
     if (published) {
       std::scoped_lock refusedLock(refusedSignInMutex_);
       refusedSignIn_.reset();
+      pendingClientStep_.reset();
     }
   }, [this, done, answer, publishedEpoch] {
     if (!AuthEpochCurrent(*publishedEpoch)) {
@@ -4879,6 +4984,214 @@ void SdkHost::CloseManageDevices() {
 bool SdkHost::HasRefusedSignIn() const {
   std::scoped_lock lock(refusedSignInMutex_);
   return refusedSignIn_.has_value();
+}
+
+bool SdkHost::HasPendingClientStep() const {
+  std::scoped_lock lock(refusedSignInMutex_);
+  return pendingClientStep_.has_value();
+}
+
+void SdkHost::RetryClientStep(std::function<void(AuthResult)> done) {
+  std::optional<RefusedSignIn> pending;
+  {
+    std::scoped_lock lock(refusedSignInMutex_);
+    pending = pendingClientStep_;
+  }
+  if (!pending) {
+    done(SignInCallFailed("no client step pending"));
+    return;
+  }
+  g_message("sdkhost: the client step registers this device again");
+  // the same token, the same epoch: only this device's client is made
+  RegisterNetworkClient(pending->byJwt, std::move(done), pending->epoch);
+}
+
+void SdkHost::SaveSignIn(const std::string& byJwt, uint64_t authEpoch) {
+  // as RegisterNetworkClient writes it: on the command worker, after any
+  // logout already admitted, and only for the sign-in still current
+  PostToMain([this, byJwt, authEpoch] {
+    if (!AuthEpochCurrent(authEpoch)) return;
+    RunCommand(ConnectCommandQueue::Kind::Device, [this, byJwt, authEpoch] {
+      std::scoped_lock lock(mutex_);
+      // a device bound to a sign-in that went through is not this account's
+      if (!AuthEpochCurrent(authEpoch) || device_) return;
+      std::string networkId;
+      try {
+        api_->setByJwt(byJwt);
+        localState_->setByJwt(byJwt);
+        const StoredSignIn saved = ReadStoredSignInNow();
+        if (saved.claims) networkId = saved.claims->NetworkId.value_or(std::string());
+      } catch (const std::exception& e) {
+        g_warning("sdkhost: the new account's sign-in was not saved: %s", e.what());
+        return;
+      }
+      // the window marks the account's phrase unconfirmed until its sheet is
+      // confirmed (RecoveryPhraseNotice.hpp)
+      const auto handler = onSignInSaved_;
+      if (handler && !networkId.empty()) PostToMain([handler, networkId] { handler(networkId); });
+    });
+  });
+}
+
+bool SdkHost::CanFinishSigningIn() {
+  if (HasPendingClientStep()) return true;
+  // a stored sign-in without this device's client: a client step that
+  // failed, or a new account whose phrase sheet the app quit on
+  return !IsLoggedIn() && !StoredByJwt().empty();
+}
+
+void SdkHost::FinishSigningIn(std::function<void(AuthResult)> done) {
+  if (HasPendingClientStep()) {
+    RetryClientStep(std::move(done));
+    return;
+  }
+  const std::string byJwt = IsLoggedIn() ? std::string() : StoredByJwt();
+  if (byJwt.empty()) {
+    done(SignInCallFailed("no sign-in to finish"));
+    return;
+  }
+  g_message("sdkhost: the stored sign-in registers this device");
+  RegisterNetworkClient(byJwt, std::move(done), CaptureAuthEpoch());
+}
+
+bool SdkHost::HasPendingSignUp() const {
+  std::scoped_lock lock(pendingSignUpMutex_);
+  return pendingSignUp_.has_value();
+}
+
+void SdkHost::RetryPendingSignUp(std::function<void(AuthResult)> done) {
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  if (!waiting || !AuthEpochCurrent(waiting->epoch)) {
+    done(SignInCallFailed("no sign-up pending"));
+    return;
+  }
+  g_message("sdkhost: the waiting sign-up is sent again, unchanged");
+  // the same request, byte for byte: the sdk resends its first key, and the
+  // server answers with what the first copy did
+  urnet::NetworkCreateArgs args = waiting->args;
+  SendSignUp(std::move(args), std::move(*waiting), std::move(done));
+}
+
+signup::Settings SdkHost::SignUpSettings() {
+  signup::Settings settings = signup::DefaultSettings();
+  // the sdk's window, which its api keeps the key for
+  const auto resume = urnet::defaultSignUpResumeSettings();
+  settings.resumeWindowMs = resume ? resume->resume_timeout_millis : 0;
+  return settings;
+}
+
+signup::Decision SdkHost::PendingSignUpDecision() const {
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  if (!waiting) return signup::Decision{};
+  return signup::Decide(waiting->apiErrorKind, waiting->startedAtMs, waiting->failedAtMs,
+                        g_get_monotonic_time() / 1000, waiting->retryAfterMillis,
+                        SignUpSettings());
+}
+
+std::optional<SdkHost::SignUpKind> SdkHost::PendingSignUpKind() const {
+  std::scoped_lock lock(pendingSignUpMutex_);
+  if (!pendingSignUp_) return std::nullopt;
+  return pendingSignUp_->kind;
+}
+
+void SdkHost::DropPendingSignUp() {
+  std::scoped_lock lock(pendingSignUpMutex_);
+  pendingSignUp_.reset();
+}
+
+void SdkHost::DiscoverPendingSignUp(std::function<void(SignUpDiscovery)> done) {
+  std::optional<WaitingSignUp> waiting;
+  {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    waiting = pendingSignUp_;
+  }
+  SignUpDiscovery out;
+  if (!waiting || !AuthEpochCurrent(waiting->epoch)) {
+    done(out);
+    return;
+  }
+  // past the window nothing resumes it: whatever discovery finds, it is over
+  const auto settle = [this] {
+    std::scoped_lock lock(pendingSignUpMutex_);
+    pendingSignUp_.reset();
+  };
+  if (waiting->kind == SignUpKind::Wallet) {
+    // a wallet's sign-in finds its network, with a new signature
+    settle();
+    out.found = SignUpDiscovery::Found::WalletSignIn;
+    done(out);
+    return;
+  }
+  urnet::AuthLoginArgs args;
+  if (waiting->kind == SignUpKind::Sso) {
+    args.auth_jwt_type = waiting->ssoType;
+    args.auth_jwt = waiting->ssoJwt;
+  } else {
+    args.user_auth = waiting->userAuth;
+  }
+  const uint64_t authEpoch = waiting->epoch;
+  const std::string userAuth = waiting->userAuth;
+  api_->authLogin(args, [this, done, settle, authEpoch, userAuth](
+                            std::optional<urnet::AuthLoginResult> result,
+                            std::optional<std::string> err) {
+    SignUpDiscovery out;
+    if (!AuthEpochCurrent(authEpoch)) {
+      done(out);
+      return;
+    }
+    NoteApiError(err);
+    if (err || !result || result->error) {
+      // the account may exist: the page says so, and asks again
+      out.found = SignUpDiscovery::Found::Unknown;
+      done(out);
+      return;
+    }
+    settle();
+    if (result->network && !result->network->by_jwt.empty()) {
+      // the provider's token found the network the first copy made
+      RegisterNetworkClient(
+          result->network->by_jwt,
+          [done](AuthResult r) {
+            SignUpDiscovery signedIn;
+            signedIn.found = SignUpDiscovery::Found::SignedIn;
+            signedIn.result = std::move(r);
+            done(signedIn);
+          },
+          authEpoch);
+      return;
+    }
+    if (result->auth_allowed && !result->auth_allowed->empty()) {
+      // the email or phone has an account: sign in to it
+      out.found = SignUpDiscovery::Found::Password;
+      out.userAuth = result->user_auth && !result->user_auth->empty() ? *result->user_auth : userAuth;
+      done(out);
+      return;
+    }
+    done(out);
+  });
+}
+
+std::optional<SdkHost::PendingInstantSignUp> SdkHost::WaitingInstantSignUp() {
+  try {
+    const std::optional<urnet::PendingSignUp> pending = api_->pendingSignUp(true);
+    if (!pending) return std::nullopt;
+    PendingInstantSignUp out;
+    out.productUpdatesOptOut = pending->product_updates_opt_out;
+    out.referralCode = pending->referral_code.value_or(std::string());
+    out.remainingMillis = pending->remaining_millis;
+    return out;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the waiting sign-up could not be read: %s", e.what());
+    return std::nullopt;
+  }
 }
 
 void SdkHost::RetryRefusedSignIn() {
@@ -8738,11 +9051,17 @@ bool SdkHost::LogoutIfStill(const auth_logout::Report& signIn) {
 // first, and the main loop never waits on the device's lock or the daemon
 // (apple 9e5468cb; APPLE_FIXES.md, the device close at sign-out).
 void SdkHost::Logout() {
-  // A sign-in the client limit refused belongs to whoever is leaving: its
-  // device list has nothing left to register again.
+  // A sign-in the client limit refused, or whose client step failed, belongs
+  // to whoever is leaving: nothing is left to register again.
   {
     std::scoped_lock refusedLock(refusedSignInMutex_);
     refusedSignIn_.reset();
+    pendingClientStep_.reset();
+  }
+  // ...and so does a sign-up waiting to resume
+  {
+    std::scoped_lock signUpLock(pendingSignUpMutex_);
+    pendingSignUp_.reset();
   }
   // A sign-out already under way, or done, is this one: nothing is torn down
   // twice, and a second one never reaches the account signed in next.

@@ -9,6 +9,7 @@
 #include <glib.h>
 #include <urnetwork_sdk.h>
 
+#include <algorithm>
 #include <cstdio>
 
 #include <glibmm/datetime.h>
@@ -26,6 +27,8 @@
 #include "Formatters.hpp"
 #include "UrTheme.hpp"
 #include "I18n.hpp"
+#include "KeyedFlow.hpp"
+#include "RecoveryPhraseNotice.hpp"
 #include "LocationSelection.hpp"
 #include "PaymentMethodRow.hpp"  // LabelText: a line the SDK hands out
 #include "SsoButtons.hpp"
@@ -42,6 +45,10 @@ namespace urnw {
 
 namespace {
 constexpr const char* kOnboardingPendingKey = "onboarding_pending";
+// the auth code sign-in's line for a sign-in whose outcome is unknown
+constexpr ApiLine kCodeSignInUnconfirmedLine{
+    "auth_code_outcome_unknown",
+    "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."};
 
 // An RFC 3339 time as the locale's date ("10/20/2026"), "" when unreadable:
 // the date a crypto year's renewal notice names.
@@ -72,6 +79,12 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
 }
 
 Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
+  // a busy server, or a call that needs a sign-in, by the sdk's kind of the
+  // call's error (linux audit LIN-12); a sign-in whose outcome is unknown
+  // keeps the screen's line, since its retry sends a fresh request
+  const ApiLine line = ApiFailureLine(r.apiErrorKind, ApiLine{"", screenLine},
+                                      ApiLine{"", screenLine});
+  if (line.key[0] != '\0') screenLine = T_(line.key, line.english);
   // an api call's failure in the sdk's words; a wallet flow's own failure in
   // the words it carries
   return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
@@ -352,9 +365,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
   });
   signal_unmap().connect([this] { SettleReveal(); });
-  // the carousel runs only on the initial login step
-  stack_.property_visible_child_name().signal_changed().connect(
-      [this] { UpdateCarouselRunning(); });
+  // the carousel runs only on the initial login step, which offers a sign-in
+  // to finish whenever it shows
+  stack_.property_visible_child_name().signal_changed().connect([this] {
+    UpdateCarouselRunning();
+    if (stack_.get_visible_child_name() == "login") RefreshFinishSigningIn();
+  });
 
   // Balance/plan changes land on the GTK loop already (the store marshals);
   // fan out to the upgrade sheet's states, the pages and the balance gate.
@@ -542,6 +558,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   });
   // A sign-in the client limit refused, whichever screen signed in, offers its
   // device list; the list's retry of it says how it went.
+  // A new account's sign-in was saved before its phrase was confirmed (owner
+  // decision 10): its phrase is unconfirmed until the sheet is confirmed, and
+  // the Account page offers Show recovery phrase meanwhile, a restart
+  // included (RecoveryPhraseNotice.hpp).
+  host_.SetSignInSavedHandler([this](const std::string& networkId) {
+    if (!instantPhraseConfirmed_) prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, networkId);
+  });
   host_.SetClientLimitRefusalHandler([this](client_limit::Prompt prompt) {
     PostToMain([this, prompt] { OfferSignInManageDevices(prompt); });
   });
@@ -1024,6 +1047,20 @@ void MainWindow::BuildLogin() {
 
   // ---- the full-width pills ------------------------------------------------
   auto* pillGroup = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  // a sign-in to finish comes first: its account exists, and only this
+  // device's client is missing (owner decision 10)
+  finishSignInBtn_ =
+      MakeUrButton(T_(kFinishSigningIn.key, kFinishSigningIn.english), /*primary=*/true);
+  finishSignInBtn_->set_visible(false);
+  finishSignInBtn_->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnFinishSigningIn));
+  finishSignInNotice_ = Gtk::make_managed<Gtk::Label>(
+      T_(kFinishSigningInNotice.key, kFinishSigningInNotice.english));
+  finishSignInNotice_->add_css_class("dim-label");
+  finishSignInNotice_->set_wrap(true);
+  finishSignInNotice_->set_xalign(0);
+  finishSignInNotice_->set_visible(false);
+  pillGroup->append(*finishSignInNotice_);
+  pillGroup->append(*finishSignInBtn_);
   // the single sign-on stack: the sdk's with no api list (no read when the
   // screen opens, owner 2026-12-07)
   ssoStack_ = Gtk::make_managed<SsoButtonStack>(12);
@@ -1035,12 +1072,19 @@ void MainWindow::BuildLogin() {
   instant->signal_clicked().connect([this] {
     loginError_.set_text("");
     creatingInstant_ = false;
+    // a client step left pending is finished from the login screen
+    instantClientStep_ = false;
+    if (instantCreate_) instantCreate_->set_label(T_("create_account_2", "Create Account"));
     if (instantTerms_) {
       instantTerms_->set_active(false);
       instantTerms_->set_sensitive(true);
     }
     if (instantError_) instantError_->set_text("");
     if (instantCreate_) instantCreate_->set_sensitive(false);
+    ReleaseInstantHold(false);
+    // a recovery-phrase sign-up the sdk keeps waiting, a restart included:
+    // the form is held to what it was sent with (owner decision 7)
+    HoldInstantToWaitingSignUp(std::string(), 0);
     stack_.set_visible_child("instant");
   });
   pillGroup->append(*instant);
@@ -1161,7 +1205,8 @@ void MainWindow::BuildLogin() {
   });
   loginPanel_->append(*networkServerLink);
 
-  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana};
+  loginAffordances_ = {getStartedBtn_, instant, secretKey, authCode, bittensor, solana,
+                       finishSignInBtn_};
   // every single sign-on button, shown or not: one in flight disables them all
   for (Gtk::Button* button : ssoStack_->Buttons()) loginAffordances_.push_back(button);
 
@@ -1465,6 +1510,9 @@ MainWindow::~MainWindow() {
   host_.CryptoInvoice().Unsubscribe(cryptoInvoiceSubscription_);
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
+  instantHoldTimer_.disconnect();
+  instantWindowTimer_.disconnect();
+  instantSlowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
@@ -1548,6 +1596,32 @@ void MainWindow::OnAppReturned(int64_t awayMillis) {
   SetLoginBusy(false);
   // the "Opening your wallet" progress notice is stale now; an error stays
   if (loginError_.has_css_class("dim-label")) loginError_.set_text("");
+}
+
+void MainWindow::RefreshFinishSigningIn() {
+  const bool finish = host_.CanFinishSigningIn();
+  if (finishSignInBtn_) finishSignInBtn_->set_visible(finish);
+  if (finishSignInNotice_) finishSignInNotice_->set_visible(finish);
+}
+
+// Finish signing in: this device's client alone, with the account's token
+// (SdkHost::FinishSigningIn), worded by the client step's kind when it fails.
+void MainWindow::OnFinishSigningIn() {
+  SetLoginBusy(true);
+  loginError_.set_text("");
+  host_.FinishSigningIn([this](AuthResult r) {
+    PostToMain([this, r] {
+      SetLoginBusy(false);
+      if (r.ok) {
+        StartTunnelUi("finish signing in");  // auth handler flips the view
+        return;
+      }
+      const ApiLine line = ClientStepLine(r.apiErrorKind);
+      SetLoginError(SignInFailureText(r.sessionLimit, r.clientLimitPrompt, std::string(),
+                                      T_(line.key, line.english)));
+      RefreshFinishSigningIn();
+    });
+  });
 }
 
 void MainWindow::UpdateCarouselRunning() {
@@ -1973,11 +2047,21 @@ void MainWindow::BuildInstantStep() {
 }
 
 void MainWindow::OnInstantSubmit() {
-  if (creatingInstant_ || !instantTerms_ || !instantTerms_->get_active()) return;
+  if (instantClientStep_) {
+    FinishInstantSignIn();
+    return;
+  }
+  if (creatingInstant_ || instantHolding_ || !instantTerms_ || !instantTerms_->get_active()) return;
   creatingInstant_ = true;
+  ArmInstantSlowNotice();
+  // a new account's phrase is unconfirmed from its save (SetSignInSavedHandler,
+  // which can run before this create's answer reaches the window) until its
+  // sheet is confirmed
+  instantPhraseConfirmed_ = false;
   instantCreate_->set_sensitive(false);
   instantTerms_->set_sensitive(false);
   instantReferralCode_->set_sensitive(false);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(false);
   instantError_->set_text("");
 
   const std::string referralCode = instantReferralCode_->CreateCode();
@@ -1986,23 +2070,49 @@ void MainWindow::OnInstantSubmit() {
   host_.CreateInstantAccount(referralCode, [this](SdkHost::InstantAccount account) {
     PostToMain([this, account = std::move(account)]() mutable {
       creatingInstant_ = false;
-      instantTerms_->set_sensitive(true);
-      instantReferralCode_->set_sensitive(true);
+      instantSlowTimer_.disconnect();
+      instantError_->set_text("");  // the still-working notice ends with the answer
       instantCreate_->set_sensitive(instantTerms_->get_active());
-      if (!account.ok) {
-        // the account's cap of active sessions says where to sign sessions out
-        instantError_->set_text(SignInFailureText(
-            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
-            T_("instant_account_failed", "Could not create the account. Please try again.")));
+      if (!account.ok && signup::Waits(account.apiErrorKind)) {
+        // the first copy may have made the account and its phrase: the sdk
+        // keeps the sign-up waiting, and Create sends the same request again,
+        // which answers with that account and phrase (owner decisions 3 and
+        // 7; linux audit LIN-4)
+        HoldInstantToWaitingSignUp(account.apiErrorKind, account.retryAfterMillis);
         return;
       }
+      if (!instantWaiting_) {
+        instantTerms_->set_sensitive(true);
+        instantReferralCode_->set_sensitive(true);
+        if (instantProductUpdates_) instantProductUpdates_->set_sensitive(true);
+      }
+      if (!account.ok) {
+        // the account's cap of active sessions says where to sign sessions
+        // out; a busy server or a sign-in to redo say so
+        const ApiLine line = ApiFailureLine(account.apiErrorKind, kInstantAccountFailed,
+                                            kInstantAccountFailed);
+        instantError_->set_text(SignInFailureText(
+            account.sessionLimit, client_limit::Prompt::None, account.refusalText,
+            T_(line.key, line.english)));
+        return;
+      }
+      // answered: nothing waits any more
+      ReleaseInstantHold(false);
       // the phrase is shown BEFORE the device registers: confirming is the
       // only way out of the sheet, and the only path to a session
       seedphraseSheet_ = std::make_unique<SeedphraseSheet>(*this, account.seedphrase);
       seedphraseSheet_->on_confirm = [this] {
+        // the person says the phrase is saved: nothing is unconfirmed now
+        instantPhraseConfirmed_ = true;
+        prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
         host_.ConfirmInstantAccount([this](AuthResult r) {
           PostToMain([this, r] {
             if (!r.ok) {
+              // the account exists: only this device's client is missing
+              if (r.clientStepPending) {
+                ShowInstantClientStepFailure(r);
+                return;
+              }
               instantError_->set_text(SignInFailureText(
                   r, T_("instant_account_failed",
                         "Could not create the account. Please try again.")));
@@ -2017,6 +2127,139 @@ void MainWindow::OnInstantSubmit() {
       // this frame held the app's copy of the credential; the sheet has its own
       std::fill(account.seedphrase.begin(), account.seedphrase.end(), '\0');
       account.seedphrase.clear();
+    });
+  });
+}
+
+// The instant sign-up and its client step are keyed calls: past about 10 s
+// the page says it is still working, and nothing ends them but the sdk's
+// deadline (owner decisions 4 and 8).
+void MainWindow::ArmInstantSlowNotice() {
+  instantSlowTimer_.disconnect();
+  instantSlowTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        if (creatingInstant_ && instantError_) {
+          instantError_->set_text(T_(kStillWorking.key, kStillWorking.english));
+        }
+        return false;
+      },
+      static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
+}
+
+// A recovery-phrase sign-up waits to resume (SdkHost::WaitingInstantSignUp):
+// the terms, the product-updates switch and the referral code are held to
+// what it was sent with, since a changed one would be a new sign-up, a second
+// account with the first one's phrase lost (owner decision 7); Create sends
+// it again. `kind` is the create's failure on this page, "" when the page
+// opens on one. The form unlocks when the sign-up resolves, or when the sdk's
+// window ends: nothing can find a recovery-phrase account without its phrase.
+void MainWindow::HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis) {
+  const std::optional<SdkHost::PendingInstantSignUp> waiting = host_.WaitingInstantSignUp();
+  if (!waiting) {
+    ReleaseInstantHold(false);
+    if (!kind.empty()) {
+      const ApiLine line = ApiFailureLine(kind, kInstantAccountFailed, kCreateInstantUnconfirmed);
+      instantError_->set_text(T_(line.key, line.english));
+      instantTerms_->set_sensitive(true);
+      instantReferralCode_->set_sensitive(true);
+      if (instantProductUpdates_) instantProductUpdates_->set_sensitive(true);
+    }
+    return;
+  }
+  instantWaiting_ = true;
+  instantTerms_->set_active(true);  // a create was sent, so its terms were agreed
+  instantTerms_->set_sensitive(false);
+  if (instantProductUpdates_) {
+    instantProductUpdates_->set_active(!waiting->productUpdatesOptOut);
+    instantProductUpdates_->set_sensitive(false);
+  }
+  instantReferralCode_->Hold(waiting->referralCode);
+  instantReferralCode_->set_sensitive(false);
+  const ApiLine line = kind.empty()
+                           ? kCreateInstantWaiting
+                           : ApiFailureLine(kind, kInstantAccountFailed, kCreateInstantUnconfirmed);
+  instantError_->set_text(T_(line.key, line.english));
+  // Create waits while the first copy may run, or as long as the server asked
+  int64_t holdMs = std::max<int64_t>(retryAfterMillis, 0);
+  if (kind == api_error::kInProgress) {
+    holdMs = std::max(holdMs, signup::DefaultSettings().inProgressHoldMs);
+  }
+  instantHoldTimer_.disconnect();
+  instantHolding_ = 0 < holdMs;
+  instantCreate_->set_sensitive(!instantHolding_);
+  if (instantHolding_) {
+    instantHoldTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          instantHolding_ = false;
+          if (!creatingInstant_) instantCreate_->set_sensitive(true);
+          return false;
+        },
+        static_cast<unsigned int>(holdMs));
+  }
+  // past the window a Create is a new sign-up
+  instantWindowTimer_.disconnect();
+  instantWindowTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        ReleaseInstantHold(true);
+        return false;
+      },
+      static_cast<unsigned int>(std::max<int64_t>(waiting->remainingMillis, 0)));
+}
+
+// Nothing waits any more: the form is the person's again. `windowEnded`: the
+// waiting line no longer holds, since a Create now is a new sign-up.
+void MainWindow::ReleaseInstantHold(bool windowEnded) {
+  instantHoldTimer_.disconnect();
+  instantWindowTimer_.disconnect();
+  instantHolding_ = false;
+  if (!instantWaiting_) return;
+  instantWaiting_ = false;
+  if (instantReferralCode_) {
+    instantReferralCode_->Release();
+    instantReferralCode_->set_sensitive(!creatingInstant_);
+  }
+  if (instantTerms_) instantTerms_->set_sensitive(!creatingInstant_);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(!creatingInstant_);
+  if (instantCreate_ && instantTerms_) {
+    instantCreate_->set_sensitive(!creatingInstant_ && instantTerms_->get_active());
+  }
+  if (windowEnded && instantError_) instantError_->set_text("");
+}
+
+// The instant account's client step failed after its phrase was shown: the
+// account exists, so its details lock, Create reads Finish signing in, and the
+// line says why by the client step's kind (linux audit LIN-2). The account's
+// cap of active sessions and the client limit say what to do about them.
+void MainWindow::ShowInstantClientStepFailure(const AuthResult& r) {
+  instantClientStep_ = true;
+  creatingInstant_ = false;
+  instantTerms_->set_sensitive(false);
+  instantReferralCode_->set_sensitive(false);
+  if (instantProductUpdates_) instantProductUpdates_->set_sensitive(false);
+  instantCreate_->set_label(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+  instantCreate_->set_sensitive(true);
+  const ApiLine line = ClientStepLine(r.apiErrorKind);
+  instantError_->set_text(SignInFailureText(r.sessionLimit, r.clientLimitPrompt, std::string(),
+                                            T_(line.key, line.english)));
+}
+
+// Finish signing in: this device's client alone, with the account's token.
+void MainWindow::FinishInstantSignIn() {
+  if (creatingInstant_) return;
+  creatingInstant_ = true;
+  ArmInstantSlowNotice();
+  instantCreate_->set_sensitive(false);
+  instantError_->set_text("");
+  host_.RetryClientStep([this](AuthResult r) {
+    PostToMain([this, r] {
+      creatingInstant_ = false;
+      if (!r.ok) {
+        ShowInstantClientStepFailure(r);
+        return;
+      }
+      instantClientStep_ = false;
+      prefs::Set(kOnboardingPendingKey, true);  // an instant account is a new network
+      StartTunnelUi("instant account");  // auth handler flips the view
     });
   });
 }
@@ -2349,6 +2592,18 @@ void MainWindow::BuildAuthPages() {
   createPage_->on_back = [this] {
     stack_.set_visible_child(createPageFromHome_ ? "home" : "login");
   };
+  // a sign-up past the sdk's window whose discovery found the email's
+  // account: its password sign-in, saying the account may already exist
+  // (linux audit LIN-4)
+  createPage_->on_account_may_exist = [this](std::string userAuth) {
+    loginUserAuth_ = userAuth;
+    passwordUserAuth_.set_text(loginUserAuth_);
+    password_.set_text("");
+    passwordError_.set_text(
+        T_(kCreateNetworkAccountMayExist.key, kCreateNetworkAccountMayExist.english));
+    stack_.set_visible_child("password");
+    password_.grab_focus();
+  };
   stack_.add(*wrapInScroller(*createPage_), "create");
 
   verifyPage_ = Gtk::make_managed<VerifyPage>(host_);
@@ -2534,7 +2789,12 @@ void MainWindow::OnUseCode() {
         self->host_.LoginWithCode(code, [self](AuthResult r) {
           PostToMain([self, r] {
             self->SetLoginBusy(false);
-            if (!r.ok) {
+            if (!r.ok && api_error::Unconfirmed(r.apiErrorKind)) {
+              // a sign-in whose outcome is unknown may have used a single-use
+              // code: a new code, not the same one again (linux audit LIN-12)
+              self->loginError_.set_text(SignInFailureText(
+                  r, T_(kCodeSignInUnconfirmedLine.key, kCodeSignInUnconfirmedLine.english)));
+            } else if (!r.ok) {
               self->loginError_.set_text(
                   SignInFailureText(r, T_("code_sign_in_failed", "Code sign in failed")));
             } else {
@@ -2860,6 +3120,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
   if (!loggedIn) RefreshConnectionRegionControl();
+  if (!loggedIn) RefreshFinishSigningIn();
   stack_.set_visible_child(loggedIn ? "home" : "login",
                            firstEntrance ? Gtk::StackTransitionType::CROSSFADE
                                          : Gtk::StackTransitionType::NONE);

@@ -15,9 +15,11 @@ namespace {
 
 constexpr int kSheetWidth = 380;
 
+// The server's own words for a refusal, else the sheet's line; a call's own
+// error text goes to the log, never the screen (owner decision 5).
 std::string FirstMessage(const std::string& serverMessage, const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) return *err;
+  if (err && !err->empty()) g_message("guest conversion: a call failed: %s", err->c_str());
   return T_("something_went_wrong", "Something went wrong.");
 }
 
@@ -236,10 +238,12 @@ void ShowVerifySendNotice(Gtk::Label& label, const std::optional<VerifySendNotic
                                 static_cast<unsigned long>(notice->minutes)),
                             notice->minutes));
       break;
-    case VerifySendNoticeKind::SendFailed:
-      label.set_text(T_("error_sending_verification_code",
-                        "There was an error sending the verification code."));
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(*notice, kVerifySendFailedLine, kVerifySendUnconfirmedLine);
+      label.set_text(T_(line.key, line.english));
       break;
+    }
     case VerifySendNoticeKind::ServerMessage:
       label.set_text(notice->message);
       break;

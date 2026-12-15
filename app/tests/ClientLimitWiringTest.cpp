@@ -153,8 +153,9 @@ UR_TEST(ClientLimitWiring_EverySignInScreenSaysWhatToDo) {
   UR_EXPECT_FALSE(wiring::Contains(window, "SetLoginError(result.error);"));
 
   const std::string views = wiring::ReadCode("AuthViews.cpp");
-  UR_EXPECT_TRUE(ClientLimitInOrder(wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {"),
-                                    {"SignInRefusalText(r)", "error_creating_network"}));
+  UR_EXPECT_TRUE(ClientLimitInOrder(
+      wiring::FunctionBody(views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {"),
+      {"SignInRefusalText(r)", "kCreateNetworkFailed"}));
   UR_EXPECT_TRUE(ClientLimitInOrder(views, {"host_.VerifyCode(userAuth_, code,",
                                             "SignInRefusalText(r)", "verify_input_invalid"}));
 }

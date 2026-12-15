@@ -252,3 +252,22 @@ UR_TEST(balanceCodeGiftLine) {
 }
 
 }  // namespace
+
+// An unknown redeem is worded by the redeem call's own kind (the
+// classification's error_kind, sdk B-6, linux Q5): a busy server and a call
+// refused before sending ran nothing, so they say busy and sign in again;
+// the others keep "check your balance before trying again". Every unknown
+// redeem used to ask the person to check a balance, though a 503 changed
+// nothing.
+UR_TEST(balanceCodeAnUnknownRedeemIsWordedByItsCallsKind) {
+  UR_EXPECT_TRUE(std::string(urnw::BalanceCodeUnknownLine("retry_shortly").key) == "api_error_busy");
+  UR_EXPECT_TRUE(std::string(urnw::BalanceCodeUnknownLine("not_sent").key) == "api_error_sign_in_again");
+  for (const char* kind : {"outcome_unknown", "in_progress", "failed", ""}) {
+    UR_EXPECT_TRUE_MSG(kind, std::string(urnw::BalanceCodeUnknownLine(kind).key) ==
+                                 "balance_code_transport_error");
+  }
+  // the sheet reads the classification's kind
+  const std::string sheet = ReadSource("RedeemCodeSheet.cpp");
+  UR_EXPECT_TRUE(sheet.find("BalanceCodeUnknownLine(") != std::string::npos &&
+                 sheet.find("SdkText(classification->error_kind)") != std::string::npos);
+}

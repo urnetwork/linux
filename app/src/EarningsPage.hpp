@@ -82,8 +82,11 @@
 #include "ClaimRelay.hpp"
 #include "DemandChart.hpp"
 #include "ExtenderProvidePresentation.hpp"
+#include "KeyedFlow.hpp"
 #include "LeaderboardIndicator.hpp"
+#include "MainLoopSchedule.hpp"
 #include "NetworkConsent.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "PaneKit.hpp"
 #include "ProtocolBoard.hpp"
 #include "ProviderStatusPresentation.hpp"
@@ -500,6 +503,9 @@ class EarningsPage : public Gtk::Box {
   // the sheet's step in this app's words (AccountCodeText.hpp), else the
   // server's.
   void ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal);
+  void ApplyWalletDisconnectVerdict(const wallet_disconnect::Verdict& verdict,
+                                    const std::optional<urnet::SnWalletDisconnectError>& refusal);
+  void HoldWalletDisconnect(int64_t ms);
 
   // ---- the network payout consent (NetworkConsent.hpp) -------------------------
   // The section beside the Settlement v2 tile, drawn from the flow's view only.
@@ -618,6 +624,9 @@ class EarningsPage : public Gtk::Box {
 
   SdkHost& host_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);  // stale-async guard
+  // the session's: a keyed call's answer (the wallet disconnect and its code,
+  // Claim now) is dropped only at a sign-out, never by a load
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   // ---- pane shell ------------------------------------------------------------
@@ -915,7 +924,12 @@ class EarningsPage : public Gtk::Box {
   Flow ledgerClaimFlow_;  // 3 min + 6 per account: the v2 claim, past the SDK's bounds
   Flow rankingFlow_;   // 20s
   Flow consentStep_;  // the consent's step: the wallet's minutes, 20s for a call
-  Flow walletDisconnectFlow_;  // 20s: the disconnect's code, then the disconnect
+  // the disconnect's code, then the disconnect: keyed calls
+  keyed::Flow walletDisconnectFlow_{MainLoopSchedule()};
+  wallet_disconnect::Settings walletDisconnectSettings_ = wallet_disconnect::DefaultSettings();
+  // the dialog's actions wait (HoldWalletDisconnect)
+  bool walletDisconnectHeld_ = false;
+  sigc::connection walletDisconnectHoldTimer_;
 
   // the payout consent (NetworkConsent.hpp); its ports reach host_ and epoch_
   consent::Flow consent_;

@@ -57,7 +57,10 @@ UR_TEST(SignInErrorWordsWiring_EveryPathHandsTheSdksWords) {
         "void SdkHost::RegisterNetworkClient("}) {
     const std::string body = SignInWordsBody(host, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
-    UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInCallFailed(*err)"));
+    // a call that failed carries the sdk's words, and since the kinds its kind
+    // (SignInCallErrored, or the client step's own read of it)
+    UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInCallErrored(*err)") ||
+                                      SignInWordsHas(body, "SignInCallFailed(*err)"));
     UR_EXPECT_TRUE_MSG(signature, SignInWordsHas(body, "SignInRefused(result->error->message)"));
     UR_EXPECT_TRUE_MSG(signature, !SignInWordsHas(body, "done({false, false, *err});"));
     UR_EXPECT_TRUE_MSG(signature, !SignInWordsHas(body, "done({false, false, result->error->message});"));
@@ -81,7 +84,10 @@ UR_TEST(SignInErrorWordsWiring_TheScreensShowTheSdksWords) {
   UR_EXPECT_TRUE(SignInWordsHas(SignInWordsBody(window, "void MainWindow::OnInstantSubmit() {"),
                                 "account.sessionLimit, client_limit::Prompt::None, account.refusalText,"));
   const std::string views = ReadCode("AuthViews.cpp");
-  UR_EXPECT_TRUE(SignInWordsHas(views, "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
+  // the server's words by the sdk's rule, never the call's own error nor a
+  // wallet flow's own English (owner decision 5; linux audit LIN-3)
+  UR_EXPECT_TRUE(SignInWordsHas(views, "const std::string& words = r.refusalText;"));
+  UR_EXPECT_TRUE(!SignInWordsHas(views, "r.apiFailed ? r.refusalText : r.error;"));
   // the verify page words the sdk's kind instead (VerifyRefusalKindWiringTest)
   const std::string verify = SignInWordsBody(views, "void VerifyPage::Submit(");
   UR_EXPECT_TRUE(SignInWordsHas(verify, "r.verifyRefusalKind == urnet::VerifyRefusalKindCode"));

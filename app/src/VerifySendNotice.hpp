@@ -13,6 +13,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include "ApiFailureText.hpp"
+
 #include <cstdint>
 #include <string>
 
@@ -35,7 +37,32 @@ struct VerifySendNotice {
   std::string message;            // ServerMessage
   // SendFailed because the request itself failed, not the server's answer
   bool transportError = false;
+  // ...and the sdk's kind of its error (ApiFailureText.hpp api_error)
+  std::string apiErrorKind;
 };
+
+// The screens' lines for a send whose request failed.
+inline constexpr ApiLine kVerifySendFailedLine{"error_sending_verification_code",
+                                               "There was an error sending the verification code."};
+inline constexpr ApiLine kVerifySendUnconfirmedLine{
+    "verify_send_outcome_unknown",
+    "We couldn't confirm the code was sent. Check your inbox before asking for another."};
+inline constexpr ApiLine kResetSendFailedLine{"error_sending_password_reset_link",
+                                              "Error sending password reset link"};
+inline constexpr ApiLine kResetSendUnconfirmedLine{
+    "password_reset_outcome_unknown",
+    "We couldn't confirm the reset link was sent. Check your inbox before asking for another."};
+
+// The line for a send whose request failed (transportError), by the sdk's
+// kind of its error (linux audit LIN-13): `unconfirmed` (the screen's
+// "couldn't confirm", check the inbox) for an unknown outcome, since a code or
+// link may be on its way and asking again resends the live one; busy; sign in
+// again; else the screen's `failed` line.
+inline ApiLine VerifySendFailedLine(const VerifySendNotice& notice, const ApiLine& failed,
+                                    const ApiLine& unconfirmed) {
+  if (!notice.transportError) return failed;
+  return ApiFailureLine(notice.apiErrorKind, failed, unconfirmed);
+}
 
 // transportError is any request error (including the HTTP 429 / 502 an older
 // server or a request without result_errors answers with); code, message and

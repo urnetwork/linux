@@ -891,6 +891,18 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SessionsWiringTest.cpp',
     'tests/ApiKeysPresentationTest.cpp',
     'tests/ApiKeysBindingTest.cpp',
+    'tests/KeyedFlowTest.cpp',
+    'tests/ApiFailureTextTest.cpp',
+    'tests/SignUpWiringTest.cpp',
+    'tests/SignUpRetryPolicyTest.cpp',
+    'tests/EmailChangeFlowTest.cpp',
+    'tests/WalletDisconnectFlowTest.cpp',
+    'tests/ClaimNowFailureTest.cpp',
+    'tests/CheckoutCallFailureTest.cpp',
+    'tests/AuthCodeFailureTest.cpp',
+    'tests/ProductUpdatesFailureTest.cpp',
+    'tests/RecoveryPhraseNoticeTest.cpp',
+    'tests/SignInMethodFailureTest.cpp',
     'tests/ApiKeysWiringTest.cpp',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
@@ -1079,6 +1091,11 @@ urnetwork_tests = executable('urnetwork-tests',
               # ApiKeysWiringTest reads the API keys page, its Account row, the
               # window's navigation and the rail the same way;
               # ApiKeysPresentationTest reads po/en.po.
+              # KeyedFlowTest reads the Account and Earnings pages' keyed calls
+              # the same way; SignUpWiringTest the window's and the sign-up
+              # pages' calls of SdkHost's sign-up steps; EmailChangeFlowTest the
+              # email change sheet's calls; WalletDisconnectFlowTest the payout
+              # wallet disconnect's.
               # ProtocolBoardWiringTest reads the Protocol board, the Earnings
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads

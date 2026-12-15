@@ -273,12 +273,14 @@ UR_TEST(SolanaWalletFailure_EveryFlowShowsTheMessage) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(account, "std::function<void(SdkHost::AddSignInResult)> Answer("),
       ": result.error;"));
-  // the create page shows a wallet sign-up's refusal as the server's message
-  // (r.error); an sso sign-up's reads in the words the sdk kept (refusalText)
+  // the create page shows a wallet or sso sign-up's refusal in the server's
+  // words the sdk kept (refusalText), never a wallet flow's own English
+  // (linux audit LIN-3)
   const std::string views = wiring::ReadCode("AuthViews.cpp");
-  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue()");
-  UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
-  UR_EXPECT_TRUE(wiring::Contains(create, ": Glib::ustring(words));"));
+  const std::string create = wiring::FunctionBody(
+      views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {");
+  UR_EXPECT_TRUE(wiring::Contains(create, "const std::string& words = r.refusalText;"));
+  UR_EXPECT_TRUE(wiring::Contains(create, "? Glib::ustring(words)"));
 }
 
 // g_dpgettext2 answers a string with no translation (no catalog for the

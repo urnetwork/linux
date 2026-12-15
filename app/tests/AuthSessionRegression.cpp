@@ -17,6 +17,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "ApiFailureText.hpp"
+#include "SignUpRetryPolicy.hpp"
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
 #include "SessionLimitNotice.hpp"
@@ -42,7 +44,9 @@ void Drain() {
 void AsyncStorage() { while (!storageTasks.empty()) Step(storageTasks); }
 void g_message(const char*, ...) {}
 void g_warning(const char*, ...) {}
-long g_get_monotonic_time() { return 0; }
+// the main loop's monotonic clock, in microseconds; tests move it
+long fakeMonotonicMicros = 0;
+long g_get_monotonic_time() { return fakeMonotonicMicros; }
 std::string UrDeviceDescription() { return "test"; }
 std::string UrDeviceSpec() { return "test"; }
 
@@ -71,13 +75,27 @@ struct AuthCodeLoginArgs { std::string auth_code; };
 struct AuthCodeLoginResult { std::optional<Error> error; std::string by_jwt; };
 struct AuthVerifyArgs { std::string user_auth, verify_code; };
 struct AuthVerifyResult { std::optional<Error> error; std::optional<Network> network; };
-struct NetworkCreateArgs { std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt; bool terms = false, verify_use_numeric = false; };
+struct NetworkCreateArgs {
+  std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt;
+  bool terms = false, verify_use_numeric = false, result_errors = false;
+  std::optional<bool> product_updates;
+  std::optional<WalletAuthArgs> wallet_auth;
+};
 struct NetworkCreateResult { std::optional<Error> error; std::optional<OptionalNetwork> network; std::optional<Verification> verification_required; std::optional<std::string> seedphrase; };
 struct AuthNetworkClientArgs { std::string description, device_spec; };
 struct AuthNetworkClientResult { std::optional<Error> error; std::optional<std::string> by_client_jwt, client_id; };
 struct RemoveNetworkClientArgs { std::string client_id; };
 struct RemoveNetworkClientResult { std::optional<Error> error; };
 struct SessionSignOutResult {};
+// the sdk's resumable sign-up (api_sign_up_resume.go): its window, and the
+// recovery-phrase sign-up it keeps waiting
+struct SignUpResumeSettings { int64_t resume_timeout_millis = 0; };
+inline std::optional<SignUpResumeSettings> defaultSignUpResumeSettings() { return SignUpResumeSettings{240000}; }
+struct PendingSignUp {
+  bool seedphrase = false; int64_t remaining_millis = 0, start_time_millis = 0;
+  bool product_updates_opt_out = false; std::optional<std::string> referral_code;
+  bool has_balance_code = false; std::optional<std::string> user_auth, network_name;
+};
 // the stored jwt's claims; the fake jwt is the network id itself
 struct ByJwt { std::optional<std::string> NetworkId; std::string NetworkName; bool GuestMode=false; };
 template<class T> using Callback = std::function<void(std::optional<T>, std::optional<std::string>)>;
@@ -129,7 +147,33 @@ inline std::string verifyRefusalKindFor(const std::string& callError, bool hasRe
 inline std::string signInErrorText(const std::string& callError, const std::string& refusal) {
   return callError.empty() ? signInRefusalText(refusal) : std::string();
 }
+// The sdk's kind of a failed call's error (ApiErrorKindFor), faked: a test's
+// error text "E:<kind>" or "E:<kind>:<wait ms>" has that kind and wait; any
+// other text is failed, and no error none.
+inline std::string apiErrorKindFor(const std::optional<std::string>& err) {
+  if (!err) return std::string();
+  if (err->rfind("E:", 0) != 0) return "failed";
+  const size_t end = err->find(':', 2);
+  return err->substr(2, end == std::string::npos ? std::string::npos : end - 2);
 }
+inline int64_t apiErrorRetryAfterMillisFor(const std::optional<std::string>& err) {
+  if (!err || err->rfind("E:", 0) != 0) return 0;
+  const size_t at = err->find(':', 2);
+  return at == std::string::npos ? 0 : std::stoll(err->substr(at + 1));
+}
+}
+
+// SdkHost.hpp's: the kind of the text the callback was handed.
+inline urnw::ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
+  urnw::ApiFailure failure;
+  if (!err) return failure;
+  failure.kind = urnet::apiErrorKindFor(err);
+  failure.retryAfterMillis = urnet::apiErrorRetryAfterMillisFor(err);
+  return failure;
+}
+using urnw::ApiFailure;
+namespace api_error = urnw::api_error;
+namespace signup = urnw::signup;
 
 struct Api {
   std::string jwt;
@@ -140,12 +184,17 @@ struct Api {
   std::vector<urnet::Callback<urnet::AuthCodeLoginResult>> code;
   std::vector<urnet::Callback<urnet::AuthVerifyResult>> verify;
   std::vector<urnet::Callback<urnet::NetworkCreateResult>> create;
+  std::vector<urnet::NetworkCreateArgs> createArgs;  // each create's request, as sent
+  std::optional<urnet::PendingSignUp> waitingSeedphraseSignUp;  // what pendingSignUp(true) answers
+  std::optional<urnet::PendingSignUp> pendingSignUp(bool seedphrase) const {
+    return seedphrase ? waitingSeedphraseSignUp : std::nullopt;
+  }
   void setByJwt(const std::string& value) { jwt = value; writes.push_back(value); }
   void authLogin(urnet::AuthLoginArgs, urnet::Callback<urnet::AuthLoginResult> cb) { login.push_back(cb); }
   void authLoginWithPassword(urnet::AuthLoginWithPasswordArgs, urnet::Callback<urnet::AuthLoginWithPasswordResult> cb) { password.push_back(cb); }
   void authCodeLogin(urnet::AuthCodeLoginArgs, urnet::Callback<urnet::AuthCodeLoginResult> cb) { code.push_back(cb); }
   void authVerify(urnet::AuthVerifyArgs, urnet::Callback<urnet::AuthVerifyResult> cb) { verify.push_back(cb); }
-  void networkCreate(urnet::NetworkCreateArgs, urnet::Callback<urnet::NetworkCreateResult> cb) { create.push_back(cb); }
+  void networkCreate(urnet::NetworkCreateArgs args, urnet::Callback<urnet::NetworkCreateResult> cb) { createArgs.push_back(args); create.push_back(cb); }
   void removeNetworkClient(urnet::RemoveNetworkClientArgs args, urnet::Callback<urnet::RemoveNetworkClientResult> cb) {
     removedClients.push_back(args.client_id); removedClientTokens.push_back(jwt);
     cb(urnet::RemoveNetworkClientResult{}, std::nullopt);
@@ -188,7 +237,7 @@ struct AsyncLocalState {
 struct Tracker { bool in = false; void SignedIn() { in=true; } void SignedOut() { in=false; } };
 struct Flow { uint64_t value=0; uint64_t Begin() { return ++value; } uint64_t Latest() const { return value; } bool IsCurrent(uint64_t f) const { return value==f; } };
 struct WalletSession { int state() { return urnet::BittensorWalletStateSigned; } void cancel() {} };
-struct Wallet { std::shared_ptr<WalletSession> bittensorSession() { return {}; } };
+struct Wallet { std::string key = "A"; std::shared_ptr<WalletSession> bittensorSession() { return {}; } std::string publicKey() const { return key; } };
 struct CryptoInvoiceHost { int signOuts=0; void SignOut() { ++signOuts; } };
 struct Control { void StopTunnel() {} };
 struct Events { void NewSession() {} };
@@ -205,10 +254,13 @@ struct AuthResult {
   bool sessionLimit = false;
   bool apiFailed = false;
   std::string verifyRefusalKind = {};
+  std::string apiErrorKind = {};
+  int64_t retryAfterMillis = 0;
+  bool clientStepPending = false;
 };
-struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; };
+struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
-struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; };
+struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 struct WalletSignature { std::string error; };
 AuthResult VerificationRequired(std::optional<std::string>) { return {false,true,""}; }
 
@@ -218,6 +270,21 @@ struct SdkHost {
   mutable std::mutex refusedSignInMutex_;
   struct RefusedSignIn { std::string byJwt; uint64_t epoch=0; };
   std::optional<RefusedSignIn> refusedSignIn_;
+  std::optional<RefusedSignIn> pendingClientStep_;
+  enum class SignUpKind { Password, Sso, Wallet };
+  struct WaitingSignUp {
+    urnet::NetworkCreateArgs args; SignUpKind kind = SignUpKind::Password;
+    std::string userAuth, ssoType, ssoJwt;
+    int64_t startedAtMs = 0, failedAtMs = 0; std::string apiErrorKind; int64_t retryAfterMillis = 0;
+    uint64_t epoch = 0;
+  };
+  mutable std::mutex pendingSignUpMutex_;
+  std::optional<WaitingSignUp> pendingSignUp_;
+  struct SignUpDiscovery {
+    enum class Found { None, SignedIn, Password, WalletSignIn, Unknown };
+    Found found = Found::None; std::string userAuth; AuthResult result;
+  };
+  struct PendingInstantSignUp { bool productUpdatesOptOut = false; std::string referralCode; int64_t remainingMillis = 0; };
   std::function<void(client_limit::Prompt)> onClientLimitRefusal_;
   std::function<void(AuthResult)> onRefusedSignInRetry_;
   std::vector<std::string> abandonedClientIds_;
@@ -242,6 +309,7 @@ struct SdkHost {
   std::function<void(WalletSignature)> walletSignDone_;
   uint64_t walletAuthEpoch_=0,pendingWalletAuthEpoch_=0,pendingSsoAuthEpoch_=0,pendingInstantAuthEpoch_=0;
   std::optional<urnet::WalletAuthArgs> pendingWalletAuth_;
+  std::string pendingWalletNetworkName_,pendingWalletReferralCode_;
   bool pendingSsoAuth_=false;
   std::string pendingSsoType_,pendingSsoJwt_;
   std::optional<std::string> pendingInstantJwt_;
@@ -281,6 +349,8 @@ struct SdkHost {
   void LoginWithSeedphrase(const std::string&,std::function<void(AuthResult)>);
   void VerifyCode(const std::string&,const std::string&,std::function<void(AuthResult)>);
   void CreateNetwork(const std::string&,const std::string&,const std::string&,const std::string&,std::function<void(AuthResult)>);
+  void CreateNetworkWithPendingSso(const std::string&,const std::string&,std::function<void(AuthResult)>);
+  void FinishCreateNetworkWithWallet(const std::string&);
   void CreateInstantAccount(const std::string&,std::function<void(InstantAccount)>);
   void ConfirmInstantAccount(std::function<void(AuthResult)>);
   void HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult>,std::optional<std::string>,std::function<void(AuthResult)>,uint64_t);
@@ -293,6 +363,21 @@ struct SdkHost {
   void ServerSignOutLocked();
   bool HasRefusedSignIn() const;
   void RetryRefusedSignIn();
+  bool HasPendingClientStep() const;
+  void RetryClientStep(std::function<void(AuthResult)>);
+  bool HasPendingSignUp() const;
+  void RetryPendingSignUp(std::function<void(AuthResult)>);
+  void SaveSignIn(const std::string&, uint64_t);
+  std::function<void(const std::string&)> onSignInSaved_;
+  void SendSignUp(urnet::NetworkCreateArgs, WaitingSignUp, std::function<void(AuthResult)>);
+  static signup::Settings SignUpSettings();
+  signup::Decision PendingSignUpDecision() const;
+  void DropPendingSignUp();
+  void DiscoverPendingSignUp(std::function<void(SignUpDiscovery)>);
+  std::optional<PendingInstantSignUp> WaitingInstantSignUp();
+  bool CanFinishSigningIn();
+  void FinishSigningIn(std::function<void(AuthResult)>);
+  bool IsLoggedIn() { return !signedOut_.load() && hasClientJwt_.load(); }
   void Logout();
   void LogoutNow();
   std::string StoredByJwt();
@@ -310,7 +395,20 @@ struct MainWindow {
 
 int checks=0;
 void Check(bool ok,const std::string& why) { ++checks; if (!ok) throw std::runtime_error(why); }
-void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); readerTasks.clear(); }
+// Two creates' requests are the same, byte for byte, as the sdk compares them.
+bool SameRequest(const urnet::NetworkCreateArgs& a, const urnet::NetworkCreateArgs& b) {
+  const auto wallet = [](const std::optional<urnet::WalletAuthArgs>& w) {
+    return w ? w->wallet_address.value_or("") + "|" + w->wallet_signature.value_or("") + "|" +
+                   w->wallet_message.value_or("") + "|" + w->blockchain.value_or("")
+             : std::string("-");
+  };
+  return a.user_name == b.user_name && a.user_auth == b.user_auth && a.password == b.password &&
+         a.network_name == b.network_name && a.referral_code == b.referral_code &&
+         a.auth_jwt_type == b.auth_jwt_type && a.auth_jwt == b.auth_jwt && a.terms == b.terms &&
+         a.verify_use_numeric == b.verify_use_numeric && a.result_errors == b.result_errors &&
+         a.product_updates == b.product_updates && wallet(a.wallet_auth) == wallet(b.wallet_auth);
+}
+void Fresh() { mainTasks.clear(); workerTasks.clear(); storageTasks.clear(); readerTasks.clear(); fakeMonotonicMicros = 0; }
 void SignIn(SdkHost& host,const std::string& name) {
   bool done=false;
   host.RegisterNetworkClient(name,[&](AuthResult r) { Check(r.ok,"new account must sign in"); done=true; },host.CaptureAuthEpoch());
@@ -666,6 +764,294 @@ int main() {
       Check(h.localState_->jwt.empty() && h.StoredByJwt().empty(),"the wipe's read answers the sign-out");
       told="(not told)"; SignIn(h,"C");
       Check(told=="C" && h.StoredByJwt()=="C","the next sign-in's stored sign-in shows");
+    }
+    // A sign-in call that failed carries the sdk's kind of its error and the
+    // server's wait (SignInCallErrored), read in the sdk's callback; a text
+    // the app made is failed. The client step reads its kind in its callback,
+    // before the post to the main loop, never from a text replayed later.
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.LoginWithCode("synthetic-code", [&](AuthResult r) { answer = std::move(r); });
+      h.api_->code.back()(std::nullopt, std::string("E:outcome_unknown"));
+      Drain();
+      Check(answer && !answer->ok && answer->apiErrorKind == api_error::kOutcomeUnknown,
+            "a code sign-in whose outcome is unknown says so");
+      Check(answer->refusalText.empty(), "...and shows no call text");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { answer = std::move(r); });
+      h.api_->password.back()(std::nullopt, std::string("E:retry_shortly:1000"));
+      Drain();
+      Check(answer && answer->apiErrorKind == api_error::kRetryShortly && answer->retryAfterMillis == 1000,
+            "a busy server's sign-in carries its kind and wait");
+      Fresh(); SdkHost g; std::optional<AuthResult> other;
+      g.LoginWithPassword("person@example.com", "synthetic-password", [&](AuthResult r) { other = std::move(r); });
+      g.api_->password.back()(std::nullopt, std::nullopt);
+      Drain();
+      Check(other && other->apiErrorKind == api_error::kFailed, "an answer with no result is failed");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<LoginRouting> routing;
+      h.StartLogin("person@example.com", [&](LoginRouting r) { routing = std::move(r); });
+      h.api_->login.back()(std::nullopt, std::string("E:in_progress"));
+      Drain();
+      Check(routing && routing->route == LoginRoute::Error && routing->apiErrorKind == api_error::kInProgress,
+            "discovery carries the kind");
+    }
+    {
+      Fresh(); SdkHost h; std::optional<AuthResult> answer;
+      h.RegisterNetworkClient("A", [&](AuthResult r) { answer = std::move(r); }, h.CaptureAuthEpoch()); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown"));
+      Check(!answer, "the client step's answer waits for the main loop");
+      Drain();
+      Check(answer && answer->apiErrorKind == api_error::kOutcomeUnknown,
+            "the client step carries the kind its callback read");
+    }
+    // An instant account whose client step fails after its phrase was shown
+    // exists: the sign-in is kept, and only this device's client is
+    // registered again, with the same token (linux audit LIN-2). It used to
+    // be dropped before the client step's outcome, so the page's only way on
+    // was Create, a second account with a second phrase.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      std::optional<InstantAccount> made;
+      h.CreateInstantAccount("", [&](InstantAccount a) { made = std::move(a); });
+      h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(made && made->ok, "the instant account is made");
+      std::optional<AuthResult> confirmed;
+      h.ConfirmInstantAccount([&](AuthResult r) { confirmed = std::move(r); }); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      Check(confirmed && !confirmed->ok && confirmed->apiErrorKind == api_error::kOutcomeUnknown,
+            "the client step's unknown outcome reaches the page with its kind");
+      Check(confirmed->clientStepPending && h.HasPendingClientStep(),
+            "the account's sign-in is kept for its client step");
+      std::optional<AuthResult> retried;
+      h.RetryClientStep([&](AuthResult r) { retried = std::move(r); }); Drain();
+      Check(h.api_->create.size() == 1 && h.registrations.size() == 2 && h.registrationTokens.back() == "A",
+            "the retry registers this device with the same account and creates nothing");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(retried && retried->ok && !h.HasPendingClientStep() && !h.signedOut_,
+            "the retry signs in, and nothing is left pending");
+    }
+    // After an SSO or wallet sign-up's create, or an email verify, answered
+    // with the account's token, a failed client step is retried alone: no
+    // second create (a new sign-up, refused for the person's own account),
+    // no second verify (a spent code), and the wallet's sign-in needs no
+    // pending wallet auth any more (linux audit LIN-3).
+    for (int kind = 0; kind < 3; ++kind) {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      std::optional<AuthResult> answer;
+      auto done = [&](AuthResult r) { answer = std::move(r); };
+      if (kind == 0) {
+        h.pendingSsoAuth_ = true; h.pendingSsoType_ = "google"; h.pendingSsoJwt_ = "sso-token";
+        h.pendingSsoAuthEpoch_ = h.CaptureAuthEpoch();
+        h.CreateNetworkWithPendingSso("example_network", "", done);
+      } else if (kind == 1) {
+        h.pendingWalletAuthEpoch_ = h.CaptureAuthEpoch();
+        h.pendingWalletAuth_ = urnet::WalletAuthArgs{std::string("A"), std::nullopt, std::string("challenge"), std::string("solana")};
+        h.walletCreateDone_ = done;
+        h.pendingWalletNetworkName_ = "example_network";
+        h.FinishCreateNetworkWithWallet("sig1");
+      } else {
+        h.VerifyCode("person@example.com", "123456", done);
+      }
+      const std::string what = kind == 0 ? "sso sign-up" : kind == 1 ? "wallet sign-up" : "verify";
+      if (kind < 2) {
+        h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::nullopt},std::nullopt);
+      } else {
+        h.api_->verify.back()(urnet::AuthVerifyResult{std::nullopt,urnet::Network{"A"}},std::nullopt);
+      }
+      Drain();
+      h.registrations.back()(std::nullopt, std::string("E:retry_shortly:1000")); Drain();
+      Check(answer && !answer->ok && answer->clientStepPending && answer->apiErrorKind == api_error::kRetryShortly,
+            what + ": the client step's failure is the client step's, with its kind");
+      Check(h.HasPendingClientStep(), what + ": the sign-in is kept for its client step");
+      answer.reset();
+      h.RetryClientStep(done); Drain();
+      Check(h.api_->create.size() == (kind < 2 ? 1u : 0u) && h.api_->verify.size() == (kind < 2 ? 0u : 1u),
+            what + ": nothing is created or verified again");
+      Check(h.registrations.size() == 2 && h.registrationTokens.back() == "A",
+            what + ": the client step runs again with the account's token");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(answer && answer->ok && !h.HasPendingClientStep(), what + ": the retry signs in");
+      if (kind == 0) Check(!h.pendingSsoAuth_, what + ": the spent token is not kept");
+    }
+    // A new instant account's sign-in is saved as it is created, before its
+    // phrase is confirmed (owner decision 10): its token is on the Api and in
+    // the LocalState, and nothing is registered or signed in until the
+    // confirmation. It used to be held in memory only, so a quit or a crash
+    // on the phrase sheet lost the account.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.CreateInstantAccount("", [](InstantAccount) {});
+      h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(h.localState_->jwt == "A" && h.api_->jwt == "A",
+            "the new account's sign-in is saved before its phrase is confirmed");
+      Check(h.registrations.empty() && h.signedOut_ && h.localState_->client.empty(),
+            "nothing registers or signs in before the confirmation");
+      std::string marked;
+      Fresh(); SdkHost m; m.hasClientJwt_=false; m.signedOut_=true;
+      m.onSignInSaved_ = [&](const std::string& networkId) { marked = networkId; };
+      m.CreateInstantAccount("", [](InstantAccount) {});
+      m.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("C")},std::nullopt,std::string("phrase")},std::nullopt);
+      Drain();
+      Check(marked == "C", "the window hears the saved account's network, to mark its phrase unconfirmed");
+      // ...and a sign-out before the save keeps nothing of it
+      Fresh(); SdkHost g; g.hasClientJwt_=false; g.signedOut_=true;
+      g.CreateInstantAccount("", [](InstantAccount) {});
+      g.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("B")},std::nullopt,std::string("phrase")},std::nullopt);
+      g.Logout(); Drain();
+      Check(g.localState_->jwt.empty(), "a sign-out before the save keeps nothing of the account");
+    }
+    // A stored sign-in without this device's client, as a launch finds it
+    // after a quit on the phrase sheet or a failed client step: Finish
+    // signing in registers this device alone, with that token (owner
+    // decision 10, audit Q6).
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=false;
+      h.localState_->jwt = "A";
+      h.ReadStoredSignInNow();  // the launch's read
+      Check(h.CanFinishSigningIn(), "a stored sign-in without a client can be finished");
+      std::optional<AuthResult> answer;
+      h.FinishSigningIn([&](AuthResult r) { answer = std::move(r); }); Drain();
+      Check(h.registrations.size() == 1 && h.registrationTokens.back() == "A" && h.api_->create.empty(),
+            "finishing registers this device with the stored token and creates nothing");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(answer && answer->ok && h.IsLoggedIn() && !h.CanFinishSigningIn(),
+            "...and signs in, with nothing left to finish");
+      Fresh(); SdkHost none; none.hasClientJwt_=false; none.signedOut_=true;
+      none.ReadStoredSignInNow();
+      Check(!none.CanFinishSigningIn(), "no stored sign-in, nothing to finish");
+    }
+    // A sign-up whose create's outcome is unknown waits, exactly as sent, and
+    // Try again sends the same request again, which the sdk resumes under its
+    // first key (linux audit LIN-4; owner decision 3). It used to be dropped:
+    // the page rebuilt the request from the form, a new sign-up.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      std::optional<AuthResult> first;
+      h.CreateNetwork("example_network", "person@example.com", "synthetic-password", "REF123",
+                      [&](AuthResult r) { first = std::move(r); });
+      h.api_->create.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      Check(first && !first->ok && first->apiErrorKind == api_error::kOutcomeUnknown,
+            "the unknown create says so");
+      Check(h.HasPendingSignUp(), "the sign-up waits to resume");
+      Check(h.PendingSignUpDecision().action == signup::Action::Resend, "...and resends now");
+      std::optional<AuthResult> again;
+      h.RetryPendingSignUp([&](AuthResult r) { again = std::move(r); });
+      Check(h.api_->create.size() == 2 && SameRequest(h.api_->createArgs[0], h.api_->createArgs[1]),
+            "Try again sends the same request again");
+      h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::nullopt},std::nullopt);
+      Drain();
+      Check(!h.HasPendingSignUp() && h.registrationTokens.back() == "A",
+            "the first copy's network ends the wait, and signs this device in");
+    }
+    // A wallet sign-up waits with its signed request, and Try again sends it
+    // again unchanged: no new challenge, no new signature (owner decision 6).
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.pendingWalletAuthEpoch_ = h.CaptureAuthEpoch();
+      h.pendingWalletAuth_ = urnet::WalletAuthArgs{std::string("A"), std::nullopt, std::string("challenge-1"), std::string("solana")};
+      std::optional<AuthResult> first;
+      h.walletCreateDone_ = [&](AuthResult r) { first = std::move(r); };
+      h.pendingWalletNetworkName_ = "example_network";
+      h.FinishCreateNetworkWithWallet("sig1");
+      h.api_->create.back()(std::nullopt, std::string("E:in_progress")); Drain();
+      Check(first && first->apiErrorKind == api_error::kInProgress && h.HasPendingSignUp(),
+            "the wallet sign-up waits");
+      Check(h.PendingSignUpDecision().action == signup::Action::Wait, "...first for the hold");
+      fakeMonotonicMicros += 3000 * 1000;
+      Check(h.PendingSignUpDecision().action == signup::Action::Resend, "...then resends");
+      h.RetryPendingSignUp([](AuthResult) {});
+      Check(h.api_->create.size() == 2 && SameRequest(h.api_->createArgs[0], h.api_->createArgs[1]) &&
+                h.api_->createArgs[1].wallet_auth &&
+                h.api_->createArgs[1].wallet_auth->wallet_signature == std::string("sig1") &&
+                h.api_->createArgs[1].wallet_auth->wallet_message == std::string("challenge-1"),
+            "the signed request goes again, unchanged");
+    }
+    // Past the sdk's window a resend would be a new sign-up: the discovery
+    // sign-in runs first, and an email account found goes to its password.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.CreateNetwork("example_network", "person@example.com", "synthetic-password", "",
+                      [](AuthResult) {});
+      h.api_->create.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      fakeMonotonicMicros += 240000LL * 1000;
+      Check(h.PendingSignUpDecision().action == signup::Action::Discover, "past the window, discover");
+      std::optional<SdkHost::SignUpDiscovery> found;
+      h.DiscoverPendingSignUp([&](SdkHost::SignUpDiscovery d) { found = std::move(d); });
+      Check(h.api_->login.size() == 1, "the discovery is a sign-in, not a create");
+      urnet::AuthLoginResult allowed;
+      allowed.auth_allowed = std::vector<std::string>{"password"};
+      h.api_->login.back()(allowed, std::nullopt); Drain();
+      Check(found && found->found == SdkHost::SignUpDiscovery::Found::Password &&
+                found->userAuth == "person@example.com" && !h.HasPendingSignUp(),
+            "an account found goes to its password, and nothing waits");
+      Check(h.api_->create.size() == 1, "nothing is created again");
+    }
+    // ...and a provider's token that finds its network signs in with it.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.pendingSsoAuth_ = true; h.pendingSsoType_ = "google"; h.pendingSsoJwt_ = "sso-token";
+      h.pendingSsoAuthEpoch_ = h.CaptureAuthEpoch();
+      h.CreateNetworkWithPendingSso("example_network", "", [](AuthResult) {});
+      h.api_->create.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      fakeMonotonicMicros += 300000LL * 1000;
+      std::optional<SdkHost::SignUpDiscovery> found;
+      h.DiscoverPendingSignUp([&](SdkHost::SignUpDiscovery d) { found = std::move(d); });
+      h.api_->login.back()(urnet::AuthLoginResult{std::nullopt,urnet::Network{"A"},std::nullopt,std::nullopt},std::nullopt);
+      Drain();
+      Check(h.registrations.size() == 1 && h.registrationTokens.back() == "A", "the found network signs in");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"A-client"},std::nullopt); Drain();
+      Check(found && found->found == SdkHost::SignUpDiscovery::Found::SignedIn && found->result.ok,
+            "...and the page hears it");
+    }
+    // A definitive answer, a plain failure and a sign-out leave nothing waiting.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.CreateNetwork("example_network", "person@example.com", "synthetic-password", "", [](AuthResult) {});
+      h.api_->create.back()(std::nullopt, std::string("E:retry_shortly:1000")); Drain();
+      Check(h.HasPendingSignUp(), "a busy server's sign-up waits");
+      h.RetryPendingSignUp([](AuthResult) {});
+      h.api_->create.back()(urnet::NetworkCreateResult{urnet::Error{"Network name not available.",std::nullopt,std::nullopt},std::nullopt,std::nullopt,std::nullopt},std::nullopt);
+      Drain();
+      Check(!h.HasPendingSignUp(), "a refusal ends it");
+      h.CreateNetwork("example_network", "person@example.com", "synthetic-password", "", [](AuthResult) {});
+      h.api_->create.back()(std::nullopt, std::string("dial tcp: connection refused")); Drain();
+      Check(!h.HasPendingSignUp(), "a plain failure leaves nothing waiting");
+      h.CreateNetwork("example_network", "person@example.com", "synthetic-password", "", [](AuthResult) {});
+      h.api_->create.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      h.Logout(); Drain();
+      Check(!h.HasPendingSignUp(), "a sign-out ends it");
+    }
+    // The recovery-phrase sign-up the sdk keeps across a restart, with the
+    // switches it was sent with (owner decision 7, audit Q3).
+    {
+      Fresh(); SdkHost h;
+      Check(!h.WaitingInstantSignUp(), "none waits");
+      urnet::PendingSignUp waiting;
+      waiting.seedphrase = true; waiting.remaining_millis = 90000;
+      waiting.product_updates_opt_out = true; waiting.referral_code = std::string("REF123");
+      h.api_->waitingSeedphraseSignUp = waiting;
+      const auto read = h.WaitingInstantSignUp();
+      Check(read && read->productUpdatesOptOut && read->referralCode == "REF123" && read->remainingMillis == 90000,
+            "the waiting sign-up's switches are read");
+    }
+    // A sign-out ends a pending client step: nothing of the account that left
+    // registers.
+    {
+      Fresh(); SdkHost h; h.hasClientJwt_=false; h.signedOut_=true;
+      h.RegisterNetworkClient("A", [](AuthResult) {}, h.CaptureAuthEpoch()); Drain();
+      h.registrations.back()(std::nullopt, std::string("E:outcome_unknown")); Drain();
+      Check(h.HasPendingClientStep(), "a failed client step is kept");
+      h.Logout(); Drain();
+      Check(!h.HasPendingClientStep(), "a sign-out ends it");
+      bool answered = false;
+      h.RetryClientStep([&](AuthResult r) { answered = !r.ok; }); Drain();
+      Check(answered && h.registrations.size() == 1, "nothing registers after it");
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

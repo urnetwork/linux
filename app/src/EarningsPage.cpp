@@ -15,6 +15,9 @@
 #include <utility>
 
 #include "AccountCodeText.hpp"
+#include "ApiFailureText.hpp"
+#include "ClaimNowFailure.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "BittensorKeyScreen.hpp"
 #include "BittensorKeyText.hpp"
 #include "BittensorWalletChooser.hpp"
@@ -32,6 +35,18 @@
 #include "WalletBridgeRoute.hpp"
 
 namespace urnw {
+// Claim now's codes for a call whose outcome is unknown, or that ran nothing,
+// are the api's kinds, which ClaimNowFailure.hpp words.
+static_assert(std::string_view(urnet::SnErrorCodeOutcomeUnknown) == api_error::kOutcomeUnknown &&
+                  std::string_view(urnet::SnErrorCodeInProgress) == api_error::kInProgress &&
+                  std::string_view(urnet::SnErrorCodeNotSent) == api_error::kNotSent &&
+                  std::string_view(urnet::SnErrorCodeRetryShortly) == api_error::kRetryShortly,
+              "Claim now's codes are the api's kinds");
+// The re-check outcomes WalletDisconnectFlow reads are the sdk's.
+static_assert(std::string_view(urnet::RecheckOutcomeDone) == wallet_disconnect::kRecheckDone &&
+                  std::string_view(urnet::RecheckOutcomeUnknown) == wallet_disconnect::kRecheckUnknown,
+              "the re-check outcomes are the sdk's");
+
 namespace {
 
 // ---- the numbers the destination is built from ------------------------------
@@ -39,7 +54,7 @@ constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // earnings | history | network
 constexpr int kTwoPaneDip = 900;     // earnings | history
-constexpr int kApiTimeoutMs = 20000;      // plain api calls
+constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
 constexpr int kSheetMinWidth = 480;
 constexpr int kClaimSheetMaxHeight = 560;
@@ -1222,6 +1237,13 @@ void ClaimNow(SdkHost& host, const std::string& coldkeySs58, ClaimNowDone done) 
     if (err || !result || result->error) {
       outcome.kind = ClaimNowOutcome::Kind::Failed;
       outcome.message = ErrorText(result ? result->error : std::nullopt, err, "no result");
+      // the SnError's code, or the sdk's kind of a call that failed before
+      // any answer, read here, on the sdk's thread
+      outcome.code = result && result->error ? result->error->code.value_or(std::string())
+                                             : ApiFailureOf(err).kind;
+      outcome.detail = result && result->error ? result->error->message
+                       : err                   ? *err
+                                               : std::string("no result");
     } else if (result->requested) {
       outcome.kind = ClaimNowOutcome::Kind::Requested;
     } else {
@@ -2156,6 +2178,15 @@ class WalletDisconnectSheet : public Gtk::Window {
 
   // a call went out: the actions wait for its answer
   void SetBusy();
+  // the keyed call out has run past keyed::Settings::slowNoticeMs: the step
+  // says it is still working, and the actions still wait
+  void ShowStillWorking();
+  // a code request whose outcome is unknown: the code step with `notice` in
+  // place of the addresses (a code may be on its way)
+  void ShowCodeUnconfirmed(const Glib::ustring& notice);
+  // the actions wait for a hold (WalletDisconnectFlow's): a code that may be
+  // on its way, a first copy that may still run, a busy server
+  void SetHeld(bool held);
   // the code went to `sentTo` (the masked sign-in addresses, joined): the code
   // step
   void ShowCodeSent(const std::string& sentTo);
@@ -2167,6 +2198,8 @@ class WalletDisconnectSheet : public Gtk::Window {
   void Render();
 
   bool busy_ = false;
+  bool slow_ = false;
+  bool held_ = false;
   bool codeStep_ = false;
   Glib::ustring error_;
   Gtk::Stack stack_;
@@ -2263,12 +2296,20 @@ WalletDisconnectSheet::WalletDisconnectSheet(Gtk::Window& parent) {
 
 void WalletDisconnectSheet::SetBusy() {
   busy_ = true;
+  slow_ = false;
   error_.clear();
+  Render();
+}
+
+void WalletDisconnectSheet::ShowStillWorking() {
+  if (!busy_) return;
+  slow_ = true;
   Render();
 }
 
 void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
   busy_ = false;
+  slow_ = false;
   codeStep_ = true;
   codeSent_->set_text(Format(
       T_("wallet_disconnect_code_sent", "We sent a code to {}. Enter it to disconnect the wallet."),
@@ -2279,8 +2320,25 @@ void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
   code_->grab_focus();
 }
 
+void WalletDisconnectSheet::ShowCodeUnconfirmed(const Glib::ustring& notice) {
+  busy_ = false;
+  slow_ = false;
+  codeStep_ = true;
+  codeSent_->set_text(notice);
+  code_->set_text("");
+  error_.clear();
+  Render();
+  code_->grab_focus();
+}
+
+void WalletDisconnectSheet::SetHeld(bool held) {
+  held_ = held;
+  Render();
+}
+
 void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewCode) {
   busy_ = false;
+  slow_ = false;
   if (askNewCode) {
     codeStep_ = false;
     code_->set_text("");
@@ -2291,11 +2349,24 @@ void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewC
 
 void WalletDisconnectSheet::Render() {
   stack_.set_visible_child(codeStep_ ? "code" : "confirm");
-  kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : error_);
-  kit::SetTextOrCollapse(*codeError_, codeStep_ ? error_ : Glib::ustring());
-  sendCode_->set_sensitive(!busy_);
+  // a slow keyed call reads as still working, in the plain caption color
+  const Glib::ustring line =
+      busy_ && slow_ ? Glib::ustring(T_(kStillWorking.key, kStillWorking.english)) : error_;
+  for (Gtk::Label* label : {confirmError_, codeError_}) {
+    if (busy_ && slow_) {
+      label->remove_css_class("ur-danger-text");
+      label->add_css_class("ur-caption");
+    } else {
+      label->remove_css_class("ur-caption");
+      label->add_css_class("ur-danger-text");
+    }
+  }
+  kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : line);
+  kit::SetTextOrCollapse(*codeError_, codeStep_ ? line : Glib::ustring());
+  sendCode_->set_sensitive(!busy_ && !held_);
   code_->set_sensitive(!busy_);
-  disconnect_->set_sensitive(!busy_ && !TrimWhitespace(code_->get_text().raw()).empty());
+  disconnect_->set_sensitive(!busy_ && !held_ &&
+                             !TrimWhitespace(code_->get_text().raw()).empty());
 }
 
 // ---- EarningsPage ------------------------------------------------------------
@@ -2393,6 +2464,7 @@ EarningsPage::EarningsPage(SdkHost& host)
 
 EarningsPage::~EarningsPage() {
   ++*epoch_;        // orphan every in-flight completion
+  ++*keyedEpoch_;   // ...the keyed calls' too
   *alive_ = false;  // ... and every marshaled cleanup
   checkDebounce_.disconnect();
   connectFlow_.timer.disconnect();
@@ -2407,7 +2479,8 @@ EarningsPage::~EarningsPage() {
   if (protocol_) protocol_->Release();
   rankingFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
-  walletDisconnectFlow_.timer.disconnect();
+  walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
   consent_.on_changed = nullptr;
   consent_.on_error = nullptr;
   // the key's flow ends with the page: nothing of it may reach a widget now
@@ -2510,9 +2583,9 @@ void EarningsPage::OpenLink(const std::string& url) {
 
 void EarningsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
-  // a Claim now still out was the previous load's: its answer is dropped
-  claimingNow_ = false;
-  claimNowOutcome_ = ClaimNowOutcome{};
+  // a Claim now still out is a keyed call: it stays out, and its answer lands
+  // (owner decision 8); only the last one's outcome goes
+  if (!claimingNow_) claimNowOutcome_ = ClaimNowOutcome{};
   if (samplePinned_) return;
   LoadEarnings();
   // the leaderboard is a one-shot per LOOK, never per PROCESS
@@ -2530,6 +2603,11 @@ void EarningsPage::Load() {
 }
 
 void EarningsPage::ResetForSignOut() {
+  // the keyed calls in flight were the departed account's: no answer of one
+  // lands now (the disconnect's flow is abandoned below)
+  ++*keyedEpoch_;
+  claimingNow_ = false;
+  claimNowOutcome_ = ClaimNowOutcome{};
   // what marks the own row on the boards; the next load reads it from the jwt
   ownNetworkId_.clear();
   // the departed account's wins are not read again after its claim, its lines
@@ -2553,8 +2631,9 @@ void EarningsPage::ResetForSignOut() {
   if (auto open = ledgerClaimSheet_.lock()) open->set_visible(false);
   // a wallet disconnect in flight, and its sheet, were the departed account's:
   // its watchdog goes too, so it cannot report to the next account
-  ++walletDisconnectFlow_.generation;
-  walletDisconnectFlow_.timer.disconnect();
+  walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = false;
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
   // The session's points controller closes with it, and with it the points
   // header's emoji and switch: a switch change or an emoji save still in
@@ -4926,6 +5005,14 @@ void EarningsPage::OnDisconnectWallet() {
   sheet->on_send_code = [this] { SendWalletDisconnectCode(); };
   sheet->on_disconnect = [this](const std::string& code) { DisconnectWallet(code); };
   walletDisconnectSheet_ = sheet;
+  // a keyed call of an earlier opening is still out: this sheet waits for its
+  // answer, which it shows (owner decision 8)
+  if (walletDisconnectFlow_.Running()) {
+    sheet->SetBusy();
+    if (walletDisconnectFlow_.Slow()) sheet->ShowStillWorking();
+  }
+  // a code that may be on its way still holds Email me a code
+  if (walletDisconnectHeld_) sheet->SetHeld(true);
   PresentSheet(sheet);
 }
 
@@ -4936,42 +5023,87 @@ void EarningsPage::SendWalletDisconnectCode() {
     open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  open->SetBusy();
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  const uint32_t generation = BeginFlow(walletDisconnectFlow_, kApiTimeoutMs, [this] {
-    if (auto sheet = walletDisconnectSheet_.lock()) {
-      sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-    }
+  // a keyed call: the sdk's operation is its only cut-off (owner decision 8),
+  // and past about 10 s the sheet says it is still working
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
   });
+  if (generation == 0) return;
+  open->SetBusy();
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   host_.api().snWalletDisconnectCode(
       [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectCodeResult> result,
                                       std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, generation, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!SettleFlow(walletDisconnectFlow_, generation, "wallet disconnect code")) return;
-          if (err || !result) {
-            g_warning("earnings: the wallet disconnect code failed: %s",
-                      err ? err->c_str() : "(no result)");
-            if (auto sheet = walletDisconnectSheet_.lock()) {
-              sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-            }
-            return;
+        // the answer as plain data, read on the sdk's thread
+        wallet_disconnect::CodeAnswer answer;
+        answer.answered = result.has_value() && !err;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (result) {
+          // the masked sign-in addresses the code went to
+          for (const std::string& address : result->sent_to.value_or(urnet::StringList{})) {
+            if (!answer.sentTo.empty()) answer.sentTo += ", ";
+            answer.sentTo += address;
           }
           if (result->error) {
-            ApplyWalletDisconnectRefusal(*result->error);
-            return;
+            refusal = result->error;
+            answer.refusalCode = result->error->code;
+            answer.refusalMessage = result->error->message;
           }
-          // the masked sign-in addresses the code went to
-          std::string sentTo;
-          for (const std::string& address : result->sent_to.value_or(urnet::StringList{})) {
-            if (!sentTo.empty()) sentTo += ", ";
-            sentTo += address;
-          }
-          if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowCodeSent(sentTo);
+        }
+        if (!answer.answered) {
+          // the kind of the very error this callback was handed
+          const ApiFailure failure = ApiFailureOf(err);
+          answer.errorKind = failure.kind;
+          answer.retryAfterMillis = failure.retryAfterMillis;
+          g_warning("earnings: the wallet disconnect code failed (%s)", answer.errorKind.c_str());
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
+          if (*epoch != seen) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideCode(answer, walletDisconnectSettings_), refusal);
         });
       });
+}
+
+// A verdict of the disconnect dialog (WalletDisconnectFlow.hpp): the code
+// step, a refusal, the disconnect done, or a line on the step it came from.
+void EarningsPage::ApplyWalletDisconnectVerdict(
+    const wallet_disconnect::Verdict& verdict,
+    const std::optional<urnet::SnWalletDisconnectError>& refusal) {
+  std::shared_ptr<WalletDisconnectSheet> sheet = walletDisconnectSheet_.lock();
+  HoldWalletDisconnect(verdict.holdMs);
+  switch (verdict.next) {
+    case wallet_disconnect::Next::Refusal:
+      if (refusal) ApplyWalletDisconnectRefusal(*refusal);
+      return;
+    case wallet_disconnect::Next::CodeStep:
+      if (!sheet) return;
+      if (verdict.sentTo.empty() && verdict.line.key[0] != '\0') {
+        // a code may be on its way: enter it if it arrives
+        sheet->ShowCodeUnconfirmed(T_(verdict.line.key, verdict.line.english));
+      } else {
+        sheet->ShowCodeSent(verdict.sentTo);
+      }
+      return;
+    case wallet_disconnect::Next::Done:
+      // the network has no payout wallet now: the sheet closes, the card
+      // reads the wallet again and says what that means
+      if (sheet) sheet->set_visible(false);
+      changingWallet_ = false;
+      LoadSnWallet();
+      Notify(T_("wallet_disconnected",
+                "Wallet disconnected. Your earnings can't be paid out until you connect a "
+                "payout wallet."),
+             kit::Snackbar::Severity::Success);
+      return;
+    case wallet_disconnect::Next::Line:
+      if (sheet) sheet->ShowError(T_(verdict.line.key, verdict.line.english));
+      return;
+  }
 }
 
 void EarningsPage::DisconnectWallet(const std::string& code) {
@@ -4981,45 +5113,67 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
     open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  open->SetBusy();
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  const uint32_t generation = BeginFlow(walletDisconnectFlow_, kApiTimeoutMs, [this] {
-    if (auto sheet = walletDisconnectSheet_.lock()) {
-      sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-    }
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
   });
-  // the sdk normalizes the code as an email change code
-  host_.api().snWalletDisconnect(
-      code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectResult> result,
+  if (generation == 0) return;
+  open->SetBusy();
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  // the sdk normalizes the code as an email change code; its re-check helper
+  // reads the wallets when the outcome is unknown, so a disconnect that
+  // happened is done, never "code expired" (linux audit LIN-7)
+  host_.api().snWalletDisconnectAndRecheck(
+      code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectRecheck> recheck,
                                             std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, generation, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!SettleFlow(walletDisconnectFlow_, generation, "wallet disconnect")) return;
-          if (err || !result || (!result->error && !result->disconnected)) {
-            g_warning("earnings: the wallet disconnect failed: %s",
-                      err ? err->c_str() : "(not disconnected)");
-            if (auto sheet = walletDisconnectSheet_.lock()) {
-              sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
+        wallet_disconnect::DisconnectAnswer answer;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (recheck) {
+          answer.outcome = recheck->outcome;
+          answer.errorKind = SdkText(recheck->error_kind);
+          answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+          if (recheck->result) {
+            answer.answered = true;
+            answer.disconnected = recheck->result->disconnected;
+            if (recheck->result->error) {
+              refusal = recheck->result->error;
+              answer.refusalCode = recheck->result->error->code;
+              answer.refusalMessage = recheck->result->error->message;
             }
-            return;
           }
-          if (result->error) {
-            ApplyWalletDisconnectRefusal(*result->error);
-            return;
-          }
-          // the network has no payout wallet now: the sheet closes, the card
-          // reads the wallet again and says what that means
-          if (auto sheet = walletDisconnectSheet_.lock()) sheet->set_visible(false);
-          changingWallet_ = false;
-          LoadSnWallet();
-          Notify(T_("wallet_disconnected",
-                    "Wallet disconnected. Your earnings can't be paid out until you connect a "
-                    "payout wallet."),
-                 kit::Snackbar::Severity::Success);
+        } else {
+          answer.errorKind = ApiFailureOf(err).kind;
+        }
+        if (!answer.answered) {
+          g_warning("earnings: the wallet disconnect was not answered (%s, %s)",
+                    answer.outcome.c_str(), answer.errorKind.c_str());
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
+          if (*epoch != seen) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideDisconnect(answer, walletDisconnectSettings_), refusal);
         });
       });
+}
+
+// The dialog's actions wait `ms`: a code that may be on its way holds Email
+// me a code a minute, a first copy that may run or a busy server a few
+// seconds. The hold is the page's, so a reopened dialog keeps it.
+void EarningsPage::HoldWalletDisconnect(int64_t ms) {
+  if (ms <= 0) return;
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = true;
+  if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(true);
+  walletDisconnectHoldTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        walletDisconnectHeld_ = false;
+        if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(false);
+        return false;
+      },
+      static_cast<unsigned int>(ms));
 }
 
 void EarningsPage::ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal) {
@@ -5922,15 +6076,19 @@ void EarningsPage::StartClaimNow() {
   claimingNow_ = true;
   ApplyClaimRelaySheet();
   const std::string coldkey = claimStatus_->coldkey_ss58.value_or(std::string());
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // Claim now is a keyed money call: the session's epoch, so a load's answer
+  // still lands (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   sn::ClaimNow(host_, coldkey, [this, epoch, seen](ClaimNowOutcome outcome) {
     PostToMain([this, epoch, seen, outcome = std::move(outcome)]() mutable {
       if (*epoch != seen) return;
       claimingNow_ = false;
       if (outcome.kind == ClaimNowOutcome::Kind::Failed) {
-        outcome.message =
-            SnErrorMessage(outcome.message, T_("something_went_wrong", "Something went wrong."));
+        // the line for its code (ClaimNowFailure.hpp)
+        g_message("earnings: Claim now failed (%s)", outcome.code.c_str());
+        const claim_now::FailureText text = claim_now::FailureTextFor(outcome.code, outcome.detail);
+        outcome.message = !text.detail.empty() ? text.detail : T_(text.line.key, text.line.english);
       }
       claimNowOutcome_ = std::move(outcome);
       ApplyClaimRelaySheet();

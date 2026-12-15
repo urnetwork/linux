@@ -234,10 +234,35 @@ UR_TEST(ServerRefusalText_StringsAreTranslated) {
   }
 }
 
+// A call that failed before any answer passes the sdk's kind as its code
+// (ApiFailureText.hpp; the crypto invoice controller's errorCode): its kind's
+// line, never the call's text, which a 503 on a money route makes "...Retry
+// shortly with the same idempotency key..." (linux audit LIN-8; owner
+// decision 5). It used to read as any other code: the line with the text
+// under it.
+UR_TEST(ServerRefusalText_ACallsFailureIsWordedByItsKindNeverItsText) {
+  const std::string callText =
+      "the operation failed and may or may not have taken effect: Post "
+      "\"https://api.example/stripe/create-checkout-session\": context deadline exceeded";
+  for (const urnw::RefusalLine& screen : ScreenLines()) {
+    for (const char* kind : {"outcome_unknown", "in_progress", "retry_shortly", "not_sent", "failed"}) {
+      const urnw::ServerRefusalText text = urnw::ServerRefusalTextFor(kind, callText, screen);
+      UR_EXPECT_TRUE_MSG(kind, text.detail.empty());
+      UR_EXPECT_TRUE_MSG(kind, urnw::ServerRefusalDisplay("Line.", text) == "Line.");
+    }
+    UR_EXPECT_TRUE(Key(urnw::ServerRefusalTextFor("outcome_unknown", callText, screen)) == screen.key);
+    UR_EXPECT_TRUE(Key(urnw::ServerRefusalTextFor("failed", callText, screen)) == screen.key);
+    UR_EXPECT_TRUE(Key(urnw::ServerRefusalTextFor("retry_shortly", callText, screen)) ==
+                   "api_error_busy");
+    UR_EXPECT_TRUE(Key(urnw::ServerRefusalTextFor("not_sent", callText, screen)) ==
+                   "api_error_sign_in_again");
+  }
+}
+
 // The upgrade sheet words the hosted checkout's refusal with it, after the
 // guest refusal has opened the add sign-in flow and after an embedded failure
 // has fallen through to the hosted checkout; a request that got no answer
-// still shows what it showed before.
+// is worded by its kind, never its text.
 UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
   const std::string sheet = ReadFile("UpgradeSheet.cpp");
   if (sheet.empty()) {
@@ -251,15 +276,18 @@ UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
            "result->error->code.value_or(std::string()), result->error->message, "
            "kUpgradeSheetRefusalLine);",
            "fail(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));",
-           "if (err) { fail(*err); return; }",
+           "if (err) { FailCheckoutCall(failure.kind); return; }",
        }) {
     UR_EXPECT_TRUE_MSG(want, Find(body, want) != std::string::npos);
   }
   UR_EXPECT_TRUE(Find(body, "fail(result->error->message)") == std::string::npos);
+  // never the call's text, nor the browser's
+  UR_EXPECT_TRUE(Find(body, "fail(*err)") == std::string::npos);
+  UR_EXPECT_TRUE(Find(body, "fail(message)") == std::string::npos);
   const size_t worded = Find(body, "ServerRefusalTextFor(");
   const size_t guest = Find(body, "RefuseForGuest();");
   const size_t hosted = Find(body, "RequestSession(/*embedded=*/false);");
-  const size_t noAnswer = Find(body, "if (err) { fail(*err); return; }");
+  const size_t noAnswer = Find(body, "if (err) { FailCheckoutCall(failure.kind); return; }");
   UR_EXPECT_TRUE(worded != std::string::npos && guest != std::string::npos &&
                  hosted != std::string::npos && noAnswer != std::string::npos);
   UR_EXPECT_TRUE(guest < worded);
@@ -268,7 +296,8 @@ UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
 }
 
 // Manage subscription words the billing portal's refusal with it; a request
-// that got no answer still shows the SDK's words, or the row's own line.
+// that got no answer shows the row's own line, never the call's words
+// (FirstMessage keeps only the server's).
 UR_TEST(ServerRefusalText_ManageSubscriptionWordsTheRefusal) {
   const std::string page = ReadFile("AccountPage.cpp");
   if (page.empty()) {

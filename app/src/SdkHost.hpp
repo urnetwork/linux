@@ -51,10 +51,12 @@
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
 #include "SessionLimitNotice.hpp"
+#include "SignUpRetryPolicy.hpp"
 #include "SignOut.hpp"
 #include "SlowInternet.hpp"
 #include "VerifySendNotice.hpp"
 #include "AddSignInFlow.hpp"
+#include "ApiFailureText.hpp"
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
@@ -65,6 +67,29 @@
 namespace urnw {
 
 class CryptoInvoiceHost;
+
+// A generated field of the sdk's that is omitted when empty reads as
+// std::optional, one that is not as its value: either reads as the value,
+// "" or 0 when absent.
+inline std::string SdkText(const std::string& value) { return value; }
+inline std::string SdkText(const std::optional<std::string>& value) {
+  return value.value_or(std::string());
+}
+inline int64_t SdkMillis(int64_t value) { return value; }
+inline int64_t SdkMillis(const std::optional<int64_t>& value) { return value.value_or(0); }
+
+// The sdk's kind of a failed call's error and its wait (ApiFailureText.hpp),
+// read from the very text the sdk's callback was handed. Call it in the
+// callback, on the sdk's thread, before anything posts the error: the C ABI
+// resolves a text only among the errors it handed out most recently. No
+// error is no kind; never pass a text the app made.
+inline ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
+  ApiFailure failure;
+  if (!err) return failure;
+  failure.kind = urnet::apiErrorKindFor(err);
+  failure.retryAfterMillis = urnet::apiErrorRetryAfterMillisFor(err);
+  return failure;
+}
 
 struct AuthResult {
   bool ok = false;
@@ -118,10 +143,21 @@ struct AuthResult {
   // `error` (Go's words, a raw response body). False for a failure of the
   // app's own flow (a wallet's), which carries its words in `error`.
   bool apiFailed = false;
+  // The account exists (its token came back) and only this device's client is
+  // missing: the screen's primary action retries that step alone
+  // (SdkHost::RetryClientStep), never the create or the verify again.
+  bool clientStepPending = false;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
   // (urnet::verifyRefusalKindFor), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
+  // A call that failed (SignInCallErrored): the sdk's kind of its error
+  // (api_error, urnet::apiErrorKindFor), read on the sdk's thread, and the
+  // server's wait; `failed` for a failure the app made itself ("no result"),
+  // "" for a refusal or a success. Screens word an outcome_unknown as
+  // "couldn't confirm", never as failed (owner decision 2).
+  std::string apiErrorKind = {};
+  int64_t retryAfterMillis = 0;
 };
 
 // One attempt of a sign-in through the api's start url, the sdk's: Microsoft's
@@ -165,6 +201,9 @@ struct LoginRouting {
   client_limit::Prompt clientLimitPrompt = client_limit::Prompt::None;
   // Error, from the account's cap of active sessions (AuthResult::sessionLimit)
   bool sessionLimit = false;
+  // Error, from a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
+  std::string apiErrorKind;
+  int64_t retryAfterMillis = 0;
 };
 
 // Change notifications for the connect drawer (charts, block actions, dns,
@@ -572,6 +611,9 @@ class SdkHost {
     std::string seedphrase;  // the caller zeroes its copy after display
     // the account's cap of active sessions refused it (AuthResult::sessionLimit)
     bool sessionLimit = false;
+    // a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
+    std::string apiErrorKind;
+    int64_t retryAfterMillis = 0;
   };
   // Instant accounts can be referred too: a validated referral code rides
   // along on the create (empty = none).
@@ -823,6 +865,76 @@ class SdkHost {
                                    const std::string& referralCode,
                                    std::function<void(AuthResult)> done);
   bool HasPendingSsoAuth();
+
+  // ---- a sign-up or sign-in to finish (linux audit LIN-2 to LIN-4) ---------
+  // A sign-in whose device client did not register after its account answered
+  // with its token (a create, a verify, a sign-in): RetryClientStep registers
+  // it again with the same token, never by creating or verifying the account
+  // again, which would be a new sign-up refused for the person's own account,
+  // or a spent code. Kept for any failure of the client step but a sign-out
+  // or the account's cap of active sessions; a sign-in that goes through and
+  // a sign-out end it. Any thread.
+  bool HasPendingClientStep() const;
+  void RetryClientStep(std::function<void(AuthResult)> done);
+  // A sign-in to finish (owner decision 10): a pending client step, or a
+  // stored sign-in without this device's client, as a new account leaves it
+  // when the app quits on its phrase sheet or its client step failed before a
+  // restart. FinishSigningIn registers this device alone, with that token.
+  // Main loop.
+  bool CanFinishSigningIn();
+  void FinishSigningIn(std::function<void(AuthResult)> done);
+  // A new account's sign-in was saved before its phrase was confirmed (owner
+  // decision 10): its network id, on the main loop. Set once, before any
+  // sign-up.
+  void SetSignInSavedHandler(std::function<void(const std::string& networkId)> handler) {
+    onSignInSaved_ = std::move(handler);
+  }
+  // An email, phone, sign-in provider or wallet sign-up whose create ended in
+  // an unknown outcome (outcome_unknown, in_progress) or a busy server
+  // (retry_shortly), kept exactly as sent, in memory only: a wallet's signed
+  // challenge included, never a key (owner decision 6). The sdk keeps its
+  // key for its resume window (urnet::defaultSignUpResumeSettings), and
+  // RetryPendingSignUp sends the same request again, which resumes it: the
+  // server answers with what the first copy did. A definitive answer, a
+  // sign-out and DropPendingSignUp end it. Any thread.
+  bool HasPendingSignUp() const;
+  void RetryPendingSignUp(std::function<void(AuthResult)> done);
+  // Which sign-up waits: a page holds its form only for its own.
+  enum class SignUpKind { Password, Sso, Wallet };
+  std::optional<SignUpKind> PendingSignUpKind() const;
+  // What the page does with it now (SignUpRetryPolicy.hpp), on the main
+  // loop's clock: resend, wait, or past the window discover first.
+  signup::Decision PendingSignUpDecision() const;
+  // The sign-up's details changed, which makes a new sign-up: the waiting one
+  // is dropped (the page warned first).
+  void DropPendingSignUp();
+  // Past the resume window a resend would be a new sign-up, refused for an
+  // account the first copy made: the discovery sign-in finds it first
+  // (API-FOR-APPS.md section 5, AND-2).
+  struct SignUpDiscovery {
+    enum class Found {
+      None,          // no account: a new sign-up may start
+      SignedIn,      // the provider's token found it: `result` is the sign-in
+      Password,      // an email or phone account: sign in to it with its password
+      WalletSignIn,  // a wallet's: a new wallet sign-in finds it
+      Unknown,       // the discovery failed: the account may exist
+    };
+    Found found = Found::None;
+    std::string userAuth;  // Password
+    AuthResult result;     // SignedIn
+  };
+  void DiscoverPendingSignUp(std::function<void(SignUpDiscovery)> done);
+  // The recovery-phrase sign-up the sdk keeps waiting to resume, across a
+  // restart (Api::pendingSignUp(true)): the switches it was sent with, which
+  // the instant page holds the form to (owner decision 7; the referral code,
+  // linux audit Q3), and how much longer it waits. None when none waits.
+  struct PendingInstantSignUp {
+    bool productUpdatesOptOut = false;
+    std::string referralCode;
+    int64_t remainingMillis = 0;
+  };
+  std::optional<PendingInstantSignUp> WaitingInstantSignUp();
+
   // Verify-code entry (Api::authVerify) and resend (Api::authVerifySend).
   void VerifyCode(const std::string& userAuth, const std::string& code,
                   std::function<void(AuthResult)> done);
@@ -2944,8 +3056,38 @@ class SdkHost {
   };
   mutable std::mutex refusedSignInMutex_;
   std::optional<RefusedSignIn> refusedSignIn_;
+  // The sign-in whose client step failed last, under the same leaf lock
+  // (HasPendingClientStep): its token and epoch, in memory only.
+  std::optional<RefusedSignIn> pendingClientStep_;
   ClientLimitRefusalHandler onClientLimitRefusal_;
   RefusedSignInRetryHandler onRefusedSignInRetry_;
+  // The sign-up RetryPendingSignUp sends again (HasPendingSignUp), under
+  // pendingSignUpMutex_, a leaf lock.
+  struct WaitingSignUp {
+    urnet::NetworkCreateArgs args;  // as sent
+    SignUpKind kind = SignUpKind::Password;
+    std::string userAuth;             // Password: the email or phone
+    std::string ssoType, ssoJwt;      // Sso: the provider's token
+    int64_t startedAtMs = 0;          // its first request, monotonic ms
+    int64_t failedAtMs = 0;           // its last create's failure
+    std::string apiErrorKind;         // ...and that failure's kind
+    int64_t retryAfterMillis = 0;
+    uint64_t epoch = 0;
+  };
+  mutable std::mutex pendingSignUpMutex_;
+  std::optional<WaitingSignUp> pendingSignUp_;
+  // Sends a sign-up's create and keeps it waiting after an unknown outcome
+  // or a busy server; `startedAtMs` is its first request's.
+  void SendSignUp(urnet::NetworkCreateArgs args, WaitingSignUp waiting,
+                  std::function<void(AuthResult)> done);
+  // The policy's settings: the app's hold and the sdk's resume window.
+  static signup::Settings SignUpSettings();
+  std::function<void(const std::string& networkId)> onSignInSaved_;
+  // A new account's sign-in, saved as it is created, before its phrase is
+  // confirmed (owner decision 10): the token on the Api and in the
+  // LocalState, as RegisterNetworkClient writes it, on the command worker.
+  // Nothing for a sign-in a sign-out retired.
+  void SaveSignIn(const std::string& byJwt, uint64_t authEpoch);
   // The device list freed a slot for it (ManageDevicesSignInRetry, on a
   // goroutine of the sdk's): its registration again, with the same token and
   // epoch. Its outcome reaches the window through the auth handler and

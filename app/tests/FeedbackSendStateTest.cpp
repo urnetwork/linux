@@ -46,3 +46,18 @@ UR_TEST(FeedbackSend_EmptyFormIsInsensitive) {
   EXPECT_LABEL("send", button.labelKey);
   UR_EXPECT_FALSE(button.sensitive);
 }
+
+// A send whose outcome is unknown may have arrived: the line says to check
+// before sending again, never that it failed; busy and sign in again by kind
+// (linux audit LIN-13).
+UR_TEST(FeedbackSend_AFailureIsWordedByItsKind) {
+  namespace f = urnw::feedback;
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("outcome_unknown").key) ==
+                 "feedback_send_outcome_unknown");
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("in_progress").key) ==
+                 "feedback_send_outcome_unknown");
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("retry_shortly").key) == "api_error_busy");
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("not_sent").key) == "api_error_sign_in_again");
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("failed").key) == "error_sending_feedback");
+  UR_EXPECT_TRUE(std::string(f::FeedbackSendFailureLine("").key) == "error_sending_feedback");
+}

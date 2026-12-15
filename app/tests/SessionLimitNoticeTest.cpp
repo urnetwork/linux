@@ -119,13 +119,16 @@ UR_TEST(SessionLimitWiring_EverySignInRouteReadsTheCode) {
   }
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::StartLogin("),
                                   "routed.sessionLimit = r.sessionLimit;"));
-  // the three network creations all answer through the one reading
+  // the three network creations all answer through the one reading, by way
+  // of the sign-up that may resume (SendSignUp)
   for (const char* signature :
        {"void SdkHost::CreateNetwork(", "void SdkHost::CreateNetworkWithPendingSso(",
         "void SdkHost::FinishCreateNetworkWithWallet("}) {
     UR_EXPECT_TRUE_MSG(signature, wiring::Contains(wiring::FunctionBody(host, signature),
-                                                   "HandleNetworkCreateResult("));
+                                                   "SendSignUp("));
   }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::SendSignUp("),
+                                  "HandleNetworkCreateResult("));
 }
 
 // The device client registered after a sign-in: the cap's refusal is read
@@ -182,8 +185,9 @@ UR_TEST(SessionLimitWiring_EverySignInScreenShowsIt) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(views, "Glib::ustring SignInRefusalText(const AuthResult& r) {"),
       "session_limit::SignInRefusalBody(r.sessionLimit, r.clientLimitPrompt);"));
-  UR_EXPECT_TRUE(SessionLimitInOrder(wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {"),
-                                     {"SignInRefusalText(r)", "error_creating_network"}));
+  UR_EXPECT_TRUE(SessionLimitInOrder(
+      wiring::FunctionBody(views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {"),
+      {"SignInRefusalText(r)", "kCreateNetworkFailed"}));
   // a code that verified is not a bad code
   UR_EXPECT_TRUE(SessionLimitInOrder(views, {"host_.VerifyCode(userAuth_, code,",
                                              "SignInRefusalText(r)", "verify_input_invalid"}));

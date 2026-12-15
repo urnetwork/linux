@@ -337,6 +337,12 @@ class MainWindow : public Gtk::ApplicationWindow {
 
   Gtk::Entry email_;
   Gtk::Button* getStartedBtn_ = nullptr;  // disabled while a discovery is in flight
+  // A sign-in to finish (SdkHost::CanFinishSigningIn, owner decision 10):
+  // shown while the login screen shows and there is one.
+  Gtk::Button* finishSignInBtn_ = nullptr;
+  Gtk::Label* finishSignInNotice_ = nullptr;  // finish_signing_in_notice, beside it
+  void RefreshFinishSigningIn();
+  void OnFinishSigningIn();
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;
@@ -383,6 +389,27 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Button* instantCreate_ = nullptr;
   Gtk::Label* instantError_ = nullptr;
   bool creatingInstant_ = false;
+  // The instant account exists and only this device's client is missing
+  // (AuthResult::clientStepPending): Create reads Finish signing in, and
+  // registers the client alone (SdkHost::RetryClientStep), never a second
+  // account.
+  bool instantClientStep_ = false;
+  // the instant account's phrase sheet was confirmed (the phrase is saved),
+  // so its saved sign-in marks nothing unconfirmed
+  bool instantPhraseConfirmed_ = true;
+  void FinishInstantSignIn();
+  void ShowInstantClientStepFailure(const AuthResult& r);
+  // A recovery-phrase sign-up waits to resume: the form is held to it
+  // (HoldInstantToWaitingSignUp), Create waits out a hold, and the sdk's
+  // window ends the hold.
+  bool instantWaiting_ = false;
+  bool instantHolding_ = false;
+  sigc::connection instantHoldTimer_;
+  sigc::connection instantWindowTimer_;
+  sigc::connection instantSlowTimer_;  // the still-working notice
+  void ArmInstantSlowNotice();
+  void HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis);
+  void ReleaseInstantHold(bool windowEnded);
   // the optional referral code on the instant path, always visible above
   // Create Account (android/apple parity)
   ReferralCodeBox* instantReferralCode_ = nullptr;

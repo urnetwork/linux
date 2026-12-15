@@ -56,9 +56,12 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "ApiFailureText.hpp"
 #include "ExtenderImportSheet.hpp"
 #include "ExtenderSection.hpp"
 #include "ExtenderShareSheet.hpp"
+#include "KeyedFlow.hpp"
+#include "MainLoopSchedule.hpp"
 #include "PaneKit.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -75,6 +78,7 @@ class AccountAddAuthSheet;
 class AccountAuthCodeSheet;
 class AccountDeleteSheet;
 class AccountEmailChangeSheet;
+class SeedphraseSheet;
 
 // §0.4 — the terminal states of EVERY async field on this destination and its
 // sheets. NoDevice is not a nicety: the client id comes off the DEVICE, so
@@ -94,7 +98,8 @@ inline AccountFieldState ReferralFieldState(const urnet::ReferralSnapshot& refer
 }
 
 // One non-repeating watchdog + a generation — the give-up this destination's
-// every request needs (CONTRACT rule 3: 20 s for a plain api call). This SDK
+// every plain request needs (CONTRACT rule 3: 20 s for a plain api call; a
+// keyed call runs behind keyed::Flow, KeyedFlow.hpp, with none). This SDK
 // is known to drop callbacks, and EarningsPage carries the same pattern for
 // the same reason: without it a load parks its panel on "Loading..." forever
 // and a mutation leaves its button disabled for the rest of the process, which
@@ -312,6 +317,7 @@ class AccountPage : public Gtk::Box {
   void FinishUpdatePayment(const std::string& authCode);
   void ConfirmRemoveAuth(const std::string& authType, const Glib::ustring& label);
   void RemoveAuth(const std::string& authType);
+  void RereadAfterRemove(const std::string& authType);
 
   // ---- sheets ----------------------------------------------------------------
   Gtk::Window* RootWindow();
@@ -347,7 +353,9 @@ class AccountPage : public Gtk::Box {
   // machine. Without this, one nav-select landing between a Send and its
   // answer disables that Send for the rest of the process, and neither a
   // sign-out nor a sign-in clears it.
-  void ReleaseInFlight();
+  // `sessionEnded`: the keyed calls go too (a sign-out, no session); a load
+  // keeps them (owner decision 8).
+  void ReleaseInFlight(bool sessionEnded);
   // Sign-out dismisses every modal this page owns. An open sheet is a SURFACE:
   // §1 wipes all per-account state, and a sheet left up keeps the previous
   // account's referral network, freshly minted auth code or network name on
@@ -358,6 +366,9 @@ class AccountPage : public Gtk::Box {
   // stale-async guard: bumped by Load(), ResetForSignOut() and the destructor;
   // a completion carrying an older value is dropped before it touches the page
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  // the session's: a keyed call's answer is dropped only when the session
+  // ends, never by a load (ReleaseInFlight)
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   // liveness token for marshaled work that must survive a Load() (the sheet
   // close edge): the epoch answers "is this stale", this answers "am I alive"
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
@@ -388,6 +399,16 @@ class AccountPage : public Gtk::Box {
   // the sdk offers it)
   Gtk::Widget* paymentFailedRow_ = nullptr;
   Gtk::Label* paymentFailedLine_ = nullptr;
+  // A new account whose recovery phrase was never confirmed (owner decision
+  // 10; RecoveryPhraseNotice.hpp): the notice and Show recovery phrase, its
+  // Regenerate (a keyed call) and the sheet that shows the new phrase once.
+  Gtk::Widget* phraseNoticeRow_ = nullptr;
+  Gtk::Button* showPhraseButton_ = nullptr;
+  keyed::Flow regenerateFlow_{MainLoopSchedule()};
+  std::unique_ptr<SeedphraseSheet> phraseSheet_;
+  void ApplyRecoveryPhraseNotice();
+  void ConfirmShowRecoveryPhrase();
+  void RegenerateRecoveryPhrase();
   Gtk::Button* retryPaymentButton_ = nullptr;
   Gtk::Button* updatePaymentButton_ = nullptr;
   Gtk::Button* payWithCryptoButton_ = nullptr;
@@ -466,15 +487,16 @@ class AccountPage : public Gtk::Box {
   std::vector<urnet::RedeemedBalanceCode> codes_;
 
   // 20 s watchdogs (CONTRACT rule 3), one per load and one per page-level
-  // mutation: every one of them ends in a verdict even when the SDK never
-  // calls back. The sheets carry their own.
+  // plain mutation: every one of them ends in a verdict even when the SDK
+  // never calls back. A keyed call's flow has no give-up: the sdk's operation
+  // ends it (owner decision 8). The sheets carry their own.
   AccountFlow accountFlow_;
   AccountFlow codesFlow_;
   AccountFlow nameFlow_;
-  AccountFlow resetFlow_;
+  keyed::Flow resetFlow_{MainLoopSchedule()};  // a keyed call
   AccountFlow portalFlow_;
   AccountFlow removeFlow_;
-  AccountFlow updatePaymentFlow_;  // the past-due notice's auth code
+  keyed::Flow updatePaymentFlow_{MainLoopSchedule()};  // the past-due notice's auth code, keyed
 
   // re-entry flags (§7): a button disabled in flight, re-enabled on EVERY path
   bool savingName_ = false;

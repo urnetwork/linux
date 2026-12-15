@@ -90,6 +90,8 @@ void ReferralCodeBox::CloseEntry() {
 }
 
 std::string ReferralCodeBox::CreateCode() const {
+  // a waiting sign-up's code, byte for byte: the request must not change
+  if (held_) return *held_;
   if (!entry_) return std::string();
   try {
     // the entry's own choice: any typed code its check has not refused
@@ -100,7 +102,15 @@ std::string ReferralCodeBox::CreateCode() const {
   return std::string();
 }
 
+void ReferralCodeBox::Hold(const std::string& code) {
+  held_ = code;
+  if (code_->get_text().raw() != code) code_->set_text(code);
+}
+
+void ReferralCodeBox::Release() { held_.reset(); }
+
 void ReferralCodeBox::Reset() {
+  held_.reset();
   OpenEntry();
   code_->set_text("");  // the new entry has no code: no edit, no check
   ApplyVerdict();

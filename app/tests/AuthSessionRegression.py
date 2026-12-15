@@ -14,20 +14,30 @@ root = Path(__file__).resolve().parents[1]
 source = (root / 'src/SdkHost.cpp').read_text()
 methods = []
 for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPassword', 'LoginWithCode',
-             'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateInstantAccount',
+             'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateNetworkWithPendingSso',
+             'FinishCreateNetworkWithWallet', 'CreateInstantAccount',
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
              'AuthLoginWithWallet', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
-             'HasRefusedSignIn', 'RetryRefusedSignIn',
+             'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
+             'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
+             'FinishSigningIn', 'SendSignUp', 'SignUpSettings', 'PendingSignUpDecision',
+             'DropPendingSignUp', 'DiscoverPendingSignUp', 'WaitingInstantSignUp',
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
-    result_type = 'uint64_t' if name == 'CaptureAuthEpoch' else 'bool' if name in ('NetworkServerChangeAllowed', 'HasRefusedSignIn') else 'void'
+    result_type = {
+        'CaptureAuthEpoch': 'uint64_t',
+        'NetworkServerChangeAllowed': 'bool', 'HasRefusedSignIn': 'bool', 'HasPendingClientStep': 'bool',
+        'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
+        'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
+        'WaitingInstantSignUp': 'std::optional<SdkHost::PendingInstantSignUp>',
+    }.get(name, 'void')
     start = source.index(result_type + ' SdkHost::' + name + '(')
     end = source.index('\n}\n', start) + 3
     methods.append(source[start:end])
 start = source.index('std::string NormalizeSeedphrase(')
 methods.insert(0, source[start:source.index('\n}\n', start) + 3])
 # the sign-in failures' words, by the sdk's rule (SignInErrorText)
-for signature in ('AuthResult SignInRefused(', 'AuthResult SignInCallFailed('):
+for signature in ('AuthResult SignInCallErrored(', 'AuthResult SignInRefused(', 'AuthResult SignInCallFailed('):
     start = source.index(signature)
     methods.insert(0, source[start:source.index('\n}\n', start) + 3])
 start = source.index('client_limit::Prompt ToClientLimitPrompt(const std::string&')

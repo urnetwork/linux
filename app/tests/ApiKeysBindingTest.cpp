@@ -3,8 +3,9 @@
 // manual clock for the give-ups: one list at a time, the new key handed over
 // once and kept nowhere in the binding, the list asked again after every
 // create, deletes one per key, a deleted key a late list cannot bring back,
-// every request given up on after its timeout with the late answer dropped,
-// and no answer landing after a release or from a previous service.
+// every list and delete given up on after its timeout with the late answer
+// dropped, a create (a keyed call) never given up on, and no answer landing
+// after a release or from a previous service.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -237,26 +238,67 @@ UR_TEST(ApiKeysBinding_ARefusedCreateFailsAndTheListIsAskedAgain) {
   UR_EXPECT_TRUE(outcomes.size() == 2 && !outcomes[1].first && outcomes[1].second.empty());
 }
 
-// A create given up on fails for good: the key a late answer brings is never
-// handed over, and the list is asked again, which shows a key made anyway.
-UR_TEST(ApiKeysBinding_ACreateThatNeverAnswersIsGivenUpOn) {
+// A create is a keyed call, and the sdk's operation (up to 60 s) is its only
+// cut-off (owner decision 8): past the plain calls' 20 s it is still out, and
+// slow, and its key is handed over when it comes, once. It used to be given
+// up on at 20 s: the create read as failed while it ran, and the key its
+// answer brought, live on the server, was wiped unread.
+UR_TEST(ApiKeysBinding_AKeyedCreateOutlivesThePlainGiveUp) {
   Fixture f;
   LoadTwo(f);
   std::vector<std::pair<bool, std::string>> outcomes;
+  const size_t armedBefore = f.clock.armed.size();
   f.binding.Create("home server", [&](bool ok, std::string apiKey) {
     outcomes.emplace_back(ok, std::move(apiKey));
   });
+  // the one timer a create arms is the slow notice, under 20 s
+  UR_EXPECT_EQ(armedBefore + 1, f.clock.armed.size());
+  UR_EXPECT_EQ(10000, f.clock.armed.back().first);
+  UR_EXPECT_TRUE(f.clock.armed.back().first < k::DefaultSettings().requestTimeoutMs);
   const size_t listsBefore = f.calls->lists.size();
   f.clock.armed.back().second();
-  UR_EXPECT_EQ(1u, outcomes.size());
-  UR_EXPECT_FALSE(outcomes[0].first);
-  UR_EXPECT_FALSE(f.binding.Read().creating);
-  UR_EXPECT_EQ(listsBefore + 1, f.calls->lists.size());
+  UR_EXPECT_TRUE(outcomes.empty());
+  UR_EXPECT_TRUE(f.binding.Read().creating);
+  UR_EXPECT_TRUE(f.binding.Read().createSlow);
+  UR_EXPECT_EQ(listsBefore, f.calls->lists.size());
+  // the answer at the 30 s mark
   k::CreateAnswer late;
   late.ok = true;
   late.apiKey = "urn_k3y-secret-0002";
   f.calls->creates[0].second(late);
   UR_EXPECT_EQ(1u, outcomes.size());
+  UR_EXPECT_TRUE(outcomes[0].first);
+  UR_EXPECT_TRUE(outcomes[0].second == "urn_k3y-secret-0002");
+  UR_EXPECT_FALSE(f.binding.Read().creating || f.binding.Read().createSlow);
+  UR_EXPECT_EQ(listsBefore + 1, f.calls->lists.size());
+}
+
+// A create whose outcome is unknown may have made a live key whose secret was
+// in the lost answer: the snapshot keeps the kind, so the sheet says so
+// (CreateFailedTextFor), and the list is read again, where the key shows
+// (linux audit LIN-11).
+UR_TEST(ApiKeysBinding_AnUnknownCreateSaysSoAndListsAgain) {
+  Fixture f;
+  LoadTwo(f);
+  bool failed = false;
+  f.binding.Create("home server", [&](bool ok, std::string) { failed = !ok; });
+  const size_t listsBefore = f.calls->lists.size();
+  k::CreateAnswer unknown;
+  unknown.kind = "outcome_unknown";
+  f.calls->creates[0].second(unknown);
+  UR_EXPECT_TRUE(failed);
+  UR_EXPECT_TRUE(f.binding.Read().createFailureKind == "outcome_unknown");
+  UR_EXPECT_TRUE(std::string(k::CreateFailedTextFor(f.binding.Read().createFailureKind).key) ==
+                 "api_keys_create_outcome_unknown");
+  UR_EXPECT_EQ(listsBefore + 1, f.calls->lists.size());
+  // the next create's success clears it
+  f.calls->lists.back()(Listed({}));
+  f.binding.Create("laptop", [](bool, std::string) {});
+  k::CreateAnswer made;
+  made.ok = true;
+  made.apiKey = "urn_k3y-secret-0005";
+  f.calls->creates[1].second(made);
+  UR_EXPECT_TRUE(f.binding.Read().createFailureKind.empty());
 }
 
 UR_TEST(ApiKeysBinding_OneCreateAtATimeAndOnlyANameThatCanBeSent) {

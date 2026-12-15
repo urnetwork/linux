@@ -530,8 +530,10 @@ UR_TEST(refusalWiring_EverySsoRefusalCarriesTheServersWords) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(host, "void SdkHost::AddAuthMethod("),
       "if (sso) refused.refusalText = urnet::signInRefusalText(result->error->message);"));
-  const std::string create =
-      wiring::FunctionBody(host, "void SdkHost::CreateNetworkWithPendingSso(");
+  // the sso sign-up's create and its resend answer through SendSignUp
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::CreateNetworkWithPendingSso("),
+                                  "SendSignUp("));
+  const std::string create = wiring::FunctionBody(host, "void SdkHost::SendSignUp(");
   UR_EXPECT_TRUE(wiring::Contains(create, "urnet::signInRefusalText(result->error->message)"));
   UR_EXPECT_TRUE(wiring::Contains(create, "r.refusalText = refusalText;"));
 }
@@ -578,8 +580,8 @@ UR_TEST(refusalWiring_TheScreensShowTheWordsElseTheirLine) {
   UR_EXPECT_TRUE(wiring::Before(sheet, "} else if (addsignin::IsSso(method)) {",
                                 "result.refusalText, std::string(T_(\"something_went_wrong\""));
   const std::string views = wiring::ReadCode("AuthViews.cpp");
-  const std::string create = wiring::FunctionBody(views, "void CreateNetworkPage::OnContinue() {");
-  UR_EXPECT_TRUE(wiring::Contains(create, "const bool sso = mode_ == Mode::Sso;"));
+  const std::string create = wiring::FunctionBody(
+      views, "void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {");
   UR_EXPECT_TRUE(wiring::Before(create, "SignInRefusalText(r)",
-                                "const std::string& words = sso || r.apiFailed ? r.refusalText : r.error;"));
+                                "const std::string& words = r.refusalText;"));
 }

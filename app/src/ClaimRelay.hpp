@@ -45,12 +45,17 @@ struct ClaimNowOutcome {
     None,       // not asked yet
     Requested,  // taken: URnetwork sends it first, within the day's budget
     Refused,    // not taken: `reason` (SnClaimNowReason* or SnClaimReason*), `nextAtMillis`
-    Failed,     // `message`
+    Failed,     // `message`, from `code`
   };
   Kind kind = Kind::None;
   std::string reason;
   int64_t nextAtMillis = 0;
   std::string message;
+  // Failed: the SnError code (urnet::SnErrorCode*), or the kind of a call
+  // that failed before any answer (ClaimNowFailure.hpp words it)
+  std::string code;
+  // Failed: the error's own text, for the log
+  std::string detail;
 };
 
 // URnetwork is the one claiming: it is, or it will once a balance or a new day
