@@ -16,6 +16,7 @@
 
 #include "AccountCodeText.hpp"
 #include "ApiFailureText.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "BittensorKeyScreen.hpp"
 #include "BittensorKeyText.hpp"
 #include "BittensorWalletChooser.hpp"
@@ -4892,31 +4893,63 @@ void EarningsPage::SendWalletDisconnectCode() {
   host_.api().snWalletDisconnectCode(
       [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectCodeResult> result,
                                       std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, generation, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!walletDisconnectFlow_.Settle(generation)) return;
-          if (err || !result) {
-            g_warning("earnings: the wallet disconnect code failed: %s",
-                      err ? err->c_str() : "(no result)");
-            if (auto sheet = walletDisconnectSheet_.lock()) {
-              sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-            }
-            return;
+        // the answer as plain data, read on the sdk's thread
+        wallet_disconnect::CodeAnswer answer;
+        answer.answered = result.has_value() && !err;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (result) {
+          // the masked sign-in addresses the code went to
+          for (const std::string& address : result->sent_to.value_or(urnet::StringList{})) {
+            if (!answer.sentTo.empty()) answer.sentTo += ", ";
+            answer.sentTo += address;
           }
           if (result->error) {
-            ApplyWalletDisconnectRefusal(*result->error);
-            return;
+            refusal = result->error;
+            answer.refusalCode = result->error->code;
+            answer.refusalMessage = result->error->message;
           }
-          // the masked sign-in addresses the code went to
-          std::string sentTo;
-          for (const std::string& address : result->sent_to.value_or(urnet::StringList{})) {
-            if (!sentTo.empty()) sentTo += ", ";
-            sentTo += address;
-          }
-          if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowCodeSent(sentTo);
+        }
+        if (!answer.answered) {
+          g_warning("earnings: the wallet disconnect code failed: %s",
+                    err ? err->c_str() : "(no result)");
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
+          if (*epoch != seen) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideCode(answer, walletDisconnectSettings_), refusal);
         });
       });
+}
+
+// A verdict of the disconnect dialog (WalletDisconnectFlow.hpp): the code
+// step, a refusal, the disconnect done, or a line on the step it came from.
+void EarningsPage::ApplyWalletDisconnectVerdict(
+    const wallet_disconnect::Verdict& verdict,
+    const std::optional<urnet::SnWalletDisconnectError>& refusal) {
+  std::shared_ptr<WalletDisconnectSheet> sheet = walletDisconnectSheet_.lock();
+  switch (verdict.next) {
+    case wallet_disconnect::Next::Refusal:
+      if (refusal) ApplyWalletDisconnectRefusal(*refusal);
+      return;
+    case wallet_disconnect::Next::CodeStep:
+      if (sheet) sheet->ShowCodeSent(verdict.sentTo);
+      return;
+    case wallet_disconnect::Next::Done:
+      // the network has no payout wallet now: the sheet closes, the card
+      // reads the wallet again and says what that means
+      if (sheet) sheet->set_visible(false);
+      changingWallet_ = false;
+      LoadSnWallet();
+      Notify(T_("wallet_disconnected",
+                "Wallet disconnected. Your earnings can't be paid out until you connect a "
+                "payout wallet."),
+             kit::Snackbar::Severity::Success);
+      return;
+    case wallet_disconnect::Next::Line:
+      if (sheet) sheet->ShowError(T_(verdict.line.key, verdict.line.english));
+      return;
+  }
 }
 
 void EarningsPage::DisconnectWallet(const std::string& code) {
@@ -4937,31 +4970,26 @@ void EarningsPage::DisconnectWallet(const std::string& code) {
   host_.api().snWalletDisconnect(
       code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectResult> result,
                                             std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, generation, result = std::move(result),
-                    err = std::move(err)] {
+        wallet_disconnect::DisconnectAnswer answer;
+        answer.answered = result.has_value() && !err;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (result) {
+          answer.disconnected = result->disconnected;
+          if (result->error) {
+            refusal = result->error;
+            answer.refusalCode = result->error->code;
+            answer.refusalMessage = result->error->message;
+          }
+        }
+        if (!answer.answered) {
+          g_warning("earnings: the wallet disconnect failed: %s",
+                    err ? err->c_str() : "(not disconnected)");
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
           if (*epoch != seen) return;
           if (!walletDisconnectFlow_.Settle(generation)) return;
-          if (err || !result || (!result->error && !result->disconnected)) {
-            g_warning("earnings: the wallet disconnect failed: %s",
-                      err ? err->c_str() : "(not disconnected)");
-            if (auto sheet = walletDisconnectSheet_.lock()) {
-              sheet->ShowError(T_("something_went_wrong", "Something went wrong."));
-            }
-            return;
-          }
-          if (result->error) {
-            ApplyWalletDisconnectRefusal(*result->error);
-            return;
-          }
-          // the network has no payout wallet now: the sheet closes, the card
-          // reads the wallet again and says what that means
-          if (auto sheet = walletDisconnectSheet_.lock()) sheet->set_visible(false);
-          changingWallet_ = false;
-          LoadSnWallet();
-          Notify(T_("wallet_disconnected",
-                    "Wallet disconnected. Your earnings can't be paid out until you connect a "
-                    "payout wallet."),
-                 kit::Snackbar::Severity::Success);
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideDisconnect(answer, walletDisconnectSettings_), refusal);
         });
       });
 }

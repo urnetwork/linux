@@ -86,6 +86,7 @@
 #include "LeaderboardIndicator.hpp"
 #include "MainLoopSchedule.hpp"
 #include "NetworkConsent.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "PaneKit.hpp"
 #include "ProtocolBoard.hpp"
 #include "ProviderStatusPresentation.hpp"
@@ -502,6 +503,8 @@ class EarningsPage : public Gtk::Box {
   // the sheet's step in this app's words (AccountCodeText.hpp), else the
   // server's.
   void ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal);
+  void ApplyWalletDisconnectVerdict(const wallet_disconnect::Verdict& verdict,
+                                    const std::optional<urnet::SnWalletDisconnectError>& refusal);
 
   // ---- the network payout consent (NetworkConsent.hpp) -------------------------
   // The section beside the Settlement v2 tile, drawn from the flow's view only.
@@ -919,6 +922,7 @@ class EarningsPage : public Gtk::Box {
   Flow consentStep_;  // the consent's step: the wallet's minutes, 20s for a call
   // the disconnect's code, then the disconnect: keyed calls
   keyed::Flow walletDisconnectFlow_{MainLoopSchedule()};
+  wallet_disconnect::Settings walletDisconnectSettings_ = wallet_disconnect::DefaultSettings();
 
   // the payout consent (NetworkConsent.hpp); its ports reach host_ and epoch_
   consent::Flow consent_;
