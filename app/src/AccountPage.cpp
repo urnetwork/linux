@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "AccountCodeText.hpp"
+#include "EmailChangeFlow.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthViews.hpp"
 #include "BalanceCodeRedeem.hpp"  // IsProGiftCode: a gift code's row
@@ -1644,36 +1645,65 @@ class AccountEmailChangeSheet : public Gtk::Window {
         std::optional<urnet::AuthEmailChangeArgs>(args),
         [this, epoch, seen, flow, email](std::optional<urnet::AuthEmailChangeResult> result,
                                          std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, email, result = std::move(result),
-                      err = std::move(err)] {
+          // the answer as plain data, read on the sdk's thread
+          email_change::SendAnswer answer;
+          answer.answered = result.has_value() && !err;
+          if (result) {
+            answer.currentEmail = result->current_email.value_or(std::string());
+            answer.newEmail = result->new_email.value_or(std::string());
+            if (result->error) {
+              answer.refusalCode = result->error->code;
+              answer.refusalMessage = result->error->message;
+            }
+          }
+          PostToMain([this, epoch, seen, flow, email, answer, err = std::move(err)] {
             if (*epoch != seen) return;  // a newer Open() (or the close) owns it
             if (!flow_.Settle(flow)) return;
             busy_ = false;
-            if (err || !result) {
+            if (!answer.answered) {
               error_ = NoAnswerText(err);
               Render();
               return;
             }
-            if (result->error) {
-              error_ = RefusalText(result->error->code, result->error->message);
-              Render();
-              return;
-            }
-            // closed while the codes were sent: nothing waits for them
-            if (!get_visible()) {
-              Cancel();
-              return;
-            }
-            // the current email comes masked; the new one as the server
-            // normalized it
-            currentEmail_ = result->current_email.value_or(std::string());
-            sentEmail_ = result->new_email.value_or(email);
-            ClearCodes();
-            step_ = Step::Codes;
-            Render();
-            currentCode_->grab_focus();
+            ApplySendVerdict(email_change::DecideSend(answer, email, settings_));
           });
         });
+  }
+
+  // The request's verdict (EmailChangeFlow.hpp): its codes step, or its line
+  // on the address step.
+  void ApplySendVerdict(const email_change::SendVerdict& verdict) {
+    error_ = LineText(verdict.line);
+    if (verdict.step != email_change::Step::Codes) {
+      Render();
+      return;
+    }
+    // closed while the codes were sent: nothing waits for them
+    if (!get_visible()) {
+      Cancel();
+      return;
+    }
+    // the current email comes masked; the new one as the server normalized it
+    currentEmail_ = verdict.currentEmail;
+    sentEmail_ = verdict.newEmail;
+    ClearCodes();
+    step_ = Step::Codes;
+    Render();
+    currentCode_->grab_focus();
+  }
+
+  // A verdict's line in this app's words: a refusal by its code
+  // (AccountCodeText.hpp), else the store's line, else none.
+  std::string LineText(const email_change::Line& line) {
+    switch (line.kind) {
+      case email_change::Line::Kind::Refusal:
+        return RefusalText(line.refusalCode, line.refusalMessage);
+      case email_change::Line::Kind::Text:
+        return g_dpgettext2(GETTEXT_PACKAGE, line.text.key, line.text.english);
+      case email_change::Line::Kind::None:
+        break;
+    }
+    return std::string();
   }
 
   // Step 2: POST /auth/email-change/confirm with the code of each side still
@@ -1704,46 +1734,70 @@ class AccountEmailChangeSheet : public Gtk::Window {
         std::optional<urnet::AuthEmailChangeConfirmArgs>(args),
         [this, epoch, seen, flow](std::optional<urnet::AuthEmailChangeConfirmResult> result,
                                   std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
-                      err = std::move(err)] {
+          email_change::ConfirmAnswer answer;
+          answer.answered = result.has_value() && !err;
+          if (result) answer = ConfirmAnswerOf(*result, answer);
+          PostToMain([this, epoch, seen, flow, answer, err = std::move(err)] {
             if (*epoch != seen) return;
             if (!flow_.Settle(flow)) return;
             busy_ = false;
-            if (err || !result) {
+            if (!answer.answered) {
               error_ = NoAnswerText(err);
               Render();
               return;
             }
-            if (result->error && urnet::authEmailChangeErrorEndsRequest(result->error)) {
-              // nothing waits any more: back to the address, saying why
-              ClearCodes();
-              step_ = Step::Address;
-              error_ = RefusalText(result->error->code, result->error->message);
-              Render();
-              newEmail_->grab_focus();
-              return;
-            }
-            if (!result->error && result->complete) {
-              doneEmail_ = result->email.value_or(sentEmail_);
-              othersSignedOut_ = result->other_sessions_signed_out.value_or(false);
-              step_ = Step::Done;
-              Render();
-              if (on_changed) on_changed();  // the new email shows
-              return;
-            }
-            // a wrong code keeps both fields; a side the server confirmed is
-            // done for the request's life, and the other is still to enter
-            currentConfirmed_ = currentConfirmed_ || result->current_confirmed;
-            newConfirmed_ = newConfirmed_ || result->new_confirmed;
-            if (result->error) error_ = RefusalText(result->error->code, result->error->message);
-            // closed while the confirmation ran: the codes page was left
-            if (!get_visible()) {
-              LeftCodes();
-              return;
-            }
-            Render();
+            ApplyConfirmVerdict(email_change::DecideConfirm(answer, sentEmail_, settings_));
           });
         });
+  }
+
+  // A confirmation's result as plain data, over `answer` (the call's own
+  // fields).
+  static email_change::ConfirmAnswer ConfirmAnswerOf(const urnet::AuthEmailChangeConfirmResult& result,
+                                                     email_change::ConfirmAnswer answer) {
+    answer.complete = result.complete;
+    answer.currentConfirmed = result.current_confirmed;
+    answer.newConfirmed = result.new_confirmed;
+    answer.otherSessionsSignedOut = result.other_sessions_signed_out.value_or(false);
+    answer.email = result.email.value_or(std::string());
+    if (result.error) {
+      answer.refusalCode = result.error->code;
+      answer.refusalMessage = result.error->message;
+      answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result.error);
+    }
+    return answer;
+  }
+
+  // The confirmation's verdict (EmailChangeFlow.hpp): done, back to the
+  // address, or the codes step with the sides confirmed.
+  void ApplyConfirmVerdict(const email_change::ConfirmVerdict& verdict) {
+    error_ = LineText(verdict.line);
+    if (verdict.step == email_change::Step::Address) {
+      // nothing waits any more: back to the address, saying why
+      ClearCodes();
+      step_ = Step::Address;
+      Render();
+      newEmail_->grab_focus();
+      return;
+    }
+    if (verdict.step == email_change::Step::Done) {
+      doneEmail_ = verdict.email;
+      othersSignedOut_ = verdict.othersSignedOut;
+      step_ = Step::Done;
+      Render();
+      if (on_changed) on_changed();  // the new email shows
+      return;
+    }
+    // a wrong code keeps both fields; a side the server confirmed is done for
+    // the request's life, and the other is still to enter
+    currentConfirmed_ = currentConfirmed_ || verdict.currentConfirmed;
+    newConfirmed_ = newConfirmed_ || verdict.newConfirmed;
+    // closed while the confirmation ran: the codes page was left
+    if (!get_visible()) {
+      LeftCodes();
+      return;
+    }
+    Render();
   }
 
   // The codes page was left any way but done: the request ends, so its codes
@@ -1845,6 +1899,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   std::function<bool()> canAct_;  // the PAGE's gate: preview first, then session
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
   keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
+  email_change::Settings settings_ = email_change::DefaultSettings();
   sigc::connection hideConnection_;
   Step step_ = Step::Address;
   bool busy_ = false;  // a request in flight: the actions wait
