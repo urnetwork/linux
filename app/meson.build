@@ -893,6 +893,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ApiFailureTextTest.cpp',
     'tests/SignUpWiringTest.cpp',
     'tests/SignUpRetryPolicyTest.cpp',
+    'tests/EmailChangeFlowTest.cpp',
     'tests/ApiKeysWiringTest.cpp',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
@@ -1079,7 +1080,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # ApiKeysPresentationTest reads po/en.po.
               # KeyedFlowTest reads the Account and Earnings pages' keyed calls
               # the same way; SignUpWiringTest the window's and the sign-up
-              # pages' calls of SdkHost's sign-up steps.
+              # pages' calls of SdkHost's sign-up steps; EmailChangeFlowTest the
+              # email change sheet's calls.
               # ProtocolBoardWiringTest reads the Protocol board, the Earnings
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads

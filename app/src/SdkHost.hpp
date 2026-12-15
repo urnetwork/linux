@@ -67,6 +67,16 @@ namespace urnw {
 
 class CryptoInvoiceHost;
 
+// A generated field of the sdk's that is omitted when empty reads as
+// std::optional, one that is not as its value: either reads as the value,
+// "" or 0 when absent.
+inline std::string SdkText(const std::string& value) { return value; }
+inline std::string SdkText(const std::optional<std::string>& value) {
+  return value.value_or(std::string());
+}
+inline int64_t SdkMillis(int64_t value) { return value; }
+inline int64_t SdkMillis(const std::optional<int64_t>& value) { return value.value_or(0); }
+
 // The sdk's kind of a failed call's error and its wait (ApiFailureText.hpp),
 // read from the very text the sdk's callback was handed. Call it in the
 // callback, on the sdk's thread, before anything posts the error: the C ABI

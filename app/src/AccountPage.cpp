@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -61,6 +62,11 @@ static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageTh
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageNoRenew) != nullptr);
+// The re-check helpers' outcomes EmailChangeFlow reads are the sdk's.
+static_assert(std::string_view(urnet::RecheckOutcomeDone) == email_change::kRecheckDone &&
+                  std::string_view(urnet::RecheckOutcomeNotDone) == email_change::kRecheckNotDone &&
+                  std::string_view(urnet::RecheckOutcomeUnknown) == email_change::kRecheckUnknown,
+              "the re-check outcomes are the sdk's");
 
 namespace {
 
@@ -1484,13 +1490,22 @@ class AccountEmailChangeSheet : public Gtk::Window {
     // stop working. A keyed call still out is not cancelled (owner decision
     // 8): its answer decides when it lands (LeftCodes).
     hideConnection_ = signal_hide().connect([this] {
-      if (step_ != Step::Codes || flow_.Running()) return;
-      LeftCodes();
+      if (flow_.Running()) return;
+      if (step_ == Step::Codes) {
+        LeftCodes();
+        return;
+      }
+      // a request whose outcome was unknown may have left a change waiting
+      if (step_ == Step::Address && cancelOnClose_) {
+        cancelOnClose_ = false;
+        Cancel();
+      }
     });
   }
 
   ~AccountEmailChangeSheet() override {
     ++*epoch_;  // orphan every in-flight call
+    holdTimer_.disconnect();
     // the window's own teardown may hide it: nothing of this sheet runs then
     hideConnection_.disconnect();
   }
@@ -1507,6 +1522,9 @@ class AccountEmailChangeSheet : public Gtk::Window {
     }
     ++*epoch_;
     busy_ = false;
+    holding_ = false;
+    holdTimer_.disconnect();
+    cancelOnClose_ = false;
     step_ = Step::Address;
     currentEmail_.clear();
     sentEmail_.clear();
@@ -1601,23 +1619,25 @@ class AccountEmailChangeSheet : public Gtk::Window {
     return T_("something_went_wrong", "Something went wrong.");
   }
 
-  // A request that got no answer. Without the network credential the sdk
-  // refuses the email change before sending it (ErrNetworkCredentialRequired),
-  // and signing in again brings one; anything else is the generic line.
-  std::string NoAnswerText(const std::optional<std::string>& err) {
-    g_warning("account: an email change request failed: %s",
-              err ? err->c_str() : "(no result)");
-    if (!host_.api().hasNetworkCredential()) {
-      return g_dpgettext2(GETTEXT_PACKAGE, account_code::kEmailChangeSignInRequired.key,
-                          account_code::kEmailChangeSignInRequired.english);
-    }
-    return T_("something_went_wrong", "Something went wrong.");
+  // The next request waits `ms` (EmailChangeFlow's hold): a first copy may
+  // still run, or the server asked for a pause.
+  void Hold(int64_t ms) {
+    holdTimer_.disconnect();
+    holding_ = 0 < ms;
+    if (!holding_) return;
+    holdTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          holding_ = false;
+          Render();
+          return false;
+        },
+        static_cast<unsigned int>(ms));
   }
 
   // Step 1: POST /auth/email-change with the new address, once the local
   // check passed (the server makes the authoritative one).
   void SendCodes() {
-    if (busy_ || step_ != Step::Address) return;
+    if (busy_ || holding_ || step_ != Step::Address) return;
     if (!CanAct()) {
       Render();
       return;
@@ -1641,30 +1661,40 @@ class AccountEmailChangeSheet : public Gtk::Window {
     // 10 s the sheet says it is still working
     const uint32_t flow = flow_.Begin([this] { Render(); });
     if (flow == 0) return;
-    host_.api().authEmailChange(
+    // The sdk's re-check helper: an unknown outcome is decided by reading the
+    // change's status before the sheet says anything (linux audit LIN-5).
+    host_.api().authEmailChangeAndRecheck(
         std::optional<urnet::AuthEmailChangeArgs>(args),
-        [this, epoch, seen, flow, email](std::optional<urnet::AuthEmailChangeResult> result,
+        [this, epoch, seen, flow, email](std::optional<urnet::AuthEmailChangeRecheck> recheck,
                                          std::optional<std::string> err) {
           // the answer as plain data, read on the sdk's thread
           email_change::SendAnswer answer;
-          answer.answered = result.has_value() && !err;
-          if (result) {
-            answer.currentEmail = result->current_email.value_or(std::string());
-            answer.newEmail = result->new_email.value_or(std::string());
-            if (result->error) {
-              answer.refusalCode = result->error->code;
-              answer.refusalMessage = result->error->message;
+          if (recheck) {
+            answer.outcome = recheck->outcome;
+            answer.errorKind = SdkText(recheck->error_kind);
+            answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+            if (recheck->result) {
+              const urnet::AuthEmailChangeResult& result = *recheck->result;
+              answer.answered = true;
+              answer.currentEmail = result.current_email.value_or(std::string());
+              answer.newEmail = result.new_email.value_or(std::string());
+              if (result.error) {
+                answer.refusalCode = result.error->code;
+                answer.refusalMessage = result.error->message;
+              }
             }
+          } else {
+            // the helper answers with a re-check and no error; its kind if not
+            answer.errorKind = ApiFailureOf(err).kind;
           }
-          PostToMain([this, epoch, seen, flow, email, answer, err = std::move(err)] {
+          if (!answer.answered) {
+            g_warning("account: an email change request was not answered (%s, %s)",
+                      answer.outcome.c_str(), answer.errorKind.c_str());
+          }
+          PostToMain([this, epoch, seen, flow, email, answer] {
             if (*epoch != seen) return;  // a newer Open() (or the close) owns it
             if (!flow_.Settle(flow)) return;
             busy_ = false;
-            if (!answer.answered) {
-              error_ = NoAnswerText(err);
-              Render();
-              return;
-            }
             ApplySendVerdict(email_change::DecideSend(answer, email, settings_));
           });
         });
@@ -1674,7 +1704,17 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // on the address step.
   void ApplySendVerdict(const email_change::SendVerdict& verdict) {
     error_ = LineText(verdict.line);
+    // a change that may wait is cancelled when the sheet closes
+    cancelOnClose_ = verdict.closeCancels;
+    Hold(verdict.holdMs);
     if (verdict.step != email_change::Step::Codes) {
+      // closed while the request ran: nothing waits for a change it may have
+      // left
+      if (cancelOnClose_ && !get_visible()) {
+        cancelOnClose_ = false;
+        Cancel();
+        return;
+      }
       Render();
       return;
     }
@@ -1709,7 +1749,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // Step 2: POST /auth/email-change/confirm with the code of each side still
   // to confirm (the sdk normalizes them).
   void Confirm() {
-    if (busy_ || step_ != Step::Codes) return;
+    if (busy_ || holding_ || step_ != Step::Codes) return;
     if (!CanAct()) {
       Render();
       return;
@@ -1730,22 +1770,33 @@ class AccountEmailChangeSheet : public Gtk::Window {
     const uint64_t seen = *epoch_;
     const uint32_t flow = flow_.Begin([this] { Render(); });
     if (flow == 0) return;
-    host_.api().authEmailChangeConfirm(
-        std::optional<urnet::AuthEmailChangeConfirmArgs>(args),
-        [this, epoch, seen, flow](std::optional<urnet::AuthEmailChangeConfirmResult> result,
+    // The sdk's re-check helper, with the address the change is to: a change
+    // that completed is done, never "ended" (linux audit LIN-6). An empty
+    // address (the sheet reopened) re-checks to outcome_unknown.
+    host_.api().authEmailChangeConfirmAndRecheck(
+        std::optional<urnet::AuthEmailChangeConfirmArgs>(args), sentEmail_,
+        [this, epoch, seen, flow](std::optional<urnet::AuthEmailChangeConfirmRecheck> recheck,
                                   std::optional<std::string> err) {
           email_change::ConfirmAnswer answer;
-          answer.answered = result.has_value() && !err;
-          if (result) answer = ConfirmAnswerOf(*result, answer);
-          PostToMain([this, epoch, seen, flow, answer, err = std::move(err)] {
+          if (recheck) {
+            if (recheck->result) {
+              answer.answered = true;
+              answer = ConfirmAnswerOf(*recheck->result, answer);
+            }
+            answer.outcome = recheck->outcome;
+            answer.errorKind = SdkText(recheck->error_kind);
+            answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+          } else {
+            answer.errorKind = ApiFailureOf(err).kind;
+          }
+          if (!answer.answered) {
+            g_warning("account: an email change confirmation was not answered (%s, %s)",
+                      answer.outcome.c_str(), answer.errorKind.c_str());
+          }
+          PostToMain([this, epoch, seen, flow, answer] {
             if (*epoch != seen) return;
             if (!flow_.Settle(flow)) return;
             busy_ = false;
-            if (!answer.answered) {
-              error_ = NoAnswerText(err);
-              Render();
-              return;
-            }
             ApplyConfirmVerdict(email_change::DecideConfirm(answer, sentEmail_, settings_));
           });
         });
@@ -1772,6 +1823,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // address, or the codes step with the sides confirmed.
   void ApplyConfirmVerdict(const email_change::ConfirmVerdict& verdict) {
     error_ = LineText(verdict.line);
+    Hold(verdict.holdMs);
     if (verdict.step == email_change::Step::Address) {
       // nothing waits any more: back to the address, saying why
       ClearCodes();
@@ -1828,7 +1880,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
       case Step::Address:
         stack_.set_visible_child("address");
         newEmail_->set_sensitive(session && !busy_);
-        send_->set_sensitive(session && !busy_ &&
+        send_->set_sensitive(session && !busy_ && !holding_ &&
                              !TrimSpace(newEmail_->get_text().raw()).empty());
         ShowError(*addressError_, session);
         return;
@@ -1842,8 +1894,8 @@ class AccountEmailChangeSheet : public Gtk::Window {
         const bool currentReady =
             currentConfirmed_ || !TrimSpace(currentCode_->get_text().raw()).empty();
         const bool newReady = newConfirmed_ || !TrimSpace(newCode_->get_text().raw()).empty();
-        confirm_->set_sensitive(session && !busy_ && !(currentConfirmed_ && newConfirmed_) &&
-                                currentReady && newReady);
+        confirm_->set_sensitive(session && !busy_ && !holding_ &&
+                                !(currentConfirmed_ && newConfirmed_) && currentReady && newReady);
         ShowError(*codesError_, session);
         return;
       }
@@ -1901,6 +1953,12 @@ class AccountEmailChangeSheet : public Gtk::Window {
   keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
   email_change::Settings settings_ = email_change::DefaultSettings();
   sigc::connection hideConnection_;
+  // the next request waits (Hold)
+  bool holding_ = false;
+  sigc::connection holdTimer_;
+  // a request whose outcome was unknown may have left a change: closing the
+  // sheet on the address step cancels it
+  bool cancelOnClose_ = false;
   Step step_ = Step::Address;
   bool busy_ = false;  // a request in flight: the actions wait
   std::string error_;  // the last refusal, on the page it came from
