@@ -238,7 +238,7 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
   if (!networkName.empty()) networkName_->set_text(networkName);
   if (waiting_) {
     SetCreating(false);
-    errorLabel_->set_text(T_(kCreateNetworkWaiting.key, kCreateNetworkWaiting.english));
+    errorLabel_->set_text(T_(kCreateNetworkUnconfirmed.key, kCreateNetworkUnconfirmed.english));
   }
 }
 

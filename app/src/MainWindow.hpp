@@ -340,6 +340,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // A sign-in to finish (SdkHost::CanFinishSigningIn, owner decision 10):
   // shown while the login screen shows and there is one.
   Gtk::Button* finishSignInBtn_ = nullptr;
+  Gtk::Label* finishSignInNotice_ = nullptr;  // finish_signing_in_notice, beside it
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   Gtk::PasswordEntry password_;           // lives on the password step

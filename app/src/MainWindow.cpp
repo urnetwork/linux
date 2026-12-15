@@ -1034,6 +1034,13 @@ void MainWindow::BuildLogin() {
       MakeUrButton(T_(kFinishSigningIn.key, kFinishSigningIn.english), /*primary=*/true);
   finishSignInBtn_->set_visible(false);
   finishSignInBtn_->signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::OnFinishSigningIn));
+  finishSignInNotice_ = Gtk::make_managed<Gtk::Label>(
+      T_(kFinishSigningInNotice.key, kFinishSigningInNotice.english));
+  finishSignInNotice_->add_css_class("dim-label");
+  finishSignInNotice_->set_wrap(true);
+  finishSignInNotice_->set_xalign(0);
+  finishSignInNotice_->set_visible(false);
+  pillGroup->append(*finishSignInNotice_);
   pillGroup->append(*finishSignInBtn_);
   // the single sign-on stack: the sdk's with no api list (no read when the
   // screen opens, owner 2026-12-07)
@@ -1567,7 +1574,9 @@ void MainWindow::OnAppReturned(int64_t awayMillis) {
 }
 
 void MainWindow::RefreshFinishSigningIn() {
-  if (finishSignInBtn_) finishSignInBtn_->set_visible(host_.CanFinishSigningIn());
+  const bool finish = host_.CanFinishSigningIn();
+  if (finishSignInBtn_) finishSignInBtn_->set_visible(finish);
+  if (finishSignInNotice_) finishSignInNotice_->set_visible(finish);
 }
 
 // Finish signing in: this device's client alone, with the account's token
@@ -2148,8 +2157,7 @@ void MainWindow::HoldInstantToWaitingSignUp(const std::string& kind, int64_t ret
 }
 
 // Nothing waits any more: the form is the person's again. `windowEnded`: the
-// first attempt may have made an account whose phrase can't be shown, and a
-// Create now makes a new one; the line says so.
+// waiting line no longer holds, since a Create now is a new sign-up.
 void MainWindow::ReleaseInstantHold(bool windowEnded) {
   instantHoldTimer_.disconnect();
   instantWindowTimer_.disconnect();
@@ -2165,9 +2173,7 @@ void MainWindow::ReleaseInstantHold(bool windowEnded) {
   if (instantCreate_ && instantTerms_) {
     instantCreate_->set_sensitive(!creatingInstant_ && instantTerms_->get_active());
   }
-  if (windowEnded && instantError_) {
-    instantError_->set_text(T_(kCreateInstantWindowEnded.key, kCreateInstantWindowEnded.english));
-  }
+  if (windowEnded && instantError_) instantError_->set_text("");
 }
 
 // The instant account's client step failed after its phrase was shown: the
@@ -2542,7 +2548,8 @@ void MainWindow::BuildAuthPages() {
     loginUserAuth_ = userAuth;
     passwordUserAuth_.set_text(loginUserAuth_);
     password_.set_text("");
-    passwordError_.set_text(T_(kSignUpSignInToContinue.key, kSignUpSignInToContinue.english));
+    passwordError_.set_text(
+        T_(kCreateNetworkAccountMayExist.key, kCreateNetworkAccountMayExist.english));
     stack_.set_visible_child("password");
     password_.grab_focus();
   };

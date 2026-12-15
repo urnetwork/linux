@@ -60,7 +60,7 @@ struct ApiFailure {
 // A keyed call still running past keyed::Settings::slowNoticeMs (owner
 // decision 8: "Show 'Still working…' after about 10 s"). Nothing has failed:
 // the sdk's operation is still out, and its answer is applied when it comes.
-inline constexpr ApiLine kStillWorking{"api_still_working", "Still working…"};
+inline constexpr ApiLine kStillWorking{"still_working", "Still working…"};
 // retry_shortly: nothing ran, and the server asked for a pause.
 inline constexpr ApiLine kApiBusy{"api_error_busy",
                                   "The service is busy right now. Try again in a moment."};
@@ -87,8 +87,11 @@ inline ApiLine ApiFailureLine(std::string_view kind, const ApiLine& failed,
 // a create or a verify again (owner decision 10, 2026-12-15).
 inline constexpr ApiLine kFinishSigningIn{"finish_signing_in", "Finish signing in"};
 inline constexpr ApiLine kClientStepFailed{
-    "sign_in_client_step_failed",
-    "Your account is ready, but this device couldn't finish signing in. Try again."};
+    "create_network_client_failed",
+    "Your account was created, but this device couldn't finish signing in. Try again."};
+// Shown with Finish signing in on the login screen.
+inline constexpr ApiLine kFinishSigningInNotice{
+    "finish_signing_in_notice", "This device hasn't finished signing in to your account."};
 inline constexpr ApiLine kClientStepUnconfirmed{
     "login_client_outcome_unknown", "We couldn't confirm this device was signed in. Try again."};
 
@@ -100,38 +103,28 @@ inline constexpr ApiLine kInstantAccountFailed{"instant_account_failed",
 // sign-up again, which answers with the first copy's account and phrase.
 inline constexpr ApiLine kCreateInstantUnconfirmed{
     "create_instant_outcome_unknown",
-    "We couldn't confirm your account was created. Tap Create Account again now, without "
-    "changing anything: if it was created, its recovery phrase will be shown."};
+    "We couldn't confirm your account was created. Try again now without changing anything: if "
+    "it was created, its recovery phrase will be shown."};
 // The instant page opens on a recovery-phrase sign-up that still waits.
 inline constexpr ApiLine kCreateInstantWaiting{
     "create_instant_waiting",
-    "Your account may already be created. Tap Create Account to finish: its recovery phrase "
-    "will be shown."};
-// The sdk's window ended: nothing can find a recovery-phrase account without
-// its phrase, and a Create now makes a new one.
-inline constexpr ApiLine kCreateInstantWindowEnded{
-    "create_instant_window_ended",
-    "Your first attempt may have created an account whose recovery phrase can't be shown. "
-    "Creating an account now makes a new one."};
-// The create page's own failure line (no "later": a new attempt may start).
-inline constexpr ApiLine kCreateNetworkFailed{"create_network_failed",
-                                              "We couldn't create your network. Try again."};
+    "Your account may already be created. To finish, try again without changing anything: its "
+    "recovery phrase will be shown."};
+// The create page's own failure line.
+inline constexpr ApiLine kCreateNetworkFailed{
+    "error_creating_network", "There was an error creating your network. Please try again later."};
 // outcome_unknown, in_progress: the first copy may have made the account, and
 // Continue sends the same sign-up again, which the sdk resumes.
+// It is also the line when the page opens on a sign-up of its kind that
+// still waits.
 inline constexpr ApiLine kCreateNetworkUnconfirmed{
     "create_network_outcome_unknown",
-    "We couldn't confirm your account was created. Tap Continue again without changing "
-    "anything: if it was created, you'll be signed in to it."};
-// The page opens on a sign-up of its kind that still waits.
-inline constexpr ApiLine kCreateNetworkWaiting{
-    "create_network_waiting", "Your account may already be created. Tap Continue to finish."};
-// Past the window the discovery sign-in could not tell.
+    "We couldn't confirm your account was created. Try again without changing anything: if it "
+    "was created, you'll be signed in to it."};
+// Past the window the discovery sign-in found the email's account (its
+// password step) or could not tell.
 inline constexpr ApiLine kCreateNetworkAccountMayExist{
     "create_network_account_may_exist",
-    "Your account may already have been created. Sign in to continue before creating it again."};
-// Past the window the discovery found the email's account: its password step.
-inline constexpr ApiLine kSignUpSignInToContinue{
-    "sign_up_sign_in_to_continue",
     "Your account may already have been created. Sign in to continue."};
 // Past the window, a wallet sign-up: a new wallet sign-in finds the network.
 inline constexpr ApiLine kCreateNetworkWalletSignInAgain{
