@@ -16,6 +16,7 @@
 
 #include "AccountCodeText.hpp"
 #include "ApiFailureText.hpp"
+#include "ClaimNowFailure.hpp"
 #include "WalletDisconnectFlow.hpp"
 #include "BittensorKeyScreen.hpp"
 #include "BittensorKeyText.hpp"
@@ -1158,6 +1159,11 @@ void ClaimNow(SdkHost& host, const std::string& coldkeySs58, ClaimNowDone done) 
     if (err || !result || result->error) {
       outcome.kind = ClaimNowOutcome::Kind::Failed;
       outcome.message = ErrorText(result ? result->error : std::nullopt, err, "no result");
+      outcome.code = result && result->error ? result->error->code.value_or(std::string())
+                                             : std::string();
+      outcome.detail = result && result->error ? result->error->message
+                       : err                   ? *err
+                                               : std::string("no result");
     } else if (result->requested) {
       outcome.kind = ClaimNowOutcome::Kind::Requested;
     } else {
@@ -5971,8 +5977,10 @@ void EarningsPage::StartClaimNow() {
       if (*epoch != seen) return;
       claimingNow_ = false;
       if (outcome.kind == ClaimNowOutcome::Kind::Failed) {
-        outcome.message =
-            SnErrorMessage(outcome.message, T_("something_went_wrong", "Something went wrong."));
+        // the line for its code (ClaimNowFailure.hpp)
+        g_message("earnings: Claim now failed (%s)", outcome.code.c_str());
+        const claim_now::FailureText text = claim_now::FailureTextFor(outcome.code, outcome.detail);
+        outcome.message = !text.detail.empty() ? text.detail : T_(text.line.key, text.line.english);
       }
       claimNowOutcome_ = std::move(outcome);
       ApplyClaimRelaySheet();

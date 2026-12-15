@@ -36,4 +36,15 @@ inline CheckoutSessionMode CheckoutSessionModeFor(bool embedded) {
   return {"hosted", "", false};
 }
 
+// What the upgrade sheet does after a checkout leg's call failed with `kind`
+// (the sdk's kind of its error, ApiFailureText.hpp): the payment sheet falls
+// through to an embedded session, and that to a hosted one. Today every
+// failure goes on to the next leg.
+enum class CheckoutFallthrough { Next, Stop };
+
+inline CheckoutFallthrough CheckoutFallthroughFor(const std::string& kind) {
+  (void)kind;
+  return CheckoutFallthrough::Next;
+}
+
 }  // namespace urnw
