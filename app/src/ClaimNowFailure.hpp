@@ -3,8 +3,14 @@
 // sdk's SnError code (urnet::SnErrorCode*) or, for a call that failed before
 // any answer, its kind.
 //
-// Today a code with a line of its own reads as that line; any other code
-// reads as its server text (`detail`), and no code as the call's own text.
+// A code with a line of its own reads as that line. The sdk's codes of a call
+// whose outcome is unknown, or that ran nothing (urnet::SnErrorCode*,
+// API-FOR-APPS.md section 3), read as their kind's line: couldn't confirm the
+// claim, checking its status (the page reads it again, and a second tap is
+// safe: the money route deduplicates), sign in again, busy. Anything else,
+// server_error included, reads as "The claim couldn't be asked for", never the
+// error's text (owner decision 5; linux audit LIN-8). `detail` is always
+// empty: the text is for the log.
 //
 // Pure C++17 (no GTK, no SDK), so tests/ClaimNowFailureTest.cpp runs it.
 // SPDX-License-Identifier: MPL-2.0
@@ -22,7 +28,10 @@ struct FailureText {
   std::string detail;
 };
 
-inline constexpr ApiLine kSomethingWentWrong{"something_went_wrong", "Something went wrong."};
+inline constexpr ApiLine kClaimNowUnconfirmed{"sn_claim_now_outcome_unknown",
+                                              "We couldn't confirm the claim. Checking its status."};
+inline constexpr ApiLine kClaimNowFailed{"sn_claim_now_failed",
+                                         "The claim couldn't be asked for. Try again later."};
 
 // `code`: the SnError code or the call's kind; `message`: the error's text.
 inline FailureText FailureTextFor(const std::string& code, const std::string& message) {
@@ -39,7 +48,8 @@ inline FailureText FailureTextFor(const std::string& code, const std::string& me
     return {{"chain_rpc_unreachable", "The chain RPC is unreachable. Try again."}, {}};
   }
   if (code == "needs_gas") return {{"add_tao_for_gas", "Add TAO for gas"}, {}};
-  return {kSomethingWentWrong, message};
+  (void)message;
+  return {ApiFailureLine(code, kClaimNowFailed, kClaimNowUnconfirmed), {}};
 }
 
 }  // namespace urnw::claim_now

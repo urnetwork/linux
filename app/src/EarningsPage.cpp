@@ -35,6 +35,13 @@
 #include "WalletBridgeRoute.hpp"
 
 namespace urnw {
+// Claim now's codes for a call whose outcome is unknown, or that ran nothing,
+// are the api's kinds, which ClaimNowFailure.hpp words.
+static_assert(std::string_view(urnet::SnErrorCodeOutcomeUnknown) == api_error::kOutcomeUnknown &&
+                  std::string_view(urnet::SnErrorCodeInProgress) == api_error::kInProgress &&
+                  std::string_view(urnet::SnErrorCodeNotSent) == api_error::kNotSent &&
+                  std::string_view(urnet::SnErrorCodeRetryShortly) == api_error::kRetryShortly,
+              "Claim now's codes are the api's kinds");
 // The re-check outcomes WalletDisconnectFlow reads are the sdk's.
 static_assert(std::string_view(urnet::RecheckOutcomeDone) == wallet_disconnect::kRecheckDone &&
                   std::string_view(urnet::RecheckOutcomeUnknown) == wallet_disconnect::kRecheckUnknown,
@@ -1159,8 +1166,10 @@ void ClaimNow(SdkHost& host, const std::string& coldkeySs58, ClaimNowDone done) 
     if (err || !result || result->error) {
       outcome.kind = ClaimNowOutcome::Kind::Failed;
       outcome.message = ErrorText(result ? result->error : std::nullopt, err, "no result");
+      // the SnError's code, or the sdk's kind of a call that failed before
+      // any answer, read here, on the sdk's thread
       outcome.code = result && result->error ? result->error->code.value_or(std::string())
-                                             : std::string();
+                                             : ApiFailureOf(err).kind;
       outcome.detail = result && result->error ? result->error->message
                        : err                   ? *err
                                                : std::string("no result");

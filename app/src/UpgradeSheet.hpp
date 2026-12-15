@@ -171,6 +171,7 @@ class UpgradeSheet : public Gtk::Window {
   // The refusal for a guest network (PurchaseRefusalFor): no fallback, no
   // error line; the sheet hides and on_guest_sign_in_required runs.
   void RefuseForGuest();
+  void FailCheckoutCall(const std::string& kind);
 
 #ifdef UR_HAVE_WEBKIT
   // Creates the webview on first use; false means webkit is unusable at

@@ -23,9 +23,15 @@
 //     screen's own line with the server's words on the line under it.
 // guest_sign_in_required never gets here: the upgrade sheet opens the add
 // sign-in flow first (GuestConversion.hpp PurchaseRefusalFor), and the billing
-// portal does not send it. Nor does a request that got no answer (the SDK's
-// error string), which is not a refusal and reads as it always did. Codes
-// compare exactly, as the server spells them.
+// portal does not send it. Codes compare exactly, as the server spells them.
+//
+// A call that failed before any answer is passed with the sdk's kind of its
+// error as its code (ApiFailureText.hpp api_error; the crypto invoice
+// controller's errorCode is that kind too), and never shows a text (owner
+// decision 5): the screen's "couldn't confirm" line for outcome_unknown and
+// in_progress, busy for retry_shortly, sign in again for not_sent, the
+// screen's line alone for failed. The call's text (a 503's "...Retry shortly
+// with the same idempotency key...", Go's words) is for the log only.
 //
 // Dependency-free so tests/ServerRefusalTextTest.cpp runs it without GTK or
 // the SDK.
@@ -34,6 +40,8 @@
 
 #include <string>
 #include <string_view>
+
+#include "ApiFailureText.hpp"
 
 namespace urnw {
 
@@ -58,6 +66,12 @@ inline constexpr RefusalLine kUpgradeSheetRefusalLine{
 inline constexpr RefusalLine kManageSubscriptionRefusalLine{"something_went_wrong",
                                                             "Something went wrong."};
 
+// A crypto invoice whose start may have opened it: starting again with the
+// same asset and item returns the open invoice.
+inline constexpr RefusalLine kCryptoInvoiceUnconfirmedLine{
+    "crypto_invoice_outcome_unknown",
+    "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it."};
+
 // The words for a refusal: the line, and the server's words to show under it
 // ("" when the line stands alone).
 struct ServerRefusalText {
@@ -66,10 +80,19 @@ struct ServerRefusalText {
 };
 
 // `screenLine` is the refusing screen's own line, for the codes without a line
-// of their own.
+// of their own; `unconfirmedLine` its "couldn't confirm" line for a call
+// whose outcome is unknown.
 inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
                                               const std::string& serverMessage,
-                                              const RefusalLine& screenLine) {
+                                              const RefusalLine& screenLine,
+                                              const RefusalLine& unconfirmedLine) {
+  // a call that failed: its kind's line, never its text
+  if (api_error::Unconfirmed(code)) return {unconfirmedLine, std::string()};
+  if (code == api_error::kRetryShortly) return {{kApiBusy.key, kApiBusy.english}, std::string()};
+  if (code == api_error::kNotSent) {
+    return {{kApiSignInAgain.key, kApiSignInAgain.english}, std::string()};
+  }
+  if (code == api_error::kFailed) return {screenLine, std::string()};
   if (code == "already_subscribed") {
     return {{"site_payment_error_already_subscribed",
              "You already have Pro, so nothing was charged. Manage your subscription from your "
@@ -110,6 +133,14 @@ inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
   }
   if (code == "invalid_request" || code == "start_failed") return {screenLine, std::string()};
   return {screenLine, serverMessage};
+}
+
+// The same, where the screen has no "couldn't confirm" line of its own: its
+// line alone.
+inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
+                                              const std::string& serverMessage,
+                                              const RefusalLine& screenLine) {
+  return ServerRefusalTextFor(code, serverMessage, screenLine, screenLine);
 }
 
 // What the screen shows: `translatedLine` (gettext's answer for text.line)

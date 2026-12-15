@@ -746,7 +746,10 @@ void UpgradeSheet::RequestPaymentSheet() {
   host_.api().stripePaymentSheet(
       args, [this, epoch, issued, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
                                                     std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, plan, result = std::move(result), err = std::move(err)] {
+        // the kind of the very error this callback was handed
+        const ApiFailure failure = ApiFailureOf(err);
+        PostToMain([this, epoch, issued, plan, result = std::move(result), err = std::move(err),
+                    failure] {
           if (*epoch != issued) return;  // sheet was reset since
           if (state_ != State::Launching) return;
           if (result && result->error &&
@@ -774,8 +777,13 @@ void UpgradeSheet::RequestPaymentSheet() {
                                    : urnet::buildPaySheetUrl(result, plan, ClientEventLocale());
           if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty() ||
               payUrl.empty()) {
-            // nothing rendered yet: the embedded checkout session saves the purchase
+            // nothing rendered yet: the embedded checkout session saves the
+            // purchase, unless the server asked for a pause (LIN-15)
             if (err) std::fprintf(stderr, "[upgrade] payment sheet failed: %s\n", err->c_str());
+            if (CheckoutFallthroughFor(failure.kind) == CheckoutFallthrough::Stop) {
+              FailCheckoutCall(failure.kind);
+              return;
+            }
             RequestSession(/*embedded=*/true);
             return;
           }
@@ -785,6 +793,21 @@ void UpgradeSheet::RequestPaymentSheet() {
         });
       });
 #endif
+}
+
+// A checkout leg's call failed before any answer: the sheet's line by the
+// sdk's kind (busy for retry_shortly, sign in again for not_sent), never the
+// call's text.
+void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
+  if (!purchaseEmitted_) {
+    EmitPurchase("failed", "transport");
+    purchaseEmitted_ = true;
+  }
+  SetState(State::Options);
+  const ServerRefusalText refusal = ServerRefusalTextFor(
+      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(), kUpgradeSheetRefusalLine);
+  errorLabel_->set_text(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
+  errorLabel_->set_visible(true);
 }
 
 void UpgradeSheet::RefuseForGuest() {
@@ -829,8 +852,11 @@ void UpgradeSheet::RequestSession(bool embedded) {
       args, [this, epoch, issued,
              embedded](std::optional<urnet::StripeCreateCheckoutSessionResult> result,
                        std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const ApiFailure failure = ApiFailureOf(err);
+        if (err) std::fprintf(stderr, "[upgrade] checkout session failed: %s\n", err->c_str());
         PostToMain([this, epoch, issued, embedded, result = std::move(result),
-                    err = std::move(err)] {
+                    err = std::move(err), failure] {
           if (*epoch != issued) return;  // sheet was reset since
           if (result && result->error &&
               PurchaseRefusalFor(result->error->code.value_or(std::string())) ==
@@ -864,6 +890,9 @@ void UpgradeSheet::RequestSession(bool embedded) {
             if (!err && result && !result->error && result->client_secret &&
                 !result->client_secret->empty()) {
               OpenEmbedded(*result->client_secret);
+            } else if (err && CheckoutFallthroughFor(failure.kind) == CheckoutFallthrough::Stop) {
+              // the server asked for a pause: no hosted session now (LIN-15)
+              FailCheckoutCall(failure.kind);
             } else {
               RequestSession(/*embedded=*/false);
             }
@@ -872,7 +901,12 @@ void UpgradeSheet::RequestSession(bool embedded) {
 #endif
             return;
           }
-          if (err) { fail(*err); return; }
+          // a call that failed is worded by its kind, never its text (linux
+          // audit LIN-8; owner decision 5)
+          if (err) {
+            FailCheckoutCall(failure.kind);
+            return;
+          }
           if (!result) { fail(""); return; }
           if (result->error) {
             // a refusal reads as its code's line, or as the sheet's own line with
@@ -891,9 +925,11 @@ void UpgradeSheet::RequestSession(bool embedded) {
           GError* openErr = nullptr;
           if (!g_app_info_launch_default_for_uri(result->checkout_url->c_str(), nullptr,
                                                  &openErr)) {
-            const std::string message = openErr ? openErr->message : "";
+            // the browser's own words go to the log, never on the sheet
+            std::fprintf(stderr, "[upgrade] the checkout page did not open: %s\n",
+                         openErr ? openErr->message : "");
             if (openErr) g_error_free(openErr);
-            fail(message);
+            fail("");
             return;
           }
           waitingLabel_->set_text(
@@ -1501,8 +1537,12 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
       // rate limited, offer unavailable, start failed, or no answer: the
       // sheet's own refusal line, with the server's words under it when it
       // has no line of its own (ServerRefusalText.hpp)
-      const ServerRefusalText refusal = ServerRefusalTextFor(
-          invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine);
+      // a start whose call failed carries the sdk's kind as its code (sdk
+      // CryptoInvoiceViewController), worded alone: errorMessage is for the
+      // log (linux audit LIN-8)
+      const ServerRefusalText refusal =
+          ServerRefusalTextFor(invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine,
+                               kCryptoInvoiceUnconfirmedLine);
       errorLabel_->set_text(
           ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
       errorLabel_->set_visible(true);
