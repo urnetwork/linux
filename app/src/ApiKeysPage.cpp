@@ -788,7 +788,8 @@ void ApiKeysPage::RenderCreateSheet() {
   if (slow) {
     SetToned(*sheet_.failure, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
   } else if (createFlow_.Failed()) {
-    SetToned(*sheet_.failure, kUrDanger, Lookup(api_keys::kCreateFailedText));
+    SetToned(*sheet_.failure, kUrDanger,
+             Lookup(api_keys::CreateFailedTextFor(binding_.Read().createFailureKind)));
   }
 
   // the key, only while the sheet shows it

@@ -10,6 +10,9 @@ namespace urnw {
 namespace {
 
 constexpr int kVerifyCodeLength = 6;       // mac codeCount
+// the reset page's own line for a link whose request failed
+constexpr ApiLine kResetPageSendFailedLine{"something_went_wrong_please_try_again_later",
+                                           "Something went wrong. Please try again later."};
 
 Gtk::Label* MakePageCaption(const std::string& text) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -518,8 +521,11 @@ std::string ResetSendNoticeText(const VerifySendNotice& notice) {
                         "Too many attempts. You can request a new reset link in {} minutes.",
                         static_cast<unsigned long>(notice.minutes)),
                     notice.minutes);
-    case VerifySendNoticeKind::SendFailed:
-      return T_("error_sending_password_reset_link", "Error sending password reset link");
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(notice, kResetSendFailedLine, kResetSendUnconfirmedLine);
+      return T_(line.key, line.english);
+    }
     case VerifySendNoticeKind::ServerMessage:
       return notice.message;
   }
@@ -653,10 +659,12 @@ void VerifyPage::ShowNoticeText(const VerifySendNotice& notice) {
                         static_cast<unsigned long>(notice.minutes)),
                     notice.minutes);
       break;
-    case VerifySendNoticeKind::SendFailed:
-      text = T_("error_sending_verification_code",
-                "There was an error sending the verification code.");
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(notice, kVerifySendFailedLine, kVerifySendUnconfirmedLine);
+      text = T_(line.key, line.english);
       break;
+    }
     case VerifySendNoticeKind::ServerMessage:
       text = notice.message;
       break;
@@ -934,8 +942,9 @@ void ResetPasswordPage::Send() {
       sendBtn_->set_sensitive(true);
       email_->set_sensitive(true);
       if (notice.transportError) {
-        errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                                 "Something went wrong. Please try again later."));
+        const ApiLine line =
+            VerifySendFailedLine(notice, kResetPageSendFailedLine, kResetSendUnconfirmedLine);
+        errorLabel_->set_text(T_(line.key, line.english));
         return;
       }
       if (notice.kind != VerifySendNoticeKind::Sent) {

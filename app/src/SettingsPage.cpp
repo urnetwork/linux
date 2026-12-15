@@ -11,6 +11,7 @@
 #include <exception>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -30,6 +31,7 @@
 #include "ManageDevicesPresentation.hpp"  // the Device pane's Manage devices row
 #include "PaneKit.hpp"
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
+#include "ProductUpdatesFailure.hpp"
 #include "ReleaseNotesSheet.hpp"
 #include "SettingsFold.hpp"
 #include "SlowInternet.hpp"
@@ -202,6 +204,11 @@ void ShowAnnouncedLine(Gtk::Label& line, const Glib::ustring& text, const Rgba& 
   (void)changed;
 #endif
 }
+
+// The row's error code ProductUpdatesFailure.hpp decides is the sdk's.
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) ==
+                  product_updates::kErrorFailed,
+              "the product-updates failure code is the sdk's");
 
 // The words for why the product-updates tick stayed off or its change was
 // refused (urnet::ProductUpdatesEmailError*): "" for none, and for an email
@@ -2236,14 +2243,16 @@ void SettingsPage::SendProductUpdates(bool checked, const std::string& email) {
   host_.api().accountPreferencesUpdate(
       args, [this, epoch, seen](std::optional<urnet::AccountPreferencesSetResult> result,
                                 std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, callKind, result = std::move(result), err = std::move(err)] {
           if (*epoch != seen) return;  // signed out, or the page is gone
           productUpdatesUpdating_ = false;
           std::string code;
           if (err || !result) {
             g_warning("settings: accountPreferencesUpdate failed: %s",
                       err ? err->c_str() : "(no result)");
-            code = urnet::ProductUpdatesEmailErrorFailed;
+            code = product_updates::AfterSetFailureFor(callKind).errorCode;
           } else {
             try {
               code = urnet::productUpdatesSetResultError(result);

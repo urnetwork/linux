@@ -56,6 +56,7 @@ struct Snapshot {
   bool loadFailed = false;                   // the latest list request failed or was given up on
   bool creating = false;                     // a create request is out
   bool createSlow = false;                   // ...and has run past Settings::createSlowNoticeMs
+  std::string createFailureKind;             // the latest failed create's kind (api_error), or ""
   std::vector<std::string> deletingIds;      // delete requests out
   std::vector<std::string> deleteFailedIds;  // keys whose latest delete failed
 };
@@ -95,6 +96,11 @@ inline constexpr Text kLoadFailedText{"api_keys_load_failed",
                                       "Couldn't load your API keys. Try again."};
 inline constexpr Text kCreateFailedText{"api_keys_create_failed",
                                         "Couldn't create the API key. Try again."};
+// A failed create's line by its kind: today the screen's line for every one.
+inline Text CreateFailedTextFor(const std::string& kind) {
+  (void)kind;
+  return kCreateFailedText;
+}
 inline constexpr Text kDeleteFailedText{"api_keys_delete_failed",
                                         "Couldn't delete the API key. Try again."};
 inline constexpr Text kCancelText{"cancel", "Cancel"};

@@ -51,7 +51,8 @@ UR_TEST(FeedbackSdkRules_AFailureIsTheSdksKindNotTheErrorText) {
   const std::string send =
       FunctionBody(ReadCode("SupportPage.cpp"), "void SupportPage::OnSendFeedback()");
   UR_EXPECT_TRUE(Contains(send, "urnet::feedbackSendErrorKindFor("));
-  UR_EXPECT_TRUE(Contains(send, "T_(\"error_sending_feedback\""));
+  // the line by the call's kind (FeedbackSendState.hpp FeedbackSendFailureLine)
+  UR_EXPECT_TRUE(Contains(send, "feedback::FeedbackSendFailureLine(callKind)"));
   // the transport error was the snackbar's text when it had one
   UR_EXPECT_FALSE(Contains(send, "Glib::ustring(detail)"));
   UR_EXPECT_FALSE(Contains(send, "Snack(detail"));

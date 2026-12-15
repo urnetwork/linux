@@ -3,6 +3,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string_view>
+
+#include "ApiFailureText.hpp"
+
 namespace urnw::feedback {
 
 // What the Send button shows.
@@ -26,6 +30,16 @@ struct SendButton {
 inline SendButton SendButtonFor(bool sending, bool formSendable) {
   if (sending) return {false, "feedback_sending", "Sending…"};
   return {formSendable, "send", "Send"};
+}
+
+// The feedback screen's line for a send that failed, by the sdk's kind of the
+// call's error: today the screen's line for every failure.
+inline constexpr ApiLine kFeedbackSendFailed{
+    "error_sending_feedback", "There was an error sending your feedback. Please try again later."};
+
+inline ApiLine FeedbackSendFailureLine(std::string_view kind) {
+  (void)kind;
+  return kFeedbackSendFailed;
 }
 
 }  // namespace urnw::feedback

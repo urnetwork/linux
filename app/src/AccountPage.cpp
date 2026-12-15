@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "AccountCodeText.hpp"
+#include "AuthCodeFailure.hpp"
 #include "EmailChangeFlow.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthViews.hpp"
@@ -1344,29 +1345,24 @@ class AccountAuthCodeSheet : public Gtk::Window {
             // closed meanwhile: the next Open shows this answer
             unseen_ = !get_visible();
 
-            // (a) the limit is its OWN case: it is not a failure the user can
-            //     retry away, it is a wait.
-            if (result && result->error &&
-                result->error->auth_code_limit_exceeded.value_or(false)) {
-              Fail(T_("site_app_auth_code_limit",
-                      "Auth code limit reached. Try again later."));
-              return;
-            }
-            const std::string message = FirstMessage(
-                result && result->error ? result->error->message.value_or(std::string())
-                                        : std::string(),
-                err);
             const std::string code =
                 result ? result->auth_code.value_or(std::string()) : std::string();
-            // (b) any other error, or a success with no code, is a failure
+            // any error, or a success with no code, is a failure, worded by
+            // AuthCodeFailure.hpp: (a) the limit is its OWN case, a wait the
+            // user cannot retry away; (b) otherwise a refusal's words, or the
+            // sheet's line
             if (!result || err || result->error || code.empty()) {
+              const bool limit = result && result->error &&
+                                 result->error->auth_code_limit_exceeded.value_or(false);
+              const std::string serverMessage =
+                  result && result->error ? result->error->message.value_or(std::string())
+                                          : std::string();
               g_warning("account: authCodeCreate failed: %s",
-                        message.empty() ? "(no code returned)" : message.c_str());
-              Fail(message.empty()
-                       ? Glib::ustring(T_("auth_code_error",
-                                          "Error authenticating code. Please try again or "
-                                          "generate a new code."))
-                       : Glib::ustring(message));
+                        serverMessage.empty() ? "(no words)" : serverMessage.c_str());
+              const auth_code::FailureText text = auth_code::FailureTextFor(
+                  limit, serverMessage, err.value_or(std::string()), std::string());
+              Fail(text.words.empty() ? Glib::ustring(T_(text.line.key, text.line.english))
+                                      : Glib::ustring(text.words));
               return;
             }
             // (c) success
@@ -4012,11 +4008,7 @@ void AccountPage::SendPasswordReset() {
       }
       g_warning("account: authPasswordReset not sent (%s)",
                 notice.transportError ? "request failed" : "server reported");
-      ApplySupporting(*statusLine_,
-                      notice.transportError ? T_("error_sending_password_reset_link",
-                                                 "Error sending password reset link")
-                                            : ResetSendNoticeText(notice),
-                      kit::ValidationState::Invalid);
+      ApplySupporting(*statusLine_, ResetSendNoticeText(notice), kit::ValidationState::Invalid);
       if (!resetRateLimit_.CanResend(MonotonicSeconds())) {
         resetRateLimitTick_.disconnect();
         resetRateLimitTick_ = Glib::signal_timeout().connect_seconds(

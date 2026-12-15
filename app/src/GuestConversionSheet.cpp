@@ -236,10 +236,12 @@ void ShowVerifySendNotice(Gtk::Label& label, const std::optional<VerifySendNotic
                                 static_cast<unsigned long>(notice->minutes)),
                             notice->minutes));
       break;
-    case VerifySendNoticeKind::SendFailed:
-      label.set_text(T_("error_sending_verification_code",
-                        "There was an error sending the verification code."));
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(*notice, kVerifySendFailedLine, kVerifySendUnconfirmedLine);
+      label.set_text(T_(line.key, line.english));
       break;
+    }
     case VerifySendNoticeKind::ServerMessage:
       label.set_text(notice->message);
       break;

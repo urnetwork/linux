@@ -83,6 +83,7 @@ struct ListAnswer {
 struct CreateAnswer {
   bool ok = false;
   std::string apiKey;  // the key, the one time the server returns it
+  std::string kind;    // a failed call's kind (api_error), "" for a refusal
 };
 
 struct DeleteAnswer {

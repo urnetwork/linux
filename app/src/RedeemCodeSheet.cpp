@@ -406,10 +406,11 @@ void RedeemCodeSheet::ShowRedeemOutcome(
       // No answer (or an empty one): the server may have COMMITTED the
       // redemption before the response was lost — never call the code
       // invalid (and don't mark the entry as wrong), point at the balance.
-      errorLabel_->set_text(
-          T_("balance_code_transport_error",
-             "We couldn't reach the server — check your connection. If you were charged, "
-             "the code may already be applied; check your balance before trying again."));
+      {
+        const ApiLine line = BalanceCodeUnknownLine(
+            classification ? SdkText(classification->error_kind) : std::string());
+        errorLabel_->set_text(T_(line.key, line.english));
+      }
       errorLabel_->set_visible(true);
       return;
   }

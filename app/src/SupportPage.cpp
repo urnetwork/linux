@@ -344,7 +344,9 @@ void SupportPage::OnSendFeedback() {
       args,
       [this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason](
           std::optional<urnet::FeedbackSendResult> result, std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason,
+        // the kind of the very error this callback was handed, before the post
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, attachLogs, sentRating, sentText, sentEmailReason, callKind,
                     result = std::move(result), err = std::move(err)] {
           if (*epoch != seen) return;  // stale: a newer Load() owns the page
           SetSending(false);  // on EVERY path
@@ -360,9 +362,8 @@ void SupportPage::OnSendFeedback() {
             // Nothing is cleared; no upload happens.
             g_warning("support: sendFeedback failed: %s (%s)", errorKind.c_str(),
                       err.value_or("no transport error text").c_str());
-            Snack(T_("error_sending_feedback",
-                     "There was an error sending your feedback. Please try again later."),
-                  true);
+            const ApiLine line = feedback::FeedbackSendFailureLine(callKind);
+            Snack(T_(line.key, line.english), true);
             return;
           }
 

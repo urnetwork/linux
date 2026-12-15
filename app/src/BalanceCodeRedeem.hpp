@@ -30,6 +30,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include "ApiFailureText.hpp"
+
 #include <string>
 
 namespace urnw {
@@ -80,6 +82,19 @@ inline bool IsProGiftCode(const std::string& kind) {
 // (gift_pro_redeemed).
 inline bool ShowsQueuedGiftLine(bool queued, bool startDateRead) {
   return queued && startDateRead;
+}
+
+// The line of an unknown redeem (BalanceCodeRedeemNotice::Unknown), by the
+// redeem call's own kind (the classification's error_kind): today the
+// balance line for every one.
+inline constexpr ApiLine kBalanceCodeUnknownLine{
+    "balance_code_transport_error",
+    "We couldn't reach the server — check your connection. If you were charged, the code may "
+    "already be applied; check your balance before trying again."};
+
+inline ApiLine BalanceCodeUnknownLine(const std::string& errorKind) {
+  (void)errorKind;
+  return kBalanceCodeUnknownLine;
 }
 
 }  // namespace urnw
