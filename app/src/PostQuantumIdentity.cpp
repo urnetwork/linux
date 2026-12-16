@@ -80,21 +80,24 @@ bool SameIdentityRows(const std::vector<IdentityRow>& a, const std::vector<Ident
 
 // ---- identicon raster cache -------------------------------------------------
 
-Glib::RefPtr<Gdk::Pixbuf> IdenticonCache::Get(const std::vector<uint8_t>& key,
+Glib::RefPtr<Gdk::Pixbuf> IdenticonCache::Get(SdkHost& host, const std::vector<uint8_t>& key,
                                               const std::string& hash, int size) {
   const std::string cacheKey = hash + ":" + std::to_string(size);
   if (auto it = cache_.find(cacheKey); it != cache_.end()) return it->second;
   Glib::RefPtr<Gdk::Pixbuf> pixbuf;
   try {
     // ALWAYS the canonical SDK raster, at 2x the display size (the widget
-    // scales it back down, so it stays crisp on hidpi)
-    const std::vector<uint8_t> png = urnet::renderIdenticonPng(key, size * 2);
+    // scales it back down, so it stays crisp on hidpi), rendered by the
+    // controller off this thread (factury crash/android A22): empty until
+    // then, and asked again at the next refresh
+    const std::vector<uint8_t> png = host.IdenticonPng(key, hash, size * 2);
+    if (png.empty()) return {};
     auto loader = Gdk::PixbufLoader::create();
     loader->write(png.data(), png.size());
     loader->close();
     pixbuf = loader->get_pixbuf();
   } catch (const std::exception& e) {
-    std::fprintf(stderr, "[pqi] identicon render failed: %s\n", e.what());
+    std::fprintf(stderr, "[pqi] identicon decode failed: %s\n", e.what());
     return {};
   }
   cache_[cacheKey] = pixbuf;
@@ -166,9 +169,14 @@ void ProviderIdentitiesSheet::Open() {
 
 void ProviderIdentitiesSheet::Refresh() {
   std::vector<IdentityRow> rows = ReadProviderIdentityRows(host_);
-  if (SameIdentityRows(rows, rows_)) return;  // rows carry no live values
+  if (SameIdentityRows(rows, rows_)) {
+    // rows carry no live values; only an identicon may have been rendered
+    FillPendingIdenticons();
+    return;
+  }
 
   RemoveAllChildren(listBox_);
+  rowIcons_.clear();
   auto copyable = [this](Gtk::Label* label, std::string value, bool isHash) {
     return MakeCopyTextButton(
         *label, T_("copy_to_clipboard", "Copy to Clipboard"),
@@ -187,9 +195,10 @@ void ProviderIdentitiesSheet::Refresh() {
     rowBox->set_margin_bottom(12);
 
     auto* icon = Gtk::make_managed<IdenticonWidget>(kRowIdenticonSize);
-    icon->SetPixbuf(cache_.Get(row.key, row.hash, kRowIdenticonSize));
+    icon->SetPixbuf(cache_.Get(host_, row.key, row.hash, kRowIdenticonSize));
     icon->set_valign(Gtk::Align::CENTER);
     rowBox->append(*icon);
+    rowIcons_.push_back(icon);
 
     auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
     column->set_hexpand(true);
@@ -216,6 +225,15 @@ void ProviderIdentitiesSheet::Refresh() {
     listBox_.append(*Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL));
   }
   rows_ = std::move(rows);
+}
+
+void ProviderIdentitiesSheet::FillPendingIdenticons() {
+  for (size_t i = 0; i < rowIcons_.size() && i < rows_.size(); ++i) {
+    if (rowIcons_[i]->HasPixbuf()) continue;
+    if (auto pixbuf = cache_.Get(host_, rows_[i].key, rows_[i].hash, kRowIdenticonSize)) {
+      rowIcons_[i]->SetPixbuf(std::move(pixbuf));
+    }
+  }
 }
 
 }  // namespace urnw

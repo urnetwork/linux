@@ -109,6 +109,9 @@ class ProviderLocationsSheet : public Gtk::Window {
   // connect to the row's provider alone (SdkHost::Connect) and close the sheet
   void StayOnExit(const std::string& clientId);
   void RefreshOverrideSection();
+  // gives the badges still drawing the placeholder the rasters the controller
+  // has rendered since
+  void FillPendingBadges();
   bool OnDurationTick();
 
   SdkHost& host_;
@@ -130,7 +133,8 @@ class ProviderLocationsSheet : public Gtk::Window {
   std::vector<RowWidgets> rowWidgets_;
   // providers with a verified e2e session, keyed by egress client id (the same
   // id the rows carry). Membership drives the identicon badge; the badge raster
-  // comes from the entry's key via cache_. Snapshotted each Refresh and value-
+  // comes from the entry's key via cache_, rendered by the controller (a badge
+  // waits on the placeholder until then). Snapshotted each Refresh and value-
   // compared so an identity change forces a rebuild even when the location rows
   // are unchanged.
   std::vector<IdentityRow> identityRows_;

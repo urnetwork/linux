@@ -1829,6 +1829,14 @@ class SdkHost {
   // runs; reads return nullopt otherwise. Changes arrive as
   // DrawerEvent::ProviderIdentities.
   std::optional<urnet::PostQuantumIdentityRowList> ProviderIdentityRows();
+  // The controller's identicon png of `key` (whose canonical hash is `hash`)
+  // at `size` pixels, rendered on the controller's own goroutine, never on
+  // the caller's thread: empty until rendered. The first ask queues the
+  // render, and DrawerEvent::ProviderIdentities follows once it is ready. A
+  // main-loop read while a command is outstanding answers this raster's last
+  // value (ReadOnMain) and asks nothing; the next refresh asks again.
+  std::vector<uint8_t> IdenticonPng(const std::vector<uint8_t>& key, const std::string& hash,
+                                    int size);
 
   // ---- connected provider locations ------------------------------------------
   // Where each provider in the current connect window is, in the SDK's shared

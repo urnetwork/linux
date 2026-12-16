@@ -7,9 +7,10 @@
 // grouped form are the SDK's (PostQuantumIdentityViewController's rows), the
 // same on every platform.
 //
-// Identicons are ALWAYS the canonical SDK raster
-// (urnet::renderIdenticonPng, rendered at 2x the display size for
-// crispness), cached per (hash, size) and clipped with the standard slight
+// Identicons are ALWAYS the canonical SDK raster (the
+// PostQuantumIdentityViewController's getIdenticonPng, rendered at 2x the
+// display size for crispness on the controller's own goroutine, never on the
+// GTK main loop), cached per (hash, size) and clipped with the standard slight
 // rounding (radius = size / 6) — the same bytes every platform renders for a
 // key, so shared icons compare exactly.
 // SPDX-License-Identifier: MPL-2.0
@@ -29,12 +30,16 @@
 namespace urnw {
 
 // Identicon raster cache, keyed by (key hash, display size) — the raster
-// derives from the key, which the hash captures. Renders through the
-// canonical SDK png at 2x the display size.
+// derives from the key, which the hash captures. Decodes the controller's
+// canonical SDK png at 2x the display size (SdkHost::IdenticonPng); never
+// renders.
 class IdenticonCache {
  public:
-  Glib::RefPtr<Gdk::Pixbuf> Get(const std::vector<uint8_t>& key, const std::string& hash,
-                                int size);
+  // The pixbuf of `key` at `size`, or null until the controller has rendered
+  // it (then not cached): the first ask queues the render, and the
+  // DrawerEvent::ProviderIdentities that follows is the time to ask again.
+  Glib::RefPtr<Gdk::Pixbuf> Get(SdkHost& host, const std::vector<uint8_t>& key,
+                                const std::string& hash, int size);
   void Clear() { cache_.clear(); }
 
  private:
@@ -49,6 +54,8 @@ class IdenticonWidget : public Gtk::DrawingArea {
  public:
   explicit IdenticonWidget(int size);
   void SetPixbuf(Glib::RefPtr<Gdk::Pixbuf> pixbuf);
+  // a raster is drawn, not the placeholder
+  bool HasPixbuf() const { return static_cast<bool>(pixbuf_); }
 
  private:
   void Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
@@ -90,14 +97,21 @@ class ProviderIdentitiesSheet : public Gtk::Window {
   void Open();
   // Live-update: rebuild the rows from the SdkHost accessor (the identity set
   // changes rarely and stays small, so a full rebuild per change is fine).
+  // Unchanged rows only take the identicons the controller has rendered since.
   void Refresh();
 
  private:
+  // gives the row icons still drawing the placeholder the rasters the
+  // controller has rendered since
+  void FillPendingIdenticons();
+
   SdkHost& host_;
   IdenticonCache cache_;
   AdwToastOverlay* toastOverlay_ = nullptr;
   Gtk::Box listBox_{Gtk::Orientation::VERTICAL};
   std::vector<IdentityRow> rows_;  // last applied rows, to skip rebuilds
+  // each row's icon, in rows_ order (owned by listBox_)
+  std::vector<IdenticonWidget*> rowIcons_;
 };
 
 }  // namespace urnw

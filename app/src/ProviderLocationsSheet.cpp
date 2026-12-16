@@ -393,6 +393,10 @@ void ProviderLocationsSheet::Refresh() {
     rows_ = std::move(rows);
     RebuildList();
     globe_->SetRows(rows_);
+  } else {
+    // the badge rasters the controller rendered since (it tells
+    // DrawerEvent::ProviderIdentities, which refreshes this sheet)
+    FillPendingBadges();
   }
   // The SDK view controller owns the selection and drops one whose provider
   // left the window, so this mirrors it rather than deciding it. Refresh runs
@@ -422,6 +426,18 @@ void ProviderLocationsSheet::Refresh() {
 
   UpdateDurations();
   RefreshOverrideSection();
+}
+
+void ProviderLocationsSheet::FillPendingBadges() {
+  for (size_t i = 0; i < rowWidgets_.size() && i < rows_.size(); ++i) {
+    IdenticonWidget* badge = rowWidgets_[i].pqBadge;
+    if (badge == nullptr || badge->HasPixbuf()) continue;
+    auto it = identityByClientId_.find(rows_[i].clientId);
+    if (it == identityByClientId_.end()) continue;
+    if (auto pixbuf = cache_.Get(host_, it->second->key, it->second->hash, kBadgeIdenticonSize)) {
+      badge->SetPixbuf(std::move(pixbuf));
+    }
+  }
 }
 
 void ProviderLocationsSheet::RebuildList() {
@@ -479,7 +495,7 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
   if (auto it = identityByClientId_.find(row.clientId); it != identityByClientId_.end()) {
     const IdentityRow* identity = it->second;
     auto* badge = Gtk::make_managed<IdenticonWidget>(kBadgeIdenticonSize);
-    badge->SetPixbuf(cache_.Get(identity->key, identity->hash, kBadgeIdenticonSize));
+    badge->SetPixbuf(cache_.Get(host_, identity->key, identity->hash, kBadgeIdenticonSize));
     badge->set_valign(Gtk::Align::CENTER);
     badge->set_tooltip_text(T_("post_quantum_encryption", "Post Quantum Encryption"));
     out.pqBadge = badge;
