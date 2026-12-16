@@ -15375,7 +15375,7 @@ msgstr "استخدام مزود الخدمة الأكثر استقرارًا"
 #. Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.
 msgctxt "use_on_tv_console_router"
 msgid "Use on a TV, console or router"
-msgstr "استخدمه على تلفاز أو جهاز ألعاب أو راوتر"
+msgstr "استخدمه على تلفاز أو جهاز ألعاب أو موجّه"
 
 #. Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.
 msgctxt "use_on_tv_console_router_note"
