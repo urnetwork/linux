@@ -210,7 +210,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
                  "if (action == CardRefusalAction::ShowAtOpen) {", "refusalAtOpen_ = true;",
                  "SetState(State::Options);", "return;", "ShowCardRefusal();"});
   for (const char* never : {"RequestSession(", "RequestPaymentSheet(", "OpenPaySheet(",
-                            "OpenEmbedded(", "StartCheckout(", "g_app_info_launch_default_for_uri(",
+                            "OpenEmbedded(", "StartCheckout(", "ext_launch::OpenUri(",
                             "StartConfirmationPolling(", "present("}) {
     UR_EXPECT_TRUE_MSG(never, !Contains(body, never));
   }

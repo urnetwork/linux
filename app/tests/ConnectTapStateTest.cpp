@@ -177,7 +177,7 @@ UR_TEST(connectTapCoversTheBalanceWait) {
   const std::string blocked =
       wiring::FunctionBody(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
   UR_EXPECT_TRUE(wiring::Before(blocked, "NoteTap(connect_tap::Pending::None);",
-                                "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"));
+                                "OpenOutOfDataUpsell(UpsellOpening::BlockedPress,"));
   // a press the sdk ended unanswered goes back to the reading
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window, "void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admission) {"),

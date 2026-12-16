@@ -348,6 +348,13 @@ class EgressSocketMarker {
   // fresh socket. Idempotent: a second call on an attached marker is a no-op
   // that re-runs the proof. *error is always filled on false.
   bool Attach(const CgroupRef& cgroup, uint32_t mark, std::string* error);
+  // The same program on ANOTHER process's cgroup: the GUI's own scope
+  // (GuiExemption.hpp, ControlServer::HandleExemptGui). No self-proof: a
+  // socket this daemon opens is born in the daemon's cgroup and says nothing
+  // about that one, so the GUI proves it from inside (a fresh socket of its
+  // own reading back the mark, which is the check connect's resolver makes).
+  // Idempotent on an attached marker. *error is always filled on false.
+  bool AttachToOther(const CgroupRef& cgroup, uint32_t mark, std::string* error);
   // Detaches and closes both fds. Safe on an unattached marker. Called by the
   // destructor; the cgroup dying with the unit would clean up anyway.
   void Detach();
@@ -368,6 +375,10 @@ class EgressSocketMarker {
   static bool SelfSocketMark(uint32_t* mark, std::string* error);
 
  private:
+  // Load the program and attach it to `cgroup`, with no proof (Attach adds
+  // its own). On failure everything is closed and *error filled.
+  bool LoadAndAttach(const CgroupRef& cgroup, uint32_t mark, std::string* error);
+
   int progFd_ = -1;
   int cgroupFd_ = -1;
   bool attached_ = false;

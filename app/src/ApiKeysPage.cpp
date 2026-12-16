@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ApiKeysPage.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <gio/gio.h>
 #include <glib.h>
@@ -418,10 +419,8 @@ void ApiKeysPage::Retry() {
 }
 
 void ApiKeysPage::OpenDocs() {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(api_keys::kDocsUrl, nullptr, &err)) {
-    g_warning("api keys: could not open %s: %s", api_keys::kDocsUrl, err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(api_keys::kDocsUrl)) {
     Snack(Lookup(api_keys::kSomethingWentWrongText), true);
   }
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SettingsPage.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -17,6 +18,7 @@
 #include "AppPrefs.hpp"
 #include "ClientEvents.hpp"  // ClientEventLocale: the consent's language, as the events carry it
 #include "CloudProxyLink.hpp"
+#include "DataPlanAlerts.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"            // SanitizeExternalDisplayText
 #include "ExcludeAppsSheet.hpp"
@@ -1307,6 +1309,22 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
     if (on_trial_reminder) on_trial_reminder(on);
   });
 
+  // Row 1d — Data and plan alerts (owner 2026-12-15), on by default: a local
+  // preference like the row above. It governs the desktop notifications for
+  // low data and for a Pro year about to end, never the alerts in the window
+  // (DataPlanAlerts.hpp); off withdraws one showing now.
+  dataPlanAlerts_ = AddToggleRow(
+      host, T_("settings_data_plan_alerts", "Data and plan alerts"),
+      T_("settings_data_plan_alerts_description",
+         "Notify me when today's free data is nearly used, or when a year of Pro is about to end."));
+  dataPlanAlerts_->set_active(
+      prefs::Get<bool>(plan_alerts::kAlertsPrefKey, plan_alerts::kAlertsByDefault));
+  dataPlanAlerts_->property_active().signal_changed().connect([this] {
+    const bool on = dataPlanAlerts_->get_active();
+    prefs::Set(plan_alerts::kAlertsPrefKey, on);
+    if (on_data_plan_alerts) on_data_plan_alerts(on);
+  });
+
   // Row 2 — a LOCAL preference: no session gate, no FieldState, no echo guard
   // (this toggle is the only writer; nothing ever writes its state back).
   autoCheckUpdates_ = AddToggleRow(
@@ -1704,8 +1722,11 @@ void SettingsPage::OnUpdateButton() {
       break;
     case Phase::Downloaded: {
       // The folder, not the file: launching the file would RUN the AppImage.
+      // Escaped as a URI, so a space in the path opens the folder.
       char* dir = g_path_get_dirname(snap.installedPath.c_str());
-      OpenLink(std::string("file://") + dir);
+      char* uri = g_filename_to_uri(dir, nullptr, nullptr);
+      if (uri != nullptr) OpenLink(uri);
+      g_free(uri);
       g_free(dir);
       break;
     }
@@ -1718,10 +1739,8 @@ void SettingsPage::OnUpdateButton() {
 }
 
 void SettingsPage::OpenLink(const std::string& url) {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) {
-    g_warning("settings: could not open %s: %s", url.c_str(), err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp), which logs why not
+  if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
 }
@@ -1890,13 +1909,14 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
     excludeApps->signal_clicked().connect([this] { ShowExcludeAppsSheet(); });
   }
 
-  // Row 5b — cloud proxies. The app has no protocol switch, so WireGuard, SOCKS
-  // and HTTPS proxies are created on ur.io, and this row opens that page in the
-  // browser (CloudProxyLink.hpp).
+  // Row 5b — cloud proxies, for a TV, a console or a router (owner
+  // 2026-12-15). The app has no protocol switch, so WireGuard, OpenVPN, SOCKS
+  // and HTTPS proxies are created on ur.io, and this row opens that page in
+  // the browser (CloudProxyLink.hpp).
   auto proxiesRow = kit::MakePaneTwoLineRowButton(
-      T_("use_wireguard_socks_https_proxy", "Use WireGuard / SOCKS / HTTPS proxy"),
-      T_("use_wireguard_socks_https_proxy_note",
-         "Opens ur.io in your browser. SOCKS and WireGuard need Pro."),
+      T_("use_on_tv_console_router", "Use on a TV, console or router"),
+      T_("use_on_tv_console_router_note",
+         "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."),
       kRowTall);
   proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
   host.append(*proxiesRow.root);

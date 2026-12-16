@@ -18,6 +18,7 @@
 #include <utility>
 
 #include <glib.h>
+#include <glibmm/datetime.h>
 
 #include "Ui.hpp"  // PostToMain
 
@@ -47,6 +48,24 @@ constexpr bool kCryptoPaySupported = true;
 // monotonic milliseconds for the gate (never jumps with the wall clock, and
 // stops in a suspend: the budget only counts while the poll runs)
 int64_t NowMillis() { return g_get_monotonic_time() / 1000; }
+
+// An RFC 3339 time as unix seconds, nullopt when it does not parse.
+std::optional<int64_t> UnixSeconds(const std::string& rfc3339) {
+  if (rfc3339.empty()) return std::nullopt;
+  const Glib::DateTime when = Glib::DateTime::create_from_iso8601(rfc3339);
+  if (!when) return std::nullopt;
+  return static_cast<int64_t>(when.to_unix());
+}
+
+// A window of the sdk's gift family (the Pro ending notification's, parity P7).
+bool GiftStore(const std::string& store) {
+  try {
+    return urnet::classifySubscriptionStore(store) == urnet::SubscriptionStoreGift;
+  } catch (const std::exception& e) {
+    g_warning("balance: the store %s could not be classified: %s", store.c_str(), e.what());
+    return false;
+  }
+}
 }  // namespace
 
 // The referral snapshot a screen draws with no controller (signed out, or a
@@ -107,6 +126,12 @@ void SubscriptionBalanceStore::Start() {
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
+  // the welcome offer and the Pro plan's windows are the network's too: the
+  // details are read again once this session's plan is Pro
+  offerIssued_ = false;
+  proWindows_.reset();
+  detailsNextReadAtMillis_.reset();
+  detailsLoading_ = false;
   OpenSubscriptionState();
   OpenReferral();
 
@@ -157,6 +182,10 @@ void SubscriptionBalanceStore::Stop() {
   cryptoAssets_.reset();
   cryptoUnavailableAssets_.reset();
   cryptoTerm_.reset();
+  offerIssued_ = false;
+  proWindows_.reset();
+  detailsNextReadAtMillis_.reset();
+  detailsLoading_ = false;
   // the session's tracker and referral controller close with it (one each
   // per signed-in session)
   CloseSubscriptionState();
@@ -346,7 +375,9 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             if (result->onboarding_offer) {
               SetOffer(*result->onboarding_offer);
             } else {
+              // never issued: the out-of-data upsell issues it (DataPlanAlerts.hpp)
               offer_.active = false;
+              offerIssued_ = false;
             }
             experiments_.clear();
             if (result->experiments) {
@@ -424,6 +455,9 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
             const bool refreshJwt = proTracker_.balanceLoaded(serverIsPro);
             UpdateIsPro(proTracker_.getIsPro());
             if (refreshJwt) host_.RefreshJwt();
+            // a Pro plan's windows, for whether it renews (the Pro ending
+            // notice): once a session, then at most every 12 hours
+            ReadProDetailsIfDue();
             // little data left: the sdk says when, once per threshold per
             // balance period, and remembers it in the LocalState. It only
             // informs; nothing disconnects. And the warning that showed is
@@ -470,6 +504,7 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
 }
 
 void SubscriptionBalanceStore::SetOffer(const urnet::OnboardingOffer& offer) {
+  offerIssued_ = true;
   offer_.active = offer.state == "active";
   if (0 < offer.percent_off) offer_.percentOff = offer.percent_off;
   if (0 < offer.months_free) offer_.monthsFree = offer.months_free;
@@ -534,6 +569,52 @@ bool SubscriptionBalanceStore::CryptoTermNoticeDue() const {
 
 std::string SubscriptionBalanceStore::CryptoTermGraceEnd() const {
   return cryptoTerm_ ? cryptoTerm_->grace_end_time : std::string();
+}
+
+std::string SubscriptionBalanceStore::CryptoTermEnd() const {
+  return cryptoTerm_ ? cryptoTerm_->term_end_time : std::string();
+}
+
+void SubscriptionBalanceStore::ReadProDetailsIfDue() {
+  if (detailsLoading_ || !started_) return;
+  const int64_t now = NowMillis();
+  if (!plan_alerts::DetailsDue(isPro_, isGuest_, detailsNextReadAtMillis_, now)) return;
+  detailsLoading_ = true;
+  // asked again in 12 hours, or 10 minutes after a failure (below)
+  detailsNextReadAtMillis_ = now + plan_alerts::kDetailsRefreshMillis;
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  host_.api().subscriptionDetails([this, epoch, issued](
+                                      std::optional<urnet::SubscriptionDetailsResult> result,
+                                      std::optional<std::string> err) {
+    PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
+      if (*epoch != issued) return;  // logged out (or re-logged-in) since
+      detailsLoading_ = false;
+      if (err || !result) {
+        if (err) std::fprintf(stderr, "[balance] subscription details failed: %s\n", err->c_str());
+        // no windows meanwhile: no Pro ending
+        detailsNextReadAtMillis_ = NowMillis() + plan_alerts::kDetailsRetryMillis;
+        return;
+      }
+      std::vector<plan_alerts::ProWindow> windows;
+      if (result->subscriptions) {
+        for (const urnet::SubscriptionDetail& detail : *result->subscriptions) {
+          plan_alerts::ProWindow window;
+          window.store = detail.store;
+          window.endUnix = UnixSeconds(detail.end_time);
+          window.autoRenew = detail.auto_renew;
+          window.autoRenewKnown = detail.auto_renew_known;
+          window.cancelAtPeriodEnd = detail.cancel_at_period_end;
+          window.cadence = detail.cadence;
+          window.inTrial = detail.trial.has_value();
+          window.gift = GiftStore(detail.store);
+          windows.push_back(std::move(window));
+        }
+      }
+      proWindows_ = std::move(windows);
+      Emit();
+    });
+  });
 }
 
 std::string SubscriptionBalanceStore::ExperimentVariant(const std::string& surface) const {

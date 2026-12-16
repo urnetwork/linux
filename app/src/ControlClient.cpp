@@ -373,7 +373,60 @@ DaemonSessionState ControlClient::HelloLocked(std::string* error) {
   // previous one — most importantly a DeviceRemote bound to a DeviceLocal
   // that died with the old daemon process — is stale from here.
   ++sessionGeneration_;
+  // The GUI's exemption lives as long as the control session that asked for
+  // it (the daemon detaches it when the session closes), so every new session
+  // asks again: a daemon restart or a reconnect re-attaches it here.
+  if (requestGuiExemption_) ExemptGuiLocked();
   return DaemonSessionState::Ok;
+}
+
+void ControlClient::ExemptGuiLocked() {
+  const int64_t id = nextId_++;
+  const auto reply = RoundTripLocked(
+      ctl::MakeRequest(ctl::Verb::ExemptGui, id, nlohmann::json::object()), id);
+  ctl::ExemptGuiReply answer;
+  if (!reply) {
+    answer.verdict = "no reply";
+  } else if (!ctl::ReplyOk(*reply)) {
+    // an older daemon: "unknown verb"; a refusal: its reason
+    answer.verdict = ctl::ReplyError(*reply);
+  } else {
+    try {
+      answer = reply->get<ctl::ExemptGuiReply>();
+    } catch (const std::exception& e) {
+      answer.verdict = std::string("malformed reply: ") + e.what();
+    }
+  }
+  if (answer.exempt) {
+    std::fprintf(stderr, "[control] this app's own traffic leaves outside the tunnel (%s)\n",
+                 answer.cgroup.c_str());
+  } else {
+    std::fprintf(stderr, "[control] this app's own traffic is not exempt from the tunnel: %s\n",
+                 answer.verdict.c_str());
+  }
+  lastGuiExemption_ = std::move(answer);
+}
+
+void ControlClient::SetRequestGuiExemption(bool request) {
+  std::scoped_lock lock(mutex_);
+  requestGuiExemption_ = request;
+}
+
+ctl::ExemptGuiReply ControlClient::LastGuiExemption() {
+  std::scoped_lock lock(mutex_);
+  return lastGuiExemption_;
+}
+
+ctl::ExemptGuiReply ControlClient::AskGuiExemption() {
+  std::scoped_lock lock(mutex_);
+  const uint64_t before = sessionGeneration_.load();
+  if (EnsureSessionLocked(nullptr) != DaemonSessionState::Ok) {
+    ctl::ExemptGuiReply none;
+    none.verdict = "daemon unreachable";
+    return none;
+  }
+  if (sessionGeneration_.load() == before || !requestGuiExemption_) ExemptGuiLocked();
+  return lastGuiExemption_;
 }
 
 DaemonSessionState ControlClient::EnsureSessionLocked(std::string* error) {
@@ -595,6 +648,9 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     outcome.session = lastState_;
     return outcome;
   }
+  // This uid now owns the tunnel: an exemption the daemon refused because
+  // another uid owned it (gui_exempt::Decide) is asked for again.
+  if (requestGuiExemption_ && !lastGuiExemption_.exempt) ExemptGuiLocked();
   const auto payload = reply->get<ctl::StartTunnelReply>();
   outcome.rpc_port = payload.rpc_port;
   outcome.tunnel_state = payload.tunnel_state;
@@ -717,6 +773,9 @@ ControlClient::StartTunnelOutcome ControlClient::AttachTunnel(
     outcome.session = lastState_;
     return outcome;
   }
+  // This uid now owns the tunnel: an exemption the daemon refused because
+  // another uid owned it (gui_exempt::Decide) is asked for again.
+  if (requestGuiExemption_ && !lastGuiExemption_.exempt) ExemptGuiLocked();
   const auto payload = reply->get<ctl::StartTunnelReply>();
   outcome.rpc_port = payload.rpc_port;
   outcome.tunnel_state = payload.tunnel_state;

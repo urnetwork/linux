@@ -549,7 +549,8 @@ UR_TEST(balanceNoticeNotificationSaysWhatIsTrueAndFollowsIt) {
   s.captured = true;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
-  UR_EXPECT_TRUE(sink.title == "insufficient_balance");
+  // the free plan's title says today's free data is used (owner 2026-12-15)
+  UR_EXPECT_TRUE(sink.title == "out_of_data_free_title");
   UR_EXPECT_TRUE(sink.body == "insufficient_balance_held_notice");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
@@ -634,15 +635,22 @@ UR_TEST(dataLimitWaitsForTheFirstBalance) {
   }
 }
 
-UR_TEST(dataLimitAlertIsTheSameKindWithNothingToBuy) {
+// A paying account at its limit is offered data, never Pro; a free account
+// out of data is offered Pro, never data (owner 2026-12-15, D2/D3).
+UR_TEST(dataLimitAlertIsTheSameKindWithDataToBuy) {
   Signals s = AtLimit();
   UR_EXPECT_TRUE(DataLimitAlert(s));
   UR_EXPECT_TRUE(ShowsAlert(s));
   UR_EXPECT_FALSE(urnw::balance_notice::HeldAlert(s));
   UR_EXPECT_FALSE(AlertOffersUpgrade(s));
   UR_EXPECT_TRUE(AlertOffersUpgrade(Held()));
+  UR_EXPECT_TRUE(urnw::balance_notice::AlertOffersData(s));
+  UR_EXPECT_FALSE(urnw::balance_notice::AlertOffersData(Held()));
   UR_EXPECT_TRUE(std::string(AlertTitle(s).key) == "data_limit_reached");
-  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).key) == "insufficient_balance");
+  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).key) == "out_of_data_free_title");
+  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).english) == "You've used today's free data");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(s).key) == "out_of_data_pro_body");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(Held()).key) == "out_of_data_free_body");
   s.captured = true;
   UR_EXPECT_TRUE(std::string(TrafficText(s).key) == "data_limit_held_notice");
   s.captured = false;
@@ -784,6 +792,10 @@ UR_TEST(dataLimitAndCaptureAreWiredIntoTheWindowAndThePage) {
   UR_EXPECT_TRUE(Has(page, "heldAlertTraffic_->set_text(T_(traffic.key, traffic.english))"));
   UR_EXPECT_TRUE(Has(page, "heldAlertUpgrade_->set_visible(offersUpgrade)"));
   UR_EXPECT_TRUE(Has(page, "heldAlertRefresh_->set_visible(offersUpgrade)"));
+  // ...and its title, its line about Pro or data, and Buy data and Redeem for a limit
+  UR_EXPECT_TRUE(Has(page, "heldAlertTitle_->set_text(T_(title.key, title.english))"));
+  UR_EXPECT_TRUE(Has(page, "heldAlertBody_->set_text(T_(body.key, body.english))"));
+  UR_EXPECT_TRUE(Has(page, "heldAlertDataActions_->set_visible(balance_notice::AlertOffersData(signals))"));
 }
 
 // ---- paying while refused ------------------------------------------------------

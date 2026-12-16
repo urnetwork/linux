@@ -29,6 +29,8 @@
 #include "InstanceHandover.hpp"
 #include "LaunchAtStartup.hpp"
 #include "BittensorKeyHost.hpp"
+#include "ExternalLaunch.hpp"
+#include "GuiScope.hpp"
 #include "MainWindow.hpp"
 #include "NetworkMenuPresentation.hpp"
 #include "QuitSequence.hpp"
@@ -143,6 +145,9 @@ int main(int argc, char** argv) {
   }
 
   auto host = std::make_shared<urnw::SdkHost>();
+  // The app's own traffic leaves outside the tunnel (GuiScope.hpp,
+  // GuiExemption.hpp): the control session that holds the exemption.
+  auto exemption = std::make_shared<urnw::gui_scope::ExemptionHolder>();
   const std::string storageDir = EnsureDir(Glib::get_user_data_dir(), "urnetwork");
   // glibmm on core24 (the 2.68 ABI series) has no Glib::get_user_state_dir wrapper;
   // call the C g_get_user_state_dir() (glib 2.72+) directly for XDG_STATE_HOME.
@@ -245,6 +250,13 @@ int main(int argc, char** argv) {
     // had a 1.5 MB log the symlink no longer pointed at. Initialize also opens
     // the shared storage dir, which a process about to exit has no business
     // touching.
+    // BEFORE the SDK opens its first socket: a socket keeps the cgroup it was
+    // born in, so the app moves into its own scope first and asks urnetworkd
+    // to mark that scope, waiting a moment for the answer (GuiScope.hpp).
+    // Without a scope or an answer it starts anyway, in the tunnel as before.
+    urnw::gui_scope::EnterOwnScope();
+    exemption->Start(urnw::SdkHost::SdkVersion());
+    exemption->WaitForFirstAnswer(urnw::gui_scope::ExemptionHolder::kFirstAnswerWaitMillis);
     if (!host->Initialize(storageDir, logDir)) {
       // No window and no tray can come now. Said where a desktop launch can
       // see it, not only on stderr, and the app ends when the dialog closes.
@@ -255,6 +267,10 @@ int main(int argc, char** argv) {
       return;
     }
     adw_init();  // libadwaita stylesheet + platform integration
+    // Every label link and link button opens through the one launcher, never
+    // GTK's default, which would start the browser inside this app's exempt
+    // scope (ExternalLaunch.hpp).
+    urnw::ext_launch::InstallLinkHandlers();
     // The Appearance setting the sdk keeps (Dark, Light, or Auto, the desktop's
     // color scheme): libadwaita's style manager is asked for it, and the brand
     // stylesheets and drawings follow the scheme it settles on, now and at

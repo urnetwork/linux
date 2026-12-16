@@ -646,25 +646,13 @@ bool EgressSocketMarker::SelfSocketMark(uint32_t* mark, std::string* error) {
   return ReadFreshSocketMark(mark, error);
 }
 
-bool EgressSocketMarker::Attach(const CgroupRef& cgroup, uint32_t mark, std::string* error) {
+bool EgressSocketMarker::LoadAndAttach(const CgroupRef& cgroup, uint32_t mark,
+                                       std::string* error) {
   const auto fail = [&](std::string message) {
     detail_ = std::move(message);
     if (error != nullptr) *error = detail_;
     return false;
   };
-
-  if (!CgroupQuotable(cgroup) || !CgroupV2PathExists(cgroup.path)) {
-    return fail("this process has no usable cgroup v2 directory, so its sockets cannot be "
-                "marked at creation");
-  }
-
-  // Already attached: re-run the proof rather than stacking a second program.
-  if (attached_) {
-    uint32_t got = 0;
-    std::string readError;
-    if (ReadFreshSocketMark(&got, &readError) && got == mark) return true;
-    Detach();
-  }
 
   const bpf_insn program[] = {
       MakeInsn(kBpfAluMovImm, /*dst=*/2, 0, 0, static_cast<int32_t>(mark)),
@@ -726,6 +714,48 @@ bool EgressSocketMarker::Attach(const CgroupRef& cgroup, uint32_t mark, std::str
                 std::strerror(saved));
   }
   attached_ = true;
+  return true;
+}
+
+bool EgressSocketMarker::AttachToOther(const CgroupRef& cgroup, uint32_t mark,
+                                       std::string* error) {
+  if (!CgroupQuotable(cgroup) || !CgroupV2PathExists(cgroup.path)) {
+    detail_ = "no usable cgroup v2 directory at " + cgroup.path;
+    if (error != nullptr) *error = detail_;
+    return false;
+  }
+  if (attached_) return true;
+  if (!LoadAndAttach(cgroup, mark, error)) return false;
+  char ok[256];
+  std::snprintf(ok, sizeof(ok),
+                "cgroup-bpf sock_create marker on %s: every socket born there carries mark "
+                "0x%08x before connect()",
+                cgroup.path.c_str(), mark);
+  detail_ = ok;
+  return true;
+}
+
+bool EgressSocketMarker::Attach(const CgroupRef& cgroup, uint32_t mark, std::string* error) {
+  const auto fail = [&](std::string message) {
+    detail_ = std::move(message);
+    if (error != nullptr) *error = detail_;
+    return false;
+  };
+
+  if (!CgroupQuotable(cgroup) || !CgroupV2PathExists(cgroup.path)) {
+    return fail("this process has no usable cgroup v2 directory, so its sockets cannot be "
+                "marked at creation");
+  }
+
+  // Already attached: re-run the proof rather than stacking a second program.
+  if (attached_) {
+    uint32_t got = 0;
+    std::string readError;
+    if (ReadFreshSocketMark(&got, &readError) && got == mark) return true;
+    Detach();
+  }
+
+  if (!LoadAndAttach(cgroup, mark, error)) return false;
 
   // PROVE IT. A loaded, attached program that does not actually run is exactly
   // the silent no-op this whole change exists to stop shipping, so the last

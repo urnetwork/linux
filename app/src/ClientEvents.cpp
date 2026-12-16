@@ -2,6 +2,7 @@
 #include "ClientEvents.hpp"
 
 #include <glib.h>
+#include <nlohmann/json.hpp>
 #include <urnetwork_sdk.h>
 
 namespace urnw {
@@ -144,6 +145,14 @@ void ClientEventQueue::Add(char* sdkEventJson) {
   if (!sdkEventJson) return;
   if (handle_) urnet_client_event_queue_add(handle_, sdkEventJson);
   urnet_free_string(sdkEventJson);
+}
+
+void ClientEventQueue::AddNamed(const std::string& name,
+                                const std::vector<std::pair<std::string, std::string>>& props) {
+  if (name.empty() || !handle_) return;
+  nlohmann::json event = {{"name", name}, {"props", nlohmann::json::object()}};
+  for (const auto& [key, value] : props) event["props"][key] = value;
+  urnet_client_event_queue_add(handle_, event.dump().c_str());
 }
 
 // ---- the facade -------------------------------------------------------------

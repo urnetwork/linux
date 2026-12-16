@@ -21,6 +21,14 @@
 //                             string, object   the trial reminder scheduled
 //                                    last and the one kept to show, dropped at
 //                                    a sign-out (TrialReminder.hpp)
+//   "data_plan_alerts"        bool   Settings' "Data and plan alerts", on by
+//                                    default (DataPlanAlerts.hpp kAlertsPrefKey)
+//   "data_low_notice_day", "data_low_notified_day", "data_low_event_day"
+//                             int    the local day the low-data alert, its
+//                                    notification and its event last went
+//                                    (once a local day each; DataPlanAlerts.hpp)
+//   "pro_ending_notified_end" int    the Pro end (unix seconds) the Pro ending
+//                                    notification was posted for
 //   "dns_settings_mirrored:<host>/<env>"
 //                             bool   one network space's dns settings mirror
 //                                    holds every write since it last matched

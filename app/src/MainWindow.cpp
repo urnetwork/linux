@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "MainWindow.hpp"
+#include "ExternalLaunch.hpp"
 #include "DataInfo.hpp"
 #include "ProUpgradeReaction.hpp"
 
@@ -9,7 +10,9 @@
 #include <glib.h>
 #include <urnetwork_sdk.h>
 
+#include <cstdint>
 #include <cstdio>
+#include <langinfo.h>
 
 #include <glibmm/datetime.h>
 
@@ -50,6 +53,43 @@ std::string LocalDateText(const std::string& rfc3339) {
   const Glib::DateTime when = Glib::DateTime::create_from_iso8601(rfc3339);
   if (!when) return std::string();
   return when.to_local().format("%x").raw();
+}
+
+// An RFC 3339 time as unix seconds, nullopt when it does not parse.
+std::optional<int64_t> UnixSecondsOf(const std::string& rfc3339) {
+  if (rfc3339.empty()) return std::nullopt;
+  const Glib::DateTime when = Glib::DateTime::create_from_iso8601(rfc3339);
+  if (!when) return std::nullopt;
+  return static_cast<int64_t>(when.to_unix());
+}
+
+// Unix seconds as the locale's medium date, with no time ("Dec 29, 2026"):
+// the end a Pro ending notice names (parity P16; plan_alerts::MediumDatePattern
+// over the C library's date order and month names).
+std::string MediumDateTextOf(int64_t unixSeconds) {
+  GDateTime* when = g_date_time_new_from_unix_local(unixSeconds);
+  if (!when) return std::string();
+  const char* order = nl_langinfo(D_FMT);
+  const std::string pattern = plan_alerts::MediumDatePattern(order ? order : "");
+  gchar* text = g_date_time_format(when, pattern.c_str());
+  if (!text) text = g_date_time_format(when, "%x");
+  g_date_time_unref(when);
+  if (!text) return std::string();
+  std::string out(text);
+  g_free(text);
+  return out;
+}
+
+// The wall clock, in seconds: the data and plan alerts' UTC days and ends are
+// on it.
+int64_t WallClockSeconds() { return g_get_real_time() / G_USEC_PER_SEC; }
+
+// A whole-number preference, nullopt when it was never saved.
+std::optional<int64_t> PrefInt64(const char* key) {
+  constexpr int64_t kNone = INT64_MIN;
+  const int64_t value = prefs::Get<int64_t>(key, kNone);
+  if (value == kNone) return std::nullopt;
+  return value;
 }
 
 // What a sign-in screen says for a refused sign-in: when the account's cap of
@@ -171,6 +211,13 @@ Glib::ustring DaemonAuthRefusalCopy(DaemonAuthOutcome outcome, const std::string
 
 MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*this, host) {
   set_title("URnetwork");
+  // A link that could not be opened after its launch began (the portal found
+  // no handler and there is no systemd-run, or systemd-run could not make its
+  // scope): said here, as a refused launch is said where it was asked
+  // (ExternalLaunch.hpp).
+  ext_launch::SetFailureHandler([this](const std::string&) {
+    ShowToast(stack_, T_("something_went_wrong", "Something went wrong."));
+  });
   // The size the last run left, or the desktop default (windows shell parity:
   // 1120x820dip, min 400x480). The preview harness always opens at the default.
   window_geometry::Size size;
@@ -441,6 +488,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     if (planChanged) {
       RefreshProFeatures(planPro ? "the plan turned Pro" : "the plan is no longer Pro");
     }
+    // low data on a free plan, and a Pro that will not renew (D4)
+    ObserveDataPlanAlerts();
   });
 
   // Referral celebrations (the king-frog gold moments): the first referral
@@ -1455,12 +1504,16 @@ void MainWindow::ApplyPageBreakpoint(int widthDip) {
 // screen — a tray app spends most of its life hidden, and a slideshow nobody
 // can see is pure wakeups.
 MainWindow::~MainWindow() {
+  ext_launch::SetFailureHandler(nullptr);
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
   host_.CryptoInvoice().Unsubscribe(cryptoInvoiceSubscription_);
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   slowRefreshTimer_.disconnect();
+  // the out-of-data upsell's waits carry `this` too
+  upsellIssueWait_.disconnect();
+  buyDataWait_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
   host_.SetRowConnect(nullptr);   // and so does the row's start path
@@ -2038,9 +2091,37 @@ void MainWindow::BuildHome() {
   connectPage_->on_open_provider_locations = [this] { OpenProviderLocations(); };
   // the easter egg: five taps on the connected dot play the Pro celebration
   connectPage_->on_connected_icon_tap = [this] { LaunchProCelebration(); };
-  // the out-of-balance held alert: the same guest fork as Account's upgrade,
-  // and the notification's disconnect-only path
-  connectPage_->on_open_upgrade = [this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, ""); };
+  // the out-of-balance held alert, and the connect action's upgrade: the
+  // out-of-data route (Pro first for a free plan, data for a Pro plan; the
+  // same guest fork as Account's upgrade), and the notification's
+  // disconnect-only path
+  connectPage_->on_open_upgrade = [this] { OpenOutOfDataUpsell(UpsellOpening::Tap); };
+  // a paying account at its limit: ur.io's data packs, or a data code
+  connectPage_->on_buy_data = [this] { OnBuyDataTapped(); };
+  connectPage_->on_redeem_data_code = [this] { OpenRedeemDataCode(); };
+  // the Pro ending notice: Renew turns a store's renewal back on where it is
+  // managed (Account's plan), and buys a gift's, a grant's, a coin's or
+  // Gamma's year again (the upgrade sheet, as the crypto year's Renew on
+  // Account; parity P9); its close holds for the rest of the UTC day (P10)
+  connectPage_->on_pro_ending_renew = [this] {
+    if (proEndingRenewBuysAgain_) {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+    } else if (shell_) {
+      shell_->Navigate("account");
+    }
+  };
+  connectPage_->on_pro_ending_dismiss = [this] {
+    prefs::Set(plan_alerts::kProEndingClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));
+    ObserveProEnding();
+  };
+  // the low-data notice: Get Pro is the out-of-data route's offer (D2, the
+  // same issue and paywall entry, without its events; parity P1); its close
+  // holds for the rest of the UTC day (P10)
+  connectPage_->on_data_low_get_pro = [this] { OpenOutOfDataUpsell(UpsellOpening::LowData); };
+  connectPage_->on_data_low_dismiss = [this] {
+    prefs::Set(plan_alerts::kDataLowClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));
+    ObserveDataLow();
+  };
   connectPage_->on_balance_disconnect = [this] { DisconnectFromBalanceNotice(); };
   connectPage_->on_open_data_info = [this] { OpenDataInfo(); };
   connectPage_->on_cancel_balance_recovery = [this] { ClearBalanceRecovery(); };
@@ -2225,6 +2306,15 @@ void MainWindow::BuildHome() {
   settingsPage_->on_slow_internet_notify = [this](bool on) { SetSlowInternetNotify(on); };
   // "Trial reminder" changed (already saved): the sdk's plan for it, now
   settingsPage_->on_trial_reminder = [this](bool) { ApplyTrialReminder(); };
+  // "Data and plan alerts" changed (already saved): off takes the
+  // notifications away now; on posts the next one due
+  settingsPage_->on_data_plan_alerts = [this](bool on) {
+    if (on) {
+      ObserveDataPlanAlerts();
+    } else {
+      WithdrawDataPlanNotifications();
+    }
+  };
   // Connection reminders: the sdk has the switch; the reminders are planned again
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
   // Settings > Device: the account's device list
@@ -2864,6 +2954,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   if (loggedIn) {
     // a sign-in ends what the last sign-out owed the sign-in page
     signInNotice_.Drop();
+    // the out-of-data upsell and the data and plan alerts start over
+    ResetDataPlanAlerts();
     // (with commands outstanding their settle brings the reading)
     if (!host_.CommandsBusy()) ApplyConnectReading(host_.CurrentConnectReading());
     // (re)seed the balance/plan store from the (possibly new) jwt: login and
@@ -2894,6 +2986,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // The leaving account's reminders, pending and posted, and its sheets go
     // first, so the readings below record nothing for it (ReengageHost).
     reengage_.SignedOut();
+    // ...and its low-data and Pro ending notifications and alerts, and an
+    // offer issue in flight
+    ResetDataPlanAlerts();
     // A signed-out window has no session at all: the DEFAULT reading, not a
     // bool poked into a copy of the last one. The leaving account's pending
     // tap goes with it (apple 63a7fe53).
@@ -3272,6 +3367,9 @@ void MainWindow::UpdateBalanceNotice() {
   if (connectPage_) connectPage_->ApplyBalanceNotice(signals);
   Sink sink{balanceNoticeQuietTime_};
   balanceNotice_.Observe(signals, sink);
+  // the out-of-data upsell's episode: its shown event, and the welcome offer
+  // issued at that moment for a network that never had one (D2)
+  ObserveOutOfDataAlert(signals);
 
   // the sdk's start gate latches out of balance past the user's Disconnect
   FeedStartGate();
@@ -3384,6 +3482,10 @@ constexpr const char* kLowDataWarningNoticeId = "low-data-warning";
 // With no default action a click on the notification activates the app, which
 // shows the window.
 void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
+  // A free plan's low data is the data and plan alerts' (owner 2026-12-15:
+  // a fifth of the day's free data left, with Get Pro, once a local day;
+  // ObserveDataLow). The sdk's warning stays a paying plan's.
+  if (!balance_.IsPro()) return;
   // the amount as the usage bar and the data sheet print it
   const std::string amount = FormatByteCountCompact(warning.AvailableByteCount);
   const std::string message =
@@ -3408,25 +3510,11 @@ void MainWindow::OnLowDataWarning(const urnet::LowDataWarning& warning) {
   GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), title, message.c_str());
   lowDataDialog_ = dialog;
   g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&lowDataDialog_));
-  if (balance_.IsPro()) {
-    adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("got_it", "Got it"),
-                                     nullptr);
-  } else {
-    // a plan that is not Pro: the upgrade path, as the out-of-balance alert's
-    adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("got_it", "Got it"),
-                                     "upgrade", T_("get_pro", "Get Pro"), nullptr);
-    adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "upgrade",
-                                               ADW_RESPONSE_SUGGESTED);
-  }
+  // a Pro plan: nothing to sell, Got it alone
+  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("got_it", "Got it"),
+                                   nullptr);
   adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "close");
   adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
-  g_signal_connect(dialog, "response",
-                   G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
-                     if (g_strcmp0(response, "upgrade") == 0) {
-                       static_cast<MainWindow*>(data)->OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
-                     }
-                   }),
-                   this);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3443,6 +3531,397 @@ void MainWindow::CloseLowDataDialog() {
   if (!lowDataDialog_) return;
   // its "close" response, as the user's Got it would: nothing else happens
   adw_message_dialog_response(ADW_MESSAGE_DIALOG(lowDataDialog_), "close");
+}
+
+// ---- the out-of-data upsell (DataPlanAlerts.hpp, the monetize spec's D2/D3) ---------
+
+void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
+  // No purchase for a legacy guest network (OpenUpgrade): the conversion
+  // first, then this route once a sign-in is added
+  if (balance_.IsGuest()) {
+    DivertGuestToConversion(
+        [this, opening, freeRefresh] { OpenOutOfDataUpsell(opening, freeRefresh); });
+    return;
+  }
+  // a paying account is offered data, never Pro (D3)
+  if (balance_.IsPro()) {
+    if (opening == UpsellOpening::LowData) return;  // low data is a free plan's
+    if (upsellEpisode_.Show()) SendUpsellEvent(plan_alerts::kEventUpsellShown, true);
+    ShowOutOfDataProDialog();
+    return;
+  }
+  // a free account: Pro first, with the welcome offer (D2). A network that
+  // never had the offer gets it now; the tap waits for the server's answer,
+  // and opens the trial if none comes in time.
+  if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
+    upsellAwaitingIssue_ = AwaitingUpsell{opening, freeRefresh};
+    upsellIssueWait_.disconnect();
+    upsellIssueWait_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          upsellIssueWait_ = sigc::connection();
+          g_message("upsell: the welcome offer was not issued in time; opening the trial");
+          ResumeUpsellAwaitingIssue();
+          return false;
+        },
+        plan_alerts::kIssueWaitMillis);
+    IssueOutOfDataOffer();
+    return;
+  }
+  FinishOutOfDataUpsell(opening, freeRefresh);
+}
+
+void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
+  // the events say what opens: the welcome offer, or the trial
+  if (opening != UpsellOpening::LowData) {
+    if (upsellEpisode_.Show()) SendUpsellEvent(plan_alerts::kEventUpsellShown, false);
+    if (opening == UpsellOpening::Tap) SendUpsellEvent(plan_alerts::kEventUpsellTapped, false);
+  }
+  if (OutOfDataOfferEligible()) {
+    OpenOutOfDataOffer();
+  } else {
+    // expired, redeemed, refused, held out, or no answer: the regular trial
+    OpenOutOfDataTrial(freeRefresh);
+  }
+}
+
+void MainWindow::OpenOutOfDataOffer() {
+  if (!onboarding_) {
+    onboarding_ = std::make_unique<OnboardingWindow>(*this, host_, balance_);
+    onboarding_->on_guest_sign_in_required = [this] { OnOnboardingGuestSignInRequired(); };
+    onboarding_->on_finished = [] { prefs::Set(kOnboardingPendingKey, false); };
+  }
+  // the offer page on its own, as the email's offer link opens it: no intro
+  // step, no issue of its own, its impressions from out_of_data
+  onboarding_->OpenOffer(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, plan_alerts::kOfferSurfaceOutOfData);
+}
+
+void MainWindow::OpenOutOfDataTrial(bool freeRefresh) {
+  nextUpgradeFreeRefresh_ = freeRefresh;
+  OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
+  nextUpgradeFreeRefresh_ = false;
+}
+
+void MainWindow::ShowOutOfDataProDialog() {
+  // a later one replaces an alert still open
+  CloseOutOfDataProDialog();
+  present();
+  // the held alert's words for a data limit
+  balance_notice::Signals dataLimit;
+  dataLimit.dataLimit = true;
+  const balance_notice::Text title = balance_notice::AlertTitle(dataLimit);
+  const balance_notice::Text body = balance_notice::AlertBody(dataLimit);
+  GtkWidget* dialog =
+      adw_message_dialog_new(GTK_WINDOW(gobj()), T_(title.key, title.english), T_(body.key, body.english));
+  outOfDataProDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&outOfDataProDialog_));
+  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "close", T_("not_now", "Not now"),
+                                   "redeem", T_("redeem_balance_code", "Redeem Balance Code"),
+                                   "buy", T_("out_of_data_buy_data", "Buy data"), nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "buy", ADW_RESPONSE_SUGGESTED);
+  // Enter never opens the browser by itself
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  g_signal_connect(dialog, "response",
+                   G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+                     auto* window = static_cast<MainWindow*>(data);
+                     if (g_strcmp0(response, "buy") == 0) {
+                       window->OnBuyDataTapped();
+                     } else if (g_strcmp0(response, "redeem") == 0) {
+                       window->OpenRedeemDataCode();
+                     }
+                   }),
+                   this);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::CloseOutOfDataProDialog() {
+  if (!outOfDataProDialog_) return;
+  adw_message_dialog_response(ADW_MESSAGE_DIALOG(outOfDataProDialog_), "close");
+}
+
+void MainWindow::OnBuyDataTapped() {
+  SendUpsellEvent(plan_alerts::kEventUpsellTapped, true);
+  // a later tap starts over
+  buyDataWait_.disconnect();
+  if (plan_alerts::BuyDataRouteFor(BuyDataTunnelUp()) == plan_alerts::BuyDataRoute::Open) {
+    LaunchBuyData();
+    return;
+  }
+  // the held tunnel would hold the page too: say so, disconnect (the user's
+  // own Disconnect path), and open the page once it settled, or at the cap
+  ShowToast(stack_, T_("out_of_data_buy_data_disconnect_note",
+                       "You'll be disconnected so the page can load."));
+  DisconnectFromBalanceNotice();
+  const int64_t startedMillis = g_get_monotonic_time() / 1000;
+  buyDataWait_ = Glib::signal_timeout().connect(
+      [this, startedMillis]() -> bool {
+        const int64_t waited = g_get_monotonic_time() / 1000 - startedMillis;
+        if (!plan_alerts::BuyDataOpensNow(BuyDataTunnelUp(), waited)) return true;
+        if (BuyDataTunnelUp()) {
+          g_message("upsell: the disconnect had not settled in %lld ms; opening the page anyway",
+                    static_cast<long long>(waited));
+        }
+        buyDataWait_ = sigc::connection();
+        LaunchBuyData();
+        return false;
+      },
+      plan_alerts::kBuyDataDisconnectPollMillis);
+}
+
+bool MainWindow::BuyDataTunnelUp() const {
+  return connectPage_ && connectPage_->ConnectOffersDisconnect();
+}
+
+void MainWindow::LaunchBuyData() {
+  // ur.io's data packs, in the browser (this app is sold outside any store:
+  // D1), started outside the app's own scope (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(plan_alerts::kBuyDataUrl)) {
+    ShowToast(stack_, T_("something_went_wrong", "Something went wrong."));
+  }
+}
+
+void MainWindow::OpenRedeemDataCode() {
+  // the sheet Account's Redeem row opens, which refreshes Account's codes
+  if (accountPage_ && accountPage_->on_open_redeem) accountPage_->on_open_redeem();
+}
+
+void MainWindow::IssueOutOfDataOffer() {
+  if (outOfDataIssue_ == OfferIssue::InFlight) return;  // its answer resumes what waits
+  if (outOfDataIssue_ == OfferIssue::Answered || !host_.IsLoggedIn()) {
+    OnOutOfDataOfferIssued();
+    return;
+  }
+  outOfDataIssue_ = OfferIssue::InFlight;
+  const uint64_t epoch = outOfDataIssueEpoch_;
+  urnet::OnboardingOfferIssueArgs args;
+  // the sdk has no constant for this surface yet (plan_alerts::kOfferSurfaceOutOfData)
+  args.surface = plan_alerts::kOfferSurfaceOutOfData;
+  host_.api().onboardingOfferIssue(
+      args, [this, epoch](std::optional<urnet::OnboardingOfferIssueResult> result,
+                          std::optional<std::string> err) {
+        PostToMain([this, epoch, result = std::move(result), err = std::move(err)] {
+          if (epoch != outOfDataIssueEpoch_) return;  // a sign-in or sign-out since
+          if (err || !result) {
+            // no answer (a held tunnel, no network): asked again at the next
+            // out-of-data surface; this one goes on to the trial
+            if (err) g_warning("upsell: the welcome offer issue failed: %s", err->c_str());
+            outOfDataIssue_ = OfferIssue::None;
+          } else {
+            // answered: issued, or refused (held out, issued before, an older
+            // server's "Unknown surface."), and never asked again this session
+            outOfDataIssue_ = OfferIssue::Answered;
+            if (result->offer) {
+              balance_.SetOffer(*result->offer);
+            } else if (result->error) {
+              g_message("upsell: no welcome offer issued: %s", result->error->message.c_str());
+            }
+          }
+          OnOutOfDataOfferIssued();
+        });
+      });
+}
+
+void MainWindow::OnOutOfDataOfferIssued() {
+  // the held alert's shown event says what it offers, now that it is known
+  if (upsellShownAwaitsIssue_) {
+    upsellShownAwaitsIssue_ = false;
+    SendUpsellEvent(plan_alerts::kEventUpsellShown, false);
+  }
+  ResumeUpsellAwaitingIssue();
+}
+
+void MainWindow::ResumeUpsellAwaitingIssue() {
+  upsellIssueWait_.disconnect();
+  if (!upsellAwaitingIssue_) return;
+  const AwaitingUpsell awaiting = *upsellAwaitingIssue_;
+  upsellAwaitingIssue_.reset();
+  FinishOutOfDataUpsell(awaiting.opening, awaiting.freeRefresh);
+}
+
+bool MainWindow::OutOfDataOfferEligible() const {
+  return plan_alerts::OfferEligible(balance_.OfferActive(), UnixSecondsOf(balance_.Offer().expiresAt),
+                                    WallClockSeconds());
+}
+
+plan_alerts::UpsellRoute MainWindow::OutOfDataRouteNow() const {
+  return plan_alerts::OutOfDataRoute(balance_.OfferIssued(), OutOfDataOfferEligible(),
+                                     outOfDataIssue_ == OfferIssue::Answered);
+}
+
+void MainWindow::ObserveOutOfDataAlert(const balance_notice::Signals& signals) {
+  // data is back: the next out-of-data surface is a new episode
+  if (plan_alerts::DataBack(balance_.HasFetched(), balance_.AvailableByteCount(),
+                            signals.insufficientBalance, signals.dataLimit)) {
+    upsellEpisode_.End();
+  }
+  if (!balance_notice::ShowsAlert(signals) || !upsellEpisode_.Show()) return;
+  if (signals.dataLimit) {
+    SendUpsellEvent(plan_alerts::kEventUpsellShown, true);
+    return;
+  }
+  // a free network that never had the welcome offer gets it at this moment
+  // (D2), and the event says what the alert offers once the server answered
+  if (!balance_.IsGuest() && OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
+    upsellShownAwaitsIssue_ = true;
+    IssueOutOfDataOffer();
+    return;
+  }
+  SendUpsellEvent(plan_alerts::kEventUpsellShown, false);
+}
+
+void MainWindow::SendUpsellEvent(const char* name, bool pro) {
+  const char* offer =
+      pro ? plan_alerts::kOfferData : plan_alerts::FreeOfferProp(OutOfDataOfferEligible());
+  host_.events().AddNamed(name, {{"plan", pro ? plan_alerts::kPlanPro : plan_alerts::kPlanFree},
+                                 {"offer", offer}});
+}
+
+// ---- the data and plan alerts (DataPlanAlerts.hpp, the monetize spec's D4) ----------
+
+// One fixed id each, so a later post replaces an earlier one.
+constexpr const char* kDataLowNoticeId = "data-low";
+constexpr const char* kProEndingNoticeId = "pro-ending";
+
+void MainWindow::ObserveDataPlanAlerts() {
+  ObserveDataLow();
+  ObserveProEnding();
+}
+
+void MainWindow::ObserveDataLow() {
+  const bool low = plan_alerts::DataLow(balance_.HasFetched(), balance_.IsPro(),
+                                        balance_.StartBalanceByteCount(),
+                                        balance_.AvailableByteCount());
+  if (!low) {
+    // refreshed, bought, or used up (the out-of-data alert's): the banner and
+    // the notification go (one posted before a restart too, once a balance
+    // says so)
+    if (dataLowNoticePosted_ && balance_.HasFetched()) {
+      dataLowNoticePosted_ = false;
+      if (auto app = NotifyingApp()) app->withdraw_notification(kDataLowNoticeId);
+    }
+    if (connectPage_) connectPage_->ApplyDataLowNotice(false, std::string());
+    return;
+  }
+  const int64_t today = plan_alerts::UtcDay(WallClockSeconds());
+  // the amount as the usage bar prints it, and the countdown the out-of-data
+  // alert's refresh line prints
+  const std::string body =
+      Format(T_("data_low_body", "{0} left. Free data refreshes in {1}. UR Pro adds 10 TiB a month."),
+             FormatByteCountCompact(balance_.AvailableByteCount()), FreeRefreshCountdownText());
+  // the Connect page's banner, until its close for the rest of the UTC day
+  const bool shows =
+      plan_alerts::BannerShows(low, PrefInt64(plan_alerts::kDataLowClosedDayKey), today);
+  if (connectPage_) connectPage_->ApplyDataLowNotice(shows, body);
+  // its event: once a UTC day, for the banner in a window on screen (P14)
+  if (plan_alerts::BannerEventDue(shows, windowVisible_, today,
+                                  PrefInt64(plan_alerts::kDataLowEventDayKey))) {
+    prefs::Set(plan_alerts::kDataLowEventDayKey, today);
+    host_.events().AddNamed(plan_alerts::kEventDataLowShown, {});
+  }
+  // out of the user's sight: hidden to the tray, or another app in front.
+  // With no default action a click activates the app, which shows the window.
+  auto app = NotifyingApp();
+  if (plan_alerts::DataLowNotifies(
+          low, prefs::Get<bool>(plan_alerts::kAlertsPrefKey, plan_alerts::kAlertsByDefault),
+          static_cast<bool>(app), !windowVisible_ || !appFocused_, today,
+          PrefInt64(plan_alerts::kDataLowNotifiedDayKey))) {
+    auto notification =
+        Gio::Notification::create(T_("data_low_title", "Most of today's free data is used"));
+    notification->set_body(body);
+    app->send_notification(kDataLowNoticeId, notification);
+    dataLowNoticePosted_ = true;
+    prefs::Set(plan_alerts::kDataLowNotifiedDayKey, today);
+  }
+}
+
+void MainWindow::ObserveProEnding() {
+  // the plan's windows once read this session (nothing before: no Pro ending
+  // on a guess), and the balance's crypto term for a crypto year's floor
+  const std::optional<std::vector<plan_alerts::ProWindow>>& windows = balance_.ProWindows();
+  const int64_t now = WallClockSeconds();
+  const int64_t today = plan_alerts::UtcDay(now);
+  const std::optional<plan_alerts::ProEnd> proEnd =
+      windows ? plan_alerts::NonRenewingProEnd(*windows, now) : std::nullopt;
+  std::optional<plan_alerts::CryptoTermEnds> term;
+  {
+    const std::optional<int64_t> termEnd = UnixSecondsOf(balance_.CryptoTermEnd());
+    const std::optional<int64_t> graceEnd = UnixSecondsOf(balance_.CryptoTermGraceEnd());
+    if (termEnd && graceEnd) term = plan_alerts::CryptoTermEnds{*termEnd, *graceEnd};
+  }
+  const std::optional<int64_t> end =
+      proEnd ? std::optional<int64_t>(proEnd->endUnix) : std::nullopt;
+  const std::optional<int64_t> promptFrom =
+      proEnd ? plan_alerts::ProEndingPromptFrom(*proEnd, term) : std::nullopt;
+  const bool due = plan_alerts::ProEndingDue(balance_.IsPro(), balance_.IsGuest(), end, promptFrom, now);
+  proEndingRenewBuysAgain_ = !windows || plan_alerts::RenewBuysAgain(*windows);
+  // the Connect page's banner, until its close for the rest of the UTC day;
+  // the crypto term's own notice is on Account only, so it does not hide it
+  // (one renewal notice per screen, P15)
+  const bool shows =
+      plan_alerts::BannerShows(due, PrefInt64(plan_alerts::kProEndingClosedDayKey), today);
+  if (connectPage_) {
+    connectPage_->ApplyProEndingNotice(shows, shows ? MediumDateTextOf(*end) : std::string());
+  }
+  // its event: once a UTC day, for the banner in a window on screen (P14)
+  if (plan_alerts::BannerEventDue(shows, windowVisible_, today,
+                                  PrefInt64(plan_alerts::kProEndingEventDayKey))) {
+    prefs::Set(plan_alerts::kProEndingEventDayKey, today);
+    host_.events().AddNamed(plan_alerts::kEventProEndingShown, {});
+  }
+  if (!due) {
+    // renewed, ended, or no longer Pro: its notification goes (one posted
+    // before a restart too, once the windows or a free plan say so; P12)
+    const bool known = windows.has_value() || (balance_.HasFetched() && !balance_.IsPro());
+    if (proEndingNoticePosted_ && known) {
+      proEndingNoticePosted_ = false;
+      if (auto app = NotifyingApp()) app->withdraw_notification(kProEndingNoticeId);
+    }
+    return;
+  }
+  // its notification, once per end, for a gift, a grant or a store's window
+  // only (never a coin's year or x402: the server mails their ending; P7).
+  // With no default action a click activates the app, which shows the window.
+  auto app = NotifyingApp();
+  const bool alertsOn = prefs::Get<bool>(plan_alerts::kAlertsPrefKey, plan_alerts::kAlertsByDefault);
+  if (plan_alerts::ProEndingNotifies(due, proEnd->posts, alertsOn, static_cast<bool>(app), *end,
+                                     PrefInt64(plan_alerts::kProEndingNotifiedEndKey))) {
+    auto notification = Gio::Notification::create(
+        Format(T_("pro_ending_title", "Your year of Pro ends {}"), MediumDateTextOf(*end)));
+    notification->set_body(T_("pro_ending_body", "It doesn't renew on its own. Renew to keep Pro."));
+    app->send_notification(kProEndingNoticeId, notification);
+    proEndingNoticePosted_ = true;
+    prefs::Set(plan_alerts::kProEndingNotifiedEndKey, *end);
+  }
+}
+
+void MainWindow::WithdrawDataPlanNotifications() {
+  // both, whether this run posted them or an earlier one did (P13): a
+  // withdrawal of one not shown is nothing
+  dataLowNoticePosted_ = false;
+  proEndingNoticePosted_ = false;
+  if (auto app = NotifyingApp()) {
+    app->withdraw_notification(kDataLowNoticeId);
+    app->withdraw_notification(kProEndingNoticeId);
+  }
+}
+
+void MainWindow::ResetDataPlanAlerts() {
+  WithdrawDataPlanNotifications();
+  CloseOutOfDataProDialog();
+  // the upsell: a new episode, the offer issue asked again, nothing waiting
+  upsellEpisode_.End();
+  outOfDataIssue_ = OfferIssue::None;
+  ++outOfDataIssueEpoch_;
+  upsellAwaitingIssue_.reset();
+  upsellIssueWait_.disconnect();
+  upsellShownAwaitsIssue_ = false;
+  // the banners go with the session; Settings' switch stays as it was set
+  // (P13)
+  proEndingRenewBuysAgain_ = true;
+  if (connectPage_) {
+    connectPage_->ApplyProEndingNotice(false, std::string());
+    connectPage_->ApplyDataLowNotice(false, std::string());
+  }
 }
 
 // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ------------
@@ -4054,10 +4533,10 @@ void MainWindow::ShowStartBlocked(std::function<void()> retry) {
   balanceRecovery_.StartRefused(retry, BalanceClockMillis());
   ApplyBalanceRecoveryLines();
   present();
-  // this opening, and only this one, says when the free data refreshes
-  nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());
-  OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, "");
-  nextUpgradeFreeRefresh_ = false;
+  // the out-of-data route; this opening, and only this one, says when the
+  // free data refreshes
+  OpenOutOfDataUpsell(UpsellOpening::BlockedPress,
+                      data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro()));
 }
 
 void MainWindow::CancelBalanceCheck() {

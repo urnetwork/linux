@@ -298,9 +298,9 @@ UR_TEST(paymentPastDueRetryOpensTheInvoicePage) {
   const std::string retry = FunctionBody(page, "void AccountPage::OpenRetryPayment() {");
   InOrder(retry, {"balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();",
                   "if (url.empty()) return;",
-                  "g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)",
+                  "ext_launch::OpenUri(url)",
                   "T_(\"something_went_wrong\", \"Something went wrong.\")"});
-  UR_EXPECT_EQ(size_t{1}, CountOf(retry, "url.c_str()"));
+  UR_EXPECT_EQ(size_t{1}, CountOf(retry, "OpenUri(url)"));
   UR_EXPECT_FALSE(Contains(retry, "authCodeCreate") || Contains(retry, "UpdatePaymentUrl("));
 }
 
@@ -349,10 +349,10 @@ UR_TEST(paymentPastDueUpdatePaymentSignsInWithAOneTimeCode) {
       FunctionBody(page, "void AccountPage::FinishUpdatePayment(const std::string& authCode) {");
   InOrder(finish, {"openingUpdatePayment_ = false;", "updatePaymentButton_->set_sensitive(true);",
                    "const std::string url = past_due::UpdatePaymentUrl(authCode);",
-                   "g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)",
+                   "ext_launch::OpenUri(url)",
                    "T_(\"something_went_wrong\", \"Something went wrong.\")"});
   UR_EXPECT_FALSE(Contains(finish, "authCode.c_str()"));
-  UR_EXPECT_EQ(size_t{1}, CountOf(finish, "url.c_str()"));
+  UR_EXPECT_EQ(size_t{1}, CountOf(finish, "OpenUri(url)"));
   // a sign-out or a reload drops the code in flight and frees the button
   const std::string release = FunctionBody(page, "void AccountPage::ReleaseInFlight() {");
   InOrder(release, {"updatePaymentFlow_.Abandon();", "openingUpdatePayment_ = false;",

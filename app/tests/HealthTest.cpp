@@ -154,16 +154,18 @@ UR_TEST(stateTableDisconnectingAndBalance) {
   // (the sdk's main control: a press that disconnects is always taken).
   Signals blocked = Session(Display::Connected, SdkStatus::Connected);
   blocked.insufficientBalance = true;
+  UR_EXPECT_TRUE(std::string(Render(blocked).textKey) == "out_of_data_free_title");
   ExpectRow("out of balance", blocked, State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+            "You've used today's free data", Dot::Coral, Hero::Error);
   UR_EXPECT_TRUE(PressStops(blocked));
 
   // ... and with no session there is nothing for a press to stop. The
-  // headline is the thing the user has to act on either way.
+  // headline is the thing the user has to act on either way: the out-of-data
+  // title, never "Insufficient balance" (parity P17).
   Signals blockedIdle;
   blockedIdle.insufficientBalance = true;
   ExpectRow("out of balance, no session", blockedIdle, State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+            "You've used today's free data", Dot::Coral, Hero::Error);
   UR_EXPECT_FALSE(PressStops(blockedIdle));
 }
 
@@ -190,7 +192,7 @@ UR_TEST(aPurchaseBeingConfirmedSaysProcessingNotInsufficientBalance) {
             "Processing subscription balance...", Dot::Connecting, Hero::Processing);
   // once the poll ends, the refusal it did not clear stands
   ExpectRow("the poll ended", WithPlan(refused, false, false, false), State::Blocked,
-            "Insufficient balance — add balance or a plan", Dot::Coral, Hero::Error);
+            "You've used today's free data", Dot::Coral, Hero::Error);
   // processing is not proven, and holds no traffic
   const Signals confirming = WithPlan(refused, false, false, true);
   UR_EXPECT_FALSE(Proven(Render(confirming)));
@@ -209,7 +211,7 @@ UR_TEST(aPayingAccountsRefusalReadsAsItsDataLimit) {
             WithPlan(refused, /*pro=*/true, /*dataLimit=*/false, false), State::Connected,
             "Connected", Dot::Green, Hero::Connected);
   ExpectRow("not Pro", WithPlan(refused, /*pro=*/false, /*dataLimit=*/false, false),
-            State::Blocked, "Insufficient balance — add balance or a plan", Dot::Coral,
+            State::Blocked, "You've used today's free data", Dot::Coral,
             Hero::Error);
   Signals fine = Session(Display::Connected, SdkStatus::Connected);
   ExpectRow("no refusal, Pro", WithPlan(fine, /*pro=*/true, /*dataLimit=*/false, false),

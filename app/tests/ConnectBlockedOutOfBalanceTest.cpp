@@ -130,9 +130,9 @@ UR_TEST(connectGateIsTheSdksAdmission) {
   const std::string toggle = Body(window, "void MainWindow::ToggleConnect(bool disconnect) {");
   UR_EXPECT_TRUE(toggle.find("CancelBalanceCheck();") < toggle.find("host_.Disconnect();"));
   UR_EXPECT_TRUE(Has(Body(window, "void MainWindow::CancelBalanceCheck() {"), "gate->cancelStartWait();"));
-  // blocked: the upgrade path, never a disconnect
+  // blocked: the out-of-data route (DataPlanAlerts.hpp), never a disconnect
   const std::string blocked = Body(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
-  UR_EXPECT_TRUE(Has(blocked, "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");"));
+  UR_EXPECT_TRUE(Has(blocked, "OpenOutOfDataUpsell(UpsellOpening::BlockedPress,"));
   UR_EXPECT_FALSE(Has(blocked, "Disconnect"));
   UR_EXPECT_FALSE(Has(gate, "Disconnect"));
 }
@@ -197,7 +197,7 @@ UR_TEST(noAppCopyOfTheStartGateRemains) {
 }
 
 // With nothing connected, out of balance the main control is the upgrade,
-// "Insufficient balance", where this page drew an enabled Connect (owner,
+// "Get Pro" (parity P17), where this page drew an enabled Connect (owner,
 // 2026-12-08: every app follows android's upgrade action, never a disabled or
 // enabled Connect). The rule is the sdk's main control, asked with the start
 // gate's out of balance and its last balance read with nothing left, which the
@@ -209,7 +209,10 @@ UR_TEST(outOfBalanceUpgradeReplacesConnect) {
   UR_EXPECT_TRUE(Has(status, "signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);"));
   UR_EXPECT_FALSE(Has(status, "signals.disconnectRequested, signals.insufficientBalance,"));
   UR_EXPECT_TRUE(Has(status, "actionIsUpgrade_ = action == \"UPGRADE\";"));
-  UR_EXPECT_TRUE(Has(status, ": actionIsUpgrade_ ? T_(\"insufficient_balance\", \"Insufficient balance\")"));
+  // its words are the free plan's out-of-data action, never "Insufficient
+  // balance" (parity P17): the gate holds only a network that is not a supporter
+  UR_EXPECT_TRUE(Has(status, ": actionIsUpgrade_ ? T_(\"get_pro\", \"Get Pro\")"));
+  UR_EXPECT_FALSE(Has(page, "T_(\"insufficient_balance\","));
   UR_EXPECT_TRUE(Has(status, "hero_->set_sensitive(enabled);"));
   const std::string relay = Body(page, "void ConnectPage::RelayConnectPress() {");
   const size_t upgrade = relay.find("if (actionIsUpgrade_) {");
@@ -223,7 +226,7 @@ UR_TEST(outOfBalanceUpgradeReplacesConnect) {
   const std::string window = ReadSource("MainWindow.cpp");
   const std::string feed = Body(window, "void MainWindow::FeedStartGate() {");
   UR_EXPECT_TRUE(Has(feed, "connectPage_->SetStartGateUpgrade(gate->getOutOfBalance() || gate->getBalanceExhausted());"));
-  UR_EXPECT_TRUE(Has(window, "connectPage_->on_open_upgrade = [this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\"); };"));
+  UR_EXPECT_TRUE(Has(window, "connectPage_->on_open_upgrade = [this] { OpenOutOfDataUpsell(UpsellOpening::Tap); };"));
 }
 
 UR_TEST(noConnectPathBypassesTheHost) {

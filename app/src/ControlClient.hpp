@@ -196,6 +196,8 @@ inline bool VerbNeedsAuthorization(ctl::Verb verb) {
     case ctl::Verb::UploadLogs:
     // control-tunnel, as stop_tunnel
     case ctl::Verb::Logout:
+    // control-tunnel, non-interactive
+    case ctl::Verb::ExemptGui:
       return true;
     case ctl::Verb::Hello:
     case ctl::Verb::Status:
@@ -488,12 +490,27 @@ class ControlClient {
   bool LocationOverrideWrite(double lat, double lon, double accuracyM);
   bool LocationOverrideClear();
 
+  // The GUI's process leaves outside the tunnel (GuiExemption.hpp): with this
+  // on, every new control session asks the daemon for exempt_gui right after
+  // its hello, so a restarted daemon or a reconnect re-attaches the exemption
+  // with no caller involved. Off by default: the daemon's own CLI uses this
+  // client too and must never ask.
+  void SetRequestGuiExemption(bool request);
+  // What the last exempt_gui answered, for the log and diagnostics.
+  ctl::ExemptGuiReply LastGuiExemption();
+  // Asks exempt_gui now on the live session (opening one if needed; a new
+  // session asks from its hello already, and is not asked twice). Returns
+  // what the daemon answered.
+  ctl::ExemptGuiReply AskGuiExemption();
+
   void Close();
 
  private:
   // All *Locked members require mutex_.
   bool ConnectLocked(std::string* error);
   DaemonSessionState HelloLocked(std::string* error);
+  // exempt_gui on the session HelloLocked just opened.
+  void ExemptGuiLocked();
   DaemonSessionState EnsureSessionLocked(std::string* error);
   void CloseLocked();
   // Is the CACHED connection still there? A cached fd is not evidence of a
@@ -562,6 +579,8 @@ class ControlClient {
   std::mutex mutex_;
   int fd_ = -1;
   bool helloOk_ = false;
+  bool requestGuiExemption_ = false;
+  ctl::ExemptGuiReply lastGuiExemption_;
   int64_t nextId_ = 1;
   std::string recvBuffer_;
   DaemonSessionState lastState_ = DaemonSessionState::Unreachable;

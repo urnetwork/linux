@@ -496,6 +496,10 @@ inline KillSwitchDisplay ClassifyKillSwitch(const KillSwitchStatus& s) {
 
 class SdkHost {
  public:
+  // urnet::version(), for a control session opened before Initialize (the
+  // exemption's, GuiScope.hpp): every hello is exact-match checked on it.
+  static std::string SdkVersion();
+
   SdkHost();
   ~SdkHost();
 

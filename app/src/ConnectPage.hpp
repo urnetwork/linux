@@ -111,6 +111,16 @@ class ConnectPage : public Gtk::Box {
   // Pro, Manage devices and a close. Nothing here disconnects or holds a
   // connect back.
   void ApplyProFeaturesNotice(const pro_features::Notice& notice);
+  // The Pro ending notice under them (DataPlanAlerts.hpp ProEndingDue): a
+  // year of Pro that will not renew on its own, from 14 days before its end
+  // (a coin's year: the grace's end, never before its paid term ends), titled
+  // with the end's medium date, with Renew and a close for the UTC day.
+  void ApplyProEndingNotice(bool shows, const std::string& endDate);
+  // The low-data notice above it (DataPlanAlerts.hpp DataLow, BannerShows): a
+  // free plan with a fifth or less of the day's data left, with what is left
+  // and when it refreshes (`body`), Get Pro and a close for the rest of the
+  // UTC day (parity P10: a banner, no longer a dialog).
+  void ApplyDataLowNotice(bool shows, const std::string& body);
   // The plan's say over the status row (health::WithPlan): Pro, a data limit,
   // and a purchase being confirmed. Asked before the reading it goes with, so
   // the row never paints the wrong word in between.
@@ -155,6 +165,10 @@ class ConnectPage : public Gtk::Box {
   // the action behind it are one reading and cannot drift. The tray asks this;
   // the button does not need to, because its press carries the answer.
   bool ConnectActionIsDisconnect() const { return actionIsDisconnect_; }
+  // Does this page offer Disconnect at all: the main action, or the failed
+  // state's Disconnect beside Retry. Buy data's reading of "the tunnel is
+  // running or connecting" (plan_alerts::BuyDataRouteFor).
+  bool ConnectOffersDisconnect() const { return actionIsDisconnect_ || disconnectBeside_; }
 
   // Retire an outstanding Disconnect intent. The page's own presses do this for
   // themselves; this exists for the presses that never touch a page widget —
@@ -203,6 +217,18 @@ class ConnectPage : public Gtk::Box {
   std::function<void()> on_connected_icon_tap;
   // the held alert's Upgrade (the window owns the guest fork and the sheet)
   std::function<void()> on_open_upgrade;
+  // the held alert's Buy data and Redeem, for a paying account at its limit
+  // (the window opens ur.io's data packs, and its redeem sheet)
+  std::function<void()> on_buy_data;
+  std::function<void()> on_redeem_data_code;
+  // the Pro ending notice's Renew (where its renewal is turned back on, or
+  // bought again) and close (for the rest of the UTC day)
+  std::function<void()> on_pro_ending_renew;
+  std::function<void()> on_pro_ending_dismiss;
+  // the low-data notice's Get Pro (the D2 offer) and close (for the rest of
+  // the UTC day)
+  std::function<void()> on_data_low_get_pro;
+  std::function<void()> on_data_low_dismiss;
   // the held alert's Disconnect: the user disconnect path only, never connects
   std::function<void()> on_balance_disconnect;
   // the held alert's Why?: the "About your data" sheet the window owns
@@ -566,6 +592,7 @@ class ConnectPage : public Gtk::Box {
   // the very expression that sets the label — one reading, one answer.
   bool actionIsDisconnect_ = false;
   bool actionIsRetry_ = false;  // the Failed state's action
+  bool disconnectBeside_ = false;  // the Failed state's Disconnect beside Retry
   bool actionIsUpgrade_ = false;  // out of balance with nothing connected
   bool startGateUpgrade_ = false;  // SetStartGateUpgrade
   // THE USER'S INTENT, WHICH THE SDK'S CONNECTION TOKEN DOES NOT CARRY.
@@ -658,6 +685,9 @@ class ConnectPage : public Gtk::Box {
   Gtk::Box* postQuantumNoticeActions_ = nullptr;
   // the out-of-balance held alert (ApplyBalanceNotice)
   Gtk::Box* heldAlert_ = nullptr;
+  Gtk::Label* heldAlertTitle_ = nullptr;    // balance_notice::AlertTitle
+  Gtk::Label* heldAlertBody_ = nullptr;     // balance_notice::AlertBody
+  Gtk::Box* heldAlertDataActions_ = nullptr;  // Buy data and Redeem (AlertOffersData)
   Gtk::Box* heldAlertRefresh_ = nullptr;    // the refresh line and its Why?
   Gtk::Label* freeRefreshLabel_ = nullptr;  // the alert's first line
   Gtk::Label* heldAlertTraffic_ = nullptr;  // what the traffic is doing
@@ -682,6 +712,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Box* proFeaturesAlert_ = nullptr;
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
+  // the Pro ending notice (ApplyProEndingNotice): its title names the end
+  Gtk::Box* proEndingAlert_ = nullptr;
+  Gtk::Label* proEndingTitle_ = nullptr;
+  // the low-data notice (ApplyDataLowNotice): its body says what is left
+  Gtk::Box* dataLowAlert_ = nullptr;
+  Gtk::Label* dataLowBody_ = nullptr;
   Gtk::Button* hero_ = nullptr;
   ConnectCanvas* canvas_ = nullptr;
   Gtk::Label* locationText_ = nullptr;

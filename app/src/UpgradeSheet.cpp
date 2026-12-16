@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "UpgradeSheet.hpp"
+#include "ExternalLaunch.hpp"
 
 #include "CryptoInvoiceHost.hpp"
 #include "CryptoInvoiceView.hpp"
@@ -888,12 +889,9 @@ void UpgradeSheet::RequestSession(bool embedded) {
           // hosted checkout: hand off to the system browser, then report the
           // session (the sdk asks again while the browser payment is pending)
           // and poll so Pro flips the moment the server credits it
-          GError* openErr = nullptr;
-          if (!g_app_info_launch_default_for_uri(result->checkout_url->c_str(), nullptr,
-                                                 &openErr)) {
-            const std::string message = openErr ? openErr->message : "";
-            if (openErr) g_error_free(openErr);
-            fail(message);
+          // outside the app's own scope (ExternalLaunch.hpp)
+          if (!ext_launch::OpenUri(*result->checkout_url)) {
+            fail("");
             return;
           }
           waitingLabel_->set_text(
@@ -1110,7 +1108,8 @@ bool UpgradeSheet::EnsureWebView() {
         if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
           // target=_blank links (Stripe's terms/privacy): the system browser
           webkit_policy_decision_ignore(decision);
-          g_app_info_launch_default_for_uri(uri, nullptr, nullptr);
+          // never in the web view's own (exempt) scope: ExternalLaunch.hpp
+          ext_launch::OpenUri(uri);
           return TRUE;
         }
         return FALSE;

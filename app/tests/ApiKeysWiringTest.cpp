@@ -272,7 +272,7 @@ UR_TEST(ApiKeysWiring_TheIntroLinksTheDocs) {
   UR_EXPECT_TRUE(Contains(build, "Glib::Markup::escape_text(api_keys::kDocsUrl)"));
   UR_EXPECT_TRUE(Contains(build, "docs->add_css_class(\"ur-learn-more\");"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void ApiKeysPage::OpenDocs()"),
-                          "g_app_info_launch_default_for_uri(api_keys::kDocsUrl, nullptr, &err)"));
+                          "ext_launch::OpenUri(api_keys::kDocsUrl)"));
   // the header's refresh and the failed load's Retry ask for the list
   UR_EXPECT_TRUE(Contains(build, "refreshButton_->signal_clicked().connect([this] { binding_.Refresh(); });"));
   UR_EXPECT_TRUE(Contains(build, "retryButton_->signal_clicked().connect([this] { Retry(); });"));

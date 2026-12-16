@@ -284,7 +284,7 @@ UR_TEST(CryptoPayWiring_TheUriIsCheckedBeforeItIsShownOrOpened) {
   UR_EXPECT_FALSE(Contains(render, "openWallet_->set_visible(p.showQr);"));
   const std::string open = FunctionBody(view, "void CryptoInvoiceView::OpenInWallet() {");
   InOrder(open, {"if (openUri_.empty()) return;",
-                 "g_app_info_launch_default_for_uri(openUri_.c_str(), nullptr, &error)", "g_debug("});
+                 "ext_launch::OpenUri(openUri_)", "g_debug("});
   UR_EXPECT_FALSE(Contains(open, "set_text"));
   UR_EXPECT_FALSE(Contains(open, "set_visible"));
   // the URI and the address never reach a log line

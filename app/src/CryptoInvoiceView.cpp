@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "CryptoInvoiceView.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -427,15 +428,12 @@ void CryptoInvoiceView::DrawQr(const Cairo::RefPtr<Cairo::Context>& cr, int widt
 void CryptoInvoiceView::OpenInWallet() {
   // only a URI that passed the SDK's check is ever handed on (Render)
   if (openUri_.empty()) return;
-  GError* error = nullptr;
-  // the desktop's handler for the coin's scheme (monero:, zcash:, solana:);
-  // inside the Flatpak GLib asks the OpenURI portal, which the manifest grants
-  if (!g_app_info_launch_default_for_uri(openUri_.c_str(), nullptr, &error)) {
-    // No wallet app takes it: the QR stays on screen for a phone, and nothing
-    // alarming is said. Never the URI itself in a log: it names the address.
-    g_debug("crypto invoice: no app opened the payment uri: %s",
-            error ? error->message : "no detail");
-    if (error) g_error_free(error);
+  // the desktop's handler for the coin's scheme (monero:, zcash:, solana:),
+  // through the OpenURI portal or a scope of its own, never this app's
+  // (ExternalLaunch.hpp). No wallet app takes it: the QR stays on screen for a
+  // phone, and nothing alarming is said.
+  if (!ext_launch::OpenUri(openUri_)) {
+    g_debug("crypto invoice: no wallet app opened");
   }
 }
 

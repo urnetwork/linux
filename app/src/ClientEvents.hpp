@@ -8,7 +8,8 @@
 // (urnet_client_event_queue_add), which fills the envelope (at, platform,
 // app_version, locale, session), persists the pending events in the network
 // space, batches them to the server and retries. Nothing here assembles an
-// event by hand, so the desktop cannot drift from the other apps; the typed
+// event by hand (but AddNamed, a stopgap for the events the SDK has no
+// constructor for yet), so the desktop cannot drift from the other apps; the typed
 // hpp wrapper (ClientEventQueue::add(ClientEvent)) is deliberately not used
 // because the typed ClientEvent carries no props.
 //
@@ -20,6 +21,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace urnw {
@@ -93,6 +95,18 @@ class ClientEventQueue {
                            const std::string& variant, bool available);
   void SignupOptoutChanged(bool productUpdates);
   void WidgetAdded(const std::string& kind);
+
+  // ---- events the SDK has no constructor for yet ---------------------------
+  // A STOPGAP until the SDK has constructors for the out-of-data upsell and
+  // the data and plan alerts (upsell.out_of_data.shown/tapped,
+  // alert.data_low.shown, alert.pro_ending.shown; DataPlanAlerts.hpp): the
+  // one event this app assembles itself, {"name": name, "props": props}, handed
+  // to the same SDK queue, which fills the envelope (at, platform,
+  // app_version, locale, session) and the event_id as for any other. A server
+  // that does not know the name rejects that event alone, final, and stores
+  // the rest of the batch, so it is safe best-effort. Props are strings.
+  void AddNamed(const std::string& name,
+                const std::vector<std::pair<std::string, std::string>>& props);
 
  private:
   // Hands the SDK constructor's JSON to the SDK queue (ownership: freed with
