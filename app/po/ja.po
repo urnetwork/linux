@@ -7211,11 +7211,6 @@ msgctxt "insufficient_balance_held_notice"
 msgid "Your traffic is held in the tunnel until you upgrade or disconnect."
 msgstr "アップグレードするか切断するまで、通信はトンネル内に保持されます。"
 
-#. Body of the warning shown when the balance runs out and no session is up; connecting needs more balance or a plan.
-msgctxt "insufficient_balance_message"
-msgid "Add balance or a plan to keep connecting."
-msgstr "接続を続けるには、残高またはプランを追加してください。"
-
 #. Short note shown when the balance comes back (reserved data returned, the free refresh or an upgrade) and the app retries, by itself, the connect that insufficient balance had blocked.
 msgctxt "insufficient_balance_reconnecting"
 msgid "Data is available again. Reconnecting…"
