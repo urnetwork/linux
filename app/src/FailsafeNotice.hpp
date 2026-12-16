@@ -16,6 +16,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,19 +29,78 @@ struct Copy {
   const char* english;
 };
 
-// The countdown warning (StatusReply::failsafe_armed). An account out of balance
-// is told it is held instead, and gets this only for a hung SDK: the rules about
-// traffic hold for it and run no countdown (TunnelWatchdog.hpp OutOfBalanceHold).
+// The countdown warning (StatusReply::failsafe_armed). Since 2026-12-16 the daemon
+// arms it only for a hung SDK, the one verdict that still ends a session
+// (watchdog::ActionFor): the no-exit rules hold the traffic instead
+// (ShowsProviderWait). An account out of balance is told it is held, and gets
+// this only for that hung SDK too (TunnelWatchdog.hpp OutOfBalanceHold). The
+// words say what now happens (owner rule 2026-12-16): the service restarts the
+// connection by itself and holds the user's traffic until it is back, kill
+// switch on or off. They used to promise the opposite ("URnetwork will turn the
+// tunnel off automatically so you keep your internet"); reworded in the store
+// for all 30 locales.
 inline Copy ArmedCopy() {
   return {"conn_failsafe_armed",
-          "If nothing gets through shortly, URnetwork will turn the tunnel off automatically "
-          "so you keep your internet."};
+          "If URnetwork doesn't respond shortly, the connection restarts automatically. Your "
+          "traffic stays blocked until it reconnects."};
 }
 
 // The warning shows while the live tunnel's countdown runs, and only then.
 inline bool ShowsArmedWarning(bool failsafeArmed, ctl::TunnelState state) {
   return failsafeArmed && state == ctl::TunnelState::Up;
 }
+
+// THE HOLD (owner rule 2026-12-16; StatusReply::waiting_for_provider). The live
+// tunnel carries nothing and the daemon holds its traffic in the tunnel while it
+// reconnects: the connect page shows the held line (health::TrafficHeld,
+// HeldLineFor), the existing words for "no working provider right now, your
+// traffic is held", for as long as the daemon says so of a tunnel that is up.
+inline bool ShowsProviderWait(bool waitingForProvider, ctl::TunnelState state) {
+  return waitingForProvider && state == ctl::TunnelState::Up;
+}
+
+// THE HOLD ACROSS A RESTART (owner rule 2026-12-16; connect/CODESTYLE.md
+// "Restarts the app starts on its own keep traffic held";
+// StatusReply::held_for_reconnect). The session went down for a reason the
+// service or this app began by itself while the user was connected, and the
+// service holds the user's traffic behind its floor until this app starts it
+// again: the window reads the session as connecting, keeps its Disconnect, and
+// starts it again (HeldReconnectPacer). Not over a start or a teardown in
+// flight, which say what happens next themselves, nor over another user's
+// session (a redacted status), which is theirs to reconnect.
+inline bool ReconnectsHeldSession(const ctl::StatusReply& status) {
+  return status.held_for_reconnect && !status.redacted &&
+         status.tunnel_state != ctl::TunnelState::Up &&
+         status.tunnel_state != ctl::TunnelState::Starting &&
+         status.tunnel_state != ctl::TunnelState::Stopping;
+}
+
+// When the window starts a held session again: at once, then after 5 s,
+// doubling to a minute while the starts keep failing, so a service that cannot
+// bring the session up is not asked in a loop. Starts over when the hold ends.
+class HeldReconnectPacer {
+ public:
+  static constexpr int64_t kFirstGapMillis = 5000;
+  static constexpr int64_t kMaxGapMillis = 60000;
+
+  bool Due(int64_t nowMillis) const { return attempts_ == 0 || nowMillis >= nextMillis_; }
+  void Attempted(int64_t nowMillis) {
+    int64_t gap = kFirstGapMillis;
+    for (int i = 0; i < attempts_ && gap < kMaxGapMillis; ++i) gap *= 2;
+    if (gap > kMaxGapMillis) gap = kMaxGapMillis;
+    ++attempts_;
+    nextMillis_ = nowMillis + gap;
+  }
+  void Reset() {
+    attempts_ = 0;
+    nextMillis_ = 0;
+  }
+  int attempts() const { return attempts_; }
+
+ private:
+  int attempts_ = 0;
+  int64_t nextMillis_ = 0;
+};
 
 // The line after a stop, by what the daemon reports the kill switch is now.
 // nullopt for a stop the failsafe did not make, and for a kill switch that
@@ -98,6 +158,13 @@ struct TrayRecovery {
 inline TrayRecovery TrayRecoveryFor(bool windowConnected, const ctl::StatusReply& status) {
   TrayRecovery recovery;
   if (windowConnected || status.redacted) return recovery;
+  // A held session (ReconnectsHeldSession) is the user's still: the kill switch
+  // does not lift its floor, stop_tunnel (the user's stop) does, so the tray
+  // offers that and not the kill switch.
+  if (status.held_for_reconnect) {
+    recovery.forceTunnelOff = true;
+    return recovery;
+  }
   recovery.forceTunnelOff =
       status.tunnel_state == ctl::TunnelState::Up || status.routes_installed;
   recovery.liftKillSwitch = status.tunnel_state != ctl::TunnelState::Up &&

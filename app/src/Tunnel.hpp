@@ -556,6 +556,21 @@ const char* ToString(FilterState s);
 //   Connecting -> killSwitchRequested && previous == Armed
 bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested);
 
+// Where a stop with a reason lands (TunnelHost::StopInternalLocked): the user's
+// Disconnect or Quit, a sign-out's stop, the daemon's clean shutdown or restart,
+// the orphan timeout. PURE.
+//
+// LOCKDOWN (owner decisions 2026-12-16, third round; connect/CODESTYLE.md):
+// with the kill switch ON, a stop that ends a session or finds a floor already
+// in force keeps the armed floor, so the machine stays blocked until the user
+// connects again or turns the switch off. A stop that ends nothing arms
+// nothing (turning the switch on while disconnected does not block). With the
+// switch OFF every stop lifts. Until 2026-12-16 every such stop lifted, the
+// switch on too.
+inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFloor) {
+  return killSwitchRequested && endsSessionOrFloor ? FilterState::Armed : FilterState::Off;
+}
+
 struct FilterConfig {
   FilterState state = FilterState::Off;
   // NOT the user's toggle: the toggle is an INPUT to FloorForTransition, this
@@ -624,6 +639,14 @@ struct FilterConfig {
   // so a leg-3 refusal can say where the packets were going. A diagnostic:
   // NetFilter::Apply loads the ruleset without it when the kernel refuses it.
   bool witness_log = true;
+  // Whether this floor is the kill switch's, which a crash of the whole daemon
+  // keeps (the /run marker the startup sweep reads), or only the hold of a
+  // connected session the daemon is restarting by itself (owner rule
+  // 2026-12-16, connect/CODESTYLE.md "Restarts the app starts on its own keep
+  // traffic held"), which a crash does not: a crash of the whole service
+  // follows the kill switch. Read only by NetFilter::Apply for the marker;
+  // BuildNftRuleset emits the same ruleset either way.
+  bool floor_survives_crash = true;
 };
 
 // PURE: the exact `nft -f` script for a state, so the ruleset can be reviewed
@@ -791,6 +814,11 @@ class NetFilter {
   // ruleset is gone by then anyway, and coming up armed before any user asked
   // would be a machine that cannot reach the network at login).
   static const char* ArmedMarkerPath();
+  // Writes the marker for the floor in force, so the next daemon's startup
+  // sweep keeps it: the daemon's own restart over a wedged SDK holds a
+  // connected session's traffic across the restart (SelfRestart.hpp), which a
+  // crash does not. Best effort, as every marker write.
+  static void MarkFloorForRestart();
 
   // World-readable (0644) list of the urnetwork-exclude slices in force, one
   // cgroup path per line, present exactly while a ruleset is installed. The

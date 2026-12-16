@@ -196,7 +196,7 @@ UR_TEST(ConnectionHealthWiring_ThePageShowsTheHeldLine) {
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
       status, {"const health::Reading view = health::WithTone(",
-               "if (health::TrafficHeld(view, signals)) {", "host_.CurrentKillSwitchStatus();",
+               "if (health::TrafficHeld(view, signals, providerWait_)) {", "host_.CurrentKillSwitchStatus();",
                "killSwitch.installed_known &&",
                "killSwitch.installed == ctl::KillSwitchState::Connected",
                "held = T_(line.key, line.english);",
@@ -323,9 +323,11 @@ UR_TEST(ConnectionHealthWiring_TheStallReasonAndRetry) {
   const std::string window = ReadHealthWiringSource("MainWindow.cpp");
   UR_EXPECT_TRUE(
       HealthWiringHas(window, "connectPage_->on_retry_connect = [this] { RetryConnect(); };"));
+  // Retry is a restart that holds the user's traffic, not a Disconnect, since
+  // 2026-12-16 (owner rule; SdkHost::RestartHeld).
   UR_EXPECT_TRUE(HealthWiringInOrder(
       HealthWiringBody(window, "void MainWindow::RetryConnect() {"),
-      {"host_.Disconnect();",
+      {"host_.RestartHeld();",
        "StartTunnelUi(\"retry\", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});"}));
 }
 

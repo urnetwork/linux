@@ -518,6 +518,15 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the explanation of a failsafe stop is owed to the disconnected poll, since
   // the connect feed can report the disconnect before a poll reads the stop.
   bool stopExplanationOwed_ = false;
+  // The service holds this connection's traffic after a restart it or this app
+  // began by itself (failsafe_notice::ReconnectsHeldSession; owner rule
+  // 2026-12-16): the window reads connecting, keeps its Disconnect, and starts
+  // the session again at heldReconnect_'s pace.
+  bool heldByService_ = false;
+  // The health poll's half of it: true when `status` is such a hold, which this
+  // has answered (the notice, the tap, the paced start); the poll then stops.
+  bool ApplyHeldSession(const ctl::StatusReply& status);
+  failsafe_notice::HeldReconnectPacer heldReconnect_;
   // The Connect page says the system service is not running: gone once it
   // answers a status read.
   bool serviceDownShown_ = false;

@@ -141,9 +141,10 @@ constexpr DisconnectedStep DisconnectedProviderStep(std::string_view controlMode
   if (!ProviderRuns(ControlModeFrom(controlMode), /*connected=*/false)) {
     return facts.providerRunning ? DisconnectedStep::Stop : DisconnectedStep::None;
   }
-  // The armed floor stays the only thing in force until the user reconnects or
-  // lifts it; providing resumes then. The daemon refuses a start here as well.
-  if (facts.killSwitchArmed) return DisconnectedStep::None;
+  // Providing keeps working under the armed floor (owner decisions 2026-12-16,
+  // fourth round: lockdown blocks the user's own traffic, not URnetwork's
+  // provider), so `killSwitchArmed` no longer stops it. It used to: "the armed
+  // floor stays the only thing in force until the user reconnects or lifts it".
   if (!facts.providerRunning || !facts.ownerConnected || settingsChanged) {
     return DisconnectedStep::Start;
   }
@@ -249,17 +250,19 @@ struct SessionStopFacts {
   // The device's own provide control mode.
   ControlMode mode = ControlMode::Unknown;
   // After the machine is given back: the nftables policy still in force (the
-  // kill switch's floor, or a removal that failed). start_provider refuses
-  // under the armed floor; a kept device follows the same rule.
+  // kill switch's floor, or a removal that failed). Logged; it no longer
+  // decides anything: since 2026-12-16 providing keeps working under the armed
+  // floor (lockdown), so a kept device does too.
   bool firewallInForce = false;
 };
 
 // The session's device stays, as the provider-only device, exactly when a
 // provider-only device could run in its place now: a mode that provides while
-// disconnected, with nothing of the firewall left in force.
+// disconnected. With the kill switch's floor kept by the Disconnect (lockdown)
+// too, since 2026-12-16: the floor lets the daemon's own provider traffic
+// through. It used to require nothing of the firewall left in force.
 constexpr bool KeepsSessionDevice(const SessionStopFacts& facts) {
-  return facts.sessionDevice && facts.disconnect && !facts.firewallInForce &&
-         ProviderRuns(facts.mode, /*connected=*/false);
+  return facts.sessionDevice && facts.disconnect && ProviderRuns(facts.mode, /*connected=*/false);
 }
 
 // ---- the provider-only device's statistics (provider_stats) ----------------

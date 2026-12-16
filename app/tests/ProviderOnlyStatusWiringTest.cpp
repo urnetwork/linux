@@ -257,7 +257,10 @@ UR_TEST(ProviderOnlyStatus_ASavedSpaceValueReachesTheProvider) {
   // nothing
   UR_EXPECT_TRUE(Contains(extender, "if (changed) ReconcileProviderAfterSpaceChange(\"private extender saved\");"));
   const std::string server = ProviderOnlyBody(host, "bool SdkHost::ApplyNetworkServer(");
-  UR_EXPECT_TRUE(Precedes(server, "control_.StopTunnel();", "ReconcileProviderAfterSpaceChange("));
+  // The stop is the app's own restart since 2026-12-16 (StopTunnelRequest::hold):
+  // a session that was up keeps the user's traffic held.
+  UR_EXPECT_TRUE(Precedes(server, "control_.StopTunnel(nullptr, /*disconnect=*/false, /*hold=*/true);",
+                          "ReconcileProviderAfterSpaceChange("));
 
   const std::string after =
       ProviderOnlyBody(host, "void SdkHost::ReconcileProviderAfterSpaceChange(const char* reason)");

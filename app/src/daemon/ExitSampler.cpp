@@ -30,6 +30,10 @@ struct ExitSampler::Channel {
   int64_t sampleIntervalMillis = 0;
   // Guarded by mutex.
   Kick kick = Kick::None;
+  // A reconnect the hold asked for (NoteReconnect) and the sampler has not made
+  // yet. Kept apart from the network kicks: it is another call, and neither
+  // may swallow the other.
+  bool reconnect = false;
   watchdog::BalanceReading balance;
   watchdog::ClientLimitReading clientLimit;
 
@@ -110,6 +114,15 @@ void ExitSampler::NoteNetworkChange(bool path) {
   channel_->wake.notify_all();
 }
 
+void ExitSampler::NoteReconnect() {
+  if (!channel_) return;
+  {
+    std::scoped_lock lock(channel_->mutex);
+    channel_->reconnect = true;
+  }
+  channel_->wake.notify_all();
+}
+
 ExitSampler::Reading ExitSampler::Read() const {
   Reading reading;
   if (!channel_) return reading;
@@ -134,18 +147,23 @@ void ExitSampler::Run(const std::shared_ptr<Channel>& channel) {
     int64_t nextSampleMillis = channel->clock();
     for (;;) {
       Channel::Kick kick = Channel::Kick::None;
+      bool reconnect = false;
       {
-        // Until the next sample is due or a network change arrives.
+        // Until the next sample is due, a network change arrives or the hold
+        // asks for a reconnect.
         std::unique_lock<std::mutex> lock(channel->mutex);
         const int64_t waitMillis = nextSampleMillis - channel->clock();
         if (waitMillis > 0) {
           channel->wake.wait_for(lock, std::chrono::milliseconds(waitMillis), [&] {
-            return channel->cancelled.load() || channel->kick != Channel::Kick::None;
+            return channel->cancelled.load() || channel->kick != Channel::Kick::None ||
+                   channel->reconnect;
           });
         }
         if (channel->cancelled.load()) return;
         kick = channel->kick;
         channel->kick = Channel::Kick::None;
+        reconnect = channel->reconnect;
+        channel->reconnect = false;
       }
       // Here and not on the reaper: both take the device's state lock, and a
       // device stuck behind it must hold up this thread, whose silence is the
@@ -156,6 +174,35 @@ void ExitSampler::Run(const std::shared_ptr<Channel>& channel) {
         urnet_device_local_network_quality_changed(channel->deviceHandle);
       }
       if (channel->cancelled.load()) return;
+      // THE HOLD'S RECONNECT (owner rule 2026-12-16; TunnelWatchdog.hpp
+      // StepHold). The destination the device has, rebuilt in place: a new
+      // multi client and a new set of peers, as the app's Retry does, while the
+      // tun, its routes, DNS and the firewall stay as they are, so the traffic
+      // stays held. Through the binding's own ConnectLocation, read and written
+      // as Device.getConnectLocation and Device.reconnect do. A device with no
+      // destination has nothing to rebuild and is left alone: the session's
+      // start set one (TunnelHost::RunStart step 4b), and only the user's
+      // Disconnect clears it.
+      if (reconnect) {
+        try {
+          const std::optional<std::string> locationJson = urnet::detail::takeStringOpt(
+              urnet_device_get_connect_location(channel->deviceHandle));
+          if (locationJson && !locationJson->empty() && *locationJson != "null") {
+            const urnet::ConnectLocation location =
+                urnet::detail::parseJson<urnet::ConnectLocation>(locationJson->c_str());
+            const std::string json = nlohmann::json(location).dump();
+            urnet_device_reconnect(channel->deviceHandle, json.c_str());
+          } else {
+            DaemonLogf("[tunnel] failsafe: the device has no destination to reconnect; its "
+                       "traffic stays held\n");
+          }
+        } catch (const std::exception& e) {
+          DaemonLogf("[tunnel] failsafe: the reconnect failed (%s); the traffic stays held and "
+                     "the next verdict tries again\n",
+                     e.what());
+        }
+        if (channel->cancelled.load()) return;
+      }
       if (channel->clock() < nextSampleMillis) continue;
       nextSampleMillis = channel->clock() + channel->sampleIntervalMillis;
 

@@ -2532,10 +2532,10 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "Kein Anbieter war erreichbar. Ein neuer Versuch baut die Verbindung von Grund auf neu auf."
 
-#. Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
 msgctxt "conn_failsafe_armed"
-msgid "If nothing gets through shortly, URnetwork will turn the tunnel off automatically so you keep your internet."
-msgstr "Wenn in Kürze nichts durchkommt, schaltet URnetwork den Tunnel automatisch ab, damit deine Internetverbindung erhalten bleibt."
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
+msgstr "Wenn URnetwork nicht bald reagiert, wird die Verbindung automatisch neu gestartet. Dein Datenverkehr bleibt blockiert, bis die Verbindung wieder steht."
 
 #. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
 msgctxt "conn_failsafe_blocked"

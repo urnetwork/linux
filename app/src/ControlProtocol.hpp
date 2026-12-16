@@ -35,6 +35,7 @@
 #include <nlohmann/json.hpp>
 
 #include "ProvideLifecycle.hpp"
+#include "SessionDestination.hpp"
 
 namespace urnw::ctl {
 
@@ -278,6 +279,15 @@ inline constexpr const char* kCodeRpcPinInvalid = "rpc_pin_invalid";
 // purpose: an mTLS bind failure must never render as "could not open the tun
 // device".
 inline constexpr const char* kCodeRpcListenFailed = "rpc_listen_failed";
+// The start's destination (StartTunnelRequest::connect_location_json) is not a
+// destination the SDK can connect to (session_destination::Invalid). Refused
+// before anything is built: a session never starts its capture without one.
+inline constexpr const char* kCodeDestinationInvalid = "destination_invalid";
+// The destination passed that check and the session's device still did not
+// take it (TunnelHost::RunStart step 4b). The start fails before the tun and
+// its capture routes exist, and the kill switch decides the landing as for
+// every failed start.
+inline constexpr const char* kCodeDestinationFailed = "destination_failed";
 
 // "127.0.0.1:<port>" -> port, or 0 when the string is not a usable loopback
 // device-RPC address. THE ESCALATION GATE: the hostport arrives off the wire
@@ -778,6 +788,18 @@ struct StartTunnelRequest {
   //     forgets it, so re-use across sessions is unpoliced by anything but
   //     this contract.
   std::string rpc_session_id;
+
+  // ---- the destination, set before the first captured packet -------------
+  // (owner rule 2026-12-16; SessionDestination.hpp). The SDK's ConnectLocation
+  // json of the destination the GUI is about to connect to: the selection, or
+  // best available, stamped with the excluded exit locations. The daemon sets
+  // it on the session's device before the tun and its capture routes exist, so
+  // no packet is ever captured into a device with no destination (which routes
+  // it through its LocalUserNat, outside the tunnel). Empty = best available
+  // (session_destination::ForStart). Additive within protocol v1, on the
+  // network_space_json argument. Not part of CanAdopt: adoption is about the
+  // device pairing, and the GUI connects to its selection after either door.
+  std::string connect_location_json;
 };
 inline void to_json(nlohmann::json& j, const StartTunnelRequest& v) {
   j["by_jwt"] = v.by_jwt;
@@ -790,6 +812,7 @@ inline void to_json(nlohmann::json& j, const StartTunnelRequest& v) {
   if (!v.rpc_client_cert_pem.empty()) j["rpc_client_cert_pem"] = v.rpc_client_cert_pem;
   if (!v.rpc_listen_hostport.empty()) j["rpc_listen_hostport"] = v.rpc_listen_hostport;
   if (!v.rpc_session_id.empty()) j["rpc_session_id"] = v.rpc_session_id;
+  if (!v.connect_location_json.empty()) j["connect_location_json"] = v.connect_location_json;
 }
 inline void from_json(const nlohmann::json& j, StartTunnelRequest& v) {
   detail::Get(j, "by_jwt", v.by_jwt);
@@ -802,6 +825,7 @@ inline void from_json(const nlohmann::json& j, StartTunnelRequest& v) {
   detail::Get(j, "rpc_client_cert_pem", v.rpc_client_cert_pem);
   detail::Get(j, "rpc_listen_hostport", v.rpc_listen_hostport);
   detail::Get(j, "rpc_session_id", v.rpc_session_id);
+  detail::Get(j, "connect_location_json", v.connect_location_json);
 }
 
 // A rejected start_tunnel, with the machine-readable code attached. The code
@@ -885,6 +909,14 @@ inline std::optional<StartTunnelRejection> ValidateStartTunnelRequest(
     return StartTunnelRejection{
         "rpc_listen_hostport must be 127.0.0.1:<port> with 1024 <= port <= 65535",
         kCodeRpcPinInvalid};
+  }
+  // The destination set before the first captured packet: absent is best
+  // available (session_destination::ForStart), anything else must name one.
+  if (!req.connect_location_json.empty()) {
+    if (const auto invalid = session_destination::Invalid(req.connect_location_json)) {
+      return StartTunnelRejection{"connect_location_json: " + *invalid,
+                                  kCodeDestinationInvalid};
+    }
   }
   return std::nullopt;
 }
@@ -1063,14 +1095,26 @@ inline void from_json(const nlohmann::json& j, LogoutRequest& v) {
 // what a GUI predating it sends, and a daemon predating it ignores it.
 struct StopTunnelRequest {
   bool disconnect = false;
+  // THE APP'S OWN RESTART, not the user's stop (owner rule 2026-12-16;
+  // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
+  // held"). The session ends with its traffic held behind the armed floor, kill
+  // switch on or off, and status says held_for_reconnect until the app's next
+  // start comes up (TunnelHost::Hold). The user's Disconnect and Quit never
+  // send it. Additive within v1: a daemon that predates it reads a plain stop.
+  bool hold = false;
 };
 inline void to_json(nlohmann::json& j, const StopTunnelRequest& v) {
   j = nlohmann::json::object();
   if (v.disconnect) j["disconnect"] = true;
+  if (v.hold) j["hold"] = true;
 }
 inline void from_json(const nlohmann::json& j, StopTunnelRequest& v) {
   detail::Get(j, "disconnect", v.disconnect);
+  detail::Get(j, "hold", v.hold);
 }
+
+// The stop_reason of the app's own restart (StopTunnelRequest::hold).
+inline constexpr const char* kStopReasonAppRestart = "app_restart";
 
 // set_provide_extender: the connect page's Extender switch while no tunnel
 // session's device takes it (support inbox 1521, P008). The setting belongs to
@@ -1503,9 +1547,28 @@ struct StatusReply {
   std::string stop_reason;
   // The dead-tunnel failsafe (TunnelWatchdog.hpp) is counting down on the live
   // session and will end it soon unless something gets through, so the app can
-  // warn before the teardown rather than explain it after. Additive within v1;
-  // absent parses false, which is what a daemon without the failsafe is.
+  // warn before the teardown rather than explain it after. Since 2026-12-16 only
+  // the SdkUnresponsive rule ends a session (watchdog::ActionFor), so only its
+  // countdown sets this; the no-exit rules hold the traffic instead
+  // (waiting_for_provider). Additive within v1; absent parses false, which is
+  // what a daemon without the failsafe is.
   bool failsafe_armed = false;
+  // THE HOLD (owner rule 2026-12-16; TunnelWatchdog.hpp StepHold). The live
+  // session reached a no-exit verdict and nothing has got through since: its
+  // traffic is held in the tunnel, never sent on the ordinary route, while the
+  // daemon reconnects its destination in place, and the app says it is
+  // waiting for a provider. Additive within v1; absent parses false, which is
+  // what a daemon that predates the hold is (it ended such a session instead).
+  bool waiting_for_provider = false;
+  // THE HOLD ACROSS A RESTART (owner rule 2026-12-16; TunnelHost
+  // heldForReconnect_). The session went down for a reason the daemon or the
+  // app began by itself while the user was connected (the storm guard, the
+  // egress witness, DNS repair, an sdk that stopped answering and the daemon's
+  // restart over it, the io loop ending, the app's own restart): its traffic is
+  // held behind the armed floor, kill switch on or off, until the app starts the
+  // session again or the user disconnects. The app reconnects on it. Additive
+  // within v1; absent parses false.
+  bool held_for_reconnect = false;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1608,6 +1671,8 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["tunnel_interface"] = v.tunnel_interface;
   j["stop_reason"] = v.stop_reason;
   j["failsafe_armed"] = v.failsafe_armed;
+  j["waiting_for_provider"] = v.waiting_for_provider;
+  j["held_for_reconnect"] = v.held_for_reconnect;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1646,6 +1711,8 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "tunnel_interface", v.tunnel_interface);
   detail::Get(j, "stop_reason", v.stop_reason);
   detail::Get(j, "failsafe_armed", v.failsafe_armed);  // absent = no countdown
+  detail::Get(j, "waiting_for_provider", v.waiting_for_provider);  // absent = not held
+  detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed

@@ -42,6 +42,7 @@
 // the one translation unit that links libsecret, and urnetworkd (which builds
 // in a container that has no libsecret at all) never sees this header.
 #include "SecretServiceRpcSessionStore.hpp"
+#include "SessionDestination.hpp"
 #include "SsoBridge.hpp"
 #include "SsoStack.hpp"
 #include "Ui.hpp"  // PostToMain — the only UI dependency here, and only to marshal
@@ -393,6 +394,9 @@ std::string RandomLoopbackRpcHostPort() {
 // bind and dial, the TLS handshake fails at connect time, and the symptom is
 // every screen empty forever. Tune against a real bring-up.
 constexpr int kRpcBindDeadlineSeconds = 8;
+// Re-establish tries of a service link that never agreed (OnRpcBindDeadline)
+// before the app leaves the daemon's session carrying without it.
+constexpr int kMaxRpcRebinds = 2;
 
 // The verify page's notice for a server that was asked to send a code.
 VerifySendNotice SendErrorNotice(const std::optional<urnet::AuthVerifySendError>& sendError) {
@@ -1758,7 +1762,13 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
           // A different space is a different LocalState and so a different stored
           // jwt: a running session belongs to the OLD server and cannot survive it.
           TeardownDeviceLocked();
-          control_.StopTunnel();  // best effort — signed-out screens have none
+          // Best effort — signed-out screens have none. The app's own restart,
+          // not the user's stop: a session that was up keeps the user's traffic
+          // held until the new space's session starts (owner rule 2026-12-16,
+          // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
+          // held"); the health poll reconnects on held_for_reconnect once the new
+          // space is signed in, and the user's Disconnect lifts it.
+          control_.StopTunnel(nullptr, /*disconnect=*/false, /*hold=*/true);
           pendingWalletAuth_.reset();
           pendingInstantJwt_.reset();
 
@@ -3723,7 +3733,11 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
       try {
         if (device_) {
           TeardownDeviceLocked();
-          control_.StopTunnel();
+          // Another sign-in's session is replaced by the app itself: the user's
+          // traffic stays held until the new sign-in's session starts (owner
+          // rule 2026-12-16), and the health poll reconnects on
+          // held_for_reconnect.
+          control_.StopTunnel(nullptr, /*disconnect=*/false, /*hold=*/true);
           EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
         }
         if (!AuthEpochCurrent(authEpoch)) {
@@ -3885,12 +3899,49 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
 // controllers below are on the shared Device interface and run against the
 // remote unchanged.
 
-TunnelStartResult SdkHost::StartTunnel(const char* reason) {
+TunnelStartResult SdkHost::StartTunnel(const char* reason,
+                                       const std::optional<urnet::ConnectLocation>& destination) {
   std::scoped_lock lock(mutex_);
-  return StartTunnelLocked(reason);
+  return StartTunnelLocked(reason, destination);
 }
 
-TunnelStartResult SdkHost::StartTunnelLocked(const char* reason) {
+std::string SdkHost::StartDestinationJsonLocked(
+    const std::optional<urnet::ConnectLocation>& target) {
+  std::optional<urnet::ConnectLocationList> excluded;
+  try {
+    if (localState_) excluded = localState_->getExcludedExitLocations();
+  } catch (const std::exception& e) {
+    // the connect view controller's own connect stamps them a moment later
+    g_warning("connect: the excluded exit locations could not be read for the start: %s",
+              e.what());
+  }
+  const urnet::ConnectLocation destination =
+      session_destination::ForSelection(target, excluded);
+  try {
+    return nlohmann::json(destination).dump();
+  } catch (const std::exception& e) {
+    // A display field that is not valid UTF-8 (nlohmann refuses to write one).
+    // The destination is its ids, which the SDK connects by.
+    g_warning("connect: the start's destination did not serialize whole (%s); sending its ids",
+              e.what());
+  }
+  urnet::ConnectLocation ids;
+  ids.connect_location_id = destination.connect_location_id;
+  ids.exclude_location_ids = destination.exclude_location_ids;
+  try {
+    return nlohmann::json(ids).dump();
+  } catch (const std::exception& e) {
+    // Empty is best available at the daemon (session_destination::ForStart);
+    // the connect after the start still goes where the user chose.
+    g_warning("connect: the start's destination did not serialize (%s); the service starts on "
+              "best available until the connect",
+              e.what());
+  }
+  return std::string();
+}
+
+TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,
+                                             const std::optional<urnet::ConnectLocation>& destination) {
   lastTunnelError_.clear();
   // A new start makes any previous "the daemon stopped it" verdict obsolete.
   // This is the ONLY thing that clears the latch.
@@ -4142,6 +4193,12 @@ TunnelStartResult SdkHost::StartTunnelLocked(const char* reason) {
   options.rpc_client_cert_pem = rpcClientCertPem;
   options.rpc_listen_hostport = session.host_port;
   options.rpc_session_id = session.rpc_session_id;
+  // WHERE THE SESSION GOES, BEFORE ITS FIRST PACKET (owner rule 2026-12-16;
+  // connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+  // available"). The daemon sets this on its device before the tun and its
+  // capture routes exist (TunnelHost::RunStart step 4b). The connect after
+  // this start, to the same place, is still ours (StartAndConnect).
+  options.connect_location_json = StartDestinationJsonLocked(destination);
 
   // StartTunnelEx is fail-closed by construction: it validates the triple
   // before a frame is sent, and on a synchronous start that comes back Up it
@@ -4362,6 +4419,8 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
           if (rpcGeneration != rpcSessionGeneration_.load()) return;  // a newer session owns it
           if (rpcBindWatchId_ == 0) return;
           RemoveRpcBindWatchLocked();
+          // the link agreed: a later loss gets its re-establish tries again
+          rpcRebinds_.store(0);
           RememberSyncedSessionLocked();
         });
       });
@@ -4523,11 +4582,19 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     rpcHostPort_.clear();
     // StartTunnel is retryable. Tear down every partially-created resource and
     // listener so a failed attempt cannot leave a subscription or
-    // manager-owned controller behind for the next attempt, and stop the
-    // daemon-side tunnel we just started but cannot bind to.
+    // manager-owned controller behind for the next attempt.
+    //
+    // THE DAEMON'S SESSION IS NOT STOPPED (owner rule 2026-12-16;
+    // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
+    // held"). This is the app losing its link to the service, not the user's
+    // stop: the session goes on carrying (the daemon set its destination before
+    // its first packet, so it needs no rpc from here), its listener is pinned
+    // to material this app chose, and the floor stays as it is. Stopping it
+    // used to send the user's traffic back to the ordinary route with the kill
+    // switch off. The next start re-establishes the link (the daemon holds the
+    // traffic through that restart), and the tray's force-off is the way out.
     TeardownDeviceLocked();
     RestoreApiAuthorizationLocked();
-    control_.StopTunnel();
     return TunnelStartResult::Failed;
   }
 }
@@ -7951,7 +8018,7 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
             target.selection ? SelectedLocation() : target.location;
         // only a verdict this start's own replies produced counts
         const uint64_t replySerialBefore = control_.ReplySerial();
-        outcome->result = StartTunnel(reason);
+        outcome->result = StartTunnel(reason, location);
         outcome->authOutcome = control_.ReplySerial() != replySerialBefore
                                    ? control_.LastAuthOutcome()
                                    : DaemonAuthOutcome::None;
@@ -8014,7 +8081,8 @@ void SdkHost::ConnectBestAvailableNow() {
       // session generation still looked current) — we are the first code to
       // learn otherwise, and returning here would spend the user's press on
       // discovering it. One press, one connection attempt.
-      const TunnelStartResult restarted = StartTunnelLocked("connect after a stale device");
+      const TunnelStartResult restarted =
+          StartTunnelLocked("connect after a stale device", std::nullopt);
       if (restarted != TunnelStartResult::Started) {
         // StartTunnelLocked has already named the reason in lastTunnelError_
         // and in the journal; only fill in when it somehow did not.
@@ -8139,6 +8207,21 @@ void SdkHost::Disconnect() {
   RunCommand(ConnectCommandQueue::Kind::Disconnect, [this] { DisconnectNow(); }, [this] {
     RunCommand(ConnectCommandQueue::Kind::Device,
                [this] { ReconcileProvider("disconnect", /*userInitiated=*/true); });
+  });
+}
+
+void SdkHost::RestartHeld() {
+  CancelRowConnect("retry");
+  RunCommand(ConnectCommandQueue::Kind::Disconnect, [this] {
+    std::scoped_lock lock(mutex_);
+    // The service first, as DisconnectNow does, but as the app's own restart:
+    // the session ends with the user's traffic held (TunnelHost::Hold), never
+    // on the ordinary route, and the start queued after this brings it back.
+    control_.StopTunnel(nullptr, /*disconnect=*/false, /*hold=*/true);
+    TeardownDeviceLocked();
+    RestoreApiAuthorizationLocked();
+    EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
+    PublishConnectReading();
   });
 }
 
@@ -8936,12 +9019,19 @@ void SdkHost::OnRpcBindDeadline() {
         "device getSyncError", [&] { return device_->getSyncError(); }, std::string());
   }
 
-  // Never render as "empty": name the failure, tear the half-session down, and
-  // stop the daemon-side tunnel rather than leave one running that this app
-  // cannot drive.
+  // Never render as "empty": name the failure and tear the half-session down.
+  //
+  // THE LINK IS RE-ESTABLISHED, THE TUNNEL NEVER STOPPED (owner rule
+  // 2026-12-16; connect/CODESTYLE.md "Restarts the app starts on its own keep
+  // traffic held"). Losing the link between this app and its service is not the
+  // user's stop. The daemon's session goes on carrying (its destination was set
+  // before its first packet), so the app drops its half and starts again: a
+  // fresh start over the live session, which the daemon holds through
+  // (TunnelHost::RunStart). This used to stop the daemon's tunnel, which lifted
+  // the floor and, with the kill switch off, sent the user's traffic back to the
+  // ordinary route.
   std::string message =
-      "the local connection to the URnetwork system service never came up, so this "
-      "session was stopped";
+      "the local connection to the URnetwork system service never came up; reconnecting it";
   if (!syncError.empty()) message += ": " + syncError;
   g_warning("sdkhost: %s", message.c_str());
   {
@@ -8950,9 +9040,6 @@ void SdkHost::OnRpcBindDeadline() {
     TeardownDeviceLocked();
     RestoreApiAuthorizationLocked();
   }
-  // Blocking, on the command queue's worker, bounded by the control client's
-  // receive timeout — the same trade StartTunnel's failure path makes.
-  control_.StopTunnel();
   // The material is bound to nothing now; remembering it could only produce a
   // reattach that mismatches again. TeardownDeviceLocked above has already
   // dropped the unwritten record, so this is only about a record from an
@@ -8960,6 +9047,26 @@ void SdkHost::OnRpcBindDeadline() {
   ForgetRpcSession();
   PublishConnectReading();
   EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
+  // Bounded: a pair that never agrees is a build mismatch, which another start
+  // will not fix. Past the bound the daemon's session keeps carrying without
+  // this app, the window says why, and the user's Connect tries again (or the
+  // tray's force-off ends it).
+  if (rpcRebinds_.load() >= kMaxRpcRebinds) {
+    g_warning("sdkhost: the service link did not come up after %d tries; the service keeps "
+              "the connection running without this app",
+              kMaxRpcRebinds);
+    return;
+  }
+  ++rpcRebinds_;
+  const std::optional<urnet::ConnectLocation> location = SelectedLocation();
+  if (StartTunnel("re-establish the service link", location) != TunnelStartResult::Started) {
+    return;
+  }
+  if (IsBestAvailableSelected(location)) {
+    ConnectBestAvailableNow();
+  } else {
+    ConnectNow(location);
+  }
 }
 
 void SdkHost::TeardownDeviceLocked() {

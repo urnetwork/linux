@@ -1241,6 +1241,20 @@ NetFilter::~NetFilter() {
   // Remove() is the add-then-delete idiom, so it is idempotent and a table
   // that was never installed is success.
   if (state_ == FilterState::Off) return;
+  // EXCEPT THE KILL SWITCH'S ARMED FLOOR (owner decisions 2026-12-16, third
+  // round: with the kill switch on, a clean stop or restart of the daemon keeps
+  // the floor). The daemon's shutdown lands it (TunnelHost::StopInternalLocked)
+  // and writes its marker; ExecStopPost's --revert-unless-armed and the next
+  // daemon's sweep keep it from there. Removing it here would open the machine
+  // for the length of every upgrade. A hold's floor (floor_survives_crash
+  // false) and every other state are removed, as before.
+  if (state_ == FilterState::Armed && floor_ && applied_.floor_survives_crash) {
+    std::fprintf(stderr,
+                 "[filter] leaving the kill switch's armed floor in place across this exit; "
+                 "lift it with: %s\n",
+                 RecoveryCommand());
+    return;
+  }
   std::string error;
   if (Remove(&error)) return;
   // Remove() has already logged the failure and the whole way out. Add the one
@@ -1312,6 +1326,8 @@ std::string NetFilter::RecoveryHelpText() {
 }
 
 const char* NetFilter::ArmedMarkerPath() { return kArmedMarkerPath; }
+
+void NetFilter::MarkFloorForRestart() { SetArmedMarker(true); }
 
 const char* NetFilter::ExcludeStatePath() { return kExcludeStatePath; }
 
@@ -1532,7 +1548,10 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
   state_ = cfg.state;
   floor_ = cfg.floor;
   applied_ = cfg;
-  SetArmedMarker(cfg.floor);
+  // Only the kill switch's floor survives a crash (FilterConfig::
+  // floor_survives_crash): a hold's floor is the daemon's own, and a crash of
+  // the whole service follows the kill switch.
+  SetArmedMarker(cfg.floor && cfg.floor_survives_crash);
   SetExcludeState(&applied_);
   std::fprintf(stderr,
                "[filter] %s (floor=%d ipv6_blocked=%d dns_pinned=%d helper_dns=%d lan=%d "

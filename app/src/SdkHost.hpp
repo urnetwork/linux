@@ -1020,7 +1020,11 @@ class SdkHost {
   // start_tunnel → bind the DeviceRemote to the daemon's device RPC. The
   // tunnel itself (DeviceLocal, tun fd, IoLoop) lives in urnetworkd.
   // `reason` names the gesture in the journal (a static string, never shown).
-  TunnelStartResult StartTunnel(const char* reason);
+  // `destination` is where the connect after it goes (nullopt or a best
+  // available one: best available): the daemon sets it on its device before
+  // the first captured packet (owner rule 2026-12-16; SessionDestination.hpp).
+  TunnelStartResult StartTunnel(const char* reason,
+                                const std::optional<urnet::ConnectLocation>& destination);
   // Human-readable detail for the last non-Started result ("" when none).
   std::string LastTunnelError();
   // The device rpc's host:port this session dialed, "" with none.
@@ -1086,6 +1090,10 @@ class SdkHost {
   // Both connect calls ask the connect gate first (SetConnectGate) and do
   // nothing when it blocks; the connect itself is queued.
   void ConnectBestAvailable();
+  // Retry's first half: the session replaced by the app itself, the user's
+  // traffic held behind the service's floor until the start after it is up
+  // (stop_tunnel with hold; owner rule 2026-12-16). Queued as a disconnect is.
+  void RestartHeld();
   // Connect to a chosen provider location (country/region/city/device/peer). The
   // chooser passes an SDK-supplied ConnectLocation as-is, or one built from a peer
   // (client id + display name). No-op with the tunnel down (no connect VC).
@@ -2251,7 +2259,13 @@ class SdkHost {
   // ConnectBestAvailable can rebuild a session it has just discovered is dead
   // without re-entering a non-recursive lock. Every outcome logs, and the
   // failing ones leave a renderable sentence in lastTunnelError_.
-  TunnelStartResult StartTunnelLocked(const char* reason);
+  TunnelStartResult StartTunnelLocked(const char* reason,
+                                      const std::optional<urnet::ConnectLocation>& destination);
+  // The json of the destination a start sends (StartTunnelRequest::
+  // connect_location_json): `target`, or best available, stamped with the
+  // excluded exit locations as the connect view controller stamps its connect
+  // (session_destination::ForSelection). Requires mutex_.
+  std::string StartDestinationJsonLocked(const std::optional<urnet::ConnectLocation>& target);
   // ---- the two doors onto a tunnel that is ALREADY UP ----------------------
   // Door 1. Loads the remembered session (metadata from disk, the mTLS client
   // key and the pinned cert from the Secret Service) and, when it still
@@ -2947,6 +2961,8 @@ class SdkHost {
   // successor.
   std::atomic<uint64_t> rpcSessionGeneration_{0};
   unsigned int rpcBindWatchId_ = 0;        // g_timeout source id; 0 = unarmed
+  // Re-establish tries since the service link last agreed (OnRpcBindDeadline).
+  std::atomic<int> rpcRebinds_{0};
   uint64_t rpcBindWatchGeneration_ = 0;    // the session the armed watchdog belongs to
   std::string rpcHostPort_;                // what THIS session dialed ("" when none)
   // A session that has been bound but has NOT yet proved it works. Written to

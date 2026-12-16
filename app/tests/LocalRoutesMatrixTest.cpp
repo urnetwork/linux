@@ -706,12 +706,20 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
                      !Contains(build, "allow_lan") && FilterConfig().allow_lan);
   const std::string apply = FunctionBody(
       host, "bool TunnelHost::ApplyFilterLocked(FilterState next, std::string* error) {");
+  // Its input is the kill switch or a held session (owner rule 2026-12-16;
+  // TunnelHost heldForReconnect_): a restart the daemon or the app begins by
+  // itself blocks as the kill switch does.
   UR_EXPECT_TRUE_MSG("ApplyFilterLocked asks FloorForTransition",
-                     Contains(apply, "FloorForTransition(filter_.state(), next, "
-                                     "killSwitchRequested_.load());"));
+                     Contains(apply, "FloorForTransition(filter_.state(), next,") &&
+                         Contains(apply, "killSwitchRequested_.load() || "
+                                         "heldForReconnect_.load());"));
   const std::string provider = FunctionBody(host, "TunnelHost::StartProvider(");
-  UR_EXPECT_TRUE_MSG("the provider-only device refuses the armed floor",
-                     Contains(provider, "if (filter_.state() == FilterState::Armed) {"));
+  // Since 2026-12-16 (owner decisions, fourth round) providing keeps working
+  // under the armed floor (lockdown), through the floor's daemon permit; only a
+  // held session's reconnect refuses it.
+  UR_EXPECT_TRUE_MSG("the provider-only device runs under the armed floor",
+                     !Contains(provider, "if (filter_.state() == FilterState::Armed) {") &&
+                         Contains(provider, "if (heldForReconnect_.load()) {"));
   UR_EXPECT_TRUE_MSG("the provider-only device installs no rule and no route",
                      !provider.empty() && !Contains(provider, "ApplyFilterLocked(") &&
                          !Contains(provider, "InstallFilterLocked(") &&

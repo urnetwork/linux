@@ -314,6 +314,9 @@ class ControlClient {
     // echoes back and what attach_tunnel names on a LATER launch, so a start
     // that omits it produces a session nothing can ever reattach to.
     std::string rpc_session_id;
+    // The destination the daemon sets before the first captured packet
+    // (StartTunnelRequest::connect_location_json; owner rule 2026-12-16).
+    std::string connect_location_json;
   };
   struct StartTunnelOutcome {
     bool ok = false;
@@ -416,7 +419,9 @@ class ControlClient {
   // stop_tunnel. `disconnect` only for the user's Disconnect: the daemon may
   // then keep the session's device providing (ctl::StopTunnelRequest). Every
   // other stop closes it, and retires a provider-only device as well.
-  bool StopTunnel(std::string* error = nullptr, bool disconnect = false);
+  // `hold`: the app's own restart, which keeps the user's traffic held until the
+  // next start (StopTunnelRequest::hold). Never for the user's Disconnect or Quit.
+  bool StopTunnel(std::string* error = nullptr, bool disconnect = false, bool hold = false);
   bool SetProvide(const std::string& mode, std::string* error = nullptr);
   // Runs the provider-only device while there is no tunnel session
   // (ControlProtocol.hpp start_provider). ctl::ValidateStartProviderRequest
@@ -557,7 +562,7 @@ class ControlClient {
   // StartTunnelEx can tear the daemon's session down without re-entering
   // mutex_ (std::mutex is not recursive: calling StopTunnel() there would
   // deadlock the GUI on its own control client).
-  bool StopTunnelLocked(std::string* error, bool disconnect = false);
+  bool StopTunnelLocked(std::string* error, bool disconnect = false, bool hold = false);
   // Records the authorization verdict carried by one completed reply and bumps
   // replySerial_. Called for EVERY verb reply, including the ones that carry no
   // verdict, because "this reply said nothing about authorization" has to

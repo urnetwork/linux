@@ -2528,10 +2528,10 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "无法连接到任何提供商。重试会从头重建连接。"
 
-#. Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
 msgctxt "conn_failsafe_armed"
-msgid "If nothing gets through shortly, URnetwork will turn the tunnel off automatically so you keep your internet."
-msgstr "如果很快仍没有任何流量通过，URnetwork 会自动关闭隧道，让你保持联网。"
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
+msgstr "如果 URnetwork 很快仍无响应，连接会自动重启。重新连接之前，你的流量会一直被阻断。"
 
 #. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
 msgctxt "conn_failsafe_blocked"

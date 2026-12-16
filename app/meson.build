@@ -838,6 +838,12 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/AdvancedWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
     'tests/FailsafeClientLimitTest.cpp',
+    # connected traffic is held until a provider is available (owner rule
+    # 2026-12-16): the watch's hold and reconnects, the start's destination,
+    # and the app's words for the wait
+    'tests/HoldTrafficTest.cpp',
+    'tests/HoldTrafficWiringTest.cpp',
+    'tests/HoldTrafficRulesetTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
     'tests/ClientLimitWiringTest.cpp',
     'tests/SessionLimitNoticeTest.cpp',
@@ -1018,6 +1024,9 @@ urnetwork_tests = executable('urnetwork-tests',
               # GlogFlushWiringTest reads the daemon's glog flushes the same way.
               # DeadTunnelWiringTest reads the dead-tunnel failsafe's daemon call sites the
               # same way, and FailsafeNoticeWiringTest its health poll and connect page.
+              # HoldTrafficWiringTest reads the bring-up's destination, the failsafe's
+              # hold, the sampler's reconnect, the start_tunnel verb's halves and the
+              # app's start and held line the same way.
               # KillSwitchNoticeWiringTest reads the kill switch notice's Connect page,
               # widget and pill call sites, and the kill switch's defaults in SdkHost
               # and the daemon, the same way.

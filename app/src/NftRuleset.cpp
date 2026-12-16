@@ -147,8 +147,9 @@ const char* ToString(FilterState s) {
 bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested) {
   switch (next) {
     case FilterState::Off:
-      // A user disconnect ALWAYS lifts, even with the toggle on (Windows
-      // parity). Only an unexpected drop goes to Armed.
+      // Off is the table removed: nothing to carry a floor. Whether a stop
+      // goes to Off at all is LandingForStop's (Tunnel.hpp): since 2026-12-16
+      // a stop with the kill switch on lands Armed instead (lockdown).
       return false;
     case FilterState::Armed:
       // Structural: an Armed state without the floor is not a state, it is an
@@ -318,6 +319,13 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // a privileged third party could forge the mark and inherit our exemption,
   // while cgroup membership cannot be forged. Without this rule the machine is
   // armed, blocked and structurally unable to reconnect.
+  //
+  // It is also what lets PROVIDING keep working under lockdown (owner decisions
+  // 2026-12-16, fourth round): with the kill switch on and the user
+  // disconnected, the armed floor blocks the user's own traffic, and the
+  // provider-only device, a socket of this process like the rest, leaves here,
+  // as the app's operator-service calls do. In every floored state, Armed
+  // included; replies come back through the input chain's established permit.
   if (cg) {
     line("\t\t" + CgroupMatch(cfg.cgroup) + " counter accept");
   }

@@ -2,8 +2,9 @@
 // its own that asks a session's device for its contract status, its window
 // status, its client limit status and its exits every sample interval
 // (DeadTunnelSettings::sdkSampleIntervalMillis, handed to Start), publishes what
-// the last completed sample said, and tells the device when the physical network
-// changed.
+// the last completed sample said, tells the device when the physical network
+// changed, and reconnects the device's destination in place when the
+// failsafe's hold asks (owner rule 2026-12-16; TunnelWatchdog.hpp StepHold).
 //
 // A thread, not the reaper, because every one of those calls can block on the
 // device's state lock while the reaper runs on the main loop that answers
@@ -19,8 +20,8 @@
 // inside a call comes out of it later and touches nothing but its own shared
 // block, which it owns a share of.
 //
-// Start, Stop, Read and NoteNetworkChange are called under TunnelHost's
-// opMutex_; the published readings are atomics, or a copy under the channel's
+// Start, Stop, Read, NoteNetworkChange and NoteReconnect are called under
+// TunnelHost's opMutex_; the published readings are atomics, or a copy under the channel's
 // lock that no SDK call is ever made inside, and a kick is a flag, so none of
 // them waits for the sampler.
 //
@@ -76,6 +77,14 @@ class ExitSampler {
   // quality change alone. Kicks that arrive before it gets to them coalesce,
   // a path change winning. Never waits; a no-op while nothing runs.
   void NoteNetworkChange(bool path);
+  // The failsafe's hold reached a no-exit verdict and its backoff allows a
+  // reconnect: the sampler reconnects the device's destination in place
+  // (Device.Reconnect with the device's own connect location) before its next
+  // sample. The tun, its routes, DNS and the firewall are not this object's
+  // and are untouched, so the session's traffic stays held in the tunnel
+  // throughout. Requests that arrive before it gets to them coalesce. Never
+  // waits; a no-op while nothing runs.
+  void NoteReconnect();
   // The last completed sample's readings, or the defaults while nothing runs.
   Reading Read() const;
 

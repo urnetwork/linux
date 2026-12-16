@@ -82,6 +82,19 @@ struct HostSettings {
   // a warning and not a teardown. 0 stops on the first failure, as 1 does.
   int egress_witness_failures_to_stop = 2;
 
+  // ---- the orphaned hold (owner decisions 2026-12-16, fourth round) ---------
+  // Seconds a held session (TunnelHost heldForReconnect_: the daemon or the app
+  // restarted it by itself while the user was connected) waits for an app to
+  // start it again before the daemon treats the app as having quit, as the
+  // owner decided: the kill switch then decides, off lifting the floor and on
+  // keeping it (lockdown). Counted from the hold's landing and from every start
+  // that tried to bring it back, so an app that is alive and retrying (its pace
+  // tops out at a minute, failsafe_notice::HeldReconnectPacer) keeps it held,
+  // and one force-quit while the daemon restarted itself does not leave the
+  // machine blocked with the switch off. 120: two of the app's slowest retries.
+  // 0 never releases a hold.
+  unsigned held_orphan_seconds = 120;
+
   // ---- the pure watchers ---------------------------------------------------
   LinuxNetworkPathSettings network_path;
   LinuxSuspendSettings suspend;
@@ -91,6 +104,16 @@ struct HostSettings {
 // The reaper ticks the dead-tunnel watch: their default cadences agree.
 static_assert(static_cast<std::int64_t>(HostSettings{}.reaper_interval_seconds) * 1000 ==
               HostSettings{}.dead_tunnel.evaluateIntervalMillis);
+
+// The orphaned hold (held_orphan_seconds): a hold that began, or was last
+// retried, at `heldSinceMillis` has waited out the window by `nowMillis`. Both
+// on one monotonic clock; 0 for no hold.
+inline bool HoldOrphaned(const HostSettings& settings, std::int64_t heldSinceMillis,
+                         std::int64_t nowMillis) {
+  return settings.held_orphan_seconds > 0 && heldSinceMillis > 0 &&
+         nowMillis - heldSinceMillis >=
+             static_cast<std::int64_t>(settings.held_orphan_seconds) * 1000;
+}
 
 // The reaper's interval as `settings` asks for it, 0 read as one second.
 inline unsigned ReaperIntervalSeconds(const HostSettings& settings) {

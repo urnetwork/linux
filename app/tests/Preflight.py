@@ -37,3 +37,28 @@ with tempfile.TemporaryDirectory(prefix='urnetwork-linux-preflight-') as temp:
     ])
     run('wallet, payment, display, localization, data-plan alert and launcher checks',
         [str(executable)])
+
+    # Connected traffic is held until a provider is available (owner rule
+    # 2026-12-16; connect/CODESTYLE.md): the watch's hold, the start's
+    # destination and the app's held line, and their daemon and GUI call sites.
+    # The pure half reads the control protocol, so it needs nlohmann's header:
+    # pkg-config's flags when it knows them, the compiler's default paths
+    # otherwise (where distributions install it).
+    hold = Path(temp) / 'hold-traffic'
+    try:
+        json_flags = shlex.split(subprocess.run(
+            ['pkg-config', '--cflags', 'nlohmann_json'], check=True, capture_output=True,
+            text=True, timeout=30).stdout)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        json_flags = []
+    run('compile hold-traffic checks', [
+        *shlex.split(os.environ.get('CXX', 'c++')), '-std=c++17',
+        '-I', str(root / 'src'), *json_flags, f'-DUR_SRC_DIR="{root / "src"}"',
+        str(root / 'tests/main.cpp'), str(root / 'tests/HoldTrafficTest.cpp'),
+        str(root / 'tests/HoldTrafficWiringTest.cpp'),
+        # the armed floor's permits for the daemon's own provider traffic, read
+        # from the pure ruleset builder
+        str(root / 'tests/HoldTrafficRulesetTest.cpp'), str(root / 'src/NftRuleset.cpp'),
+        '-o', str(hold),
+    ])
+    run('hold-traffic checks', [str(hold)])

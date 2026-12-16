@@ -97,6 +97,9 @@ class ConnectPage : public Gtk::Box {
   // (failsafe_notice::ShowsArmedWarning): the notice line warns that it will be
   // turned off unless something gets through, when no daemon notice holds it.
   void SetFailsafeArmed(bool armed);
+  // The daemon holds the live tunnel's traffic while it waits for a provider
+  // (failsafe_notice::ShowsProviderWait): the held line shows.
+  void SetProviderWait(bool waiting);
   // urnetworkd keeps stopping as it starts (SdkHost::ObserveDaemonRun): a line
   // of its own under the daemon notice, in the failure colour, so it never
   // hides that notice's actionable words.
@@ -613,6 +616,7 @@ class ConnectPage : public Gtk::Box {
   LiveStats stats_;
   Glib::ustring daemonNotice_;
   bool failsafeArmed_ = false;
+  bool providerWait_ = false;
   bool serviceKeepsStopping_ = false;
   std::string selectedConnectionId_;
 

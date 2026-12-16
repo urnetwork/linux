@@ -241,7 +241,7 @@ UR_TEST(SignOutWiring_TheReconcileDeliversFirstAndStartsNothingWhileOwed) {
 UR_TEST(SignOutWiring_AConnectDeliversFirstAndStartsNothingWhileOwed) {
   const std::string start =
       SignOutBody(ReadSignOutSource("SdkHost.cpp"),
-                  "TunnelStartResult SdkHost::StartTunnelLocked(const char* reason) {");
+                  "TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,");
   UR_EXPECT_TRUE(InOrder(
       start, {"SettleSignOutLocked(\"connect\", /*userInitiated=*/true);",
               "signedOut_.load() ? std::string() : localState_->getByClientJwt();",

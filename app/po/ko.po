@@ -2438,10 +2438,10 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "어떤 제공업체에도 연결할 수 없었습니다. 다시 시도하면 연결을 처음부터 다시 구성합니다."
 
-#. Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
 msgctxt "conn_failsafe_armed"
-msgid "If nothing gets through shortly, URnetwork will turn the tunnel off automatically so you keep your internet."
-msgstr "곧 아무것도 통과하지 못하면 인터넷을 계속 사용할 수 있도록 URnetwork가 터널을 자동으로 끕니다."
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
+msgstr "URnetwork가 곧 응답하지 않으면 연결이 자동으로 다시 시작됩니다. 다시 연결될 때까지 트래픽은 차단된 상태로 유지됩니다."
 
 #. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
 msgctxt "conn_failsafe_blocked"

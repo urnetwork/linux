@@ -117,7 +117,7 @@ UR_TEST(connectCommandsRunOnTheQueue) {
   }
   // the start in front of a connect is one queued connect with it
   const std::string start = wiring::FunctionBody(host, "bool SdkHost::StartAndConnect(");
-  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason)"));
+  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason, location)"));
   // and the presentation's controllers open and close behind the commands
   const std::string presentation =
       wiring::FunctionBody(host, "void SdkHost::SetPresentationActive(bool active) {");

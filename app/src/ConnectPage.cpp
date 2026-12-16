@@ -2463,7 +2463,7 @@ void ConnectPage::ApplyConnectStatus() {
   // session, so what is routed into the tunnel goes nowhere, and the line says
   // whether the kill switch's floor keeps it from leaving another way.
   Glib::ustring held;
-  if (health::TrafficHeld(view, signals)) {
+  if (health::TrafficHeld(view, signals, providerWait_)) {
     const KillSwitchStatus killSwitch = host_.CurrentKillSwitchStatus();
     const health::HeldLine line =
         health::HeldLineFor(killSwitch.installed_known &&
@@ -2651,6 +2651,12 @@ void ConnectPage::SetDaemonNotice(const Glib::ustring& notice) {
 void ConnectPage::SetFailsafeArmed(bool armed) {
   if (armed == failsafeArmed_) return;
   failsafeArmed_ = armed;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetProviderWait(bool waiting) {
+  if (waiting == providerWait_) return;
+  providerWait_ = waiting;
   ApplyConnectStatus();
 }
 

@@ -50,7 +50,9 @@ UR_TEST(ApiAuthorization_EveryStaleOrFailedDeviceTeardownRestoresIt) {
                                 "TunnelStartResult SdkHost::BindRemoteDeviceLocked(",
                                 "void SdkHost::ConnectBestAvailableNow()",
                                 "void SdkHost::ReconcileProviderLocked(",
-                                "void SdkHost::OnRpcBindDeadline()"}) {
+                                "void SdkHost::OnRpcBindDeadline()",
+                                // Retry's held restart (owner rule 2026-12-16)
+                                "void SdkHost::RestartHeld()"}) {
     const std::string body = Squeezed(FunctionBody(host, signature));
     UR_EXPECT_TRUE_MSG(std::string(signature) + " tears the device down",
                        Contains(body, "TeardownDeviceLocked();"));
@@ -71,5 +73,7 @@ UR_TEST(ApiAuthorization_SignOutQuitAndNetworkChangeDoNotRestoreIt) {
         std::string(signature) + " does not restore the credential",
         !Contains(FunctionBody(host, signature), "RestoreApiAuthorizationLocked();"));
   }
-  UR_EXPECT_EQ(std::size_t{5}, CountOf(host, "RestoreApiAuthorizationLocked();"));
+  // 6 since 2026-12-16: Retry's held restart (SdkHost::RestartHeld) is one more
+  // teardown that leaves the person signed in.
+  UR_EXPECT_EQ(std::size_t{6}, CountOf(host, "RestoreApiAuthorizationLocked();"));
 }
