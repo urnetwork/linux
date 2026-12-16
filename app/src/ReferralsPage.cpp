@@ -381,9 +381,9 @@ ReferralsPage::~ReferralsPage() {
 }
 
 void ReferralsPage::BuildPane() {
-  pane_ = kit::MakePane(T_("refer_and_earn", "Refer and earn"));
+  pane_ = kit::MakePane(T_("refer_and_earn", "Invite friends"));
   pane_.root->set_hexpand(true);
-  kit::SetAccessibleLabel(*pane_.root, T_("refer_and_earn", "Refer and earn"));
+  kit::SetAccessibleLabel(*pane_.root, T_("refer_and_earn", "Invite friends"));
 
   // "‹ Account" in the pane header: the page is reached from Account and has
   // no rail item of its own.

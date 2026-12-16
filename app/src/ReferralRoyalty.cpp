@@ -199,7 +199,7 @@ void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals, int64_t earnedG
                     const std::string& referralCode) {
   const bool crowned = 0 < totalReferrals;
 
-  auto* sheet = MakeGoldSheet(parent, T_("refer_and_earn", "Refer and earn"));
+  auto* sheet = MakeGoldSheet(parent, T_("refer_and_earn", "Invite friends"));
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);
@@ -211,7 +211,7 @@ void ShowReferSheet(Gtk::Window& parent, int64_t totalReferrals, int64_t earnedG
                              20));
   box->append(*MakeBodyLabel(
       T_("refer_friends_detail",
-         "More connections help our community stay anonymous (and help you earn!)")));
+         "Invite a friend: you each get 3 GiB more a day once they've used the app on 2 days.")));
 
   if (crowned) {
     auto* congrats = Gtk::make_managed<Gtk::Label>();

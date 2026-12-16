@@ -582,6 +582,22 @@ UR_TEST(DataPlanAlertsWiring_LowDataIsTheFreePlansAlert) {
                                 "    ObserveDataPlanAlerts();\n  });"));
 }
 
+// The low-data notification states the balance and the refresh, with no Pro
+// line; the banner the click opens keeps its body and its Get Pro (owner
+// decision 12, 2026-12-16).
+UR_TEST(DataPlanAlertsWiring_LowDataNotificationLeavesGetProToTheBanner) {
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string low = wiring::FunctionBody(window, "void MainWindow::ObserveDataLow() {");
+  UR_EXPECT_TRUE(wiring::Before(
+      low, "T_(\"data_low_body\", \"{0} left. Free data refreshes in {1}. UR Pro adds 10 TiB a month.\")",
+      "connectPage_->ApplyDataLowNotice(shows, body)"));
+  const std::string notification = low.substr(low.find("Gio::Notification::create("));
+  UR_EXPECT_TRUE(wiring::Contains(
+      notification, "T_(\"data_low_notification_body\", \"{0} left. Free data refreshes in {1}.\")"));
+  UR_EXPECT_FALSE(wiring::Contains(notification, "set_body(body)"));
+  UR_EXPECT_FALSE(wiring::Contains(notification, "UR Pro"));
+}
+
 // Pro ending: the windows' year that will not renew, floored at a crypto
 // year's paid term end read from the balance (P8), on the Connect page even
 // while Account's crypto term notice is due (P15), closed for the UTC day
