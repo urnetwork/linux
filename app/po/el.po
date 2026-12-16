@@ -2442,10 +2442,10 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "Δεν ήταν δυνατή η επικοινωνία με κανέναν πάροχο. Η επανάληψη ξαναχτίζει τη σύνδεση από την αρχή."
 
-#. Windows Connect page: sentence appended to the line above when the service will stop a tunnel that carries nothing. Linux Connect page: shown on its own on the notice line under the connect controls while no other notice is there.
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
 msgctxt "conn_failsafe_armed"
-msgid "If nothing gets through shortly, URnetwork will turn the tunnel off automatically so you keep your internet."
-msgstr "Αν δεν περάσει τίποτα σύντομα, το URnetwork θα απενεργοποιήσει αυτόματα τη σήραγγα ώστε να μη μείνετε χωρίς internet."
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
+msgstr "Αν το URnetwork δεν αποκριθεί σύντομα, η σύνδεση θα επανεκκινηθεί αυτόματα. Η κίνησή σας παραμένει αποκλεισμένη μέχρι να αποκατασταθεί η σύνδεση."
 
 #. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
 msgctxt "conn_failsafe_blocked"

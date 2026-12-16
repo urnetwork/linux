@@ -133,7 +133,9 @@ UR_TEST(provideStepAdoptsAnOwnerlessProvider) {
 }
 
 // Never beside a tunnel session (its device provides), never on another user's
-// session, never on no answer, and not while the kill switch holds the machine.
+// session, never on no answer. Under the kill switch's armed floor it does run
+// since 2026-12-16 (owner decisions, fourth round: providing keeps working under
+// lockdown), where it used to wait for the user to reconnect or lift it.
 UR_TEST(provideStepLeavesTunnelsOtherUsersAndTheArmedFloorAlone) {
   provide::DaemonProviderFacts tunnel = IdleDaemon();
   tunnel.tunnelSession = true;
@@ -150,8 +152,10 @@ UR_TEST(provideStepLeavesTunnelsOtherUsersAndTheArmedFloorAlone) {
     UR_EXPECT_TRUE_MSG(mode, provide::DisconnectedProviderStep(mode, unknown) ==
                                  provide::DisconnectedStep::None);
     UR_EXPECT_TRUE_MSG(mode, provide::DisconnectedProviderStep(mode, armed) ==
-                                 provide::DisconnectedStep::None);
+                                 provide::DisconnectedProviderStep(mode, IdleDaemon()));
   }
+  UR_EXPECT_TRUE(provide::DisconnectedProviderStep("always", armed) ==
+                 provide::DisconnectedStep::Start);
 }
 
 UR_TEST(provideStepBackoffDoublesToFiveMinutesAndResets) {
@@ -363,8 +367,9 @@ UR_TEST(provideConnectPromotesOnlyAMarkedDeviceOfTheSameIdentity) {
 }
 
 // A Disconnect keeps the session's device exactly when a provider-only device
-// could run in its place: the user's own Disconnect, a mode that provides while
-// disconnected, and nothing of the firewall left in force.
+// could run in its place: the user's own Disconnect and a mode that provides
+// while disconnected, the kill switch's floor kept by the Disconnect (lockdown)
+// included since 2026-12-16 (owner decisions, fourth round).
 UR_TEST(provideDisconnectKeepsTheDeviceOnlyWhereAProviderWouldRun) {
   provide::SessionStopFacts facts;
   facts.sessionDevice = true;
@@ -389,6 +394,6 @@ UR_TEST(provideDisconnectKeepsTheDeviceOnlyWhereAProviderWouldRun) {
   other.sessionDevice = false;
   UR_EXPECT_FALSE(provide::KeepsSessionDevice(other));
   other = facts;
-  other.firewallInForce = true;  // start_provider refuses under the floor
-  UR_EXPECT_FALSE(provide::KeepsSessionDevice(other));
+  other.firewallInForce = true;  // lockdown: providing keeps working under the floor
+  UR_EXPECT_TRUE(provide::KeepsSessionDevice(other));
 }

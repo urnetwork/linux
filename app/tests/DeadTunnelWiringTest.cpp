@@ -179,10 +179,20 @@ UR_TEST(DeadTunnelWiring_TheHoldReadsTheClientLimitOffTheSessionsDevice) {
                                  "tick.clientLimitStep == watchdog::ClientLimitStep::Released"}));
 }
 
-// The tun's counters in the right directions, the sampler's readings, and a
-// dead verdict ended through the protective teardown with the failsafe's
-// reason and code: the armed floor or no table, the outcome checked, published
-// last. Never StopInternalLocked with a reason, which lifts the floor.
+// The tun's counters in the right directions, the sampler's readings, and the
+// one verdict that still ends a session, an sdk that stopped answering, ended
+// through the protective teardown with the failsafe's reason and code: the
+// armed floor or no table, the outcome checked, published last, and the
+// daemon's own restart. Never StopInternalLocked with a reason, which lifts the
+// floor.
+//
+// CHANGED 2026-12-16 (owner rule; connect/CODESTYLE.md "Connected apps hold
+// traffic until a provider is available"). This used to pin every verdict,
+// NoInbound and NoExit included, to this teardown, which with the kill switch
+// off sent the user's traffic back to the ordinary route while they were
+// connected. The two no-exit verdicts now hold the session and reconnect it in
+// place (HoldTrafficWiringTest.cpp pins that they never reach this call), so
+// the teardown here is reached only for SdkUnresponsive, and always wedged.
 UR_TEST(DeadTunnelWiring_ADeadVerdictEndsThroughTheProtectiveTeardown) {
   const std::string host = ReadDeadTunnelSource("daemon/TunnelHost.cpp");
   const std::string check = DeadTunnelBody(host, "bool TunnelHost::CheckDeadTunnelLocked() {");
@@ -193,8 +203,10 @@ UR_TEST(DeadTunnelWiring_ADeadVerdictEndsThroughTheProtectiveTeardown) {
   UR_EXPECT_TRUE(DeadTunnelHas(check, "exitSampler_.Read()"));
   UR_EXPECT_TRUE(InOrder(
       check, {"deadTunnelWatch_.Tick(inputs)", "status_.failsafe_armed =",
+              "if (action == watchdog::DeadTunnelAction::HoldAndReconnect) {", "return false;",
               "StopUnsafeSessionLocked(watchdog::StopReasonOf(tick.verdict.reason)",
-              "ctl::kCodeTunnelDead", "return true;"}));
+              "ctl::kCodeTunnelDead", "/*sdkWedged=*/tick.verdict.reason ==",
+              "watchdog::DeadTunnelReason::SdkUnresponsive);", "return true;"}));
   UR_EXPECT_FALSE(DeadTunnelHas(check, "StopInternalLocked("));
   // The clock that runs through a suspend.
   const std::string clock = DeadTunnelBody(host, "int64_t WatchdogMillis() {");
@@ -354,15 +366,20 @@ UR_TEST(DeadTunnelWiring_TheFailsafeHoldsWhileOfflineAndRebasesOnTheReturn) {
       DeadTunnelHas(evaluate, "s.outboundSinceInbound >= settings.deadFastOutboundPackets"));
 }
 
-// The countdown's end is logged for the reason it ended: never "carrying
-// again" on the tick that ends the session, nor on a rebase.
+// The countdown's end is logged for the reason it ended: never "the sdk
+// answered" on the tick that ends the session, nor on a rebase.
+//
+// CHANGED 2026-12-16: the countdown the app is shown is the one to a stop, which
+// only the sdk's silence is now (TunnelWatchdog.hpp ActionFor), so its end says
+// the sdk answered or something got through, where it said the tunnel was
+// carrying again when the no-exit rules ended sessions too.
 UR_TEST(DeadTunnelWiring_TheCountdownsEndIsLoggedTruthfully) {
   const std::string host = ReadDeadTunnelSource("daemon/TunnelHost.cpp");
   const std::string check = DeadTunnelBody(host, "bool TunnelHost::CheckDeadTunnelLocked() {");
   UR_EXPECT_TRUE(InOrder(check, {"armedChanged && tick.froze",
                                  "armedChanged && tick.verdict.reason == "
                                  "watchdog::DeadTunnelReason::None",
-                                 "the tunnel is carrying again"}));
+                                 "the countdown ended; the sdk answered, or something got "}));
   UR_EXPECT_FALSE(DeadTunnelHas(check, "} else if (armedChanged) {"));
 }
 

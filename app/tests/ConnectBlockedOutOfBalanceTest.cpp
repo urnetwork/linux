@@ -80,7 +80,7 @@ UR_TEST(connectEntryPointsAskTheStartConnectGate) {
                      "StartTunnelUi(\"retry\", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});"));
   // the start and its connect are one queued command, past the gate
   const std::string queued = Body(host, "bool SdkHost::StartAndConnect(");
-  const size_t queuedStartAt = queued.find("StartTunnel(reason)");
+  const size_t queuedStartAt = queued.find("StartTunnel(reason, location)");
   const size_t connectAt = queued.find("ConnectBestAvailableNow();");
   UR_EXPECT_TRUE(connectAt != std::string::npos && queuedStartAt < connectAt);
   // the location picks connect through the host, which asks the same gate,

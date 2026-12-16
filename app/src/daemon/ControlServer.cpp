@@ -1748,7 +1748,14 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
         // would go on providing under an identity that is not theirs.
         const bool disconnect =
             !crossUid && request.is_object() && request.get<ctl::StopTunnelRequest>().disconnect;
-        if (disconnect) {
+        // The owning app's own restart holds the user's traffic until it starts
+        // again (TunnelHost::Hold; owner rule 2026-12-16). Another user's stop is
+        // a stop: only the owner's app reconnects the session it holds.
+        const bool hold =
+            !crossUid && request.is_object() && request.get<ctl::StopTunnelRequest>().hold;
+        if (hold) {
+          tunnel_.Hold(ctl::kStopReasonAppRestart);
+        } else if (disconnect) {
           tunnel_.Disconnect();
         } else {
           tunnel_.Stop("user");

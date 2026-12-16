@@ -437,10 +437,18 @@ inline Reading TrayReading(const Reading& r, const Signals& s, bool statusObserv
 }
 
 // Nothing proven carries the session's traffic: it is routed into the tunnel
-// and held there. True for Evaluating, Degraded and Failed over a session.
-inline bool TrafficHeld(const Reading& r, const Signals& s) {
-  return SessionUp(s) && (r.state == State::Evaluating || r.state == State::Degraded ||
-                          r.state == State::Failed);
+// and held there. True for Evaluating, Degraded and Failed over a session, and
+// for any connection state over a session the daemon says it holds while it
+// waits for a provider (`providerWait`, failsafe_notice::ShowsProviderWait;
+// owner rule 2026-12-16): it measured nothing getting through, whatever the
+// headline says. Never over a teardown in flight, a block on the balance (which
+// has its own held line) or a purchase being confirmed.
+inline bool TrafficHeld(const Reading& r, const Signals& s, bool providerWait = false) {
+  if (!SessionUp(s)) return false;
+  if (r.state == State::Evaluating || r.state == State::Degraded || r.state == State::Failed) {
+    return true;
+  }
+  return providerWait && (r.state == State::Connecting || r.state == State::Connected);
 }
 
 // The line under the status row while traffic is held, as Windows words it.

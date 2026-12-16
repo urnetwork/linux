@@ -159,6 +159,16 @@ class TunnelHost {
   // providing as the provider-only device, its transports, peers and
   // contracts intact. Main loop only.
   void Disconnect();
+  // The app's own restart of a connected session (stop_tunnel with hold): the
+  // session ends as StopUnsafeSessionLocked ends one, its traffic held behind
+  // the armed floor, kill switch on or off, and status says held_for_reconnect
+  // until the app's next start comes up or the user disconnects (owner rule
+  // 2026-12-16, connect/CODESTYLE.md "Restarts the app starts on its own keep
+  // traffic held"). The app sends it when it must replace a session it cannot
+  // keep (an unpinned listener, a sign-in or network space that changed), never
+  // for the user's Disconnect or Quit. Nothing live, nothing held: a no-op.
+  // Main loop only.
+  void Hold(const std::string& reason);
 
   // Applies the provide control mode to the live device, or stashes it for
   // the next Start when the tunnel is down. With no tunnel session it also
@@ -293,9 +303,16 @@ class TunnelHost {
   // The kill switch the CLIENT asked for. Semantics follow the Windows source
   // of truth (docs/linux_agent_help.md §6.3): a user disconnect always lifts
   // the policy, and turning the switch on while nothing is connected does NOT
-  // block the machine — only an UNEXPECTED drop arms it. Returns false with
+  // block the machine — only an UNEXPECTED drop arms it. CHANGED 2026-12-16
+  // (owner decisions, lockdown): with the switch on, a user's Disconnect or
+  // Quit and a clean stop of the daemon keep the armed floor too
+  // (LandingForStop), until the switch is turned off or the user connects;
+  // turning it off here is one of the ways out. Returns false with
   // *error when the floor could not be installed, and the published state
-  // becomes KillSwitchState::Failed, never Off.
+  // becomes KillSwitchState::Failed, never Off. While a connected session is
+  // held (heldForReconnect_) the switch changes nothing of the floor: the user
+  // is still connected, which the kill switch never governs (owner rule
+  // 2026-12-16); it decides only what a crash of the daemon keeps.
   bool SetKillSwitch(bool enabled, std::string* error);
 
   // Never blocks behind a bring-up.
@@ -381,9 +398,10 @@ class TunnelHost {
   // Reaper duty: retire the standalone device whose upload finished or ran out
   // of time, then start a queued request. Requires opMutex_.
   void MaintainLogUploadLocked();
-  // Requires opMutex_. A reason means "somebody asked for this stop": it lifts
-  // the nftables policy on the way out (ApplyFilterLocked(Off)) and REPLACES
-  // status_.error/error_code with the reason. An EMPTY reason means "the caller
+  // Requires opMutex_. A reason means "somebody asked for this stop": it lands
+  // the nftables policy by LandingForStop on the way out (the armed floor with
+  // the kill switch on, lockdown since 2026-12-16; the table removed with it
+  // off), ends a hold, and REPLACES status_.error/error_code with the reason. An EMPTY reason means "the caller
   // owns what happens next": the firewall is left exactly as it is and the
   // published error is left exactly as it is, for the caller to set.
   //
@@ -433,17 +451,32 @@ class TunnelHost {
   // was leaving unprotected, and erased the explanation on the same line.
   // Requires opMutex_.
   //
-  // The dead-tunnel failsafe lands the same way, for a session proven to carry
-  // nothing rather than proven unsafe; `why` names which in the log ("as
-  // UNSAFE", "because it carried nothing").
+  // The dead-tunnel failsafe lands the same way for the one verdict that still
+  // ends a session, an sdk that stopped answering (watchdog::ActionFor); `why`
+  // names which in the log ("as UNSAFE", "because the sdk stopped answering").
+  // Its no-exit verdicts never come here (owner rule 2026-12-16): they hold
+  // the session's traffic in the tunnel (CheckDeadTunnelLocked).
   //
   // `sdkWedged`: the SDK has stopped answering (the failsafe's
   // SdkUnresponsive), so the device half would never return. The machine is
   // landed as above and the process then ends itself instead
   // (RestartForWedgedSdkLocked), and this does not return.
+  //
+  // CHANGED 2026-12-16 (owner rule; connect/CODESTYLE.md "Restarts the app
+  // starts on its own keep traffic held"). Every caller is a teardown the daemon
+  // begins by itself while the user is connected, so the landing no longer
+  // reads the kill switch: it is the hold (LandHeldLocked), the armed floor
+  // whatever the switch says, until the app reconnects or the user
+  // disconnects. The kill switch decides only whether a crash keeps it.
   void StopUnsafeSessionLocked(const std::string& reason, const std::string& message,
                                const std::string& code, const char* why = "as UNSAFE",
                                bool sdkWedged = false);
+  // THE HOLD'S LANDING: marks the session held and installs the armed floor
+  // FIRST, while the tun and its capture routes still take the traffic, and only
+  // then gives the machine's routes, DNS and tun back (RevertSessionMachineLocked),
+  // so there is no instant in which traffic takes the ordinary route. False with
+  // *filterError when the floor could not be installed. Requires opMutex_.
+  bool LandHeldLocked(std::string* filterError);
   // Leaves the stop record for the next daemon, detaches the egress marker and
   // _exits with selfrestart::kExitStatus, for systemd to start a clean daemon
   // (SelfRestart.hpp). Makes no call into the SDK. Only after the machine is
@@ -503,12 +536,19 @@ class TunnelHost {
   // device for its proven exits and its contract status and tells it of the
   // reaper's network changes, so the reaper makes no call on that device; the
   // reaper reads the tun's packet counters and those readings once a second and
-  // hands them to deadTunnelWatch_. On a dead verdict the session ends through
-  // StopUnsafeSessionLocked: the armed floor when the kill switch was asked
-  // for, no table otherwise, a stop_reason of ctl::kStopReasonFailsafe* and the
-  // sentence saying which. Nothing reconnects. An account out of balance gets no
-  // such verdict for carrying nothing (watchdog::OutOfBalanceHold). While a
-  // countdown is close, status says failsafe_armed. All three require opMutex_.
+  // hands them to deadTunnelWatch_.
+  //
+  // CONNECTED TRAFFIC IS HELD (owner rule 2026-12-16; connect/CODESTYLE.md
+  // "Connected apps hold traffic until a provider is available"). A no-exit
+  // verdict (NoInbound, NoExit) leaves the session, its tun, capture routes, DNS
+  // and floor exactly as they are, asks the sampler to reconnect the destination
+  // in place (backed off by the watch), and publishes waiting_for_provider until
+  // something gets through. Only an sdk that stopped answering ends the session,
+  // through StopUnsafeSessionLocked and the daemon's own restart: the armed floor
+  // when the kill switch was asked for, no table otherwise. An account out of
+  // balance or under the client limit hold gets no no-exit verdict at all. While
+  // that one stop's countdown is close, status says failsafe_armed. All three
+  // require opMutex_.
   void StartDeadTunnelWatchLocked();
   void StopDeadTunnelWatchLocked();
   // True when it ended the session.
@@ -740,6 +780,22 @@ class TunnelHost {
   // it installs the Connected floor and by the reaper when it arms after an
   // unexpected drop.
   std::atomic<bool> killSwitchRequested_{false};
+  // THE HOLD (owner rule 2026-12-16; connect/CODESTYLE.md "Restarts the app
+  // starts on its own keep traffic held"). The user is connected and the
+  // session is down for a reason the daemon or the app began by itself: its
+  // traffic is held behind the armed floor until a start comes up again, kill
+  // switch on or off, and a floored Connecting carries it through that start
+  // (ApplyFilterLocked reads it beside killSwitchRequested_). Set by
+  // LandHeldLocked and by a restart's stop record (RestoreStopRecord); cleared
+  // at the up edge and by every stop with a reason (the user's Disconnect,
+  // Quit, a sign-out, the daemon's shutdown, the orphan timeout). Published as
+  // StatusReply::held_for_reconnect, which the app reconnects on. Written under
+  // opMutex_, read by Status() without it, so atomic.
+  std::atomic<bool> heldForReconnect_{false};
+  // When the hold landed or a start last tried to bring it back, on
+  // MonotonicMillis; 0 for no hold. The reaper releases a hold no app has
+  // tried for HostSettings::held_orphan_seconds (HoldOrphaned). Under opMutex_.
+  int64_t heldSinceMillis_ = 0;
   std::atomic<bool> ownerConnected_{false};
   std::atomic<int> orphanTimeoutSeconds_{0};
   int64_t ownerLostMonotonicSeconds_ = 0;

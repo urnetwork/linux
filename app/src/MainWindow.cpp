@@ -1405,9 +1405,26 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
       UpdateBalanceNotice();
     }
   }
+  // THE HOLD ACROSS A RESTART (owner rule 2026-12-16): a session the service
+  // holds for this app to start again (ApplyHeldSession) is the user's still,
+  // on whichever branch below would have explained a stop instead.
+  if (status && ApplyHeldSession(*status)) return;
+  if (heldByService_ && status && !status->held_for_reconnect) {
+    // The hold is over: the session is up again, or the user's stop lifted it.
+    heldByService_ = false;
+    heldReconnect_.Reset();
+    if (connectPage_) connectPage_->SetDaemonNotice({});
+    if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
+      NoteTap(connect_tap::Pending::None);
+    }
+  }
   if (!connected_) {
-    // A countdown belongs to a live tunnel, and there is none.
-    if (connectPage_) connectPage_->SetFailsafeArmed(false);
+    // A countdown belongs to a live tunnel, and there is none; so does a wait
+    // for a provider.
+    if (connectPage_) {
+      connectPage_->SetFailsafeArmed(false);
+      connectPage_->SetProviderWait(false);
+    }
     // A daemon that did not answer the worker is asked again next tick: a
     // read here would hold the window for as long as the worker's took. So is
     // one that answered while connect commands are outstanding: the calls
@@ -1456,6 +1473,11 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   if (connectPage_) {
     connectPage_->SetFailsafeArmed(
         failsafe_notice::ShowsArmedWarning(status->failsafe_armed, status->tunnel_state));
+    // The hold (owner rule 2026-12-16): the daemon measured nothing getting
+    // through and keeps the traffic in the tunnel while it reconnects, so the
+    // page says the traffic is held and waits for a provider.
+    connectPage_->SetProviderWait(
+        failsafe_notice::ShowsProviderWait(status->waiting_for_provider, status->tunnel_state));
   }
   // While connect commands are outstanding the window shows the tap's own
   // state, and a Stopped read now is the queued disconnect's own stop or a
@@ -1504,6 +1526,51 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   // Explained here: the disconnected poll owes nothing more for this stop.
   stopExplanationOwed_ = false;
   if (connectPage_) connectPage_->SetDaemonNotice(detail);
+}
+
+// THE HOLD ACROSS A RESTART (owner rule 2026-12-16; connect/CODESTYLE.md
+// "Restarts the app starts on its own keep traffic held"). The service took the
+// session down for a reason it or this app began by itself while the user was
+// connected, and holds their traffic behind its floor until a start comes up.
+// The user is still connected: the window says so (connecting, with its
+// Disconnect, which lifts the hold) and starts the session again, paced.
+//
+// The hold lasts as long as the service says (held_for_reconnect), through the
+// start that brings the session back: only a tunnel that is down and not
+// starting is started again (ReconnectsHeldSession), and the pace grows over the
+// starts that fail. Not for a signed-out app, which has nothing to start (the
+// held stop of a network space switch before its sign-in), nor while the user's
+// own Disconnect is in flight.
+bool MainWindow::ApplyHeldSession(const ctl::StatusReply& status) {
+  if (!status.held_for_reconnect || status.redacted || !host_.IsLoggedIn() ||
+      (connectPage_ && connectPage_->DisconnectPending())) {
+    return false;
+  }
+  heldByService_ = true;
+  stopExplanationOwed_ = false;
+  PushTrayRecovery(failsafe_notice::TrayRecoveryFor(connected_, status));
+  if (connectPage_) {
+    connectPage_->SetFailsafeArmed(false);
+    connectPage_->SetProviderWait(false);
+    connectPage_->SetDaemonNotice(T_(
+        "conn_traffic_blocked",
+        "No working provider right now — your traffic is blocked, not exposed. Disconnect "
+        "to go back to your normal connection."));
+  }
+  const int64_t nowMillis = g_get_monotonic_time() / 1000;
+  if (failsafe_notice::ReconnectsHeldSession(status) && !host_.CommandsBusy() &&
+      heldReconnect_.Due(nowMillis)) {
+    heldReconnect_.Attempted(nowMillis);
+    g_message("connect: the service holds this connection's traffic after a restart it "
+              "began by itself (%s); starting it again (try %d)",
+              status.stop_reason.empty() ? "no reason" : status.stop_reason.c_str(),
+              heldReconnect_.attempts());
+    StartTunnelUi("reconnect a held connection", urnet::ConnectGestureRetry,
+                  SdkHost::ConnectTarget{});
+  } else {
+    NoteTap(connect_tap::Pending::Connect);
+  }
+  return true;
 }
 
 void MainWindow::PushTrayRecovery(const failsafe_notice::TrayRecovery& recovery) {
@@ -3360,6 +3427,10 @@ void MainWindow::ToggleConnect(bool disconnect) {
     // connect waiting on the balance is not run by itself after it.
     CancelBalanceCheck();
     ClearBalanceRecovery();
+    // The user's Disconnect ends a hold the service keeps (it lifts the floor):
+    // nothing reconnects it after this press.
+    heldByService_ = false;
+    heldReconnect_.Reset();
     // The disconnect is queued behind any command still running, and shows at
     // once: the page, the tray and the status strip read "Disconnecting…"
     // until the queue settles, and the device's reading then takes over.
@@ -3395,10 +3466,17 @@ void MainWindow::ToggleConnect(bool disconnect) {
 // disconnect, which clears the device's.
 void MainWindow::RetryConnect() {
   g_message("connect: retry pressed");
-  // Queued in order: the disconnect, then the start, which reads the
-  // selection when it runs. The connect view controller keeps its selection
-  // across the disconnect (SdkHost::SelectedLocation), so it is the same one.
-  host_.Disconnect();
+  // Queued in order: the restart, then the start, which reads the selection
+  // when it runs. The connect view controller keeps its selection across it
+  // (SdkHost::SelectedLocation), so it is the same one.
+  //
+  // A RESTART THAT HOLDS, NOT A DISCONNECT (owner rule 2026-12-16;
+  // connect/CODESTYLE.md "Connected apps hold traffic until a provider is
+  // available"). Retry is not the user's Disconnect, so the session is replaced
+  // with the user's traffic held behind the service's floor until the new one
+  // is up (SdkHost::RestartHeld). This used to be a Disconnect, which lifted the
+  // floor and, with the kill switch off, let the traffic out between the two.
+  host_.RestartHeld();
   ForgetDaemonStatus();
   StartTunnelUi("retry", urnet::ConnectGestureRetry, SdkHost::ConnectTarget{});
 }
@@ -3512,8 +3590,9 @@ void MainWindow::NoteTap(connect_tap::Pending pending) {
 }
 
 void MainWindow::OnTapSettled(const ConnectReading& reading) {
-  // a start still waiting on its balance keeps showing connecting
-  if (!balanceCheckPending_) NoteTap(connect_tap::Pending::None);
+  // a start still waiting on its balance keeps showing connecting, and so does
+  // a session the service holds until it reconnects
+  if (!balanceCheckPending_ && !heldByService_) NoteTap(connect_tap::Pending::None);
   readingApplied_ = false;
   ApplyConnectReading(reading);
 }

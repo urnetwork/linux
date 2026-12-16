@@ -28,6 +28,7 @@
 #include "LogUpload.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "ProvideLifecycle.hpp"
+#include "SessionDestination.hpp"
 #include "TunnelPolicy.hpp"
 #include "daemon/HostMemory.hpp"
 #include "daemon/DaemonLog.hpp"
@@ -304,9 +305,20 @@ void TunnelHost::RestoreStopRecord() {
     status_.error = record->error;
     status_.error_code = record->code;
   }
+  // The hold it kept across its restart (SelfRestart.hpp), when the startup
+  // sweep kept its floor: the user is still connected, the app reconnects on
+  // held_for_reconnect, and the floored Connecting carries that start.
+  bool held = false;
+  if (record->held) {
+    std::scoped_lock lock(opMutex_);
+    held = filter_.floorInstalled();
+    heldForReconnect_.store(held);
+    heldSinceMillis_ = held ? MonotonicMillis() : 0;
+  }
   DaemonLogf("[daemon] the previous daemon ended itself after it stopped its tunnel (%s); "
-             "status reports that stop until the next start\n",
-             record->stopReason.c_str());
+             "status reports that stop until the next start%s\n",
+             record->stopReason.c_str(),
+             held ? ", and its traffic stays held until the app reconnects" : "");
   // The stopping daemon could not write this line: it was the SDK's log.
   support::LogTunnelEnded("stopped", record->stopReason, record->code);
 }
@@ -394,6 +406,8 @@ ctl::StatusReply TunnelHost::Status() const {
   // sites that guarantee it.
   s.instance_id = instanceId_;
   s.rpc_session_id = rpcSessionId_;
+  // The hold (heldForReconnect_): the app reconnects on it.
+  s.held_for_reconnect = heldForReconnect_.load();
   return s;
 }
 
@@ -448,6 +462,11 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
   FilterConfig cfg;
   cfg.state = state;
   cfg.floor = floor;
+  // A floor that is the kill switch's survives a crash of the whole daemon; one
+  // that only holds a connected session through the daemon's own restart does
+  // not, because a crash follows the kill switch (owner rule 2026-12-16). The
+  // ruleset is the same; only the /run marker differs.
+  cfg.floor_survives_crash = killSwitchRequested_.load();
   cfg.cgroup = cgroup_;
   cfg.socket_mark_proven = socketMarkerProven_;
   cfg.cgroup_socket_match_supported = cgroupSocketMatchSupported_;
@@ -608,7 +627,15 @@ bool TunnelHost::ApplyFilterLocked(FilterState next, std::string* error) {
   // THE one decision site. FloorForTransition (Tunnel.hpp) is pure and is the
   // documented authority; it needs the state we are coming FROM, which is why
   // it cannot live at the call sites.
-  const bool floor = FloorForTransition(filter_.state(), next, killSwitchRequested_.load());
+  //
+  // Its input is the kill switch OR the hold (heldForReconnect_; owner rule
+  // 2026-12-16): a connected session the daemon or the app is restarting by
+  // itself blocks the way the kill switch blocks, whatever the switch says, so
+  // an Armed landing stays Armed and the floored Connecting carries the
+  // reconnect. The up edge clears the hold before the Connected apply, so the
+  // Connected floor is still the kill switch's alone.
+  const bool floor = FloorForTransition(filter_.state(), next,
+                                        killSwitchRequested_.load() || heldForReconnect_.load());
   return InstallFilterLocked(next, floor, error);
 }
 
@@ -647,6 +674,7 @@ ctl::StatusReply TunnelHost::Start(const ctl::StartTunnelRequest& config) {
     status_.error_code.clear();
     status_.stop_reason.clear();
     status_.failsafe_armed = false;
+    status_.waiting_for_provider = false;
     status_.routes_installed = false;
     status_.ipv6_captured = false;
     status_.egress_protected = false;
@@ -780,12 +808,37 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
   std::string upInterface;
   {
     std::scoped_lock lock(opMutex_);
+    // A START OVER A LIVE SESSION HOLDS ITS TRAFFIC (owner rule 2026-12-16;
+    // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
+    // held"). A start_tunnel that the live session does not satisfy (CanAdopt)
+    // is the app replacing it by itself: a relaunch whose attach failed, a lost
+    // service link re-established, another sign-in's tunnel. The user is still
+    // connected, so the old session lands on the hold, floor first, before the
+    // teardown below gives its routes back, and the floored Connecting carries
+    // the new one: nothing takes the ordinary route in between, kill switch on
+    // or off. (Without this, StopInternalLocked("") reverted the routes with no
+    // floor and FloorForTransition(Connected, Connecting) lifted even the kill
+    // switch for the attempt.)
+    if (tunnel_ != nullptr) {
+      std::string holdError;
+      if (!LandHeldLocked(&holdError)) {
+        DaemonLogf("[tunnel] a new start replaces the live session, and the floor that holds its "
+                   "traffic could not be installed: %s\n",
+                   holdError.c_str());
+      } else {
+        DaemonLogf("[tunnel] a new start replaces the live session; its traffic is held until "
+                   "the new one is up\n");
+      }
+    }
     // What was in force BEFORE this attempt, captured before anything can
     // change it. It decides where a FAILED start lands: back on the armed floor
     // it interrupted, or on a completely clean machine. (StopInternalLocked
     // with an empty reason deliberately does not touch the filter, so this
     // stays true across the line below.)
     const bool entryFloor = filter_.floorInstalled();
+    // And whether it came in as a held session's reconnect: a failed one stays
+    // held, floor and all, for the app's next attempt.
+    const bool entryHeld = heldForReconnect_.load();
     // ONE DEVICE ACROSS CONNECT AND DISCONNECT (ProvideLifecycle.hpp). A
     // provider-only device built for this start's identity becomes the
     // session's device at step 3, so it leaves its role HERE, before the
@@ -1024,6 +1077,56 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       }
       if (stopRequested_.load()) throw std::runtime_error("start cancelled");
 
+      // --- 4b) THE DESTINATION, BEFORE THE FIRST CAPTURED PACKET ------------
+      // The owner's rule (2026-12-16; connect/CODESTYLE.md "Connected apps hold
+      // traffic until a provider is available"): from the user's Connect on,
+      // nothing they send leaves on the ordinary route. Step 5 installs the
+      // capture routes and step 6 hands the tun to the SDK, and a device with no
+      // destination sends what it is handed through its LocalUserNat whenever
+      // routeLocal is true, outside the tunnel (SessionDestination.hpp). The GUI
+      // used to choose the destination over the device rpc only after the up
+      // edge below, so the first seconds of every connect could leave that way,
+      // kill switch off or on (this device's routeLocal is on until the GUI's
+      // restore reaches it). The destination is set HERE, from the request,
+      // before either step, and a device that did not take it is never given
+      // the tun. With a destination every packet goes to the multi client, which
+      // holds it while no provider answers.
+      //
+      // routeLocal first, from the kill switch this session asks for (the GUI's
+      // kill switch is !routeLocal, SdkHost::KillSwitchRequestedLocked). With a
+      // destination it decides only the safety policy's own exception, the
+      // local routing of flows the policy drops (the multi client's local
+      // security bypass), which must follow the user's switch from the first
+      // packet rather than this device's default. The GUI writes the same value
+      // over the rpc once it binds.
+      device_->setRouteLocal(!killSwitchRequested_.load());
+      {
+        const std::string destinationJson =
+            session_destination::ForStart(config.connect_location_json);
+        try {
+          const urnet::ConnectLocation destination =
+              nlohmann::json::parse(destinationJson).get<urnet::ConnectLocation>();
+          device_->setConnectLocationChecked(destination);
+        } catch (const std::exception& e) {
+          PublishError(std::string("the connection's destination could not be set: ") + e.what(),
+                       ctl::kCodeDestinationFailed);
+          throw;
+        }
+        // Read back rather than trusted: the setter's contract is the SDK's,
+        // and this is the line between a held packet and one in the clear.
+        if (!device_->getConnectLocation().has_value()) {
+          const std::string message =
+              "the connection's destination did not take on the device, so its traffic could "
+              "leave outside the tunnel; the tunnel was not started";
+          PublishError(message, ctl::kCodeDestinationFailed);
+          throw std::runtime_error(message);
+        }
+        DaemonLogf("[tunnel] destination set before capture (%s)\n",
+                   config.connect_location_json.empty() ? "best available, none was named"
+                                                        : "the app's");
+      }
+      if (stopRequested_.load()) throw std::runtime_error("start cancelled");
+
       // --- 5) the tun (address/dns from the device) -------------------------
       TunnelConfig cfg;
       cfg.local_addr_v4 = device_->tunnelLocalAddress();
@@ -1187,6 +1290,11 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       device_->setTunnelStarted(true);
 
       // --- 7) the leak floor, now that the tun exists -----------------------
+      // The session carries again from here (its capture routes and its
+      // destination hold the traffic), so a hold it came in with ends now, and
+      // the Connected floor is the kill switch's alone. A failure below puts
+      // the hold back (the catch, entryHeld).
+      heldForReconnect_.store(false);
       std::string filterError;
       const bool wantKillSwitch = killSwitchRequested_.load();
       if (!ApplyFilterLocked(FilterState::Connected, &filterError)) {
@@ -1304,9 +1412,17 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       //     back to Armed. Falling to Off here would lift the kill switch
       //     BECAUSE the reconnect failed, which is the one moment it must not
       //     lift.
+      //   * it was a held session's reconnect (entryHeld; owner rule 2026-12-16)
+      //     -> stay held on the armed floor, kill switch on or off: the user is
+      //     still connected, and the app tries again.
       //   * anything else -> remove the table completely. A start that failed
       //     from a clean machine must leave the machine exactly as it found it.
-      const bool restoreArmed = entryFloor && killSwitchRequested_.load();
+      const bool restoreArmed = (entryFloor && killSwitchRequested_.load()) || entryHeld;
+      if (entryHeld) {
+        heldForReconnect_.store(true);
+        // an app that tries is an app that is there: the orphan window starts again
+        heldSinceMillis_ = MonotonicMillis();
+      }
       {
         std::string filterError;
         if (restoreArmed) {
@@ -1316,6 +1432,12 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
             DaemonLogf(
                 "[tunnel] the start failed and the armed floor could not be restored: %s\n",
                 filterError.c_str());
+          } else if (entryHeld) {
+            DaemonLogf(
+                "[tunnel] the start failed; this machine's traffic stays blocked because the "
+                "user is still connected and the app reconnects. Disconnect in the app to lift "
+                "it, or run: %s\n",
+                NetFilter::RecoveryCommand());
           } else {
             DaemonLogf(
                 "[tunnel] the start failed; this machine stays blocked because the kill switch "
@@ -1447,6 +1569,10 @@ void TunnelHost::RevertSessionMachineLocked() {
 }
 
 void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) {
+  // Whether this stop ends something: a session, or a floor already in force.
+  // Read before anything below changes either (LOCKDOWN, below).
+  const bool endsSessionOrFloor = device_.has_value() || tunnel_ != nullptr ||
+                                  ioLoop_.has_value() || filter_.state() != FilterState::Off;
   // First, and in every teardown: the provider-only device never shares a
   // moment with a tunnel session's device. RunStart opens with this function,
   // so a Connect retires the provider before the egress marker, the capture
@@ -1461,16 +1587,49 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) 
   // caller has already reverted it to land the floor itself)...
   RevertSessionMachineLocked();
   if (!reason.empty()) {
-    // An explicit stop ALWAYS lifts the policy (windows semantics: only an
-    // unexpected drop keeps or installs Armed) — FloorForTransition answers
-    // `false` for every transition into Off, so this needs no argument and
-    // cannot be given the wrong one. A failure here is remembered in
-    // filterRemovalPending_ and retried by the reaper.
+    // A stop with a reason is the user's Disconnect or Quit, a sign-out, the
+    // daemon's clean shutdown or the orphan timeout: never a restart the daemon
+    // or the app began by itself (owner rule 2026-12-16), so it ends a hold, and
+    // the kill switch decides the landing.
+    //
+    // LOCKDOWN (owner decisions 2026-12-16, third round; connect/CODESTYLE.md,
+    // and Android's and Apple's lockdown). With the kill switch ON, the user's
+    // Disconnect or Quit and the daemon's clean stop or restart (a package
+    // upgrade, `systemctl restart`) keep the armed floor: this machine stays
+    // blocked until the user connects again or turns the switch off. The floor
+    // is the kill switch's, so its /run marker is written and it survives the
+    // process (NetFilter::~NetFilter keeps it, the unit's ExecStopPost
+    // --revert-unless-armed keeps it, and the next daemon's sweep adopts it).
+    // The ways out: the switch turned off (SetKillSwitch), a Connect (RunStart
+    // from Armed), a sign-out (Logout), an uninstall (the packages' remove
+    // scripts run --revert) or an explicit `urnetworkd --revert`. A stop that
+    // ends nothing (no session, no floor) arms nothing: turning the switch on
+    // while disconnected still does not block the machine.
+    //
+    // With the switch OFF it lifts, as it always did: FloorForTransition
+    // answers `false` for every transition into Off. A failure here is
+    // remembered in filterRemovalPending_ and retried by the reaper.
+    //
+    // Until 2026-12-16 every stop with a reason lifted, the switch on too
+    // (Windows semantics: only an unexpected drop kept Armed).
     //
     // Before the device's calls below, which take its state lock: a device
     // that never answers again must not keep this machine filtered.
+    heldForReconnect_.store(false);
     std::string ignored;
-    ApplyFilterLocked(FilterState::Off, &ignored);
+    if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor) == FilterState::Armed) {
+      if (!ApplyFilterLocked(FilterState::Armed, &ignored)) {
+        DaemonLogf("[tunnel] ERROR: the kill switch could not keep this machine blocked after "
+                   "the stop (%s): %s\n",
+                   reason.c_str(), ignored.c_str());
+      } else {
+        DaemonLogf("[tunnel] stopped (%s) with the kill switch on: this machine stays blocked "
+                   "until you connect again or turn the kill switch off. By hand: %s\n",
+                   reason.c_str(), NetFilter::RecoveryCommand());
+      }
+    } else {
+      ApplyFilterLocked(FilterState::Off, &ignored);
+    }
   }
 
   // ONE DEVICE ACROSS CONNECT AND DISCONNECT. The owning user's Disconnect
@@ -1552,6 +1711,7 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) 
     rpcSessionId_.clear();
     activeConfig_ = ctl::StartTunnelRequest();
     status_.failsafe_armed = false;
+    status_.waiting_for_provider = false;
     status_.routes_installed = false;
     status_.ipv6_captured = false;
     status_.egress_protected = false;
@@ -1592,105 +1752,71 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) 
 // floor at that exact instant. The protection was dropped by the discovery that
 // it was needed.
 //
-// So this does what the io-loop drop in Reap() has always done — tear down with
-// an EMPTY reason, which leaves the firewall untouched, and then choose the
-// landing state deliberately:
+// So this tears down with an EMPTY reason, which leaves the firewall to this
+// function, and chooses the landing deliberately.
 //
-//   * the kill switch was asked for -> Armed. FAIL CLOSED. An involuntary
-//     teardown IS an unexpected drop, which is the one case Windows parity
-//     (docs/linux_agent_help.md §6.3) says arms rather than lifts, and this is
-//     the drop the switch was bought for: the user said "never let me out
-//     unprotected", and we have just measured unprotected.
-//   * it was not -> Off, the table removed. Blocking a machine whose owner
-//     never asked to be blocked would be inventing a kill switch on their
-//     behalf and stranding them offline behind a toggle that reads "off" — the
-//     failure mode this file's doctrine forbids. Stopping the tunnel IS the
-//     protection they asked for.
+// THE LANDING IS THE HOLD, kill switch on or off (owner rule 2026-12-16;
+// connect/CODESTYLE.md "Restarts the app starts on its own keep traffic held").
+// Every caller is a teardown the daemon begins by itself while the user is
+// connected: the storm guard, the egress witness, the DNS repair escalation and
+// an sdk that stopped answering. Until 2026-12-16 the landing read the kill
+// switch (Armed when it was on, the table removed when it was off, so the user's
+// traffic went back to the ordinary route while they were connected). Now it is
+// LandHeldLocked: the armed floor first, while the tun still captures, then the
+// machine given back, and status says held_for_reconnect until the app's next
+// start comes up or the user disconnects. The kill switch decides only whether a
+// crash of the whole daemon keeps that floor.
 //
 // Either way the user is TOLD, in the app: tunnel_state=Error, stop_reason,
 // kill_switch=Armed|Failed (so the UI can render the block without parsing
-// prose) and an `error` sentence that says in words whether this machine is now
-// blocked and what lifts it.
+// prose), held_for_reconnect, and an `error` sentence that says in words that
+// the traffic is blocked until the app reconnects and what lifts it.
 void TunnelHost::StopUnsafeSessionLocked(const std::string& reason,
                                          const std::string& message,
                                          const std::string& code, const char* why,
                                          bool sdkWedged) {
-  // 1) The machine, firewall untouched: DNS, routes and policy rules, and no
-  //    call that waits on the device, so the landing below cannot be held up
-  //    by an SDK that stopped answering.
-  RevertSessionMachineLocked();
-
-  // 2) LAND THE FLOOR DELIBERATELY, before anything is published, so what we
-  //    publish describes the machine as it actually is now.
-  const bool wantKillSwitch = killSwitchRequested_.load();
+  // 1+2) THE HOLD: the floor, then the machine (DNS, routes and policy rules).
+  //    Neither waits on the device, so an SDK that stopped answering cannot
+  //    hold the landing up, and the floor is in force before the routes go.
   std::string detail = message;
-  if (wantKillSwitch) {
-    std::string filterError;
-    // FloorForTransition returns true for Armed structurally ("an Armed state
-    // without the floor is not a state, it is an open machine with a label on
-    // it"), so this cannot come back floorless and succeed.
-    if (ApplyFilterLocked(FilterState::Armed, &filterError)) {
-      detail +=
-          " This machine is now blocked, because the kill switch is on and there is no tunnel "
-          "to carry traffic. Turn the kill switch off, or disconnect, in the app to lift it.";
-      DaemonLogf(
-          "[tunnel] the session was stopped %s (%s) and this machine stays blocked "
-          "because the kill switch is armed. Turn it off in the app to lift it, or run: %s\n",
-          why, reason.c_str(), NetFilter::RecoveryCommand());
-    } else {
-      // Say the smaller, scarier truth rather than the reassuring one: the
-      // block we intended is not in force, and whatever is left behind is
-      // whatever the failed `nft -f` did not replace. InstallFilterLocked has
-      // already published kill_switch=Failed with the detail, so the UI cannot
-      // render this as "off".
-      detail += " The kill switch could not be armed after the tunnel was stopped (" +
-                filterError +
-                "), so this machine may not be blocked. If the network stays broken instead, "
-                "lift the leftover rules with: " +
-                NetFilter::RecoveryCommand() + ".";
-      DaemonLogf(
-          "[tunnel] ERROR: the session was stopped %s (%s) and the kill switch could "
-          "NOT be armed: %s\n",
-          why, reason.c_str(), filterError.c_str());
-    }
+  std::string filterError;
+  if (LandHeldLocked(&filterError)) {
+    detail +=
+        " You are still connected, so your traffic is blocked, not sent outside the tunnel, "
+        "until the app reconnects. Disconnect in the app to go back to your normal connection.";
+    DaemonLogf(
+        "[tunnel] the session was stopped %s (%s); its traffic stays blocked behind the armed "
+        "floor until the app reconnects or the user disconnects (kill switch %s). Recover by "
+        "hand with: %s\n",
+        why, reason.c_str(), killSwitchRequested_.load() ? "on" : "off",
+        NetFilter::RecoveryCommand());
   } else {
-    // No floor was asked for, so none is invented. The table goes; a failure
-    // here is remembered in filterRemovalPending_ and retried by the reaper.
-    //
-    // BUT THE OUTCOME IS CHECKED, exactly as the armed branch above checks it.
-    // Asserting "this machine is not blocked" on the strength of having ASKED
-    // for the table to go is how a user ends up cut off while being told they
-    // are fine — the same class of false reassurance this whole change exists
-    // to remove.
-    std::string filterError;
-    if (ApplyFilterLocked(FilterState::Off, &filterError)) {
-      detail +=
-          " The kill switch is off, so this machine is not blocked and traffic is going out "
-          "unprotected until you connect again.";
-      DaemonLogf("[tunnel] the session was stopped %s (%s); the kill switch is off, so "
-                 "this machine is not blocked\n",
-                 why, reason.c_str());
-    } else {
-      detail += " The leftover firewall rules could NOT be removed (" + filterError +
-                "), so this machine may still be blocked even though the kill switch is off. "
-                "Lift them with: " +
-                NetFilter::RecoveryCommand() + ".";
-      DaemonLogf(
-          "[tunnel] ERROR: the session was stopped %s (%s), the kill switch is off, and "
-          "the leftover rules could NOT be removed: %s -- the machine may be blocked. "
-          "Recover with: %s\n",
-          why, reason.c_str(), filterError.c_str(), NetFilter::RecoveryCommand());
-    }
+    // Say the smaller, scarier truth rather than the reassuring one: the
+    // block we intended is not in force, and whatever is left behind is
+    // whatever the failed `nft -f` did not replace. InstallFilterLocked has
+    // already published kill_switch=Failed with the detail, so the UI cannot
+    // render this as "off".
+    detail += " The block that holds your traffic until the app reconnects could not be "
+              "installed (" +
+              filterError +
+              "), so this machine may not be blocked. If the network stays broken instead, "
+              "lift the leftover rules with: " +
+              NetFilter::RecoveryCommand() + ".";
+    DaemonLogf(
+        "[tunnel] ERROR: the session was stopped %s (%s) and the floor that holds its traffic "
+        "could NOT be installed: %s\n",
+        why, reason.c_str(), filterError.c_str());
   }
 
   // 3) The device, last of the teardown. The empty reason is load-bearing
   //    twice over: it keeps ApplyFilterLocked(Off) — the floor lift — out of
   //    this path, and it keeps the tail of StopInternalLocked from clearing the
-  //    error we are about to publish.
+  //    error we are about to publish (and the hold with it).
   //
   //    Unless the SDK has stopped answering: then every call left on the
   //    device waits for good, so the process ends itself here instead, for
-  //    systemd to start a clean daemon that publishes what step 4 would have.
+  //    systemd to start a clean daemon that publishes what step 4 would have,
+  //    the hold included (SelfRestart.hpp).
   if (sdkWedged) RestartForWedgedSdkLocked(reason, detail, code);
   StopInternalLocked(std::string());
 
@@ -1710,7 +1836,7 @@ void TunnelHost::StopUnsafeSessionLocked(const std::string& reason,
   //    a `status` answered between them cannot report an Error with no reason.
   //    The accepted cost: for the length of one `nft -f` a poll sees the
   //    Stopped that StopInternalLocked published, never Up, never a reasonless
-  //    Error — and kill_switch is already correct by then, because step 2 is
+  //    Error — and kill_switch is already correct by then, because step 1 is
   //    what set it.
   {
     std::scoped_lock lock(statusMutex_);
@@ -1721,6 +1847,51 @@ void TunnelHost::StopUnsafeSessionLocked(const std::string& reason,
   }
   // Touches no status_ field, so the rule above holds.
   support::LogTunnelEnded("stopped", reason, code);
+}
+
+bool TunnelHost::LandHeldLocked(std::string* filterError) {
+  // Held first, so the floor decision reads it (ApplyFilterLocked): Armed is
+  // floored structurally, and the hold is what carries the floor into the
+  // reconnect's Connecting.
+  heldForReconnect_.store(true);
+  heldSinceMillis_ = MonotonicMillis();
+  // The floor FIRST, while the tun and its capture routes still take the
+  // traffic (Armed has no tun permit, so what they take is dropped too): no
+  // instant passes between the routes going and the floor landing in which
+  // anything takes the ordinary route. Neither call waits on the device.
+  const bool landed = ApplyFilterLocked(FilterState::Armed, filterError);
+  RevertSessionMachineLocked();
+  return landed;
+}
+
+void TunnelHost::Hold(const std::string& reason) {
+  stopRequested_.store(true);
+  JoinWorker();
+  {
+    std::scoped_lock lock(opMutex_);
+    // Nothing live is nothing to hold, and nothing to lift either: a floor
+    // already in force (a hold, the kill switch's) stays as it is.
+    if (tunnel_ == nullptr) return;
+    std::string filterError;
+    std::string message =
+        "The app is restarting the connection by itself. You are still connected, so your "
+        "traffic is blocked, not sent outside the tunnel, until it reconnects. Disconnect in the "
+        "app to go back to your normal connection.";
+    if (!LandHeldLocked(&filterError)) {
+      message += " The block could not be installed (" + filterError +
+                 "), so this machine may not be blocked.";
+    }
+    DaemonLogf("[tunnel] the app restarts the session by itself (%s); its traffic is held until "
+               "it reconnects\n",
+               reason.c_str());
+    StopInternalLocked(std::string());
+    std::scoped_lock statusLock(statusMutex_);
+    status_.tunnel_state = ctl::TunnelState::Error;
+    status_.stop_reason = reason;
+    status_.error = message;
+    status_.error_code.clear();
+  }
+  glogflush::Request();
 }
 
 // THE WAY OUT OF A WEDGED SDK (SelfRestart.hpp). The machine is already given
@@ -1734,6 +1905,12 @@ void TunnelHost::RestartForWedgedSdkLocked(const std::string& reason, const std:
   record.error = error;
   record.code = code;
   record.writtenMillis = WatchdogMillis();
+  // THE HOLD OUTLIVES THIS RESTART (owner rule 2026-12-16): the restart is
+  // ours, not a crash, so the floor that holds the connected session's traffic
+  // is marked for the next daemon's startup sweep to keep, kill switch on or
+  // off, and the record says so for it to publish the hold.
+  record.held = heldForReconnect_.load() && filter_.floorInstalled();
+  if (record.held) NetFilter::MarkFloorForRestart();
   std::string writeError;
   if (!WriteStopRecord(record, &writeError)) {
     DaemonLogf("[tunnel] the stop record could not be written to %s (%s); the next daemon "
@@ -1834,13 +2011,21 @@ TunnelHost::ProviderStartResult TunnelHost::StartProvider(
     result.code = ctl::kCodeTunnelSessionActive;
     return result;
   }
-  if (filter_.state() == FilterState::Armed) {
-    // The floor an unexpected drop armed is the only thing in force until the
-    // user reconnects or lifts it. A provider would leave through the daemon's
-    // own permit, which exists so a reconnect can; it is not started here.
+  // PROVIDING KEEPS WORKING UNDER LOCKDOWN (owner decisions 2026-12-16,
+  // fourth round). The armed floor blocks the user's own traffic, and lets
+  // URnetwork's own provider traffic through, as it lets the app's
+  // operator-service calls: this device's sockets are the daemon's, marked from
+  // the first (the marker is attached below before the device is built), and the
+  // floor's first rules accept the daemon's cgroup and mark (NftRuleset.cpp,
+  // rank 1). Nothing of the floor changes for it. It used to be refused under
+  // any armed floor.
+  //
+  // Not while a connected session is held for the app to start again
+  // (heldForReconnect_): that start takes the session's place, and a provider
+  // built meanwhile would only be taken or retired by it.
+  if (heldForReconnect_.load()) {
     result.error =
-        "the kill switch is holding this machine blocked; providing resumes after you "
-        "reconnect or lift it";
+        "a connected session is held until the app starts it again; providing resumes with it";
     result.code = ctl::kCodeKillSwitchArmed;
     return result;
   }
@@ -2280,6 +2465,13 @@ bool TunnelHost::Logout(const std::string& networkSpaceJson, std::string* error,
     pendingProvideMode_.clear();
   }
   killSwitchRequested_.store(false);
+  // The stop above kept the kill switch's floor (lockdown) when the account
+  // had the switch on. The account is gone, and its switch with it, so its
+  // floor goes too: a signed-out machine is never left blocked.
+  if (filter_.state() != FilterState::Off) {
+    std::string ignored;
+    ApplyFilterLocked(FilterState::Off, &ignored);
+  }
 
   bool cleared = true;
   for (const char* file : {kClientKeySeedFile, kProvideCertFile, kProvideKeyFile}) {
@@ -2702,6 +2894,11 @@ bool TunnelHost::SetKillSwitch(bool enabled, std::string* error) {
     return true;
   }
   const bool up = tunnel_ != nullptr;
+  // A HELD SESSION KEEPS ITS FLOOR (owner rule 2026-12-16): the user is still
+  // connected, which the kill switch never governs. The Armed floor is
+  // installed again only so the /run marker follows the new switch (whether a
+  // crash of the daemon keeps it, FilterConfig::floor_survives_crash).
+  if (!up && heldForReconnect_.load()) return ApplyFilterLocked(FilterState::Armed, error);
   // Both branches below re-derive the floor from killSwitchRequested_, which
   // was set at the top of this function — so the toggle is the input and
   // FloorForTransition is still the only place the answer is produced.
@@ -3217,13 +3414,16 @@ void TunnelHost::StartDeadTunnelWatchLocked() {
   inputs.offline = networkQualityTracker_.offline();
   deadTunnelWatch_.Start(inputs);
   deadTunnelWatching_ = true;
-  DaemonLogf("[tunnel] failsafe: watching this tunnel. It is stopped if it carries nothing: no "
-             "proven exit for %llds, %llds of sending with nothing coming back, or %llds of "
-             "sdk silence. An account out of balance, or a device the platform holds off for "
-             "its network's client limit, is stopped for the sdk's silence only. Nothing "
-             "reconnects afterwards.\n",
+  DaemonLogf("[tunnel] failsafe: watching this tunnel. If it carries nothing (no proven exit for "
+             "%llds, or %llds of sending with nothing coming back) its traffic stays held in the "
+             "tunnel and its destination is reconnected in place, at least %llds apart and "
+             "backing off to %llds; it is never ended to the ordinary route while connected. "
+             "Only %llds of sdk silence ends it: the daemon restarts, and the kill switch decides "
+             "the machine meanwhile.\n",
              static_cast<long long>(deadTunnelWatch_.settings().deadSlowMillis / 1000),
              static_cast<long long>(deadTunnelWatch_.settings().deadFastMillis / 1000),
+             static_cast<long long>(deadTunnelWatch_.settings().holdReconnectMillis / 1000),
+             static_cast<long long>(deadTunnelWatch_.settings().holdReconnectMaxMillis / 1000),
              static_cast<long long>(deadTunnelWatch_.settings().sdkUnresponsiveMillis / 1000));
 }
 
@@ -3311,50 +3511,107 @@ bool TunnelHost::CheckDeadTunnelLocked() {
                static_cast<long long>(sample.connectionGeneration),
                static_cast<long long>(deadTunnelWatch_.settings().deadFastMillis / 1000));
   }
+  // What the app is told (owner rule 2026-12-16): the countdown to a verdict
+  // that ENDS the session, which only the sdk's silence is now
+  // (watchdog::ActionFor), and whether the session's traffic is held while it
+  // waits for a provider. A no-exit countdown is never a warning: its verdict
+  // holds the session.
   bool armedChanged = false;
   {
     std::scoped_lock lock(statusMutex_);
-    if (status_.failsafe_armed != tick.verdict.armed) {
-      status_.failsafe_armed = tick.verdict.armed;
+    if (status_.failsafe_armed != tick.verdict.stopArmed) {
+      status_.failsafe_armed = tick.verdict.stopArmed;
       armedChanged = true;
     }
+    status_.waiting_for_provider = tick.waitingForProvider;
+  }
+  if (tick.waitEnded) {
+    DaemonLogf("[tunnel] failsafe: something got through again; the wait for a provider is over "
+               "and the reconnects start over\n");
   }
   // A countdown that was showing ends with a verdict (logged below), a rebase,
-  // a new destination's clocks, or something getting through, and the log says
-  // which.
-  if (armedChanged && tick.verdict.armed) {
-    DaemonLogf("[tunnel] failsafe: this tunnel is stopped in %llds unless something gets "
-               "through\n",
-               static_cast<long long>(tick.verdict.millisToFailsafe / 1000));
+  // a new destination's clocks, or the sdk answering, and the log says which.
+  // Being offline, out of balance or under the client limit hold pauses no
+  // countdown that is shown: those hold the no-exit rules, whose verdict holds
+  // the session anyway, and the sdk's silence is judged throughout.
+  if (armedChanged && tick.verdict.stopArmed) {
+    DaemonLogf("[tunnel] failsafe: this tunnel is stopped in %llds unless the sdk answers\n",
+               static_cast<long long>(tick.verdict.millisToStop / 1000));
   } else if (armedChanged && tick.froze) {
     DaemonLogf("[tunnel] failsafe: the rebase reset the countdown\n");
-  } else if (armedChanged && tick.offlineStep == watchdog::OfflineStep::Offline) {
-    DaemonLogf("[tunnel] failsafe: the countdown waits while this computer has no network\n");
   } else if (armedChanged && tick.offlineStep == watchdog::OfflineStep::BackRebased) {
     DaemonLogf("[tunnel] failsafe: the return to a network reset the countdown\n");
   } else if (armedChanged && tick.balanceStep == watchdog::BalanceStep::Released) {
     DaemonLogf("[tunnel] failsafe: the balance coming back reset the countdown\n");
-  } else if (armedChanged && tick.outOfBalance) {
-    DaemonLogf("[tunnel] failsafe: the countdown waits while this account is out of balance\n");
   } else if (armedChanged && tick.clientLimitStep == watchdog::ClientLimitStep::Released) {
     DaemonLogf("[tunnel] failsafe: the end of the client limit hold reset the countdown\n");
-  } else if (armedChanged && tick.clientLimitHeld) {
-    DaemonLogf("[tunnel] failsafe: the countdown waits while the platform holds this device off "
-               "for its network's client limit\n");
+  } else if (armedChanged && watchdog::ActionFor(tick.verdict.reason) ==
+                                 watchdog::DeadTunnelAction::HoldAndReconnect) {
+    DaemonLogf("[tunnel] failsafe: the hold started every window again, which reset the "
+               "countdown\n");
   } else if (armedChanged && (tick.verdictClockReset || tick.trafficClockReset)) {
     DaemonLogf("[tunnel] failsafe: the new destination's clocks reset the countdown\n");
   } else if (armedChanged && tick.verdict.reason == watchdog::DeadTunnelReason::None) {
-    DaemonLogf("[tunnel] failsafe: the countdown ended; the tunnel is carrying again\n");
+    DaemonLogf("[tunnel] failsafe: the countdown ended; the sdk answered, or something got "
+               "through\n");
   }
-  if (tick.verdict.reason == watchdog::DeadTunnelReason::None) return false;
+
+  const watchdog::DeadTunnelAction action = watchdog::ActionFor(tick.verdict.reason);
+  if (action == watchdog::DeadTunnelAction::None) return false;
 
   const watchdog::DeadTunnelSignals& s = tick.signals;
   const int64_t now = inputs.nowMillis;
+  if (action == watchdog::DeadTunnelAction::HoldAndReconnect) {
+    // THE HOLD (owner rule 2026-12-16; connect/CODESTYLE.md "Connected apps
+    // hold traffic until a provider is available"). The session is NOT torn
+    // down: no RevertSessionMachineLocked, no filter change, no stop. The tun,
+    // its capture routes, DNS and the floor stay exactly as they are, so what
+    // the user sends waits in the tunnel, and the only call is a reconnect of
+    // the destination in place, made on the sampler's thread like every other
+    // call on this device (a wedged device must never hold the main loop). The
+    // watch has started every window again, and backs the reconnects off.
+    //
+    // Said when the wait starts and at each reconnect, not at every verdict in
+    // between: a platform that is down for an hour is a dozen lines, not 180.
+    if (!tick.waitStarted && !tick.reconnect) return false;
+    DaemonLogf(
+        "[tunnel] HOLDING: this tunnel is up but carries nothing (%s). Watched for %llds; the "
+        "sdk last answered %lldms ago with %lld proven exit(s), the last proven one %lldms ago; "
+        "the last packet back out of the tunnel %lldms ago, %llu packet(s) in since. Its traffic "
+        "stays in the tunnel, never on the ordinary route, until a provider answers or the user "
+        "disconnects; %s.\n",
+        watchdog::StopReasonOf(tick.verdict.reason),
+        static_cast<long long>((now - s.upSinceMillis) / 1000),
+        static_cast<long long>(
+            watchdog::detail::AgeSince(s.lastSampleMillis, s.upSinceMillis, now)),
+        static_cast<long long>(s.provenCount),
+        static_cast<long long>(
+            watchdog::detail::AgeSince(s.lastProvenMillis, s.upSinceMillis, now)),
+        static_cast<long long>(
+            watchdog::detail::AgeSince(s.lastInboundMillis, s.trafficStartMillis, now)),
+        static_cast<unsigned long long>(s.outboundSinceInbound),
+        tick.reconnect ? "reconnecting its destination in place"
+                       : "the next reconnect waits for its backoff");
+    if (tick.reconnect) {
+      exitSampler_.NoteReconnect();
+      DaemonLogf("[tunnel] failsafe: reconnect %lld of this wait; the next no sooner than %llds "
+                 "from now\n",
+                 static_cast<long long>(tick.holdReconnects),
+                 static_cast<long long>((tick.nextReconnectMillis - now) / 1000));
+    }
+    return false;
+  }
+
+  // ActionFor: Restart. The sdk has stopped answering, so nothing in it can be
+  // reconnected: the machine lands on the kill switch's floor (the armed floor
+  // when it was asked for, no table otherwise), the outcome is checked and
+  // said, and the daemon ends itself for systemd to start a clean one. That is
+  // the daemon dying, the one case besides a failed start and a disconnect
+  // that the kill switch decides.
   DaemonLogf(
-      "[tunnel] STOPPING: this tunnel is up but carries nothing (%s). Watched for %llds; the "
-      "sdk last answered %lldms ago with %lld proven exit(s), the last proven one %lldms ago; "
-      "the last packet back out of the tunnel %lldms ago, %llu packet(s) in since. Nothing is "
-      "reconnected automatically: the next attempt is the user's.\n",
+      "[tunnel] STOPPING: the sdk under this tunnel stopped answering (%s). Watched for %llds; "
+      "the sdk last answered %lldms ago with %lld proven exit(s), the last proven one %lldms "
+      "ago; the last packet back out of the tunnel %lldms ago, %llu packet(s) in since.\n",
       watchdog::StopReasonOf(tick.verdict.reason),
       static_cast<long long>((now - s.upSinceMillis) / 1000),
       static_cast<long long>(watchdog::detail::AgeSince(s.lastSampleMillis, s.upSinceMillis, now)),
@@ -3363,12 +3620,9 @@ bool TunnelHost::CheckDeadTunnelLocked() {
       static_cast<long long>(
           watchdog::detail::AgeSince(s.lastInboundMillis, s.trafficStartMillis, now)),
       static_cast<unsigned long long>(s.outboundSinceInbound));
-  // The landing every involuntary teardown takes: the armed floor when the
-  // kill switch was asked for, no table otherwise, the outcome checked and
-  // said, and everything published last.
   StopUnsafeSessionLocked(watchdog::StopReasonOf(tick.verdict.reason),
                           DeadTunnelMessage(tick.verdict.reason, deadTunnelWatch_.settings()),
-                          ctl::kCodeTunnelDead, "because it carried nothing",
+                          ctl::kCodeTunnelDead, "because the sdk stopped answering",
                           /*sdkWedged=*/tick.verdict.reason ==
                               watchdog::DeadTunnelReason::SdkUnresponsive);
   return true;
@@ -3402,6 +3656,32 @@ void TunnelHost::Reap() {
   // After the guards above, which end a session for something worse than
   // carrying nothing; whichever ends it owns the explanation.
   if (CheckDeadTunnelLocked()) return;
+
+  // THE ORPHANED HOLD (owner decisions 2026-12-16, fourth round). A held
+  // session no app has started again within HostSettings::held_orphan_seconds
+  // (the app was force-quit while the daemon restarted itself, say) is treated
+  // as the app having quit: the hold ends, and the kill switch decides, as for
+  // a quit (LandingForStop): off lifts the floor, on keeps it (lockdown, its
+  // marker now the kill switch's).
+  if (heldForReconnect_.load() && tunnel_ == nullptr &&
+      HoldOrphaned(settings_, heldSinceMillis_, MonotonicMillis())) {
+    heldForReconnect_.store(false);
+    heldSinceMillis_ = 0;
+    const FilterState landing =
+        LandingForStop(killSwitchRequested_.load(), /*endsSessionOrFloor=*/true);
+    std::string error;
+    if (!ApplyFilterLocked(landing, &error)) {
+      DaemonLogf("[tunnel] ERROR: the orphaned hold could not land (%s): %s\n", ToString(landing),
+                 error.c_str());
+    }
+    DaemonLogf("[tunnel] no app started the held session again within %us, so it is treated as "
+               "the app having quit: %s\n",
+               settings_.held_orphan_seconds,
+               landing == FilterState::Armed
+                   ? "the kill switch is on, so this machine stays blocked until you connect "
+                     "again or turn it off"
+                   : "the kill switch is off, so the block is lifted");
+  }
 
   // The log upload's standalone device once its upload has reported, and a
   // request that waited for a bring-up which is now over.
@@ -3520,20 +3800,17 @@ void TunnelHost::Reap() {
     // The tunnel went away under us. Before this, the done callback only
     // fprintf'd and the published state stayed Up forever.
     std::fprintf(stderr, "[tunnel] the io loop ended unexpectedly; tearing the session down\n");
-    // The machine, its landing, then the device, as StopUnsafeSessionLocked
-    // orders them.
-    RevertSessionMachineLocked();
-    // An UNEXPECTED drop is the one case that arms the kill switch.
-    if (killSwitchRequested_.load()) {
-      std::string error;
-      if (!ApplyFilterLocked(FilterState::Armed, &error)) {
-        // Published as KillSwitchState::Failed by InstallFilterLocked, so the
-        // UI cannot render this as "off".
-        DaemonLogf("[tunnel] ERROR: could not arm the kill switch: %s\n", error.c_str());
-      }
-    } else {
-      std::string ignored;
-      ApplyFilterLocked(FilterState::Off, &ignored);
+    // The hold, then the device, as StopUnsafeSessionLocked orders them. The
+    // loop ending is not the daemon crashing and not the user's stop, so the
+    // user is still connected and their traffic stays blocked until the app
+    // reconnects, kill switch on or off (owner rule 2026-12-16). Until then an
+    // unexpected drop armed only with the kill switch on and opened otherwise.
+    std::string error;
+    if (!LandHeldLocked(&error)) {
+      // Published as KillSwitchState::Failed by InstallFilterLocked, so the
+      // UI cannot render this as "off".
+      DaemonLogf("[tunnel] ERROR: could not install the floor that holds the traffic: %s\n",
+                 error.c_str());
     }
     StopInternalLocked(std::string());
     // PUBLISH LAST, by the same rule StopUnsafeSessionLocked spells out: the
@@ -3548,7 +3825,8 @@ void TunnelHost::Reap() {
       std::scoped_lock statusLock(statusMutex_);
       status_.tunnel_state = ctl::TunnelState::Error;
       status_.stop_reason = "io_loop";
-      status_.error = "the tunnel stopped unexpectedly";
+      status_.error =
+          "the tunnel stopped unexpectedly; your traffic is blocked until the app reconnects";
       status_.error_code = ctl::kCodeTunOpenFailed;
     }
     support::LogTunnelEnded("stopped", "io_loop", ctl::kCodeTunOpenFailed);
@@ -3559,6 +3837,14 @@ void TunnelHost::Reap() {
                "[tunnel] no control client has owned this tunnel for %ds; stopping it\n",
                orphanTimeout);
   ownerLostMonotonicSeconds_ = 0;
+  // THE ORPHAN TIMEOUT FOLLOWS THE KILL SWITCH (owner rules 2026-12-16), and
+  // stays opt-in ($URNETWORK_ORPHAN_TIMEOUT_SECONDS, 0 by default). No app has
+  // owned the session for the whole timeout: the app went away, which the rules
+  // count with the app being killed or quit, so the kill switch decides, as a
+  // stop with a reason does (StopInternalLocked, LOCKDOWN): on, the armed floor
+  // stays and blocks until the user connects or turns the switch off, with no
+  // hold (nothing will reconnect); off, the table goes. It used to lift the
+  // floor whatever the switch said.
   StopInternalLocked("orphaned");
 }
 

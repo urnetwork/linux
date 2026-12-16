@@ -66,9 +66,14 @@ UR_TEST(FailsafeNotice_TheEnglishIsTheStores) {
                                 std::string::npos);
   UR_EXPECT_TRUE(restored &&
                  std::string(restored->english).find("is NOT protected") != std::string::npos);
+  // Reworded 2026-12-16 in the store for all 30 locales (owner rules: connected
+  // traffic is held, and restarts the app begins by itself keep it held): the
+  // countdown now ends in the service's own restart, and the traffic stays
+  // blocked, where it used to say the tunnel was turned off to keep the
+  // internet.
   UR_EXPECT_TRUE(std::string(notice::ArmedCopy().english) ==
-                 "If nothing gets through shortly, URnetwork will turn the tunnel off "
-                 "automatically so you keep your internet.");
+                 "If URnetwork doesn't respond shortly, the connection restarts automatically. "
+                 "Your traffic stays blocked until it reconnects.");
 }
 
 namespace {

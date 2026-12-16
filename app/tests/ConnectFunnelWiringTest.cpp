@@ -126,7 +126,7 @@ UR_TEST(ConnectFunnelWiring_TheStartConnectsItsTarget) {
   const std::string queued =
       FunnelBody(ReadFunnelSource("SdkHost.cpp"), "bool SdkHost::StartAndConnect(");
   UR_EXPECT_TRUE(FunnelInOrder(queued, {"target.selection ? SelectedLocation() : target.location;",
-                                        "StartTunnel(reason);",
+                                        "StartTunnel(reason, location);",
                                         "if (outcome->result != TunnelStartResult::Started) return;",
                                         "if (IsBestAvailableSelected(location)) {",
                                         "ConnectBestAvailableNow();", "} else {",
@@ -211,7 +211,7 @@ UR_TEST(ConnectFunnelWiring_EveryStartNamesItsReason) {
   UR_EXPECT_EQ(window.find("host_.StartAndConnect("), window.rfind("host_.StartAndConnect("));
   const std::string start =
       FunnelBody(ReadFunnelSource("SdkHost.cpp"),
-                 "TunnelStartResult SdkHost::StartTunnelLocked(const char* reason) {");
+                 "TunnelStartResult SdkHost::StartTunnelLocked(const char* reason,");
   UR_EXPECT_TRUE(FunnelHas(start, "g_message(\"connect: start_tunnel requested (%s)\", reason);"));
 }
 

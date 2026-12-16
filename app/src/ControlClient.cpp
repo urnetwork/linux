@@ -611,6 +611,7 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
   req.rpc_client_cert_pem = options.rpc_client_cert_pem;
   req.rpc_listen_hostport = options.rpc_listen_hostport;
   req.rpc_session_id = options.rpc_session_id;
+  req.connect_location_json = options.connect_location_json;
 
   // ---- gate 1: refuse before the frame is built -----------------------------
   // The SAME pure validator the daemon runs, so the two halves can never
@@ -687,7 +688,10 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     outcome.ok = false;
     // Leaving a running tunnel whose ROOT rpc listener is unauthenticated is
     // worse than no tunnel: any local process that can open a TCP socket to it
-    // could drive the daemon's DeviceLocal. Tear it down on the way out.
+    // could drive the daemon's DeviceLocal. Tear it down on the way out, as the
+    // app's own restart: the user is still connected, so their traffic stays
+    // held behind the floor until a start comes up (owner rule 2026-12-16;
+    // StopTunnelRequest::hold).
     //
     // That teardown is a SECOND round trip, and NoteReplyLocked would leave the
     // authorization verdict describing the stop rather than the start — which
@@ -697,7 +701,7 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     // must keep seeing, so it is restored afterwards.
     const DaemonAuthOutcome startAuth = lastAuth_;
     std::string stopError;
-    if (!StopTunnelLocked(&stopError)) {
+    if (!StopTunnelLocked(&stopError, /*disconnect=*/false, /*hold=*/true)) {
       std::fprintf(stderr,
                    "[control] could not stop the unpinned tunnel after refusing it: %s\n",
                    stopError.c_str());
@@ -840,9 +844,10 @@ bool ControlClient::SetKillSwitch(bool enabled, ctl::StatusReply* out, std::stri
   return true;
 }
 
-bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect) {
+bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold) {
   ctl::StopTunnelRequest request;
   request.disconnect = disconnect;
+  request.hold = hold;
   const auto reply = CallLocked(ctl::Verb::StopTunnel, nlohmann::json(request), error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   if (!reply) return false;
@@ -853,9 +858,9 @@ bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect) {
   return true;
 }
 
-bool ControlClient::StopTunnel(std::string* error, bool disconnect) {
+bool ControlClient::StopTunnel(std::string* error, bool disconnect, bool hold) {
   std::scoped_lock lock(mutex_);
-  return StopTunnelLocked(error, disconnect);
+  return StopTunnelLocked(error, disconnect, hold);
 }
 
 bool ControlClient::SetProvide(const std::string& mode, std::string* error) {

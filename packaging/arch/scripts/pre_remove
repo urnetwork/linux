@@ -40,12 +40,18 @@ if [ -d /run/systemd/system ]; then
     # be deleted. Checked while the marker and the binary both still exist, and
     # only reported -- silently lifting a firewall the user asked for would be
     # its own bug, and the recovery is one command.
-    if [ -f /run/urnetwork/kill-switch-armed ]; then
-        echo "urnetwork: WARNING -- the kill switch is ARMED on this machine." >&2
-        echo "urnetwork: removing the package leaves that nftables floor in place. Lift it with:" >&2
-        echo "urnetwork:   sudo nft delete table inet urnetwork" >&2
-    fi
     systemctl --no-reload disable --now "${UNIT}" >/dev/null 2>&1 || :
+    # SO THE REMOVAL LIFTS IT (owner decision 2026-12-16, lockdown: with the
+    # kill switch on, a clean stop keeps the floor, removed only by the switch
+    # turned off, a connect, an uninstall or an explicit revert). It used to
+    # warn and leave the floor in place. The unconditional sweep runs here,
+    # after the stop and while the binary still exists.
+    if [ -x /usr/lib/urnetwork/urnetworkd ]; then
+        /usr/lib/urnetwork/urnetworkd --revert >/dev/null 2>&1 || {
+            echo "urnetwork: could not lift the firewall table. Lift it with:" >&2
+            echo "urnetwork:   sudo nft delete table inet urnetwork" >&2
+        }
+    fi
 fi
 
 return 0

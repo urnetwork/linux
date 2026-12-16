@@ -1067,11 +1067,45 @@ Linux ports the rebase (`EvaluatorFroze`) and adds two things. A suspend detecto
 tracker reports the machine offline, the NoInbound and NoExit windows pause (`StepOffline`); a
 return after `offlineRebaseMillis` (5000) or more offline restarts every window.
 
-On fire: `FailsafeStop(reason)` runs the **same** `StopLocked` as a user disconnect (no second
-unwind path), with `finalDisarm = !killSwitchOn` (switch off ⇒ internet back in the clear; on
-⇒ narrow to Armed, stay blocked, surfaced). **The failsafe never reconnects** — thrash is
-structurally impossible. Stop reasons on the wire: `""`, `"user"`, `"failsafe_no_exit"`,
+On fire (Windows as written here): `FailsafeStop(reason)` runs the **same** `StopLocked` as a user
+disconnect (no second unwind path), with `finalDisarm = !killSwitchOn` (switch off ⇒ internet back
+in the clear; on ⇒ narrow to Armed, stay blocked, surfaced). **The failsafe never reconnects** —
+thrash is structurally impossible. Stop reasons on the wire: `""`, `"user"`, `"failsafe_no_exit"`,
 `"failsafe_no_inbound"`, `"failsafe_sdk_unresponsive"`.
+
+**Linux since 2026-12-16 (owner decisions, second and third rounds): restarts hold, and the kill
+switch is lockdown.** Every teardown the daemon or the app begins by itself while the user is
+connected (the storm guard, the egress witness, DNS repair, an SDK hang and the daemon's restart
+over it, the io loop ending, a start over a live session, the app's own restarts: a lost service
+link, Retry, a sign-in or network space change) lands the hold (`TunnelHost::LandHeldLocked`): the
+armed floor first, then the routes given back, `held_for_reconnect` in `status`, kill switch on or
+off, until the app starts the session again (`MainWindow`, paced) or the user disconnects. The SDK
+restart carries the hold across its exit in the stop record and the `/run` marker; a crash does not
+(only the kill switch's floor writes the marker, `FilterConfig::floor_survives_crash`). With the
+kill switch ON, the user's Disconnect or Quit and a clean daemon stop or restart keep the armed floor
+(`LandingForStop`; `NetFilter::~NetFilter` keeps it, ExecStopPost's `--revert-unless-armed` and the
+next daemon's sweep adopt it). Ways out: the switch turned off, a Connect, a sign-out, an uninstall
+(deb prerm `remove`, rpm `%preun` erase, arch `pre_remove`, the tarball's `uninstall.sh` all run
+`urnetworkd --revert`) or an explicit `urnetworkd --revert`. With the switch OFF every user stop
+lifts. The opt-in orphan timeout is such a stop. Fourth round: providing keeps working under
+lockdown (the provider-only device is a daemon socket and leaves by the floor's rank-1 cgroup/mark
+permit; `StartProvider` refuses only while a session is held), and a hold no app has retried for
+`HostSettings::held_orphan_seconds` (120) is released as a quit (`HoldOrphaned`, `LandingForStop`).
+
+**Linux since 2026-12-16: connected traffic is held** (owner rule; `connect/CODESTYLE.md`,
+"Connected apps hold traffic until a provider is available"). `NoInbound` and `NoExit` no longer
+stop anything (`watchdog::ActionFor` → `HoldAndReconnect`): the tun, its capture routes, DNS and the
+nftables floor stay as they are, the watch starts every window again, the exit sampler reconnects
+the device's destination in place (`ExitSampler::NoteReconnect`, at once and then backed off from
+`holdReconnectMillis` (30000) doubling to `holdReconnectMaxMillis` (300000)), and `status` carries
+`waiting_for_provider` until a proven exit or a packet back, which the app shows as the existing
+held line (`conn_traffic_blocked` / `conn_traffic_blocked_unprotected`). Only `SdkUnresponsive`
+still ends the session (`Restart`: the kill switch's landing and the daemon's own restart), and
+`failsafe_armed` counts down to it alone. The bring-up also sets the session's destination (the
+GUI's `connect_location_json` on `start_tunnel`, best available when absent) before the tun and its
+routes exist (`TunnelHost::RunStart` step 4b), so no packet reaches a device with no destination,
+which would route it through its `LocalUserNat` outside the tunnel. The kill switch now decides
+only a daemon that died, a failed start and the user's disconnect.
 
 Network-change inputs on Windows (`EgressMonitor`): two callbacks with different semantics —
 `SetOnChange` fires only when the bound egress index *moves*; `SetOnNetworkEvent` fires on every

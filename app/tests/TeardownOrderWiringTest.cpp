@@ -80,11 +80,15 @@ UR_TEST(TeardownOrder_TheMachineHalfNeverWaitsOnTheDevice) {
   UR_EXPECT_TRUE(revert.find("device_->") == std::string::npos);
 }
 
-// A stop somebody asked for lifts the policy before the device's calls.
+// A stop somebody asked for lands the policy before the device's calls. Since
+// 2026-12-16 (owner decisions, lockdown) that is the armed floor with the kill
+// switch on and the table removed with it off (LandingForStop); both come
+// before the device.
 UR_TEST(TeardownOrder_AnExplicitStopLiftsThePolicyBeforeTheDevice) {
   const std::string host = ReadTeardownSource("daemon/TunnelHost.cpp");
   const std::string stop = TeardownBody(host, "void TunnelHost::StopInternalLocked(");
   UR_EXPECT_TRUE(InOrder(stop, {"RevertSessionMachineLocked();",
+                                "ApplyFilterLocked(FilterState::Armed, &ignored)",
                                 "ApplyFilterLocked(FilterState::Off, &ignored);",
                                 "device_->setTunnelStarted(false);", "device_->close();",
                                 "ReleaseDeviceLocked(device_);", "egressMarker_.Detach();"}));
@@ -94,17 +98,29 @@ UR_TEST(TeardownOrder_AnExplicitStopLiftsThePolicyBeforeTheDevice) {
 }
 
 // The protective teardown, the IoLoop's death and a failed start land the
-// floor after the machine and before the device, and publish after both.
+// floor before the device, and publish after both.
+//
+// CHANGED 2026-12-16 (owner rule; connect/CODESTYLE.md "Restarts the app
+// starts on its own keep traffic held"). The protective teardown and the
+// IoLoop's death no longer choose between Armed and Off by the kill switch:
+// they land the hold (LandHeldLocked), and it puts the armed floor in BEFORE
+// the machine is given back, so no instant passes between the routes going and
+// the floor landing. Still neither waits on the device, and both land before
+// it. A failed start keeps the old order (the machine, then its landing).
 UR_TEST(TeardownOrder_EveryLandingComesBeforeTheDevice) {
   const std::string host = ReadTeardownSource("daemon/TunnelHost.cpp");
-  std::vector<std::string> unsafe = kLandThenDevice;
-  unsafe.push_back("status_.tunnel_state = ctl::TunnelState::Error;");
-  UR_EXPECT_TRUE(
-      InOrder(TeardownBody(host, "void TunnelHost::StopUnsafeSessionLocked("), unsafe));
-
-  std::vector<std::string> ioLoop = kLandThenDevice;
-  ioLoop.push_back("status_.stop_reason = \"io_loop\";");
-  UR_EXPECT_TRUE(InOrder(TeardownBody(host, "void TunnelHost::Reap() {"), ioLoop));
+  UR_EXPECT_TRUE(InOrder(TeardownBody(host, "bool TunnelHost::LandHeldLocked("),
+                         {"heldForReconnect_.store(true);",
+                          "ApplyFilterLocked(FilterState::Armed, filterError);",
+                          "RevertSessionMachineLocked();"}));
+  UR_EXPECT_TRUE(TeardownBody(host, "bool TunnelHost::LandHeldLocked(").find("device_") ==
+                 std::string::npos);
+  UR_EXPECT_TRUE(InOrder(TeardownBody(host, "void TunnelHost::StopUnsafeSessionLocked("),
+                         {"LandHeldLocked(&filterError)", "StopInternalLocked(std::string());",
+                          "status_.tunnel_state = ctl::TunnelState::Error;"}));
+  UR_EXPECT_TRUE(InOrder(TeardownBody(host, "void TunnelHost::Reap() {"),
+                         {"LandHeldLocked(&error)", "StopInternalLocked(std::string());",
+                          "status_.stop_reason = \"io_loop\";"}));
 
   const std::string start = TeardownBody(host, "void TunnelHost::RunStart(");
   const size_t failed = start.find("} catch (const std::exception& e) {");

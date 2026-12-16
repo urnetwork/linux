@@ -23,6 +23,16 @@
 // it. /run is tmpfs, so a reboot clears it, and a record older than
 // kStopRecordMaxAgeMillis is about some earlier stop and is dropped.
 //
+// AND THE USER'S TRAFFIC STAYS HELD ACROSS IT (owner rule 2026-12-16;
+// connect/CODESTYLE.md "Restarts the app starts on its own keep traffic held").
+// The restart is the daemon's own, not a crash, so a connected session's hold
+// survives it, kill switch on or off: the stopping daemon lands the armed floor,
+// writes the marker that has the next daemon's startup sweep keep it, and says
+// so in the record (`held`), and the next daemon publishes the hold
+// (StatusReply::held_for_reconnect) until the app reconnects or the user
+// disconnects. A crash of the whole daemon leaves no record and keeps only the
+// kill switch's floor.
+//
 // Pure: the file and the exit are TunnelHost's.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -62,6 +72,10 @@ struct StopRecord {
   std::string error;
   std::string code;
   int64_t writtenMillis = 0;
+  // The stopping daemon held a connected session's traffic across its restart
+  // (see the file comment). Absent in a record from a daemon that predates the
+  // hold, which reads as false.
+  bool held = false;
 };
 
 // The file's contents. The sentence can carry tool output, so the dump never
@@ -70,7 +84,8 @@ inline std::string EncodeStopRecord(const StopRecord& record) {
   const nlohmann::json j = {{"stop_reason", record.stopReason},
                             {"error", record.error},
                             {"error_code", record.code},
-                            {"written_millis", record.writtenMillis}};
+                            {"written_millis", record.writtenMillis},
+                            {"held", record.held}};
   return ctl::DumpForWire(j);
 }
 
@@ -97,6 +112,9 @@ inline std::optional<StopRecord> DecodeStopRecord(const std::string& text, int64
   record.error = *error;
   record.code = *code;
   record.writtenMillis = written->get<int64_t>();
+  if (const auto held = j.find("held"); held != j.end() && held->is_boolean()) {
+    record.held = held->get<bool>();
+  }
   const int64_t age = nowMillis - record.writtenMillis;
   if (age < 0 || age > kStopRecordMaxAgeMillis) return std::nullopt;
   return record;

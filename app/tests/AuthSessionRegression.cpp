@@ -239,7 +239,10 @@ struct Flow { uint64_t value=0; uint64_t Begin() { return ++value; } uint64_t La
 struct WalletSession { int state() { return urnet::BittensorWalletStateSigned; } void cancel() {} };
 struct Wallet { std::string key = "A"; std::shared_ptr<WalletSession> bittensorSession() { return {}; } std::string publicKey() const { return key; } };
 struct CryptoInvoiceHost { int signOuts=0; void SignOut() { ++signOuts; } };
-struct Control { void StopTunnel() {} };
+// stop_tunnel's signature: since 2026-12-16 a sign-in change stops the session as
+// the app's own restart (`hold`; owner rule, connect/CODESTYLE.md "Restarts the
+// app starts on its own keep traffic held").
+struct Control { void StopTunnel(std::string* = nullptr, bool = false, bool = false) {} };
 struct Events { void NewSession() {} };
 namespace signout { enum class Delivery { Delivered }; inline const char* ToString(Delivery) { return "done"; } }
 struct Obligation { signout::Delivery Begin(int) { return signout::Delivery::Delivered; } };

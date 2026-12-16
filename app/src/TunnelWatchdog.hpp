@@ -1,17 +1,37 @@
-// The dead-tunnel failsafe's decision (docs/linux_agent_help.md 6.4): when a
-// live tunnel that carries nothing is ended so the machine is not left pointed
-// at it.
+// The dead-tunnel failsafe's decision (docs/linux_agent_help.md 6.4): what the
+// daemon does with a live tunnel that carries nothing.
 //
-// With the kill switch off the capture routes send everything into the tun
-// whether or not the session behind it can carry it, so a session whose
-// transports died used to leave the machine without internet until somebody
-// acted. The daemon now ends such a session the way its other protective
-// teardowns do: with the kill switch off the machine gets its internet back,
-// unprotected and told so; with it on the machine stays blocked behind the
-// armed floor. It never reconnects, so it cannot thrash.
+// CONNECTED TRAFFIC IS HELD (owner rule, 2026-12-16; connect/CODESTYLE.md
+// "Connected apps hold traffic until a provider is available"). Once the user
+// presses Connect, nothing they send leaves on the ordinary route until they
+// press Disconnect, kill switch on or off. So a session that carries nothing
+// is NOT ended to the ordinary route any more: the two no-exit rules (NoInbound,
+// NoExit) keep the tun, its capture routes, DNS and the firewall exactly as
+// they are, reconnect the session's destination in place (ActionFor,
+// HoldAndReconnect), and the app says it is waiting for a provider
+// (StatusReply::waiting_for_provider). The reconnects back off
+// (HoldReconnectGapMillis), so a platform that cannot be reached is not dialed
+// in a loop.
 //
-// Three rules, any one of which ends the session, behind one veto (every time
-// here is a DeadTunnelSettings default):
+// WHAT THIS REPLACES. Until 2026-12-16 every rule below ended the session the
+// way the other protective teardowns do: with the kill switch off the machine
+// got its internet back, unprotected and told so ("so you keep your internet",
+// the store's conn_failsafe_armed and conn_failsafe_restored); with it on the
+// machine stayed blocked behind the armed floor; and nothing reconnected. That
+// design came from the Windows service (docs/linux_agent_help.md 6.4, "On fire
+// ... The failsafe never reconnects"), and the owner's rule overrides it for
+// the two no-exit rules. The kill switch now decides only the times the tunnel
+// is not running: the daemon died, a start failed, or the user disconnected.
+//
+// SdkUnresponsive still ends the session (ActionFor, Restart): the SDK has
+// stopped answering, so nothing that runs in it can be reconnected, and the
+// daemon lands the machine and ends itself for systemd to start a clean one
+// (SelfRestart.hpp). That is a process that died, which is the kill switch's
+// case: on, the machine stays blocked behind the armed floor; off, it goes back
+// to the ordinary route until the user connects again.
+//
+// Three rules behind one veto (every time here is a DeadTunnelSettings
+// default):
 //   the carrying veto  a packet back out of the tunnel in the last 20 s means
 //                      it carries, and nothing fires (a measurement outranks
 //                      every claim below it)
@@ -19,7 +39,7 @@
 //   NoInbound          8 or more packets into the tunnel since anything came
 //                      back, nothing back and no proven exit, for 20 s
 //   NoExit             no proven exit for 90 s, with the SDK answering
-// A false teardown of a working tunnel is the failure this must never have, so
+// A false verdict on a working tunnel is the failure this must never have, so
 // an idle machine never trips NoInbound (it sends nothing), a suspend or a
 // stalled daemon rebases every window rather than judging time nobody watched,
 // and a new destination window gets its own clock while it forms.
@@ -40,12 +60,13 @@
 // 2026-10-02 and 2026-11-02). The platform refuses its contracts, so it loses its
 // exits and carries nothing, and every reading the no-exit rules take says dead.
 // That is a billing state, which the app already tells the user about
-// (InsufficientBalanceNotice.hpp), and stopping the session for it would let
-// their traffic out in the clear. So while the session is out of balance
-// (OutOfBalanceHold, below) NoInbound and NoExit hold, no countdown for them is
-// shown, the traffic stays captured, and the user's own Disconnect is the way
-// out. When the balance is back every window starts again, as after a suspend:
-// the session is owed the normal window to prove an exit.
+// (InsufficientBalanceNotice.hpp), and a stop for it let their traffic out in
+// the clear. So while the session is out of balance (OutOfBalanceHold, below)
+// NoInbound and NoExit hold, no countdown for them is shown, the traffic stays
+// captured, and the user's own Disconnect is the way out. Nor does the hold's
+// reconnect run there: a new destination would be refused for the same balance.
+// When the balance is back every window starts again, as after a suspend: the
+// session is owed the normal window to prove an exit.
 // SdkUnresponsive keeps watching here too. It is about a hung process, which no
 // balance can bring back: a wedged device answers nothing, the balance included,
 // and a Disconnect would only wait on the same lock.
@@ -145,6 +166,22 @@ struct DeadTunnelSettings {
   // another network. The freeze's bar by default, so a one-tick blip never
   // rebases. 0 rebases on every return, a blip included.
   int64_t offlineRebaseMillis = evaluatorFrozenMillis;
+
+  // ---- the hold (owner rule 2026-12-16) -------------------------------------
+  // A no-exit verdict holds the session and reconnects its destination in place
+  // (DeadTunnelAction::HoldAndReconnect). The first reconnect of a hold runs at
+  // its first verdict; each one after it waits at least this long after the one
+  // before, doubled for every reconnect in a row that brought nothing through
+  // (HoldReconnectGapMillis). 30 s: a third of NoExit's window, so the first
+  // few reconnects follow the verdicts, and a platform that is down is not
+  // dialed more than a handful of times a quarter hour. 0 turns the reconnects
+  // off: the session is held and only the user's Retry or Disconnect acts.
+  int64_t holdReconnectMillis = 30000;
+  // The longest wait between two reconnects of one hold: 5 minutes, so a
+  // session held for an hour reconnects about a dozen times, and one whose
+  // providers come back is rebuilt within minutes even if its window never
+  // re-forms by itself.
+  int64_t holdReconnectMaxMillis = 300000;
 };
 
 // The relations the defaults were chosen by.
@@ -156,6 +193,9 @@ static_assert(DeadTunnelSettings{}.sdkUnresponsiveMillis >=
               10 * DeadTunnelSettings{}.sdkSampleIntervalMillis);
 static_assert(DeadTunnelSettings{}.evaluatorFrozenMillis < DeadTunnelSettings{}.deadFastMillis);
 static_assert(DeadTunnelSettings{}.offlineRebaseMillis < DeadTunnelSettings{}.deadFastMillis);
+static_assert(DeadTunnelSettings{}.holdReconnectMillis < DeadTunnelSettings{}.deadSlowMillis);
+static_assert(DeadTunnelSettings{}.holdReconnectMaxMillis >=
+              DeadTunnelSettings{}.holdReconnectMillis);
 
 // The sampler's interval as `settings` asks for it, a nonpositive one read as
 // the default.
@@ -348,7 +388,57 @@ enum class DeadTunnelReason {
   SdkUnresponsive,
 };
 
-// The stop_reason a teardown for `reason` publishes ("" for None).
+// What the daemon does on a verdict (owner rule 2026-12-16; see the file
+// comment). One table, so no call site can decide it for itself.
+enum class DeadTunnelAction {
+  None,
+  // The session stays: the tun, its capture routes, DNS and the firewall are
+  // left exactly as they are, so its traffic is held in the tunnel, and its
+  // destination is reconnected in place when HoldReconnectGapMillis allows.
+  // Never a teardown, and never a change of the kill switch's floor.
+  HoldAndReconnect,
+  // The SDK is wedged: the daemon lands the machine on the kill switch's
+  // floor (armed when it is on, the ordinary route when it is off) and ends
+  // itself for systemd to start a clean one.
+  Restart,
+};
+
+inline constexpr DeadTunnelAction ActionFor(DeadTunnelReason reason) {
+  switch (reason) {
+    case DeadTunnelReason::None:
+      return DeadTunnelAction::None;
+    case DeadTunnelReason::NoExit:
+    case DeadTunnelReason::NoInbound:
+      return DeadTunnelAction::HoldAndReconnect;
+    case DeadTunnelReason::SdkUnresponsive:
+      return DeadTunnelAction::Restart;
+  }
+  return DeadTunnelAction::None;
+}
+
+// The pin the owner's rule rests on, here where the table is.
+static_assert(ActionFor(DeadTunnelReason::NoExit) == DeadTunnelAction::HoldAndReconnect);
+static_assert(ActionFor(DeadTunnelReason::NoInbound) == DeadTunnelAction::HoldAndReconnect);
+
+// The least wait after the `reconnects`-th reconnect of one hold (counting from
+// 1) before the next may run: holdReconnectMillis, doubled for each reconnect
+// in a row after the first, capped at holdReconnectMaxMillis. 0 for a
+// nonpositive holdReconnectMillis, which turns the reconnects off (the caller
+// reads it so).
+inline constexpr int64_t HoldReconnectGapMillis(int64_t reconnects,
+                                                const DeadTunnelSettings& settings) {
+  if (settings.holdReconnectMillis <= 0) return 0;
+  const int64_t cap = settings.holdReconnectMaxMillis > settings.holdReconnectMillis
+                          ? settings.holdReconnectMaxMillis
+                          : settings.holdReconnectMillis;
+  int64_t gap = settings.holdReconnectMillis;
+  for (int64_t n = 1; n < reconnects && gap < cap; ++n) gap = gap > cap / 2 ? cap : gap * 2;
+  return gap < cap ? gap : cap;
+}
+
+// The stop_reason a teardown for `reason` publishes ("" for None). Since
+// 2026-12-16 only SdkUnresponsive tears down (ActionFor); the two no-exit
+// spellings stay on the wire for a status an older daemon published.
 inline const char* StopReasonOf(DeadTunnelReason reason) {
   switch (reason) {
     case DeadTunnelReason::None:
@@ -407,11 +497,16 @@ struct DeadTunnelSignals {
 
 struct DeadTunnelVerdict {
   DeadTunnelReason reason = DeadTunnelReason::None;
-  // A countdown runs and is within DeadTunnelSettings::failsafeNoticeMillis of
-  // firing (StatusReply::failsafe_armed).
+  // A countdown to any verdict runs and is within
+  // DeadTunnelSettings::failsafeNoticeMillis of firing.
   bool armed = false;
   // Until the earliest deadline, while armed; 0 otherwise.
   int64_t millisToFailsafe = 0;
+  // The same for the verdicts that END the session (ActionFor, Restart): the
+  // countdown the app is warned about (StatusReply::failsafe_armed). A no-exit
+  // rule's countdown is never one: its verdict holds the session.
+  bool stopArmed = false;
+  int64_t millisToStop = 0;
 };
 
 namespace detail {
@@ -492,23 +587,34 @@ inline DeadTunnelVerdict Evaluate(const DeadTunnelSignals& s, int64_t nowMillis,
   // Nothing fired: is a countdown accumulating, and how close is it? The
   // unresponsive one counts only once overdue, the fast one only while its
   // traffic holds, and neither no-exit one while offline, out of balance or
-  // held by the client limit.
+  // held by the client limit. The countdowns to a stop are kept apart: only
+  // they are the app's warning (ActionFor).
   int64_t soonest = -1;
-  auto consider = [&soonest](int64_t remaining) {
+  int64_t soonestStop = -1;
+  auto consider = [&soonest, &soonestStop](int64_t remaining, DeadTunnelReason reason) {
     if (remaining < 0) remaining = 0;
     if (soonest < 0 || remaining < soonest) soonest = remaining;
+    if (ActionFor(reason) == DeadTunnelAction::Restart &&
+        (soonestStop < 0 || remaining < soonestStop)) {
+      soonestStop = remaining;
+    }
   };
   if (unresponsiveApplies && sampleAge >= settings.sdkUnresponsiveArmMillis) {
-    consider(settings.sdkUnresponsiveMillis - sampleAge);
+    consider(settings.sdkUnresponsiveMillis - sampleAge, DeadTunnelReason::SdkUnresponsive);
   }
   if (fastApplies) {
     consider(settings.deadFastMillis -
-             (inboundOnlineAge < provenOnlineAge ? inboundOnlineAge : provenOnlineAge));
+                 (inboundOnlineAge < provenOnlineAge ? inboundOnlineAge : provenOnlineAge),
+             DeadTunnelReason::NoInbound);
   }
-  if (slowApplies) consider(settings.deadSlowMillis - provenOnlineAge);
+  if (slowApplies) consider(settings.deadSlowMillis - provenOnlineAge, DeadTunnelReason::NoExit);
   if (soonest >= 0 && soonest <= settings.failsafeNoticeMillis) {
     v.armed = true;
     v.millisToFailsafe = soonest;
+  }
+  if (soonestStop >= 0 && soonestStop <= settings.failsafeNoticeMillis) {
+    v.stopArmed = true;
+    v.millisToStop = soonestStop;
   }
   return v;
 }
@@ -655,13 +761,27 @@ struct WatchTick {
   // that tick.
   ClientLimitStep clientLimitStep = ClientLimitStep::None;
   bool clientLimitHeld = false;
-  // The verdict's inputs, for the log line of a teardown.
+  // The hold (owner rule 2026-12-16). waitingForProvider: a no-exit verdict
+  // was reached and nothing has got through since (no proven exit, no packet
+  // back), so the session's traffic is held while it waits for a provider
+  // (StatusReply::waiting_for_provider). waitStarted and waitEnded mark the
+  // ticks it began and ended on. reconnect: reconnect the destination in place
+  // now, keeping the capture; holdReconnects is how many this hold has run,
+  // this one included, and nextReconnectMillis when the next may.
+  bool waitingForProvider = false;
+  bool waitStarted = false;
+  bool waitEnded = false;
+  bool reconnect = false;
+  int64_t holdReconnects = 0;
+  int64_t nextReconnectMillis = 0;
+  // The verdict's inputs, for the log line of a verdict.
   DeadTunnelSignals signals;
 };
 
 // The evaluator of one Up session: the freeze rebase, the destination clocks,
 // the offline, balance and client limit holds and the traffic edges around
-// Evaluate, ticked every evaluateIntervalMillis, every timing read from the
+// Evaluate, and the hold a no-exit verdict puts the session in (owner rule
+// 2026-12-16), ticked every evaluateIntervalMillis, every timing read from the
 // settings it was built with.
 class DeadTunnelWatch {
  public:
@@ -676,6 +796,10 @@ class DeadTunnelWatch {
     epoch_ = ConnectionEpochTracker();
     outOfBalance_ = OutOfBalanceHold();
     clientLimit_ = ClientLimitHold();
+    waiting_ = false;
+    waitStartMillis_ = 0;
+    holdReconnects_ = 0;
+    nextReconnectMillis_ = 0;
     Rebase(in);
   }
 
@@ -684,6 +808,11 @@ class DeadTunnelWatch {
     const int64_t now = in.nowMillis;
     tick.tickGapMillis = now - lastTickMillis_;
     lastTickMillis_ = now;
+    // A hold outlives every rebase below: the traffic is still held until
+    // something gets through (StepHold) or the user disconnects.
+    tick.waitingForProvider = waiting_;
+    tick.holdReconnects = holdReconnects_;
+    tick.nextReconnectMillis = nextReconnectMillis_;
     // Ahead of the rebases: a suspend or a return to a network restarts the
     // windows, and tells nothing about the balance or the client limit.
     tick.balanceStep = outOfBalance_.Observe(in.balance);
@@ -770,16 +899,59 @@ class DeadTunnelWatch {
     s.outOfBalance = outOfBalance_.held();
     s.clientLimitHeld = clientLimit_.held();
     tick.verdict = Evaluate(s, now, settings_);
+    StepHold(in, &tick);
     return tick;
   }
 
   int64_t sessionStartMillis() const { return sessionStartMillis_; }
   int64_t trafficStartMillis() const { return trafficStartMillis_; }
+  bool waitingForProvider() const { return waiting_; }
 
  private:
+  // THE HOLD (owner rule 2026-12-16; connect/CODESTYLE.md "Connected apps hold
+  // traffic until a provider is available"). A no-exit verdict never ends the
+  // session: it starts (or continues) the wait for a provider, reconnects the
+  // destination in place when the backoff allows (the first at once, then
+  // HoldReconnectGapMillis), and starts every window again, so the next verdict
+  // is a full window away and the reconnect's new destination is judged afresh.
+  // The wait ends when something gets through: a proven exit, or a packet back
+  // out of the tunnel since it began. That second signal has the carrying
+  // veto's known hole (the SDK's own DNS answers, Evaluate): it can end the
+  // wait with every provider dead, which leaves the traffic held and the
+  // reconnects paused, never released.
+  void StepHold(const WatchInputs& in, WatchTick* tick) {
+    const int64_t now = in.nowMillis;
+    const DeadTunnelSignals& s = tick->signals;
+    const bool gotThrough =
+        s.provenCount > 0 || (s.lastInboundMillis >= 0 && s.lastInboundMillis > waitStartMillis_);
+    if (waiting_ && gotThrough) {
+      waiting_ = false;
+      holdReconnects_ = 0;
+      nextReconnectMillis_ = 0;
+      tick->waitEnded = true;
+    }
+    if (ActionFor(tick->verdict.reason) == DeadTunnelAction::HoldAndReconnect) {
+      if (!waiting_) {
+        waiting_ = true;
+        waitStartMillis_ = now;
+        tick->waitStarted = true;
+      }
+      if (settings_.holdReconnectMillis > 0 && now >= nextReconnectMillis_) {
+        tick->reconnect = true;
+        ++holdReconnects_;
+        nextReconnectMillis_ = now + HoldReconnectGapMillis(holdReconnects_, settings_);
+      }
+      Rebase(in);
+    }
+    tick->waitingForProvider = waiting_;
+    tick->holdReconnects = holdReconnects_;
+    tick->nextReconnectMillis = nextReconnectMillis_;
+  }
+
   // Every window starts again from `in`: the up edge, a freeze, a return from a
-  // long offline stretch, the balance coming back and the end of a client limit
-  // hold. Nothing measured before it is evidence now.
+  // long offline stretch, the balance coming back, the end of a client limit
+  // hold and a no-exit verdict's hold (StepHold). Nothing measured before it is
+  // evidence now.
   void Rebase(const WatchInputs& in) {
     sessionStartMillis_ = in.nowMillis;
     trafficStartMillis_ = in.nowMillis;
@@ -811,6 +983,13 @@ class DeadTunnelWatch {
   // Kept across every rebase; a new session starts them again.
   OutOfBalanceHold outOfBalance_;
   ClientLimitHold clientLimit_;
+  // The hold (StepHold): whether the session waits for a provider, since when,
+  // how many reconnects it has run and when the next may. Kept across every
+  // rebase; a new session starts them again.
+  bool waiting_ = false;
+  int64_t waitStartMillis_ = 0;
+  int64_t holdReconnects_ = 0;
+  int64_t nextReconnectMillis_ = 0;
 };
 
 }  // namespace urnw::watchdog
