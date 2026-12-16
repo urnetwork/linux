@@ -7151,6 +7151,16 @@ std::optional<urnet::PostQuantumIdentityRowList> SdkHost::ProviderIdentityRows()
   });
 }
 
+std::vector<uint8_t> SdkHost::IdenticonPng(const std::vector<uint8_t>& key,
+                                           const std::string& hash, int size) {
+  // one main-loop value per raster
+  const std::string readKey = "IdenticonPng:" + hash + ":" + std::to_string(size);
+  return ReadOnMain<std::vector<uint8_t>>(readKey.c_str(), [&]() -> std::vector<uint8_t> {
+    if (!pqiVc_) return {};
+    return pqiVc_->getIdenticonPng(key, static_cast<int32_t>(size));
+  });
+}
+
 // ---- connected provider locations --------------------------------------------
 
 std::optional<urnet::ConnectedProviderLocationList> SdkHost::ConnectedProviderLocations() {
