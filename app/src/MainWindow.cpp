@@ -4172,7 +4172,11 @@ void MainWindow::ObserveDataLow() {
           PrefInt64(plan_alerts::kDataLowNotifiedDayKey))) {
     auto notification =
         Gio::Notification::create(T_("data_low_title", "Most of today's free data is used"));
-    notification->set_body(body);
+    // the same amount and refresh, with no Pro line: Get Pro is the banner's,
+    // which a click opens (owner decision 12, 2026-12-16)
+    notification->set_body(
+        Format(T_("data_low_notification_body", "{0} left. Free data refreshes in {1}."),
+               FormatByteCountCompact(balance_.AvailableByteCount()), FreeRefreshCountdownText()));
     app->send_notification(kDataLowNoticeId, notification);
     dataLowNoticePosted_ = true;
     prefs::Set(plan_alerts::kDataLowNotifiedDayKey, today);

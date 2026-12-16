@@ -42,7 +42,7 @@ std::string ReminderBody(const std::string& highlight) {
   }
   if (highlight == urnet::ReengageHighlightConnectionRegion) {
     return T_("reengage_reminder_connection_region",
-              "The new Connection region setting helps you connect from mainland China.");
+              "Trouble connecting before? Try the new Connection region setting in Custom DNS.");
   }
   if (highlight == urnet::ReengageHighlightPostQuantum) {
     return T_("reengage_reminder_post_quantum",

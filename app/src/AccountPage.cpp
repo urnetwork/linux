@@ -3721,7 +3721,7 @@ void AccountPage::BuildReferralsRow(Gtk::Box& host) {
   // Referrals are their own section now (the "Refer and earn" page); this
   // destination keeps one row that opens it, with the count on its second
   // line. The row is live signed out too — the page settles on no-session.
-  host.append(*kit::MakePaneGroupHeader(T_("refer_and_earn", "Refer and earn")).root);
+  host.append(*kit::MakePaneGroupHeader(T_("refer_and_earn", "Invite friends")).root);
   // the heart android (nav_list_item_refer) and apple (ur.symbols.heart) give
   // their Referrals row
   referralsRow_ = kit::MakePaneTwoLineRowButton(T_("referrals", "Referrals"), {}, kRowTall,

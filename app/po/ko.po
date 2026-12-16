@@ -3335,10 +3335,15 @@ msgctxt "data_limit_reached"
 msgid "Data limit reached"
 msgstr "데이터 한도에 도달했습니다"
 
-#. Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.
+#. Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.
 msgctxt "data_low_body"
 msgid "{0} left. Free data refreshes in {1}. UR Pro adds 10 TiB a month."
 msgstr "{0} 남았습니다. 무료 데이터는 {1} 후에 갱신됩니다. UR Pro는 매달 10 TiB를 추가로 제공합니다."
+
+#. Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.
+msgctxt "data_low_notification_body"
+msgid "{0} left. Free data refreshes in {1}."
+msgstr "{0} 남았습니다. 무료 데이터는 {1} 후에 갱신됩니다."
 
 #. Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.
 msgctxt "data_low_title"
@@ -9948,10 +9953,10 @@ msgctxt "reengage_reminder_connection_fixes"
 msgid "Connections on {} got more reliable since you last connected."
 msgstr "마지막으로 연결한 이후 {}에서 연결이 더 안정적으로 바뀌었습니다."
 
-#. Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).
+#. Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).
 msgctxt "reengage_reminder_connection_region"
-msgid "The new Connection region setting helps you connect from mainland China."
-msgstr "새 '연결 지역' 설정이 중국 본토에서의 연결을 도와줍니다."
+msgid "Trouble connecting before? Try the new Connection region setting in Custom DNS."
+msgstr "이전에 연결이 잘 안 되셨나요? '사용자 지정 DNS'에서 새 '연결 지역' 설정을 사용해 보세요."
 
 #. Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.
 msgctxt "reengage_reminder_neutral"
@@ -10018,20 +10023,20 @@ msgctxt "refer_a_friend_3_gib_day"
 msgid "Refer a friend = +3 GiB/Day"
 msgstr "친구 추천 = +3 GiB/일"
 
-#. Account Screen
+#. Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).
 msgctxt "refer_and_earn"
-msgid "Refer and earn"
-msgstr "추천하고 수익 얻기"
+msgid "Invite friends"
+msgstr "친구 초대"
 
 #. Refer overlay
 msgctxt "refer_friends_code_hint"
 msgid "Share your code. Friends enter it when they sign up."
 msgstr "코드를 공유하세요. 친구가 가입할 때 입력하면 됩니다."
 
-#. Refer overlay
+#. Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.
 msgctxt "refer_friends_detail"
-msgid "More connections help our community stay anonymous (and help you earn!)"
-msgstr "더 많은 연결은 우리 커뮤니티가 익명성을 유지하는 데 도움이 됩니다 (그리고 당신의 수익에도 도움이 됩니다!)"
+msgid "Invite a friend: you each get 3 GiB more a day once they've used the app on 2 days."
+msgstr "친구 초대: 친구가 앱을 2일 동안 사용하면 두 분 모두 하루에 3 GiB를 더 받습니다."
 
 #. Refer overlay
 msgctxt "refer_friends_header"

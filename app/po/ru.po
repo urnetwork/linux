@@ -3437,10 +3437,15 @@ msgctxt "data_limit_reached"
 msgid "Data limit reached"
 msgstr "Достигнут лимит данных"
 
-#. Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.
+#. Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.
 msgctxt "data_low_body"
 msgid "{0} left. Free data refreshes in {1}. UR Pro adds 10 TiB a month."
 msgstr "Осталось {0}. Бесплатные данные обновятся через {1}. UR Pro добавляет 10 TiB в месяц."
+
+#. Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.
+msgctxt "data_low_notification_body"
+msgid "{0} left. Free data refreshes in {1}."
+msgstr "Осталось {0}. Бесплатные данные обновятся через {1}."
 
 #. Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.
 msgctxt "data_low_title"
@@ -10090,10 +10095,10 @@ msgctxt "reengage_reminder_connection_fixes"
 msgid "Connections on {} got more reliable since you last connected."
 msgstr "С вашего последнего подключения соединения на {} стали надёжнее."
 
-#. Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).
+#. Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).
 msgctxt "reengage_reminder_connection_region"
-msgid "The new Connection region setting helps you connect from mainland China."
-msgstr "Новая настройка «Регион подключения» помогает подключаться из материкового Китая."
+msgid "Trouble connecting before? Try the new Connection region setting in Custom DNS."
+msgstr "Раньше не удавалось подключиться? Попробуйте новую настройку «Регион подключения» в разделе «Пользовательский DNS»."
 
 #. Local reminder notification, after 14 or 30 days without a connection, when no change applies to the device. Plain and friendly: no guilt, no streaks.
 msgctxt "reengage_reminder_neutral"
@@ -10160,20 +10165,20 @@ msgctxt "refer_a_friend_3_gib_day"
 msgid "Refer a friend = +3 GiB/Day"
 msgstr "Пригласите друга = +3 GiB/день"
 
-#. Account Screen
+#. Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).
 msgctxt "refer_and_earn"
-msgid "Refer and earn"
-msgstr "Приглашайте и зарабатывайте"
+msgid "Invite friends"
+msgstr "Пригласить друзей"
 
 #. Refer overlay
 msgctxt "refer_friends_code_hint"
 msgid "Share your code. Friends enter it when they sign up."
 msgstr "Поделитесь своим кодом. Друзья вводят его при регистрации."
 
-#. Refer overlay
+#. Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.
 msgctxt "refer_friends_detail"
-msgid "More connections help our community stay anonymous (and help you earn!)"
-msgstr "Больше подключений помогает нашему сообществу оставаться анонимным (и помогает вам зарабатывать!)"
+msgid "Invite a friend: you each get 3 GiB more a day once they've used the app on 2 days."
+msgstr "Пригласите друга: вы оба будете получать на 3 GiB больше в день, когда он воспользуется приложением в 2 разных дня."
 
 #. Refer overlay
 msgctxt "refer_friends_header"
