@@ -2986,7 +2986,7 @@ msgctxt "create_instant_outcome_unknown"
 msgid "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown."
 msgstr "No pudimos confirmar que se creó tu cuenta. Inténtalo de nuevo ahora sin cambiar nada: si se creó, se mostrará su frase semilla."
 
-#. Instant (recovery phrase) sign-up, android: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
+#. Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
 msgctxt "create_instant_sign_in_changed"
 msgid "Sign-in changed. Keep this recovery phrase to access the created account."
 msgstr "El inicio de sesión cambió. Guarda esta frase semilla para acceder a la cuenta creada."
@@ -3021,7 +3021,7 @@ msgctxt "create_network_outcome_unknown"
 msgid "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it."
 msgstr "No pudimos confirmar que se creó tu cuenta. Inténtalo de nuevo sin cambiar nada: si se creó, iniciarás sesión en ella."
 
-#. Sign-up with email or phone, android, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
+#. Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
 msgctxt "create_network_waiting"
 msgid "Your account may already be created. To finish, enter the same password and continue."
 msgstr "Es posible que tu cuenta ya se haya creado. Para terminar, introduce la misma contraseña y continúa."
@@ -3430,6 +3430,16 @@ msgstr "Tu tráfico se mantiene en el túnel hasta que haya más datos disponibl
 msgctxt "data_limit_reached"
 msgid "Data limit reached"
 msgstr "Límite de datos alcanzado"
+
+#. Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.
+msgctxt "data_low_body"
+msgid "{0} left. Free data refreshes in {1}. UR Pro adds 10 TiB a month."
+msgstr "Quedan {0}. Los datos gratis se renuevan en {1}. UR Pro añade 10 TiB al mes."
+
+#. Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.
+msgctxt "data_low_title"
+msgid "Most of today's free data is used"
+msgstr "Ya se ha usado la mayor parte de los datos gratis de hoy"
 
 #. Call to action
 msgctxt "data_usage"
@@ -7283,11 +7293,6 @@ msgctxt "insufficient_balance"
 msgid "Insufficient balance"
 msgstr "Saldo insuficiente"
 
-#. Connection status shown when the network has no data balance left.
-msgctxt "insufficient_balance_add_balance_or_plan"
-msgid "Insufficient balance — add balance or a plan"
-msgstr "Saldo insuficiente — añade saldo o un plan"
-
 #. Out-of-balance alert, on the desktop builds whose checkout has to go through the tunnel (Windows, Linux), while the tunnel holds or blocks traffic. Their Disconnect lifts the kill switch too; apple and android say more (insufficient_balance_disconnect_first_kill_switch). Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. Each translation names that button by its own label (the disconnect key).
 msgctxt "insufficient_balance_disconnect_first"
 msgid "To upgrade, press Disconnect first. Payment can't get through until you do."
@@ -8659,6 +8664,11 @@ msgctxt "not_now"
 msgid "Not now"
 msgstr "Ahora no"
 
+#. Android: the name of the notification channel of the data and plan alerts (today's free data nearly used, a year of Pro about to end), as the system's notification settings for the app list it. Same words as the Settings switch (settings_data_plan_alerts).
+msgctxt "notification_channel_data_plan_alerts"
+msgid "Data and plan alerts"
+msgstr "Alertas de datos y plan"
+
 #. Android: the name of the notification channel of the trial reminder notification (trial_reminder_title), as the system's notification settings for the app list it. Trial = the free trial, the plan's state (offer_timeline_trial_starts).
 msgctxt "notification_channel_trial_reminders"
 msgid "Trial reminders"
@@ -8820,6 +8830,36 @@ msgstr "o"
 msgctxt "other"
 msgid "Other"
 msgstr "Otro"
+
+#. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
+msgctxt "out_of_data_buy_data"
+msgid "Buy data"
+msgstr "Comprar datos"
+
+#. Shown when "Buy data" (out_of_data_buy_data) disconnects a tunnel that is holding traffic at the data limit before opening ur.io/buy-data (off-store builds). At the data limit a running tunnel holds all traffic, so the page could not load without disconnecting first. Not shown when the app is not connected. Short, one line.
+msgctxt "out_of_data_buy_data_disconnect_note"
+msgid "You'll be disconnected so the page can load."
+msgstr "Se cerrará la conexión para que la página pueda cargarse."
+
+#. Shown instead of disconnecting when "Buy data" (out_of_data_buy_data) is tapped at the data limit and the app's kill switch is on: disconnecting would still block traffic, so the page could not load. The app opens nothing. Mobile only (desktop lifts the kill switch on a user Disconnect). Keep ur.io/buy-data verbatim. Name the kill switch and Settings as the kill_switch and settings keys do.
+msgctxt "out_of_data_buy_data_kill_switch_note"
+msgid "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device."
+msgstr "El Kill switch está activado, así que esta página no puede cargarse aquí. Desactívalo en Ajustes o abre ur.io/buy-data en otro dispositivo."
+
+#. Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+msgctxt "out_of_data_free_body"
+msgid "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
+msgstr "UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS."
+
+#. Title of the out-of-data screen or sheet when a free account has used today's free daily data (the moment a connection is refused for no balance). Under it the app shows UR Pro: the welcome offer if the network has one, else the regular free trial. Free accounts are not shown data packs here. 'Today' is the UTC day the free data is granted for.
+msgctxt "out_of_data_free_title"
+msgid "You've used today's free data"
+msgstr "Has usado los datos gratis de hoy"
+
+#. Body of the out-of-data screen or sheet for a Pro account whose plan data is used up (its title is data_limit_reached). Above Buy data (out_of_data_buy_data; never in App Store or Google Play builds) and Redeem a data code. A data pack is data bought on ur.io; it stays valid for a year.
+msgctxt "out_of_data_pro_body"
+msgid "You've used your plan's data. A data pack keeps you connected and stays valid for a year."
+msgstr "Has usado los datos de tu plan. Un paquete de datos te mantiene conectado y es válido durante un año."
 
 #. The one USDC mention: the Solana subscription payment note.
 msgctxt "paid_in_usdc_on_solana"
@@ -9263,6 +9303,26 @@ msgstr "Red privada"
 msgctxt "pro_benefits_simple"
 msgid "The best version of URnetwork."
 msgstr "La mejor versión de URnetwork."
+
+#. Android Settings: the tooltip on what UR Pro adds over the free plan; replaces unlock_supporter_tooltip, whose claims were not true. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+msgctxt "pro_benefits_tooltip"
+msgid "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
+msgstr "UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados."
+
+#. Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.
+msgctxt "pro_ending_body"
+msgid "It doesn't renew on its own. Renew to keep Pro."
+msgstr "No se renueva solo. Renueva para seguir con Pro."
+
+#. The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.
+msgctxt "pro_ending_renew"
+msgid "Renew"
+msgstr "Renovar"
+
+#. Banner title, from 14 days before the end, for a year of Pro that does not renew on its own (paid with crypto or USDC on Solana, a gift, granted manually, or any Pro with auto-renew off), and the title of its one local notification at the 14-day mark. Its action is Renew (crypto_term_renew). {date} is the end date, formatted by the app in the reader's locale (e.g. Dec 29, 2026). Keep Pro as is.
+msgctxt "pro_ending_title"
+msgid "Your year of Pro ends {}"
+msgstr "Tu año de Pro termina el {}"
 
 #. Title of a notice on the app's main screen and above the list of proxies (the device list, ur.io's Proxies page), shown before the free plan loses SOCKS, WireGuard and OpenVPN: the account is not on Pro, and its hosted proxies hold SOCKS or WireGuard, or connected over OpenVPN, which are Pro features. pro_features_upgrade_message is the body, and Get Pro the button. Keep Pro as it is.
 msgctxt "pro_features_in_use"
@@ -11067,6 +11127,16 @@ msgctxt "settings_add_widgets_description"
 msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
 msgstr "Conexión rápida, saldo de datos, proveedores en el globo y tus contratos principales."
 
+#. Settings switch (on by default) for the local notifications about data and the plan: today's free data nearly used, and a year of Pro about to end. It controls only the notifications, not the in-app banners. Same words as the Android notification channel (notification_channel_data_plan_alerts).
+msgctxt "settings_data_plan_alerts"
+msgid "Data and plan alerts"
+msgstr "Alertas de datos y plan"
+
+#. Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.
+msgctxt "settings_data_plan_alerts_description"
+msgid "Notify me when today's free data is nearly used, or when a year of Pro is about to end."
+msgstr "Avisarme cuando los datos gratis de hoy estén a punto de agotarse o cuando un año de Pro esté a punto de terminar."
+
 #. A switch in Settings, on by default: while it is on, the app sends a local notification 2 days before a free trial ends (trial_reminder_title). Trial = the free trial, the plan's state (offer_timeline_trial_starts). The line under it is settings_trial_reminder_description.
 msgctxt "settings_trial_reminder"
 msgid "Trial reminder"
@@ -11276,6 +11346,11 @@ msgstr "Herramientas de la cuenta"
 msgctxt "site_add_sign_in_guest"
 msgid "Add a way to sign in to this network before buying. Its plan and balance stay with it."
 msgstr "Añade una forma de iniciar sesión en esta red antes de comprar. Su plan y su saldo se quedan con ella."
+
+#. ur.io Account > API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.
+msgctxt "site_api_keys_create_maybe_created"
+msgid "A key named \"{}\" may have been created, but its secret can't be shown again. Delete it and create a new one."
+msgstr "Puede que se haya creado una clave llamada “{}”, pero su secreto no se puede volver a mostrar. Elimínala y crea una nueva."
 
 #. App wallets/blocked: add button
 msgctxt "site_app_add"
@@ -12347,6 +12422,16 @@ msgctxt "site_create_proxy_outcome_unknown"
 msgid "We couldn't confirm the proxy was created. Check the list: if it was, it's there with its credentials."
 msgstr "No pudimos confirmar que se creó el proxy. Revisa la lista: si se creó, está ahí con sus credenciales."
 
+#. ur.io USDC invoice panel: after a wallet payment it could not confirm, the invoice's status was read again and shows nothing received; the QR and wallet buttons are back.
+msgctxt "site_crypto_wallet_pay_not_seen"
+msgid "The network hasn't seen this payment yet. If your wallet shows it as sent, wait for it before paying again."
+msgstr "La red todavía no ha detectado este pago. Si tu billetera lo muestra como enviado, espera a que llegue antes de volver a pagar."
+
+#. ur.io USDC invoice panel: the browser wallet failed after it was asked to sign and send, so the transfer may have gone out; the QR and wallet buttons wait for the invoice's next status reads.
+msgctxt "site_crypto_wallet_pay_unconfirmed"
+msgid "We couldn't confirm the payment was sent. Waiting for the network…"
+msgstr "No pudimos confirmar que se envió el pago. Esperando a la red…"
+
 #. ur.io Connect screen and the browser extension popup: out-of-balance notice for a Pro account whose plan data is used up (title: Data limit reached). Pro's 10 TiB is granted at the start of each of the network's own subscription cycles, not on a fixed day of the month. Every account, Pro included, also gets the free daily data at 00:00 UTC, which a Pro account uses once its plan data is used up. A data pack (sold on ur.io, the Buy data button beside this line) adds data at once. Keep Pro and 00:00 UTC as is.
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
@@ -12972,6 +13057,11 @@ msgctxt "site_payment_error_offer_unavailable"
 msgid "The welcome offer is no longer available."
 msgstr "La oferta de bienvenida ya no está disponible."
 
+#. ur.io payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.
+msgctxt "site_payment_error_outcome_unknown"
+msgid "We couldn't confirm checkout started. Nothing was charged, so you can try again."
+msgstr "No pudimos confirmar que se inició el pago. No se cobró nada, así que puedes intentarlo de nuevo."
+
 #. Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.
 msgctxt "site_payment_error_plan_unavailable"
 msgid "This plan is not available right now. Try again later."
@@ -12986,6 +13076,11 @@ msgstr "No se pudo procesar el pago en este momento. Inténtalo de nuevo en unos
 msgctxt "site_payment_error_rate_limited"
 msgid "Too many attempts. Wait a minute, then try again."
 msgstr "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
+
+#. ur.io crypto payment: an open invoice's keyed re-quote ended without an answer; its new amount, if any, comes with the invoice's next status. The quote is the one crypto_invoice_refresh_quote refreshes; each language names it as that key does.
+msgctxt "site_payment_error_requote_outcome_unknown"
+msgid "We couldn't confirm the new quote. Wait a moment for the amount to update before you send."
+msgstr "No pudimos confirmar la nueva cotización. Espera un momento a que se actualice el importe antes de enviar."
 
 #. Upgrade sheet: give-up state body — the payment may still be processing and will appear under Account
 msgctxt "site_payment_not_seen_body"
@@ -13064,6 +13159,11 @@ msgctxt "site_proxy_type"
 msgid "Proxy type"
 msgstr "Tipo de proxy"
 
+#. ur.io Redeem page and balance codes: a keyed redeem ended without an answer (outcome_unknown, in_progress or failed) and the network's list of redeemed codes did not show the code; it may still have applied.
+msgctxt "site_redeem_outcome_unknown"
+msgid "We couldn't confirm the code was redeemed. Check your balance before trying again."
+msgstr "No pudimos confirmar que se canjeó el código. Revisa tu saldo antes de volver a intentarlo."
+
 #. Balance code redeem: timeout is ambiguous — the server may have committed the redeem after the client stopped waiting
 msgctxt "site_redeem_timeout"
 msgid "The request timed out. If you were charged, check your balance — the code may already be applied."
@@ -13093,6 +13193,11 @@ msgstr "Buscando…"
 msgctxt "site_seedphrase_copy_failed"
 msgid "Could not copy the seedphrase. Select and copy the words below."
 msgstr "No se pudo copiar la frase semilla. Selecciona y copia las palabras de abajo."
+
+#. ur.io sign-in dialog: a keyed sign-in (/auth/login, /auth/login-with-password) ended without an answer (outcome_unknown or in_progress); trying again within the minute gets the same session.
+msgctxt "site_sign_in_outcome_unknown"
+msgid "We couldn't confirm you were signed in. Try again."
+msgstr "No pudimos confirmar que hayas iniciado sesión. Inténtalo de nuevo."
 
 #. Sign-up pages: the product-updates consent row (default on, one tap off)
 msgctxt "site_signup_product_updates"
@@ -13413,6 +13518,11 @@ msgstr "La salida de un proxy se puede cambiar una vez por minuto y hasta 60 vec
 msgctxt "site_unique_exit_rotate_no_supply"
 msgid "No other unique exit IP is available in this location right now. The proxy keeps its current exit."
 msgstr "Ahora no hay otra IP de salida única disponible en esta ubicación. El proxy conserva su salida actual."
+
+#. ur.io proxies list, Rotate exit (site_unique_exit_rotate): a unique exit IP rotation ended without an answer (outcome_unknown or in_progress); the list was reloaded to show the exit the proxy has.
+msgctxt "site_unique_exit_rotate_outcome_unknown"
+msgid "We couldn't confirm the exit was changed. The list shows the proxy as it is."
+msgstr "No pudimos confirmar que se cambió la salida. La lista muestra el proxy tal como está."
 
 #. Proxies list: when a unique exit IP proxy got its current exit; time is a formatted date and time
 msgctxt "site_unique_exit_since"
@@ -14835,16 +14945,6 @@ msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "Desvincular red de referidos"
 
-#. Upgrade subscription overlay
-msgctxt "unlock_speed"
-msgid "You’ll unlock even faster speeds, and first dibs on new features like robust anti-censorship measures and data control."
-msgstr "Desbloquearás velocidades aún más rápidas y tendrás prioridad en las nuevas funciones, como medidas anti-censura robustas y control de datos."
-
-#. Settings
-msgctxt "unlock_supporter_tooltip"
-msgid "Unlock even faster speeds and first dibs on new features."
-msgstr "Desbloquea velocidades aún más rápidas y obtén acceso prioritario a nuevas funciones."
-
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"
 msgid "Unpaid data provided"
@@ -15120,15 +15220,15 @@ msgctxt "use_most_stable_provider"
 msgid "Use most stable provider"
 msgstr "Usa el proveedor más estable"
 
-#. Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, SOCKS or HTTPS proxy. The app itself has no protocol switch.
-msgctxt "use_wireguard_socks_https_proxy"
-msgid "Use WireGuard / SOCKS / HTTPS proxy"
-msgstr "Usar proxy WireGuard / SOCKS / HTTPS"
+#. Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.
+msgctxt "use_on_tv_console_router"
+msgid "Use on a TV, console or router"
+msgstr "Usar en un televisor, una consola o un router"
 
-#. Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).
-msgctxt "use_wireguard_socks_https_proxy_note"
-msgid "Opens ur.io in your browser. SOCKS and WireGuard need Pro."
-msgstr "Abre ur.io en tu navegador. SOCKS y WireGuard requieren Pro."
+#. Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.
+msgctxt "use_on_tv_console_router_note"
+msgid "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."
+msgstr "Abre ur.io en tu navegador. WireGuard, OpenVPN y SOCKS requieren Pro; HTTPS no."
 
 #. Call to action
 msgctxt "used_data_key"
@@ -15906,11 +16006,6 @@ msgid "You have {} other device online"
 msgid_plural "You have {} other devices online"
 msgstr[0] "Tienes {} dispositivo más en línea"
 msgstr[1] "Tienes {} dispositivos más en línea"
-
-#. Used in Shared/Views/UpgradeSubscriptionSheet.swift.
-msgctxt "you_ll_unlock_even_faster_speeds_and_first_dibs"
-msgid "You'll unlock even faster speeds, and first dibs on new features like robust anti-censorship measures and data control."
-msgstr "Desbloquearás velocidades aún más rápidas y acceso prioritario a nuevas funciones como medidas sólidas contra la censura y control de datos."
 
 #. Used in Authenticate/ResetPassword/ResetPasswordView.swift.
 msgctxt "you_may_need_to_your_check_spam_folder_or"

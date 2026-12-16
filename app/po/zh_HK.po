@@ -2890,7 +2890,7 @@ msgctxt "create_instant_outcome_unknown"
 msgid "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown."
 msgstr "無法確認你的帳戶是否已建立。請立即重試，不要更改任何內容：如果帳戶已建立，將顯示它的助記詞。"
 
-#. Instant (recovery phrase) sign-up, android: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
+#. Instant (recovery phrase) sign-up, android and apple: the account was created, but the app's sign-in changed while the call ran (another sign-in started), so this device is not signed in to it. The phrase is still shown: it is the only way into the created account.
 msgctxt "create_instant_sign_in_changed"
 msgid "Sign-in changed. Keep this recovery phrase to access the created account."
 msgstr "登入狀態已變更。請保存此助記詞，以便存取已建立的帳戶。"
@@ -2925,7 +2925,7 @@ msgctxt "create_network_outcome_unknown"
 msgid "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it."
 msgstr "無法確認你的帳戶是否已建立。請重試，不要更改任何內容：如果帳戶已建立，你將會登入該帳戶。"
 
-#. Sign-up with email or phone, android, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
+#. Sign-up with email or phone, android, apple and ur.io, as the screen opens again: the sdk reports this address's sign-up still waiting to resume (pendingSignUp). The app does not keep the password, so the person enters the same one again; the other fields are held to the waiting sign-up.
 msgctxt "create_network_waiting"
 msgid "Your account may already be created. To finish, enter the same password and continue."
 msgstr "你的帳戶可能已經建立。要完成操作，請輸入相同的密碼並繼續。"
@@ -7190,11 +7190,6 @@ msgstr "無需電郵或密碼。您的帳戶由助記詞保護。"
 msgctxt "insufficient_balance"
 msgid "Insufficient balance"
 msgstr "餘額不足"
-
-#. Connection status shown when the network has no data balance left.
-msgctxt "insufficient_balance_add_balance_or_plan"
-msgid "Insufficient balance — add balance or a plan"
-msgstr "餘額不足 — 請新增餘額或計劃"
 
 #. Out-of-balance alert, on the desktop builds whose checkout has to go through the tunnel (Windows, Linux), while the tunnel holds or blocks traffic. Their Disconnect lifts the kill switch too; apple and android say more (insufficient_balance_disconnect_first_kill_switch). Payment cannot reach the store until the user disconnects, and nothing disconnects for them; Disconnect is the button beside this line. Each translation names that button by its own label (the disconnect key).
 msgctxt "insufficient_balance_disconnect_first"
