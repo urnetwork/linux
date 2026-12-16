@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "WalletConnect.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <gio/gio.h>
 #include <glibmm/main.h>
@@ -65,10 +66,9 @@ std::map<std::string, std::string> ParseQuery(const std::string& query) {
 // The default browser opens `url`: false, with the launcher's words in
 // `error`, when none would.
 bool LaunchUrl(const std::string& url, std::string& error) {
-  GError* err = nullptr;
-  if (g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) return true;
-  error = err ? err->message : "failed to open browser";
-  if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp)
+  if (ext_launch::OpenUri(url)) return true;
+  error = "failed to open browser";
   return false;
 }
 

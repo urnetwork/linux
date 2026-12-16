@@ -211,17 +211,23 @@ UR_TEST(DataInfo_WhenEachEntryPointShows) {
   UR_EXPECT_FALSE(UpgradeShowsFreeRefresh(true, true));
 }
 
-// Only the start-connect block marks the upgrade sheet: the window sets its
-// mark around that one OpenUpgrade, and its opening of the sheet reads it.
+// Only the start-connect block marks the upgrade sheet: it hands the mark to
+// the out-of-data route (DataPlanAlerts.hpp), whose trial sets it around its
+// one OpenUpgrade, and the window's opening of the sheet reads it.
 UR_TEST(DataInfo_OnlyTheStartConnectBlockMarksTheUpgradeSheet) {
   const std::string window = ReadSource("MainWindow.cpp");
   const std::string gate =
       Body(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
-  const std::string mark =
-      "nextUpgradeFreeRefresh_ = data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro());";
-  const auto markAt = gate.find(mark);
-  const auto openAt = gate.find("OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");");
-  const auto clearAt = gate.find("nextUpgradeFreeRefresh_ = false;");
+  UR_EXPECT_TRUE(Contains(gate, "OpenOutOfDataUpsell(UpsellOpening::BlockedPress,\n"
+                                "                      data_info::UpgradeShowsFreeRefresh(true, balance_.IsPro()));"));
+  // nothing else hands it on: the alert's Upgrade and the low-data Get Pro
+  // open the route without it
+  UR_EXPECT_TRUE(Contains(window, "OpenOutOfDataUpsell(UpsellOpening::Tap);"));
+  UR_EXPECT_TRUE(Contains(window, "OpenOutOfDataUpsell(UpsellOpening::LowData);"));
+  const std::string trial = Body(window, "void MainWindow::OpenOutOfDataTrial(bool freeRefresh) {");
+  const auto markAt = trial.find("nextUpgradeFreeRefresh_ = freeRefresh;");
+  const auto openAt = trial.find("OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OUT_OF_DATA, \"\");");
+  const auto clearAt = trial.find("nextUpgradeFreeRefresh_ = false;");
   UR_EXPECT_TRUE(markAt != std::string::npos);
   UR_EXPECT_TRUE(markAt < openAt);
   UR_EXPECT_TRUE(openAt != std::string::npos && openAt < clearAt && clearAt != std::string::npos);

@@ -369,6 +369,10 @@ enum class Verb {
   LocationOverrideClear,
   UploadLogs,
   Logout,
+  // The GUI asks for its own process to leave outside the tunnel
+  // (GuiExemption.hpp). Additive, like attach_tunnel: an older daemon answers
+  // `unknown verb` and the GUI stays in the tunnel, as before.
+  ExemptGui,
   Unknown,
 };
 
@@ -392,6 +396,7 @@ inline const char* ToString(Verb v) {
     case Verb::LocationOverrideClear: return "location_override_clear";
     case Verb::UploadLogs: return "upload_logs";
     case Verb::Logout: return "logout";
+    case Verb::ExemptGui: return "exempt_gui";
     case Verb::Unknown: break;
   }
   return "unknown";
@@ -416,6 +421,7 @@ inline Verb VerbFromString(const std::string& s) {
   if (s == "location_override_clear") return Verb::LocationOverrideClear;
   if (s == "upload_logs") return Verb::UploadLogs;
   if (s == "logout") return Verb::Logout;
+  if (s == "exempt_gui") return Verb::ExemptGui;
   return Verb::Unknown;
 }
 
@@ -503,6 +509,12 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
     // administrator could only buy a refusal.
     case Verb::Logout:
       return kActionControlTunnel;
+    // exempt_gui costs what Connect costs, whoever runs the tunnel, and never
+    // the take-over action: beside another uid's tunnel the daemon refuses it
+    // whatever was authorized (gui_exempt::Decide), so an administrator's
+    // password could only buy a refusal.
+    case Verb::ExemptGui:
+      return kActionControlTunnel;
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -553,6 +565,10 @@ inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
     // sent again from the health poll, so a check that needs a password
     // answers with a challenge code and the sign-out stays owed.
     case Verb::Logout:
+    // Not a press: sent by the GUI on every new control session, so a check
+    // that needs a password answers with a challenge and the GUI stays in the
+    // tunnel rather than raising a dialog at launch.
+    case Verb::ExemptGui:
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -1955,6 +1971,24 @@ inline std::optional<StartTunnelRejection> ValidateUploadLogsRequest(
   if (req.by_jwt.empty()) return StartTunnelRejection{"by_jwt is required", nullptr};
   if (req.instance_id.empty()) return StartTunnelRejection{"instance_id is required", nullptr};
   return std::nullopt;
+}
+
+// exempt_gui's answer (GuiExemption.hpp). The request carries nothing: the
+// daemon reads the peer itself.
+struct ExemptGuiReply {
+  bool exempt = false;
+  std::string cgroup;   // the scope whose sockets are marked, when exempt
+  std::string verdict;  // gui_exempt::ToString(Verdict), or why it could not attach
+};
+inline void to_json(nlohmann::json& j, const ExemptGuiReply& v) {
+  j["exempt"] = v.exempt;
+  j["cgroup"] = v.cgroup;
+  j["verdict"] = v.verdict;
+}
+inline void from_json(const nlohmann::json& j, ExemptGuiReply& v) {
+  detail::Get(j, "exempt", v.exempt);
+  detail::Get(j, "cgroup", v.cgroup);
+  detail::Get(j, "verdict", v.verdict);
 }
 
 struct LocationOverrideAvailableReply {

@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "DesktopNotifications.hpp"
+#include "ExternalLaunch.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
@@ -185,16 +186,17 @@ void AskNotificationServer(std::function<void(bool)> done) {
 
 // GNOME Settings on its Notifications panel, where the app's switch is.
 void OpenNotificationSettings() {
-  GError* error = nullptr;
-  GAppInfo* info = g_app_info_create_from_commandline(
-      desktop_notifications::kGnomeSettingsCommand, nullptr, G_APP_INFO_CREATE_NONE, &error);
-  if (info != nullptr) {
-    g_app_info_launch(info, nullptr, nullptr, &error);
-    g_object_unref(info);
+  // in a scope of its own, never this app's (ExternalLaunch.hpp)
+  gchar** argv = nullptr;
+  if (!g_shell_parse_argv(desktop_notifications::kGnomeSettingsCommand, nullptr, &argv,
+                          nullptr)) {
+    return;
   }
-  if (error != nullptr) {
-    g_warning("hotspot proxy: the notification settings could not be opened: %s", error->message);
-    g_error_free(error);
+  std::vector<std::string> command;
+  for (gchar** at = argv; *at != nullptr; ++at) command.emplace_back(*at);
+  g_strfreev(argv);
+  if (!ext_launch::RunCommand(command)) {
+    g_warning("hotspot proxy: the notification settings could not be opened");
   }
 }
 

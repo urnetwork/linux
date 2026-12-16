@@ -142,6 +142,7 @@ UR_TEST(controlVerbNamesRoundTrip) {
       ctl::Verb::LocationOverrideAvailable,
       ctl::Verb::LocationOverrideWrite, ctl::Verb::LocationOverrideClear,
       ctl::Verb::UploadLogs,     ctl::Verb::Logout,
+      ctl::Verb::ExemptGui,
   };
   for (const ctl::Verb v : verbs) {
     UR_EXPECT_TRUE_MSG(ctl::ToString(v), ctl::VerbFromString(ctl::ToString(v)) == v);
@@ -169,6 +170,7 @@ UR_TEST(controlVerbNamesRoundTrip) {
                  ctl::Verb::LocationOverrideClear);
   UR_EXPECT_TRUE(ctl::VerbFromString("upload_logs") == ctl::Verb::UploadLogs);
   UR_EXPECT_TRUE(ctl::VerbFromString("logout") == ctl::Verb::Logout);
+  UR_EXPECT_TRUE(ctl::VerbFromString("exempt_gui") == ctl::Verb::ExemptGui);
 }
 
 UR_TEST(controlTunnelStateNamesRoundTrip) {

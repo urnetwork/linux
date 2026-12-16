@@ -97,7 +97,7 @@ UR_TEST(DeleteAccountSubscriptionsWiring_TheCancelPageIsTheControllers) {
   const std::string page = FunctionBody(sheet, "void OpenCancelPage(const std::string& store)");
   UR_EXPECT_TRUE(Contains(page, "deletionVc_->cancelPage(store, [this, open](std::string url, std::string errorId) {"));
   UR_EXPECT_TRUE(Contains(page, "errorId == urnet::AccountDeletionCancelPageErrorNone"));
-  UR_EXPECT_TRUE(Contains(page, "g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)"));
+  UR_EXPECT_TRUE(Contains(page, "opened = ext_launch::OpenUri(url);"));
   UR_EXPECT_TRUE(Contains(page, "\"subscription_portal_open_failed\""));
   // no request of the sheet's own, and the portal's session is never logged
   UR_EXPECT_FALSE(Contains(page, "stripeCreateCustomerPortal"));

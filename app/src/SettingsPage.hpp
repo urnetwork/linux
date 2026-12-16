@@ -186,6 +186,9 @@ class SettingsPage : public Gtk::Box {
   // "Trial reminder" changed (already saved): the window applies the sdk's
   // reminder plan at once.
   std::function<void(bool on)> on_trial_reminder;
+  // "Data and plan alerts" changed (already saved): off withdraws the low-data
+  // and Pro ending notifications at once (DataPlanAlerts.hpp).
+  std::function<void(bool on)> on_data_plan_alerts;
   // "Connection reminders" changed (the sdk has it already): the window plans
   // the reminders again (ReengageHost).
   std::function<void(bool on)> on_reminders_changed;
@@ -346,6 +349,9 @@ class SettingsPage : public Gtk::Box {
   // Local preference (trial_reminder::kEnabledPrefKey), on by default: sole
   // writer, no echo guard.
   Gtk::Switch* trialReminder_ = nullptr;
+  // Local preference (plan_alerts::kAlertsPrefKey), on by default: sole
+  // writer, no echo guard. The notifications only, never the in-app alerts.
+  Gtk::Switch* dataPlanAlerts_ = nullptr;
   Gtk::Switch* autoCheckUpdates_ = nullptr;
   // Launch URnetwork on system startup (LaunchAtStartup.hpp): the user's
   // autostart entry, so no session gate and no pref; the row hides without

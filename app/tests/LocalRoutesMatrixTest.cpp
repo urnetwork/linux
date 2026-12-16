@@ -796,6 +796,62 @@ UR_TEST(LocalRoutesMatrix_PublicDestinationsStayInTheTunnel) {
   }
 }
 
+// The app's own process leaves outside the tunnel in EVERY mode (parity P20,
+// GuiExemption.hpp): the GUI's sockets are born in its own scope carrying the
+// daemon's egress mark (the sock_create program the daemon attaches there), so
+// they route by main, around the capture table, and the mark's permit at the
+// top of urnw_out takes them above the DNS floor, the armed name floor, the
+// off-tunnel v6 block and the kill-switch floor. Its API (documentation
+// addresses), its own DNS to the lan's resolver and to a public one (connect's
+// marked resolver, egress_resolver_linux.go), in both families. The SAME
+// packets from the same scope without the mark (a GUI the daemon did not
+// exempt, or a program it started there by itself, which ExternalLaunch never
+// does) are an ordinary app's: wherever the routes capture or a floor holds,
+// they never leave by the lan.
+UR_TEST(LocalRoutesMatrix_TheGuisOwnTrafficLeavesInEveryMode) {
+  const std::string kGuiScope =
+      "user.slice/user-1000.slice/user@1000.service/urnetwork.slice/urnetwork-gui-4242.scope";
+  const struct {
+    const char* destination;
+    const char* protocol;
+    int port;
+  } own[] = {
+      {"192.0.2.10", "tcp", 443},   {"2001:db8::10", "tcp", 443}, {"192.168.1.1", "udp", 53},
+      {"192.168.1.1", "tcp", 53},   {"1.1.1.1", "udp", 53},       {"2001:4860:4860::8888", "udp", 53},
+  };
+  for (const Mode& mode : Modes()) {
+    const std::string script = Script(mode);
+    for (const auto& probe : own) {
+      Packet marked = Outgoing(mode, probe.destination, probe.protocol, probe.port);
+      marked.cgroup = kGuiScope;
+      marked.mark = urnw::kEgressMark;
+      marked.outputInterface = RoutedInterface(mode.routes, marked.mark, marked.destination);
+      const std::string what = std::string("the app's own ") + probe.protocol + " :" +
+                               std::to_string(probe.port) + " to " + probe.destination;
+      if (marked.outputInterface != kLan) {
+        UR_FAIL(std::string(mode.name) + ": " + what + " is routed to " + marked.outputInterface);
+      }
+      const Decision decision = Decide(script, Hook::Output, marked);
+      if (decision.verdict != Verdict::Accept) {
+        UR_FAIL(Describe(mode, what, decision) + ", want accept");
+      } else if (mode.state != FilterState::Off && decision.rule.rfind("meta mark", 0) != 0) {
+        UR_FAIL(Describe(mode, what, decision) + ", want the egress mark's permit");
+      }
+      Packet unmarked = Outgoing(mode, probe.destination, probe.protocol, probe.port);
+      unmarked.cgroup = kGuiScope;
+      if (mode.routes || Floored(mode)) {
+        const bool leavesByLan = unmarked.outputInterface == kLan &&
+                                 Decide(script, Hook::Output, unmarked).verdict == Verdict::Accept;
+        const bool lanDestination = std::string(probe.destination).rfind("192.168.", 0) == 0;
+        if (leavesByLan && !lanDestination) {
+          UR_FAIL(std::string(mode.name) + ": unmarked from the app's scope, " + what +
+                  " leaves by the lan");
+        }
+      }
+    }
+  }
+}
+
 // With the tunnel up its resolvers answer: the stand-ins are captured, and their
 // queries pass by the tun.
 UR_TEST(LocalRoutesMatrix_DnsGoesToTheTunnelResolver) {

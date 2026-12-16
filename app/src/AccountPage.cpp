@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "AccountPage.hpp"
+#include "ExternalLaunch.hpp"
 #include "AccountPlanRows.hpp"
 #include "CryptoPay.hpp"
 
@@ -2376,11 +2377,9 @@ class AccountDeleteSheet : public Gtk::Window {
         openingPage_ = false;
         bool opened = false;
         if (errorId == urnet::AccountDeletionCancelPageErrorNone && !url.empty()) {
-          GError* launchError = nullptr;
-          opened = g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError);
-          // GLib's message can quote the url, so it is not logged
+          // outside the app's own scope (ExternalLaunch.hpp)
+          opened = ext_launch::OpenUri(url);
           if (!opened) g_warning("account: the cancel page did not open");
-          g_clear_error(&launchError);
         }
         if (!opened) {
           SetToned(*pageError_, kUrDanger,
@@ -3385,14 +3384,11 @@ void AccountPage::OpenCustomerPortal() {
             return;
           }
           // OBSERVE the launch verdict: a browser that never opened must not
-          // look like a portal that did.
-          GError* launchError = nullptr;
-          if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
-            g_warning("account: customer portal launch failed: %s",
-                      launchError ? launchError->message : "(no error text)");
+          // look like a portal that did. Outside the app's own scope
+          // (ExternalLaunch.hpp), which logs why.
+          if (!ext_launch::OpenUri(url)) {
             Snack(T_("something_went_wrong", "Something went wrong."), true);
           }
-          g_clear_error(&launchError);
         });
       });
 }
@@ -3405,14 +3401,10 @@ void AccountPage::OpenRetryPayment() {
   const std::string url =
       balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
   if (url.empty()) return;
-  // observe the launch verdict, as the portal does
-  GError* launchError = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
-    g_warning("account: the payment page launch failed: %s",
-              launchError ? launchError->message : "(no error text)");
+  // observe the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
-  g_clear_error(&launchError);
 }
 
 void AccountPage::OpenUpdatePayment() {
@@ -3475,14 +3467,10 @@ void AccountPage::FinishUpdatePayment(const std::string& authCode) {
   g_message("account: opening Manage Subscription %s",
             url == past_due::kManageSubscriptionUrl ? "without a sign-in code"
                                                     : "with a sign-in code");
-  // OBSERVE the launch verdict, as the portal does
-  GError* launchError = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
-    g_warning("account: Manage Subscription launch failed: %s",
-              launchError ? launchError->message : "(no error text)");
+  // OBSERVE the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
-  g_clear_error(&launchError);
 }
 
 // ---- PANE B: ACCOUNT (star) --------------------------------------------------

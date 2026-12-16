@@ -235,6 +235,14 @@ class ControlServer {
   // upload_logs: this daemon's logs to URnetwork for a feedback, behind the
   // log's gate (read-log, checked in Dispatch, and LogBelongsToOtherUid).
   nlohmann::json HandleUploadLogs(Connection* conn, int64_t id, const nlohmann::json& request);
+  // exempt_gui: the asking GUI's own scope leaves outside the tunnel
+  // (GuiExemption.hpp). Everything is read from the peer, nothing from the
+  // request; the exemption lives until this connection closes, or until
+  // another uid takes the tunnel (ClaimTunnelOwnership).
+  nlohmann::json HandleExemptGui(Connection* conn, int64_t id);
+  // Detach the exemption one connection holds; every one not of `keepUid`.
+  void ReleaseGuiExemption(uint64_t connId);
+  void ReleaseGuiExemptionsExcept(int64_t keepUid);
   // Frame-rate bucket; false => the peer is flooding and is dropped.
   bool AllowFrame(Connection* conn);
   // Only under polkit, and only for a peer that is neither root nor the uid
@@ -295,6 +303,13 @@ class ControlServer {
   // the connection that last wrote the geo override; its disconnect clears
   // the override — never keep reporting a city nobody is tracking
   Connection* overrideWriter_ = nullptr;
+  // exempt_gui: one marker per connection that asked, on that GUI's scope
+  struct GuiExemption {
+    int64_t uid = -1;
+    std::string cgroup;
+    std::unique_ptr<EgressSocketMarker> marker;
+  };
+  std::map<uint64_t, GuiExemption> guiExemptions_;  // by connection id
 };
 
 }  // namespace urnw

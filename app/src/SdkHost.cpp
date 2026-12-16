@@ -858,6 +858,8 @@ void SdkHost::ReportAuthLogout(std::string cause) {
   if (onAuthInvalid_) onAuthInvalid_(authLogouts_.Hear(std::move(cause)));
 }
 
+std::string SdkHost::SdkVersion() { return urnet::version(); }
+
 bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDir) {
   std::scoped_lock lock(mutex_);
   initializeError_.clear();

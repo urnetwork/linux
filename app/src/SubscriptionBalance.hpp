@@ -59,6 +59,7 @@
 
 #include "ConfirmationPollGate.hpp"
 #include "CryptoPay.hpp"
+#include "DataPlanAlerts.hpp"
 #include "PricePresentation.hpp"
 #include "SdkHost.hpp"
 
@@ -199,6 +200,10 @@ class SubscriptionBalanceStore {
   // A freshly issued offer (POST /onboarding/offer/issue) lands here so every
   // plan surface prints it before the next poll.
   void SetOffer(const urnet::OnboardingOffer& offer);
+  // The network has a welcome offer, in any state: the plan response carried
+  // one, or an issue answered with one (plan_alerts::OutOfDataRoute). False
+  // for a network never issued the offer, and before the first read.
+  bool OfferIssued() const { return offerIssued_; }
 
   // The coin selector a plan surface offers beside Card (mmm/ZCASH-CONTRACT.md
   // §6.1, mmm/BTCPAY.md §17.6): the SDK's urnet::cryptoPaymentTabs over the
@@ -216,6 +221,18 @@ class SubscriptionBalanceStore {
   // (RFC 3339, "" without a term).
   bool CryptoTermNoticeDue() const;
   std::string CryptoTermGraceEnd() const;
+  // The crypto term's paid end (RFC 3339, "" without a term): a crypto year's
+  // renewal is never asked for before it (plan_alerts::ProEndingPromptFrom).
+  std::string CryptoTermEnd() const;
+  // ---- the Pro plan's windows (GET /subscription/details) ----
+  // Each store's window of Pro with its renewal, for the Pro ending notice
+  // (plan_alerts::NonRenewingProEnd): read once a session while the plan is
+  // Pro and not a guest's, then again at most every 12 hours with a balance
+  // read (plan_alerts::DetailsDue; 10 minutes after a read that failed).
+  // nullopt until a read answered this session, and after a sign-out.
+  const std::optional<std::vector<plan_alerts::ProWindow>>& ProWindows() const {
+    return proWindows_;
+  }
   // ---- the subscription state (the session's urnet::SubscriptionStateTracker) ----
   // The payment failed notice: a free trial's first charge or a renewal its
   // store is still retrying. nullopt for none, and before the tracker's first
@@ -286,6 +303,9 @@ class SubscriptionBalanceStore {
   // when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
   void UpdateIsPro(bool isPro);  // mac updateIsPro: flips the polling mode
+  // GET /subscription/details while plan_alerts::DetailsDue says so, into
+  // proWindows_ (emits when it answered)
+  void ReadProDetailsIfDue();
   // the 30s background poll; `fetchNow` reads at once too (not when Pro just
   // changed on a read: that read is the fresh one)
   void StartBackgroundPolling(bool fetchNow = true);
@@ -356,6 +376,12 @@ class SubscriptionBalanceStore {
 
   PriceTierView tier_;
   OfferView offer_;
+  bool offerIssued_ = false;  // OfferIssued
+  // the Pro plan's windows (ProWindows), when the next read is due (monotonic
+  // ms, nullopt: at the next balance read while Pro) and a read in flight
+  std::optional<std::vector<plan_alerts::ProWindow>> proWindows_;
+  std::optional<int64_t> detailsNextReadAtMillis_;
+  bool detailsLoading_ = false;
   std::vector<urnet::ExperimentAssignment> experiments_;
   // the balance result's crypto payment fields, as the server sent them (the
   // term's asset among them, which nothing here reads: no surface names the

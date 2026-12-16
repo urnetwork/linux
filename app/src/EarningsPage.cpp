@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ProvideModeGlyph.hpp"
+#include "ExternalLaunch.hpp"
 #include "EarningsPage.hpp"
 
 #include <adwaita.h>
@@ -2571,10 +2572,8 @@ std::string EarningsPage::ProviderClientId() {
 }
 
 void EarningsPage::OpenLink(const std::string& url) {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) {
-    g_warning("earnings: could not open %s: %s", url.c_str(), err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
     Notify(T_("something_went_wrong", "Something went wrong."), kit::Snackbar::Severity::Error);
   }
 }

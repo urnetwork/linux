@@ -15,8 +15,13 @@
 // is doing from the capture itself (TrafficLineFor): held, blocked by the kill
 // switch's floor, or not protected.
 //
-// A paying account refused at a data limit gets the same alert and notification
-// in words for the limit, with no upgrade on offer (DataLimitGate).
+// A free account out of data is offered Pro first (owner 2026-12-15, the
+// monetize spec's D2): the alert's title says today's free data is used, a line
+// says what UR Pro adds, and its Upgrade opens the welcome offer or the trial
+// (MainWindow::OpenOutOfDataUpsell, DataPlanAlerts.hpp). A paying account
+// refused at a data limit gets the same alert and notification in words for the
+// limit, with no upgrade on offer (DataLimitGate): a line about data packs, Buy
+// data on ur.io and Redeem a data code (D3).
 //
 // Checkout rides the tunnel on this platform, so while the traffic is held or
 // blocked the alert also says to disconnect before paying (SaysDisconnectFirst).
@@ -117,7 +122,20 @@ struct Text {
 
 inline Text AlertTitle(const Signals& s) {
   if (s.dataLimit) return {"data_limit_reached", "Data limit reached"};
-  return {"insufficient_balance", "Insufficient balance"};
+  return {"out_of_data_free_title", "You've used today's free data"};
+}
+
+// The alert's line about what to do next: what UR Pro adds for a free account,
+// a data pack for a paying account at its limit.
+inline Text AlertBody(const Signals& s) {
+  if (s.dataLimit) {
+    return {"out_of_data_pro_body",
+            "You've used your plan's data. A data pack keeps you connected and stays valid for a "
+            "year."};
+  }
+  return {"out_of_data_free_body",
+          "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and "
+          "SOCKS profiles."};
 }
 
 inline Text TrafficText(const Signals& s) {
@@ -148,8 +166,11 @@ inline Text TrafficText(const Signals& s) {
 // deliberately no way around that: a checkout bypass could leak. So the alert says
 // to disconnect first, and the user's own Disconnect (which lifts the floor too,
 // TunnelHost's stop for a user) gives the network back. Nothing here disconnects.
-// With no capture and no floor the page goes out the normal way, and a paying
-// account at a limit is offered nothing to pay for.
+// With no capture and no floor the page goes out the normal way. A paying
+// account at a limit is offered Buy data, a page in the browser that is held
+// the same way, so Buy data disconnects first and says so itself
+// (plan_alerts::BuyDataRouteFor); the line's words are the upgrade's, so it
+// stays the free account's.
 inline bool SaysDisconnectFirst(const Signals& s) {
   return HeldAlert(s) && TrafficLineFor(s) != TrafficLine::NotProtected;
 }
@@ -162,6 +183,10 @@ inline Text DisconnectFirstText() {
 // The alert's refresh line, its Why? and its Upgrade explain a balance to refill.
 // A paying account at a limit has neither to act on.
 inline bool AlertOffersUpgrade(const Signals& s) { return !s.dataLimit; }
+
+// A paying account at a limit is offered data instead: Buy data and Redeem a
+// data code. Never a free account (Pro first).
+inline bool AlertOffersData(const Signals& s) { return s.dataLimit; }
 
 // A refusal the plan does not explain. The server refuses a paying account with
 // the same status it gives an empty one when a data limit stands in the way: the

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "DnsSheet.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <gio/gio.h>
 
@@ -78,11 +79,8 @@ Gtk::Label* MakeNote(const Glib::ustring& text) {
 }
 
 void OpenLink(const std::string& url) {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) {
-    g_warning("dns: could not open %s: %s", url.c_str(), err ? err->message : "?");
-    if (err) g_error_free(err);
-  }
+  // outside the app's own scope (ExternalLaunch.hpp), which logs a refusal
+  ext_launch::OpenUri(url);
 }
 
 // A wrapping caption line of pango markup whose links open in the browser.

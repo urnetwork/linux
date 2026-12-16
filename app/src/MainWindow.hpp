@@ -8,8 +8,10 @@
 // standalone. SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 
 #include <gtkmm.h>
 
@@ -20,6 +22,7 @@
 #include "BrowserSignInGate.hpp"
 #include "ConnectPage.hpp"
 #include "DataInfoSheet.hpp"
+#include "DataPlanAlerts.hpp"
 #include "FailsafeNotice.hpp"
 #include "HomeShell.hpp"
 #include "InsufficientBalanceNotice.hpp"
@@ -570,6 +573,92 @@ class MainWindow : public Gtk::ApplicationWindow {
   // weak pointer: the dialog clears it as it goes)
   bool lowDataNoticePosted_ = false;
   GtkWidget* lowDataDialog_ = nullptr;
+
+  // ---- the out-of-data upsell (DataPlanAlerts.hpp, the monetize spec's D2/D3) ----
+  // What opened the upsell: the held alert's Upgrade or the connect action's
+  // upgrade (a tap), a connect the balance blocked, or the low-data alert's
+  // Get Pro (the same offer, without the out-of-data events).
+  enum class UpsellOpening { Tap, BlockedPress, LowData };
+  // THE ONE ROUTE every out-of-data upgrade takes. A guest converts first. A
+  // Pro plan is offered data (Buy data, Redeem), never Pro. A free plan is
+  // offered the welcome offer's page while it can be redeemed; a network that
+  // never had the offer gets it issued from out_of_data first (a tap waits
+  // for the server up to plan_alerts::kIssueWaitMillis); otherwise the
+  // upgrade sheet's regular trial, which says when the free data refreshes
+  // when `freeRefresh` (only a blocked connect's opening).
+  void OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh = false);
+  // The free plan's page as the offer stands now, with the out-of-data events.
+  void FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh);
+  // The welcome offer's page on its own (OnboardingWindow::OpenOffer), opened
+  // from out_of_data.
+  void OpenOutOfDataOffer();
+  // The upgrade sheet from out_of_data, the regular trial.
+  void OpenOutOfDataTrial(bool freeRefresh);
+  // A Pro plan with nothing to connect on (a blocked connect, the connect
+  // action's upgrade): an alert with Buy data and Redeem.
+  void ShowOutOfDataProDialog();
+  void CloseOutOfDataProDialog();
+  GtkWidget* outOfDataProDialog_ = nullptr;  // weak, as lowDataDialog_
+  // Buy data (the held alert's and the Pro alert's): the event, then ur.io's
+  // data packs in the browser (plan_alerts::BuyDataRouteFor): at once with
+  // nothing connected, and after a disconnect, said, while the tunnel runs.
+  void OnBuyDataTapped();
+  // The Connect page offers Disconnect: the tunnel runs, is being made, or is
+  // still being taken down (ConnectPage::ConnectOffersDisconnect).
+  bool BuyDataTunnelUp() const;
+  // https://ur.io/buy-data in the default browser, or a toast that it failed.
+  void LaunchBuyData();
+  // the wait for Buy data's disconnect to settle (kBuyDataDisconnectPollMillis)
+  sigc::connection buyDataWait_;
+  // Redeem a data code: the redeem sheet Account opens.
+  void OpenRedeemDataCode();
+  // POST /onboarding/offer/issue from out_of_data, once answered per session
+  // (a call with no answer is asked again at the next out-of-data surface).
+  void IssueOutOfDataOffer();
+  void OnOutOfDataOfferIssued();
+  // The tap waiting on the issue goes on: when it answered, or when the wait
+  // is over.
+  void ResumeUpsellAwaitingIssue();
+  bool OutOfDataOfferEligible() const;
+  plan_alerts::UpsellRoute OutOfDataRouteNow() const;
+  // The Connect page's held alert shows or goes (UpdateBalanceNotice): the
+  // episode's shown event, and the offer issued at that moment (D2).
+  void ObserveOutOfDataAlert(const balance_notice::Signals& signals);
+  // upsell.out_of_data.shown/tapped with the plan and what is offered
+  void SendUpsellEvent(const char* name, bool pro);
+  enum class OfferIssue { None, InFlight, Answered };
+  OfferIssue outOfDataIssue_ = OfferIssue::None;
+  uint64_t outOfDataIssueEpoch_ = 0;  // a sign-in or sign-out drops an answer in flight
+  struct AwaitingUpsell {
+    UpsellOpening opening = UpsellOpening::Tap;
+    bool freeRefresh = false;
+  };
+  std::optional<AwaitingUpsell> upsellAwaitingIssue_;
+  sigc::connection upsellIssueWait_;
+  bool upsellShownAwaitsIssue_ = false;  // the alert's shown event waits on the issue
+  plan_alerts::UpsellEpisode upsellEpisode_;
+
+  // ---- the data and plan alerts (DataPlanAlerts.hpp, the monetize spec's D4) ----
+  // From every balance the store publishes: low data on a free plan (a
+  // Connect page banner, a notification once a UTC day out of sight) and a
+  // year of Pro that will not renew (from 14 days before its end, a coin's
+  // year's being the grace's and never before its paid term ends: the Connect
+  // page's banner, and a notification once per end for a gift, a grant or a
+  // store's window). Each banner's close holds for the rest of the UTC day.
+  // The notifications follow Settings' "Data and plan alerts".
+  void ObserveDataPlanAlerts();
+  void ObserveDataLow();
+  void ObserveProEnding();
+  // the switch turned off, or a sign-in or sign-out: the notifications go
+  void WithdrawDataPlanNotifications();
+  // a sign-in or sign-out: nothing of the last session's stays
+  void ResetDataPlanAlerts();
+  // Whether a notification may be up: true at start, since one posted before
+  // a restart stays on the desktop until it is withdrawn.
+  bool dataLowNoticePosted_ = true;
+  bool proEndingNoticePosted_ = true;
+  // where the Pro ending notice's Renew goes (plan_alerts::RenewBuysAgain)
+  bool proEndingRenewBuysAgain_ = true;
 
   // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
   // A device joining or leaving the proxy the daemon runs, from SdkHost's feed,

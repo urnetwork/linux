@@ -60,7 +60,12 @@ class OnboardingWindow : public Gtk::Window {
   void OpenAt(int step);  // design review: open on a given page
   // The urnetwork://onboarding/offer destination: the offer page on its own
   // (no earlier pages; the link is the way out). Only while an offer is active.
-  void OpenOffer();
+  // Its paywall.shown says `entryPoint` (URNET_PAYWALL_ENTRY_POINT_*) and its
+  // offer.screen.shown `offerSurface`: the email link's by default, and
+  // out_of_data for the out-of-data upsell (MainWindow::OpenOutOfDataUpsell).
+  // Never the intro_step issue or the plan page's events.
+  void OpenOffer(const std::string& entryPoint = URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK,
+                 const std::string& offerSurface = "final_screen");
   // A balance or plan change, relayed by the owner (the store has one changed
   // handler, MainWindow's): the flow's own checkout sheet moves on from
   // "Processing payment" to its success, which reports purchase.completed,
@@ -131,6 +136,9 @@ class OnboardingWindow : public Gtk::Window {
   bool planPaywallShown_ = false;
   bool offerPaywallShown_ = false;
   bool standalone_ = false;    // OpenOffer: the offer page alone
+  // OpenOffer's paywall entry point and offer.screen.shown surface
+  std::string standaloneEntryPoint_;
+  std::string standaloneOfferSurface_;
   double stepShownAt_ = 0;     // ms, for the step events' elapsed_ms
   // offer.screen.eligible(intro_step) sent this open
   bool offerDecisionRecorded_ = false;

@@ -806,11 +806,19 @@ void ConnectPage::BuildPaneA() {
   // with no provider behind it: say so and offer both ways out. Disconnect is
   // its own always-enabled control so the way out never depends on the
   // connect action's reading. A paying account refused at a data limit gets the
-  // same alert with Disconnect alone, and the line says what the traffic is
-  // doing (ApplyBalanceNotice).
+  // same alert with Buy data, Redeem and Disconnect instead of Upgrade, and the
+  // line says what the traffic is doing (ApplyBalanceNotice).
   heldAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   heldAlert_->set_margin_top(8);
   {
+    // its title: today's free data is used, or the plan's data limit
+    // (balance_notice::AlertTitle, as the notification's)
+    heldAlertTitle_ = Gtk::make_managed<Gtk::Label>();
+    heldAlertTitle_->add_css_class("ur-row-title");
+    heldAlertTitle_->set_xalign(0);
+    heldAlertTitle_->set_wrap(true);
+    CapNatural(heldAlertTitle_, 20);
+    heldAlert_->append(*heldAlertTitle_);
     // first when the free data refreshes, so Upgrade does not read as the only
     // way back; Why? explains the balance in the "About your data" sheet
     auto* refresh = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -836,6 +844,12 @@ void ConnectPage::BuildPaneA() {
     CapNatural(balanceKindLabel_, 20);
     balanceKindLabel_->set_visible(false);
     heldAlert_->append(*balanceKindLabel_);
+    // what UR Pro adds, or what a data pack does (balance_notice::AlertBody)
+    heldAlertBody_ = Gtk::make_managed<Gtk::Label>();
+    heldAlertBody_->set_xalign(0);
+    heldAlertBody_->set_wrap(true);
+    CapNatural(heldAlertBody_, 20);
+    heldAlert_->append(*heldAlertBody_);
   }
   {
     heldAlertTraffic_ = Gtk::make_managed<Gtk::Label>();
@@ -854,6 +868,27 @@ void ConnectPage::BuildPaneA() {
     CapNatural(heldAlertDisconnectFirst_, 20);
     heldAlertDisconnectFirst_->set_visible(false);
     heldAlert_->append(*heldAlertDisconnectFirst_);
+    // a paying account at its limit: data, on ur.io or from a code (no Pro
+    // to sell it; balance_notice::AlertOffersData)
+    heldAlertDataActions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    heldAlertDataActions_->set_homogeneous(true);
+    {
+      auto* buyData = Gtk::make_managed<Gtk::Button>(T_("out_of_data_buy_data", "Buy data"));
+      buyData->add_css_class("ur-pane-primary");
+      buyData->signal_clicked().connect([this] {
+        if (on_buy_data) on_buy_data();
+      });
+      heldAlertDataActions_->append(*buyData);
+      auto* redeem =
+          Gtk::make_managed<Gtk::Button>(T_("redeem_balance_code", "Redeem Balance Code"));
+      redeem->add_css_class("ur-pane-secondary");
+      redeem->signal_clicked().connect([this] {
+        if (on_redeem_data_code) on_redeem_data_code();
+      });
+      heldAlertDataActions_->append(*redeem);
+    }
+    heldAlertDataActions_->set_visible(false);
+    heldAlert_->append(*heldAlertDataActions_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("upgrade", "Upgrade"));
@@ -1009,6 +1044,93 @@ void ConnectPage::BuildPaneA() {
   }
   proFeaturesAlert_->set_visible(false);
   paneAContent_->append(*proFeaturesAlert_);
+
+  // 2.4f low data on a free plan (DataPlanAlerts.hpp DataLow): what is left
+  // and when it refreshes, Get Pro, and a close that holds for the rest of the
+  // UTC day (ApplyDataLowNotice)
+  dataLowAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  dataLowAlert_->set_margin_top(8);
+  {
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    auto* title = Gtk::make_managed<Gtk::Label>(T_("data_low_title", "Most of today's free data is used"));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    title->set_wrap(true);
+    title->set_hexpand(true);
+    CapNatural(title, 20);
+    heading->append(*title);
+    auto* close = Gtk::make_managed<Gtk::Button>();
+    close->set_icon_name("window-close-symbolic");
+    close->add_css_class("flat");
+    close->set_valign(Gtk::Align::START);
+    close->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*close, T_("close", "Close"));
+    close->signal_clicked().connect([this] {
+      if (on_data_low_dismiss) on_data_low_dismiss();
+    });
+    heading->append(*close);
+    dataLowAlert_->append(*heading);
+    dataLowBody_ = Gtk::make_managed<Gtk::Label>();
+    dataLowBody_->set_xalign(0);
+    dataLowBody_->set_wrap(true);
+    CapNatural(dataLowBody_, 20);
+    dataLowAlert_->append(*dataLowBody_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    auto* getPro = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
+    getPro->add_css_class("ur-pane-primary");
+    getPro->signal_clicked().connect([this] {
+      if (on_data_low_get_pro) on_data_low_get_pro();
+    });
+    actions->append(*getPro);
+    dataLowAlert_->append(*actions);
+  }
+  dataLowAlert_->set_visible(false);
+  paneAContent_->append(*dataLowAlert_);
+
+  // 2.4g a year of Pro that will not renew on its own, from 14 days before
+  // its end (DataPlanAlerts.hpp ProEndingDue): the date it ends, Renew, and a
+  // close that holds for the rest of the UTC day (ApplyProEndingNotice)
+  proEndingAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  proEndingAlert_->set_margin_top(8);
+  {
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    proEndingTitle_ = Gtk::make_managed<Gtk::Label>();
+    proEndingTitle_->add_css_class("ur-row-title");
+    proEndingTitle_->set_xalign(0);
+    proEndingTitle_->set_wrap(true);
+    proEndingTitle_->set_hexpand(true);
+    CapNatural(proEndingTitle_, 20);
+    heading->append(*proEndingTitle_);
+    auto* close = Gtk::make_managed<Gtk::Button>();
+    close->set_icon_name("window-close-symbolic");
+    close->add_css_class("flat");
+    close->set_valign(Gtk::Align::START);
+    close->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*close, T_("close", "Close"));
+    close->signal_clicked().connect([this] {
+      if (on_pro_ending_dismiss) on_pro_ending_dismiss();
+    });
+    heading->append(*close);
+    proEndingAlert_->append(*heading);
+    auto* body = Gtk::make_managed<Gtk::Label>(
+        T_("pro_ending_body", "It doesn't renew on its own. Renew to keep Pro."));
+    body->set_xalign(0);
+    body->set_wrap(true);
+    CapNatural(body, 20);
+    proEndingAlert_->append(*body);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    auto* renew = Gtk::make_managed<Gtk::Button>(T_("crypto_term_renew", "Renew"));
+    renew->add_css_class("ur-pane-primary");
+    renew->signal_clicked().connect([this] {
+      if (on_pro_ending_renew) on_pro_ending_renew();
+    });
+    actions->append(*renew);
+    proEndingAlert_->append(*actions);
+  }
+  proEndingAlert_->set_visible(false);
+  paneAContent_->append(*proEndingAlert_);
 
   // "More options" disclosure (Simple only) gating provide/options/peers
   moreOptionsToggle_ = Gtk::make_managed<Gtk::Button>(
@@ -2387,8 +2509,8 @@ void ConnectPage::ApplyConnectStatus() {
   // "Disconnect" would otherwise start a tunnel out of a disconnect; the
   // intent expires on its own, kDisconnectIntentUs, so this cannot latch off).
   // With nothing connected, out of balance (the sdk start gate's, the last
-  // balance read with nothing left included) it is the upgrade, "Insufficient
-  // balance", always taken, where this page drew an enabled Connect (owner,
+  // balance read with nothing left included) it is the upgrade, "Get Pro",
+  // always taken, where this page drew an enabled Connect (owner,
   // 2026-12-08). A press that connects is refused while a purchase is being
   // confirmed. Cached because it is also the answer every caller gets to
   // "what does the next press do" (ConnectActionIsDisconnect, and the action
@@ -2404,7 +2526,14 @@ void ConnectPage::ApplyConnectStatus() {
   actionIsUpgrade_ = action == "UPGRADE";
   connectBtn_->set_label(actionIsRetry_ ? T_("retry", "Retry")
                          : isDisconnect ? T_("disconnect", "Disconnect")
-                         : actionIsUpgrade_ ? T_("insufficient_balance", "Insufficient balance")
+                         // the out-of-data moment's own action, never
+                         // "Insufficient balance" (parity P17): the sdk's start
+                         // gate holds only a network that is not a supporter
+                         // (connect_start_gate.go GetOutOfBalance,
+                         // GetBalanceExhausted), so the upgrade is a free
+                         // plan's, Pro first; a Pro at its limit gets the held
+                         // alert's Buy data and Redeem (D3)
+                         : actionIsUpgrade_ ? T_("get_pro", "Get Pro")
                                         : T_("connect", "Connect"));
   connectBtn_->remove_css_class(isDisconnect ? "ur-pane-primary" : "ur-pane-secondary");
   connectBtn_->add_css_class(isDisconnect ? "ur-pane-secondary" : "ur-pane-primary");
@@ -2414,6 +2543,8 @@ void ConnectPage::ApplyConnectStatus() {
   // the failed state's Disconnect beside Retry, from the same rule; a press
   // reads Disconnecting, which is not Failed, so it hides at once
   failedDisconnectBtn_->set_visible(control && control->DisconnectBeside);
+  // cached with the action, for Buy data's reading (ConnectOffersDisconnect)
+  disconnectBeside_ = control && control->DisconnectBeside;
   // the strip says what this row says, from this render
   if (on_status_rendered) on_status_rendered(text, dot);
 }
@@ -2441,12 +2572,17 @@ void ConnectPage::SetStartGateUpgrade(bool upgrade) {
 
 void ConnectPage::ApplyBalanceNotice(const balance_notice::Signals& signals) {
   heldAlert_->set_visible(balance_notice::ShowsAlert(signals));
+  const balance_notice::Text title = balance_notice::AlertTitle(signals);
+  heldAlertTitle_->set_text(T_(title.key, title.english));
+  const balance_notice::Text body = balance_notice::AlertBody(signals);
+  heldAlertBody_->set_text(T_(body.key, body.english));
   const balance_notice::Text traffic = balance_notice::TrafficText(signals);
   heldAlertTraffic_->set_text(T_(traffic.key, traffic.english));
   heldAlertDisconnectFirst_->set_visible(balance_notice::SaysDisconnectFirst(signals));
   const bool offersUpgrade = balance_notice::AlertOffersUpgrade(signals);
   heldAlertRefresh_->set_visible(offersUpgrade);
   heldAlertUpgrade_->set_visible(offersUpgrade);
+  heldAlertDataActions_->set_visible(balance_notice::AlertOffersData(signals));
   // the alert leads with when the free data refreshes, kept current while it shows
   if (data_info::AlertShowsFreeRefresh(balance_notice::HeldAlert(signals))) {
     if (!freeRefreshTicker_.Running()) {
@@ -2472,6 +2608,16 @@ void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {
   proFeaturesAlert_->set_visible(notice.shows);
   proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
   proFeaturesBody_->set_text(T_(notice.body.key, notice.body.english));
+}
+
+void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
+  proEndingAlert_->set_visible(shows);
+  if (shows) proEndingTitle_->set_text(Format(T_("pro_ending_title", "Your year of Pro ends {}"), endDate));
+}
+
+void ConnectPage::ApplyDataLowNotice(bool shows, const std::string& body) {
+  dataLowAlert_->set_visible(shows);
+  if (shows) dataLowBody_->set_text(body);
 }
 
 void ConnectPage::ApplyBalanceRecovery(const balance_notice::RecoveryLines& lines,

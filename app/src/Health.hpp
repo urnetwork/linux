@@ -275,8 +275,9 @@ inline Reading Render(const Signals& s) {
         r.textKey = "data_limit_reached";
         r.textEnglish = "Data limit reached";
       } else {
-        r.textKey = "insufficient_balance_add_balance_or_plan";
-        r.textEnglish = "Insufficient balance — add balance or a plan";
+        // the out-of-data title, never "Insufficient balance" (parity P17)
+        r.textKey = "out_of_data_free_title";
+        r.textEnglish = "You've used today's free data";
       }
       r.dot = Dot::Coral;
       r.hero = Hero::Error;
