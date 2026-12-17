@@ -1196,6 +1196,9 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     const PairAction start{PairAct::Start, "peer", {}, {}};
     Check(Permitted(state, open) && !Permitted(state, start), "pair: the app first opens its pairing window");
     state["pairing_open"] = true;
+    state["pairing_open_until_millis"] = 1;
+    Check(!Permitted(state, start), "pair: expiry rejects a cached candidate");
+    state["pairing_open_until_millis"] = std::numeric_limits<int64_t>::max();
     Check(!Permitted(state, open) && Permitted(state, start), "pair: a live candidate is selectable");
     state["candidates"] = nlohmann::json::array();
     state["pairings"] = {{{"peer_id", "peer"}, {"pairing_id", "pair"}, {"state", "incoming"}}};
