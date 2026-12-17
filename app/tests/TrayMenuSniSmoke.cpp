@@ -1194,13 +1194,16 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
         {"candidates", {{{"sidecar_id", "peer"}, {"state", "live"}}}}};
     const PairAction open{PairAct::Open, {}, {}, {}};
     const PairAction start{PairAct::Start, "peer", {}, {}};
+    Check(!Permitted(state, open), "pair: raw storage rows give the app no controls");
+    auto& controls = state["pairing_controls"];
+    controls = {{"open", false}, {"actions", nlohmann::json::object()}, {"candidates", nlohmann::json::array()}};
     Check(Permitted(state, open) && !Permitted(state, start), "pair: the app first opens its pairing window");
-    state["pairing_open"] = true;
-    state["pairing_open_until_millis"] = 1;
-    Check(!Permitted(state, start), "pair: expiry rejects a cached candidate");
-    state["pairing_open_until_millis"] = std::numeric_limits<int64_t>::max();
+    controls["open"] = true;
+    Check(!Permitted(state, start), "pair: no button for a cached candidate absent from the controls");
+    controls["candidates"] = {"peer"};
     Check(!Permitted(state, open) && Permitted(state, start), "pair: a live candidate is selectable");
-    state["candidates"] = nlohmann::json::array();
+    controls["candidates"] = nlohmann::json::array();
+    controls["actions"]["pair"] = "start";
     state["pairings"] = {{{"peer_id", "peer"}, {"pairing_id", "pair"}, {"state", "incoming"}}};
     Check(Permitted(state, {PairAct::Start, "peer", "pair", {}}) && !Permitted(state, start),
           "pair: accepting an incoming offer requires the offer still shown");
@@ -1210,22 +1213,28 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     const PairAction match{PairAct::Match, "peer", "pair", number};
     const PairAction mismatch{PairAct::Mismatch, "peer", "pair", number};
     pair["number"] = number;
+    controls["actions"]["pair"] = "compare";
     pair["state"] = "confirming";
     Check(Permitted(state, match) && Permitted(state, mismatch) && !SafetyNumber("12345"),
           "pair: compare the full number on both devices");
     pair["number"] = "67890" + number.substr(5);
     Check(!Permitted(state, match) && !Permitted(state, mismatch), "pair: a changed number retires both answers");
     pair["number"] = number;
-    pair["confirmed"] = true;
+    controls["actions"].erase("pair");
     const PairAction unpair{PairAct::Unpair, "peer", "pair", {}};
     Check(!Permitted(state, match) && !Permitted(state, unpair), "pair: local approval still waits on the peer");
+    controls["actions"]["pair"] = "unpair";
     pair["state"] = "paired";
-    state["pairing_open"] = false;
-    Check(Permitted(state, unpair) && !Permitted(state, match), "pair: only a standing pairing offers Unpair");
-    state["unavailable"] = {{{"part", "pairings"}}};
-    Check(!Permitted(state, unpair) && !Permitted(state, open), "pair: stale reads do not authorize an action");
-    state.erase("unavailable");
-    state["status"]["mode"] = "network";
+    controls["open"] = false;
+    Check(Permitted(state, unpair) && !Permitted(state, match), "pair: a standing pairing offers Unpair");
+    pair["state"] = "ended";
+    Check(Permitted(state, unpair), "pair: app offers Unpair when a revocation needs local confirmation");
+    controls["actions"].erase("pair");
+    Check(!Permitted(state, unpair), "pair: no action after the sdk retires the revocation");
+    controls["actions"]["pair"] = "unpair";
+    pair["peer_id"] = "other";
+    Check(!Permitted(state, unpair), "pair: a different peer invalidates the button");
+    state.erase("pairing_controls");
     Check(!Permitted(state, unpair) && !Permitted(state, open), "pair: designating an indexer retires pairing");
   }
 
