@@ -18,6 +18,7 @@
 #include <glibmm/datetime.h>
 
 #include "AppPrefs.hpp"
+#include "AppSplit.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
 #include "ReferralRoyalty.hpp"
@@ -1404,6 +1405,11 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
+    // Whether apps can be excluded from the tunnel on this machine, for the
+    // Exclude apps sheet and its Settings row (AppSplit.hpp). A host fact,
+    // so it stays as last read while the daemon does not answer and across
+    // sessions.
+    if (settingsPage_) settingsPage_->SetAppSplit(appsplit::FromStatus(*status));
     // the held alert says what the traffic is doing, from this reply too
     const balance_notice::Signals after = BalanceSignals();
     if (before.captured != after.captured || before.floorInForce != after.floorInForce) {

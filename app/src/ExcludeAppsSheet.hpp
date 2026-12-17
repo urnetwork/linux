@@ -10,6 +10,12 @@
 // X-URnetwork-Exclude-Source key (exclude::CopySource), never by its name
 // alone. A copy whose app is gone is listed too, switched on, so it can be
 // removed.
+//
+// Where urnetworkd reports that excluded apps cannot leave the tunnel on this
+// machine (AppSplit.hpp: a kernel without nftables socket cgroupv2 matching,
+// most often), the sheet says it is not available, and why, in place of its
+// note on what a launcher does; no new copy can be made, and a copy already
+// made is kept and can only be removed (AppSplitPresentation.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -17,6 +23,8 @@
 #include <vector>
 
 #include <gtkmm.h>
+
+#include "AppSplit.hpp"
 
 namespace urnw {
 
@@ -33,6 +41,11 @@ class ExcludeAppsSheet : public Gtk::Window {
   // Re-reads the installed apps and the copies, then presents the sheet.
   void Open();
 
+  // Per-app exclusion's availability, as urnetworkd's status says
+  // (SettingsPage::SetAppSplit). The notice and the rows follow it at once
+  // while the sheet shows.
+  void SetAppSplit(const appsplit::State& state);
+
  private:
   struct App {
     std::string id;          // the app's desktop file id (a gone app's, for an orphan copy)
@@ -44,6 +57,8 @@ class ExcludeAppsSheet : public Gtk::Window {
 
   void Scan();
   void Render();
+  // The launcher note, or in its place the unavailable notice (appSplit_).
+  void ApplyNotice();
   // one app's row, its switch bound to apps_[index]
   void RenderRow(size_t index);
   // Writes or removes the copy; false (and the error line) when the file could
@@ -53,6 +68,10 @@ class ExcludeAppsSheet : public Gtk::Window {
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Box* rows_ = nullptr;
   Gtk::Label* error_ = nullptr;
+  Gtk::Label* launcherNote_ = nullptr;
+  Gtk::Label* unavailableTitle_ = nullptr;
+  Gtk::Label* unavailableNote_ = nullptr;
+  appsplit::State appSplit_;
   std::vector<App> apps_;
 };
 

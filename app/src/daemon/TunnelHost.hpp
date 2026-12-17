@@ -61,6 +61,7 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "AppSplit.hpp"
 #include "ControlProtocol.hpp"
 #include "LogUpload.hpp"
 #include "NetworkQuality.hpp"
@@ -92,6 +93,13 @@ class TunnelHost {
   // tunnel stopped by the daemon that replaced it, and deletes the record. A
   // no-op without a fresh one. Call before the control socket serves anyone.
   void RestoreStopRecord();
+
+  // Asks nftables, without committing anything, whether this kernel takes the
+  // `socket cgroupv2` match per-app exclusion needs, and publishes the answer
+  // (StatusReply app_split, AppSplit.hpp), so the Exclude apps sheet tells the
+  // truth before the first connect too. Every bring-up asks again. Call before
+  // the control socket serves anyone.
+  void ProbeAppSplit();
 
   TunnelHost(const TunnelHost&) = delete;
   TunnelHost& operator=(const TunnelHost&) = delete;
@@ -596,6 +604,15 @@ class TunnelHost {
   // with its cgroup id (the directory's inode) in *id; an invalid ref and 0
   // otherwise. Requires opMutex_.
   CgroupRef ExcludeSliceLocked(uint64_t* id) const;
+  // Per-app exclusion's availability (AppSplit.hpp): what nftables said
+  // (ProbeAppSplit, a bring-up), and whether the kernel refused the slice's
+  // rules (InstallFilterLocked). Each takes statusMutex_ and publishes the
+  // answer in status_, logging a change.
+  void NoteAppSplitProbe(bool nftInstalled, bool socketCgroupMatch);
+  void NoteAppSplitRulesRefused(bool refused);
+  // Requires statusMutex_. The answer appSplitFacts_ gives, into status_; true
+  // when it changed.
+  bool PublishAppSplitLocked();
   // Reaper duty: verify the table is still ours and re-install it when it is
   // not, and retry a teardown that failed. Requires opMutex_.
   void MaintainFilterLocked();
@@ -712,6 +729,11 @@ class TunnelHost {
   // Backoff for a re-install that failed (main loop only).
   int excludeRetryTicks_ = 0;
   int excludeRetryFailures_ = 0;
+  // What per-app exclusion's availability is read from (AppSplit.hpp), and
+  // the answer last published. Guarded by statusMutex_: ProbeAppSplit runs
+  // before the loop, a bring-up on the worker and an install on either.
+  appsplit::HostFacts appSplitFacts_;
+  appsplit::State appSplit_;
 
   // $URNETWORK_ALLOW_UNPROTECTED_EGRESS — development escape hatch that lets
   // the tunnel come up with the daemon's own sockets INSIDE it. Logged loudly

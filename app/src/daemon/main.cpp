@@ -874,14 +874,17 @@ int ReportPreflight() {
   }
   // urnetwork-exclude matches the tunnel owner's slice by socket cgroup, which
   // needs the unified hierarchy alone (IsCgroupV2Only). Elsewhere the launcher
-  // refuses and no exclusion rule is ever emitted.
+  // refuses and no exclusion rule is ever emitted. The kernel's nftables
+  // socket cgroupv2 match is the other half, which TunnelHost::ProbeAppSplit
+  // asks at start; status carries the answer (AppSplit.hpp).
   {
     std::ifstream f("/proc/self/cgroup");
     std::ostringstream text;
     text << f.rdbuf();
     std::fprintf(stderr, "[preflight] exclusion   %s\n",
                  urnw::IsCgroupV2Only(text.str())
-                     ? "available (urnetwork-exclude, cgroup v2 unified hierarchy)"
+                     ? "cgroup v2 unified hierarchy (urnetwork-exclude); nftables socket "
+                       "cgroupv2 matching is checked at start"
                      : "unavailable — not the cgroup v2 unified hierarchy, so "
                        "urnetwork-exclude refuses here");
   }
@@ -1398,6 +1401,10 @@ int main(int argc, char** argv) {
   // A daemon that ended itself over a wedged SDK left why its tunnel stopped;
   // the app reads it from this one (SelfRestart.hpp).
   tunnel.RestoreStopRecord();
+  // Whether apps can be excluded from the tunnel here, asked of nftables now
+  // and not only at the first connect: the Exclude apps sheet reads it from
+  // status and must not make launchers that stay in the tunnel (AppSplit.hpp).
+  tunnel.ProbeAppSplit();
   // Off by default: a tunnel survives a GUI crash or restart and is adoptable.
   // Set $URNETWORK_ORPHAN_TIMEOUT_SECONDS to have the daemon stop a tunnel
   // nobody has owned for that long — the "captured machine with no UI"

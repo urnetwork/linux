@@ -150,7 +150,7 @@ Verbs (request `{"verb":…,"id":N,…}` → reply `{"id":N,"ok":bool,…}`):
 | Verb | Payload | Reply |
 |---|---|---|
 | `hello` | `protocol_version`, `sdk_version` | `protocol_version`, `sdk_version`, `daemon_version` |
-| `status` | — | `tunnel_state`, `rpc_port`, `client_id`, `error`, `stop_reason`, `failsafe_armed`, `provider_running`, `provider_mode`, `provider_client_count`, `network_country_code`, `log_upload_id`, `log_upload_state`, `log_upload_carrier` |
+| `status` | — | `tunnel_state`, `rpc_port`, `client_id`, `error`, `stop_reason`, `failsafe_armed`, `provider_running`, `provider_mode`, `provider_client_count`, `network_country_code`, `log_upload_id`, `log_upload_state`, `log_upload_carrier`, `app_split`, `app_split_reason` |
 | `start_tunnel` | `by_jwt`, `instance_id`, `app_version` | `ok`, `rpc_port`, `instance_id`, `rpc_session_id` |
 | `attach_tunnel` | `instance_id`, `rpc_session_id` | `ok`, `rpc_port`, `instance_id`, `rpc_session_id` |
 | `stop_tunnel` | — | `ok` |
@@ -259,6 +259,17 @@ applies the same value to its own process from its health poll. Absent (an older
 daemon) parses `""`, and a redacted status carries none. ModemManager is asked only
 while its bus name has an owner and never with auto-start, so a disabled ModemManager
 stays stopped.
+
+`status.app_split` says whether this machine can let the tunnel owner's
+`urnetwork-exclude` slice out of the tunnel (`app/src/AppSplit.hpp`; the spellings are
+Windows' `TunnelStatus` fields): `available`, `unavailable` with `app_split_reason`
+(`cgroup_v2_missing`, `nft_missing`, `socket_cgroup_unsupported` when the kernel rejects
+the nftables `socket cgroupv2` match, `rules_refused` when it refused the slice's rules),
+or `unknown` before nftables was asked. The daemon asks at its start, with a `--check`
+probe that commits nothing, and again at every bring-up, so the answer stands with or
+without a session. The Exclude apps sheet reads it: while unavailable it says so and
+makes no new launcher. Absent (an older daemon) parses `""`, which reads as unknown, and
+a redacted status carries none.
 
 The daemon ends a tunnel that is up but carries nothing (the dead-tunnel failsafe,
 `app/src/TunnelWatchdog.hpp`, Windows' TunnelWatchdog). A thread of its own asks the

@@ -1628,6 +1628,20 @@ struct StatusReply {
   // list, so another uid's GUI reports no country rather than this one.
   std::string network_country_code;
 
+  // ---- per-app exclusion's availability (AppSplit.hpp) ----------------------
+  // Whether this machine can let the tunnel owner's urnetwork-exclude slice out
+  // of the tunnel: "available", "unavailable" or "unknown" (nothing checked
+  // yet), and when unavailable why ("cgroup_v2_missing", "nft_missing",
+  // "socket_cgroup_unsupported", "rules_refused"). A host fact, published with
+  // or without a session, so the Exclude apps sheet says the feature does not
+  // work here instead of making launchers that stay in the tunnel. The
+  // spellings are Windows' TunnelStatus app_split and app_split_reason.
+  // Additive within v1; absent parses "", which reads as unknown and draws the
+  // sheet as before. RedactStatusForForeignUid drops them like every field it
+  // does not list: another uid's launchers are not let out anyway.
+  std::string app_split;
+  std::string app_split_reason;
+
   // ---- the log upload (upload_logs) -----------------------------------------
   // The last upload "send feedback with logs" asked the daemon for, as
   // logupload::Flight reads it: its id (the upload_logs reply's upload_id; 0
@@ -1683,6 +1697,8 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["provider_client_count"] = v.provider_client_count;
   j["provider_network_peers_json"] = v.provider_network_peers_json;
   j["network_country_code"] = v.network_country_code;
+  j["app_split"] = v.app_split;
+  j["app_split_reason"] = v.app_split_reason;
   j["log_upload_id"] = v.log_upload_id;
   j["log_upload_state"] = v.log_upload_state;
   j["log_upload_carrier"] = v.log_upload_carrier;
@@ -1723,6 +1739,8 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "provider_client_count", v.provider_client_count);  // absent = not read
   detail::Get(j, "provider_network_peers_json", v.provider_network_peers_json);  // absent = not read
   detail::Get(j, "network_country_code", v.network_country_code);  // absent = no country
+  detail::Get(j, "app_split", v.app_split);  // absent = unknown
+  detail::Get(j, "app_split_reason", v.app_split_reason);
   detail::Get(j, "log_upload_id", v.log_upload_id);        // absent = no upload
   detail::Get(j, "log_upload_state", v.log_upload_state);
   detail::Get(j, "log_upload_carrier", v.log_upload_carrier);

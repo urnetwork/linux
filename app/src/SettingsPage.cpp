@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "AppPrefs.hpp"
+#include "AppSplitPresentation.hpp"
 #include "ClientEvents.hpp"  // ClientEventLocale: the consent's language, as the events carry it
 #include "CloudProxyLink.hpp"
 #include "DataPlanAlerts.hpp"
@@ -285,10 +286,13 @@ Gtk::Label* AddValueRow(Gtk::Box& host, const Glib::ustring& label,
 
 // ButtonRow: the same row with an action verb on the right. GTK carries no
 // separate FullDescription channel, so the button's name is "verb. row label"
-// — the verb first, the way the windows pair announces.
+// — the verb first, the way the windows pair announces. *noteOut, when given,
+// gets the note's label, for a row whose note changes.
 Gtk::Button* AddButtonRow(Gtk::Box& host, const Glib::ustring& label,
-                          const Glib::ustring& note, const Glib::ustring& action) {
+                          const Glib::ustring& note, const Glib::ustring& action,
+                          Gtk::Label** noteOut = nullptr) {
   auto row = kit::MakePaneTwoLineRow(label, note, kRowTall);
+  if (noteOut != nullptr) *noteOut = row.note;
   auto* button = Gtk::make_managed<Gtk::Button>(action);
   button->set_valign(Gtk::Align::CENTER);
   kit::SetAccessibleLabel(*button, action + ". " + label);
@@ -1923,14 +1927,17 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   // Row 5a — apps outside the tunnel: a launcher copy per app that starts it
   // through urnetwork-exclude (ExcludeAppsSheet.hpp). Hidden where the daemon
   // cannot exclude anything: not the cgroup v2 unified hierarchy alone (its
-  // own check), or no urnetwork-exclude installed.
+  // own check), or no urnetwork-exclude installed. Its note says when
+  // urnetworkd reports that excluded apps cannot leave the tunnel here
+  // (SetAppSplit).
   if (HostCanExcludeApps()) {
     auto* excludeApps = AddButtonRow(
         host, T_("exclude_apps_from_vpn", "Exclude apps from the VPN"),
         T_("exclude_apps_from_vpn_note",
            "Adds a launcher to your app menu that opens the app outside the VPN."),
-        T_("manage_apps", "Manage apps"));
+        T_("manage_apps", "Manage apps"), &excludeAppsNote_);
     excludeApps->signal_clicked().connect([this] { ShowExcludeAppsSheet(); });
+    DrawExcludeAppsNote();
   }
 
   // Row 5b — cloud proxies, for a TV, a console or a router (owner
@@ -2765,7 +2772,25 @@ void SettingsPage::ShowExcludeAppsSheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr) return;
   if (!excludeAppsSheet_) excludeAppsSheet_ = std::make_unique<ExcludeAppsSheet>(*root);
+  excludeAppsSheet_->SetAppSplit(appSplit_);
   excludeAppsSheet_->Open();
+}
+
+void SettingsPage::SetAppSplit(const appsplit::State& state) {
+  if (state == appSplit_) return;  // every health poll hands it on
+  appSplit_ = state;
+  DrawExcludeAppsNote();
+  if (excludeAppsSheet_) excludeAppsSheet_->SetAppSplit(state);
+}
+
+void SettingsPage::DrawExcludeAppsNote() {
+  if (excludeAppsNote_ == nullptr) return;  // the row is hidden on this host
+  kit::SetTextOrCollapse(
+      *excludeAppsNote_,
+      appsplit::ShowsUnavailableNotice(appSplit_)
+          ? T_("app_split_unavailable", "Not available on this PC")
+          : T_("exclude_apps_from_vpn_note",
+               "Adds a launcher to your app menu that opens the app outside the VPN."));
 }
 
 void SettingsPage::ShowHotspotProxySheet() {
