@@ -15,6 +15,7 @@
 #include <sstream>
 #include <utility>
 
+#include "AppSplitPresentation.hpp"
 #include "ExcludeLauncher.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
@@ -88,13 +89,28 @@ ExcludeAppsSheet::ExcludeAppsSheet(Gtk::Window& parent) {
   intro->set_margin_bottom(16);
   intro->append(*MakeWrappedLabel(T_("exclude_apps_from_vpn", "Exclude apps from the VPN"),
                                   "ur-step-heading"));
-  intro->append(*MakeWrappedLabel(
+  launcherNote_ = MakeWrappedLabel(
       T_("exclude_apps_launcher_note",
          "Each app you turn on gets a second launcher in your app menu, with (outside VPN) "
          "after its name. An app opened from that launcher bypasses the VPN and the kill "
          "switch. An app that is already running stays in the VPN until you quit it, and "
          "Flatpak and Snap apps are not listed."),
-      "ur-caption"));
+      "ur-caption");
+  intro->append(*launcherNote_);
+  // In the launcher note's place while urnetworkd reports that excluded apps
+  // cannot leave the tunnel here (ApplyNotice).
+  unavailableTitle_ =
+      MakeWrappedLabel(T_("app_split_unavailable", "Not available on this PC"), "ur-row-title");
+  unavailableTitle_->set_visible(false);
+  intro->append(*unavailableTitle_);
+  unavailableNote_ = MakeWrappedLabel(
+      T_("app_split_unavailable_linux_note",
+         "This Linux system doesn't support the nftables rules that excluding apps needs, so "
+         "apps opened from their (outside VPN) launchers stay in the VPN. Your launchers are "
+         "kept."),
+      "ur-caption");
+  unavailableNote_->set_visible(false);
+  intro->append(*unavailableNote_);
 
   search_ = Gtk::make_managed<Gtk::SearchEntry>();
   search_->set_placeholder_text(T_("search_apps_placeholder", "Search apps"));
@@ -122,9 +138,25 @@ ExcludeAppsSheet::ExcludeAppsSheet(Gtk::Window& parent) {
 void ExcludeAppsSheet::Open() {
   error_->set_visible(false);
   search_->set_text("");
+  ApplyNotice();
   Scan();
   Render();
   present();
+}
+
+void ExcludeAppsSheet::SetAppSplit(const appsplit::State& state) {
+  if (state == appSplit_) return;
+  appSplit_ = state;
+  if (!get_visible()) return;  // Open draws it
+  ApplyNotice();
+  Render();
+}
+
+void ExcludeAppsSheet::ApplyNotice() {
+  const bool unavailable = appsplit::ShowsUnavailableNotice(appSplit_);
+  launcherNote_->set_visible(!unavailable);
+  unavailableTitle_->set_visible(unavailable);
+  unavailableNote_->set_visible(unavailable);
 }
 
 void ExcludeAppsSheet::Scan() {
@@ -251,17 +283,23 @@ void ExcludeAppsSheet::RenderRow(size_t index) {
   auto* toggle = Gtk::make_managed<Gtk::Switch>();
   toggle->set_valign(Gtk::Align::CENTER);
   toggle->set_active(!app.copyPath.empty());
+  // An orphan copy's app is gone, and while exclusion is unavailable here no
+  // new copy is made: such a switch only turns off (AppSplitPresentation.hpp).
+  toggle->set_sensitive(appsplit::SwitchSensitive(appSplit_.availability, !app.copyPath.empty(),
+                                                  !app.sourcePath.empty()));
   kit::SetAccessibleLabel(*toggle, app.name);
   toggle->property_active().signal_changed().connect([this, index, toggle] {
     App& changed = apps_[index];
     const bool excluded = toggle->get_active();
     if (excluded == !changed.copyPath.empty()) return;  // the switch put back below
-    if (!SetExcluded(changed, excluded)) {
+    if (!appsplit::AllowsChange(appSplit_.availability, excluded,
+                                !changed.sourcePath.empty()) ||
+        !SetExcluded(changed, excluded)) {
       toggle->set_active(!excluded);  // the switch says where the file is
       return;
     }
-    // a removed orphan copy cannot be written again: its app is gone
-    if (changed.sourcePath.empty()) toggle->set_sensitive(false);
+    toggle->set_sensitive(appsplit::SwitchSensitive(
+        appSplit_.availability, !changed.copyPath.empty(), !changed.sourcePath.empty()));
   });
   row.trailing->append(*toggle);
   rows_->append(*row.root);

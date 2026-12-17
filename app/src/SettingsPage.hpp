@@ -62,6 +62,7 @@
 
 #include <gtkmm.h>
 
+#include "AppSplit.hpp"
 #include "PaneKit.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -135,6 +136,12 @@ class SettingsPage : public Gtk::Box {
   // The spec's pane-fold table (1400 / 900 dip). A folded pane is hidden
   // together with its rule — never left as a zero-width column.
   void ApplyBreakpoint(int widthDip);
+
+  // Whether apps can be excluded from the tunnel on this machine, as
+  // urnetworkd's status says (AppSplit.hpp; MainWindow's health poll). While it
+  // is unavailable the Exclude apps row says so under its title and the sheet
+  // makes no new launcher (AppSplitPresentation.hpp).
+  void SetAppSplit(const appsplit::State& state);
 
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
@@ -270,6 +277,8 @@ class SettingsPage : public Gtk::Box {
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
   void ShowExcludeAppsSheet();
+  // The Exclude apps row's note, from appSplit_ (SetAppSplit).
+  void DrawExcludeAppsNote();
   void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
@@ -438,6 +447,10 @@ class SettingsPage : public Gtk::Box {
   std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
   std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
+  // The Exclude apps row's note (null where the row is hidden) and the
+  // availability it and the sheet draw (SetAppSplit).
+  Gtk::Label* excludeAppsNote_ = nullptr;
+  appsplit::State appSplit_;
   std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };

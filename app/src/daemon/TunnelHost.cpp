@@ -262,6 +262,14 @@ TunnelHost::TunnelHost(std::string storageRoot, HostSettings settings)
     text << f.rdbuf();
     cgroupV2Only_ = IsCgroupV2Only(text.str());
   }
+  // Per-app exclusion's availability as far as the hierarchy answers it:
+  // unavailable without the unified hierarchy alone, unknown until
+  // ProbeAppSplit or a bring-up asks nftables.
+  {
+    std::scoped_lock lock(statusMutex_);
+    appSplitFacts_.cgroupV2Only = cgroupV2Only_;
+    PublishAppSplitLocked();
+  }
   if (const char* env = std::getenv("URNETWORK_ALLOW_UNPROTECTED_EGRESS");
       env != nullptr && *env != '\0' && std::string(env) != "0") {
     allowUnprotectedEgress_ = true;
@@ -332,6 +340,67 @@ void TunnelHost::AdoptArmedFloor() {
   killSwitchRequested_.store(true);
   status_.kill_switch = ctl::KillSwitchState::Armed;
   status_.kill_switch_detail.clear();
+}
+
+namespace {
+
+// A change of per-app exclusion's availability, into the log ring the GUI's
+// log tail shows.
+void LogAppSplit(const appsplit::State& state) {
+  DaemonLogf("[tunnel] per-app exclusion: %s%s%s\n", appsplit::ToString(state.availability),
+             state.reason == appsplit::Reason::None ? "" : " ", appsplit::ToString(state.reason));
+}
+
+}  // namespace
+
+void TunnelHost::ProbeAppSplit() {
+  // Without the unified hierarchy alone there is nothing for nftables to
+  // match, and the constructor published that already.
+  if (!cgroupV2Only_) return;
+  // The bring-up's probe (RunStart), asked before any session: --check
+  // commits nothing.
+  const bool nftInstalled = !FindTool("nft").empty();
+  std::string probeError;
+  const bool match =
+      nftInstalled && cgroup_.valid && NetFilter::CheckCgroupSocketMatch(cgroup_, &probeError);
+  if (nftInstalled && !match) {
+    DaemonLogf("[tunnel] nftables socket cgroupv2 matching is unavailable (%s), so per-app "
+               "exclusion cannot let apps out of the tunnel\n",
+               probeError.empty() ? "the kernel rejected the expression" : probeError.c_str());
+  }
+  NoteAppSplitProbe(nftInstalled, match);
+}
+
+void TunnelHost::NoteAppSplitProbe(bool nftInstalled, bool socketCgroupMatch) {
+  appsplit::State published;
+  {
+    std::scoped_lock lock(statusMutex_);
+    appSplitFacts_.checked = true;
+    appSplitFacts_.nftInstalled = nftInstalled;
+    appSplitFacts_.socketCgroupMatch = socketCgroupMatch;
+    if (!PublishAppSplitLocked()) return;
+    published = appSplit_;
+  }
+  LogAppSplit(published);
+}
+
+void TunnelHost::NoteAppSplitRulesRefused(bool refused) {
+  appsplit::State published;
+  {
+    std::scoped_lock lock(statusMutex_);
+    appSplitFacts_.rulesRefused = refused;
+    if (!PublishAppSplitLocked()) return;
+    published = appSplit_;
+  }
+  LogAppSplit(published);
+}
+
+bool TunnelHost::PublishAppSplitLocked() {
+  const appsplit::State state = appsplit::StateFor(appSplitFacts_);
+  appsplit::ReportInto(status_, state);
+  if (state == appSplit_) return false;
+  appSplit_ = state;
+  return true;
 }
 
 TunnelHost::~TunnelHost() {
@@ -545,6 +614,9 @@ bool TunnelHost::InstallFilterLocked(FilterState state, bool floor, std::string*
       DaemonLogf("[tunnel] the per-app exclusion for %s could not be installed; its commands "
                  "stay in the tunnel\n",
                  cfg.exclude_cgroups.front().path.c_str());
+      NoteAppSplitRulesRefused(true);
+    } else if (excluded) {
+      NoteAppSplitRulesRefused(false);
     }
     const uint64_t appliedId = excluded ? excludeId : 0;
     if (appliedId != excludeAppliedId_) {
@@ -923,6 +995,9 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
         cgroupSocketMatchSupported_ =
             NetFilter::CheckCgroupSocketMatch(cgroup_, &cgroupProbeError);
       }
+      // The same answer decides per-app exclusion (ExcludeSliceLocked emits no
+      // slice without the match), so status says it, not only this log.
+      NoteAppSplitProbe(nftAvailable, cgroupSocketMatchSupported_);
       if (!cgroupSocketMatchSupported_ && socketMarkerProven_) {
         DaemonLogf(
             "[tunnel] nftables socket cgroupv2 matching is unavailable (%s). Using the "

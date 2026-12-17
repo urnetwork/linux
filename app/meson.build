@@ -804,6 +804,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SpeedTestsSwitchWiringTest.cpp',
     'tests/PortMappingSwitchWiringTest.cpp',
     'tests/ExcludeLauncherTest.cpp',
+    'tests/AppSplitTest.cpp',
+    'tests/AppSplitWiringTest.cpp',
     'tests/NetworkCountryTest.cpp',
     'tests/NetworkCountryWiringTest.cpp',
     'tests/DiagnosticLinesTest.cpp',
@@ -1005,6 +1007,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # SignOutWiringTest reads SdkHost, the health poll and the pages' sign-out
               # resets the same way.
               # ExcludeLauncherTest reads the exclusion sheet and its Settings row the same way.
+              # AppSplitWiringTest reads per-app exclusion's availability: the daemon's probe
+              # and status, the health poll, the Settings row and the sheet, the same way.
               # NetworkCountryWiringTest reads the network country's watcher and its daemon and
               # GUI call sites the same way, and DiagnosticLogWiringTest the support log's.
               # LogUploadWiringTest reads the log upload's daemon and GUI call sites the same way.

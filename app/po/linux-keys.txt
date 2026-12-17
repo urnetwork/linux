@@ -185,6 +185,8 @@ api_keys_title
 api_keys_unnamed
 app_split_active_none
 app_split_rules
+app_split_unavailable
+app_split_unavailable_linux_note
 app_start_failed_detail
 app_too_old_for_daemon
 app_version
