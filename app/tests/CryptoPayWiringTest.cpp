@@ -8,8 +8,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <filesystem>
 #include <initializer_list>
 #include <regex>
+#include <sstream>
 #include <string>
 
 #include "WiringSource.hpp"
@@ -125,12 +127,20 @@ UR_TEST(CryptoPayWiring_TheInvoicePollsOnlyWhileShown) {
   InOrder(FunctionBody(host, "void CryptoInvoiceHost::RemoveVisibleViewer() {"),
           {"if (--visibleViewers_ != 0 || !vc_) return;", "vc_->stop();"});
   Has(FunctionBody(host, "void CryptoInvoiceHost::SignIn() {"), "if (0 < visibleViewers_) vc_->start();");
-  // no window or page starts the controller behind the sheet's back
+  // no window or page starts the controller behind a viewer's back: the
+  // sheet's invoice, and Account's "Payment in progress" through the window
+  // (CryptoPayWiring_TheAccountRowKeepsTheStatusCurrent)
   for (const char* file : {"MainWindow.cpp", "AccountPage.cpp", "Onboarding.cpp", "UpgradeSheet.cpp",
                            "CryptoInvoiceView.cpp"}) {
     const std::string code = ReadCode(file);
-    UR_EXPECT_TRUE_MSG(file, !Contains(code, "AddVisibleViewer") ||
-                                 std::string(file) == "UpgradeSheet.cpp");
+    const std::string name(file);
+    if (name == "MainWindow.cpp") {
+      UR_EXPECT_EQ(size_t{1}, CountOf(code, "AddVisibleViewer"));
+      Has(FunctionBody(code, "void MainWindow::ApplyCryptoRowViewer() {"),
+          "host_.CryptoInvoice().AddVisibleViewer();");
+      continue;
+    }
+    UR_EXPECT_TRUE_MSG(file, !Contains(code, "AddVisibleViewer") || name == "UpgradeSheet.cpp");
   }
 }
 
@@ -615,4 +625,301 @@ UR_TEST(CryptoPayWiring_MoreCoins) {
   // the scheme is the Appearance setting's: the theme host asks libadwaita for it
   Has(ReadCode("main.cpp"), "urnw::theme::Start(");
   Has(ReadCode("ThemeHost.cpp"), "ADW_COLOR_SCHEME_FORCE_DARK");
+}
+
+// The refund code (ur.io's RefundCode.jsx): the controller tells the server
+// the app shows it, once, right after it opens and before anything resumes or
+// starts, in the host every invoice goes through, and nowhere else; the state
+// carries the code to the screens.
+UR_TEST(CryptoPayWiring_TheControllerSaysItShowsTheRefundCode) {
+  const std::string host = ReadCode("CryptoInvoiceHost.cpp");
+  const std::string signIn = FunctionBody(host, "void CryptoInvoiceHost::SignIn() {");
+  InOrder(signIn, {"vc_ = urnet::newCryptoInvoiceViewController(host_.api(), dir);",
+                   "vc_->setShowsRefundCode(true);", "sub_ = vc_->addCryptoInvoiceListener(",
+                   "if (0 < visibleViewers_) vc_->start();", "vc_->resume();"});
+  UR_EXPECT_EQ(static_cast<size_t>(1), CountOf(host, "setShowsRefundCode("));
+  // before any invoice can start: StartInvoice needs the controller SignIn made
+  const std::string start = FunctionBody(host, "bool CryptoInvoiceHost::StartInvoice(");
+  InOrder(start, {"if (!vc_) return false;", "vc_->startInvoice(asset, plan, \"\", \"\");"});
+  UR_EXPECT_FALSE(Contains(start, "setShowsRefundCode"));
+  // the one controller this app opens, and the one place that says so: no
+  // other source opens a controller, starts an invoice or sets the flag
+  size_t sources = 0;
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(UR_SRC_DIR)) {
+    const std::string ext = entry.path().extension().string();
+    if (!entry.is_regular_file() || (ext != ".cpp" && ext != ".hpp")) continue;
+    ++sources;
+    const std::string relative = std::filesystem::relative(entry.path(), UR_SRC_DIR).string();
+    if (relative == "CryptoInvoiceHost.cpp") continue;
+    const std::string code = ReadCode(relative);
+    UR_EXPECT_TRUE_MSG(relative, !Contains(code, "setShowsRefundCode"));
+    UR_EXPECT_TRUE_MSG(relative, !Contains(code, "newCryptoInvoiceViewController"));
+    UR_EXPECT_TRUE_MSG(relative, !Contains(code, "openCryptoInvoiceViewController"));
+    UR_EXPECT_TRUE_MSG(relative, !Contains(code, "->startInvoice("));
+  }
+  UR_EXPECT_TRUE(sources > 100);
+  // never false: an invoice this app starts always shows its code
+  UR_EXPECT_FALSE(Contains(host, "setShowsRefundCode(false)"));
+  // the state's code reaches the screens
+  Has(FunctionBody(host, "crypto_pay::InvoiceView ViewOf(const urnet::CryptoInvoiceState& state) {"),
+      "view.refundCode = state.refund_code;");
+}
+
+// The invoice shows the code after its notes and before its actions, by the
+// rule (crypto_pay::RefundCodeShown); the block is the label, the code with
+// Copy, why to keep it and Save as a text file, in ur.io's words.
+UR_TEST(CryptoPayWiring_TheInvoiceShowsTheRefundCode) {
+  const std::string view = ReadCode("CryptoInvoiceView.cpp");
+  const std::string build = FunctionBody(view, "CryptoInvoiceView::CryptoInvoiceView()");
+  InOrder(build, {"append(*zcashNote_);", "append(*notice_);",
+                  "refundCode_ = Gtk::make_managed<RefundCodeView>();", "append(*refundCode_);",
+                  "T_(\"crypto_invoice_pay_another_way\", \"Pay another way\")"});
+  Has(FunctionBody(view, "void CryptoInvoiceView::Render("),
+      "refundCode_->SetCode(p.showRefundCode ? p.refundCode : std::string());");
+  const std::string block = FunctionBody(view, "RefundCodeView::RefundCodeView()");
+  InOrder(block, {"T_(\"crypto_refund_code_label\", \"Your refund code\")",
+                  "value_->set_selectable(true);", "value_->set_wrap_mode(Pango::WrapMode::CHAR);",
+                  "create_attr_insert_hyphens(false)", "value_->set_direction(Gtk::TextDirection::LTR);",
+                  "T_(\"crypto_invoice_copy\", \"Copy\")", "T_(\"crypto_refund_code_why\",",
+                  "T_(\"crypto_refund_code_save\", \"Save as a text file\")", "set_visible(false);"});
+  // hidden without a code
+  Has(FunctionBody(view, "void RefundCodeView::SetCode("), "set_visible(!code_.empty());");
+  // Copy reads Copied for a moment, as the invoice's other Copy buttons do
+  InOrder(FunctionBody(view, "void RefundCodeView::Copy() {"),
+          {"copy_->get_clipboard()->set_text(code_);", "T_(\"crypto_invoice_copied\", \"Copied\")",
+           "kCopiedMillis"});
+  // Save writes ur.io's file, in the app's language, owner-only, through the
+  // desktop's save dialog; a cancel is nothing
+  InOrder(FunctionBody(view, "void RefundCodeView::Save() {"),
+          {"crypto_pay::RefundCodeFileText(", "T_(\"crypto_refund_code_label\", \"Your refund code\")",
+           "T_(\"crypto_refund_code_why\",", "gtk_file_dialog_new()",
+           "gtk_file_dialog_set_initial_name(dialog, crypto_pay::kRefundCodeFileName);",
+           "gtk_file_dialog_save(", "if (target == nullptr) return;",
+           "g_file_replace_contents(", "G_FILE_CREATE_PRIVATE", "if (!*owned->alive) return;"});
+}
+
+// After a paid invoice the sheet's success shows its code again above Close,
+// read as the invoice turned paid; a card purchase's success shows none, and
+// the code goes from memory when the success is closed.
+UR_TEST(CryptoPayWiring_ThePaidSuccessShowsTheRefundCode) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {"),
+          {"const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();",
+           "paidRefundCode_ = crypto_pay::PaidRefundCode(invoice);",
+           "balance_.StartConfirmationPolling();", "SetState(State::Success);"});
+  const std::string build = FunctionBody(sheet, "void UpgradeSheet::BuildUi() {");
+  InOrder(build, {"successBox_->append(*successAccount_);",
+                  "successRefund_ = Gtk::make_managed<RefundCodeView>();",
+                  "successBox_->append(*successRefund_);", "successClose->signal_clicked()"});
+  InOrder(build, {"signal_hide().connect([this] {", "if (state_ == State::Success) paidRefundCode_.clear();"});
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::SetState(State state) {"),
+          {"if (state == State::Success) {", "successRefund_->SetCode(paidRefundCode_);",
+           "successBox_->set_visible(state == State::Success);"});
+  // another purchase starts without the last one's code
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout() {"),
+          {"paidRefundCode_.clear();", "EmitPurchase(\"started\");"});
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCrypto(const std::string& plan) {"),
+          {"paidRefundCode_.clear();", "EmitPurchase(\"started\");", "StartInvoice(method_, plan)"});
+  // the success waits for the buyer: nothing but Close, Escape and a guest's
+  // refusal hides the sheet
+  UR_EXPECT_FALSE(Contains(FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {"), "set_visible(false)"));
+  UR_EXPECT_FALSE(Contains(FunctionBody(sheet, "void UpgradeSheet::OnBalanceChanged() {"), "set_visible(false)"));
+}
+
+// The code is never logged, put in an event or sent: no log line or event
+// call in any source names it.
+UR_TEST(CryptoPayWiring_TheRefundCodeIsNeverLoggedOrSent) {
+  size_t sources = 0;
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(UR_SRC_DIR)) {
+    const std::string ext = entry.path().extension().string();
+    if (!entry.is_regular_file() || (ext != ".cpp" && ext != ".hpp")) continue;
+    ++sources;
+    const std::string relative = std::filesystem::relative(entry.path(), UR_SRC_DIR).string();
+    std::istringstream lines(ReadCode(relative));
+    std::string line;
+    while (std::getline(lines, line)) {
+      const bool logs = Contains(line, "g_warning(") || Contains(line, "g_message(") ||
+                        Contains(line, "g_debug(") || Contains(line, "g_info(") ||
+                        Contains(line, "g_critical(") || Contains(line, "fprintf(") ||
+                        Contains(line, "std::cerr") || Contains(line, "events.") ||
+                        Contains(line, "events()");
+      if (!logs) continue;
+      for (const char* name : {"refundCode", "refund_code", "RefundCode", "code_"}) {
+        UR_EXPECT_TRUE_MSG(relative + ": " + line, !Contains(line, name));
+      }
+    }
+  }
+  UR_EXPECT_TRUE(sources > 100);
+  // the save failure logs the error's words alone
+  const std::string save =
+      FunctionBody(ReadCode("CryptoInvoiceView.cpp"), "void RefundCodeView::Save() {");
+  Has(save, "g_warning(\"crypto invoice: saving the refund code failed: %s\",");
+}
+
+// Account's "Payment in progress" keeps the invoice's status current while it
+// is on screen and the window is not minimized (apple's account row,
+// android's entry): the page reports its map and unmap, the window counts it
+// as a viewer of the invoice, and lets go when it goes.
+UR_TEST(CryptoPayWiring_TheAccountRowKeepsTheStatusCurrent) {
+  const std::string page = ReadCode("AccountPage.cpp");
+  const std::string build = FunctionBody(page, "void AccountPage::BuildPlanPane() {");
+  InOrder(build, {"paymentInProgressRow_ = row.root;",
+                  "paymentInProgressRow_->signal_map().connect([this] {",
+                  "if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(true);",
+                  "paymentInProgressRow_->signal_unmap().connect([this] {",
+                  "if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(false);"});
+  const std::string window = ReadCode("MainWindow.cpp");
+  InOrder(window, {"accountPage_->on_crypto_invoice_row_shown = [this](bool shown) {",
+                   "cryptoRowShown_ = shown;", "ApplyCryptoRowViewer();",
+                   "#if GTK_CHECK_VERSION(4, 12, 0)", "\"notify::suspended\"",
+                   "static_cast<MainWindow*>(data)->ApplyCryptoRowViewer();"});
+  InOrder(FunctionBody(window, "void MainWindow::ApplyCryptoRowViewer() {"),
+          {"const bool viewer = cryptoRowShown_ && !WindowSuspended();",
+           "if (viewer == cryptoRowViewer_) return;", "host_.CryptoInvoice().AddVisibleViewer();",
+           "host_.CryptoInvoice().RemoveVisibleViewer();"});
+  Has(FunctionBody(window, "bool MainWindow::WindowSuspended() {"), "gtk_window_is_suspended(GTK_WINDOW(gobj()))");
+  // the window lets go before it goes: nothing it set up outlives it
+  InOrder(FunctionBody(window, "MainWindow::~MainWindow() {"),
+          {"Unsubscribe(cryptoInvoiceSubscription_);",
+           "accountPage_->on_crypto_invoice_row_shown = nullptr;",
+           "g_signal_handler_disconnect(gobj(), cryptoRowSuspendedHandler_);",
+           "if (cryptoRowViewer_) host_.CryptoInvoice().RemoveVisibleViewer();",
+           "cryptoPaidFollowUp_.disconnect();", "cryptoPaidRetry_.disconnect();"});
+}
+
+// A paid invoice is delivered once. The sheet showing it claims it as it
+// turns paid; one no sheet took (the Account row's status found it, or it
+// landed while the sheet was hidden) the main window's sheet delivers, after
+// every subscriber has had the change, on its success with the refund code
+// read from the SDK's state. Nothing dismisses it first, and the success
+// waits for the buyer.
+UR_TEST(CryptoPayWiring_APaidInvoiceNoSheetTookOpensItsSuccess) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  const std::string paid = FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {");
+  // the code is read, then the claim: a surface that delivered it already
+  // reported it, so this success reports nothing
+  InOrder(paid, {"paidRefundCode_ = crypto_pay::PaidRefundCode(invoice);",
+                 "if (!host_.CryptoInvoice().ClaimPaid(invoice.intentId)) purchaseEmitted_ = true;",
+                 "SetState(State::Success);"});
+  const std::string open = FunctionBody(sheet, "bool UpgradeSheet::OpenPaidSuccess() {");
+  InOrder(open, {"const bool cardPurchase = state_ == State::Launching || state_ == State::Checkout ||",
+                 "if (get_visible() && cardPurchase && !crypto_pay::IsCoin(purchaseMethod_)) return false;",
+                 "if (crypto_pay::StageOf(invoice) != crypto_pay::InvoiceStage::Paid) return false;",
+                 "purchaseMethod_ = invoice.asset;", "purchasePlan_ = invoice.plan;",
+                 "purchaseEmitted_ = false;", "if (state_ == State::Success) SetState(State::Options);",
+                 "OnCryptoPaid();", "present();", "return true;"});
+  const std::string window = ReadCode("MainWindow.cpp");
+  // after the row: every change, and the delivery in an idle once they all had it
+  InOrder(window, {"cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] {",
+                   "ApplyCryptoInvoiceRow();", "ScheduleCryptoPaidFollowUp();"});
+  InOrder(FunctionBody(window, "void MainWindow::ScheduleCryptoPaidFollowUp() {"),
+          {"crypto_pay::InvoiceStage::Paid) return;", "if (cryptoPaidFollowUp_.connected()) return;",
+           "cryptoPaidFollowUp_ = Glib::signal_idle().connect([this] {", "DeliverPaidCryptoInvoice();",
+           "return false;"});
+  const std::string deliver = FunctionBody(window, "void MainWindow::DeliverPaidCryptoInvoice() {");
+  InOrder(deliver, {"if (!crypto_pay::PaidFollowUpDue(invoice, invoices.PaidClaimed(invoice.intentId))) return;",
+                    "upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);",
+                    "if (upgradeSheet_->OpenPaidSuccess()) return;",
+                    "cryptoPaidRetry_ = upgradeSheet_->signal_hide().connect([this] {",
+                    "ScheduleCryptoPaidFollowUp();"});
+  // the success, not the plans: no paywall impression
+  UR_EXPECT_FALSE(Contains(deliver, "PaywallShown"));
+  // one surface delivers it: the main window's sheet, and the sheets' own
+  // claim; no other source opens the follow-up or claims an invoice
+  size_t sources = 0;
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(UR_SRC_DIR)) {
+    const std::string ext = entry.path().extension().string();
+    if (!entry.is_regular_file() || (ext != ".cpp" && ext != ".hpp")) continue;
+    ++sources;
+    const std::string relative = std::filesystem::relative(entry.path(), UR_SRC_DIR).string();
+    const std::string code = ReadCode(relative);
+    // (the headers declare them)
+    if (relative != "MainWindow.cpp" && relative != "UpgradeSheet.cpp" &&
+        relative != "UpgradeSheet.hpp") {
+      UR_EXPECT_TRUE_MSG(relative, !Contains(code, "OpenPaidSuccess()"));
+    }
+    if (relative != "UpgradeSheet.cpp" && relative != "CryptoInvoiceHost.cpp" &&
+        relative != "CryptoInvoiceHost.hpp") {
+      UR_EXPECT_TRUE_MSG(relative, !Contains(code, "ClaimPaid("));
+    }
+  }
+  UR_EXPECT_TRUE(sources > 100);
+  UR_EXPECT_EQ(size_t{1}, CountOf(window, "->OpenPaidSuccess()"));
+  UR_EXPECT_EQ(size_t{1}, CountOf(sheet, "ClaimPaid("));
+  // the host's claim is the pure rule's (CryptoPayTest)
+  const std::string host = ReadCode("CryptoInvoiceHost.cpp");
+  Has(FunctionBody(host, "bool CryptoInvoiceHost::ClaimPaid(const std::string& intentId) {"),
+      "return paidDeliveries_.Claim(intentId);");
+  Has(FunctionBody(host, "bool CryptoInvoiceHost::PaidClaimed(const std::string& intentId) const {"),
+      "return paidDeliveries_.Claimed(intentId);");
+  // nothing dismisses the paid invoice before its code is read, and the
+  // success never closes itself
+  // (a widget of its own may hide: the sheet itself never does here)
+  const std::regex closesItself(R"((^|[^>.\w])(set_visible\(false\)|hide\(\)|close\(\)))");
+  UR_EXPECT_TRUE(std::regex_search("  set_visible(false);", closesItself));
+  UR_EXPECT_TRUE(std::regex_search("{ hide(); }", closesItself));
+  UR_EXPECT_FALSE(std::regex_search("errorLabel_->set_visible(false);", closesItself));
+  UR_EXPECT_FALSE(std::regex_search("upgradeSheet_->signal_hide().connect(", closesItself));
+  for (const std::string& body :
+       {paid, open, deliver, FunctionBody(window, "void MainWindow::ScheduleCryptoPaidFollowUp() {")}) {
+    UR_EXPECT_FALSE(Contains(body, "Dismiss("));
+    UR_EXPECT_FALSE(std::regex_search(body, closesItself));
+  }
+}
+
+// The Pro celebration waits until the buyer closes the success that shows a
+// paid coin invoice's refund code (ur.io, apple, android): the sheet holds it
+// before the balance is read again, which goes on at once, and releases it
+// when the success is closed or the sheet goes; the window holds an upgrade's
+// celebration that comes meanwhile and plays it on the release; a sign-out
+// drops it unplayed. Without a code nothing changes.
+UR_TEST(CryptoPayWiring_TheCelebrationWaitsForTheRefundCode) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {"),
+          {"paidRefundCode_ = crypto_pay::PaidRefundCode(invoice);", "ClaimPaid(invoice.intentId)",
+           "if (!paidRefundCode_.empty() && !holdsCelebration_) {", "holdsCelebration_ = true;",
+           "host_.CryptoInvoice().HoldCelebration();", "balance_.StartConfirmationPolling();",
+           "SetState(State::Success);"});
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::BuildUi() {"),
+          {"if (state_ == State::Success) paidRefundCode_.clear();", "ReleaseCelebration();"});
+  InOrder(FunctionBody(sheet, "UpgradeSheet::~UpgradeSheet() {"),
+          {"Unsubscribe(invoiceSubscription_);", "ReleaseCelebration();"});
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::ReleaseCelebration() {"),
+          {"if (!holdsCelebration_) return;", "holdsCelebration_ = false;",
+           "host_.CryptoInvoice().ReleaseCelebration();"});
+  // the hold is the sheet's alone, and leaving the success inside the sheet
+  // (OpenPaidSuccess) releases nothing
+  UR_EXPECT_EQ(size_t{1}, CountOf(sheet, "HoldCelebration();"));
+  UR_EXPECT_FALSE(Contains(FunctionBody(sheet, "bool UpgradeSheet::OpenPaidSuccess() {"), "ReleaseCelebration"));
+  UR_EXPECT_FALSE(Contains(FunctionBody(sheet, "void UpgradeSheet::SetState(State state) {"), "Celebration"));
+
+  const std::string host = ReadCode("CryptoInvoiceHost.cpp");
+  InOrder(FunctionBody(host, "void CryptoInvoiceHost::ReleaseCelebration() {"),
+          {"if (celebrationHolds_ == 0) return;", "--celebrationHolds_;", "Notify();"});
+  Has(FunctionBody(host, "bool CryptoInvoiceHost::CelebrationHeld() const {"),
+      "return crypto_pay::CelebrationHeld(celebrationHolds_, state_, PaidClaimed(state_.intentId));");
+  InOrder(FunctionBody(host, "void CryptoInvoiceHost::CloseController() {"), {"++*epoch_;", "++session_;"});
+  InOrder(FunctionBody(host, "void CryptoInvoiceHost::Refresh() {"), {"state_ = std::move(next);", "Notify();"});
+
+  const std::string window = ReadCode("MainWindow.cpp");
+  // the upgrade's celebration: held while the code is up, else at once
+  const size_t upgrade = window.find("if (balance_.DidDetectUpgradeToPro() && !proCelebrated_) {");
+  UR_EXPECT_TRUE(upgrade != std::string::npos);
+  const std::string reaction = FunctionBody(window.substr(upgrade), "if (reaction.celebrate) {");
+  InOrder(reaction, {"proCelebrated_ = true;",
+                     "if (proCelebrationHold_.Celebrate(host_.CryptoInvoice().CelebrationHeld(),",
+                     "host_.CryptoInvoice().Session())) {", "LaunchProCelebration();"});
+  // every change of the invoice host (a release among them) may play it
+  InOrder(window, {"cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] {",
+                   "ScheduleCryptoPaidFollowUp();", "PlayHeldProCelebration();"});
+  InOrder(FunctionBody(window, "void MainWindow::PlayHeldProCelebration() {"),
+          {"if (proCelebrationHold_.Play(host_.CryptoInvoice().CelebrationHeld(),",
+           "host_.CryptoInvoice().Session())) {", "LaunchProCelebration();"});
+  // the window's signed-out state drops it, unplayed
+  const std::string auth = FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
+  InOrder(auth, {"} else {", "proCelebrationHold_.Drop();", "host_.CryptoInvoice().Close();"});
+  // the flight's other callers are the user's own taps, never a purchase
+  UR_EXPECT_EQ(size_t{5}, CountOf(window, "LaunchProCelebration()"));
+  Has(window, "connectPage_->on_connected_icon_tap = [this] { LaunchProCelebration(); };");
+  Has(window, "accountPage_->on_plan_label_tap = [this] { LaunchProCelebration(); };");
 }

@@ -152,6 +152,14 @@ UpgradeSheet::~UpgradeSheet() {
   invoiceUnmapped_.disconnect();
   if (suspendedHandler_) g_signal_handler_disconnect(gobj(), suspendedHandler_);
   if (invoiceViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
+  // a sheet that goes with its success up holds nothing after it
+  ReleaseCelebration();
+}
+
+void UpgradeSheet::ReleaseCelebration() {
+  if (!holdsCelebration_) return;
+  holdsCelebration_ = false;
+  host_.CryptoInvoice().ReleaseCelebration();
 }
 
 void UpgradeSheet::BuildUi() {
@@ -191,6 +199,12 @@ void UpgradeSheet::BuildUi() {
   freeRefreshBox_->set_visible(false);
   optionsBox_->append(*freeRefreshBox_);
   signal_hide().connect([this] { freeRefreshTicker_.Stop(); });
+  // the success was closed (Close, Escape, the window's close): the refund
+  // code it showed goes from memory, and the Pro celebration it held plays
+  signal_hide().connect([this] {
+    if (state_ == State::Success) paidRefundCode_.clear();
+    ReleaseCelebration();
+  });
 
   // the plan picker the onboarding welcome page shows: yearly in the gold
   // dress with the trial, selected by default, monthly plain below it. One
@@ -424,6 +438,11 @@ void UpgradeSheet::BuildUi() {
   successAccount_->set_xalign(0);
   successAccount_->set_visible(false);
   successBox_->append(*successAccount_);
+  // a coin payment's refund code, shown again while the sheet has it (SetState
+  // fills it in; hidden for a card purchase and an invoice without one)
+  successRefund_ = Gtk::make_managed<RefundCodeView>();
+  successRefund_->set_margin_top(16);
+  successBox_->append(*successRefund_);
   auto* successClose = Gtk::make_managed<Gtk::Button>(T_("close", "Close"));
   successClose->add_css_class("suggested-action");
   successClose->add_css_class("pill");
@@ -488,6 +507,8 @@ void UpgradeSheet::SetState(State state) {
       successAccount_->set_text(Format(T_("plan_account_name", "Account: {}"), account));
     }
     successAccount_->set_visible(!account.empty());
+    // the paid invoice's refund code above Close; none for a card purchase
+    successRefund_->SetCode(paidRefundCode_);
   }
   state_ = state;
   optionsBox_->set_visible(state == State::Options || state == State::Launching);
@@ -679,6 +700,34 @@ void UpgradeSheet::OpenInvoice() {
   present();
 }
 
+bool UpgradeSheet::OpenPaidSuccess() {
+  // a card purchase on screen (its checkout starting, paying or confirming) is
+  // not interrupted: its attempt is the one the events would end
+  const bool cardPurchase = state_ == State::Launching || state_ == State::Checkout ||
+                            state_ == State::Waiting;
+  if (get_visible() && cardPurchase && !crypto_pay::IsCoin(purchaseMethod_)) return false;
+  const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();
+  if (crypto_pay::StageOf(invoice) != crypto_pay::InvoiceStage::Paid) return false;
+  ++*epoch_;
+  freeRefreshBox_->set_visible(false);
+  freeRefreshTicker_.Stop();
+  errorLabel_->set_visible(false);
+  refusal_.clear();
+  refusalAtOpen_ = false;
+  cryptoStarting_ = false;
+  // the purchase the success reports: the paid invoice's coin and plan
+  purchaseMethod_ = invoice.asset;
+  purchasePlan_ = invoice.plan;
+  purchaseEmitted_ = false;
+  // a success left from an earlier purchase is left first, so this one's
+  // success reports its completion (SetState reports it on the way in)
+  if (state_ == State::Success) SetState(State::Options);
+  // its refund code, the claim and the success, as for a payment shown here
+  OnCryptoPaid();
+  present();
+  return true;
+}
+
 void UpgradeSheet::OpenCrypto() {
   // a payment already going on is what it opens onto, never a second invoice
   if (crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
@@ -715,6 +764,8 @@ void UpgradeSheet::StartCheckout() {
   checkoutSessionId_.clear();
   cardPaymentReported_ = false;
   cardReportStoreId_.clear();
+  // a card purchase's success shows no refund code
+  paidRefundCode_.clear();
   purchaseMethod_ = crypto_pay::kMethodCard;
   purchasePlan_.clear();
   EmitPurchase("started");
@@ -1435,6 +1486,8 @@ void UpgradeSheet::StartCrypto(const std::string& plan) {
   purchaseEmitted_ = false;
   purchaseMethod_ = method_;
   purchasePlan_ = plan;
+  // the code of an earlier invoice is not this one's
+  paidRefundCode_.clear();
   EmitPurchase("started");
   // set before the call: the controller reports "starting" at once
   cryptoStarting_ = true;
@@ -1549,6 +1602,24 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
 }
 
 void UpgradeSheet::OnCryptoPaid() {
+  const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();
+  // The paid invoice's refund code, read now, while the state still carries
+  // it (nothing dismisses a paid invoice here): the success shows it again
+  // above Close (ur.io's UpgradeSheet), since the payment is unlinked from the
+  // account once it is final and the code is then the only way to a refund.
+  // "" for an invoice without one: the success looks as it did.
+  paidRefundCode_ = crypto_pay::PaidRefundCode(invoice);
+  // Delivered once: this sheet claims the invoice, and a surface that already
+  // delivered it reported its completion (the main window's sheet, for a
+  // payment no sheet showed as it was credited)
+  if (!host_.CryptoInvoice().ClaimPaid(invoice.intentId)) purchaseEmitted_ = true;
+  // The Pro celebration waits until the buyer closes the success that shows
+  // the code (ur.io, apple, android), held before the balance is read again,
+  // which goes on at once. Without a code it plays as it always did.
+  if (!paidRefundCode_.empty() && !holdsCelebration_) {
+    holdsCelebration_ = true;
+    host_.CryptoInvoice().HoldCelebration();
+  }
   // What a confirmed card purchase does: the confirmation poll reads the
   // credited Pro (the window's Pro celebration follows the flip), and the
   // sheet shows its success, which reports the purchase completed once.

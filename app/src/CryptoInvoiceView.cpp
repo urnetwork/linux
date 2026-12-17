@@ -164,7 +164,11 @@ CryptoInvoiceView::CryptoInvoiceView() : Gtk::Box(Gtk::Orientation::VERTICAL, 12
   notice_->set_visible(false);
   append(*notice_);
 
-  // 7. Pay another way and Close
+  // 7. the refund code, with Copy, why to keep it, and Save as a text file
+  refundCode_ = Gtk::make_managed<RefundCodeView>();
+  append(*refundCode_);
+
+  // 8. Pay another way and Close
   auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   actions->set_margin_top(8);
   payAnotherWay_ =
@@ -355,8 +359,144 @@ void CryptoInvoiceView::Render(const crypto_pay::InvoiceView& invoice) {
       notice_->set_visible(true);
       break;
   }
+  // from the moment the invoice exists while it is open, and once paid while
+  // the state still carries it; never for an invoice the server no longer knows
+  refundCode_->SetCode(p.showRefundCode ? p.refundCode : std::string());
   payAnotherWay_->set_visible(p.showPayAnotherWay);
 }
+
+// ---- the refund code -----------------------------------------------------------
+
+RefundCodeView::RefundCodeView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
+  set_margin_top(4);
+  // set off from what is above it by a hairline, as ur.io's is
+  auto* rule = Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL);
+  rule->set_margin_bottom(6);
+  append(*rule);
+  auto* title = MakeLine("heading");
+  title->set_text(T_("crypto_refund_code_label", "Your refund code"));
+  append(*title);
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  value_ = MakeLine("ur-mono-13");
+  value_->set_hexpand(true);
+  value_->set_valign(Gtk::Align::CENTER);
+  value_->set_selectable(true);
+  // one long word: it breaks anywhere rather than overflowing, never with a
+  // hyphen (a hyphen read into a code is a wrong code), and reads left to
+  // right in a right-to-left language too
+  value_->set_wrap_mode(Pango::WrapMode::CHAR);
+  Pango::AttrList attributes;
+  auto noHyphens = Pango::Attribute::create_attr_insert_hyphens(false);
+  attributes.insert(noHyphens);
+  value_->set_attributes(attributes);
+  value_->set_direction(Gtk::TextDirection::LTR);
+  line->append(*value_);
+  copy_ = Gtk::make_managed<Gtk::Button>(T_("crypto_invoice_copy", "Copy"));
+  copy_->set_valign(Gtk::Align::CENTER);
+  // the invoice's other Copy buttons beside it: this one says what it copies
+  gtk_accessible_update_property(GTK_ACCESSIBLE(copy_->gobj()),
+                                 GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+                                 T_("crypto_refund_code_label", "Your refund code"), -1);
+  copy_->signal_clicked().connect([this] { Copy(); });
+  line->append(*copy_);
+  append(*line);
+  // why to keep it: the one line a buyer must not miss
+  auto* why = MakeLine();
+  why->set_text(T_("crypto_refund_code_why",
+                   "Keep it. It's the only way to get a refund: once your payment is final, it "
+                   "isn't linked to your account."));
+  append(*why);
+  auto* save = Gtk::make_managed<Gtk::Button>(T_("crypto_refund_code_save", "Save as a text file"));
+  save->add_css_class("flat");
+  save->set_halign(Gtk::Align::START);
+  save->signal_clicked().connect([this] { Save(); });
+  append(*save);
+  saveFailed_ = MakeLine("ur-error-text");
+  saveFailed_->add_css_class("caption");
+  saveFailed_->set_text(T_("something_went_wrong", "Something went wrong."));
+  saveFailed_->set_visible(false);
+  append(*saveFailed_);
+  set_visible(false);
+}
+
+RefundCodeView::~RefundCodeView() {
+  *alive_ = false;
+  // a pending "Copied" -> "Copy" must not outlive its button
+  reset_.disconnect();
+}
+
+void RefundCodeView::SetCode(const std::string& code) {
+  const std::string trimmed = crypto_pay::TrimmedRefundCode(code);
+  if (trimmed != code_) {
+    code_ = trimmed;
+    // the countdown re-renders every second: an unchanged code (and its
+    // selection) is left alone
+    value_->set_text(code_);
+    saveFailed_->set_visible(false);
+  }
+  set_visible(!code_.empty());
+}
+
+void RefundCodeView::Copy() {
+  if (code_.empty()) return;
+  copy_->get_clipboard()->set_text(code_);
+  copy_->set_label(T_("crypto_invoice_copied", "Copied"));
+  reset_.disconnect();
+  reset_ = Glib::signal_timeout().connect(
+      [this] {
+        copy_->set_label(T_("crypto_invoice_copy", "Copy"));
+        return false;
+      },
+      kCopiedMillis);
+}
+
+void RefundCodeView::Save() {
+  if (code_.empty()) return;
+  auto* root = dynamic_cast<Gtk::Window*>(get_root());
+  if (root == nullptr) return;
+  // composed now, in the app's language, from the code on screen
+  const std::string text = crypto_pay::RefundCodeFileText(
+      T_("crypto_refund_code_label", "Your refund code"), code_,
+      T_("crypto_refund_code_why",
+         "Keep it. It's the only way to get a refund: once your payment is final, it isn't "
+         "linked to your account."));
+  saveFailed_->set_visible(false);
+  GtkFileDialog* dialog = gtk_file_dialog_new();
+  gtk_file_dialog_set_title(dialog, T_("crypto_refund_code_save", "Save as a text file"));
+  gtk_file_dialog_set_initial_name(dialog, crypto_pay::kRefundCodeFileName);
+  struct SavePayload {
+    RefundCodeView* view;
+    std::shared_ptr<bool> alive;
+    std::string text;
+  };
+  auto* payload = new SavePayload{this, alive_, text};
+  gtk_file_dialog_save(
+      dialog, GTK_WINDOW(root->gobj()), nullptr,
+      +[](GObject* source, GAsyncResult* result, gpointer data) {
+        std::unique_ptr<SavePayload> owned(static_cast<SavePayload*>(data));
+        GFile* target = gtk_file_dialog_save_finish(GTK_FILE_DIALOG(source), result, nullptr);
+        if (target == nullptr) return;  // dismissed: a cancel is never a failure
+        GError* error = nullptr;
+        // owner-only, as the SDK keeps its saved invoice: the code claims a refund
+        const bool ok =
+            g_file_replace_contents(target, owned->text.data(), owned->text.size(), nullptr,
+                                    FALSE, G_FILE_CREATE_PRIVATE, nullptr, nullptr,
+                                    &error) != FALSE;
+        if (!ok) {
+          // the error's words only: the code is never logged
+          g_warning("crypto invoice: saving the refund code failed: %s",
+                    error != nullptr ? error->message : "(no error text)");
+        }
+        g_clear_error(&error);
+        g_object_unref(target);
+        if (!*owned->alive) return;  // the view went meanwhile
+        owned->view->saveFailed_->set_visible(!ok);
+      },
+      payload);
+  g_object_unref(dialog);
+}
+
+// ---- the steps -------------------------------------------------------------------
 
 void CryptoInvoiceView::RenderSteps(const crypto_pay::InvoicePresentation& p) {
   // the SDK's steps in its order, one row each: which steps there are (two

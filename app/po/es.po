@@ -3236,6 +3236,21 @@ msgctxt "crypto_payment_in_progress"
 msgid "Payment in progress"
 msgstr "Pago en curso"
 
+#. Crypto invoice and the success view after a crypto payment: the heading above the payment's refund code (REFUND- and groups of four letters and digits), the value the buyer presents to claim a refund. The app tells the server it shows this code, and the server then unlinks the payment from the account once it is credited and final on its chain, so the code is the only way to a refund. Also the first line of the text file Save writes ("Your refund code: REFUND-…"). The same words as ur.io's refund code (buyData.refundCodeLabel).
+msgctxt "crypto_refund_code_label"
+msgid "Your refund code"
+msgstr "Tu código de reembolso"
+
+#. Crypto invoice and the success view after a crypto payment: the button under the refund code that saves it as a small text file (URnetwork-refund-code.txt, written on the device: the code after its label, then why to keep it). Nothing is sent anywhere. The same words as ur.io's (buyData.refundCodeSave).
+msgctxt "crypto_refund_code_save"
+msgid "Save as a text file"
+msgstr "Guardar como archivo de texto"
+
+#. Crypto invoice and the success view after a crypto payment: the line under the refund code that says why to keep it. Once the payment is credited and final on its chain, the server unlinks it from the account, so support can no longer find it by the account, and the code is the only way to claim a refund. Also the last line of the text file Save writes. The same words as ur.io's (buyData.refundCodeWhy); owner wording 2026-12-16.
+msgctxt "crypto_refund_code_why"
+msgid "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account."
+msgstr "Guárdalo. Es la única forma de obtener un reembolso: una vez que tu pago es definitivo, no está vinculado a tu cuenta."
+
 #. Crypto invoice status: the full payment arrived and is collecting block confirmations. {count} is the confirmations so far and {required} the number needed before the purchase is credited (e.g. 3 of 10). Numbers only follow, so no plural forms.
 msgctxt "crypto_status_confirming"
 msgid "Confirming: {0} of {1}"

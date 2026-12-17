@@ -40,6 +40,12 @@
 //     takes to confirm under it, and through Bitcoin's confirmation grace
 //     (mmm/BTCPAY.md §16.8) its awaiting line stands for the expired line,
 //     with no Refresh quote;
+//   * the invoice's refund code (RefundCodeShown): the server's refund_code,
+//     which the SDK's state keeps, from the moment the invoice exists while it
+//     is open, and again once it is paid, with Copy, the line on why to keep
+//     it and Save as a text file (RefundCodeFileText); the upgrade sheet's
+//     success after a paid invoice shows it again (PaidRefundCode), also for a
+//     payment no sheet showed as it was credited (PaidFollowUpDue);
 //   * the renewal notice of a one-time crypto year (§2.2 crypto_term), and the
 //     "does not renew" reading of a crypto store.
 //
@@ -58,6 +64,7 @@
 #include <cstdio>
 #include <iterator>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -380,6 +387,14 @@ struct InvoiceView {
   // the status steps at `status`, as the SDK draws them; none before the
   // first status, in review or unknown
   std::vector<Step> steps;
+  // the invoice's refund code (urnet::CryptoInvoiceState.refund_code,
+  // "REFUND-K7Q4-..."): the value its buyer presents to claim a refund, for an
+  // invoice the controller started after SetShowsRefundCode(true)
+  // (CryptoInvoiceHost::SignIn). "" for an invoice made without one, and for
+  // an open invoice the server handed out again. The SDK keeps it once paid
+  // (the server shows it no more once credited, and keeps only its keyed hash
+  // once the payment is final).
+  std::string refundCode;
   bool refreshing = false;  // a re-quote is in flight
   std::string errorCode;    // the last start or re-quote failure
   std::string errorMessage;
@@ -406,6 +421,136 @@ inline InvoiceStage StageOf(const InvoiceView& invoice) {
 // "payment in progress" entry, and the upgrade sheet opening onto it.
 inline bool InvoiceInProgress(const InvoiceView& invoice) {
   return StageOf(invoice) == InvoiceStage::Open && invoice.status != kStatusUnknown;
+}
+
+// ---- the refund code ------------------------------------------------------------
+// (ur.io's RefundCode.jsx and lib/refundCode.js: the same rules and words.)
+// This app tells the server it shows the code (CryptoInvoiceHost::SignIn,
+// SetShowsRefundCode(true)), so the server unlinks the payment from the
+// account once it is credited and final on its chain, and the code is then
+// the only way to a refund. It is never logged, put in an event, sent or
+// emailed: the SDK alone keeps it on disk, with its saved invoice.
+
+// The refund code `code`, trimmed ("" for none): what is shown and copied.
+inline std::string TrimmedRefundCode(const std::string& code) {
+  const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; };
+  size_t start = 0;
+  size_t end = code.size();
+  while (start < end && space(code[start])) ++start;
+  while (end > start && space(code[end - 1])) --end;
+  return code.substr(start, end - start);
+}
+
+// Whether the invoice shows its refund code: while it is open and once it is
+// paid, while the state carries one; never while starting or failed, nor for
+// an invoice the server no longer knows (unknown).
+inline bool RefundCodeShown(const InvoiceView& invoice) {
+  const InvoiceStage stage = StageOf(invoice);
+  return (stage == InvoiceStage::Open || stage == InvoiceStage::Paid) &&
+         invoice.status != kStatusUnknown && !TrimmedRefundCode(invoice.refundCode).empty();
+}
+
+// The refund code of a paid invoice, kept for the success that follows it
+// (UpgradeSheet::OnCryptoPaid), read as it turns paid; "" for an invoice not
+// paid, or paid without a code (one started before refund codes, or handed
+// out again), whose success looks as before.
+inline std::string PaidRefundCode(const InvoiceView& invoice) {
+  if (StageOf(invoice) != InvoiceStage::Paid || invoice.status == kStatusUnknown) {
+    return std::string();
+  }
+  return TrimmedRefundCode(invoice.refundCode);
+}
+
+// The paid invoices a surface delivered, for this run
+// (CryptoInvoiceHost::ClaimPaid): a paid invoice is delivered once, by the
+// first surface that claims it, and only that claim reports the purchase
+// completed. An invoice with no id cannot be told apart, so it is never
+// remembered: every claim of it is a first one, as before.
+struct PaidDeliveries {
+  std::set<std::string> claimed;
+
+  // True the first time `intentId` is claimed.
+  bool Claim(const std::string& intentId) {
+    if (intentId.empty()) return true;
+    return claimed.insert(intentId).second;
+  }
+
+  bool Claimed(const std::string& intentId) const {
+    return !intentId.empty() && claimed.count(intentId) == 1;
+  }
+};
+
+// Whether a paid invoice that no surface delivered (CryptoInvoiceHost::
+// ClaimPaid: the sheet showing it claims it as it turns paid) needs the
+// follow-up: the main window's sheet opens on its success with the kept
+// refund code (MainWindow::DeliverPaidCryptoInvoice, as apple's account screen
+// opens its sheet for a payment only its row showed). Only a paid invoice
+// with a code and an id; a paid invoice without a code behaves as before
+// (nothing opens: Pro arrives with the balance, as it always did).
+inline bool PaidFollowUpDue(const InvoiceView& invoice, bool claimed) {
+  return !claimed && !invoice.intentId.empty() && !PaidRefundCode(invoice).empty();
+}
+
+// Whether the Pro celebration waits now (ur.io, apple and android do the
+// same): while the buyer has a paid coin invoice's refund code in front of
+// them, it plays only once they close the success view that shows it, so
+// nothing flies over the one value they must keep. Held while a success view
+// shows a code (`successesWithCode`, CryptoInvoiceHost::HoldCelebration), and
+// while a coin invoice with a code is about to get one: credited and not yet
+// delivered to a success view (`claimed`, PaidDeliveries), or confirming,
+// when its credit may reach the balance before its status says paid. A
+// payment without a code holds nothing, and neither does an invoice nothing
+// was sent to.
+inline bool CelebrationHeld(int successesWithCode, const InvoiceView& invoice, bool claimed) {
+  if (0 < successesWithCode) return true;
+  if (TrimmedRefundCode(invoice.refundCode).empty() || invoice.intentId.empty()) return false;
+  const InvoiceStage stage = StageOf(invoice);
+  if (stage == InvoiceStage::Paid) return invoice.status != kStatusUnknown && !claimed;
+  return stage == InvoiceStage::Open && invoice.status == kStatusConfirming;
+}
+
+// The window's Pro celebration around a refund code (MainWindow): the
+// upgrade's celebration is held when it comes while CelebrationHeld, and plays
+// at the first change after which nothing holds it in the same invoice session
+// (CryptoInvoiceHost::Session); a session that ended since (a sign-out, or
+// another account) drops it, unplayed.
+struct HeldCelebration {
+  bool held = false;
+  uint64_t session = 0;
+
+  // The upgrade asks to celebrate: true to play now, else it is held.
+  bool Celebrate(bool heldNow, uint64_t currentSession) {
+    if (!heldNow) return true;
+    held = true;
+    session = currentSession;
+    return false;
+  }
+
+  // A change: true to play the held celebration now.
+  bool Play(bool heldNow, uint64_t currentSession) {
+    if (!held) return false;
+    if (session != currentSession) {
+      held = false;
+      return false;
+    }
+    if (heldNow) return false;
+    held = false;
+    return true;
+  }
+
+  // The window's signed-out state: dropped, unplayed.
+  void Drop() { held = false; }
+};
+
+// The name Save as a text file suggests, ur.io's.
+inline constexpr const char* kRefundCodeFileName = "URnetwork-refund-code.txt";
+
+// The saved file's text: the code after its label, then why to keep it, in
+// the app's language (`label`: crypto_refund_code_label, `why`:
+// crypto_refund_code_why), ur.io's refundCodeText byte for byte.
+inline std::string RefundCodeFileText(const std::string& label, const std::string& code,
+                                      const std::string& why) {
+  return label + ": " + code + "\n\n" + why + "\n";
 }
 
 // m:ss, minutes unbounded ("29:59", "0:05", "60:00"); never negative.
@@ -491,6 +636,10 @@ struct InvoicePresentation {
   std::string walletsText;
   bool zcashNote = false;
   InvoiceNotice notice = InvoiceNotice::None;
+  // the refund code, after the steps and the wallets and before the actions
+  // (RefundCodeShown), trimmed
+  bool showRefundCode = false;
+  std::string refundCode;
   bool showPayAnotherWay = false;  // only while nothing was received
 };
 
@@ -589,6 +738,10 @@ inline InvoicePresentation PresentInvoice(const InvoiceView& invoice) {
   // in time may still arrive.
   p.showPayAnotherWay = (open && nothingReceived) || status == kStatusUnknown ||
                         stage == InvoiceStage::Failed;
+  // from the moment the invoice exists, in every state while it is open, and
+  // once paid while the state still carries it
+  p.showRefundCode = RefundCodeShown(invoice);
+  p.refundCode = p.showRefundCode ? TrimmedRefundCode(invoice.refundCode) : std::string();
   return p;
 }
 

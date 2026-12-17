@@ -337,6 +337,16 @@ class MainWindow : public Gtk::ApplicationWindow {
   PixelateBin* proPixelateBin_ = nullptr;
   bool proCelebrated_ = false;
   void LaunchProCelebration();
+  // The upgrade's celebration waits while the buyer has a paid coin invoice's
+  // refund code in front of them (CryptoInvoiceHost::CelebrationHeld): held
+  // here, it plays once they close the success view that shows the code
+  // (PlayHeldProCelebration, on the invoice host's change feed). A sign-out
+  // drops it without playing.
+  // The invoice host's session it was held in (CryptoInvoiceHost::Session) is
+  // kept with it: a sign-out ends that session before this window hears of
+  // the sign-out.
+  crypto_pay::HeldCelebration proCelebrationHold_;
+  void PlayHeldProCelebration();
 
   Gtk::Entry email_;
   Gtk::Button* getStartedBtn_ = nullptr;  // disabled while a discovery is in flight
@@ -455,6 +465,15 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The crypto invoice's change feed (CryptoInvoiceHost::Subscribe), relayed to
   // Account's "Payment in progress" row.
   int cryptoInvoiceSubscription_ = 0;
+  // Account's "Payment in progress" is mapped, and is counted as a viewer of
+  // the invoice (ApplyCryptoRowViewer)
+  bool cryptoRowShown_ = false;
+  bool cryptoRowViewer_ = false;
+  gulong cryptoRowSuspendedHandler_ = 0;  // notify::suspended on this window
+  // the paid invoice's delivery, after the change's other subscribers; and
+  // its retry once the sheet's card purchase it would not interrupt is closed
+  sigc::connection cryptoPaidFollowUp_;
+  sigc::connection cryptoPaidRetry_;
   // The location/provider chooser behind the Connect page's location row
   // (lazily built); refreshed from the drawer event feed while it is open.
   std::unique_ptr<LocationsSheet> locationsSheet_;
@@ -859,6 +878,19 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OpenCryptoInvoice();
   // The invoice's state onto Account's row (CryptoInvoiceHost's feed).
   void ApplyCryptoInvoiceRow();
+  // Account's "Payment in progress" keeps the invoice's status current while
+  // it is on screen (mapped) and the window is not minimized, as the sheet's
+  // invoice does: a viewer of the invoice (CryptoInvoiceHost::AddVisibleViewer).
+  void ApplyCryptoRowViewer();
+  bool WindowSuspended();
+  // A paid invoice that no sheet delivered (CryptoInvoiceHost::ClaimPaid) is
+  // the main window's sheet's to deliver, after every subscriber has had the
+  // change that paid it (the sheet showing the invoice claims it first): the
+  // sheet opens on its success with the kept refund code
+  // (UpgradeSheet::OpenPaidSuccess). A paid invoice without a code opens
+  // nothing (crypto_pay::PaidFollowUpDue), as before.
+  void ScheduleCryptoPaidFollowUp();
+  void DeliverPaidCryptoInvoice();
   // "About your data" (DataInfoSheet): Account's info button, the Connect
   // page alert's Why?
   void OpenDataInfo();

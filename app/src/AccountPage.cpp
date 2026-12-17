@@ -3216,6 +3216,14 @@ void AccountPage::BuildPlanPane() {
       }
       g_warning("account: crypto invoice route unbound; the row opened nothing");
     });
+    // on screen exactly while mapped: the window polls the invoice's status
+    // then, and only then (no background checks)
+    paymentInProgressRow_->signal_map().connect([this] {
+      if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(true);
+    });
+    paymentInProgressRow_->signal_unmap().connect([this] {
+      if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(false);
+    });
     paymentInProgressRow_->set_visible(false);
     content->append(*row.root);
   }
