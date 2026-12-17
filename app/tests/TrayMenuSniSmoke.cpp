@@ -37,6 +37,7 @@
 #include <utility>
 #include <vector>
 
+#include "NetworkBridgeReview.hpp"
 #include "NetworkPairing.hpp"
 #include "NetworkProgramPage.hpp"
 #include "Tray.hpp"
@@ -1255,6 +1256,30 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     const int sync = menu ? RowId(*menu, "12 changes waiting for test store") : -1;
     Check(sync >= 100 && host.Event(sync, "clicked") && sdk.destinations.size() == before + 2 &&
               sdk.destinations.back().screen == nm::Screen::Storage, "network: sync opens Storage");
+  }
+
+  // The app can review only the current listeners:publish text. A
+  // per-device publication needs its own choice after acknowledgment.
+  {
+    using namespace urnw::networkpage;
+    nlohmann::json list{{"v", 1}, {"disclosure", "required"}, {"disclosure_version", 3}};
+    const nlohmann::json policy{{"policy_version", 5}, {"disclosures",
+        {{{"id", "listeners:publish"}, {"version", 3}, {"revision", 2}, {"locale", "en"},
+          {"summary", "A test notice"}, {"asks_text", "Before publishing"},
+          {"exposed", {"endpoint"}}, {"private", {"other"}}}}}};
+    auto shown = PublicationOf(list, policy);
+    Check(shown && shown->version == 3 && shown->revision == 2 && shown->locale == "en" &&
+              shown->exposed.size() == 1 && shown->privateItems.size() == 1,
+          "bridge: review the complete current personal disclosure");
+    list["disclosure_version"] = 4;
+    Check(!PublicationOf(list, policy), "bridge: no stale consent after the list advances");
+    nlohmann::json device{{"whose", "this_device"}, {"withheld", "device"},
+                          {"entries", nlohmann::json::array()}};
+    Check(!MayPublish(list, device), "bridge: a pending disclosure blocks publication");
+    list["disclosure"] = "acknowledged";
+    Check(MayPublish(list, device), "bridge: publication still requires its own button in the app");
+    device["whose"] = "own";
+    Check(!MayPublish(list, device), "bridge: no publication decision on behalf of a peer");
   }
 
   // T13 takes a fresh, uncapped library and opens by identity. T14

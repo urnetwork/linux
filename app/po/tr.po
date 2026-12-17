@@ -8501,6 +8501,11 @@ msgctxt "network_peers"
 msgid "Network peers"
 msgstr "Ağdaki cihazlar"
 
+#. Bridge in the desktop app. The person accepts publishing the first listener list on this device.
+msgctxt "network_publish_listeners"
+msgid "Publish this device’s listeners"
+msgstr "Bu cihazın dinleyicilerini yayımla"
+
 #. Call to action
 msgctxt "never"
 msgid "Never"
@@ -12776,6 +12781,21 @@ msgstr "Bağlı olduğunuz ülkeye ait öneriler o ülkenin rengiyle işaretleni
 msgctxt "support"
 msgid "Support"
 msgstr "Destek"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what others could come to read.
+msgctxt "support_exposed"
+msgid "Could be exposed"
+msgstr "Açığa çıkabilecekler"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what stays with the person.
+msgctxt "support_private"
+msgid "Private"
+msgstr "Gizli kalanlar"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's button: the person read the notice and takes it.
+msgctxt "support_understand"
+msgid "I understand"
+msgstr "Anladım"
 
 #. Upgrade subscription overlay
 msgctxt "support_us"

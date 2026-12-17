@@ -14,6 +14,7 @@
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "NetworkBridgeReview.hpp"
 #include "NetworkPairing.hpp"
 #include "NetworkProgramPage.hpp"
 #include "OrderedWorker.hpp"
@@ -304,43 +305,100 @@ class Page : public std::enable_shared_from_this<Page> {
     if (!MaybeText(status, "activity").empty()) Line(RowLabel(MaybeText(status, "activity")));
   }
 
-  // The app re-reads the Bridge list for this session. A publication
-  // disclosure is never inferred from opening Review in app.
+  // A publication disclosure is always read from the verified policy, and
+  // shown in full before a person can acknowledge it in the app.
   void Bridge() {
     Clear();
     Line(T_("loading", "Loading..."));
     worker_.Post([weak = weak_from_this(), session = session_] {
       Json result;
+      std::optional<Publication> shown;
       try {
-        if (!weak.expired()) result = Json::parse(session->owner.listeners().list(R"({"include_own_view":true})"));
+        if (weak.expired()) return;
+        result = Json::parse(session->owner.listeners().list(R"({"include_own_view":true})"));
+        if (result.value("disclosure", "") != "acknowledged") {
+          shown = PublicationOf(result, Json::parse(session->owner.disclosures()));
+        }
       } catch (const std::exception&) {
+        result = nullptr;
       }
-      PostToMain([weak, result = std::move(result)] {
-        if (auto page = weak.lock(); page && page->Current()) page->ShowBridge(result);
+      PostToMain([weak, result = std::move(result), shown = std::move(shown)] {
+        if (auto page = weak.lock(); page && page->Current()) page->ShowBridge(result, shown);
       });
     });
   }
 
-  void ShowBridge(const Json& result) {
+  // Entered from the app's own buttons only. Re-read the exact list
+  // before a first publication, or bind consent to the text just shown.
+  void AcceptInBridge(std::optional<Publication> shown, Json list) {
+    if (!Current()) return;
+    Clear();
+    Line(T_("loading", "Loading..."));
+    worker_.Post([weak = weak_from_this(), session = session_, shown, list = std::move(list)] {
+      bool accepted = false;
+      try {
+        if (weak.expired()) return;
+        if (shown) {
+          session->owner.ackDisclosureShown("listeners:publish", shown->version, shown->revision, shown->locale);
+          accepted = true;
+        } else {
+          auto listeners = session->owner.listeners();
+          if (Json::parse(listeners.list(R"({"include_own_view":true})")) == list) {
+            listeners.confirm();
+            accepted = true;
+          }
+        }
+      } catch (const std::exception&) {
+      }
+      PostToMain([weak, accepted] {
+        if (auto page = weak.lock(); page && page->Current()) {
+          page->failed_ = !accepted;
+          page->Bridge();
+        }
+      });
+    });
+  }
+
+  void ShowBridge(const Json& result, const std::optional<Publication>& shown) {
     Clear();
     Line(words_.lookup(networkmenu::kListenersText), "title-2");
-    if (!result.is_object() || result.value("disclosure", "") != "acknowledged" ||
-        !result.contains("devices") || !result.at("devices").is_array()) {
-      Line(T_("bridge_publish_unavailable", "Publishing consent could not be verified"));
-    } else {
-      for (const auto& group : result.at("devices")) {
-        Line(RowLabel(group.value("name", "")), "heading");
-        if (!group.contains("entries")) continue;
-        for (const auto& row : group.at("entries")) {
-          networkmenu::ListenerEntry entry;
-          entry.kind = row.value("kind", "");
-          entry.address = row.value("address", "");
-          entry.description = row.value("desc", "");
-          entry.badge = row.value("badge", "");
-          entry.rule = row.value("rule", "");
-          Line(RowLabel(networkmenu::ListenerLabel(entry, words_)));
+    const auto unavailable = T_("bridge_publish_unavailable", "Publishing consent could not be verified");
+    if (failed_) Line(unavailable, "error");
+    try {
+      if (shown) {
+        if (!shown->label.empty()) Line(shown->label, "heading");
+        Line(shown->summary);
+        Line(shown->asks);
+        Line(T_("support_exposed", "Could be exposed"), "heading");
+        for (const auto& text : shown->exposed) Line(text);
+        Line(T_("support_private", "Private"), "heading");
+        for (const auto& text : shown->privateItems) Line(text);
+        Button(T_("support_understand", "I understand"), [this, shown] { AcceptInBridge(shown, nullptr); });
+      } else if (!result.is_object() || result.value("v", 0) != 1 ||
+                 result.value("disclosure", "") != "acknowledged" || !result.at("devices").is_array()) {
+        Line(unavailable);
+      } else {
+        for (const auto& group : result.at("devices")) {
+          Line(RowLabel(group.value("name", "")), "heading");
+          if (!group.contains("entries")) continue;
+          for (const auto& row : group.at("entries")) {
+            networkmenu::ListenerEntry entry;
+            entry.kind = row.value("kind", "");
+            entry.address = row.value("address", "");
+            entry.description = row.value("desc", "");
+            entry.badge = row.value("badge", "");
+            entry.rule = row.value("rule", "");
+            Line(RowLabel(networkmenu::ListenerLabel(entry, words_)));
+          }
+          if (MayPublish(result, group)) {
+            Button(T_("network_publish_listeners", "Publish this device’s listeners"),
+                   [this, result] { AcceptInBridge({}, result); });
+          }
         }
       }
+    } catch (const Json::exception&) {
+      Clear();
+      Line(unavailable);
     }
     Button(T_("refresh", "Refresh"), [this] { if (Current()) Bridge(); });
   }

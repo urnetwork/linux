@@ -1229,6 +1229,7 @@ network_pair_offer
 network_pair_unpair
 network_peer_count
 network_peers
+network_publish_listeners
 never
 new_items_count
 new_split_rule
@@ -1794,6 +1795,9 @@ subscription_portal_open_failed
 suggested_remote_dns_servers
 suggested_remote_dns_servers_description
 support
+support_exposed
+support_private
+support_understand
 supporter
 svc_service_label
 svc_uninstall_action
