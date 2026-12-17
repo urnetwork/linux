@@ -454,7 +454,8 @@ Layout (scroller; form margin 16 spacing 16):
   v4-or-v6), non-duplicate value; Enter also adds. Every mutation re-syncs suggestions,
   panel, dirty.
 - Action bar (margin 12): pill `update` → "Update", `.suggested-action`, sensitive iff
-  `!SettingsEqual(draft_, original_)` → `SetDnsResolverSettings(draft_)` + hide.
+  `!SettingsEqual(draft_, original_)` and the draft names a resolver
+  (`urnet::dnsResolverSettingsHasResolver(draft_)`) → `SetDnsResolverSettings(draft_)` + hide.
 **Lands:** DnsEditorSheet from Pane C custom-DNS group (§7.14 lists this content verbatim:
 recommendation panel, 5 switches, regional suggestions, 8 lists with validation).
 **Verdict:** REUSE-AS-IS. **Accessors:** `GetDnsResolverSettings`, `SetDnsResolverSettings`,
