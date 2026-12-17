@@ -6,6 +6,10 @@
 //   * SignIn (MainWindow::ApplyAuthState) opens the controller on the Api and
 //     Resume()s the invoice saved for the jwt's network, so a payment started
 //     before a quit shows again at launch ("Payment in progress" on Account).
+//     The controller is told, before anything starts, that this app shows the
+//     buyer each invoice's refund code (SetShowsRefundCode(true)): the invoice
+//     view always does, and the paid success again, so the server unlinks the
+//     payment from the account once it is credited and final on its chain.
 //     A real sign-out (SdkHost::Logout) closes it and clears its directory
 //     (CryptoInvoiceStorage.hpp), with the saved invoice's status token and
 //     the remembered method; the window's signed-out state only closes it, so
@@ -86,6 +90,30 @@ class CryptoInvoiceHost {
 
   const crypto_pay::InvoiceView& State() const { return state_; }
 
+  // A paid invoice is delivered once: the surface that shows its success
+  // claims it, and only the first claim of an invoice reports the purchase
+  // completed. The sheet showing the invoice claims it as it turns paid
+  // (UpgradeSheet::OnCryptoPaid); a paid invoice no sheet took (one the
+  // Account row's status found, or a status that landed while the sheet was
+  // hidden) the main window's sheet delivers, on its success with the refund
+  // code (MainWindow::DeliverPaidCryptoInvoice). True the first time
+  // `intentId` is claimed; an invoice with no id is never remembered.
+  bool ClaimPaid(const std::string& intentId);
+  bool PaidClaimed(const std::string& intentId) const;
+
+  // The Pro celebration waits while the buyer has a paid invoice's refund
+  // code in front of them (crypto_pay::CelebrationHeld). A sheet holds it as
+  // its success with a code shows (UpgradeSheet::OnCryptoPaid) and releases it
+  // when that success is closed; a release tells the subscribers, and the
+  // window plays a celebration it held back (MainWindow::PlayHeldProCelebration).
+  void HoldCelebration();
+  void ReleaseCelebration();
+  bool CelebrationHeld() const;
+  // Counts the controller's ends (a sign-out, the window's signed-out state, a
+  // sign-in to another network): a celebration held in one session is dropped
+  // in the next, unplayed.
+  uint64_t Session() const { return session_; }
+
   // Runs `changed` on the GTK loop after every change of State(). The token
   // unsubscribes; subscribers outlive nothing (each unsubscribes in its
   // destructor, and this host outlives the windows: SdkHost owns it).
@@ -95,6 +123,8 @@ class CryptoInvoiceHost {
  private:
   // Reads the controller's state and tells the subscribers.
   void Refresh();
+  // Tells the subscribers, with the state as it is.
+  void Notify();
   // Ends the controller (the saved invoice stays saved), without telling.
   void CloseController();
   // The signed-in network's id from the stored jwt, "" without a session.
@@ -111,6 +141,11 @@ class CryptoInvoiceHost {
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
   int visibleViewers_ = 0;
   crypto_pay::InvoiceView state_;
+  // the paid invoices a surface delivered (ClaimPaid), for this run
+  crypto_pay::PaidDeliveries paidDeliveries_;
+  // success views showing a refund code, up now (HoldCelebration)
+  int celebrationHolds_ = 0;
+  uint64_t session_ = 0;  // Session(): bumped by every CloseController
   std::map<int, std::function<void()>> subscribers_;
   int nextToken_ = 1;
 };

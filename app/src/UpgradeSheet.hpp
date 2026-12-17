@@ -52,7 +52,11 @@
 // sheet then shows the native invoice as its Invoice state
 // (CryptoInvoiceView). The invoice polls only while it is on screen. Paid
 // does what a confirmed card purchase does: the confirmation poll flips Pro
-// and the sheet shows its success. A payment already going on is what the
+// and the sheet shows its success. The success also shows the paid invoice's
+// refund code again (RefundCodeView, ur.io's UpgradeSheet), read as it turned
+// paid and kept in memory until the success is closed; the success waits for
+// the buyer's Close, as it always did, and the window's Pro celebration waits
+// for that Close too (CryptoInvoiceHost::HoldCelebration). A payment already going on is what the
 // sheet opens onto (Open, OpenInvoice), never replaced by a second invoice.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -74,6 +78,7 @@
 namespace urnw {
 
 class CryptoInvoiceView;
+class RefundCodeView;
 class PaymentMethodRow;
 class PlanPicker;
 
@@ -101,6 +106,14 @@ class UpgradeSheet : public Gtk::Window {
   // SDK's). A payment already going on is shown instead; Card stays while the
   // server lists no coin, and while a refused card attempt's line shows.
   void OpenCrypto();
+  // The follow-up of a crypto payment no sheet showed as it was credited
+  // (MainWindow::DeliverPaidCryptoInvoice: the Account row's status found it,
+  // or it landed while the sheet was hidden): the sheet opens on its success,
+  // with the paid invoice's refund code, and reports the purchase completed
+  // unless another surface already did (CryptoInvoiceHost::ClaimPaid). False,
+  // with nothing done, while the sheet is on screen with a card purchase going
+  // on, which it does not interrupt.
+  bool OpenPaidSuccess();
   // The balance store's tier/offer changed: reprint the plan cards and the
   // read-only offer line (shown while the offer state is active).
   void ApplyPrices();
@@ -231,6 +244,8 @@ class UpgradeSheet : public Gtk::Window {
   Gtk::Box* successBox_ = nullptr;
   // the account the plan is on, under the thanks; read when the success shows
   Gtk::Label* successAccount_ = nullptr;
+  // the paid crypto invoice's refund code, above Close (paidRefundCode_)
+  RefundCodeView* successRefund_ = nullptr;
   Gtk::Box* timedOutBox_ = nullptr;
   PlanPicker* plans_ = nullptr;  // the onboarding plan picker, shared
   Gtk::Button* joinBtn_ = nullptr;
@@ -259,6 +274,15 @@ class UpgradeSheet : public Gtk::Window {
   std::string purchaseMethod_ = crypto_pay::kMethodCard;
   std::string purchasePlan_;
   bool cryptoStarting_ = false;    // this sheet's StartInvoice waits for its quote
+  // The refund code of the invoice paid here (crypto_pay::PaidRefundCode),
+  // read as it turned paid, for the success; "" for a card purchase or an
+  // invoice without one. Memory only, never logged; cleared when the success
+  // is closed and when another purchase starts.
+  std::string paidRefundCode_;
+  // This sheet's success shows a refund code, and holds the Pro celebration
+  // until it is closed (CryptoInvoiceHost::HoldCelebration)
+  bool holdsCelebration_ = false;
+  void ReleaseCelebration();
   std::string unavailableAsset_;   // the coin whose start was asset_unavailable
   int invoiceSubscription_ = 0;    // CryptoInvoiceHost::Subscribe
   bool invoiceViewer_ = false;     // counted as a visible viewer of the invoice

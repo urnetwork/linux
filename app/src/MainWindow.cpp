@@ -479,7 +479,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       }
       if (reaction.celebrate) {
         proCelebrated_ = true;
-        LaunchProCelebration();
+        // a paid coin invoice's refund code on screen holds it until its
+        // success is closed (the balance itself is read at once regardless)
+        if (proCelebrationHold_.Celebrate(host_.CryptoInvoice().CelebrationHeld(),
+                                          host_.CryptoInvoice().Session())) {
+          LaunchProCelebration();
+        }
       }
     }
     // The plan turned Pro in this run (the store had read a free plan, and reads
@@ -1558,6 +1563,12 @@ MainWindow::~MainWindow() {
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
   host_.CryptoInvoice().Unsubscribe(cryptoInvoiceSubscription_);
+  // the row's viewer and the paid follow-up carry `this`: none outlives it
+  if (accountPage_) accountPage_->on_crypto_invoice_row_shown = nullptr;
+  if (cryptoRowSuspendedHandler_) g_signal_handler_disconnect(gobj(), cryptoRowSuspendedHandler_);
+  if (cryptoRowViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
+  cryptoPaidFollowUp_.disconnect();
+  cryptoPaidRetry_.disconnect();
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   instantHoldTimer_.disconnect();
@@ -2468,8 +2479,28 @@ void MainWindow::BuildHome() {
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
   // the payment failed notice's Pay with crypto: the sheet's crypto payment
   accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
-  // the invoice's changes reach the row on the GTK loop
-  cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] { ApplyCryptoInvoiceRow(); });
+  // "Payment in progress" on screen keeps the invoice's status current, as
+  // the sheet's invoice does (apple's account row, android's entry)
+  accountPage_->on_crypto_invoice_row_shown = [this](bool shown) {
+    cryptoRowShown_ = shown;
+    ApplyCryptoRowViewer();
+  };
+#if GTK_CHECK_VERSION(4, 12, 0)
+  // minimized is backgrounded: the row's status stops with it
+  cryptoRowSuspendedHandler_ = g_signal_connect(
+      gobj(), "notify::suspended", G_CALLBACK(+[](GObject*, GParamSpec*, gpointer data) {
+        static_cast<MainWindow*>(data)->ApplyCryptoRowViewer();
+      }),
+      this);
+#endif
+  // the invoice's changes reach the row on the GTK loop, and a paid invoice no
+  // sheet delivered is delivered once they all have
+  cryptoInvoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] {
+    ApplyCryptoInvoiceRow();
+    ScheduleCryptoPaidFollowUp();
+    // the success that held the Pro celebration was closed
+    PlayHeldProCelebration();
+  });
   shell_->SetPage("account", *accountPage_);
   // The "Refer and earn" page: a destination without a rail item, reached from
   // Account's Referrals row and left through its own "‹ Account".
@@ -3285,6 +3316,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // the invoice controller ends with the session. A sign-out has already
     // cleared what it saved (SdkHost::Logout); a switch to a server this
     // device is not signed in to keeps the other server's saved invoice.
+    // A Pro celebration held for its refund code goes too, unplayed.
+    proCelebrationHold_.Drop();
     host_.CryptoInvoice().Close();
     // a conversion, and the purchase waiting on it, belong to the session
     // that started it
@@ -4989,6 +5022,60 @@ void MainWindow::ApplyCryptoInvoiceRow() {
                                    LabelText(network.key, network.english));
 }
 
+void MainWindow::ApplyCryptoRowViewer() {
+  const bool viewer = cryptoRowShown_ && !WindowSuspended();
+  if (viewer == cryptoRowViewer_) return;
+  cryptoRowViewer_ = viewer;
+  if (viewer) {
+    host_.CryptoInvoice().AddVisibleViewer();
+  } else {
+    host_.CryptoInvoice().RemoveVisibleViewer();
+  }
+}
+
+bool MainWindow::WindowSuspended() {
+#if GTK_CHECK_VERSION(4, 12, 0)
+  return gtk_window_is_suspended(GTK_WINDOW(gobj()));
+#else
+  return false;
+#endif
+}
+
+void MainWindow::ScheduleCryptoPaidFollowUp() {
+  if (crypto_pay::StageOf(host_.CryptoInvoice().State()) != crypto_pay::InvoiceStage::Paid) return;
+  if (cryptoPaidFollowUp_.connected()) return;
+  // after every subscriber has had this change: the sheet showing the invoice
+  // claims it first (its subscription is younger than this window's)
+  cryptoPaidFollowUp_ = Glib::signal_idle().connect([this] {
+    DeliverPaidCryptoInvoice();
+    return false;
+  });
+}
+
+void MainWindow::DeliverPaidCryptoInvoice() {
+  CryptoInvoiceHost& invoices = host_.CryptoInvoice();
+  const crypto_pay::InvoiceView& invoice = invoices.State();
+  // only a paid invoice with a refund code that no sheet delivered: one
+  // without a code opens nothing, as before
+  if (!crypto_pay::PaidFollowUpDue(invoice, invoices.PaidClaimed(invoice.intentId))) return;
+  if (!upgradeSheet_) {
+    upgradeSheet_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
+    upgradeSheet_->on_guest_sign_in_required = [this] {
+      DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
+    };
+  }
+  // the success, not the plans: no paywall impression. The sheet claims the
+  // invoice and reports it completed (UpgradeSheet::OpenPaidSuccess)
+  if (upgradeSheet_->OpenPaidSuccess()) return;
+  // a card purchase on screen in the sheet is not interrupted: the success
+  // follows once the sheet is closed
+  cryptoPaidRetry_.disconnect();
+  cryptoPaidRetry_ = upgradeSheet_->signal_hide().connect([this] {
+    cryptoPaidRetry_.disconnect();
+    ScheduleCryptoPaidFollowUp();
+  });
+}
+
 void MainWindow::OpenLocationChooser() {
   if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
   locationsSheet_->Open();
@@ -5129,6 +5216,17 @@ void MainWindow::ApplyStatusStripDetails() {
 // is in the air or when animations are off, so the callers stay simple.
 void MainWindow::LaunchProCelebration() {
   if (proCelebration_) proCelebration_->Launch();
+}
+
+// The upgrade's celebration held while the buyer had a paid coin invoice's
+// refund code in front of them plays once nothing holds it: the success view
+// that showed the code was closed.
+void MainWindow::PlayHeldProCelebration() {
+  // a sign-out (or another account) since it was held drops it, unplayed
+  if (proCelebrationHold_.Play(host_.CryptoInvoice().CelebrationHeld(),
+                               host_.CryptoInvoice().Session())) {
+    LaunchProCelebration();
+  }
 }
 
 }  // namespace urnw

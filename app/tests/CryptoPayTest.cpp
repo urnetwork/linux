@@ -15,6 +15,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -986,6 +987,304 @@ UR_TEST(CryptoPay_NothingToShowBeforeTheQuote) {
                   p.expired || p.review || p.showWallets || p.showPayAnotherWay);
   UR_EXPECT_TRUE(p.steps.empty());
   UR_EXPECT_TRUE(p.notice == cp::InvoiceNotice::None);
+}
+
+// The same text; on a mismatch both are printed, as UR_EXPECT_EQ prints numbers.
+static bool SameText(const std::string& expected, const std::string& actual) {
+  if (expected == actual) return true;
+  std::fprintf(stderr, "expected [%s]\n     got [%s]\n", expected.c_str(), actual.c_str());
+  return false;
+}
+
+// The refund code (ur.io's RefundCode.jsx): shown from the moment the invoice
+// exists, in every state while it is open, and once paid while the state
+// carries it; never while starting or failed, for an invoice the server no
+// longer knows, or for one made without a code.
+UR_TEST(CryptoPay_TheRefundCodeShowsWhileOpenAndOncePaid) {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  cp::InvoiceView v = OpenXmr();
+  v.refundCode = code;
+  cp::InvoicePresentation p = cp::PresentInvoice(v);
+  UR_EXPECT_TRUE(p.showRefundCode);
+  UR_EXPECT_TRUE(SameText(code, p.refundCode));
+  UR_EXPECT_TRUE(cp::RefundCodeShown(v));
+  // in every state while open: expired, seen, confirming, in review, and
+  // through Bitcoin's grace
+  for (const char* status : {"expired", "seen", "confirming", "review", ""}) {
+    v = OpenXmr();
+    v.refundCode = code;
+    v.status = status;
+    if (std::string(status) == "expired") v.secondsLeft = 0;
+    UR_EXPECT_TRUE_MSG(status, cp::PresentInvoice(v).showRefundCode);
+  }
+  v = OpenBtc();
+  v.refundCode = code;
+  v.secondsLeft = 0;
+  v.awaitingConfirmation = true;
+  UR_EXPECT_TRUE(cp::PresentInvoice(v).showRefundCode);
+  // once paid, while the state still carries it
+  v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "paid";
+  p = cp::PresentInvoice(v);
+  UR_EXPECT_TRUE(p.showRefundCode);
+  UR_EXPECT_TRUE(SameText(code, p.refundCode));
+  // trimmed, as it is shown and copied
+  v = OpenXmr();
+  v.refundCode = "  " + code + "\n";
+  UR_EXPECT_TRUE(SameText(code, cp::PresentInvoice(v).refundCode));
+
+  // never for an invoice the server no longer knows
+  v = OpenXmr();
+  v.refundCode = code;
+  v.status = "unknown";
+  p = cp::PresentInvoice(v);
+  UR_EXPECT_FALSE(p.showRefundCode);
+  UR_EXPECT_TRUE(p.refundCode.empty());
+  // nor while starting or failed, nor with no invoice
+  for (const char* phase : {"starting", "failed", "none", ""}) {
+    v = OpenXmr();
+    v.refundCode = code;
+    v.phase = phase;
+    v.status = "";
+    UR_EXPECT_TRUE_MSG(phase, !cp::PresentInvoice(v).showRefundCode);
+  }
+  // nor for an invoice made without one (an older start, or an open invoice
+  // the server handed out again), open or paid
+  v = OpenXmr();
+  UR_EXPECT_FALSE(cp::PresentInvoice(v).showRefundCode);
+  v.refundCode = "   ";
+  UR_EXPECT_FALSE(cp::PresentInvoice(v).showRefundCode);
+  v.phase = "paid";
+  v.status = "paid";
+  v.refundCode = "";
+  UR_EXPECT_FALSE(cp::PresentInvoice(v).showRefundCode);
+}
+
+// What the success after a paid invoice keeps: the paid invoice's code, read
+// as it turns paid; nothing before it is paid, for one the server no longer
+// knows, or for a paid invoice without a code, whose success looks as before.
+UR_TEST(CryptoPay_ThePaidSuccessKeepsTheRefundCode) {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  cp::InvoiceView v = OpenXmr();
+  v.refundCode = code;
+  // open: not paid yet
+  UR_EXPECT_TRUE(cp::PaidRefundCode(v).empty());
+  v.status = "paid";  // credited, whatever phase the state reached
+  UR_EXPECT_TRUE(SameText(code, cp::PaidRefundCode(v)));
+  v.phase = "paid";
+  UR_EXPECT_TRUE(SameText(code, cp::PaidRefundCode(v)));
+  v.refundCode = " " + code + " ";
+  UR_EXPECT_TRUE(SameText(code, cp::PaidRefundCode(v)));
+  v.refundCode = "";
+  UR_EXPECT_TRUE(cp::PaidRefundCode(v).empty());
+  v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "unknown";
+  UR_EXPECT_TRUE(cp::PaidRefundCode(v).empty());
+  v.phase = "failed";
+  v.status = "";
+  UR_EXPECT_TRUE(cp::PaidRefundCode(v).empty());
+}
+
+// A paid invoice is delivered once: the first surface that claims it reports
+// it; an invoice with no id is never remembered.
+UR_TEST(CryptoPay_APaidInvoiceIsDeliveredOnce) {
+  cp::PaidDeliveries deliveries;
+  const std::string id = "0b6f0000-0000-4000-8000-000000000001";
+  UR_EXPECT_FALSE(deliveries.Claimed(id));
+  UR_EXPECT_TRUE(deliveries.Claim(id));
+  UR_EXPECT_TRUE(deliveries.Claimed(id));
+  UR_EXPECT_FALSE(deliveries.Claim(id));
+  UR_EXPECT_FALSE(deliveries.Claim(id));
+  // another invoice is its own
+  UR_EXPECT_TRUE(deliveries.Claim("0b6f0000-0000-4000-8000-000000000002"));
+  UR_EXPECT_TRUE(deliveries.Claimed(id));
+  // no id: every claim is a first one, as before
+  UR_EXPECT_TRUE(deliveries.Claim(""));
+  UR_EXPECT_TRUE(deliveries.Claim(""));
+  UR_EXPECT_FALSE(deliveries.Claimed(""));
+}
+
+// A paid invoice no sheet delivered opens the main window's sheet on its
+// success with the code; one a sheet delivered, one without a code, one not
+// paid, or one the server no longer knows opens nothing.
+UR_TEST(CryptoPay_APaidInvoiceNoSheetTookOpensItsSuccess) {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  cp::InvoiceView v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "paid";
+  UR_EXPECT_TRUE(cp::PaidFollowUpDue(v, false));
+  // a sheet delivered it already
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, true));
+  // credited, whatever phase the state reached
+  v.phase = "open";
+  UR_EXPECT_TRUE(cp::PaidFollowUpDue(v, false));
+  // a paid invoice without a code behaves as before: nothing opens
+  v.refundCode = "";
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, false));
+  // not paid yet
+  v = OpenXmr();
+  v.refundCode = code;
+  for (const char* status : {"pending", "seen", "confirming", "review", "expired", ""}) {
+    v.status = status;
+    UR_EXPECT_TRUE_MSG(status, !cp::PaidFollowUpDue(v, false));
+  }
+  // the server no longer knows it, or it has no id to deliver once
+  v.phase = "paid";
+  v.status = "unknown";
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, false));
+  v.status = "paid";
+  v.intentId = "";
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, false));
+
+  // exactly once, either way round: the sheet showing the invoice claims it
+  // first and the follow-up finds it delivered; or the follow-up delivers it
+  // and a later claim of the same invoice reports nothing
+  v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "paid";
+  cp::PaidDeliveries shownInTheSheet;
+  UR_EXPECT_TRUE(shownInTheSheet.Claim(v.intentId));
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, shownInTheSheet.Claimed(v.intentId)));
+  cp::PaidDeliveries noSheet;
+  UR_EXPECT_TRUE(cp::PaidFollowUpDue(v, noSheet.Claimed(v.intentId)));
+  UR_EXPECT_TRUE(noSheet.Claim(v.intentId));
+  UR_EXPECT_FALSE(noSheet.Claim(v.intentId));
+  UR_EXPECT_FALSE(cp::PaidFollowUpDue(v, noSheet.Claimed(v.intentId)));
+}
+
+// The Pro celebration waits while the buyer has a paid coin invoice's refund
+// code in front of them: a success view showing one; a credited invoice with
+// one that no success has shown yet; one confirming, whose credit may reach
+// the balance first. Nothing holds it without a code, or for an invoice
+// nothing was sent to.
+UR_TEST(CryptoPay_TheCelebrationWaitsForTheRefundCode) {
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  cp::InvoiceView none;
+  none.phase = "none";
+  // a success view shows a code, whatever the invoice is now
+  UR_EXPECT_TRUE(cp::CelebrationHeld(1, none, false));
+  UR_EXPECT_TRUE(cp::CelebrationHeld(2, none, true));
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, none, false));
+
+  cp::InvoiceView v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "paid";
+  // credited, and its success is about to show
+  UR_EXPECT_TRUE(cp::CelebrationHeld(0, v, false));
+  // delivered, and its success closed
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, true));
+  // confirming: its credit may reach the balance before its status says paid
+  v = OpenXmr();
+  v.refundCode = code;
+  v.status = "confirming";
+  UR_EXPECT_TRUE(cp::CelebrationHeld(0, v, false));
+  // nothing sent, part sent, in review or the server no longer knows it
+  for (const char* status : {"pending", "expired", "seen", "review", "unknown", ""}) {
+    v.status = status;
+    UR_EXPECT_TRUE_MSG(status, !cp::CelebrationHeld(0, v, false));
+  }
+  // starting or failed
+  v.status = "";
+  v.phase = "starting";
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, false));
+  v.phase = "failed";
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, false));
+  // without a code nothing changes: credited or confirming, it plays at once
+  v = OpenXmr();
+  v.phase = "paid";
+  v.status = "paid";
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, false));
+  v.phase = "open";
+  v.status = "confirming";
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, false));
+  // no id to deliver once
+  v.refundCode = code;
+  v.intentId = "";
+  UR_EXPECT_FALSE(cp::CelebrationHeld(0, v, false));
+}
+
+// The window's held celebration: it plays at once when nothing holds it;
+// held, it plays at the first change after which nothing does, once; a
+// session that ended since it was held (a sign-out) drops it unplayed, and so
+// does the window's signed-out state.
+UR_TEST(CryptoPay_AHeldCelebrationPlaysWhenTheCodeIsClosed) {
+  cp::HeldCelebration hold;
+  UR_EXPECT_TRUE(hold.Celebrate(false, 1));
+  UR_EXPECT_FALSE(hold.held);
+  UR_EXPECT_FALSE(hold.Play(false, 1));
+
+  UR_EXPECT_FALSE(hold.Celebrate(true, 1));
+  UR_EXPECT_TRUE(hold.held);
+  // still held: the success with the code is up
+  UR_EXPECT_FALSE(hold.Play(true, 1));
+  UR_EXPECT_TRUE(hold.held);
+  // closed: it plays, once
+  UR_EXPECT_TRUE(hold.Play(false, 1));
+  UR_EXPECT_FALSE(hold.held);
+  UR_EXPECT_FALSE(hold.Play(false, 1));
+
+  // a sign-out ends the session before the window hears of it: dropped
+  UR_EXPECT_FALSE(hold.Celebrate(true, 4));
+  UR_EXPECT_FALSE(hold.Play(false, 5));
+  UR_EXPECT_FALSE(hold.held);
+  UR_EXPECT_FALSE(hold.Play(false, 4));
+  // the window's signed-out state drops it too
+  UR_EXPECT_FALSE(hold.Celebrate(true, 6));
+  hold.Drop();
+  UR_EXPECT_FALSE(hold.Play(false, 6));
+
+  // the whole way: a coin invoice with a code is credited in the sheet, which
+  // claims it and holds the celebration; the balance flips Pro; the buyer
+  // closes the success; it plays then, and only then
+  const std::string code = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G";
+  cp::InvoiceView v = OpenXmr();
+  v.refundCode = code;
+  v.phase = "paid";
+  v.status = "paid";
+  cp::PaidDeliveries deliveries;
+  int successes = 0;
+  UR_EXPECT_TRUE(deliveries.Claim(v.intentId));
+  ++successes;
+  cp::HeldCelebration window;
+  UR_EXPECT_FALSE(window.Celebrate(cp::CelebrationHeld(successes, v, deliveries.Claimed(v.intentId)), 1));
+  UR_EXPECT_FALSE(window.Play(cp::CelebrationHeld(successes, v, deliveries.Claimed(v.intentId)), 1));
+  --successes;
+  UR_EXPECT_TRUE(window.Play(cp::CelebrationHeld(successes, v, deliveries.Claimed(v.intentId)), 1));
+  // without a code the same payment celebrates at once
+  v.refundCode = "";
+  cp::HeldCelebration plain;
+  UR_EXPECT_TRUE(plain.Celebrate(cp::CelebrationHeld(0, v, true), 1));
+}
+
+// Save as a text file: ur.io's file name, and its text byte for byte: the
+// code after its label, a blank line, then why to keep it, in the app's
+// language.
+UR_TEST(CryptoPay_TheRefundCodeFile) {
+  UR_EXPECT_TRUE(SameText("URnetwork-refund-code.txt", cp::kRefundCodeFileName));
+  const std::string why =
+      "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked "
+      "to your account.";
+  UR_EXPECT_TRUE(SameText(
+      "Your refund code: REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G\n\n" + why + "\n",
+      cp::RefundCodeFileText("Your refund code", "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G",
+                             why)));
+  UR_EXPECT_TRUE(SameText(
+      "Your refund code: REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G\n\n"
+      "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked "
+      "to your account.\n",
+      cp::RefundCodeFileText("Your refund code", "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G",
+                             why)));
+  // a translation's label and line, as given
+  UR_EXPECT_TRUE(SameText(
+      "Dein Rückerstattungscode: REFUND-AAAA\n\nBewahre ihn auf.\n",
+      cp::RefundCodeFileText("Dein Rückerstattungscode", "REFUND-AAAA", "Bewahre ihn auf.")));
 }
 
 // The controller's directory: one per network server, under the SDK's root.

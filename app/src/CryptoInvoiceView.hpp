@@ -27,7 +27,9 @@
 //   5. the SDK's status steps, each drawn by its progress, what is left to
 //      send after a partial payment, or the review copy alone;
 //   6. the wallets that work, and Zcash's note about exchanges;
-//   7. Pay another way (while nothing was received) and Close.
+//   7. the invoice's refund code (RefundCodeView), from the moment the invoice
+//      exists while it is open, and once it is paid (crypto_pay::RefundCodeShown);
+//   8. Pay another way (while nothing was received) and Close.
 //
 // The view only shows and reports: the sheet owns the invoice's actions, the
 // visibility that starts and stops the controller, and what paid leads to.
@@ -36,6 +38,7 @@
 
 #include <array>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include <gtkmm.h>
@@ -44,6 +47,39 @@
 #include "PaymentQr.hpp"
 
 namespace urnw {
+
+// A crypto payment's refund code (ur.io's RefundCode.jsx, the same words and
+// order), as the invoice shows it while it is open and once it is paid, and
+// the upgrade sheet's success after a paid invoice shows it again: "Your
+// refund code", the code (monospace, selectable, left to right in every
+// language, breaking anywhere and never with a hyphen) with Copy, which reads
+// "Copied" for a moment as the invoice's other Copy buttons do, the line on
+// why to keep it, and Save as a text file: the desktop's save dialog
+// (GtkFileDialog, the Flatpak's through the portal), suggesting
+// crypto_pay::kRefundCodeFileName, writing crypto_pay::RefundCodeFileText in
+// the app's language, owner-only. Nothing is sent anywhere, and the code is
+// never logged. Hidden without a code.
+class RefundCodeView : public Gtk::Box {
+ public:
+  RefundCodeView();
+  ~RefundCodeView() override;
+
+  // Shows `code` (trimmed), or hides the block for "".
+  void SetCode(const std::string& code);
+
+ private:
+  void Copy();
+  void Save();
+
+  Gtk::Label* value_ = nullptr;
+  Gtk::Button* copy_ = nullptr;
+  // a write that failed (a cancel is never one)
+  Gtk::Label* saveFailed_ = nullptr;
+  std::string code_;
+  sigc::connection reset_;  // "Copied" back to "Copy"
+  // the save dialog's completion outlives a view that went meanwhile
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+};
 
 class CryptoInvoiceView : public Gtk::Box {
  public:
@@ -114,6 +150,7 @@ class CryptoInvoiceView : public Gtk::Box {
   Gtk::Label* wallets_ = nullptr;
   Gtk::Label* zcashNote_ = nullptr;
   Gtk::Label* notice_ = nullptr;
+  RefundCodeView* refundCode_ = nullptr;
   Gtk::Button* payAnotherWay_ = nullptr;
   Gtk::Button* close_ = nullptr;
 

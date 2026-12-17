@@ -219,6 +219,11 @@ class AccountPage : public Gtk::Box {
   // "Payment in progress": the window opens the saved crypto invoice
   // (UpgradeSheet::OpenInvoice).
   std::function<void()> on_open_crypto_invoice;
+  // "Payment in progress" came on screen (mapped) or went: while it shows, the
+  // window keeps the invoice's status current, as the sheet does (apple's
+  // account row, android's payment in progress entry), so a payment credited
+  // meanwhile opens its success (MainWindow::ApplyCryptoRowViewer).
+  std::function<void(bool shown)> on_crypto_invoice_row_shown;
   // The payment failed notice's "Pay with crypto": the window opens the
   // upgrade sheet's crypto payment for the yearly plan
   // (UpgradeSheet::OpenCrypto).

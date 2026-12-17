@@ -62,6 +62,9 @@ crypto_pay::InvoiceView ViewOf(const urnet::CryptoInvoiceState& state) {
       view.steps.push_back(std::move(step));
     }
   }
+  // what the invoice view and the paid success show (crypto_pay::RefundCodeShown);
+  // never logged
+  view.refundCode = state.refund_code;
   view.refreshing = state.refreshing;
   view.errorCode = state.error_code;
   view.errorMessage = state.error_message;
@@ -128,6 +131,14 @@ void CryptoInvoiceHost::SignIn() {
     // The controller reads the network from the Api's jwt itself, and resumes
     // only an invoice saved for that network.
     vc_ = urnet::newCryptoInvoiceViewController(host_.api(), dir);
+    // Every invoice this app starts is shown in the invoice view, which shows
+    // its refund code from the moment it exists, and the paid success shows
+    // it again (CryptoInvoiceView, RefundCodeView; ur.io's RefundCode.jsx).
+    // So the controller tells the server so, before any start: the server
+    // then makes each invoice a refund code, and unlinks the payment from the
+    // account once it is credited and final on its chain, after which the
+    // code is the only way to a refund. Set nowhere else.
+    vc_->setShowsRefundCode(true);
     auto epoch = epoch_;
     const uint64_t issued = *epoch;
     // fires on an SDK thread: marshal only, and never touch this host there
@@ -167,6 +178,7 @@ void CryptoInvoiceHost::SignOut() {
 
 void CryptoInvoiceHost::CloseController() {
   ++*epoch_;
+  ++session_;
   sub_.reset();
   if (vc_) {
     try {
@@ -265,6 +277,27 @@ void CryptoInvoiceHost::RemoveVisibleViewer() {
   }
 }
 
+bool CryptoInvoiceHost::ClaimPaid(const std::string& intentId) {
+  return paidDeliveries_.Claim(intentId);
+}
+
+bool CryptoInvoiceHost::PaidClaimed(const std::string& intentId) const {
+  return paidDeliveries_.Claimed(intentId);
+}
+
+void CryptoInvoiceHost::HoldCelebration() { ++celebrationHolds_; }
+
+void CryptoInvoiceHost::ReleaseCelebration() {
+  if (celebrationHolds_ == 0) return;
+  --celebrationHolds_;
+  // the window plays a celebration it held back, once nothing holds it
+  Notify();
+}
+
+bool CryptoInvoiceHost::CelebrationHeld() const {
+  return crypto_pay::CelebrationHeld(celebrationHolds_, state_, PaidClaimed(state_.intentId));
+}
+
 int CryptoInvoiceHost::Subscribe(std::function<void()> changed) {
   const int token = nextToken_++;
   subscribers_[token] = std::move(changed);
@@ -285,6 +318,10 @@ void CryptoInvoiceHost::Refresh() {
     }
   }
   state_ = std::move(next);
+  Notify();
+}
+
+void CryptoInvoiceHost::Notify() {
   // a copy: a subscriber may unsubscribe itself, or another, while it runs
   const std::map<int, std::function<void()>> subscribers = subscribers_;
   for (const auto& [token, changed] : subscribers) {
