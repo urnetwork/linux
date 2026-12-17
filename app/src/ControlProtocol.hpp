@@ -1758,6 +1758,19 @@ inline bool IsFailsafeStop(const std::string& stopReason) {
   return stopReason.rfind("failsafe_", 0) == 0;
 }
 
+// Whether the daemon holds something for the user who owns its session: a
+// tunnel from starting to stopping, a provider-only device (it provides on
+// that user's account), or a session that user's app is restarting
+// (held_for_reconnect: the floor holds their traffic for their app's
+// reconnect, in the Error state). While it does, another uid needs the
+// take-over action to touch it (ControlServer::TunnelOwnedByOtherUid); a
+// session that has ended holds nothing.
+inline bool HoldsSessionForOwner(const StatusReply& status) {
+  return status.tunnel_state == TunnelState::Up || status.tunnel_state == TunnelState::Starting ||
+         status.tunnel_state == TunnelState::Stopping || status.provider_running ||
+         status.held_for_reconnect;
+}
+
 // The non-owner, non-root view of a tunnel somebody else on this machine
 // started. Pure, so the exact set of fields that survive is unit-testable and
 // cannot drift silently as StatusReply grows: this is a whitelist, not a
