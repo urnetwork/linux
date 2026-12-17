@@ -74,7 +74,10 @@ UR_TEST(RouteLocalOffer_TheOfferMakesTheSdksRule) {
       Contains(activity, "row.button->signal_clicked().connect([this, actionCopy] { OpenEditorForAction(actionCopy); });"));
   const std::string open = FunctionBody(sheet, "void SplitRulesSheet::OpenEditorForAction(");
   UR_EXPECT_TRUE(Contains(open, "if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());"));
-  UR_EXPECT_TRUE(Contains(open, "OpenEditor(hostValues, selected, std::string(), routeLocally);"));
+  // the offer checks the action's own host values; the sdk's "*.<base>"
+  // choices are listed beside them, unchecked
+  UR_EXPECT_TRUE(Contains(open, "OrderedUnion(hostValues, urnet::hostWildcardChoices(hostValues));"));
+  UR_EXPECT_TRUE(Contains(open, "OpenEditor(candidates, selected, std::string(), routeLocally);"));
   const std::string editor = FunctionBody(sheet, "void SplitRulesSheet::OpenEditor(");
   UR_EXPECT_TRUE(Contains(editor, "} else if (!hosts.empty() && routeLocally) {"));
   UR_EXPECT_TRUE(Contains(editor, "urnet::newRouteLocallyOverride(urnet::newId(), hosts)"));
