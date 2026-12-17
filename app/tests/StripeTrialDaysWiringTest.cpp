@@ -56,7 +56,7 @@ UR_TEST(StripeTrialDaysWiring_TheBalanceStoreReadsTheServersTrial) {
            "const int64_t trialDays = urnet::stripeYearlyTrialDays(result);",
            "tier_.yearlyTrialDays = trialDays;", "Emit();"});
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchSubscriptionBalance() {"),
-          {"if (isLoading_) return;", "FetchStripeTrial();",
+          {"if (read == 0) return;", "FetchStripeTrial();",
            "host_.api().subscriptionBalanceForStorefront("});
   for (const char* signature :
        {"void SubscriptionBalanceStore::Start() {", "void SubscriptionBalanceStore::Stop() {"}) {

@@ -210,7 +210,7 @@ UR_TEST(subscriptionStateEveryBalanceReachesTheTracker) {
   const std::string store = ReadCode("SubscriptionBalance.cpp");
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchSubscriptionBalance() {"),
           {"host_.api().subscriptionBalanceForStorefront(", "if (*epoch != issued) return;",
-           "if (err || !result) {", "} else {", "stateTracker_->updateBalance(result);"});
+           "if (!ok) {", "} else {", "stateTracker_->updateBalance(result);"});
 }
 
 // Account shows the trial's line under the plan's account, by the sdk's key,

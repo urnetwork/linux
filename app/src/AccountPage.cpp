@@ -163,13 +163,18 @@ void ApplyFieldState(Gtk::Label& line, AccountFieldState state,
 // A pane A balance figure: the compact byte count once a snapshot has landed,
 // its state before (AccountPlanRows.hpp), announced as "<key>, <value>".
 void ApplyBalanceFigure(Gtk::Label& value, const Glib::ustring& key, int64_t byteCount,
-                        bool snapshotLoaded, bool canCallApi) {
-  switch (account_plan::FigureFor(snapshotLoaded, canCallApi)) {
+                        account_plan::FigureView figureView) {
+  switch (figureView) {
     case account_plan::FigureView::Figure:
       SetToned(value, kUrBodyText, FormatByteCountCompact(byteCount));
       break;
     case account_plan::FigureView::Loading:
       ApplyFieldState(value, AccountFieldState::Loading);
+      break;
+    case account_plan::FigureView::Failed:
+      // the read failed or ran past its deadline: the plan value's Try again
+      // reads it again (account_plan::OffersBalanceRetry)
+      ApplyFieldState(value, AccountFieldState::Failed);
       break;
     case account_plan::FigureView::NoSession:
       ApplyFieldState(value, AccountFieldState::NoSession);
@@ -2824,8 +2829,12 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
 
   // 1. the plan value. Gold iff Pro — the ONE entitlement colour.
   // While unknown it shows its state, never "Free" (AccountPlanRows.hpp)
+  const bool canCallApi = CanCallApi();
   const account_plan::PlanView planView =
-      account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, CanCallApi());
+      account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, canCallApi);
+  // the figures' state, from the same snapshot (step 5)
+  const account_plan::FigureView figureView =
+      account_plan::FigureFor(balance_.loaded, balance_.planReadFailed, canCallApi);
   if (balance_.guest) {
     SetToned(*planValue_, kUrBodyText, T_("guest", "Guest"));
   } else {
@@ -2849,7 +2858,10 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   }
   kit::SetAccessibleLabel(*planValue_,
                           Glib::ustring(T_("plan", "Plan")) + ", " + planValue_->get_text());
-  planRetryButton_->set_visible(account_plan::OffersRetry(planView, balance_.guest));
+  // Try again for the plan's failed read, and for the figures' too: a Pro
+  // claim or a guest shows the plan, and only the figures show the failure
+  planRetryButton_->set_visible(
+      account_plan::OffersBalanceRetry(planView, figureView, balance_.guest));
   // the Pro label is a button that replays the celebration: say so with the
   // cursor (free and guest labels stay plain text)
   if (balance_.isPro && !balance_.guest) {
@@ -2949,17 +2961,18 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   //    HasFetched, and this is where it earns its keep: before any snapshot has
   //    landed there is no balance to report, and printing "0 B" asserts a
   //    figure the server never gave (§0.4 — an async field renders its state,
-  //    never a fabricated value). The plan value above follows the same rule
-  //    (step 1).
-  const bool canCallApi = CanCallApi();
+  //    never a fabricated value). Their state is Loading while the read is on
+  //    its way and Failed once it failed or ran past its deadline, never
+  //    Loading for good (monitor alert 213). The plan value above follows the
+  //    same rule (step 1).
   ApplyBalanceFigure(*dailyValue_, T_("daily_data_balance", "Daily Data Balance"),
-                     balance_.startBalanceByteCount, balance_.loaded, canCallApi);
+                     balance_.startBalanceByteCount, figureView);
   ApplyBalanceFigure(*usedValue_, T_("used_data_key", "Used"), balance_.usedByteCount,
-                     balance_.loaded, canCallApi);
+                     figureView);
   ApplyBalanceFigure(*pendingValue_, T_("pending_data_key", "Pending"),
-                     balance_.pendingByteCount, balance_.loaded, canCallApi);
+                     balance_.pendingByteCount, figureView);
   ApplyBalanceFigure(*availableValue_, T_("available_data_key", "Available"),
-                     balance_.availableByteCount, balance_.loaded, canCallApi);
+                     balance_.availableByteCount, figureView);
 
   // 6. the referral pair, from the referral controller's snapshot the relay
   //    carries: the count and the GiB per day it earns once the read lands,
