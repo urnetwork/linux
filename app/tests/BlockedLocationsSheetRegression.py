@@ -3,9 +3,10 @@
 
 The sheet, its helpers, the Settings row, the Network page's door, the window's sheet
 guard and its auth handler are cut from the sources into
-BlockedLocationsSheetRegression.cpp and compiled with the real Ui, PaneKit and UrMotion
-against gtkmm. The SDK's data types come from its generated header; its four calls are
-scripted. Each negative control removes one guard and must be caught.
+BlockedLocationsSheetRegression.cpp and compiled with the real Ui, PaneKit, UrMotion and ThemeHost
+against gtkmm. The SDK's types and its C++ wrapper come from its generated header; the
+BlockedLocationsViewController's C entry points under it are scripted. Each negative
+control removes one guard and must be caught.
 
 Exit 77 (skipped) when gtkmm or the SDK header is missing, or GTK opens no display.
 """
@@ -67,8 +68,7 @@ parts = {
         [re.search(r'^constexpr int %s = .*$' % name, settings, re.M).group(0)
          for name in ('kRowTall', 'kSheetBlocked', 'kCountryScrollMax')] +
         [definition(settings, signature)
-         for signature in ('void SetToned(', 'void ApplyFieldState(', 'std::string TrimSpace(',
-                           'std::string Lower(')]),
+         for signature in ('void SetToned(', 'void ApplyFieldState(')]),
     'SHEET': definition(settings, 'class SettingsBlockedLocationsSheet : public Gtk::Window {',
                         '\n};\n'),
     'SETTINGS_ROW': piece(settings, '  auto blockedRow =', 'host.append(*blockedRow.root);',
@@ -126,6 +126,7 @@ with tempfile.TemporaryDirectory(prefix='urnetwork-blocked-locations-') as temp:
                     *args.cxxflag, '-I', str(src), '-isystem', str(sdk_include),
                     *pkg_config('--cflags'),
                     str(cpp), str(src / 'Ui.cpp'), str(src / 'PaneKit.cpp'), str(src / 'UrMotion.cpp'),
+                    str(src / 'ThemeHost.cpp'),
                     *pkg_config('--libs'), '-o', str(exe)], check=True)
     # English whatever the runner's locale: the checks read the source strings.
     env = dict(os.environ, LANGUAGE='en', LC_ALL='C')

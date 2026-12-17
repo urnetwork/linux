@@ -14,7 +14,6 @@
 namespace {
 
 using urnw::region::CantReachPrompt;
-using urnw::region::IsCantReachError;
 using urnw::region::Option;
 using urnw::region::Options;
 using urnw::region::Picker;
@@ -47,30 +46,42 @@ std::string Named(const std::string& code) { return "Country " + code; }
 
 }  // namespace
 
-UR_TEST(ConnectionRegion_OptionsAreExactlyTheSdkRegionsThenUndisclosed) {
-  const auto options = Options({"CN", "ir", "", "cn", "kz"}, Named, "Other / Undisclosed");
+// The order is the SDK's (urnet::connectionRegionOrder, sdk
+// connection_region_order_test.go): Other / Undisclosed first, then the
+// regions by the locale's names. This picker kept the SDK's code order with
+// Other / Undisclosed last, where the other apps sorted by name (owner
+// 2026-12-08: "Fix now, through the SDK"). Options keeps the order it is
+// given, not sorted here.
+UR_TEST(ConnectionRegion_OptionsAreUndisclosedThenTheSdksOrder) {
+  const auto options = Options({"", "kz", "CN", "ir", "", "cn"}, Named, "Other / Undisclosed");
   const std::vector<Option> expected = {
-      {"cn", "Country cn"}, {"ir", "Country ir"}, {"kz", "Country kz"}, {"", "Other / Undisclosed"}};
+      {"", "Other / Undisclosed"}, {"kz", "Country kz"}, {"cn", "Country cn"}, {"ir", "Country ir"}};
   UR_EXPECT_TRUE(options == expected);
 }
 
+UR_TEST(ConnectionRegion_UndisclosedLeadsWhenTheSdkAnsweredNothing) {
+  const auto options = Options({}, Named, "Other");
+  UR_EXPECT_EQ(size_t(1), options.size());
+  UR_EXPECT_TRUE(options[0].code.empty());
+}
+
 UR_TEST(ConnectionRegion_OptionsFallBackToTheCodeWithoutAName) {
-  const auto options = Options({"tm"}, [](const std::string&) { return std::string(); }, "Other");
+  const auto options = Options({"", "tm"}, [](const std::string&) { return std::string(); }, "Other");
   UR_EXPECT_EQ(size_t(2), options.size());
-  UR_EXPECT_TRUE(options[0].name == "tm");
+  UR_EXPECT_TRUE(options[1].name == "tm");
 }
 
 UR_TEST(ConnectionRegion_SelectionIsTheStoredValueAndUndisclosedIsEmpty) {
   FakeStore store(kSdkCodes);
   Picker picker(store, Options(kSdkCodes, Named, "Other / Undisclosed"));
-  // nothing stored: Other / Undisclosed, the last row
-  UR_EXPECT_EQ(picker.options().size() - 1, picker.SelectedIndex());
+  // nothing stored: Other / Undisclosed, the first row
+  UR_EXPECT_EQ(size_t(0), picker.SelectedIndex());
 
-  UR_EXPECT_TRUE(picker.Select(3) == "ru");
+  UR_EXPECT_TRUE(picker.Select(4) == "ru");
   UR_EXPECT_TRUE(store.value == "ru");
-  UR_EXPECT_EQ(size_t(3), picker.SelectedIndex());
+  UR_EXPECT_EQ(size_t(4), picker.SelectedIndex());
 
-  UR_EXPECT_TRUE(picker.Select(picker.options().size() - 1).empty());
+  UR_EXPECT_TRUE(picker.Select(0).empty());
   UR_EXPECT_TRUE(store.value.empty());
   UR_EXPECT_TRUE(picker.Selected().code.empty());
 }
@@ -80,6 +91,7 @@ UR_TEST(ConnectionRegion_AStoredCodeNoLongerOfferedReadsAsUndisclosed) {
   store.value = "zz";
   Picker picker(store, Options(kSdkCodes, Named, "Other"));
   UR_EXPECT_TRUE(picker.Selected().code.empty());
+  UR_EXPECT_EQ(size_t(0), picker.SelectedIndex());
 }
 
 UR_TEST(ConnectionRegion_LoginControlAndSettingsShareOneStoredValue) {
@@ -88,58 +100,29 @@ UR_TEST(ConnectionRegion_LoginControlAndSettingsShareOneStoredValue) {
   Picker login(store, options);
   Picker settings(store, options);
 
-  login.Select(0);  // cn at sign-in
+  login.Select(1);  // cn at sign-in
   UR_EXPECT_TRUE(settings.Selected().code == "cn");
 
-  settings.Select(1);  // ir in Custom DNS
+  settings.Select(2);  // ir in Custom DNS
   UR_EXPECT_TRUE(login.Selected().code == "ir");
   UR_EXPECT_TRUE(store.value == "ir");
 }
 
-UR_TEST(ConnectionRegion_NetworkFailuresAreCantReach) {
-  UR_EXPECT_TRUE(IsCantReachError(
-      "Post \"https://api.bringyour.com/auth/login\": dial tcp: lookup api.bringyour.com: no such host"));
-  UR_EXPECT_TRUE(IsCantReachError("Could not resolve api.bringyour.com"));
-  UR_EXPECT_TRUE(IsCantReachError("dial tcp 1.2.3.4:443: i/o timeout"));
-  UR_EXPECT_TRUE(IsCantReachError("dial tcp 1.2.3.4:443: connect: connection refused"));
-  UR_EXPECT_TRUE(IsCantReachError("read tcp: connection reset by peer"));
-  UR_EXPECT_TRUE(IsCantReachError("net/http: TLS handshake timeout"));
-  UR_EXPECT_TRUE(IsCantReachError("context deadline exceeded"));
-}
-
-// What the sdk's api calls answer when nothing reached URnetwork (support inbox
-// 8050): connect ends a request whose attempts all failed -- a lookup a censor
-// drops, a dial to a blackholed address, a timeout -- with its
-// HttpRequestExhaustedError, whose text names none of those causes
-// (net_http_exhaustion.go). A sign-in from such a network fails with exactly
-// this text, and it must offer the connection region like any no-answer error.
-UR_TEST(ConnectionRegion_AnExhaustedApiRequestIsCantReach) {
-  UR_EXPECT_TRUE(IsCantReachError("http request attempts exhausted"));
-  CantReachPrompt prompt;
-  prompt.OnFailure("http request attempts exhausted");
-  UR_EXPECT_TRUE(prompt.visible());
-}
-
-UR_TEST(ConnectionRegion_RefusalsAreNotCantReach) {
-  UR_EXPECT_FALSE(IsCantReachError(""));
-  UR_EXPECT_FALSE(IsCantReachError("401 Unauthorized: {\"message\":\"timeout awaiting response headers\"}"));
-  UR_EXPECT_FALSE(IsCantReachError("400 Bad Request: invalid user auth"));
-  UR_EXPECT_FALSE(IsCantReachError("Invalid user or password."));
-  UR_EXPECT_FALSE(IsCantReachError("verification required"));
-  UR_EXPECT_FALSE(IsCantReachError("superseded by signing out"));
-  UR_EXPECT_FALSE(IsCantReachError("no result"));
-}
-
-UR_TEST(ConnectionRegion_ThePromptShowsOnlyForCantReachAndNeverChangesTheRegion) {
+// Which failures and stalls count as can't-reach is the SDK's one rule for
+// every app (sdk cant_reach.go, whose tests hold the cases this file and the
+// other apps' tests used to keep in four drifting lists; support inbox 7956,
+// 7973). SdkHost::NoteApiError asks urnet::isCantReachError and
+// MainWindow::ApplyConnectReading asks urnet::cantReachOnStall; the prompt only
+// shows what they found.
+UR_TEST(ConnectionRegion_ThePromptShowsWhatTheSdkFoundAndNeverChangesTheRegion) {
   FakeStore store(kSdkCodes);
   store.value = "tr";
   CantReachPrompt prompt;
-  prompt.OnFailure("Invalid user or password.");
   UR_EXPECT_FALSE(prompt.visible());
-  prompt.OnFailure("dial tcp: lookup api.bringyour.com: no such host");
+  prompt.Raise();
   UR_EXPECT_TRUE(prompt.visible());
-  prompt.OnFailure("401 Unauthorized: ");
-  UR_EXPECT_TRUE(prompt.visible());  // a later refusal does not hide it
+  prompt.Raise();  // a second failure or turn keeps it up
+  UR_EXPECT_TRUE(prompt.visible());
   prompt.Dismiss();
   UR_EXPECT_FALSE(prompt.visible());
   UR_EXPECT_EQ(0, store.sets);
@@ -165,4 +148,25 @@ UR_TEST(ConnectionRegion_ThePromptReachesThePageTheUserIsOn) {
   const CantReachPlacement home = PlaceCantReachPrompt("home");
   UR_EXPECT_TRUE(home.toast);
   UR_EXPECT_FALSE(home.loginLine);
+}
+
+// Support inbox 8621: the location list showed the server's English country
+// names. A country reads in the app's language by the name the picker gives its
+// code, and the server's name stays the fallback and every other location's.
+UR_TEST(ConnectionRegion_TheLocationListNamesACountryAsThePickerDoes) {
+  using urnw::region::LocationDisplayName;
+  const auto turkish = [](const std::string& code) -> std::string {
+    if (code == "de") return "Almanya";
+    if (code == "ir") return "İran";
+    return std::string();
+  };
+  UR_EXPECT_TRUE(LocationDisplayName(true, "DE", "Germany", turkish) == "Almanya");
+  UR_EXPECT_TRUE(LocationDisplayName(true, "ir", "Iran", turkish) == "İran");
+  // a code the locale does not name (or no iso-codes at all) keeps the server's name
+  UR_EXPECT_TRUE(LocationDisplayName(true, "xk", "Kosovo", turkish) == "Kosovo");
+  UR_EXPECT_TRUE(LocationDisplayName(true, "de", "Germany", nullptr) == "Germany");
+  UR_EXPECT_TRUE(LocationDisplayName(true, "", "Germany", turkish) == "Germany");
+  UR_EXPECT_TRUE(LocationDisplayName(true, "deu", "Germany", turkish) == "Germany");
+  // a city or region carries its country's code, which must not rename it
+  UR_EXPECT_TRUE(LocationDisplayName(false, "de", "Berlin", turkish) == "Berlin");
 }

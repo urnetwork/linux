@@ -171,8 +171,10 @@ void LoginCarousel::Build() {
   nextImage_->set_vexpand(true);
   add_overlay(*nextImage_);
 
-  // the headline sits OVER the globe; pure white and the display faces —
-  // these are the only headlines on the signed-out screen
+  // the headline sits OVER the globe's photo; white (the bright pink with a
+  // soft dark halo behind its letters on the light scheme, UrTheme.cpp
+  // .ur-carousel-headline) and the display faces — these are the only
+  // headlines on the signed-out screen
   textBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   textBox_->set_halign(Gtk::Align::CENTER);
   textBox_->set_valign(Gtk::Align::CENTER);

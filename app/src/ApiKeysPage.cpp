@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ApiKeysPage.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <gio/gio.h>
 #include <glib.h>
@@ -9,6 +10,7 @@
 #include <optional>
 #include <utility>
 
+#include "ApiFailureText.hpp"
 #include "BrandIcons.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -122,7 +124,9 @@ api_keys::CreateAnswer CreateAnswerOf(std::optional<urnet::CreateApiKeyResult>& 
   } else if (result && result->error) {
     g_warning("api keys: the server refused the create: %s", result->error->message.c_str());
   } else {
-    g_warning("api keys: the create had no answer from the api");
+    // the kind of the very error the callback was handed, read on its thread
+    answer.kind = ApiFailureOf(err).kind;
+    g_warning("api keys: the create had no answer from the api (%s)", answer.kind.c_str());
   }
   if (result && result->api_key) api_keys::Wipe(*result->api_key);
   return answer;
@@ -218,7 +222,10 @@ ApiKeysPage::ApiKeysPage(SdkHost& host)
   set_vexpand(true);
   BuildPane();
   append(*pane_.root);
-  binding_.on_changed = [this] { Render(); };
+  binding_.on_changed = [this] {
+    Render();
+    RenderCreateSheet();
+  };
   Render();
 }
 
@@ -418,10 +425,8 @@ void ApiKeysPage::Retry() {
 }
 
 void ApiKeysPage::OpenDocs() {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(api_keys::kDocsUrl, nullptr, &err)) {
-    g_warning("api keys: could not open %s: %s", api_keys::kDocsUrl, err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(api_keys::kDocsUrl)) {
     Snack(Lookup(api_keys::kSomethingWentWrongText), true);
   }
 }
@@ -777,9 +782,15 @@ void ApiKeysPage::RenderCreateSheet() {
     sheet_.spinner->stop();
   }
   kit::SetBusy(*sheet_.nameStep, creating);
-  sheet_.failure->set_visible(createFlow_.Failed());
-  if (createFlow_.Failed()) {
-    SetToned(*sheet_.failure, kUrDanger, Lookup(api_keys::kCreateFailedText));
+  // a create past about 10 s is still working, never failed: the sdk's
+  // operation ends it (owner decision 8)
+  const bool slow = creating && binding_.Read().createSlow;
+  sheet_.failure->set_visible(createFlow_.Failed() || slow);
+  if (slow) {
+    SetToned(*sheet_.failure, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
+  } else if (createFlow_.Failed()) {
+    SetToned(*sheet_.failure, kUrDanger,
+             Lookup(api_keys::CreateFailedTextFor(binding_.Read().createFailureKind)));
   }
 
   // the key, only while the sheet shows it

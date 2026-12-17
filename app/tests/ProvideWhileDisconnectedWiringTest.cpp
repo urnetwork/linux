@@ -80,7 +80,11 @@ UR_TEST(ProvideWiring_TheDaemonRefusesBesideATunnelAndUnderTheArmedFloor) {
   UR_EXPECT_TRUE(Has(start, "ctl::kCodeStartInProgress"));
   UR_EXPECT_TRUE(Before(start, "device_.has_value() || tunnel_ != nullptr || ioLoop_.has_value()",
                         "ctl::kCodeTunnelSessionActive"));
-  UR_EXPECT_TRUE(Before(start, "filter_.state() == FilterState::Armed", "ctl::kCodeKillSwitchArmed"));
+  // Not under the armed floor any more (owner decisions 2026-12-16, fourth
+  // round: providing keeps working under lockdown); only while a connected
+  // session is held for the app to start again.
+  UR_EXPECT_FALSE(Has(start, "filter_.state() == FilterState::Armed"));
+  UR_EXPECT_TRUE(Before(start, "heldForReconnect_.load()", "ctl::kCodeKillSwitchArmed"));
   // both refusals come before anything is built
   UR_EXPECT_TRUE(Before(start, "ctl::kCodeKillSwitchArmed", "NewDeviceLocked("));
 }

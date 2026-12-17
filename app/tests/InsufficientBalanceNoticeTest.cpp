@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -25,12 +26,24 @@ using urnw::balance_notice::Tracker;
 // for one: the notice informs, the user's own Disconnect is the way out.
 struct CountingSink {
   int posts = 0;
+  // the posts that alerted
+  int alerts = 0;
   int withdraws = 0;
   int disconnects = 0;
+  // the sdk's quiet time, asked for each new notification: it answers these
+  // in turn, then that it alerts
+  int quietTimeAsks = 0;
+  std::vector<bool> quietTimeAnswers;
   std::string title;
   std::string body;
-  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b) {
+  bool QuietTimeAlerts() {
+    const size_t at = static_cast<size_t>(quietTimeAsks++);
+    return at < quietTimeAnswers.size() ? quietTimeAnswers[at] : true;
+  }
+  void Post(const urnw::balance_notice::Text& t, const urnw::balance_notice::Text& b,
+            bool alerts_) {
     ++posts;
+    if (alerts_) ++alerts;
     title = t.key;
     body = b.key;
   }
@@ -145,7 +158,7 @@ UR_TEST(balanceNoticeGateKeepsDisconnectAsTheAction) {
   s.destinationSelected = true;
   s.tunnelBound = true;
   s.insufficientBalance = true;
-  UR_EXPECT_TRUE(urnw::health::Render(s).action == urnw::health::Action::Disconnect);
+  UR_EXPECT_TRUE(urnw::health::PressStops(s));
 }
 
 UR_TEST(balanceNoticeIsWiredIntoTheWindow) {
@@ -436,17 +449,18 @@ UR_TEST(balanceRecoveryIsWiredIntoTheWindowAndTheConnectPage) {
   const std::string page = ReadSource("ConnectPage.cpp");
   const std::string sheet = ReadSource("UpgradeSheet.cpp");
   // the gate's refused press waits on the balance; an admitted press ends a wait
-  const std::string gate =
-      FunctionBody(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
+  const std::string gate = FunctionBody(
+      window, "bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void()> retry) {");
   UR_EXPECT_TRUE(Has(gate, "if (retryingRefusedConnect_) return false;"));
-  UR_EXPECT_TRUE(Has(gate, "balanceRecovery_.StartRefused(retry, BalanceClockMillis());"));
   UR_EXPECT_TRUE(Has(gate, "ClearBalanceRecovery();"));
-  // every reading and balance change feeds it after the latch, and its retry
-  // runs past the gate and says so
+  UR_EXPECT_TRUE(Has(FunctionBody(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {"),
+                     "balanceRecovery_.StartRefused(retry, BalanceClockMillis());"));
+  // every reading and balance change feeds it after the sdk's start gate, and
+  // its retry runs past the gate and says so
   const std::string notice = FunctionBody(window, "void MainWindow::UpdateBalanceNotice() {");
-  const size_t latchAt = notice.find("outOfBalance_.Observe(observation);");
-  UR_EXPECT_TRUE(latchAt != std::string::npos &&
-                 latchAt < notice.find("ObserveBalanceRecovery();"));
+  const size_t feedAt = notice.find("FeedStartGate();");
+  UR_EXPECT_TRUE(feedAt != std::string::npos &&
+                 feedAt < notice.find("ObserveBalanceRecovery();"));
   const std::string observe = FunctionBody(window, "void MainWindow::ObserveBalanceRecovery() {");
   const size_t setAt = observe.find("retryingRefusedConnect_ = true;");
   UR_EXPECT_TRUE(setAt != std::string::npos &&
@@ -535,14 +549,17 @@ UR_TEST(balanceNoticeNotificationSaysWhatIsTrueAndFollowsIt) {
   s.captured = true;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
-  UR_EXPECT_TRUE(sink.title == "insufficient_balance");
+  // the free plan's title says today's free data is used (owner 2026-12-15)
+  UR_EXPECT_TRUE(sink.title == "out_of_data_free_title");
   UR_EXPECT_TRUE(sink.body == "insufficient_balance_held_notice");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.posts);
-  // the daemon stopped the tunnel under it: the notice up is replaced in place
+  // the daemon stopped the tunnel under it: the notice up is replaced in place,
+  // without alerting again
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
@@ -618,15 +635,22 @@ UR_TEST(dataLimitWaitsForTheFirstBalance) {
   }
 }
 
-UR_TEST(dataLimitAlertIsTheSameKindWithNothingToBuy) {
+// A paying account at its limit is offered data, never Pro; a free account
+// out of data is offered Pro, never data (owner 2026-12-15, D2/D3).
+UR_TEST(dataLimitAlertIsTheSameKindWithDataToBuy) {
   Signals s = AtLimit();
   UR_EXPECT_TRUE(DataLimitAlert(s));
   UR_EXPECT_TRUE(ShowsAlert(s));
   UR_EXPECT_FALSE(urnw::balance_notice::HeldAlert(s));
   UR_EXPECT_FALSE(AlertOffersUpgrade(s));
   UR_EXPECT_TRUE(AlertOffersUpgrade(Held()));
+  UR_EXPECT_TRUE(urnw::balance_notice::AlertOffersData(s));
+  UR_EXPECT_FALSE(urnw::balance_notice::AlertOffersData(Held()));
   UR_EXPECT_TRUE(std::string(AlertTitle(s).key) == "data_limit_reached");
-  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).key) == "insufficient_balance");
+  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).key) == "out_of_data_free_title");
+  UR_EXPECT_TRUE(std::string(AlertTitle(Held()).english) == "You've used today's free data");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(s).key) == "out_of_data_pro_body");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(Held()).key) == "out_of_data_free_body");
   s.captured = true;
   UR_EXPECT_TRUE(std::string(TrafficText(s).key) == "data_limit_held_notice");
   s.captured = false;
@@ -651,16 +675,80 @@ UR_TEST(dataLimitNotificationOncePerEpisodeAndNeverDisconnects) {
   s.captured = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(2, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
   UR_EXPECT_TRUE(sink.body == "conn_not_protected");
   s.insufficientBalance = false;
   s.dataLimit = false;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(1, sink.withdraws);
+  // the next episode alerts
   s = AtLimit();
   s.captured = true;
   tracker.Observe(s, sink);
   UR_EXPECT_EQ(3, sink.posts);
+  UR_EXPECT_EQ(2, sink.alerts);
   UR_EXPECT_EQ(0, sink.disconnects);
+}
+
+// A capture that comes and goes corrects the notice each time; only the first
+// post alerts (each correction was a new banner).
+UR_TEST(balanceNoticeCorrectionsDoNotAlertAgain) {
+  Tracker tracker;
+  CountingSink sink;
+  Signals s = Held();
+  for (int i = 0; i < 10; ++i) {
+    s.captured = i % 2 == 0;
+    tracker.Observe(s, sink);
+  }
+  UR_EXPECT_EQ(10, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
+  // the window's half: a correction has low priority
+  const std::string window = ReadSource("MainWindow.cpp");
+  const size_t at = window.find("void MainWindow::UpdateBalanceNotice() {");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  const std::string body = window.substr(at, window.find("\n}\n", at) - at);
+  UR_EXPECT_TRUE(
+      Has(body, "if (!alerts) notification->set_priority(Gio::Notification::Priority::LOW);"));
+}
+
+// Near the end of the data, episodes come and go, and each new one alerted.
+// Each new notification now asks the sdk's quiet time, and one back soon after
+// the last went away is posted without alerting. A correction never asks.
+UR_TEST(balanceNoticeNewEpisodeAlertsAsTheQuietTimeSays) {
+  Tracker tracker;
+  CountingSink sink;
+  sink.quietTimeAnswers = {true, false};
+  Signals s = Held();
+  s.captured = true;
+  tracker.Observe(s, sink);
+  // a correction
+  s.captured = false;
+  tracker.Observe(s, sink);
+  UR_EXPECT_EQ(1, sink.quietTimeAsks);
+  // the episode ends, and the next one comes back soon
+  s.insufficientBalance = false;
+  tracker.Observe(s, sink);
+  s = Held();
+  tracker.Observe(s, sink);
+  UR_EXPECT_EQ(2, sink.quietTimeAsks);
+  UR_EXPECT_EQ(3, sink.posts);
+  UR_EXPECT_EQ(1, sink.alerts);
+  UR_EXPECT_EQ(1, sink.withdraws);
+}
+
+// The window's half: the sink asks the sdk's quiet time and tells it when the
+// notification goes.
+UR_TEST(balanceNoticeSinkUsesTheSdksQuietTime) {
+  const std::string window = ReadSource("MainWindow.cpp");
+  const size_t at = window.find("void MainWindow::UpdateBalanceNotice() {");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  const std::string body = window.substr(at, window.find("\n}\n", at) - at);
+  UR_EXPECT_TRUE(Has(body, "bool QuietTimeAlerts() { return quietTime.post(); }"));
+  UR_EXPECT_TRUE(Has(body, "void Withdraw() {\n      quietTime.remove();"));
+  UR_EXPECT_TRUE(Has(body, "Sink sink{balanceNoticeQuietTime_};"));
+  UR_EXPECT_TRUE(Has(ReadSource("MainWindow.hpp"),
+                     "urnet::InsufficientBalanceNoticeQuietTime balanceNoticeQuietTime_ =\n"
+                     "      urnet::newInsufficientBalanceNoticeQuietTime();"));
 }
 
 UR_TEST(dataLimitNotificationNotAnnouncedForAPurchase) {
@@ -692,7 +780,7 @@ UR_TEST(dataLimitAndCaptureAreWiredIntoTheWindowAndThePage) {
   UR_EXPECT_TRUE(Has(signals, "ctl::KillSwitchState::Armed"));
   UR_EXPECT_TRUE(Has(window, "dataLimitGate_.Observe(reading_.insufficientBalance, balance_.HasFetched(),"));
   // the status the tray and the page read has the plan's say over the refusal
-  UR_EXPECT_TRUE(Has(window, "health::WithPlan(folded, balance_.IsPro(), dataLimit_)"));
+  UR_EXPECT_TRUE(Has(window, "health::WithPlan(\n      folded, balance_.IsPro(), dataLimit_,"));
   UR_EXPECT_TRUE(Has(page, "health::WithPlan(\n      connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,"));
   // a poll's answer about the capture reaches the alert
   const size_t healthAt = window.find("void MainWindow::ApplyDaemonHealth(");
@@ -704,6 +792,10 @@ UR_TEST(dataLimitAndCaptureAreWiredIntoTheWindowAndThePage) {
   UR_EXPECT_TRUE(Has(page, "heldAlertTraffic_->set_text(T_(traffic.key, traffic.english))"));
   UR_EXPECT_TRUE(Has(page, "heldAlertUpgrade_->set_visible(offersUpgrade)"));
   UR_EXPECT_TRUE(Has(page, "heldAlertRefresh_->set_visible(offersUpgrade)"));
+  // ...and its title, its line about Pro or data, and Buy data and Redeem for a limit
+  UR_EXPECT_TRUE(Has(page, "heldAlertTitle_->set_text(T_(title.key, title.english))"));
+  UR_EXPECT_TRUE(Has(page, "heldAlertBody_->set_text(T_(body.key, body.english))"));
+  UR_EXPECT_TRUE(Has(page, "heldAlertDataActions_->set_visible(balance_notice::AlertOffersData(signals))"));
 }
 
 // ---- paying while refused ------------------------------------------------------

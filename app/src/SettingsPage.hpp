@@ -5,14 +5,17 @@
 // so the whole destination is one row species per list.
 //
 //   Pane A "General" — what the app DOES: the General group (product updates,
-//     automatic update checks, a check now with the last check's outcome) then
+//     with an email field for a network with no email login, automatic
+//     update checks, a check now with the last check's outcome), the
+//     Appearance group (Dark, Light or Auto), then
 //     the Connections group (kill switch + its
 //     two honesty disclosures, blocked locations, VLESS, app split rules, the
-//     VPN service row).
+//     hotspot proxy, the VPN service row).
 //   Pane B "Device" — what this machine IS: the Device group (name, spec),
 //     Post Quantum Identity, then Advanced (the advanced-mode toggle and
 //     Save logs).
-//   Pane C "About" — what the app IS: the version rows, Licenses, and Stay
+//   Pane C "About" — what the app IS: the version rows (App version opens
+//     the bundled release notes, ReleaseNotesSheet.hpp), Licenses, and Stay
 //     in touch.
 //
 // A foldable pane owns no content without a second door (SettingsFold.hpp):
@@ -73,13 +76,20 @@ class ProviderIdentitiesSheet;
 // Built for this destination, file-local to SettingsPage.cpp (spec §6.1/§6.2).
 class SettingsDeviceNameSheet;
 class SettingsBlockedLocationsSheet;
+class SettingsExcludedExitLocationsSheet;
 class LicensesSheet;
+// The bundled release note, which the App version row opens
+// (ReleaseNotesSheet.hpp).
+class ReleaseNotesSheet;
 // The VLESS editor (VlessSheet.hpp); the login screen's network sheet opens
 // its own instance for the same space.
 class VlessSheet;
 // The apps excluded from the tunnel through urnetwork-exclude
 // (ExcludeAppsSheet.hpp).
 class ExcludeAppsSheet;
+// The hotspot proxy the daemon runs for the devices on this computer's
+// hotspot (HotspotProxySheet.hpp).
+class HotspotProxySheet;
 
 // §2.1 — the six terminal states of every async field on this destination and
 // its sheets. NoDevice is NOT a nicety: "signed in but the service is not up"
@@ -108,6 +118,11 @@ class SettingsPage : public Gtk::Box {
   // out through SdkHost as a user edit.
   void SetAdvancedMode(bool on);
 
+  // The Appearance setting's value in force (the host's handler, through
+  // MainWindow): the segmented row shows it under its echo guard. The row's
+  // toggles only write (SdkHost::SetAppearance) and never apply anything.
+  void SetAppearance(theme::Appearance appearance);
+
   // The window's updater (UpdateChecker.hpp). The auto-check toggle writes
   // its preference through it, Check now asks it for a check, and every
   // snapshot it publishes is replayed into the line under Check now (the last
@@ -125,6 +140,21 @@ class SettingsPage : public Gtk::Box {
   // the same sheet; the blocked list is a network-API read this page owns.
   void ShowBlockedLocationsSheet();
   void SetBlockedLocationsAuthEpoch(uint64_t epoch);
+  // `over`: a sheet it opens over (the Advanced editor's Excluded locations
+  // row); none is the window
+  void ShowExcludedExitLocationsSheet(Gtk::Window* over = nullptr);
+
+  // The one-time product-updates prompt's Open Settings (ReengageHost), once
+  // the window has navigated here (so Load ran): the General pane opens at
+  // the product-updates row, the email field takes the focus when the read
+  // shows it, and a tick turned on in this visit records the prompt as where
+  // it was turned on. The next Load (a navigation, a sign-in or -out) ends
+  // the visit.
+  void ShowProductUpdatesFromPrompt();
+  // Settings came to the front of the user again: the preferences are read
+  // again, quietly, because an address is confirmed from the mail, outside
+  // the app.
+  void RefreshPreferences();
 
   // Feed slots the window's DrawerEvent dispatcher forwards (already
   // marshalled onto the GTK loop). RouteLocal keeps the kill switch honest
@@ -134,6 +164,17 @@ class SettingsPage : public Gtk::Box {
   // page does not ride the drawer feed once the host grows one.
   void OnRouteLocalEvent();
   void OnProviderIdentitiesEvent();
+  // The hotspot proxy's status changed, a device came or went, or the command
+  // queue settled: the Hotspot proxy sheet re-reads the status while it
+  // shows.
+  void OnHotspotProxyEvent();
+  // The Hotspot proxy sheet, shown: a join notification's click
+  // (MainWindow::OpenHotspotProxyLink).
+  void OpenHotspotProxySheet() { ShowHotspotProxySheet(); }
+  // The earnings email row's controller told a change, or closed (the host's
+  // SetEarningsEmailHandler, already marshalled onto the GTK loop): the row is
+  // drawn again from it.
+  void OnEarningsEmailEvent() { ApplyEarningsEmail(); }
 
   // The snackbar surface belongs to the shell (windows binds SettingsPage's
   // snackbar_ to the SUPPORT destination's InfoBar — a flagged quirk this port
@@ -146,10 +187,37 @@ class SettingsPage : public Gtk::Box {
   // Both doors to Blocked locations use the window's sheet guard.
   std::function<bool()> sheet_open;
   std::function<void(bool open)> on_sheet_open_changed;
+  // "Trial reminder" changed (already saved): the window applies the sdk's
+  // reminder plan at once.
+  std::function<void(bool on)> on_trial_reminder;
+  // "Data and plan alerts" changed (already saved): off withdraws the low-data
+  // and Pro ending notifications at once (DataPlanAlerts.hpp).
+  std::function<void(bool on)> on_data_plan_alerts;
+  // "Connection reminders" changed (the sdk has it already): the window plans
+  // the reminders again (ReengageHost).
+  std::function<void(bool on)> on_reminders_changed;
+
+  // The auto-connect offer (ReengageHost), the one door to two of these
+  // settings outside this page. Linux connects automatically with both on:
+  // Launch URnetwork on system startup, so a sign-in starts the app, and
+  // Connect automatically when the app starts, so that start connects.
+  // Whether this install can offer it: launch at startup can be set (the
+  // daemon package's template is there). Without it there is no sign-in
+  // launch to offer.
+  static bool LaunchAtStartupAvailable();
+  // Both are on already.
+  static bool AutoConnectOn();
+  // The offer's Turn on, the user's tap as each switch is: each turned on by
+  // its own switch's write, and both rows then show what was saved.
+  void TurnOnAutoConnect();
+  // Device > Manage devices: the window's device list (ManageDevicesSheet),
+  // where a removal frees a slot of the network's concurrent client limit.
+  std::function<void()> on_open_manage_devices;
 
  private:
   // ---- construction --------------------------------------------------------
   void BuildGeneralSection(Gtk::Box& host);
+  void BuildAppearanceSection(Gtk::Box& host);
   void BuildConnectionsSection(Gtk::Box& host);
   void BuildDeviceSection(Gtk::Box& host);
   void BuildIdentitySection(Gtk::Box& host);
@@ -166,11 +234,33 @@ class SettingsPage : public Gtk::Box {
   // No round trips: client id off the device, kill switch off LocalState.
   // Runs at build time and on every Load().
   void ApplyLocalDeviceState();
-  void LoadPreferences();  // accountPreferencesGet -> the product-updates toggle
+  // accountPreferencesGet -> the product-updates row. Quiet (a re-read of a
+  // row on screen): no Loading line, and a failure leaves a row that shows
+  // an earlier read as it is.
+  void LoadPreferences(bool quiet = false);
   void LoadDeviceInfo();   // getNetworkClients -> this client's name + spec
 
   // ---- handlers ------------------------------------------------------------
   void OnProductUpdatesToggled();
+  // The tick of the row with the email field: on with the field's address
+  // (the sdk checks it first), or off.
+  void OnProductUpdatesEmailToggled();
+  // Sends the email row's change (urnet::newProductUpdatesSetArgs, with the
+  // consent's context) and rebuilds the row from the answer.
+  void SendProductUpdates(bool checked, const std::string& email);
+  // The one writer of the row from the sdk's view: the tick, and for a
+  // network with no email login the field, the confirmation's state line and
+  // its resend.
+  void RereadProductUpdates(std::function<void(std::optional<urnet::ProductUpdatesView>)> done);
+  void ApplyProductUpdatesView(const urnet::ProductUpdatesView& view);
+  // What may change now: nothing while a change is in flight, and the field
+  // only while the tick is off (on, it shows the address on file).
+  void ApplyProductUpdatesSensitivity();
+  // The line under the field for a refusal (urnet::ProductUpdatesEmailError*);
+  // "" clears it.
+  void ShowProductUpdatesError(const std::string& code);
+  // Fills the field under its echo guard; what the user typed is replaced.
+  void FillProductUpdatesEmail(const std::string& email);
   void OnKillSwitchToggled();
   // The one writer for the "what is actually in force" line under the switch.
   // Deliberately never touches the switch: the switch is the request.
@@ -184,8 +274,10 @@ class SettingsPage : public Gtk::Box {
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
   void ShowExcludeAppsSheet();
+  void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
+  void ShowReleaseNotesSheet();
   void ShowVlessSheet();
 
   // ---- helpers -------------------------------------------------------------
@@ -217,6 +309,53 @@ class SettingsPage : public Gtk::Box {
   Gtk::Widget* productUpdatesStateRow_ = nullptr;  // hidden when the line is empty
   bool applyingPreference_ = false;  // echo guard: the load writes IsOn
   bool preferencesLoaded_ = false;   // the toggle is inert until the value is known
+  // The email field's block under the tick (sdk product_updates_email.go),
+  // for a network with no email login (ProductUpdatesView.ShowsEmail), whose
+  // product updates have nowhere to go without an address: the field, the
+  // consent line under it, why the tick stayed off, and the confirmation's
+  // state with its resend. A network that signs in with an email keeps the
+  // plain tick and its behaviour.
+  Gtk::Widget* productUpdatesEmailRow_ = nullptr;
+  Gtk::Entry* productUpdatesEmail_ = nullptr;
+  // with the tick's label, the consent text the server records
+  // (urnet::ProductUpdatesConsentTextVersion): never reworded, hidden or
+  // trimmed while the field shows
+  Gtk::Label* productUpdatesConsent_ = nullptr;
+  Gtk::Label* productUpdatesError_ = nullptr;   // an alert, hidden when empty
+  Gtk::Label* productUpdatesStatus_ = nullptr;  // pending or confirmed, else hidden
+  Gtk::Button* productUpdatesResend_ = nullptr;  // with the pending line
+  urnet::ProductUpdatesView productUpdatesView_;  // the row as last built
+  bool productUpdatesUpdating_ = false;  // a change of the email row in flight
+  bool applyingProductUpdatesEmail_ = false;  // echo guard: a fill is no typing
+  // typed since the field was last filled: a re-read keeps it while the tick
+  // is off
+  bool productUpdatesEmailEdited_ = false;
+  // where a tick turned on now is recorded as turned on
+  // (urnet::ProductUpdatesSurface*): the prompt's, for the visit it opened
+  std::string productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  // the prompt's visit: the field takes the focus once a read shows it
+  bool focusProductUpdatesEmail_ = false;
+  // The email row's change outlives a reload of the page, so its answer lands
+  // in the row it changed: bumped by a sign-out and the destructor only.
+  std::shared_ptr<uint64_t> productUpdatesEpoch_ = std::make_shared<uint64_t>(0);
+  // The earnings email switch beside product updates (owner 2026-12-09),
+  // drawn whole from the sdk's row (SdkHost::CurrentEarningsEmail) at each
+  // change: hidden unless the row shows, at the server's setting, insensitive
+  // while a change is on its way, and over the line for a change that failed.
+  // The switch only asks; the server's answer moves it.
+  Gtk::Switch* earningsEmail_ = nullptr;
+  Gtk::Widget* earningsEmailRow_ = nullptr;
+  Gtk::Label* earningsEmailError_ = nullptr;      // an alert, hidden when empty
+  Gtk::Widget* earningsEmailErrorRow_ = nullptr;  // hidden with the line
+  bool applyingEarningsEmail_ = false;  // echo guard: a redraw is no tap
+  void ApplyEarningsEmail();
+  void OnEarningsEmailToggled();
+  // Local preference (trial_reminder::kEnabledPrefKey), on by default: sole
+  // writer, no echo guard.
+  Gtk::Switch* trialReminder_ = nullptr;
+  // Local preference (plan_alerts::kAlertsPrefKey), on by default: sole
+  // writer, no echo guard. The notifications only, never the in-app alerts.
+  Gtk::Switch* dataPlanAlerts_ = nullptr;
   Gtk::Switch* autoCheckUpdates_ = nullptr;
   // Launch URnetwork on system startup (LaunchAtStartup.hpp): the user's
   // autostart entry, so no session gate and no pref; the row hides without
@@ -247,11 +386,30 @@ class SettingsPage : public Gtk::Box {
   void OnUpdateButton();
   void OpenLink(const std::string& url);
 
+  // ---- Pane A: Appearance -------------------------------------------------
+  // Dark | Light | Auto, the app's segmented control (linked toggles)
+  Gtk::ToggleButton* appearanceDark_ = nullptr;
+  Gtk::ToggleButton* appearanceLight_ = nullptr;
+  Gtk::ToggleButton* appearanceAuto_ = nullptr;
+  bool applyingAppearance_ = false;  // echo guard: SetAppearance writes the toggles
+
   // ---- Pane A: Connections -------------------------------------------------
-  // Local preference (prefs::kConnectOnLaunchKey), no echo guard: sole writer.
+  // Local preference (prefs::kConnectOnLaunchKey), written by its switch and
+  // by the offer's Turn on (TurnOnAutoConnect), which shows it here again
+  // under the echo guard.
   Gtk::Switch* connectOnLaunch_ = nullptr;
-  // Local preference (slow_internet::kNotifyPrefKey), the same: sole writer.
+  bool applyingConnectOnLaunch_ = false;  // echo guard
+  void ApplyConnectOnLaunch();
+  // Local preference (slow_internet::kNotifyPrefKey), no echo guard: its
+  // switch is the sole writer.
   Gtk::Switch* slowInternetNotify_ = nullptr;
+  // Connection reminders: the sdk keeps the switch with the network space's
+  // settings (urnet::ReengageInApp), on by default, so a sign-out turns it on
+  // again; read again on every Load, written under an echo guard.
+  Gtk::Switch* reminders_ = nullptr;
+  bool applyingReminders_ = false;  // echo guard
+  void ApplyReminders();
+  void OnRemindersToggled();
   Gtk::Switch* killSwitch_ = nullptr;
   bool applyingKillSwitch_ = false;  // echo guard
   // What is REALLY in force (SdkHost::KillSwitchStatus), rendered under the
@@ -280,11 +438,14 @@ class SettingsPage : public Gtk::Box {
   sigc::connection blockedSheetVisibility_;
   // SdkHost starts at epoch zero. MainWindow forwards its verified replacements.
   uint64_t blockedLocationsAuthEpoch_ = 0;
+  std::unique_ptr<SettingsExcludedExitLocationsSheet> excludedExitSheet_;
   std::unique_ptr<SplitRulesSheet> splitRulesSheet_;
   std::unique_ptr<ProviderIdentitiesSheet> identitiesSheet_;
   std::unique_ptr<LicensesSheet> licensesSheet_;
+  std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
   std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
+  std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };
 

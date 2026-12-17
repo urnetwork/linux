@@ -243,19 +243,24 @@ UR_TEST(ProviderOnlyStatus_TheIdleLineCountsTheProviderOnlyDevice) {
 // writer reconciles with settingsChanged after a real save, posted.
 UR_TEST(ProviderOnlyStatus_ASavedSpaceValueReachesTheProvider) {
   const std::string host = ReadProviderOnlySource("SdkHost.cpp");
-  const std::string doh = ProviderOnlyBody(host, "std::optional<std::string> SdkHost::SetControlDohUrls(");
+  // (each save runs on the command queue: SdkHost's editors' writes)
+  const std::string doh = ProviderOnlyBody(host, "void SdkHost::SetControlDohUrls(");
   UR_EXPECT_TRUE(Precedes(doh, "networkSpace_->setControlDohUrls(",
-                          "if (answer && answer->empty()) {\n      ReconcileProviderAfterSpaceChange("));
-  const std::string vless = ProviderOnlyBody(host, "std::optional<std::string> SdkHost::SetVlessSettings(");
+                          "if (!*answer || !(*answer)->empty()) return;\n        ReconcileProviderAfterSpaceChange("));
+  const std::string vless = ProviderOnlyBody(host, "void SdkHost::SetVlessSettings(");
   UR_EXPECT_TRUE(Precedes(vless, "networkSpace_->setVlessSettings(settings)",
-                          "if (answer && answer->empty()) {\n      ReconcileProviderAfterSpaceChange("));
-  const std::string extender = ProviderOnlyBody(host, "bool SdkHost::SetPrivateExtender(");
-  UR_EXPECT_TRUE(Precedes(extender, "spaceManager_->updateNetworkSpaceValues(stored->key, values);",
-                          "ReconcileProviderAfterSpaceChange("));
-  // saving what is stored writes nothing, and reconciles nothing
-  UR_EXPECT_TRUE(Precedes(extender, "return true;\n    }", "ReconcileProviderAfterSpaceChange("));
+                          "if (!*answer || !(*answer)->empty()) return;\n        ReconcileProviderAfterSpaceChange("));
+  const std::string extender = ProviderOnlyBody(host, "bool SdkHost::SetPrivateExtenderLocked(");
+  UR_EXPECT_TRUE(Precedes(extender, "const bool changed = networkSpace_->setPrivateExtender(ip, secret);",
+                          "if (changed) ReconcileProviderAfterSpaceChange("));
+  // saving what is stored writes nothing (the sdk's answer), and reconciles
+  // nothing
+  UR_EXPECT_TRUE(Contains(extender, "if (changed) ReconcileProviderAfterSpaceChange(\"private extender saved\");"));
   const std::string server = ProviderOnlyBody(host, "bool SdkHost::ApplyNetworkServer(");
-  UR_EXPECT_TRUE(Precedes(server, "control_.StopTunnel();", "ReconcileProviderAfterSpaceChange("));
+  // The stop is the app's own restart since 2026-12-16 (StopTunnelRequest::hold):
+  // a session that was up keeps the user's traffic held.
+  UR_EXPECT_TRUE(Precedes(server, "control_.StopTunnel(nullptr, /*disconnect=*/false, /*hold=*/true);",
+                          "ReconcileProviderAfterSpaceChange("));
 
   const std::string after =
       ProviderOnlyBody(host, "void SdkHost::ReconcileProviderAfterSpaceChange(const char* reason)");
@@ -428,7 +433,11 @@ UR_TEST(ProviderOnlyStatus_TheConnectSwitchReadsAndWritesTheDaemonWithoutADevice
   const std::string get = ProviderOnlyBody(host, "bool SdkHost::GetProvideExtender()");
   UR_EXPECT_TRUE(Precedes(get, "switch (ExtenderSwitchSourceLocked()) {",
                           "return daemonProviderStats_->provideExtender;"));
-  const std::string set = ProviderOnlyBody(host, "void SdkHost::SetProvideExtender(bool on)");
+  // the switch's write runs on the command queue (SdkHost's editors' writes)
+  const std::string press = ProviderOnlyBody(host, "void SdkHost::SetProvideExtender(bool on)");
+  UR_EXPECT_TRUE(Precedes(press, "RunCommand(ConnectCommandQueue::Kind::Device, [this, on] {",
+                          "SetProvideExtenderLocked(on);"));
+  const std::string set = ProviderOnlyBody(host, "void SdkHost::SetProvideExtenderLocked(bool on)");
   UR_EXPECT_TRUE(Contains(set, "switch (ExtenderSwitchSourceLocked()) {"));
   UR_EXPECT_TRUE(Contains(set, "case provide::ExtenderSwitchSource::Device:\n      device_->setProvideExtender(on);"));
   const std::string daemonWrite = Between(set, "case provide::ExtenderSwitchSource::Daemon: {",

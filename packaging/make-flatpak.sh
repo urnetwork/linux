@@ -22,7 +22,6 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="${MANIFEST:-$REPO_ROOT/packaging/flatpak/com.bringyour.network.yml}"
 APP_ID="com.bringyour.network"
-RUNTIME_VERSION="${RUNTIME_VERSION:-49}"
 # The build dir MUST live inside the repo. flatpak-builder runs sandboxed and
 # gets a PRIVATE /tmp, so a build dir under the host's /tmp vanishes between
 # stages ("Build directory not initialized, use flatpak build-init").
@@ -56,6 +55,17 @@ done
 
 command -v flatpak >/dev/null || { echo "flatpak is not installed" >&2; exit 1; }
 [[ -f "$MANIFEST" ]] || { echo "manifest not found: $MANIFEST" >&2; exit 1; }
+
+# The runtime to install is the manifest's own runtime-version, the one
+# flatpak-builder builds against. A RUNTIME_VERSION in the environment (the
+# release pipeline passes one) decides nothing: one that lags the manifest would
+# leave the build without its SDK.
+MANIFEST_RUNTIME="$(sed -n "s/^runtime-version: *['\"]\{0,1\}\([0-9][0-9.]*\)['\"]\{0,1\} *\$/\1/p" "$MANIFEST")"
+[[ -n "$MANIFEST_RUNTIME" ]] || { echo "no runtime-version in $MANIFEST" >&2; exit 1; }
+if [[ "${RUNTIME_VERSION:-$MANIFEST_RUNTIME}" != "$MANIFEST_RUNTIME" ]]; then
+  echo "==> ignoring RUNTIME_VERSION=${RUNTIME_VERSION}: the manifest builds against ${MANIFEST_RUNTIME}" >&2
+fi
+RUNTIME_VERSION="$MANIFEST_RUNTIME"
 
 # flatpak-builder: prefer a native one, fall back to the flatpak'd builder
 # (the only option on an immutable host).

@@ -3,17 +3,17 @@
 
 
 #include "Formatters.hpp"
+#include "KeyedFlow.hpp"
 #include "I18n.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
 namespace {
 
-constexpr int kMinNetworkNameLength = 6;   // mac checkNetworkName
-constexpr int kMinPasswordLength = 12;     // mac ViewModel.minPasswordLength
-constexpr unsigned kNameDebounceMs = 250;  // mac networkCheckWorkItem delay
 constexpr int kVerifyCodeLength = 6;       // mac codeCount
-constexpr unsigned kResendCooldownSeconds = 15;  // mac startResendButtonTimer
+// the reset page's own line for a link whose request failed
+constexpr ApiLine kResetPageSendFailedLine{"something_went_wrong_please_try_again_later",
+                                           "Something went wrong. Please try again later."};
 
 Gtk::Label* MakePageCaption(const std::string& text) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -51,40 +51,43 @@ Gtk::Label* MakeStepHeading(const Glib::ustring& text) {
   return heading;
 }
 
+// What the step says when the account's cap of active sessions refused it, or
+// the network's concurrent client limit refused this device's client at its
+// end (session_limit::SignInRefusalBody): where to sign sessions out, or the
+// client limit's upgrade or freed slot. Empty for any other refusal.
+Glib::ustring SignInRefusalText(const AuthResult& r) {
+  const client_limit::Text* body =
+      session_limit::SignInRefusalBody(r.sessionLimit, r.clientLimitPrompt);
+  return body ? Glib::ustring(T_(body->key, body->english)) : Glib::ustring();
+}
+
 }  // namespace
 
 // ---- CreateNetworkPage -------------------------------------------------------
 
 CreateNetworkPage::CreateNetworkPage(SdkHost& host)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 12),
-      host_(host),
-      nameChecker_(
-          [this](const std::string& name, NetworkNameChecker::CheckDone done) {
-            auto epoch = epoch_;
-            const uint64_t issued = *epoch;
-            host_.CheckNetworkName(name, [this, epoch, issued, done](bool ok, bool available) {
-              PostToMain([epoch, issued, done, ok, available] {
-                if (*epoch != issued) return;
-                done(ok, available);
-              });
-            });
-          },
-          [this](unsigned delayMs, std::function<void()> task) {
-            nameDebounce_.disconnect();
-            nameDebounce_ = Glib::signal_timeout().connect(
-                [task]() -> bool {
-                  task();
-                  return false;
-                },
-                delayMs);
-          },
-          [this] { nameDebounce_.disconnect(); },
-          [this](NetworkNameState state) { OnNameStateChanged(state); },
-          kNameDebounceMs) {
+      host_(host) {
   EnsureDrawerCss();
   set_margin(24);
   set_valign(Gtk::Align::CENTER);
   BuildUi();
+  // The sign-up name check is the sdk's (SdkHost::SetCreateNetworkName): it
+  // debounces, checks, times out and re-runs a failed check itself. Each
+  // change, heard on an sdk thread, redraws the line and Continue from the
+  // state it is in by then.
+  host_.SetCreateNetworkNameListener([this, alive = std::weak_ptr<bool>(alive_)] {
+    PostToMain([this, alive] {
+      if (alive.expired()) return;
+      ShowNameCheck();
+    });
+  });
+}
+
+CreateNetworkPage::~CreateNetworkPage() {
+  holdTimer_.disconnect();
+  slowTimer_.disconnect();
+  host_.SetCreateNetworkNameListener(nullptr);
 }
 
 void CreateNetworkPage::BuildUi() {
@@ -183,7 +186,8 @@ void CreateNetworkPage::BuildUi() {
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
   spinner_->set_visible(false);
   continueContent->append(*spinner_);
-  continueContent->append(*Gtk::make_managed<Gtk::Label>(T_("continue_txt", "Continue")));
+  continueLabel_ = Gtk::make_managed<Gtk::Label>(T_("continue_txt", "Continue"));
+  continueContent->append(*continueLabel_);
   continueBtn_->set_child(*continueContent);
   continueBtn_->add_css_class("suggested-action");
   continueBtn_->add_css_class("pill");
@@ -197,11 +201,24 @@ void CreateNetworkPage::BuildUi() {
   card->append(*errorLabel_);
 }
 
-void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
+void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth,
+                                  const std::string& networkName) {
   ++*epoch_;
   mode_ = mode;
   creating_ = false;
-  nameChecker_.Clear();
+  clientStep_ = false;
+  holding_ = false;
+  holdTimer_.disconnect();
+  continueLabel_->set_text(T_("continue_txt", "Continue"));
+  // a sign-up of this page's kind still waits to resume: the form is held to
+  // it, and Continue sends it again (SdkHost keeps the request as sent)
+  const std::optional<SdkHost::SignUpKind> pendingKind = host_.PendingSignUpKind();
+  waiting_ = pendingKind &&
+             *pendingKind == (mode == Mode::Wallet ? SdkHost::SignUpKind::Wallet
+                              : mode == Mode::Sso  ? SdkHost::SignUpKind::Sso
+                                                   : SdkHost::SignUpKind::Password);
+  // the form starts over: a name checked on an earlier visit is checked again
+  host_.SetCreateNetworkName(std::string());
 
   email_->set_text(userAuth);
   networkName_->set_text("");
@@ -209,8 +226,7 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
   termsSwitch_->set_active(false);
   referralCode_->Reset();
   errorLabel_->set_text("");
-  SetNameSupporting(T_("network_name_length_error", "Network names must be 6 characters or more"),
-                    nullptr);
+  ShowNameCheck();
   SetCreating(false);
 
   // wallet and sso sign-ups authenticate with the signed challenge / the
@@ -221,6 +237,14 @@ void CreateNetworkPage::Configure(Mode mode, const std::string& userAuth) {
   password_->set_visible(wantsUserAuth);
   passwordCaption_->set_visible(wantsUserAuth);
   UpdateFormValid();
+
+  // the suggested name, set last so its change runs the availability check
+  // against the reset form (OnNetworkNameChanged)
+  if (!networkName.empty()) networkName_->set_text(networkName);
+  if (waiting_) {
+    SetCreating(false);
+    errorLabel_->set_text(T_(kCreateNetworkUnconfirmed.key, kCreateNetworkUnconfirmed.english));
+  }
 }
 
 void CreateNetworkPage::FocusFirstField() {
@@ -236,39 +260,35 @@ void CreateNetworkPage::SetNameSupporting(const char* text, const char* cssClass
 
 void CreateNetworkPage::OnNetworkNameChanged() {
   errorLabel_->set_text("");
-  const std::string name = TrimWhitespace(networkName_->get_text());
-  if (static_cast<int>(name.size()) < kMinNetworkNameLength) {
-    nameChecker_.Clear();
-  } else {
-    // debounced (mac delays the work item 250ms)
-    nameChecker_.SetName(name);
-  }
+  // the sdk trims the name, debounces its check, and drops a check in flight
+  // when the name changed
+  host_.SetCreateNetworkName(networkName_->get_text().raw());
+  ShowNameCheck();
 }
 
-// A failed check is not a verdict on the name (see NetworkNameCheck.hpp): it
-// says so and keeps Continue usable; the checker re-runs it.
-void CreateNetworkPage::OnNameStateChanged(NetworkNameState state) {
-  switch (state) {
-    case NetworkNameState::NotChecked:
-      SetNameSupporting(
-          T_("network_name_length_error", "Network names must be 6 characters or more"), nullptr);
-      break;
-    case NetworkNameState::Validating:
-      break;
-    case NetworkNameState::Valid:
-      SetNameSupporting(
-          T_("nice_this_network_name_is_available", "Nice! This network name is available"),
-          "ur-value-on");
-      break;
-    case NetworkNameState::Taken:
-      SetNameSupporting(T_("network_name_taken", "This network name is already taken"),
-                        "ur-error-text");
-      break;
-    case NetworkNameState::CheckFailed:
-      SetNameSupporting(T_("there_was_an_error_checking_the_network_name",
-                           "There was an error checking the network name"),
-                        "ur-error-text");
-      break;
+// The sdk's name check, drawn with this app's strings (sdk
+// network_name_check.go decides the state). A failed check is not a verdict on
+// the name: it says so in the plain caption style, not the error red, and
+// Continue stays usable while the sdk re-runs it.
+void CreateNetworkPage::ShowNameCheck() {
+  const std::string state = host_.CreateNetworkNameCheck().state;
+  if (state == urnet::NetworkNameCheckStateChecking) {
+    // the line keeps what it said until the check answers
+  } else if (state == urnet::NetworkNameCheckStateAvailable) {
+    SetNameSupporting(
+        T_("nice_this_network_name_is_available", "Nice! This network name is available"),
+        "ur-value-on");
+  } else if (state == urnet::NetworkNameCheckStateUnavailable) {
+    SetNameSupporting(T_("network_name_taken", "This network name is already taken"),
+                      "ur-error-text");
+  } else if (state == urnet::NetworkNameCheckStateFailed) {
+    SetNameSupporting(T_("network_name_check_failed",
+                         "Couldn't check availability. You can still continue."),
+                      nullptr);
+  } else {
+    // empty or too short
+    SetNameSupporting(
+        T_("network_name_length_error", "Network names must be 6 characters or more"), nullptr);
   }
   UpdateFormValid();
 }
@@ -277,32 +297,75 @@ void CreateNetworkPage::UpdateFormValid() {
   // mac validateForm: name available (or its check failed; the server
   // re-checks on create), terms agreed, and (for the password auth type) a
   // 12+ character password
-  bool valid = NetworkNameAllowsCreate(nameChecker_.State()) && termsSwitch_->get_active();
+  // the network exists: Finish signing in needs nothing from the form; a
+  // sign-up that waits sends its own request again, after its hold
+  if (clientStep_ || waiting_) {
+    continueBtn_->set_sensitive(!creating_ && !holding_);
+    return;
+  }
+  bool valid = host_.CreateNetworkNameCheck().allows_create && termsSwitch_->get_active();
   if (mode_ != Mode::Wallet && mode_ != Mode::Sso) {
     valid = valid && !TrimWhitespace(email_->get_text()).empty() &&
-            std::string(password_->get_text()).size() >= kMinPasswordLength;
+            // 12 characters, by the sdk's one rule on every app
+            urnet::passwordLongEnough(std::string(password_->get_text()));
   }
   continueBtn_->set_sensitive(valid && !creating_);
 }
 
 void CreateNetworkPage::SetCreating(bool creating) {
   creating_ = creating;
+  // a sign-up is a keyed call: past about 10 s the page says it is still
+  // working, and nothing ends it but the sdk's deadline (owner decisions 4, 8)
+  slowTimer_.disconnect();
+  if (creating) {
+    slowTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          if (creating_) errorLabel_->set_text(T_(kStillWorking.key, kStillWorking.english));
+          return false;
+        },
+        static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
+  }
   spinner_->set_visible(creating);
   if (creating) {
     spinner_->start();
   } else {
     spinner_->stop();
   }
-  networkName_->set_sensitive(!creating);
-  email_->set_sensitive(!creating);
-  password_->set_sensitive(!creating);
-  termsSwitch_->set_sensitive(!creating);
-  referralCode_->set_sensitive(!creating);
+  // the details of a network that exists, or of a sign-up that waits to
+  // resume, are no longer the form's: a changed detail would be a new sign-up
+  const bool editable = !creating && !clientStep_ && !waiting_;
+  networkName_->set_sensitive(editable);
+  email_->set_sensitive(editable);
+  password_->set_sensitive(editable);
+  termsSwitch_->set_sensitive(editable);
+  referralCode_->set_sensitive(editable);
+  if (productUpdates_) productUpdates_->set_sensitive(editable);
   UpdateFormValid();
 }
 
 void CreateNetworkPage::OnContinue() {
   if (creating_) return;
+  // a sign-up that waits to resume: its own request again, or past the
+  // sdk's window the discovery sign-in first (linux audit LIN-4)
+  if (waiting_ && !clientStep_) {
+    const signup::Decision decision = host_.PendingSignUpDecision();
+    if (decision.action == signup::Action::Wait) {
+      Hold(decision.waitMs);
+      return;
+    }
+    if (decision.action == signup::Action::Discover) {
+      Discover();
+      return;
+    }
+    if (decision.action == signup::Action::Resend) {
+      SetCreating(true);
+      errorLabel_->set_text("");
+      host_.RetryPendingSignUp(Answer(TrimWhitespace(email_->get_text())));
+      return;
+    }
+    // nothing waits any more: a new sign-up from the form
+    waiting_ = false;
+  }
   SetCreating(true);
   errorLabel_->set_text("");
 
@@ -314,27 +377,11 @@ void CreateNetworkPage::OnContinue() {
   // the marketing opt-out rides on the create call (absent = opted in)
   host_.SetProductUpdatesOptOut(productUpdates_ && !productUpdates_->get_active());
 
-  auto epoch = epoch_;
-  const uint64_t issued = *epoch;
-  auto done = [this, epoch, issued, userAuth](AuthResult r) {
-    PostToMain([this, epoch, issued, userAuth, r] {
-      if (*epoch != issued) return;
-      SetCreating(false);
-      if (r.verification_required) {
-        if (on_verify) on_verify(userAuth, r.sendNotice);
-        return;
-      }
-      if (!r.ok) {
-        errorLabel_->set_text(
-            r.error.empty()
-                ? std::string(T_("error_creating_network",
-                                 "There was an error creating your network. Please try again later."))
-                : r.error);
-        return;
-      }
-      if (on_success) on_success();
-    });
-  };
+  const auto done = Answer(userAuth);
+  if (clientStep_) {
+    host_.RetryClientStep(done);
+    return;
+  }
 
   switch (mode_) {
     case Mode::Password:
@@ -347,6 +394,128 @@ void CreateNetworkPage::OnContinue() {
       host_.CreateNetworkWithPendingSso(networkName, referralCode, done);
       break;
   }
+}
+
+std::function<void(AuthResult)> CreateNetworkPage::Answer(const std::string& userAuth) {
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  return [this, epoch, issued, userAuth](AuthResult r) {
+    PostToMain([this, epoch, issued, userAuth, r] {
+      if (*epoch != issued) return;
+      ApplyAnswer(userAuth, r);
+    });
+  };
+}
+
+void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResult& r) {
+  SetCreating(false);
+  if (r.verification_required) {
+    waiting_ = false;
+    if (on_verify) on_verify(userAuth, r.sendNotice);
+    return;
+  }
+  if (r.ok) {
+    waiting_ = false;
+    if (on_success) on_success();
+    return;
+  }
+  const Glib::ustring refusal = SignInRefusalText(r);
+  if (r.clientStepPending) {
+    // the network exists: Continue finishes signing this device in (linux
+    // audit LIN-3), and the form stays locked to it
+    waiting_ = false;
+    clientStep_ = true;
+    continueLabel_->set_text(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+    SetCreating(false);
+    const ApiLine line = ClientStepLine(r.apiErrorKind);
+    errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
+    return;
+  }
+  if (signup::Waits(r.apiErrorKind) && host_.HasPendingSignUp()) {
+    // the first copy may have made the account: the sign-up waits, the form
+    // is locked to it, and Continue sends the same request again (owner
+    // decision 3), after the hold an in_progress or a busy server asks for
+    ShowWaiting(r.apiErrorKind);
+    return;
+  }
+  waiting_ = false;
+  SetCreating(false);
+  // the server's words by the sdk's rule (AuthResult::refusalText), never
+  // the call's own error, nor a wallet flow's own English (owner decision 5)
+  const std::string& words = r.refusalText;
+  const ApiLine failed = ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
+  errorLabel_->set_text(!refusal.empty() ? refusal
+                        : !words.empty() ? Glib::ustring(words)
+                                         : Glib::ustring(T_(failed.key, failed.english)));
+}
+
+// A sign-up waits to resume after `kind`: its words, the form locked, and
+// Continue held while the first copy may still run or the server asked.
+void CreateNetworkPage::ShowWaiting(const std::string& kind) {
+  waiting_ = true;
+  SetCreating(false);
+  const ApiLine line = ApiFailureLine(kind, kCreateNetworkFailed, kCreateNetworkUnconfirmed);
+  errorLabel_->set_text(T_(line.key, line.english));
+  const signup::Decision decision = host_.PendingSignUpDecision();
+  if (decision.action == signup::Action::Wait) Hold(decision.waitMs);
+}
+
+// Continue waits `ms`, then sends the waiting sign-up again when pressed.
+void CreateNetworkPage::Hold(int64_t ms) {
+  holdTimer_.disconnect();
+  holding_ = true;
+  UpdateFormValid();
+  holdTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        holding_ = false;
+        UpdateFormValid();
+        return false;
+      },
+      static_cast<unsigned int>(ms < 0 ? 0 : ms));
+}
+
+// Past the sdk's window a resend would be a new sign-up, refused for an
+// account the first copy made: find it first.
+void CreateNetworkPage::Discover() {
+  SetCreating(true);
+  errorLabel_->set_text("");
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  host_.DiscoverPendingSignUp([this, epoch, issued](SdkHost::SignUpDiscovery found) {
+    PostToMain([this, epoch, issued, found] {
+      if (*epoch != issued) return;
+      using Found = SdkHost::SignUpDiscovery::Found;
+      switch (found.found) {
+        case Found::SignedIn:
+          ApplyAnswer(TrimWhitespace(email_->get_text()), found.result);
+          return;
+        case Found::Password:
+          waiting_ = false;
+          SetCreating(false);
+          if (on_account_may_exist) on_account_may_exist(found.userAuth);
+          return;
+        case Found::WalletSignIn:
+          // the wallet's sign-in finds its network, with a new signature
+          waiting_ = false;
+          SetCreating(false);
+          errorLabel_->set_text(T_(kCreateNetworkWalletSignInAgain.key,
+                                   kCreateNetworkWalletSignInAgain.english));
+          continueBtn_->set_sensitive(false);
+          return;
+        case Found::Unknown:
+          SetCreating(false);
+          errorLabel_->set_text(T_(kCreateNetworkAccountMayExist.key,
+                                   kCreateNetworkAccountMayExist.english));
+          return;
+        case Found::None:
+          // no account: the form's sign-up, new
+          waiting_ = false;
+          SetCreating(false);
+          OnContinue();
+          return;
+      }
+    });
+  });
 }
 
 // ---- send notices ---------------------------------------------------------------
@@ -365,8 +534,11 @@ std::string ResetSendNoticeText(const VerifySendNotice& notice) {
                         "Too many attempts. You can request a new reset link in {} minutes.",
                         static_cast<unsigned long>(notice.minutes)),
                     notice.minutes);
-    case VerifySendNoticeKind::SendFailed:
-      return T_("error_sending_password_reset_link", "Error sending password reset link");
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(notice, kResetSendFailedLine, kResetSendUnconfirmedLine);
+      return T_(line.key, line.english);
+    }
     case VerifySendNoticeKind::ServerMessage:
       return notice.message;
   }
@@ -383,6 +555,7 @@ VerifyPage::VerifyPage(SdkHost& host) : Gtk::Box(Gtk::Orientation::VERTICAL, 12)
 }
 
 VerifyPage::~VerifyPage() {
+  slowTimer_.disconnect();
   resendCooldown_.disconnect();
   rateLimitTick_.disconnect();
 }
@@ -433,6 +606,15 @@ void VerifyPage::BuildUi() {
   errorLabel_->add_css_class("ur-error-text");
   errorLabel_->set_wrap(true);
   card->append(*errorLabel_);
+
+  // the code verified and only this device's client is missing: this signs
+  // it in alone (SdkHost::RetryClientStep); the code is spent
+  finishBtn_ = Gtk::make_managed<Gtk::Button>(T_(kFinishSigningIn.key, kFinishSigningIn.english));
+  finishBtn_->add_css_class("suggested-action");
+  finishBtn_->add_css_class("pill");
+  finishBtn_->set_visible(false);
+  finishBtn_->signal_clicked().connect([this] { FinishSigningIn(); });
+  card->append(*finishBtn_);
 
   auto* resendRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
   resendRow->set_halign(Gtk::Align::CENTER);
@@ -491,10 +673,12 @@ void VerifyPage::ShowNoticeText(const VerifySendNotice& notice) {
                         static_cast<unsigned long>(notice.minutes)),
                     notice.minutes);
       break;
-    case VerifySendNoticeKind::SendFailed:
-      text = T_("error_sending_verification_code",
-                "There was an error sending the verification code.");
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(notice, kVerifySendFailedLine, kVerifySendUnconfirmedLine);
+      text = T_(line.key, line.english);
       break;
+    }
     case VerifySendNoticeKind::ServerMessage:
       text = notice.message;
       break;
@@ -508,6 +692,8 @@ void VerifyPage::Configure(const std::string& userAuth) {
   userAuth_ = userAuth;
   submitting_ = false;
   sending_ = false;
+  clientStep_ = false;
+  finishBtn_->set_visible(false);
   resendCooldown_.disconnect();
   rateLimitTick_.disconnect();
   rateLimit_.Clear();
@@ -516,8 +702,10 @@ void VerifyPage::Configure(const std::string& userAuth) {
   resendStatus_->set_text("");
   resendBtn_->set_sensitive(true);
   SetSubmitting(false);
-  // "You've got mail" for an email auth, "Check your phone" for a number
-  title_->set_text(userAuth.find('@') != std::string::npos
+  // "You've got mail" for an email auth, "Check your phone" for a number, by
+  // the field's one rule (urnet::classifyUserAuth)
+  const auto classification = urnet::classifyUserAuth(userAuth);
+  title_->set_text(classification && classification->kind == urnet::UserAuthKindEmail
                        ? T_("login_verify_header", "You've got mail")
                        : T_("login_verify_check_phone", "Check your phone"));
   code_->grab_focus();
@@ -525,13 +713,23 @@ void VerifyPage::Configure(const std::string& userAuth) {
 
 void VerifyPage::SetSubmitting(bool submitting) {
   submitting_ = submitting;
+  // the verify's sign-in and its client step: past about 10 s, still working
+  slowTimer_.disconnect();
+  if (submitting) {
+    slowTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          if (submitting_) errorLabel_->set_text(T_(kStillWorking.key, kStillWorking.english));
+          return false;
+        },
+        static_cast<unsigned int>(keyed::DefaultSettings().slowNoticeMs));
+  }
   spinner_->set_visible(submitting);
   if (submitting) {
     spinner_->start();
   } else {
     spinner_->stop();
   }
-  code_->set_sensitive(!submitting);
+  code_->set_sensitive(!submitting && !clientStep_);
 }
 
 void VerifyPage::Submit() {
@@ -547,12 +745,63 @@ void VerifyPage::Submit() {
     PostToMain([this, epoch, issued, r] {
       if (*epoch != issued) return;
       SetSubmitting(false);
+      if (!r.ok && r.clientStepPending) {
+        // the code verified, so it is spent, and the account exists: retyping
+        // it would read as a wrong code (linux audit LIN-3)
+        ShowClientStepFailure(r);
+        return;
+      }
       if (!r.ok) {
         // clear the code so retyping re-triggers the auto-submit (mac parity;
         // the changed handler clears the error, so set the message after)
         code_->set_text("");
-        errorLabel_->set_text(T_("verify_input_invalid",
-                                 "There was a problem authenticating your verification code."));
+        // A code that verified, whose sign-in the account's cap of active
+        // sessions or whose device the client limit then refused, is not a bad
+        // code: say what to do about the cap or the limit instead. Otherwise
+        // the sdk's kind of the failed verify (urnet::verifyRefusalKindFor)
+        // in this app's words: a refused code, or any other failure. Never
+        // the server's English.
+        const Glib::ustring refusal = SignInRefusalText(r);
+        errorLabel_->set_text(
+            !refusal.empty() ? refusal
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindCode
+                ? Glib::ustring(T_("verify_input_invalid",
+                                   "There was a problem authenticating your verification code."))
+                : Glib::ustring(T_("there_was_an_error_logging_in", "There was an error logging in")));
+        return;
+      }
+      if (on_success) on_success();
+    });
+  });
+}
+
+// The client step failed after the code verified: the code entry closes,
+// and Finish signing in registers this device alone.
+void VerifyPage::ShowClientStepFailure(const AuthResult& r) {
+  clientStep_ = true;
+  code_->set_text("");
+  code_->set_sensitive(false);
+  finishBtn_->set_visible(true);
+  finishBtn_->set_sensitive(true);
+  const Glib::ustring refusal = SignInRefusalText(r);
+  const ApiLine line = ClientStepLine(r.apiErrorKind);
+  errorLabel_->set_text(!refusal.empty() ? refusal : Glib::ustring(T_(line.key, line.english)));
+}
+
+void VerifyPage::FinishSigningIn() {
+  if (submitting_ || !clientStep_) return;
+  SetSubmitting(true);
+  code_->set_sensitive(false);
+  finishBtn_->set_sensitive(false);
+  errorLabel_->set_text("");
+  auto epoch = epoch_;
+  const uint64_t issued = *epoch;
+  host_.RetryClientStep([this, epoch, issued](AuthResult r) {
+    PostToMain([this, epoch, issued, r] {
+      if (*epoch != issued) return;
+      SetSubmitting(false);
+      if (!r.ok) {
+        ShowClientStepFailure(r);
         return;
       }
       if (on_success) on_success();
@@ -587,12 +836,14 @@ void VerifyPage::Resend() {
 
 void VerifyPage::StartResendCooldown() {
   resendCooldown_.disconnect();
-  resendCooldown_ = Glib::signal_timeout().connect_seconds(
+  // the sdk's hold, the same on every app (urnet::defaultVerifyResendSettings)
+  const auto resend = urnet::defaultVerifyResendSettings();
+  resendCooldown_ = Glib::signal_timeout().connect(
       [this]() -> bool {
         resendBtn_->set_sensitive(true);
         return false;
       },
-      kResendCooldownSeconds);
+      static_cast<unsigned>(resend ? resend->resend_hold_millis : 0));
 }
 
 // ---- ResetPasswordPage ---------------------------------------------------------
@@ -715,8 +966,9 @@ void ResetPasswordPage::Send() {
       sendBtn_->set_sensitive(true);
       email_->set_sensitive(true);
       if (notice.transportError) {
-        errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                                 "Something went wrong. Please try again later."));
+        const ApiLine line =
+            VerifySendFailedLine(notice, kResetPageSendFailedLine, kResetSendUnconfirmedLine);
+        errorLabel_->set_text(T_(line.key, line.english));
         return;
       }
       if (notice.kind != VerifySendNoticeKind::Sent) {

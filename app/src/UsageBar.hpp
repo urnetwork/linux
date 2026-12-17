@@ -22,8 +22,8 @@ class UsageBar : public Gtk::Box {
  public:
   UsageBar();
 
-  // UsageBarDataFrom(store): the figures with the server's referral terms; the
-  // referral row follows the count read, see UsageBarReferralRow.hpp
+  // UsageBarDataFrom(store): the figures with the referral snapshot; the
+  // referral row follows its load state, see UsageBarReferralRow.hpp
   void SetData(const UsageBarData& data);
   // the referral row; off where referrals have their own page
   void SetShowReferrals(bool show);

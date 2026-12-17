@@ -31,9 +31,9 @@ health::Signals Disconnected() { return health::Signals{}; }
 health::Signals Connected() {
   health::Signals s;
   s.sdk = health::SdkStatus::Connected;
+  s.display = health::Display::Connected;
   s.destinationSelected = true;
   s.tunnelBound = true;
-  s.providerCount = 4;
   return s;
 }
 
@@ -43,8 +43,9 @@ UR_TEST(connectTapShowsAConnectAtOnce) {
   // the reading is still the one from before the tap
   const health::Reading view = health::Render(Fold(Disconnected(), Pending::Connect));
   UR_EXPECT_TRUE(view.state == health::State::Connecting);
-  // and the one control ends it, as a Disconnect
-  UR_EXPECT_TRUE(view.action == health::Action::Disconnect);
+  // and the one control ends it, as a Disconnect: a press stops the session
+  // coming up (the sdk's main control over this session)
+  UR_EXPECT_TRUE(health::PressStops(Fold(Disconnected(), Pending::Connect)));
 }
 
 UR_TEST(connectTapShowsADisconnectAtOnce) {
@@ -59,7 +60,13 @@ UR_TEST(connectTapHoldsOverAReportFromBeforeIt) {
                  health::State::Connecting);
   health::Signals failed = Connected();
   failed.sdk = health::SdkStatus::Failed;
+  failed.display = health::Display::Failed;
   UR_EXPECT_TRUE(health::Render(Fold(failed, Pending::Connect)).state ==
+                 health::State::Connecting);
+  // nor a degraded one degraded
+  health::Signals degraded = Connected();
+  degraded.display = health::Display::Degraded;
+  UR_EXPECT_TRUE(health::Render(Fold(degraded, Pending::Connect)).state ==
                  health::State::Connecting);
 }
 
@@ -110,7 +117,7 @@ UR_TEST(connectCommandsRunOnTheQueue) {
   }
   // the start in front of a connect is one queued connect with it
   const std::string start = wiring::FunctionBody(host, "bool SdkHost::StartAndConnect(");
-  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason)"));
+  UR_EXPECT_TRUE(wiring::Before(start, "ConnectCommandQueue::Kind::Connect", "StartTunnel(reason, location)"));
   // and the presentation's controllers open and close behind the commands
   const std::string presentation =
       wiring::FunctionBody(host, "void SdkHost::SetPresentationActive(bool active) {");
@@ -123,14 +130,16 @@ UR_TEST(connectCommandsRunOnTheQueue) {
 UR_TEST(connectTapIsShownBeforeTheCommandIsQueued) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string start = wiring::FunctionBody(
-      window, "void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {");
+      window, "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
+              "                               const SdkHost::ConnectTarget& target) {");
   UR_EXPECT_TRUE(wiring::Before(start, "NoteTap(connect_tap::Pending::Connect);",
                                 "host_.StartAndConnect(reason, target,"));
   // no start, and no read of the selection, on the GTK thread
   for (const char* signature :
        {"void MainWindow::StartTunnelUi(const char* reason) {",
         "void MainWindow::StartTunnelUi(const char* reason,\n",
-        "void MainWindow::StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target) {",
+        "void MainWindow::StartTunnelUi(const char* reason, const char* gesture,\n"
+        "                               const SdkHost::ConnectTarget& target) {",
         "void MainWindow::RetryConnect() {"}) {
     const std::string body = wiring::FunctionBody(window, signature);
     UR_EXPECT_TRUE_MSG(signature, !body.empty());
@@ -161,11 +170,18 @@ UR_TEST(connectTapIsShownBeforeTheCommandIsQueued) {
 // upgrade path opens.
 UR_TEST(connectTapCoversTheBalanceWait) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
-  const std::string gate =
-      wiring::FunctionBody(window, "bool MainWindow::ConnectBlockedByBalance(std::function<void()> retry) {");
-  UR_EXPECT_TRUE(wiring::Before(gate, "CheckBalanceThen(std::move(retry));",
+  const std::string gate = wiring::FunctionBody(
+      window, "bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void()> retry) {");
+  UR_EXPECT_TRUE(wiring::Before(gate, "balanceCheckPending_ = true;",
                                 "NoteTap(connect_tap::Pending::Connect);"));
-  UR_EXPECT_TRUE(wiring::Before(gate, "NoteTap(connect_tap::Pending::None);", "OpenUpgrade();"));
+  const std::string blocked =
+      wiring::FunctionBody(window, "void MainWindow::ShowStartBlocked(std::function<void()> retry) {");
+  UR_EXPECT_TRUE(wiring::Before(blocked, "NoteTap(connect_tap::Pending::None);",
+                                "OpenOutOfDataUpsell(UpsellOpening::BlockedPress,"));
+  // a press the sdk ended unanswered goes back to the reading
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admission) {"),
+      "NoteTap(connect_tap::Pending::None);"));
   // a disconnect or a sign-out cancels the wait, and its state with it
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(window, "void MainWindow::CancelBalanceCheck() {"),
                                   "NoteTap(connect_tap::Pending::None);"));
@@ -215,9 +231,10 @@ UR_TEST(connectCommandsAreFencedBySignOut) {
 }
 
 // A re-show queues the controllers' open behind the commands (SdkHost::
-// SetPresentationActive), so the pages' re-show reads, and the degrade hold's
-// re-evaluation, wait for the queue to settle instead of for the lock the
-// open holds.
+// SetPresentationActive), so the pages' re-show reads wait for the queue to
+// settle instead of for the lock the open holds. The degrade hold is the
+// sdk's, and its end arrives through the controller's snapshot listener on
+// an sdk thread, as the status does, never as a read on the main loop.
 UR_TEST(connectCommandsHoldTheReshowReadsUntilTheySettle) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   const std::string resync = wiring::FunctionBody(page, "void ConnectPage::Resync() {");
@@ -238,8 +255,8 @@ UR_TEST(connectCommandsHoldTheReshowReadsUntilTheySettle) {
   UR_EXPECT_TRUE(wiring::Contains(settled, "providerLocationsSheet_->Refresh();"));
   const std::string reading =
       wiring::FunctionBody(wiring::ReadCode("SdkHost.cpp"), "ConnectReading SdkHost::ReadConnectReading() {");
-  UR_EXPECT_TRUE(wiring::Before(reading, "if (self->CommandsBusy()) {", "self->CurrentConnectReading()"));
-  UR_EXPECT_TRUE(wiring::Before(reading, "self->degradeReevalAtMillis_ = 0;", "self->CurrentConnectReading()"));
+  UR_EXPECT_FALSE(wiring::Contains(reading, "g_timeout_add("));
+  UR_EXPECT_FALSE(wiring::Contains(reading, "CurrentConnectReading()"));
 }
 
 // While commands are outstanding the window shows the tap's state, so the

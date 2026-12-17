@@ -115,7 +115,8 @@ UR_TEST(NetworkQuickPick_TheListAndTheQuickPickShareOneRow) {
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(page, "Gtk::Button* NetworkPage::MakeLocationRow("),
       {"TN_(\"provider_count\", \"{} provider\", \"{} providers\", providerCount)",
-       "MakeRow(SanitizeExternalDisplayText(location.name.value_or(std::string())), meta,",
+       // the row's name: a country in the app's language (LocationDisplayName)
+       "MakeRow(SanitizeExternalDisplayText(LocationDisplayName(location)), meta,",
        "LocationRowColor(location), selected, !location.stable,",
        "row->signal_clicked().connect([this, copy] {", "host_.ConnectFromRow(copy);", "Render();",
        "return row;"}));
@@ -157,39 +158,29 @@ UR_TEST(NetworkQuickPick_BlockedLocationRepliesAndClicksCheckTheirOpening) {
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "SettingsBlockedLocationsSheet(Gtk::Window& parent", "\n  }\n"),
       {"signal_hide().connect([epoch = epoch_] { ++*epoch; });"}));
-  UR_EXPECT_TRUE(settings.find("~SettingsBlockedLocationsSheet() override { ++*epoch_; }") !=
-                 std::string::npos);
+  UR_EXPECT_TRUE(QuickPickInOrder(
+      QuickPickBody(settings, "~SettingsBlockedLocationsSheet() override {", "\n  }\n"),
+      {"++*epoch_;", "CloseController();"}));
+  // the sheet draws the sdk's BlockedLocationsViewController (main 2026-12-08),
+  // opened for the session the window names and heard only by this presentation
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "void Open(uint64_t authEpoch)", "\n  }\n"),
-      {"++*epoch_;", "authEpoch_ = authEpoch;", "ClearRows(state);", "present();",
-       "LoadBlocked();", "LoadCountries();"}));
-  UR_EXPECT_TRUE(QuickPickInOrder(
-      QuickPickBody(settings, "auto ForCurrentPresentation(Apply apply)", "\n  }\n"),
-      {"auto epoch = epoch_;", "const uint64_t seen = *epoch;", "PostToMain(",
-       "if (*epoch != seen || !CanUseSession()) return;", "apply(result, err);"}));
-  UR_EXPECT_TRUE(QuickPickInOrder(
-      QuickPickBody(settings, "bool CanUseSession() const", "\n  }\n"),
-      {"get_visible()", "host_.AuthEpochCurrent(authEpoch_)", "host_.IsLoggedIn()"}));
-  struct Request {
-    const char* method;
-    const char* call;
-  };
-  for (const auto& request : {Request{"void LoadBlocked()", "host_.api().getNetworkBlockedLocations("},
-                              Request{"void LoadCountries()", "host_.api().getProviderLocations("},
-                              Request{"void Block(", "host_.api().networkBlockLocation("},
-                              Request{"void Unblock(", "host_.api().networkUnblockLocation("}}) {
-    UR_EXPECT_TRUE(QuickPickInOrder(
-        QuickPickBody(settings, request.method, "\n  }\n"),
-        {"if (!CanUseSession()", request.call, "ForCurrentPresentation("}));
-  }
+      {"++*epoch_;", "authEpoch_ = authEpoch;", "present();", "CloseController();",
+       "if (!SessionCurrent()) {", "noSession_ = true;",
+       "controller_ = host_.api().openBlockedLocationsViewController();", "PostToMain(",
+       "if (*epoch != seen || !CanUseSession()) return;", "Publish();", "controller_->start();"}));
+  UR_EXPECT_TRUE(settings.find("bool SessionCurrent() const { return host_.AuthEpochCurrent(authEpoch_) && "
+                               "host_.IsLoggedIn(); }") != std::string::npos);
+  UR_EXPECT_TRUE(settings.find("bool CanUseSession() const { return get_visible() && SessionCurrent(); }") !=
+                 std::string::npos);
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "void RenderBlocked()", "\n  }\n"),
-      {"const uint64_t seen = *epoch;", "remove->signal_clicked().connect([this, epoch, seen, id]",
-       "if (*epoch == seen) Unblock(id);"}));
+      {"const uint64_t seen = *epoch;", "remove->signal_clicked().connect([this, epoch, seen, location]",
+       "if (*epoch != seen || !controller_ || !CanUseSession()) return;", "controller_->unblock(location);"}));
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "void RenderCountries()", "\n  }\n"),
-      {"const uint64_t seen = *epoch;", "button->signal_clicked().connect([this, epoch, seen, id]",
-       "if (*epoch == seen) Block(id);"}));
+      {"const uint64_t seen = *epoch;", "button->signal_clicked().connect([this, epoch, seen, country]",
+       "if (*epoch != seen || !controller_ || !CanUseSession()) return;", "controller_->block(country);"}));
 }
 
 UR_TEST(NetworkQuickPick_VerifiedAuthTurnoverHidesAndClearsBlockedLocations) {
@@ -205,10 +196,7 @@ UR_TEST(NetworkQuickPick_VerifiedAuthTurnoverHidesAndClearsBlockedLocations) {
        "blockedSheet_->CloseForAuthChange();"}));
   UR_EXPECT_TRUE(QuickPickInOrder(
       QuickPickBody(settings, "void CloseForAuthChange()", "\n  }\n"),
-      {"++*epoch_;", "set_visible(false);", "ClearRows(SettingsFieldState::NoSession);",
-       "search_->set_text({});"}));
-  UR_EXPECT_TRUE(QuickPickInOrder(
-      QuickPickBody(settings, "void ClearRows(SettingsFieldState state)", "\n  }\n"),
-      {"blocked_.clear();", "countries_.clear();", "error_->set_visible(false);", "RenderBlocked();",
+      {"++*epoch_;", "set_visible(false);", "CloseController();", "noSession_ = true;",
+       "snapshot_.reset();", "error_->set_visible(false);", "search_->set_text({});", "RenderBlocked();",
        "RenderCountries();"}));
 }

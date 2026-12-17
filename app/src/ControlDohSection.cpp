@@ -3,8 +3,10 @@
 
 #include <glib.h>
 
+#include <algorithm>
 #include <optional>
 
+#include "DnsPresetsPresentation.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "Ui.hpp"
@@ -15,8 +17,10 @@ namespace {
 
 constexpr int kSheetWidth = 460;
 
-// A presentation text through the catalog.
+// A presentation text through the catalog. An empty key is no text (a save
+// now has no note line): an empty msgid is never looked up.
 Glib::ustring Tr(const extender::Text& text) {
+  if (text.key.empty()) return {};
   return g_dpgettext2(GETTEXT_PACKAGE, std::string(text.key).c_str(),
                       std::string(text.english).c_str());
 }
@@ -56,6 +60,7 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   urls_->get_buffer()->signal_changed().connect([this] {
     // a user edit: the last save's verdict no longer describes the box
     if (!applying_) ClearResult();
+    UpdatePostQuantum();
   });
   auto* scroll = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -63,6 +68,9 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   scroll->set_child(*urls_);
   append(*scroll);
   append(*MakeHint(T_("control_doh_urls_hint", "One URL per line, starting with https:// and an IP address, such as https://223.5.5.5/dns-query.")));
+  postQuantum_ = MakeHint(Glib::ustring());
+  postQuantum_->set_visible(false);
+  append(*postQuantum_);
 
   china_ = Gtk::make_managed<Gtk::Button>(T_("control_doh_use_china", "Use China resolvers"));
   china_->set_halign(Gtk::Align::START);
@@ -101,6 +109,9 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   ApplyEnabled();
 }
 
+// a save's answer landing after this finds nothing to show it in
+ControlDohSection::~ControlDohSection() { *alive_ = false; }
+
 void ControlDohSection::Load() {
   const std::optional<std::vector<std::string>> urls = host_.GetControlDohUrls();
   loaded_ = urls.has_value();
@@ -130,27 +141,54 @@ void ControlDohSection::UseChinaResolvers() {
 
 void ControlDohSection::Save(const std::vector<std::string>& urls) {
   if (!loaded_) return;
-  const std::optional<std::string> answer = host_.SetControlDohUrls(urls);
-  if (!answer) {
-    ShowResult(T_("something_went_wrong", "Something went wrong."), {}, true);
-    return;
-  }
-  const extender::ControlDohSaveOutcome outcome = extender::ControlDohSaveOutcomeFor(*answer);
-  if (!outcome.saved) {
-    // nothing was saved, and the box keeps what was typed
-    ShowResult(Tr(outcome.message), {}, true);
-    return;
-  }
-  // Read back what the SDK stored -- normalized, repeats dropped, v4 before v6
-  // -- so the box shows what is in force and the next open agrees with it.
-  if (const auto stored = host_.GetControlDohUrls()) SetBox(extender::JoinHostLines(*stored));
-  ShowResult(Tr(outcome.message), Tr(outcome.note), false);
+  // The save runs on SdkHost's command queue; its answer comes back here, on
+  // the main loop, and the box keeps what was typed meanwhile.
+  auto alive = alive_;
+  host_.SetControlDohUrls(urls, [this, alive](std::optional<std::string> answer,
+                                              std::optional<std::vector<std::string>> stored) {
+    if (!*alive) return;
+    if (!answer) {
+      ShowResult(T_("something_went_wrong", "Something went wrong."), {}, true);
+      return;
+    }
+    const extender::ControlDohSaveOutcome outcome = extender::ControlDohSaveOutcomeFor(*answer);
+    if (!outcome.saved) {
+      // nothing was saved, and the box keeps what was typed
+      ShowResult(Tr(outcome.message), {}, true);
+      return;
+    }
+    // What the SDK stored -- normalized, repeats dropped, v4 before v6 -- so
+    // the box shows what is in force and the next open agrees with it.
+    if (stored) SetBox(extender::JoinHostLines(*stored));
+    ShowResult(Tr(outcome.message), Tr(outcome.note), false);
+  });
 }
 
 void ControlDohSection::SetBox(const std::string& text) {
   applying_ = true;
   urls_->get_buffer()->set_text(text);
   applying_ = false;
+}
+
+void ControlDohSection::UpdatePostQuantum() {
+  // the box's handler is connected before the line is made
+  if (!postQuantum_) return;
+  // each server typed, once, in the order typed, with the label of one whose
+  // resolver is not post-quantum (the sdk answers from a table, with no I/O)
+  Glib::ustring lines;
+  std::vector<std::string> shown;
+  for (const auto& dohUrl : extender::SplitControlDohLines(urls_->get_buffer()->get_text().raw())) {
+    if (std::find(shown.begin(), shown.end(), dohUrl) != shown.end()) continue;
+    shown.push_back(dohUrl);
+    const dns_presets::Text text = dns_presets::KeyText(urnet::getDnsResolverPostQuantumKey(dohUrl));
+    if (text.key.empty()) continue;
+    if (!lines.empty()) lines += "\n";
+    lines += dohUrl + " \xC2\xB7 " +
+             g_dpgettext2(GETTEXT_PACKAGE, std::string(text.key).c_str(),
+                          std::string(text.english).c_str());
+  }
+  postQuantum_->set_text(lines);
+  postQuantum_->set_visible(!lines.empty());
 }
 
 void ControlDohSection::ApplyEnabled() {

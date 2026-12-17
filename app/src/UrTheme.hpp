@@ -10,7 +10,8 @@
 //     The faces are referenced by their INTERNAL family names ("PP NeueBit"
 //     has no space in NeueBit; a wrong name fails silently to the fallback
 //     face — verified with fc-scan against the shipped files).
-//   * EnsureBrandCss(): install the one app-wide Gtk::CssProvider carrying
+//   * EnsureBrandCss(): install the one app-wide stylesheet, in the scheme
+//     in force (theme::AddStylesheet, ThemeHost.hpp), carrying
 //     the Windows style vocabulary — URButton PRIMARY/SECONDARY, the
 //     underlined URTextInput, the card + sheet surfaces, the type ramp and
 //     the wordmark/heading classes. Class names are `.ur-*`, matching the

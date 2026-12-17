@@ -13,11 +13,13 @@
 //   3. the referral network: who referred THIS network, set or unlinked in
 //      the sheet that used to live on Account's pane B.
 //
-// Every referral number comes from the balance store (the server's referral
-// terms: cap and bonus GiB/day) — nothing here hardcodes the bonus. The page
-// repaints from the store on every balance change; the API reads it owns
-// (points, referral network) follow the Account page's six-state contract and
-// its 20 s watchdog (AccountFlow), for the same reasons.
+// Every referral figure and the referral network are the referral
+// controller's (urnet::ReferralCodeViewController, owner 2026-12-08: "Fix
+// now, through the SDK"), through the balance store: the page draws its
+// snapshot on every change and asks it to read, look up, link and unlink.
+// Nothing here hardcodes or works out a figure. The one API read the page owns
+// (the referral points) follows the Account page's six-state contract and its
+// 20 s watchdog (AccountFlow).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -46,11 +48,13 @@ class ReferralsPage : public Gtk::Box {
   ReferralsPage(SdkHost& host, SubscriptionBalanceStore& balance);
   ~ReferralsPage() override;
 
-  // nav-select + auth-change load: the card from the store, the points and the
-  // referral network from the API. Bumps the stale-async epoch first.
+  // nav-select + auth-change load: the referral controller reads the code and
+  // looks the referral network up, and the points come from the API. Bumps
+  // the stale-async epoch first.
   void Load();
-  // The store's referral code / count / terms moved: repaint the card and the
-  // total. Called from the window's balance relay.
+  // The store moved (its referral snapshot among it): repaint the card, the
+  // total, the referral network and an open sheet. Called from the window's
+  // balance relay.
   void OnBalanceChanged();
   // Drop everything that described the signed-out network.
   void ResetForSignOut();
@@ -66,12 +70,11 @@ class ReferralsPage : public Gtk::Box {
  private:
   void BuildPane();
   bool CanCallApi();
-  ReferralTerms Terms() const;
-  void ApplyCard();
-  void ApplyTotal(AccountFieldState state);
+  // the card, the total and the referral network row, from the store's
+  // referral snapshot (an empty one without a session)
+  void ApplyReferral();
   void LoadPoints();
   void ApplyPoints(AccountFieldState state, double points);
-  void LoadReferralNetwork();
   void ApplyReferralNetworkValue(AccountFieldState state, const std::string& name);
   void SettleNoSession();
 
@@ -97,7 +100,6 @@ class ReferralsPage : public Gtk::Box {
   Gtk::Button* addReferralCode_ = nullptr;
 
   AccountFlow pointsFlow_;
-  AccountFlow referralNetworkFlow_;
   bool previewMode_ = false;
   bool sheetShowing_ = false;
   std::unique_ptr<ReferralNetworkSheet> referralSheet_;

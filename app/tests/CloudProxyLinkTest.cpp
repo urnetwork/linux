@@ -43,9 +43,11 @@ UR_TEST(connectionsPaneOpensTheCloudProxyLink) {
   const std::string source = ReadSettingsSource();
   UR_EXPECT_TRUE(!source.empty());
   UR_EXPECT_TRUE(source.find("OpenLink(cloudproxy::kProxiesUrl)") != std::string::npos);
-  UR_EXPECT_TRUE(source.find("T_(\"use_wireguard_socks_https_proxy\", "
-                             "\"Use WireGuard / SOCKS / HTTPS proxy\")") != std::string::npos);
-  UR_EXPECT_TRUE(source.find("T_(\"use_wireguard_socks_https_proxy_note\",") != std::string::npos);
+  // the row for a TV, a console or a router (owner 2026-12-15)
+  UR_EXPECT_TRUE(source.find("T_(\"use_on_tv_console_router\", "
+                             "\"Use on a TV, console or router\")") != std::string::npos);
+  UR_EXPECT_TRUE(source.find("T_(\"use_on_tv_console_router_note\",") != std::string::npos);
+  UR_EXPECT_TRUE(source.find("use_wireguard_socks_https_proxy") == std::string::npos);
 }
 
 }  // namespace

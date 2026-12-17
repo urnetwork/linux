@@ -12,6 +12,8 @@
 #include <glib-unix.h>
 #include <giomm/file.h>
 #include <glibmm/miscutils.h>
+#include <gdkmm/clipboard.h>
+#include <gdkmm/display.h>
 #include <gtkmm/application.h>
 
 #include <vector>
@@ -29,14 +31,20 @@
 #include "InstanceHandover.hpp"
 #include "LaunchAtStartup.hpp"
 #include "BittensorKeyHost.hpp"
+#include "ExternalLaunch.hpp"
+#include "GuiScope.hpp"
 #include "MainWindow.hpp"
+#include "NetworkMenuPresentation.hpp"
 #include "QuitSequence.hpp"
+#include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
 #include "StartupFailure.hpp"
+#include "ThemeHost.hpp"
 #include "Tray.hpp"
 #include "TrayPolicy.hpp"
+#include "Ui.hpp"
 #include "UrTheme.hpp"
 
 // Where the message catalogs are installed: meson passes the configured
@@ -61,6 +69,19 @@ bool TakeAutostartFlag() {
       urnw::instance::IsAutostartFlag(g_getenv(urnw::instance::kAutostartEnvironment));
   g_unsetenv(urnw::instance::kAutostartEnvironment);
   return autostart;
+}
+
+// The tray's network rows' words (NetworkMenuPresentation.hpp): the catalog,
+// and the count's line of a long submenu.
+urnw::networkmenu::Words NetworkMenuWords() {
+  urnw::networkmenu::Words words;
+  words.lookup = [](const urnw::networkmenu::Text& text) {
+    return std::string(T_(text.key, text.english));
+  };
+  words.more = [](int64_t count) {
+    return urnw::Format(TN_("network_menu_more", "{} more", "{} more", count), count);
+  };
+  return words;
 }
 
 }  // namespace
@@ -126,6 +147,9 @@ int main(int argc, char** argv) {
   }
 
   auto host = std::make_shared<urnw::SdkHost>();
+  // The app's own traffic leaves outside the tunnel (GuiScope.hpp,
+  // GuiExemption.hpp): the control session that holds the exemption.
+  auto exemption = std::make_shared<urnw::gui_scope::ExemptionHolder>();
   const std::string storageDir = EnsureDir(Glib::get_user_data_dir(), "urnetwork");
   // glibmm on core24 (the 2.68 ABI series) has no Glib::get_user_state_dir wrapper;
   // call the C g_get_user_state_dir() (glib 2.72+) directly for XDG_STATE_HOME.
@@ -164,6 +188,8 @@ int main(int argc, char** argv) {
     if (window) window->SaveGeometry();  // a quit with the window up never closed it
     // a "Slow internet" notification must not outlive the app that posted it
     if (window) window->WithdrawSlowInternetNotice();
+    // a connection up now ends with the app, and no reminder posts after
+    if (window) window->NoteAppEnding();
     // nothing connects behind the ending; a disconnect still queued runs
     host->RefuseConnects();
     Glib::signal_timeout().connect_once([&] { applyQuitStep(quit.OnAnswerCap()); },
@@ -184,6 +210,9 @@ int main(int argc, char** argv) {
   const auto serve = [&](const urnw::instance::Launch& launch) {
     for (const std::string& uri : launch.uris) host->HandleDeepLink(uri);
     if (window && urnw::instance::ShowsWindow(launch.kind)) window->present();
+    // a login's launch shows only the tray, and posts a connection reminder
+    // that came due while the app was not running (ReengageHost)
+    if (window && launch.kind == urnw::instance::LaunchKind::Autostart) window->OnAutostartLaunch();
   };
   // A hidden window with no tray to bring it back (an autostart launch, or a
   // tray that went away) shows again, minimized, once the tray has had its
@@ -224,6 +253,13 @@ int main(int argc, char** argv) {
     // had a 1.5 MB log the symlink no longer pointed at. Initialize also opens
     // the shared storage dir, which a process about to exit has no business
     // touching.
+    // BEFORE the SDK opens its first socket: a socket keeps the cgroup it was
+    // born in, so the app moves into its own scope first and asks urnetworkd
+    // to mark that scope, waiting a moment for the answer (GuiScope.hpp).
+    // Without a scope or an answer it starts anyway, in the tunnel as before.
+    urnw::gui_scope::EnterOwnScope();
+    exemption->Start(urnw::SdkHost::SdkVersion());
+    exemption->WaitForFirstAnswer(urnw::gui_scope::ExemptionHolder::kFirstAnswerWaitMillis);
     if (!host->Initialize(storageDir, logDir)) {
       // No window and no tray can come now. Said where a desktop launch can
       // see it, not only on stderr, and the app ends when the dialog closes.
@@ -234,10 +270,15 @@ int main(int argc, char** argv) {
       return;
     }
     adw_init();  // libadwaita stylesheet + platform integration
-    // the brand visual system is dark (mac app parity); the Ui.cpp stylesheet
-    // layers the exact palette on top
-    adw_style_manager_set_color_scheme(adw_style_manager_get_default(),
-                                       ADW_COLOR_SCHEME_FORCE_DARK);
+    // Every label link and link button opens through the one launcher, never
+    // GTK's default, which would start the browser inside this app's exempt
+    // scope (ExternalLaunch.hpp).
+    urnw::ext_launch::InstallLinkHandlers();
+    // The Appearance setting the sdk keeps (Dark, Light, or Auto, the desktop's
+    // color scheme): libadwaita's style manager is asked for it, and the brand
+    // stylesheets and drawings follow the scheme it settles on, now and at
+    // every change (ThemeHost.hpp). Before the first stylesheet and widget.
+    urnw::theme::Start(host->CurrentAppearance());
     // The licensed brand faces MUST be registered before the first widget —
     // the Pango font map snapshots fontconfig when first used. A wrong or
     // missing face fails silently to the fallback font (windows parity).
@@ -260,27 +301,6 @@ int main(int argc, char** argv) {
     tray->on_activate = [&] { window->present(); };
     tray->on_show = [&] { window->present(); };
     tray->on_toggle_connect = [&] { window->ToggleConnect(); };
-    tray->on_network_menu_open = [&](bool open, gint64 deadline) {
-      host->SetTrayNetworkMenuOpen(open, deadline);
-    };
-    tray->network_menu_auth_current = [&](uint64_t epoch) {
-      return host->TrayNetworkMenuAuthCurrent(epoch);
-    };
-    tray->on_copy_network_device = [&](uint64_t epoch, const std::string& address) {
-      if (window && host->TrayNetworkMenuAuthCurrent(epoch)) {
-        window->get_clipboard()->set_text(address);
-      }
-    };
-    const std::weak_ptr<urnw::Tray> trayMenu = tray;
-    host->SetTrayNetworkMenuHandlers(
-        [trayMenu, &quit](std::optional<uint64_t> epoch) {
-          if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {
-            activeTray->SetNetworkMenuSession(epoch);
-          }
-        },
-        [trayMenu](uint64_t epoch, const urnw::tray_network_menu::Snapshot& snapshot) {
-          if (const auto activeTray = trayMenu.lock()) activeTray->SetNetworkMenuSnapshot(epoch, snapshot);
-        });
     // the out-of-balance notification's Disconnect button
     app->add_action(urnw::MainWindow::kBalanceNoticeDisconnectAction, [&] {
       if (window) window->DisconnectFromBalanceNotice();
@@ -289,6 +309,26 @@ int main(int argc, char** argv) {
     app->add_action(urnw::BittensorKeyHost::kReminderAction, [&] {
       if (window) window->OpenEarningsKeyScreen();
     });
+    // the trial reminder: a click opens Account, where the plan and the trial show
+    app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {
+      if (window) window->OpenTrialReminder();
+    });
+    // the hotspot proxy's join notification: a click opens its link, Settings
+    // on the Hotspot proxy sheet with the device first
+    app->add_action_with_parameter(
+        urnw::MainWindow::kHotspotProxyLinkAction,
+        Glib::VariantType(urnw::MainWindow::kHotspotProxyLinkTargetType),
+        [&](const Glib::VariantBase& target) {
+          if (window) window->OpenHotspotProxyLink(target);
+        });
+    // the connection reminder: a click shows the window on Connect, and the
+    // target says which reminder it was (ReengageHost)
+    app->add_action_with_parameter(
+        urnw::ReengageHost::kReminderAction,
+        Glib::VariantType(urnw::ReengageHost::kReminderTargetType),
+        [&](const Glib::VariantBase& target) {
+          if (window) window->OpenFromReengageReminder(target);
+        });
     tray->on_quit = [&] { endApp(/*teardown=*/true); };
     // the session ending, as an ending of its own (onSessionEnd)
     for (const int signum : {SIGTERM, SIGINT, SIGHUP}) {
@@ -340,6 +380,40 @@ int main(int argc, char** argv) {
         },
         false);
     tray->on_availability_change = [&](bool) { keepReachable(); };
+    // The network rows (owner, 2026-12-01; sidecar DESIGN-UI.md D1 to D3):
+    // this device, the Devices and Listeners submenus, from the sdk's
+    // NetworkMenuViewController, which reads the network only while the menu
+    // shows, for the signed-in session the tray names. A row's click copies
+    // its text, only in that session.
+    tray->network_menu = [&](uint64_t epoch) {
+      if (!host->TrayNetworkMenuAuthCurrent(epoch)) return urnw::networkmenu::Menu{};
+      return urnw::networkmenu::MenuOf(host->NetworkMenu(), NetworkMenuWords());
+    };
+    tray->on_menu_opened = [&] { host->NetworkMenuOpened(); };
+    tray->on_menu_closed = [&] { host->NetworkMenuClosed(); };
+    tray->network_menu_auth_current = [&](uint64_t epoch) {
+      return host->TrayNetworkMenuAuthCurrent(epoch);
+    };
+    tray->on_copy = [&](uint64_t epoch, const std::string& text) {
+      if (!host->TrayNetworkMenuAuthCurrent(epoch)) return;
+      if (const Glib::RefPtr<Gdk::Display> display = Gdk::Display::get_default()) {
+        display->get_clipboard()->set_text(text);
+      }
+    };
+    // a read that lands while the menu shows: the host fetches the rows again
+    host->SetNetworkMenuChangedHandler([&] {
+      urnw::PostToMain([&] {
+        if (tray) tray->NetworkMenuChanged();
+      });
+    });
+    // the signed-in session the rows belong to, now and at each change; none
+    // once the app is quitting
+    const std::weak_ptr<urnw::Tray> trayMenu = tray;
+    host->SetNetworkMenuSessionHandler([trayMenu, &quit](std::optional<uint64_t> epoch) {
+      if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {
+        activeTray->SetNetworkMenuSession(epoch);
+      }
+    });
 
     // Hold the application so it survives with only the tray (window hidden).
     // Held here, on the instance only: held before run(), it kept every
@@ -421,7 +495,8 @@ int main(int argc, char** argv) {
                   cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
               cairo_t* cr = cairo_create(surface);
               // the window ground: nodes only carry the widgets' own drawing
-              cairo_set_source_rgb(cr, 0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0);
+              const urnw::Rgba ground = urnw::kUrBackground;
+              cairo_set_source_rgb(cr, ground.r, ground.g, ground.b);
               cairo_paint(cr);
               gsk_render_node_draw(node, cr);
               cairo_destroy(cr);

@@ -136,7 +136,7 @@ flowchart LR
     APP -- "control pipe<br/>\\\\.\\pipe\\urnetwork.control<br/>NDJSON, protocol v2" --> SVC
     SDKA -- "device RPC<br/>mTLS WebSocket<br/>127.0.0.1:12000-12100<br/>(SDK-owned, gob net/rpc)" --> SDKS
     SDKS -- "connect protocol<br/>to provider exits" --> NET(("URnetwork<br/>providers"))
-    WT -- "captured traffic<br/>(31 routes)" --> SDKS
+    WT -- "captured traffic<br/>(74 routes)" --> SDKS
 ```
 
 ### 3.1 The two channels
@@ -856,7 +856,7 @@ The 8-step sequence (§3.2) with the hard fence between 5 and 6 is the architect
   iff kill switch on and install fails), tun addr `/24` (from `tunnelLocalAddress()`, fallback
   `169.254.2.1`) and the v6 ULA `/64` (from `tunnelLocalAddressIpv6()`, fallback
   `fd00:7572:6e65:ffff::2`), MTU `kTunnelMtu = 1280` (the IPv6 link minimum; packets stay at
-  most 1100), interface metric 1, the 31 v4 + 8 v6 capture routes (on-link, Metric 0), tun
+  most 1100), interface metric 1, the 74 v4 + 8 v6 capture routes (on-link, Metric 0), tun
   DNS (resolvers from `tunnelDnsAddressesIpv4()` and `tunnelDnsAddressesIpv6()`, fallback
   `getDefaultTunnelDnsAddressIpv4()`; **always plain :53** — the SDK's in-tunnel UpgradeMux
   does the DoH upgrade), then: crash marker written BEFORE routes, widen firewall to
@@ -872,17 +872,26 @@ The 8-step sequence (§3.2) with the hard fence between 5 and 6 is the architect
 
 ### 6.2 The route table: one source for routes AND firewall
 
-`windows:app/src/Service/NetPolicy.h`: the bypass set is exactly
-`{10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16}` (RFC1918); the capture set is the **constexpr
-complement** of the bypass set within 0.0.0.0/0 — `static_assert == 31` prefixes — and the
-firewall LAN permit is built from the SAME table, so routes and firewall can never disagree.
-Deliberate divergences from Mullvad, documented in-file: **169.254/16 stays captured** (own tun
-addr lives there; blocks metadata-service bypass) and **224.0.0.0/3 stays captured**
-(LLMNR/mDNS live inside it). The physical default route is never deleted — capture wins on
-longest-prefix. `linux:app/src/Tunnel.cpp` already installs the same 31 included IPv4 prefixes
-via `ip route add <p> dev urnet0` (the same excludeRoute complement Android/iOS use, replacing
-the older 0.0.0.0/1 + 128.0.0.0/1 halves). **Port the complement derivation as one shared
-module feeding both netlink/iproute2 and nftables.**
+The bypass set is the sdk's one list of local destinations (`sdk:tunnel_local_routes.go`,
+owner decision 2026-12-05: the tunnel never captures a local destination, in any mode):
+`{10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 224.0.0.0/4,
+255.255.255.255/32}` for IPv4 and `{fe80::/10, fc00::/7, ff00::/8}` for IPv6. The shared address
+space 100.64.0.0/10 joined the list by a second owner decision the same day, after the Cure53
+audit. The capture set is its exact complement — 74 IPv4 and 8 IPv6 prefixes, derived at compile
+time in `windows:app/src/Service/NetPolicy.h` — and the firewall's LAN permit is built from the
+SAME table, so routes and firewall can never disagree. The earlier choices to keep 169.254/16
+and 224.0.0.0/3 captured are gone with that decision, and the cloud metadata address
+(169.254.169.254) is treated like the rest of link-local (owner decision 2026-12-05): no rule
+singles it out, so it leaves by the LAN like any link-local address. While the DNS floor is in
+force the off-tunnel name channels stay closed except local discovery (owner decision
+2026-12-05): mDNS and LLMNR queries to their link-local groups (224.0.0.251 and ff02::fb on
+5353, 224.0.0.252 and ff02::1:3 on 5355) pass on the LAN, never by the tun; NetBIOS and every
+other 5353/5355 packet stay blocked. The physical default route
+is never deleted — capture wins on longest-prefix. `linux:app/src/TunnelPolicy.hpp` holds the
+tables (`ExcludedV4Prefixes`, `CaptureV4Prefixes` and the v6 pair), pinned to the sdk's lists by
+`tests/TunnelLocalRoutesTest.cpp`; `Tunnel.cpp` installs the capture set via `ip route replace
+<p> dev urnet0 table 51821` and `NftRuleset.cpp` renders the nftables LAN permits from the same
+tables. `tests/LocalRoutesMatrixTest.cpp` runs both, routes and ruleset, in every mode.
 
 ### 6.3 Firewall / kill switch (WfpPolicy → nftables)
 
@@ -934,11 +943,28 @@ permit, 13 = loopback, 12 = exemptions, 7 = medium, 0 = the block-all floor. Nam
   resolvers as OR'd address conditions), `urnetwork-permit-dns-tunnel-resolver` (Connected:
   tunnel resolvers pinned to the tun LUID), `urnetwork-permit-dns-loopback-*`,
   `urnetwork-block-dns-v4/v6` (the port-53 hard block), `urnetwork-block-llmnr` (**5355**),
-  `urnetwork-block-mdns` (**5353**), `urnetwork-block-netbios` (**137/138/139**).
+  `urnetwork-block-mdns` (**5353**), `urnetwork-block-netbios` (**137/138/139**), with mDNS and
+  LLMNR queries to their link-local groups let out on the LAN (local discovery, owner decision
+  2026-12-05).
 
 The nftables `table inet urnetwork` must reproduce this permit/block list port-for-port
 (mapping the two app-id permits per the paragraph below); LLMNR/mDNS/NetBIOS have Linux
 analogues (systemd-resolved LLMNR, Avahi mDNS) that leak names just the same.
+
+**Linux, armed and a reconnect from armed** (owner decision 2026-12-05: block them, like
+Windows): where the floor holds and no Connected DNS floor pins a tunnel resolver, `urnw_out`
+refuses unicast :53 to any resolver but the tunnel's (udp and tcp, reject) and drops NetBIOS
+(udp 137/138, tcp 139) for every packet the exemptions above it did not take: the daemon's own
+cgroup and mark, the per-app exclusion and, while reconnecting, the resolver helper's :53
+(systemd-resolved's cgroup). While reconnecting a tun is named, so :53 is refused only off it:
+DNS the routes send into the tun goes to the tunnel's resolver through the tun permit. Armed has
+no tun and refuses :53 on every interface; NetBIOS is dropped on every interface. So a query to
+the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN permit while
+the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged (it was not
+part of the decision), and a floorless state (the kill switch off) closes nothing.
+One difference from Windows remains: with the kill switch off, Windows still installs its
+Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
+connect, while a Linux first connect runs with no floor at all.
 
 Kill-switch semantics (soft by design, NOT Mullvad lockdown): user disconnect **always** lifts
 the policy; only unexpected drops/reconnect gaps keep or install Armed (the `hadRoutes`
@@ -1041,18 +1067,52 @@ Linux ports the rebase (`EvaluatorFroze`) and adds two things. A suspend detecto
 tracker reports the machine offline, the NoInbound and NoExit windows pause (`StepOffline`); a
 return after `offlineRebaseMillis` (5000) or more offline restarts every window.
 
-On fire: `FailsafeStop(reason)` runs the **same** `StopLocked` as a user disconnect (no second
-unwind path), with `finalDisarm = !killSwitchOn` (switch off ⇒ internet back in the clear; on
-⇒ narrow to Armed, stay blocked, surfaced). **The failsafe never reconnects** — thrash is
-structurally impossible. Stop reasons on the wire: `""`, `"user"`, `"failsafe_no_exit"`,
+On fire (Windows as written here): `FailsafeStop(reason)` runs the **same** `StopLocked` as a user
+disconnect (no second unwind path), with `finalDisarm = !killSwitchOn` (switch off ⇒ internet back
+in the clear; on ⇒ narrow to Armed, stay blocked, surfaced). **The failsafe never reconnects** —
+thrash is structurally impossible. Stop reasons on the wire: `""`, `"user"`, `"failsafe_no_exit"`,
 `"failsafe_no_inbound"`, `"failsafe_sdk_unresponsive"`.
+
+**Linux since 2026-12-16 (owner decisions, second and third rounds): restarts hold, and the kill
+switch is lockdown.** Every teardown the daemon or the app begins by itself while the user is
+connected (the storm guard, the egress witness, DNS repair, an SDK hang and the daemon's restart
+over it, the io loop ending, a start over a live session, the app's own restarts: a lost service
+link, Retry, a sign-in or network space change) lands the hold (`TunnelHost::LandHeldLocked`): the
+armed floor first, then the routes given back, `held_for_reconnect` in `status`, kill switch on or
+off, until the app starts the session again (`MainWindow`, paced) or the user disconnects. The SDK
+restart carries the hold across its exit in the stop record and the `/run` marker; a crash does not
+(only the kill switch's floor writes the marker, `FilterConfig::floor_survives_crash`). With the
+kill switch ON, the user's Disconnect or Quit and a clean daemon stop or restart keep the armed floor
+(`LandingForStop`; `NetFilter::~NetFilter` keeps it, ExecStopPost's `--revert-unless-armed` and the
+next daemon's sweep adopt it). Ways out: the switch turned off, a Connect, a sign-out, an uninstall
+(deb prerm `remove`, rpm `%preun` erase, arch `pre_remove`, the tarball's `uninstall.sh` all run
+`urnetworkd --revert`) or an explicit `urnetworkd --revert`. With the switch OFF every user stop
+lifts. The opt-in orphan timeout is such a stop. Fourth round: providing keeps working under
+lockdown (the provider-only device is a daemon socket and leaves by the floor's rank-1 cgroup/mark
+permit; `StartProvider` refuses only while a session is held), and a hold no app has retried for
+`HostSettings::held_orphan_seconds` (120) is released as a quit (`HoldOrphaned`, `LandingForStop`).
+
+**Linux since 2026-12-16: connected traffic is held** (owner rule; `connect/CODESTYLE.md`,
+"Connected apps hold traffic until a provider is available"). `NoInbound` and `NoExit` no longer
+stop anything (`watchdog::ActionFor` → `HoldAndReconnect`): the tun, its capture routes, DNS and the
+nftables floor stay as they are, the watch starts every window again, the exit sampler reconnects
+the device's destination in place (`ExitSampler::NoteReconnect`, at once and then backed off from
+`holdReconnectMillis` (30000) doubling to `holdReconnectMaxMillis` (300000)), and `status` carries
+`waiting_for_provider` until a proven exit or a packet back, which the app shows as the existing
+held line (`conn_traffic_blocked` / `conn_traffic_blocked_unprotected`). Only `SdkUnresponsive`
+still ends the session (`Restart`: the kill switch's landing and the daemon's own restart), and
+`failsafe_armed` counts down to it alone. The bring-up also sets the session's destination (the
+GUI's `connect_location_json` on `start_tunnel`, best available when absent) before the tun and its
+routes exist (`TunnelHost::RunStart` step 4b), so no packet reaches a device with no destination,
+which would route it through its `LocalUserNat` outside the tunnel. The kill switch now decides
+only a daemon that died, a failed start and the user's disconnect.
 
 Network-change inputs on Windows (`EgressMonitor`): two callbacks with different semantics —
 `SetOnChange` fires only when the bound egress index *moves*; `SetOnNetworkEvent` fires on every
 observation → `NotifyCoalescer` (fixed-window trailing fire, `NetworkNotifySettings.windowMillis`
 (750), deliberately NOT a re-extending debounce so a flapping link cannot starve it) → one
 `device->networkChanged()` per burst. Route-change callback is filtered to prefix-length-0
-routes not on the tun (else each bring-up burst of 31 routes would kick the SDK 31 times).
+routes not on the tun (else each bring-up burst of 74 routes would kick the SDK 74 times).
 `DiscoverEgress` retains the last good index when the link drops.
 
 Linux does not port these callbacks. Each reaper tick (`HostSettings.reaper_interval_seconds`, 1)
@@ -1102,7 +1162,7 @@ operator's foreground process and says so.
 
 Crash paths: unhandled-exception filter + **per-thread** `std::terminate` handlers
 (`ThreadGuard.h` — MSVC terminate handlers are per-thread; every worker arms its own) all call
-`NetworkConfig::CrashRevert()` first — reads an armed atomic tun id, deletes the 31 routes
+`NetworkConfig::CrashRevert()` first — reads an armed atomic tun id, deletes the capture routes
 only, **no DNS clear and no firewall call by design** (both are RPCs that can block inside an
 exception filter). Startup sweep (`ReportAndClearPriorState`): consume the `tunnel_active`
 marker (report crash), sweep any orphaned tun by pinned GUID/alias (delete our route set +
@@ -1184,7 +1244,7 @@ Linux UI until an implementation exists.
 | SCM failure actions 5s/10s/60s, last-repeats | `Restart=on-failure` + `RestartSec=` (`StartLimitIntervalSec=0` to mirror "always come back"); self-restart trick "no STOPPED report ⇒ restart" becomes "exit nonzero ⇒ restart" (`SuccessExitStatus=` must NOT include the self-restart code — this deliberately reverses a sentence in the service deep-dive notes; listing the code as success would suppress `Restart=on-failure`) |
 | wintun.dll adapter + ring + pump | `/dev/net/tun` fd (`IFF_TUN\|IFF_NO_PI`), non-persistent, handed to SDK IoLoop — no pump |
 | Adapter/routes/DNS die with process (crash floor) | Only the tun fd half holds; nftables + resolved registrations need `ExecStopPost=` + startup sweep by table name |
-| iphlpapi routes (`0.0.0.0/1`-style → 31-route table) | netlink / `ip route add <31 prefixes> dev urnet0` |
+| iphlpapi routes (`0.0.0.0/1`-style → 74-route table) | netlink / `ip route add <67 prefixes> dev urnet0` |
 | `SetInterfaceDnsSettings` per-interface DNS + `DnsFlushResolverCache` | systemd-resolved: `resolvectl dns <if> …`, `resolvectl domain <if> "~."`, `resolvectl dnsovertls <if> no`; teardown `resolvectl revert`; flush = `resolvectl flush-caches` (both-edges flush rationale unchanged); resolv.conf fallback; re-push on resolved restart (NameOwnerChanged watch — not yet implemented in linux:) |
 | WFP dynamic session, 2 sublayers, ALE filters | one `table inet urnetwork`, two chains, atomic `nft -f` swap; app-id permits → SO_MARK / skuid / cgroup |
 | `IP_UNICAST_IF` egress bind (R1) | `SO_MARK` + `ip rule suppress_prefixlength 0` policy routing, or `SO_BINDTODEVICE` (must be implemented — currently a no-op, §5.8) |
@@ -1448,6 +1508,11 @@ balance-code table. Every async field renders one of Loading/Loaded/Failed (401 
 must not look identical).
 
 ### 7.10 Earnings destination
+
+> **Superseded.** This is the Windows WalletPage the port started from. The Linux Earnings page
+> is points-first with SN25α claims to a Bittensor coldkey (`docs/parity/earnings.md`). Its last
+> USDC surfaces (a Solana payout wallet card, its connect sheet and "USDC waiting" lines) were
+> removed on 2026-11-13, because USDC provider payouts ended on 2026-11-12.
 
 Pane A WALLETS (360): pending payout 22sp, unpaid bytes, referrals; payout threshold note;
 upgrade button (non-Pro, non-guest); payout wallets → cards (chain gradient disc with ticker
@@ -1929,7 +1994,8 @@ replacing it, keeping its version/SDK-match enforcement.
 
 - `linux:app/src/Tunnel.cpp` (daemon-only): `/dev/net/tun` `O_RDWR|O_CLOEXEC`, `TUNSETIFF`
   `IFF_TUN|IFF_NO_PI`, interface **`urnet0`**, config order mtu → addr → `up` (NM protects an
-  external tun only while DOWN), **31 included IPv4 prefixes** (0.0.0.0/0 minus RFC1918) via
+  external tun only while DOWN), **74 included IPv4 prefixes** (0.0.0.0/0 minus the sdk's local
+  destinations) via
   `ip route add <p> dev urnet0`; DNS via `resolvectl dns <if> <servers…>` + `resolvectl
   domain <if> "~."` + `resolvectl dnsovertls <if> no` (plain :53 mandatory — SDK UpgradeMux
   does DoH), best-effort; teardown = `resolvectl revert` + close fd. Tunnel addr from
@@ -1962,7 +2028,8 @@ replacing it, keeping its version/SDK-match enforcement.
   2026-08-05 after two `urnetworkd.service` copies diverged on Type=notify vs Type=exec):
   `urnetworkd.service` (Type=notify, After/Wants `network-pre.target`,
   `RuntimeDirectory=urnetwork` 0750, `StateDirectory`/`LogsDirectory` 0700,
-  `NoNewPrivileges`, `ProtectHome`, `Restart=on-failure`/`RestartSec=2`),
+  `NoNewPrivileges`, `ProtectHome`, `Restart=on-failure`/`RestartSec=5`, `RestartSteps=6`,
+  `RestartMaxDelaySec=5min`: the sdk's restart backoff),
   `com.bringyour.network.desktop` (`Exec=urnetwork %u`,
   `MimeType=x-scheme-handler/urnetwork;`, `StartupWMClass=com.bringyour.network`),
   `urnetwork-launcher` (installed `/usr/bin/urnetwork`; search order `$URNETWORK_APPIMAGE` →
@@ -2355,8 +2422,10 @@ but note nfpm's version/release split at the last hyphen, §9.3.)
 From the docs site: "URnetwork is a decentralized VPN where egress capacity is provided by
 anyone who wants to participate in the network, called a **provider**. A provider connects to
 a **network space**... Users authenticate with the network space to use the network."
-Two-sided marketplace: providers earn **USDC payouts on Solana** for egress traffic carried;
-any client is potentially a provider. **Free tier with a data cap**; "supporter" raises the
+Two-sided marketplace: providers earn **points, and SN25α paid to a Bittensor coldkey** (since
+2026-10-06) for egress traffic carried; **USDC provider payouts ended on 2026-11-12**, and no
+surface may offer a USDC payout wallet (USDC stays a way to *pay* at checkout). Any client is
+potentially a provider. **Free tier with a data cap**; "supporter" raises the
 cap; **Pro** is a separate entitlement with reserved gold. **Multi-hop/multi-exit**: the
 connect window races and load-balances flows across many provider exits — it is NOT a
 single-tunnel-single-server VPN, and NOT WireGuard. Network spaces: main space host

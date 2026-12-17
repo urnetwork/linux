@@ -33,7 +33,8 @@
 > `URNETWORK_PREVIEW_PROTOCOL_LINE=1` (scrolled to the Top 200 line) and
 > `URNETWORK_PREVIEW_PROTOCOL_DETAIL=1` (a claimed row's sheet).
 >
-> **2026-09-14 — the Solana payout wallet is back.** USDC payouts continue until the migration to
+> **2026-09-14 — the Solana payout wallet is back** (removed again on 2026-11-13: the next entry).
+> USDC payouts continue until the migration to
 > Bittensor completes, and a network whose payouts are held for want of a wallet is emailed
 > "N USDC waiting", so pane A reaches the Solana payout wallet again. A three-dot overflow
 > (accessible name "Wallet options") sits right of "Connect Bittensor wallet" and, with a coldkey
@@ -57,6 +58,22 @@
 > The rules are `SolanaWalletPresentation.hpp`, host-tested. `URNETWORK_PREVIEW_SOLANA=1` (the
 > card with 3.87 USDC waiting; its remove confirmation opens with Remove disabled) and
 > `URNETWORK_PREVIEW_USDC_WAITING=1` (the line, no wallet) extend the sample.
+>
+> **2026-11-13 — the Solana payout wallet is gone (owner decision 2026-11-13: close out USDC).**
+> USDC provider payouts ended on 2026-11-12 and every unsent payout was closed; provider earnings
+> are SN25α to a Bittensor coldkey (since 2026-10-06). So pane A no longer reaches a USDC payout
+> wallet: the "Wallet options" overflow with "Connect Solana wallet", `SolanaWalletSheet` (the
+> bridge connect, the typed address with its local check and `POST /wallet/validate-address`,
+> `POST /account/wallet`), the switch with `POST /account/payout-wallet`, the card (Default chip,
+> migration note, Remove and its confirmation, "Payouts now go to …") and every "Final USDC
+> payout: N USDC waiting" line are removed, with the three reads that fed them
+> (`getAccountWallets`, `getPayoutWallet`, `getAccountPayments`), `SdkHost::ConnectSolanaWallet`
+> and the bridge's bare-connect route, and the `URNETWORK_PREVIEW_SOLANA` /
+> `URNETWORK_PREVIEW_USDC_WAITING` hooks. `SolanaWalletPresentation.hpp` keeps only the bridge's
+> failure words for a Solana wallet sign-in. Unchanged: the Bittensor wallet block, the payout
+> consent, the key, the claims and Settlement v2, the points, Top 200, signing in with a Solana
+> wallet or adding one as a sign-in method, and paying with USDC at checkout. No surface lists
+> past USDC payouts (support@ur.io holds the old ledger).
 >
 > **2026-11-03 — the one-tap Bittensor key and claims through URnetwork's relay (apple
 > BTEASY.md, the approved mocks' flows 1 to 4).** The SDK's `BittensorLocalKeyFlow` decides every
@@ -85,9 +102,183 @@
 > - **Claims:** with no wallet here the Settlement v2 tile shows exactly while the SDK's
 >   `ShowsTile` says so. URnetwork's claim (`ShowsClaimed`, 4d) draws "Claimed", the amount and the
 >   coldkey on lines of their own (the store has no sentence for the mocks' banner yet), the
->   Transaction link to `ClaimTxUrl` (an https page only), Done, and "Claim now is available again
->   on {date}" from `ClaimNowNextAtMillis`. The points card counts a key the consent pays here as
+>   Transaction link to `ClaimTxUrl` (an https page only), Done, and "Your next Claim now opens on
+>   {date}" from `ClaimNowNextAtMillis`. A queued Claim now says it goes out ahead of automatic
+>   claims, in the order requests came in, as each day's budget allows, and that the next one opens
+>   the relay's period after this claim goes through (owner, 2026-11-11). The points card counts a key the consent pays here as
 >   the network's coldkey (`PaysKeyOnThisDevice`).
+>
+> **2026-11-11 — capture the flag (sn `CAPTURETHEFLAG.md` §10, from epoch 8).** The coldkey holds an
+> account in the provider pool and one in the capture the flag pool (`Kind` `ctf`, pool 2^32 + n).
+> The Settlement v2 tile, its claim sheet and Claim now's sheet show each as a row of its own,
+> named from the store (`sn_ctf_pool` "Capture the flag", `sn_ledger_provider_pool` "Provider pool"
+> beside it). A pool in the SDK's `UnavailablePools` (it asks with `partial=true`) is a row reading
+> `sn_ledger_pool_unavailable` with no figure, never a zero, and the other rows show as usual; if
+> the SDK's own read finds its account at the claim, that account takes the row. Beside a capture
+> the flag account, a row whose claimable is under the relay's `TransferFloorRao`, or that the
+> runtime refuses as `not_claimable: AmountTooLow`, reads `sn_ledger_pool_under_floor` and counts
+> for no claim. The device's one Claim claims every pool in one `SnLedgerClaim` (the SDK batches them
+> in one STClaimBatcher transaction) and reads `sn_ledger_claim_both` while it claims exactly the
+> pool's account and the capture the flag account, as Android's `snLedgerClaimsBoth`; Claim now
+> keeps its label and claims both on the server. With no wallet here the tile lists the primary
+> coldkey's pools under the relay's sum (Android's `snClaimRelayTileRows`). The tile ends with the
+> line of this device's latest win from `GET /sn/ctf/client` (`sn_ctf_won_provider_slot` or
+> `sn_ctf_won_extender_slot`, with the country's iso-codes name). With no capture the flag account
+> and no unavailable pool, as from every server before it, every surface reads as before (unlike
+> Android, which also marks a lone pool account under the floor).
+> The rules are `SnLedgerPresentation.hpp`, host-tested; `URNETWORK_PREVIEW_CTF=1` (the account beside
+> the pool's, and a won slot) and `URNETWORK_PREVIEW_CTF=unavailable` extend the wallet sample.
+>
+> **2026-11-11 (later) — capture the flag, the owner's follow-ups, as in every app (needs sdk with
+> `UnclaimedWins`, sdk-ctf-v2).**
+> - **Every unclaimed win:** the tile ends with one line per win in the SDK's `UnclaimedWins`, newest
+>   first, with the same two strings; the wins are read again after a v2 claim's Done.
+> - **The claim minimum, alone or not:** any account under the relay's `TransferFloorRao`, or that the
+>   runtime refuses as `not_claimable: AmountTooLow`, reads `sn_ledger_pool_under_floor` and counts
+>   for no claim, on every server, a lone pool account included (the earlier note's exception is
+>   gone). On the no-wallet tile a sum that is one such account says so under the sum.
+> - **The gas key short of the batch:** the SDK claims the largest account alone first, and an
+>   account it could not pay for fails `needs_gas` with nothing sent: its row stays claimable under
+>   the sheet's top-up, not Failed.
+> - **Aligned with Android:** Claim now's sheet lists every account the relay reports, on every server
+>   (`snClaimRelayRows`); the no-wallet tile lists the pools once there are two, one is capture the
+>   flag's, or one is unavailable, and leaves Pending to the relay's part (`snClaimRelayTileRows`);
+>   with none of the coldkey's pools read neither shows a total, never a zero
+>   (`snClaimRelayTotalKnown`); and a pool the claim sheet showed unavailable leaves it at Done once
+>   the SDK's own read found it with nothing to claim (`snLedgerClaimSettled`).
+> `URNETWORK_PREVIEW_CTF=1` now shows two won slots.
+>
+> **2026-11-12 — capture the flag, the review's fixes, as in every app.**
+> - **The wins after a claim:** the SDK's Done comes once the claim is in a block, but the route
+>   reads vault2's `claimed` at the finalized head, so the read at Done can still list a win the
+>   claim paid. After a claim that paid an account (claimed, or `already_claimed`) the wins are read
+>   at Done and again about 30 s, 60 s and 120 s after it (`snledger::WinsAfterClaim`, the apps'
+>   shared schedule); each read replaces the lines. A sign-out stops the reads; the next claim that
+>   paid starts them over. A claim that paid nothing reads them once, at Done, as before, and leaves
+>   the reads an earlier claim is owed.
+> - **An account the sheet lists below the claim minimum, which the SDK still tries** (it claims
+>   every account with something to claim): its row shows what came of it, as Android's do. Only
+>   `not_claimable: AmountTooLow` reads `sn_ledger_pool_under_floor`; `needs_gas` leaves it
+>   claimable under the sheet's top-up; any other failure is Failed, with the SDK's message. A press
+>   never counts it, as Android's dialog never offers a claim for it.
+>
+> **2026-11-12 (later) — the wins reads, a claim that outlives a visit, and the claim sheet's figure,
+> as in every app.**
+> - **A wins read that fails keeps the lines, and the newest good answer shows** (owner,
+>   2026-11-12, every app; Apple's and Windows' too). Reads overlap (each visit's load, a claim's
+>   Done and the reads after it), and their answers land in any order. Each read is numbered as it
+>   starts (`snledger::WinsLines`, Windows' `CtfWinsLines`): a good answer replaces the lines
+>   unless they already show a newer read's, so an older answer that lands late never replaces a
+>   newer one. A read that failed (`ctf_unavailable`), an answer that cannot be read, or a read that
+>   could not be asked (no steady device) changes nothing, so it never blanks the lines nor keeps an
+>   older good answer still to land from showing. This replaces the load's epoch on the wins reads,
+>   which dropped an older read's answer behind a newer load. Only an answer that no longer lists a
+>   win, and a sign-out, take a line away; after a sign-in there is none until the first answer.
+> - **The v2 claim is the session's, not a load's.** Every visit to Earnings loads the page again,
+>   which drops the answers armed for the last load, and so dropped a claim's: its Done was lost,
+>   the wins were not read on the schedule, and Claim stayed disabled until the watchdog said the
+>   chain RPC was unreachable. The claim's rows and its answers now count by
+>   `snledger::ClaimInFlight`, which only the claim's Done, its watchdog and a sign-out move. While
+>   it is in flight the tile's Claim stays enabled whatever the read says (Android's tile reopens
+>   its claim from Claim too, though there Claim follows the last read) and opens the sheet on the
+>   claim's rows, where Claim waits for it; a failure about no account stays with the rows, so a
+>   sheet opened after it says why. Between claims the sheet opens only on a read that answered:
+>   while one is out or failed, "Claim it yourself" says so instead of drawing no rows as a 0. A
+>   user who leaves during a claim and comes back finds it in flight, and its Done lands (the
+>   accounts and the wins read again). A sign-out drops it and ends the v1 claim's watch too (the v1
+>   claim's answers keep the load's guard), frees Claim and closes both claims' sheets, as Android's
+>   `setupDevice` does.
+> - **The v2 claim sheet's figure** (Apple, Windows and Android): what a press claims while an
+>   account above the floor is left, or a true 0 once nothing is left; no figure while the rows left
+>   are below the claim minimum, in a pool that could not be read, of an amount not known yet, or in
+>   flight (`ClaimProgress::TotalKnown`). An account under the floor never counts. Claim names an
+>   amount only while a press claims one: "Claim", never "Claim 0".
+>
+> **2026-11-12 (last round) — the owner's three shared decisions, as in every native app.**
+> - **A network's answer beats a client's.** The SDK reads the wins with the network's credential
+>   and, when that read fails, with the client token; a server before the network's answer answers
+>   the client token alone. Such an answer (`SnCtfClientResult.ClientId` set) lists one client's
+>   wins. `snledger::WinsLines` now takes a `WinsAnswer` with its client: once a network's answer
+>   has shown since the sign-in, a client's answer replaces nothing, as a read that failed; while
+>   none has, a client's answer shows as before, and a network's answer replaces it whichever read
+>   started first. A sign-out starts over.
+> - **The v1 claim is the session's too.** Its answers counted by the load's epoch, so leaving
+>   Earnings during a v1 claim and coming back dropped its Done, and Claim stayed held until the
+>   3-minute watchdog. It now has its own `snledger::ClaimInFlight` (`claim_`, without rows: its
+>   sheet keeps its own), whose ticket only its Done, its watchdog and a sign-out move. `claiming_`
+>   is gone: `Claiming()` is either claim in flight. The page keeps the v1 claim's own rows, as
+>   the sheet that pressed it listed them, and its answers (`snledger::EpochClaimAnswers`); while
+>   it is in flight the v1 tiles' Claim opens a sheet built from those rows that replays the
+>   answers, so closing the sheet loses none and a claims read that failed meanwhile leaves the
+>   sheet whole, as the v2 tile's Claim opens its claim. Otherwise Claim waits for a claim of
+>   either kind: both sheets' (the relay's "Claim it yourself" reaches the v2 sheet) and the
+>   payout line's, which is drawn again at each claim's start and end. The v1 watchdog waits past the SDK's bounds, 6 minutes an epoch and a
+>   minute (`EpochClaimWatchdogMs`): the 3 minutes before gave up while the SDK could still send,
+>   and offered a second claim of a pending epoch.
+> - **The figure during a claim is what it moves** (Apple and Windows show it). The v2 sheet draws
+>   `ClaimProgress::Figure`: while a press is out, the amount its Claim named (the accounts it
+>   sends of a known amount above the floor, `MovingRao`), never an under-floor or unknown
+>   account's amount and never 0; between presses, `TotalKnown`'s figure as before. The v1 sheet
+>   showed 0 during a claim; it now shows the epochs the claim sends, none after a give-up while
+>   an epoch it sent has no outcome yet, and its Claim reads "Claim" rather than "Claim 0" while
+>   there is nothing to claim.
+>
+> **2026-11-12 (claim read order) — a read from before a claim's Done never lands over the Done's
+> read, and Claim is never offered from it** (owner, every app).
+> - The reads of the claims, the accounts and the gas overlap: a visit's load, a wallet connect and
+>   every claim's Done start them, and their answers counted by the load's epoch alone, so within a
+>   visit they landed in any order. A read still out at a claim's Done (the visit's own, when the
+>   user came back to Earnings during the claim; the previous claim's Done read, when a sheet held
+>   open during that claim started this one at once) could land after the Done's read and put back,
+>   as read, the epochs or accounts the claim paid, with the tile's Claim on them and the sheets
+>   built from them. The SDK refuses a v1 claim of a paid epoch as already claimed when its own
+>   read of the vault sees the payment; from a node still behind the claim's block it sends the
+>   claim, which reverts and spends its gas.
+> - Each read is now numbered as it starts, one count per kind (`snledger::NewestRead`), and only
+>   the newest read of a kind counts: an older answer is dropped however late it lands. The page
+>   shows the claims and the accounts as Loading from a read's start and every claim's Done starts
+>   one of each, so neither Claim is offered from a read that started before the last claim's Done.
+>   A wallet read that finds no coldkey empties both at once and drops the reads still out.
+> - A claim's watchdog give-up starts one of each too, as its last step, as the Done does. The
+>   claim may have landed all the same, and before, the give-up offered Claim again on the read
+>   from before the claim.
+> - While the claims read is out the page still holds the read before it's total, so the payout
+>   line's Claim now waits for the read as the unclaimed tile's does (`snpayout::V1ClaimEnabled`),
+>   and the v1 sheet does not open between claims while a read is out ("Loading...", as the v2
+>   sheet); a v1 claim in flight still opens with its own rows.
+> - A sheet left open across its own claim's end (its Done or its give-up) shows the outcome and
+>   offers no Claim from its rows (`ended_` on the v1 sheet, `snledger::ClaimProgress::Ended` on
+>   the v2 one), as Apple's sheets end in Done and Android's in Finished. Before, it offered its
+>   failed rows again at once: they are the read from before the claim, and a failed row may be a
+>   claim that landed (`claim_failed` once its transaction went through), which a resend from a
+>   node behind its block would revert. It was never the top-up retry: after `needs_gas` a sheet's
+>   Claim stays off for its life. What is left is claimed from a sheet opened again, which waits
+>   for the read since the end.
+> - No claim starts from a stale read: `StartClaim` and `StartLedgerClaim` refuse unless their
+>   kind's read since the last claim's end has answered (the claims or the accounts Ready), as
+>   Apple's session does. Each sheet's Claim waits for that read too, beside the other kind's claim,
+>   and the page redraws an open sheet as its kind's read starts and answers.
+> - Unchanged: a failed read still reads Failed (the claims) or Unavailable (the accounts).
+>
+> **2026-11-28 — what SN25 counted, on the provider statistics (feature 14, owner decision
+> 2026-11-28).** The old Unpaid row (§1.2, `transfer/stats`' `unpaid_bytes_provided`, 0 since USDC
+> payouts ended) comes back in pane C from the SN25 rows, read off the same
+> `ProviderStatusViewController` as the demand chart, between that chart and "Why?":
+> - **This device:** with a settled epoch in its status's `provided` (epoch > 0),
+>   `provided_in_epoch` ("Provided in epoch {epoch}: {data}", `FormatByteCountCompact` of
+>   `usage_byte_count`), and under it `provided_not_paid_no_wallet` while its `payout` is the
+>   SDK's `ProviderStatusProvidedUnpaid`. Nothing without one.
+> - **The network:** while the controller's `getProvidedEpoch()` is above 0, the label
+>   `unpaid_data_provided` with `FormatByteCountCompact(getUnpaidByteCount())` right-aligned (a
+>   "Why?" row's shape, the value carrying "Label, value"), and `unpaid_data_provided_help` with
+>   the epoch under it. Nothing at epoch 0, which is also how a server that predates the figures
+>   reads.
+> - Both re-read wherever the page re-reads the controller (`ApplyProviderStatus`: the
+>   `ProviderStatus` event and `DeviceLifecycle`) and redraw only when they change; the rules are
+>   `providerstatus::ProvidedViewFor`, host-tested. Disconnected, the daemon's controller on the
+>   provider-only device answers: its status carries `provided`, and `provider_stats` carries the
+>   epoch and the unpaid data beside it (`status_provided_epoch`, `status_unpaid_byte_count`; a
+>   daemon that predates them reads as epoch 0).
 
 Source of truth read in full: `urnetwork-windows/app/src/App/WalletPage.{h,cpp}` (1681+262 lines), `WalletSheets.{h,cpp}` (687+185), plus the markup (`MainWindow.xaml` 1838–2156), the kit (`UrComponents.{h,cpp}`, `App.xaml`), tokens (`UrColors.h`), breakpoints (`MainWindow.xaml.cpp` ApplyBreakpoint ~561–580), balance gating (`MainWindow.xaml.cpp` ~1407–1418), navigation loads (~1351–1375), and the en string table (`Strings/en/Resources.resw`). Doc cross-check: `linux_agent_help.md` §7.10 / §7.3 / §8 — disagreements listed in FLAGS; **the code wins**.
 

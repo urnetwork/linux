@@ -7,7 +7,11 @@
 // Solana (Phantom / Solflare) is a TWO-hop flow — connect, then signMessage —
 // and carries the SAME NaCl-box envelope the SDK decodes. Crypto is the SDK's
 // (generateWalletKeyPair / generateSharedSecret / encrypt/decryptData / base58)
-// so it's wire-compatible with Apple's CryptoKit path.
+// so it's wire-compatible with Apple's CryptoKit path. Every failure of either
+// hop, the code the page comes back with or one this class finds itself,
+// reaches on_error as the message the SDK names for it (FailSolana,
+// SolanaWalletPresentation.hpp), the words every app shows; the page's own
+// English is only logged.
 //
 // Bittensor runs through the SDK's BittensorWalletSession (sdk
 // bittensor_wallet.go), one session per challenge: the session builds the
@@ -35,10 +39,8 @@ class WalletConnect {
   enum class Provider { Phantom, Solflare, Bittensor };
 
   // Solana: open the browser to connect the wallet. on_public_key fires on the
-  // urnetwork://<provider>-connect callback. offersManualEntry: the flow also
-  // takes a typed address (the payout wallet's sheet, not a sign-in), so a
-  // connect that finds no extension says so (solana::PayoutBridgeErrorTextFor).
-  void Connect(Provider p, bool offersManualEntry = false);
+  // urnetwork://<provider>-connect callback.
+  void Connect(Provider p);
 
   // Solana: after a successful Connect, ask the wallet to sign `message`.
   // on_signature fires (base64) on the urnetwork://<provider>-sign-message callback.
@@ -73,6 +75,17 @@ class WalletConnect {
   std::function<void(std::string provider, std::string authJwt, std::string state,
                      std::string error)>
       on_sso;
+  // Sign in with Microsoft or X through the api (sdk oauth_microsoft.go,
+  // oauth_x.go): the browser opens `startUrl`, the start url of the host's
+  // attempt (urnet::MicrosoftSignInAttempt or urnet::XSignInAttempt); the api
+  // goes on to the provider, and its callback redirects to
+  // urnetwork://oauth/<microsoft|x>, and on_api_return fires with the provider
+  // (sso::kProviderMicrosoft or sso::kProviderX) and that whole url for the
+  // host's attempt to judge. `state` and `nonce` are the attempt's, read only
+  // by the simulated return.
+  void SignInThroughApi(const std::string& provider, const std::string& startUrl,
+                        const std::string& state, const std::string& nonce);
+  std::function<void(std::string provider, std::string returnUrl)> on_api_return;
 
   // Route a urnetwork:// callback here. Returns true if it was a wallet or
   // sso callback.
@@ -88,6 +101,8 @@ class WalletConnect {
   std::function<void(std::string publicKey, Provider)> on_public_key;
   // base64 (solana, NaCl envelope) or 0x-prefixed hex (bittensor, plain params)
   std::function<void(std::string signature)> on_signature;
+  // The failure in the words the flow shows: for a Solana wallet, the SDK's
+  // message for it (FailSolana).
   std::function<void(std::string error)> on_error;
 
  private:
@@ -95,7 +110,20 @@ class WalletConnect {
   static std::optional<Provider> ProviderForHost(const std::string& host);
   bool NewKeyPair();
   std::optional<std::string> SharedSecretBase58() const;  // with walletEncryptionPublicKey_
+  // Bittensor and sso: a browser that would not open `url` answers on_error
+  // with the launcher's words.
   void OpenUrl(const std::string& url);
+  // Solana: a browser that would not open the bridge page fails the step
+  // (FailSolana, as the SDK's wallet_error).
+  void OpenSolanaBridge(Provider p, const std::string& url);
+  // A Solana wallet step failed: on_error answers the SDK's message for `code`
+  // read in the scheme of `source` (urnet::SolanaWalletFailureSource*: the
+  // page's code, or a urnet::SolanaWalletFailure* the app found itself), in
+  // this app's words, with the wallet's name where the message takes it.
+  // `detail`, the page's English or what the app found, is logged and never
+  // shown.
+  void FailSolana(Provider p, const std::string& source, const std::string& code,
+                  const std::string& detail);
   void HandleConnect(Provider p, const std::string& query);
   void HandleSignMessage(Provider p, const std::string& query);
   // urnetwork://bittensor-sign-message?...: judged by the session
@@ -103,7 +131,8 @@ class WalletConnect {
   // an accepted proof -> on_signature; a refusal for this flow -> on_error;
   // an answer that is not this flow's -> dropped.
   void DeliverBittensorResult(const urnet::BittensorWalletResult& result);
-  // urnetwork://oauth/<apple|google>?state=…&id_token=… (or &error=…)
+  // urnetwork://oauth/<apple|google>?state=…&id_token=… (or &error=…) to
+  // on_sso, and urnetwork://oauth/<microsoft|x>?... whole to on_api_return
   void HandleOAuthReturn(const std::string& url);
 
   std::optional<urnet::WalletKeyPair> dappKeyPair_;
@@ -111,8 +140,6 @@ class WalletConnect {
   std::optional<std::string> walletEncryptionPublicKey_;
   std::optional<std::string> session_;
   Provider currentProvider_ = Provider::Phantom;
-  // the last Connect's offersManualEntry, for the words of its failure
-  bool connectOffersManualEntry_ = false;
   std::string lastMessage_;
   std::shared_ptr<urnet::BittensorWalletSession> bittensorSession_;
 };

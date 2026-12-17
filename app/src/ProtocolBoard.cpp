@@ -45,8 +45,9 @@ constexpr double kChartPadY = 6.0;
 constexpr double kChartLabelPx = 10.0;
 
 // The accent the board marks the line, the tint, the trend up and the latest
-// day with (the primary button's blue, Ui.hpp's palette has no name for it).
-constexpr Rgba kLineBlue{0x63 / 255.0, 0x8B / 255.0, 0xFC / 255.0, 1.0};  // #638BFC
+// day with (the primary button's blue, the palette has no name for it): the
+// light scheme's action blue there, drawn and never text.
+constexpr ThemedRgba kLineBlue{RgbHex(0x638BFC), RgbHex(0x2A60FF)};
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& c, double alpha = 1.0) {
   cr->set_source_rgba(c.r, c.g, c.b, c.a * alpha);
@@ -215,6 +216,7 @@ pb::Row RowOf(const urnet::SnTopRow& r) {
   out.label = r.label;
   out.measurable = r.measurable;
   out.claimPrompt = r.claim_prompt;
+  out.closeToLine = r.close_to_line;
   out.isMe = r.is_me;
   if (r.fleets) {
     for (const urnet::SnTopFleet& fleet : *r.fleets) out.fleets.push_back(FleetOf(fleet));
@@ -235,6 +237,27 @@ pb::Me MeOf(const urnet::SnTopMe& m) {
       out.history.push_back(pb::HistoryPoint{point.day, point.rank, point.score});
     }
   }
+  return out;
+}
+
+// The Earnings tile the sdk decided (SnTopTile), by its SnTopTileKind* and
+// SnTopTileAction* values.
+pb::SdkTile TileOf(const urnet::SnTopTile& t) {
+  pb::SdkTile out;
+  if (t.kind == urnet::SnTopTileKindClaim) {
+    out.kind = pb::SdkTileKind::Claim;
+  } else if (t.kind == urnet::SnTopTileKindClaimed) {
+    out.kind = pb::SdkTileKind::Claimed;
+  }
+  if (t.action == urnet::SnTopTileActionClaim) {
+    out.action = pb::SdkTileAction::Claim;
+  } else if (t.action == urnet::SnTopTileActionClaimingSoon) {
+    out.action = pb::SdkTileAction::ClaimingSoon;
+  } else if (t.action == urnet::SnTopTileActionSign) {
+    out.action = pb::SdkTileAction::Sign;
+  }
+  out.closeToLine = t.close_to_line;
+  out.demotionWarning = t.demotion_warning;
   return out;
 }
 
@@ -274,7 +297,11 @@ pb::MeAnswer MeAnswerOf(const std::optional<urnet::SnTopMeResult>& result,
   }
   answer.snapshot = SnapshotOf(*result->snapshot);
   // no row: the network is not on the board
-  if (result->me && result->me->row) answer.me = MeOf(*result->me);
+  if (result->me && result->me->row) {
+    answer.me = MeOf(*result->me);
+    // the Earnings tile the sdk decided for this place
+    if (result->tile) answer.me->tile = TileOf(*result->tile);
+  }
   return answer;
 }
 
@@ -395,6 +422,16 @@ class SampleService final : public pb::Service {
                                             std::max<int64_t>(1, std::llround(rank)), 0.0});
     }
     me.history.back().rank = me.row.position;
+    // the tile the sdk decides for this place, as sample data: the claim flow
+    // for a prompted row, its fleets for a claimed one
+    if (me.row.claimPrompt) {
+      me.tile.kind = pb::SdkTileKind::Claim;
+      me.tile.action = BindingOpen() ? pb::SdkTileAction::Claim : pb::SdkTileAction::ClaimingSoon;
+    } else if (!me.row.fleets.empty()) {
+      me.tile.kind = pb::SdkTileKind::Claimed;
+      me.tile.action = BindingOpen() ? pb::SdkTileAction::Sign : pb::SdkTileAction::None;
+    }
+    me.tile.closeToLine = me.row.closeToLine;
     answer.me = me;
     done(answer);
   }
@@ -477,6 +514,8 @@ class SampleService final : public pb::Service {
     if (row.isMe && state_ == "open") row.label = "borderline";
     // the server's flag: measurable, inside the top 200, no active claimed fleet
     row.claimPrompt = row.measurable && position <= pb::kHeadSeats && row.fleets.empty();
+    // close to the line, by the sdk's rule, as it decodes a real row
+    row.closeToLine = urnet::snTopCloseToLine(row.label, row.margin);
     return row;
   }
 
@@ -498,6 +537,7 @@ class SampleService final : public pb::Service {
       row.claimPrompt = false;
       row.margin = -0.41;
       row.trend = 0;
+      row.closeToLine = urnet::snTopCloseToLine(row.label, row.margin);
     }
     return row;
   }
@@ -1321,12 +1361,6 @@ void ProtocolBoard::RetryMine() {
   binding_.RefreshMe();
 }
 
-std::optional<bool> ProtocolBoard::PublicName() const {
-  const pb::MeState& mine = binding_.Mine();
-  if (!mine.loaded || !mine.me) return std::nullopt;
-  return !api_keys::Trimmed(SanitizeExternalDisplayText(mine.me->row.name)).empty();
-}
-
 void ProtocolBoard::SetPublic(bool on, bool sensitive) {
   wide_->SetPublic(on, sensitive);
   compactSide_->SetPublic(on, sensitive);
@@ -1804,8 +1838,9 @@ void ProtocolBoard::DrawIndicator(const Cairo::RefPtr<Cairo::Context>& cr, int w
                   leaderboard::kThumbWidth, thumb.height, 6.0);
   SetSource(cr, kUrAccent, dragging_ ? 1.0 : 0.85);
   cr->fill();
-  // a grip: three short dark lines across the thumb's middle
-  cr->set_source_rgba(0, 0, 0, 0.35);
+  // a grip: three short lines across the thumb's middle, dark on the dark
+  // scheme's pale thumb and light on the light scheme's deep one
+  SetSource(cr, ThemedRgba{RgbHex(0x000000), RgbHex(0xFFFFFF)}, 0.35);
   cr->set_line_width(1.5);
   const double gripY = trackTop + thumb.top + thumb.height / 2;
   for (int line = -1; line <= 1; ++line) {

@@ -3,7 +3,9 @@
 // accepts and refuses, the arc and curve conversions on known shapes, and
 // every glyph the app ships reading whole and inside its 24x24 box. A glyph
 // whose path does not read draws nothing, which on screen is the blank icon
-// BrandIcons.hpp warns about, so each one is read here.
+// BrandIcons.hpp warns about, so each one is read here. The X mark of the
+// single sign-on stack (SsoStack.hpp) is read the same way; GskPath fills it
+// in BrandIcons.cpp.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -15,6 +17,7 @@
 
 #include "GlyphPath.hpp"
 #include "MdiGlyphs.hpp"
+#include "SsoStack.hpp"
 
 using urnw::MdiGlyph;
 using urnw::glyph::BoundsOf;
@@ -229,4 +232,46 @@ UR_TEST(GlyphPath_TheSessionsGlyphsAreTheDesignsMdiGlyphs) {
                  "4 14.9V16C4 17.8 5.3 19.4 7 19.9V23H18V17.5C20.5 15.8 22 13.1 22 10C22 5 18 1 "
                  "13 1M16 16.3V21H9V18H8C6.9 18 6 17.1 6 16V13H4.5C4.1 13 3.8 12.5 4.1 12.2L6 "
                  "9.7C6.2 6 9.2 3 13 3C16.9 3 20 6.1 20 10C20 12.8 18.4 15.2 16 16.3Z");
+}
+
+// The X mark is simple-icons' path (CC0), which reads whole inside its 24x24
+// box: two closed subpaths of lines, the second wound the other way, so a
+// nonzero fill leaves the long stroke hollow as X draws it.
+UR_TEST(GlyphPath_TheXMarkReadsWithItsHollowStroke) {
+  UR_EXPECT_TRUE(std::string(urnw::sso::kXMarkPath) ==
+                 "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6"
+                 "-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z");
+  UR_EXPECT_NEAR(24, urnw::sso::kXMarkBox, 0);
+  const std::vector<Segment> s = Read(urnw::sso::kXMarkPath);
+  UR_EXPECT_EQ(2u, CountKind(s, Kind::Move));
+  UR_EXPECT_EQ(2u, CountKind(s, Kind::Close));
+  UR_EXPECT_EQ(0u, CountKind(s, Kind::Curve));
+  const urnw::glyph::Bounds box = BoundsOf(s);
+  UR_EXPECT_TRUE(box.minX >= 0 && box.minY >= 0 && box.maxX <= 24 && box.maxY <= 24);
+  UR_EXPECT_TRUE(box.maxX - box.minX > 20 && box.maxY - box.minY > 20);
+  // each subpath's signed area (shoelace over its lines and its close)
+  std::vector<double> areas;
+  double startX = 0, startY = 0, x = 0, y = 0, twiceArea = 0;
+  for (const Segment& segment : s) {
+    if (segment.kind == Kind::Move) {
+      startX = x = segment.x;
+      startY = y = segment.y;
+      twiceArea = 0;
+      continue;
+    }
+    const bool close = segment.kind == Kind::Close;
+    const double nextX = close ? startX : segment.x;
+    const double nextY = close ? startY : segment.y;
+    twiceArea += x * nextY - nextX * y;
+    x = nextX;
+    y = nextY;
+    if (close) areas.push_back(twiceArea / 2);
+  }
+  UR_EXPECT_EQ(2u, areas.size());
+  if (areas.size() == 2) {
+    UR_EXPECT_TRUE_MSG("areas " + std::to_string(areas[0]) + ", " + std::to_string(areas[1]),
+                       areas[0] * areas[1] < 0);
+    // the hollow is the smaller of the two
+    UR_EXPECT_TRUE(std::fabs(areas[1]) < std::fabs(areas[0]));
+  }
 }

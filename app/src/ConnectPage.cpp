@@ -12,19 +12,26 @@
 #include <glib.h>
 #include <gtk/gtk.h>
 
+#include "AdvancedPresentation.hpp"
+#include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"
+#include "DnsPresetsPresentation.hpp"
 #include "ExtenderProvideRowPaint.hpp"
 #include "FailsafeNotice.hpp"
 #include "FastDnsCopy.hpp"
 #include "Formatters.hpp"
+#include "HelpButton.hpp"
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
 #include "KillSwitchCopy.hpp"
+#include "KillSwitchNotice.hpp"
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
+#include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
 #include "SlowInternetPill.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -58,7 +65,8 @@ constexpr int kShellChromeDip = 220;
 
 // The page's own CSS, one priority ABOVE UrTheme (APPLICATION + 1) so a
 // two-class rule here settles a metric the shared sheet fixes for every
-// button row.
+// button row. A template in both schemes, as every themed sheet is
+// (ThemePalette.hpp).
 //
 // Why it has to exist: kit::MakePaneListRowButton pins its height with
 // set_size_request, but `button.ur-pane-row` carries `min-height: 40px`, and
@@ -76,7 +84,7 @@ button.ur-pane-row.ur-pane-row-34 { min-height: 33px; }
 .ur-key.ur-text-12, .ur-value.ur-text-12 { font-size: 12px; }
 /* a text action in a 28px group header (the activity filter's Clear) */
 button.ur-pane-action.ur-text-action {
-  padding: 0 6px; font-family: "PP Neue Montreal"; font-size: 11px; color: #F8F8F8;
+  padding: 0 6px; font-family: "PP Neue Montreal"; font-size: 11px; color: $text;
 }
 /* the inspector's quick actions: the outlined pane button made compact, and
    filled action blue (the switches' on color) while their rule is in force */
@@ -84,31 +92,43 @@ button.ur-pane-secondary.ur-quick-action {
   min-height: 26px; margin: 0; padding: 0 10px; font-size: 12px;
 }
 button.ur-pane-secondary.ur-quick-action.ur-quick-on {
-  background-color: #638BFC; border-color: #638BFC; color: #101010;
+  background-color: $blue; border-color: $blue; color: $onFill;
 }
 /* the inspector's Reason value when a rule decided it: a link to the rules */
 button.ur-reason-link { min-height: 0; padding: 0 2px; font-weight: normal; }
+/* the Advanced row (design1207 Drawer.dc.html): the title over its chips,
+   each a small pill in the info blue on the chip fill */
+button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding-bottom: 8px; }
+.ur-advanced-chip {
+  font-family: "PP Neue Montreal"; font-size: 12px;
+  padding: 3px 8px; border-radius: 10px; background-color: $chipFill; color: $info;
+}
+flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
 )CSS";
 
 void EnsurePageCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  GtkCssProvider* provider = gtk_css_provider_new();
-  gtk_css_provider_load_from_string(provider, kPageCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+  theme::AddStylesheet(kPageCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
 }
 
-// status dot colors (§8.1)
-constexpr const char* kDotGreen = "#87FB67";
-constexpr const char* kDotConnecting = "#E6EA23";
-constexpr const char* kDotCoral = "#FF6C58";
-constexpr const char* kDotIdle = "#2A60FF";
+// status dot colors (§8.1), the palette's in both schemes
+constexpr ThemedRgba kDotGreen = kUrGreen;
+// the status dot beside "Connected to N providers" under the connect shape:
+// the added providers' green inside the shape, from the one palette entry
+// (the owner's revised light connect screen, 2026-12-07)
+constexpr ThemedRgba kDotConnectedGreen = kUrConnectedGreen;
+// the connect status dot while connecting (the review's #9C7000 in light)
+constexpr ThemedRgba kDotConnecting = kUrConnecting;
+constexpr ThemedRgba kDotCoral = kUrCoral;
+// a failed connection's status dot: the failed role, the failed providers'
+// dots' inside the connect shape (ThemePalette.hpp kUrFailed)
+constexpr ThemedRgba kDotFailed = kUrFailed;
+constexpr ThemedRgba kDotIdle = kUrStatusBlue;
 // the third verdict: sent AROUND the tunnel — allowed and unprotected
-constexpr const char* kDotAmber = "#F5C242";
-constexpr const char* kDotFaint = "#5A5A5A";
+constexpr ThemedRgba kDotAmber = kUrAmber;
+constexpr ThemedRgba kDotFaint = kUrTextFaint;
 
 std::string UpperCopy(std::string s) {
   for (char& c : s) c = static_cast<char>(::toupper(static_cast<unsigned char>(c)));
@@ -139,6 +159,24 @@ Gtk::Label* MakeSupportingLine() {
   line->set_visible(false);
   CapNatural(line, 34);
   return line;
+}
+
+// The store's words for the sharing limits' pickers (ProvideSharePresentation.hpp)
+// and the app's byte formatter for the monthly limits.
+provide_share::Words ShareLimitWords() {
+  provide_share::Words words;
+  words.noLimit = T_("provide_share_no_limit", "No limit");
+  words.mbps = [](int64_t mbps) { return Format(T_("provide_share_speed_mbps", "{} Mbps"), mbps); };
+  words.bytes = [](int64_t byteCount) { return FormatByteCountCompact(byteCount); };
+  return words;
+}
+
+// A picker's option labels, in order.
+std::vector<Glib::ustring> SharePickerLabels(const provide_share::Picker& picker) {
+  std::vector<Glib::ustring> labels;
+  labels.reserve(picker.options.size());
+  for (const provide_share::Option& option : picker.options) labels.push_back(option.label);
+  return labels;
 }
 
 // ---- feed fingerprints --------------------------------------------------
@@ -240,9 +278,9 @@ uint64_t ProfileSig(const std::optional<urnet::PerformanceProfile>& profile) {
 
 // the colored ● every list/status dot is painted with (the kit builds the
 // label; the caller paints it per state)
-std::string DotMarkup(int sizePx, const char* colorHex) {
+std::string DotMarkup(int sizePx, const Rgba& color) {
   return std::string("<span size='") + std::to_string(sizePx * PANGO_SCALE) +
-         "' foreground='" + colorHex + "'>●</span>";
+         "' foreground='" + HexForMarkup(color) + "'>●</span>";
 }
 
 // The pane kit's row host carries the 12px inset on its FIRST child; content
@@ -275,12 +313,12 @@ std::string BlockActionTitle(const urnet::BlockAction& action) {
 
 // THREE verdicts, not two: blocked (coral), local — sent around the tunnel,
 // allowed and unprotected (amber), tunnelled (green).
-const char* VerdictDot(bool block, bool local) {
+const ThemedRgba& VerdictDot(bool block, bool local) {
   if (block) return kDotCoral;
   if (local) return kDotAmber;
   return kDotGreen;
 }
-const char* VerdictDot(const urnet::BlockAction& action) {
+const ThemedRgba& VerdictDot(const urnet::BlockAction& action) {
   return VerdictDot(action.Block, action.Local);
 }
 
@@ -436,6 +474,35 @@ uint64_t LocationSig(const std::optional<urnet::ConnectLocation>& location) {
   return h;
 }
 
+// The words of a key id the sdk's dns summaries carry (DnsPresetsPresentation.hpp),
+// with the value its text takes (the provider's name or the country's); "" for
+// a key this build does not know.
+std::string DnsKeyLine(const dns_presets::Text& text, const std::string& value) {
+  if (text.key.empty()) return std::string();
+  return Format(g_dpgettext2(GETTEXT_PACKAGE, std::string(text.key).c_str(),
+                             std::string(text.english).c_str()),
+                value);
+}
+
+// A preset's name (the summary's and the status's NameKey with NameProvider):
+// its key's words with the adblock provider's short name, as it is, "AdGuard
+// Family" (owner, 2026-11-09). A key this build does not know shows the
+// adblock provider's name alone.
+std::string DnsPresetName(const std::string& nameKey, const std::string& nameProvider) {
+  const std::string name = DnsKeyLine(dns_presets::KeyText(nameKey), nameProvider);
+  return name.empty() ? nameProvider : name;
+}
+
+// Whether two dns resolver status readings say the same, so a poll applies only
+// a change. The blocked count is not part of it: the card does not show it.
+bool DnsStatusSame(const std::optional<urnet::DnsResolverStatus>& a,
+                   const std::optional<urnet::DnsResolverStatus>& b) {
+  if (a.has_value() != b.has_value()) return false;
+  if (!a) return true;
+  return a->State == b->State && a->Verification == b->Verification &&
+         a->PresetId == b->PresetId;
+}
+
 }  // namespace
 
 ConnectPage::ConnectPage(SdkHost& host)
@@ -452,10 +519,34 @@ ConnectPage::ConnectPage(SdkHost& host)
   paneCRule_ = kit::MakePaneVRule();
   append(*paneCRule_);
   BuildPaneC();
-  // the slow-internet pill: pane A's header until the fold says otherwise
+  // The top right: the slow-internet pill, and the kill switch notice under
+  // it, 8 px apart while both show. Pane A's header until the fold says
+  // otherwise. The column shows while either does, so a header with neither
+  // spaces nothing for it.
+  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  topRight_->set_valign(Gtk::Align::CENTER);
   slowPill_ = Gtk::make_managed<SlowInternetPill>();
-  paneA_.header->append(*slowPill_);
+  topRight_->append(*slowPill_);
+  killSwitchNotice_ = Gtk::make_managed<KillSwitchNotice>();
+  topRight_->append(*killSwitchNotice_);
+  const auto showTopRight = [this] {
+    topRight_->set_visible(slowPill_->get_visible() || killSwitchNotice_->get_visible());
+  };
+  slowPillShown_ = slowPill_->property_visible().signal_changed().connect(showTopRight);
+  killSwitchNoticeShown_ =
+      killSwitchNotice_->property_visible().signal_changed().connect(showTopRight);
+  showTopRight();
+  paneA_.header->append(*topRight_);
   ApplyConnectStatus();
+  // A scheme switch recolors the spans on screen by the palette's pairs, and
+  // the connected green's dark value is the brand green's, whose pair is the
+  // light green: the status line is rendered again in the scheme in force,
+  // its dot the connected green's (kDotConnectedGreen).
+  schemeChanged_ = theme::OnSchemeChanged([this] {
+    ApplyConnectStatus();
+    // the DNS pill's country dot is a span in a data color
+    ApplyDnsRecommendationPill();
+  });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
   // session must still SETTLE on its empty/unavailable readings rather than
@@ -492,6 +583,11 @@ ConnectPage::~ConnectPage() {
   *alive_ = false;
   ++(*epoch_);
   tick_.disconnect();
+  // the top right column follows its two children, which die after this page
+  slowPillShown_.disconnect();
+  killSwitchNoticeShown_.disconnect();
+  // and the theme host outlives it
+  schemeChanged_.disconnect();
   // the row menu is parented by hand, so it is unparented by hand
   if (rowMenu_) rowMenu_->unparent();
 }
@@ -571,6 +667,36 @@ void ConnectPage::BuildPaneA() {
   // are DISTINCT actionable states, never a blank — MIGRATION.md)
   daemonNoticeText_ = MakeSupportingLine();
   statusColumn->append(*daemonNoticeText_);
+  // the service keeps stopping as it starts: the line every app shows, under
+  // the daemon's own notice and never in its place
+  serviceKeepsStoppingText_ = MakeSupportingLine();
+  serviceKeepsStoppingText_->add_css_class("ur-error-text");
+  statusColumn->append(*serviceKeepsStoppingText_);
+  // owner 2026-11-24, "Tell them, let them choose": the two choices of the
+  // no-post-quantum-exits notice the status line carries. Stacked, so a
+  // longer translation never pushes the narrow rail wider. Shown only with
+  // the notice (ApplyConnectStatus).
+  postQuantumNoticeActions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  postQuantumNoticeActions_->set_margin_top(4);
+  {
+    auto* pick = Gtk::make_managed<Gtk::Button>(
+        T_("post_quantum_no_exits_pick_location", "Pick another location"));
+    pick->add_css_class("ur-pane-secondary");
+    pick->set_halign(Gtk::Align::START);
+    // the location chooser, as the selected-provider row opens it
+    pick->signal_clicked().connect([this] {
+      if (on_open_locations) on_open_locations();
+    });
+    postQuantumNoticeActions_->append(*pick);
+    auto* turnOff = Gtk::make_managed<Gtk::Button>(
+        T_("post_quantum_no_exits_turn_off", "Turn off post-quantum"));
+    turnOff->add_css_class("ur-pane-secondary");
+    turnOff->set_halign(Gtk::Align::START);
+    turnOff->signal_clicked().connect([this] { TurnOffPostQuantum(); });
+    postQuantumNoticeActions_->append(*turnOff);
+  }
+  postQuantumNoticeActions_->set_visible(false);
+  statusColumn->append(*postQuantumNoticeActions_);
   statusRow->append(*statusColumn);
   paneAContent_->append(*statusRow);
   paneAContent_->append(*kit::MakeDivider());
@@ -649,7 +775,17 @@ void ConnectPage::BuildPaneA() {
   kit::SetAccessibleLabel(*locationRow_,
                           Glib::ustring(T_("selected_provider", "Selected provider")) + ", " +
                               locationText_->get_text());
-  paneAContent_->append(*locationRow_);
+  // beside the row, its favorite star (ApplyFavoriteStar)
+  favoriteStar_ = Gtk::make_managed<Gtk::Button>();
+  favoriteStar_->add_css_class("flat");
+  favoriteStar_->set_valign(Gtk::Align::CENTER);
+  favoriteStar_->set_visible(false);
+  favoriteStar_->signal_clicked().connect([this] { ToggleFavorite(); });
+  auto* locationLine = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  locationRow_->set_hexpand(true);
+  locationLine->append(*locationRow_);
+  locationLine->append(*favoriteStar_);
+  paneAContent_->append(*locationLine);
 
   // 2.4 the connect action: filled = there is something to do, outlined =
   // you are fine (the fill IS a status channel)
@@ -657,16 +793,32 @@ void ConnectPage::BuildPaneA() {
   connectBtn_->add_css_class("ur-pane-primary");
   connectBtn_->signal_clicked().connect([this] { RelayConnectPress(); });
   paneAContent_->append(*connectBtn_);
+  // 2.4a the failed state's Disconnect beside Retry (health::Reading
+  // disconnectBeside): Retry holds the traffic in the tunnel again while the
+  // held line says to disconnect. Its own control, as the held alert's below.
+  failedDisconnectBtn_ = Gtk::make_managed<Gtk::Button>(T_("disconnect", "Disconnect"));
+  failedDisconnectBtn_->add_css_class("ur-pane-secondary");
+  failedDisconnectBtn_->set_visible(false);
+  failedDisconnectBtn_->signal_clicked().connect([this] { RelayFailedDisconnectPress(); });
+  paneAContent_->append(*failedDisconnectBtn_);
 
   // 2.4b out of balance with a connection requested, the tunnel holds traffic
   // with no provider behind it: say so and offer both ways out. Disconnect is
   // its own always-enabled control so the way out never depends on the
   // connect action's reading. A paying account refused at a data limit gets the
-  // same alert with Disconnect alone, and the line says what the traffic is
-  // doing (ApplyBalanceNotice).
+  // same alert with Buy data, Redeem and Disconnect instead of Upgrade, and the
+  // line says what the traffic is doing (ApplyBalanceNotice).
   heldAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   heldAlert_->set_margin_top(8);
   {
+    // its title: today's free data is used, or the plan's data limit
+    // (balance_notice::AlertTitle, as the notification's)
+    heldAlertTitle_ = Gtk::make_managed<Gtk::Label>();
+    heldAlertTitle_->add_css_class("ur-row-title");
+    heldAlertTitle_->set_xalign(0);
+    heldAlertTitle_->set_wrap(true);
+    CapNatural(heldAlertTitle_, 20);
+    heldAlert_->append(*heldAlertTitle_);
     // first when the free data refreshes, so Upgrade does not read as the only
     // way back; Why? explains the balance in the "About your data" sheet
     auto* refresh = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -692,6 +844,12 @@ void ConnectPage::BuildPaneA() {
     CapNatural(balanceKindLabel_, 20);
     balanceKindLabel_->set_visible(false);
     heldAlert_->append(*balanceKindLabel_);
+    // what UR Pro adds, or what a data pack does (balance_notice::AlertBody)
+    heldAlertBody_ = Gtk::make_managed<Gtk::Label>();
+    heldAlertBody_->set_xalign(0);
+    heldAlertBody_->set_wrap(true);
+    CapNatural(heldAlertBody_, 20);
+    heldAlert_->append(*heldAlertBody_);
   }
   {
     heldAlertTraffic_ = Gtk::make_managed<Gtk::Label>();
@@ -710,6 +868,27 @@ void ConnectPage::BuildPaneA() {
     CapNatural(heldAlertDisconnectFirst_, 20);
     heldAlertDisconnectFirst_->set_visible(false);
     heldAlert_->append(*heldAlertDisconnectFirst_);
+    // a paying account at its limit: data, on ur.io or from a code (no Pro
+    // to sell it; balance_notice::AlertOffersData)
+    heldAlertDataActions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    heldAlertDataActions_->set_homogeneous(true);
+    {
+      auto* buyData = Gtk::make_managed<Gtk::Button>(T_("out_of_data_buy_data", "Buy data"));
+      buyData->add_css_class("ur-pane-primary");
+      buyData->signal_clicked().connect([this] {
+        if (on_buy_data) on_buy_data();
+      });
+      heldAlertDataActions_->append(*buyData);
+      auto* redeem =
+          Gtk::make_managed<Gtk::Button>(T_("redeem_balance_code", "Redeem Balance Code"));
+      redeem->add_css_class("ur-pane-secondary");
+      redeem->signal_clicked().connect([this] {
+        if (on_redeem_data_code) on_redeem_data_code();
+      });
+      heldAlertDataActions_->append(*redeem);
+    }
+    heldAlertDataActions_->set_visible(false);
+    heldAlert_->append(*heldAlertDataActions_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("upgrade", "Upgrade"));
@@ -758,6 +937,201 @@ void ConnectPage::BuildPaneA() {
   balanceRecoveryRow_->set_visible(false);
   paneAContent_->append(*balanceRecoveryRow_);
 
+  // 2.4d the platform holds this device off for its network's concurrent client
+  // limit while a connection is requested (ClientLimitNotice.hpp): the traffic
+  // goes nowhere until the user acts, so say what to do. A free plan is offered
+  // Get Pro, the window's upgrade path; Retry dials again at once once a slot is
+  // free or the plan is Pro. The connect action's Disconnect stays the way out.
+  clientLimitAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  clientLimitAlert_->set_margin_top(8);
+  {
+    auto* title = Gtk::make_managed<Gtk::Label>(
+        T_(client_limit::kTitle.key, client_limit::kTitle.english));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    title->set_wrap(true);
+    CapNatural(title, 20);
+    clientLimitAlert_->append(*title);
+    clientLimitBody_ = Gtk::make_managed<Gtk::Label>(
+        T_(client_limit::kUpgradeBody.key, client_limit::kUpgradeBody.english));
+    clientLimitBody_->set_xalign(0);
+    clientLimitBody_->set_wrap(true);
+    CapNatural(clientLimitBody_, 20);
+    clientLimitAlert_->append(*clientLimitBody_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    clientLimitUpgrade_ = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
+    clientLimitUpgrade_->add_css_class("ur-pane-primary");
+    clientLimitUpgrade_->signal_clicked().connect([this] {
+      if (on_client_limit_upgrade) on_client_limit_upgrade();
+    });
+    actions->append(*clientLimitUpgrade_);
+    // a Pro plan frees a slot: the device list, where a removal adds this
+    // device again
+    clientLimitManage_ =
+        Gtk::make_managed<Gtk::Button>(T_(manage_devices::kTitleText.key,
+                                          manage_devices::kTitleText.english));
+    clientLimitManage_->add_css_class("ur-pane-primary");
+    clientLimitManage_->set_visible(false);
+    clientLimitManage_->signal_clicked().connect([this] {
+      if (on_client_limit_manage_devices) on_client_limit_manage_devices();
+    });
+    actions->append(*clientLimitManage_);
+    auto* retry = Gtk::make_managed<Gtk::Button>(T_("retry", "Retry"));
+    retry->add_css_class("ur-pane-secondary");
+    retry->signal_clicked().connect([this] {
+      if (on_client_limit_retry) on_client_limit_retry();
+    });
+    actions->append(*retry);
+    clientLimitAlert_->append(*actions);
+  }
+  clientLimitAlert_->set_visible(false);
+  paneAContent_->append(*clientLimitAlert_);
+
+  // 2.4e a network without Pro whose hosted proxies hold SOCKS or WireGuard
+  // (ProFeaturesNotice.hpp; owner decision 2026-11-11), while the sdk's
+  // controller says so: before enforcement that they are part of Pro, after it
+  // that they stopped. Get Pro is the window's upgrade path, the client limit
+  // notice's; Manage devices the device list, which lists the proxies; the
+  // close withdraws it until its prompt changes (the sdk's). Nothing here
+  // disconnects or holds a connect back.
+  proFeaturesAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  proFeaturesAlert_->set_margin_top(8);
+  {
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    proFeaturesTitle_ = Gtk::make_managed<Gtk::Label>(
+        T_(pro_features::kInUseTitle.key, pro_features::kInUseTitle.english));
+    proFeaturesTitle_->add_css_class("ur-row-title");
+    proFeaturesTitle_->set_xalign(0);
+    proFeaturesTitle_->set_wrap(true);
+    proFeaturesTitle_->set_hexpand(true);
+    CapNatural(proFeaturesTitle_, 20);
+    heading->append(*proFeaturesTitle_);
+    // a small close, named for the screen reader and the pointer alike
+    auto* close = Gtk::make_managed<Gtk::Button>();
+    close->set_icon_name("window-close-symbolic");
+    close->add_css_class("flat");
+    close->set_valign(Gtk::Align::START);
+    close->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*close, T_("close", "Close"));
+    close->signal_clicked().connect([this] {
+      if (on_pro_features_dismiss) on_pro_features_dismiss();
+    });
+    heading->append(*close);
+    proFeaturesAlert_->append(*heading);
+    proFeaturesBody_ = Gtk::make_managed<Gtk::Label>(
+        T_(pro_features::kUpgradeBody.key, pro_features::kUpgradeBody.english));
+    proFeaturesBody_->set_xalign(0);
+    proFeaturesBody_->set_wrap(true);
+    CapNatural(proFeaturesBody_, 20);
+    proFeaturesAlert_->append(*proFeaturesBody_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
+    upgrade->add_css_class("ur-pane-primary");
+    upgrade->signal_clicked().connect([this] {
+      if (on_pro_features_upgrade) on_pro_features_upgrade();
+    });
+    actions->append(*upgrade);
+    auto* manage = Gtk::make_managed<Gtk::Button>(
+        T_(manage_devices::kTitleText.key, manage_devices::kTitleText.english));
+    manage->add_css_class("ur-pane-secondary");
+    manage->signal_clicked().connect([this] {
+      if (on_pro_features_manage_devices) on_pro_features_manage_devices();
+    });
+    actions->append(*manage);
+    proFeaturesAlert_->append(*actions);
+  }
+  proFeaturesAlert_->set_visible(false);
+  paneAContent_->append(*proFeaturesAlert_);
+
+  // 2.4f low data on a free plan (DataPlanAlerts.hpp DataLow): what is left
+  // and when it refreshes, Get Pro, and a close that holds for the rest of the
+  // UTC day (ApplyDataLowNotice)
+  dataLowAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  dataLowAlert_->set_margin_top(8);
+  {
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    auto* title = Gtk::make_managed<Gtk::Label>(T_("data_low_title", "Most of today's free data is used"));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    title->set_wrap(true);
+    title->set_hexpand(true);
+    CapNatural(title, 20);
+    heading->append(*title);
+    auto* close = Gtk::make_managed<Gtk::Button>();
+    close->set_icon_name("window-close-symbolic");
+    close->add_css_class("flat");
+    close->set_valign(Gtk::Align::START);
+    close->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*close, T_("close", "Close"));
+    close->signal_clicked().connect([this] {
+      if (on_data_low_dismiss) on_data_low_dismiss();
+    });
+    heading->append(*close);
+    dataLowAlert_->append(*heading);
+    dataLowBody_ = Gtk::make_managed<Gtk::Label>();
+    dataLowBody_->set_xalign(0);
+    dataLowBody_->set_wrap(true);
+    CapNatural(dataLowBody_, 20);
+    dataLowAlert_->append(*dataLowBody_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    auto* getPro = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
+    getPro->add_css_class("ur-pane-primary");
+    getPro->signal_clicked().connect([this] {
+      if (on_data_low_get_pro) on_data_low_get_pro();
+    });
+    actions->append(*getPro);
+    dataLowAlert_->append(*actions);
+  }
+  dataLowAlert_->set_visible(false);
+  paneAContent_->append(*dataLowAlert_);
+
+  // 2.4g a year of Pro that will not renew on its own, from 14 days before
+  // its end (DataPlanAlerts.hpp ProEndingDue): the date it ends, Renew, and a
+  // close that holds for the rest of the UTC day (ApplyProEndingNotice)
+  proEndingAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  proEndingAlert_->set_margin_top(8);
+  {
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    proEndingTitle_ = Gtk::make_managed<Gtk::Label>();
+    proEndingTitle_->add_css_class("ur-row-title");
+    proEndingTitle_->set_xalign(0);
+    proEndingTitle_->set_wrap(true);
+    proEndingTitle_->set_hexpand(true);
+    CapNatural(proEndingTitle_, 20);
+    heading->append(*proEndingTitle_);
+    auto* close = Gtk::make_managed<Gtk::Button>();
+    close->set_icon_name("window-close-symbolic");
+    close->add_css_class("flat");
+    close->set_valign(Gtk::Align::START);
+    close->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*close, T_("close", "Close"));
+    close->signal_clicked().connect([this] {
+      if (on_pro_ending_dismiss) on_pro_ending_dismiss();
+    });
+    heading->append(*close);
+    proEndingAlert_->append(*heading);
+    auto* body = Gtk::make_managed<Gtk::Label>(
+        T_("pro_ending_body", "It doesn't renew on its own. Renew to keep Pro."));
+    body->set_xalign(0);
+    body->set_wrap(true);
+    CapNatural(body, 20);
+    proEndingAlert_->append(*body);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_homogeneous(true);
+    auto* renew = Gtk::make_managed<Gtk::Button>(T_("crypto_term_renew", "Renew"));
+    renew->add_css_class("ur-pane-primary");
+    renew->signal_clicked().connect([this] {
+      if (on_pro_ending_renew) on_pro_ending_renew();
+    });
+    actions->append(*renew);
+    proEndingAlert_->append(*actions);
+  }
+  proEndingAlert_->set_visible(false);
+  paneAContent_->append(*proEndingAlert_);
+
   // "More options" disclosure (Simple only) gating provide/options/peers
   moreOptionsToggle_ = Gtk::make_managed<Gtk::Button>(
       T_("more_options", "More options"));
@@ -773,8 +1147,10 @@ void ConnectPage::BuildPaneA() {
   moreOptionsHost_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   paneAContent_->append(*moreOptionsHost_);
 
-  // provide group: the indicator dot + the 4-item control mode segmented row
+  // provide group: the indicator dot + the 4-item control mode segmented row,
+  // with the '?' that says what providing is
   auto provideHeader = kit::MakePaneGroupHeader(T_("provide", "Provide"));
+  provideHeader.trailing->append(*MakeHelpButton(HelpTopic::Provide));
   moreOptionsHost_->append(*provideHeader.root);
   {
     auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -938,6 +1314,147 @@ void ConnectPage::BuildPaneA() {
   speedTestsRow_->set_visible(false);
   moreOptionsHost_->append(*speedTestsRow_);
 
+  // The router port mapping switch (connect EXTENDER.md S8): whether the
+  // extender role asks the router, by UPnP, NAT-PMP or PCP, to forward its
+  // ports to this device. Off by default on every app (owner, 2026-11-11). It
+  // rides on the role as the speed tests switch does, so it sits directly under
+  // that switch and shows only beside the Extender switch, hidden, never
+  // disabled (DrawPortMappingRow). Built like the speed tests row: its title
+  // starting under the Extender title, its description under the title.
+  portMappingRow_ = kit::MakePaneRow(44);
+  {
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    line->set_hexpand(true);
+    // the Extender dot's glyph, never shown, so the titles line up
+    auto* inset = Gtk::make_managed<Gtk::Label>("●");
+    inset->set_opacity(0);
+    inset->set_valign(Gtk::Align::CENTER);
+    kit::MarkDecorative(*inset);
+    line->append(*inset);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    text->set_hexpand(true);
+    text->set_valign(Gtk::Align::CENTER);
+    auto* title =
+        Gtk::make_managed<Gtk::Label>(T_("extender_port_mapping", "Open a port on my router"));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    text->append(*title);
+    auto* note = Gtk::make_managed<Gtk::Label>(T_(
+        "extender_port_mapping_description",
+        "Asks your router, by UPnP, NAT-PMP or PCP, to forward TCP and UDP 443 and UDP 4053 to "
+        "this device, so the extender can be reached from the internet. This opens a port on "
+        "your router."));
+    note->add_css_class("ur-row-note");
+    note->set_xalign(0);
+    note->set_wrap(true);
+    CapNatural(note, 30);
+    text->append(*note);
+    // the role's port mapping state under the description (connect EXTENDER.md
+    // S10): one line while the switch is on and the role reports a state,
+    // hidden until a reading draws it (DrawPortMappingLine)
+    portMappingLine_ = Gtk::make_managed<Gtk::Label>();
+    portMappingLine_->add_css_class("ur-row-note");
+    portMappingLine_->set_xalign(0);
+    portMappingLine_->set_wrap(true);
+    CapNatural(portMappingLine_, 30);
+    portMappingLine_->set_visible(false);
+    text->append(*portMappingLine_);
+    line->append(*text);
+    portMappingToggle_ = Gtk::make_managed<Gtk::Switch>();
+    portMappingToggle_->set_valign(Gtk::Align::CENTER);
+    // the setting's default on every app, off, until the first reading draws it
+    portMappingToggle_->set_active(false);
+    kit::SetAccessibleLabel(*portMappingToggle_,
+                            T_("extender_port_mapping", "Open a port on my router"));
+    portMappingToggle_->property_active().signal_changed().connect([this] {
+      // echo guard: a feed-driven write must not travel back to the SDK
+      if (updatingControls_) return;
+      OnPortMappingToggled();
+    });
+    line->append(*portMappingToggle_);
+    if (auto* inner = RowInner(portMappingRow_)) inner->append(*line);
+  }
+  portMappingRow_->set_visible(false);
+  moreOptionsHost_->append(*portMappingRow_);
+
+  // The owner's sharing limits (feature 10, owner decision 2026-11-28),
+  // directly after the provide group: a group of its own with a picker for the
+  // most this device shares with others a second and one for a calendar
+  // month, the line of this month's sharing under them and what a limit costs.
+  // The pickers' options are ProvideSharePresentation.hpp's, redrawn from the
+  // device's limits under the echo guard (ApplyShareLimits). Hidden, never
+  // disabled, until a device takes the limits (N1).
+  shareLimitsHeader_ = kit::MakePaneGroupHeader(T_("provide_share_limits", "Sharing limits"));
+  shareLimitsHeader_.root->set_visible(false);
+  moreOptionsHost_->append(*shareLimitsHeader_.root);
+  {
+    // no limit, until the first reading draws the device's
+    const provide_share::Words words = ShareLimitWords();
+    shareSpeedDrawn_ = provide_share::SpeedPickerFor(0, words);
+    shareMonthlyDrawn_ = provide_share::MonthlyPickerFor(0, words);
+  }
+  {
+    auto row = kit::MakePaneTwoLineRow(T_("provide_share_max_speed", "Max sharing speed"), {}, 40);
+    shareSpeedPicker_ = Gtk::make_managed<Gtk::DropDown>(SharePickerLabels(shareSpeedDrawn_));
+    shareSpeedPicker_->set_valign(Gtk::Align::CENTER);
+    shareSpeedPicker_->set_selected(static_cast<guint>(shareSpeedDrawn_.selected));
+    kit::SetAccessibleLabel(*shareSpeedPicker_,
+                            T_("provide_share_max_speed", "Max sharing speed"));
+    shareSpeedPicker_->property_selected().signal_changed().connect([this] {
+      // echo guard: a feed-driven write must not travel back to the SDK
+      if (updatingControls_) return;
+      OnShareLimitChosen(/*speed=*/true);
+    });
+    row.trailing->append(*shareSpeedPicker_);
+    shareSpeedRow_ = row.root;
+    shareSpeedRow_->set_visible(false);
+    moreOptionsHost_->append(*row.root);
+  }
+  {
+    auto row =
+        kit::MakePaneTwoLineRow(T_("provide_share_monthly_limit", "Monthly data limit"), {}, 40);
+    shareMonthlyPicker_ = Gtk::make_managed<Gtk::DropDown>(SharePickerLabels(shareMonthlyDrawn_));
+    shareMonthlyPicker_->set_valign(Gtk::Align::CENTER);
+    shareMonthlyPicker_->set_selected(static_cast<guint>(shareMonthlyDrawn_.selected));
+    kit::SetAccessibleLabel(*shareMonthlyPicker_,
+                            T_("provide_share_monthly_limit", "Monthly data limit"));
+    shareMonthlyPicker_->property_selected().signal_changed().connect([this] {
+      // echo guard: a feed-driven write must not travel back to the SDK
+      if (updatingControls_) return;
+      OnShareLimitChosen(/*speed=*/false);
+    });
+    row.trailing->append(*shareMonthlyPicker_);
+    shareMonthlyRow_ = row.root;
+    shareMonthlyRow_->set_visible(false);
+    moreOptionsHost_->append(*row.root);
+  }
+  // the month's sharing from the device's status (ApplyShareStatus); collapses,
+  // never a blank row, while there is no status
+  shareStatusText_ = Gtk::make_managed<Gtk::Label>();
+  shareStatusText_->add_css_class("ur-caption");
+  shareStatusText_->set_xalign(0);
+  shareStatusText_->set_margin_start(12);
+  shareStatusText_->set_margin_end(12);
+  shareStatusText_->set_margin_top(8);
+  shareStatusText_->set_margin_bottom(8);
+  shareStatusText_->set_wrap(true);
+  CapNatural(shareStatusText_, 32);
+  shareStatusText_->set_visible(false);
+  moreOptionsHost_->append(*shareStatusText_);
+  shareLimitsHelp_ = Gtk::make_managed<Gtk::Label>(
+      T_("provide_share_limits_help",
+         "A limit lowers how much this device shares, which can lower its reliability ranking "
+         "and its earnings."));
+  shareLimitsHelp_->add_css_class("ur-caption");
+  shareLimitsHelp_->set_xalign(0);
+  shareLimitsHelp_->set_margin_start(12);
+  shareLimitsHelp_->set_margin_end(12);
+  shareLimitsHelp_->set_margin_bottom(8);
+  shareLimitsHelp_->set_wrap(true);
+  CapNatural(shareLimitsHelp_, 32);
+  shareLimitsHelp_->set_visible(false);
+  moreOptionsHost_->append(*shareLimitsHelp_);
+
   // connect options: the four toggle rows, each writing through SdkHost with
   // an echo guard (the load writes the same control)
   auto optionsHeader = kit::MakePaneGroupHeader(T_("connect_options", "Connect options"));
@@ -997,15 +1514,65 @@ void ConnectPage::BuildPaneA() {
                                 [this](bool) { PushPerformanceProfile(); },
                                 T_("fixed_ip_subtitle",
                                    "Keeps one exit for the session; changes only if that provider goes offline."));
-  fixedIpToggle_->set_sensitive(false);  // Auto pins the window size: no fixed ip
+  // on whenever the sdk says the selected window type can keep one exit
+  // (SdkHost::CanUseFixedIp; Auto can, sdk 1a47a783), as SeedConnectControls
+  // and OnConnectionModeChanged read it again
+  fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_ = addToggleRow(T_("strong_anonymization", "Strong Anonymization"), true,
                              [this](bool) { PushPerformanceProfile(); });
   pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
                             [this](bool) { PushPerformanceProfile(); });
-  blockerToggle_ = addToggleRow(T_("block_ads_and_trackers", "Block ads and trackers"),
+  // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
+  // the provider controls that opens the Advanced editor, with a chip for each
+  // setting that is not its default (RefreshAdvancedRow)
+  {
+    advancedRow_ = Gtk::make_managed<Gtk::Button>();
+    advancedRow_->add_css_class("ur-pane-row");
+    advancedRow_->add_css_class("ur-advanced-row");
+    auto* grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    grid->set_hexpand(true);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    column->set_hexpand(true);
+    column->set_valign(Gtk::Align::CENTER);
+    auto* title = Gtk::make_managed<Gtk::Label>(T_("advanced", "Advanced"));
+    title->add_css_class("ur-row-title");
+    title->set_xalign(0);
+    column->append(*title);
+    advancedChips_ = Gtk::make_managed<Gtk::FlowBox>();
+    advancedChips_->add_css_class("ur-advanced-chips");
+    advancedChips_->set_selection_mode(Gtk::SelectionMode::NONE);
+    advancedChips_->set_homogeneous(false);
+    advancedChips_->set_column_spacing(6);
+    advancedChips_->set_row_spacing(6);
+    advancedChips_->set_max_children_per_line(8);
+    advancedChips_->set_can_target(false);  // the row is the target
+    advancedChips_->set_visible(false);
+    column->append(*advancedChips_);
+    grid->append(*column);
+    auto* chevron = Gtk::make_managed<Gtk::Image>();
+    chevron->set_from_icon_name("go-next-symbolic");
+    chevron->set_pixel_size(11);
+    chevron->add_css_class("ur-label-faint");
+    chevron->set_valign(Gtk::Align::CENTER);
+    kit::MarkDecorative(*chevron);
+    grid->append(*chevron);
+    advancedRow_->set_child(*grid);
+    kit::SetAccessibleLabel(*advancedRow_, T_("advanced", "Advanced"));
+    advancedRow_->signal_clicked().connect([this] {
+      if (on_open_advanced) on_open_advanced();
+    });
+    moreOptionsHost_->append(*advancedRow_);
+    RefreshAdvancedRow();
+  }
+  // URnetwork's own blocker, named apart from the DNS providers that block ads
+  // (connect ADBLOCK3RD.md F1 item 6): both can be on, and it answers first
+  blockerToggle_ = addToggleRow(T_("dns_builtin_blocker_label", "URnetwork ad blocker"),
                                 host_.GetBlockerEnabled(),
-                                [this](bool on) { host_.SetBlockerEnabled(on); });
+                                [this](bool on) { host_.SetBlockerEnabled(on); },
+                                T_("dns_builtin_blocker_note",
+                                   "URnetwork's own blocker. It works with any DNS choice and "
+                                   "checks each name first."));
   // The kill switch. THREE legs behind this one control
   // (SdkHost::SetKillSwitch): the persisted preference, the device's
   // routeLocal, and — the leg that makes it a kill switch rather than a
@@ -1156,6 +1723,11 @@ void ConnectPage::BuildPaneB() {
   extenderPanel_->set_margin_end(12);
   extenderPanel_->set_margin_top(8);
   extenderPanel_->set_margin_bottom(8);
+  // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
+  // the device
+  extenderPanel_->on_always_use_extenders_toggled = [this](bool on) {
+    host_.SetAlwaysUseExtenders(on);
+  };
   paneB_.content->append(*extenderPanel_);
 
   // 3.3 the connections group header; its meta is the FULL feed count even
@@ -1320,7 +1892,7 @@ void ConnectPage::BuildPaneC() {
 
   // 4.2 the two chart slots, 132 each
   auto addChart = [this](TransferChart*& slot, const char* legend, TransferChart::Route route,
-                         const Rgba& byteColor, const Rgba& packetColor) {
+                         const ThemedRgba& byteColor, const ThemedRgba& packetColor) {
     auto* row = kit::MakePaneRow(kPaneCChartHeight);
     slot = Gtk::make_managed<TransferChart>(legend, route, byteColor, packetColor);
     slot->set_hexpand(true);
@@ -1596,8 +2168,9 @@ ConnectPage::DnsStatusRow ConnectPage::MakeDnsStatusRow(const Glib::ustring& tit
   return row;
 }
 
-// 4.6 custom DNS: the unapplied-recommendation pill, the four resolver
-// readings, and the "unavailable" ROW they swap with.
+// 4.6 custom DNS: the unapplied-recommendation pill, the selection's summary
+// row and its notice, the four resolver readings, and the "unavailable" row
+// they swap with.
 void ConnectPage::BuildDnsGroup() {
   auto header = kit::MakePaneGroupHeader(T_("custom_dns", "Custom DNS"));
   dnsEditButton_ = Gtk::make_managed<Gtk::Button>();
@@ -1634,6 +2207,28 @@ void ConnectPage::BuildDnsGroup() {
   dnsPillRow_->set_visible(false);
   paneC_.content->append(*dnsPillRow_);
 
+  // the selection, as the sdk sums it up (connect ADBLOCK3RD.md F1): "DNS:
+  // URnetwork", "DNS: AdGuard DNS · Ad blocking", "DNS: NextDNS · your profile"
+  {
+    auto row = MakeEmptySentenceRow(Glib::ustring(), kKeyValueRowHeight);
+    dnsSummaryRow_ = row.root;
+    dnsSummaryText_ = row.key;
+  }
+  dnsSummaryRow_->set_visible(false);
+  paneC_.content->append(*dnsSummaryRow_);
+  // under it, what needs the user: a selection a release dropped (A7), or a
+  // provider that is not answering (C8). Its own wrapped line, as the kill
+  // switch's: a row would trim it to one ellipsized line.
+  dnsNoticeLine_ = Gtk::make_managed<Gtk::Label>();
+  dnsNoticeLine_->set_xalign(0);
+  dnsNoticeLine_->set_wrap(true);
+  dnsNoticeLine_->set_margin_start(12);
+  dnsNoticeLine_->set_margin_end(12);
+  dnsNoticeLine_->set_margin_top(4);
+  dnsNoticeLine_->set_margin_bottom(4);
+  dnsNoticeLine_->set_visible(false);
+  paneC_.content->append(*dnsNoticeLine_);
+
   dnsRowsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   dnsDohRow_ = MakeDnsStatusRow(T_("dns_over_https", "DNS over HTTPS"));
   dnsRowsPanel_->append(*dnsDohRow_.root);
@@ -1652,7 +2247,7 @@ void ConnectPage::BuildDnsGroup() {
     auto row = MakeEmptySentenceRow(text, kKeyValueRowHeight);
     // TODO(theme): .ur-key.ur-label-faint — UrTheme (APPLICATION+1) carries no
     // faint tone beside .ur-key, so the faint foreground rides pango markup.
-    row.key->set_markup("<span foreground='" + std::string(kDotFaint) + "'>" +
+    row.key->set_markup("<span foreground='" + HexForMarkup(kDotFaint) + "'>" +
                         Glib::Markup::escape_text(text) + "</span>");
     dnsUnavailableRow_ = row.root;
   }
@@ -1738,6 +2333,11 @@ void ConnectPage::ClearDisconnectIntent() {
 // the relay stays because the page re-renders BEFORE relaying, and a question
 // asked after the relay would get the POST-press answer.
 void ConnectPage::RelayConnectPress() {
+  // the upgrade opens the upgrade path and starts nothing
+  if (actionIsUpgrade_) {
+    if (on_open_upgrade) on_open_upgrade();
+    return;
+  }
   // Retry stops the failed session and connects again; it is no disconnect
   // for the user to wait on
   if (actionIsRetry_) {
@@ -1762,6 +2362,16 @@ void ConnectPage::RelayConnectPress() {
   if (on_toggle_connect) on_toggle_connect();
 }
 
+// The Disconnect beside Retry carries its action itself: the shared handler
+// would read Retry, and a bare toggle re-derives the action from the same
+// reading, so neither may stand in for it.
+void ConnectPage::RelayFailedDisconnectPress() {
+  // the same in-flight feedback as the connect action's Disconnect
+  disconnectRequestedAtUs_ = g_get_monotonic_time();
+  ApplyConnectStatus();
+  if (on_connect_action) on_connect_action(true);  // disconnect
+}
+
 // ---- the one status writer ----------------------------------------------------
 
 void ConnectPage::ApplyConnectStatus() {
@@ -1777,20 +2387,32 @@ void ConnectPage::ApplyConnectStatus() {
   // flight too, and a connect as a session coming up (ConnectTap.hpp): the
   // reading can be from before the tap until then.
   const bool disconnecting = intent || tapPending_ == connect_tap::Pending::Disconnect;
+  // The status row's notice is the sdk's (owner, 2026-12-08): the processing
+  // line every app shows while a purchase is confirmed.
+  const std::string statusNotice = urnet::connectStatusNoticeFor(balanceConfirming_);
   const health::Signals signals = health::WithPlan(
       connect_tap::Fold(reading_.ToSignals(disconnecting), tapPending_), balancePro_,
-      balanceDataLimit_);
-  const health::Reading view = health::Render(signals);
+      balanceDataLimit_, statusNotice == urnet::ConnectStatusNoticeProcessing);
+  const health::Reading rendered = health::Render(signals);
+  // and so is the dot's tone, for the state the row renders: degraded and
+  // failed in the failure colour, on every app
+  const char* sdkDisplayState = health::SdkDisplayState(rendered.state);
+  const health::Reading view = health::WithTone(
+      rendered,
+      sdkDisplayState ? urnet::connectDotToneFor(sdkDisplayState, statusNotice) : std::string());
   renderedState_ = view.state;
+  // the kill switch notice reads the status shown, in the sdk's words
+  killSwitchNoticeStatus_ = health::SdkStatusToken(signals);
+  ApplyKillSwitchNotice();
 
-  const Glib::ustring text = T_(view.textKey, view.textEnglish);
-  const char* dot = kDotIdle;
+  Glib::ustring text = T_(view.textKey, view.textEnglish);
+  const ThemedRgba* dotColor = &kDotIdle;
   switch (view.dot) {
-    case health::Dot::Green: dot = kDotGreen; break;
-    case health::Dot::Connecting: dot = kDotConnecting; break;
-    case health::Dot::Coral: dot = kDotCoral; break;
-    case health::Dot::Amber: dot = kDotAmber; break;
-    case health::Dot::Idle: dot = kDotIdle; break;
+    case health::Dot::Green: dotColor = &kDotConnectedGreen; break;
+    case health::Dot::Connecting: dotColor = &kDotConnecting; break;
+    case health::Dot::Coral: dotColor = &kDotFailed; break;
+    case health::Dot::Amber: dotColor = &kDotAmber; break;
+    case health::Dot::Idle: dotColor = &kDotIdle; break;
   }
   ConnectCanvas::State heroState = ConnectCanvas::State::Disconnected;
   switch (view.hero) {
@@ -1800,8 +2422,34 @@ void ConnectPage::ApplyConnectStatus() {
     case health::Hero::Processing: heroState = ConnectCanvas::State::Processing; break;
     case health::Hero::Disconnected: heroState = ConnectCanvas::State::Disconnected; break;
   }
+  // ---- no post-quantum exits (owner, 2026-11-24: "Tell them, let them
+  // choose") ----------------------------------------------------------------
+  // The SDK found the selected location with no post-quantum exits while
+  // post-quantum encryption is on, and exits there without it. Rather than a
+  // headline and a hero that say connecting for as long as the user waits,
+  // the line says so and the two choices under it offer the ways out: pick
+  // another location, or turn post-quantum off. Nothing changes until the
+  // user picks one; the location and the setting stay as they are. The
+  // decision is the SDK's (ConnectViewController::getPostQuantumUnavailable),
+  // so this only renders it, never over a connection that has providers.
+  // Windows' ConnectPage::ApplyConnectStatus does the same.
+  // the processing line outranks it, as it does on every app
+  const bool postQuantumNotice = reading_.postQuantumUnavailable &&
+                                 view.state != health::State::Connected &&
+                                 view.state != health::State::Processing;
+  if (postQuantumNotice) {
+    // the location's name is external text, filtered as the location row's is
+    text = Format(T_("post_quantum_no_exits", "No post-quantum exits in {} right now"),
+                  SanitizeExternalDisplayText(reading_.postQuantumUnavailableLocation));
+    dotColor = &kDotFailed;
+    // a settled state, not a transition: no climbing dots
+    heroState = ConnectCanvas::State::Error;
+  }
+  postQuantumNoticeActions_->set_visible(postQuantumNotice);
   const bool showNotProtected = view.showNotProtected;
 
+  // the dot in the scheme in force, for this row and the status strip
+  const std::string dot = HexForMarkup(*dotColor);
   statusText_->set_text(text);
   statusDot_->set_markup(std::string("<span size='") + std::to_string(10 * PANGO_SCALE) +
                          "' foreground='" + dot + "'>●</span>");
@@ -1815,7 +2463,7 @@ void ConnectPage::ApplyConnectStatus() {
   // session, so what is routed into the tunnel goes nowhere, and the line says
   // whether the kill switch's floor keeps it from leaving another way.
   Glib::ustring held;
-  if (health::TrafficHeld(view, signals)) {
+  if (health::TrafficHeld(view, signals, providerWait_)) {
     const KillSwitchStatus killSwitch = host_.CurrentKillSwitchStatus();
     const health::HeldLine line =
         health::HeldLineFor(killSwitch.installed_known &&
@@ -1825,8 +2473,10 @@ void ConnectPage::ApplyConnectStatus() {
   kit::SetTextOrCollapse(*trafficHeldText_, held);
   // why it is not connected yet, or what Retry does (the SDK's window diagnosis)
   const health::ReasonLine reason = health::ReasonLineFor(view.state, reading_.stallReason);
-  const Glib::ustring reasonText =
-      reason.key ? Glib::ustring(T_(reason.key, reason.english)) : Glib::ustring();
+  // the post-quantum notice is the reason, and its line says it
+  const Glib::ustring reasonText = !postQuantumNotice && reason.key
+                                       ? Glib::ustring(T_(reason.key, reason.english))
+                                       : Glib::ustring();
   kit::SetTextOrCollapse(*statusReasonText_, reasonText);
   // The daemon's notice first: it says what already happened. The failsafe's
   // warning says what happens next if nothing changes.
@@ -1836,6 +2486,12 @@ void ConnectPage::ApplyConnectStatus() {
     notice = T_(armed.key, armed.english);
   }
   kit::SetTextOrCollapse(*daemonNoticeText_, notice);
+  kit::SetTextOrCollapse(*serviceKeepsStoppingText_,
+                         serviceKeepsStopping_
+                             ? T_("vpn_tunnel_keeps_stopping",
+                                  "The VPN keeps stopping as it starts. URnetwork will keep "
+                                  "trying, less often.")
+                             : "");
 
   canvas_->SetState(heroState);
   // the hero's accessible name IS the current status text (its content is a
@@ -1845,28 +2501,50 @@ void ConnectPage::ApplyConnectStatus() {
   // the action: filled Connect vs outlined Disconnect (four channels — word,
   // fill, dot, status line)
   //
-  // IT CAME OUT OF THE SAME Render() CALL AS THE HEADLINE ABOVE. There is no
-  // second expression here to keep in step with the first: `view.action` is a
-  // field of the value that produced `text`, `dot` and `heroState`. Cached
-  // because it is also the answer every caller gets to "what does the next
-  // press do" (ConnectActionIsDisconnect, and the action RelayConnectPress
-  // hands to MainWindow) — deriving the action anywhere else is what let a
-  // button labelled Disconnect run the connect path.
-  const bool isDisconnect = view.action == health::Action::Disconnect;
+  // THE SDK'S RULE (owner, 2026-12-08: "Fix now, through the SDK"), asked with
+  // the same reading as the headline above: its failed state, and this
+  // platform's own facts, the daemon's session and a teardown in flight. A
+  // press that disconnects is always taken, except while a teardown the user
+  // asked for is still running (a second press on a button still reading
+  // "Disconnect" would otherwise start a tunnel out of a disconnect; the
+  // intent expires on its own, kDisconnectIntentUs, so this cannot latch off).
+  // With nothing connected, out of balance (the sdk start gate's, the last
+  // balance read with nothing left included) it is the upgrade, "Get Pro",
+  // always taken, where this page drew an enabled Connect (owner,
+  // 2026-12-08). A press that connects is refused while a purchase is being
+  // confirmed. Cached because it is also the answer every caller gets to
+  // "what does the next press do" (ConnectActionIsDisconnect, and the action
+  // RelayConnectPress hands to MainWindow) — deriving the action anywhere else
+  // is what let a button labelled Disconnect run the connect path.
+  const std::optional<urnet::ConnectMainControl> control = urnet::connectMainControlFor(
+      view.state == health::State::Failed, health::SessionUp(signals),
+      signals.disconnectRequested, startGateUpgrade_, balanceConfirming_);
+  const std::string action = control ? control->Action : std::string();
+  const bool isDisconnect = action == "DISCONNECT";
   actionIsDisconnect_ = isDisconnect;
-  actionIsRetry_ = view.action == health::Action::Retry;
+  actionIsRetry_ = action == "RETRY";
+  actionIsUpgrade_ = action == "UPGRADE";
   connectBtn_->set_label(actionIsRetry_ ? T_("retry", "Retry")
                          : isDisconnect ? T_("disconnect", "Disconnect")
+                         // the out-of-data moment's own action, never
+                         // "Insufficient balance" (parity P17): the sdk's start
+                         // gate holds only a network that is not a supporter
+                         // (connect_start_gate.go GetOutOfBalance,
+                         // GetBalanceExhausted), so the upgrade is a free
+                         // plan's, Pro first; a Pro at its limit gets the held
+                         // alert's Buy data and Redeem (D3)
+                         : actionIsUpgrade_ ? T_("get_pro", "Get Pro")
                                         : T_("connect", "Connect"));
   connectBtn_->remove_css_class(isDisconnect ? "ur-pane-primary" : "ur-pane-secondary");
   connectBtn_->add_css_class(isDisconnect ? "ur-pane-secondary" : "ur-pane-primary");
-  // A teardown the user asked for is IN FLIGHT, not offered again. Leaving the
-  // control live here would let a second press — on a button still reading
-  // "Disconnect" while the reading has not caught up — take the connect branch
-  // and start a tunnel out of a disconnect. The intent expires on its own
-  // (kDisconnectIntentUs), so this can never latch off.
-  connectBtn_->set_sensitive(!intent);
-  hero_->set_sensitive(!intent);
+  const bool enabled = control && control->Enabled;
+  connectBtn_->set_sensitive(enabled);
+  hero_->set_sensitive(enabled);
+  // the failed state's Disconnect beside Retry, from the same rule; a press
+  // reads Disconnecting, which is not Failed, so it hides at once
+  failedDisconnectBtn_->set_visible(control && control->DisconnectBeside);
+  // cached with the action, for Buy data's reading (ConnectOffersDisconnect)
+  disconnectBeside_ = control && control->DisconnectBeside;
   // the strip says what this row says, from this render
   if (on_status_rendered) on_status_rendered(text, dot);
 }
@@ -1876,21 +2554,35 @@ void ConnectPage::RepublishStatus() {
   ApplyLocationRow();
 }
 
-void ConnectPage::SetBalancePlan(bool pro, bool dataLimit) {
-  if (pro == balancePro_ && dataLimit == balanceDataLimit_) return;
+void ConnectPage::SetBalancePlan(bool pro, bool dataLimit, bool confirming) {
+  if (pro == balancePro_ && dataLimit == balanceDataLimit_ && confirming == balanceConfirming_) {
+    return;
+  }
   balancePro_ = pro;
   balanceDataLimit_ = dataLimit;
+  balanceConfirming_ = confirming;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetStartGateUpgrade(bool upgrade) {
+  if (upgrade == startGateUpgrade_) return;
+  startGateUpgrade_ = upgrade;
   ApplyConnectStatus();
 }
 
 void ConnectPage::ApplyBalanceNotice(const balance_notice::Signals& signals) {
   heldAlert_->set_visible(balance_notice::ShowsAlert(signals));
+  const balance_notice::Text title = balance_notice::AlertTitle(signals);
+  heldAlertTitle_->set_text(T_(title.key, title.english));
+  const balance_notice::Text body = balance_notice::AlertBody(signals);
+  heldAlertBody_->set_text(T_(body.key, body.english));
   const balance_notice::Text traffic = balance_notice::TrafficText(signals);
   heldAlertTraffic_->set_text(T_(traffic.key, traffic.english));
   heldAlertDisconnectFirst_->set_visible(balance_notice::SaysDisconnectFirst(signals));
   const bool offersUpgrade = balance_notice::AlertOffersUpgrade(signals);
   heldAlertRefresh_->set_visible(offersUpgrade);
   heldAlertUpgrade_->set_visible(offersUpgrade);
+  heldAlertDataActions_->set_visible(balance_notice::AlertOffersData(signals));
   // the alert leads with when the free data refreshes, kept current while it shows
   if (data_info::AlertShowsFreeRefresh(balance_notice::HeldAlert(signals))) {
     if (!freeRefreshTicker_.Running()) {
@@ -1903,6 +2595,29 @@ void ConnectPage::ApplyBalanceNotice(const balance_notice::Signals& signals) {
   } else {
     freeRefreshTicker_.Stop();
   }
+}
+
+void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {
+  clientLimitAlert_->set_visible(notice.shows);
+  clientLimitBody_->set_text(T_(notice.body.key, notice.body.english));
+  clientLimitUpgrade_->set_visible(notice.offersUpgrade);
+  clientLimitManage_->set_visible(!notice.offersUpgrade);
+}
+
+void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {
+  proFeaturesAlert_->set_visible(notice.shows);
+  proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
+  proFeaturesBody_->set_text(T_(notice.body.key, notice.body.english));
+}
+
+void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
+  proEndingAlert_->set_visible(shows);
+  if (shows) proEndingTitle_->set_text(Format(T_("pro_ending_title", "Your year of Pro ends {}"), endDate));
+}
+
+void ConnectPage::ApplyDataLowNotice(bool shows, const std::string& body) {
+  dataLowAlert_->set_visible(shows);
+  if (shows) dataLowBody_->set_text(body);
 }
 
 void ConnectPage::ApplyBalanceRecovery(const balance_notice::RecoveryLines& lines,
@@ -1936,6 +2651,18 @@ void ConnectPage::SetDaemonNotice(const Glib::ustring& notice) {
 void ConnectPage::SetFailsafeArmed(bool armed) {
   if (armed == failsafeArmed_) return;
   failsafeArmed_ = armed;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetProviderWait(bool waiting) {
+  if (waiting == providerWait_) return;
+  providerWait_ = waiting;
+  ApplyConnectStatus();
+}
+
+void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
+  if (keepsStopping == serviceKeepsStopping_) return;
+  serviceKeepsStopping_ = keepsStopping;
   ApplyConnectStatus();
 }
 
@@ -1981,7 +2708,7 @@ void ConnectPage::ApplyStats(const LiveStats& stats) {
   // providing; the Earnings page's rule (ProvideModeGlyph.hpp)
   if (provideDot_) {
     const auto visual = ProvideModeGlyphFor(stats.provideMode, stats.providePaused);
-    provideDot_->set_markup(std::string("<span foreground='") + visual.colorHex + "'>" +
+    provideDot_->set_markup(std::string("<span foreground='") + HexForMarkup(*visual.color) + "'>" +
                             visual.glyph + "</span>");
   }
   if (discoverableText_) {
@@ -2148,9 +2875,9 @@ void ConnectPage::UpdateConnectionRow(ConnectionRow& row, const ConnectionItem& 
   std::string title = group ? group->host : BlockActionTitle(*action);
   if (title.empty()) title = T_("unknown", "unknown");
   row.title->set_text(title);
-  const char* dot = VerdictDot(block, local);
-  if (row.dotColor != dot) {
-    row.dotColor = dot;
+  const ThemedRgba& dot = VerdictDot(block, local);
+  if (row.dotColor != &dot) {
+    row.dotColor = &dot;
     row.dot->set_markup(DotMarkup(7, dot));
   }
   WriteConnectionRowMeta(row, NowMillis());
@@ -2487,6 +3214,9 @@ void ConnectPage::ResetForSignOut() {
   if (rowMenu_) rowMenu_->popdown();
   selectedConnectionId_.clear();
   OnConnectionsClearFilters();
+  // what the service did to the leaving account's session is not the next one's
+  SetDaemonNotice({});
+  SetServiceKeepsStopping(false);
 }
 
 // The one-click reset: the state first, then the controls behind the echo
@@ -2693,6 +3423,7 @@ void ConnectPage::ApplyDnsCard() {
   if (dnsEditButton_) dnsEditButton_->set_sensitive(present);
   if (foldDoorDns_) foldDoorDns_->set_sensitive(present);
   ApplyDnsRecommendationPill();  // collapses with the rows
+  ApplyDnsSummary();             // so does the summary
   if (loading) {
     const Glib::ustring loadingText = T_("loading", "Loading...");
     auto placeholder = [&loadingText](DnsStatusRow& row, const Glib::ustring& label) {
@@ -2735,50 +3466,82 @@ void ConnectPage::ApplyDnsCard() {
         dnsSettings_->EnableFallback);
 }
 
-// iOS DnsRecommendationPill parity, with §6's pill keys: a regional
-// recommendation NEVER falls through to the safe-defaults nudge.
+// The pill the sdk asks for (DnsSelectionSummary.PillKey, connect ADBLOCK3RD.md
+// F2): the regional recommendation's while the exit's country has one the
+// settings do not apply -- never falling through to the defaults' nudge --
+// else the defaults' while the settings differ from them, and none while a
+// preset is selected, an explicit and encrypted choice whose problems show as
+// its status.
 void ConnectPage::ApplyDnsRecommendationPill() {
   if (!dnsPillRow_ || !dnsPillDot_ || !dnsPillText_) return;
-  auto show = [this](const std::string& text, const std::string& countryCode) {
-    if (countryCode.empty()) {
-      dnsPillDot_->set_visible(false);
-    } else {
-      Rgba dot{0.5, 0.5, 0.5, 1.0};
-      dot = ParseHexColor(urnet::getColorHex(countryCode), dot);
-      dnsPillDot_->set_markup("<span foreground='" + HexForMarkup(dot) + "'>●</span>");
-      dnsPillDot_->set_visible(true);
-    }
-    dnsPillText_->set_text(text);
-    dnsPillRow_->set_visible(true);
-  };
-
   // nothing to compare against: the rows already read "unavailable"
-  if (!dnsSettings_) {
+  const auto summary =
+      dnsSettings_ ? urnet::describeDnsResolverSettings(dnsSettings_, countryCode_) : std::nullopt;
+  const dns_presets::Text pill =
+      summary ? dns_presets::PillText(summary->PillKey) : dns_presets::Text{};
+  if (pill.key.empty()) {
     dnsPillRow_->set_visible(false);
     return;
   }
-  if (!countryCode_.empty()) {
-    if (const auto recommended = urnet::getRecommendedDnsResolverSettings(countryCode_)) {
-      if (!DnsSheet::SettingsEqual(*dnsSettings_, *recommended)) {
-        const std::string country =
-            !countryName_.empty() ? countryName_ : UpperCopy(countryCode_);
-        show(Format(T_("dns_pill_recommended",
-                       "There are unapplied recommended settings for {}"),
-                    country),
-             countryCode_);
-      } else {
-        dnsPillRow_->set_visible(false);  // already on the regional recommendation
-      }
-      return;  // never fall through to the default nudge
-    }
+  const std::string countryCode = summary->PillCountryCode;
+  if (countryCode.empty()) {
+    dnsPillDot_->set_visible(false);
+  } else {
+    Rgba dot{0.5, 0.5, 0.5, 1.0};
+    // the country's data color, darkened in light and lightened in dark (theme::ThemedDataColor)
+    dot = theme::ThemedDataColor(ParseHexColor(urnet::getColorHex(countryCode), dot));
+    dnsPillDot_->set_markup("<span foreground='" + HexForMarkup(dot) + "'>●</span>");
+    dnsPillDot_->set_visible(true);
   }
-  if (const auto defaults = urnet::getDefaultDnsResolverSettings()) {
-    if (!DnsSheet::SettingsEqual(*dnsSettings_, *defaults)) {
-      show(T_("dns_pill_default", "The default safe settings are not applied"), "");
-      return;
-    }
+  const std::string country =
+      countryCode == countryCode_ && !countryName_.empty() ? countryName_ : UpperCopy(countryCode);
+  dnsPillText_->set_text(DnsKeyLine(pill, country));
+  dnsPillRow_->set_visible(true);
+}
+
+// The summary row and the notice under it: what the settings select (the
+// sdk's DescribeDnsResolverSettings), then a selection a release dropped, or a
+// provider that is not answering (DescribeDnsResolverStatus), which the DNS
+// sheet says what to do about. Both collapse with the rows while there is no
+// reading.
+void ConnectPage::ApplyDnsSummary() {
+  if (!dnsSummaryRow_ || !dnsSummaryText_ || !dnsNoticeLine_) return;
+  if (!dnsSettings_) {
+    dnsSummaryRow_->set_visible(false);
+    dnsNoticeLine_->set_visible(false);
+    return;
   }
-  dnsPillRow_->set_visible(false);
+  const auto summary = urnet::describeDnsResolverSettings(dnsSettings_, countryCode_);
+  const std::string text =
+      summary ? DnsKeyLine(dns_presets::KeyText(summary->SummaryKey),
+                           DnsPresetName(summary->NameKey, summary->NameProvider))
+              : std::string();
+  dnsSummaryText_->set_text(text);
+  kit::SetAccessibleLabel(*dnsSummaryText_, text);
+  kit::SetAccessibleLabel(*dnsSummaryRow_, text);
+  dnsSummaryRow_->set_visible(!text.empty());
+
+  std::string notice;
+  if (summary && summary->Dropped) {
+    // the dropped preset, named as it showed (A7); an id this release never
+    // knew has no name to give
+    notice = summary->DroppedNameKey.empty()
+                 ? DnsKeyLine(dns_presets::ErrorText(dns_presets::kErrorUnknown), std::string())
+                 : Format(T_("dns_preset_dropped",
+                             "{} is no longer available. You're using URnetwork DNS, so lookups "
+                             "aren't filtered."),
+                          DnsPresetName(summary->DroppedNameKey, summary->DroppedNameProvider));
+  } else if (const auto status = urnet::describeDnsResolverStatus(dnsSettings_, dnsStatus_);
+             status && status->ShowUseDefault) {
+    // the preset is failing (C8): ad blocking paused, or lookups failing
+    // closed for a filter that must not fall back
+    notice = DnsKeyLine(dns_presets::KeyText(status->StatusKey),
+                        DnsPresetName(status->NameKey, status->NameProvider));
+  }
+  dnsNoticeLine_->set_visible(!notice.empty());
+  if (notice.empty()) return;
+  dnsNoticeLine_->set_markup("<span size='small' foreground='" + HexForMarkup(kUrDanger) + "'>" +
+                             Glib::Markup::escape_text(notice) + "</span>");
 }
 
 // ---- pane C: the connection inspector -------------------------------------------
@@ -3192,6 +3955,17 @@ void ConnectPage::ApplyBlockerUi() {
   updatingControls_ = false;
 }
 
+// The sdk's rule, the one every app uses (owner, 2026-12-07): the kill switch
+// on and the network disconnected. The kill switch is the stored setting, read
+// as Settings reads it, through the main loop's read (SdkHost::CurrentKillSwitch),
+// which never waits on a command holding the host; the status is the page's
+// own, since Linux keeps no connect controller while disconnected.
+void ConnectPage::ApplyKillSwitchNotice() {
+  if (!killSwitchNotice_) return;
+  killSwitchNotice_->set_visible(
+      urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), killSwitchNoticeStatus_));
+}
+
 // ONE writer for both halves: the switch shows the REQUEST (local, instant),
 // the line under it shows what urnetworkd says is actually installed (a round
 // trip, and possibly a refusal). They can legitimately disagree, and the whole
@@ -3220,15 +3994,24 @@ void ConnectPage::ApplyKillSwitchUi() {
 // takes its position from: the bound device's, or while disconnected the
 // provider-only device's when the daemon takes the switch's write. No status
 // and an unsupported role both hide the row, and a row that will not show
-// reads nothing else.
+// reads nothing else. The status is read once, so the port mapping line under
+// the switches speaks for the same role as the row.
 void ConnectPage::ApplyExtenderProvideState() {
-  DrawExtenderRow(extender::ProvideRowOf(host_.GetExtenderProvideStatus(),
-                                         [this] { return host_.GetProvideExtender(); }));
+  const auto status = host_.GetExtenderProvideStatus();
+  DrawExtenderRow(extender::ProvideRowOf(status, [this] { return host_.GetProvideExtender(); }));
   // the lag.dev speed tests switch under it, beside the row as just drawn: its
   // setting is read only when it will show
   DrawSpeedTestsRow(extender::SpeedTestsRowOf(extenderRowDrawn_,
                                               host_.MeasurementsSwitchWritable(),
                                               [this] { return host_.GetMeasurementsEnabled(); }));
+  // and the router port mapping switch under that, beside the same row: its
+  // setting is read only when it will show
+  DrawPortMappingRow(extender::PortMappingRowOf(
+      extenderRowDrawn_, host_.PortMappingSwitchWritable(),
+      [this] { return host_.GetProvideExtenderPortMapping(); }));
+  // with the role's port mapping state under it, beside the switch as just
+  // drawn (connect EXTENDER.md S10)
+  DrawPortMappingLine(extender::PortMappingLineOf(portMappingDrawn_, status));
 }
 
 void ConnectPage::DrawSpeedTestsRow(const extender::SpeedTestsRow& row) {
@@ -3257,6 +4040,54 @@ void ConnectPage::OnSpeedTestsToggled() {
   const bool on = speedTestsToggle_->get_active();
   host_.SetMeasurementsEnabled(on);
   speedTestsDrawn_.on = on;
+}
+
+void ConnectPage::DrawPortMappingRow(const extender::PortMappingRow& row) {
+  if (!portMappingRow_ || !portMappingToggle_) return;
+  // a reading that changes nothing is dropped
+  if (portMappingApplied_ && row == portMappingDrawn_) return;
+  portMappingApplied_ = true;
+  portMappingDrawn_ = row;
+  portMappingRow_->set_visible(row.visible);
+  if (!row.visible) return;
+  // the switch shows the setting, written under the echo guard
+  if (portMappingToggle_->get_active() != row.on) {
+    updatingControls_ = true;
+    portMappingToggle_->set_active(row.on);
+    updatingControls_ = false;
+  }
+}
+
+// The switch writes the router port mapping setting at once and holds its new
+// position; the next reading of the setting replaces it.
+void ConnectPage::OnPortMappingToggled() {
+  if (!portMappingToggle_) return;
+  // never while hidden: a device or daemon that cannot take the write shows no
+  // switch (N1)
+  if (!portMappingDrawn_.visible) return;
+  const bool on = portMappingToggle_->get_active();
+  host_.SetProvideExtenderPortMapping(on);
+  portMappingDrawn_.on = on;
+  // the line under it spoke for the position before the press: hidden until
+  // the role reports for the new one
+  DrawPortMappingLine(extender::PortMappingLine());
+}
+
+void ConnectPage::DrawPortMappingLine(const extender::PortMappingLine& line) {
+  if (!portMappingLine_) return;
+  // a reading that changes nothing is dropped
+  if (portMappingLineApplied_ && line == portMappingLineDrawn_) return;
+  portMappingLineApplied_ = true;
+  portMappingLineDrawn_ = line;
+  portMappingLine_->set_visible(line.visible);
+  if (!line.visible) return;
+  // the sdk's ports text and method name in the catalog's sentence, set as
+  // plain text: the ports text is the sdk's, never markup
+  portMappingLine_->set_text(extender::PortMappingLineTextFor(
+      line, [](const char* key, const char* english) { return std::string(T_(key, english)); },
+      [](const std::string& pattern, const std::string& ports, const std::string& method) {
+        return Format(pattern.c_str(), ports, method);
+      }));
 }
 
 void ConnectPage::DrawExtenderRow(const extender::ProvideRow& row) {
@@ -3293,13 +4124,103 @@ void ConnectPage::OnExtenderToggled() {
   DrawExtenderRow(extender::ProvideRowGuess(on, stats_.provideEnabled));
 }
 
+// ---- the owner's sharing limits (feature 10) ------------------------------------
+
+// Re-reads the limits and shows the section while a device takes them; while
+// none does it is hidden, never disabled (N1: the daemon has no verb for
+// them). Both pickers are drawn from the limits, then the line.
+void ConnectPage::ApplyShareLimits() {
+  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return;
+  shareLimits_ = host_.GetProvideShareLimits();
+  const bool shown = shareLimits_.has_value();
+  shareLimitsHeader_.root->set_visible(shown);
+  shareSpeedRow_->set_visible(shown);
+  shareMonthlyRow_->set_visible(shown);
+  shareLimitsHelp_->set_visible(shown);
+  if (shown) {
+    const provide_share::Words words = ShareLimitWords();
+    DrawSharePicker(*shareSpeedPicker_, shareSpeedDrawn_,
+                    provide_share::SpeedPickerFor(shareLimits_->max_bytes_per_second, words));
+    DrawSharePicker(*shareMonthlyPicker_, shareMonthlyDrawn_,
+                    provide_share::MonthlyPickerFor(shareLimits_->monthly_byte_count, words));
+  }
+  ApplyShareStatus();
+}
+
+void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
+                                  provide_share::Picker picker) {
+  if (picker == drawn) return;
+  updatingControls_ = true;
+  // a value the list does not have comes or goes as an option of its own
+  if (picker.options != drawn.options) {
+    dropDown.set_model(Gtk::StringList::create(SharePickerLabels(picker)));
+  }
+  dropDown.set_selected(static_cast<guint>(picker.selected));
+  updatingControls_ = false;
+  drawn = std::move(picker);
+}
+
+// The line under the pickers, from the device's status (provide_share::LineFor):
+// once the month's budget is reached, the day sharing with others resumes, in
+// the reader's own date format and zone; otherwise the month's data, of the
+// limit while there is one. Collapsed while there is no status.
+void ConnectPage::ApplyShareStatus() {
+  if (!shareStatusText_) return;
+  // a hidden section reads nothing
+  const std::optional<urnet::ProvideShareStatus> status =
+      shareLimits_ ? host_.GetProvideShareStatus() : std::nullopt;
+  std::string text;
+  switch (provide_share::LineFor(status.has_value(), status && status->budget_reached,
+                                 status ? status->monthly_byte_count : 0)) {
+    case provide_share::Line::Hidden:
+      break;
+    case provide_share::Line::LimitReached:
+      text = Format(T_("provide_share_limit_reached",
+                       "Monthly limit reached. Sharing with others resumes {}."),
+                    LocalDate(status->period_end_millis / 1000));
+      break;
+    case provide_share::Line::UsedOfLimit:
+      text = Format(T_("provide_share_used_of_limit", "{0} of {1} shared this month"),
+                    FormatByteCountCompact(status->byte_count),
+                    FormatByteCountCompact(status->monthly_byte_count));
+      break;
+    case provide_share::Line::Used:
+      text = Format(T_("provide_share_used", "{} shared this month"),
+                    FormatByteCountCompact(status->byte_count));
+      break;
+  }
+  kit::SetTextOrCollapse(*shareStatusText_, text);
+}
+
+// A choice writes both limits: the one chosen, and the other as last read.
+// Never while hidden: no device takes them then (N1). The line follows at
+// once, since the device's status answers for the new limits.
+void ConnectPage::OnShareLimitChosen(bool speed) {
+  if (!shareLimits_) return;
+  Gtk::DropDown* dropDown = speed ? shareSpeedPicker_ : shareMonthlyPicker_;
+  provide_share::Picker& drawn = speed ? shareSpeedDrawn_ : shareMonthlyDrawn_;
+  if (dropDown == nullptr) return;
+  const guint selected = dropDown->get_selected();
+  if (selected >= drawn.options.size()) return;
+  drawn.selected = selected;
+  urnet::ProvideShareLimits limits = *shareLimits_;
+  int64_t& limit = speed ? limits.max_bytes_per_second : limits.monthly_byte_count;
+  if (limit == drawn.options[selected].value) return;
+  limit = drawn.options[selected].value;
+  shareLimits_ = limits;
+  host_.SetProvideShareLimits(limits);
+  ApplyShareStatus();
+}
+
 // ---- connect options: the performance profile (§2.8) ---------------------------
 // The Linux SdkHost exposes GetPerformanceProfile/SetPerformanceProfile, and a
-// nil profile means Auto with everything off.
+// nil profile is the SDK's default profile: Auto, direct off and post-quantum on
+// (urnet::defaultPerformanceProfile).
 
 void ConnectPage::SeedConnectControls() {
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
-  const auto profile = host_.GetPerformanceProfile();
+  auto profile = host_.GetPerformanceProfile();
+  if (!profile) profile = urnet::defaultPerformanceProfile();
   updatingControls_ = true;
   if (profile && profile->window_type == urnet::WindowTypeQuality) {
     modeWeb_->set_active(true);
@@ -3311,49 +4232,119 @@ void ConnectPage::SeedConnectControls() {
   // Strong Anonymization is the INVERSE of allow_direct
   anonToggle_->set_active(!(profile && profile->allow_direct));
   pqeToggle_->set_active(profile && profile->post_quantum_encryption);
-  fixedIpToggle_->set_active(profile && profile->window_size &&
-                             profile->window_size->window_size_min == 1 &&
-                             profile->window_size->window_size_max == 1);
-  fixedIpToggle_->set_sensitive(!modeAuto_->get_active());
+  // the sdk says whether a profile keeps one exit (the advanced settings can
+  // add a backup to it), and whether the selected window type can
+  fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
+  fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
+  controlsSeeded_ = true;
 }
 
 void ConnectPage::OnConnectionModeChanged() {
   if (updatingControls_) return;
-  const bool autoMode = modeAuto_ && modeAuto_->get_active();
-  if (autoMode && fixedIpToggle_ && fixedIpToggle_->get_active()) {
-    // Auto forces Fixed IP off QUIETLY (an auto profile carries no pinned
-    // window size): inside the guard, one push after
+  // the sdk says whether the selected window type can keep one exit (Auto
+  // can, sdk 1a47a783); one that cannot turns Fixed IP off QUIETLY: inside
+  // the guard, one push after
+  const bool canFix = SdkHost::CanUseFixedIp(SelectedWindowType());
+  if (!canFix && fixedIpToggle_ && fixedIpToggle_->get_active()) {
     updatingControls_ = true;
     fixedIpToggle_->set_active(false);
     updatingControls_ = false;
   }
-  if (fixedIpToggle_) fixedIpToggle_->set_sensitive(!autoMode);
+  if (fixedIpToggle_) fixedIpToggle_->set_sensitive(canFix);
   PushPerformanceProfile();
+}
+
+std::string ConnectPage::SelectedWindowType() const {
+  if (modeWeb_ && modeWeb_->get_active()) return urnet::WindowTypeQuality;
+  if (modeStreaming_ && modeStreaming_->get_active()) return urnet::WindowTypeSpeed;
+  return urnet::WindowTypeAuto;
 }
 
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
-  const bool autoMode = modeAuto_->get_active();
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
-  // (allow direct, post quantum encryption) persist and apply in every mode
-  urnet::PerformanceProfile profile;
-  profile.allow_direct = !anonToggle_->get_active();
-  profile.post_quantum_encryption = pqeToggle_->get_active();
-  if (autoMode) {
-    profile.window_type = urnet::WindowTypeAuto;  // no fixed window type or size
-  } else {
-    profile.window_type =
-        modeWeb_->get_active() ? urnet::WindowTypeQuality : urnet::WindowTypeSpeed;
-    urnet::WindowSizeSettings windowSize{};
-    const bool fixed = fixedIpToggle_->get_active();
-    windowSize.window_size_min = fixed ? 1 : 2;
-    windowSize.window_size_max = fixed ? 1 : 4;
-    profile.window_size = windowSize;
+  // (allow direct, post quantum encryption) persist and apply in every mode.
+  // The sdk builds it from these and the Advanced settings (the provider
+  // range, residential, the carrier, Fixed IP's backup), and it is saved and
+  // applied on the command queue; the drawer's Profile event, held while the
+  // queue is busy, reads it back once it has settled. Fixed IP rides along
+  // wherever the sdk says the window type can keep one exit, Auto included.
+  const std::string windowType = SelectedWindowType();
+  host_.SetConnectOptions(windowType, SdkHost::CanUseFixedIp(windowType) && fixedIpToggle_->get_active(),
+                          !anonToggle_->get_active(), pqeToggle_->get_active());
+}
+
+void ConnectPage::RefreshAdvancedRow() {
+  if (!advancedRow_ || !advancedChips_) return;
+  // the chips of the Advanced panel's controller (its snapshot's Chips), drawn
+  // again only when they change: the speed check moves the snapshot often
+  const urnet::AdvancedSummaryItemList chips =
+      host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{});
+  const std::string chipsSig = nlohmann::json(chips).dump();
+  if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;
+  advancedChipsDrawn_ = true;
+  advancedChipsSig_ = chipsSig;
+  while (Gtk::Widget* child = advancedChips_->get_first_child()) advancedChips_->remove(*child);
+  Glib::ustring name = T_("advanced", "Advanced");
+  for (const urnet::AdvancedSummaryItem& item : chips) {
+    advanced::SummaryItem summary;
+    summary.kind = item.kind;
+    summary.minProviders = item.min_providers.value_or(0);
+    summary.maxProviders = item.max_providers.value_or(0);
+    summary.count = item.count.value_or(0);
+    summary.carrierName = item.carrier_name.value_or(std::string());
+    const std::optional<advanced::Chip> chip = advanced::ChipFor(summary);
+    if (!chip) continue;
+    std::string text;
+    switch (chip->kind) {
+      case advanced::ChipKind::ProviderRange:
+        text = Format(T_("advanced_chip_providers", "{0}–{1} providers"), chip->first, chip->second);
+        break;
+      case advanced::ChipKind::ProviderCount:
+        text = Format(TN_("widget_provider_count", "{} provider", "{} providers", chip->first),
+                      chip->first);
+        break;
+      case advanced::ChipKind::ResidentialOnly:
+        text = T_("advanced_chip_residential_only", "Residential only");
+        break;
+      case advanced::ChipKind::UniqueIp:
+        text = T_("advanced_unique_ip", "Unique IP");
+        break;
+      case advanced::ChipKind::Carrier:
+        text = Format(T_("advanced_chip_carrier", "Carrier: {}"), chip->name);
+        break;
+      case advanced::ChipKind::ExcludedLocations:
+        text = Format(TN_("advanced_chip_excluded_locations", "{} region excluded",
+                          "{} regions excluded", chip->first),
+                      chip->first);
+        break;
+      case advanced::ChipKind::FixedIpBackup:
+        text = T_("advanced_fixed_ip_backup", "Fixed IP backup");
+        break;
+    }
+    auto* label = Gtk::make_managed<Gtk::Label>(text);
+    label->add_css_class("ur-advanced-chip");
+    label->set_ellipsize(Pango::EllipsizeMode::END);
+    advancedChips_->append(*label);
+    name += ", " + text;
   }
-  host_.SetPerformanceProfile(profile);
-  profileSig_ = ProfileSig(profile);  // our own write is not a feed change
+  advancedChips_->set_visible(advancedChips_->get_first_child() != nullptr);
+  // one name for the row: the title and what it says
+  kit::SetAccessibleLabel(*advancedRow_, name);
+}
+
+// The no-post-quantum-exits notice's second choice: post-quantum off, through
+// the option's own switch and the one profile writer, which saves it to the
+// app's state and the device. Quietly flipped, pushed once, as
+// OnConnectionModeChanged moves Fixed IP.
+void ConnectPage::TurnOffPostQuantum() {
+  if (!pqeToggle_ || !pqeToggle_->get_active()) return;
+  updatingControls_ = true;
+  pqeToggle_->set_active(false);
+  updatingControls_ = false;
+  PushPerformanceProfile();
 }
 
 // ---- pane A: the selected provider and the network peers -----------------------
@@ -3369,7 +4360,8 @@ void ConnectPage::ApplyLocationRow() {
   const auto& location = selectedLocation_;
   Glib::ustring text = T_("best_available_provider", "Best available provider");
   if (!IsBestAvailableSelected(location)) {
-    std::string displayName = SanitizeExternalDisplayText(location->name.value_or(std::string()));
+    // the location list's name for it: a country in the app's language
+    std::string displayName = SanitizeExternalDisplayText(LocationDisplayName(*location));
     if (peers_) {
       for (const auto& peer : *peers_) {
         if (IsPeerSelected(location, peer)) {
@@ -3385,7 +4377,32 @@ void ConnectPage::ApplyLocationRow() {
   kit::SetAccessibleLabel(*locationRow_,
                           Glib::ustring(T_("selected_provider", "Selected provider")) + ", " +
                               text);
+  ApplyFavoriteStar();
   if (on_location_rendered) on_location_rendered(text);
+}
+
+void ConnectPage::ApplyFavoriteStar() {
+  if (!favoriteStar_) return;
+  const auto& location = selectedLocation_;
+  const bool favoritable = location && urnet::canFavoriteLocation(*location);
+  favoriteStar_->set_visible(favoritable);
+  if (!favoritable) return;
+  const auto favorites = host_.FavoriteLocations();
+  favoriteShown_ = std::any_of(favorites.begin(), favorites.end(), [&](const auto& favorite) {
+    return IsLocationSelected(location, favorite);
+  });
+  favoriteStar_->set_icon_name(favoriteShown_ ? "starred-symbolic" : "non-starred-symbolic");
+  const char* label = favoriteShown_ ? T_("remove_from_favorites", "Remove from favorites")
+                                     : T_("add_to_favorites", "Add to favorites");
+  favoriteStar_->set_tooltip_text(label);
+  kit::SetAccessibleLabel(*favoriteStar_, label);
+}
+
+void ConnectPage::ToggleFavorite() {
+  const auto& location = selectedLocation_;
+  if (!location) return;
+  host_.SetFavoriteLocation(*location, !favoriteShown_);
+  ApplyFavoriteStar();
 }
 
 // §2.8 PeersLine: a stale zero is never presented as fact — with the peer feed
@@ -3394,19 +4411,19 @@ void ConnectPage::ApplyLocationRow() {
 void ConnectPage::ApplyPeerCount() {
   if (!peersText_ || !peersDot_ || !peersLine_) return;
   Glib::ustring text;
-  const char* dot = kDotFaint;
+  const ThemedRgba* dot = &kDotFaint;
   if (!peers_) {
     text = T_("peer_discovery_disabled", "Peer discovery disabled until connected");
-    dot = "#989898";
+    dot = &kUrTextMuted;
   } else {
     text = Format(TN_("network_peer_count", "You have {} other device online",
                       "You have {} other devices online",
                       static_cast<unsigned long>(peerCount_)),
                   peerCount_);
-    dot = 0 < peerCount_ ? kDotGreen : kDotAmber;
+    dot = 0 < peerCount_ ? &kDotGreen : &kDotAmber;
   }
   peersText_->set_text(text);
-  peersDot_->set_markup(DotMarkup(8, dot));
+  peersDot_->set_markup(DotMarkup(8, *dot));
   kit::SetAccessibleLabel(*peersLine_, text);
   if (peersMeta_) {
     kit::SetTextOrCollapse(*peersMeta_, peers_ && 0 < peerCount_
@@ -3486,8 +4503,14 @@ void ConnectPage::RefreshFeeds(bool force) {
   // getters the stats feed already reads many times a second.
   ApplyConnectReading(host_.CurrentConnectReading());
   // the extender network: no event fires when the device goes, so a device
-  // arriving or leaving is re-read here; the panel drops an unchanged reading
-  if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  // arriving or leaving is re-read here; the panel drops an unchanged reading.
+  // A forced refresh (a device arriving or leaving, a re-show, the build)
+  // seeds the always use extenders switch from the device's answer first,
+  // which holds a write queued while urnetworkd is out of contact.
+  if (extenderPanel_) {
+    if (force) extenderPanel_->SeedAlwaysUseExtenders(host_.GetAlwaysUseExtenders());
+    extenderPanel_->SetStatus(host_.GetExtenderStatus());
+  }
   {
     auto actions = host_.BlockActions();
     const uint64_t sig = BlockActionsSig(actions);
@@ -3525,11 +4548,14 @@ void ConnectPage::RefreshFeeds(bool force) {
   ApplyOverrides(host_.BlockActionOverrides(), force);
   {
     auto settings = host_.GetDnsResolverSettings();
+    auto status = host_.GetDnsResolverStatus();
     const bool changed =
         settings.has_value() != dnsSettings_.has_value() ||
-        (settings && dnsSettings_ && !DnsSheet::SettingsEqual(*settings, *dnsSettings_));
+        (settings && dnsSettings_ && !DnsSheet::SettingsEqual(*settings, *dnsSettings_)) ||
+        !DnsStatusSame(status, dnsStatus_);
     if (force || changed) {
       dnsSettings_ = std::move(settings);
+      dnsStatus_ = std::move(status);
       ApplyDnsCard();
     }
   }
@@ -3573,6 +4599,9 @@ void ConnectPage::RefreshFeeds(bool force) {
     // the extender row's listener fires nothing on registration, so a device
     // arriving, a re-show and the build all re-read the status
     ApplyExtenderProvideState();
+    // nor does the share status's: the sharing limits and their line are
+    // re-read the same way
+    ApplyShareLimits();
     ApplyInspectorVisibility();
     ApplyInspector();
     // Ask urnetworkd what floor is REALLY installed. There is no push for
@@ -3702,8 +4731,19 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
         dnsSettled_ = true;
         ApplyDnsCard();
       }
+      // An open DNS sheet re-reads both: the status belonged to the device that
+      // came or went, and a change the queue held back (a sync's apply of the
+      // mirror, SdkHost::ReconcileDnsMirrorLocked) arrives as this event. So
+      // did its recent lookups, and their event too when the queue held it.
+      if (dnsSheet_ && dnsSheet_->is_visible()) {
+        dnsSheet_->RefreshSettings();
+        dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshLookups();
+      }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
       if (advanced_) RefreshExitRouting();
+      // the Advanced row's chips, which a sign-in or a sign-out changes
+      RefreshAdvancedRow();
       break;
     case DrawerEvent::Throughput:
       PullThroughput();
@@ -3728,6 +4768,20 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       dnsSettled_ = true;
       dnsSettings_ = host_.GetDnsResolverSettings();
       ApplyDnsCard();
+      // an open sheet follows, unless it holds an edit (DnsSheet::RefreshSettings)
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshSettings();
+      break;
+    case DrawerEvent::DnsStatus:
+      // the provider's state and verification: the card's notice, and the
+      // open sheet's status lines
+      dnsStatus_ = host_.GetDnsResolverStatus();
+      ApplyDnsCard();
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      break;
+    case DrawerEvent::DnsLookups:
+      // the open sheet's recent lookups, whose controller is open only while
+      // it shows
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshLookups();
       break;
     case DrawerEvent::TransportSettings:
       // the enabled flags behind the bar's unused footer follow the policy;
@@ -3743,6 +4797,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::RouteLocal:
       ApplyKillSwitchUi();
+      ApplyKillSwitchNotice();
       break;
     case DrawerEvent::Contracts:
       // the SDK view controller already coalesced the two streams: one event
@@ -3762,6 +4817,12 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // pane A's connect-options group owns the performance profile
       profileSig_ = ProfileSig(host_.GetPerformanceProfile());
       SeedConnectControls();
+      break;
+    case DrawerEvent::AdvancedSettings:
+      // the sdk builds the profile from the advanced settings: build and set
+      // it again from the options as they stand (once they show the stored
+      // profile, never from their defaults)
+      if (controlsSeeded_) PushPerformanceProfile();
       break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
@@ -3791,6 +4852,20 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::ProviderStatus:
       // the provider status is the earnings page's
+      break;
+    case DrawerEvent::ProvideShareStatus:
+      // the month's sharing moved, or the limits, the month or the budget did:
+      // the line under the sharing limits re-reads the status
+      ApplyShareStatus();
+      break;
+    case DrawerEvent::HotspotProxyStatus:
+    case DrawerEvent::HotspotProxyDevices:
+      // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
+      break;
+    case DrawerEvent::AdvancedPanel:
+      // the Advanced panel's controller: the row's chips (its editor is
+      // MainWindow's sheet)
+      RefreshAdvancedRow();
       break;
   }
 }
@@ -3838,6 +4913,11 @@ void ConnectPage::OpenDnsSheet() {
   if (!parent) return;
   if (!dnsSheet_) {
     dnsSheet_ = std::make_unique<DnsSheet>(*parent, host_);
+    // "Change location" under a provider that is not answering: the window's
+    // chooser, as the provider row opens it
+    dnsSheet_->on_change_location = [this] {
+      if (on_open_locations) on_open_locations();
+    };
   }
   // Open() returns false and does NOT present when there are no settings — the
   // group's own "DNS settings unavailable" row is the honest reading, and the
@@ -3959,16 +5039,18 @@ void ConnectPage::ApplyFold(bool force) {
   }
 }
 
+// Moves the top right column, the pill with the kill switch notice under it,
+// to the rightmost pane's header.
 void ConnectPage::PlaceSlowPill(int panes) {
-  if (!slowPill_) return;
+  if (!topRight_) return;
   Gtk::Box* header = panes == 3 ? paneC_.header : panes == 2 ? paneB_.header : paneA_.header;
-  if (!header || slowPill_->get_parent() == header) return;
+  if (!header || topRight_->get_parent() == header) return;
   // held across the move: the header it leaves would otherwise drop the last
   // reference (MainWindow::ApplyLoginBreakpoint moves the carousel the same way)
-  g_object_ref(slowPill_->gobj());
-  if (auto* from = dynamic_cast<Gtk::Box*>(slowPill_->get_parent())) from->remove(*slowPill_);
-  header->append(*slowPill_);
-  g_object_unref(slowPill_->gobj());
+  g_object_ref(topRight_->gobj());
+  if (auto* from = dynamic_cast<Gtk::Box*>(topRight_->get_parent())) from->remove(*topRight_);
+  header->append(*topRight_);
+  g_object_unref(topRight_->gobj());
 }
 
 void ConnectPage::ApplySlowInternet(const slow_internet::Reading& reading) {

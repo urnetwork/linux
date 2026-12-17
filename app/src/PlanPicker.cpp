@@ -173,18 +173,15 @@ class GoldPlanCard : public Gtk::Overlay {
 
     if (motion::ShouldAnimate()) {
       start_ = Now();
-      tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
-        const double elapsed = Now() - start_;
-        sweep_ = std::fmod(elapsed, 3600.0) / 3600.0;
-        breath_ = 0.5 + 0.5 * std::sin(elapsed / 2200.0 * kPi);
-        queue_draw();
-        return true;
-      });
+      mapped_ = signal_map().connect([this] { StartTick(); });
+      unmapped_ = signal_unmap().connect([this] { StopTick(); });
     }
     SetSelected(true);
   }
   ~GoldPlanCard() override {
-    if (tick_) remove_tick_callback(tick_);
+    mapped_.disconnect();
+    unmapped_.disconnect();
+    StopTick();
   }
 
   // `savingRenews`: the line under the price is the offer's renewal price
@@ -196,6 +193,8 @@ class GoldPlanCard : public Gtk::Overlay {
     savingRenews_ = savingRenews;
     equivalentText_ = equivalent;
     trial_.set_text(trial);
+    // no trial line while the server states no trial
+    trial_.set_visible(!trial.empty());
     Layout();
   }
   // Only a card subscription starts with the free trial and renews (CONTRACT
@@ -226,6 +225,26 @@ class GoldPlanCard : public Gtk::Overlay {
   }
 
  private:
+  // The halo and the running light tick only while the card is on screen,
+  // from map to unmap (the sheet or the page closed, the window hidden). A
+  // tick left running kept its window's frame clock busy for the life of the
+  // process.
+  void StartTick() {
+    if (tick_) return;
+    tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
+      const double elapsed = Now() - start_;
+      sweep_ = std::fmod(elapsed, 3600.0) / 3600.0;
+      breath_ = 0.5 + 0.5 * std::sin(elapsed / 2200.0 * kPi);
+      queue_draw();
+      return true;
+    });
+  }
+  void StopTick() {
+    if (!tick_) return;
+    remove_tick_callback(tick_);
+    tick_ = 0;
+  }
+
   // The lines under the price for the selected method
   // (crypto_pay::YearlyCardLines), filled into the card's rows from the top.
   // A row left with nothing to say keeps its card text, transparent, as the
@@ -260,6 +279,12 @@ class GoldPlanCard : public Gtk::Overlay {
 
   void Draw(const Cairo::RefPtr<Cairo::Context>& cr, double w, double h) {
     const double radius = 12;
+    // the gold dress (halo, wash, border and its light) is Pro gold in both
+    // schemes, so it reads as gold over the light page too; the dot takes
+    // kProGold, darker in light to keep its contrast
+    const Rgba gold = RgbHex(0xFFC400);
+    const Rgba goldLight = RgbHex(0xFFE082);
+    const Rgba pink = kUrPink;
     // the breathing halo: rings that follow the card's shape and fade out
     const double spill = 28;
     const int rings = 44;
@@ -271,31 +296,31 @@ class GoldPlanCard : public Gtk::Overlay {
       const double fade = (1 - t) * (1 - t);
       cr->set_line_width(ringWidth + 0.5);
       RoundedRectPath(cr, -distance, -distance, w + 2 * distance, h + 2 * distance, radius + distance);
-      cr->set_source_rgba(kProGold.r, kProGold.g, kProGold.b, peak * fade);
+      SetSourceRgba(cr, gold, peak * fade);
       if (selected_) {
         // the selection pink laid over the gold at the same alpha: the glow
         // reads as gold and purple mixed, so the selection language survives
         // the gold dress instead of only the dot changing
         cr->stroke_preserve();
-        cr->set_source_rgba(kUrPink.r, kUrPink.g, kUrPink.b, peak * fade);
+        SetSourceRgba(cr, pink, peak * fade);
       }
       cr->stroke();
     }
     // opaque ground, then the gold wash brighter at the top left
     RoundedRectPath(cr, 0, 0, w, h, radius);
-    cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+    SetSourceRgba(cr, kUrBackground, 1);
     cr->fill_preserve();
-    cr->set_source_rgba(kProGold.r, kProGold.g, kProGold.b, 0.08);
+    SetSourceRgba(cr, gold, 0.08);
     cr->fill_preserve();
     auto wash = Cairo::RadialGradient::create(w * 0.1, 0, 0, w * 0.1, 0, w * 0.9);
-    wash->add_color_stop_rgba(0, kProGold.r, kProGold.g, kProGold.b, 0.18);
-    wash->add_color_stop_rgba(1, kProGold.r, kProGold.g, kProGold.b, 0);
+    wash->add_color_stop_rgba(0, gold.r, gold.g, gold.b, 0.18);
+    wash->add_color_stop_rgba(1, gold.r, gold.g, gold.b, 0);
     cr->set_source(wash);
     cr->fill();
     if (selected_) {
       // a slight purple tint over the gold ground while selected
       RoundedRectPath(cr, 0, 0, w, h, radius);
-      cr->set_source_rgba(kUrPink.r, kUrPink.g, kUrPink.b, 0.10);
+      SetSourceRgba(cr, pink, 0.10);
       cr->fill();
     }
     // the border, and the light running around it
@@ -303,9 +328,9 @@ class GoldPlanCard : public Gtk::Overlay {
     RoundedRectPath(cr, inset, inset, w - 2 * inset, h - 2 * inset, radius);
     // selected: an even gold-purple mix so the border carries the selection
     // colour too; unselected: the gold dress alone, dimmed
-    const Rgba border = selected_ ? Rgba{(kProGold.r + kUrPink.r) / 2, (kProGold.g + kUrPink.g) / 2,
-                                         (kProGold.b + kUrPink.b) / 2, 1.0}
-                                  : kProGold;
+    const Rgba border = selected_ ? Rgba{(gold.r + pink.r) / 2, (gold.g + pink.g) / 2,
+                                         (gold.b + pink.b) / 2, 1.0}
+                                  : gold;
     cr->set_source_rgba(border.r, border.g, border.b, selected_ ? 1 : 0.7);
     cr->set_line_width(2);
     cr->stroke_preserve();
@@ -315,8 +340,8 @@ class GoldPlanCard : public Gtk::Overlay {
     ly += inset;
     auto light = Cairo::RadialGradient::create(lx, ly, 0, lx, ly, 70);
     light->add_color_stop_rgba(0, 1, 1, 1, 1);
-    light->add_color_stop_rgba(0.35, kProGoldLight.r, kProGoldLight.g, kProGoldLight.b, 0.9);
-    light->add_color_stop_rgba(1, kProGold.r, kProGold.g, kProGold.b, 0);
+    light->add_color_stop_rgba(0.35, goldLight.r, goldLight.g, goldLight.b, 0.9);
+    light->add_color_stop_rgba(1, gold.r, gold.g, gold.b, 0);
     cr->set_source(light);
     cr->set_line_width(2.5);
     cr->stroke();
@@ -339,6 +364,8 @@ class GoldPlanCard : public Gtk::Overlay {
   double breath_ = 0.5;
   double start_ = 0;
   guint tick_ = 0;
+  sigc::connection mapped_;
+  sigc::connection unmapped_;
 };
 
 
@@ -427,7 +454,7 @@ PlanPicker::PlanPicker() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 }
 
 void PlanPicker::SetPrices(const PriceTierView& tier, const OfferView& offer) {
-  SetTexts(ComposePlanCardTexts(tier, offer, kFreeTrialDays));
+  SetTexts(ComposePlanCardTexts(tier, offer));
 }
 
 void PlanPicker::SetTexts(const PlanCardTexts& texts) {
@@ -439,6 +466,7 @@ void PlanPicker::SetTexts(const PlanCardTexts& texts) {
     reservedLines_[1]->set_text(texts.yearlySecondary.empty() ? texts.yearlyEquivalent
                                                               : texts.yearlySecondary);
     reservedLines_[2]->set_text(texts.yearlyTrial);
+    reservedLines_[2]->set_visible(!texts.yearlyTrial.empty());
   }
   monthlyText_->set_text(texts.monthlyPrice);
   monthlyLine_->set_text(texts.monthlyLine);
@@ -473,8 +501,9 @@ void PlanPicker::Select(bool yearly) {
   Paint();
 }
 
-std::string PlanPicker::CtaLabel(bool yearly) {
-  return yearly ? T_("start_free_trial", "Start free trial") : T_("subscribe", "Subscribe");
+std::string PlanPicker::CtaLabel(bool yearly, int64_t trialDays) {
+  return yearly && 0 < trialDays ? T_("start_free_trial", "Start free trial")
+                                 : T_("subscribe", "Subscribe");
 }
 
 void PlanPicker::Paint() {
@@ -485,7 +514,7 @@ void PlanPicker::Paint() {
     SetPlanCardChecked(*monthlyCard_, !yearly_);
   }
   if (monthlyDot_) {
-    const Rgba& color = yearly_ ? kUrTextMuted : kUrPink;
+    const Rgba color = yearly_ ? kUrTextMuted : kUrPink;
     monthlyDot_->set_markup("<span foreground='" + HexForMarkup(color) + "' size='" +
                             std::to_string(14 * PANGO_SCALE) + "'>" + (yearly_ ? "○" : "●") +
                             "</span>");

@@ -48,6 +48,10 @@ class NetworkServerSheet : public Gtk::Window {
   void SetStatus(const Glib::ustring& text, bool error);
 
   SdkHost& sdk_;
+  // false once destroyed: a switch's outcome lands on the main loop later
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  // a switch is queued and its outcome has not come back: another press waits
+  bool applying_ = false;
   SdkHost::NetworkServer current_;
   Gtk::Entry* hostBox_ = nullptr;
   Gtk::Entry* apiBox_ = nullptr;

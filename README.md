@@ -82,16 +82,18 @@ The Windows app uses the same SDK surface. Build: meson + ninja.
 
 ## Features
 
-- Sign in with Google or Apple (in the system browser, returning through
+- Sign in with Google, Apple, Microsoft or X (each shown while the api offers
+  it; in the system browser, returning through
   `urnetwork://`), email or phone and password, a seed phrase, an auth code, a Bittensor or Solana wallet, or an instant (guest)
   account. Also sign-up, verification, password reset, and upgrading a guest
   account.
 - Connect: best available or a chosen location or provider, a globe view,
   connection details (contracts, transport, DNS, split rules) and a kill switch.
 - Provide, extender share and import (QR), and location override (GeoClue).
-- Account, earnings, points and leaderboards, the Solana payout wallet,
-  referrals, redeem codes, upgrade (Stripe checkout), support, settings and
-  licenses.
+- Account, earnings (points, and SN25α claims to a Bittensor wallet) and
+  leaderboards, referrals, redeem codes, upgrade (Stripe checkout), support,
+  settings and licenses. The Solana payout wallet was removed on 2026-11-13:
+  USDC provider payouts ended on 2026-11-12.
 - Tray icon (StatusNotifierItem + `com.canonical.dbusmenu` over raw GDBus),
   hide-to-tray, and launch on system startup (a Settings switch that links
   the autostart template into `~/.config/autostart`; a login then shows only
@@ -135,13 +137,22 @@ meson compile -C build     # build/urnetwork-gui and build/urnetworkd
 meson test -C build
 ```
 
+For a fast check on macOS or Linux with Python 3 and a C++17 compiler, run
+`python3 -B app/tests/Preflight.py` from the repository root. It exercises the
+real auth/logout methods, their retired-epoch and asynchronous-logout mutation
+controls, crypto payment UI wiring, display/edit boundaries and localization
+catalog coverage without GTK or the SDK. `CXX` selects
+the compiler. The release harness runs this check after localization generation,
+before allocating a version or building artifacts, even when `BUILD_TEST` is
+empty. The full Meson suite remains required during the Linux build.
+
 `URnetworkSdkLinux-<version>.zip` is attached to every release on
 urnetwork/build. You can also build it from `sdk/cgo` (`make build_linux`).
 
 GUI dev dependencies (Ubuntu 24.04, the oldest Ubuntu that packages GTK4 for
 C++): `g++ meson ninja-build pkg-config gettext libgtkmm-4.0-dev
 libadwaita-1-dev libsecret-1-dev libzxing-dev libglib2.0-dev
-nlohmann-json3-dev`. `libzxing-dev` (zxing-cpp 2.1 or newer) decodes the
+nlohmann-json3-dev`. `libzxing-dev` (zxing-cpp 2.2 or newer) decodes the
 extender share QR from an image file; the encoder is vendored in
 `app/third_party/qrcodegen`. `libwebkitgtk-6.0-dev` is optional: with it the
 upgrade sheet embeds the Stripe checkout, and without it the checkout opens in
@@ -167,7 +178,11 @@ the IPv4 and IPv6 policy rules, routes and address counts the daemon's own
 sockets meet) and `sudo /usr/lib/urnetwork/urnetworkd --selftest-egress`.
 `sudo /usr/lib/urnetwork/urnetworkd --revert` lifts the firewall and routes if
 a machine is left blocked. The daemon's own messages name the path it runs
-from.
+from. When the daemon stops a session because its own packets left through
+its own tunnel ("left through this daemon's own tunnel"), the kernel log
+names those packets, up to 6 a minute:
+`sudo journalctl -k | grep urnetwork-egress-witness` shows each one's
+addresses, protocol and ports (add `-b -1` after a reboot).
 
 ## Release artifacts
 

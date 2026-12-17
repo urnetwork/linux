@@ -38,7 +38,7 @@ Rationale comment: at the 2062dip reference window each pane is ~660dip — the 
 
 ### 1.2 Content grouping (what lives in which pane — CODE, not the doc)
 - **Pane A (col 0, "what the app DOES")**: General group (no header), then Connections group (`site_app_connections` = "Connections" — the "VPN & privacy" group).
-- **Pane B (col 2, "what this machine IS")**: Device group (no header), then Post Quantum Identity group, then Advanced group.
+- **Pane B (col 2, "what this machine IS")**: Device group (no header), then Identity key group, then Advanced group.
 - **Pane C (col 4, "what the app is")**: Version group (no header), then Stay in touch group.
 
 R4 override: the ACCOUNT-SUBJECT sections (Security = login methods/auth code/client id, Referrals, Manage Subscription, Danger = Sign out/Delete account) are still BUILT AND OWNED by SettingsPage but their host panels are on the ACCOUNT destination (`AccountSecurityHost`, `AccountReferralHost`, `AccountPlanExtraHost`, `AccountDangerHost`). Consequences: `LoadSettings()` fires on navigation to Account AND to Settings; `ResetForSignOut()` clears them from SettingsPage.
@@ -147,8 +147,8 @@ Both start `NoSession`.
 
 Load (`LoadDeviceInfo`): requires `clientId_` (read in `ApplyLocalDeviceState` from `Sdk().device().getClientId()` when `hasDevice()`); with none: state = `IsLoggedIn() ? NoDevice : NoSession` for both rows. Else both → Loading; `api().getNetworkClients(cb)`: find `info.client_id == clientId_` in `result->clients`; name = `device_name` falling back to `description`; spec = `device_spec`. Transport failure OR "call worked but this client is not in its own network's list" (log warn — that means something is wrong, not empty) → both **Failed**. Success → `deviceName_` cached; both rows Loaded (empty string → Empty="None").
 
-### 4.2 Post Quantum Identity group — `BuildIdentitySection`
-Header: `Heading(Loc("post_quantum_identity"))` = "Post Quantum Identity".
+### 4.2 Identity key group — `BuildIdentitySection`
+Header: `Heading(Loc("post_quantum_identity"))` = "Identity key".
 **Row 1 — Provider Identities (44px NavRow)**: label `Loc("provider_identities")` = "Provider Identities", no value. Click → `ShowIdentitySheet()` (§6.3).
 **Row 2 — Supporting prose**: `Loc("post_quantum_identity_explanation")` = "Your identity key is stored locally on this device. If any peer's key appears different than their locally stored key, it means the network operator cannot be trusted."
 
@@ -332,7 +332,7 @@ Pane header 40px / group header 28px / two-line row 44 fixed / single-line pane 
 - urnet LocalState::getRouteLocal / setRouteLocal (kill switch offline truth, via SdkHost)
 - urnet LocalState::getBlockActionOverrides / setBlockActionOverrides (app rules offline truth, via SdkHost)
 - urnet::version() (SDK version row; empty in current build)
-- urnet::renderIdenticonPng(publicKey, 160) (PQ identicon, 2x of 80px display)
+- urnet::renderIdenticonPng(publicKey, 160) (identity key identicon, 2x of 80px display)
 - SdkHost::IsLoggedIn / hasDevice / device / api (gates everywhere)
 - SdkHost::Logout (Sign out row; DeleteAccountSheet success path)
 - SdkHost::CurrentKillSwitch / SetKillSwitch (+ service RPC SetKillSwitch enforcement leg)

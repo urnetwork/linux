@@ -10,7 +10,6 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
-#include "SafetyRulePresentation.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -190,7 +189,10 @@ void SplitRulesSheet::Refresh() {
       item.hasBlockOverride = it->BlockOverride.has_value();
       item.hasRouteOverride = it->RouteOverride.has_value();
       item.byteCount = it->ByteCount;
-      item.reason = it->Reason;
+      // the controller's reading of the row: the chip, and whether to offer
+      // "Route locally"
+      item.safetyRule = it->SafetyRule;
+      item.offersRouteLocal = it->OffersRouteLocal;
       actions.push_back(std::move(item));
     }
   }
@@ -339,14 +341,10 @@ void SplitRulesSheet::RebuildActivity() {
     row.content->append(*textColumn);
 
     // the URnetwork safety rules decided this action: say so, with the detail on
-    // hover, and when a local rule can make it work outside the tunnel, offer
-    // one through the same editor a row tap opens
-    const auto safety = safety_rule::PresentActivityRow(
-        action.reason, action.block,
-        safety_rule::OverrideApplied(action.overrideId, action.hasBlockOverride,
-                                     action.hasRouteOverride));
+    // hover, and when the sdk offers a local rule for it, offer one through the
+    // same editor a row tap opens
     const ActionItem actionCopy = action;
-    if (safety.safetyRule) {
+    if (action.safetyRule) {
       const auto detail = T_("safety_rule_detail",
                              "URnetwork safety rules keep this traffic off the network, for "
                              "example an encrypted protocol it cannot recognize. A local split "
@@ -372,14 +370,17 @@ void SplitRulesSheet::RebuildActivity() {
     row.button->signal_clicked().connect([this, actionCopy] { OpenEditorForAction(actionCopy); });
 
     // the offer opens the row's own editor, as a labelled second door beside
-    // the row
-    if (safety.offerRouteLocal) {
+    // the row. The sdk's rule: a safety drop the kill switch blocked, with no
+    // override, and a host value for the rule; with the kill switch off the
+    // same traffic is routed locally already.
+    if (action.offersRouteLocal) {
       auto* routeLocal =
           Gtk::make_managed<Gtk::Button>(T_("add_local_split_rule", "Route locally"));
       routeLocal->add_css_class("flat");
       routeLocal->set_valign(Gtk::Align::CENTER);
+      // as the offer: its rule is the sdk's route-locally rule
       routeLocal->signal_clicked().connect(
-          [this, actionCopy] { OpenEditorForAction(actionCopy); });
+          [this, actionCopy] { OpenEditorForAction(actionCopy, true); });
       row.row->append(*routeLocal);
     }
 
@@ -401,7 +402,7 @@ void SplitRulesSheet::OpenEditorForRule(const RuleItem& rule) {
   OpenEditor(rule.hosts, std::set<std::string>(rule.hosts.begin(), rule.hosts.end()), rule.id);
 }
 
-void SplitRulesSheet::OpenEditorForAction(const ActionItem& action) {
+void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLocally) {
   // every host value the editor can add, host names first (matched + unmatched),
   // then ips (matched + unmatched). the matched sets are DISJOINT from hosts/ips,
   // so the editor still sees the values an override already matched.
@@ -426,14 +427,17 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action) {
   } else {
     // new rule from the action's host values, all initially UNSELECTED: the common
     // case is picking one or a few server names, so pre-selecting everything just
-    // makes the user uncheck the rest
-    OpenEditor(hostValues, {}, std::string());
+    // makes the user uncheck the rest. "Route locally" selects all: the user
+    // asked for exactly this traffic to go local.
+    std::set<std::string> selected;
+    if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
+    OpenEditor(hostValues, selected, std::string(), routeLocally);
   }
 }
 
 void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
                                  const std::set<std::string>& selected,
-                                 const std::string& ruleId) {
+                                 const std::string& ruleId, bool routeLocally) {
   const bool editing = !ruleId.empty();
 
   editor_ = std::make_unique<Gtk::Window>();
@@ -489,7 +493,7 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
   }
   updateSensitivity();
 
-  updateBtn->signal_clicked().connect([this, checks, ruleId, editing] {
+  updateBtn->signal_clicked().connect([this, checks, ruleId, editing, routeLocally] {
     urnet::StringList hosts;
     for (const auto& entry : *checks) {
       if (entry.second->get_active()) hosts.push_back(entry.first);
@@ -500,6 +504,13 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
         host_.RemoveBlockActionOverride(ruleId);
       } else {
         host_.SetBlockActionOverrideHosts(ruleId, hosts);
+      }
+    } else if (!hosts.empty() && routeLocally) {
+      // the offer's rule is the sdk's: the hosts routed locally AND allowed, so
+      // a safety drop the kill switch blocked leaves from this device's
+      // address (owner 2026-12-08: "User's choice wins")
+      if (const auto rule = urnet::newRouteLocallyOverride(urnet::newId(), hosts)) {
+        host_.AddBlockActionOverride(*rule);
       }
     } else if (!hosts.empty()) {
       urnet::BlockActionOverride override_;

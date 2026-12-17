@@ -4,8 +4,9 @@
 // provide mode row (local reasons first, then the server's, "none" with and
 // without NoTrafficYet, an unknown code falling back to the server's text),
 // the "Why?" rows for every number name (label, value text, passes; unknown
-// names skipped, missing values, the country last), and the states of the
-// demand area.
+// names skipped, missing values, the country last), the states of the
+// demand area, and what SN25 counted beside it (this device's settled epoch,
+// its not-paid line and the network's unpaid data provided).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -27,6 +28,8 @@ using urnw::providerstatus::NumberRow;
 using urnw::providerstatus::NumberRowsFor;
 using urnw::providerstatus::NumberWords;
 using urnw::providerstatus::Poll;
+using urnw::providerstatus::ProvidedView;
+using urnw::providerstatus::ProvidedViewFor;
 using urnw::providerstatus::ProviderIdleReason;
 using urnw::providerstatus::RankingNumber;
 using urnw::providerstatus::ServerReason;
@@ -184,6 +187,8 @@ NumberWords TaggedWords() {
   words.rate = [](double bytesPerSecond) {
     return "rate(" + std::to_string(static_cast<int64_t>(bytesPerSecond)) + ")";
   };
+  words.reasonLineTcp = [](int64_t count) { return "tcp(" + std::to_string(count) + ")"; };
+  words.reasonLineIpv4 = [](int64_t count) { return "ipv4(" + std::to_string(count) + ")"; };
   words.notYet = "NOT_YET";
   words.noHistory = "NO_HISTORY";
   words.notInPool = "NOT_IN_POOL";
@@ -303,6 +308,31 @@ UR_TEST(ProviderStatusWhyRowsSkipUnknownNamesAndEndWithTheCountry) {
   UR_EXPECT_TRUE(NumberRowsFor({}, std::nullopt, TaggedWords()).empty());
 }
 
+// a downgraded provider's network checks (server FP2-PROTOCOL.md §5.5): the
+// sdk's lines in its order, tcp and ipv4 in the store's words with their
+// counts, another label's English, and nothing without lines
+UR_TEST(ProviderStatusWhyRowsTellADowngradedDeviceWhy) {
+  using urnw::providerstatus::ReasonLine;
+  RankingNumber urlChecks = WithMinimum(Number("url_checks", true, 0.65, false), 0.8);
+  urlChecks.count = 13;
+  urlChecks.total = 20;
+  urlChecks.reasonLines = {ReasonLine{"tcp", 3, ""}, ReasonLine{"ipv4", 2, ""}};
+  RankingNumber newer = Number("url_checks", true, 0.65, false);
+  newer.reasonLines = {ReasonLine{"text", 0, "A newer server's sentence."},
+                       ReasonLine{"pq", 0, ""}};
+  const std::vector<NumberRow> rows =
+      NumberRowsFor({urlChecks, newer, Number("reliability_5m", true, 0.82)}, std::nullopt,
+                    TaggedWords());
+  UR_EXPECT_EQ(3u, rows.size());
+  if (rows.size() == 3) {
+    NumberRow downgraded = Row(NumberLabel::UrlChecks, "min(of(13,20),80%)", false);
+    downgraded.reasons = {"tcp(3)", "ipv4(2)"};
+    UR_EXPECT_TRUE(rows[0] == downgraded);
+    UR_EXPECT_TRUE(rows[1].reasons == std::vector<std::string>{"A newer server's sentence."});
+    UR_EXPECT_TRUE(rows[2].reasons.empty());
+  }
+}
+
 UR_TEST(ProviderStatusWhyRowsFormatPercentDelayAndWeight) {
   using urnw::providerstatus::MillisecondsText;
   using urnw::providerstatus::PercentText;
@@ -327,6 +357,9 @@ Poll Loaded() {
   poll.hasAppearances = true;
   poll.appearancesPerMinute = Minutes(0);
   poll.appearancesPerMinute[42] = 3;
+  // what the sdk says of it (ProviderDemandViewFor)
+  poll.demandChart = ChartState::Bars;
+  poll.demandShowsWhy = true;
   return poll;
 }
 
@@ -339,30 +372,107 @@ UR_TEST(ProviderStatusStatesBeforeTheFirstSuccessfulPoll) {
   poll.open = true;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), ChartState::Loading, false));
   poll.lastFetchError = "404 page not found";
+  poll.demandChart = ChartState::Unavailable;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), ChartState::Unavailable, false));
   // no controller (it could not open): unavailable, never a spinner forever
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(Poll{}), ChartState::Unavailable, false));
 }
 
-UR_TEST(ProviderStatusStatesAfterAPoll) {
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(Loaded()), ChartState::Bars, true));
-  Poll empty = Loaded();
-  empty.appearancesPerMinute = Minutes(0);
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(empty), ChartState::Empty, true));
-  Poll noHistogram = Loaded();
-  noHistogram.hasAppearances = false;
-  noHistogram.appearancesPerMinute.clear();
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(noHistogram), ChartState::Unavailable, true));
-  // loaded with no status for this device: the chart area stays (unavailable)
-  // so the layout does not jump, and there are no numbers to explain
+// The area and "Why?" are the sdk's (ProviderDemandViewFor, owner 2026-12-08:
+// "Fix now, through the SDK"): the presentation draws what the poll carries
+// and derives nothing from the status itself. It ran its own copy of the
+// rule, as every app did, and the apps disagreed on a poll with no status for
+// this device (apple and windows hid the area).
+UR_TEST(ProviderStatusTheAreaIsTheSdks) {
+  for (const ChartState chart :
+       {ChartState::Loading, ChartState::Unavailable, ChartState::Empty, ChartState::Bars}) {
+    for (const bool showsWhy : {false, true}) {
+      Poll poll = Loaded();
+      poll.demandChart = chart;
+      poll.demandShowsWhy = showsWhy;
+      UR_EXPECT_TRUE(ViewIs(StatusViewFor(poll), chart, showsWhy));
+    }
+  }
+  // what the sdk says wins over the readings it was read from: an all-zero
+  // histogram the sdk calls bars is drawn as bars
+  Poll zeros = Loaded();
+  zeros.appearancesPerMinute = Minutes(0);
+  UR_EXPECT_TRUE(ViewIs(StatusViewFor(zeros), ChartState::Bars, true));
   Poll noStatus;
   noStatus.open = true;
   noStatus.loaded = true;
+  noStatus.demandChart = ChartState::Unavailable;
   UR_EXPECT_TRUE(ViewIs(StatusViewFor(noStatus), ChartState::Unavailable, false));
-  // a failed poll after a success keeps the last snapshot
-  Poll stale = Loaded();
-  stale.lastFetchError = "timeout";
-  UR_EXPECT_TRUE(ViewIs(StatusViewFor(stale), ChartState::Bars, true));
+}
+
+// ---- what SN25 counted (feature 14) ----------------------------------------------
+
+// A poll whose status carries this device's data in epoch 8, paid as `payout`.
+Poll ProvidedIn8(const std::string& payout) {
+  Poll poll = Loaded();
+  poll.providedEpoch = 8;
+  poll.providedByteCount = 12LL * 1024 * 1024 * 1024;
+  poll.providedPayout = payout;
+  return poll;
+}
+
+UR_TEST(ProviderStatusProvidedShowsThisDevicesSettledEpoch) {
+  const ProvidedView view = ProvidedViewFor(ProvidedIn8("paid"));
+  UR_EXPECT_TRUE(view.provided);
+  UR_EXPECT_EQ(8, view.epoch);
+  UR_EXPECT_TRUE(view.byteCount == 12LL * 1024 * 1024 * 1024);
+  UR_EXPECT_FALSE(view.notPaid);
+  // the network's figure is the controller's, not this device's
+  UR_EXPECT_FALSE(view.unpaid);
+}
+
+UR_TEST(ProviderStatusProvidedSaysNotPaidOnlyForAnUnpaidEpoch) {
+  UR_EXPECT_TRUE(ProvidedViewFor(ProvidedIn8("unpaid")).notPaid);
+  for (const char* payout : {"paid", "head", "none", "", "unknown"}) {
+    const ProvidedView view = ProvidedViewFor(ProvidedIn8(payout));
+    UR_EXPECT_TRUE_MSG(payout, view.provided && !view.notPaid);
+  }
+}
+
+UR_TEST(ProviderStatusProvidedIsNothingWithoutASettledEpoch) {
+  // no provided in the status (a server that predates it), or epoch 0
+  Poll none = Loaded();
+  UR_EXPECT_TRUE(ProvidedViewFor(none) == ProvidedView{});
+  Poll zero = ProvidedIn8("unpaid");
+  zero.providedEpoch = 0;
+  UR_EXPECT_FALSE(ProvidedViewFor(zero).provided);
+  UR_EXPECT_FALSE(ProvidedViewFor(zero).notPaid);
+  // and no status for this device at all
+  Poll noStatus = ProvidedIn8("paid");
+  noStatus.hasStatus = false;
+  UR_EXPECT_FALSE(ProvidedViewFor(noStatus).provided);
+  UR_EXPECT_TRUE(ProvidedViewFor(Poll{}) == ProvidedView{});
+}
+
+UR_TEST(ProviderStatusUnpaidDataShowsWhileTheControllerHasASettledEpoch) {
+  // the network's unpaid data provided needs no status for this device
+  Poll poll;
+  poll.open = true;
+  poll.loaded = true;
+  poll.unpaidEpoch = 8;
+  poll.unpaidByteCount = 3LL * 1024 * 1024 * 1024;
+  const ProvidedView view = ProvidedViewFor(poll);
+  UR_EXPECT_TRUE(view.unpaid);
+  UR_EXPECT_EQ(8, view.unpaidEpoch);
+  UR_EXPECT_TRUE(view.unpaidByteCount == 3LL * 1024 * 1024 * 1024);
+  UR_EXPECT_FALSE(view.provided);
+  // a settled epoch with nothing unpaid still says so: 0 B
+  poll.unpaidByteCount = 0;
+  UR_EXPECT_TRUE(ProvidedViewFor(poll).unpaid);
+  // epoch 0 (none settled, or a server that predates the figures): nothing
+  poll.unpaidEpoch = 0;
+  poll.unpaidByteCount = 5;
+  UR_EXPECT_FALSE(ProvidedViewFor(poll).unpaid);
+}
+
+UR_TEST(ProviderStatusProvidedPayoutIsTheSdksUnpaid) {
+  // EarningsPage.cpp static_asserts this against urnet::ProviderStatusProvidedUnpaid
+  UR_EXPECT_TRUE(std::string(urnw::providerstatus::kProvidedPayoutUnpaid) == "unpaid");
 }
 
 }  // namespace

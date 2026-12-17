@@ -35,8 +35,12 @@ libsecret = dependency('libsecret-1', required : get_option('gui'))
 # and the AppImage download, over GIO's TLS (glib-networking, which the
 # AppImage already bundles with the GLib family). GUI-only, like gtkmm --
 # the daemon never fetches anything. Ubuntu 24.04 ships it as
-# libsoup-3.0-dev; the GNOME 49 Flatpak runtime carries it.
+# libsoup-3.0-dev; the GNOME Flatpak runtime carries it.
 libsoup = dependency('libsoup-3.0', required : get_option('gui'))
+# The updater's signed SHA256SUMS check (src/UpdateSignature.hpp): ed25519
+# through OpenSSL 3's EVP. GUI and tests only -- the daemon never verifies a
+# download.
+libcrypto = dependency('libcrypto', version : '>= 3.0', required : get_option('gui'))
 build_gui = gtkmm.found() and adwaita.found()
 
 gio     = dependency('gio-2.0')         # raw GDBus C API for the SNI tray (also brings glib/gobject)
@@ -55,6 +59,12 @@ fontconfig = dependency('fontconfig', required : get_option('gui'))
 # of date" state names), the GUI registers devices under it. The pipeline
 # passes -Dapp_version=$VERSION; the default is a dev sentinel.
 version_args = ['-DUR_APP_VERSION="' + get_option('app_version') + '"']
+
+# The build's distribution -> UR_DISTRIBUTION in both binaries, which report it
+# in their client info (NetworkSpaceConfig.hpp UrDistribution). The packaging
+# passes -Ddistribution, as it passes the version; the default is linux, a
+# build whose package is not known.
+distribution_args = ['-DUR_DISTRIBUTION="' + get_option('distribution') + '"']
 
 # Localization (GNOME convention: gettext via glib's i18n). po/ is generated
 # from the canonical localization store (localizations/keys/*.yaml, `npm run
@@ -125,7 +135,7 @@ pkgdata_args = ['-DUR_PKGDATADIR="' + pkgdatadir + '"']
 # Ubuntu 24.04 ships it as libwebkitgtk-6.0-dev.
 webkit = dependency('webkitgtk-6.0', required : false)
 webkit_args = []
-gui_deps = [gtkmm, adwaita, libsecret, libsoup, gio, gio_unix, json, threads, sdk_lib]
+gui_deps = [gtkmm, adwaita, libsecret, libsoup, libcrypto, gio, gio_unix, json, threads, sdk_lib]
 if webkit.found() and build_gui
   gui_deps += webkit
   webkit_args = ['-DUR_HAVE_WEBKIT']
@@ -142,12 +152,13 @@ endif
 # then absent and the pasted-text path, which needs no library at all, carries
 # the whole feature.
 #
-# >= 2.1 for ReaderOptions (2.0 called it DecodeHints). Ubuntu 24.04 and
-# Fedora 40 ship 2.2.1; the Flatpak builds it from source. The pkg-config
-# module is `zxing`, which is what zxing-cpp installs.
+# >= 2.2 for ReaderOptions (2.1 called it DecodeHints). Ubuntu 24.04 and
+# Fedora 40 ship 2.2.1; the Flatpak builds 3.x from source, and
+# src/QrDecode.hpp compiles against both. The pkg-config module is `zxing`,
+# which is what zxing-cpp installs.
 # ENCODING is NOT this dependency: it is the vendored MIT single-file
 # app/third_party/qrcodegen (see its README for why it is vendored).
-zxing = dependency('zxing', version : '>= 2.1', required : get_option('gui'))
+zxing = dependency('zxing', version : '>= 2.2', required : get_option('gui'))
 zxing_args = []
 if zxing.found() and build_gui
   gui_deps += zxing
@@ -201,8 +212,17 @@ executable('urnetwork-gui',
     'src/SdkHost.cpp',
     'src/ConnectCommandQueue.cpp',
     'src/WalletConnect.cpp',
+    'src/ExternalLaunch.cpp',
+    'src/GuiScope.cpp',
     'src/MainWindow.cpp',
     'src/UrTheme.cpp',
+    # the two color schemes: the Appearance setting through libadwaita's style
+    # manager, the themed stylesheets, the live switch (ThemePalette.hpp)
+    'src/ThemeHost.cpp',
+    # the connect options' Advanced editor (owner 2026-12-07), and its speed
+    # check's progress rings
+    'src/AdvancedSheet.cpp',
+    'src/ProgressRing.cpp',
     'src/PaneKit.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',
@@ -213,6 +233,8 @@ executable('urnetwork-gui',
     'src/UrMotion.cpp',
     'src/LoginCarousel.cpp',
     'src/BrandIcons.cpp',
+    # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
+    'src/SsoButtons.cpp',
     'src/SeedphraseSheet.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
@@ -221,12 +243,15 @@ executable('urnetwork-gui',
     'src/NetworkPage.cpp',
     'src/SettingsPage.cpp',
     'src/VlessSheet.cpp',
+    # Settings > Hotspot proxy, the proxy urnetworkd runs for the hotspot's devices
+    'src/HotspotProxySheet.cpp',
     'src/UpdateChecker.cpp',
     'src/LicensesSheet.cpp',
+    # the bundled release note, opened from Settings > About's App version row
+    'src/ReleaseNotesSheet.cpp',
     'src/DeveloperPage.cpp',
     'src/EarningsPage.cpp',
     'src/ProtocolBoard.cpp',
-    'src/SolanaWalletSheet.cpp',
     'src/BittensorWalletChooser.cpp',
     # the one-tap Bittensor key: its Secret Service store, polkit's check, its
     # flow's host, the Key screen and the claim relay (apple BTEASY.md)
@@ -242,9 +267,11 @@ executable('urnetwork-gui',
     'src/GuestConversionSheet.cpp',
     'src/LogTailClient.cpp',
     'src/Tray.cpp',
-    # the slow-internet tunnel and the Connect page's pill around it
+    # the slow-internet tunnel and the Connect page's pill around it, and the
+    # kill switch notice under the pill
     'src/TunnelIndicator.cpp',
     'src/SlowInternetPill.cpp',
+    'src/KillSwitchNotice.cpp',
     'src/Ui.cpp',
     'src/Formatters.cpp',
     'src/TransferChart.cpp',
@@ -270,9 +297,15 @@ executable('urnetwork-gui',
     'src/DnsSheet.cpp',
     'src/SubscriptionBalance.cpp',
     'src/ClientEvents.cpp',
+    # in-app re-engagement: the connection reminder, the welcome-back sheet
+    # and the auto-connect offer, over the sdk's rules (ReengageHost.hpp)
+    'src/ReengageHost.cpp',
+    'src/WelcomeBackSheet.cpp',
     'src/OfferCard.cpp',
     'src/UsageBar.cpp',
     'src/RedeemCodeSheet.cpp',
+    # the device list behind the client limit notice and Settings > Device
+    'src/ManageDevicesSheet.cpp',
     'src/DataInfoSheet.cpp',
     'src/UpgradeSheet.cpp',
     # the payment-method toggle and the native crypto invoice
@@ -296,7 +329,7 @@ executable('urnetwork-gui',
   include_directories : [sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
   cpp_args : wc_args + i18n_args + webkit_args + zxing_args + sdk_warn_args + pkgdata_args +
-             version_args + exhaustive_switch_args,
+             version_args + distribution_args + exhaustive_switch_args,
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
   install_rpath : '$ORIGIN/../lib')
@@ -310,7 +343,9 @@ endif
 # keep it that way — the daemon package installs on servers/headless systems
 # without pulling GTK. LocationOverride.cpp rides along for the privileged
 # DirectGeoClueWriter (glib-only); ControlClient.cpp only because that file
-# also defines the GUI-side DaemonGeoClueWriter's transport.
+# also defines the GUI-side DaemonGeoClueWriter's transport, and
+# ConnectCommandQueue.cpp only because the GUI's override runs that writer's
+# calls on one.
 #
 # Static libstdc++/libgcc (APPIMAGE.md §10c): libstdc++ is the sharper ABI
 # edge than glibc — a daemon built on 24.04 otherwise references
@@ -335,13 +370,15 @@ executable('urnetworkd',
     'src/daemon/SupportDiagnostics.cpp',
     'src/daemon/GlogFlusher.cpp',
     'src/Tunnel.cpp',
+    'src/NftRuleset.cpp',
     'src/ControlClient.cpp',
+    'src/ConnectCommandQueue.cpp',
     'src/LocationOverride.cpp',
     'src/LocationOverrideState.cpp',
   ],
   include_directories : [include_directories('src'), sdk_inc],
   dependencies : [gio, json, threads, sdk_lib],
-  cpp_args : sdk_warn_args + version_args + exhaustive_switch_args,
+  cpp_args : sdk_warn_args + version_args + distribution_args + exhaustive_switch_args,
   link_args : daemon_link_args,
   install : true,
   install_dir : 'lib' / 'urnetwork',
@@ -523,6 +560,14 @@ install_data('assets/urnetwork-tray-disconnected.png',
 install_data('assets/world-110m.json',
              install_dir : get_option('datadir') / 'urnetwork')
 
+# The bundled release note, which Settings > About's App version row opens
+# (src/ReleaseNotesSheet.cpp reads it from the pkgdatadir, assets/ in a build
+# tree). The localization store generates it from its release-notes/latest.yaml
+# (`npm run gen`); it is never hand-edited. Without this install every packaged
+# build would show the version as a plain value that opens nothing.
+install_data('assets/release-notes.json',
+             install_dir : get_option('datadir') / 'urnetwork')
+
 # The crowned-frog referral mascot (Account's royalty badge). Without this
 # install the asset resolves ONLY out of a build tree — every packaged build
 # and every AppImage would silently render the badge as a bare sentence.
@@ -530,6 +575,15 @@ install_data('assets/ReferralFrog.png',
              install_dir : get_option('datadir') / 'urnetwork')
 install_data('assets/UrPerson1.png', 'assets/UrPerson2.png', 'assets/UrPerson3.png',
              install_dir : get_option('datadir') / 'urnetwork')
+
+# The crypto payment row's More coins marks (mmm/BTCPAY.md section 17.6),
+# named by the sdk's icon keys. src/BrandIcons.cpp CoinMark reads each file's
+# one path from the pkgdatadir (assets/ in a build tree) and draws it with
+# GskPath, white at full contrast; without this install every packaged build
+# would show the tab's name with no marks.
+install_data('assets/coin_tao.svg', 'assets/coin_btc.svg', 'assets/coin_eth.svg',
+             'assets/coin_sol.svg',
+             install_dir : get_option('datadir') / 'urnetwork/coins')
 
 # The four licensed brand faces (SEPARATELY LICENSED commercial fonts — ABC
 # Dinamo + Pangram Pangram, NOT MPL; ship deliberately, per the owner's
@@ -556,8 +610,7 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # ExtenderStatus, the provider extender row's reading of ExtenderProvideStatus
 # and the statistics sections' visibility, the compact count and count-rate
 # labels, the extender share/import decisions, the reset's owed re-send and its
-# call sites, the Solana payout wallet's card
-# and connect-sheet rules, the Settlement v2 tile and its claim sheet's
+# call sites, the Settlement v2 tile and its claim sheet's
 # progress, the payout consent's states, steps and refusals, the wallet
 # bridge's return routing, the dual-stack
 # tunnel policy and v6 capture set, the updater's release selection (the one
@@ -565,8 +618,8 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # install-kind probe, the launch throttle), when it asks GitHub again after
 # a refusal, what Settings says the last check came to, and its wiring, the
 # split-rules
-# activity row's reading of the block action reason (the safety-rule chip and
-# the route-locally offer) and its search and chips, the VLESS editor's form,
+# activity row's search and chips, and its drawing of the sdk's safety-rule
+# chip and route-locally offer, the VLESS editor's form,
 # visibility rules, settings mapping and messages and the stored network space
 # values every space write starts from, the per-app exclusion's slice, rules
 # and call sites, what a network peer row connects to, the provider card's idle
@@ -580,13 +633,25 @@ install_data('assets/carousel/LoginCarousel1.jpg',
 # log files that ride in it by descriptor over a socketpair, how a launch
 # reaches the running instance and how it answers, the user's autostart entry
 # behind the startup toggle, the Settings panes' fold and pane A's second
-# doors, and the daemon
+# doors, the bundled release note's reading and the locale it is shown in, and
+# the daemon
 # control protocol: framing,
 # version
 # negotiation in both directions, SDK-build agreement, peer-credential
 # authorization) carry no GTK, libadwaita or SDK dependency on purpose, so this
 # binary builds and runs anywhere a C++17 compiler does -- including a
 # developer machine that cannot build the app itself.  meson test -C build
+# The signed-SHA256SUMS decision is pure (the sdk's check is passed in), so
+# its test needs no library.
+signature_test_sources = ['tests/UpdateSignatureTest.cpp', 'tests/CheckReleaseTest.cpp']
+signature_test_deps = []
+# The QR reader's test needs zxing-cpp (src/QrDecode.hpp), likewise.
+qr_decode_test_sources = []
+qr_decode_test_deps = []
+if zxing.found()
+  qr_decode_test_sources = ['tests/QrDecodeTest.cpp']
+  qr_decode_test_deps = [zxing]
+endif
 urnetwork_tests = executable('urnetwork-tests',
   sources : [
     'tests/main.cpp',
@@ -597,8 +662,11 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ControlProtocolTest.cpp',
     'tests/RpcSessionStoreTest.cpp',
     'tests/TunnelPolicyTest.cpp',
+    'tests/TunnelLocalRoutesTest.cpp',
+    'tests/LocalRoutesMatrixTest.cpp',
     'tests/EgressWitnessIpv6Test.cpp',
     'tests/TunPrefixRouteTest.cpp',
+    'tests/EgressWitnessLogTest.cpp',
     'tests/KillSwitchExceptionCopyTest.cpp',
     'tests/FixedIpSubtitleCopyTest.cpp',
     'tests/IoLoopFdTest.cpp',
@@ -630,15 +698,18 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PricePresentationTest.cpp',
     'tests/BalanceCodeRedeemTest.cpp',
     'tests/OnboardingRoutingTest.cpp',
+    'tests/OnboardingCheckoutWiringTest.cpp',
     'tests/LeaderboardIndicatorTest.cpp',
     'tests/CheckoutCrashRouteTest.cpp',
     'tests/CheckoutSessionModeTest.cpp',
     'tests/CheckoutBridgeErrorTest.cpp',
     'tests/ServerRefusalTextTest.cpp',
-    'tests/SolanaWalletPresentationTest.cpp',
+    'tests/AccountCodeTextTest.cpp',
+    'tests/CardPaymentReportTest.cpp',
+    'tests/UsedBytesWiringTest.cpp',
+    'tests/AccountPointsWiringTest.cpp',
+    'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
-    'tests/PayoutNoExtensionTest.cpp',
-    'tests/PayoutPromotionWiringTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
     'tests/SnClaimStatusTest.cpp',
     'tests/SnClaimStatusWiringTest.cpp',
@@ -660,20 +731,27 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/UpdateWiringTest.cpp',
     'tests/CatalogLookupTest.cpp',
     'tests/RetiredCliCommandsTest.cpp',
-    'tests/ReferralCodeStateTest.cpp',
     'tests/ReferralShareTest.cpp',
-    'tests/ReferralTotalsStateTest.cpp',
+    'tests/ReferralSdkStateWiringTest.cpp',
+    'tests/ReferralWelcomeCopyWiringTest.cpp',
+    'tests/ReferralEntryNoteWiringTest.cpp',
+    'tests/ReferralDefaultTermsWiringTest.cpp',
     'tests/UsageBarReferralRowTest.cpp',
     'tests/UsageBarDataTest.cpp',
     'tests/VerifySendNoticeTest.cpp',
     'tests/DeleteAccountOutcomeTest.cpp',
     'tests/PasswordSignInTest.cpp',
     'tests/FeedbackSendStateTest.cpp',
+    'tests/FeedbackSdkRulesWiringTest.cpp',
     'tests/FastDnsCopyTest.cpp',
     'tests/FastDnsWiringTest.cpp',
+    'tests/DnsPresetsPresentationTest.cpp',
+    'tests/DnsPresetsWiringTest.cpp',
+    'tests/DnsLookupsScrollTest.cpp',
+    'tests/DnsMirrorTest.cpp',
     'tests/CountedCopyPluralTest.cpp',
-    'tests/SafetyRulePresentationTest.cpp',
-    'tests/NetworkNameCheckTest.cpp',
+    'tests/RouteLocalOfferWiringTest.cpp',
+    'tests/NetworkNameCheckWiringTest.cpp',
     'tests/ReferralCodeFieldTest.cpp',
     'tests/ProUpgradeProvideModeTest.cpp',
     'tests/ProUpgradeReactionTest.cpp',
@@ -683,15 +761,31 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ConfirmationPollGateTest.cpp',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
+    'tests/UserAuthFieldWiringTest.cpp',
+    'tests/DeleteAccountKindWiringTest.cpp',
+    'tests/DeleteAccountSubscriptionsWiringTest.cpp',
+    'tests/ResendHoldWiringTest.cpp',
+    'tests/PasswordLengthWiringTest.cpp',
+    'tests/VerifyRefusalKindWiringTest.cpp',
+    'tests/SignInErrorWordsWiringTest.cpp',
     'tests/VlessPresentationTest.cpp',
+    'tests/PrivateExtenderSaveWiringTest.cpp',
     'tests/ErrorIdInternalTest.cpp',
     'tests/PeerLocationTest.cpp',
     'tests/LocationFeedTest.cpp',
+    'tests/BlockedLocationsWiringTest.cpp',
+    'tests/LocationsPostQuantumWiringTest.cpp',
+    'tests/PostQuantumIdentityRowsWiringTest.cpp',
+    'tests/IdentityKeyTitleWiringTest.cpp',
     'tests/ProviderIdleReasonTest.cpp',
     'tests/ProviderStatusPresentationTest.cpp',
     'tests/ProviderStatusWiringTest.cpp',
+    'tests/ProviderDemandViewWiringTest.cpp',
     'tests/ProvideLifecycleTest.cpp',
     'tests/ProvideLineTest.cpp',
+    'tests/ProvideSharePresentationTest.cpp',
+    'tests/HotspotProxyPresentationTest.cpp',
+    'tests/HotspotProxyDevicesTest.cpp',
     'tests/LegacyHomeRemovedTest.cpp',
     'tests/ConnectActivityRowsWiringTest.cpp',
     'tests/ConnectFoldTest.cpp',
@@ -706,6 +800,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProvideWhileDisconnectedWiringTest.cpp',
     'tests/ProviderOnlyStatusWiringTest.cpp',
     'tests/SpeedTestsSwitchWiringTest.cpp',
+    'tests/PortMappingSwitchWiringTest.cpp',
     'tests/ExcludeLauncherTest.cpp',
     'tests/NetworkCountryTest.cpp',
     'tests/NetworkCountryWiringTest.cpp',
@@ -735,10 +830,34 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DeadTunnelWiringTest.cpp',
     'tests/FailsafeNoticeTest.cpp',
     'tests/FailsafeNoticeWiringTest.cpp',
+    'tests/KillSwitchNoticeTest.cpp',
+    'tests/KillSwitchNoticeWiringTest.cpp',
+    'tests/ThemePaletteTest.cpp',
+    'tests/ThemeWiringTest.cpp',
+    'tests/AdvancedPresentationTest.cpp',
+    'tests/AdvancedWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
+    'tests/FailsafeClientLimitTest.cpp',
+    # connected traffic is held until a provider is available (owner rule
+    # 2026-12-16): the watch's hold and reconnects, the start's destination,
+    # and the app's words for the wait
+    'tests/HoldTrafficTest.cpp',
+    'tests/HoldTrafficWiringTest.cpp',
+    'tests/HoldTrafficRulesetTest.cpp',
+    'tests/ClientLimitNoticeTest.cpp',
+    'tests/ClientLimitWiringTest.cpp',
+    'tests/SessionLimitNoticeTest.cpp',
+    'tests/ProFeaturesNoticeTest.cpp',
+    'tests/ProFeaturesWiringTest.cpp',
+    'tests/ManageDevicesPresentationTest.cpp',
+    'tests/ManageDevicesWiringTest.cpp',
+    'tests/NetworkMenuPresentationTest.cpp',
+    'tests/NetworkMenuWiringTest.cpp',
     'tests/TeardownOrderWiringTest.cpp',
     'tests/SelfRestartTest.cpp',
     'tests/SelfRestartWiringTest.cpp',
+    'tests/RestartPaceTest.cpp',
+    'tests/DaemonRunsTest.cpp',
     'tests/SettingsFoldTest.cpp',
     'tests/SettingsFoldDoorsWiringTest.cpp',
     'tests/StatusStripWiringTest.cpp',
@@ -782,10 +901,23 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SessionsWiringTest.cpp',
     'tests/ApiKeysPresentationTest.cpp',
     'tests/ApiKeysBindingTest.cpp',
+    'tests/KeyedFlowTest.cpp',
+    'tests/ApiFailureTextTest.cpp',
+    'tests/SignUpWiringTest.cpp',
+    'tests/SignUpRetryPolicyTest.cpp',
+    'tests/EmailChangeFlowTest.cpp',
+    'tests/WalletDisconnectFlowTest.cpp',
+    'tests/ClaimNowFailureTest.cpp',
+    'tests/CheckoutCallFailureTest.cpp',
+    'tests/AuthCodeFailureTest.cpp',
+    'tests/ProductUpdatesFailureTest.cpp',
+    'tests/RecoveryPhraseNoticeTest.cpp',
+    'tests/SignInMethodFailureTest.cpp',
     'tests/ApiKeysWiringTest.cpp',
     'tests/ProtocolBoardPresentationTest.cpp',
     'tests/ProtocolBoardBindingTest.cpp',
     'tests/ProtocolBoardWiringTest.cpp',
+    'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
@@ -796,8 +928,17 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CryptoPayTest.cpp',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
+    'tests/SubscriptionStateTest.cpp',
+    'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
+    'tests/SuspendClockTest.cpp',
+    'tests/LowDataWarningWiringTest.cpp',
+    'tests/ReleaseNotesTest.cpp',
+    'tests/ReleaseNotesWiringTest.cpp',
+    'tests/DataPlanAlertsTest.cpp',
+    'tests/GuiExemptionTest.cpp',
+    'tests/ExternalLaunchTest.cpp',
     'src/GlobeGeometry.cpp',
     'src/WorldTopology.cpp',
     'src/ProviderLocationRow.cpp',
@@ -805,11 +946,13 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/RpcSessionStore.cpp',
     'src/ExcludeLauncher.cpp',
     'src/ConnectCommandQueue.cpp',
+    # the daemon's nftables ruleset, rendered by the local routes tests
+    'src/NftRuleset.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
-  ],
+  ] + signature_test_sources + qr_decode_test_sources,
   include_directories : [include_directories('src', 'tests'), qrcodegen_inc],
-  dependencies : [json],
+  dependencies : [json] + signature_test_deps + qr_decode_test_deps,
   cpp_args : ['-DUR_ASSETS_DIR="' + meson.project_source_root() / 'assets' + '"',
               # CatalogLookupTest reads every GUI source, po/urnetwork.pot and
               # po/linux-keys.txt: each string looked up must be an entry of the
@@ -820,22 +963,35 @@ urnetwork_tests = executable('urnetwork-tests',
               # that only exercises the predicate. It reads the per-app
               # exclusion's call sites, its launcher (../packaging) and
               # ../../packaging/lib/common.sh the same way.
+              # TunnelLocalRoutesTest reads the route install the same way, and
+              # NftRuleset.cpp and the sibling sdk's tunnel_local_routes.go: the
+              # lan permits and the capture routes come from the one table of
+              # local destinations, the sdk's.
               # EarningsPageTeardownTest reads EarningsPage.cpp the same way:
               # its destructor must touch no widget (issue #13).
               # PotfilesTest reads every source and po/POTFILES.in the same way.
               # RetiredCliCommandsTest reads po/ the same way.
               # FastDnsWiringTest reads the DNS surfaces and po/en.po the same way.
+              # DnsPresetsPresentationTest reads po/en.po, and DnsPresetsWiringTest the DNS
+              # sheet's, the connect page's and SdkHost's call sites, the same way.
               # CountedCopyPluralTest reads the counted-copy surfaces and po/ the same way.
               # ErrorIdInternalTest reads every source the same way: the C ABI's
               # internal error id has one source, the SDK header.
               # ExtenderResetWiringTest reads the reset's daemon, client, host, section and
               # page call sites the same way.
+              # QrDecodeTest reads the import sheet's decode the same way.
               # ProviderStatusWiringTest reads SdkHost.cpp, EarningsPage.cpp and
               # po/en.po the same way.
               # ProvideWhileDisconnectedWiringTest reads the provider-only device's
               # daemon and GUI call sites the same way, and
               # ProviderOnlyStatusWiringTest its statistics and settings call sites.
               # ProvideLineTest reads the connect page's provide line the same way.
+              # ProvideSharePresentationTest reads the connect page's sharing limits
+              # and SdkHost's share status listener the same way.
+              # HotspotProxyPresentationTest reads the daemon's proxy start, SdkHost's
+              # hotspot proxy accessors and the window's and Settings' call sites the
+              # same way, and HotspotProxyDevicesTest the devices' controller, writes,
+              # sheet, dialogs and join notification.
               # LegacyHomeRemovedTest reads the window, the shell and the build lists
               # the same way: the legacy home stays gone and every page is reachable.
               # ConnectActivityRowsWiringTest reads the connect page's ip family row
@@ -870,10 +1026,22 @@ urnetwork_tests = executable('urnetwork-tests',
               # GlogFlushWiringTest reads the daemon's glog flushes the same way.
               # DeadTunnelWiringTest reads the dead-tunnel failsafe's daemon call sites the
               # same way, and FailsafeNoticeWiringTest its health poll and connect page.
+              # HoldTrafficWiringTest reads the bring-up's destination, the failsafe's
+              # hold, the sampler's reconnect, the start_tunnel verb's halves and the
+              # app's start and held line the same way.
+              # KillSwitchNoticeWiringTest reads the kill switch notice's Connect page,
+              # widget and pill call sites, and the kill switch's defaults in SdkHost
+              # and the daemon, the same way.
               # TunPrefixRouteTest reads Tunnel::Configure's address steps and the
               # egress witness's tun-counter refusal the same way.
+              # EgressWitnessLogTest reads the tun counter's rule, its load retry, the
+              # refusal and the stop that carries it, and the window, the same way.
               # TeardownOrderWiringTest reads TunnelHost's teardowns the same way.
               # SelfRestartWiringTest reads the daemon's self-restart and the unit the same way.
+              # RestartPaceTest reads the unit's restart pace and the daemon's reset of
+              # systemd's restart count the same way.
+              # DaemonRunsTest reads the health poll's report of the daemon's runs, the
+              # host's backoff calls, the connect page's line and po/ the same way.
               # StatusStripWiringTest reads the status strip's writers in MainWindow.cpp
               # and ConnectPage.cpp the same way.
               # LocationSelectionTest reads the location rows' pages the same way.
@@ -890,6 +1058,12 @@ urnetwork_tests = executable('urnetwork-tests',
               # the same way.
               # BrowserSignInGateTest reads the browser sign-ins' window call sites the
               # same way.
+              # SsoBridgeTest reads the single sign-on stack's host, window, button,
+              # stylesheet, deep-link and create page call sites, and where a refused
+              # sso sign-in's words reach each screen, the same way, and
+              # AddSignInWiringTest the add sheet's.
+              # ReferralCodeFieldTest reads the sign-up referral code box, the
+              # create page's create call and the host the same way.
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # TrayNetworkMenuWiringTest reads the network menu's main.cpp and
@@ -903,6 +1077,12 @@ urnetwork_tests = executable('urnetwork-tests',
               # dialog the same way.
               # LocationsSheetWiringTest reads the location chooser's rows, the Network
               # page's row name and their css the same way.
+              # ThemeWiringTest reads the theme's start in main.cpp, the themed
+              # stylesheets and their host, every source's spans, the Appearance row
+              # and its handler, and SdkHost's appearance the same way.
+              # AdvancedWiringTest reads the Advanced row, its editor, the profile the
+              # sdk builds, the backup pick and SdkHost's advanced accessors the same
+              # way.
               # CopyTextButtonWiringTest reads the click-to-copy texts' sheets and their
               # button the same way.
               # DisplayTextTest reads the external names' display sites the same way.
@@ -929,10 +1109,18 @@ urnetwork_tests = executable('urnetwork-tests',
               # ApiKeysWiringTest reads the API keys page, its Account row, the
               # window's navigation and the rail the same way;
               # ApiKeysPresentationTest reads po/en.po.
+              # KeyedFlowTest reads the Account and Earnings pages' keyed calls
+              # the same way; SignUpWiringTest the window's and the sign-up
+              # pages' calls of SdkHost's sign-up steps; EmailChangeFlowTest the
+              # email change sheet's calls; WalletDisconnectFlowTest the payout
+              # wallet disconnect's.
               # ProtocolBoardWiringTest reads the Protocol board, the Earnings
               # page's tabs, panes, Top 200 tile and shared switch, and the
               # stylesheet the same way; ProtocolBoardPresentationTest reads
               # po/en.po.
+              # LeaderboardSdkFlagsWiringTest reads the points board's own flags,
+              # its controller's opening and closing and the Protocol board the
+              # same way.
               # BittensorKeyWiringTest reads the one-tap Bittensor key's store,
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit
@@ -941,16 +1129,66 @@ urnetwork_tests = executable('urnetwork-tests',
               # invoice and its host, the upgrade sheet, the onboarding, the
               # Account plan pane, the window, meson.build and the Flatpak
               # manifest the same way.
-              # PaymentPastDueTest reads the balance store, the window and the
-              # Account plan pane the same way, and every source for the wire's
-              # update_payment_url.
+              # PaymentPastDueTest reads the balance store, the window, the
+              # Account plan pane, the upgrade sheet's crypto payment and the
+              # payment-method row the same way, and every source for the
+              # wire's update_payment_url and payment_past_due.
+              # SubscriptionStateTest reads the balance store's tracker, the
+              # window and the Account plan pane the same way, and every source
+              # for the balance reads; TrialReminderTest reads the window's
+              # reminder, Settings and main.cpp the same way.
+              # UsedBytesWiringTest reads the balance store's used data and the
+              # pages that print it the same way.
+              # CardPaymentReportTest reads the upgrade sheet's card payment
+              # report, refusal and web view session, the balance store's
+              # confirmation stop and po/ the same way, and every source for
+              # WebKit's cookie policy.
+              # StripeTrialDaysWiringTest reads the balance store's Stripe trial,
+              # the plan picker, the offer card, the onboarding and the upgrade
+              # sheet the same way.
               # SlowInternetWiringTest reads the slow-internet feed's host, window,
               # tray, Connect page and Settings call sites, meson.build and the
               # tray art the same way.
+              # SuspendClockTest reads the balance store's, the window's and the
+              # updater's clocks the same way.
+              # LowDataWarningWiringTest reads the low-data warning's host,
+              # balance store and window call sites the same way.
+              # ProFeaturesWiringTest reads the Pro features notice's window,
+              # Connect page and device list call sites and meson.build the same
+              # way.
+              # ReleaseNotesTest reads the bundled assets/release-notes.json, and
+              # ReleaseNotesWiringTest the version row, its sheet, meson.build and
+              # po/POTFILES.in the same way.
+              # ReferralSdkStateWiringTest reads the balance store's referral
+              # controller, the Account and Refer and earn pages, the update
+              # referral network sheet, the panel, the royal sheets and the
+              # window's celebrations the same way.
+              # ReferralWelcomeCopyWiringTest reads the royal welcome panel.
+              # ReferralEntryNoteWiringTest reads the sign-up referral code box.
+              # ReferralDefaultTermsWiringTest reads the balance store's referral snapshot.
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
 test('unit', urnetwork_tests, protocol : 'exitcode')
+
+# The location override's real state machine, whose daemon calls run off the
+# main loop, against a writer whose calls hold until the test answers them. It
+# needs glib, which the unit binary above leaves out, so it is a binary of its
+# own; ControlClient.cpp only for the daemon writer's transport, as the daemon.
+location_override_tests = executable('location-override-tests',
+  sources : [
+    'tests/main.cpp',
+    'tests/LocationOverrideLaunchTest.cpp',
+    'src/LocationOverride.cpp',
+    'src/LocationOverrideState.cpp',
+    'src/ConnectCommandQueue.cpp',
+    'src/ControlClient.cpp',
+  ],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio, json, threads],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('location-override', location_override_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
@@ -961,6 +1199,51 @@ test('auth-session-retired-epoch-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'epoch'])
 test('auth-session-async-logout-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'async-logout'])
+test('auth-session-unread-sign-in-control', auth_session_python,
+     args : [auth_session_regression, '--negative-control', 'unread-sign-in'])
+
+# Execute the main loop's reads of the stored sign-in (ParseByJwt, StoredByJwt)
+# and its publication off the main loop with a write holding the sdk's auth
+# lock; the controls read on the main loop as before, publish a read that is
+# not the newest, or one made while a sign-out holds the value, and are caught.
+stored_sign_in_regression = meson.current_source_dir() / 'tests/StoredSignInRegression.py'
+test('stored-sign-in', auth_session_python, args : [stored_sign_in_regression])
+test('stored-sign-in-inline-read-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'inline-read'])
+test('stored-sign-in-no-revision-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'no-revision'])
+test('stored-sign-in-no-hold-control', auth_session_python,
+     args : [stored_sign_in_regression, '--negative-control', 'no-hold'])
+
+# Execute the low-data warning's real decisions with a write holding the sdk's
+# auth lock: the balance store's ask answers, and the decisions come in the
+# order asked; the controls decide on the caller's thread, or ask the end
+# before the warning, and are caught.
+low_data_warning_regression = meson.current_source_dir() / 'tests/LowDataWarningRegression.py'
+test('low-data-warning', auth_session_python, args : [low_data_warning_regression])
+test('low-data-warning-inline-control', auth_session_python,
+     args : [low_data_warning_regression, '--negative-control', 'inline'])
+test('low-data-warning-ended-first-control', auth_session_python,
+     args : [low_data_warning_regression, '--negative-control', 'ended-first'])
+
+# Execute the setters the window calls on the main loop with a command holding
+# mutex_: each answers, the main loop reads what it wrote, and the writes reach
+# the device and the local state in the order made; the control takes mutex_
+# again in each setter and is caught.
+setter_regression = meson.current_source_dir() / 'tests/SetterRegression.py'
+test('setters', auth_session_python, args : [setter_regression], timeout : 300)
+test('setters-mutex-control', auth_session_python,
+     args : [setter_regression, '--negative-control', 'mutex'], timeout : 300)
+
+# Execute the provider-locations sheet's real SdkHost calls with a command
+# holding mutex_ and the daemon holding a removal's answer; the controls take
+# mutex_ again, or make the removal's rpc on the main loop, and must be caught.
+provider_sheet_regression = meson.current_source_dir() / 'tests/ProviderSheetRegression.py'
+test('provider-sheet', auth_session_python, args : [provider_sheet_regression])
+test('provider-sheet-mutex-control', auth_session_python,
+     args : [provider_sheet_regression, '--negative-control', 'mutex'])
+test('provider-sheet-inline-remove-control', auth_session_python,
+     args : [provider_sheet_regression, '--negative-control', 'inline-remove'])
 
 # Run the real Blocked locations sheet, both of its doors (the Settings row and
 # the Network page's detail row) and the window's sheet guard and auth handler on
@@ -1006,11 +1289,31 @@ test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode')
 
-# install.sh --update: latest stable urnetwork/linux release via the GitHub
-# API, sha256 digest verified before anything runs. Fake curl/uname, no network.
+# make-flatpak.sh installs the runtime and SDK the manifest names, whatever
+# RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
+# network.
+test('flatpak-runtime',
+     find_program('../packaging/flatpak-runtime.test.sh'),
+     protocol : 'exitcode')
+
+# install.sh --update checks the stable release source, digest and signature
+# before running the downloaded installer. The offline fixture uses real
+# OpenSSL and takes around 30 seconds on the emulated amd64 daemon builder.
 test('tarball-update-release-source',
      find_program('../packaging/tarball-update.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode',
+     timeout : 90)
+
+# install.sh's apt channel on Debian/Ubuntu: apt.ur.io is added only with the
+# signing key install.sh pins by fingerprint; a keyring holding any other key
+# (fetched, or already in /etc/apt/keyrings) is refused before apt uses it, and
+# the tarball install runs instead. Fake curl, apt-get and dpkg; no network,
+# and nothing outside a scratch directory is written. About 5 seconds natively;
+# the timeout leaves room for the emulated amd64 daemon builder.
+test('tarball-apt-channel',
+     find_program('../packaging/tarball-apt.test.sh'),
+     protocol : 'exitcode',
+     timeout : 90)
 
 # urnetwork-exclude: the command runs in the user's urnetwork-exclude.slice,
 # created and let out by urnetworkd before the command starts, and a host

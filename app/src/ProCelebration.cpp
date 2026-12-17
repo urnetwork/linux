@@ -75,7 +75,11 @@ const Cell kFaceCoverOutline[] = {{4, 0},  {8, 0},  {8, 1},  {10, 1}, {10, 2}, {
                                   {0, 8},  {0, 4},  {1, 4},  {1, 2},  {2, 2},  {2, 1},  {4, 1}};
 const Cell kFaceCoverGlints[] = {{3, 2}, {2, 3}};
 
+// The sprites keep their colors in both schemes: an illustration over the
+// window, the brand pink and Pro gold with dark ink, which read on either page.
 constexpr Rgba kSpriteInk{0x10 / 255.0, 0x10 / 255.0, 0x10 / 255.0, 1.0};  // #101010
+constexpr Rgba kSpritePink = RgbHex(0xED8FFF);
+constexpr Rgba kSpriteGold = RgbHex(0xFFC400);
 
 struct SpriteShape {
   const Cell* outline;
@@ -92,11 +96,11 @@ struct SpriteShape {
 };
 
 const SpriteShape& ShapeOf(ProFlightSprite::Kind kind) {
-  static const SpriteShape sunglasses{kSunglassesOutline, 28, kSunglassesGlints, 12, kUrPink,
+  static const SpriteShape sunglasses{kSunglassesOutline, 28, kSunglassesGlints, 12, kSpritePink,
                                       kSpriteInk, 22, 5, 96, 22};
   static const SpriteShape eyeCover{kEyeCoverOutline, 20, kEyeCoverGlints, 2, kSpriteInk,
-                                    kUrPink, 22, 8, 96, 35};
-  static const SpriteShape faceCover{kFaceCoverOutline, 28, kFaceCoverGlints, 2, kProGold,
+                                    kSpritePink, 22, 8, 96, 35};
+  static const SpriteShape faceCover{kFaceCoverOutline, 28, kFaceCoverGlints, 2, kSpriteGold,
                                      kSpriteInk, 12, 12, 64, 64};
   switch (kind) {
     case ProFlightSprite::Kind::Sunglasses: return sunglasses;

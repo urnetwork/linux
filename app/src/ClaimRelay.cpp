@@ -4,6 +4,7 @@
 #include <glib.h>
 
 #include <cstdio>
+#include <string_view>
 
 #include "BittensorKeyText.hpp"
 #include "I18n.hpp"
@@ -89,9 +90,12 @@ void AppendReason(Gtk::Box& into, const std::string& reason, int64_t thresholdTa
   } else if (reason == urnet::SnClaimReasonQueued) {
     into.append(*MakeStrong(T_("sn_claim_relay_queued", "URnetwork claims this soon.")));
   } else if (reason == urnet::SnClaimReasonCapReached) {
+    // the budget renews at 00:00 UTC, and a claim goes out once a day's budget
+    // reaches it: no day is promised
     into.append(*MakeStrong(T_("sn_claim_relay_cap",
-                               "Today's claim budget is used up, so this waits for the next day. "
-                               "Nothing is lost: this credit never expires.")));
+                               "Today's claim budget is used up, so this waits. The budget "
+                               "renews each day at 00:00 UTC. Nothing is lost: this credit "
+                               "never expires.")));
   } else if (reason == urnet::SnClaimReasonRefused) {
     into.append(*MakeStrong(T_("sn_claim_relay_refused",
                                "The last claim didn't go through. URnetwork tries again later.")));
@@ -105,6 +109,29 @@ void AppendReason(Gtk::Box& into, const std::string& reason, int64_t thresholdTa
         T_("sn_claim_relay_waits", "Your SN25α waits in the vault, and this credit never expires."),
         "ur-row-note"));
   }
+}
+
+// Claim now queued (the mocks' 4c), as the relay runs it (owner, 2026-11-11;
+// BTEASY.md, Claim now and the daily cap): taps go out ahead of the automatic
+// claims, the oldest first, as each day's budget allows, so no day is promised;
+// and the coldkey's limit starts when URnetwork pays this claim, not at the tap,
+// so the next Claim now opens the relay's period after it goes through. No
+// period, no second line.
+Glib::ustring ClaimNowQueuedNote(int64_t periodDays) {
+  Glib::ustring note = T_("sn_claim_relay_requested",
+                          "Claim now is queued. It goes out ahead of automatic claims, in the "
+                          "order requests came in, as each day's budget allows.");
+  if (0 < periodDays) {
+    // the period is a count: each language reads it in its own plural form
+    const unsigned long count = static_cast<unsigned long>(periodDays);
+    note += "\n";
+    note += Glib::ustring(Format(
+        TN_("sn_claim_relay_requested_period",
+            "Your next Claim now opens a day after this claim goes through.",
+            "Your next Claim now opens {} days after this claim goes through.", count),
+        periodDays));
+  }
+  return note;
 }
 
 // Under Claim now: who pays and how often, or why it can't act now. ""
@@ -130,14 +157,11 @@ Glib::ustring ClaimNowNote(bool available, const std::string& reason, int64_t ne
     return Format(T_("sn_claim_relay_under_floor", "Claim now needs a balance worth at least {} TAO."),
                   FormatTaoFigure(floorTaoRao));
   }
-  if (reason == urnet::SnClaimNowReasonRequested) {
-    return T_("sn_claim_relay_requested",
-              "Claim now is queued. URnetwork sends it first, within today's budget.");
-  }
+  if (reason == urnet::SnClaimNowReasonRequested) return ClaimNowQueuedNote(periodDays);
   if (reason == urnet::SnClaimNowReasonLimit && 0 < nextAtMillis) {
     const std::string date = FormatDate(nextAtMillis);
     if (!date.empty()) {
-      return Format(T_("sn_claim_relay_again_on", "Claim now is available again on {}."), date);
+      return Format(T_("sn_claim_relay_again_on", "Your next Claim now opens on {}."), date);
     }
   }
   return {};
@@ -181,12 +205,33 @@ Gtk::Button* MakeLink(const Glib::ustring& text, const std::function<void()>& ac
   return button;
 }
 
+// A row's Transaction link (snledger::RelayRow): the explorer page it names,
+// opened only as a web page. "" when there is none to open.
+std::string RowTransactionLink(const std::string& url) {
+  const std::string link = snledger::TransactionLink(url);
+  if (link.empty() || !g_uri_is_valid(link.c_str(), G_URI_FLAGS_NONE, nullptr)) return {};
+  return link;
+}
+
+// Whether a row links its claim's transaction, which the claimed banner then
+// leaves out.
+bool RowsLinkATransaction(const std::vector<snledger::RelayRow>& rows) {
+  for (const snledger::RelayRow& row : rows) {
+    if (row.status == snledger::RelayStatus::Claimed && !RowTransactionLink(row.txUrl).empty()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // URnetwork's claim, the latest (4d): the store's one sentence for it on every
 // app, sn_claim_relay_claimed, with what it paid and the coldkey it is on, or
-// Claimed alone without an amount or a coldkey to name; then its transaction.
+// Claimed alone without an amount or a coldkey to name; then its transaction,
+// unless `transaction` is false: the sheet's rows link it.
 // The sentence names SN25α, so the amount carries no symbol.
 void AppendClaimedBanner(Gtk::Box& into, const urnet::SnClaimStatusResult& status,
-                         const std::function<void(const std::string& url)>& openLink) {
+                         const std::function<void(const std::string& url)>& openLink,
+                         bool transaction = true) {
   auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
   banner->add_css_class("ur-key-notice");
   banner->add_css_class("ur-key-notice-green");
@@ -214,7 +259,7 @@ void AppendClaimedBanner(Gtk::Box& into, const urnet::SnClaimStatusResult& statu
   }
   banner->append(*lines);
   into.append(*banner);
-  const std::string link = ClaimTransactionLink(status);
+  const std::string link = transaction ? ClaimTransactionLink(status) : std::string();
   if (!link.empty()) {
     auto* transaction = MakeLink(T_("transaction", "Transaction"), [openLink, link] {
       if (openLink) openLink(link);
@@ -231,7 +276,7 @@ Glib::ustring ClaimedAgainNote(const urnet::SnClaimStatusResult& status) {
   if (nextAtMillis <= g_get_real_time() / 1000) return {};
   const std::string date = FormatDate(nextAtMillis);
   if (date.empty()) return {};
-  return Format(T_("sn_claim_relay_again_on", "Claim now is available again on {}."), date);
+  return Format(T_("sn_claim_relay_again_on", "Your next Claim now opens on {}."), date);
 }
 
 }  // namespace
@@ -245,6 +290,122 @@ std::string ClaimTransactionLink(const urnet::SnClaimStatusResult& status) {
   const std::string link = snledger::TransactionLink(status.claim_tx_url.value_or(std::string()));
   if (link.empty() || !g_uri_is_valid(link.c_str(), G_URI_FLAGS_NONE, nullptr)) return {};
   return link;
+}
+
+Glib::ustring LedgerPoolName(snledger::PoolName pool, int64_t noId) {
+  switch (pool) {
+    case snledger::PoolName::None:
+      return {};
+    case snledger::PoolName::Numbered:
+      return Format(T_("sn_ledger_pool", "Pool {}"), noId);
+    case snledger::PoolName::Provider:
+      return T_("sn_ledger_provider_pool", "Provider pool");
+    case snledger::PoolName::Ctf:
+      return T_("sn_ctf_pool", "Capture the flag");
+  }
+  return {};
+}
+
+// the pure rules (SnLedgerPresentation.hpp) read the SDK's own words
+static_assert(std::string_view(snledger::kKindPool) == urnet::SnLedgerPoolKindPool,
+              "snledger::kKindPool is the SDK's SnLedgerPoolKindPool");
+static_assert(std::string_view(snledger::kKindCtf) == urnet::SnLedgerPoolKindCtf,
+              "snledger::kKindCtf is the SDK's SnLedgerPoolKindCtf");
+static_assert(snledger::kCtfPoolIdBase == urnet::SnLedgerCtfPoolIdBase,
+              "snledger::kCtfPoolIdBase is the SDK's SnLedgerCtfPoolIdBase");
+static_assert(std::string_view(snledger::kRoleProvider) == urnet::SnCtfRoleProvider,
+              "snledger::kRoleProvider is the SDK's SnCtfRoleProvider");
+static_assert(std::string_view(snledger::kRoleExtender) == urnet::SnCtfRoleExtender,
+              "snledger::kRoleExtender is the SDK's SnCtfRoleExtender");
+static_assert(std::string_view(snledger::kClaimStateUnclaimed) == urnet::SnCtfWinClaimStateUnclaimed,
+              "snledger::kClaimStateUnclaimed is the SDK's SnCtfWinClaimStateUnclaimed");
+static_assert(std::string_view(snledger::kClaimStateClaimed) == urnet::SnCtfWinClaimStateClaimed,
+              "snledger::kClaimStateClaimed is the SDK's SnCtfWinClaimStateClaimed");
+static_assert(std::string_view(snledger::kClaimStateUnknown) == urnet::SnCtfWinClaimStateUnknown,
+              "snledger::kClaimStateUnknown is the SDK's SnCtfWinClaimStateUnknown");
+
+std::vector<snledger::UnavailablePool> UnavailablePoolsOf(
+    const std::optional<urnet::SnLedgerUnavailablePoolList>& pools) {
+  std::vector<snledger::UnavailablePool> out;
+  if (!pools) return out;
+  for (const urnet::SnLedgerUnavailablePool& pool : *pools) {
+    snledger::UnavailablePool row;
+    row.noId = pool.no_id;
+    row.kind = pool.kind;
+    out.push_back(row);
+  }
+  return out;
+}
+
+std::vector<snledger::RelayAccount> RelayAccountsOf(const urnet::SnClaimStatusResult& status) {
+  std::vector<snledger::RelayAccount> out;
+  if (!status.accounts) return out;
+  for (const urnet::SnClaimRelayAccount& account : *status.accounts) {
+    snledger::RelayAccount row;
+    row.coldkeySs58 = account.coldkey_ss58;
+    row.noId = account.no_id;
+    row.kind = account.kind;
+    row.claimableRao = account.claimable_rao;
+    row.claimTxHash = account.claim_tx_hash.value_or(std::string());
+    row.claimTxUrl = account.claim_tx_url.value_or(std::string());
+    row.claimAmountRao = account.claim_amount_rao.value_or(0);
+    out.push_back(row);
+  }
+  return out;
+}
+
+void AppendRelayRows(Gtk::Box& into, const std::vector<snledger::RelayRow>& rows,
+                     const std::function<void(const std::string& url)>& openLink,
+                     bool pendingPill) {
+  if (rows.empty()) return;
+  auto* list = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  for (const snledger::RelayRow& row : rows) {
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    Glib::ustring name = LedgerPoolName(row.pool, row.noId);
+    if (!row.coldkeySs58.empty()) name += " · " + urnet::shortSs58(row.coldkeySs58);
+    auto* title = MakeText(name, "ur-body");
+    title->set_hexpand(true);
+    if (!row.coldkeySs58.empty()) title->set_tooltip_text(row.coldkeySs58);
+    line->append(*title);
+    if (row.status != snledger::RelayStatus::Unavailable && 0 < row.amountRao) {
+      auto* amount = MakeText(urnet::formatAlpha(row.amountRao), "ur-value");
+      amount->set_wrap(false);
+      amount->set_valign(Gtk::Align::CENTER);
+      line->append(*amount);
+    }
+    Glib::ustring status;
+    switch (row.status) {
+      case snledger::RelayStatus::Pending:
+        if (pendingPill) status = T_("pending_data_key", "Pending");
+        break;
+      case snledger::RelayStatus::UnderFloor:
+        status = T_("sn_ledger_pool_under_floor", "Below the claim minimum");
+        break;
+      case snledger::RelayStatus::Claimed:
+        status = T_("claim_confirmed", "Claimed");
+        break;
+      case snledger::RelayStatus::Unavailable:
+        status = T_("sn_ledger_pool_unavailable", "Unavailable right now");
+        break;
+    }
+    if (!status.empty()) {
+      auto* pill = Gtk::make_managed<Gtk::Label>(status);
+      pill->add_css_class("ur-earn-tag");
+      pill->set_valign(Gtk::Align::CENTER);
+      line->append(*pill);
+    }
+    list->append(*line);
+    const std::string link =
+        row.status == snledger::RelayStatus::Claimed ? RowTransactionLink(row.txUrl) : std::string();
+    if (!link.empty()) {
+      auto* transaction = MakeLink(T_("transaction", "Transaction"), [openLink, link] {
+        if (openLink) openLink(link);
+      });
+      transaction->set_tooltip_text(link);
+      list->append(*transaction);
+    }
+  }
+  into.append(*list);
 }
 
 void AppendClaimRelaySection(Gtk::Box& into, const urnet::SnClaimStatusResult& status,
@@ -331,15 +492,22 @@ void ClaimRelaySheet::Apply(const std::optional<urnet::SnClaimStatusResult>& sta
     content_->append(*MakeText(T_("sn_ledger_unavailable", "Unavailable"), "ur-step-heading"));
     return;
   }
-  content_->append(*MakeText(T_("sn_ledger_claimable", "Claimable"), "ur-caption"));
-  auto* amount = Gtk::make_managed<Gtk::Label>();
-  amount->add_css_class("ur-stat-value");
-  amount->set_xalign(0);
-  amount->set_markup("<span size='" + std::to_string(36 * PANGO_SCALE) + "'>" +
-                     Glib::Markup::escape_text(urnet::formatAlpha(status->claimable_rao)) +
-                     "</span>");
-  content_->append(*amount);
   const std::string coldkey = status->coldkey_ss58.value_or(std::string());
+  const std::vector<snledger::RelayAccount> accounts = RelayAccountsOf(*status);
+  const std::vector<snledger::UnavailablePool> unavailable =
+      UnavailablePoolsOf(status->unavailable_pools);
+  // with none of the coldkey's pools read there is no total, only the
+  // unavailable rows below: never a zero
+  if (snledger::RelayTotalKnown(accounts, coldkey, unavailable)) {
+    content_->append(*MakeText(T_("sn_ledger_claimable", "Claimable"), "ur-caption"));
+    auto* amount = Gtk::make_managed<Gtk::Label>();
+    amount->add_css_class("ur-stat-value");
+    amount->set_xalign(0);
+    amount->set_markup("<span size='" + std::to_string(36 * PANGO_SCALE) + "'>" +
+                       Glib::Markup::escape_text(urnet::formatAlpha(status->claimable_rao)) +
+                       "</span>");
+    content_->append(*amount);
+  }
   if (!coldkey.empty()) {
     auto* lands = MakeText(Format(T_("sn_claim_relay_lands_on",
                                      "URnetwork claims this for you. It pays the gas, and your "
@@ -349,12 +517,17 @@ void ClaimRelaySheet::Apply(const std::optional<urnet::SnClaimStatusResult>& sta
     lands->set_tooltip_text(coldkey);
     content_->append(*lands);
   }
+  const auto openLink = [this](const std::string& url) {
+    if (on_open_link) on_open_link(url);
+  };
+  // each account, alone or beside others, and each pool that could not be read
+  const std::vector<snledger::RelayRow> rows =
+      snledger::RelayRowsFor(accounts, unavailable, status->transfer_floor_rao);
+  AppendRelayRows(*content_, rows, openLink);
   if (claimed) {
-    // the claim with its transaction, Done, and when Claim now is available again;
-    // a Claim now tap's answer is spent
-    AppendClaimedBanner(*content_, *status, [this](const std::string& url) {
-      if (on_open_link) on_open_link(url);
-    });
+    // the claim with its transaction, where no row links it, Done, and when
+    // Claim now is available again; a Claim now tap's answer is spent
+    AppendClaimedBanner(*content_, *status, openLink, /*transaction=*/!RowsLinkATransaction(rows));
     auto* done = Gtk::make_managed<Gtk::Button>(T_("done", "Done"));
     done->add_css_class("ur-pane-primary");
     done->signal_clicked().connect([this] { set_visible(false); });
@@ -374,10 +547,8 @@ void ClaimRelaySheet::Apply(const std::optional<urnet::SnClaimStatusResult>& sta
 
   switch (outcome.kind) {
     case ClaimNowOutcome::Kind::Requested: {
-      content_->append(*MakeText(T_("sn_claim_relay_requested",
-                                    "Claim now is queued. URnetwork sends it first, within "
-                                    "today's budget."),
-                                 "ur-body"));
+      // the queued note, with when the next Claim now opens (the relay's period)
+      content_->append(*MakeText(ClaimNowQueuedNote(status->claim_now_period_days), "ur-body"));
       auto* queued = Gtk::make_managed<Gtk::Button>(T_("sn_claim_relay_queued_button", "Queued"));
       queued->add_css_class("ur-pane-primary");
       queued->set_sensitive(false);

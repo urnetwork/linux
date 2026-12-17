@@ -87,6 +87,10 @@ struct Row {
   // the server's call (CONTRACT, amended 2026-10-29): measurable, projected
   // inside the top 200, and no active claimed fleet; never the app's own
   bool claimPrompt = false;
+  // close to the Top 200 line, the sdk's one rule (SnTopRow.close_to_line,
+  // SnTopCloseToLine; owner, 2026-12-08: "Fix now, through the SDK"); never
+  // the app's own either
+  bool closeToLine = false;
   bool isMe = false;
   std::vector<Fleet> fleets;  // empty when unclaimed
 };
@@ -96,6 +100,22 @@ struct HistoryPoint {
   std::string day;  // YYYY-MM-DD
   int64_t rank = 0;
   double score = 0;
+};
+
+// The Earnings Top 200 tile as the sdk decides it (SnTopTile, on GET
+// /sn/top/me's answer; owner, 2026-12-08: "Fix now, through the SDK"): which
+// tile, what it offers, and whether the network is close to the line.
+// ProtocolBoard.cpp reads it off the sdk's answer.
+enum class SdkTileKind { None, Claim, Claimed };
+enum class SdkTileAction { None, Claim, ClaimingSoon, Sign };
+struct SdkTile {
+  SdkTileKind kind = SdkTileKind::None;
+  SdkTileAction action = SdkTileAction::None;
+  bool closeToLine = false;
+  // a claimed tile warns that its spot is at risk: close to the line, or 20%
+  // or more below it (SnTopTile.demotion_warning; owner, 2026-12-08: "Show the
+  // warning")
+  bool demotionWarning = false;
 };
 
 // The caller's network in detail (GET /sn/top/me). The server always sends
@@ -109,6 +129,7 @@ struct Me {
   int64_t sharedWithUnits = 0;
   std::string notMeasurableReason;  // "" | not_in_cohort | shared_egress | not_providing
   std::vector<HistoryPoint> history;
+  SdkTile tile;  // the Earnings tile, the sdk's for this place (SnTopMeResult.tile)
 };
 
 // The ranked list and the requests about it (ProtocolBoardBinding.hpp).
@@ -272,7 +293,10 @@ inline constexpr int64_t kHeadSeats = 200;
 // The list shows the top 400 (Q5), paged 50 at a time.
 inline constexpr int64_t kListPositions = 400;
 inline constexpr int kPageSize = 50;
-// Q13's M: within 20% of the line is borderline.
+// Q13's M: within 20% of the line is borderline, as the server labels rows;
+// the sample board labels its own by it. Whether a network is close to the
+// line, and whether a claimed tile warns, are the sdk's (Row::closeToLine,
+// SdkTile).
 inline constexpr double kBorderlineMargin = 0.20;
 // The progress chart spans the last 90 days (Q11).
 inline constexpr int64_t kHistoryDays = 90;
@@ -354,12 +378,6 @@ inline Text LabelText(Label label) {
   }
   return kLabelEstimateText;
 }
-
-// The claim prompt's extra "close to the line" warning goes with the
-// Borderline label (Q13; the server labels |margin| < 20% borderline once the
-// board's precision allows labels). Until then every row inside is an
-// estimate and gets the prompt and its warning without it (Q17).
-inline bool IsBorderline(const Row& row) { return LabelOf(row) == Label::Borderline; }
 
 // ---- the margin and the trend ------------------------------------------------------
 
@@ -750,7 +768,9 @@ inline ClaimPrompt ClaimPromptFor(const Row& row, const std::optional<Snapshot>&
   } else {
     prompt.soon = words.lookup(kClaimSoonText);
   }
-  if (IsBorderline(row)) prompt.borderline = words.lookup(kClaimBorderlineText);
+  // close to the line, the sdk's one rule (Row::closeToLine): the borderline
+  // label, or, while every row is an estimate (Q17), within M of the line
+  if (row.closeToLine) prompt.borderline = words.lookup(kClaimBorderlineText);
   prompt.warning = words.lookup(kClaimWarningText);
   return prompt;
 }
@@ -990,9 +1010,13 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
   // a network that is not ranked (position 0), or a board with no rankings yet,
   // has no place to show
   if (row.position <= 0 || (state.snapshot && state.snapshot->id.empty())) return tile;
-  const bool claimed = !row.fleets.empty();
-  const ClaimPrompt prompt = ClaimPromptFor(row, state.snapshot, words);
-  if (!claimed && !prompt.show) return tile;
+  // which tile, what it offers and whether the network is close to the line
+  // are the sdk's (SnTopTile; owner, 2026-12-08: "Fix now, through the SDK"):
+  // a row the server prompts to claim is the claim flow whatever fleets it
+  // lists, and one with fleets is claimed
+  const SdkTile& sdk = state.me->tile;
+  if (sdk.kind == SdkTileKind::None) return tile;
+  const bool claimed = sdk.kind == SdkTileKind::Claimed;
   tile.kind = claimed ? TileKind::Claimed : TileKind::Unclaimed;
   tile.title = words.lookup(kTop200Text);
   tile.label = LabelOf(row);
@@ -1001,7 +1025,8 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
   tile.projectedLine =
       words.format(words.lookup(kTileProjectedText), {SignedPercentText(row.margin)});
   tile.body = words.lookup(kTileBodyText);
-  tile.bindingOpen = state.snapshot && state.snapshot->bindingOpen;
+  // binding is open: the claim flow, or a claimed fleet's Sign fleet binding
+  tile.bindingOpen = sdk.action == SdkTileAction::Claim || sdk.action == SdkTileAction::Sign;
   tile.seeBoard = words.lookup(kTileSeeBoardText);
   if (tile.bindingOpen) {
     tile.showSign = true;
@@ -1022,16 +1047,17 @@ inline Tile TileFor(const MeState& state, bool signedIn, const Words& words) {
       tile.fleets.push_back(std::move(out));
     }
     tile.boundDetail = words.lookup(kBoundDetailText);
-    if (std::isfinite(row.margin) && row.margin < kBorderlineMargin) {
-      tile.demotion = words.lookup(kDemotionText);
-    }
+    // the spot is at risk, the sdk's word: close to the line, or 20% or more
+    // below it
+    if (sdk.demotionWarning) tile.demotion = words.lookup(kDemotionText);
     return tile;
   }
   if (tile.bindingOpen) {
     tile.showClaim = true;
     tile.claimText = words.lookup(kClaimSpotText);
-    tile.borderline = prompt.borderline;
-    tile.warning = prompt.warning;
+    // close to the line, as the Protocol card's prompt says
+    if (sdk.closeToLine) tile.borderline = words.lookup(kClaimBorderlineText);
+    tile.warning = words.lookup(kClaimWarningText);
   } else {
     tile.soonTitle = words.lookup(kTileClaimingSoonText);
     tile.soonBody = words.lookup(kTileClaimingSoonBodyText);

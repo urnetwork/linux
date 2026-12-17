@@ -23,8 +23,8 @@ Gtk::Label* MakeStyledLabel(const Glib::ustring& text, const char* cssClass,
 Gtk::Label* MakeDot(int sizePx) {
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_valign(Gtk::Align::CENTER);
-  dot->set_markup("<span size='" + std::to_string(sizePx * PANGO_SCALE) +
-                  "' foreground='#5A5A5A'>●</span>");
+  dot->set_markup("<span size='" + std::to_string(sizePx * PANGO_SCALE) + "' foreground='" +
+                  HexForMarkup(kUrTextFaint) + "'>●</span>");
   MarkDecorative(*dot);
   return dot;
 }
@@ -130,7 +130,9 @@ Gtk::Widget* MakeEmptyState(const char* iconName, const Glib::ustring& text) {
   auto* icon = Gtk::make_managed<Gtk::Image>();
   icon->set_from_icon_name(iconName);
   icon->set_pixel_size(28);
-  icon->add_css_class("ur-label-faint");
+  // an illustration, decoration (#5A5A5A in dark); a row's arrow reads in the
+  // faint text role instead (owner 2026-12-08: "Readable gray on all")
+  icon->add_css_class("ur-decor");
   icon->set_halign(Gtk::Align::CENTER);
   MarkDecorative(*icon);
   column->append(*icon);
@@ -688,7 +690,7 @@ Snackbar::Snackbar() {
   dismiss->add_css_class("flat");
   dismiss->set_valign(Gtk::Align::CENTER);
   SetAccessibleLabel(*dismiss, "Dismiss");
-  dismiss->signal_clicked().connect([this] { Hide(); });
+  dismiss->signal_clicked().connect([this] { Dismiss(); });
   bar_.append(*dismiss);
 
   revealer_.set_child(bar_);
@@ -705,8 +707,10 @@ Snackbar::Snackbar() {
 Gtk::Widget& Snackbar::root() { return revealer_; }
 
 void Snackbar::Show(const Glib::ustring& message, Severity severity,
-                    std::optional<int> durationMs) {
+                    std::optional<int> durationMs, std::function<void()> onDismissed) {
   timer_.disconnect();  // a second message restarts the window
+  // a message replaced is not dismissed: only the new one's close counts
+  onDismissed_ = std::move(onDismissed);
   message_.set_text(message);
   bar_.remove_css_class("ur-snackbar-error");
   bar_.remove_css_class("ur-snackbar-success");
@@ -737,7 +741,14 @@ void Snackbar::Show(const Glib::ustring& message, Severity severity,
 
 void Snackbar::Hide() {
   timer_.disconnect();
+  onDismissed_ = nullptr;
   revealer_.set_reveal_child(false);
+}
+
+void Snackbar::Dismiss() {
+  std::function<void()> dismissed = std::move(onDismissed_);
+  Hide();
+  if (dismissed) dismissed();
 }
 
 }  // namespace urnw::kit

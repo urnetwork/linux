@@ -202,18 +202,24 @@ UR_TEST(ExtenderResetWiring_TheSectionRunsTheResetAndSaysSo) {
 
 // The host resets its own space by a handle of its own on a worker, then tells
 // the daemon by the verb, never by the device rpc, and the worker is joined.
+// The handle is taken on the worker too, under mutex_ (never on the main
+// loop), which the reset and the daemon's answer run without.
 UR_TEST(ExtenderResetWiring_TheHostResetsItsSpaceThenTellsTheDaemon) {
   const std::string source = ReadExtenderResetSource("SdkHost.cpp");
   const std::string reset = ExtenderResetBody(source, "bool SdkHost::ResetExtenders(");
   UR_EXPECT_TRUE(!reset.empty());
-  const std::string locked = Between(reset, "std::scoped_lock lock(mutex_);", "\n  }\n");
+  UR_EXPECT_TRUE(Precedes(reset, "extenderResetWorker_ = std::thread(", "std::scoped_lock lock(mutex_);"));
+  const std::string worker = Between(reset, "extenderResetWorker_ = std::thread(", "return true;");
+  const std::string locked = Between(worker, "std::scoped_lock lock(mutex_);", "\n      }\n");
   UR_EXPECT_TRUE(Contains(locked, "spaceManager_->getNetworkSpace(*key)"));
   UR_EXPECT_TRUE(!Contains(locked, "resetExtenders()"));
-  const std::string worker = Between(reset, "extenderResetWorker_ = std::thread(", "return true;");
-  UR_EXPECT_TRUE(Precedes(worker, "request.extender_reset_id = space.resetExtenders();",
+  UR_EXPECT_TRUE(Precedes(worker, "request.extender_reset_id = space->resetExtenders();",
                           "control_.ResetExtenders(request, &daemonReset, &error, &code)"));
   UR_EXPECT_TRUE(Precedes(worker, "extenderResetBusy_.store(false);", "PostToMain("));
-  UR_EXPECT_TRUE(!Contains(worker, "mutex_"));
+  // mutex_ once, for the handle: the reset and the daemon's answer run without it
+  const size_t firstLock = worker.find("(mutex_)");
+  UR_EXPECT_TRUE(firstLock != std::string::npos &&
+                 worker.find("(mutex_)", firstLock + 1) == std::string::npos);
   // the verb covers the provider-only device and no session; the device rpc
   // would not, and a start_provider would rebuild a provider the verb resets
   for (const char* other : {"extenderVc_->resetExtenders()", "device_->resetExtenders()",

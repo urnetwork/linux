@@ -2,8 +2,8 @@
 // Authenticate/ views):
 //
 //   * CreateNetworkPage — CreateNetworkView/ViewModel: network name with
-//     debounced availability through the SDK's shared
-//     NetworkNameValidationViewController, password (12+ chars), the terms
+//     the sdk's name check (NetworkNameValidationViewController, which
+//     debounces, times out and re-runs it), password (12+ chars), the terms
 //     switch, and the optional referral code field above Continue
 //     (ReferralCodeBox). Three modes share the form the way the mac
 //     view does: password sign-up (email + password), wallet sign-up (the
@@ -27,7 +27,6 @@
 
 #include <gtkmm.h>
 
-#include "NetworkNameCheck.hpp"
 #include "ReferralCodeBox.hpp"
 #include "SdkHost.hpp"
 
@@ -38,16 +37,20 @@ class CreateNetworkPage : public Gtk::Box {
   enum class Mode {
     Password,      // full sign-up: email + network name + password
     Wallet,        // wallet sign-in with no network yet: name + terms only
-    Sso,           // Google/Apple (the provider's web flow) with no network yet: name + terms only
+    Sso,           // Google/Apple/Microsoft/X with no network yet: name + terms only
   };
 
   explicit CreateNetworkPage(SdkHost& host);
-  // the pending name check timer captures this page
-  ~CreateNetworkPage() override { nameDebounce_.disconnect(); }
+  // the sdk's name check listener posts to this page
+  ~CreateNetworkPage() override;
 
   // Reset the form for a fresh navigation. userAuth prefills the email field
-  // (it stays editable — the login page may not have one yet).
-  void Configure(Mode mode, const std::string& userAuth);
+  // (it stays editable — the login page may not have one yet), and
+  // networkName the network name field (the server's suggestion for a new X
+  // account, its handle), which stays editable and is checked like a typed
+  // name.
+  void Configure(Mode mode, const std::string& userAuth,
+                 const std::string& networkName = std::string());
   // Focus the first field for the configured mode (windows EnterCreateStep
   // parity): the network name.
   void FocusFirstField();
@@ -56,11 +59,19 @@ class CreateNetworkPage : public Gtk::Box {
   // verification required; notice says whether the code was sent
   std::function<void(std::string userAuth, VerifySendNotice notice)> on_verify;
   std::function<void()> on_back;
+  // the discovery sign-in found an email or phone account for a sign-up
+  // past its window: its password sign-in, saying the account may exist
+  std::function<void(std::string userAuth)> on_account_may_exist;
 
  private:
   void BuildUi();
   void OnNetworkNameChanged();
-  void OnNameStateChanged(NetworkNameState state);
+  std::function<void(AuthResult)> Answer(const std::string& userAuth);
+  void ApplyAnswer(const std::string& userAuth, const AuthResult& r);
+  void ShowWaiting(const std::string& kind);
+  void Hold(int64_t ms);
+  void Discover();
+  void ShowNameCheck();
   void SetNameSupporting(const char* text, const char* cssClass);
   void UpdateFormValid();
   void OnContinue();
@@ -69,9 +80,22 @@ class CreateNetworkPage : public Gtk::Box {
   SdkHost& host_;
   Mode mode_ = Mode::Password;
   bool creating_ = false;
-  // the pending debounce or recheck timer of nameChecker_
-  sigc::connection nameDebounce_;
-  NetworkNameChecker nameChecker_;
+  // The network exists and only this device's client is missing
+  // (AuthResult::clientStepPending): the form stays locked, and Continue
+  // reads Finish signing in and registers the client alone
+  // (SdkHost::RetryClientStep), never a second create.
+  bool clientStep_ = false;
+  // A sign-up whose create ended unknown or busy waits to resume
+  // (SdkHost::HasPendingSignUp): the form stays locked to it, and Continue
+  // sends the same request again (linux audit LIN-4), held while the first
+  // copy may run or the server asked for a pause.
+  bool waiting_ = false;
+  bool holding_ = false;
+  sigc::connection holdTimer_;
+  // the still-working notice of a create that runs long
+  sigc::connection slowTimer_;
+  // alive while the page is: the name check listener's posts check it
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   // invalidates in-flight SDK completions across Configure()
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
 
@@ -89,6 +113,7 @@ class CreateNetworkPage : public Gtk::Box {
   Gtk::Switch* productUpdates_ = nullptr;
   ReferralCodeBox* referralCode_ = nullptr;
   Gtk::Button* continueBtn_ = nullptr;
+  Gtk::Label* continueLabel_ = nullptr;
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;
 };
@@ -119,6 +144,8 @@ class VerifyPage : public Gtk::Box {
   void BuildUi();
   void Submit();
   void Resend();
+  void ShowClientStepFailure(const AuthResult& r);
+  void FinishSigningIn();
   void SetSubmitting(bool submitting);
   void StartResendCooldown();
   void ShowNoticeText(const VerifySendNotice& notice);
@@ -129,6 +156,11 @@ class VerifyPage : public Gtk::Box {
   std::string userAuth_;
   bool submitting_ = false;
   bool sending_ = false;
+  // the code verified and only this device's client is missing
+  // (AuthResult::clientStepPending)
+  bool clientStep_ = false;
+  // the still-working notice of a verify or client step that runs long
+  sigc::connection slowTimer_;
   sigc::connection resendCooldown_;
   ResendCooldown rateLimit_;
   sigc::connection rateLimitTick_;
@@ -139,6 +171,7 @@ class VerifyPage : public Gtk::Box {
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;
   Gtk::Button* resendBtn_ = nullptr;
+  Gtk::Button* finishBtn_ = nullptr;
   Gtk::Label* resendStatus_ = nullptr;
 };
 

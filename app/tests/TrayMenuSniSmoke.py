@@ -24,7 +24,7 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument('--negative-control',
                     choices=('sender-guard', 'shown-guard', 'submenu-close', 'offline-header',
-                             'stale-session', 'old-readout'))
+                             'stale-session', 'closed-read'))
 parser.add_argument('--session-bus', action='store_true',
                     help='run on DBUS_SESSION_BUS_ADDRESS rather than the fixture\'s own bus')
 args = parser.parse_args()
@@ -42,14 +42,15 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-sources = {name: (src / name).read_text() for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp')}
+sources = {name: (src / name).read_text()
+           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp')}
 control = args.negative_control
 if control == 'sender-guard':
     # a click from any host copies
     sources['Tray.cpp'] = once(
         sources['Tray.cpp'],
-        '} else if (sender && network_menu_epoch_ && network_menu_sender_ == sender && on_copy_network_device) {',
-        '} else if (sender && network_menu_epoch_ && on_copy_network_device) {')
+        'const bool opener = sender && network_menu_epoch_ && network_menu_sender_ == sender;',
+        'const bool opener = sender && network_menu_epoch_;')
 if control == 'shown-guard':
     # a row copies whether or not its host was shown it
     sources['TrayNetworkMenu.hpp'] = once(
@@ -57,24 +58,25 @@ if control == 'shown-guard':
         'if (!row || !row->displayed || !row->Copyable()) return std::nullopt;',
         'if (!row || !row->Copyable()) return std::nullopt;')
 if control == 'submenu-close':
-    # closing Devices closes the menu even while the root stays open
+    # closing Devices or Listeners closes the menu even while the root stays open
     sources['Tray.cpp'] = once(sources['Tray.cpp'],
-                               '(id == 0 || (id == kIdDevices && !root_menu_open_))',
-                               '(id == 0 || id == kIdDevices)')
+                               '(id == 0 || ((id == kIdDevices || id == kIdListeners) && !root_menu_open_))',
+                               '(id == 0 || id == kIdDevices || id == kIdListeners)')
 if control == 'offline-header':
     # the offline devices run on from the online ones
-    sources['Tray.cpp'] = once(sources['Tray.cpp'], 'if (!offlineHeader && !peer.online) {',
-                               'if (!offlineHeader && !peer.online && false) {')
+    sources['NetworkMenuPresentation.hpp'] = once(sources['NetworkMenuPresentation.hpp'],
+                                                  'if (!peer.online && !offlineHeader) {',
+                                                  'if (!peer.online && !offlineHeader && false) {')
 if control == 'stale-session':
     # a session that is no longer signed in keeps its devices
     sources['Tray.cpp'] = once(sources['Tray.cpp'],
                                'if (network_menu_epoch_ && network_menu_auth_current &&',
                                'if (false && network_menu_epoch_ && network_menu_auth_current &&')
-if control == 'old-readout':
-    # a readout of the session before takes the menu
+if control == 'closed-read':
+    # the rows are read while the menu is closed
     sources['Tray.cpp'] = once(sources['Tray.cpp'],
-                               'if (!network_menu_open_ || network_menu_epoch_ != epoch) return;',
-                               'if (!network_menu_open_) return;')
+                               'if (!network_menu_open_ || !network_menu_epoch_ || !network_menu) return;',
+                               'if (!network_menu_epoch_ || !network_menu) return;')
 
 if subprocess.run(['pkg-config', '--exists', 'gio-2.0', 'nlohmann_json']).returncode:
     skip('gio-2.0 or nlohmann_json is not installed')

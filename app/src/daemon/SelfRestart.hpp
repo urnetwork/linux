@@ -11,8 +11,9 @@
 // with it, until systemd's SIGKILL 45 s into a stop. So once the machine is
 // given back (routes, DNS and the firewall's landing, none of which waits on
 // the device), TunnelHost ends the process, and Restart=on-failure starts a
-// clean daemon 2 s later, as the Windows service restarts itself under its
-// service manager. A thread inside the SDK can be neither cancelled nor
+// clean daemon at the unit's restart pace (5 s after a run that stayed up, up
+// to 5 minutes in a crash loop), as the Windows service restarts itself under
+// its service manager. A thread inside the SDK can be neither cancelled nor
 // joined, so the exit is _exit: unwinding would run destructors that call
 // into it.
 //
@@ -21,6 +22,16 @@
 // status carried, and the next one publishes it as its own status and deletes
 // it. /run is tmpfs, so a reboot clears it, and a record older than
 // kStopRecordMaxAgeMillis is about some earlier stop and is dropped.
+//
+// AND THE USER'S TRAFFIC STAYS HELD ACROSS IT (owner rule 2026-12-16;
+// connect/CODESTYLE.md "Restarts the app starts on its own keep traffic held").
+// The restart is the daemon's own, not a crash, so a connected session's hold
+// survives it, kill switch on or off: the stopping daemon lands the armed floor,
+// writes the marker that has the next daemon's startup sweep keep it, and says
+// so in the record (`held`), and the next daemon publishes the hold
+// (StatusReply::held_for_reconnect) until the app reconnects or the user
+// disconnects. A crash of the whole daemon leaves no record and keeps only the
+// kill switch's floor.
 //
 // Pure: the file and the exit are TunnelHost's.
 //
@@ -45,10 +56,14 @@ inline constexpr int kExitStatus = 75;
 // Beside the control socket and the armed marker, on tmpfs.
 inline constexpr const char* kStopRecordPath = "/run/urnetwork/last-stop.json";
 
-// Far longer than a restart takes (RestartSec=2, ExecStopPost's sweep and the
-// next start), and short enough that a daemon started by hand much later does
-// not report a stop nobody is waiting to hear about.
-inline constexpr int64_t kStopRecordMaxAgeMillis = 120000;
+// The unit's longest restart wait (RestartMaxDelaySec=5min, the sdk's tunnel
+// start backoff bound), plus the 2 minutes this window used to be in all, for
+// ExecStopPost's sweep and the next start: a record left by a daemon in a
+// crash loop is still read by the one systemd starts after the longest wait.
+// Short enough that a daemon started by hand much later does not report a stop
+// nobody is waiting to hear about.
+inline constexpr int64_t kRestartMaxDelayMillis = 5 * 60 * 1000;
+inline constexpr int64_t kStopRecordMaxAgeMillis = kRestartMaxDelayMillis + 2 * 60 * 1000;
 
 // What the stopping daemon's status said. `writtenMillis` is on
 // CLOCK_BOOTTIME, which both daemons share and no clock change moves.
@@ -57,6 +72,10 @@ struct StopRecord {
   std::string error;
   std::string code;
   int64_t writtenMillis = 0;
+  // The stopping daemon held a connected session's traffic across its restart
+  // (see the file comment). Absent in a record from a daemon that predates the
+  // hold, which reads as false.
+  bool held = false;
 };
 
 // The file's contents. The sentence can carry tool output, so the dump never
@@ -65,7 +84,8 @@ inline std::string EncodeStopRecord(const StopRecord& record) {
   const nlohmann::json j = {{"stop_reason", record.stopReason},
                             {"error", record.error},
                             {"error_code", record.code},
-                            {"written_millis", record.writtenMillis}};
+                            {"written_millis", record.writtenMillis},
+                            {"held", record.held}};
   return ctl::DumpForWire(j);
 }
 
@@ -92,6 +112,9 @@ inline std::optional<StopRecord> DecodeStopRecord(const std::string& text, int64
   record.error = *error;
   record.code = *code;
   record.writtenMillis = written->get<int64_t>();
+  if (const auto held = j.find("held"); held != j.end() && held->is_boolean()) {
+    record.held = held->get<bool>();
+  }
   const int64_t age = nowMillis - record.writtenMillis;
   if (age < 0 || age > kStopRecordMaxAgeMillis) return std::nullopt;
   return record;

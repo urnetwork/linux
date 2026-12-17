@@ -138,3 +138,25 @@ UR_TEST(DaemonStatusPollWiring_TheHostReadsOnASingleFlightWorker) {
     UR_EXPECT_TRUE_MSG(gone, !PollHas(host, gone));
   }
 }
+
+// "The URnetwork system service is not running" stayed on the Connect page
+// after the user started the service, until a connect succeeded. A status the
+// service answers ends it. A start that failed for another reason keeps its
+// notice, and a sign-out takes whatever the leaving account's session left.
+UR_TEST(DaemonStatusPollWiring_AServiceThatAnswersEndsItsNotice) {
+  const std::string window = ReadPollSource("MainWindow.cpp");
+  UR_EXPECT_TRUE(PollInOrder(
+      PollBody(window, "void MainWindow::ShowStartOutcome("),
+      {"serviceDownShown_ = outcome.result == TunnelStartResult::DaemonUnreachable &&",
+       "outcome.unreachableReason != DaemonUnreachableReason::Other;",
+       "connectPage_->SetDaemonNotice(notice);"}));
+  const std::string reply = PollBody(
+      window, "void MainWindow::ApplyDaemonHealth("
+      "const std::optional<ctl::StatusReply>& status) {");
+  UR_EXPECT_TRUE(PollInOrder(reply, {"if (status) {", "if (serviceDownShown_) {",
+                                     "serviceDownShown_ = false;",
+                                     "connectPage_->SetDaemonNotice({});", "if (!connected_) {"}));
+  UR_EXPECT_TRUE(PollHas(PollBody(ReadPollSource("ConnectPage.cpp"),
+                                  "void ConnectPage::ResetForSignOut() {"),
+                         "SetDaemonNotice({});"));
+}

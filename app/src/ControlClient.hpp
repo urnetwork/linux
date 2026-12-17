@@ -187,6 +187,7 @@ inline bool VerbNeedsAuthorization(ctl::Verb verb) {
     // control-tunnel, or take-over-tunnel beside another uid's session, as
     // set_provide_extender
     case ctl::Verb::SetMeasurementsEnabled:
+    case ctl::Verb::SetProvideExtenderPortMapping:
     case ctl::Verb::ResetExtenders:
     case ctl::Verb::SetKillSwitch:
     case ctl::Verb::LocationOverrideWrite:
@@ -195,6 +196,8 @@ inline bool VerbNeedsAuthorization(ctl::Verb verb) {
     case ctl::Verb::UploadLogs:
     // control-tunnel, as stop_tunnel
     case ctl::Verb::Logout:
+    // control-tunnel, non-interactive
+    case ctl::Verb::ExemptGui:
       return true;
     case ctl::Verb::Hello:
     case ctl::Verb::Status:
@@ -311,6 +314,9 @@ class ControlClient {
     // echoes back and what attach_tunnel names on a LATER launch, so a start
     // that omits it produces a session nothing can ever reattach to.
     std::string rpc_session_id;
+    // The destination the daemon sets before the first captured packet
+    // (StartTunnelRequest::connect_location_json; owner rule 2026-12-16).
+    std::string connect_location_json;
   };
   struct StartTunnelOutcome {
     bool ok = false;
@@ -413,7 +419,9 @@ class ControlClient {
   // stop_tunnel. `disconnect` only for the user's Disconnect: the daemon may
   // then keep the session's device providing (ctl::StopTunnelRequest). Every
   // other stop closes it, and retires a provider-only device as well.
-  bool StopTunnel(std::string* error = nullptr, bool disconnect = false);
+  // `hold`: the app's own restart, which keeps the user's traffic held until the
+  // next start (StopTunnelRequest::hold). Never for the user's Disconnect or Quit.
+  bool StopTunnel(std::string* error = nullptr, bool disconnect = false, bool hold = false);
   bool SetProvide(const std::string& mode, std::string* error = nullptr);
   // Runs the provider-only device while there is no tunnel session
   // (ControlProtocol.hpp start_provider). ctl::ValidateStartProviderRequest
@@ -463,6 +471,11 @@ class ControlClient {
   // set_measurements_enabled). False with `error` for a refusal or a transport
   // failure. Sent only to a daemon whose provider_stats said it takes it.
   bool SetMeasurementsEnabled(bool on, std::string* error = nullptr);
+  // The router port mapping switch the same way (ControlProtocol.hpp
+  // set_provide_extender_port_mapping). False with `error` for a refusal or a
+  // transport failure. Sent only to a daemon whose provider_stats said it takes
+  // it.
+  bool SetProvideExtenderPortMapping(bool on, std::string* error = nullptr);
   // The account signed out (ControlProtocol.hpp logout): the daemon deletes the
   // device identity it keeps and logs out what its sdk stored in
   // `networkSpaceJson`'s space. Done when the daemon did it, Unsupported when it
@@ -482,12 +495,27 @@ class ControlClient {
   bool LocationOverrideWrite(double lat, double lon, double accuracyM);
   bool LocationOverrideClear();
 
+  // The GUI's process leaves outside the tunnel (GuiExemption.hpp): with this
+  // on, every new control session asks the daemon for exempt_gui right after
+  // its hello, so a restarted daemon or a reconnect re-attaches the exemption
+  // with no caller involved. Off by default: the daemon's own CLI uses this
+  // client too and must never ask.
+  void SetRequestGuiExemption(bool request);
+  // What the last exempt_gui answered, for the log and diagnostics.
+  ctl::ExemptGuiReply LastGuiExemption();
+  // Asks exempt_gui now on the live session (opening one if needed; a new
+  // session asks from its hello already, and is not asked twice). Returns
+  // what the daemon answered.
+  ctl::ExemptGuiReply AskGuiExemption();
+
   void Close();
 
  private:
   // All *Locked members require mutex_.
   bool ConnectLocked(std::string* error);
   DaemonSessionState HelloLocked(std::string* error);
+  // exempt_gui on the session HelloLocked just opened.
+  void ExemptGuiLocked();
   DaemonSessionState EnsureSessionLocked(std::string* error);
   void CloseLocked();
   // Is the CACHED connection still there? A cached fd is not evidence of a
@@ -534,7 +562,7 @@ class ControlClient {
   // StartTunnelEx can tear the daemon's session down without re-entering
   // mutex_ (std::mutex is not recursive: calling StopTunnel() there would
   // deadlock the GUI on its own control client).
-  bool StopTunnelLocked(std::string* error, bool disconnect = false);
+  bool StopTunnelLocked(std::string* error, bool disconnect = false, bool hold = false);
   // Records the authorization verdict carried by one completed reply and bumps
   // replySerial_. Called for EVERY verb reply, including the ones that carry no
   // verdict, because "this reply said nothing about authorization" has to
@@ -556,6 +584,8 @@ class ControlClient {
   std::mutex mutex_;
   int fd_ = -1;
   bool helloOk_ = false;
+  bool requestGuiExemption_ = false;
+  ctl::ExemptGuiReply lastGuiExemption_;
   int64_t nextId_ = 1;
   std::string recvBuffer_;
   DaemonSessionState lastState_ = DaemonSessionState::Unreachable;

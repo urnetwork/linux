@@ -7,6 +7,8 @@
 
 #include <graphene.h>
 
+#include <urnetwork_sdk.h>
+
 #include "AppPrefs.hpp"
 #include "ClientEvents.hpp"
 #include "CryptoInvoiceHost.hpp"
@@ -136,9 +138,12 @@ class StepBubbles : public Gtk::DrawingArea {
     for (int i = 1; i <= count_; ++i) {
       const bool current = i == step_;
       const double w = current ? 22 : 8;
-      if (current) cr->set_source_rgba(1, 1, 1, 1);
-      else if (i < step_) cr->set_source_rgba(1, 1, 1, 0.55);
-      else cr->set_source_rgba(kUrTextFaint.r, kUrTextFaint.g, kUrTextFaint.b, 1);
+      // the text color: white in dark, ink in light; the steps ahead in the
+      // decoration grey (faint text is the secondary grey in dark now, which
+      // would match the steps behind)
+      if (current) SetSourceRgba(cr, kUrText, 1);
+      else if (i < step_) SetSourceRgba(cr, kUrText, 0.55);
+      else SetSourceRgba(cr, kUrDecor, 1);
       RoundedRectPath(cr, x, 0, w, 8, 4);
       cr->fill();
       x += w + 6;
@@ -167,23 +172,16 @@ class RouteLine : public Gtk::DrawingArea {
     set_draw_func([this](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) { Draw(cr, w, h); });
     if (motion::ShouldAnimate()) {
       start_ = Now();
-      tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
-        const double elapsed = Now() - start_;
-        const int trip = static_cast<int>(elapsed / kTripMs);
-        if (trip != tripCount_) {
-          tripCount_ = trip;
-          NextPerson();
-        }
-        progress_ = std::fmod(elapsed, kTripMs) / kTripMs;
-        queue_draw();
-        return true;
-      });
+      mapped_ = signal_map().connect([this] { StartWalk(); });
+      unmapped_ = signal_unmap().connect([this] { StopWalk(); });
     } else {
       progress_ = 0.85;  // parked on the last leg, in view
     }
   }
   ~RouteLine() override {
-    if (tick_) remove_tick_callback(tick_);
+    mapped_.disconnect();
+    unmapped_.disconnect();
+    StopWalk();
   }
 
   // whether the route draws the mark itself (the host draws it while flying)
@@ -199,6 +197,29 @@ class RouteLine : public Gtk::DrawingArea {
   }
 
  private:
+  // The walk ticks only while the route is on screen, from map to unmap (the
+  // step left, the window hidden). A tick left running kept its window's
+  // frame clock busy for the life of the process.
+  void StartWalk() {
+    if (tick_) return;
+    tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
+      const double elapsed = Now() - start_;
+      const int trip = static_cast<int>(elapsed / kTripMs);
+      if (trip != tripCount_) {
+        tripCount_ = trip;
+        NextPerson();
+      }
+      progress_ = std::fmod(elapsed, kTripMs) / kTripMs;
+      queue_draw();
+      return true;
+    });
+  }
+  void StopWalk() {
+    if (!tick_) return;
+    remove_tick_callback(tick_);
+    tick_ = 0;
+  }
+
   void NextPerson() {
     if (people_.size() < 2) return;
     if (deck_.empty()) {
@@ -218,8 +239,8 @@ class RouteLine : public Gtk::DrawingArea {
     int tw = 0, th = 0;
     layout->get_pixel_size(tw, th);
     const double left = alignEnd ? x - tw : x;
-    // the label sits on black so the dashes stop at its edge
-    cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+    // the label sits on the page color so the dashes stop at its edge
+    SetSourceRgba(cr, kUrBackground, 1);
     cr->rectangle(left - 6, centerY - th / 2.0 - 2, tw + 12, th + 4);
     cr->fill();
     cr->set_source_rgba(color.r, color.g, color.b, 0.9);
@@ -231,7 +252,7 @@ class RouteLine : public Gtk::DrawingArea {
     const double centerY = h / 2.0;
     // the dashed route
     cr->save();
-    cr->set_source_rgba(kUrPink.r, kUrPink.g, kUrPink.b, 0.4);
+    SetSourceRgba(cr, kUrPink, 0.4);
     cr->set_line_width(1);
     std::vector<double> dashes{6, 5};
     cr->set_dash(dashes, 0);
@@ -247,7 +268,7 @@ class RouteLine : public Gtk::DrawingArea {
     // the connector, unless the host is flying it
     double sx = 0, sy = 0, size = 0;
     SlotRect(sx, sy, size);
-    cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+    SetSourceRgba(cr, kUrBackground, 1);
     cr->rectangle(sx, sy, size, size);
     cr->fill();
     if (drawConnector_) {
@@ -283,7 +304,8 @@ class RouteLine : public Gtk::DrawingArea {
     cr->translate(px + kTravellerSize / 2, py + kTravellerSize / 2);
     cr->rotate(4 * bob * kPi / 180);
     cr->translate(-kTravellerSize / 2, -kTravellerSize / 2);
-    // the docs' soft white drop-shadow, traced on the tile's own outline
+    // the docs' soft drop-shadow, traced on the tile's own outline: white in
+    // dark, ink in light
     const double layers[] = {0.10, 0.07, 0.05, 0.04, 0.03, 0.02};
     for (int i = 0; i < 6; ++i) {
       const double s = 1 + 0.035 * (i + 1);
@@ -293,7 +315,7 @@ class RouteLine : public Gtk::DrawingArea {
       Gdk::Cairo::set_source_pixbuf(cr, pixbuf, 0, 0);
       cairo_pattern_set_filter(cairo_get_source(cr->cobj()), CAIRO_FILTER_NEAREST);
       auto mask = cr->get_source();
-      cr->set_source_rgba(1, 1, 1, layers[i] * alpha);
+      SetSourceRgba(cr, kUrText, layers[i] * alpha);
       cr->mask(mask);
       cr->restore();
     }
@@ -314,6 +336,8 @@ class RouteLine : public Gtk::DrawingArea {
   double progress_ = 0;
   double start_ = 0;
   guint tick_ = 0;
+  sigc::connection mapped_;
+  sigc::connection unmapped_;
   bool drawConnector_ = true;
 };
 
@@ -348,9 +372,13 @@ void OnboardingWindow::Open() {
   standalone_ = false;
   offerIssued_ = false;
   introOfferShown_ = false;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
+  offerDecisionRecorded_ = false;
   // the in-app offer experiment: the holdout gets the four-page flow with the
   // regular picker and never the issue call
   offerEnabled_ = OfferPageEnabled(balance_.ExperimentVariant(kOfferExperimentSurface));
+  RecordOfferDecision();
   bubbles_->SetCount(OnboardingStepCount(offerEnabled_));
   if (referralDone_) {
     referralDone_->set_label(offerEnabled_ ? T_("next", "Next") : T_("get_connected", "Get connected"));
@@ -382,11 +410,23 @@ void OnboardingWindow::Open() {
       if (welcomeOffer_) welcomeOffer_->set_visible(false);
       skip_->set_visible(OnboardingShowsSkip(step_, false));
     }
+    RecordOfferDecision();
     if (offerEnabled_ && !offerIssued_) IssueOffer();
     return true;
   }, 2000);
   if (offerEnabled_) IssueOffer();
   present();
+}
+
+void OnboardingWindow::RecordOfferDecision() {
+  // the flow's own decision (OpenOffer's email link makes none), once the
+  // plan response has given the in-app offer's arm, in either arm; the
+  // event's shows prop is the SDK's rule (urnet_welcome_offer_shows), which
+  // OfferPageEnabled is for a platform that can always show the offer
+  if (offerDecisionRecorded_ || standalone_ || !balance_.HasFetched()) return;
+  offerDecisionRecorded_ = true;
+  host_.events().OfferScreenEligible("intro_step", balance_.ExperimentId(kOfferExperimentSurface),
+                                     balance_.ExperimentVariant(kOfferExperimentSurface), true);
 }
 
 void OnboardingWindow::OpenAt(int step) {
@@ -396,12 +436,16 @@ void OnboardingWindow::OpenAt(int step) {
   }
 }
 
-void OnboardingWindow::OpenOffer() {
+void OnboardingWindow::OpenOffer(const std::string& entryPoint, const std::string& offerSurface) {
   step_ = 0;
   standalone_ = true;
+  standaloneEntryPoint_ = entryPoint;
+  standaloneOfferSurface_ = offerSurface;
   offerEnabled_ = true;
   offerIssued_ = true;  // the link's offer already exists: never re-issued
   introOfferShown_ = true;
+  planPaywallShown_ = false;
+  offerPaywallShown_ = false;
   bubbles_->SetCount(OnboardingStepCount(true));
   connectorInHeader_ = true;
   connectorVisible_ = false;
@@ -449,18 +493,17 @@ void OnboardingWindow::ApplyPrices() {
   if (plans_) plans_->SetPrices(tier, pickerOffer);
   if (welcomeOffer_) {
     welcomeOffer_->set_visible(showOffer);
-    if (showOffer) welcomeOffer_->Update(offer, tier, kFreeTrialDays);
+    if (showOffer) welcomeOffer_->Update(offer, tier);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees)
+  // the final page always prints the offer's numbers (a page the holdout never sees);
+  // the headline states the offer itself, 25% off the first year ("3 months of
+  // Pro, free" read as a longer trial), under the welcome offer eyebrow
   if (offerEyebrow_) {
-    offerEyebrow_->set_text(
-        Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff));
+    offerEyebrow_->set_text(T_("welcome_offer_eyebrow", "Welcome offer"));
   }
   if (offerHeadline_) {
     offerHeadline_->set_text(
-        Format(TN_("offer_months_free_headline", "{} month of Pro, free", "{} months of Pro, free",
-                   static_cast<unsigned long>(offer.monthsFree)),
-               offer.monthsFree));
+        Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff));
   }
   if (offerPrice_) {
     offerPrice_->set_text(Format(T_("offer_first_year_price", "{} for your first year"),
@@ -471,11 +514,17 @@ void OnboardingWindow::ApplyPrices() {
                                 FormatMoney(offer.regularYear, offer.currency)));
   }
   if (offerTrial_) {
+    // the server's trial; no trial line while it states none, nor for a coin
     offerTrial_->set_text(
-        Format(T_("includes_free_trial_days", "Includes {} day free trial"), kFreeTrialDays));
+        0 < tier.yearlyTrialDays
+            ? Format(T_("includes_free_trial_days", "Includes {} day free trial"), tier.yearlyTrialDays)
+            : "");
+    offerTrial_->set_visible(!crypto_pay::IsCoin(method_) && 0 < tier.yearlyTrialDays);
   }
-  if (offerCard_) offerCard_->Update(offer, tier, kFreeTrialDays);
+  if (offerCard_) offerCard_->Update(offer, tier);
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
+  // the buttons say Start free trial only while the server states a trial
+  if (startButton_) startButton_->set_label(StartLabel());
   // the intro surface's shown event, once the offer is actually on the page
   if (showOffer && step_ == kOnboardingStepWelcome && !introOfferShown_) {
     introOfferShown_ = true;
@@ -509,9 +558,18 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
   const bool coin = crypto_pay::IsCoin(method_);
   if (offerEnabled_ && balance_.OfferActive() && (yearly || coin)) {
     // the method's store: stripe for the card, the coin's market for a coin
-    host_.events().OfferCtaTapped(PlanName(true), crypto_pay::EventStore(method_));
+    host_.events().OfferCtaTapped(PlanName(true), PaymentMethodEventStore(method_));
   }
   (void)surface;
+  // No purchase for a legacy guest network (MainWindow::OpenUpgrade; windows
+  // gates this tap in MainWindow::ShowUpgradeCheckout and ShowCryptoCheckout):
+  // the flow steps aside for the conversion its owner opens, which goes on to
+  // the upgrade once a sign-in is added (GuestUpgradeContinuation)
+  if (balance_.IsGuest()) {
+    hide();
+    if (on_guest_sign_in_required) on_guest_sign_in_required();
+    return;
+  }
   if (!checkout_) {
     checkout_ = std::make_unique<UpgradeSheet>(*this, host_, balance_);
     // the server refused the checkout for a guest network: the flow steps
@@ -528,6 +586,15 @@ void OnboardingWindow::StartCheckout(bool yearly, const char* surface) {
     return;
   }
   checkout_->OpenCheckout(yearly);
+}
+
+void OnboardingWindow::OnBalanceChanged() {
+  // the prices and the trial can change with any read (the trial lands once
+  // the server's Stripe prices answer)
+  ApplyPrices();
+  // the sheet built in StartCheckout is not the main window's, so the
+  // window's fan-out reaches it only through here
+  if (checkout_) checkout_->OnBalanceChanged();
 }
 
 Gtk::Widget* OnboardingWindow::WrapPage(Gtk::Widget& page) {
@@ -626,7 +693,7 @@ void OnboardingWindow::BuildWelcome() {
   welcomeOffer_->set_visible(false);
   top->append(*welcomeOffer_);
 
-  // Card · USDC · Zcash · Monero above the button (hidden with no coin listed)
+  // Card and the SDK's coin tabs above the button (hidden with no coin listed)
   welcomeMethods_ = Gtk::make_managed<PaymentMethodRow>();
   welcomeMethods_->set_margin_top(20);
   welcomeMethods_->on_select = [this](const std::string& method) {
@@ -636,7 +703,7 @@ void OnboardingWindow::BuildWelcome() {
   };
   top->append(*welcomeMethods_);
 
-  startButton_ = Gtk::make_managed<Gtk::Button>(PlanPicker::CtaLabel(true));
+  startButton_ = Gtk::make_managed<Gtk::Button>(PlanPicker::CtaLabel(true, balance_.Tier().yearlyTrialDays));
   auto* start = startButton_;
   start->add_css_class("ur-btn-primary");
   start->add_css_class("pill");
@@ -692,11 +759,11 @@ void OnboardingWindow::SelectPlan(bool yearly) {
 bool OnboardingWindow::ShowsOffer() const { return offerEnabled_ && balance_.Offer().active; }
 
 void OnboardingWindow::ApplyMethods(bool remembered) {
-  const std::vector<std::string> methods =
-      balance_.PaymentMethods(crypto_pay::CoinPlan(ShowsOffer()));
+  const std::vector<crypto_pay::PaymentTabView> tabs =
+      balance_.PaymentTabs(crypto_pay::CoinPlan(ShowsOffer()));
   bool changed = false;
   for (PaymentMethodRow* row : {welcomeMethods_, offerMethods_}) {
-    if (row && row->SetMethods(methods)) changed = true;
+    if (row && row->SetTabs(tabs)) changed = true;
   }
   if (!changed && !remembered) return;
   // the method picked in this open while it is still offered, else the
@@ -733,7 +800,7 @@ void OnboardingWindow::ApplyMethod() {
   if (welcomeOffer_) welcomeOffer_->SetCardTermsShown(!coin);
   if (offerCard_) offerCard_->SetCardTermsShown(!coin);
   if (offerThen_) offerThen_->set_visible(!coin);
-  if (offerTrial_) offerTrial_->set_visible(!coin);
+  if (offerTrial_) offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   if (welcomeFinePrint_) welcomeFinePrint_->set_visible(coin);
   if (offerFinePrint_) offerFinePrint_->set_visible(coin);
@@ -743,18 +810,18 @@ Glib::ustring OnboardingWindow::StartLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
-  return PlanPicker::CtaLabel(yearly_);
+  return PlanPicker::CtaLabel(yearly_, balance_.Tier().yearlyTrialDays);
 }
 
 Glib::ustring OnboardingWindow::OfferCtaLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
+  // the trial only while the server states one
+  if (balance_.Tier().yearlyTrialDays <= 0) return T_("subscribe", "Subscribe");
   const OfferView& offer = balance_.Offer();
-  return Format(
-      TN_("offer_cta_start_trial_months_free", "Start free trial with {} month free",
-          "Start free trial with {} months free", static_cast<unsigned long>(offer.monthsFree)),
-      offer.monthsFree);
+  return Format(T_("offer_cta_start_trial_percent_off", "Start free trial with {}% off your first year"),
+                offer.percentOff);
 }
 
 // ---- page 2: your bandwidth
@@ -1025,23 +1092,20 @@ void OnboardingWindow::BuildOffer() {
 }
 
 void OnboardingWindow::RefreshReferral() {
-  const ReferralTerms terms{balance_.MaxReferrals(), balance_.BonusGibPerDay(),
-                            balance_.ReferredBonusGibPerDay()};
+  // the referral controller's snapshot, as the balance store relays it
+  const urnet::ReferralSnapshot& referral = balance_.Referral();
   if (perkYou_) {
     auto* label = dynamic_cast<Gtk::Label*>(perkYou_->get_last_child());
     if (label) label->set_text(Format(T_("refer_friends_perks", "You get +{} GiB/day for life"),
-                                      terms.bonusGibPerDay));
+                                      referral.bonus_gib_per_day));
   }
   if (perkFriend_) {
     auto* label = dynamic_cast<Gtk::Label*>(perkFriend_->get_last_child());
     if (label) label->set_text(Format(T_("refer_friends_they_get_data",
                                          "Your friend gets +{} GiB/day for life"),
-                                      terms.referredBonusGibPerDay));
+                                      referral.referred_bonus_gib_per_day));
   }
-  if (referralPanel_) {
-    referralPanel_->Update(balance_.ReferralCode(), balance_.ReferralView(),
-                           balance_.TotalReferrals(), terms);
-  }
+  if (referralPanel_) referralPanel_->Update(referral);
 }
 
 // ---- the flow
@@ -1063,10 +1127,24 @@ void OnboardingWindow::ShowStep(int step) {
   skip_->set_visible(OnboardingShowsSkip(step, offerEnabled_));
   if (step == kOnboardingStepBandwidth) RefreshBalance();
   if (step == kOnboardingStepReferral) RefreshReferral();
+  // the paywall impressions, once per opening: the plan page is the
+  // onboarding's first paywall, the offer page its last (or, on its own, where
+  // an email's offer link lands)
+  if (step == kOnboardingStepWelcome && !planPaywallShown_) {
+    planPaywallShown_ = true;
+    host_.events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_PLAN, "", balance_.OfferActive());
+  }
+  if (step == kOnboardingStepOffer && !offerPaywallShown_) {
+    offerPaywallShown_ = true;
+    host_.events().PaywallShown(standalone_ ? standaloneEntryPoint_
+                                            : std::string(URNET_PAYWALL_ENTRY_POINT_ONBOARDING_OFFER),
+                                "", balance_.OfferActive());
+  }
   if (step == kOnboardingStepOffer) {
     ApplyPrices();
     const OfferView& offer = balance_.Offer();
-    host_.events().OfferScreenShown("final_screen", balance_.ExperimentId(kOfferExperimentSurface),
+    host_.events().OfferScreenShown(standalone_ ? standaloneOfferSurface_ : std::string("final_screen"),
+                                    balance_.ExperimentId(kOfferExperimentSurface),
                                     balance_.ExperimentVariant(kOfferExperimentSurface),
                                     balance_.Tier().name, offer.firstYear, offer.currency,
                                     OfferExpiresInSeconds(offer));

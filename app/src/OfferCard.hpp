@@ -11,6 +11,10 @@
 //
 // The compact form (the upgrade sheet) is the deadline line and the terms
 // only. All texts come from the store; the numbers from the offer and tier.
+// With no trial, the terms are the first year and the renewal alone
+// (plan_terms_first_year_price), under no timeline:
+//
+//   $30 for your first year, then $40/year. Cancel anytime.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -31,12 +35,11 @@ struct PlanCardTexts {
   // never pays: hidden while one is selected (crypto_pay::YearlyCardLines)
   bool yearlySecondaryRenews = false;
   std::string yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
-  std::string yearlyTrial;       // "Includes 14 day free trial"
+  std::string yearlyTrial;       // "Includes 14 day free trial", "" with no trial
   std::string monthlyPrice;      // "$5/month"
   std::string monthlyLine;       // "Billed monthly · cancel anytime"
 };
-PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer,
-                                   int64_t trialDays);
+PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
 
 // The offer's deadline as the store's sentence, in the user's locale.
 std::string OfferDeadlineText(const OfferView& offer);
@@ -46,7 +49,10 @@ int64_t OfferExpiresInSeconds(const OfferView& offer);
 class OfferCard : public Gtk::Box {
  public:
   explicit OfferCard(bool compact = false);
-  void Update(const OfferView& offer, const PriceTierView& tier, int64_t trialDays);
+  // Reprints the card; the trial is the tier's (yearlyTrialDays, from the
+  // server): with none, the timeline, which describes one, goes, and the
+  // terms say the first year and the renewal alone.
+  void Update(const OfferView& offer, const PriceTierView& tier);
   // The trial timeline and the terms describe the card subscription (a trial,
   // then a charge, then renewals); a coin buys the first year once
   // (CryptoPay.hpp), so while one is chosen only the deadline stays.
@@ -56,8 +62,15 @@ class OfferCard : public Gtk::Box {
   bool compact_;
   Gtk::Label* deadline_ = nullptr;
   Gtk::Box* timeline_ = nullptr;  // the full card only
+  // the timeline's reminder row (only for a trial longer than the reminder's
+  // lead) and its two day labels, which Update numbers from the trial
+  Gtk::Box* reminderRow_ = nullptr;
+  Gtk::Label* reminderDay_ = nullptr;
+  Gtk::Label* chargeDay_ = nullptr;
   Gtk::Label* chargeLine_ = nullptr;
   Gtk::Label* terms_ = nullptr;
+  bool cardTermsShown_ = true;  // SetCardTermsShown
+  int64_t trialDays_ = 0;       // Update: the tier's yearly trial
 };
 
 }  // namespace urnw

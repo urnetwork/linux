@@ -256,7 +256,7 @@ void TransportBar::BuildUi() {
   kit::SetAccessibleLabel(*this, T_("transports", "Transports"));
 }
 
-void TransportBar::SetSurfaceColor(const Rgba& color) {
+void TransportBar::SetSurfaceColor(const ThemedRgba& color) {
   surfaceColor_ = color;
   bar_.queue_draw();
 }
@@ -284,7 +284,7 @@ void TransportBar::SetDistribution(
   std::vector<const urnet::TransportShare*> used;
   std::vector<const urnet::TransportShare*> unused;
   std::vector<double> boundaries;
-  std::vector<Rgba> colors;
+  std::vector<ThemedRgba> colors;
   const bool active = distribution && distribution->Active;
   if (distribution && distribution->Shares) {
     for (const auto& share : *distribution->Shares) {
@@ -355,7 +355,7 @@ void TransportBar::OnDrawBar(const Cairo::RefPtr<Cairo::Context>& cr, int width,
   cr->close_path();
   cr->clip();
 
-  const Rgba& track = kUrBorderBase;
+  const Rgba track = kUrBorderBase;
   cr->set_source_rgba(track.r, track.g, track.b, track.a);
   cr->paint();
 
@@ -373,8 +373,8 @@ void TransportBar::OnDrawBar(const Cairo::RefPtr<Cairo::Context>& cr, int width,
     cr->rectangle(segment.start, 0, segment.end - segment.start + 0.5, h);
     cr->fill();
     if (0 < segment.separatorWidth) {
-      cr->set_source_rgba(surfaceColor_.r, surfaceColor_.g, surfaceColor_.b,
-                          surfaceColor_.a * currentOpacity_);
+      const Rgba surface = surfaceColor_;
+      cr->set_source_rgba(surface.r, surface.g, surface.b, surface.a * currentOpacity_);
       cr->rectangle(segment.start - segment.separatorWidth / 2, 0, segment.separatorWidth, h);
       cr->fill();
     }

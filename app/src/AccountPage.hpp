@@ -11,8 +11,9 @@
 //     view row + edit panel, the auth line, the status line, update password,
 //     the Sessions row that opens the Sessions page and the API keys row that
 //     opens the API keys page; every row of this pane leads with an icon),
-//     the security group (login methods + add + auth code + client id), the
-//     referral group (bonus code, referral network, summary, royalty badge)
+//     the security group (login methods, the email sign-in's Change email,
+//     add + auth code + client id), the referral group (bonus code, referral
+//     network, summary, royalty badge)
 //     and the danger group (sign out, delete account).
 //   Pane C "Balance Codes" (380) — the redeemed-code record. It folds first:
 //     nothing in it is actionable and Redeem lives in the plan pane.
@@ -30,9 +31,7 @@
 //     say "please login".
 //  3. Results with NO error field (password reset, unlink, network delete,
 //     redeemed codes) are successful ONLY when a result arrived AND the
-//     transport error is empty. getReferralNetwork inverts the usual rule: a
-//     structured error IS a valid "no referral network" answer, and only a
-//     transport failure is Failed.
+//     transport error is empty.
 //  4. Destructive confirmations never commit on Enter: the default control is
 //     Cancel/Close, the destructive word appears only on the committing
 //     control, and red belongs to the confirmation context — not to the row.
@@ -57,11 +56,13 @@
 
 #include <urnetwork_sdk.hpp>
 
+#include "ApiFailureText.hpp"
 #include "ExtenderImportSheet.hpp"
 #include "ExtenderSection.hpp"
 #include "ExtenderShareSheet.hpp"
+#include "KeyedFlow.hpp"
+#include "MainLoopSchedule.hpp"
 #include "PaneKit.hpp"
-#include "ReferralTotalsState.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 
@@ -76,6 +77,8 @@ class AccountUsageBar;
 class AccountAddAuthSheet;
 class AccountAuthCodeSheet;
 class AccountDeleteSheet;
+class AccountEmailChangeSheet;
+class SeedphraseSheet;
 
 // §0.4 — the terminal states of EVERY async field on this destination and its
 // sheets. NoDevice is not a nicety: the client id comes off the DEVICE, so
@@ -83,8 +86,20 @@ class AccountDeleteSheet;
 // signed-in user to log in.
 enum class AccountFieldState { NoSession, NoDevice, Loading, Loaded, Empty, Failed };
 
+// A referral figure's state: the referral controller's load state
+// (urnet::ReferralLoad*) with a session, NoSession without one. The sdk
+// decides the load state, a failed poll after a read staying loaded included.
+inline AccountFieldState ReferralFieldState(const urnet::ReferralSnapshot& referral,
+                                            bool session) {
+  if (!session) return AccountFieldState::NoSession;
+  if (referral.load_state == urnet::ReferralLoadLoaded) return AccountFieldState::Loaded;
+  if (referral.load_state == urnet::ReferralLoadFailed) return AccountFieldState::Failed;
+  return AccountFieldState::Loading;
+}
+
 // One non-repeating watchdog + a generation — the give-up this destination's
-// every request needs (CONTRACT rule 3: 20 s for a plain api call). This SDK
+// every plain request needs (CONTRACT rule 3: 20 s for a plain api call; a
+// keyed call runs behind keyed::Flow, KeyedFlow.hpp, with none). This SDK
 // is known to drop callbacks, and EarningsPage carries the same pattern for
 // the same reason: without it a load parks its panel on "Loading..." forever
 // and a mutation leaves its button disabled for the rest of the process, which
@@ -118,20 +133,33 @@ struct AccountBalance {
   int64_t availableByteCount = 0;
   int64_t startBalanceByteCount = 0;
   bool isPro = false;
+  // what the plan value is drawn from (account_plan::PlanViewFor), relayed
+  // from the store's ShownPlan; "unknown" until a relay lands, never Free
+  std::string shownPlan = "unknown";
+  // the store's last read failed with none loaded since (PlanReadFailed)
+  bool planReadFailed = false;
   bool guest = false;
-  // SubscriptionStoreFamily: Manage Subscription shows only for "stripe", and
-  // "crypto" (a one-time crypto year) reads "does not renew"
+  // SubscriptionStoreFamily: Manage Subscription shows only for "stripe",
+  // "crypto" (a one-time crypto year) reads "does not renew", and "gift" (a
+  // gift code's year of Pro) reads "A gift. It doesn't renew."
   std::string subscriptionStoreFamily;
   // A one-time crypto year's renewal notice is due (CryptoTermNoticeDue), and
   // the local date its grace ends, which the notice names.
   bool cryptoTermNotice = false;
   std::string cryptoTermRenewBy;
-  // The store is retrying a renewal whose payment did not go through
-  // (PaymentPastDue): the past-due notice with "Update payment method".
-  bool paymentPastDue = false;
+  // The payment failed notice, as the sdk's tracker decides it (the store's
+  // PaymentFailed): a free trial's first charge or a renewal its store is
+  // still retrying. nullopt for none.
+  std::optional<urnet::PaymentFailedNotice> paymentFailed;
+  // The free trial's status (the store's Trial), nullopt outside a trial.
+  std::optional<urnet::TrialStatus> trial;
   bool loaded = false;      // HasFetched: a snapshot has landed at least once
   bool confirming = false;  // IsPolling: the post-checkout confirmation poll
   bool timedOut = false;    // PurchaseConfirmationTimedOut (relayed for parity)
+  // The store's referral snapshot (Referral()): the referral code's counts
+  // and terms with their load state, as the referral controller has them.
+  // Empty without a session.
+  urnet::ReferralSnapshot referral;
 };
 
 class AccountPage : public Gtk::Box {
@@ -191,6 +219,15 @@ class AccountPage : public Gtk::Box {
   // "Payment in progress": the window opens the saved crypto invoice
   // (UpgradeSheet::OpenInvoice).
   std::function<void()> on_open_crypto_invoice;
+  // "Payment in progress" came on screen (mapped) or went: while it shows, the
+  // window keeps the invoice's status current, as the sheet does (apple's
+  // account row, android's payment in progress entry), so a payment credited
+  // meanwhile opens its success (MainWindow::ApplyCryptoRowViewer).
+  std::function<void(bool shown)> on_crypto_invoice_row_shown;
+  // The payment failed notice's "Pay with crypto": the window opens the
+  // upgrade sheet's crypto payment for the yearly plan
+  // (UpgradeSheet::OpenCrypto).
+  std::function<void()> on_pay_with_crypto;
   // The signed-in network's crypto invoice, relayed by the window
   // (CryptoInvoiceHost): an unpaid one shows the "Payment in progress" row,
   // with the network it is paid on under it.
@@ -201,6 +238,12 @@ class AccountPage : public Gtk::Box {
   // A Pro network's plan label ("Pro") replays the Pro celebration (android
   // AccountRootSubscription onPlanLabelTap); free and guest labels are inert.
   std::function<void()> on_plan_label_tap;
+  // The plan value's Try again, after a balance read failed with no answer
+  // since: the window reads the balance again (the store it owns).
+  std::function<void()> on_retry_plan;
+  // The referral figures' Try again, after the referral read failed with none
+  // shown: the window asks the referral controller to read again.
+  std::function<void()> on_retry_referral;
   // The Redeem row: the existing RedeemCodeSheet (linux-reuse §2.15), which
   // needs the balance store the window owns.
   std::function<void()> on_open_redeem;
@@ -222,6 +265,10 @@ class AccountPage : public Gtk::Box {
   // diagnostic the user gets).
   std::function<void(const Glib::ustring& message, bool error)> on_snackbar;
 
+  // The Appearance setting in force (SdkHost's handler, through the window):
+  // the profile's toggle shows it without writing it back.
+  void SetAppearance(theme::Appearance appearance);
+
  private:
   // ---- construction ----------------------------------------------------------
   void BuildPlanPane();
@@ -235,15 +282,19 @@ class AccountPage : public Gtk::Box {
 
   // ---- loads -----------------------------------------------------------------
   void LoadAccount();          // getNetworkUser: name, auth line, login methods
-  void LoadReferralInfo();     // getNetworkReferralCode: the Referrals row + pane A
-  void RetryReferralInfo();    // pane A's Try again: back to Loading, read again
   void ApplyClientId();        // DEVICE read, no round trip
 
   // ---- appliers (one writer per surface) -------------------------------------
   void ApplyAccountState(AccountFieldState state);
   void ApplyNetworkName(const std::string& name);  // the acknowledged name
+  // The account the plan is on, under the plan value (urnet::planAccountName
+  // over the acknowledged name and the balance's guest), so a customer with
+  // several accounts sees which one holds the plan; hidden for a guest and
+  // without a name. From ApplyNetworkName and ApplyBalance, which change them.
+  void ApplyPlanAccount();
   void ApplyAuthLine();
-  void ApplyReferralsRow(AccountFieldState state);
+  // The Referrals row, from the relayed referral snapshot (ApplyBalance).
+  void ApplyReferralsRow();
   void RenderAuthMethods();
   void RenderBalanceCodes();
   void SettleNoSession();  // every panel on its real no-session state
@@ -259,14 +310,19 @@ class AccountPage : public Gtk::Box {
   void SendPasswordReset();
   void ApplyResetRateLimit();
   void OpenCustomerPortal();
-  // The past-due notice's "Update payment method": a one-time auth code, then
-  // ur.io's Manage Subscription signed in with it (past_due::UpdatePaymentUrl).
+  // The payment failed notice's "Retry payment": the failing invoice's page
+  // the notice names (its RetryUrl), in the browser.
+  void OpenRetryPayment();
+  // The payment failed notice's "Update payment method": a one-time auth code,
+  // then ur.io's Manage Subscription signed in with it
+  // (past_due::UpdatePaymentUrl).
   void OpenUpdatePayment();
   // Opens the page in the browser with `authCode`, or without a code when it
   // is empty (it could not be created), and re-enables the action.
   void FinishUpdatePayment(const std::string& authCode);
   void ConfirmRemoveAuth(const std::string& authType, const Glib::ustring& label);
   void RemoveAuth(const std::string& authType);
+  void RereadAfterRemove(const std::string& authType);
 
   // ---- sheets ----------------------------------------------------------------
   Gtk::Window* RootWindow();
@@ -274,6 +330,9 @@ class AccountPage : public Gtk::Box {
   void EndSheet();
   void WireSheet(Gtk::Window& sheet);  // report the close edge exactly once
   void ShowAddAuthSheet();
+  // the email sign-in's Change email: the verified email change (sdk
+  // api_email_change.go), confirmed at both addresses
+  void ShowEmailChangeSheet();
   void ShowAuthCodeSheet();
   void ShowDeleteAccountSheet();
   // Sign out, with the warning while the network's one-tap key isn't backed up
@@ -299,7 +358,9 @@ class AccountPage : public Gtk::Box {
   // machine. Without this, one nav-select landing between a Send and its
   // answer disables that Send for the rest of the process, and neither a
   // sign-out nor a sign-in clears it.
-  void ReleaseInFlight();
+  // `sessionEnded`: the keyed calls go too (a sign-out, no session); a load
+  // keeps them (owner decision 8).
+  void ReleaseInFlight(bool sessionEnded);
   // Sign-out dismisses every modal this page owns. An open sheet is a SURFACE:
   // §1 wipes all per-account state, and a sheet left up keeps the previous
   // account's referral network, freshly minted auth code or network name on
@@ -310,6 +371,9 @@ class AccountPage : public Gtk::Box {
   // stale-async guard: bumped by Load(), ResetForSignOut() and the destructor;
   // a completion carrying an older value is dropped before it touches the page
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  // the session's: a keyed call's answer is dropped only when the session
+  // ends, never by a load (ReleaseInFlight)
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   // liveness token for marshaled work that must survive a Load() (the sheet
   // close edge): the epoch answers "is this stale", this answers "am I alive"
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
@@ -325,16 +389,40 @@ class AccountPage : public Gtk::Box {
   // ---- pane A ----------------------------------------------------------------
   Gtk::Spinner* planRing_ = nullptr;  // active + visible ONLY while confirming
   Gtk::Label* planValue_ = nullptr;
+  Gtk::Button* planRetryButton_ = nullptr;  // shown only after a failed balance read
   AccountUsageBar* usageBar_ = nullptr;
   Gtk::Button* upgradeButton_ = nullptr;
-  // a renewal whose payment did not go through: the past-due notice and its
-  // "Update payment method" (disabled while its auth code is in flight)
-  Gtk::Widget* paymentPastDueRow_ = nullptr;
+  // the account the plan is on, the row under the plan value (ApplyPlanAccount)
+  Gtk::Widget* planAccountRow_ = nullptr;
+  Gtk::Label* planAccountLine_ = nullptr;
+  // the free trial's status line, hidden outside a trial
+  Gtk::Widget* trialStatusRow_ = nullptr;
+  Gtk::Label* trialStatusLine_ = nullptr;
+  // a payment its store is still retrying: the payment failed notice, with
+  // "Retry payment" (while a page is on file), "Update payment method"
+  // (disabled while its auth code is in flight) and "Pay with crypto" (while
+  // the sdk offers it)
+  Gtk::Widget* paymentFailedRow_ = nullptr;
+  Gtk::Label* paymentFailedLine_ = nullptr;
+  // A new account whose recovery phrase was never confirmed (owner decision
+  // 10; RecoveryPhraseNotice.hpp): the notice and Show recovery phrase, its
+  // Regenerate (a keyed call) and the sheet that shows the new phrase once.
+  Gtk::Widget* phraseNoticeRow_ = nullptr;
+  Gtk::Button* showPhraseButton_ = nullptr;
+  keyed::Flow regenerateFlow_{MainLoopSchedule()};
+  std::unique_ptr<SeedphraseSheet> phraseSheet_;
+  void ApplyRecoveryPhraseNotice();
+  void ConfirmShowRecoveryPhrase();
+  void RegenerateRecoveryPhrase();
+  Gtk::Button* retryPaymentButton_ = nullptr;
   Gtk::Button* updatePaymentButton_ = nullptr;
+  Gtk::Button* payWithCryptoButton_ = nullptr;
   // a one-time crypto year: the renewal notice with Renew, or "does not renew"
   Gtk::Widget* cryptoTermRow_ = nullptr;
   Gtk::Label* cryptoTermLine_ = nullptr;
   Gtk::Widget* doesNotRenewRow_ = nullptr;
+  // a gift code's year of Pro: "A gift. It doesn't renew."
+  Gtk::Widget* giftRow_ = nullptr;
   // the saved crypto invoice that is not paid yet
   Gtk::Button* paymentInProgressRow_ = nullptr;
   Gtk::Label* paymentInProgressNote_ = nullptr;
@@ -359,6 +447,13 @@ class AccountPage : public Gtk::Box {
   Gtk::Widget* authRow_ = nullptr;  // collapsed whenever its text is empty
   Gtk::Label* authText_ = nullptr;
   Gtk::Label* statusLine_ = nullptr;  // load state / save verdict / reset verdict
+  // The Appearance toggle under the profile (owner 2026-12-07): Dark, Light,
+  // Auto, the same sdk setting as Settings' control; the guard keeps
+  // SetAppearance's own writes from writing back.
+  Gtk::ToggleButton* appearanceDark_ = nullptr;
+  Gtk::ToggleButton* appearanceLight_ = nullptr;
+  Gtk::ToggleButton* appearanceAuto_ = nullptr;
+  bool applyingAppearance_ = false;
   Gtk::Button* sendResetButton_ = nullptr;
 
   // ---- pane B: security ------------------------------------------------------
@@ -390,22 +485,23 @@ class AccountPage : public Gtk::Box {
   bool needsNameClaim_ = false;   // claim (no cooldown) vs change (24h, server-side)
   std::string acknowledgedName_;  // the server-acknowledged name; the box is never truth
   std::vector<std::string> authMethods_;
-  std::string referralCode_;
-  ReferralTotalsFetch referralCount_;
+  // the account's email sign-in (urnet::networkUserEmailSignIn), the address
+  // Change email replaces; empty without one, and then no Change email shows
+  std::string emailSignIn_;
   std::string clientId_;
   std::vector<urnet::RedeemedBalanceCode> codes_;
 
   // 20 s watchdogs (CONTRACT rule 3), one per load and one per page-level
-  // mutation: every one of them ends in a verdict even when the SDK never
-  // calls back. The sheets carry their own.
+  // plain mutation: every one of them ends in a verdict even when the SDK
+  // never calls back. A keyed call's flow has no give-up: the sdk's operation
+  // ends it (owner decision 8). The sheets carry their own.
   AccountFlow accountFlow_;
   AccountFlow codesFlow_;
-  AccountFlow referralFlow_;
   AccountFlow nameFlow_;
-  AccountFlow resetFlow_;
+  keyed::Flow resetFlow_{MainLoopSchedule()};  // a keyed call
   AccountFlow portalFlow_;
   AccountFlow removeFlow_;
-  AccountFlow updatePaymentFlow_;  // the past-due notice's auth code
+  keyed::Flow updatePaymentFlow_{MainLoopSchedule()};  // the past-due notice's auth code, keyed
 
   // re-entry flags (§7): a button disabled in flight, re-enabled on EVERY path
   bool savingName_ = false;
@@ -422,6 +518,7 @@ class AccountPage : public Gtk::Box {
   // ---- sheets ----------------------------------------------------------------
   bool sheetShowing_ = false;  // this page's half of the one-modal gate
   std::unique_ptr<AccountAddAuthSheet> addAuthSheet_;
+  std::unique_ptr<AccountEmailChangeSheet> emailChangeSheet_;
   std::unique_ptr<AccountAuthCodeSheet> authCodeSheet_;
   std::unique_ptr<AccountDeleteSheet> deleteSheet_;
   std::unique_ptr<ExtenderShareSheet> extenderShareSheet_;

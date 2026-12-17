@@ -2,9 +2,11 @@
 // desktop's tray host drives them (TrayMenuSniSmoke.py builds and runs this).
 // One process holds a private message bus, a StatusNotifierWatcher, two tray
 // hosts and the real urnw::Tray (src/Tray.cpp), with SdkHost's side scripted:
-// the session's auth epoch and the devices' readouts. The checks register the
-// icon, open the menu, read its order, click its rows and close it, from the
-// opening host and from another, and end openings by every way they end.
+// the session's auth epoch and the sdk's readouts, laid out by the real
+// presentation (NetworkMenuPresentation.hpp) as main.cpp lays them out. The
+// checks register the icon, open the menu, read its order, click its rows and
+// close it, from the opening host and from another, and end openings by every
+// way they end.
 //
 // The bus is this file's own (PrivateBus): a GDBusServer that routes by
 // destination and answers the parts of org.freedesktop.DBus that GDBus
@@ -40,9 +42,7 @@
 
 namespace {
 
-using urnw::tray_network_menu::Device;
-using urnw::tray_network_menu::Snapshot;
-using urnw::tray_network_menu::State;
+namespace nm = urnw::networkmenu;
 
 // The fixture's own bounds, in ms. A wait ends at its event; these only end a
 // wait whose event never comes, so a broken tray fails instead of hanging.
@@ -58,12 +58,11 @@ constexpr const char* kBusPath = "/org/freedesktop/DBus";
 constexpr const char* kWatcherName = "org.kde.StatusNotifierWatcher";
 constexpr const char* kWatcherPath = "/StatusNotifierWatcher";
 constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
-// Tray.cpp's ids for the fixed rows (0 is the root).
+// Tray.cpp's ids for the fixed rows (0 is the root); the network's rows take
+// ids from 100.
 constexpr int kIdDevices = 8;
 constexpr int kIdConnectionStatus = 9;
-constexpr int kIdThisDevice = 10;
-constexpr int kIdOffline = 13;
-constexpr int kIdMoreDevices = 14;
+constexpr int kIdListeners = 10;
 
 int failures = 0;
 int checks = 0;
@@ -847,44 +846,78 @@ class Host {
   guint subscription_ = 0;
 };
 
-// SdkHost's side of the tray, scripted: the signed-in session and the readouts.
-struct ScriptedSdk {
-  uint64_t epoch = 7;
-  bool authCurrent = true;
-  // every on_network_menu_open, in order
-  std::vector<std::pair<bool, gint64>> opens;
-  std::vector<std::pair<uint64_t, std::string>> copies;
-
-  void Wire(urnw::Tray& tray) {
-    tray.network_menu_auth_current = [this](uint64_t session) { return authCurrent && session == epoch; };
-    tray.on_network_menu_open = [this, &tray](bool open, gint64 deadline) {
-      opens.emplace_back(open, deadline);
-      // SdkHost publishes the controller's readout at once: Loading before the first read
-      if (open) tray.SetNetworkMenuSnapshot(epoch, Snapshot{});
-    };
-    tray.on_copy_network_device = [this](uint64_t session, const std::string& address) {
-      copies.emplace_back(session, address);
-    };
-  }
-
-  bool Open() const { return !opens.empty() && opens.back().first; }
-};
-
-Snapshot Devices() {
-  Snapshot snapshot;
-  snapshot.state = State::Ready;
-  snapshot.thisDevice = Device{"client-self", "desk_top", "Linux", true, "client-self"};
-  snapshot.peers = {
-      Device{"client-a", "Alpha", "macOS", true, "client-a"},
-      Device{"client-b", "beta", "Windows", true, "client-b"},
-      Device{"client-c", "Gamma\nphone", "Android", false, "client-c"},
-      Device{"client-d", "Delta", "", false, "client-d"},
-  };
-  snapshot.overflow = 3;
+// What a new controller reads before its first read: Loading.
+nm::Snapshot Loading() {
+  nm::Snapshot snapshot;
+  snapshot.active = true;
   return snapshot;
 }
 
-// The id of the row labeled `label` among `menu`'s rows and the Devices rows.
+// SdkHost's side of the tray, scripted as main.cpp wires it: the signed-in
+// session, the sdk's readout through the presentation, the openings and the
+// copies.
+struct ScriptedSdk {
+  uint64_t epoch = 7;
+  bool authCurrent = true;
+  // what the controller has read; Loading again at each opening
+  nm::Snapshot readout = Loading();
+  // every opening (true) and close (false), in order
+  std::vector<bool> opens;
+  // the session of every read of the rows
+  std::vector<uint64_t> reads;
+  std::vector<std::pair<uint64_t, std::string>> copies;
+  int shows = 0;
+
+  static nm::Words English() {
+    nm::Words words;
+    words.lookup = [](const nm::Text& text) { return std::string(text.english); };
+    words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+    return words;
+  }
+
+  void Wire(urnw::Tray& tray) {
+    tray.network_menu_auth_current = [this](uint64_t session) { return authCurrent && session == epoch; };
+    tray.network_menu = [this](uint64_t session) {
+      reads.push_back(session);
+      if (!authCurrent || session != epoch) return nm::Menu{};
+      return nm::MenuOf(readout, English());
+    };
+    tray.on_menu_opened = [this] {
+      opens.push_back(true);
+      readout = Loading();
+    };
+    tray.on_menu_closed = [this] { opens.push_back(false); };
+    tray.on_copy = [this](uint64_t session, const std::string& text) {
+      if (authCurrent && session == epoch) copies.emplace_back(session, text);
+    };
+    tray.on_show = [this] { ++shows; };
+  }
+
+  // the controller read `snapshot` and said so (SetNetworkMenuChangedHandler)
+  void Publish(urnw::Tray& tray, const nm::Snapshot& snapshot) {
+    readout = snapshot;
+    tray.NetworkMenuChanged();
+  }
+
+  bool Open() const { return !opens.empty() && opens.back(); }
+};
+
+nm::Snapshot Devices() {
+  nm::Snapshot snapshot = Loading();
+  snapshot.loaded = true;
+  snapshot.hasThisDevice = true;
+  snapshot.thisDevice = nm::Device{"desk_top", "Linux", true, "client-self"};
+  snapshot.peers = {
+      nm::Device{"Alpha", "macOS", true, "client-a"},
+      nm::Device{"beta", "Windows", true, "client-b"},
+      nm::Device{"Gamma\nphone", "Android", false, "client-c"},
+      nm::Device{"Delta", "", false, "client-d"},
+  };
+  snapshot.peerOverflowCount = 3;
+  return snapshot;
+}
+
+// The id of the row labeled `label` among `menu`'s rows and its submenus' rows.
 int RowId(const Item& menu, const std::string& label) {
   for (const Item& item : menu.children) {
     if (item.label == label) return item.id;
@@ -941,36 +974,37 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
   // Before any opening the devices read Loading, and nothing is read.
   {
     const auto menu = host.Layout();
-    const std::string want =
-        "(Disconnected) | (This device) | (Loading...) | Devices | Connect | - | Show URnetwork | Quit";
+    const std::string want = "(Disconnected) | Devices | - | Connect | - | Show URnetwork | Quit";
     Check(menu && Join(Shape(*menu)) == want, "closed: the menu reads Loading and today's items",
           menu ? Join(Shape(*menu)) : host.lastError);
     const Item* devices = menu ? FindItem(*menu, kIdDevices) : nullptr;
     Check(devices && devices->submenu && Join(Shape(*devices)) == "(Loading...)",
           "closed: Devices is a submenu reading Loading",
           devices ? Join(Shape(*devices)) : "no Devices");
-    Check(sdk.opens.empty(), "closed: fetching the layout opens nothing");
+    Check(sdk.opens.empty() && sdk.reads.empty(), "closed: fetching the layout opens and reads nothing");
+    tray->NetworkMenuChanged();
+    Check(sdk.reads.empty(), "closed: a change while the menu is closed reads nothing");
   }
 
   // Open: AboutToShow on the root opens the menu, and a readout lays it out.
   int alpha = -1, beta = -1, gamma = -1, delta = -1, own = -1;
   {
     const auto needUpdate = host.AboutToShow(0);
-    Check(needUpdate.has_value() && sdk.Open() && sdk.opens.back().second > g_get_monotonic_time(),
-          "open: AboutToShow on the root opens the menu until a deadline ahead", host.lastError);
+    Check(needUpdate.has_value() && sdk.Open() && sdk.reads == std::vector<uint64_t>{sdk.epoch},
+          "open: AboutToShow on the root opens the menu and reads its session's rows", host.lastError);
     const size_t before = host.layoutUpdates.size();
-    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    sdk.Publish(*tray, Devices());
     Check(WaitFor([&] { return host.UpdatedSince(before, 0) && host.UpdatedSince(before, kIdDevices); }),
           "open: a readout tells the host the root and Devices changed");
     const auto menu = host.Layout();
     const std::string wantRoot =
-        "(Disconnected) | (This device) | desk__top — Linux | Devices | Connect | - | Show URnetwork | Quit";
+        "(Disconnected) | (This device) | desk__top — Linux | Devices | - | Connect | - | Show URnetwork | Quit";
     Check(menu && Join(Shape(*menu)) == wantRoot,
           "order: this device's row follows its header, its mnemonic escaped",
           menu ? Join(Shape(*menu)) : host.lastError);
     const Item* devices = menu ? FindItem(*menu, kIdDevices) : nullptr;
     const std::string wantDevices =
-        "Alpha — macOS | beta — Windows | (Offline) | Gamma phone — Android | Delta | (3 more)";
+        "Alpha — macOS | beta — Windows | - | (Offline) | Gamma phone — Android | Delta | - | (3 more)";
     Check(devices && Join(Shape(*devices)) == wantDevices,
           "order: Devices lists online devices, then Offline, then offline devices, then the rest's count",
           devices ? Join(Shape(*devices)) : "no Devices");
@@ -980,20 +1014,20 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
       gamma = RowId(*menu, "Gamma phone — Android");
       delta = RowId(*menu, "Delta");
       own = RowId(*menu, "desk__top — Linux");
-      const std::set<int> ids{alpha, beta, gamma, delta, own};
-      Check(ids.size() == 5 && *ids.begin() >= 100 &&
-                FindItem(*menu, kIdOffline) && FindItem(*menu, kIdMoreDevices) &&
-                FindItem(*menu, kIdConnectionStatus) && FindItem(*menu, kIdThisDevice),
-            "order: device rows take their own ids past the fixed rows");
+      const std::set<int> ids{alpha, beta, gamma, delta, own, RowId(*menu, "This device"),
+                              RowId(*menu, "Offline"), RowId(*menu, "3 more")};
+      Check(ids.size() == 8 && *ids.begin() >= 100 && FindItem(*menu, kIdConnectionStatus) &&
+                !FindItem(*menu, kIdListeners),
+            "order: the network's rows take their own ids past the fixed rows");
     }
   }
 
   // Stable slots: a renamed device takes a new id; the others keep theirs.
   {
-    Snapshot renamed = Devices();
+    nm::Snapshot renamed = Devices();
     renamed.peers[0].name = "Alpha Two";
     const size_t before = host.layoutUpdates.size();
-    tray->SetNetworkMenuSnapshot(sdk.epoch, renamed);
+    sdk.Publish(*tray, renamed);
     const auto menu = host.Layout();
     Check(menu && RowId(*menu, "beta — Windows") == beta && RowId(*menu, "Delta") == delta &&
               RowId(*menu, "desk__top — Linux") == own,
@@ -1002,12 +1036,21 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     Check(alphaTwo >= 100 && alphaTwo != alpha, "slots: a renamed device's row takes a new id");
     Check(host.UpdatedSince(before, kIdDevices) && !host.UpdatedSince(before, 0),
           "slots: a change among the other devices updates Devices, not the root");
-    // the old id belongs to a row no longer in the menu
+    // the old id belongs to a row no longer in the menu; the click ends the
+    // opening, as every click of its host does
     const size_t copies = sdk.copies.size();
     host.Event(alpha, "clicked");
-    Check(alpha >= 100 && sdk.copies.size() == copies && sdk.Open(),
-          "slots: the renamed row's old id copies nothing");
-    alpha = alphaTwo;
+    Check(alpha >= 100 && sdk.copies.size() == copies && !sdk.Open(),
+          "slots: the renamed row's old id copies nothing, and the click closes the menu");
+    // open again: a closed menu's rows take new ids when it opens
+    host.AboutToShow(0);
+    sdk.Publish(*tray, renamed);
+    const auto reopened = host.Layout();
+    Check(sdk.Open() && reopened && RowId(*reopened, "beta — Windows") >= 100 &&
+              RowId(*reopened, "beta — Windows") != beta,
+          "slots: reopened, the rows take ids of their own");
+    beta = reopened ? RowId(*reopened, "beta — Windows") : -1;
+    alpha = reopened ? RowId(*reopened, "Alpha Two — macOS") : -1;
   }
 
   // Another host's click copies nothing, even on a row the opener was shown.
@@ -1019,21 +1062,24 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
 
   // A row the opener never fetched copies nothing: another host read it.
   {
-    Snapshot more = Devices();
+    nm::Snapshot more = Devices();
     more.peers[0].name = "Alpha Two";
-    more.peers.insert(more.peers.begin() + 2, Device{"client-e", "Epsilon", "iOS", true, "client-e"});
-    tray->SetNetworkMenuSnapshot(sdk.epoch, more);
+    more.peers.insert(more.peers.begin() + 2, nm::Device{"Epsilon", "iOS", true, "client-e"});
+    sdk.Publish(*tray, more);
     const auto seenByOther = other.Layout();
     const int epsilon = seenByOther ? RowId(*seenByOther, "Epsilon — iOS") : -1;
     const size_t copies = sdk.copies.size();
     Check(epsilon >= 100 && host.Event(epsilon, "clicked") && sdk.copies.size() == copies,
           "click: a row the opening host was never shown copies nothing",
           "epsilon=" + std::to_string(epsilon));
-    // shown now, it copies
+    // shown, it copies
+    host.AboutToShow(0);
+    sdk.Publish(*tray, more);
     const auto shown = host.Layout();
-    Check(shown && host.Event(epsilon, "clicked") && sdk.copies.size() == copies + 1 &&
+    const int shownEpsilon = shown ? RowId(*shown, "Epsilon — iOS") : -1;
+    Check(shownEpsilon >= 100 && host.Event(shownEpsilon, "clicked") && sdk.copies.size() == copies + 1 &&
               sdk.copies.back() == std::make_pair(sdk.epoch, std::string("client-e")),
-          "click: once shown, its click copies its address for the session");
+          "click: a shown row's click copies its address for the session");
     Check(!sdk.Open(), "click: a copy closes the menu");
   }
 
@@ -1041,7 +1087,7 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
   // lands within the click window.
   {
     host.AboutToShow(0);
-    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    sdk.Publish(*tray, Devices());
     const auto menu = host.Layout();
     const int shownBeta = menu ? RowId(*menu, "beta — Windows") : -1;
     host.Event(kIdDevices, "opened");
@@ -1065,6 +1111,65 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     Check(sdk.copies.size() == after, "close: the window ends with that click");
   }
 
+  // Listeners (D3): a submenu beside Devices while sidecar has listeners; an
+  // entry copies once shown, "Review in app" opens the app, and a change among
+  // the listeners updates Listeners alone.
+  {
+    host.AboutToShow(0);
+    nm::Snapshot listening = Devices();
+    listening.listenersState = nm::kListenersShown;
+    nm::ListenerGroup own;
+    own.deviceName = "desk_top";
+    own.thisDevice = true;
+    own.entries = {{"100.88.1.20:5432", "postgres", "reachable", "", "100.88.1.20:5432"}};
+    nm::ListenerGroup peer;
+    peer.deviceName = "build";
+    peer.reviewInApp = true;
+    listening.listenerGroups = {own, peer};
+    sdk.Publish(*tray, listening);
+    const auto menu = host.Layout();
+    const Item* listeners = menu ? FindItem(*menu, kIdListeners) : nullptr;
+    const std::string want = "(This device) | 100.88.1.20:5432 (postgres) | - | (build) | Review in app";
+    Check(listeners && listeners->submenu && listeners->label == "Listeners" &&
+              Join(Shape(*listeners)) == want,
+          "listeners: a Listeners submenu lists each device's entries",
+          listeners ? Join(Shape(*listeners)) : "no Listeners");
+    Check(menu && Join(Shape(*menu)) ==
+                      "(Disconnected) | (This device) | desk__top — Linux | Devices | Listeners | - | "
+                      "Connect | - | Show URnetwork | Quit",
+          "listeners: Listeners follows Devices", menu ? Join(Shape(*menu)) : host.lastError);
+    const int entry = menu ? RowId(*listeners, "100.88.1.20:5432 (postgres)") : -1;
+    const int review = menu ? RowId(*listeners, "Review in app") : -1;
+    const int shows = sdk.shows;
+    const size_t copies = sdk.copies.size();
+    Check(review >= 100 && host.Event(review, "clicked") && sdk.shows == shows + 1 &&
+              sdk.copies.size() == copies,
+          "listeners: Review in app opens the app and copies nothing");
+    host.AboutToShow(0);
+    sdk.Publish(*tray, listening);
+    const auto again = host.Layout();
+    const int entryAgain = again ? RowId(*again, "100.88.1.20:5432 (postgres)") : -1;
+    const size_t before = host.layoutUpdates.size();
+    listening.listenerGroups[0].entries[0].description = "db";
+    sdk.Publish(*tray, listening);
+    // the signals come in the order sent: root and Devices would come first
+    Check(WaitFor([&] { return host.UpdatedSince(before, kIdListeners); }) && !host.UpdatedSince(before, 0) &&
+              !host.UpdatedSince(before, kIdDevices),
+          "listeners: a change among the listeners updates Listeners alone");
+    host.Layout();
+    Check(entry >= 100 && entryAgain >= 100 && host.Event(entryAgain, "clicked") &&
+              sdk.copies.size() == copies,
+          "listeners: an entry changed since it was shown copies nothing");
+    host.AboutToShow(0);
+    sdk.Publish(*tray, listening);
+    const auto shown = host.Layout();
+    const int db = shown ? RowId(*shown, "100.88.1.20:5432 (db)") : -1;
+    Check(db >= 100 && host.Event(db, "clicked") && sdk.copies.size() == copies + 1 &&
+              sdk.copies.back().second == "100.88.1.20:5432",
+          "listeners: a shown entry's click copies its address");
+    host.Event(0, "closed");
+  }
+
   // Devices opened alone closes with Devices.
   {
     host.Event(kIdDevices, "opened");
@@ -1076,7 +1181,7 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
   // A stale session's devices leave the menu.
   {
     host.AboutToShow(0);
-    tray->SetNetworkMenuSnapshot(sdk.epoch, Devices());
+    sdk.Publish(*tray, Devices());
     const auto shown = host.Layout();
     const int shownAlpha = shown ? RowId(*shown, "Alpha — macOS") : -1;
     sdk.authCurrent = false;
@@ -1090,10 +1195,15 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     sdk.authCurrent = true;
     sdk.epoch += 1;
     tray->SetNetworkMenuSession(sdk.epoch);
+    const size_t reads = sdk.reads.size();
     host.AboutToShow(0);
-    tray->SetNetworkMenuSnapshot(sdk.epoch - 1, Devices());
+    sdk.Publish(*tray, Devices());
     const auto next = host.Layout();
-    Check(next && RowId(*next, "Alpha — macOS") < 0, "session: a readout of the old session is dropped");
+    bool newSessionOnly = sdk.reads.size() > reads;
+    for (size_t at = reads; at < sdk.reads.size(); ++at) newSessionOnly &= sdk.reads[at] == sdk.epoch;
+    Check(newSessionOnly && next && RowId(*next, "Alpha — macOS") >= 100 &&
+              RowId(*next, "Alpha — macOS") != shownAlpha,
+          "session: the next session's rows are read for it, under ids of their own");
     host.Event(0, "closed");
   }
 
@@ -1120,7 +1230,7 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     noWindow.closedClickMs = 0;
     auto second = StartTray(noWindow, quick, watcher, "no click window");
     host.AboutToShow(0);
-    second->SetNetworkMenuSnapshot(quick.epoch, Devices());
+    quick.Publish(*second, Devices());
     const auto menu = host.Layout();
     const int shownBeta = menu ? RowId(*menu, "beta — Windows") : -1;
     host.Event(0, "closed");
@@ -1137,7 +1247,7 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     auto third = StartTray(shortOpen, forgetful, watcher, "open deadline");
     host.AboutToShow(0);
     // its 1 ms can pass before AboutToShow's answer: the first call is the opening
-    Check(!forgetful.opens.empty() && forgetful.opens.front().first, "open deadline: the menu opens");
+    Check(!forgetful.opens.empty() && forgetful.opens.front(), "open deadline: the menu opens");
     Check(WaitFor([&] { return !forgetful.Open(); }), "open deadline: an opening with no close ends");
   }
 
@@ -1158,7 +1268,7 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     if (unique) {
       host.SetItem(watcher.items.back().first);
       const auto needUpdate = host.AboutToShow(0);
-      fourth->SetNetworkMenuSnapshot(sandboxed.epoch, Devices());
+      sandboxed.Publish(*fourth, Devices());
       const auto menu = host.Layout();
       Check(needUpdate.has_value() && menu && RowId(*menu, "Alpha — macOS") >= 100,
             "unique name: its menu opens and lists the devices", host.lastError);

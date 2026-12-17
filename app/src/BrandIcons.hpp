@@ -2,24 +2,54 @@
 // Windows markup carries (MainWindow.xaml), drawn with GskPath. The Solana
 // mark keeps its brand gradient; Bittensor and the auth-code barcode draw in
 // the button's content colour (black on the white SECONDARY pill). Also the
-// navigation rail's icons (NavIcon) and the Material Design Icons glyphs
+// crypto payment row's coin marks (CoinMark, GskPath from the installed svgs),
+// the navigation rail's icons (NavIcon) and the Material Design Icons glyphs
 // (GlyphIcon, GlyphDot), both drawn with Cairo.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
+
+#include <string>
 
 #include <gtkmm.h>
 
 #include "MdiGlyphs.hpp"
 
+typedef struct _GskPath GskPath;
+
 namespace urnw {
+
+// A coin's mark in the crypto payment row (mmm/BTCPAY.md §17.6): the installed
+// coins/<icon key>.svg the SDK's icon key names, its one path filled nonzero
+// with GSK_FILL_RULE_WINDING, at full contrast (white on this dark app) and
+// never dimmed, whatever the coin's state or the row's: Solana's and
+// Bittensor's brand rules allow their marks only in black or white. Decorative
+// (hidden from the accessibility tree): the label beside it names the coin. A
+// key without a file draws nothing (Drawn() false).
+class CoinMark : public Gtk::Widget {
+ public:
+  CoinMark(const std::string& iconKey, int sizePx);
+  bool Drawn() const;
+
+ protected:
+  void measure_vfunc(Gtk::Orientation orientation, int for_size, int& minimum, int& natural,
+                     int& minimum_baseline, int& natural_baseline) const override;
+  void snapshot_vfunc(const Glib::RefPtr<Gtk::Snapshot>& snapshot) override;
+
+ private:
+  GskPath* path_ = nullptr;  // the per-key cache's, never freed
+  int size_;
+};
 
 class BrandIcon : public Gtk::Widget {
  public:
   // Key / Apple / Google joined for the login stack's tiles and pills
   // (LOGIN_STACK_SPEC): the key and the Apple mark draw in the content
   // colour; the Google "G" keeps its four brand colours like the Solana mark.
-  enum class Kind { Bittensor, Solana, AuthCode, Key, Apple, Google };
-  static constexpr int kKindCount = 6;
+  // Microsoft and X joined for the single sign-on stack (SsoStack.hpp): the
+  // Microsoft mark's four squares keep their brand colours, and the X mark
+  // draws black like Apple's.
+  enum class Kind { Bittensor, Solana, AuthCode, Key, Apple, Google, Microsoft, X };
+  static constexpr int kKindCount = 8;
 
   explicit BrandIcon(Kind kind, int sizePx = 18);
 

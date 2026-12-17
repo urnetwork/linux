@@ -48,7 +48,7 @@ absent or different on a host we have not tried.
 | H3 | **`nft` on PATH** (incl. `/usr/sbin`, `/sbin` — `FindTool` appends them **[M-src]**) and a kernel `nf_tables` that accepts our ruleset | egress self-exclusion, the IPv6 fail-closed floor, the DNS floor, the kill switch | `start_tunnel` **refuses**: "nftables (nft) is not installed" | `command -v nft && nft --version` |
 | H4 | nftables features: `inet` family, `type route hook output`, and **named counters** | `BuildNftRuleset` **[M-src]** | `nft -f` rejects the whole transaction → no IPv6/DNS floor, no witness, no start | `nft --check -f -` against the generated ruleset (parses and evaluates, **never commits**) |
 | H5 | When nft socket-cgroup matching is available, nft resolves its cgroup path **at load time**, so the path must exist | `CgroupInstallable` guards it — an absent path fails the *entire* transaction, taking the kill switch with it **[M-src]** | Guarded; listed so nobody removes the guard | compare the `0::/path` in `/proc/self/cgroup` with `/sys/fs/cgroup/path` |
-| H6 | **`ip` (iproute2)** | tun MTU/address/up, the 31 capture prefixes in table **51821**, the `ip rule` at pref **32763** | `tun_config_failed` / `missing_tool` | `command -v ip` |
+| H6 | **`ip` (iproute2)** | tun MTU/address/up, the 74 capture prefixes in table **51821**, the `ip rule` at pref **32763** | `tun_config_failed` / `missing_tool` | `command -v ip` |
 | H7 | **`/dev/net/tun`** (or a loadable `tun` module — one `modprobe tun` is attempted **[M-src]**) | `Tunnel::Open` | `tun_module_missing` / `tun_open_failed` | `ls -l /dev/net/tun` — present, `crw-rw-rw-` on Bazzite **[M]** |
 | H8 | The LSM permits root to open `/dev/net/tun`, create raw sockets, and connect to :443 | See A.4 | `tun_permission_denied` — and the message correctly says this is a MAC refusal, not a missing capability **[M-src]** | `sudo /usr/lib/urnetwork/urnetworkd --diagnose`, then attempt one connect and read `journalctl -t audit \| grep denied` (SELinux) or `dmesg \| grep -i apparmor` |
 | H9 | glibc, dynamically linked | The SDK is cgo/`c-shared`; both binaries `NEEDED libc.so.6` **[M-bin]** | Will not load at all on musl | `ldd --version` |
@@ -64,6 +64,7 @@ absent or different on a host we have not tried.
 | S5 | GeoClue ≥ 2.7.0 + writable `/etc/geolocation` | Optional location-override feature only; the installer says so and keeps going **[M-src]** | `pkg-config --modversion geoclue-2.0` or the distro query the installer already does |
 | S6 | `/run` is a tmpfs (armed marker `/run/urnetwork/kill-switch-armed`) | The marker is what makes a crash-restart come back **armed** rather than open; a non-tmpfs `/run` would leak it across reboots | `findmnt -no FSTYPE /run` → `tmpfs` |
 | S7 | nft supports **`socket cgroupv2 level N "path"`** (`CONFIG_NFT_SOCKET` plus compatible userspace) | The daemon probes the exact live path with `nft --check`. If the BPF socket mark is proven, a normal floorless tunnel omits the unavailable cgroup belt and keeps the mark witness. A kill-switch floor or helper-DNS reconnect refuses rather than weakening crash/helper-cgroup safety. If the BPF marker is not proven, every tunnel refuses. Docker Desktop LinuxKit is the measured mark-only case. | `sudo /usr/lib/urnetwork/urnetworkd --selftest-egress`, then inspect the startup log for `cgroup_match=0`; `zgrep NFT_SOCKET /proc/config.gz` distinguishes the measured kernel omission from a missing path. |
+| S8 | nft **`log`** and **`limit`** (`CONFIG_NFT_LOG`, `CONFIG_NFT_LIMIT` and a kernel log backend, `CONFIG_NF_LOG_SYSLOG`), for the egress witness's rate-limited log of the packets `urnw_probe_tun` counts (`ProbeTunRule`) **[M-src]** | A kernel without them refuses the whole ruleset **[I]**, so `NetFilter::Apply` loads it again without the log **[M-src]**: the counter counts as before, and a stop for the daemon's own packets in its tunnel no longer names them or offers `journalctl -k` | while connected, `sudo nft list chain inet urnetwork urnw_probe \| grep urnetwork-egress-witness`; when the log was dropped, the journal says "retrying … without the egress witness's kernel log" and the `[filter]` line reads `witness_log=0` |
 
 ### A.3 systemd assumptions
 
@@ -79,6 +80,7 @@ not** degrade — these four unit directives are load-bearing:
 | `RuntimeDirectoryPreserve=yes` | Keeps `/run/urnetwork/kill-switch-armed` across a restart *and* keeps the directory inode stable so a **Flatpak GUI's bind-mount does not become `/urnetwork//deleted`** — measured, and it presented as a bogus "group membership" failure **[M-src]** |
 | `ExecStopPost=-… --revert-unless-armed` | The **only** teardown that runs on SIGKILL / OOM / stop-timeout. nftables state is not process-bound, so without it a killed daemon leaves the machine filtered. |
 | `StartLimitIntervalSec=0` | A crash loop that lands in `failed` while the fail-closed table is in the kernel = a machine off the network with no control socket. Restarting forever is strictly safer. |
+| `RestartSec=5`, `RestartSteps=6`, `RestartMaxDelaySec=5min` | The sdk's restart backoff, as on every app: a crash loop slows to one start in 5 minutes instead of one every 2 s, and a daemon that stays up 5 minutes resets the count (`ResetFailedUnit`, `app/src/daemon/RestartCount.hpp`). The two step keys need systemd 254; an older systemd ignores them with a warning and restarts every 5 s. |
 | **`NoNewPrivileges` deliberately unset** | Setting it breaks the daemon outright on every SELinux-enforcing distro: `nft` is `iptables_exec_t`, `ip` is `ifconfig_exec_t`, both require a domain transition, and NNP forbids it → `execve` EACCES → no ruleset, no routes **[M-src, measured on Bazzite]** |
 
 There is **no polkit anywhere in the daemon** **[M-src]**. Authorization is
@@ -572,7 +574,8 @@ from a dead one's, so under a running daemon it would delete the live session's 
 firewall and DNS while the app still says Connected. `--revert --force` sweeps anyway. A
 second `urnetworkd` refuses to start beside a running one for the same reason, and the
 unit's `--revert-unless-armed` leaves another running daemon's state alone. A unit start
-refused that way is retried every 2 s (`Restart=on-failure`), one refusal in the journal
+refused that way is retried at the unit's restart pace (`Restart=on-failure`: 5 s, about
+doubling, at most 5 minutes; every 5 s before systemd 254), one refusal in the journal
 per attempt, until the other daemon is gone, and then the unit serves again by itself;
 stop the unit before running a daemon by hand. With the daemon alive, disconnecting in
 the app always works: the control channel is AF_UNIX, which no rule this daemon can emit

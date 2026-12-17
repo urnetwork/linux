@@ -2,6 +2,7 @@
 #include "daemon/ControlServer.hpp"
 
 #include "FdPassing.hpp"
+#include "GuiExemption.hpp"
 #include "PassedLogFiles.hpp"
 #include "daemon/DaemonLog.hpp"
 
@@ -1352,6 +1353,9 @@ void ControlServer::CloseConnection(Connection* conn) {
       std::fprintf(stderr, "[control] cleared location override after client disconnect\n");
     }
   }
+  // The GUI's exemption is the asking session's: a GUI that quit, crashed or
+  // re-executed asks again on its next session (ControlClient::HelloLocked).
+  ReleaseGuiExemption(connId);
   if (conn->peer.pidfd >= 0) {
     ::close(conn->peer.pidfd);
     conn->peer.pidfd = -1;
@@ -1404,6 +1408,9 @@ bool ControlServer::LogBelongsToOtherUid(const Connection* conn) const {
 void ControlServer::ClaimTunnelOwnership(Connection* conn) {
   tunnelOwner_ = conn;
   tunnelOwnerUid_ = conn->peer.uid;
+  // Another user's GUI no longer leaves outside the tunnel: its owner's kill
+  // switch is the owner's (gui_exempt::Decide refuses them from here on).
+  ReleaseGuiExemptionsExcept(tunnelOwnerUid_);
   // Whose urnetwork-exclude slice may leave outside this tunnel: the owner's.
   tunnel_.SetOwnerUid(tunnelOwnerUid_);
   // Once a SECOND uid has run a tunnel, the ring contains both and no
@@ -1741,7 +1748,14 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
         // would go on providing under an identity that is not theirs.
         const bool disconnect =
             !crossUid && request.is_object() && request.get<ctl::StopTunnelRequest>().disconnect;
-        if (disconnect) {
+        // The owning app's own restart holds the user's traffic until it starts
+        // again (TunnelHost::Hold; owner rule 2026-12-16). Another user's stop is
+        // a stop: only the owner's app reconnects the session it holds.
+        const bool hold =
+            !crossUid && request.is_object() && request.get<ctl::StopTunnelRequest>().hold;
+        if (hold) {
+          tunnel_.Hold(ctl::kStopReasonAppRestart);
+        } else if (disconnect) {
           tunnel_.Disconnect();
         } else {
           tunnel_.Stop("user");
@@ -1867,6 +1881,27 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
         return;
       }
 
+      case ctl::Verb::SetProvideExtenderPortMapping: {
+        // The router port mapping switch the same way, behind the same owner
+        // gate as set_provide_extender. A request without the value throws out
+        // of the get<> as an error reply, so no default opens a port.
+        nlohmann::json denied;
+        bool crossUid = false;
+        if (!CheckTunnelOwner(conn, id, &denied, &crossUid, authorizedCrossUid)) {
+          reply(std::move(denied));
+          return;
+        }
+        const auto req = request.get<ctl::SetProvideExtenderPortMappingRequest>();
+        std::string error;
+        if (!tunnel_.SetProvideExtenderPortMapping(req.provide_extender_port_mapping, &error)) {
+          reply(ctl::MakeErrorReply(
+              id, error.empty() ? "the port mapping setting could not be written" : error));
+          return;
+        }
+        reply(ctl::MakeReply(id, true));
+        return;
+      }
+
       case ctl::Verb::ResetExtenders: {
         // A reset the GUI made in its own space, applied to the space this
         // daemon holds under the same key, behind the same owner gate as
@@ -1942,6 +1977,12 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
         return;
       }
 
+      case ctl::Verb::ExemptGui:
+        // authorizedCrossUid needs no special case: another uid's live tunnel
+        // is a refusal in gui_exempt::Decide, whatever was authorized
+        reply(HandleExemptGui(conn, id));
+        return;
+
       case ctl::Verb::Hello:
       case ctl::Verb::Status:
       case ctl::Verb::ProviderStats:
@@ -1954,6 +1995,152 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
     return;
   }
   reply(ctl::MakeErrorReply(id, ctl::kErrorUnknownVerb));
+}
+
+namespace {
+
+// Reads one small /proc file through the pinned /proc/<pid> directory.
+bool ReadProcFileAt(int dirFd, const char* name, std::string* out) {
+  const int fd = ::openat(dirFd, name, O_RDONLY | O_CLOEXEC);
+  if (fd < 0) return false;
+  out->clear();
+  char buf[4096];
+  for (;;) {
+    const ssize_t n = ::read(fd, buf, sizeof(buf));
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) break;
+    out->append(buf, static_cast<size_t>(n));
+    if (out->size() > 65536) break;  // a cgroup or status file is far smaller
+  }
+  ::close(fd);
+  return !out->empty();
+}
+
+// /proc/<pid>/stat field 22 through the pinned directory (ReadProcStartTime's
+// parse: everything after the LAST ')').
+bool StartTimeAt(int dirFd, uint64_t* startTime) {
+  std::string stat;
+  if (!ReadProcFileAt(dirFd, "stat", &stat)) return false;
+  const size_t close = stat.rfind(')');
+  if (close == std::string::npos) return false;
+  // after ") " come fields 3..; starttime is field 22, the 20th after comm
+  size_t pos = close + 1;
+  for (int field = 3; field <= 22; ++field) {
+    while (pos < stat.size() && stat[pos] == ' ') ++pos;
+    const size_t end = stat.find(' ', pos);
+    if (field == 22) {
+      const std::string value = stat.substr(pos, end == std::string::npos ? end : end - pos);
+      if (value.empty()) return false;
+      *startTime = std::strtoull(value.c_str(), nullptr, 10);
+      return true;
+    }
+    if (end == std::string::npos) return false;
+    pos = end;
+  }
+  return false;
+}
+
+}  // namespace
+
+nlohmann::json ControlServer::HandleExemptGui(Connection* conn, int64_t id) {
+  gui_exempt::Facts facts;
+  facts.peerUid = conn->peer.uid;
+  facts.peerPid = conn->peer.pid;
+  facts.ownerUid = tunnelOwnerUid_;
+  facts.otherUidLive = TunnelOwnedByOtherUid(conn);
+#if defined(__linux__)
+  // PIN THE PROCESS. /proc/<pid> opened as a directory stays bound to the
+  // task it named: if that task has exited, every read through it fails, so a
+  // recycled pid can never answer for it. Its start time must equal the one
+  // read at accept(), so the directory is the process that connected.
+  int dirFd = -1;
+  if (conn->peer.pid > 0 && conn->peer.start_time_known) {
+    char path[64];
+    std::snprintf(path, sizeof(path), "/proc/%lld", static_cast<long long>(conn->peer.pid));
+    dirFd = ::open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  }
+  if (dirFd >= 0) {
+    uint64_t start = 0;
+    facts.sameProcess = StartTimeAt(dirFd, &start) && start == conn->peer.start_time;
+    std::string status;
+    if (ReadProcFileAt(dirFd, "status", &status)) {
+      gui_exempt::StatusUids(status, &facts.procRealUid, &facts.procEffectiveUid);
+    }
+    char exe[4096];
+    const ssize_t n = ::readlinkat(dirFd, "exe", exe, sizeof(exe) - 1);
+    if (n > 0) facts.exe.assign(exe, static_cast<size_t>(n));
+    std::string cgroup;
+    if (ReadProcFileAt(dirFd, "cgroup", &cgroup)) {
+      facts.cgroupPath = gui_exempt::UnifiedCgroupPath(cgroup);
+    }
+    // Read again last: had the task exited mid-way, this fails.
+    uint64_t again = 0;
+    facts.sameProcess = facts.sameProcess && StartTimeAt(dirFd, &again) && again == start;
+    ::close(dirFd);
+  }
+  if (!facts.cgroupPath.empty() && CgroupV2PathExists(facts.cgroupPath)) {
+    struct stat st {};
+    const std::string full = "/sys/fs/cgroup/" + facts.cgroupPath;
+    if (::stat(full.c_str(), &st) == 0) facts.cgroupDirUid = static_cast<int64_t>(st.st_uid);
+  }
+#endif
+  ctl::ExemptGuiReply answer;
+  const gui_exempt::Verdict verdict = gui_exempt::Decide(facts);
+  answer.verdict = gui_exempt::ToString(verdict);
+  if (verdict != gui_exempt::Verdict::Allow) {
+    std::fprintf(stderr, "[control] exempt_gui refused for uid %lld pid %lld: %s (exe %s, cgroup %s)\n",
+                 static_cast<long long>(facts.peerUid), static_cast<long long>(facts.peerPid),
+                 answer.verdict.c_str(), facts.exe.c_str(), facts.cgroupPath.c_str());
+    return ctl::MakeReply(id, true, nlohmann::json(answer));
+  }
+  GuiExemption& held = guiExemptions_[conn->id];
+  if (held.marker && held.cgroup != facts.cgroupPath) {
+    held.marker.reset();  // the same session, another scope: the old one goes
+  }
+  if (!held.marker) held.marker = std::make_unique<EgressSocketMarker>();
+  CgroupRef ref;
+  ref.valid = true;
+  ref.path = facts.cgroupPath;
+  ref.level = CgroupPathLevel(facts.cgroupPath);
+  std::string error;
+  if (!held.marker->AttachToOther(ref, kEgressMark, &error)) {
+    guiExemptions_.erase(conn->id);
+    answer.verdict = "attach_failed: " + error;
+    std::fprintf(stderr, "[control] exempt_gui could not mark %s: %s\n", ref.path.c_str(),
+                 error.c_str());
+    return ctl::MakeReply(id, true, nlohmann::json(answer));
+  }
+  held.uid = facts.peerUid;
+  held.cgroup = facts.cgroupPath;
+  answer.exempt = true;
+  answer.cgroup = facts.cgroupPath;
+  std::fprintf(stderr, "[control] the app's own traffic (uid %lld pid %lld) leaves outside the "
+                       "tunnel: %s\n",
+               static_cast<long long>(facts.peerUid), static_cast<long long>(facts.peerPid),
+               held.marker->detail().c_str());
+  return ctl::MakeReply(id, true, nlohmann::json(answer));
+}
+
+void ControlServer::ReleaseGuiExemption(uint64_t connId) {
+  const auto it = guiExemptions_.find(connId);
+  if (it == guiExemptions_.end()) return;
+  std::fprintf(stderr, "[control] the app's exemption from the tunnel is lifted (%s)\n",
+               it->second.cgroup.c_str());
+  guiExemptions_.erase(it);  // ~EgressSocketMarker detaches
+}
+
+void ControlServer::ReleaseGuiExemptionsExcept(int64_t keepUid) {
+  for (auto it = guiExemptions_.begin(); it != guiExemptions_.end();) {
+    if (it->second.uid == keepUid) {
+      ++it;
+      continue;
+    }
+    std::fprintf(stderr, "[control] uid %lld's app no longer leaves outside the tunnel: uid %lld "
+                         "owns it now (%s)\n",
+                 static_cast<long long>(it->second.uid), static_cast<long long>(keepUid),
+                 it->second.cgroup.c_str());
+    it = guiExemptions_.erase(it);
+  }
 }
 
 nlohmann::json ControlServer::HandleHello(Connection* conn, int64_t id,

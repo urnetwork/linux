@@ -102,29 +102,19 @@ enum : int {
   kIdRecoverySep = 5,
   kIdForceTunnelOff = 6,
   kIdLiftKillSwitch = 7,
+  // the network submenus (NetworkMenuPresentation.hpp)
   kIdDevices = 8,
   kIdConnectionStatus = 9,
-  kIdThisDevice = 10,
-  kIdThisDeviceState = 11,
+  kIdListeners = 10,
+  kIdNetworkSep = 11,
+  // Devices' one row until a host opens the menu
   kIdDevicesState = 12,
-  kIdOffline = 13,
-  kIdMoreDevices = 14,
+  // The network rows take ids from tray_network_menu::Row::kFirstId (100) up,
+  // each kept while its row reads the same.
 };
 
 std::string ConnectLabel(bool connected) {
   return connected ? T_("disconnect", "Disconnect") : T_("connect", "Connect");
-}
-
-const char* DeviceStateLabel(tray_network_menu::State state) {
-  using tray_network_menu::State;
-  switch (state) {
-    case State::Loading: return T_("loading", "Loading...");
-    case State::Ready: return T_("none", "None");
-    case State::SignInRequired:
-      return T_("manage_devices_sign_in_required", "Sign in again to manage devices.");
-    case State::Failed: break;
-  }
-  return T_("manage_devices_load_failed", "Couldn't load your devices.");
 }
 
 // The connect item as the menu offers it now (tray_policy::ConnectItemFor).
@@ -262,44 +252,50 @@ struct Tray::MenuItem {
 
 Tray::MenuItem Tray::BuildMenu() const {
   using Kind = MenuItem::Kind;
-  using tray_network_menu::State;
+  using networkmenu::RowKind;
   MenuItem root(0, Kind::Submenu);
   auto& items = root.children;
-  if (network_menu_epoch_) {
+  // A network row as an item: a label does nothing, so it is drawn disabled,
+  // and so is a row with nothing to do.
+  const auto rowItem = [](const tray_network_menu::Row& row) {
+    switch (row.kind) {
+      case RowKind::Separator:
+        return MenuItem(row.id, Kind::Separator);
+      case RowKind::Copy:
+        return MenuItem(row.id, row.Copyable() ? Kind::Action : Kind::Disabled, row.label);
+      case RowKind::OpenApp:
+        return MenuItem(row.id, row.OpensApp() ? Kind::Action : Kind::Disabled, row.label);
+      case RowKind::Label:
+        break;
+    }
+    return MenuItem(row.id, Kind::Disabled, row.label);
+  };
+  // D1 (sidecar DESIGN-UI.md): today's status row, then the network (this
+  // device, the Devices and Listeners submenus; owner, 2026-12-01), then
+  // today's actions. Signed out, today's items only. Until a host opens the
+  // menu, Devices reads Loading and nothing of the network is shown.
+  const bool network = network_menu_epoch_ && network_menu;
+  if (network) {
     if (hasStatus() && !status_.empty()) {
       items.emplace_back(kIdConnectionStatus, Kind::Disabled, status_);
     }
-    const State state = network_menu_open_ ? network_rows_.state() : State::Loading;
-    const auto& own = network_rows_.thisDevice();
-    items.emplace_back(kIdThisDevice, Kind::Disabled, T_("manage_devices_this_device", "This device"));
-    if (state == State::Ready && own) {
-      items.emplace_back(own->id, own->Copyable() ? Kind::Action : Kind::Disabled, own->label);
+    if (network_menu_open_ && network_rows_.active()) {
+      for (const auto& row : network_rows_.top()) items.push_back(rowItem(row));
+      items.emplace_back(kIdDevices, Kind::Submenu, network_rows_.devicesTitle());
+      for (const auto& row : network_rows_.devices()) items.back().children.push_back(rowItem(row));
+      if (network_rows_.showsListeners()) {
+        items.emplace_back(kIdListeners, Kind::Submenu, network_rows_.listenersTitle());
+        for (const auto& row : network_rows_.listeners()) items.back().children.push_back(rowItem(row));
+      }
     } else {
-      items.emplace_back(kIdThisDeviceState, Kind::Disabled, DeviceStateLabel(state));
-    }
-    items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
-    auto& devices = items.back().children;
-    if (state == State::Ready) {
-      bool offlineHeader = false;
-      for (const auto& peer : network_rows_.peers()) {
-        if (!offlineHeader && !peer.online) {
-          devices.emplace_back(kIdOffline, Kind::Disabled, T_("network_menu_offline", "Offline"));
-          offlineHeader = true;
-        }
-        devices.emplace_back(peer.id, peer.Copyable() ? Kind::Action : Kind::Disabled, peer.label);
-      }
-      const int64_t more = network_rows_.overflow();
-      if (more > 0) {
-        devices.emplace_back(kIdMoreDevices, Kind::Disabled,
-                             Format(TN_("network_menu_more", "{} more", "{} more", more), more));
-      }
-    }
-    if (devices.empty()) {
-      devices.emplace_back(kIdDevicesState, Kind::Disabled, DeviceStateLabel(state));
+      items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
+      items.back().children.emplace_back(kIdDevicesState, Kind::Disabled, T_("loading", "Loading..."));
     }
   }
   // No status means no connection to start or end (apple e46555b7).
   if (ConnectItemOf(*this) != tray_policy::ConnectItem::None) {
+    // the network rows stand apart from the actions
+    if (network) items.emplace_back(kIdNetworkSep, Kind::Separator);
     items.emplace_back(kIdConnect, Kind::Action, ConnectLabel(sessionUp()));
   }
   if (offersForceTunnelOff() || offersLiftKillSwitch()) {
@@ -393,7 +389,10 @@ void Tray::CheckNetworkMenu() {
 }
 
 void Tray::OpenNetworkMenu(int id, const char* sender) {
-  if (!network_menu_epoch_ || !sender || (id != 0 && id != kIdDevices)) return;
+  if (!network_menu_epoch_ || !network_menu || !sender ||
+      (id != 0 && id != kIdDevices && id != kIdListeners)) {
+    return;
+  }
   if (network_menu_open_ && network_menu_sender_ == sender) {
     if (id == 0) root_menu_open_ = true;
     return;
@@ -415,7 +414,16 @@ void Tray::OpenNetworkMenu(int id, const char* sender) {
     // open until the host closes it
     network_menu_deadline_ = G_MAXINT64;
   }
-  if (on_network_menu_open) on_network_menu_open(true, network_menu_deadline_);
+  // the sdk reads the network while the menu is open; what it has now shows at
+  // once, and a read that lands later comes back through NetworkMenuChanged
+  if (on_menu_opened) on_menu_opened();
+  ReadNetworkMenu();
+}
+
+void Tray::ReadNetworkMenu() {
+  if (!network_menu_open_ || !network_menu_epoch_ || !network_menu) return;
+  const auto changes = network_rows_.Set(network_menu(*network_menu_epoch_));
+  if (changes) EmitMenuLayoutUpdated(changes);
 }
 
 void Tray::StopNetworkMenu(bool allowPendingClick) {
@@ -423,7 +431,7 @@ void Tray::StopNetworkMenu(bool allowPendingClick) {
   root_menu_open_ = false;
   if (network_menu_timeout_) g_source_remove(std::exchange(network_menu_timeout_, 0));
   if (network_menu_click_timeout_) g_source_remove(std::exchange(network_menu_click_timeout_, 0));
-  if (wasOpen && on_network_menu_open) on_network_menu_open(false, 0);
+  if (wasOpen && on_menu_closed) on_menu_closed();
   if (allowPendingClick && settings_.closedClickMs > 0) {
     // Some hosts close a popup before emitting the click that dismissed it.
     // Keep only that sender's already displayed ids for the event handoff.
@@ -441,7 +449,7 @@ void Tray::StopNetworkMenu(bool allowPendingClick) {
     network_menu_sender_.clear();
     network_rows_.Clear();
   }
-  if (wasOpen) EmitMenuLayoutUpdated({true, true});
+  if (wasOpen) EmitMenuLayoutUpdated({true, true, true});
 }
 
 void Tray::CloseNetworkMenu() { StopNetworkMenu(false); }
@@ -453,11 +461,9 @@ void Tray::SetNetworkMenuSession(std::optional<uint64_t> epoch) {
   EmitMenuLayoutUpdated();
 }
 
-void Tray::SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot) {
+void Tray::NetworkMenuChanged() {
   CheckNetworkMenu();
-  if (!network_menu_open_ || network_menu_epoch_ != epoch) return;
-  const auto changes = network_rows_.Set(snapshot);
-  if (changes) EmitMenuLayoutUpdated(changes);
+  ReadNetworkMenu();
 }
 
 void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
@@ -465,10 +471,11 @@ void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
     OpenNetworkMenu(id, sender);
   } else if (g_str_equal(event, "closed")) {
     if (sender && network_menu_open_ && network_menu_sender_ == sender &&
-        (id == 0 || (id == kIdDevices && !root_menu_open_))) {
+        (id == 0 || ((id == kIdDevices || id == kIdListeners) && !root_menu_open_))) {
       StopNetworkMenu(true);
     }
   } else if (g_str_equal(event, "clicked")) {
+    const bool opener = sender && network_menu_epoch_ && network_menu_sender_ == sender;
     if (id == kIdConnect && ConnectItemOf(*this) != tray_policy::ConnectItem::None &&
         on_toggle_connect) {
       on_toggle_connect();
@@ -480,13 +487,18 @@ void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
       on_force_tunnel_off();
     } else if (id == kIdLiftKillSwitch && offersLiftKillSwitch() && on_lift_kill_switch) {
       on_lift_kill_switch();
-    } else if (sender && network_menu_epoch_ && network_menu_sender_ == sender && on_copy_network_device) {
-      if (const auto address = network_rows_.CopyText(id)) {
+    } else if (network_rows_.OpensApp(id)) {
+      // "Review in app": the app's Bridge says why
+      if (on_show) on_show();
+    } else if (opener && on_copy) {
+      if (const auto text = network_rows_.CopyText(id)) {
         const auto epoch = *network_menu_epoch_;
         CloseNetworkMenu();
-        on_copy_network_device(epoch, *address);
+        on_copy(epoch, *text);
       }
     }
+    // a click ends its host's opening (the menu closes as it is taken)
+    if (opener && (network_menu_open_ || network_menu_click_timeout_)) CloseNetworkMenu();
   }
 }
 
@@ -736,6 +748,11 @@ void Tray::EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes) {
     g_dbus_connection_emit_signal(
         conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
         g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdDevices)), nullptr);
+  }
+  if (changes.listeners && network_menu_epoch_) {
+    g_dbus_connection_emit_signal(
+        conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
+        g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdListeners)), nullptr);
   }
 }
 

@@ -12,19 +12,13 @@
 // is attached; earlier epochs earned points only. Settlement v2 shows apart
 // from those v1 claims: a tile with the coldkey's v2 ledger accounts and its
 // own claim dialog, claimed the same direct way from the v2 vault
-// (SnLedgerPresentation.hpp).
+// (SnLedgerPresentation.hpp). From capture the flag the coldkey holds an
+// account in the provider pool and one in the capture the flag pool: each is a
+// row of its own, and one claim claims both.
 //
-// USDC payouts continue until the migration to Bittensor completes, so the
-// Solana payout wallet stays reachable from here: a three-dot overflow beside
-// the Bittensor actions opens "Connect Solana wallet" (SolanaWalletSheet: the
-// wallet bridge, connect only, or an address entered by hand), a card under the
-// Bittensor block shows the payout wallet with the USDC waiting for it and
-// removes it, and with no payout wallet one "N USDC waiting" line sits above
-// the Bittensor actions. Its three reads (account wallets, payout wallet,
-// account payments) are secondary: they settle the card together, never touch
-// the Bittensor block, and a plain reload keeps the card while they are out.
-// There is no payout history on this surface (support@ur.io holds the old
-// ledger).
+// USDC provider payouts ended on 2026-11-12, so there is no Solana payout
+// wallet, USDC figure or payout history on this surface (support@ur.io holds
+// the old ledger).
 //
 // Three panes, folded by the window's ApplyBreakpoint:
 //   >= 1500  earnings(360) | history(*) | network(380)
@@ -39,11 +33,13 @@
 // NetworkConsent.hpp), the Bittensor wallet
 // block (connect through the bridge, or
 // enter an address manually — validated locally and then against
-// /sn/wallet/validate before anything is sent — and still sign it), the Solana
-// payout wallet card (only with a payout wallet), and the Top 200 tile: the
-// projected place from GET /sn/top/me (the Protocol board's own place) for a
-// network projected inside the top 200 or claimed, with "Claiming opens soon"
-// while binding is closed (ProtocolBoardPresentation.hpp TileFor).
+// /sn/wallet/validate before anything is sent — and still sign it; Disconnect
+// wallet, confirmed by an emailed code, while no signed consent holds the
+// wallet; a plain line when the network has no payout wallet at all), and the
+// Top 200 tile: the projected place from GET /sn/top/me (the Protocol board's
+// own place) for a network projected inside the top 200 or claimed, with
+// "Claiming opens soon" while binding is closed (ProtocolBoardPresentation.hpp
+// TileFor).
 //
 // Pane B (history): a two-item tab switch over the per-epoch history and the
 // leaderboard. The leaderboard is fetched the FIRST time its tab is looked at.
@@ -59,7 +55,9 @@
 // (EXTENDER.md N7, O5, O8). Under the provide mode row, one line says why an
 // enabled provider is idle; after the provider plots, under their gate, the
 // Demand histogram and "Why?" show the network's provider status for this
-// device (support part P008, ProviderStatusPresentation.hpp).
+// device (support part P008, ProviderStatusPresentation.hpp). Between the two,
+// what SN25 counted in its newest settled epoch: this device's data and the
+// network's unpaid data provided (feature 14).
 //
 // Every panel settles on exactly one of Loading / Ready-empty / Failed, and
 // every server write AND every server question is gated by CanCallApi(); the
@@ -84,15 +82,17 @@
 #include "ClaimRelay.hpp"
 #include "DemandChart.hpp"
 #include "ExtenderProvidePresentation.hpp"
+#include "KeyedFlow.hpp"
 #include "LeaderboardIndicator.hpp"
+#include "MainLoopSchedule.hpp"
 #include "NetworkConsent.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "PaneKit.hpp"
 #include "ProtocolBoard.hpp"
 #include "ProviderStatusPresentation.hpp"
 #include "SdkHost.hpp"
 #include "SnLedgerPresentation.hpp"
 #include "SnPayoutPresentation.hpp"
-#include "SolanaWalletPresentation.hpp"
 #include "TransferChart.hpp"
 #include "TransportBar.hpp"
 #include "TransportSheet.hpp"
@@ -109,6 +109,16 @@ struct SnWalletInfo {
   std::string coldkeySs58;
   std::string clientId;  // the provider client the wallet is attached to ("" = network)
   int64_t setAtMillis = 0;
+};
+
+// What the network's wallets allow, read from the same GET /sn/wallet answer
+// as the wallet (sdk SnGetWalletResult.Disconnectable and HasWallet).
+struct SnWalletPayout {
+  // a wallet connected without a consent, while no signed consent pays the
+  // network: Disconnect wallet shows
+  bool disconnectable = false;
+  // any wallet is attached; without one the earnings can't be paid out
+  bool hasWallet = false;
 };
 
 struct AccountEpochRow {
@@ -149,6 +159,7 @@ class ClaimAlphaSheet;
 class EmojiTagSheet;
 class LedgerClaimSheet;
 class Top200SignSheet;
+class WalletDisconnectSheet;
 
 class EarningsPage : public Gtk::Box {
  public:
@@ -157,13 +168,17 @@ class EarningsPage : public Gtk::Box {
 
   // nav-select + auth-change: the independent earnings-pane fetches. Bumps the
   // stale-async epoch first, so every completion armed for the previous
-  // session is dropped before it touches a widget.
+  // load is dropped before it touches a widget. A claim in flight, v1's or
+  // v2's, is the session's, not a load's: its answers still land (claim_,
+  // ledgerClaim_).
   void Load();
 
-  // Sign-out: forgets the own-account facts of the network that left, then
-  // Loads, whose no-session path empties the boards, the history and the
-  // points board. Those facts survive a Load, and the points header and both
-  // public switches read them until the next account's answers land.
+  // Sign-out: forgets the own-account facts of the network that left, ends
+  // its claims in flight, v1's and v2's (no answer of either counts any more,
+  // their watchdogs go and their sheets close), then Loads, whose no-session
+  // path empties the boards, the history and the points board. Those facts
+  // survive a Load, and the points header and both public switches read them
+  // until the next account's answers land.
   void ResetForSignOut();
 
   // The provide-mode row (the connect page's indicator + label with the
@@ -240,9 +255,9 @@ class EarningsPage : public Gtk::Box {
   // "claimed" is the Top 200 tile's claimed state);
   // URNETWORK_PREVIEW_MANUAL=1 opens the manual entry on a "new wallet" verdict;
   // URNETWORK_PREVIEW_GAS=low puts the claim dialog in its needs-gas state;
-  // URNETWORK_PREVIEW_SOLANA=1 adds a Solana payout wallet with 3.87 USDC
-  // waiting (the card); URNETWORK_PREVIEW_USDC_WAITING=1 the same figure with no
-  // payout wallet (the waiting line above the Bittensor actions).
+  // URNETWORK_PREVIEW_CTF=1 adds a capture the flag account beside the v2
+  // tile's pool account and the line of a won slot, and
+  // URNETWORK_PREVIEW_CTF=unavailable that pool as one that could not be read.
   void ApplyPreviewSample();
   // URNETWORK_PREVIEW_CLAIM=1: open the claim dialog over the sample.
   void ShowPreviewClaimDialog();
@@ -293,9 +308,6 @@ class EarningsPage : public Gtk::Box {
   // The Top 200 tile's "See the Protocol leaderboard": the Leaderboard tab on
   // its Protocol board, at the top.
   void ShowProtocolBoard();
-  // The shared "Show my network name" switch seeded from the Protocol board's
-  // own place, until the user or the Points board's `me` says otherwise.
-  void ApplyProtocolPublic();
 
   // ---- the points board (android/POINTSLEADERBOARD.md) ----------------------
   // The leaderboard is three boards behind one switch: Protocol (the SN25 top
@@ -303,19 +315,21 @@ class EarningsPage : public Gtk::Box {
   // (the last-4-payments board, frozen). The Points board is the
   // SDK's PointsLeaderboardViewController rendered as it is: rows, ranks, sort
   // and pages all come from the controller; nothing here sorts, ranks or
-  // pages. The controller is opened the first time the Points board shows and
-  // closed with the page.
+  // pages. It is also the one source of the "Show my network name" switch and
+  // the emoji tag, on the Points block and the Protocol card, and changes them
+  // (owner 2026-12-08: "Fix now, through the SDK"). The controller is opened
+  // on the Api the first time a board with the switch shows (Points or
+  // Protocol), one per sign-in, and closed at sign-out and with the page.
   void BuildPointsBoard();         // pane B: the switch, the sort chips, the rows
   void BuildPointsNetworkBlock();  // pane C: this network's block
   void OnBoardTabChanged();
-  // Opens the controller on the current device (or shows why it cannot);
-  // safe to call on every look: a controller on a device that is still the
-  // device is kept.
+  // Opens the controller on the host's Api (or shows why it cannot); safe to
+  // call on every look: a controller of the same Api and network is kept.
   void EnsurePointsBoard();
-  void ClosePointsBoard(bool deviceAlive);
+  void ClosePointsBoard();
   // ClosePointsBoard without the redraw: closes the controller and resets the
   // board's state, touching no widget (the destructor's half)
-  void ReleasePointsBoard(bool deviceAlive);
+  void ReleasePointsBoard();
   // Mirrors the controller into the page: rows (value-compared, so a no-op
   // event does not re-render the table), sort, loading, end, error, `me`.
   void ReadPointsBoard();
@@ -353,35 +367,47 @@ class EarningsPage : public Gtk::Box {
   void OnPointsRetry();
   void OnPointsPublicToggled();
   // The "Show my network name" switch flipped, on the Points block or on the
-  // Protocol card: one setting (points_leaderboard_public, Q12), one request.
+  // Protocol card: one setting (points_leaderboard_public, Q12), changed
+  // through the points controller.
   void RequestPointsPublic(bool requested);
+  bool PointsSwitchSensitive() const;
   void SetPointsToggle(bool on);
-  void ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                               const std::string& serverError);
   void OnEditEmoji();
   void SaveEmojiTag(std::string tag, std::function<void(std::string)> done);
   void SettlePointsBoardPreview();
 
   // ---- loads -----------------------------------------------------------------
   void LoadEarnings();
+  // the Bittensor wallet card's read (GET /sn/wallet): the wallet, what it
+  // allows, then the subnet layer behind it; a visit and a disconnect read it
+  void LoadSnWallet();
   void LoadWalletLayer();  // claims, v2 accounts + gas key: only with an attached wallet
   void LoadGas();          // the gas key and its balance
   void LoadLeaderboard();
 
   // ---- appliers (one writer per surface) -------------------------------------
-  void ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state);
+  // the sdk's AccountPointsViewController, one per session on the Api:
+  // opened by the first load, closed at sign-out
+  void OpenAccountPoints();
+  void CloseAccountPoints();
+  void ApplyPoints(const urnet::AccountPointsSnapshot& snapshot);
   void ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state);
-  void ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state);
+  // `payout` is what the same read says the wallets allow; a state other than
+  // Ready, or no read (the preview, no session), knows nothing of it
+  void ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state,
+                     std::optional<SnWalletPayout> payout = std::nullopt);
   // `schedule` is the current epoch's, read with the claims (absent when the
-  // SDK could not read the coordinator's policy)
+  // SDK could not read the coordinator's policy). Absent `claims` keep those
+  // the last read listed: a read under way, or one that failed with no answer.
   void ApplyClaims(std::optional<std::vector<SnClaimRow>> claims, int64_t totalClaimableRao,
                    Fetch state, const Glib::ustring& failure = {},
                    std::optional<snpayout::EpochSchedule> schedule = std::nullopt);
   void ApplyGas(std::optional<SnGasInfo> gas);
-  // the v2 accounts; `claimConfigured` is whether the chain settings name the
-  // v2 vault, read with them
+  // the v2 accounts, and the pools the server could not read just now;
+  // `claimConfigured` is whether the chain settings name the v2 vault, read
+  // with them
   void ApplyLedger(snledger::Load load, std::vector<snledger::Account> accounts,
-                   bool claimConfigured);
+                   std::vector<snledger::UnavailablePool> unavailable, bool claimConfigured);
   void ApplyReliability(std::optional<urnet::ReliabilityWindow> window, Fetch state);
   void ApplyRanking(std::optional<urnet::NetworkRanking> ranking, bool ok);
   void ApplyLeaderboard(std::optional<urnet::LeaderboardEarnersList> earners, Fetch state);
@@ -420,8 +446,13 @@ class EarningsPage : public Gtk::Box {
   // tick's provider bytes and the controller.
   void ApplyStatusLine();
   // Re-reads the SDK's ProviderStatusViewController (SdkHost::ProviderStatusNow)
-  // into the demand chart, "Why?" and the line.
+  // into the demand chart, "Why?", the line and what SN25 counted.
   void ApplyProviderStatus();
+  // What SN25 counted in its newest settled epoch (feature 14) under the demand
+  // chart: this device's data and, when SN25 paid nothing for want of a payout
+  // wallet, the line that says so; and the network's unpaid data provided
+  // (providerstatus::ProvidedViewFor), redrawn only when they change.
+  void ApplyProvidedLines();
   // The rows under "Why?", rebuilt only when they change.
   void RebuildWhyRows();
   // "Why?" shows with the plots and a status; its rows while it is expanded.
@@ -457,6 +488,24 @@ class EarningsPage : public Gtk::Box {
   void ApplyWalletConnectResult(uint32_t generation, bool ok, const std::string& serverError,
                                 const std::string& address);
   void FinishConnecting();
+
+  // ---- disconnect the payout wallet (sdk api_sn_wallet_disconnect.go) ---------
+  // Disconnect wallet on the connected card, while the wallet read says one
+  // can go (SnWalletPayout::disconnectable): the confirmation sheet, then the
+  // code the server emails to the account's sign-in addresses. The page makes
+  // both calls (20 s each) and answers the sheet; a disconnect closes it,
+  // reads the wallet again and says so.
+  void OnDisconnectWallet();
+  void SendWalletDisconnectCode();
+  void DisconnectWallet(const std::string& code);
+  // A refusal of either call: no_wallet reads the card again (nothing is left
+  // to disconnect), code_expired asks for a new code, and the rest show on
+  // the sheet's step in this app's words (AccountCodeText.hpp), else the
+  // server's.
+  void ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal);
+  void ApplyWalletDisconnectVerdict(const wallet_disconnect::Verdict& verdict,
+                                    const std::optional<urnet::SnWalletDisconnectError>& refusal);
+  void HoldWalletDisconnect(int64_t ms);
 
   // ---- the network payout consent (NetworkConsent.hpp) -------------------------
   // The section beside the Settlement v2 tile, drawn from the flow's view only.
@@ -521,24 +570,26 @@ class EarningsPage : public Gtk::Box {
   void OnRelayClaimNow();  // Claim now on the tile: the sheet
   void StartClaimNow();    // Claim now on the sheet: the relay is asked
   void ApplyClaimRelaySheet();
+  // The least a claim can move, in rao of α, from what the relay said last; 0
+  // without an answer or a price: then no row says it waits below the claim
+  // minimum.
+  int64_t TransferFloorRao() const;
+  // A v1 or a v2 claim is in flight (claim_, ledgerClaim_): the gas key sends
+  // one claim at a time, so Claim waits for it, on both tiles and sheets.
+  bool Claiming() const { return claim_.InFlight() || ledgerClaim_.InFlight(); }
 
-  // ---- the Solana payout wallet (USDC until the Bittensor migration) ---------
-  // The three-dot overflow (icon-only, named "Wallet options") over `menu`.
-  Gtk::MenuButton* BuildWalletOverflow(const Glib::RefPtr<const Gio::MenuModel>& menu);
-  // A plain reload keeps the card while the reads are out; `reset` (after a
-  // write) hides it until they land.
-  void LoadLegacyWallets(bool reset = false);
-  void ApplyLegacyWallets();  // commits a round once all three reads answered
-  // the round after a removal committed: name the wallet the server promoted
-  void NotifyPromotedPayoutWallet();
-  void RebuildSolanaCard();
-  void OnConnectSolanaWallet();  // the overflow's item: the connect sheet
-  // The sheet linked `walletId`: make it the payout wallet unless a fresh read
-  // shows it already is (one 20 s flow over the read and the switch).
-  void OnSolanaConnected(const std::string& walletId);
-  void SwitchPayoutWallet(const std::string& walletId, uint32_t generation);
-  void OnRemoveSolanaWallet();  // the card's item: the confirmation
-  void RemoveSolanaWallet(const std::string& walletId);
+  // ---- capture the flag: the won slots' lines (GET /sn/ctf/client) ---------
+  // Every win whose award is not claimed yet, read on every load and after a
+  // v2 claim (snledger::WinsAfterClaim): a line each, newest first, naming
+  // the role and the country (snledger::WonLinesFor). The answer of read
+  // number `read` shows unless a newer read's good answer already does, or a
+  // network's answer already does and this one is a client's; it is nullopt
+  // for a read that failed or could not be asked, which keeps the lines
+  // (snledger::WinsLines).
+  void LoadCtfWins();
+  void ApplyCtfWins(uint64_t read, std::optional<snledger::WinsAnswer> answer);
+  // The schedule's reads go through LoadCtfWins, on the main loop's timers.
+  snledger::WinsAfterClaim::Ports WinsAfterClaimPorts();
 
   // ---- claim -----------------------------------------------------------------
   void OnClaim();
@@ -573,6 +624,9 @@ class EarningsPage : public Gtk::Box {
 
   SdkHost& host_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);  // stale-async guard
+  // the session's: a keyed call's answer (the wallet disconnect and its code,
+  // Claim now) is dropped only at a sign-out, never by a load
+  std::shared_ptr<uint64_t> keyedEpoch_ = std::make_shared<uint64_t>(0);
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   // ---- pane shell ------------------------------------------------------------
@@ -624,13 +678,15 @@ class EarningsPage : public Gtk::Box {
   Gtk::Image* walletKeyIcon_ = nullptr;
   Gtk::Label* walletKeyAddress_ = nullptr;
   Gtk::Label* walletKeyNote_ = nullptr;
-  Gtk::Label* usdcWaitingLineKey_ = nullptr;  // in the key panel
   Gtk::Label* walletStatus_ = nullptr;
   Gtk::Box* walletConnectedPanel_ = nullptr;
   Gtk::Label* walletAddressLabel_ = nullptr;
   Gtk::Button* changeWalletButton_ = nullptr;
+  Gtk::Button* disconnectWalletButton_ = nullptr;
   Gtk::Box* walletConnectPanel_ = nullptr;
   Gtk::Label* walletConnectNote_ = nullptr;
+  // no wallet attached to the network at all (SnWalletPayout::hasWallet)
+  Gtk::Label* walletNoPayoutNote_ = nullptr;
   // provide mode row + gate
   Gtk::Label provideModeDot_;
   Gtk::Label* provideModeValue_ = nullptr;
@@ -645,24 +701,6 @@ class EarningsPage : public Gtk::Box {
   Gtk::Label* walletSupportingText_ = nullptr;
   Gtk::Button* connectManualButton_ = nullptr;
   Gtk::Label* connectingStatus_ = nullptr;
-  // the Solana payout wallet: the overflow in both Bittensor states, the one
-  // waiting line (a label in each Bittensor panel) and the card
-  Gtk::MenuButton* walletMoreDisconnected_ = nullptr;
-  Gtk::MenuButton* walletMoreConnected_ = nullptr;
-  Gtk::Label* usdcWaitingLine_ = nullptr;           // in the connect panel
-  Gtk::Label* usdcWaitingLineConnected_ = nullptr;  // in the connected panel
-  Gtk::Box* solanaCard_ = nullptr;
-  Gtk::Label* solanaTitle_ = nullptr;
-  Gtk::Label* solanaAddressLabel_ = nullptr;
-  Gtk::Label* solanaDefaultTag_ = nullptr;
-  Gtk::Label* solanaPendingLabel_ = nullptr;
-  Gtk::MenuButton* solanaMore_ = nullptr;
-  // the two overflow menus over the page's "earnings" action group, built once
-  Glib::RefPtr<Gio::SimpleActionGroup> walletActions_;
-  Glib::RefPtr<Gio::SimpleAction> connectSolanaAction_;
-  Glib::RefPtr<Gio::SimpleAction> removeSolanaAction_;
-  Glib::RefPtr<Gio::Menu> connectSolanaMenu_;
-  Glib::RefPtr<Gio::Menu> solanaCardMenu_;
   Gtk::Box* top200Card_ = nullptr;
   Gtk::Box* top200Panel_ = nullptr;
   kit::Snackbar walletInfo_;
@@ -737,6 +775,15 @@ class EarningsPage : public Gtk::Box {
   Gtk::Label* statusLineText_ = nullptr;
   Gtk::Box* demandChartRow_ = nullptr;
   DemandChart* demandChart_ = nullptr;
+  // what SN25 counted (feature 14), under the demand chart: this device's line
+  // with its not-paid line, and the network's unpaid data provided with its
+  // figure and help line; each row hidden while there is nothing to say
+  Gtk::Box* providedRow_ = nullptr;
+  Gtk::Label* providedText_ = nullptr;
+  Gtk::Label* providedNotPaidText_ = nullptr;
+  Gtk::Box* unpaidRow_ = nullptr;
+  Gtk::Label* unpaidValue_ = nullptr;
+  Gtk::Label* unpaidHelpText_ = nullptr;
   Gtk::Button* whyRow_ = nullptr;
   Gtk::Image* whyChevron_ = nullptr;
   Gtk::Box* whyRows_ = nullptr;
@@ -764,23 +811,47 @@ class EarningsPage : public Gtk::Box {
   providerstatus::StatusView providerStatusView_;
   std::vector<providerstatus::NumberRow> whyRowsDrawn_;
   bool whyRowsApplied_ = false;
+  // what SN25 counted as it was last drawn
+  providerstatus::ProvidedView providedDrawn_;
+  bool providedApplied_ = false;
 
   // ---- state -----------------------------------------------------------------
-  urnet::AccountPointsList points_;
-  Fetch pointsState_ = Fetch::Loading;
+  // the account points (owner, 2026-12-08, through the coordinator: account
+  // points join the earnings work in the sdk): the sdk's controller reads,
+  // sums and keeps them, a failed reload keeping the figures shown; its
+  // listener's subscription, a token its posts check (false once closed), and
+  // its last snapshot
+  std::optional<urnet::AccountPointsViewController> accountPointsVc_;
+  std::optional<urnet::Sub> accountPointsSub_;
+  std::shared_ptr<bool> accountPointsOpen_;
+  urnet::AccountPointsSnapshot points_{};
   std::vector<AccountEpochRow> epochs_;
   Fetch epochsState_ = Fetch::Loading;
   std::optional<SnWalletInfo> wallet_;
   Fetch walletState_ = Fetch::Loading;
+  // what the last answered wallet read says the wallets allow; none while it
+  // loads, after a failure, and with no session
+  std::optional<SnWalletPayout> walletPayout_;
   std::vector<SnClaimRow> claims_;
-  int64_t totalClaimableRao_ = 0;
+  // the v1 claims total: unknown until a claims read answers for the wallet
+  // (the sdk's SnClaimsTotal), drawn "-", never 0; a failed read keeps it, and
+  // its claims (ApplyClaims)
+  urnet::SnClaimsTotal claimsTotal_{};
   Fetch claimsState_ = Fetch::Loading;
   Glib::ustring claimsFailure_;
   std::optional<snpayout::EpochSchedule> schedule_;
   std::vector<snledger::Account> ledgerAccounts_;
+  // the pools the ledger's answer left out: each an unavailable row, never a zero
+  std::vector<snledger::UnavailablePool> ledgerUnavailable_;
   snledger::Load ledgerLoad_ = snledger::Load::Loading;
   bool ledgerConfigured_ = false;  // the chain settings name the v2 vault: v2 Claim shows
   std::optional<SnGasInfo> gas_;
+  // the reads of the claims, the accounts and the gas, each kind's numbered as
+  // they start: only the newest read's answer counts, so one from before a
+  // claim's Done never lands over the Done's (LoadWalletLayer, LoadGas)
+  snledger::NewestRead claimsReads_;
+  snledger::NewestRead ledgerReads_;
+  snledger::NewestRead gasReads_;
   std::optional<urnet::ReliabilityWindow> reliability_;
   Fetch reliabilityState_ = Fetch::Loading;
   urnet::LeaderboardEarnersList leaderboard_;
@@ -791,7 +862,9 @@ class EarningsPage : public Gtk::Box {
   // the points board's mirror of its controller
   std::optional<urnet::PointsLeaderboardViewController> pointsVc_;
   std::optional<urnet::Sub> pointsSub_;
-  uint64_t pointsVcDevice_ = 0;  // the device handle the controller was opened on
+  // the Api handle and the network the controller was opened for
+  uint64_t pointsVcApi_ = 0;
+  std::string pointsVcNetwork_;
   bool pointsBoardShowing_ = false;
   std::vector<PointsRowUi> pointsRowsUi_;
   std::string pointsSort_ = urnet::PointsLeaderboardSortPoints;
@@ -821,36 +894,22 @@ class EarningsPage : public Gtk::Box {
   bool pointsSeekPending_ = false;  // a seek's window is on its way: scroll to its first row when it lands
   sigc::connection pointsAnchorConn_;
   std::optional<PointsRowUi> pointsMe_;
-  bool pointsPublic_ = false;  // this network's opt-in, from `me`, updated locally on toggle
-  std::string emojiTag_;       // this network's tag, from `me`, updated locally on save
+  // this network's opt-in and tag as the controller's `me` has them, and
+  // whether it has answered yet; a change in flight (IsSettingPublic)
+  bool pointsPublic_ = false;
+  std::string emojiTag_;
+  bool pointsMeKnown_ = false;
   bool settingPointsPublic_ = false;
   bool applyingPointsToggle_ = false;  // ECHO GUARD on the opt-in switch
-  bool savingEmojiTag_ = false;
-  // after a local toggle or save, `me` from an older in-flight page could
-  // briefly disagree with what the user just did; the local values win until
-  // a response newer than the edit lands
-  uint64_t ownFlagsClock_ = 0;
-  uint64_t ownFlagsEditedAt_ = 0;
-  uint64_t ownFlagsAppliedAt_ = 0;
-  // the Solana payout wallet: the reads the card is drawn from, and the round
-  // of reads in flight (SolanaWalletPresentation.hpp LegacyLoad)
-  solana::LegacyCommitted legacyCommitted_;
-  solana::LegacyLoad legacyLoad_;
 
   // in-flight gates
   bool connecting_ = false;      // bridge / set-wallet in flight
   // the wallet the current coldkey connect signs with (its refusal names it)
   bool changingWallet_ = false;  // "Change" opened the connect affordances
   bool manualEntryOpen_ = false;
-  // a v1 or a v2 claim in flight: the gas key sends one claim at a time
-  bool claiming_ = false;
   bool settingRankingPublic_ = false;
   bool applyingRankingToggle_ = false;  // ECHO GUARD on the public switch
   bool leaderboardRequested_ = false;
-  bool removingSolanaWallet_ = false;
-  // a removal that landed, until the round of reads after it commits
-  std::optional<solana::PayoutRemoval> payoutRemoval_;
-  bool switchingPayoutWallet_ = false;  // the fresh read and the switch after a link
 
   // manual entry validation: the verdict for the address in the box
   std::string checkedAddress_;
@@ -861,13 +920,16 @@ class EarningsPage : public Gtk::Box {
 
   Flow connectFlow_;   // 330s: the challenge's life, which signing by hand can take all of
   Flow setWalletFlow_; // 20s: POST /sn/wallet
-  Flow pointsPublicFlow_;  // 20s: POST /network/points-ranking-visibility
-  Flow claimFlow_;     // 180s: chain round trips
+  Flow claimFlow_;     // 6 min an epoch and a minute: the v1 claim, past the SDK's bounds
   Flow ledgerClaimFlow_;  // 3 min + 6 per account: the v2 claim, past the SDK's bounds
   Flow rankingFlow_;   // 20s
-  Flow legacyFlow_;    // 20s: the payout read and POST /account/payout-wallet after a link
-  Flow removeSolanaFlow_;  // 20s: POST /account/wallets/remove
   Flow consentStep_;  // the consent's step: the wallet's minutes, 20s for a call
+  // the disconnect's code, then the disconnect: keyed calls
+  keyed::Flow walletDisconnectFlow_{MainLoopSchedule()};
+  wallet_disconnect::Settings walletDisconnectSettings_ = wallet_disconnect::DefaultSettings();
+  // the dialog's actions wait (HoldWalletDisconnect)
+  bool walletDisconnectHeld_ = false;
+  sigc::connection walletDisconnectHoldTimer_;
 
   // the payout consent (NetworkConsent.hpp); its ports reach host_ and epoch_
   consent::Flow consent_;
@@ -895,6 +957,29 @@ class EarningsPage : public Gtk::Box {
   bool claimingNow_ = false;
   std::weak_ptr<ClaimRelaySheet> claimRelaySheet_;
 
+  // the capture the flag wins not claimed yet, as the newest read that
+  // answered listed them, by the order the reads started: a read that failed
+  // keeps them (none before the first answer after a sign-in, and none
+  // without one)
+  snledger::WinsLines ctfWins_;
+  // their reads after a v2 claim's Done: at Done, and on the apps' schedule
+  // after a claim that paid an account; stopped on sign-out
+  snledger::WinsAfterClaim winsAfterClaim_;
+  // the v2 claim in flight, the signed-in session's: its rows, which a sheet
+  // opened during it draws, and whether an answer of it still counts. A visit
+  // to Earnings (Load) leaves it be; only its Done, its watchdog and a
+  // sign-out end it
+  snledger::ClaimInFlight ledgerClaim_;
+  // the v1 claim in flight, the session's as the v2 claim is: whether an
+  // answer of it still counts (its rows are its sheet's and the page's
+  // claims_), and its answers so far, which a sheet opened during it draws.
+  // No load touches them; only its Done, its watchdog and a sign-out end them
+  snledger::ClaimInFlight claim_;
+  snledger::EpochClaimAnswers claimAnswers_;
+  // its own rows, as the sheet that pressed it listed them: a sheet opened
+  // during it is built from them, whatever the claims read since
+  std::vector<SnClaimRow> claimRows_;
+
   // preview + balance relay
   bool previewMode_ = false;
   bool samplePinned_ = false;
@@ -905,6 +990,7 @@ class EarningsPage : public Gtk::Box {
   std::weak_ptr<ClaimAlphaSheet> claimSheet_;
   std::weak_ptr<LedgerClaimSheet> ledgerClaimSheet_;
   std::weak_ptr<Top200SignSheet> top200SignSheet_;
+  std::weak_ptr<WalletDisconnectSheet> walletDisconnectSheet_;
 
   // the Protocol board: its list in pane B, its own block in pane C (or on top
   // of its list), its own place behind the Top 200 tile; created before the

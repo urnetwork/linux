@@ -11,6 +11,7 @@
 #include "PaneKit.hpp"
 #include "ReferralShare.hpp"
 #include "RuntimePaths.hpp"
+#include "ThemeHost.hpp"
 #include "Ui.hpp"
 #include "UrMotion.hpp"
 
@@ -39,43 +40,43 @@ void EnsureOnboardingCss() {
   static bool done = false;
   if (done) return;
   done = true;
-  auto css = Gtk::CssProvider::create();
-  css->load_from_data(R"css(
-.ur-onb-title { font-family: "ABC Gravity Extended"; font-size: 30px; font-weight: 600; color: #F8F8F8; }
-.ur-onb-lead { font-family: "PP NeueBit"; font-size: 22px; font-weight: bold; color: #F8F8F8; }
-.ur-onb-neuebit { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; color: #F8F8F8; }
+  // in both schemes: a template whose colors are roles (ThemePalette.hpp); the
+  // gold pills and buttons keep their gradients and ink in both
+  theme::AddStylesheet(R"css(
+.ur-onb-title { font-family: "ABC Gravity Extended"; font-size: 30px; font-weight: 600; color: $text; }
+.ur-onb-lead { font-family: "PP NeueBit"; font-size: 22px; font-weight: bold; color: $text; }
+.ur-onb-neuebit { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; color: $text; }
 .ur-onb-neuebit-small { font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; }
-.ur-onb-body { font-family: "PP Neue Montreal"; font-size: 15px; color: #F8F8F8; }
-.ur-onb-muted { color: #989898; }
-.ur-onb-faint { color: #5A5A5A; }
+.ur-onb-body { font-family: "PP Neue Montreal"; font-size: 15px; color: $text; }
+.ur-onb-muted { color: $textMuted; }
+.ur-onb-faint { color: $textFaint; }
 .ur-onb-mono { font-family: monospace; font-size: 13px; }
-.ur-onb-card { background-color: #1C1C1C; border-radius: 12px; }
-.ur-onb-offer-card { background-color: #1C1C1C; border-radius: 12px; border: 1px solid #FFC400; padding: 20px; }
-.ur-onb-plan { border: 2px solid #989898; border-radius: 12px; padding: 34px 20px; background-color: #101010; color: #F8F8F8; }
-.ur-onb-plan.selected { border-color: #ED8FFF; }
+.ur-onb-card { background-color: $card; border-radius: 12px; }
+.ur-onb-offer-card { background-color: $card; border-radius: 12px; border: 1px solid $goldLine; padding: 20px; }
+.ur-onb-plan { border: 2px solid $textMuted; border-radius: 12px; padding: 34px 20px; background-color: $page; color: $text; }
+.ur-onb-plan.selected { border-color: $pink; }
 .ur-onb-gold-card { border-radius: 12px; }
 .ur-onb-gold-card:focus-visible { outline: 2px solid alpha(@accent_color, 0.5); outline-offset: -2px; }
 .ur-onb-pill-gold { background: linear-gradient(#FFE082, #FFC400); color: #101010; border-radius: 16px; padding: 4px 14px; font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; border: 1px solid alpha(#FFFFFF, 0.45); }
-.ur-onb-gold { color: #FFC400; }
-.ur-onb-gold-light { color: #FFE082; }
-.ur-onb-ref-gold-light { color: #FFD76A; }
-.ur-onb-kicker { color: #F5B93C; font-size: 11px; font-weight: bold; letter-spacing: 2px; }
-.ur-onb-blue-light { color: alpha(#D6E6F4, 0.85); }
-.ur-onb-blue-faint { color: alpha(#D6E6F4, 0.6); }
+.ur-onb-gold { color: $gold; }
+.ur-onb-gold-light { color: $goldLight; }
+.ur-onb-ref-gold-light { color: $refGoldLight; }
+.ur-onb-kicker { color: $refGold; font-size: 11px; font-weight: bold; letter-spacing: 2px; }
+.ur-onb-blue-light { color: alpha($info, 0.85); }
+.ur-onb-blue-faint { color: alpha($info, 0.6); }
 .ur-onb-progress-count { font-size: 12px; }
-.ur-onb-code-pill { border: 1px dashed alpha(#F5B93C, 0.55); border-radius: 100px; background-color: alpha(#000000, 0.35); padding: 6px 6px 6px 18px; }
-.ur-onb-code { color: #FFD76A; font-weight: bold; font-size: 16px; letter-spacing: 1px; }
+.ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 100px; background-color: alpha($shade, 0.35); padding: 6px 6px 6px 18px; }
+.ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 16px; letter-spacing: 1px; }
 button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 100px; font-weight: bold; padding: 8px 18px; }
 button.ur-onb-gold-btn:hover { background: linear-gradient(#FFEBA0, #F7C24F); }
-button.ur-onb-link { color: #989898; background: none; border: none; box-shadow: none; }
-button.ur-onb-link:hover { color: #C8C8C8; background: none; }
-button.ur-onb-skip { color: #989898; font-size: 14px; background: none; border: none; box-shadow: none; padding: 4px 8px; }
-button.ur-onb-skip:hover { color: #C8C8C8; background: none; }
-.ur-onb-provide-title { font-family: "PP Neue Montreal"; font-size: 15px; color: #F8F8F8; }
-.ur-onb-provide-desc { font-family: "PP Neue Montreal"; font-size: 12px; color: #989898; }
-)css");
-  Gtk::StyleContext::add_provider_for_display(Gdk::Display::get_default(), css,
-                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+button.ur-onb-link { color: $textMuted; background: none; border: none; box-shadow: none; }
+button.ur-onb-link:hover { color: $textHover; background: none; }
+button.ur-onb-skip { color: $textMuted; font-size: 14px; background: none; border: none; box-shadow: none; padding: 4px 8px; }
+button.ur-onb-skip:hover { color: $textHover; background: none; }
+.ur-onb-provide-title { font-family: "PP Neue Montreal"; font-size: 15px; color: $text; }
+.ur-onb-provide-desc { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
+)css",
+                       GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 
 // ---- the gold panel ---------------------------------------------------------
@@ -177,16 +178,19 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   progressBar_->set_margin_top(10);
   kit::MarkDecorative(*progressBar_);  // the count under it carries the figure
   progressBar_->set_draw_func([this](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
+    // drawn, never text: the referral gold of the scheme, and the bright end
+    // in both
+    const Rgba gold = kReferralGold;
+    const Rgba goldEnd = RgbHex(0xFFD76A);
     RoundedRectPath(cr, 0, 0, w, h, h / 2.0);
-    cr->set_source_rgba(kReferralGold.r, kReferralGold.g, kReferralGold.b, 0.18);
+    SetSourceRgba(cr, gold, 0.18);
     cr->fill();
     if (0 < progressFraction_) {
       const double filled = std::max(static_cast<double>(h), w * progressFraction_);
       RoundedRectPath(cr, 0, 0, filled, h, h / 2.0);
       auto fill = Cairo::LinearGradient::create(0, 0, filled, 0);
-      fill->add_color_stop_rgba(0, kReferralGold.r, kReferralGold.g, kReferralGold.b, 1);
-      fill->add_color_stop_rgba(1, kReferralGoldLight.r, kReferralGoldLight.g,
-                                kReferralGoldLight.b, 1);
+      fill->add_color_stop_rgba(0, gold.r, gold.g, gold.b, 1);
+      fill->add_color_stop_rgba(1, goldEnd.r, goldEnd.g, goldEnd.b, 1);
       cr->set_source(fill);
       cr->fill();
     }
@@ -207,21 +211,36 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 
   if (motion::ShouldAnimate()) {
     start_ = Now();
-    tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
-      const double period = crowned_ ? 3400.0 : 5000.0;
-      breath_ = 0.5 + 0.5 * std::sin((Now() - start_) / period * 2 * kPi);
-      queue_draw();
-      return true;
-    });
+    mapped_ = signal_map().connect([this] { StartBreath(); });
+    unmapped_ = signal_unmap().connect([this] { StopBreath(); });
   }
 }
 
 ReferralPanel::~ReferralPanel() {
-  if (tick_) remove_tick_callback(tick_);
+  mapped_.disconnect();
+  unmapped_.disconnect();
+  StopBreath();
 }
 
-void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView view,
-                           int64_t totalReferrals, const ReferralTerms& terms) {
+void ReferralPanel::StartBreath() {
+  if (tick_) return;
+  tick_ = add_tick_callback([this](const Glib::RefPtr<Gdk::FrameClock>&) {
+    const double period = crowned_ ? 3400.0 : 5000.0;
+    breath_ = 0.5 + 0.5 * std::sin((Now() - start_) / period * 2 * kPi);
+    queue_draw();
+    return true;
+  });
+}
+
+void ReferralPanel::StopBreath() {
+  if (!tick_) return;
+  remove_tick_callback(tick_);
+  tick_ = 0;
+}
+
+void ReferralPanel::Update(const urnet::ReferralSnapshot& referral) {
+  const std::string& referralCode = referral.referral_code;
+  const int64_t totalReferrals = referral.total_referrals;
   referralCode_ = referralCode;
   crowned_ = 0 < totalReferrals;
   heading_.set_text(crowned_ ? T_("referral_royalty", "You're referral royalty!")
@@ -229,21 +248,23 @@ void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView vie
                                   "Refer a friend and you both get free data"));
   detail_.set_text(Format(T_("referral_panel_detail",
                              "Every verified referral gives each of you {} GiB/day for free, for life."),
-                          terms.bonusGibPerDay));
+                          referral.bonus_gib_per_day));
   code_.set_text(referralCode);
   codePill_->set_visible(!referralCode.empty());
   share_->set_visible(!referralCode.empty());
-  codeFailed_.set_visible(view == ReferralCodeView::Unavailable);
-  retry_->set_visible(view == ReferralCodeView::Unavailable);
-  // the bar: friends joined out of the code's cap; once the cap is reached the
-  // count says so in words (android ReferralProgressBar)
-  const int64_t cap = std::max<int64_t>(1, terms.maxReferrals);
-  const int64_t joined = std::clamp<int64_t>(totalReferrals, 0, cap);
-  const bool capped = cap <= joined;
-  progressFraction_ = joined / static_cast<double>(cap);
-  progressCount_.set_text(capped ? Glib::ustring(T_("referral_code_capped", "This code has been used up"))
-                                 : Glib::ustring(std::to_string(joined) + " / " + std::to_string(cap)));
-  if (capped) {
+  // the sdk's load state: failed only while no code has been shown
+  const bool codeFailed = referral.load_state == urnet::ReferralLoadFailed;
+  codeFailed_.set_visible(codeFailed);
+  retry_->set_visible(codeFailed);
+  // the bar: the friends the network is paid for out of the code's cap; once
+  // the code is capped the count says so in words (android ReferralProgressBar)
+  const int64_t cap = referral.max_referrals;
+  const int64_t joined = referral.paid_referrals;
+  progressFraction_ = 0 < cap ? joined / static_cast<double>(cap) : 0.0;
+  progressCount_.set_text(referral.capped
+                              ? Glib::ustring(T_("referral_code_capped", "This code has been used up"))
+                              : Glib::ustring(std::to_string(joined) + " / " + std::to_string(cap)));
+  if (referral.capped) {
     progressCount_.remove_css_class("ur-onb-blue-faint");
     progressCount_.add_css_class("ur-onb-ref-gold-light");
   } else {
@@ -252,14 +273,12 @@ void ReferralPanel::Update(const std::string& referralCode, ReferralCodeView vie
   }
   progressBar_->queue_draw();
   if (crowned_) {
-    const int64_t paid = std::min<int64_t>(totalReferrals, terms.maxReferrals <= 0 ? totalReferrals
-                                                                                     : terms.maxReferrals);
     status_.set_text(Glib::ustring("👑 ") +
                      Format(TN_("referral_crowned_congrats",
                                 "A friend has joined — you're earning +{1} GiB/day, for life.",
                                 "{0} friends have joined — you're earning +{1} GiB/day, for life.",
                                 totalReferrals),
-                            totalReferrals, paid * terms.bonusGibPerDay));
+                            totalReferrals, referral.earned_gib_per_day));
     status_.remove_css_class("ur-onb-blue-faint");
     status_.add_css_class("ur-onb-ref-gold-light");
   } else {
@@ -282,25 +301,26 @@ void ReferralPanel::snapshot_vfunc(const Glib::RefPtr<Gtk::Snapshot>& snapshot) 
 
 void ReferralPanel::Draw(const Cairo::RefPtr<Cairo::Context>& cr, double w, double h) {
   const double radius = 20;
+  const Rgba gold = kReferralGold;
   RoundedRectPath(cr, 0, 0, w, h, radius);
-  cr->set_source_rgba(kUrBackground.r, kUrBackground.g, kUrBackground.b, 1);
+  SetSourceRgba(cr, kUrBackground, 1);
   cr->fill_preserve();
-  cr->set_source_rgba(kReferralGold.r, kReferralGold.g, kReferralGold.b, 0.04);
+  SetSourceRgba(cr, gold, 0.04);
   cr->fill_preserve();
   auto wash = Cairo::RadialGradient::create(w * 0.12, 0, 0, w * 0.12, 0, w * 1.3);
-  wash->add_color_stop_rgba(0, kReferralGold.r, kReferralGold.g, kReferralGold.b, 0.16);
-  wash->add_color_stop_rgba(1, kReferralGold.r, kReferralGold.g, kReferralGold.b, 0);
+  wash->add_color_stop_rgba(0, gold.r, gold.g, gold.b, 0.16);
+  wash->add_color_stop_rgba(1, gold.r, gold.g, gold.b, 0);
   cr->set_source(wash);
   cr->fill_preserve();
   const double auraAlpha = 0.55 + 0.35 * breath_;
   const double auraRadius = std::max(w, h) * 0.7 * (1 + 0.06 * breath_);
   auto aura = Cairo::RadialGradient::create(w / 2.0, h / 2.0, 0, w / 2.0, h / 2.0, auraRadius);
-  aura->add_color_stop_rgba(0, kReferralGold.r, kReferralGold.g, kReferralGold.b, 0.22 * auraAlpha);
-  aura->add_color_stop_rgba(1, kReferralGold.r, kReferralGold.g, kReferralGold.b, 0);
+  aura->add_color_stop_rgba(0, gold.r, gold.g, gold.b, 0.22 * auraAlpha);
+  aura->add_color_stop_rgba(1, gold.r, gold.g, gold.b, 0);
   cr->set_source(aura);
   cr->fill();
   RoundedRectPath(cr, 0.5, 0.5, w - 1, h - 1, radius);
-  cr->set_source_rgba(kReferralGold.r, kReferralGold.g, kReferralGold.b, crowned_ ? 0.75 : 0.4);
+  SetSourceRgba(cr, gold, crowned_ ? 0.75 : 0.4);
   cr->set_line_width(1);
   cr->stroke();
 }

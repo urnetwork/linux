@@ -116,10 +116,12 @@ UR_TEST(ApiKeysWiring_TheRequestsAreTheGuiApisAndTheirAnswersOnlyPost) {
   // initializers)
   UR_EXPECT_TRUE(Contains(page, "binding_(settings_, [alive = alive_](int delayMs, std::function<void()> fire) {"));
   UR_EXPECT_TRUE(Contains(page, "if (*alive) fire();"));
+  // (the create sheet too: a create past its slow notice says it is still
+  // working)
   UR_EXPECT_TRUE(Before(page, "ApiKeysPage::ApiKeysPage(SdkHost& host)",
-                        "binding_.on_changed = [this] { Render(); };"));
-  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] { Render(); };",
-                        "ApiKeysPage::~ApiKeysPage()"));
+                        "binding_.on_changed = [this] {"));
+  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] {", "ApiKeysPage::~ApiKeysPage()"));
+  UR_EXPECT_TRUE(Before(page, "binding_.on_changed = [this] {", "RenderCreateSheet();"));
   // alive_ is set up before the binding whose timers read it
   UR_EXPECT_TRUE(Before(ReadCode("ApiKeysPage.hpp"), "std::shared_ptr<bool> alive_",
                         "api_keys::Binding binding_;"));
@@ -272,7 +274,7 @@ UR_TEST(ApiKeysWiring_TheIntroLinksTheDocs) {
   UR_EXPECT_TRUE(Contains(build, "Glib::Markup::escape_text(api_keys::kDocsUrl)"));
   UR_EXPECT_TRUE(Contains(build, "docs->add_css_class(\"ur-learn-more\");"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void ApiKeysPage::OpenDocs()"),
-                          "g_app_info_launch_default_for_uri(api_keys::kDocsUrl, nullptr, &err)"));
+                          "ext_launch::OpenUri(api_keys::kDocsUrl)"));
   // the header's refresh and the failed load's Retry ask for the list
   UR_EXPECT_TRUE(Contains(build, "refreshButton_->signal_clicked().connect([this] { binding_.Refresh(); });"));
   UR_EXPECT_TRUE(Contains(build, "retryButton_->signal_clicked().connect([this] { Retry(); });"));

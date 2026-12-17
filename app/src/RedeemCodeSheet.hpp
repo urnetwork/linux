@@ -3,19 +3,27 @@
 // SDK's urnet::isBalanceCodeFormatValid, redeems through
 // Api::redeemBalanceCode, answers from the SDK's classification
 // (BalanceCodeRedeem.hpp: already redeemed / invalid / unknown inline), and
-// on success flips to a confirmation of the data the code added and reads the
-// balance once. A balance code is data only, never a plan, so it does not use
-// the upgrade flow's Pro confirmation poll.
+// on success flips to a confirmation of what the code added (its data, or a
+// gift code's "A year of Pro is yours." or the day a queued year starts) and
+// reads the balance once. Either is on the network when the redeem answers, so
+// it does not use the upgrade flow's Pro confirmation poll. A gift code the
+// network already holds, found in its redeemed list after a lost or refused
+// answer, confirms as the gift. The entry has room for a code in groups of
+// four, as a gift card prints it.
 //
 // Below the entry, the redeemed-codes history (the apple Balance Codes screen
 // / the Windows Account panel list): Api::getNetworkRedeemedBalanceCodes ->
-// masked secret, +data, redeemed date, expiry. Linux has no Account surface,
-// so the history lives here; refreshed on open and after a successful redeem.
+// masked secret, +data (or a gift code's "A year of Pro"), redeemed date,
+// expiry. Linux has no Account surface, so the history lives here; refreshed
+// on open and after a successful redeem.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <gtkmm.h>
 
+#include <functional>
+
+#include "BalanceCodeRedeem.hpp"
 #include "SdkHost.hpp"
 #include "SubscriptionBalance.hpp"
 
@@ -27,12 +35,17 @@ class RedeemCodeSheet : public Gtk::Window {
 
   void Open();  // reset to a fresh entry state and present
 
+  // The network has the code, redeemed now or earlier: the window refreshes
+  // the Account page's redeemed-codes pane (AccountPage::LoadBalanceCodes), so
+  // the code shows there without a full page load.
+  std::function<void()> on_redeemed;
+
  private:
   void BuildUi();
   void Redeem();
-  // the sheet's answer for one urnet::classifyBalanceCodeRedeem outcome
-  void ShowRedeemOutcome(const std::string& outcome,
-                         const std::optional<urnet::RedeemBalanceCodeResult>& result);
+  // the sheet's answer: the SDK's classification of the redeem
+  // (urnet::Api::redeemBalanceCodeAndClassify; nullopt is no answer)
+  void ShowRedeemOutcome(const std::optional<urnet::BalanceCodeRedeemClassification>& classification);
   void SetRedeeming(bool redeeming);
   void RefreshCodes();  // Api::getNetworkRedeemedBalanceCodes -> the history list
 
@@ -44,7 +57,7 @@ class RedeemCodeSheet : public Gtk::Window {
 
   Gtk::Box* entryBox_ = nullptr;    // the code form
   Gtk::Box* successBox_ = nullptr;  // the redeemed confirmation
-  Gtk::Label* successAmount_ = nullptr;  // "+5 GiB": the data the code added
+  Gtk::Label* successAmount_ = nullptr;  // "+5 GiB", or a gift code's "A year of Pro"
   Gtk::Entry* codeEntry_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;
   Gtk::Button* redeemBtn_ = nullptr;

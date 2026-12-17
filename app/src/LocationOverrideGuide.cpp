@@ -120,15 +120,21 @@ LocationOverrideGuide::StepRow LocationOverrideGuide::AppendStep(Gtk::Box& box,
 
 void LocationOverrideGuide::Refresh() {
   if (controller_ == nullptr) return;
+  // the writer's answer lands later, and the sheet repaints the guide with it
   controller_->RefreshSignals();
+  Repaint();
+}
+
+void LocationOverrideGuide::Repaint() {
+  if (controller_ == nullptr) return;
   const LocationOverrideState state = controller_->State();
 
   // Each step is marked from its OWN raw signal, never from `status` -- the
   // guide has to be truthful while the feature is still switched off.
   auto mark = [](const StepRow& step, bool done) {
     if (step.marker == nullptr) return;
-    step.marker->set_markup(done ? "<span foreground='#87fb67'>✔</span>"
-                                 : "<span foreground='#989898'>○</span>");
+    step.marker->set_markup(done ? "<span foreground='" + HexForMarkup(kUrGreen) + "'>✔</span>"
+                                 : "<span foreground='" + HexForMarkup(kUrTextMuted) + "'>○</span>");
     step.text->remove_css_class("dim-label");
     if (done) step.text->add_css_class("dim-label");
   };

@@ -1,0 +1,31 @@
+// The verify page shows a translated line chosen by the sdk's kind,
+// urnet::verifyRefusalKindFor (owner 2026-12-08), never the server's English:
+// a refused code reads verify_input_invalid, the session cap or the client
+// limit their own words, any other failure there_was_an_error_logging_in. The
+// sign-in words rule showed the server's "Invalid code." here.
+// SPDX-License-Identifier: MPL-2.0
+#include "TestHarness.hpp"
+
+#include <string>
+
+#include "WiringSource.hpp"
+
+UR_TEST(VerifyRefusalKindWiring_ThePageWordsTheSdksKind) {
+  using urnw::testing::wiring::ReadCode;
+  const std::string host = ReadCode("SdkHost.cpp");
+  const size_t start = host.find("void SdkHost::VerifyCode(");
+  const std::string verify = host.substr(start, host.find("\n}\n", start) - start);
+  UR_EXPECT_TRUE(verify.find("urnet::verifyRefusalKindFor(callError, result.has_value(), refusalCode, "
+                             "refusalMessage)") != std::string::npos);
+  size_t kinds = 0;
+  for (size_t at = verify.find("withKind("); at != std::string::npos; at = verify.find("withKind(", at + 1)) {
+    ++kinds;
+  }
+  UR_EXPECT_TRUE(kinds == 5);
+  const std::string views = ReadCode("AuthViews.cpp");
+  const size_t submit = views.find("void VerifyPage::Submit(");
+  const std::string page = views.substr(submit, views.find("\n}\n", submit) - submit);
+  UR_EXPECT_TRUE(page.find("r.verifyRefusalKind == urnet::VerifyRefusalKindCode") != std::string::npos);
+  UR_EXPECT_TRUE(page.find("T_(\"there_was_an_error_logging_in\"") != std::string::npos);
+  UR_EXPECT_TRUE(page.find("r.refusalText") == std::string::npos);
+}

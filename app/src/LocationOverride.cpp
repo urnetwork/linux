@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <utility>
 #include <vector>
 
@@ -157,8 +158,9 @@ bool DaemonGeoClueWriter::Clear() { return control_.LocationOverrideClear(); }
 
 // ---- GeoClueLocationOverride ------------------------------------------------
 
-GeoClueLocationOverride::GeoClueLocationOverride(std::unique_ptr<GeoClueWriter> writer)
-    : writer_(std::move(writer)) {
+GeoClueLocationOverride::GeoClueLocationOverride(std::unique_ptr<GeoClueWriter> writer,
+                                                 ConnectCommandQueue::Post post)
+    : writer_(std::move(writer)), calls_(std::move(post)) {
   LoadSettings();
   RefreshSignals();
   // an override left by a previous run is removed before anything else
@@ -166,6 +168,9 @@ GeoClueLocationOverride::GeoClueLocationOverride(std::unique_ptr<GeoClueWriter> 
 }
 
 GeoClueLocationOverride::~GeoClueLocationOverride() {
+  *alive_ = false;
+  // the call out finishes, and none starts after it
+  calls_.Stop();
   // Best effort: a clean shutdown must not leave the machine reporting a
   // provider's location. A crash still can, which is what the startup cleaner
   // and the Orphaned status exist for.
@@ -175,6 +180,64 @@ GeoClueLocationOverride::~GeoClueLocationOverride() {
       SaveSettings();
     }
   }
+}
+
+void GeoClueLocationOverride::Call(std::function<bool(GeoClueWriter&)> call,
+                                   std::function<void(bool)> done) {
+  if (!writer_) {
+    done(false);
+    return;
+  }
+  calling_ = true;
+  calls_.Enqueue(
+      ConnectCommandQueue::Kind::Device,
+      [this, writer = writer_, alive = alive_, call = std::move(call),
+       done = std::move(done)]() -> ConnectCommandQueue::Apply {
+        bool result = false;
+        try {
+          result = call(*writer);
+        } catch (const std::exception& e) {
+          g_warning("location override: a writer call threw: %s", e.what());
+        } catch (...) {
+          g_warning("location override: a writer call threw");
+        }
+        return [this, alive, done, result] {
+          if (!*alive) return;
+          calling_ = false;
+          done(result);
+          RunOwed();
+        };
+      });
+}
+
+void GeoClueLocationOverride::RunOwed() {
+  // in the constructor's order: the probe, the startup cleanup, the inputs
+  while (!calling_) {
+    if (probeOwed_) {
+      probeOwed_ = false;
+      ProbeWriter();
+    } else if (cleanupOwed_) {
+      cleanupOwed_ = false;
+      CleanUpStaleOverride();
+    } else if (applyOwed_) {
+      applyOwed_ = false;
+      Apply();
+    } else {
+      return;
+    }
+  }
+}
+
+void GeoClueLocationOverride::ProbeWriter() {
+  if (calling_) {
+    probeOwed_ = true;
+    return;
+  }
+  Call([](GeoClueWriter& writer) { return writer.Available(); },
+       [this](bool available) {
+         state_.writerAvailable = available;
+         Publish();
+       });
 }
 
 std::string GeoClueLocationOverride::SettingsPath() {
@@ -240,8 +303,8 @@ void GeoClueLocationOverride::RefreshSignals() {
   }
   state_.staticSourceEnabled = state_.staticSourceSupported && enabled;
 
-  state_.writerAvailable = writer_ && writer_->Available();
-  Publish();
+  // the writer's answer is urnetworkd's, so it lands later, with Publish
+  ProbeWriter();
 }
 
 bool GeoClueLocationOverride::Available() {
@@ -271,6 +334,10 @@ void GeoClueLocationOverride::SetTarget(bool tunnelUp, const LocationOverrideTar
 }
 
 void GeoClueLocationOverride::Apply() {
+  if (calling_) {
+    applyOwed_ = true;
+    return;
+  }
   // Active only while: toggle on AND setup complete AND tunnel up AND a located
   // provider exists. Anything else tears the override down -- we never report a
   // city we are not exiting through.
@@ -286,53 +353,66 @@ void GeoClueLocationOverride::Apply() {
     }
     // A provider change is a teleport, which is expected of a VPN: just write
     // the new position. GeoClue picks it up from the file monitor.
-    if (!writer_->Write(target_.lat, target_.lon, kAccuracyMeters)) {
-      state_.status = LocationOverrideStatus::ErrorTransient;
-      if (on_state_changed) on_state_changed();
-      return;
-    }
-  } else if (overrideWritten_) {
-    if (writer_ && writer_->Clear()) {
-      overrideWritten_ = false;
-      orphaned_ = false;
-    } else {
-      // We wrote an override and can no longer remove it: the machine is stuck
-      // reporting a provider's location and the user needs the recovery
-      // instructions. Cleared only by a later successful removal.
-      orphaned_ = true;
-    }
-    SaveSettings();
+    const double lat = target_.lat;
+    const double lon = target_.lon;
+    Call([lat, lon](GeoClueWriter& writer) { return writer.Write(lat, lon, kAccuracyMeters); },
+         [this](bool written) {
+           if (!written) {
+             state_.status = LocationOverrideStatus::ErrorTransient;
+             if (on_state_changed) on_state_changed();
+             return;
+           }
+           Publish();
+         });
+    return;
+  }
+  if (overrideWritten_) {
+    Call([](GeoClueWriter& writer) { return writer.Clear(); },
+         [this](bool cleared) {
+           if (cleared) {
+             overrideWritten_ = false;
+             orphaned_ = false;
+           } else {
+             // We wrote an override and can no longer remove it: the machine is
+             // stuck reporting a provider's location and the user needs the
+             // recovery instructions. Cleared only by a later successful removal.
+             orphaned_ = true;
+           }
+           SaveSettings();
+           Publish();
+         });
+    return;
   }
   Publish();
 }
 
 void GeoClueLocationOverride::CleanUpStaleOverride() {
+  if (calling_) {
+    cleanupOwed_ = true;
+    return;
+  }
   if (!overrideWritten_) {
     // Nothing of ours is in place. If the toggle is off there is nothing to do;
     // if it is on, Apply() will write when a target arrives.
     Publish();
     return;
   }
-  if (state_.enabled) {
-    // The toggle survived the restart; Apply() rewrites the position as soon as
-    // the tunnel and a target are known. Leaving the stale file in place until
-    // then would report a provider we are no longer using, so clear it now.
-    if (writer_ && writer_->Clear()) {
-      overrideWritten_ = false;
-      orphaned_ = false;
-      SaveSettings();
-    }
-    Publish();
-    return;
-  }
-  if (writer_ && writer_->Clear()) {
-    overrideWritten_ = false;
-    orphaned_ = false;
-  } else {
-    orphaned_ = true;
-  }
-  SaveSettings();
-  Publish();
+  // With the toggle on (it survived the restart), Apply() rewrites the position
+  // as soon as the tunnel and a target are known. Leaving the stale file in
+  // place until then would report a provider we are no longer using, so it is
+  // cleared now too, and a failed clear is Apply()'s to retry, not an orphan.
+  const bool toggleOn = state_.enabled;
+  Call([](GeoClueWriter& writer) { return writer.Clear(); },
+       [this, toggleOn](bool cleared) {
+         if (cleared) {
+           overrideWritten_ = false;
+           orphaned_ = false;
+         } else if (!toggleOn) {
+           orphaned_ = true;
+         }
+         if (cleared || !toggleOn) SaveSettings();
+         Publish();
+       });
 }
 
 void GeoClueLocationOverride::Publish() {

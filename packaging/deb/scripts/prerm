@@ -22,4 +22,20 @@ if [ -d /run/systemd/system ]; then
     fi
 fi
 
+# AN UNINSTALL LIFTS THE KILL SWITCH'S FLOOR (owner decision 2026-12-16,
+# lockdown). With the kill switch on, the daemon's stop keeps the armed floor
+# and ExecStopPost's --revert-unless-armed keeps it too, which is right for an
+# upgrade (the new daemon adopts it) and a trap for a removal: the only binary
+# that knows how to lift it is about to be deleted. So on a removal, and only
+# then, the unconditional sweep runs while the binary still exists. An upgrade
+# keeps the floor across the restart.
+case "$1" in
+    remove)
+        if [ -x /usr/lib/urnetwork/urnetworkd ]; then
+            /usr/lib/urnetwork/urnetworkd --revert >/dev/null 2>&1 || \
+                echo "urnetwork: could not lift the firewall table; run: sudo nft delete table inet urnetwork" >&2
+        fi
+        ;;
+esac
+
 exit 0

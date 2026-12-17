@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -114,6 +115,7 @@ class LinuxNetworkQualityTracker {
     sawOffline_ = !snapshot.online();
     forceKick_ = false;
     holdUntilMillis_ = std::numeric_limits<std::int64_t>::min();
+    toldOffline_.reset();
   }
 
   // Kick on the next tick that has a path, whether or not it changed: the
@@ -129,6 +131,7 @@ class LinuxNetworkQualityTracker {
     sawOffline_ = false;
     forceKick_ = false;
     holdUntilMillis_ = std::numeric_limits<std::int64_t>::min();
+    toldOffline_.reset();
   }
 
   LinuxNetworkChange Observe(const LinuxNetworkQualitySnapshot& next, std::int64_t nowMillis) {
@@ -176,6 +179,19 @@ class LinuxNetworkQualityTracker {
   // False before the first reading, so an unknown network never reads offline.
   bool offline() const { return initialized_ && !last_.online(); }
 
+  // What the daemon tells the device about the network: whether there is any
+  // at all (offline), the first time after Rebase and then on each change, and
+  // nothing before the first reading. The sdk hides the slow internet notice
+  // while there is none, and the app's connect screen retries a failed connect
+  // when it comes back (owner, 2026-12-04).
+  std::optional<bool> TakeOffline() {
+    if (!initialized_) return std::nullopt;
+    const bool nowOffline = offline();
+    if (toldOffline_ && *toldOffline_ == nowOffline) return std::nullopt;
+    toldOffline_ = nowOffline;
+    return nowOffline;
+  }
+
  private:
   // A family the transports could be using went away or now leads elsewhere.
   static bool Moved(const LinuxFamilyPath& kicked, const LinuxFamilyPath& next) {
@@ -206,6 +222,8 @@ class LinuxNetworkQualityTracker {
   bool sawOffline_ = false;
   bool forceKick_ = false;
   std::int64_t holdUntilMillis_ = std::numeric_limits<std::int64_t>::min();
+  // what TakeOffline last told, none since the last Rebase or Reset
+  std::optional<bool> toldOffline_;
 };
 
 // How long this machine has been suspended, from two readings of

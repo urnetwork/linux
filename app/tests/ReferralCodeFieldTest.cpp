@@ -1,113 +1,98 @@
 // Support inbox 1698: invitees missed the referral code entry, a flat "Add
 // referral code" toggle with an Apply button. Sign-up now shows the optional
-// field above Continue (the Windows sign-up's bonus code box): what the typed
-// text means, what the create call carries, and that an answer for changed
-// text is dropped are pinned here, as is the Referrals page's "Add referral
-// code" action.
+// field above Continue (the Windows sign-up's bonus code box).
+//
+// The field's rules are the sdk's ReferralCodeEntry (owner 2026-12-08: "Fix
+// now, through the SDK"), pinned by the sdk's own tests: what the typed text
+// means, the check delay, the verdicts, that an answer for changed text is
+// dropped, and which code network create carries. Read from the sources with
+// their comments blanked, the box hands every edit to the entry, Enter asks
+// for the check, the box draws the entry's verdict, the create call carries
+// the entry's create_code as it is, and the app keeps no copy of the rules.
+// The Referrals page's "Add referral code" action is pinned here too.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include "ReferralCodeField.hpp"
 #include "TestHarness.hpp"
 
+#include <string>
+
+#include "WiringSource.hpp"
+
 namespace {
 
-using urnw::NormalizeReferralCode;
-using urnw::ReferralCodeEntry;
-using urnw::ReferralCodeForCreate;
-using urnw::ReferralCodeVerdict;
-using urnw::ReferralCodeVerdictOf;
 using urnw::ReferralNetworkOffersAddCode;
+using urnw::testing::wiring::Before;
+using urnw::testing::wiring::Contains;
+using urnw::testing::wiring::FunctionBody;
+using urnw::testing::wiring::ReadCode;
 
-UR_TEST(referralCodeIsTrimmedAndUpperCased) {
-  UR_EXPECT_TRUE(NormalizeReferralCode("  ab12cd \n") == "AB12CD");
-  UR_EXPECT_TRUE(NormalizeReferralCode("9f1c-22ab") == "9F1C-22AB");
-  UR_EXPECT_TRUE(NormalizeReferralCode("   ").empty());
+UR_TEST(referralCodeFieldIsTheSdksEntry) {
+  const std::string box = ReadCode("ReferralCodeBox.cpp");
+  UR_EXPECT_TRUE(!box.empty());
+  // one entry per fresh form, on the Api as it is then, closed with the box
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "void ReferralCodeBox::OpenEntry()"),
+                          "urnet::newReferralCodeEntry(host_.api())"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "void ReferralCodeBox::Reset()"), "OpenEntry();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "void ReferralCodeBox::CloseEntry()"),
+                          "entry_->close();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "ReferralCodeBox::~ReferralCodeBox()"),
+                          "CloseEntry();"));
+  // every edit goes to the entry, and Enter asks for the check now
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "void ReferralCodeBox::OnChanged()"),
+                          "entry_->setCode(code_->get_text().raw());"));
+  UR_EXPECT_TRUE(Contains(box, "code_->signal_activate().connect([this] { CheckNow(); });"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(box, "void ReferralCodeBox::CheckNow()"),
+                          "entry_->checkNow();"));
 }
 
-UR_TEST(referralCodeVerdictIsTheServersAnswer) {
-  UR_EXPECT_TRUE(ReferralCodeVerdictOf(true, true, false) == ReferralCodeVerdict::Valid);
-  UR_EXPECT_TRUE(ReferralCodeVerdictOf(true, false, false) == ReferralCodeVerdict::Invalid);
-  UR_EXPECT_TRUE(ReferralCodeVerdictOf(true, true, true) == ReferralCodeVerdict::Capped);
-  UR_EXPECT_TRUE(ReferralCodeVerdictOf(false, false, false) == ReferralCodeVerdict::CheckFailed);
+UR_TEST(referralCodeFieldDrawsTheEntrysVerdict) {
+  const std::string apply =
+      FunctionBody(ReadCode("ReferralCodeBox.cpp"), "void ReferralCodeBox::ApplyVerdict()");
+  UR_EXPECT_TRUE(Before(apply, "urnet::ReferralCodeVerdictInvalid", "T_(\"invalid_referral_code\""));
+  UR_EXPECT_TRUE(Before(apply, "urnet::ReferralCodeVerdictCapped", "T_(\"referral_code_capped\""));
+  // a check that did not answer is no verdict on the code
+  UR_EXPECT_TRUE(
+      Before(apply, "urnet::ReferralCodeVerdictCheckFailed", "T_(\"referral_code_check_failed\""));
+  UR_EXPECT_TRUE(Before(apply, "if (message && !checkFailed)",
+                         "supporting_->add_css_class(\"ur-error-text\");"));
+  UR_EXPECT_TRUE(Contains(apply, "supporting_->remove_css_class(\"ur-error-text\");"));
+  UR_EXPECT_TRUE(
+      Contains(apply, "appliedRow_->set_visible(verdict == urnet::ReferralCodeVerdictValid);"));
 }
 
-UR_TEST(referralCodeSignUpCarriesATypedCode) {
-  // valid, or not judged yet (Continue right after typing, a check that did
-  // not answer): the server checks the code again on create
-  for (auto verdict : {ReferralCodeVerdict::Valid, ReferralCodeVerdict::Unchecked,
-                       ReferralCodeVerdict::Checking, ReferralCodeVerdict::CheckFailed}) {
-    UR_EXPECT_TRUE(ReferralCodeForCreate(" ab12cd ", verdict) == "AB12CD");
-  }
-  UR_EXPECT_TRUE(ReferralCodeForCreate("AB12CD", ReferralCodeVerdict::Invalid).empty());
-  UR_EXPECT_TRUE(ReferralCodeForCreate("AB12CD", ReferralCodeVerdict::Capped).empty());
-  UR_EXPECT_TRUE(ReferralCodeForCreate("  ", ReferralCodeVerdict::Valid).empty());
+// Audit item 19 (Windows): the code went with create only once its check had
+// passed. Here create carries the entry's create_code, whatever the verdict.
+UR_TEST(referralCodeCreateCarriesTheEntrysCodeAsItIs) {
+  const std::string createCode = FunctionBody(ReadCode("ReferralCodeBox.cpp"),
+                                              "std::string ReferralCodeBox::CreateCode() const");
+  UR_EXPECT_TRUE(Contains(createCode, "return snapshot->create_code;"));
+  const std::string cont =
+      FunctionBody(ReadCode("AuthViews.cpp"), "void CreateNetworkPage::OnContinue()");
+  UR_EXPECT_TRUE(Contains(cont, "const std::string referralCode = referralCode_->CreateCode();"));
+  UR_EXPECT_TRUE(
+      Contains(cont, "host_.CreateNetwork(networkName, userAuth, password, referralCode, done);"));
+  UR_EXPECT_TRUE(
+      Contains(cont, "host_.CreateNetworkWithPendingWallet(networkName, referralCode, done);"));
+  UR_EXPECT_TRUE(
+      Contains(cont, "host_.CreateNetworkWithPendingSso(networkName, referralCode, done);"));
+  // no gate of the page's own on the verdict
+  UR_EXPECT_FALSE(Contains(cont, "Verdict"));
 }
 
-UR_TEST(referralCodeTypingSchedulesACheckOfTheCode) {
-  ReferralCodeEntry entry;
-  UR_EXPECT_TRUE(entry.Edit(" ab12cd "));
-  UR_EXPECT_TRUE(entry.Code() == "AB12CD");
-  // the same code retyped is not a new check
-  UR_EXPECT_TRUE(!entry.Edit("AB12CD "));
-  // an empty field is no code at all
-  UR_EXPECT_TRUE(!entry.Edit("   "));
-  UR_EXPECT_TRUE(!entry.BeginCheck().has_value());
-  UR_EXPECT_TRUE(entry.CreateCode().empty());
-}
-
-UR_TEST(referralCodeContinueRightAfterTypingCarriesTheCode) {
-  ReferralCodeEntry entry;
-  entry.Edit("AB12CD");
-  UR_EXPECT_TRUE(entry.Verdict() == ReferralCodeVerdict::Unchecked);
-  UR_EXPECT_TRUE(entry.CreateCode() == "AB12CD");
-  const auto edit = entry.BeginCheck();
-  UR_EXPECT_TRUE(edit.has_value());
-  // a second check for the same text is not sent while the first is out
-  UR_EXPECT_TRUE(!entry.BeginCheck().has_value());
-  UR_EXPECT_TRUE(entry.CreateCode() == "AB12CD");
-}
-
-UR_TEST(referralCodeAnswersSetTheVerdict) {
-  ReferralCodeEntry entry;
-  entry.Edit("AB12CD");
-  auto edit = entry.BeginCheck();
-  UR_EXPECT_TRUE(entry.Answer(*edit, true, true, false));
-  UR_EXPECT_TRUE(entry.Verdict() == ReferralCodeVerdict::Valid);
-  UR_EXPECT_TRUE(entry.CreateCode() == "AB12CD");
-
-  entry.Edit("ZZ99ZZ");
-  edit = entry.BeginCheck();
-  UR_EXPECT_TRUE(entry.Answer(*edit, true, false, false));
-  UR_EXPECT_TRUE(entry.Verdict() == ReferralCodeVerdict::Invalid);
-  UR_EXPECT_TRUE(entry.CreateCode().empty());
-
-  entry.Edit("QQ11QQ");
-  edit = entry.BeginCheck();
-  UR_EXPECT_TRUE(entry.Answer(*edit, false, false, false));
-  UR_EXPECT_TRUE(entry.Verdict() == ReferralCodeVerdict::CheckFailed);
-  UR_EXPECT_TRUE(entry.CreateCode() == "QQ11QQ");
-}
-
-UR_TEST(referralCodeAnswerForChangedTextIsDropped) {
-  ReferralCodeEntry entry;
-  entry.Edit("AB12CD");
-  const auto first = entry.BeginCheck();
-  // the user types another code while the check is out
-  entry.Edit("ZZ99ZZ");
-  UR_EXPECT_TRUE(!entry.Answer(*first, true, true, false));
-  UR_EXPECT_TRUE(entry.Verdict() == ReferralCodeVerdict::Unchecked);
-  UR_EXPECT_TRUE(entry.CreateCode() == "ZZ99ZZ");
-}
-
-UR_TEST(referralCodeResetDropsTheCodeAndAnswersStillOut) {
-  ReferralCodeEntry entry;
-  entry.Edit("AB12CD");
-  const auto edit = entry.BeginCheck();
-  entry.Reset();
-  UR_EXPECT_TRUE(!entry.Answer(*edit, true, true, false));
-  UR_EXPECT_TRUE(entry.CreateCode().empty());
-  // the same code typed again after a reset is checked again
-  UR_EXPECT_TRUE(entry.Edit("AB12CD"));
+UR_TEST(referralCodeFieldKeepsNoCopyOfTheSdksRules) {
+  const std::string field = ReadCode("ReferralCodeField.hpp");
+  UR_EXPECT_TRUE(!field.empty());
+  UR_EXPECT_FALSE(Contains(field, "NormalizeReferralCode"));
+  UR_EXPECT_FALSE(Contains(field, "ReferralCodeVerdictOf"));
+  UR_EXPECT_FALSE(Contains(field, "ReferralCodeForCreate"));
+  UR_EXPECT_FALSE(Contains(field, "class ReferralCodeEntry"));
+  UR_EXPECT_FALSE(Contains(field, "kReferralCheckDelayMs"));
+  // the box's own debounce and check
+  const std::string box = ReadCode("ReferralCodeBox.cpp");
+  UR_EXPECT_FALSE(Contains(box, "signal_timeout"));
+  UR_EXPECT_FALSE(Contains(box, "ValidateReferralCode"));
+  UR_EXPECT_FALSE(Contains(ReadCode("SdkHost.hpp"), "ValidateReferralCode"));
 }
 
 UR_TEST(referralNetworkWithNoneLinkedOffersTheCodeEntry) {

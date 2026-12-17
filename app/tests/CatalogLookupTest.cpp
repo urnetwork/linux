@@ -511,11 +511,76 @@ const std::set<std::string>& LinuxTaggedKeys() {
   return keys;
 }
 
+// The crypto payment row's labels and each coin's own lines (mmm/BTCPAY.md
+// §17.6), which the SDK hands out as a store key with its English, as the
+// SDK's crypto_pay.go spells them: the labels with each tab and coin
+// (urnet::cryptoPaymentTabs' label_key and label, urnet::cryptoAssetLabelKey
+// and urnet::cryptoAssetLabel), and each coin's network line, its network's
+// warning, TAO's note under its QR and Bitcoin's two lines of its
+// confirmation grace (urnet::cryptoAssetLinesFor).
+// PaymentMethodRow.cpp LabelText looks each up with T_(key, English), so the
+// English must be the catalog's msgid byte for byte.
+const std::vector<std::pair<std::string, std::string>>& SdkCryptoLabels() {
+  static const std::vector<std::pair<std::string, std::string>> labels = {
+      {"pay_method_usdc_solana", "USDC on Solana"},
+      {"pay_method_zcash", "Zcash"},
+      {"pay_method_monero", "Monero"},
+      {"pay_method_more_coins", "More coins"},
+      {"pay_method_tao", "TAO"},
+      {"pay_method_bitcoin", "Bitcoin"},
+      {"pay_method_eth", "ETH"},
+      {"pay_method_sol", "SOL"},
+      // each coin's lines
+      {"crypto_network_usdc", "USDC on Solana"},
+      {"crypto_network_zcash", "Zcash, shielded"},
+      {"crypto_network_monero", "Monero"},
+      {"crypto_network_tao", "Bittensor network"},
+      {"crypto_network_bitcoin", "Bitcoin network"},
+      {"crypto_network_eth", "Ethereum mainnet"},
+      {"crypto_network_sol", "Solana (native SOL)"},
+      {"usdc_solana_network_only",
+       "Send USDC on the Solana network only. USDC sent on any other network will not arrive."},
+      {"crypto_invoice_tao_network_only",
+       "Send only TAO on the Bittensor network to this address. TAO sent on any other network won't "
+       "be credited."},
+      {"crypto_invoice_bitcoin_network_only",
+       "Send only Bitcoin on the Bitcoin network to this address. Bitcoin sent on any other network "
+       "won't be credited."},
+      {"crypto_invoice_eth_network_only",
+       "Send only ETH on Ethereum mainnet to this address. Tokens and ETH on other networks, such as "
+       "Base or Arbitrum, won't be credited."},
+      {"crypto_invoice_sol_network_only",
+       "Send only SOL on the Solana network to this address. Tokens, including USDC, won't be "
+       "credited."},
+      {"crypto_invoice_tao_no_payment_link",
+       "TAO has no payment link, so this QR code holds only the address. Enter the exact amount in "
+       "your wallet."},
+      // Bitcoin's confirmation grace (mmm/BTCPAY.md §16.8): the line under the
+      // countdown, and the one in place of the expired line
+      {"crypto_invoice_bitcoin_confirmation_time",
+       "Bitcoin payments can take up to 3 hours to confirm. A payment sent before the quote expires "
+       "is credited at this price."},
+      {"crypto_invoice_bitcoin_awaiting_confirmation",
+       "This quote expired. A payment you sent before it expired is credited at this price once it "
+       "confirms, which can take up to 3 hours. If you didn't send one, pay another way."},
+  };
+  return labels;
+}
+
 // Keys tagged linux that the app looks up only where the scan cannot see, each
-// with where. None today: every lookup is a T_/TN_ call or a table pair the
+// with where: the crypto payment row's labels and each coin's lines
+// (SdkCryptoLabels). Every other lookup is a T_/TN_ call or a table pair the
 // scan reads.
 const std::map<std::string, std::string>& UnscannedTaggedKeys() {
-  static const std::map<std::string, std::string> keys = {};
+  static const std::map<std::string, std::string> keys = [] {
+    std::map<std::string, std::string> out;
+    for (const auto& label : SdkCryptoLabels()) {
+      out.emplace(label.first,
+                  "a crypto payment label or a coin's line the SDK hands out with its English, "
+                  "looked up by PaymentMethodRow.cpp LabelText");
+    }
+    return out;
+  }();
   return keys;
 }
 
@@ -771,6 +836,18 @@ UR_TEST(catalogLookupEveryTaggedKeyIsLookedUp) {
     UR_EXPECT_TRUE_MSG(entry.first + " (" + entry.second + ") is no longer tagged linux, or the "
                        "scan now sees it: drop it from UnscannedTaggedKeys",
                        LinuxTaggedKeys().count(entry.first) == 1 && lookedUp.count(entry.first) == 0);
+  }
+}
+
+// The labels the SDK hands out are entries of the catalog under the SDK's
+// English and tagged linux, so the row's runtime T_(key, English) finds each.
+UR_TEST(catalogLookupSdkCryptoLabelsAreInTheCatalog) {
+  UR_EXPECT_TRUE_MSG("po/urnetwork.pot was read", TemplateCatalog().size() > 1000);
+  for (const auto& label : SdkCryptoLabels()) {
+    const std::string miss = CatalogMiss(
+        TemplateCatalog(), Lookup{"the SDK's crypto_pay.go", 0, label.first, label.second, std::nullopt});
+    if (!miss.empty()) UR_FAIL(miss);
+    UR_EXPECT_TRUE_MSG(label.first + " is tagged linux", LinuxTaggedKeys().count(label.first) == 1);
   }
 }
 

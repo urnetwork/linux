@@ -42,12 +42,21 @@
 //
 //   sessionUp  = a destination is selected AND the daemon's tunnel is still
 //                ours. There is something to disconnect from.
-//   sdk        = the connect controller's OWN status. CONNECTED is the only
-//                token that means providers are attached.
+//   display    = the connect controller's display state
+//                (ConnectSnapshot.DisplayState). The sdk decides Connected
+//                (the count-based rule), "Finding providers…", the degrade
+//                hold and "Connection degraded" after it, and the failed
+//                state, the same for every app (owner, 2026-12-08: "Extras for
+//                all apps"); this app keeps no copy of those rules.
 //
-// and returns text, dot, hero pose and button action TOGETHER, in one value,
-// so no caller can take them from different readings. That is the property the
-// four reports were about; it is not a fourth condition.
+// and returns text, dot and hero pose TOGETHER, in one value, so no caller can
+// take them from different readings. That is the property the four reports
+// were about; it is not a fourth condition. The dot of a state the sdk's
+// vocabulary shares is the sdk's tone (urnet::connectDotToneFor, WithTone), the
+// processing line is the sdk's notice (urnet::connectStatusNoticeFor), and the
+// main control is the sdk's rule (urnet::connectMainControlFor), each asked by
+// the page with this reading's state and the facts that are this platform's
+// own: the daemon's tunnel and a disconnect in flight.
 //
 // Pure C++17 on purpose — no GTK, no SDK, no glib. It is a decision table, and
 // it is exercised without a display by app/tests/HealthTest.cpp.
@@ -71,16 +80,24 @@ namespace health {
 // has ever landed.
 enum class SdkStatus { Unknown, Disconnected, Connecting, DestinationSet, Connected, Failed };
 
+// The connect controller's display state (ConnectSnapshot.DisplayState), the
+// sdk's own decision. Unknown is no controller having said anything for this
+// session (the window hidden since before its first status, or an sdk that
+// predates the snapshot); SdkHost latches the last KNOWN value for the life of
+// a session as it latches the status.
+enum class Display { Unknown, Disconnected, Connecting, FindingProviders, Connected, Degraded, Failed };
+
 // What the row says. One value per row of the table below; nothing else is
 // representable.
 enum class State {
   Disconnected,   // nothing to disconnect from
-  Connecting,     // a session is up, no provider has been proven yet
-  Evaluating,     // a session is up, providers are in the window, none proven
-  Connected,      // a session is up and the controller says providers are attached
-  Degraded,       // was Connected this session, and has not been for kDegradeHoldMillis
+  Connecting,     // a session is up, no provider is active yet
+  Evaluating,     // a session is up, providers are active, the window is short of its minimum
+  Connected,      // a session is up and the sdk says connected (or holds it)
+  Degraded,       // was Connected, and the sdk's degrade hold has run out
   Failed,         // the provider window settled on failure
   Disconnecting,  // a teardown THE USER ASKED FOR is in flight
+  Processing,     // a purchase is being confirmed (overrides the balance and connection readings)
   Blocked,        // out of balance (overrides the connection reading)
 };
 
@@ -90,14 +107,6 @@ enum class Hero { Disconnected, Connecting, Connected, Error, Processing };
 
 // The status dot. A token, not a hex: the page owns the palette (§8.1).
 enum class Dot { Idle, Connecting, Green, Coral, Amber };
-
-// The one action the hero and the button share. Retry is the Failed state's:
-// it disconnects and connects to the same selection again (Windows 70d682a).
-enum class Action { Connect, Disconnect, Retry };
-
-// Proof this session had and no longer has (DegradeHold, below): Held while
-// the hold runs, Lost after it.
-enum class ProofLoss { None, Held, Lost };
 
 inline SdkStatus ParseSdkStatus(const std::string& raw) {
   if (raw.empty()) return SdkStatus::Unknown;
@@ -112,6 +121,18 @@ inline SdkStatus ParseSdkStatus(const std::string& raw) {
   return SdkStatus::Unknown;  // an unrecognised token is not evidence of anything
 }
 
+// The sdk's ConnectDisplay* values. A value this build does not know is not
+// evidence of anything either.
+inline Display ParseDisplay(const std::string& raw) {
+  if (raw == "CONNECTED") return Display::Connected;
+  if (raw == "FINDING_PROVIDERS") return Display::FindingProviders;
+  if (raw == "CONNECTING") return Display::Connecting;
+  if (raw == "DEGRADED") return Display::Degraded;
+  if (raw == "FAILED") return Display::Failed;
+  if (raw == "DISCONNECTED") return Display::Disconnected;
+  return Display::Unknown;
+}
+
 // The snapshot. Every field is sampled at ONE instant from live getters (see
 // SdkHost::ReadConnectReading) — never from a cached copy of another field —
 // so two fields of one Signals value can never describe two different moments.
@@ -122,28 +143,28 @@ struct Signals {
   // A DeviceRemote is still bound over the CURRENT control session: the
   // daemon's tunnel is the one we started, and it is still there.
   bool tunnelBound = false;
-  // The provider window's current size (grid.getWindowCurrentSize()). Only
-  // meaningful while a grid exists; 0 means "none active yet", which is what
-  // separates "Connecting to providers" from "Finding providers…".
-  int64_t providerCount = 0;
+  // What the sdk says of the connection (ConnectSnapshot.DisplayState).
+  Display display = Display::Unknown;
   // Billing, not connection. It replaces the headline but never the action:
   // an out-of-balance session still has to be disconnectable.
   bool insufficientBalance = false;
   // The refusal is a paying account's data limit, not a lack of balance
   // (balance_notice::DataLimitGate): the same state, in words for the limit.
   bool dataLimit = false;
+  // The sdk's status notice says processing (urnet::connectStatusNoticeFor
+  // over SubscriptionBalance::IsPolling): a purchase is being confirmed, the
+  // balance is mid-flight, and every app's row says so rather than a block
+  // the purchase is about to clear.
+  bool processing = false;
   // The user pressed Disconnect and the teardown is still in flight. Bounded
   // by the caller (ConnectPage::DisconnectIntentLive: it clears the moment the
   // session actually reads down, and in any case after 8s).
   bool disconnectRequested = false;
-  // This session was Connected and the controller says otherwise now: the
-  // hold's verdict, stamped by SdkHost (DegradeHold).
-  ProofLoss proofLoss = ProofLoss::None;
 };
 
-// THE ONE PREDICATE. "There is something to disconnect from." It selects the
-// button's word, the hero's action and the settled-idle row, so those cannot
-// be answers to three different questions.
+// THE ONE PREDICATE. "There is something to disconnect from." It is the
+// session the sdk's main-control rule is asked about, and it selects the
+// settled-idle row, so those cannot be answers to two different questions.
 inline bool SessionUp(const Signals& s) { return s.destinationSelected && s.tunnelBound; }
 
 // The session is driving its selection: it is up and its provider window has
@@ -160,6 +181,10 @@ inline State Aggregate(const Signals& s) {
   // goes on reporting a selected destination right through a teardown, so a
   // token-only page answers a Disconnect press with "Connecting to providers".
   if (s.disconnectRequested) return State::Disconnecting;
+  // A purchase being confirmed outranks the block it is about to clear, as
+  // android, apple and windows have it: the balance is mid-flight, and telling
+  // the user to add balance they have just paid for would be wrong.
+  if (s.processing) return State::Processing;
   // Balance outranks the connection reading (an error the user must act on
   // beats a description of the transport), but never the teardown above.
   if (s.insufficientBalance) return State::Blocked;
@@ -167,33 +192,41 @@ inline State Aggregate(const Signals& s) {
   // This is the half that makes a stale token harmless: DESTINATION_SET with
   // no bound tunnel is not "connecting", it is a leftover.
   if (!SessionUp(s)) return State::Disconnected;
-  // A session IS up. Only the controller's own status can say whether
-  // providers are attached.
-  if (s.sdk == SdkStatus::Connected) return State::Connected;
-  // It said so earlier in this session: a blip stays Connected for the hold,
-  // and a loss past it is Degraded, which outranks a window that has settled
-  // on failure since (a session that was working is not one that never did).
-  if (s.proofLoss == ProofLoss::Held) return State::Connected;
-  if (s.proofLoss == ProofLoss::Lost) return State::Degraded;
-  if (s.sdk == SdkStatus::Failed) return State::Failed;
-  // Connecting, DestinationSet, Disconnected and Unknown all mean the same
-  // thing over a live session: it is coming up and no provider has been proven
-  // yet. The provider window says how far along.
-  return s.providerCount > 0 ? State::Evaluating : State::Connecting;
+  // A session IS up. What it shows is the sdk's: connected (or held there),
+  // finding providers, degraded, failed.
+  switch (s.display) {
+    case Display::Connected:
+      return State::Connected;
+    case Display::FindingProviders:
+      return State::Evaluating;
+    case Display::Degraded:
+      return State::Degraded;
+    case Display::Failed:
+      return State::Failed;
+    case Display::Connecting:
+    case Display::Disconnected:
+    case Display::Unknown:
+      break;
+  }
+  // Connecting, Disconnected and Unknown all mean the same thing over a live
+  // session: it is coming up and no provider is active yet.
+  return State::Connecting;
 }
 
-// ONE value. Text, dot, hero and action leave this function together or not at
-// all — there is no path on which they can be taken from different readings.
+// ONE value. Text, dot and hero leave this function together or not at all —
+// there is no path on which they can be taken from different readings.
 struct Reading {
   State state = State::Disconnected;
   const char* textKey = "disconnected";
   const char* textEnglish = "Disconnected";
   Dot dot = Dot::Idle;
   Hero hero = Hero::Disconnected;
-  Action action = Action::Connect;
   bool showNotProtected = false;
 };
 
+// The dot of a state this table shares with the sdk's display vocabulary is
+// the sdk's tone (WithTone, below); Render sets only this platform's own
+// states' dots, a teardown in flight and a block on the balance.
 inline Reading Render(const Signals& s) {
   Reading r;
   r.state = Aggregate(s);
@@ -201,7 +234,6 @@ inline Reading Render(const Signals& s) {
     case State::Connected:
       r.textKey = "connected";
       r.textEnglish = "Connected";
-      r.dot = Dot::Green;
       r.hero = Hero::Connected;
       break;
     case State::Degraded:
@@ -209,25 +241,21 @@ inline Reading Render(const Signals& s) {
       // rather than asking for a press the recovery does not need
       r.textKey = "conn_degraded";
       r.textEnglish = "Connection degraded — reconnecting";
-      r.dot = Dot::Coral;
       r.hero = Hero::Connecting;
       break;
     case State::Evaluating:
       r.textKey = "conn_finding_providers";
       r.textEnglish = "Finding providers…";
-      r.dot = Dot::Connecting;
       r.hero = Hero::Connecting;
       break;
     case State::Connecting:
       r.textKey = "connecting_status_indicator";
       r.textEnglish = "Connecting to providers";
-      r.dot = Dot::Connecting;
       r.hero = Hero::Connecting;
       break;
     case State::Failed:
       r.textKey = "conn_failed";
       r.textEnglish = "Couldn't connect";
-      r.dot = Dot::Coral;
       r.hero = Hero::Error;
       break;
     case State::Disconnecting:
@@ -236,13 +264,20 @@ inline Reading Render(const Signals& s) {
       r.dot = Dot::Amber;
       r.hero = Hero::Processing;
       break;
+    case State::Processing:
+      // the words every app shows for the poll (the sdk's notice)
+      r.textKey = "processing_subscription_balance";
+      r.textEnglish = "Processing subscription balance...";
+      r.hero = Hero::Processing;
+      break;
     case State::Blocked:
       if (s.dataLimit) {
         r.textKey = "data_limit_reached";
         r.textEnglish = "Data limit reached";
       } else {
-        r.textKey = "insufficient_balance_add_balance_or_plan";
-        r.textEnglish = "Insufficient balance — add balance or a plan";
+        // the out-of-data title, never "Insufficient balance" (parity P17)
+        r.textKey = "out_of_data_free_title";
+        r.textEnglish = "You've used today's free data";
       }
       r.dot = Dot::Coral;
       r.hero = Hero::Error;
@@ -250,32 +285,74 @@ inline Reading Render(const Signals& s) {
     case State::Disconnected:
       r.textKey = "disconnected";
       r.textEnglish = "Disconnected";
-      r.dot = Dot::Idle;
       r.hero = Hero::Disconnected;
       r.showNotProtected = true;
       break;
   }
-  // THE ACTION COMES OUT OF THE SAME CALL AS THE WORD ABOVE IT. It is the one
-  // predicate, asked once: a press means "stop" exactly when there is a
-  // session to stop, plus while a teardown the user already asked for is still
-  // running (so a second press cannot start a tunnel out of a disconnect).
-  r.action = (SessionUp(s) || s.disconnectRequested) ? Action::Disconnect : Action::Connect;
-  // A failure whose one control is Disconnect leaves the user a step from the
-  // retry that usually works, so the failed state offers that instead. It is
-  // still a session to stop: a Retry press stops it first.
-  if (r.state == State::Failed) r.action = Action::Retry;
   return r;
 }
 
 // The plan's say over a refusal, which the reading cannot know. A paying account
 // is not told to add balance: its refusal is a data limit, or one from before the
 // purchase that has not cleared yet and says nothing (DataLimitGate), and then the
-// connection reading stands.
-inline Signals WithPlan(Signals s, bool pro, bool dataLimit) {
+// connection reading stands. A purchase being confirmed says processing over
+// either (Aggregate).
+inline Signals WithPlan(Signals s, bool pro, bool dataLimit, bool processing) {
   s.dataLimit = dataLimit;
   if (pro && !dataLimit) s.insufficientBalance = false;
+  s.processing = processing;
   return s;
 }
+
+// The sdk's display vocabulary for a state this table shares with it, for the
+// sdk's dot tone (urnet::connectDotToneFor; owner, 2026-12-08); nullptr for
+// this platform's own states, a teardown in flight and a block on the
+// balance, whose dots are Render's. Processing names no display state: the
+// sdk's notice decides its tone.
+inline const char* SdkDisplayState(State state) {
+  switch (state) {
+    case State::Connected:
+      return "CONNECTED";
+    case State::Evaluating:
+      return "FINDING_PROVIDERS";
+    case State::Degraded:
+      return "DEGRADED";
+    case State::Failed:
+      return "FAILED";
+    case State::Connecting:
+      return "CONNECTING";
+    case State::Disconnected:
+      return "DISCONNECTED";
+    case State::Processing:
+      return "";
+    case State::Disconnecting:
+    case State::Blocked:
+      return nullptr;
+  }
+  return nullptr;
+}
+
+// This page's dot for each of the sdk's tones (ConnectDotTone*): green for
+// connected, the connecting yellow, the failure coral (degraded and failed
+// alike), and idle.
+inline Dot DotForTone(const std::string& tone) {
+  if (tone == "CONNECTED") return Dot::Green;
+  if (tone == "CONNECTING") return Dot::Connecting;
+  if (tone == "FAILURE") return Dot::Coral;
+  return Dot::Idle;
+}
+
+// The reading with the sdk's tone as its dot, for a state whose dot is the
+// sdk's (SdkDisplayState); this platform's own states keep Render's.
+inline Reading WithTone(Reading r, const std::string& tone) {
+  if (SdkDisplayState(r.state) != nullptr) r.dot = DotForTone(tone);
+  return r;
+}
+
+// "There is a session to disconnect from, or a teardown the user asked for is
+// still running": the main control's sessionUp and disconnectRequested for the
+// sdk's rule (urnet::connectMainControlFor), and the tray's connect item.
+inline bool PressStops(const Signals& s) { return SessionUp(s) || s.disconnectRequested; }
 
 // The line under the status that says why a connect is not there yet, from
 // the SDK's diagnosis of the forming window (WindowStatus.StallReason:
@@ -317,6 +394,35 @@ inline ReasonLine ReasonLineFor(State state, const std::string& stallReason) {
 // Windows' tray has it, where it used to mean only that a session was up.
 inline bool Proven(const Reading& r) { return r.state == State::Connected; }
 
+// The connection status the page shows, in the sdk's words (urnet::Disconnected
+// and the rest), for the sdk's rules that take one: the kill switch notice
+// (urnet::killSwitchNoticeVisible, owner 2026-12-07). Linux keeps no connect
+// controller while disconnected, so the page's reading stands in for it.
+//
+// DISCONNECTED exactly when there is nothing to disconnect from and no
+// teardown the user asked for is in flight, whatever the headline says over it:
+// an out of balance account with no session is disconnected too. A session, or
+// a teardown that has not read down yet, is the controller's status, and
+// CONNECTING while the controller has said nothing of it or still says
+// DISCONNECTED (Aggregate reads those the same way over a session): it is a
+// connection until it reads down.
+inline const char* SdkStatusToken(const Signals& s) {
+  if (!SessionUp(s) && !s.disconnectRequested) return "DISCONNECTED";
+  switch (s.sdk) {
+    case SdkStatus::Connected:
+      return "CONNECTED";
+    case SdkStatus::DestinationSet:
+      return "DESTINATION_SET";
+    case SdkStatus::Failed:
+      return "CONNECT_FAILED";
+    case SdkStatus::Connecting:
+    case SdkStatus::Disconnected:
+    case SdkStatus::Unknown:
+      break;
+  }
+  return "CONNECTING";
+}
+
 // The tray's reading of the window's one. The controller is open only while
 // the window presents, so a session started while it was hidden has no status
 // at all, and reads Connecting for as long as it stays hidden. With no
@@ -326,15 +432,23 @@ inline bool Proven(const Reading& r) { return r.state == State::Connected; }
 inline Reading TrayReading(const Reading& r, const Signals& s, bool statusObserved) {
   if (statusObserved || r.state != State::Connecting) return r;
   Signals claimed = s;
-  claimed.sdk = SdkStatus::Connected;
+  claimed.display = Display::Connected;
   return Render(claimed);
 }
 
 // Nothing proven carries the session's traffic: it is routed into the tunnel
-// and held there. True for Evaluating, Degraded and Failed over a session.
-inline bool TrafficHeld(const Reading& r, const Signals& s) {
-  return SessionUp(s) && (r.state == State::Evaluating || r.state == State::Degraded ||
-                          r.state == State::Failed);
+// and held there. True for Evaluating, Degraded and Failed over a session, and
+// for any connection state over a session the daemon says it holds while it
+// waits for a provider (`providerWait`, failsafe_notice::ShowsProviderWait;
+// owner rule 2026-12-16): it measured nothing getting through, whatever the
+// headline says. Never over a teardown in flight, a block on the balance (which
+// has its own held line) or a purchase being confirmed.
+inline bool TrafficHeld(const Reading& r, const Signals& s, bool providerWait = false) {
+  if (!SessionUp(s)) return false;
+  if (r.state == State::Evaluating || r.state == State::Degraded || r.state == State::Failed) {
+    return true;
+  }
+  return providerWait && (r.state == State::Connecting || r.state == State::Connected);
 }
 
 // The line under the status row while traffic is held, as Windows words it.
@@ -358,60 +472,6 @@ inline HeldLine HeldLineFor(bool floorInForce) {
           "leak protection is off, so some traffic may bypass it. Disconnect to go back to "
           "your normal connection."};
 }
-
-// The degrade hold, as Windows' Tracker has it, over this app's proof (the
-// controller's CONNECTED, its MinSatisfied). Once a session has been
-// Connected, a controller that stops saying so is held at Connected for
-// kDegradeHoldMillis, because a provider migration or a probe cycle takes it
-// away for a second or two routinely and a headline that flickers on every
-// one is noise; past the hold the session is Degraded. Recovery is immediate
-// and one-sided, and a session that goes down, or a deliberate connect or
-// disconnect (NoteNewAttempt), starts over: a new location's window building
-// up is Connecting, not a loss.
-//
-// The clock is injected (monotonic milliseconds), so the hold is tested
-// without one. Not thread safe: SdkHost holds it under its own lock.
-class DegradeHold {
- public:
-  static constexpr int64_t kDegradeHoldMillis = 7000;
-
-  // `sessionUp` and `connected` (the controller says CONNECTED) of one reading.
-  ProofLoss Update(bool sessionUp, bool connected, int64_t nowMillis) {
-    reevalAtMillis_ = 0;
-    if (!sessionUp) {
-      NoteNewAttempt();
-      return ProofLoss::None;
-    }
-    if (connected) {
-      proven_ = true;
-      lostAtMillis_ = -1;
-      return ProofLoss::None;
-    }
-    if (!proven_) return ProofLoss::None;
-    if (lostAtMillis_ < 0) lostAtMillis_ = nowMillis;
-    if (nowMillis - lostAtMillis_ < kDegradeHoldMillis) {
-      reevalAtMillis_ = lostAtMillis_ + kDegradeHoldMillis;
-      return ProofLoss::Held;
-    }
-    return ProofLoss::Lost;
-  }
-
-  // When the clock, not a new reading, ends a running hold; 0 with none.
-  // Readings stop arriving exactly when everything is stuck, so the holder
-  // has to read again then.
-  int64_t ReevalAtMillis() const { return reevalAtMillis_; }
-
-  void NoteNewAttempt() {
-    proven_ = false;
-    lostAtMillis_ = -1;
-    reevalAtMillis_ = 0;
-  }
-
- private:
-  bool proven_ = false;
-  int64_t lostAtMillis_ = -1;
-  int64_t reevalAtMillis_ = 0;
-};
 
 }  // namespace health
 }  // namespace urnw

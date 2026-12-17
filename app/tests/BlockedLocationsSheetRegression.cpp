@@ -1,8 +1,10 @@
 // The Blocked locations sheet on real GTK 4 widgets. BlockedLocationsSheetRegression.py
 // extracts the actual sheet, both of its doors (the Settings row and the Network
 // page's detail row) and the window's guard and auth handler from the sources into
-// this file. The SDK's four calls are scripted and answered from another thread, as
-// the SDK answers. No service is contacted.
+// this file. The sheet draws the SDK's BlockedLocationsViewController (main
+// 2026-12-08); its C entry points are scripted here under the SDK's own C++ wrapper,
+// and its change notifications come from another thread, as the SDK sends them. No
+// service is contacted.
 // SPDX-License-Identifier: MPL-2.0
 #include <gtk/gtk.h>
 #include <gtkmm.h>
@@ -13,6 +15,8 @@
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -28,33 +32,135 @@
 
 namespace urnw {
 
-// The SDK's Api as far as the sheet reaches it. Each call parks its callback for the
-// case to answer later, in any order.
+// One BlockedLocationsViewController as the SDK keeps it: what the sheet asked of
+// it, the snapshot it answers with, and its listeners.
+struct FakeController {
+  struct Listener {
+    uint64_t sub = 0;
+    urnet_blocked_locations_cb cb = nullptr;
+    void* user = nullptr;
+    bool closed = false;
+  };
+  uint64_t handle = 0;
+  bool started = false;
+  bool closed = false;
+  std::vector<std::string> queries;
+  std::vector<urnet::ConnectLocation> blocks;
+  std::vector<urnet::BlockedLocation> unblocks;
+  int clearErrors = 0;
+  int reads = 0;
+  urnet::BlockedLocationsSnapshot snapshot;
+  std::vector<Listener> listeners;
+};
+
+// Every controller opened, in order; the C entry points find theirs by handle.
+struct FakeSdk {
+  std::vector<std::unique_ptr<FakeController>> controllers;
+  uint64_t next = 1000;
+
+  FakeController* Find(uint64_t handle) {
+    for (auto& controller : controllers) {
+      if (controller->handle == handle) return controller.get();
+    }
+    return nullptr;
+  }
+};
+
+FakeSdk& Sdk() {
+  static FakeSdk sdk;
+  return sdk;
+}
+
+// What a new controller says before it has read anything.
+urnet::BlockedLocationsSnapshot LoadingSnapshot() {
+  urnet::BlockedLocationsSnapshot snapshot;
+  snapshot.BlockedState = urnet::BlockedLocationsStateLoading;
+  snapshot.CandidatesNotice = urnet::LocationsFeedNoticeLoading;
+  return snapshot;
+}
+
+// The SDK's Api as far as the sheet reaches it.
 class FakeApi {
  public:
-  void getNetworkBlockedLocations(urnet::GetNetworkBlockedLocationsCallback callback) {
-    blockedReads.push_back(std::move(callback));
+  urnet::BlockedLocationsViewController openBlockedLocationsViewController() const {
+    auto controller = std::make_unique<FakeController>();
+    controller->handle = ++Sdk().next;
+    controller->snapshot = LoadingSnapshot();
+    const uint64_t handle = controller->handle;
+    Sdk().controllers.push_back(std::move(controller));
+    return urnet::BlockedLocationsViewController(handle);
   }
-  void getProviderLocations(urnet::FindLocationsCallback callback) {
-    countryReads.push_back(std::move(callback));
-  }
-  void networkBlockLocation(const std::optional<urnet::NetworkBlockLocationArgs>& args,
-                            urnet::NetworkBlockLocationCallback callback) {
-    blocks.emplace_back(args ? args->location_id.value_or("") : "", std::move(callback));
-  }
-  void networkUnblockLocation(const std::optional<urnet::NetworkUnblockLocationArgs>& args,
-                              urnet::NetworkUnblockLocationCallback callback) {
-    unblocks.emplace_back(args ? args->location_id.value_or("") : "", std::move(callback));
-  }
-  size_t Calls() const {
-    return blockedReads.size() + countryReads.size() + blocks.size() + unblocks.size();
-  }
-
-  std::vector<urnet::GetNetworkBlockedLocationsCallback> blockedReads;
-  std::vector<urnet::FindLocationsCallback> countryReads;
-  std::vector<std::pair<std::string, urnet::NetworkBlockLocationCallback>> blocks;
-  std::vector<std::pair<std::string, urnet::NetworkUnblockLocationCallback>> unblocks;
 };
+
+}  // namespace urnw
+
+// The C entry points the SDK's C++ wrapper calls, scripted.
+extern "C" {
+
+bool urnet_release(uint64_t) { return true; }
+
+void urnet_free_string(char* s) { std::free(s); }
+
+void urnet_sub_close(uint64_t sub) {
+  for (auto& controller : urnw::Sdk().controllers) {
+    for (auto& listener : controller->listeners) {
+      if (listener.sub == sub) listener.closed = true;
+    }
+  }
+}
+
+uint64_t urnet_blocked_locations_view_controller_add_blocked_locations_listener(
+    uint64_t self, urnet_blocked_locations_cb cb, void* user) {
+  urnw::FakeController* controller = urnw::Sdk().Find(self);
+  if (controller == nullptr) return 0;
+  const uint64_t sub = ++urnw::Sdk().next;
+  controller->listeners.push_back({sub, cb, user, false});
+  return sub;
+}
+
+void urnet_blocked_locations_view_controller_block(uint64_t self, const char* location_json) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self); controller && location_json) {
+    controller->blocks.push_back(nlohmann::json::parse(location_json).get<urnet::ConnectLocation>());
+  }
+}
+
+void urnet_blocked_locations_view_controller_unblock(uint64_t self, const char* location_json) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self); controller && location_json) {
+    controller->unblocks.push_back(nlohmann::json::parse(location_json).get<urnet::BlockedLocation>());
+  }
+}
+
+void urnet_blocked_locations_view_controller_clear_error(uint64_t self) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self)) {
+    ++controller->clearErrors;
+    controller->snapshot.Error.clear();
+  }
+}
+
+void urnet_blocked_locations_view_controller_close(uint64_t self) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self)) controller->closed = true;
+}
+
+char* urnet_blocked_locations_view_controller_get_snapshot(uint64_t self) {
+  urnw::FakeController* controller = urnw::Sdk().Find(self);
+  if (controller == nullptr) return nullptr;
+  ++controller->reads;
+  return strdup(nlohmann::json(controller->snapshot).dump().c_str());
+}
+
+void urnet_blocked_locations_view_controller_set_candidate_query(uint64_t self, const char* query) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self)) {
+    controller->queries.push_back(query ? query : "");
+  }
+}
+
+void urnet_blocked_locations_view_controller_start(uint64_t self) {
+  if (urnw::FakeController* controller = urnw::Sdk().Find(self)) controller->started = true;
+}
+
+}  // extern "C"
+
+namespace urnw {
 
 // SdkHost's sign-in surface. A sign-in, a sign-out and a server switch each advance
 // the epoch first and tell the window after (SdkHost::Logout,
@@ -113,6 +219,7 @@ class SettingsPage : public Gtk::Box {
 
   SdkHost& host_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  std::shared_ptr<uint64_t> productUpdatesEpoch_ = std::make_shared<uint64_t>(0);
   sigc::connection holdEnd_;
   std::unique_ptr<SettingsBlockedLocationsSheet> blockedSheet_;
   sigc::connection blockedSheetVisibility_;
@@ -209,19 +316,21 @@ void Settle() {
   }
 }
 
-// Answer on another thread, as the SDK does, then run the GTK loop.
-template <typename Result>
-void Answer(const std::function<void(std::optional<Result>, std::optional<std::string>)>& callback,
-            std::optional<Result> result, std::optional<std::string> err = std::nullopt) {
-  std::thread worker([&] { callback(result, err); });
+// The controller's snapshot changes and the SDK says so from another thread; then the
+// GTK loop runs.
+void Notify(FakeController& controller) {
+  std::thread worker([&] {
+    for (const auto& listener : controller.listeners) {
+      if (!listener.closed && listener.cb) listener.cb(listener.user);
+    }
+  });
   worker.join();
-  Settle();
 }
 
-// A transport failure: no result, an error.
-template <typename Result>
-void Fail(const std::function<void(std::optional<Result>, std::optional<std::string>)>& callback) {
-  Answer(callback, std::optional<Result>(), std::optional<std::string>("dial tcp: refused"));
+void Push(FakeController& controller, const urnet::BlockedLocationsSnapshot& snapshot) {
+  controller.snapshot = snapshot;
+  Notify(controller);
+  Settle();
 }
 
 template <typename T>
@@ -408,36 +517,24 @@ urnet::BlockedLocation Blocked(const std::string& id, const std::string& name) {
   return location;
 }
 
-std::optional<urnet::GetNetworkBlockedLocationsResult> BlockedList(
-    const std::vector<urnet::BlockedLocation>& rows) {
-  urnet::GetNetworkBlockedLocationsResult result;
-  result.blocked_locations = urnet::BlockedLocationsList(rows.begin(), rows.end());
-  return result;
-}
-
-urnet::LocationResult Country(const std::string& id, const std::string& name,
-                              const std::string& type = urnet::LocationTypeCountry) {
-  urnet::LocationResult location;
-  if (!id.empty()) location.location_id = id;
+urnet::ConnectLocation Country(const std::string& id, const std::string& name) {
+  urnet::ConnectLocation location;
   location.name = name;
-  location.location_type = type;
+  location.location_type = urnet::LocationTypeCountry;
+  location.country_location_id = id;
   return location;
 }
 
-std::optional<urnet::FindLocationsResult> Countries(const std::vector<urnet::LocationResult>& rows) {
-  urnet::FindLocationsResult result;
-  result.locations = urnet::LocationResultList(rows.begin(), rows.end());
-  return result;
-}
-
-std::optional<urnet::NetworkBlockLocationResult> BlockAnswer(const std::string& refusal = {}) {
-  urnet::NetworkBlockLocationResult result;
-  if (!refusal.empty()) result.error = urnet::NetworkBlockLocationError{refusal};
-  return result;
-}
-
-std::optional<urnet::NetworkUnblockLocationResult> UnblockAnswer() {
-  return urnet::NetworkUnblockLocationResult{};
+// A snapshot with the blocked list loaded and the candidates as given.
+urnet::BlockedLocationsSnapshot Lists(const std::vector<urnet::BlockedLocation>& blocked,
+                                      const std::vector<urnet::ConnectLocation>& candidates,
+                                      const std::string& notice = "") {
+  urnet::BlockedLocationsSnapshot snapshot;
+  snapshot.BlockedState = urnet::BlockedLocationsStateLoaded;
+  snapshot.BlockedLocations = urnet::BlockedLocationsList(blocked.begin(), blocked.end());
+  snapshot.Candidates = urnet::ConnectLocationList(candidates.begin(), candidates.end());
+  snapshot.CandidatesNotice = notice;
+  return snapshot;
 }
 
 using Names = std::vector<std::string>;
@@ -453,7 +550,9 @@ struct Scene {
     Settle();
   }
 
-  FakeApi& api() { return host.api(); }
+  // the controllers opened since the scene began
+  size_t Opened() const { return Sdk().controllers.size() - before; }
+  FakeController& Controller(size_t index) { return *Sdk().controllers[before + index]; }
   Gtk::Button* SettingsDoor() { return FirstButton(*window->settingsPage_); }
   Gtk::Button* NetworkDoor() { return FirstButton(*window->networkPage_); }
   Gtk::Window* Sheet() { return window->settingsPage_->BlockedLocationsSheet(); }
@@ -465,17 +564,19 @@ struct Scene {
     return buttons.empty() ? nullptr : buttons.front();
   }
 
+  const size_t before = Sdk().controllers.size();
   SdkHost host;
   std::unique_ptr<MainWindow> window;
 };
 
 // ---- the cases -------------------------------------------------------------
 
-// Both doors lead to one sheet, which reads both lists. A door opens it only while
-// no sheet is open.
+// Both doors lead to one sheet, which opens one controller of the session's Api,
+// listens to it and starts it. A door opens it only while no sheet is open.
 void BothDoorsOpenOneGuardedSheet() {
   Scene scene;
-  Check(scene.Sheet() == nullptr, "no sheet exists before a door is used");
+  Check(scene.Sheet() == nullptr && scene.Opened() == 0,
+        "no sheet and no controller exist before a door is used");
   Check(Click(scene.SettingsDoor()), "the Settings row takes a click");
   Gtk::Window* sheet = scene.Sheet();
   Check(scene.SheetShown(), "the Settings row opens the sheet");
@@ -484,9 +585,10 @@ void BothDoorsOpenOneGuardedSheet() {
         "the sheet is modal over the window");
   Check(sheet->get_title() == "Blocked Locations", "the sheet is titled Blocked Locations");
   Check(scene.window->sheetOpen_, "the window's guard knows the sheet is open");
-  Check(scene.api().blockedReads.size() == 1 && scene.api().countryReads.size() == 1 &&
-            scene.api().Calls() == 2,
-        "opening reads the blocked list and the countries once each");
+  Check(scene.Opened() == 1 && scene.Controller(0).started &&
+            scene.Controller(0).listeners.size() == 1 &&
+            scene.Controller(0).queries == std::vector<std::string>{""},
+        "opening opens one controller, listens to it, hands it the search and starts it");
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
   Check(BlockedLine(parts) == "Loading..." && PickerLine(parts) == "Loading...",
@@ -494,7 +596,7 @@ void BothDoorsOpenOneGuardedSheet() {
 
   Click(scene.SettingsDoor());
   Click(scene.NetworkDoor());
-  Check(scene.Sheet() == sheet && scene.api().Calls() == 2,
+  Check(scene.Sheet() == sheet && scene.Opened() == 1,
         "neither door opens the sheet again while it is open");
 
   PressEscape(*sheet);
@@ -504,8 +606,9 @@ void BothDoorsOpenOneGuardedSheet() {
   Check(Click(scene.NetworkDoor()), "the Network row takes a click");
   Check(scene.Sheet() == sheet && sheet->get_visible(), "the Network row opens the same sheet");
   Check(scene.window->sheetOpen_, "the guard knows the Network row opened it");
-  Check(scene.api().blockedReads.size() == 2 && scene.api().countryReads.size() == 2,
-        "reopening reads both lists again");
+  Check(scene.Opened() == 2 && scene.Controller(0).closed && scene.Controller(0).listeners[0].closed &&
+            scene.Controller(1).started,
+        "reopening closes the last controller and its listener, and starts a new one");
   sheet->close();
   Settle();
   Check(!sheet->get_visible() && !scene.window->sheetOpen_,
@@ -515,12 +618,13 @@ void BothDoorsOpenOneGuardedSheet() {
   scene.window->sheetOpen_ = true;
   Click(scene.SettingsDoor());
   Click(scene.NetworkDoor());
-  Check(!sheet->get_visible() && scene.api().Calls() == 4,
+  Check(!sheet->get_visible() && scene.Opened() == 2,
         "neither door opens the sheet over another sheet");
   scene.window->sheetOpen_ = false;
 }
 
-// Each list says what it holds, on its own: loading, rows, empty or failed.
+// Each list says what the controller says it holds, on its own: loading, rows,
+// empty, no match or failed.
 void EachListShowsItsOwnState() {
   Scene scene;
   Click(scene.SettingsDoor());
@@ -529,12 +633,14 @@ void EachListShowsItsOwnState() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
+  FakeController& controller = scene.Controller(0);
 
-  Answer(api.blockedReads[0], BlockedList({Blocked("ca", "Canada"), Blocked("al", "Albania"),
-                                           Blocked("", "Atlantis")}));
-  Check(BlockedNames(parts) == Names{"Albania", "Atlantis", "Canada"},
-        "the blocked rows show sorted by name");
+  auto blockedOnly = Lists({Blocked("ca", "Canada"), Blocked("al", "Albania"), Blocked("", "Atlantis")}, {},
+                           urnet::LocationsFeedNoticeLoading);
+  blockedOnly.Candidates.reset();
+  Push(controller, blockedOnly);
+  Check(BlockedNames(parts) == Names{"Canada", "Albania", "Atlantis"},
+        "the blocked rows show in the sdk's order");
   Check(BlockedLine(parts).empty(), "the blocked list's state line hides under rows");
   Gtk::Button* atlantis = RemoveButtonFor(parts, "Atlantis");
   Check(atlantis != nullptr && !atlantis->is_sensitive() && !Click(atlantis),
@@ -545,42 +651,43 @@ void EachListShowsItsOwnState() {
   Check(PickerLine(parts) == "Loading...",
         "the picker keeps loading while the blocked list has answered");
 
-  urnet::LocationResult italy = Country("", "Italy");
-  italy.country_location_id = "it";
-  Answer(api.countryReads[0],
-         Countries({Country("fr", "France"), Country("ca", "Canada"), Country("de", "Germany"),
-                    Country("idf", "Ile-de-France", "region"), Country("", "Nowhere"),
-                    Country("xx", ""), italy}));
+  Push(controller, Lists({Blocked("ca", "Canada")},
+                         {Country("fr", "France"), Country("de", "Germany"), Country("it", "Italy")}));
   Check(PickerNames(parts) == Names{"France", "Germany", "Italy"},
-        "the picker lists named countries not already blocked, by name");
+        "the picker lists the sdk's candidates, in its order");
+  Check(PickerLine(parts).empty(), "the picker's line hides under countries");
 
-  PressEscape(*sheet);
-  Click(scene.SettingsDoor());
-  Answer(api.blockedReads[1], BlockedList({}));
-  Answer(api.countryReads[1], Countries({}));
+  Push(controller, Lists({}, {}, urnet::LocationsFeedNoticeNoResults));
   Check(BlockedNames(parts).empty() && BlockedLine(parts) == "No blocked locations",
         "an empty blocked list says nothing is blocked");
-  Check(PickerNames(parts).empty() && PickerLine(parts) == "None",
-        "an empty country list says None");
+  Check(PickerNames(parts).empty() && PickerLine(parts) == "No locations found",
+        "no candidate for the search says so");
 
-  PressEscape(*sheet);
-  Click(scene.SettingsDoor());
-  Fail(api.blockedReads[2]);
-  Answer(api.countryReads[2], Countries({Country("fr", "France")}));
+  auto failedBlocked = Lists({}, {Country("fr", "France")});
+  failedBlocked.BlockedState = urnet::BlockedLocationsStateFailed;
+  failedBlocked.BlockedLocations.reset();
+  Push(controller, failedBlocked);
   Check(BlockedLine(parts) == "Something went wrong.",
         "a failed blocked list says so, not that nothing is blocked");
   Check(PickerNames(parts) == Names{"France"}, "the picker answers on its own");
 
-  PressEscape(*sheet);
-  Click(scene.SettingsDoor());
-  Answer(api.blockedReads[3], BlockedList({Blocked("al", "Albania")}));
-  Fail(api.countryReads[3]);
+  auto failedPicker = Lists({Blocked("al", "Albania")}, {}, urnet::LocationsFeedNoticeFailed);
+  failedPicker.Candidates.reset();
+  Push(controller, failedPicker);
   Check(BlockedNames(parts) == Names{"Albania"} && PickerLine(parts) == "Something went wrong.",
         "a failed picker says so while the blocked list shows its rows");
+
+  auto processing = Lists({Blocked("al", "Albania")}, {Country("fr", "France")});
+  processing.Processing = true;
+  Push(controller, processing);
+  Check(!Click(RemoveButtonFor(parts, "Albania")) && !Click(PickerButton(parts, "France")) &&
+            controller.blocks.empty() && controller.unblocks.empty(),
+        "while the sdk writes, no row takes a click");
 }
 
-// The search narrows the picker by name, ignoring case and outer spaces.
-void SearchNarrowsThePicker() {
+// The search is the sdk's: the sheet hands it every change as typed, and shows the
+// candidates the sdk answers with.
+void SearchGoesToTheSdk() {
   Scene scene;
   Click(scene.SettingsDoor());
   Gtk::Window* sheet = scene.Sheet();
@@ -588,27 +695,27 @@ void SearchNarrowsThePicker() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
-  Answer(api.blockedReads[0], BlockedList({Blocked("de", "Germany")}));
-  Answer(api.countryReads[0], Countries({Country("fr", "France"), Country("fi", "Finland"),
-                                         Country("de", "Germany"), Country("es", "Spain")}));
-  Check(PickerNames(parts) == Names{"Finland", "France", "Spain"},
-        "the picker leaves out the blocked country");
+  FakeController& controller = scene.Controller(0);
+  Push(controller, Lists({Blocked("de", "Germany")},
+                         {Country("fr", "France"), Country("fi", "Finland"), Country("es", "Spain")}));
   Type(parts, "f");
-  Check(PickerNames(parts) == Names{"Finland", "France"}, "a letter narrows the picker");
+  Check(!controller.queries.empty() && controller.queries.back() == "f",
+        "a letter goes to the sdk's search");
+  Push(controller, Lists({Blocked("de", "Germany")}, {Country("fr", "France"), Country("fi", "Finland")}));
+  Check(PickerNames(parts) == Names{"France", "Finland"}, "the picker shows the sdk's answer");
   Type(parts, "  SPA ");
-  Check(PickerNames(parts) == Names{"Spain"}, "the search ignores case and outer spaces");
-  Type(parts, "germ");
-  Check(PickerNames(parts).empty() && PickerLine(parts) == "No locations found",
-        "a search that matches nothing says so");
-  Type(parts, "");
-  Check(PickerNames(parts) == Names{"Finland", "France", "Spain"},
-        "clearing the search shows every country again");
-  Check(api.Calls() == 2, "searching asks the server nothing");
+  Check(controller.queries.back() == "  SPA ", "the search goes to the sdk as typed");
+  Check(scene.Opened() == 1, "searching opens no other controller");
+
+  PressEscape(*sheet);
+  Click(scene.NetworkDoor());
+  Check(scene.Opened() == 2 && scene.Controller(1).queries == std::vector<std::string>{"  SPA "},
+        "a reopened sheet's controller starts with the search the sheet shows");
 }
 
-// A block or an unblock reads the server's list again, refused or not.
-void WritesReadTheServersListAgain() {
+// A block or an unblock goes to the controller with the row's location; its refusal
+// shows once and the next write clears it.
+void WritesGoThroughTheController() {
   Scene scene;
   Click(scene.SettingsDoor());
   Gtk::Window* sheet = scene.Sheet();
@@ -616,49 +723,44 @@ void WritesReadTheServersListAgain() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
-  Answer(api.blockedReads[0], BlockedList({Blocked("al", "Albania")}));
-  Answer(api.countryReads[0], Countries({Country("al", "Albania"), Country("fr", "France"),
-                                         Country("de", "Germany")}));
+  FakeController& controller = scene.Controller(0);
+  Push(controller, Lists({Blocked("al", "Albania")}, {Country("fr", "France"), Country("de", "Germany")}));
 
   Check(Click(PickerButton(parts, "France")), "France takes a click");
-  Check(api.blocks.size() == 1 && api.blocks[0].first == "fr",
+  Check(controller.blocks.size() == 1 && controller.blocks[0].name == std::optional<std::string>("France") &&
+            controller.blocks[0].country_location_id == std::optional<std::string>("fr"),
         "a country's click blocks that country");
-  Answer(api.blocks[0].second, BlockAnswer());
-  Check(api.blockedReads.size() == 2 && BlockedLine(parts) == "Loading...",
-        "a block reads the blocked list again");
-  Answer(api.blockedReads[1], BlockedList({Blocked("al", "Albania"), Blocked("fr", "France")}));
+  Push(controller, Lists({Blocked("al", "Albania"), Blocked("fr", "France")}, {Country("de", "Germany")}));
   Check(BlockedNames(parts) == Names{"Albania", "France"} && PickerNames(parts) == Names{"Germany"},
-        "the server's list shows, and France leaves the picker");
+        "the sdk's lists show after the write");
 
   Check(Click(RemoveButtonFor(parts, "Albania")), "Albania's Remove takes a click");
-  Check(api.unblocks.size() == 1 && api.unblocks[0].first == "al",
+  Check(controller.unblocks.size() == 1 &&
+            controller.unblocks[0].location_id == std::optional<std::string>("al"),
         "Remove unblocks that row's location");
-  Answer(api.unblocks[0].second, UnblockAnswer());
-  Check(api.blockedReads.size() == 3, "an unblock reads the blocked list again");
-  Answer(api.blockedReads[2], BlockedList({Blocked("fr", "France")}));
-  Check(BlockedNames(parts) == Names{"France"} && PickerNames(parts) == Names{"Albania", "Germany"},
-        "Albania returns to the picker");
   Check(ErrorLine(parts).empty(), "no error shows after writes that succeeded");
 
   Check(Click(PickerButton(parts, "Germany")), "Germany takes a click");
-  Answer(api.blocks[1].second, BlockAnswer("too many blocked locations"));
+  auto refused = Lists({Blocked("fr", "France")}, {Country("de", "Germany")});
+  refused.Error = urnet::BlockedLocationsErrorBlockFailed;
+  Push(controller, refused);
   Check(ErrorLine(parts) == "Blocked location could not be added. Please try again later.",
         "a refused block says so");
-  Check(api.blockedReads.size() == 4, "a refused block still reads the list again");
-  Answer(api.blockedReads[3], BlockedList({Blocked("fr", "France")}));
+  Check(controller.clearErrors == 1, "the sheet takes the error once");
 
   Check(Click(RemoveButtonFor(parts, "France")), "France's Remove takes a click");
   Check(ErrorLine(parts).empty(), "a new write clears the last write's error");
-  Fail(api.unblocks[1].second);
+  auto failed = Lists({Blocked("fr", "France")}, {Country("de", "Germany")});
+  failed.Error = urnet::BlockedLocationsErrorUnblockFailed;
+  Push(controller, failed);
   Check(ErrorLine(parts) == "Blocked location could not be removed. Please try again later.",
         "a failed unblock says so");
-  Check(api.blockedReads.size() == 5, "a failed unblock still reads the list again");
+  Check(controller.clearErrors == 2, "the sheet takes that error once too");
 }
 
-// A reply that belongs to a closed presentation changes nothing, before or after the
-// sheet opens again.
-void RepliesFromAClosedPresentationChangeNothing() {
+// A notification already on its way from a closed presentation's controller reads
+// nothing, before or after the sheet opens again.
+void NotificationsFromAClosedPresentationReadNothing() {
   Scene scene;
   Click(scene.SettingsDoor());
   Gtk::Window* sheet = scene.Sheet();
@@ -666,35 +768,31 @@ void RepliesFromAClosedPresentationChangeNothing() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
-  auto oldBlocked = api.blockedReads[0];
-  auto oldCountries = api.countryReads[0];
+  FakeController& first = scene.Controller(0);
+  Push(first, Lists({Blocked("al", "Albania")}, {Country("fr", "France")}));
 
   PressEscape(*sheet);
-  Answer(oldBlocked, BlockedList({Blocked("al", "Albania")}));
-  Click(scene.NetworkDoor());
-  Check(BlockedNames(parts).empty() && BlockedLine(parts) == "Loading...",
-        "a reply that came while the sheet was closed does not show");
-  Answer(oldCountries, Countries({Country("fr", "France")}));
-  Check(PickerNames(parts).empty() && PickerLine(parts) == "Loading...",
-        "a reply from before the sheet closed does not show after it reopens");
+  const int firstReads = first.reads;
+  Notify(first);
+  Settle();
+  Check(first.reads == firstReads, "a notification after the sheet closed reads nothing");
 
-  Answer(api.blockedReads[1], BlockedList({Blocked("ca", "Canada")}));
-  Answer(api.countryReads[1], Countries({Country("de", "Germany")}));
+  // one more on its way when the sheet opens again
+  Notify(first);
+  Check(Press(scene.NetworkDoor()) && sheet->get_visible() && scene.Opened() == 2,
+        "the Network row opens the sheet again");
+  FakeController& second = scene.Controller(1);
+  const int secondReads = second.reads;
+  Settle();
+  Check(second.reads == secondReads,
+        "a notification from the closed presentation reads nothing from the new controller");
+  Push(second, Lists({Blocked("ca", "Canada")}, {Country("de", "Germany")}));
   Check(BlockedNames(parts) == Names{"Canada"} && PickerNames(parts) == Names{"Germany"},
-        "the reopened sheet shows its own replies");
-
-  Check(Click(PickerButton(parts, "Germany")), "Germany takes a click");
-  PressEscape(*sheet);
-  Click(scene.SettingsDoor());
-  const size_t reads = api.blockedReads.size();
-  Answer(api.blocks[0].second, BlockAnswer("refused"));
-  Check(api.blockedReads.size() == reads && ErrorLine(parts).empty(),
-        "a write's reply from a closed presentation reads nothing and shows no error");
+        "the reopened sheet shows its own controller's lists");
 }
 
-// A sign-out or sign-in closes the sheet, clears it and retires its replies; no door
-// opens it until the window has heard of the change.
+// A sign-out or sign-in closes the sheet and its controller, clears it and retires
+// its notifications; no door opens it until the window has heard of the change.
 void SignInChangesCloseTheSheetAndRetireItsReplies() {
   Scene scene;
   Click(scene.SettingsDoor());
@@ -703,16 +801,19 @@ void SignInChangesCloseTheSheetAndRetireItsReplies() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
-  auto oldBlocked = api.blockedReads[0];
-  Answer(api.countryReads[0], Countries({Country("fr", "France"), Country("de", "Germany")}));
+  FakeController& first = scene.Controller(0);
+  Push(first, Lists({Blocked("al", "Albania")}, {Country("fr", "France"), Country("de", "Germany")}));
   Type(parts, "fr");
-  Check(PickerNames(parts) == Names{"France"}, "the search narrows the picker");
 
+  // a notification on its way as the account leaves
+  Notify(first);
+  const int firstReads = first.reads;
   scene.host.ChangeAuth(false);
   Settle();
+  Check(first.reads == firstReads, "a notification from before the sign-out reads nothing");
   Check(!sheet->get_visible() && !scene.window->sheetOpen_,
         "a sign-out closes the sheet and frees the window's guard");
+  Check(first.closed && first.listeners[0].closed, "a sign-out closes the sheet's controller");
   Check(scene.window->shown == std::vector<bool>{false}, "the window shows the signed-out state");
   Check(parts.search->get_text().empty(), "a sign-out clears the search");
   Check(PickerNames(parts).empty() && BlockedNames(parts).empty(),
@@ -721,10 +822,9 @@ void SignInChangesCloseTheSheetAndRetireItsReplies() {
             BlockedLine(parts) == "Please login to URnetwork",
         "after a sign-out both lists ask for a sign-in");
 
-  const size_t calls = api.Calls();
   Check(Click(scene.NetworkDoor()) && sheet->get_visible(),
         "signed out, the Network row still opens the sheet");
-  Check(api.Calls() == calls, "signed out, the sheet asks the server nothing");
+  Check(scene.Opened() == 1, "signed out, the sheet opens no controller");
   Check(PickerLine(parts) == "Please login to URnetwork" &&
             BlockedLine(parts) == "Please login to URnetwork",
         "signed out, both lists ask for a sign-in");
@@ -733,27 +833,24 @@ void SignInChangesCloseTheSheetAndRetireItsReplies() {
   // The sign-in's epoch is current before the window's loop hears of it.
   scene.host.ChangeAuth(true);
   Check(Press(scene.SettingsDoor()) && Press(scene.NetworkDoor()), "both doors take a click");
-  Check(!sheet->get_visible() && api.Calls() == calls,
+  Check(!sheet->get_visible() && scene.Opened() == 1,
         "no door opens the sheet before the window hears of a sign-in");
   Settle();
   Check(scene.window->shown == std::vector<bool>{false, true},
         "the window shows the signed-in state");
   Check(Click(scene.NetworkDoor()) && sheet->get_visible(),
         "after the window hears of the sign-in the Network row opens the sheet");
-  Check(api.blockedReads.size() == 2 && api.countryReads.size() == 2,
-        "the new sign-in's sheet reads both lists");
-
-  Answer(oldBlocked, BlockedList({Blocked("al", "Albania")}));
+  Check(scene.Opened() == 2 && scene.Controller(1).started,
+        "the new sign-in's sheet opens its own controller");
   Check(BlockedNames(parts).empty() && BlockedLine(parts) == "Loading...",
-        "a reply from before the sign-out does not show for the new sign-in");
-  Answer(api.blockedReads[1], BlockedList({Blocked("ca", "Canada")}));
-  Answer(api.countryReads[1], Countries({Country("de", "Germany")}));
+        "nothing of the old account shows for the new sign-in");
+  Push(scene.Controller(1), Lists({Blocked("ca", "Canada")}, {Country("de", "Germany")}));
   Check(BlockedNames(parts) == Names{"Canada"} && PickerNames(parts) == Names{"Germany"},
-        "the new sign-in's replies show");
+        "the new sign-in's lists show");
 }
 
-// Replies that arrive after the window is gone touch nothing of it. Without the
-// presentation guard they reach the destroyed sheet: the stale-reply control
+// Notifications that arrive after the window is gone touch nothing of it. Without
+// the presentation guard they reach the destroyed sheet: the stale-reply control
 // crashes here in CanUseSession, after its checks have failed.
 void RepliesAfterTheWindowClosesTouchNothing() {
   auto scene = std::make_unique<Scene>();
@@ -763,15 +860,14 @@ void RepliesAfterTheWindowClosesTouchNothing() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene->api();
-  Answer(api.countryReads[0], Countries({Country("fr", "France")}));
-  Check(Click(PickerButton(parts, "France")), "France takes a click");
-  Check(api.blocks.size() == 1, "the block is on its way");
+  FakeController& controller = scene->Controller(0);
+  Push(controller, Lists({}, {Country("fr", "France")}));
+  const int reads = controller.reads;
+  Notify(controller);
   scene->window.reset();
   Settle();
-  Answer(api.blocks[0].second, BlockAnswer());
-  Check(api.blockedReads.size() == 1, "a write's reply after the window closed reads nothing");
-  Answer(api.blockedReads[0], BlockedList({Blocked("al", "Albania")}));
+  Check(controller.closed, "the window's end closes the sheet's controller");
+  Check(controller.reads == reads, "a notification after the window closed reads nothing");
 }
 
 // The Tab key reaches every control in the sheet.
@@ -783,9 +879,8 @@ void TheKeyboardReachesEveryControl() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
-  Answer(api.blockedReads[0], BlockedList({Blocked("al", "Albania")}));
-  Answer(api.countryReads[0], Countries({Country("fr", "France"), Country("de", "Germany")}));
+  Push(scene.Controller(0), Lists({Blocked("al", "Albania")},
+                                 {Country("fr", "France"), Country("de", "Germany")}));
   const std::vector<Gtk::Widget*> cycle = TabCycle(*sheet);
   auto reached = [&cycle](Gtk::Widget* target) {
     if (target == nullptr) return false;
@@ -812,10 +907,8 @@ void LongNamesKeepTheSheetsWidth() {
   if (sheet == nullptr) return;
   const SheetParts parts = Parts(*sheet);
   if (parts.error == nullptr) return;
-  FakeApi& api = scene.api();
   const std::string longName(300, 'W');
-  Answer(api.blockedReads[0], BlockedList({Blocked("x", longName)}));
-  Answer(api.countryReads[0], Countries({Country("y", longName + "Y")}));
+  Push(scene.Controller(0), Lists({Blocked("x", longName)}, {Country("y", longName + "Y")}));
   int width = 0;
   int height = 0;
   sheet->get_default_size(width, height);
@@ -841,9 +934,9 @@ int main() {
   Gtk::init_gtkmm_internals();
   urnw::BothDoorsOpenOneGuardedSheet();
   urnw::EachListShowsItsOwnState();
-  urnw::SearchNarrowsThePicker();
-  urnw::WritesReadTheServersListAgain();
-  urnw::RepliesFromAClosedPresentationChangeNothing();
+  urnw::SearchGoesToTheSdk();
+  urnw::WritesGoThroughTheController();
+  urnw::NotificationsFromAClosedPresentationReadNothing();
   urnw::SignInChangesCloseTheSheetAndRetireItsReplies();
   urnw::RepliesAfterTheWindowClosesTouchNothing();
   urnw::TheKeyboardReachesEveryControl();

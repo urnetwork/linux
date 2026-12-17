@@ -4,6 +4,7 @@
 // ConnectionFilterTest.cpp covers.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "ThemePalette.hpp"
 
 #include <fstream>
 #include <initializer_list>
@@ -81,7 +82,9 @@ UR_TEST(SplitRulesSheet_LocalChipsAreAmber) {
   UR_EXPECT_TRUE(activity.find("action.local ? \"amber\" : \"muted\"") != std::string::npos);
   UR_EXPECT_TRUE(activity.find("MakeChip(name, \"green\", true)") != std::string::npos);
   UR_EXPECT_TRUE(sheet.find("\"green\", action.hasRouteOverride") == std::string::npos);
-  const std::string css = ReadSheetSource("Ui.cpp");
+  // the stylesheet as the dark scheme writes it out (ThemePalette.hpp)
+  const std::string css =
+      urnw::theme::RenderCss(ReadSheetSource("Ui.cpp"), urnw::theme::Scheme::Dark);
   UR_EXPECT_TRUE(css.find(".ur-chip-amber { color: #F5C242;") != std::string::npos);
   UR_EXPECT_TRUE(css.find(".ur-chip-amber-hi { color: #101010; background-color: #F5C242; }") !=
                  std::string::npos);

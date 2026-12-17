@@ -36,6 +36,7 @@
 
 #include <gtkmm.h>
 
+#include "ClientLimitNotice.hpp"
 #include "ConnectCanvas.hpp"
 #include "ConnectionFilter.hpp"
 #include "ContractsSheet.hpp"
@@ -46,6 +47,8 @@
 #include "InsufficientBalanceNotice.hpp"
 #include "IpFamilyStatusRow.hpp"
 #include "PaneKit.hpp"
+#include "ProFeaturesNotice.hpp"
+#include "ProvideSharePresentation.hpp"
 #include "QuickAction.hpp"
 #include "SdkHost.hpp"
 #include "SlowInternet.hpp"
@@ -59,6 +62,7 @@
 
 namespace urnw {
 
+class KillSwitchNotice;
 class SlowInternetPill;
 
 class ConnectPage : public Gtk::Box {
@@ -93,12 +97,45 @@ class ConnectPage : public Gtk::Box {
   // (failsafe_notice::ShowsArmedWarning): the notice line warns that it will be
   // turned off unless something gets through, when no daemon notice holds it.
   void SetFailsafeArmed(bool armed);
+  // The daemon holds the live tunnel's traffic while it waits for a provider
+  // (failsafe_notice::ShowsProviderWait): the held line shows.
+  void SetProviderWait(bool waiting);
+  // urnetworkd keeps stopping as it starts (SdkHost::ObserveDaemonRun): a line
+  // of its own under the daemon notice, in the failure colour, so it never
+  // hides that notice's actionable words.
+  void SetServiceKeepsStopping(bool keepsStopping);
   // The out-of-balance held alert under the connect action (urnetwork/android#483):
   // shown when balance_notice::HeldAlert holds, with Upgrade and Disconnect.
   void ApplyBalanceNotice(const balance_notice::Signals& signals);
-  // The plan's say over the status row (health::WithPlan). Asked before the
-  // reading it goes with, so the row never paints the wrong word in between.
-  void SetBalancePlan(bool pro, bool dataLimit);
+  // The client limit notice under the connect action (ClientLimitNotice.hpp):
+  // while the platform holds the device off and a connection is requested,
+  // what to do, with Get Pro on a free plan and Retry. The connect action's
+  // Disconnect stays the way out; nothing here disconnects.
+  void ApplyClientLimitNotice(const client_limit::Notice& notice);
+  // The Pro features notice under it (ProFeaturesNotice.hpp; owner decision
+  // 2026-11-11): a network without Pro whose hosted proxies hold SOCKS or
+  // WireGuard, while the sdk's controller says so (its MainPrompt), with Get
+  // Pro, Manage devices and a close. Nothing here disconnects or holds a
+  // connect back.
+  void ApplyProFeaturesNotice(const pro_features::Notice& notice);
+  // The Pro ending notice under them (DataPlanAlerts.hpp ProEndingDue): a
+  // year of Pro that will not renew on its own, from 14 days before its end
+  // (a coin's year: the grace's end, never before its paid term ends), titled
+  // with the end's medium date, with Renew and a close for the UTC day.
+  void ApplyProEndingNotice(bool shows, const std::string& endDate);
+  // The low-data notice above it (DataPlanAlerts.hpp DataLow, BannerShows): a
+  // free plan with a fifth or less of the day's data left, with what is left
+  // and when it refreshes (`body`), Get Pro and a close for the rest of the
+  // UTC day (parity P10: a banner, no longer a dialog).
+  void ApplyDataLowNotice(bool shows, const std::string& body);
+  // The plan's say over the status row (health::WithPlan): Pro, a data limit,
+  // and a purchase being confirmed. Asked before the reading it goes with, so
+  // the row never paints the wrong word in between.
+  void SetBalancePlan(bool pro, bool dataLimit, bool confirming);
+  // The sdk start gate's out of balance, or its last balance read with nothing
+  // left (getOutOfBalance, getBalanceExhausted): with nothing connected the
+  // main control is the upgrade on it (urnet::connectMainControlFor).
+  void SetStartGateUpgrade(bool upgrade);
   // The balance recovery (balance_notice::BalanceRecovery): in the held alert
   // whether the data is reserved (with the reserved amount) or used up, and
   // under it "You'll be reconnected when data is available again." with, for
@@ -135,6 +172,10 @@ class ConnectPage : public Gtk::Box {
   // the action behind it are one reading and cannot drift. The tray asks this;
   // the button does not need to, because its press carries the answer.
   bool ConnectActionIsDisconnect() const { return actionIsDisconnect_; }
+  // Does this page offer Disconnect at all: the main action, or the failed
+  // state's Disconnect beside Retry. Buy data's reading of "the tunnel is
+  // running or connecting" (plan_alerts::BuyDataRouteFor).
+  bool ConnectOffersDisconnect() const { return actionIsDisconnect_ || disconnectBeside_; }
 
   // Retire an outstanding Disconnect intent. The page's own presses do this for
   // themselves; this exists for the presses that never touch a page widget —
@@ -173,6 +214,9 @@ class ConnectPage : public Gtk::Box {
   // beside the other two (MainWindow.cpp: on_open_provider_locations ->
   // OpenProviderLocations).
   std::function<void()> on_open_provider_locations;
+  // The connect options' Advanced row (owner 2026-12-07): the window opens
+  // the Advanced editor (AdvancedSheet.hpp).
+  std::function<void()> on_open_advanced;
   // The easter egg: five taps on the connected dot, each within two seconds
   // of the previous, play the Pro celebration (the window owns the flight).
   // Silent: no counter, no toast, no announcement; taps while not connected
@@ -180,12 +224,37 @@ class ConnectPage : public Gtk::Box {
   std::function<void()> on_connected_icon_tap;
   // the held alert's Upgrade (the window owns the guest fork and the sheet)
   std::function<void()> on_open_upgrade;
+  // the held alert's Buy data and Redeem, for a paying account at its limit
+  // (the window opens ur.io's data packs, and its redeem sheet)
+  std::function<void()> on_buy_data;
+  std::function<void()> on_redeem_data_code;
+  // the Pro ending notice's Renew (where its renewal is turned back on, or
+  // bought again) and close (for the rest of the UTC day)
+  std::function<void()> on_pro_ending_renew;
+  std::function<void()> on_pro_ending_dismiss;
+  // the low-data notice's Get Pro (the D2 offer) and close (for the rest of
+  // the UTC day)
+  std::function<void()> on_data_low_get_pro;
+  std::function<void()> on_data_low_dismiss;
   // the held alert's Disconnect: the user disconnect path only, never connects
   std::function<void()> on_balance_disconnect;
   // the held alert's Why?: the "About your data" sheet the window owns
   std::function<void()> on_open_data_info;
   // the recovery row's Cancel: a refused start is not run by itself any more
   std::function<void()> on_cancel_balance_recovery;
+  // the client limit notice's Get Pro (the window's upgrade path, the guest
+  // fork included) and Retry (the device dials again at once: SdkHost::
+  // RetryClientLimit)
+  std::function<void()> on_client_limit_upgrade;
+  std::function<void()> on_client_limit_retry;
+  // its Manage devices on a Pro plan (the window's device list)
+  std::function<void()> on_client_limit_manage_devices;
+  // the Pro features notice's Get Pro (the client limit notice's upgrade
+  // path), Manage devices (the same device list, which lists the proxies) and
+  // close (the sdk's dismissal, which holds while the prompt stays the same)
+  std::function<void()> on_pro_features_upgrade;
+  std::function<void()> on_pro_features_manage_devices;
+  std::function<void()> on_pro_features_dismiss;
   // The window's status strip, which shows on every destination what this page
   // says: the status row's word and dot after each render (the word the hero is
   // named by, "Disconnecting…" included), and the provider row's text.
@@ -218,6 +287,9 @@ class ConnectPage : public Gtk::Box {
   // that wrote the label, records a disconnect intent when that action is
   // "disconnect", re-renders, and only then relays.
   void RelayConnectPress();
+  // The failed state's Disconnect beside Retry: records the disconnect intent,
+  // re-renders and relays a disconnect, never a retry.
+  void RelayFailedDisconnectPress();
   // Is a Disconnect press still in flight? Settles the intent as a side effect
   // (clears it once the reading really is down, or after kDisconnectIntentUs so
   // a teardown that never completes cannot freeze the page on "Disconnecting").
@@ -227,6 +299,10 @@ class ConnectPage : public Gtk::Box {
   void ApplyProvideControlMode();
   void ApplyBlockerUi();
   void ApplyKillSwitchUi();
+  // The kill switch notice (KillSwitchNotice.hpp): shown by the sdk's rule
+  // (urnet::killSwitchNoticeVisible) over the stored kill switch and the
+  // status the page last showed (killSwitchNoticeStatus_).
+  void ApplyKillSwitchNotice();
   // The provider extender row under the provide control (EXTENDER.md N7): one
   // writer that re-reads the status and the setting beside it and draws the
   // row, dropping a reading that changes nothing; the switch writes the
@@ -240,9 +316,37 @@ class ConnectPage : public Gtk::Box {
   // new position until the next reading.
   void DrawSpeedTestsRow(const extender::SpeedTestsRow& row);
   void OnSpeedTestsToggled();
+  // The router port mapping switch under that (connect EXTENDER.md S8): drawn
+  // beside the Extender row by ApplyExtenderProvideState the same way; the
+  // switch writes the role's router port mapping setting and holds its new
+  // position until the next reading.
+  void DrawPortMappingRow(const extender::PortMappingRow& row);
+  void OnPortMappingToggled();
+  // The line under its description (connect EXTENDER.md S10): the role's port
+  // mapping state while the switch is on, drawn beside the switch as just drawn
+  // and hidden by a press until the role reports for the new position.
+  void DrawPortMappingLine(const extender::PortMappingLine& line);
+  // The owner's sharing limits after the provide group (feature 10): one writer
+  // that re-reads the limits, shows the section while a device takes them and
+  // hides it otherwise (N1), draws both pickers (ProvideSharePresentation.hpp)
+  // and then the line; the line alone follows the status feed. A choice writes
+  // both limits, the chosen one and the other as read.
+  void ApplyShareLimits();
+  void ApplyShareStatus();
+  // A picker's options and selection under the echo guard; its options are
+  // replaced only when they change, and a reading that changes nothing draws
+  // nothing.
+  void DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
+                       provide_share::Picker picker);
+  void OnShareLimitChosen(bool speed);
   // the selected-provider row (§2.3): stats.locationName with a selected peer
   // resolved to its device name; empty => "Best available provider"
   void ApplyLocationRow();
+  // The selected location's favorite star (sdk exit_location_preferences.go):
+  // filled when it is a favorite, hidden for best available. A stayed-on exit
+  // is kept this way too.
+  void ApplyFavoriteStar();
+  void ToggleFavorite();
   // §2.8 network peers: the count line, the group count and the peer rows
   void ApplyPeerCount();
   void ApplyPeersList();
@@ -251,6 +355,15 @@ class ConnectPage : public Gtk::Box {
   // writer back to the SDK.
   void SeedConnectControls();
   void PushPerformanceProfile();
+  // The window type the mode segments select (auto, quality or speed).
+  std::string SelectedWindowType() const;
+  // The Advanced row's chips, the Advanced panel controller's snapshot's Chips
+  // (what is not default; SdkHost::AdvancedPanel): the row reads "Advanced"
+  // alone without any.
+  void RefreshAdvancedRow();
+  // the no-post-quantum-exits notice's second choice: post-quantum off through
+  // its own switch and the one profile writer
+  void TurnOffPostQuantum();
   void OnConnectionModeChanged();
 
   // ---- pane B / C writers (one per surface) --------------------------------
@@ -270,7 +383,7 @@ class ConnectPage : public Gtk::Box {
     kit::PaneListRowButton button;  // valid only when selectable
     // what the dot and the meta line show, so a push that changes neither
     // writes neither
-    const char* dotColor = nullptr;
+    const ThemedRgba* dotColor = nullptr;
     std::string metaText;
     // the announcement without the selection suffix, and as last written
     Glib::ustring name;
@@ -355,6 +468,7 @@ class ConnectPage : public Gtk::Box {
   void ApplySplitRuleCount();
   void ApplyDnsCard();
   void ApplyDnsRecommendationPill();
+  void ApplyDnsSummary();
   void ApplyInspector();
   // Reason in place: its plain value, or the link for a rule-decided one
   void ApplyInspectorReason(const Glib::ustring& reason, bool link);
@@ -485,6 +599,9 @@ class ConnectPage : public Gtk::Box {
   // the very expression that sets the label — one reading, one answer.
   bool actionIsDisconnect_ = false;
   bool actionIsRetry_ = false;  // the Failed state's action
+  bool disconnectBeside_ = false;  // the Failed state's Disconnect beside Retry
+  bool actionIsUpgrade_ = false;  // out of balance with nothing connected
+  bool startGateUpgrade_ = false;  // SetStartGateUpgrade
   // THE USER'S INTENT, WHICH THE SDK'S CONNECTION TOKEN DOES NOT CARRY.
   // g_get_monotonic_time() microseconds at the moment a Disconnect press was
   // relayed, or 0 for "no disconnect in flight". Until the session actually
@@ -499,6 +616,8 @@ class ConnectPage : public Gtk::Box {
   LiveStats stats_;
   Glib::ustring daemonNotice_;
   bool failsafeArmed_ = false;
+  bool providerWait_ = false;
+  bool serviceKeepsStopping_ = false;
   std::string selectedConnectionId_;
 
   // ---- the feed caches (§5) --------------------------------------------------
@@ -509,6 +628,8 @@ class ConnectPage : public Gtk::Box {
   std::optional<urnet::ContractPeerRowList> contractRows_;
   std::optional<urnet::BlockActionOverrideList> splitRules_;
   std::optional<urnet::DnsResolverSettings> dnsSettings_;
+  // the dns resolver's status: nullopt with no device
+  std::optional<urnet::DnsResolverStatus> dnsStatus_;
   // §4.1's exit-routing cache, refreshed every 5 s in Advanced Mode. Carried
   // with the SNAPSHOT's own optionality, because on this surface a fabricated
   // zero is the failure mode: nullopt = "no session, or nothing has been read
@@ -535,8 +656,23 @@ class ConnectPage : public Gtk::Box {
   uint64_t locationSig_ = ~0ull;
   uint64_t profileSig_ = ~0ull;
 
-  // the slow-internet pill, in one pane header at a time (PlaceSlowPill)
+  // The top right of the rightmost pane's header, in one pane header at a time
+  // (PlaceSlowPill): the slow-internet pill, and the kill switch notice under
+  // it, in one column that moves as one. It shows while either does, so the
+  // header spaces it only then, and the notice takes the pill's place while the
+  // pill is not up.
+  Gtk::Box* topRight_ = nullptr;
   SlowInternetPill* slowPill_ = nullptr;
+  KillSwitchNotice* killSwitchNotice_ = nullptr;
+  // the column's visibility following each of the two, cut in the destructor
+  sigc::connection slowPillShown_;
+  sigc::connection killSwitchNoticeShown_;
+  // the status line rendered again at a scheme switch (theme::OnSchemeChanged)
+  sigc::connection schemeChanged_;
+  // The status the page last showed, in the sdk's words
+  // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
+  // so no notice, until ApplyConnectStatus has run.
+  std::string killSwitchNoticeStatus_;
 
   // ---- pane A ---------------------------------------------------------------
   kit::Pane paneA_;
@@ -553,8 +689,15 @@ class ConnectPage : public Gtk::Box {
   Gtk::Label* trafficHeldText_ = nullptr;
   Gtk::Label* statusReasonText_ = nullptr;
   Gtk::Label* daemonNoticeText_ = nullptr;
+  Gtk::Label* serviceKeepsStoppingText_ = nullptr;
+  // the two choices of the no-post-quantum-exits notice (owner, 2026-11-24),
+  // shown only with it; one writer, ApplyConnectStatus
+  Gtk::Box* postQuantumNoticeActions_ = nullptr;
   // the out-of-balance held alert (ApplyBalanceNotice)
   Gtk::Box* heldAlert_ = nullptr;
+  Gtk::Label* heldAlertTitle_ = nullptr;    // balance_notice::AlertTitle
+  Gtk::Label* heldAlertBody_ = nullptr;     // balance_notice::AlertBody
+  Gtk::Box* heldAlertDataActions_ = nullptr;  // Buy data and Redeem (AlertOffersData)
   Gtk::Box* heldAlertRefresh_ = nullptr;    // the refresh line and its Why?
   Gtk::Label* freeRefreshLabel_ = nullptr;  // the alert's first line
   Gtk::Label* heldAlertTraffic_ = nullptr;  // what the traffic is doing
@@ -562,16 +705,38 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* heldAlertUpgrade_ = nullptr;
   bool balancePro_ = false;                 // SetBalancePlan
   bool balanceDataLimit_ = false;
+  bool balanceConfirming_ = false;
   FreeRefreshTicker freeRefreshTicker_;     // keeps it current while it shows
   Gtk::Label* balanceKindLabel_ = nullptr;  // reserved or used up (ApplyBalanceRecovery)
   // "You'll be reconnected when data is available again." and its Cancel
   Gtk::Box* balanceRecoveryRow_ = nullptr;
   Gtk::Button* balanceRecoveryCancel_ = nullptr;
+  // the client limit notice (ApplyClientLimitNotice): its body follows the
+  // plan's prompt, Get Pro shows only on a free plan, Manage devices only on Pro
+  Gtk::Box* clientLimitAlert_ = nullptr;
+  Gtk::Label* clientLimitBody_ = nullptr;
+  Gtk::Button* clientLimitUpgrade_ = nullptr;
+  Gtk::Button* clientLimitManage_ = nullptr;
+  // the Pro features notice (ApplyProFeaturesNotice): its title and body
+  // follow the prompt
+  Gtk::Box* proFeaturesAlert_ = nullptr;
+  Gtk::Label* proFeaturesTitle_ = nullptr;
+  Gtk::Label* proFeaturesBody_ = nullptr;
+  // the Pro ending notice (ApplyProEndingNotice): its title names the end
+  Gtk::Box* proEndingAlert_ = nullptr;
+  Gtk::Label* proEndingTitle_ = nullptr;
+  // the low-data notice (ApplyDataLowNotice): its body says what is left
+  Gtk::Box* dataLowAlert_ = nullptr;
+  Gtk::Label* dataLowBody_ = nullptr;
   Gtk::Button* hero_ = nullptr;
   ConnectCanvas* canvas_ = nullptr;
   Gtk::Label* locationText_ = nullptr;
   Gtk::Button* locationRow_ = nullptr;
+  Gtk::Button* favoriteStar_ = nullptr;
+  // the star said the selected location is a favorite
+  bool favoriteShown_ = false;
   Gtk::Button* connectBtn_ = nullptr;
+  Gtk::Button* failedDisconnectBtn_ = nullptr;  // beside Retry (disconnectBeside)
   Gtk::Button* moreOptionsToggle_ = nullptr;
   Gtk::Box* moreOptionsHost_ = nullptr;
   Gtk::Label* provideDot_ = nullptr;
@@ -602,6 +767,34 @@ class ConnectPage : public Gtk::Box {
   Gtk::Switch* speedTestsToggle_ = nullptr;
   extender::SpeedTestsRow speedTestsDrawn_;
   bool speedTestsApplied_ = false;
+  // the router port mapping row and its switch directly under the speed tests
+  // row: hidden, never disabled, while the Extender row is hidden or the
+  // switch's write has no taker, and off until a reading says otherwise
+  Gtk::Box* portMappingRow_ = nullptr;
+  Gtk::Switch* portMappingToggle_ = nullptr;
+  extender::PortMappingRow portMappingDrawn_;
+  bool portMappingApplied_ = false;
+  // its status line inside the row, under the description: hidden while the
+  // switch is off or the role reports nothing it has a line for
+  Gtk::Label* portMappingLine_ = nullptr;
+  extender::PortMappingLine portMappingLineDrawn_;
+  bool portMappingLineApplied_ = false;
+  // the owner's sharing limits (feature 10), directly after the provide group:
+  // the group header, the two picker rows, the line of this month's sharing
+  // and the help line; hidden, never disabled, while no device takes the
+  // limits (N1)
+  kit::PaneGroupHeader shareLimitsHeader_;
+  Gtk::Widget* shareSpeedRow_ = nullptr;
+  Gtk::DropDown* shareSpeedPicker_ = nullptr;
+  Gtk::Widget* shareMonthlyRow_ = nullptr;
+  Gtk::DropDown* shareMonthlyPicker_ = nullptr;
+  Gtk::Label* shareStatusText_ = nullptr;
+  Gtk::Label* shareLimitsHelp_ = nullptr;
+  // the limits as last read or written (nullopt while no device takes them),
+  // and each picker as drawn, whose options a choice is read back from
+  std::optional<urnet::ProvideShareLimits> shareLimits_;
+  provide_share::Picker shareSpeedDrawn_;
+  provide_share::Picker shareMonthlyDrawn_;
   // connect options (§2.8): the 3-item connection-mode segmented control and
   // the three PerformanceProfile toggles, all echo-guarded
   Gtk::ToggleButton* modeAuto_ = nullptr;
@@ -610,6 +803,15 @@ class ConnectPage : public Gtk::Box {
   Gtk::Switch* fixedIpToggle_ = nullptr;
   Gtk::Switch* anonToggle_ = nullptr;
   Gtk::Switch* pqeToggle_ = nullptr;
+  // the options have shown the stored profile once (SeedConnectControls):
+  // until then a change of the advanced settings builds no profile from them
+  bool controlsSeeded_ = false;
+  // the Advanced row under them: the button, and the chips it shows
+  Gtk::Button* advancedRow_ = nullptr;
+  Gtk::FlowBox* advancedChips_ = nullptr;
+  // the chips drawn, as their json: a snapshot with the same chips draws nothing
+  bool advancedChipsDrawn_ = false;
+  std::string advancedChipsSig_;
   // network peers: the count line over the peer rows
   Gtk::Label* peersMeta_ = nullptr;
   Gtk::Button* peersLine_ = nullptr;
@@ -716,6 +918,9 @@ class ConnectPage : public Gtk::Box {
   Gtk::Widget* dnsPillRow_ = nullptr;
   Gtk::Label* dnsPillDot_ = nullptr;
   Gtk::Label* dnsPillText_ = nullptr;
+  Gtk::Widget* dnsSummaryRow_ = nullptr;  // "DNS: AdGuard DNS · Ad blocking"
+  Gtk::Label* dnsSummaryText_ = nullptr;
+  Gtk::Label* dnsNoticeLine_ = nullptr;   // a dropped selection, a failing provider
   Gtk::Button* dnsEditButton_ = nullptr;  // desensitized with no settings
   Gtk::Box* dnsRowsPanel_ = nullptr;
   DnsStatusRow dnsDohRow_;

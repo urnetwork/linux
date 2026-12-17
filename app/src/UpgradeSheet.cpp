@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "UpgradeSheet.hpp"
+#include "ExternalLaunch.hpp"
 
 #include "CryptoInvoiceHost.hpp"
 #include "CryptoInvoiceView.hpp"
@@ -7,6 +8,7 @@
 #include "PlanPicker.hpp"
 
 #include <cstdio>
+#include <string_view>
 
 #include <gio/gio.h>
 
@@ -19,10 +21,12 @@
 
 #include <nlohmann/json.hpp>
 
+#include "CardPaymentReport.hpp"
 #include "CheckoutBridgeError.hpp"
 #include "CheckoutCrashRoute.hpp"
 #include "CheckoutSessionMode.hpp"
 #include "ClientEvents.hpp"
+#include "DisplayText.hpp"
 #include "GuestConversion.hpp"
 #include "I18n.hpp"
 #include "PricePresentation.hpp"
@@ -30,6 +34,12 @@
 #include "Ui.hpp"
 
 namespace urnw {
+
+// ServerRefusalText.hpp reads the card payment report's refusal codes by the
+// sdk's text
+static_assert(std::string_view(urnet::PurchaseErrorCodeIncorrectCvc) == kPurchaseErrorIncorrectCvc);
+static_assert(std::string_view(urnet::PurchaseErrorCodeCardDeclined) == kPurchaseErrorCardDeclined);
+
 namespace {
 
 constexpr const char* kStoreStripe = "stripe";
@@ -38,6 +48,14 @@ constexpr const char* kStoreStripe = "stripe";
 // controller.go StripeItemPro*).
 constexpr const char* kItemProMonthly = "pro_monthly";
 constexpr const char* kItemProYearly = "pro_yearly";
+
+// The signed-in network's id, "" without a session. The sheet outlives a
+// sign-out, and a refused card attempt is shown only to its own network.
+std::string SignedInNetworkId(SdkHost& host) {
+  if (!host.IsLoggedIn()) return std::string();
+  const std::optional<urnet::ByJwt> byJwt = host.ParseByJwt();
+  return byJwt && byJwt->NetworkId ? *byJwt->NetworkId : std::string();
+}
 
 #ifdef UR_HAVE_WEBKIT
 // The ur.io bridge page (mmm/ur.io react EmbeddedCheckout.jsx): mounts
@@ -58,9 +76,12 @@ constexpr const char* kItemProYearly = "pro_yearly";
 // Payment Element for the payment sheet's client secret, confirms the intent,
 // and hands control back by navigating to the return url (success) or posting
 // {type: "ur-pay", status} to the host — the desktop forwards that message
-// through a script message handler, so both signals land in the sheet.
-constexpr const char* kPaySheetPage = "https://ur.io/app/pay-sheet";
+// through a script message handler, so both signals land in the sheet. Its
+// url is the SDK's (urnet::buildPaySheetUrl, windows UpgradeSheet parity), so
+// the page says the first charge and its date above the form; the return url
+// is the SDK's urnet::PaySheetReturnLink.
 constexpr const char* kPayReturn = "urnetwork://pay/done";
+static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
 constexpr const char* kPayMessageHandler = "urpay";
 constexpr const char* kPayMessageBridge =
     "window.addEventListener('message', function (e) {"
@@ -131,6 +152,14 @@ UpgradeSheet::~UpgradeSheet() {
   invoiceUnmapped_.disconnect();
   if (suspendedHandler_) g_signal_handler_disconnect(gobj(), suspendedHandler_);
   if (invoiceViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
+  // a sheet that goes with its success up holds nothing after it
+  ReleaseCelebration();
+}
+
+void UpgradeSheet::ReleaseCelebration() {
+  if (!holdsCelebration_) return;
+  holdsCelebration_ = false;
+  host_.CryptoInvoice().ReleaseCelebration();
 }
 
 void UpgradeSheet::BuildUi() {
@@ -170,6 +199,12 @@ void UpgradeSheet::BuildUi() {
   freeRefreshBox_->set_visible(false);
   optionsBox_->append(*freeRefreshBox_);
   signal_hide().connect([this] { freeRefreshTicker_.Stop(); });
+  // the success was closed (Close, Escape, the window's close): the refund
+  // code it showed goes from memory, and the Pro celebration it held plays
+  signal_hide().connect([this] {
+    if (state_ == State::Success) paidRefundCode_.clear();
+    ReleaseCelebration();
+  });
 
   // the plan picker the onboarding welcome page shows: yearly in the gold
   // dress with the trial, selected by default, monthly plain below it. One
@@ -191,8 +226,9 @@ void UpgradeSheet::BuildUi() {
   offerLine_->set_visible(false);
   optionsBox_->append(*offerLine_);
 
-  // Card · USDC · Zcash · Monero, directly above the button; hidden while the
-  // server lists no coin, so the sheet then looks as it always did
+  // Card · USDC on Solana · Zcash · Monero · More coins, directly above the
+  // button; hidden while the server lists no coin, so the sheet then looks as
+  // it always did
   methodRow_ = Gtk::make_managed<PaymentMethodRow>();
   methodRow_->set_margin_top(20);
   methodRow_->on_select = [this](const std::string& method) {
@@ -201,6 +237,7 @@ void UpgradeSheet::BuildUi() {
     // the last choice, remembered on this device
     host_.CryptoInvoice().SetPaymentMethod(method);
     errorLabel_->set_visible(false);
+    refusal_.clear();  // a refused card attempt's line went with it
     ApplyMethod();
   };
   optionsBox_->append(*methodRow_);
@@ -212,7 +249,8 @@ void UpgradeSheet::BuildUi() {
   joinSpinner_->set_visible(false);
   joinContent->append(*joinSpinner_);
   // only the yearly plan carries the trial: the button says what the click does
-  joinLabel_ = Gtk::make_managed<Gtk::Label>(PlanPicker::CtaLabel(plans_->Yearly()));
+  joinLabel_ = Gtk::make_managed<Gtk::Label>(
+      PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays));
   joinContent->append(*joinLabel_);
   joinBtn_->set_child(*joinContent);
   joinBtn_->add_css_class("suggested-action");
@@ -391,6 +429,20 @@ void UpgradeSheet::BuildUi() {
   thanks->set_wrap(true);
   thanks->set_xalign(0);
   successBox_->append(*thanks);
+  // the account the plan is on (SetState fills it in); hidden for a guest and
+  // without a name
+  successAccount_ = Gtk::make_managed<Gtk::Label>();
+  successAccount_->add_css_class("dim-label");
+  successAccount_->set_wrap(true);
+  successAccount_->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  successAccount_->set_xalign(0);
+  successAccount_->set_visible(false);
+  successBox_->append(*successAccount_);
+  // a coin payment's refund code, shown again while the sheet has it (SetState
+  // fills it in; hidden for a card purchase and an invoice without one)
+  successRefund_ = Gtk::make_managed<RefundCodeView>();
+  successRefund_->set_margin_top(16);
+  successBox_->append(*successRefund_);
   auto* successClose = Gtk::make_managed<Gtk::Button>(T_("close", "Close"));
   successClose->add_css_class("suggested-action");
   successClose->add_css_class("pill");
@@ -440,6 +492,24 @@ void UpgradeSheet::SetState(State state) {
     purchaseEmitted_ = true;
     EmitPurchase("completed");
   }
+  if (state == State::Success) {
+    // the account the plan is on, read now: the sheet outlives a sign-in. The
+    // sdk's rule gives "" for a guest or without a name.
+    const std::optional<urnet::ByJwt> jwt =
+        host_.IsLoggedIn() ? host_.ParseByJwt() : std::nullopt;
+    const std::string account =
+        jwt ? urnet::planAccountName(SanitizeExternalDisplayText(jwt->NetworkName),
+                                     jwt->GuestMode || balance_.IsGuest())
+            : std::string();
+    if (account.empty()) {
+      successAccount_->set_text({});
+    } else {
+      successAccount_->set_text(Format(T_("plan_account_name", "Account: {}"), account));
+    }
+    successAccount_->set_visible(!account.empty());
+    // the paid invoice's refund code above Close; none for a card purchase
+    successRefund_->SetCode(paidRefundCode_);
+  }
   state_ = state;
   optionsBox_->set_visible(state == State::Options || state == State::Launching);
   invoiceBox_->set_visible(state == State::Invoice);
@@ -456,7 +526,8 @@ void UpgradeSheet::SetState(State state) {
   }
   joinBtn_->set_sensitive(!launching);
   plans_->set_sensitive(!launching);
-  methodRow_->set_sensitive(!launching);
+  // held, not insensitive: an insensitive row would dim the coins' marks
+  methodRow_->SetEnabled(!launching);
 }
 
 void UpgradeSheet::ApplyPrices() {
@@ -465,15 +536,20 @@ void UpgradeSheet::ApplyPrices() {
   if (plans_) plans_->SetPrices(tier, offer);
   if (offerLine_) {
     offerLine_->set_visible(offer.active);
-    if (offer.active) offerLine_->Update(offer, tier, kFreeTrialDays);
+    if (offer.active) offerLine_->Update(offer, tier);
   }
 }
 
 void UpgradeSheet::EmitPurchase(const char* outcome, const std::string& errorClass) {
-  // A coin's purchase names its market as the store (§6.1: solana, zcash,
-  // monero), buys the yearly plan, and has no trial; the card's is Stripe's.
+  // A coin's purchase names its market as the store (§6.1, the SDK's
+  // urnet::cryptoAssetMarket: solana, zcash, monero, bittensor, bitcoin,
+  // ethereum) and the SDK's product for the coin (pro_yearly_<ticker>: USDC
+  // and SOL share the solana store), buys the yearly plan, and has no trial;
+  // the card's is Stripe's, with its plan's product.
   const bool coin = crypto_pay::IsCoin(purchaseMethod_);
-  const bool yearly = coin || plans_->Yearly();
+  // the card attempt's plan, which a refusal landing on reopened options
+  // still names whatever the cards show by then
+  const bool yearly = coin || attemptYearly_;
   const PriceTierView& tier = balance_.Tier();
   const OfferView& offer = balance_.Offer();
   const bool offerPrice = coin ? purchasePlan_ == crypto_pay::kPlanYearlyOnboarding : offer.active;
@@ -483,22 +559,33 @@ void UpgradeSheet::EmitPurchase(const char* outcome, const std::string& errorCla
     const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();
     if (invoice.asset == purchaseMethod_ && 0 < invoice.priceUsd) price = invoice.priceUsd;
   }
-  const std::string store = coin ? crypto_pay::EventStore(purchaseMethod_) : kStoreStripe;
+  const std::string store = coin ? PaymentMethodEventStore(purchaseMethod_) : kStoreStripe;
+  const std::string coinProduct = coin ? PaymentMethodEventProduct(purchaseMethod_) : std::string();
+  const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;
   const bool trial = yearly && !coin;
   const std::string out(outcome);
+  // one purchase attempt (the sdk's PurchaseAttempt): its start and exactly one
+  // end carry its purchase_id. A card purchase's end names its Stripe
+  // subscription (the payment sheet) or checkout session, so it joins the
+  // server's records; a coin's names none
   ClientEventQueue& events = host_.events();
   if (out == "started") {
-    events.PurchaseStarted(store, PlanProduct(yearly), PlanName(yearly), trial, price,
-                           tier.currency);
-  } else if (out == "completed") {
-    events.PurchaseCompleted(store, PlanProduct(yearly), PlanName(yearly), trial, price,
-                             tier.currency);
+    events.StartPurchase(store, product, PlanName(yearly), trial, price, tier.currency);
+    return;
+  }
+  // the end carries what the purchase charged: an invoice's quote
+  events.SetPurchaseTerms(trial, price, tier.currency);
+  // a card's: the invoice its report's answer names, else the id the sheet
+  // reported it by
+  const std::string reportedId = paySheetActive_ ? paySheetSubscriptionId_ : checkoutSessionId_;
+  const std::string storeId =
+      coin ? std::string() : (cardReportStoreId_.empty() ? reportedId : cardReportStoreId_);
+  if (out == "completed") {
+    events.CompletePurchase(storeId);
   } else if (out == "cancelled") {
-    events.PurchaseCancelled(store, PlanProduct(yearly), PlanName(yearly), trial, price,
-                             tier.currency);
+    events.CancelPurchase();
   } else {
-    events.PurchaseFailed(store, PlanProduct(yearly), PlanName(yearly), trial, price,
-                          tier.currency, errorClass);
+    events.FailPurchase(errorClass, storeId);
   }
 }
 
@@ -525,11 +612,20 @@ void UpgradeSheet::Open(bool freeRefresh) {
     freeRefreshTicker_.Stop();
   }
   errorLabel_->set_visible(false);
+  // a card attempt refused while the sheet was hidden: this open shows it on
+  // the options (not over a confirmation or an invoice going on); any other
+  // open starts without one
+  const bool showRefusal = refusalAtOpen_ && SignedInNetworkId(host_) == attemptNetwork_ &&
+                           !balance_.IsPolling() &&
+                           !crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State());
+  refusalAtOpen_ = false;
+  if (!showRefusal) refusal_.clear();
   cryptoStarting_ = false;
   unavailableAsset_.clear();
   methodPicked_ = false;
   ApplyPrices();
-  plans_->Select(true);
+  // yearly, or the refused attempt's plan, which Try again repeats
+  plans_->Select(showRefusal ? attemptYearly_ : true);
   // the method this device chose last, while the server still offers it
   RefreshMethods();
   SelectMethod(host_.CryptoInvoice().PaymentMethod());
@@ -541,6 +637,7 @@ void UpgradeSheet::Open(bool freeRefresh) {
     ShowInvoice();
   } else {
     SetState(State::Options);
+    if (showRefusal) ShowCardRefusal();
   }
   present();
 }
@@ -551,7 +648,7 @@ void UpgradeSheet::OpenCheckout(bool yearly) {
   RefreshMethods();
   SelectMethod(crypto_pay::kMethodCard);
   if (plans_) plans_->Select(yearly);
-  if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly));
+  if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly, balance_.Tier().yearlyTrialDays));
   present();
   StartCheckout();
 }
@@ -561,6 +658,8 @@ void UpgradeSheet::OpenCryptoCheckout(const std::string& asset, const std::strin
   freeRefreshBox_->set_visible(false);
   freeRefreshTicker_.Stop();
   errorLabel_->set_visible(false);
+  refusal_.clear();
+  refusalAtOpen_ = false;
   cryptoStarting_ = false;
   unavailableAsset_.clear();
   methodPicked_ = true;  // the onboarding's row picked it
@@ -589,6 +688,8 @@ void UpgradeSheet::OpenInvoice() {
   freeRefreshBox_->set_visible(false);
   freeRefreshTicker_.Stop();
   errorLabel_->set_visible(false);
+  refusal_.clear();
+  refusalAtOpen_ = false;
   cryptoStarting_ = false;
   methodPicked_ = false;
   ApplyPrices();
@@ -599,14 +700,83 @@ void UpgradeSheet::OpenInvoice() {
   present();
 }
 
+bool UpgradeSheet::OpenPaidSuccess() {
+  // a card purchase on screen (its checkout starting, paying or confirming) is
+  // not interrupted: its attempt is the one the events would end
+  const bool cardPurchase = state_ == State::Launching || state_ == State::Checkout ||
+                            state_ == State::Waiting;
+  if (get_visible() && cardPurchase && !crypto_pay::IsCoin(purchaseMethod_)) return false;
+  const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();
+  if (crypto_pay::StageOf(invoice) != crypto_pay::InvoiceStage::Paid) return false;
+  ++*epoch_;
+  freeRefreshBox_->set_visible(false);
+  freeRefreshTicker_.Stop();
+  errorLabel_->set_visible(false);
+  refusal_.clear();
+  refusalAtOpen_ = false;
+  cryptoStarting_ = false;
+  // the purchase the success reports: the paid invoice's coin and plan
+  purchaseMethod_ = invoice.asset;
+  purchasePlan_ = invoice.plan;
+  purchaseEmitted_ = false;
+  // a success left from an earlier purchase is left first, so this one's
+  // success reports its completion (SetState reports it on the way in)
+  if (state_ == State::Success) SetState(State::Options);
+  // its refund code, the claim and the success, as for a payment shown here
+  OnCryptoPaid();
+  present();
+  return true;
+}
+
+void UpgradeSheet::OpenCrypto() {
+  // a payment already going on is what it opens onto, never a second invoice
+  if (crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
+    OpenInvoice();
+    return;
+  }
+  // the options on the yearly plan, or the wait of a confirmation still running
+  Open();
+  // a coin already, or a refused card attempt's line showing with its Try
+  // again: as Open left it
+  if (state_ != State::Options || crypto_pay::IsCoin(method_) || !refusal_.empty()) return;
+  const std::string coin = methodRow_->FirstTabCoin();
+  if (coin.empty()) return;
+  SelectMethod(coin);
+  // chosen for this open: a balance read keeps it while it is offered
+  methodPicked_ = true;
+}
+
 void UpgradeSheet::StartCheckout() {
-  if (state_ == State::Launching) return;
+  // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
+  if (state_ == State::Launching || !host_.IsLoggedIn()) return;
   SetState(State::Launching);
   errorLabel_->set_visible(false);
+  // a new attempt: an older one's refusal is no longer the sheet's to show,
+  // and the button names this attempt's plan again
+  ++attempt_;
+  attemptYearly_ = plans_->Yearly();
+  attemptNetwork_ = SignedInNetworkId(host_);
+  refusal_.clear();
+  refusalAtOpen_ = false;
+  joinLabel_->set_text(JoinLabel());
   purchaseEmitted_ = false;
+  paySheetSubscriptionId_.clear();
+  checkoutSessionId_.clear();
+  cardPaymentReported_ = false;
+  cardReportStoreId_.clear();
+  // a card purchase's success shows no refund code
+  paidRefundCode_.clear();
   purchaseMethod_ = crypto_pay::kMethodCard;
   purchasePlan_.clear();
   EmitPurchase("started");
+  // A legacy guest network buys nothing. The owners gate their entries
+  // (MainWindow::OpenUpgrade, OnboardingWindow::StartCheckout); this is a
+  // guest the balance reported after the sheet opened. As for the server's
+  // refusal, the sheet hides and its owner opens the conversion.
+  if (balance_.IsGuest()) {
+    RefuseForGuest();
+    return;
+  }
 #ifdef UR_HAVE_WEBKIT
   // The inline payment sheet first, then embedded checkout — but only once a
   // webview actually exists (webkit can be present at build time and still
@@ -626,9 +796,12 @@ void UpgradeSheet::RequestPaymentSheet() {
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
   host_.api().stripePaymentSheet(
-      args, [this, epoch, issued](std::optional<urnet::StripePaymentSheetResult> result,
-                                  std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
+      args, [this, epoch, issued, plan = args.plan](std::optional<urnet::StripePaymentSheetResult> result,
+                                                    std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const ApiFailure failure = ApiFailureOf(err);
+        PostToMain([this, epoch, issued, plan, result = std::move(result), err = std::move(err),
+                    failure] {
           if (*epoch != issued) return;  // sheet was reset since
           if (state_ != State::Launching) return;
           if (result && result->error &&
@@ -648,16 +821,45 @@ void UpgradeSheet::RequestPaymentSheet() {
               clientSecret = *result->payment_intent_client_secret;
             }
           }
-          if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty()) {
-            // nothing rendered yet: the embedded checkout session saves the purchase
+          // the pay page for that intent, saying the first charge and (a
+          // trial) its date in the app's language; "" when there is nothing
+          // to confirm
+          const std::string payUrl =
+              clientSecret.empty() ? std::string()
+                                   : urnet::buildPaySheetUrl(result, plan, ClientEventLocale());
+          if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty() ||
+              payUrl.empty()) {
+            // nothing rendered yet: the embedded checkout session saves the
+            // purchase, unless the server asked for a pause (LIN-15)
             if (err) std::fprintf(stderr, "[upgrade] payment sheet failed: %s\n", err->c_str());
+            if (CheckoutFallthroughFor(failure.kind) == CheckoutFallthrough::Stop) {
+              FailCheckoutCall(failure.kind);
+              return;
+            }
             RequestSession(/*embedded=*/true);
             return;
           }
-          OpenPaySheet(clientSecret, *result->publishable_key);
+          // what the finished payment is reported by (ReportCardPayment)
+          paySheetSubscriptionId_ = result->subscription_id.value_or(std::string());
+          OpenPaySheet(payUrl);
         });
       });
 #endif
+}
+
+// A checkout leg's call failed before any answer: the sheet's line by the
+// sdk's kind (busy for retry_shortly, sign in again for not_sent), never the
+// call's text.
+void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
+  if (!purchaseEmitted_) {
+    EmitPurchase("failed", "transport");
+    purchaseEmitted_ = true;
+  }
+  SetState(State::Options);
+  const ServerRefusalText refusal = ServerRefusalTextFor(
+      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(), kUpgradeSheetRefusalLine);
+  errorLabel_->set_text(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
+  errorLabel_->set_visible(true);
 }
 
 void UpgradeSheet::RefuseForGuest() {
@@ -671,6 +873,24 @@ void UpgradeSheet::RefuseForGuest() {
 }
 
 void UpgradeSheet::RequestSession(bool embedded) {
+  // reached from StartCheckout, directly or as a later leg's fallback: the
+  // session may have ended, or the balance named a guest, since its gate
+  if (!host_.IsLoggedIn()) {
+    // windows UpgradeSheet::RequestSession parity
+    if (!purchaseEmitted_) {
+      EmitPurchase("failed", "transport");
+      purchaseEmitted_ = true;
+    }
+    SetState(State::Options);
+    errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
+                             "Something went wrong. Please try again later."));
+    errorLabel_->set_visible(true);
+    return;
+  }
+  if (balance_.IsGuest()) {
+    RefuseForGuest();
+    return;
+  }
   urnet::StripeCreateCheckoutSessionArgs args;
   args.item_id = plans_->Yearly() ? kItemProYearly : kItemProMonthly;
   const CheckoutSessionMode mode = CheckoutSessionModeFor(embedded);
@@ -684,8 +904,11 @@ void UpgradeSheet::RequestSession(bool embedded) {
       args, [this, epoch, issued,
              embedded](std::optional<urnet::StripeCreateCheckoutSessionResult> result,
                        std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const ApiFailure failure = ApiFailureOf(err);
+        if (err) std::fprintf(stderr, "[upgrade] checkout session failed: %s\n", err->c_str());
         PostToMain([this, epoch, issued, embedded, result = std::move(result),
-                    err = std::move(err)] {
+                    err = std::move(err), failure] {
           if (*epoch != issued) return;  // sheet was reset since
           if (result && result->error &&
               PurchaseRefusalFor(result->error->code.value_or(std::string())) ==
@@ -694,6 +917,10 @@ void UpgradeSheet::RequestSession(bool embedded) {
             RefuseForGuest();
             return;
           }
+          // the session this attempt goes on with, which the finished payment
+          // is reported by (ReportCardPayment); a fallback's replaces it
+          checkoutSessionId_ =
+              result && result->session_id ? *result->session_id : std::string();
           auto fail = [this](const std::string& message) {
             if (!purchaseEmitted_) {
               EmitPurchase("failed", "transport");
@@ -715,6 +942,9 @@ void UpgradeSheet::RequestSession(bool embedded) {
             if (!err && result && !result->error && result->client_secret &&
                 !result->client_secret->empty()) {
               OpenEmbedded(*result->client_secret);
+            } else if (err && CheckoutFallthroughFor(failure.kind) == CheckoutFallthrough::Stop) {
+              // the server asked for a pause: no hosted session now (LIN-15)
+              FailCheckoutCall(failure.kind);
             } else {
               RequestSession(/*embedded=*/false);
             }
@@ -723,7 +953,12 @@ void UpgradeSheet::RequestSession(bool embedded) {
 #endif
             return;
           }
-          if (err) { fail(*err); return; }
+          // a call that failed is worded by its kind, never its text (linux
+          // audit LIN-8; owner decision 5)
+          if (err) {
+            FailCheckoutCall(failure.kind);
+            return;
+          }
           if (!result) { fail(""); return; }
           if (result->error) {
             // a refusal reads as its code's line, or as the sheet's own line with
@@ -736,31 +971,167 @@ void UpgradeSheet::RequestSession(bool embedded) {
           }
           if (!result->checkout_url || result->checkout_url->empty()) { fail(""); return; }
 
-          // hosted checkout: hand off to the system browser, then poll so Pro
-          // flips the moment the webhook lands
-          GError* openErr = nullptr;
-          if (!g_app_info_launch_default_for_uri(result->checkout_url->c_str(), nullptr,
-                                                 &openErr)) {
-            const std::string message = openErr ? openErr->message : "";
-            if (openErr) g_error_free(openErr);
-            fail(message);
+          // hosted checkout: hand off to the system browser, then report the
+          // session (the sdk asks again while the browser payment is pending)
+          // and poll so Pro flips the moment the server credits it
+          // outside the app's own scope (ExternalLaunch.hpp)
+          if (!ext_launch::OpenUri(*result->checkout_url)) {
+            fail("");
             return;
           }
           waitingLabel_->set_text(
               T_("checkout_opened_in_browser",
                  "Complete your purchase in the browser. Your plan updates here automatically "
                  "once payment is confirmed."));
+          ReportCardPayment(/*paySheet=*/false);
           balance_.StartConfirmationPolling();
           SetState(State::Waiting);
         });
       });
 }
 
+void UpgradeSheet::ReportCardPayment(bool paySheet) {
+  // once: the pay page can both post its result and navigate to the return url
+  if (cardPaymentReported_ || !host_.IsLoggedIn()) return;
+  // exactly one id; a server that answered none leaves the webhook to credit it
+  urnet::VerifyStripeCheckoutArgs args;
+  if (paySheet) {
+    if (paySheetSubscriptionId_.empty()) return;
+    args.subscription_id = paySheetSubscriptionId_;
+  } else {
+    if (checkoutSessionId_.empty()) return;
+    args.session_id = checkoutSessionId_;
+  }
+  cardPaymentReported_ = true;
+  // the attempt this report is for: its refusal is the sheet's to show only
+  // while the sheet is still on it
+  const uint64_t attempt = attempt_;
+  const std::string reportedId = paySheet ? paySheetSubscriptionId_ : checkoutSessionId_;
+  std::weak_ptr<bool> alive = alive_;
+  host_.api().reportStripePurchase(
+      args, [this, alive, attempt, reportedId](
+                std::optional<urnet::VerifyStorePurchaseResult> result,
+                std::optional<std::string> err) {
+        // once, after the sdk's retries, which for a pending hosted checkout
+        // go on for about 21 minutes. No epoch check: the payment was made
+        // whatever the sheet shows now. The sheet may be gone by then.
+        PostToMain([this, alive, attempt, reportedId, result = std::move(result),
+                    err = std::move(err)] {
+          if (!alive.lock()) return;
+          if (err) std::fprintf(stderr, "[upgrade] card payment report failed: %s\n", err->c_str());
+          if (!result) return;
+          // the attempt's purchase events end with the invoice the answer
+          // names, which the server's ledgers key the credit on
+          if (attempt == attempt_) {
+            cardReportStoreId_ = urnet::purchaseReportStoreId(result, reportedId);
+          }
+          // a refusal says why: the server's code and its English words
+          const bool refused = result->error.has_value();
+          const std::string code =
+              refused ? result->error->code.value_or(std::string()) : std::string();
+          std::fprintf(stderr, "[upgrade] card payment report: %s%s%s\n", result->status.c_str(),
+                       code.empty() ? "" : " ", code.c_str());
+          const bool credited = result->status == urnet::PurchaseReportStatusCredited ||
+                                result->status == urnet::PurchaseReportStatusAlreadyCredited;
+          switch (CardReportOutcomeFor(credited, refused)) {
+            case CardReportOutcome::Credited:
+              // the server holds the credit: read the balance now, which also
+              // takes a timed-out wait to the success state
+              balance_.FetchNow();
+              return;
+            case CardReportOutcome::Refused:
+              // the server's last word on the purchase; today a yearly trial
+              // whose card failed the CVC check (incorrect_cvc), or whose bank
+              // declined the trial's card check (card_declined): no Pro, and
+              // nothing will land
+              OnCardPaymentRefused(attempt, code, result->error->message);
+              return;
+            case CardReportOutcome::Confirming:
+              return;  // the confirmation poll decides
+          }
+        });
+      });
+}
+
+void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& code,
+                                        const std::string& message) {
+  const CardRefusalStage stage = RefusalStage();
+  // the sheet's latest attempt, for the network signed in now
+  const bool latest = attempt == attempt_ && SignedInNetworkId(host_) == attemptNetwork_;
+  const CardRefusalAction action = CardRefusalActionFor(latest, stage, get_visible());
+  // an older attempt's, or the sheet went on to a new checkout, an invoice
+  // or a success
+  if (action == CardRefusalAction::Ignore) return;
+  // Final for the attempt: whatever of it might still answer is dropped, and
+  // nothing goes on to another checkout path. Try again starts a new payment
+  // sheet or checkout session.
+  ++*epoch_;
+  // Nothing will land: the confirmation this attempt started ends, without
+  // the timed-out state's "no need to buy again".
+  if (CardRefusalEndsConfirmation(stage)) balance_.StopConfirmationPolling();
+  if (!purchaseEmitted_) {
+    EmitPurchase("failed", code.empty() ? std::string("refused") : code);
+    purchaseEmitted_ = true;
+  }
+  // the code's own line (incorrect_cvc, card_declined), else the sheet's own
+  // line with the server's words under it (ServerRefusalText.hpp)
+  const ServerRefusalText refusal =
+      ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);
+  refusal_ = ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal);
+  if (action == CardRefusalAction::ShowAtOpen) {
+    // hidden: the sheet leaves the wait now, and its next open shows the refusal
+    refusalAtOpen_ = true;
+    SetState(State::Options);
+    return;
+  }
+  ShowCardRefusal();
+}
+
+void UpgradeSheet::ShowCardRefusal() {
+  SetState(State::Options);
+  errorLabel_->set_text(refusal_);
+  errorLabel_->set_visible(true);
+  // Try again, for the refused attempt's plan with the card
+  joinLabel_->set_text(JoinLabel());
+}
+
+CardRefusalStage UpgradeSheet::RefusalStage() const {
+  switch (state_) {
+    case State::Options:
+      return CardRefusalStage::Options;
+    case State::Launching:
+      return CardRefusalStage::Starting;
+    case State::Checkout:
+    case State::Invoice:
+      return CardRefusalStage::Paying;
+    case State::Waiting:
+      return CardRefusalStage::Waiting;
+    case State::TimedOut:
+      return CardRefusalStage::TimedOut;
+    case State::Success:
+      return CardRefusalStage::Success;
+  }
+  return CardRefusalStage::Success;
+}
+
 #ifdef UR_HAVE_WEBKIT
 
 bool UpgradeSheet::EnsureWebView() {
   if (webView_) return true;
-  GtkWidget* view = webkit_web_view_new();
+  // The payment pages get a network session of their own, made with this view
+  // and gone with it. It accepts third-party cookies, which WebKitGTK's
+  // default policy refuses: a bank's 3D Secure challenge runs in a frame
+  // inside Stripe's frame on ur.io, and a challenge page that keeps its
+  // session in a cookie fails without it, and the card with it. Ephemeral,
+  // so nothing the pages store outlives the view, which each checkout attempt
+  // makes anew. No other view shares it, and the default session keeps the
+  // default policy.
+  WebKitNetworkSession* session = webkit_network_session_new_ephemeral();
+  webkit_cookie_manager_set_accept_policy(webkit_network_session_get_cookie_manager(session),
+                                          WEBKIT_COOKIE_POLICY_ACCEPT_ALWAYS);
+  GtkWidget* view =
+      GTK_WIDGET(g_object_new(WEBKIT_TYPE_WEB_VIEW, "network-session", session, nullptr));
+  g_object_unref(session);  // the view holds its own reference
   if (!view) return false;  // webkit unusable at runtime -> hosted checkout
   webView_ = view;
   // the pay page's posted {type:"ur-pay"} message: a page-side bridge forwards
@@ -783,12 +1154,13 @@ bool UpgradeSheet::EnsureWebView() {
     webkit_user_content_manager_add_script(ucm, bridge);
     webkit_user_script_unref(bridge);
   }
-  // brand background while the page loads (avoids a white flash; the checkout
-  // page itself is dark, matching the sheet)
+  // the page color while the page loads, so the sheet shows no flash of
+  // another color before the checkout page draws
+  const Rgba ground = kUrBackground;
   GdkRGBA bg;
-  bg.red = static_cast<float>(kUrBackground.r);
-  bg.green = static_cast<float>(kUrBackground.g);
-  bg.blue = static_cast<float>(kUrBackground.b);
+  bg.red = static_cast<float>(ground.r);
+  bg.green = static_cast<float>(ground.g);
+  bg.blue = static_cast<float>(ground.b);
   bg.alpha = 1.0f;
   webkit_web_view_set_background_color(WEBKIT_WEB_VIEW(view), &bg);
   gtk_widget_set_vexpand(view, TRUE);
@@ -821,7 +1193,8 @@ bool UpgradeSheet::EnsureWebView() {
         if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
           // target=_blank links (Stripe's terms/privacy): the system browser
           webkit_policy_decision_ignore(decision);
-          g_app_info_launch_default_for_uri(uri, nullptr, nullptr);
+          // never in the web view's own (exempt) scope: ExternalLaunch.hpp
+          ext_launch::OpenUri(uri);
           return TRUE;
         }
         return FALSE;
@@ -860,7 +1233,7 @@ bool UpgradeSheet::EnsureWebView() {
   return true;
 }
 
-void UpgradeSheet::OpenPaySheet(const std::string& clientSecret, const std::string& publishableKey) {
+void UpgradeSheet::OpenPaySheet(const std::string& url) {
   if (!EnsureWebView()) {  // torn down since the request went out
     RequestSession(/*embedded=*/true);
     return;
@@ -868,10 +1241,6 @@ void UpgradeSheet::OpenPaySheet(const std::string& clientSecret, const std::stri
   pageLoaded_ = false;
   webFallbackTried_ = false;
   paySheetActive_ = true;
-  const std::string url = std::string(kPaySheetPage) + "?cs=" + Escape(clientSecret) +
-                          "&pk=" + Escape(publishableKey) +
-                          "&plan=" + Escape(PlanName(plans_->Yearly())) +
-                          "&return=" + Escape(kPayReturn);
   SetState(State::Checkout);
   webkit_web_view_load_uri(WEBKIT_WEB_VIEW(webView_), url.c_str());
 }
@@ -918,13 +1287,16 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
   PostToMain([this, uri] {
     // the checkout bridge's hand-back is the SDK's envelope; the pay page's
     // (urnetwork://pay/done, urnetwork://pay/error?errorMessage=) is this sheet's
+    const bool checkoutRedirect = urnet::isCheckoutRedirect(uri);
     bool complete = false;
+    std::string sessionId;
     std::string errorCode;
     std::string errorMessage;
-    if (urnet::isCheckoutRedirect(uri)) {
+    if (checkoutRedirect) {
       try {
         if (auto redirect = urnet::parseCheckoutRedirect(uri)) {
           complete = redirect->Complete;
+          sessionId = redirect->SessionId;
           errorCode = redirect->ErrorCode;
           errorMessage = redirect->ErrorMessage;
         }
@@ -939,8 +1311,12 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
       }
     }
     if (complete) {
-      // paid in the webview — the server only believes the Stripe webhook, so
-      // bridge the gap with the confirmation poll exactly like hosted
+      // paid in the webview — a client saying "I paid" is not evidence, so the
+      // report hands the server the payment's id to read back from Stripe (the
+      // session the bridge names, else the one it was opened with), and the
+      // confirmation poll shows the result exactly like hosted
+      if (!sessionId.empty()) checkoutSessionId_ = sessionId;
+      ReportCardPayment(/*paySheet=*/!checkoutRedirect);
       waitingLabel_->set_text(T_("processing_payment", "Processing payment"));
       balance_.StartConfirmationPolling();
       SetState(State::Waiting);
@@ -990,6 +1366,7 @@ void UpgradeSheet::OnWebProcessTerminated() {
             T_("checkout_interrupted_confirming",
                "The checkout view closed unexpectedly. If your payment went through, your plan "
                "updates here automatically — there's no need to buy again."));
+        ReportCardPayment(/*paySheet=*/paySheetActive_);
         balance_.StartConfirmationPolling();
         SetState(State::Waiting);
         return;
@@ -1027,6 +1404,12 @@ void UpgradeSheet::TeardownWebView() {
 #endif  // UR_HAVE_WEBKIT
 
 void UpgradeSheet::OnBalanceChanged() {
+  // The prices and the trial can change with any fetch (the trial lands once
+  // the server's Stripe prices answer): reprinted while the options show.
+  if (state_ == State::Options) {
+    ApplyPrices();
+    joinLabel_->set_text(JoinLabel());
+  }
   // The coins the server lists can change with any fetch: the row follows
   // while the options are what is on screen, keeping a method picked in this
   // open when it is still offered.
@@ -1052,8 +1435,7 @@ void UpgradeSheet::OnBalanceChanged() {
 // ---- crypto (mmm/ZCASH-CONTRACT.md §6.1, §6.2) -------------------------------------------
 
 bool UpgradeSheet::RefreshMethods() {
-  return methodRow_->SetMethods(
-      balance_.PaymentMethods(crypto_pay::CoinPlan(balance_.Offer().active)));
+  return methodRow_->SetTabs(balance_.PaymentTabs(crypto_pay::CoinPlan(balance_.Offer().active)));
 }
 
 void UpgradeSheet::SelectMethod(const std::string& method) {
@@ -1080,8 +1462,11 @@ Glib::ustring UpgradeSheet::JoinLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
+  // a refused card attempt's line is showing: the button tries its plan again,
+  // with a new payment sheet or checkout session
+  if (!refusal_.empty() && plans_->Yearly() == attemptYearly_) return T_("try_again", "Try again");
   // only the yearly plan carries the trial: the button says what the click does
-  return PlanPicker::CtaLabel(plans_->Yearly());
+  return PlanPicker::CtaLabel(plans_->Yearly(), balance_.Tier().yearlyTrialDays);
 }
 
 void UpgradeSheet::StartCrypto(const std::string& plan) {
@@ -1094,9 +1479,15 @@ void UpgradeSheet::StartCrypto(const std::string& plan) {
   }
   SetState(State::Launching);
   errorLabel_->set_visible(false);
+  // a new attempt: an earlier card attempt's refusal is no longer the sheet's
+  ++attempt_;
+  refusal_.clear();
+  refusalAtOpen_ = false;
   purchaseEmitted_ = false;
   purchaseMethod_ = method_;
   purchasePlan_ = plan;
+  // the code of an earlier invoice is not this one's
+  paidRefundCode_.clear();
   EmitPurchase("started");
   // set before the call: the controller reports "starting" at once
   cryptoStarting_ = true;
@@ -1196,8 +1587,12 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
       // rate limited, offer unavailable, start failed, or no answer: the
       // sheet's own refusal line, with the server's words under it when it
       // has no line of its own (ServerRefusalText.hpp)
-      const ServerRefusalText refusal = ServerRefusalTextFor(
-          invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine);
+      // a start whose call failed carries the sdk's kind as its code (sdk
+      // CryptoInvoiceViewController), worded alone: errorMessage is for the
+      // log (linux audit LIN-8)
+      const ServerRefusalText refusal =
+          ServerRefusalTextFor(invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine,
+                               kCryptoInvoiceUnconfirmedLine);
       errorLabel_->set_text(
           ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
       errorLabel_->set_visible(true);
@@ -1207,6 +1602,24 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
 }
 
 void UpgradeSheet::OnCryptoPaid() {
+  const crypto_pay::InvoiceView& invoice = host_.CryptoInvoice().State();
+  // The paid invoice's refund code, read now, while the state still carries
+  // it (nothing dismisses a paid invoice here): the success shows it again
+  // above Close (ur.io's UpgradeSheet), since the payment is unlinked from the
+  // account once it is final and the code is then the only way to a refund.
+  // "" for an invoice without one: the success looks as it did.
+  paidRefundCode_ = crypto_pay::PaidRefundCode(invoice);
+  // Delivered once: this sheet claims the invoice, and a surface that already
+  // delivered it reported its completion (the main window's sheet, for a
+  // payment no sheet showed as it was credited)
+  if (!host_.CryptoInvoice().ClaimPaid(invoice.intentId)) purchaseEmitted_ = true;
+  // The Pro celebration waits until the buyer closes the success that shows
+  // the code (ur.io, apple, android), held before the balance is read again,
+  // which goes on at once. Without a code it plays as it always did.
+  if (!paidRefundCode_.empty() && !holdsCelebration_) {
+    holdsCelebration_ = true;
+    host_.CryptoInvoice().HoldCelebration();
+  }
   // What a confirmed card purchase does: the confirmation poll reads the
   // credited Pro (the window's Pro celebration follows the flip), and the
   // sheet shows its success, which reports the purchase completed once.

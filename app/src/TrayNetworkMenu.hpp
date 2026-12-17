@@ -1,10 +1,12 @@
-// The network in the tray menu (sidecar DESIGN-UI.md D1 and D2): this device
-// and the network's other devices, as the sdk's NetworkMenuViewController
-// lists them, drawn as rows of the tray's dbusmenu (Tray.cpp). The sdk decides
-// what is listed, in what order and what a row copies; this keeps each row's
-// menu id stable while its device, label and copy text stay the same, and
-// copies only what a host has shown. Plain data with no GTK, GLib or SDK
-// dependency, so the portable unit runner tests it.
+// The network in the tray menu (sidecar DESIGN-UI.md D1 to D3): the rows
+// NetworkMenuPresentation.hpp makes of the sdk's NetworkMenuViewController
+// snapshot (this device, the Devices submenu and the Listeners submenu), held
+// as the tray's dbusmenu items (Tray.cpp). The sdk decides what is listed, in
+// what order and what a row copies, and the presentation how each row reads;
+// this keeps each row's menu id stable while its kind, label and copy text
+// stay the same, filters the other devices' words for display, and copies
+// only what a host has shown. Plain data with no GTK, GLib or SDK dependency,
+// so the portable unit runner tests it.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -19,6 +21,7 @@
 #include <vector>
 
 #include "DisplayText.hpp"
+#include "NetworkMenuPresentation.hpp"
 
 namespace urnw::tray_network_menu {
 
@@ -26,7 +29,7 @@ namespace urnw::tray_network_menu {
 // tray reads openMs and closedClickMs, SdkHost controllerRetryMs.
 struct Settings {
   // How long an opening counts as open with no close from its host, in ms, so
-  // a host that misses a close does not keep the devices being read. 10
+  // a host that misses a close does not keep the network being read. 10
   // minutes is the sdk's own OpenMaxDuration (sidecar DESIGN-UI.md, "What it
   // reads, and when"): a menu is open for seconds. Non-positive keeps an
   // opening open until its host closes it.
@@ -50,30 +53,18 @@ inline Settings DefaultSettings() {
   return settings;
 }
 
-enum class State { Loading, Ready, SignInRequired, Failed };
-
-struct Device {
-  std::string clientId;
-  std::string name;
-  std::string platform;
-  bool online = false;
-  std::string copyText;
-};
-
-struct Snapshot {
-  State state = State::Loading;
-  std::optional<Device> thisDevice;
-  std::vector<Device> peers;
-  int64_t overflow = 0;
-};
-
+// Which part of the menu a change touched: the root's own items, or the items
+// of one network submenu. The tray tells the host to fetch each again.
 struct LayoutChanges {
   bool root = false;
   bool devices = false;
+  bool listeners = false;
 
-  explicit operator bool() const { return root || devices; }
+  explicit operator bool() const { return root || devices || listeners; }
 };
 
+// Other devices' words on one line: filtered for display (DisplayText.hpp),
+// with each run of line and paragraph separators read as one space.
 inline std::string DeviceLabelField(std::string_view value) {
   const std::string sanitized = SanitizeExternalDisplayText(value);
   std::string_view text(sanitized);
@@ -101,6 +92,20 @@ inline std::string DeviceLabelField(std::string_view value) {
   return line;
 }
 
+// A network row's words as an item shows them: DeviceLabelField's line, with
+// any control character still in it dropped, as the names are other devices'
+// words.
+inline std::string RowLabel(std::string_view value) {
+  std::string label;
+  for (const char c : DeviceLabelField(value)) {
+    if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) continue;
+    label += c;
+  }
+  return label;
+}
+
+// An underscore doubled, so it shows rather than marking the next letter as
+// the item's access key.
 inline std::string EscapeMnemonics(const std::string& label) {
   std::string escaped;
   for (const char ch : label) {
@@ -112,102 +117,137 @@ inline std::string EscapeMnemonics(const std::string& label) {
 
 struct Row {
   static constexpr int kFirstId = 100;
-  int id;
-  std::string clientId;
+  int id = -1;
+  networkmenu::RowKind kind = networkmenu::RowKind::Label;
   std::string label;
-  bool online;
   std::string copyText;
   bool displayed = false;
 
-  bool Copyable() const { return id >= kFirstId && !clientId.empty() && !copyText.empty(); }
-  bool SameLayout(const Row& other) const {
-    return id == other.id && online == other.online;
+  bool Copyable() const {
+    return kind == networkmenu::RowKind::Copy && id >= kFirstId && !copyText.empty();
+  }
+  bool OpensApp() const { return kind == networkmenu::RowKind::OpenApp && id >= kFirstId; }
+  bool SameItem(const Row& other) const {
+    return kind == other.kind && label == other.label && copyText == other.copyText;
   }
 };
 
-// Only the current rows can handle a click. Keep a row's id while its device,
-// label and copy text stay the same so focus survives other rows changing.
+// The network rows a host may be shown. Only the current rows can handle a
+// click. A row keeps its id while its kind, label and copy text stay the same,
+// so focus survives other rows changing, and an id a host could still have
+// cached is never given to another row.
 class Rows {
  public:
-  State state() const { return state_; }
-  const std::optional<Row>& thisDevice() const { return thisDevice_; }
-  const std::vector<Row>& peers() const { return peers_; }
-  int64_t overflow() const { return overflow_; }
+  bool active() const { return active_; }
+  const std::vector<Row>& top() const { return top_; }
+  const std::string& devicesTitle() const { return devicesTitle_; }
+  const std::vector<Row>& devices() const { return devices_; }
+  bool showsListeners() const { return showsListeners_; }
+  const std::string& listenersTitle() const { return listenersTitle_; }
+  const std::vector<Row>& listeners() const { return listeners_; }
 
-  LayoutChanges Set(const Snapshot& snapshot) {
-    std::optional<Row> own;
-    std::vector<Row> peers;
-    int64_t overflow = 0;
-    if (snapshot.state == State::Ready) {
-      if (snapshot.thisDevice) {
-        own = MakeRow(*snapshot.thisDevice, thisDevice_ ? &*thisDevice_ : nullptr);
+  LayoutChanges Set(const networkmenu::Menu& menu) {
+    std::vector<Row> top, devices, listeners;
+    std::string devicesTitle, listenersTitle;
+    bool showsListeners = false;
+    if (menu.active) {
+      top = MakeRows(menu.top, top_);
+      devicesTitle = RowLabel(menu.devicesTitle);
+      devices = MakeRows(menu.devices, devices_);
+      showsListeners = menu.showsListeners;
+      if (showsListeners) {
+        listenersTitle = RowLabel(menu.listenersTitle);
+        listeners = MakeRows(menu.listeners, listeners_);
       }
-      peers.reserve(snapshot.peers.size());
-      for (const auto& device : snapshot.peers) {
-        const auto old = std::find_if(peers_.begin(), peers_.end(), [&](const Row& row) {
-          return row.clientId == device.clientId;
-        });
-        peers.push_back(MakeRow(device, old == peers_.end() ? nullptr : &*old));
-      }
-      overflow = snapshot.overflow;
     }
-
-    const bool stateChanged = state_ != snapshot.state;
-    const bool rootChanged = stateChanged ||
-        thisDevice_.has_value() != own.has_value() ||
-        (own && thisDevice_ && own->id != thisDevice_->id);
-    const bool devicesChanged = stateChanged || overflow_ != overflow ||
-        !std::equal(peers_.begin(), peers_.end(), peers.begin(), peers.end(),
-                    [](const Row& old, const Row& now) { return old.SameLayout(now); });
-    const LayoutChanges changes{rootChanged, devicesChanged};
+    const auto sameIds = [](const std::vector<Row>& a, const std::vector<Row>& b) {
+      return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                        [](const Row& x, const Row& y) { return x.id == y.id; });
+    };
+    LayoutChanges changes;
+    changes.root = active_ != menu.active || showsListeners_ != showsListeners ||
+                   devicesTitle_ != devicesTitle || listenersTitle_ != listenersTitle ||
+                   !sameIds(top_, top);
+    changes.devices = !sameIds(devices_, devices);
+    changes.listeners = !sameIds(listeners_, listeners);
     if (!changes) return changes;
-    state_ = snapshot.state;
-    thisDevice_ = std::move(own);
-    peers_ = std::move(peers);
-    overflow_ = overflow;
+    active_ = menu.active;
+    top_ = std::move(top);
+    devicesTitle_ = std::move(devicesTitle);
+    devices_ = std::move(devices);
+    showsListeners_ = showsListeners;
+    listenersTitle_ = std::move(listenersTitle);
+    listeners_ = std::move(listeners);
     return changes;
   }
 
-  void Clear() { Set(Snapshot{}); }
+  void Clear() { Set(networkmenu::Menu{}); }
 
   void NoteDisplayed(int id) {
     if (Row* row = Find(id)) row->displayed = true;
   }
 
+  // What a click on `id` copies: only a copy row its host has shown.
   std::optional<std::string> CopyText(int id) {
     Row* row = Find(id);
     if (!row || !row->displayed || !row->Copyable()) return std::nullopt;
     return row->copyText;
   }
 
+  // Whether a click on `id` opens the app ("Review in app").
+  bool OpensApp(int id) {
+    const Row* row = Find(id);
+    return row && row->OpensApp();
+  }
+
  private:
-  Row MakeRow(const Device& device, const Row* old) {
-    std::string label = DeviceLabelField(device.name);
-    if (!device.platform.empty()) label += " — " + DeviceLabelField(device.platform);
-    if (old && old->clientId == device.clientId && old->label == label &&
-        old->copyText == device.copyText) {
-      Row row = *old;
-      row.online = device.online;
-      return row;
+  // The rows of one list, each keeping the id of the first unused row of the
+  // same list that reads the same, else taking a new one.
+  std::vector<Row> MakeRows(const std::vector<networkmenu::Row>& rows, const std::vector<Row>& old) {
+    std::vector<Row> made;
+    made.reserve(rows.size());
+    std::vector<bool> used(old.size(), false);
+    for (const networkmenu::Row& source : rows) {
+      Row row;
+      row.kind = source.kind;
+      if (source.kind != networkmenu::RowKind::Separator) row.label = RowLabel(source.label);
+      if (source.kind == networkmenu::RowKind::Copy) row.copyText = source.copyText;
+      size_t match = old.size();
+      for (size_t i = 0; i < old.size(); ++i) {
+        if (!used[i] && old[i].id >= Row::kFirstId && old[i].SameItem(row)) {
+          match = i;
+          break;
+        }
+      }
+      if (match < old.size()) {
+        used[match] = true;
+        made.push_back(old[match]);
+        continue;
+      }
+      // Do not reuse an integer id that a host could still have cached.
+      row.id = nextId_ <= std::numeric_limits<int>::max() ? static_cast<int>(nextId_++) : -1;
+      made.push_back(std::move(row));
     }
-    // Do not reuse an integer id that a host could still have cached.
-    const int id = nextId_ <= std::numeric_limits<int>::max() ? static_cast<int>(nextId_++) : -1;
-    return {id, device.clientId, std::move(label), device.online, device.copyText};
+    return made;
   }
 
   Row* Find(int id) {
     if (id < Row::kFirstId) return nullptr;
-    if (thisDevice_ && thisDevice_->id == id) return &*thisDevice_;
-    auto peer = std::find_if(peers_.begin(), peers_.end(),
-                             [id](const Row& row) { return row.id == id; });
-    return peer == peers_.end() ? nullptr : &*peer;
+    for (std::vector<Row>* rows : {&top_, &devices_, &listeners_}) {
+      auto row = std::find_if(rows->begin(), rows->end(), [id](const Row& r) { return r.id == id; });
+      if (row != rows->end()) return &*row;
+    }
+    return nullptr;
   }
 
   int64_t nextId_ = Row::kFirstId;
-  State state_ = State::Loading;
-  std::optional<Row> thisDevice_;
-  std::vector<Row> peers_;
-  int64_t overflow_ = 0;
+  bool active_ = false;
+  std::vector<Row> top_;
+  std::string devicesTitle_;
+  std::vector<Row> devices_;
+  bool showsListeners_ = false;
+  std::string listenersTitle_;
+  std::vector<Row> listeners_;
 };
 
 }  // namespace urnw::tray_network_menu

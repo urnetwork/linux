@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "AccountPage.hpp"
+#include "ExternalLaunch.hpp"
 #include "AccountPlanRows.hpp"
 #include "CryptoPay.hpp"
-
-#include "ReferralRoyalty.hpp"
 
 #include <glib.h>
 #include <adwaita.h>
@@ -12,11 +11,20 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
+#include "AccountCodeText.hpp"
+#include "AppPrefs.hpp"
+#include "AuthCodeFailure.hpp"
+#include "EmailChangeFlow.hpp"
+#include "RecoveryPhraseNotice.hpp"
+#include "SeedphraseSheet.hpp"
+#include "SignInMethodFailure.hpp"
 #include "AddSignInFlow.hpp"
 #include "AuthViews.hpp"
+#include "BalanceCodeRedeem.hpp"  // IsProGiftCode: a gift code's row
 #include "BittensorKeyHost.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BrandIcons.hpp"
@@ -24,6 +32,7 @@
 #include "WalletBridgeRoute.hpp"
 #include "DeleteAccountOutcome.hpp"
 #include "PasswordSignIn.hpp"
+#include "SessionLimitNotice.hpp"
 #include "DisplayText.hpp"
 #include "Formatters.hpp"
 #include "GuestConversionSheet.hpp"
@@ -33,6 +42,10 @@
 #include "PaymentPastDue.hpp"
 #include "RuntimePaths.hpp"
 #include "ServerRefusalText.hpp"
+#include "SsoBridge.hpp"
+#include "SsoButtons.hpp"
+#include "SsoStack.hpp"
+#include "SubscriptionState.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -43,6 +56,24 @@
 #endif
 
 namespace urnw {
+
+// SubscriptionState.hpp has the words of every key the sdk's notice and
+// status line name
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageFirstCharge).key) ==
+              urnet::PaymentFailedMessageFirstCharge);
+static_assert(std::string_view(subscription_state::NoticeCopyFor(
+                  urnet::PaymentFailedMessageRenewal).key) == urnet::PaymentFailedMessageRenewal);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
+static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageNoRenew) != nullptr);
+// The re-check helpers' outcomes EmailChangeFlow reads are the sdk's.
+static_assert(std::string_view(urnet::RecheckOutcomeDone) == email_change::kRecheckDone &&
+                  std::string_view(urnet::RecheckOutcomeNotDone) == email_change::kRecheckNotDone &&
+                  std::string_view(urnet::RecheckOutcomeUnknown) == email_change::kRecheckUnknown,
+              "the re-check outcomes are the sdk's");
+
 namespace {
 
 // ---- key numbers (spec §0.3, §1.1, §4) --------------------------------------
@@ -53,6 +84,8 @@ constexpr int kTwoPaneDip = 900;     // plan | account
 // CONTRACT rule 3: a plain api call gets 20 s and then a verdict. There is no
 // browser-bridge flow on this destination — the customer portal hands off to
 // the system browser and never reports back — so 20 s is the only budget here.
+// A keyed call gets none: the sdk's operation (up to 60 s) is its only
+// cut-off, and keyed::Flow only says it is still working (owner decision 8).
 constexpr int kApiTimeoutMs = 20000;
 constexpr int kRowTall = 44;         // two-line rows
 constexpr int kRowSingle = 40;       // single-line rows (Redeem)
@@ -67,7 +100,6 @@ constexpr int kRingPx = 14;              // the confirmation ring
 constexpr int kSheetWidth = 400;         // the delete sheet (MinWidth 400)
 constexpr int kSheetWidthNarrow = 380;   // add-auth / auth-code sheets
 constexpr int kConfirmWidth = 320;       // the remove-method confirm (MinWidth 320)
-constexpr int kMinPasswordLength = 12;   // AddAuthSheet gate
 constexpr double kAuthCodeMinutes = 5.0;   // matches the caption
 constexpr int64_t kAuthCodeUses = 1;
 constexpr int kAuthCodeAbbreviateAbove = 14;  // longer than this -> 6…6
@@ -78,8 +110,6 @@ constexpr int kValueChars = 22;       // client id / bonus code readouts (MaxWid
 
 // Pro gold now lives in Ui.hpp's palette beside the referral gold ramp (the
 // TODO(theme) that used to sit here).
-// Body text is off-white, never pure white (Ui.hpp's kUrText is 0xFFFFFF).
-constexpr Rgba kOffWhite{0xF8 / 255.0, 0xF8 / 255.0, 0xF8 / 255.0, 1.0};
 
 // ---- tone -------------------------------------------------------------------
 // A line's colour is a pango attribute, not a swapped CSS class. WHY (the same
@@ -136,7 +166,7 @@ void ApplyBalanceFigure(Gtk::Label& value, const Glib::ustring& key, int64_t byt
                         bool snapshotLoaded, bool canCallApi) {
   switch (account_plan::FigureFor(snapshotLoaded, canCallApi)) {
     case account_plan::FigureView::Figure:
-      SetToned(value, kOffWhite, FormatByteCountCompact(byteCount));
+      SetToned(value, kUrBodyText, FormatByteCountCompact(byteCount));
       break;
     case account_plan::FigureView::Loading:
       ApplyFieldState(value, AccountFieldState::Loading);
@@ -342,7 +372,7 @@ std::string AbbreviateCode(const std::string& code) {
 bool IsIdentityMethod(const std::string& method) {
   const std::string lower = Lower(method);
   return lower == "email" || lower == "phone" || lower == "google" ||
-         lower == "apple" || lower == "solana";
+         lower == "apple" || lower == "microsoft" || lower == "x" || lower == "solana";
 }
 
 bool ComputeNeedsNameClaim(const urnet::NetworkUser& user) {
@@ -381,12 +411,14 @@ std::vector<std::string> ParseAuthMethods(const urnet::NetworkUser& user) {
   return methods;
 }
 
-// The server's own words first (they say WHAT was wrong), then the transport
-// error, then nothing — the caller decides the fallback line.
+// The server's own words for a refusal (they say WHAT was wrong), else
+// nothing, and the caller shows its own line. A call's own error text (Go's
+// words, a response body) never reaches the screen (owner decision 5): it
+// goes to the log.
 std::string FirstMessage(const std::string& serverMessage,
                          const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) return *err;
+  if (err && !err->empty()) g_message("account: a call failed: %s", err->c_str());
   return {};
 }
 
@@ -454,7 +486,9 @@ class AccountUsageBar : public Gtk::Box {
     auto* legend = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
     legend->append(*MakeKey(T_("used_data_key", "Used"), kUrElectricBlue));
     legend->append(*MakeKey(T_("pending_data_key", "Pending"), kUrCoral));
-    legend->append(*MakeKey(T_("available_data_key", "Available"), kUrTextFaint));
+    // the available part is the bar's track: decoration (#5A5A5A in dark),
+    // the word beside its dot says what it is
+    legend->append(*MakeKey(T_("available_data_key", "Available"), kUrDecor));
     append(*legend);
   }
 
@@ -505,12 +539,12 @@ class AccountUsageBar : public Gtk::Box {
 
     const double total = static_cast<double>(used_ + pending_ + available_);
     if (total <= 0) {
-      cr->set_source_rgba(kUrTextFaint.r, kUrTextFaint.g, kUrTextFaint.b, 0.35);
+      SetSourceRgba(cr, kUrDecor, 0.35);
       cr->paint();
       return;
     }
     double fractions[3] = {used_ / total, pending_ / total, available_ / total};
-    const Rgba colors[3] = {kUrElectricBlue, kUrCoral, kUrTextFaint};
+    const Rgba colors[3] = {kUrElectricBlue, kUrCoral, kUrDecor};
     double sum = 0;
     for (double& f : fractions) {
       if (f > 0 && f < kMinFraction) f = kMinFraction;
@@ -563,12 +597,35 @@ class AccountUsageBar : public Gtk::Box {
 // sign-in verifies. The jwt authVerify returns is not installed (the session
 // already holds this network's).
 //
-// Apple, Google and wallets (AddSignInFlow.hpp) run the login's own browser
-// and wallet flows through SdkHost::AddSignIn*, which end in add-auth on this
-// session: never a sign-in, never a new jwt. They have no code step.
+// Google, Apple, Microsoft, X and wallets (AddSignInFlow.hpp) run the login's own
+// browser and wallet flows through SdkHost::AddSignIn*, which end in add-auth on this
+// session: never a sign-in, never a new jwt. They have no code step. The single
+// sign-on providers come in the stack's order with the sign-in screen's button
+// (SsoButtons.hpp), each picker option shown as the sdk's stack has it
+// (SdkHost::DefaultSignInStack: no read of the api's list when it opens).
 class AccountAddAuthSheet : public Gtk::Window {
   // The SDK side of the flow, gated by the page and guarded by the sheet's
   // epoch; every answer is posted to the main loop.
+  // An add whose answer may be lost: the network user's sign-in methods are
+  // read again, and an add they show is done; else, or when the read fails,
+  // the sheet says it couldn't confirm (SignInMethodFailure.hpp).
+  void RereadAfterAdd(const std::string& method, std::function<void(std::string error)> done) {
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    host_.api().getNetworkUser([epoch, seen, method, done](
+                                   std::optional<urnet::GetNetworkUserResult> result,
+                                   std::optional<std::string> err) {
+      const bool shows = result && !err && !result->error && result->network_user &&
+                         sign_in_method::AddShows(ParseAuthMethods(*result->network_user), method);
+      PostToMain([epoch, seen, done, shows] {
+        if (*epoch != seen) return;
+        done(shows ? std::string()
+                   : std::string(T_(sign_in_method::kUnconfirmed.key,
+                                    sign_in_method::kUnconfirmed.english)));
+      });
+    });
+  }
+
   class Session : public GuestConversionSession {
    public:
     explicit Session(AccountAddAuthSheet& sheet) : sheet_(sheet) {}
@@ -586,17 +643,24 @@ class AccountAddAuthSheet : public Gtk::Window {
 
       auto epoch = sheet.epoch_;
       const uint64_t seen = *sheet.epoch_;
+      // the auth type the add makes, which a read of the methods shows
+      const auto kind = urnet::classifyUserAuth(userAuth);
+      const std::string method =
+          kind && kind->kind == urnet::UserAuthKindEmail ? "email" : "phone";
       // 20 s: an answer that never comes must not leave Add greyed out forever
-      // with no line of explanation under it.
-      const uint32_t flow = sheet.flow_.Begin(kApiTimeoutMs, [done] {
-        done(T_("something_went_wrong", "Something went wrong."));
+      // with no line of explanation under it. Its add may have gone through:
+      // the methods read again decide (SignInMethodFailure.hpp).
+      const uint32_t flow = sheet.flow_.Begin(kApiTimeoutMs, [&sheet, method, done] {
+        sheet.RereadAfterAdd(method, done);
       });
       sheet.host_.api().addAuth(
           std::optional<urnet::AddAuthArgs>(args),
-          [&sheet, epoch, seen, flow, done](std::optional<urnet::AddAuthResult> result,
-                                            std::optional<std::string> err) {
-            PostToMain([&sheet, epoch, seen, flow, done, result = std::move(result),
-                        err = std::move(err)] {
+          [&sheet, epoch, seen, flow, method, done](std::optional<urnet::AddAuthResult> result,
+                                                    std::optional<std::string> err) {
+            // the kind of the very error this callback was handed
+            const std::string callKind = ApiFailureOf(err).kind;
+            PostToMain([&sheet, epoch, seen, flow, method, done, callKind,
+                        result = std::move(result), err = std::move(err)] {
               if (*epoch != seen) return;  // a newer Open() (or teardown) owns it
               if (!sheet.flow_.Settle(flow, "add login method")) return;
               const bool ok = result.has_value() && !err.has_value() && !result->error;
@@ -604,12 +668,20 @@ class AccountAddAuthSheet : public Gtk::Window {
                 done(std::string());
                 return;
               }
-              std::string message = FirstMessage(
+              // a refusal's own words, else the add's line; a call's failure
+              // by its kind, never its text (owner decision 5)
+              const std::string words = FirstMessage(
                   result && result->error ? result->error->message : std::string(), err);
-              g_warning("account: addAuth failed: %s",
-                        message.empty() ? "(no error text)" : message.c_str());
-              if (message.empty()) message = T_("something_went_wrong", "Something went wrong.");
-              done(message);
+              g_warning("account: addAuth failed (%s)", callKind.c_str());
+              const sign_in_method::Verdict verdict = sign_in_method::AfterFailure(
+                  err.has_value(), callKind, words, sign_in_method::kAddFailed);
+              if (verdict.next == sign_in_method::Next::Reread) {
+                sheet.RereadAfterAdd(method, done);
+                return;
+              }
+              done(verdict.next == sign_in_method::Next::Words
+                       ? words
+                       : std::string(T_(verdict.line.key, verdict.line.english)));
             });
           });
     }
@@ -643,7 +715,10 @@ class AccountAddAuthSheet : public Gtk::Window {
           [epoch, seen, done](std::optional<urnet::AuthVerifyResult> result,
                               std::optional<std::string> err) {
             std::string error;
-            if (err || !result || result->error) {
+            if (result && result->error && session_limit::Refused(result->error->code)) {
+              // the account's session cap refused the session the verification mints
+              error = T_(session_limit::kSignedInBody.key, session_limit::kSignedInBody.english);
+            } else if (err || !result || result->error) {
               error = FirstMessage(
                   result && result->error ? result->error->message : std::string(), err);
               if (error.empty()) error = T_("something_went_wrong", "Something went wrong.");
@@ -671,8 +746,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     AddEscapeToClose(*this);
 
     // ---- page 1: the sign-in to add ----
-    // The same options as every app (AddSignInFlow.hpp): Apple, Google, a
-    // Solana or Bittensor wallet, and an email or phone.
+    // The same options as every app (AddSignInFlow.hpp): Google, Apple,
+    // Microsoft and X as the api lists them, a Solana or Bittensor wallet, and
+    // an email or phone.
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
     box->set_size_request(kSheetWidthNarrow, -1);
@@ -703,33 +779,39 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
     box->append(*methods);
 
-    // apple and google: the provider's web flow in the browser
-    auto providerPage = [this](addsignin::Method method, Glib::ustring hint,
-                               Glib::ustring button) {
+    // google, apple, microsoft and x: the provider's web flow in the browser
+    // (microsoft's and x's through the api's start url), started from the
+    // sign-in screen's own button (SsoButtons.hpp)
+    auto providerPage = [this](addsignin::Method method, sso::Provider provider,
+                               Glib::ustring hint) {
       auto* page = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
       auto* note = Gtk::make_managed<Gtk::Label>(hint);
       note->add_css_class("ur-caption");
       note->set_xalign(0);
       note->set_wrap(true);
       page->append(*note);
-      auto* start = Gtk::make_managed<Gtk::Button>(button);
-      start->add_css_class("ur-btn");
-      start->add_css_class("ur-btn-primary");
+      Gtk::Button* start = MakeSsoButton(provider);
       start->signal_clicked().connect([this, method] { StartProvider(method); });
       page->append(*start);
       providerButtons_.push_back(start);
       return page;
     };
-    methodStack_.add(*providerPage(addsignin::Method::Apple,
-                                   T_("sign_in_with_your_apple_id_to",
-                                      "Sign in with your Apple ID to add it as a sign-in method."),
-                                   T_("sign_in_with_apple", "Sign in with Apple")),
-                     "apple");
-    methodStack_.add(*providerPage(addsignin::Method::Google,
+    methodStack_.add(*providerPage(addsignin::Method::Google, sso::Provider::Google,
                                    T_("sign_in_with_google_to_add_it",
-                                      "Sign in with Google to add it as a sign-in method."),
-                                   T_("sign_in_with_google", "Sign in with Google")),
+                                      "Sign in with Google to add it as a sign-in method.")),
                      "google");
+    methodStack_.add(*providerPage(addsignin::Method::Apple, sso::Provider::Apple,
+                                   T_("sign_in_with_your_apple_id_to",
+                                      "Sign in with your Apple ID to add it as a sign-in method.")),
+                     "apple");
+    methodStack_.add(*providerPage(addsignin::Method::Microsoft, sso::Provider::Microsoft,
+                                   T_("sign_in_with_microsoft_to_add_it",
+                                      "Sign in with Microsoft to add it as a sign-in method.")),
+                     "microsoft");
+    methodStack_.add(*providerPage(addsignin::Method::X, sso::Provider::X,
+                                   T_("sign_in_with_x_to_add_it",
+                                      "Sign in with X to add it as a sign-in method.")),
+                     "x");
 
     // wallet: a Solana wallet (Phantom / Solflare on the ur.io bridge) or a
     // Bittensor wallet (the shared chooser: the SDK's wallets for linux)
@@ -817,7 +899,8 @@ class AccountAddAuthSheet : public Gtk::Window {
     add_->add_css_class("suggested-action");  // the dialog-primary role
     add_->set_sensitive(false);
     add_->signal_clicked().connect([this] {
-      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw());
+      conversion_.SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw(),
+                               urnet::passwordLongEnough(password_->get_text().raw()));
     });
     actions->append(*add_);
     box->append(*actions);
@@ -865,7 +948,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     verifyPage->append(*verifyActions);
     stack_.add(*verifyPage, "verify");
 
-    // ---- page 3: an Apple, Google or wallet sign-in was added ----
+    // ---- page 3: a single sign-on or wallet sign-in was added ----
     auto* addedPage = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     addedPage->set_margin(24);
     addedPage->set_size_request(kSheetWidthNarrow, -1);
@@ -894,6 +977,8 @@ class AccountAddAuthSheet : public Gtk::Window {
       ++*epoch_;
       host_.CancelAddSignIn();
     });
+    // the single sign-on options: the sdk's stack, with no api list
+    ApplySignInStack(SdkHost::DefaultSignInStack());
   }
 
   ~AccountAddAuthSheet() override {
@@ -933,12 +1018,31 @@ class AccountAddAuthSheet : public Gtk::Window {
 
   static const char* MethodPage(addsignin::Method method) {
     switch (method) {
-      case addsignin::Method::Apple: return "apple";
       case addsignin::Method::Google: return "google";
+      case addsignin::Method::Apple: return "apple";
+      case addsignin::Method::Microsoft: return "microsoft";
+      case addsignin::Method::X: return "x";
       case addsignin::Method::Wallet: return "wallet";
       case addsignin::Method::Email: return "email";
     }
     return "email";
+  }
+
+  // Shows the single sign-on options the stack shows, in the picker's order
+  // (the stack's), and hides the rest. A hidden option that was picked gives
+  // way to the default, unless its add is in flight.
+  void ApplySignInStack(const std::vector<std::string>& stack) {
+    for (const auto& entry : methodButtons_) {
+      const addsignin::Method method = entry.first;
+      if (!addsignin::IsSso(method)) continue;
+      const std::optional<sso::Provider> provider =
+          sso::ProviderFromId(std::string(addsignin::SsoProvider(method)));
+      const bool shown = provider.has_value() && sso::StackShows(stack, *provider);
+      entry.second->set_visible(shown);
+      if (!shown && method_ == method && !providerBusy_) {
+        SelectMethod(addsignin::kDefaultMethod);
+      }
+    }
   }
 
   void SelectMethod(addsignin::Method method) {
@@ -948,8 +1052,9 @@ class AccountAddAuthSheet : public Gtk::Window {
     }
   }
 
-  // The answer of an Apple, Google or wallet add, on whatever thread it
-  // arrives: posted to the main loop and dropped once the sheet moved on.
+  // The answer of a Google, Apple, Microsoft, X or wallet add, on whatever
+  // thread it arrives: posted to the main loop and dropped once the sheet
+  // moved on.
   std::function<void(SdkHost::AddSignInResult)> Answer(addsignin::Method method) {
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
@@ -966,6 +1071,23 @@ class AccountAddAuthSheet : public Gtk::Window {
         // the user started another method
         if (bridge::IsSuperseded(result.error)) {
           providerError_.clear();
+        } else if (result.browserFailure != sso::BrowserFailure::None) {
+          // the sdk's attempt refused the Microsoft or X return: the server's
+          // own words when it sent some (sdk BrowserSignInRefusalText), else
+          // this app's; a cancel on the provider's page says nothing
+          const std::optional<sso::FailureText> text = sso::BrowserFailureTextFor(
+              std::string(addsignin::SsoProvider(method)), result.browserFailure);
+          providerError_ = sso::RefusalLine(
+              result.refusalText,
+              text ? std::string(g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english))
+                   : std::string());
+        } else if (addsignin::IsSso(method)) {
+          // a refused sso add: the server's own words (sdk SignInRefusalText),
+          // and this sheet's line only when it sent none
+          g_warning("account: add sign-in failed: %s",
+                    result.error.empty() ? "(no error text)" : result.error.c_str());
+          providerError_ = sso::RefusalLine(
+              result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
                     result.error.empty() ? "(no error text)" : result.error.c_str());
@@ -1058,7 +1180,7 @@ class AccountAddAuthSheet : public Gtk::Window {
         }
         add_->set_sensitive(!busy && session &&
                             GuestConversion::CanSubmitSignIn(auth_->get_text().raw(),
-                                                             password_->get_text().raw()));
+                                                             urnet::passwordLongEnough(password_->get_text().raw())));
         return;
       }
       case GuestConversionStep::EnterCode:
@@ -1098,10 +1220,10 @@ class AccountAddAuthSheet : public Gtk::Window {
   std::vector<std::pair<addsignin::Method, Gtk::ToggleButton*>> methodButtons_;
   Gtk::Stack methodStack_;
   std::vector<Gtk::Button*> providerButtons_;
-  // an Apple, Google or wallet add in flight (the browser or the wallet has it)
+  // a single sign-on or wallet add in flight (the browser or the wallet has it)
   bool providerBusy_ = false;
   std::string providerError_;
-  // set once an Apple, Google or wallet sign-in was added
+  // set once a single sign-on or wallet sign-in was added
   std::optional<addsignin::Method> addedMethod_;
   Gtk::Label* added_ = nullptr;
   Gtk::Entry* auth_ = nullptr;
@@ -1196,8 +1318,15 @@ class AccountAuthCodeSheet : public Gtk::Window {
   ~AccountAuthCodeSheet() override { ++*epoch_; }
 
   void Open() {
+    // A create still out, or one that answered while the sheet was closed,
+    // is shown as it stands: navigating away cancels no keyed call, and its
+    // answer is still applied (owner decision 8).
+    if (flow_.Running() || unseen_) {
+      unseen_ = false;
+      present();
+      return;
+    }
     ++*epoch_;
-    flow_.Abandon();
     creating_ = false;
     code_.clear();
     codePanel_->set_visible(false);
@@ -1235,52 +1364,49 @@ class AccountAuthCodeSheet : public Gtk::Window {
 
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
-    // 20 s: a ring that spins forever over a dead Create button is the hang
-    // §0.4's terminal states exist to prevent.
-    const uint32_t flow = flow_.Begin(kApiTimeoutMs, [this] {
-      creating_ = false;
-      create_->set_sensitive(CanAct());
-      spinner_->stop();
-      spinner_->set_visible(false);
-      Fail(T_("auth_code_error",
-              "Error authenticating code. Please try again or generate a new code."));
+    // A keyed call: the sdk's operation is its only cut-off. Past about 10 s
+    // the ring says it is still working; the answer lands whenever it comes.
+    const uint32_t flow = flow_.Begin([this] {
+      SetToned(*status_, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
+      status_->set_visible(true);
     });
+    if (flow == 0) return;
     host_.api().authCodeCreate(
         std::optional<urnet::AuthCodeCreateArgs>(args),
         [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
                                   std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, result = std::move(result),
+          // the kind of the very error this callback was handed
+          const std::string callKind = ApiFailureOf(err).kind;
+          PostToMain([this, epoch, seen, flow, callKind, result = std::move(result),
                       err = std::move(err)] {
             if (*epoch != seen) return;
-            if (!flow_.Settle(flow, "auth code create")) return;
+            if (!flow_.Settle(flow)) return;
             creating_ = false;
             create_->set_sensitive(CanAct());
             spinner_->stop();
             spinner_->set_visible(false);
+            status_->set_visible(false);
+            // closed meanwhile: the next Open shows this answer
+            unseen_ = !get_visible();
 
-            // (a) the limit is its OWN case: it is not a failure the user can
-            //     retry away, it is a wait.
-            if (result && result->error &&
-                result->error->auth_code_limit_exceeded.value_or(false)) {
-              Fail(T_("site_app_auth_code_limit",
-                      "Auth code limit reached. Try again later."));
-              return;
-            }
-            const std::string message = FirstMessage(
-                result && result->error ? result->error->message.value_or(std::string())
-                                        : std::string(),
-                err);
             const std::string code =
                 result ? result->auth_code.value_or(std::string()) : std::string();
-            // (b) any other error, or a success with no code, is a failure
+            // any error, or a success with no code, is a failure, worded by
+            // AuthCodeFailure.hpp: (a) the limit is its OWN case, a wait the
+            // user cannot retry away; (b) otherwise a refusal's words, or the
+            // sheet's line
             if (!result || err || result->error || code.empty()) {
+              const bool limit = result && result->error &&
+                                 result->error->auth_code_limit_exceeded.value_or(false);
+              const std::string serverMessage =
+                  result && result->error ? result->error->message.value_or(std::string())
+                                          : std::string();
               g_warning("account: authCodeCreate failed: %s",
-                        message.empty() ? "(no code returned)" : message.c_str());
-              Fail(message.empty()
-                       ? Glib::ustring(T_("auth_code_error",
-                                          "Error authenticating code. Please try again or "
-                                          "generate a new code."))
-                       : Glib::ustring(message));
+                        serverMessage.empty() ? "(no words)" : serverMessage.c_str());
+              const auth_code::FailureText text = auth_code::FailureTextFor(
+                  limit, serverMessage, err.value_or(std::string()), callKind);
+              Fail(text.words.empty() ? Glib::ustring(T_(text.line.key, text.line.english))
+                                      : Glib::ustring(text.words));
               return;
             }
             // (c) success
@@ -1297,7 +1423,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
   SdkHost& host_;
   std::function<bool()> canAct_;
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
-  AccountFlow flow_;
+  keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
   Gtk::Button* create_ = nullptr;
   Gtk::Spinner* spinner_ = nullptr;
   Gtk::Box* codePanel_ = nullptr;
@@ -1306,7 +1432,614 @@ class AccountAuthCodeSheet : public Gtk::Window {
   Gtk::Label* status_ = nullptr;
   std::string code_;  // the FULL code; the display is abbreviated
   bool creating_ = false;
+  bool unseen_ = false;  // an answer landed while the sheet was closed
 };
+
+// =============================================================================
+// EmailChangeSheet — change the email sign-in, confirmed at both addresses
+// =============================================================================
+// The sdk's email change (api_email_change.go): the new address, then a code
+// sent to the current email and another to the new one. The change lands once
+// both are confirmed before the request expires; the password stays the same,
+// and the server signs the account's other sessions out as it lands. Three
+// pages: the new address (checked locally first,
+// urnet::validateEmailChangeAddress), the two codes, and the change done,
+// which reloads the page so the new email shows (on_changed).
+//
+// A refusal that ends the request (urnet::authEmailChangeErrorEndsRequest)
+// goes back to the address page with its words. Any other refusal keeps both
+// code fields, and a side the server confirmed is done: its field is disabled
+// and checked. Leaving the codes page any way but done cancels the request
+// (fire and forget), so its codes stop working. Every refusal reads on the
+// sheet in this app's words (AccountCodeText.hpp), a code without words in the
+// server's. The routes take only the network credential: without one the sdk
+// refuses before sending, which reads as signing in again.
+class AccountEmailChangeSheet : public Gtk::Window {
+ public:
+  AccountEmailChangeSheet(Gtk::Window& parent, SdkHost& host, std::function<bool()> canAct)
+      : host_(host), canAct_(std::move(canAct)) {
+    set_transient_for(parent);
+    set_modal(true);
+    set_title(T_("email_change_title", "Change your email"));
+    set_default_size(kSheetWidthNarrow, -1);
+    set_resizable(false);
+    set_hide_on_close(true);
+    add_css_class("ur-sheet");
+    AddEscapeToClose(*this);
+
+    // ---- page 1: the new address ----
+    auto* addressPage = MakePage();
+    addressPage->append(*MakeNote(
+        T_("email_change_body",
+           "Enter your new email. We'll send a code to your current email and another to the "
+           "new one. Your email changes when you enter both. Your password stays the same.")));
+    addressPage->append(*MakeInputLabel(T_("email_change_new_email", "New email")));
+    newEmail_ = Gtk::make_managed<Gtk::Entry>();
+    newEmail_->add_css_class("ur-input");
+    newEmail_->set_input_purpose(Gtk::InputPurpose::EMAIL);
+    kit::SetAccessibleLabel(*newEmail_, T_("email_change_new_email", "New email"));
+    newEmail_->signal_changed().connect([this] {
+      error_.clear();
+      Render();
+    });
+    newEmail_->signal_activate().connect([this] { SendCodes(); });
+    addressPage->append(*newEmail_);
+    addressError_ = MakeErrorLine();
+    addressPage->append(*addressError_);
+    send_ = Gtk::make_managed<Gtk::Button>(T_("email_change_send_codes", "Send codes"));
+    send_->set_sensitive(false);  // nothing typed yet
+    send_->signal_clicked().connect([this] { SendCodes(); });
+    addressPage->append(*MakeActions(*send_));
+    stack_.add(*addressPage, "address");
+
+    // ---- page 2: a code from each address ----
+    auto* codesPage = MakePage();
+    codesSent_ = MakeNote({});
+    codesPage->append(*codesSent_);
+    currentCodeLabel_ = MakeInputLabel({});
+    codesPage->append(*currentCodeLabel_);
+    currentCode_ = MakeCodeEntry();
+    codesPage->append(*currentCode_);
+    newCodeLabel_ = MakeInputLabel({});
+    codesPage->append(*newCodeLabel_);
+    newCode_ = MakeCodeEntry();
+    codesPage->append(*newCode_);
+    codesError_ = MakeErrorLine();
+    codesPage->append(*codesError_);
+    confirm_ = Gtk::make_managed<Gtk::Button>(T_("email_change", "Change email"));
+    confirm_->signal_clicked().connect([this] { Confirm(); });
+    codesPage->append(*MakeActions(*confirm_));
+    stack_.add(*codesPage, "codes");
+
+    // ---- page 3: the change landed ----
+    auto* donePage = MakePage();
+    doneLine_ = MakeSizedLabel({}, 14, "ur-body");
+    donePage->append(*doneLine_);
+    othersLine_ = MakeNote({});
+    donePage->append(*othersLine_);
+    auto* done = Gtk::make_managed<Gtk::Button>(T_("done", "Done"));
+    done->add_css_class("suggested-action");
+    done->set_halign(Gtk::Align::END);
+    done->signal_clicked().connect([this] { set_visible(false); });
+    donePage->append(*done);
+    stack_.add(*donePage, "done");
+
+    stack_.set_vhomogeneous(false);
+    set_child(stack_);
+    // leaving the codes page any way but done ends the request, so its codes
+    // stop working. A keyed call still out is not cancelled (owner decision
+    // 8): its answer decides when it lands (LeftCodes).
+    hideConnection_ = signal_hide().connect([this] {
+      if (flow_.Running()) return;
+      if (step_ == Step::Codes) {
+        LeftCodes();
+        return;
+      }
+      // a request whose outcome was unknown may have left a change waiting
+      if (step_ == Step::Address && cancelOnClose_) {
+        cancelOnClose_ = false;
+        Cancel();
+      }
+    });
+  }
+
+  ~AccountEmailChangeSheet() override {
+    ++*epoch_;  // orphan every in-flight call
+    holdTimer_.disconnect();
+    // the window's own teardown may hide it: nothing of this sheet runs then
+    hideConnection_.disconnect();
+  }
+
+  // The page reloads the network user so the new email shows.
+  std::function<void()> on_changed;
+
+  void Open() {
+    // a keyed call still out is shown as it stands, and its answer applied
+    if (flow_.Running()) {
+      Render();
+      present();
+      return;
+    }
+    ++*epoch_;
+    busy_ = false;
+    holding_ = false;
+    holdTimer_.disconnect();
+    cancelOnClose_ = false;
+    step_ = Step::Address;
+    currentEmail_.clear();
+    sentEmail_.clear();
+    doneEmail_.clear();
+    othersSignedOut_ = false;
+    ClearCodes();
+    newEmail_->set_text("");
+    error_.clear();
+    Render();
+    present();
+    newEmail_->grab_focus();
+  }
+
+ private:
+  enum class Step { Address, Codes, Done };
+
+  bool CanAct() const { return canAct_ && canAct_(); }
+
+  // A page: the sheet's title over its lines.
+  static Gtk::Box* MakePage() {
+    auto* page = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+    page->set_margin(24);
+    page->set_size_request(kSheetWidthNarrow, -1);
+    auto* heading = Gtk::make_managed<Gtk::Label>(T_("email_change_title", "Change your email"));
+    heading->add_css_class("ur-step-heading");
+    heading->set_xalign(0);
+    page->append(*heading);
+    return page;
+  }
+
+  static Gtk::Label* MakeNote(const Glib::ustring& text) {
+    auto* note = Gtk::make_managed<Gtk::Label>(text);
+    note->add_css_class("ur-caption");
+    note->set_xalign(0);
+    note->set_wrap(true);
+    return note;
+  }
+
+  static Gtk::Label* MakeInputLabel(const Glib::ustring& text) {
+    auto* label = Gtk::make_managed<Gtk::Label>(text);
+    label->add_css_class("ur-input-label");
+    label->set_xalign(0);
+    return label;
+  }
+
+  static Gtk::Label* MakeErrorLine() {
+    auto* line = MakeSizedLabel({}, 12, "ur-caption");
+    line->set_visible(false);
+    return line;
+  }
+
+  // Cancel, then the page's own action, at the end.
+  Gtk::Box* MakeActions(Gtk::Button& primary) {
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    actions->set_halign(Gtk::Align::END);
+    auto* cancel = Gtk::make_managed<Gtk::Button>(T_("cancel", "Cancel"));
+    cancel->signal_clicked().connect([this] { set_visible(false); });
+    actions->append(*cancel);
+    primary.add_css_class("suggested-action");  // the dialog-primary role
+    actions->append(primary);
+    return actions;
+  }
+
+  // A code field: the digits one address was sent, typed or pasted (the sdk
+  // drops spaces and dashes).
+  Gtk::Entry* MakeCodeEntry() {
+    auto* entry = Gtk::make_managed<Gtk::Entry>();
+    entry->add_css_class("ur-otp");
+    entry->set_input_purpose(Gtk::InputPurpose::DIGITS);
+    entry->signal_changed().connect([this] {
+      error_.clear();
+      Render();
+    });
+    entry->signal_activate().connect([this] { Confirm(); });
+    return entry;
+  }
+
+  void ClearCodes() {
+    currentConfirmed_ = false;
+    newConfirmed_ = false;
+    currentCode_->set_text("");
+    newCode_->set_text("");
+  }
+
+  // A refusal in this app's words (AccountCodeText.hpp), else the server's,
+  // else the generic line.
+  static std::string RefusalText(const std::string& code, const std::string& message) {
+    if (const std::optional<account_code::Text> text = account_code::EmailChangeRefusalText(code)) {
+      return g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english);
+    }
+    if (!message.empty()) return message;
+    return T_("something_went_wrong", "Something went wrong.");
+  }
+
+  // The next request waits `ms` (EmailChangeFlow's hold): a first copy may
+  // still run, or the server asked for a pause.
+  void Hold(int64_t ms) {
+    holdTimer_.disconnect();
+    holding_ = 0 < ms;
+    if (!holding_) return;
+    holdTimer_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          holding_ = false;
+          Render();
+          return false;
+        },
+        static_cast<unsigned int>(ms));
+  }
+
+  // Step 1: POST /auth/email-change with the new address, once the local
+  // check passed (the server makes the authoritative one).
+  void SendCodes() {
+    if (busy_ || holding_ || step_ != Step::Address) return;
+    if (!CanAct()) {
+      Render();
+      return;
+    }
+    const std::string email = TrimSpace(newEmail_->get_text().raw());
+    if (email.empty()) return;
+    const std::string invalid = urnet::validateEmailChangeAddress(email);
+    if (!invalid.empty()) {
+      error_ = RefusalText(invalid, std::string());
+      Render();
+      return;
+    }
+    busy_ = true;
+    error_.clear();
+    Render();
+    urnet::AuthEmailChangeArgs args{};
+    args.new_email = email;
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    // a keyed call: the sdk's operation is its only cut-off, and past about
+    // 10 s the sheet says it is still working
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
+    // The sdk's re-check helper: an unknown outcome is decided by reading the
+    // change's status before the sheet says anything (linux audit LIN-5).
+    host_.api().authEmailChangeAndRecheck(
+        std::optional<urnet::AuthEmailChangeArgs>(args),
+        [this, epoch, seen, flow, email](std::optional<urnet::AuthEmailChangeRecheck> recheck,
+                                         std::optional<std::string> err) {
+          // the answer as plain data, read on the sdk's thread
+          email_change::SendAnswer answer;
+          if (recheck) {
+            answer.outcome = recheck->outcome;
+            answer.errorKind = SdkText(recheck->error_kind);
+            answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+            if (recheck->result) {
+              const urnet::AuthEmailChangeResult& result = *recheck->result;
+              answer.answered = true;
+              answer.currentEmail = result.current_email.value_or(std::string());
+              answer.newEmail = result.new_email.value_or(std::string());
+              if (result.error) {
+                answer.refusalCode = result.error->code;
+                answer.refusalMessage = result.error->message;
+              }
+            }
+          } else {
+            // the helper answers with a re-check and no error; its kind if not
+            answer.errorKind = ApiFailureOf(err).kind;
+          }
+          if (!answer.answered) {
+            g_warning("account: an email change request was not answered (%s, %s)",
+                      answer.outcome.c_str(), answer.errorKind.c_str());
+          }
+          PostToMain([this, epoch, seen, flow, email, answer] {
+            if (*epoch != seen) return;  // a newer Open() (or the close) owns it
+            if (!flow_.Settle(flow)) return;
+            busy_ = false;
+            ApplySendVerdict(email_change::DecideSend(answer, email, settings_));
+          });
+        });
+  }
+
+  // The request's verdict (EmailChangeFlow.hpp): its codes step, or its line
+  // on the address step.
+  void ApplySendVerdict(const email_change::SendVerdict& verdict) {
+    error_ = LineText(verdict.line);
+    // a change that may wait is cancelled when the sheet closes
+    cancelOnClose_ = verdict.closeCancels;
+    Hold(verdict.holdMs);
+    if (verdict.step != email_change::Step::Codes) {
+      // closed while the request ran: nothing waits for a change it may have
+      // left
+      if (cancelOnClose_ && !get_visible()) {
+        cancelOnClose_ = false;
+        Cancel();
+        return;
+      }
+      Render();
+      return;
+    }
+    // closed while the codes were sent: nothing waits for them
+    if (!get_visible()) {
+      Cancel();
+      return;
+    }
+    // the current email comes masked; the new one as the server normalized it
+    currentEmail_ = verdict.currentEmail;
+    sentEmail_ = verdict.newEmail;
+    ClearCodes();
+    step_ = Step::Codes;
+    Render();
+    currentCode_->grab_focus();
+  }
+
+  // A verdict's line in this app's words: a refusal by its code
+  // (AccountCodeText.hpp), else the store's line, else none.
+  std::string LineText(const email_change::Line& line) {
+    switch (line.kind) {
+      case email_change::Line::Kind::Refusal:
+        return RefusalText(line.refusalCode, line.refusalMessage);
+      case email_change::Line::Kind::Text:
+        return g_dpgettext2(GETTEXT_PACKAGE, line.text.key, line.text.english);
+      case email_change::Line::Kind::None:
+        break;
+    }
+    return std::string();
+  }
+
+  // Step 2: POST /auth/email-change/confirm with the code of each side still
+  // to confirm (the sdk normalizes them).
+  void Confirm() {
+    if (busy_ || holding_ || step_ != Step::Codes) return;
+    if (!CanAct()) {
+      Render();
+      return;
+    }
+    const std::string currentCode = TrimSpace(currentCode_->get_text().raw());
+    const std::string newCode = TrimSpace(newCode_->get_text().raw());
+    if ((currentConfirmed_ && newConfirmed_) || (!currentConfirmed_ && currentCode.empty()) ||
+        (!newConfirmed_ && newCode.empty())) {
+      return;
+    }
+    urnet::AuthEmailChangeConfirmArgs args{};
+    if (!currentConfirmed_) args.current_code = currentCode;
+    if (!newConfirmed_) args.new_code = newCode;
+    busy_ = true;
+    error_.clear();
+    Render();
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
+    // The sdk's re-check helper, with the address the change is to: a change
+    // that completed is done, never "ended" (linux audit LIN-6). An empty
+    // address (the sheet reopened) re-checks to outcome_unknown.
+    host_.api().authEmailChangeConfirmAndRecheck(
+        std::optional<urnet::AuthEmailChangeConfirmArgs>(args), sentEmail_,
+        [this, epoch, seen, flow](std::optional<urnet::AuthEmailChangeConfirmRecheck> recheck,
+                                  std::optional<std::string> err) {
+          email_change::ConfirmAnswer answer;
+          if (recheck) {
+            if (recheck->result) {
+              answer.answered = true;
+              answer = ConfirmAnswerOf(*recheck->result, answer);
+            }
+            answer.outcome = recheck->outcome;
+            answer.errorKind = SdkText(recheck->error_kind);
+            answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+          } else {
+            answer.errorKind = ApiFailureOf(err).kind;
+          }
+          if (!answer.answered) {
+            g_warning("account: an email change confirmation was not answered (%s, %s)",
+                      answer.outcome.c_str(), answer.errorKind.c_str());
+          }
+          PostToMain([this, epoch, seen, flow, answer] {
+            if (*epoch != seen) return;
+            if (!flow_.Settle(flow)) return;
+            busy_ = false;
+            ApplyConfirmVerdict(email_change::DecideConfirm(answer, sentEmail_, settings_));
+          });
+        });
+  }
+
+  // A confirmation's result as plain data, over `answer` (the call's own
+  // fields).
+  static email_change::ConfirmAnswer ConfirmAnswerOf(const urnet::AuthEmailChangeConfirmResult& result,
+                                                     email_change::ConfirmAnswer answer) {
+    answer.complete = result.complete;
+    answer.currentConfirmed = result.current_confirmed;
+    answer.newConfirmed = result.new_confirmed;
+    answer.otherSessionsSignedOut = result.other_sessions_signed_out.value_or(false);
+    answer.email = result.email.value_or(std::string());
+    if (result.error) {
+      answer.refusalCode = result.error->code;
+      answer.refusalMessage = result.error->message;
+      answer.endsRequest = urnet::authEmailChangeErrorEndsRequest(result.error);
+    }
+    return answer;
+  }
+
+  // The confirmation's verdict (EmailChangeFlow.hpp): done, back to the
+  // address, or the codes step with the sides confirmed.
+  void ApplyConfirmVerdict(const email_change::ConfirmVerdict& verdict) {
+    error_ = LineText(verdict.line);
+    Hold(verdict.holdMs);
+    if (verdict.step == email_change::Step::Address) {
+      // nothing waits any more: back to the address, saying why
+      ClearCodes();
+      step_ = Step::Address;
+      Render();
+      newEmail_->grab_focus();
+      return;
+    }
+    if (verdict.step == email_change::Step::Done) {
+      doneEmail_ = verdict.email;
+      othersSignedOut_ = verdict.othersSignedOut;
+      step_ = Step::Done;
+      Render();
+      if (on_changed) on_changed();  // the new email shows
+      return;
+    }
+    // a wrong code keeps both fields; a side the server confirmed is done for
+    // the request's life, and the other is still to enter
+    currentConfirmed_ = currentConfirmed_ || verdict.currentConfirmed;
+    newConfirmed_ = newConfirmed_ || verdict.newConfirmed;
+    // closed while the confirmation ran: the codes page was left
+    if (!get_visible()) {
+      LeftCodes();
+      return;
+    }
+    Render();
+  }
+
+  // The codes page was left any way but done: the request ends, so its codes
+  // stop working.
+  void LeftCodes() {
+    step_ = Step::Address;
+    ++*epoch_;
+    busy_ = false;
+    Cancel();
+  }
+
+  // Ends the waiting request; nothing waits for its answer.
+  void Cancel() {
+    if (!CanAct()) return;
+    host_.api().authEmailChangeCancel(
+        [](std::optional<urnet::AuthEmailChangeCancelResult> result,
+           std::optional<std::string> err) {
+          if (err || (result && result->error)) {
+            g_message("account: the email change was not cancelled: %s",
+                      err ? err->c_str() : result->error->message.c_str());
+          }
+        });
+  }
+
+  void Render() {
+    const bool session = CanAct();
+    switch (step_) {
+      case Step::Address:
+        stack_.set_visible_child("address");
+        newEmail_->set_sensitive(session && !busy_);
+        send_->set_sensitive(session && !busy_ && !holding_ &&
+                             !TrimSpace(newEmail_->get_text().raw()).empty());
+        ShowError(*addressError_, session);
+        return;
+      case Step::Codes: {
+        stack_.set_visible_child("codes");
+        codesSent_->set_text(Format(
+            T_("email_change_codes_sent", "We sent a code to {0} and another to {1}."),
+            currentEmail_, sentEmail_));
+        RenderCode(*currentCodeLabel_, *currentCode_, currentEmail_, currentConfirmed_, session);
+        RenderCode(*newCodeLabel_, *newCode_, sentEmail_, newConfirmed_, session);
+        const bool currentReady =
+            currentConfirmed_ || !TrimSpace(currentCode_->get_text().raw()).empty();
+        const bool newReady = newConfirmed_ || !TrimSpace(newCode_->get_text().raw()).empty();
+        confirm_->set_sensitive(session && !busy_ && !holding_ &&
+                                !(currentConfirmed_ && newConfirmed_) && currentReady && newReady);
+        ShowError(*codesError_, session);
+        return;
+      }
+      case Step::Done:
+        stack_.set_visible_child("done");
+        doneLine_->set_text(Format(T_("email_change_done", "Your email is now {}."), doneEmail_));
+        othersLine_->set_text(
+            othersSignedOut_
+                ? T_("email_change_others_signed_out", "Your other devices were signed out.")
+                : T_("email_change_others_hint", "To sign out your other devices, open Sessions."));
+        return;
+    }
+  }
+
+  // A code field under the address its code went to; a side the server
+  // confirmed is done.
+  void RenderCode(Gtk::Label& label, Gtk::Entry& entry, const std::string& address,
+                  bool confirmed, bool session) {
+    const Glib::ustring text = Format(T_("email_change_code_sent_to", "Code sent to {}"), address);
+    label.set_text(text);
+    kit::SetAccessibleLabel(entry, text);
+    entry.set_sensitive(session && !busy_ && !confirmed);
+    if (confirmed) {
+      entry.set_icon_from_icon_name("emblem-ok-symbolic", Gtk::Entry::IconPosition::SECONDARY);
+    } else {
+      entry.unset_icon(Gtk::Entry::IconPosition::SECONDARY);
+    }
+  }
+
+  // The page's error line: why the sheet cannot act, else that a keyed call
+  // is still working, else the last refusal.
+  void ShowError(Gtk::Label& line, bool session) {
+    if (!session) {
+      // never a disabled field with no explanation
+      ApplyFieldState(line, AccountFieldState::NoSession);
+      line.set_visible(true);
+      return;
+    }
+    if (flow_.Slow()) {
+      SetToned(line, kUrTextMuted, T_(kStillWorking.key, kStillWorking.english));
+      line.set_visible(true);
+      return;
+    }
+    if (error_.empty()) {
+      line.set_visible(false);
+      return;
+    }
+    SetToned(line, kUrDanger, error_);
+    line.set_visible(true);
+  }
+
+  SdkHost& host_;
+  std::function<bool()> canAct_;  // the PAGE's gate: preview first, then session
+  std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  keyed::Flow flow_{MainLoopSchedule()};  // a keyed call
+  email_change::Settings settings_ = email_change::DefaultSettings();
+  sigc::connection hideConnection_;
+  // the next request waits (Hold)
+  bool holding_ = false;
+  sigc::connection holdTimer_;
+  // a request whose outcome was unknown may have left a change: closing the
+  // sheet on the address step cancels it
+  bool cancelOnClose_ = false;
+  Step step_ = Step::Address;
+  bool busy_ = false;  // a request in flight: the actions wait
+  std::string error_;  // the last refusal, on the page it came from
+  std::string currentEmail_;  // the current email, masked, as the server sent it
+  std::string sentEmail_;     // the new email, as the server normalized it
+  bool currentConfirmed_ = false;
+  bool newConfirmed_ = false;
+  std::string doneEmail_;
+  bool othersSignedOut_ = false;
+  Gtk::Stack stack_;
+  Gtk::Entry* newEmail_ = nullptr;
+  Gtk::Label* addressError_ = nullptr;
+  Gtk::Button* send_ = nullptr;
+  Gtk::Label* codesSent_ = nullptr;
+  Gtk::Label* currentCodeLabel_ = nullptr;
+  Gtk::Entry* currentCode_ = nullptr;
+  Gtk::Label* newCodeLabel_ = nullptr;
+  Gtk::Entry* newCode_ = nullptr;
+  Gtk::Label* codesError_ = nullptr;
+  Gtk::Button* confirm_ = nullptr;
+  Gtk::Label* doneLine_ = nullptr;
+  Gtk::Label* othersLine_ = nullptr;
+};
+
+// The delete-account warning's line for one store's subscription (the sdk's
+// SubscriptionStore*: the App Store, Google Play or Stripe), which takes the
+// day it renews.
+std::string DeleteAccountSubscriptionLine(const std::string& store, const std::string& date) {
+  if (store == urnet::SubscriptionStoreApple) {
+    return Format(T_("delete_account_subscription_app_store",
+                     "Your App Store subscription renews on {}."),
+                  date);
+  }
+  if (store == urnet::SubscriptionStoreGoogle) {
+    return Format(T_("delete_account_subscription_google_play",
+                     "Your Google Play subscription renews on {}."),
+                  date);
+  }
+  return Format(T_("delete_account_subscription_stripe", "Your UR Pro subscription renews on {}."),
+                date);
+}
 
 // =============================================================================
 // §3.4 DeleteAccountSheet — typed confirmation
@@ -1315,6 +2048,16 @@ class AccountAuthCodeSheet : public Gtk::Window {
 // arguments and acts on the CURRENT jwt, so a cached name that survived a
 // sign-out could gate the destruction of the WRONG network. The gate fails
 // CLOSED: before the read lands, and on any failure, the primary stays off.
+//
+// SUBSCRIPTIONS (owner 2026-12-08: "Restore re-links + warn on delete"): a
+// subscription keeps billing after its account is deleted, so before the
+// confirmation the sheet draws the sdk's AccountDeletionViewController,
+// opened on the Api each time the sheet opens and closed as it hides. While
+// it checks, the primary waits; a failed check shows the general caution;
+// each subscription that will bill the network again shows when it renews,
+// whether deleting the account cancels it (the App Store's never), and a
+// Cancel subscription link to the page the controller gives (a Stripe billing
+// portal is made on press).
 class AccountDeleteSheet : public Gtk::Window {
  public:
   AccountDeleteSheet(Gtk::Window& parent, SdkHost& host, std::function<bool()> canAct)
@@ -1350,6 +2093,14 @@ class AccountDeleteSheet : public Gtk::Window {
                 "This permanently deletes your network, its data, and its earnings. This "
                 "cannot be undone."));
     box->append(*warning);
+
+    // the store subscriptions that will bill the network again, the sdk's
+    // (ApplySubscriptions), and a cancel page that did not open
+    subscriptions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    box->append(*subscriptions_);
+    pageError_ = MakeSizedLabel({}, 12, "ur-caption");
+    pageError_->set_visible(false);
+    box->append(*pageError_);
 
     // WHICH network goes, on its own line, carrying its own FieldState.
     nameLine_ = MakeSizedLabel({}, 14, "ur-value");
@@ -1409,9 +2160,14 @@ class AccountDeleteSheet : public Gtk::Window {
     // DefaultButton = Cancel: Enter can never destroy a network.
     cancel_->set_receives_default(true);
     set_default_widget(*cancel_);
+    // the subscriptions' controller lives while the sheet shows
+    signal_hide().connect([this] { CloseSubscriptions(); });
   }
 
-  ~AccountDeleteSheet() override { ++*epoch_; }
+  ~AccountDeleteSheet() override {
+    ++*epoch_;
+    CloseSubscriptions();
+  }
 
   // The page signs out the sign-in the deletion was made in (`signIn`, read as
   // the request went out): the session is meaningless once the network is
@@ -1436,6 +2192,7 @@ class AccountDeleteSheet : public Gtk::Window {
     backUpFirst_->set_visible(keyNeedsBackup);
     Gate();
     ReadName();
+    OpenSubscriptions();
     present();
   }
 
@@ -1492,12 +2249,154 @@ class AccountDeleteSheet : public Gtk::Window {
 
   void Gate() {
     const std::string typed = TrimSpace(confirm_->get_text().raw());
-    deleteButton_->set_sensitive(!deleting_ && !name_.empty() && typed == name_);
+    // the subscriptions' warning comes before the confirmation
+    deleteButton_->set_sensitive(!deleting_ && !checking_ && !name_.empty() && typed == name_);
+  }
+
+  // Opens the sdk's AccountDeletionViewController on the Api, which checks
+  // the network's subscriptions (start). Without a session nothing can be
+  // checked, so the sheet shows the general caution, as for a failed check.
+  void OpenSubscriptions() {
+    CloseSubscriptions();
+    urnet::AccountDeletionSnapshot failed{};
+    failed.check_failed = true;
+    if (!CanAct()) {
+      ApplySubscriptions(failed);
+      return;
+    }
+    try {
+      urnet::AccountDeletionViewController controller =
+          host_.api().openAccountDeletionViewController();
+      if (!controller) {
+        g_warning("account: the api opened no account deletion controller");
+        ApplySubscriptions(failed);
+        return;
+      }
+      deletionVc_.emplace(std::move(controller));
+      deletionOpen_ = std::make_shared<bool>(true);
+      auto open = deletionOpen_;
+      // on a goroutine of the controller's: marshal only, and drop a change
+      // of a controller since closed
+      deletionSub_.emplace(deletionVc_->addAccountDeletionListener(
+          [this, open](std::optional<urnet::AccountDeletionSnapshot> snapshot) {
+            if (!snapshot) return;
+            PostToMain([this, open, snapshot = std::move(*snapshot)] {
+              if (!*open) return;
+              ApplySubscriptions(snapshot);
+            });
+          }));
+      // a listener hears only later changes: the state now, checking until
+      // the controller says otherwise
+      urnet::AccountDeletionSnapshot checking{};
+      checking.checking = true;
+      ApplySubscriptions(deletionVc_->getSnapshot().value_or(checking));
+      deletionVc_->start();
+    } catch (const std::exception& e) {
+      g_warning("account: the account deletion controller could not be opened: %s", e.what());
+      CloseSubscriptions();
+      ApplySubscriptions(failed);
+    }
+  }
+
+  void CloseSubscriptions() {
+    // the listener first: nothing is posted for the controller that closes
+    deletionSub_.reset();
+    if (deletionOpen_) *deletionOpen_ = false;
+    deletionOpen_.reset();
+    if (deletionVc_) {
+      try {
+        deletionVc_->close();
+      } catch (const std::exception& e) {
+        g_warning("account: the account deletion controller could not be closed: %s", e.what());
+      }
+      deletionVc_.reset();
+    }
+    openingPage_ = false;
+  }
+
+  // Draws the controller's snapshot: "checking" while the primary waits, the
+  // general caution when the check failed, and each subscription's lines
+  // with its Cancel subscription link.
+  void ApplySubscriptions(const urnet::AccountDeletionSnapshot& snapshot) {
+    checking_ = snapshot.checking;
+    while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
+    if (snapshot.checking) {
+      subscriptions_->append(*MakeSizedLabel(
+          T_("delete_account_subscriptions_checking", "Checking your subscriptions…"), 13,
+          "ur-caption"));
+    } else if (snapshot.check_failed) {
+      auto* caution = MakeSizedLabel({}, 13, "ur-body");
+      SetToned(*caution, kUrDanger,
+               T_("delete_account_subscriptions_check_failed",
+                  "Couldn't check your subscriptions. Deleting your account doesn't cancel an "
+                  "App Store subscription, so if you have one, cancel it first."));
+      subscriptions_->append(*caution);
+    } else if (snapshot.show_warning && snapshot.subscriptions) {
+      for (const urnet::AccountDeletionSubscription& subscription : *snapshot.subscriptions) {
+        const std::string date = 0 < subscription.period_end_time
+                                     ? LocalDate(subscription.period_end_time / 1000)
+                                     : std::string("—");
+        subscriptions_->append(*MakeSizedLabel(
+            DeleteAccountSubscriptionLine(subscription.store, date), 13, "ur-body"));
+        auto* effect = MakeSizedLabel({}, 12, "ur-caption");
+        if (subscription.deletion_cancels) {
+          effect->set_text(T_("delete_account_subscription_cancelled",
+                              "Deleting your account cancels this subscription, and any time "
+                              "left on it is lost."));
+        } else {
+          SetToned(*effect, kUrDanger,
+                   T_("delete_account_subscription_not_cancelled",
+                      "Deleting your account doesn't cancel this subscription. Cancel it first, "
+                      "or it keeps charging you."));
+        }
+        subscriptions_->append(*effect);
+        auto* cancelPage =
+            Gtk::make_managed<Gtk::Button>(T_("site_sub_cancel", "Cancel subscription"));
+        cancelPage->add_css_class("flat");
+        cancelPage->set_halign(Gtk::Align::START);
+        const std::string store = subscription.store;
+        cancelPage->signal_clicked().connect([this, store] { OpenCancelPage(store); });
+        subscriptions_->append(*cancelPage);
+      }
+    }
+    Gate();
+  }
+
+  // The page that cancels the store's subscription, the controller's
+  // CancelPage, opened in the browser at once: a Stripe billing portal link
+  // expires minutes after it is made. It carries a session, so it is never
+  // logged.
+  void OpenCancelPage(const std::string& store) {
+    if (!deletionVc_ || openingPage_) return;
+    openingPage_ = true;
+    pageError_->set_visible(false);
+    auto open = deletionOpen_;
+    deletionVc_->cancelPage(store, [this, open](std::string url, std::string errorId) {
+      PostToMain([this, open, url = std::move(url), errorId = std::move(errorId)] {
+        if (!*open) return;
+        openingPage_ = false;
+        bool opened = false;
+        if (errorId == urnet::AccountDeletionCancelPageErrorNone && !url.empty()) {
+          // outside the app's own scope (ExternalLaunch.hpp)
+          opened = ext_launch::OpenUri(url);
+          if (!opened) g_warning("account: the cancel page did not open");
+        }
+        if (!opened) {
+          SetToned(*pageError_, kUrDanger,
+                   T_("subscription_portal_open_failed",
+                      "Couldn't open the subscription portal. Please try again."));
+          pageError_->set_visible(true);
+        }
+      });
+    });
   }
 
   void Submit() {
     // belt and braces: the gate is re-checked at the commit
-    if (deleting_ || name_.empty() || TrimSpace(confirm_->get_text().raw()) != name_) return;
+    if (deleting_ || checking_ || name_.empty() ||
+        TrimSpace(confirm_->get_text().raw()) != name_) {
+      return;
+    }
     // ...and so is the SESSION (§7: the gate is IsLoggedIn() EVERYWHERE). This
     // modal outlives the session under it whenever the tray signs out or the
     // SDK's auth-invalid handler fires: name_ and the typed text are untouched
@@ -1545,8 +2444,13 @@ class AccountDeleteSheet : public Gtk::Window {
             // A refused deletion is a result with an error (HTTP 200): the
             // account still exists, so only a result with no error signs out.
             const bool serverError = result && result->error.has_value();
+            // the sdk's kind of the outcome: a failed call shows the generic line
+            // alone, never the call's own error
+            static_assert(account::kDeleteAccountErrorKindRefused ==
+                          urnet::DeleteAccountErrorKindRefused);
             const auto outcome = account::DecideDeleteAccount(
-                err ? &*err : nullptr, result.has_value(), serverError,
+                urnet::deleteAccountErrorKindFor(err.value_or(std::string()), result.has_value(),
+                                                 serverError),
                 serverError ? result->error->message : std::string());
             if (!outcome.deleted) {
               g_warning("account: networkDelete failed: %s",
@@ -1583,6 +2487,17 @@ class AccountDeleteSheet : public Gtk::Window {
   std::string name_;  // the FRESHLY read name; empty means the gate is closed
   std::string deletedNetworkId_;
   bool deleting_ = false;
+  // the sdk's AccountDeletionViewController while the sheet shows, its
+  // listener, and whether it is still the open one (false once closed)
+  std::optional<urnet::AccountDeletionViewController> deletionVc_;
+  std::optional<urnet::Sub> deletionSub_;
+  std::shared_ptr<bool> deletionOpen_;
+  // the controller checks: the primary waits
+  bool checking_ = false;
+  // a cancel page is on its way
+  bool openingPage_ = false;
+  Gtk::Box* subscriptions_ = nullptr;
+  Gtk::Label* pageError_ = nullptr;
 };
 
 // =============================================================================
@@ -1613,12 +2528,15 @@ AccountPage::AccountPage(SdkHost& host)
   // the account card, the referral summary and the codes table already carry
   // NoSession, so the screen is never blank and never a dash.
   SettleNoSession();
-  // ...and the plan pane seeds "Free" before the first balance snapshot.
+  // ...and the plan pane its state before the first balance snapshot (Loading,
+  // or Please login without a session), never "Free" (support inbox 4074).
   ApplyBalance(balance_);
 }
 
 AccountPage::~AccountPage() {
   ++*epoch_;       // orphan every in-flight completion
+  ++*keyedEpoch_;  // ...the keyed calls' too
+  regenerateFlow_.Abandon();
   *alive_ = false;  // ...and every marshaled cleanup
   // ...and disarm every watchdog before the widgets they would write to go.
   // (AccountFlow's own destructor does this too; doing it here makes the order
@@ -1627,7 +2545,6 @@ AccountPage::~AccountPage() {
   // wrong place to paint.
   accountFlow_.Abandon();
   codesFlow_.Abandon();
-  referralFlow_.Abandon();
   nameFlow_.Abandon();
   resetFlow_.Abandon();
   portalFlow_.Abandon();
@@ -1668,8 +2585,9 @@ void AccountPage::Load() {
   // completion the epoch guard discards is STILL a completion for flag
   // purposes: without this, a nav-select (or an auth-state change) landing
   // between a mutation and its answer strands the flag true, and the control
-  // that flag disabled is dead for the rest of the process.
-  ReleaseInFlight();
+  // that flag disabled is dead for the rest of the process. A keyed call
+  // still out is kept: its answer is still applied (owner decision 8).
+  ReleaseInFlight(/*sessionEnded=*/false);
 
   // Local first: the client id is a DEVICE read, correct with no session and
   // no round trip, and so are the extender settings (the SDK's view
@@ -1680,9 +2598,110 @@ void AccountPage::Load() {
   // Each load gates itself on the session and settles its own panel on
   // NoSession WITHOUT a request — a 401 must never arrive to be mistaken for
   // an empty account, and nothing may sit on a spinner.
+  // The referral figures are no load of this page's: the window relays the
+  // referral controller's snapshot with the balance (ApplyBalance).
   LoadAccount();
-  LoadReferralInfo();
   LoadBalanceCodes();
+  ApplyRecoveryPhraseNotice();
+}
+
+// The notice shows for the signed-in network whose phrase was never
+// confirmed (RecoveryPhraseNotice.hpp), and never in the preview.
+void AccountPage::ApplyRecoveryPhraseNotice() {
+  if (!phraseNoticeRow_) return;
+  std::string networkId;
+  if (CanCallApi()) {
+    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
+      networkId = jwt->NetworkId.value_or(std::string());
+    }
+  }
+  phraseNoticeRow_->set_visible(recovery_phrase::ShowsNotice(
+      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()), networkId));
+  showPhraseButton_->set_sensitive(!regenerateFlow_.Running());
+}
+
+// Show recovery phrase: the first phrase is not kept, so a new one is made and
+// shown once, after a warning that any phrase saved before stops working.
+void AccountPage::ConfirmShowRecoveryPhrase() {
+  if (regenerateFlow_.Running() || !CanCallApi()) return;
+  Gtk::Window* root = RootWindow();
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(
+      root ? root->gobj() : nullptr,
+      T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english),
+      T_(recovery_phrase::kShowWarningLine.key, recovery_phrase::kShowWarningLine.english));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"), "show",
+      T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english), nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "show",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  struct Ctx {
+    AccountPage* self;
+    std::shared_ptr<bool> alive;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (!*ctx->alive) return;
+        if (g_strcmp0(response, "show") == 0) ctx->self->RegenerateRecoveryPhrase();
+      }),
+      new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      G_CONNECT_DEFAULT);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+// Regenerate, a keyed call: its phrase is shown once, and its sheet's
+// confirmation ends the notice. A failure is worded by its kind: an unknown
+// outcome keeps the notice, since the old phrase may no longer work.
+void AccountPage::RegenerateRecoveryPhrase() {
+  if (!CanCallApi()) return;
+  const uint32_t flow = regenerateFlow_.Begin(
+      [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
+  if (flow == 0) return;
+  showPhraseButton_->set_sensitive(false);
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  host_.api().regenerateSeedphrase(
+      urnet::RegenerateSeedphraseArgs{},
+      [this, epoch, seen, flow](std::optional<urnet::RegenerateSeedphraseResult> result,
+                                std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        std::string kind = ApiFailureOf(err).kind;
+        std::string phrase;
+        if (result && !err && !result->error) {
+          phrase = std::move(result->seedphrase);
+        } else if (kind.empty()) {
+          kind = api_error::kFailed;  // a refusal or no answer: nothing was made
+        }
+        PostToMain([this, epoch, seen, flow, kind, phrase = std::move(phrase)]() mutable {
+          if (*epoch != seen) {
+            std::fill(phrase.begin(), phrase.end(), '\0');
+            return;
+          }
+          if (!regenerateFlow_.Settle(flow)) return;
+          showPhraseButton_->set_sensitive(true);
+          if (phrase.empty()) {
+            g_warning("account: the recovery phrase was not made (%s)", kind.c_str());
+            const ApiLine line = recovery_phrase::RegenerateFailureLine(kind);
+            Snack(T_(line.key, line.english), true);
+            return;
+          }
+          Gtk::Window* root = RootWindow();
+          if (!root) return;
+          phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
+          phraseSheet_->on_confirm = [this] {
+            prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
+            ApplyRecoveryPhraseNotice();
+          };
+          phraseSheet_->present();
+          // the sheet holds its own copy
+          std::fill(phrase.begin(), phrase.end(), '\0');
+        });
+      });
 }
 
 void AccountPage::ApplyBreakpoint(int widthDip) {
@@ -1708,28 +2727,35 @@ void AccountPage::ResetForSignOut() {
   SettleNoSession();
 }
 
-void AccountPage::ReleaseInFlight() {
+void AccountPage::ReleaseInFlight(bool sessionEnded) {
   // EVERY watchdog, loads included: an epoch bump means this page is about to
   // repaint from scratch (a fresh Load, or the no-session settle), and a give-up
   // still armed from the previous session would fire up to 20 s later and paint
   // Failed over whatever replaced it. Each load re-arms its own flow.
   accountFlow_.Abandon();
   codesFlow_.Abandon();
-  referralFlow_.Abandon();
   nameFlow_.Abandon();
-  resetFlow_.Abandon();
   portalFlow_.Abandon();
   removeFlow_.Abandon();
-  // an auth code still being created belongs to the session that asked: no
-  // browser opens for it
-  updatePaymentFlow_.Abandon();
+  // A keyed call (the reset link, the auth code for Manage subscription)
+  // outlives a load: navigating away cancels nothing, its answer lands, and
+  // its action stays busy meanwhile, so no second operation starts (owner
+  // decision 8). Only the end of the session drops it: an auth code still
+  // being created belongs to the session that asked, and no browser opens for
+  // it.
+  if (sessionEnded) {
+    ++*keyedEpoch_;
+    resetFlow_.Abandon();
+    updatePaymentFlow_.Abandon();
+    regenerateFlow_.Abandon();
+  }
   savingName_ = false;
-  sendingReset_ = false;
+  sendingReset_ = resetFlow_.Running();
   openingPortal_ = false;
-  openingUpdatePayment_ = false;
+  openingUpdatePayment_ = updatePaymentFlow_.Running();
   removingAuth_ = false;
   portalRow_->set_sensitive(true);
-  updatePaymentButton_->set_sensitive(true);
+  updatePaymentButton_->set_sensitive(!openingUpdatePayment_);
   // saveNameButton_ and sendResetButton_ are re-gated by the ApplyAccountState
   // that every caller of this runs next, and they read these flags — which is
   // exactly why the flags have to be false BEFORE that gate runs.
@@ -1746,6 +2772,8 @@ void AccountPage::CloseSheets() {
     if (sheet != nullptr && sheet->get_visible()) sheet->set_visible(false);
   };
   hide(addAuthSheet_.get());
+  // an email change waiting for its codes is the departed account's
+  hide(emailChangeSheet_.get());
   hide(authCodeSheet_.get());
   hide(deleteSheet_.get());
   // the share code is this network's extender list and the import sheet may
@@ -1756,7 +2784,7 @@ void AccountPage::CloseSheets() {
 }
 
 void AccountPage::SettleNoSession() {
-  ReleaseInFlight();
+  ReleaseInFlight(/*sessionEnded=*/true);
   // Every per-account value is dropped. userAuth_ is the dangerous one: the
   // password reset mails a link to it, so a leftover value would mail the
   // PREVIOUS owner.
@@ -1765,9 +2793,8 @@ void AccountPage::SettleNoSession() {
   userAuthVerified_ = false;
   needsNameClaim_ = false;
   acknowledgedName_.clear();
-  referralCode_.clear();
-  referralCount_.Reset();
   authMethods_.clear();
+  emailSignIn_.clear();
   codes_.clear();
 
   CloseNameEditor();
@@ -1778,7 +2805,6 @@ void AccountPage::SettleNoSession() {
 
   methodsState_ = AccountFieldState::NoSession;
   RenderAuthMethods();
-  ApplyReferralsRow(AccountFieldState::NoSession);
   codesState_ = AccountFieldState::NoSession;
   RenderBalanceCodes();
   ApplyClientId();
@@ -1786,8 +2812,8 @@ void AccountPage::SettleNoSession() {
   // retained snapshot left the departed account's entitlement, usage bar and
   // daily figure on screen beside a pane B correctly reading "Please login" —
   // on a shared machine that is the previous user's plan and consumption,
-  // readable by whoever sits down next. A default snapshot re-seeds "Free",
-  // the faint full-width track and the not-yet-known daily figure.
+  // readable by whoever sits down next. A default snapshot re-seeds the plan's
+  // unknown state, the faint full-width track and the unknown daily figure.
   ApplyBalance(AccountBalance{});
 }
 
@@ -1797,11 +2823,33 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   balance_ = snapshot;
 
   // 1. the plan value. Gold iff Pro — the ONE entitlement colour.
-  const Glib::ustring plan = balance_.guest ? Glib::ustring(T_("guest", "Guest"))
-                             : balance_.isPro ? Glib::ustring(T_("supporter", "Pro"))
-                                              : Glib::ustring(T_("free", "Free"));
-  SetToned(*planValue_, balance_.isPro ? kProGold : kOffWhite, plan);
-  kit::SetAccessibleLabel(*planValue_, Glib::ustring(T_("plan", "Plan")) + ", " + plan);
+  // While unknown it shows its state, never "Free" (AccountPlanRows.hpp)
+  const account_plan::PlanView planView =
+      account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, CanCallApi());
+  if (balance_.guest) {
+    SetToned(*planValue_, kUrBodyText, T_("guest", "Guest"));
+  } else {
+    switch (planView) {
+      case account_plan::PlanView::Pro:
+        SetToned(*planValue_, kProGold, T_("supporter", "Pro"));
+        break;
+      case account_plan::PlanView::Free:
+        SetToned(*planValue_, kUrBodyText, T_("free", "Free"));
+        break;
+      case account_plan::PlanView::Loading:
+        ApplyFieldState(*planValue_, AccountFieldState::Loading);
+        break;
+      case account_plan::PlanView::Failed:
+        ApplyFieldState(*planValue_, AccountFieldState::Failed);
+        break;
+      case account_plan::PlanView::NoSession:
+        ApplyFieldState(*planValue_, AccountFieldState::NoSession);
+        break;
+    }
+  }
+  kit::SetAccessibleLabel(*planValue_,
+                          Glib::ustring(T_("plan", "Plan")) + ", " + planValue_->get_text());
+  planRetryButton_->set_visible(account_plan::OffersRetry(planView, balance_.guest));
   // the Pro label is a button that replays the celebration: say so with the
   // cursor (free and guest labels stay plain text)
   if (balance_.isPro && !balance_.guest) {
@@ -1809,15 +2857,47 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   } else {
     planValue_->set_cursor();
   }
+  // ...and under it the account the plan is on (a guest shows none)
+  ApplyPlanAccount();
+
+  // The free trial's status line, while the sdk's tracker reports a trial: its
+  // words by the sdk's key, with the day the trial ends as the app prints a
+  // date and the price the store charges then as the plan cards print one.
+  if (trialStatusRow_) {
+    const subscription_state::Copy* copy =
+        balance_.trial ? subscription_state::TrialStatusCopyFor(balance_.trial->MessageKey)
+                       : nullptr;
+    if (copy) {
+      const urnet::TrialStatus& trial = *balance_.trial;
+      trialStatusLine_->set_text(Format(
+          T_(copy->key, copy->english), LocalDate(trial.EndTimeMillis / 1000),
+          subscription_state::PriceText(trial.HasPrice, trial.PriceAmountMicros,
+                                        trial.PriceCurrency)));
+    }
+    trialStatusRow_->set_visible(copy != nullptr);
+  }
 
   // the Stripe customer portal only manages a Stripe subscription: a free
-  // network, or a store or crypto subscription, got the portal's raw error
+  // network, or a store, crypto or gift subscription, got the portal's raw error
   if (portalRow_) portalRow_->set_visible(ShowsManageSubscription(balance_.subscriptionStoreFamily));
 
-  // A renewal whose payment did not go through, which its store is still
-  // retrying (past_due::NoticeShows): the notice with "Update payment method"
-  // shows exactly while the latest balance carries payment_past_due.
-  if (paymentPastDueRow_) paymentPastDueRow_->set_visible(balance_.paymentPastDue);
+  // The payment failed notice, exactly while the sdk's tracker reports one (a
+  // free trial's first charge or a renewal its store is still retrying): its
+  // words by the sdk's key. Retry payment while the notice has the failing
+  // invoice's page; without one, Update payment method is the primary action.
+  // Pay with crypto while the sdk offers it.
+  if (paymentFailedRow_) {
+    if (const std::optional<urnet::PaymentFailedNotice>& notice = balance_.paymentFailed) {
+      const subscription_state::Copy& copy = subscription_state::NoticeCopyFor(notice->MessageKey);
+      paymentFailedLine_->set_text(T_(copy.key, copy.english));
+      const bool retry = !notice->RetryUrl.empty();
+      retryPaymentButton_->set_visible(retry);
+      updatePaymentButton_->remove_css_class(retry ? "ur-pane-primary" : "ur-pane-secondary");
+      updatePaymentButton_->add_css_class(retry ? "ur-pane-secondary" : "ur-pane-primary");
+      payWithCryptoButton_->set_visible(notice->CryptoOffered);
+    }
+    paymentFailedRow_->set_visible(balance_.paymentFailed.has_value());
+  }
 
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
@@ -1836,6 +2916,13 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
     doesNotRenewRow_->set_visible(!termNotice && balance_.isPro &&
                                   crypto_pay::StoreDoesNotRenew(balance_.subscriptionStoreFamily));
   }
+  // A gift code's year of Pro: someone else paid for it and nothing renews it,
+  // so the line says so where Manage Subscription would be, and nothing offers
+  // to manage, cancel or pay for it.
+  if (giftRow_) {
+    giftRow_->set_visible(balance_.isPro &&
+                          ShowsGiftDoesNotRenew(balance_.subscriptionStoreFamily));
+  }
 
   // 2. the confirmation ring: active AND visible exactly while the poll runs.
   planRing_->set_visible(balance_.confirming);
@@ -1851,7 +2938,9 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
 
   // 4. the primary action: guests ALWAYS get "Create an account"; a signed-in
   //    free account gets "Upgrade"; Pro gets nothing to buy.
-  upgradeButton_->set_visible(balance_.guest || !balance_.isPro);
+  // a plan not known yet gets nothing to buy either (OffersUpgrade)
+  upgradeButton_->set_visible(balance_.guest ||
+                              account_plan::OffersUpgrade(planView, balance_.guest));
   upgradeButton_->set_label(balance_.guest
                                 ? T_("create_an_account", "Create an account")
                                 : T_("upgrade", "Upgrade"));
@@ -1860,8 +2949,8 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   //    HasFetched, and this is where it earns its keep: before any snapshot has
   //    landed there is no balance to report, and printing "0 B" asserts a
   //    figure the server never gave (§0.4 — an async field renders its state,
-  //    never a fabricated value). The plan value above deliberately still seeds
-  //    "Free": the spec says so in as many words.
+  //    never a fabricated value). The plan value above follows the same rule
+  //    (step 1).
   const bool canCallApi = CanCallApi();
   ApplyBalanceFigure(*dailyValue_, T_("daily_data_balance", "Daily Data Balance"),
                      balance_.startBalanceByteCount, balance_.loaded, canCallApi);
@@ -1872,35 +2961,33 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   ApplyBalanceFigure(*availableValue_, T_("available_data_key", "Available"),
                      balance_.availableByteCount, balance_.loaded, canCallApi);
 
-  // 6. the referral pair (repainted whenever the referral load lands, which
-  //    calls back through here): the count once the read lands. It used to
-  //    start at 0 and stay 0 on a failed read; like the daily figure it now
-  //    renders its state until then, and a failed read offers Try again.
-  const ReferralTotalsView referralView = referralCount_.View();
-  if (referralView == ReferralTotalsView::Count) {
-    const int64_t totalReferrals = referralCount_.Total();
+  // 6. the referral pair, from the referral controller's snapshot the relay
+  //    carries: the count and the GiB per day it earns once the read lands,
+  //    until then its state, and a failed read offers Try again. The sdk
+  //    decides which, and works the figures out from the server's terms.
+  const urnet::ReferralSnapshot& referral = balance_.referral;
+  const AccountFieldState referralState = ReferralFieldState(referral, canCallApi);
+  if (referralState == AccountFieldState::Loaded) {
     referralTotals_->set_text(
-        Format(T_("total_referrals_lld", "Total Referrals: {}"), totalReferrals));
-    const ReferralTerms& terms = CurrentReferralTerms();
-    const Glib::ustring bonus =
-        Format(T_("referral_bonus", "+{} GiB/Day"),
-               terms.PaidReferrals(totalReferrals) * terms.bonusGibPerDay);
-    SetToned(*referralBonus_, kOffWhite, bonus);
+        Format(T_("total_referrals_lld", "Total Referrals: {}"), referral.total_referrals));
+    SetToned(*referralBonus_, kUrBodyText,
+             Format(T_("referral_bonus", "+{} GiB/Day"), referral.earned_gib_per_day));
   } else {
     referralTotals_->set_text(T_("total_referrals", "Total referrals"));
-    ApplyFieldState(*referralBonus_, referralView == ReferralTotalsView::Unavailable
-                                         ? AccountFieldState::Failed
-                                     : CanCallApi() ? AccountFieldState::Loading
-                                                    : AccountFieldState::NoSession);
+    ApplyFieldState(*referralBonus_, referralState);
   }
   kit::SetAccessibleLabel(*referralBonus_,
                           referralTotals_->get_text() + ", " + referralBonus_->get_text());
-  referralRetry_->set_visible(referralView == ReferralTotalsView::Unavailable);
-  // the program's rule under its numbers, from the same terms as the bonus
+  referralRetry_->set_visible(referralState == AccountFieldState::Failed);
+  // the program's rule under its numbers, from the same terms as the bonus;
+  // without a session there are no terms to state
   referralDetail_->set_text(Format(T_("referral_panel_detail",
                                       "Every verified referral gives each of you {} GiB/day for "
                                       "free, for life."),
-                                   CurrentReferralTerms().bonusGibPerDay));
+                                   referral.bonus_gib_per_day));
+  referralDetail_->set_visible(canCallApi);
+  // ...and pane B's Referrals row, from the same snapshot
+  ApplyReferralsRow();
 }
 
 // ---- PANE A: PLAN (360) ------------------------------------------------------
@@ -1945,31 +3032,110 @@ void AccountPage::BuildPlanPane() {
       if (balance_.isPro && !balance_.guest && on_plan_label_tap) on_plan_label_tap();
     });
     planValue_->add_controller(planTap);
-    row.content->append(*planValue_);
+    // the value, and beside it Try again after a failed balance read with no
+    // answer since (ApplyBalance, account_plan::OffersRetry)
+    auto* planValueBox = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    planValueBox->append(*planValue_);
+    planRetryButton_ = Gtk::make_managed<Gtk::Button>(T_("try_again", "Try again"));
+    planRetryButton_->set_valign(Gtk::Align::CENTER);
+    planRetryButton_->set_visible(false);
+    planRetryButton_->signal_clicked().connect([this] {
+      if (on_retry_plan) on_retry_plan();
+    });
+    planValueBox->append(*planRetryButton_);
+    row.content->append(*planValueBox);
     content->append(*row.root);
   }
 
-  // 1a. a renewal whose payment did not go through (ApplyBalance): the
-  //     past-due notice with "Update payment method", which opens ur.io's
-  //     Manage Subscription signed in (OpenUpdatePayment)
+  // the account the plan is on, the row under the plan value (ApplyPlanAccount;
+  // windows parity), hidden until there is a name to show
+  {
+    const ProseRow row = MakeProseRow({}, kStatePadY);
+    planAccountLine_ = row.line;
+    // a long name with no spaces still wraps inside the pane
+    planAccountLine_->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+    planAccountRow_ = row.root;
+    planAccountRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // the free trial's status line, one line under them (ApplyBalance): when
+  // the trial ends, and what the store charges then or that it won't renew
+  {
+    const ProseRow row = MakeProseRow({}, kStatePadY);
+    trialStatusLine_ = row.line;
+    trialStatusRow_ = row.root;
+    trialStatusRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // 1a. a payment its store is still retrying (ApplyBalance): the payment
+  //     failed notice, a free trial's first charge or a renewal, in the sdk's
+  //     words, with Retry payment (the failing invoice's page), Update payment
+  //     method (ur.io's Manage Subscription signed in, OpenUpdatePayment) and
+  //     Pay with crypto (the upgrade sheet's crypto payment). Inline, never a
+  //     dialog, and nothing disconnects.
   {
     auto row = MakePaddedRow(kProsePadY);
-    auto* line = Gtk::make_managed<Gtk::Label>(
-        T_("payment_past_due_notice",
-           "Your UR Pro payment didn't go through. Update your payment method to keep Pro."));
-    line->add_css_class("ur-caption");
-    line->set_xalign(0);
-    line->set_wrap(true);
-    row.content->append(*line);
+    paymentFailedLine_ = Gtk::make_managed<Gtk::Label>();
+    paymentFailedLine_->add_css_class("ur-caption");
+    paymentFailedLine_->set_xalign(0);
+    paymentFailedLine_->set_wrap(true);
+    row.content->append(*paymentFailedLine_);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    actions->set_margin_top(8);
+    retryPaymentButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_retry", "Retry payment"));
+    retryPaymentButton_->add_css_class("ur-pane-primary");
+    retryPaymentButton_->set_halign(Gtk::Align::START);
+    retryPaymentButton_->signal_clicked().connect([this] { OpenRetryPayment(); });
+    actions->append(*retryPaymentButton_);
+    // primary or secondary as Retry payment is there or not (ApplyBalance)
     updatePaymentButton_ = Gtk::make_managed<Gtk::Button>(
         T_("payment_past_due_update_payment", "Update payment method"));
     updatePaymentButton_->add_css_class("ur-pane-primary");
     updatePaymentButton_->set_halign(Gtk::Align::START);
-    updatePaymentButton_->set_margin_top(8);
     updatePaymentButton_->signal_clicked().connect([this] { OpenUpdatePayment(); });
-    row.content->append(*updatePaymentButton_);
-    paymentPastDueRow_ = row.root;
-    paymentPastDueRow_->set_visible(false);
+    actions->append(*updatePaymentButton_);
+    payWithCryptoButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("payment_failed_pay_with_crypto", "Pay with crypto"));
+    payWithCryptoButton_->add_css_class("ur-pane-secondary");
+    payWithCryptoButton_->set_halign(Gtk::Align::START);
+    payWithCryptoButton_->signal_clicked().connect([this] {
+      if (on_pay_with_crypto) {
+        on_pay_with_crypto();
+        return;
+      }
+      g_warning("account: crypto payment route unbound; Pay with crypto opened nothing");
+    });
+    actions->append(*payWithCryptoButton_);
+    row.content->append(*actions);
+    paymentFailedRow_ = row.root;
+    paymentFailedRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  // 1a'. a new account whose recovery phrase was never confirmed as saved
+  //      (owner decision 10; RecoveryPhraseNotice.hpp): the notice, and Show
+  //      recovery phrase, which makes a new one after a warning and shows it
+  //      once (ApplyRecoveryPhraseNotice)
+  {
+    auto row = MakePaddedRow(kProsePadY);
+    auto* line = Gtk::make_managed<Gtk::Label>(
+        T_(recovery_phrase::kUnconfirmedLine.key, recovery_phrase::kUnconfirmedLine.english));
+    line->add_css_class("ur-caption");
+    line->set_xalign(0);
+    line->set_wrap(true);
+    row.content->append(*line);
+    showPhraseButton_ = Gtk::make_managed<Gtk::Button>(
+        T_(recovery_phrase::kShowLine.key, recovery_phrase::kShowLine.english));
+    showPhraseButton_->add_css_class("ur-pane-primary");
+    showPhraseButton_->set_halign(Gtk::Align::START);
+    showPhraseButton_->set_margin_top(8);
+    showPhraseButton_->signal_clicked().connect([this] { ConfirmShowRecoveryPhrase(); });
+    row.content->append(*showPhraseButton_);
+    phraseNoticeRow_ = row.root;
+    phraseNoticeRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -2003,6 +3169,14 @@ void AccountPage::BuildPlanPane() {
                             kProsePadY);
     doesNotRenewRow_ = row.root;
     doesNotRenewRow_->set_visible(false);
+    content->append(*row.root);
+  }
+  // 1c. a gift code's year of Pro (ApplyBalance): the crypto line's twin,
+  //     with nothing to renew, manage or cancel
+  {
+    auto row = MakeProseRow(T_("gift_does_not_renew", "A gift. It doesn't renew."), kProsePadY);
+    giftRow_ = row.root;
+    giftRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -2041,6 +3215,14 @@ void AccountPage::BuildPlanPane() {
         return;
       }
       g_warning("account: crypto invoice route unbound; the row opened nothing");
+    });
+    // on screen exactly while mapped: the window polls the invoice's status
+    // then, and only then (no background checks)
+    paymentInProgressRow_->signal_map().connect([this] {
+      if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(true);
+    });
+    paymentInProgressRow_->signal_unmap().connect([this] {
+      if (on_crypto_invoice_row_shown) on_crypto_invoice_row_shown(false);
     });
     paymentInProgressRow_->set_visible(false);
     content->append(*row.root);
@@ -2090,7 +3272,9 @@ void AccountPage::BuildPlanPane() {
     referralRetry_->set_valign(Gtk::Align::CENTER);
     referralRetry_->set_margin_start(8);
     referralRetry_->set_visible(false);
-    referralRetry_->signal_clicked().connect([this] { RetryReferralInfo(); });
+    referralRetry_->signal_clicked().connect([this] {
+      if (on_retry_referral) on_retry_referral();
+    });
     if (auto* inner = dynamic_cast<Gtk::Box*>(referralBonus_->get_parent())) {
       inner->append(*referralRetry_);
     }
@@ -2208,16 +3392,27 @@ void AccountPage::OpenCustomerPortal() {
             return;
           }
           // OBSERVE the launch verdict: a browser that never opened must not
-          // look like a portal that did.
-          GError* launchError = nullptr;
-          if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
-            g_warning("account: customer portal launch failed: %s",
-                      launchError ? launchError->message : "(no error text)");
+          // look like a portal that did. Outside the app's own scope
+          // (ExternalLaunch.hpp), which logs why.
+          if (!ext_launch::OpenUri(url)) {
             Snack(T_("something_went_wrong", "Something went wrong."), true);
           }
-          g_clear_error(&launchError);
         });
       });
+}
+
+void AccountPage::OpenRetryPayment() {
+  // The notice's page as the sdk gave it (https only, "" for none), read at
+  // the press: the failing invoice's Stripe-hosted page, where the same or
+  // another card pays it at once. It is the invoice's own link, so it is
+  // never logged, and no sign-in code goes with it.
+  const std::string url =
+      balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
+  if (url.empty()) return;
+  // observe the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
+    Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
 }
 
 void AccountPage::OpenUpdatePayment() {
@@ -2235,12 +3430,17 @@ void AccountPage::OpenUpdatePayment() {
   urnet::AuthCodeCreateArgs args{};
   args.duration_minutes = kAuthCodeMinutes;
   args.uses = kAuthCodeUses;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  // a code that never comes is a code that could not be created: the page
-  // opens without one and asks the user to sign in
-  const uint32_t flow =
-      updatePaymentFlow_.Begin(kApiTimeoutMs, [this] { FinishUpdatePayment(std::string()); });
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  // A keyed call: the sdk's operation is its only cut-off (owner decision 8),
+  // and a code that could not be created opens the page without one, which
+  // asks the user to sign in. Past about 10 s the page says it is still
+  // working.
+  const uint32_t flow = updatePaymentFlow_.Begin(
+      [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
+  if (flow == 0) return;
   host_.api().authCodeCreate(
       std::optional<urnet::AuthCodeCreateArgs>(args),
       [this, epoch, seen, flow](std::optional<urnet::AuthCodeCreateResult> result,
@@ -2248,7 +3448,7 @@ void AccountPage::OpenUpdatePayment() {
         PostToMain([this, epoch, seen, flow, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          if (!updatePaymentFlow_.Settle(flow, "update payment auth code")) return;
+          if (!updatePaymentFlow_.Settle(flow)) return;
           // an error or a blank code opens the page without one
           const std::string code = result && !err && !result->error
                                        ? result->auth_code.value_or(std::string())
@@ -2275,14 +3475,10 @@ void AccountPage::FinishUpdatePayment(const std::string& authCode) {
   g_message("account: opening Manage Subscription %s",
             url == past_due::kManageSubscriptionUrl ? "without a sign-in code"
                                                     : "with a sign-in code");
-  // OBSERVE the launch verdict, as the portal does
-  GError* launchError = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &launchError)) {
-    g_warning("account: Manage Subscription launch failed: %s",
-              launchError ? launchError->message : "(no error text)");
+  // OBSERVE the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
-  g_clear_error(&launchError);
 }
 
 // ---- PANE B: ACCOUNT (star) --------------------------------------------------
@@ -2315,6 +3511,23 @@ void AccountPage::BuildExtendersGroup(Gtk::Box& host) {
   extenderSection_->on_import = [this] { ShowExtenderImportSheet(); };
   extenderSection_->on_reset = [this] { ConfirmResetExtenders(); };
   host.append(*extenderSection_);
+}
+
+void AccountPage::SetAppearance(theme::Appearance appearance) {
+  if (!appearanceDark_) return;
+  applyingAppearance_ = true;
+  switch (appearance) {
+    case theme::Appearance::Dark:
+      appearanceDark_->set_active(true);
+      break;
+    case theme::Appearance::Light:
+      appearanceLight_->set_active(true);
+      break;
+    case theme::Appearance::Auto:
+      appearanceAuto_->set_active(true);
+      break;
+  }
+  applyingAppearance_ = false;
 }
 
 void AccountPage::BuildProfileGroup(Gtk::Box& host) {
@@ -2391,6 +3604,49 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
     statusLine_ = prose.line;
     statusLine_->set_margin_start(kit::kRowIconInset);
     host.append(*prose.root);
+  }
+
+  // 4b. the Appearance toggle (owner 2026-12-07: "an easy light mode/dark
+  //     mode/auto toggle under the profile"): Dark, Light, Auto, in the order
+  //     of Settings' control and every app's, in one
+  //     segmented row right under the profile's own lines, writing the sdk's
+  //     setting as Settings' control does; the value in force comes back
+  //     through SetAppearance and applies live. The app's own words and
+  //     roles, no new ones.
+  {
+    auto* row = kit::MakePaneRow(0);  // height 0: the control sets the height
+    auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+    segmented->add_css_class("linked");
+    segmented->set_hexpand(true);
+    segmented->set_margin_top(8);
+    segmented->set_margin_bottom(8);
+    segmented->set_margin_start(kit::kRowIconInset);
+    kit::SetAccessibleLabel(*segmented, T_("appearance", "Appearance"));
+    appearanceDark_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_dark", "Dark"));
+    appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
+    appearanceAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_auto", "Auto"));
+    appearanceLight_->set_group(*appearanceDark_);
+    appearanceAuto_->set_group(*appearanceDark_);
+    const std::pair<Gtk::ToggleButton*, theme::Appearance> choices[] = {
+        {appearanceDark_, theme::Appearance::Dark},
+        {appearanceLight_, theme::Appearance::Light},
+        {appearanceAuto_, theme::Appearance::Auto},
+    };
+    for (const auto& choice : choices) {
+      Gtk::ToggleButton* button = choice.first;
+      const theme::Appearance appearance = choice.second;
+      button->set_hexpand(true);
+      segmented->append(*button);
+      button->signal_toggled().connect([this, button, appearance] {
+        // one write per selection, never the member toggling off, and never
+        // SetAppearance's own write
+        if (applyingAppearance_ || !button->get_active()) return;
+        host_.SetAppearance(appearance);
+      });
+    }
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) inner->append(*segmented);
+    host.append(*row);
+    SetAppearance(host_.CurrentAppearance());
   }
 
   // 5. update password: the action resets it by mail.
@@ -2473,7 +3729,7 @@ void AccountPage::BuildReferralsRow(Gtk::Box& host) {
   // Referrals are their own section now (the "Refer and earn" page); this
   // destination keeps one row that opens it, with the count on its second
   // line. The row is live signed out too — the page settles on no-session.
-  host.append(*kit::MakePaneGroupHeader(T_("refer_and_earn", "Refer and earn")).root);
+  host.append(*kit::MakePaneGroupHeader(T_("refer_and_earn", "Invite friends")).root);
   // the heart android (nav_list_item_refer) and apple (ur.symbols.heart) give
   // their Referrals row
   referralsRow_ = kit::MakePaneTwoLineRowButton(T_("referrals", "Referrals"), {}, kRowTall,
@@ -2536,7 +3792,7 @@ void AccountPage::RenderBalanceCodes() {
       codes_.size());
   if (codesCountRow_) {
     codesCountRow_->set_visible(count.has_value());
-    SetToned(*codesCountValue_, kOffWhite, count.value_or(std::string()));
+    SetToned(*codesCountValue_, kUrBodyText, count.value_or(std::string()));
     kit::SetAccessibleLabel(*codesCountValue_,
                             Glib::ustring(T_("balance_codes_title", "Balance Codes")) + ", " +
                                 count.value_or(std::string()));
@@ -2583,11 +3839,17 @@ void AccountPage::RenderBalanceCodes() {
   for (const auto& code : codes_) {
     auto row = kit::MakePaneTableRow(weights, kRowCode, 1);
     row.cells[0]->set_text(MaskSecret(code.secret));
-    // '+' + the compact byte count. Deliberately a literal concatenation and
-    // NOT a store key: the spec's string table for this destination carries no
-    // "+{}" entry, and inventing one (or borrowing Earnings' plus_amount)
-    // would put a key on this surface the spec does not have.
-    row.cells[1]->set_text("+" + FormatByteCountCompact(code.balance_byte_count));
+    if (IsProGiftCode(code.kind)) {
+      // a gift code's year of Pro adds no data (BalanceCodeRedeem.hpp): never
+      // "+0 B" (mmm/GIFTOFPRIVACY.md §10.5)
+      row.cells[1]->set_text(T_("balance_code_pro_year", "A year of Pro"));
+    } else {
+      // '+' + the compact byte count. Deliberately a literal concatenation and
+      // NOT a store key: the spec's string table for this destination carries
+      // no "+{}" entry, and inventing one (or borrowing Earnings' plus_amount)
+      // would put a key on this surface the spec does not have.
+      row.cells[1]->set_text("+" + FormatByteCountCompact(code.balance_byte_count));
+    }
     row.cells[2]->set_text(DatePrefix(code.redeem_time));
     codesPanel_->append(*row.root);
   }
@@ -2666,6 +3928,21 @@ void AccountPage::ApplyNetworkName(const std::string& name) {
   const std::string shown = SanitizeExternalDisplayText(name);
   kit::SetTextOrCollapse(*nameRow_.value, shown);
   if (!shown.empty()) SetToned(*nameRow_.value, kUrTextMuted, shown);
+  ApplyPlanAccount();
+}
+
+void AccountPage::ApplyPlanAccount() {
+  if (!planAccountRow_ || !planAccountLine_) return;
+  // the sdk's rule, over the name as the name row shows it: "" for a guest
+  // or without a name, and then the plan shows alone
+  const std::string account =
+      urnet::planAccountName(SanitizeExternalDisplayText(acknowledgedName_), balance_.guest);
+  if (account.empty()) {
+    planAccountLine_->set_text({});
+  } else {
+    planAccountLine_->set_text(Format(T_("plan_account_name", "Account: {}"), account));
+  }
+  planAccountRow_->set_visible(!account.empty());
 }
 
 void AccountPage::ApplyAuthLine() {
@@ -2694,6 +3971,7 @@ void AccountPage::LoadAccount() {
     ApplyAuthLine();
     ApplyAccountState(AccountFieldState::NoSession);
     authMethods_.clear();
+    emailSignIn_.clear();
     methodsState_ = AccountFieldState::NoSession;
     RenderAuthMethods();
     return;
@@ -2711,6 +3989,7 @@ void AccountPage::LoadAccount() {
   const uint32_t flow = accountFlow_.Begin(kApiTimeoutMs, [this] {
     ApplyAccountState(AccountFieldState::Failed);
     authMethods_.clear();
+    emailSignIn_.clear();
     methodsState_ = AccountFieldState::Failed;
     RenderAuthMethods();
   });
@@ -2728,6 +4007,7 @@ void AccountPage::LoadAccount() {
                                                      : "(no network user)"));
             ApplyAccountState(AccountFieldState::Failed);
             authMethods_.clear();
+            emailSignIn_.clear();
             methodsState_ = AccountFieldState::Failed;
             RenderAuthMethods();
             return;
@@ -2742,6 +4022,8 @@ void AccountPage::LoadAccount() {
           ApplyNetworkName(user.network_name);
           ApplyAuthLine();
           authMethods_ = ParseAuthMethods(user);
+          // the address an email change replaces (sdk NetworkUser.EmailSignIn)
+          emailSignIn_ = urnet::networkUserEmailSignIn(user);
           methodsState_ =
               authMethods_.empty() ? AccountFieldState::Empty : AccountFieldState::Loaded;
           RenderAuthMethods();
@@ -2873,25 +4155,24 @@ void AccountPage::SendPasswordReset() {
 
   const std::string target = passwordResetUserAuth_;
 
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  // 20 s: a Send that never answers must not stay greyed out with a status
-  // line that says nothing happened.
-  const uint32_t flow = resetFlow_.Begin(kApiTimeoutMs, [this] {
-    sendingReset_ = false;
-    sendResetButton_->set_sensitive(accountState_ == AccountFieldState::Loaded &&
-                                    !passwordResetUserAuth_.empty());
-    ApplySupporting(*statusLine_,
-                    T_("error_sending_password_reset_link",
-                       "Error sending password reset link"),
-                    kit::ValidationState::Invalid);
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  // A keyed call: the sdk's operation is its only cut-off (owner decision 8).
+  // Past about 10 s the status line says it is still working; Send stays
+  // greyed out until the answer.
+  const uint32_t flow = resetFlow_.Begin([this] {
+    ApplySupporting(*statusLine_, T_(kStillWorking.key, kStillWorking.english),
+                    kit::ValidationState::Validating);
   });
+  if (flow == 0) return;
   // the server reports a link it did not send (failed, rate limited) in the
   // result's error; a result alone is not a sent link
   host_.SendPasswordResetLink(target, [this, epoch, seen, flow, target](VerifySendNotice notice) {
     PostToMain([this, epoch, seen, flow, target, notice] {
       if (*epoch != seen) return;
-      if (!resetFlow_.Settle(flow, "password reset")) return;
+      if (!resetFlow_.Settle(flow)) return;
       sendingReset_ = false;
       resetRateLimit_.Start(notice, MonotonicSeconds());
       ApplyResetRateLimit();
@@ -2905,11 +4186,7 @@ void AccountPage::SendPasswordReset() {
       }
       g_warning("account: authPasswordReset not sent (%s)",
                 notice.transportError ? "request failed" : "server reported");
-      ApplySupporting(*statusLine_,
-                      notice.transportError ? T_("error_sending_password_reset_link",
-                                                 "Error sending password reset link")
-                                            : ResetSendNoticeText(notice),
-                      kit::ValidationState::Invalid);
+      ApplySupporting(*statusLine_, ResetSendNoticeText(notice), kit::ValidationState::Invalid);
       if (!resetRateLimit_.CanResend(MonotonicSeconds())) {
         resetRateLimitTick_.disconnect();
         resetRateLimitTick_ = Glib::signal_timeout().connect_seconds(
@@ -2960,6 +4237,19 @@ void AccountPage::RenderAuthMethods() {
     // NOT red in pane mode: red belongs to the confirmation context.
     remove->signal_clicked().connect(
         [this, method, label] { ConfirmRemoveAuth(method, label); });
+    // the email sign-in changes in place, confirmed at both addresses: Change
+    // email beside its Remove, only for an account that has one
+    if (Lower(method) == "email" && !emailSignIn_.empty()) {
+      if (auto* trailing = dynamic_cast<Gtk::Box*>(remove->get_parent())) {
+        const Glib::ustring action = T_("email_change", "Change email");
+        auto* change = Gtk::make_managed<Gtk::Button>(action);
+        change->set_valign(Gtk::Align::CENTER);
+        change->set_margin_end(8);
+        kit::SetAccessibleLabel(*change, action + ". " + label);
+        change->signal_clicked().connect([this] { ShowEmailChangeSheet(); });
+        trailing->prepend(*change);
+      }
+    }
   }
 }
 
@@ -3039,30 +4329,39 @@ void AccountPage::RemoveAuth(const std::string& authType) {
   args.auth_type = authType;
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  // 20 s. §3.2.2 reloads the network user EITHER WAY — a give-up is a way.
-  const uint32_t flow = removeFlow_.Begin(kApiTimeoutMs, [this] {
+  // 20 s. §3.2.2 reloads the network user EITHER WAY — a give-up is a way. Its
+  // remove may have gone through: the methods read again decide.
+  const uint32_t flow = removeFlow_.Begin(kApiTimeoutMs, [this, authType] {
     removingAuth_ = false;
-    Snack(T_("something_went_wrong", "Something went wrong."), true);
-    LoadAccount();
+    RereadAfterRemove(authType);
   });
   host_.api().removeAuth(
       std::optional<urnet::RemoveAuthArgs>(args),
-      [this, epoch, seen, flow](std::optional<urnet::RemoveAuthResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
+      [this, epoch, seen, flow, authType](std::optional<urnet::RemoveAuthResult> result,
+                                          std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, authType, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
           if (!removeFlow_.Settle(flow, "remove login method")) return;
           removingAuth_ = false;
-          const std::string message = FirstMessage(
-              result && result->error ? result->error->message : std::string(), err);
           const bool ok = result.has_value() && !err.has_value() && !result->error;
           if (!ok) {
-            g_warning("account: removeAuth failed: %s",
-                      message.empty() ? "(no error text)" : message.c_str());
-            Snack(message.empty()
-                      ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                      : Glib::ustring(message),
+            // a refusal's own words, else the remove's line; a call's failure
+            // by its kind, never its text (owner decision 5)
+            const std::string words = FirstMessage(
+                result && result->error ? result->error->message : std::string(), err);
+            g_warning("account: removeAuth failed (%s)", callKind.c_str());
+            const sign_in_method::Verdict verdict = sign_in_method::AfterFailure(
+                err.has_value(), callKind, words, sign_in_method::kRemoveFailed);
+            if (verdict.next == sign_in_method::Next::Reread) {
+              RereadAfterRemove(authType);
+              return;
+            }
+            Snack(verdict.next == sign_in_method::Next::Words
+                      ? Glib::ustring(words)
+                      : Glib::ustring(T_(verdict.line.key, verdict.line.english)),
                   true);
           }
           // Reload EITHER WAY: the server owns the list, and a failed remove
@@ -3070,6 +4369,28 @@ void AccountPage::RemoveAuth(const std::string& authType) {
           LoadAccount();
         });
       });
+}
+
+// A remove whose answer may be lost: the list is read again (LoadAccount, as
+// after every remove), and when the method is still there, or the read
+// fails, the page says it couldn't confirm (SignInMethodFailure.hpp).
+void AccountPage::RereadAfterRemove(const std::string& authType) {
+  auto epoch = epoch_;
+  const uint64_t seen = *epoch_;
+  host_.api().getNetworkUser([this, epoch, seen, authType](
+                                 std::optional<urnet::GetNetworkUserResult> result,
+                                 std::optional<std::string> err) {
+    const bool shows = result && !err && !result->error && result->network_user &&
+                       sign_in_method::RemoveShows(ParseAuthMethods(*result->network_user),
+                                                   authType);
+    PostToMain([this, epoch, seen, shows] {
+      if (*epoch != seen) return;
+      if (!shows) {
+        Snack(T_(sign_in_method::kUnconfirmed.key, sign_in_method::kUnconfirmed.english), true);
+      }
+      LoadAccount();
+    });
+  });
 }
 
 // ---- §3.2.5 the client id (a DEVICE read) ------------------------------------
@@ -3107,71 +4428,20 @@ void AccountPage::ApplyClientId() {
 
 // ---- §3.3 referrals ----------------------------------------------------------
 
-void AccountPage::ApplyReferralsRow(AccountFieldState state) {
+void AccountPage::ApplyReferralsRow() {
+  const urnet::ReferralSnapshot& referral = balance_.referral;
+  const AccountFieldState state = ReferralFieldState(referral, CanCallApi());
+  // §3.3.4: a read that landed renders the count — a network with referrals
+  // but no code still earned them
   if (state == AccountFieldState::Loaded) {
     ApplyFieldState(*referralsRow_.value, state,
                     Format(T_("total_referrals_lld", "Total Referrals: {}"),
-                           referralCount_.Total()));
+                           referral.total_referrals));
   } else {
     ApplyFieldState(*referralsRow_.value, state);
   }
   kit::SetAccessibleLabel(*referralsRow_.root, Glib::ustring(T_("referrals", "Referrals")) +
                                                    ", " + referralsRow_.value->get_text());
-}
-
-void AccountPage::LoadReferralInfo() {
-  referralFlow_.Abandon();
-  if (!CanCallApi()) {
-    referralCode_.clear();
-    referralCount_.Reset();
-    ApplyReferralsRow(AccountFieldState::NoSession);
-    ApplyBalance(balance_);  // pane A's referral rows follow the same figure
-    return;
-  }
-  ApplyReferralsRow(AccountFieldState::Loading);
-
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  // 20 s: the Referrals row and pane A's referral lines both hang off this one.
-  const uint32_t flow = referralFlow_.Begin(kApiTimeoutMs, [this] {
-    referralCode_.clear();
-    referralCount_.Fail();
-    ApplyReferralsRow(AccountFieldState::Failed);
-    ApplyBalance(balance_);
-  });
-  host_.api().getNetworkReferralCode(
-      [this, epoch, seen, flow](std::optional<urnet::GetNetworkReferralCodeResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
-                    err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (!referralFlow_.Settle(flow, "referral code load")) return;
-          if (!result || err || result->error) {
-            g_warning("account: getNetworkReferralCode failed: %s",
-                      err ? err->c_str()
-                          : (result && result->error ? result->error->message.c_str()
-                                                     : "(no result)"));
-            referralCode_.clear();
-            referralCount_.Fail();  // a count already shown stays
-            ApplyReferralsRow(AccountFieldState::Failed);
-            ApplyBalance(balance_);
-            return;
-          }
-          referralCode_ = result->referral_code.value_or(std::string());
-          referralCount_.Succeed(result->total_referrals);
-          // §3.3.4: a successful read gets exactly ONE render, the count —
-          // a network with referrals but no code still earned them.
-          ApplyReferralsRow(AccountFieldState::Loaded);
-          // the referral load repaints pane A's two referral lines
-          ApplyBalance(balance_);
-        });
-      });
-}
-
-void AccountPage::RetryReferralInfo() {
-  referralCount_.Retry();
-  ApplyBalance(balance_);
-  LoadReferralInfo();
 }
 
 // ---- sheets ------------------------------------------------------------------
@@ -3223,6 +4493,23 @@ void AccountPage::ShowAddAuthSheet() {
     WireSheet(*addAuthSheet_);
   }
   addAuthSheet_->Open();
+}
+
+void AccountPage::ShowEmailChangeSheet() {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) {
+    g_warning("account: no window root; the email change sheet was not opened");
+    return;
+  }
+  if (!BeginSheet("email change")) return;
+  if (!emailChangeSheet_) {
+    // the page's gate, as the add sheet takes it
+    emailChangeSheet_ =
+        std::make_unique<AccountEmailChangeSheet>(*root, host_, [this] { return CanCallApi(); });
+    emailChangeSheet_->on_changed = [this] { LoadAccount(); };  // the new email appears
+    WireSheet(*emailChangeSheet_);
+  }
+  emailChangeSheet_->Open();
 }
 
 void AccountPage::ShowAuthCodeSheet() {

@@ -44,6 +44,16 @@ if [ "${1:-0}" -eq 0 ]; then
     else
         systemctl --no-reload disable --now "${UNIT}" >/dev/null 2>&1 || :
     fi
+    # AN ERASE LIFTS THE KILL SWITCH'S FLOOR (owner decision 2026-12-16,
+    # lockdown). With the kill switch on, the daemon's stop and ExecStopPost's
+    # --revert-unless-armed keep the armed floor, which an upgrade wants (the
+    # new daemon adopts it) and an erase must not leave behind: the binary that
+    # lifts it is about to be deleted. The unconditional sweep runs here, while
+    # it still exists.
+    if [ -x /usr/lib/urnetwork/urnetworkd ]; then
+        /usr/lib/urnetwork/urnetworkd --revert >/dev/null 2>&1 || \
+            echo "urnetwork: could not lift the firewall table; run: sudo nft delete table inet urnetwork" >&2
+    fi
 fi
 
 exit 0

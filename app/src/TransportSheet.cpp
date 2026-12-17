@@ -45,6 +45,9 @@ TransportSheet::TransportSheet(Gtk::Window& parent, SdkHost& host, Kind kind)
   BuildUi();
 }
 
+// an update's outcome landing after this finds nothing to show it in
+TransportSheet::~TransportSheet() { *alive_ = false; }
+
 std::optional<urnet::TransportSettings> TransportSheet::DefaultSettings() const {
   return kind_ == Kind::Client ? urnet::defaultTransportSettings()
                                : urnet::defaultProviderTransportSettings();
@@ -200,22 +203,28 @@ void TransportSheet::BuildUi() {
     // listener. Compare-and-set: only while the policy still reads what this
     // editor was seeded from (the default standing for none), and otherwise
     // the form re-seeds from what it reads now.
+    // The write runs on the command queue (SdkHost's editors' writes); its
+    // outcome comes back on the main loop, and the form shows its draft
+    // meanwhile.
     const std::optional<urnet::TransportSettings> shown = original_;
     const std::optional<urnet::TransportSettings> fallback = DefaultSettings();
-    std::optional<urnet::TransportSettings> current;
-    const bool written = host_.SetTransportSettingsIf(
+    auto alive = alive_;
+    host_.SetTransportSettingsIf(
         kind_ == Kind::Provider,
         [shown, fallback](const std::optional<urnet::TransportSettings>& now) {
           return urnet::transportSettingsEqual(now ? now : fallback, shown);
         },
-        *draft_, &current);
-    if (written) {
-      set_visible(false);
-      return;
-    }
-    original_ = current ? current : fallback;
-    draft_ = original_;
-    SyncFromDraft();
+        *draft_,
+        [this, alive, fallback](bool written, std::optional<urnet::TransportSettings> current) {
+          if (!*alive) return;
+          if (written) {
+            set_visible(false);
+            return;
+          }
+          original_ = current ? current : fallback;
+          draft_ = original_;
+          SyncFromDraft();
+        });
   });
   actionBar->append(*updateBtn_);
   root->append(*actionBar);

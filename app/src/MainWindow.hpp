@@ -8,17 +8,21 @@
 // standalone. SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 
 #include <gtkmm.h>
 
+#include "AdvancedSheet.hpp"
 #include "ApiKeysPage.hpp"
 #include "AuthLogout.hpp"
 #include "AuthViews.hpp"
 #include "BrowserSignInGate.hpp"
 #include "ConnectPage.hpp"
 #include "DataInfoSheet.hpp"
+#include "DataPlanAlerts.hpp"
 #include "FailsafeNotice.hpp"
 #include "HomeShell.hpp"
 #include "InsufficientBalanceNotice.hpp"
@@ -32,10 +36,12 @@
 #include "LocationOverride.hpp"
 #include "LocationsSheet.hpp"
 #include "LoginCarousel.hpp"
+#include "ManageDevicesSheet.hpp"
 #include "NetworkServerSheet.hpp"
 #include "ConnectionRegion.hpp"
 #include "ConnectionRegionSheet.hpp"
 #include "Onboarding.hpp"
+#include "ProFeaturesNotice.hpp"
 #include "ProviderLocationsSheet.hpp"
 #include "RedeemCodeSheet.hpp"
 #include "ReferralsPage.hpp"
@@ -44,9 +50,13 @@
 #include "SeedphraseSheet.hpp"
 #include "SessionsPage.hpp"
 #include "SlowInternet.hpp"
+#include "SsoButtons.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
+#include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "SuspendClock.hpp"
+#include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
 
@@ -81,6 +91,19 @@ class MainWindow : public Gtk::ApplicationWindow {
   // BittensorKeyHost::kReminderAction, registered in main.cpp). Signed out:
   // nothing.
   void OpenEarningsKeyScreen();
+  // The trial reminder's notification ("app." + kTrialReminderAction,
+  // registered in main.cpp): the window, on Account, where the plan and the
+  // trial show. Signed out: the window alone.
+  static constexpr const char* kTrialReminderAction = "trial-reminder";
+  void OpenTrialReminder();
+  // The hotspot proxy's join notification ("app." + kHotspotProxyLinkAction,
+  // registered in main.cpp, its target the event's link): the window, on
+  // Settings, with the Hotspot proxy sheet shown and the controller told the
+  // link, so its device comes first. A link the sdk does not read as the
+  // devices screen's is dropped. Signed out: the window alone.
+  static constexpr const char* kHotspotProxyLinkAction = "hotspot-proxy-link";
+  static constexpr const char* kHotspotProxyLinkTargetType = "s";
+  void OpenHotspotProxyLink(const Glib::VariantBase& target);
   // Closing just hid the window to the tray: the first time ever, a
   // notification says the app is still running there (TrayPolicy.hpp).
   void NoteHiddenToTray();
@@ -114,6 +137,18 @@ class MainWindow : public Gtk::ApplicationWindow {
   // is posted after.
   void WithdrawSlowInternetNotice();
 
+  // ---- in-app re-engagement (ReengageHost) ----------------------------------
+  // An autostart launch (main.cpp's serve): a connection reminder that came
+  // due while the app was not running is posted now.
+  void OnAutostartLaunch();
+  // The connection reminder's notification was clicked ("app." +
+  // ReengageHost::kReminderAction, registered in main.cpp, with its target):
+  // the window shows on Connect, and the sdk hears which reminder it was.
+  void OpenFromReengageReminder(const Glib::VariantBase& target);
+  // The app begins to end (main.cpp's endApp): a connection still up is
+  // recorded, and no reminder is posted after.
+  void NoteAppEnding();
+
  private:
   void BuildChrome();         // 48px title bar: 20px app icon + PP NeueBit wordmark
   void BuildLogin();          // initial step: user auth discovery + the other entry points
@@ -139,7 +174,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // before the start, because a start that builds a new device answers
   // SelectedLocation from that device.
   void StartTunnelUi(const char* reason);
-  void StartTunnelUi(const char* reason, const SdkHost::ConnectTarget& target);
+  // `gesture` is the press's kind for the start gate (urnet::ConnectGesture*).
+  void StartTunnelUi(const char* reason, const char* gesture,
+                     const SdkHost::ConnectTarget& target);
   // The start's notice, from what it came to: a distinct line per daemon
   // failure, and none for a start that went through.
   void ShowStartOutcome(const SdkHost::StartOutcome& outcome);
@@ -156,8 +193,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OnGetStarted();  // authLogin discovery -> password / create / inline error
   void OnSignIn();
   void OnUseCode();     // auth-code login: a modal sheet, not an inline field
-  void OnGoogle();         // Google through Google's web flow (SdkHost::SignInWithSso)
-  void OnApple();          // Apple through Apple's web flow (SdkHost::SignInWithSso)
+  // A single sign-on stack button (Google and Apple through their own web
+  // flow, Microsoft and X through the api's; SdkHost::SignInWithSso).
   void OnSso(const std::string& provider);
   void OnSolanaChooser();  // ONE Solana button -> a Phantom/Solflare chooser
   void OnSolana(WalletConnect::Provider provider);
@@ -217,11 +254,20 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the prompt under its error, a signed-in window a toast. Never changes the
   // region.
   void OnApiUnreachable(const std::string& error);
+  // Signed in, the connect window's diagnosis just turned to the platform
+  // being unreachable (urnet::cantReachOnStall in ApplyConnectReading): the
+  // same prompt, as Windows raises it.
+  void OnPlatformUnreachable();
+  // Raises the prompt where the user is (region::PlaceCantReachPrompt).
+  void ShowCantReachPrompt();
   void SetLoginNotice(const Glib::ustring& text);
   // the signed-out Hero Bloom (motion-overhaul §2.1): hero spring + ripple
   void RunSignedOutReveal();
   void SettleReveal();  // CancelToFinal: every ring to the settled pose
-  void NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth, bool fromHome);
+  // `networkName` starts the name field (the server's suggestion for a new X
+  // account); "" leaves it empty.
+  void NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth, bool fromHome,
+                      const std::string& networkName = std::string());
   // Every create-account and purchase affordance for a legacy guest network
   // (the Connect page's held alert, Account's plan action, the upgrade sheet)
   // opens the in-place conversion (GuestConversionSheet):
@@ -238,6 +284,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   // (SdkHost::SetAuthInvalidHandler), marshaled here: the normal Logout(), once
   // per rejection, and the sign-in page's notice its cause allows.
   void OnAuthLogout(const auth_logout::Report& report);
+  // The sdk reported that the server rejected the account's sign-in while this
+  // device's client stays signed in (SdkHost::SetAccountSignInRequiredHandler),
+  // marshaled here: the normal Logout() after this app signed its own session
+  // out, else a notice that the account needs a sign-in again, with the words
+  // its cause allows, the tunnel left as it is.
+  void OnAccountSignInRequired(const auth_logout::Report& report);
   void ApplyAuthState(bool loggedIn);
   // ONE READING IN, EVERY WINDOW SURFACE OUT. There is no SetConnected(bool)
   // any more: a bool is what let this window's copy of "connected" age
@@ -270,6 +322,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // subscription balance / plan / referral store (the pages' plan views, the
   // upgrade + redeem confirmation polling)
   SubscriptionBalanceStore balance_;
+  // The connection reminder, the welcome-back sheet and the auto-connect
+  // offer (ReengageHost), fed from the connect reading, the sign-ins and the
+  // window's showing.
+  ReengageHost reengage_;
   Gtk::Stack stack_;
 
   // The Pro celebration (ProCelebration.hpp): the overlay above the whole
@@ -281,9 +337,25 @@ class MainWindow : public Gtk::ApplicationWindow {
   PixelateBin* proPixelateBin_ = nullptr;
   bool proCelebrated_ = false;
   void LaunchProCelebration();
+  // The upgrade's celebration waits while the buyer has a paid coin invoice's
+  // refund code in front of them (CryptoInvoiceHost::CelebrationHeld): held
+  // here, it plays once they close the success view that shows the code
+  // (PlayHeldProCelebration, on the invoice host's change feed). A sign-out
+  // drops it without playing.
+  // The invoice host's session it was held in (CryptoInvoiceHost::Session) is
+  // kept with it: a sign-out ends that session before this window hears of
+  // the sign-out.
+  crypto_pay::HeldCelebration proCelebrationHold_;
+  void PlayHeldProCelebration();
 
   Gtk::Entry email_;
   Gtk::Button* getStartedBtn_ = nullptr;  // disabled while a discovery is in flight
+  // A sign-in to finish (SdkHost::CanFinishSigningIn, owner decision 10):
+  // shown while the login screen shows and there is one.
+  Gtk::Button* finishSignInBtn_ = nullptr;
+  Gtk::Label* finishSignInNotice_ = nullptr;  // finish_signing_in_notice, beside it
+  void RefreshFinishSigningIn();
+  void OnFinishSigningIn();
   Gtk::PasswordEntry password_;           // lives on the password step
   Gtk::Button* signInBtn_ = nullptr;      // disabled while a sign-in is in flight
   bool signingIn_ = false;
@@ -293,6 +365,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // "This session was signed out from another device.", owed to the sign-in
   // page by the sign-out OnAuthLogout made, until ApplyAuthState shows it
   auth_logout::SignInNotice signInNotice_;
+  // The sign-in in which this app confirmed signing its own session out from
+  // Sessions (SdkHost::SignInNow as it was sent); signIn 0 until then. A later
+  // sign-in is another, so it never carries over (OnAccountSignInRequired).
+  auth_logout::Report ownSessionSignOut_;
 
   // ---- the branded initial step (windows LoginPanel parity) ----------------
   LoginCarousel* carousel_ = nullptr;
@@ -307,8 +383,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* emailGroupBin_ = nullptr;
   motion::MotionBin* getStartedBin_ = nullptr;
   motion::MotionBin* orBin_ = nullptr;
-  motion::MotionBin* walletBin_ = nullptr;     // the three full-width pills
+  motion::MotionBin* walletBin_ = nullptr;     // the full-width pills
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
+  // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
+  SsoButtonStack* ssoStack_ = nullptr;
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;
@@ -324,6 +402,27 @@ class MainWindow : public Gtk::ApplicationWindow {
   Gtk::Button* instantCreate_ = nullptr;
   Gtk::Label* instantError_ = nullptr;
   bool creatingInstant_ = false;
+  // The instant account exists and only this device's client is missing
+  // (AuthResult::clientStepPending): Create reads Finish signing in, and
+  // registers the client alone (SdkHost::RetryClientStep), never a second
+  // account.
+  bool instantClientStep_ = false;
+  // the instant account's phrase sheet was confirmed (the phrase is saved),
+  // so its saved sign-in marks nothing unconfirmed
+  bool instantPhraseConfirmed_ = true;
+  void FinishInstantSignIn();
+  void ShowInstantClientStepFailure(const AuthResult& r);
+  // A recovery-phrase sign-up waits to resume: the form is held to it
+  // (HoldInstantToWaitingSignUp), Create waits out a hold, and the sdk's
+  // window ends the hold.
+  bool instantWaiting_ = false;
+  bool instantHolding_ = false;
+  sigc::connection instantHoldTimer_;
+  sigc::connection instantWindowTimer_;
+  sigc::connection instantSlowTimer_;  // the still-working notice
+  void ArmInstantSlowNotice();
+  void HoldInstantToWaitingSignUp(const std::string& kind, int64_t retryAfterMillis);
+  void ReleaseInstantHold(bool windowEnded);
   // the optional referral code on the instant path, always visible above
   // Create Account (android/apple parity)
   ReferralCodeBox* instantReferralCode_ = nullptr;
@@ -366,10 +465,24 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The crypto invoice's change feed (CryptoInvoiceHost::Subscribe), relayed to
   // Account's "Payment in progress" row.
   int cryptoInvoiceSubscription_ = 0;
+  // Account's "Payment in progress" is mapped, and is counted as a viewer of
+  // the invoice (ApplyCryptoRowViewer)
+  bool cryptoRowShown_ = false;
+  bool cryptoRowViewer_ = false;
+  gulong cryptoRowSuspendedHandler_ = 0;  // notify::suspended on this window
+  // the paid invoice's delivery, after the change's other subscribers; and
+  // its retry once the sheet's card purchase it would not interrupt is closed
+  sigc::connection cryptoPaidFollowUp_;
+  sigc::connection cryptoPaidRetry_;
   // The location/provider chooser behind the Connect page's location row
   // (lazily built); refreshed from the drawer event feed while it is open.
   std::unique_ptr<LocationsSheet> locationsSheet_;
   void OpenLocationChooser();
+  // The Advanced editor behind the connect options' Advanced row (lazily
+  // built; owner 2026-12-07): the window gives it the plan, the upgrade flow,
+  // Settings' excluded locations and the chooser picking a backup exit.
+  std::unique_ptr<AdvancedSheet> advancedSheet_;
+  void OpenAdvanced();
   std::unique_ptr<DataInfoSheet> dataInfoSheet_;  // lazily built
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
   GuestUpgradeContinuation guestUpgrade_;
@@ -424,6 +537,18 @@ class MainWindow : public Gtk::ApplicationWindow {
   // the explanation of a failsafe stop is owed to the disconnected poll, since
   // the connect feed can report the disconnect before a poll reads the stop.
   bool stopExplanationOwed_ = false;
+  // The service holds this connection's traffic after a restart it or this app
+  // began by itself (failsafe_notice::ReconnectsHeldSession; owner rule
+  // 2026-12-16): the window reads connecting, keeps its Disconnect, and starts
+  // the session again at heldReconnect_'s pace.
+  bool heldByService_ = false;
+  // The health poll's half of it: true when `status` is such a hold, which this
+  // has answered (the notice, the tap, the paced start); the poll then stops.
+  bool ApplyHeldSession(const ctl::StatusReply& status);
+  failsafe_notice::HeldReconnectPacer heldReconnect_;
+  // The Connect page says the system service is not running: gone once it
+  // answers a status read.
+  bool serviceDownShown_ = false;
   // What the tray last offered, and whether anything was pushed yet.
   failsafe_notice::TrayRecovery trayRecovery_;
   bool trayRecoveryPushed_ = false;
@@ -431,7 +556,233 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The out-of-balance desktop notification (InsufficientBalanceNotice.hpp),
   // fed from the connect reading and the balance store.
   balance_notice::Tracker balanceNotice_;
+  // The sdk's quiet time for it: one back within 10 minutes of the last one
+  // going away shows without alerting. Main loop only.
+  urnet::InsufficientBalanceNoticeQuietTime balanceNoticeQuietTime_ =
+      urnet::newInsufficientBalanceNoticeQuietTime();
   void UpdateBalanceNotice();
+
+  // ---- the client limit hold (ClientLimitNotice.hpp) -------------------------
+  // The device's hold as SdkHost last published it. Its feed is NOT gated on
+  // visibility: the notification follows it while the window is hidden.
+  client_limit::Reading clientLimitReading_;
+  // The sdk's notice policy (ClientLimitNoticeTracker): when the notification
+  // posts, alerts once per connection request, re-shows quietly and goes. Main
+  // loop only.
+  urnet::ClientLimitNoticeTracker clientLimitNotice_ = urnet::newClientLimitNoticeTracker();
+  // A toplevel of this process is active (ScheduleAppFocusSync): with the
+  // window shown, the app is in front of the user and the notification is not
+  // sent.
+  bool appFocused_ = false;
+  // The balance store's plan as the window last read it: an upgrade observed
+  // in this run (loaded and free, then Pro) ends a hold that offered it, and a
+  // change either way reads the Pro features in use again.
+  bool clientLimitPlanLoaded_ = false;
+  bool clientLimitPlanPro_ = false;
+  void ApplyClientLimit(const client_limit::Reading& reading);
+  // The Connect page's notice, and the notification as the sdk's tracker
+  // decides it, from the hold and this window's connect request.
+  void ObserveClientLimit();
+  // Sends, replaces quietly or withdraws the notification for the tracker's
+  // action (ClientLimitNoticeTracker update or reset).
+  void ApplyClientLimitNotification(const std::string& trackerAction);
+
+  // ---- the low-data warning (sdk LowDataWarningForBalance) --------------------
+  // A warning the balance store reported, once per threshold per balance
+  // period: an alert with Got it and, on a plan that is not Pro, Get Pro while
+  // the window shows, and a notification while it is out of the user's sight.
+  // It only informs; nothing disconnects.
+  void OnLowDataWarning(const urnet::LowDataWarning& warning);
+  // New data arrived since the warning showed: it is over. Withdraws the
+  // notification and closes the alert, if either is up.
+  void OnLowDataWarningEnded();
+  void CloseLowDataDialog();
+  // the warning's notification was sent, and its alert while it is open (a
+  // weak pointer: the dialog clears it as it goes)
+  bool lowDataNoticePosted_ = false;
+  GtkWidget* lowDataDialog_ = nullptr;
+
+  // ---- the out-of-data upsell (DataPlanAlerts.hpp, the monetize spec's D2/D3) ----
+  // What opened the upsell: the held alert's Upgrade or the connect action's
+  // upgrade (a tap), a connect the balance blocked, or the low-data alert's
+  // Get Pro (the same offer, without the out-of-data events).
+  enum class UpsellOpening { Tap, BlockedPress, LowData };
+  // THE ONE ROUTE every out-of-data upgrade takes. A guest converts first. A
+  // Pro plan is offered data (Buy data, Redeem), never Pro. A free plan is
+  // offered the welcome offer's page while it can be redeemed; a network that
+  // never had the offer gets it issued from out_of_data first (a tap waits
+  // for the server up to plan_alerts::kIssueWaitMillis); otherwise the
+  // upgrade sheet's regular trial, which says when the free data refreshes
+  // when `freeRefresh` (only a blocked connect's opening).
+  void OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh = false);
+  // The free plan's page as the offer stands now, with the out-of-data events.
+  void FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh);
+  // The welcome offer's page on its own (OnboardingWindow::OpenOffer), opened
+  // from out_of_data.
+  void OpenOutOfDataOffer();
+  // The upgrade sheet from out_of_data, the regular trial.
+  void OpenOutOfDataTrial(bool freeRefresh);
+  // A Pro plan with nothing to connect on (a blocked connect, the connect
+  // action's upgrade): an alert with Buy data and Redeem.
+  void ShowOutOfDataProDialog();
+  void CloseOutOfDataProDialog();
+  GtkWidget* outOfDataProDialog_ = nullptr;  // weak, as lowDataDialog_
+  // Buy data (the held alert's and the Pro alert's): the event, then ur.io's
+  // data packs in the browser (plan_alerts::BuyDataRouteFor): at once with
+  // nothing connected, and after a disconnect, said, while the tunnel runs.
+  void OnBuyDataTapped();
+  // The Connect page offers Disconnect: the tunnel runs, is being made, or is
+  // still being taken down (ConnectPage::ConnectOffersDisconnect).
+  bool BuyDataTunnelUp() const;
+  // https://ur.io/buy-data in the default browser, or a toast that it failed.
+  void LaunchBuyData();
+  // the wait for Buy data's disconnect to settle (kBuyDataDisconnectPollMillis)
+  sigc::connection buyDataWait_;
+  // Redeem a data code: the redeem sheet Account opens.
+  void OpenRedeemDataCode();
+  // POST /onboarding/offer/issue from out_of_data, once answered per session
+  // (a call with no answer is asked again at the next out-of-data surface).
+  void IssueOutOfDataOffer();
+  void OnOutOfDataOfferIssued();
+  // The tap waiting on the issue goes on: when it answered, or when the wait
+  // is over.
+  void ResumeUpsellAwaitingIssue();
+  bool OutOfDataOfferEligible() const;
+  plan_alerts::UpsellRoute OutOfDataRouteNow() const;
+  // The Connect page's held alert shows or goes (UpdateBalanceNotice): the
+  // episode's shown event, and the offer issued at that moment (D2).
+  void ObserveOutOfDataAlert(const balance_notice::Signals& signals);
+  // upsell.out_of_data.shown/tapped with the plan and what is offered
+  void SendUpsellEvent(const char* name, bool pro);
+  enum class OfferIssue { None, InFlight, Answered };
+  OfferIssue outOfDataIssue_ = OfferIssue::None;
+  uint64_t outOfDataIssueEpoch_ = 0;  // a sign-in or sign-out drops an answer in flight
+  struct AwaitingUpsell {
+    UpsellOpening opening = UpsellOpening::Tap;
+    bool freeRefresh = false;
+  };
+  std::optional<AwaitingUpsell> upsellAwaitingIssue_;
+  sigc::connection upsellIssueWait_;
+  bool upsellShownAwaitsIssue_ = false;  // the alert's shown event waits on the issue
+  plan_alerts::UpsellEpisode upsellEpisode_;
+
+  // ---- the data and plan alerts (DataPlanAlerts.hpp, the monetize spec's D4) ----
+  // From every balance the store publishes: low data on a free plan (a
+  // Connect page banner, a notification once a UTC day out of sight) and a
+  // year of Pro that will not renew (from 14 days before its end, a coin's
+  // year's being the grace's and never before its paid term ends: the Connect
+  // page's banner, and a notification once per end for a gift, a grant or a
+  // store's window). Each banner's close holds for the rest of the UTC day.
+  // The notifications follow Settings' "Data and plan alerts".
+  void ObserveDataPlanAlerts();
+  void ObserveDataLow();
+  void ObserveProEnding();
+  // the switch turned off, or a sign-in or sign-out: the notifications go
+  void WithdrawDataPlanNotifications();
+  // a sign-in or sign-out: nothing of the last session's stays
+  void ResetDataPlanAlerts();
+  // Whether a notification may be up: true at start, since one posted before
+  // a restart stays on the desktop until it is withdrawn.
+  bool dataLowNoticePosted_ = true;
+  bool proEndingNoticePosted_ = true;
+  // where the Pro ending notice's Renew goes (plan_alerts::RenewBuysAgain)
+  bool proEndingRenewBuysAgain_ = true;
+
+  // ---- the hotspot proxy's join notification (sdk PROXY-DEVICES.md) ----------
+  // A device joining or leaving the proxy the daemon runs, from SdkHost's feed,
+  // which is not gated on visibility: the notification follows the joins while
+  // the window sits in the tray. A join with the notify setting on posts one
+  // notification naming the device, under the device's own id, so a device
+  // that leaves and joins again replaces its notification.
+  void OnHotspotProxyDeviceEvent(const hotspot_proxy::DeviceEvent& event);
+  // the joins notified, so a join told twice posts once. Main loop only.
+  hotspot_proxy::JoinNotices hotspotProxyJoins_;
+
+  // ---- the trial reminder (TrialReminder.hpp) --------------------------------
+  // Applies the sdk's reminder plan: the family's notifications kept pending
+  // by the connection reminders' timer (reengage_), and a kept one whose time
+  // has come shown while the plan still names it: on every state change of
+  // the tracker, at a sign-in, at its time, and when Settings' switch changes.
+  // Never without a session.
+  void ApplyTrialReminder();
+  // The timer handed the reminder back at its time.
+  void OnTrialReminderDue();
+  // Posts the kept reminder under its sdk id, so a cancel withdraws it; false
+  // without an application to post through.
+  bool PostTrialReminder(const trial_reminder::Pending& pending);
+  // Keeps `kept`, and the id that outlives the run when it changes.
+  void KeepTrialReminder(const trial_reminder::Kept& kept);
+  // A sign-out: the departed network's reminder goes, pending or showing.
+  void DropTrialReminder();
+  // what the app keeps for the reminder: the id scheduled last and the
+  // reminder pending in reengage_; the id of one that showed outlives the run
+  trial_reminder::Kept trialReminder_;
+  // The payment failed notice's Pay with crypto: the upgrade sheet's crypto
+  // payment for the yearly plan (UpgradeSheet::OpenCrypto), with the guest
+  // fork of every purchase.
+  void OpenCryptoPayment();
+
+  // ---- the device list (ManageDevicesSheet) ---------------------------------
+  std::unique_ptr<ManageDevicesSheet> manageDevicesSheet_;
+  // The account's list (the notice's Manage devices, Settings > Device), or
+  // the list of the sign-in the client limit refused, with `message` above it.
+  void ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& message);
+  // The network's client limit refused a sign-in (SdkHost's refusal handler):
+  // the sign-in's device list, where a removal frees a slot and runs the
+  // sign-in again; while it is open, what the retry's refusal said.
+  void OfferSignInManageDevices(client_limit::Prompt prompt);
+  // What the device list's retry of the refused sign-in answered.
+  void OnRefusedSignInRetry(const AuthResult& result);
+
+  // ---- the Pro features in use (ProFeaturesNotice.hpp) ----------------------
+  // The sdk's ProFeaturesViewController, one per sign-in, on the Api this
+  // process holds: it reads GET /network/proxies with the network credential,
+  // tunnel up or not, when it starts, hourly while open and at each refresh,
+  // and decides the Connect page's notice (its MainPrompt). Opened and started
+  // at a sign-in; closed at a sign-out, which resets the notice (the next
+  // sign-in's alerts again). The list is read again when the window comes to
+  // the front, when the plan's Pro changes and when the device list closes.
+  // Main loop only.
+  std::optional<urnet::ProFeaturesViewController> proFeaturesVc_;
+  std::optional<urnet::Sub> proFeaturesSub_;
+  // What it was opened on: the Api (a network server switch replaces it) and
+  // the network the stored jwt names ("" when unknown).
+  uint64_t proFeaturesApi_ = 0;
+  std::string proFeaturesNetworkId_;
+  // Bumped by every close: a change the listener posted before one lands
+  // nowhere.
+  std::shared_ptr<uint64_t> proFeaturesEpoch_ = std::make_shared<uint64_t>(0);
+  // The window is in front of the user (shown, and a toplevel of the app
+  // active), as the last reading said.
+  bool proFeaturesInFront_ = false;
+  // The prompt the Connect page's notice says, for the log.
+  pro_features::Prompt proFeaturesShown_ = pro_features::Prompt::None;
+  // A sign-in: the controller for its Api and network, started (it loads the
+  // list). Again for the same Api and network it keeps the controller, and
+  // the user's close of its notice, and reads the list again.
+  void OpenProFeatures();
+  // A sign-out, another sign-in or the window's end: the controller closes,
+  // and nothing it posted lands. Touches no widget.
+  void CloseProFeatures();
+  // Reads the network's proxies again; `reason` (a literal) names why in the
+  // log. Nothing while signed out or with no controller.
+  void RefreshProFeatures(const char* reason);
+  // The Connect page's notice from the controller's latest snapshot; none
+  // without a controller.
+  void ApplyProFeatures();
+  // The notice's close: the sdk withdraws it while its prompt stays the same.
+  void DismissProFeaturesNotice();
+  // The window came to the front (shown, and the app focused): the list is
+  // read again.
+  void ObserveProFeaturesFront();
+
+  // ---- Settings in front of the user ------------------------------------------
+  // The window came to the front on Settings: its preferences are read again
+  // (SettingsPage::RefreshPreferences), since the product-updates address is
+  // confirmed from the mail, outside the app.
+  void ObserveSettingsFront();
+  // The window was in front of the user, as the last reading said.
+  bool settingsInFront_ = false;
 
   // ---- the slow-internet indicator (SlowInternet.hpp) -----------------------
   // The device's transport delay as SdkHost last published it. Its feed is
@@ -460,34 +811,43 @@ class MainWindow : public Gtk::ApplicationWindow {
   unsigned slowRefreshSeconds_ = 0;  // the period the timer was armed with
   slow_internet::NoticeTracker slowNotice_;
   slow_internet::TraySlowTracker traySlow_;
+  // the machine's sleep between two observations, which is not slow time
+  SleepMeter slowSleep_;
   sigc::connection slowNoticeTimer_;
   bool slowNotifyEnabled_ = true;
   // what the tray was last told
   bool traySlowPushed_ = false;
   int traySlowLevel_ = 0;
   std::string traySlowText_;
-  // The last known out-of-balance state, kept across the user's Disconnect
-  // (the SDK clears the contract status with the destination).
-  balance_notice::OutOfBalanceLatch outOfBalance_;
   // The start-connect gate every connect entry point asks before starting
-  // anything (balance_notice::DecideStartConnect). True means nothing was
-  // started: the press was turned into the upgrade path, or the balance is
-  // stale and is read first, after which retry repeats the press. A session
-  // that is already up is never blocked.
-  bool ConnectBlockedByBalance(std::function<void()> retry);
-  // Reads the balance (kBalanceCheckTimeoutMillis at most), then runs the
-  // waiting connect.
-  void CheckBalanceThen(std::function<void()> retry);
-  // Drops a connect waiting on a balance read (sign-in and sign-out).
+  // anything: the sdk's (SdkHost::StartGate), with the gesture's kind
+  // (urnet::ConnectGesture*). True means nothing was started: the press was
+  // turned into the upgrade path, or it waits while the sdk reads a stale
+  // balance, and its answer then runs retry past the gate or opens the upgrade
+  // path. The sdk latches out of balance past the user's Disconnect, and blocks
+  // a location change while held (owner, 2026-12-08). A blocked press leaves
+  // the connection as it is.
+  bool ConnectBlockedByBalance(const char* gesture, std::function<void()> retry);
+  // The sdk's answer to a press that waited on the balance (main loop).
+  void OnStartGateAnswered(uint64_t check, const std::string& admission);
+  // A press the gate blocked: the upgrade path, and the balance recovery
+  // keeps the press to run again once data is back.
+  void ShowStartBlocked(std::function<void()> retry);
+  // Drops a connect waiting on the balance (a disconnect, sign-in and sign-out).
   void CancelBalanceCheck();
+  // Tells the sdk's start gate what the window reads: the live contract
+  // status, the balance as the store last read it, the plan and a purchase
+  // being confirmed (UpdateBalanceNotice).
+  void FeedStartGate();
   // A connect the balance blocked, retried by itself once data is back
   // (balance_notice::BalanceRecovery): the press the gate refused (the retry
   // it was handed), or the connection held out of balance.
   balance_notice::BalanceRecovery<std::function<void()>> balanceRecovery_;
-  // ObserveBalanceRecovery is running the refused press: the gate admits it
+  // ObserveBalanceRecovery is running the refused press, or the gate admitted
+  // a press that waited on the balance: the gate is not asked again
   bool retryingRefusedConnect_ = false;
-  // Feeds the recovery after the latch (UpdateBalanceNotice), shows its lines
-  // on the Connect page, and makes the retry it decides on.
+  // Feeds the recovery after the start gate (UpdateBalanceNotice), shows its
+  // lines on the Connect page, and makes the retry it decides on.
   void ObserveBalanceRecovery();
   // Another connect, the user's Disconnect, a sign-out or Cancel: nothing
   // waits on the balance any more.
@@ -498,24 +858,39 @@ class MainWindow : public Gtk::ApplicationWindow {
   balance_notice::DataLimitGate dataLimitGate_;
   bool dataLimit_ = false;
   bool planSaysRefusal_ = false;  // a refusal stands over a Pro plan (health::WithPlan)
+  bool planConfirming_ = false;   // a purchase is being confirmed (health::WithPlan)
   // The held alert's signals, as UpdateBalanceNotice builds them, and the
   // balance as the gate reads it, for the recovery and its lines.
   balance_notice::Signals BalanceSignals() const;
   balance_notice::AccountBalance CurrentAccountBalance() const;
   // Shows the recovery's lines on the Connect page (no retry).
   void ApplyBalanceRecoveryLines();
+  // the press waiting on the sdk's balance read, and its count
   std::function<void()> pendingConnect_;
   bool balanceCheckPending_ = false;
   uint64_t balanceCheck_ = 0;
-  sigc::connection balanceCheckTimeout_;
-  // when the last balance read for a connect failed or timed out, -1 for none
-  int64_t balanceCheckFailedAtMillis_ = -1;
-  // The upgrade path: guest conversion for a guest, else the upgrade sheet.
-  void OpenUpgrade();
+  // The upgrade path: guest conversion for a guest, else the upgrade sheet,
+  // opened from entryPoint (URNET_PAYWALL_ENTRY_POINT_*) and, for a Pro
+  // feature gate, about feature (URNET_PAYWALL_FEATURE_*, else ""): its
+  // paywall.shown, once per opening.
+  void OpenUpgrade(std::string entryPoint, std::string feature);
   // Account's "Payment in progress": the upgrade sheet on the saved invoice.
   void OpenCryptoInvoice();
   // The invoice's state onto Account's row (CryptoInvoiceHost's feed).
   void ApplyCryptoInvoiceRow();
+  // Account's "Payment in progress" keeps the invoice's status current while
+  // it is on screen (mapped) and the window is not minimized, as the sheet's
+  // invoice does: a viewer of the invoice (CryptoInvoiceHost::AddVisibleViewer).
+  void ApplyCryptoRowViewer();
+  bool WindowSuspended();
+  // A paid invoice that no sheet delivered (CryptoInvoiceHost::ClaimPaid) is
+  // the main window's sheet's to deliver, after every subscriber has had the
+  // change that paid it (the sheet showing the invoice claims it first): the
+  // sheet opens on its success with the kept refund code
+  // (UpgradeSheet::OpenPaidSuccess). A paid invoice without a code opens
+  // nothing (crypto_pay::PaidFollowUpDue), as before.
+  void ScheduleCryptoPaidFollowUp();
+  void DeliverPaidCryptoInvoice();
   // "About your data" (DataInfoSheet): Account's info button, the Connect
   // page alert's Why?
   void OpenDataInfo();

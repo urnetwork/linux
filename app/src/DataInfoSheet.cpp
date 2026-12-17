@@ -129,7 +129,7 @@ DataInfoSheet::DataInfoSheet(Gtk::Window& parent, SubscriptionBalanceStore& bala
       *root, T_("pending_data_key", "Pending"), kUrCoral,
       T_("data_info_pending",
          "Data reserved for your open connections. What they don't use is returned when they close."));
-  availableValue_ = AppendDataInfoRow(*root, T_("available_data_key", "Available"), kUrTextFaint,
+  availableValue_ = AppendDataInfoRow(*root, T_("available_data_key", "Available"), kUrDecor,
                                       T_("data_info_available", "Data you can still use."));
 
   root->append(*Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL));

@@ -10,28 +10,37 @@
 #include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 
+#include "ThemeHost.hpp"
+
 namespace urnw {
 namespace {
 
-// The brand visual system (dark, matching the mac app theme; the app forces
-// ADW_COLOR_SCHEME_FORCE_DARK at startup). All hex values mirror the palette
-// constants in Ui.hpp — keep them in sync. The alpha() color function comes
-// from the GTK CSS parser; adw_init runs before any window builds.
+// The brand visual system, in both schemes: a template whose colors are roles,
+// `$name`, written out for the scheme in force (ThemePalette.hpp, ThemeHost.hpp).
+// The literals left keep their color in both: the highlighted chips' bright
+// fills under dark ink (the coral chip's ink is the fill ink role: #101010
+// on the dark coral, 6.8:1, white on the light one). The alpha() color
+// function comes from the GTK CSS parser; adw_init runs before any window
+// builds.
 constexpr const char* kDrawerCss = R"(
 /* surfaces + text */
-window.background { background-color: #101010; color: #f8f8f8; }
-.dim-label { color: #989898; opacity: 1; }
-.ur-label-faint { color: #5a5a5a; }
+window.background { background-color: $page; color: $text; }
+.dim-label { color: $textMuted; opacity: 1; }
+.ur-label-faint { color: $textFaint; }
+/* decoration, never text nor a row's arrow: empty-state illustrations */
+.ur-decor { color: $decor; }
 /* amber for runtime constraint warnings (kUrAmber); symbolic icons follow it */
-.ur-amber { color: #f5c242; }
-/* cards: radius 12, padding 16, tinted #1c1c1c; tappable cards lighten on hover */
-.ur-card { background-color: #1c1c1c; border: 1px solid alpha(#ffffff, .12);
+.ur-amber { color: $amber; }
+/* cards: radius 12, padding 16, the card fill and a hairline; a tappable card
+   lightens on hover, one step up the ladder (in a sheet: UrTheme.cpp), its
+   edge to the hovered hairline */
+.ur-card { background-color: $card; border: 1px solid $hairline;
   border-radius: 12px; padding: 16px; }
 .ur-card-tappable { transition: background-color 150ms ease, border-color 150ms ease; }
-.ur-card-tappable:hover { background-color: #242424; border-color: alpha(#ffffff, .22); }
+.ur-card-tappable:hover { background-color: $liftSelect; border-color: $hairlineHover; }
 /* windows UrCardPressedBrush #2A2A2A */
 .ur-card-tappable:active {
-  background-color: #2a2a2a; border-color: alpha(#ffffff, .22); }
+  background-color: $liftPress; border-color: $hairlineHover; }
 /* the same row as a real button (in the tab order, Enter or Space picks it,
    a button to a screen reader): the button's own fill, padding and bold face
    off, so it looks like the box it replaces; the focus ring stays */
@@ -41,31 +50,31 @@ button.ur-card-tappable { background: none; box-shadow: none; padding: 0;
    faint fill on hover; the focus ring stays */
 button.ur-copy-text { background: none; box-shadow: none; padding: 0;
   min-height: 0; min-width: 0; font-weight: normal; border-radius: 4px; }
-button.ur-copy-text:hover { background-color: alpha(#ffffff, .04); }
-.ur-banner { background-color: #1c1c1c; border-radius: 12px; padding: 12px; }
+button.ur-copy-text:hover { background-color: alpha($line, .04); }
+.ur-banner { background-color: $card; border-radius: 12px; padding: 12px; }
 /* dns recommendation pill: a small left-aligned coral-tinted capsule atop the
    Custom DNS card, nudging when the applied dns settings differ from the
    recommended ones (apple ConnectStatsSections.DnsRecommendationPill). font +
    text color inherit to the dot + message labels; the dot overrides its color
    with the country hex via inline markup. */
-.ur-dns-pill { font-size: 11px; font-weight: 500; color: #ffffff; padding: 5px 10px;
-  border-radius: 999px; background-color: alpha(#ff6c58, .15); }
+.ur-dns-pill { font-size: 11px; font-weight: 500; color: $textBright; padding: 5px 10px;
+  border-radius: 999px; background-color: alpha($coral, .15); }
 /* capsule state chips */
 .ur-chip { font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 999px; }
-.ur-chip-green { color: #87fb67; background-color: alpha(#87fb67, .14); }
+.ur-chip-green { color: $green; background-color: alpha($green, .14); }
 .ur-chip-green-hi { color: #101010; background-color: #87fb67; }
-.ur-chip-gold { color: #FFC400; background-color: alpha(#FFC400, .14); }
+.ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }
 .ur-chip-gold-hi { color: #101010; background-image: linear-gradient(#FFE082, #FFC400); }
-.ur-chip-coral { color: #ff6c58; background-color: alpha(#ff6c58, .14); }
-.ur-chip-coral-hi { color: #ffffff; background-color: #ff6c58; }
-.ur-chip-amber { color: #F5C242; background-color: alpha(#F5C242, .14); }
+.ur-chip-coral { color: $coral; background-color: alpha($coral, .14); }
+.ur-chip-coral-hi { color: $onFill; background-color: $coralFill; }
+.ur-chip-amber { color: $amber; background-color: alpha($amber, .14); }
 .ur-chip-amber-hi { color: #101010; background-color: #F5C242; }
-.ur-chip-muted { color: #989898; background-color: alpha(#989898, .16); }
-.ur-chip-muted-hi { color: #101010; background-color: #989898; }
+.ur-chip-muted { color: $textMuted; background-color: alpha($textMuted, .16); }
+.ur-chip-muted-hi { color: $onFill; background-color: $textMuted; }
 /* status dots + values */
-.ur-dot-on { color: #87fb67; }
-.ur-dot-off { color: alpha(#5a5a5a, .4); }
-.ur-value-on { color: #87fb67; }
+.ur-dot-on { color: $green; }
+.ur-dot-off { color: alpha($decor, .4); }
+.ur-value-on { color: $green; }
 /* monospace values (ids, IPs, URLs, identity key hashes) */
 .ur-mono-13 { font-family: monospace; font-size: 13px; font-weight: 500; }
 .ur-mono-12 { font-family: monospace; font-size: 12px; }
@@ -81,35 +90,41 @@ button.ur-copy-text:hover { background-color: alpha(#ffffff, .04); }
 .ur-ipfamily-line { transition: color 1000ms ease; }
 .ur-caption-10 { font-size: 10px; }
 /* contract-details direction tints (send green / receive pink): arrow + rate */
-.ur-fg-green { color: #87fb67; }
-.ur-fg-pink { color: #ed8fff; }
-/* the "N new" contract-details chip: accent capsule with dark text */
-button.ur-newchip { background-color: #eff7bb; color: #101010; border-radius: 999px;
+.ur-fg-green { color: $green; }
+.ur-fg-pink { color: $pink; }
+/* the "N new" chip of the contract details and the DNS sheet's recent lookups:
+   accent capsule with dark text */
+button.ur-newchip { background-color: $accentFill; color: $onFill; border-radius: 999px;
   padding: 6px 12px; min-height: 0; }
-button.ur-newchip:hover { background-color: #f5fbd1; }
-button.ur-newchip:active { background-color: #d9e3a3; }
-/* accent: pale yellow primary actions with dark text (mac UrButton parity) */
-button.suggested-action { background-color: #eff7bb; color: #101010; }
-button.suggested-action:hover { background-color: #f5fbd1; }
-button.suggested-action:active { background-color: #d9e3a3; }
-button.suggested-action:disabled { background-color: alpha(#eff7bb, .2); color: alpha(#101010, .4); }
+button.ur-newchip:hover { background-color: $accentFillHover; }
+button.ur-newchip:active { background-color: $accentFillActive; }
+/* a dialog's primary action: the action blue with dark ink (#101010 on the
+   dark blue, 6.0:1; white on the light one), darkening under the pointer;
+   lime is for earnings (the dark-theme review) */
+button.suggested-action { background-color: $accentFill; color: $onFill; }
+button.suggested-action:hover { background-color: $accentFillHover; }
+button.suggested-action:active { background-color: $accentFillActive; }
+button.suggested-action:disabled { background-color: alpha($accentFill, .2); color: alpha(#101010, .4); }
 /* danger */
-button.destructive-action { background-color: alpha(#f8523b, .15); color: #f8523b; }
-button.destructive-action:hover { background-color: alpha(#f8523b, .25); }
+/* danger: in light the red's tint is 10% at rest and 15% under the pointer,
+   so its words keep 4.5:1 on it */
+button.destructive-action { background-color: $dangerTint; color: $danger; }
+button.destructive-action:hover { background-color: $dangerTintHover; }
 button.destructive-action.flat { background: none; }
-button.destructive-action.flat:hover { background-color: alpha(#f8523b, .12); }
+button.destructive-action.flat:hover { background-color: $dangerTintFlatHover; }
 /* switches: brand blue when on */
-switch:checked { background-color: #638bfc; }
+switch:checked { background-color: $blue; }
 /* usage-bar legend dots take a per-series color via inline markup; the plan
    card and upgrade sheet reuse the card system above. */
-/* upgrade product option cards: outlined, accent border when selected */
-button.ur-option { background: none; border: 2px solid #5a5a5a; border-radius: 8px; padding: 14px 16px; }
-button.ur-option:hover { background-color: alpha(#ffffff, .04); }
-button.ur-option:checked { border-color: #eff7bb; background: none; }
+/* upgrade product option cards: the control outline, the action blue's
+   border when selected */
+button.ur-option { background: none; border: 2px solid $fieldLine; border-radius: 8px; padding: 14px 16px; }
+button.ur-option:hover { background-color: alpha($line, .04); }
+button.ur-option:checked { border-color: $accentLine; background: none; }
 /* verification code entry: large centered glyphs (the mac OTP boxes) */
 entry.ur-otp { font-family: monospace; font-size: 24px; letter-spacing: 12px; }
 /* inline form validation text */
-.ur-error-text { color: #ff6c58; }
+.ur-error-text { color: $coral; }
 )";
 
 int HexNibble(char c) {
@@ -147,11 +162,10 @@ Rgba ParseHexColor(const std::string& hex, const Rgba& fallback) {
   return Rgba{channel(0), channel(2), channel(4), 1.0};
 }
 
-std::string HexForMarkup(const Rgba& color) {
-  char buf[8];
-  std::snprintf(buf, sizeof(buf), "#%02x%02x%02x", static_cast<int>(color.r * 255 + 0.5),
-                static_cast<int>(color.g * 255 + 0.5), static_cast<int>(color.b * 255 + 0.5));
-  return buf;
+std::string HexForMarkup(const Rgba& color) { return HexOf(color); }
+
+void SetSourceRgba(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color, double alpha) {
+  cr->set_source_rgba(color.r, color.g, color.b, alpha);
 }
 
 std::string MarkdownLinksToPango(const std::string& markdown) {
@@ -187,11 +201,7 @@ void EnsureDrawerCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
-  auto provider = Gtk::CssProvider::create();
-  provider->load_from_data(kDrawerCss);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-                                             GTK_STYLE_PROVIDER(provider->gobj()),
-                                             GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  theme::AddStylesheet(kDrawerCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 
 Gtk::Box* MakeCard(int spacing) {
@@ -214,6 +224,24 @@ Gtk::Label* MakeCaption(const std::string& text) {
   label->add_css_class("caption");
   label->set_xalign(0);
   return label;
+}
+
+Gtk::Button* MakeNewChip(Gtk::Label*& label) {
+  auto* chip = Gtk::make_managed<Gtk::Button>();
+  chip->add_css_class("ur-newchip");
+  chip->set_halign(Gtk::Align::CENTER);
+  chip->set_valign(Gtk::Align::START);
+  chip->set_margin_top(8);
+  chip->set_visible(false);
+  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  auto* up = Gtk::make_managed<Gtk::Image>();
+  up->set_from_icon_name("go-up-symbolic");
+  up->set_pixel_size(10);
+  content->append(*up);
+  label = Gtk::make_managed<Gtk::Label>();
+  content->append(*label);
+  chip->set_child(*content);
+  return chip;
 }
 
 void RemoveAllChildren(Gtk::Box& box) {

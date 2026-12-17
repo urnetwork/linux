@@ -35,6 +35,7 @@
 #include <nlohmann/json.hpp>
 
 #include "ProvideLifecycle.hpp"
+#include "SessionDestination.hpp"
 
 namespace urnw::ctl {
 
@@ -278,6 +279,15 @@ inline constexpr const char* kCodeRpcPinInvalid = "rpc_pin_invalid";
 // purpose: an mTLS bind failure must never render as "could not open the tun
 // device".
 inline constexpr const char* kCodeRpcListenFailed = "rpc_listen_failed";
+// The start's destination (StartTunnelRequest::connect_location_json) is not a
+// destination the SDK can connect to (session_destination::Invalid). Refused
+// before anything is built: a session never starts its capture without one.
+inline constexpr const char* kCodeDestinationInvalid = "destination_invalid";
+// The destination passed that check and the session's device still did not
+// take it (TunnelHost::RunStart step 4b). The start fails before the tun and
+// its capture routes exist, and the kill switch decides the landing as for
+// every failed start.
+inline constexpr const char* kCodeDestinationFailed = "destination_failed";
 
 // "127.0.0.1:<port>" -> port, or 0 when the string is not a usable loopback
 // device-RPC address. THE ESCALATION GATE: the hostport arrives off the wire
@@ -361,6 +371,7 @@ enum class Verb {
   ProviderStats,
   SetProvideExtender,
   SetMeasurementsEnabled,
+  SetProvideExtenderPortMapping,
   ResetExtenders,
   SetKillSwitch,
   LocationOverrideAvailable,
@@ -368,6 +379,10 @@ enum class Verb {
   LocationOverrideClear,
   UploadLogs,
   Logout,
+  // The GUI asks for its own process to leave outside the tunnel
+  // (GuiExemption.hpp). Additive, like attach_tunnel: an older daemon answers
+  // `unknown verb` and the GUI stays in the tunnel, as before.
+  ExemptGui,
   Unknown,
 };
 
@@ -383,6 +398,7 @@ inline const char* ToString(Verb v) {
     case Verb::ProviderStats: return "provider_stats";
     case Verb::SetProvideExtender: return "set_provide_extender";
     case Verb::SetMeasurementsEnabled: return "set_measurements_enabled";
+    case Verb::SetProvideExtenderPortMapping: return "set_provide_extender_port_mapping";
     case Verb::ResetExtenders: return "reset_extenders";
     case Verb::SetKillSwitch: return "set_kill_switch";
     case Verb::LocationOverrideAvailable: return "location_override_available";
@@ -390,6 +406,7 @@ inline const char* ToString(Verb v) {
     case Verb::LocationOverrideClear: return "location_override_clear";
     case Verb::UploadLogs: return "upload_logs";
     case Verb::Logout: return "logout";
+    case Verb::ExemptGui: return "exempt_gui";
     case Verb::Unknown: break;
   }
   return "unknown";
@@ -406,6 +423,7 @@ inline Verb VerbFromString(const std::string& s) {
   if (s == "provider_stats") return Verb::ProviderStats;
   if (s == "set_provide_extender") return Verb::SetProvideExtender;
   if (s == "set_measurements_enabled") return Verb::SetMeasurementsEnabled;
+  if (s == "set_provide_extender_port_mapping") return Verb::SetProvideExtenderPortMapping;
   if (s == "reset_extenders") return Verb::ResetExtenders;
   if (s == "set_kill_switch") return Verb::SetKillSwitch;
   if (s == "location_override_available") return Verb::LocationOverrideAvailable;
@@ -413,6 +431,7 @@ inline Verb VerbFromString(const std::string& s) {
   if (s == "location_override_clear") return Verb::LocationOverrideClear;
   if (s == "upload_logs") return Verb::UploadLogs;
   if (s == "logout") return Verb::Logout;
+  if (s == "exempt_gui") return Verb::ExemptGui;
   return Verb::Unknown;
 }
 
@@ -470,6 +489,10 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
     // set_measurements_enabled as well: the lag.dev speed tests switch under
     // the Extender switch, a setting of the same space that rides on the role.
     case Verb::SetMeasurementsEnabled:
+    // set_provide_extender_port_mapping as well: the router port mapping switch
+    // under the speed tests switch, another setting of that space that rides on
+    // the role, and one that opens ports on the router.
+    case Verb::SetProvideExtenderPortMapping:
     // reset_extenders as well: the daemon's spaces are shared by every user of
     // this machine, so a reset changes what another uid's live session dials
     // through, and that costs the take-over action.
@@ -495,6 +518,12 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
     // logout beside it whatever was authorized (ControlServer), so asking an
     // administrator could only buy a refusal.
     case Verb::Logout:
+      return kActionControlTunnel;
+    // exempt_gui costs what Connect costs, whoever runs the tunnel, and never
+    // the take-over action: beside another uid's tunnel the daemon refuses it
+    // whatever was authorized (gui_exempt::Decide), so an administrator's
+    // password could only buy a refusal.
+    case Verb::ExemptGui:
       return kActionControlTunnel;
     case Verb::Hello:
     case Verb::Status:
@@ -523,6 +552,8 @@ inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
     case Verb::SetProvideExtender:
     // a press of the lag.dev speed tests switch under it
     case Verb::SetMeasurementsEnabled:
+    // and of the router port mapping switch under that
+    case Verb::SetProvideExtenderPortMapping:
     // a confirmed press of Account > Extenders' Reset extenders
     case Verb::ResetExtenders:
     case Verb::SetKillSwitch:
@@ -544,6 +575,10 @@ inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
     // sent again from the health poll, so a check that needs a password
     // answers with a challenge code and the sign-out stays owed.
     case Verb::Logout:
+    // Not a press: sent by the GUI on every new control session, so a check
+    // that needs a password answers with a challenge and the GUI stays in the
+    // tunnel rather than raising a dialog at launch.
+    case Verb::ExemptGui:
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -753,6 +788,18 @@ struct StartTunnelRequest {
   //     forgets it, so re-use across sessions is unpoliced by anything but
   //     this contract.
   std::string rpc_session_id;
+
+  // ---- the destination, set before the first captured packet -------------
+  // (owner rule 2026-12-16; SessionDestination.hpp). The SDK's ConnectLocation
+  // json of the destination the GUI is about to connect to: the selection, or
+  // best available, stamped with the excluded exit locations. The daemon sets
+  // it on the session's device before the tun and its capture routes exist, so
+  // no packet is ever captured into a device with no destination (which routes
+  // it through its LocalUserNat, outside the tunnel). Empty = best available
+  // (session_destination::ForStart). Additive within protocol v1, on the
+  // network_space_json argument. Not part of CanAdopt: adoption is about the
+  // device pairing, and the GUI connects to its selection after either door.
+  std::string connect_location_json;
 };
 inline void to_json(nlohmann::json& j, const StartTunnelRequest& v) {
   j["by_jwt"] = v.by_jwt;
@@ -765,6 +812,7 @@ inline void to_json(nlohmann::json& j, const StartTunnelRequest& v) {
   if (!v.rpc_client_cert_pem.empty()) j["rpc_client_cert_pem"] = v.rpc_client_cert_pem;
   if (!v.rpc_listen_hostport.empty()) j["rpc_listen_hostport"] = v.rpc_listen_hostport;
   if (!v.rpc_session_id.empty()) j["rpc_session_id"] = v.rpc_session_id;
+  if (!v.connect_location_json.empty()) j["connect_location_json"] = v.connect_location_json;
 }
 inline void from_json(const nlohmann::json& j, StartTunnelRequest& v) {
   detail::Get(j, "by_jwt", v.by_jwt);
@@ -777,6 +825,7 @@ inline void from_json(const nlohmann::json& j, StartTunnelRequest& v) {
   detail::Get(j, "rpc_client_cert_pem", v.rpc_client_cert_pem);
   detail::Get(j, "rpc_listen_hostport", v.rpc_listen_hostport);
   detail::Get(j, "rpc_session_id", v.rpc_session_id);
+  detail::Get(j, "connect_location_json", v.connect_location_json);
 }
 
 // A rejected start_tunnel, with the machine-readable code attached. The code
@@ -860,6 +909,14 @@ inline std::optional<StartTunnelRejection> ValidateStartTunnelRequest(
     return StartTunnelRejection{
         "rpc_listen_hostport must be 127.0.0.1:<port> with 1024 <= port <= 65535",
         kCodeRpcPinInvalid};
+  }
+  // The destination set before the first captured packet: absent is best
+  // available (session_destination::ForStart), anything else must name one.
+  if (!req.connect_location_json.empty()) {
+    if (const auto invalid = session_destination::Invalid(req.connect_location_json)) {
+      return StartTunnelRejection{"connect_location_json: " + *invalid,
+                                  kCodeDestinationInvalid};
+    }
   }
   return std::nullopt;
 }
@@ -1038,14 +1095,26 @@ inline void from_json(const nlohmann::json& j, LogoutRequest& v) {
 // what a GUI predating it sends, and a daemon predating it ignores it.
 struct StopTunnelRequest {
   bool disconnect = false;
+  // THE APP'S OWN RESTART, not the user's stop (owner rule 2026-12-16;
+  // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
+  // held"). The session ends with its traffic held behind the armed floor, kill
+  // switch on or off, and status says held_for_reconnect until the app's next
+  // start comes up (TunnelHost::Hold). The user's Disconnect and Quit never
+  // send it. Additive within v1: a daemon that predates it reads a plain stop.
+  bool hold = false;
 };
 inline void to_json(nlohmann::json& j, const StopTunnelRequest& v) {
   j = nlohmann::json::object();
   if (v.disconnect) j["disconnect"] = true;
+  if (v.hold) j["hold"] = true;
 }
 inline void from_json(const nlohmann::json& j, StopTunnelRequest& v) {
   detail::Get(j, "disconnect", v.disconnect);
+  detail::Get(j, "hold", v.hold);
 }
+
+// The stop_reason of the app's own restart (StopTunnelRequest::hold).
+inline constexpr const char* kStopReasonAppRestart = "app_restart";
 
 // set_provide_extender: the connect page's Extender switch while no tunnel
 // session's device takes it (support inbox 1521, P008). The setting belongs to
@@ -1097,6 +1166,36 @@ inline void from_json(const nlohmann::json& j, SetMeasurementsEnabledRequest& v)
     throw std::runtime_error("set_measurements_enabled requires measurements_enabled (a boolean)");
   }
   v.measurements_enabled = it->get<bool>();
+}
+
+// ---- set_provide_extender_port_mapping -------------------------------------
+// The router port mapping switch while no tunnel session's device takes it
+// (connect EXTENDER.md S8): whether the extender role asks the router, by UPnP,
+// NAT-PMP or PCP, to forward its ports (tcp 443, udp 443 and udp 4053) to this
+// device. Off by default on every app (owner, 2026-11-11). Like the provider
+// extender setting it belongs to the network space
+// (`.provide_extender_port_mapping`) and every device reads it from its space
+// when it starts, so the daemon writes it by the same rule
+// (provide::ExtenderSettingTargetFor): through the device that runs, or with
+// none into the space the last device ran in. Gated like set_provide_extender.
+// A new verb, additive within protocol v1: the GUI sends it only to a daemon
+// whose provider_stats said it takes it (provide_extender_port_mapping_writable).
+struct SetProvideExtenderPortMappingRequest {
+  bool provide_extender_port_mapping = false;
+};
+inline void to_json(nlohmann::json& j, const SetProvideExtenderPortMappingRequest& v) {
+  j["provide_extender_port_mapping"] = v.provide_extender_port_mapping;
+}
+// Strict, as set_provide_extender's: a write whose value did not arrive must
+// not write a default the user never chose, least of all one that opens ports
+// on the router.
+inline void from_json(const nlohmann::json& j, SetProvideExtenderPortMappingRequest& v) {
+  auto it = j.find("provide_extender_port_mapping");
+  if (it == j.end() || !it->is_boolean()) {
+    throw std::runtime_error(
+        "set_provide_extender_port_mapping requires provide_extender_port_mapping (a boolean)");
+  }
+  v.provide_extender_port_mapping = it->get<bool>();
 }
 
 // ---- reset_extenders -------------------------------------------------------
@@ -1448,9 +1547,28 @@ struct StatusReply {
   std::string stop_reason;
   // The dead-tunnel failsafe (TunnelWatchdog.hpp) is counting down on the live
   // session and will end it soon unless something gets through, so the app can
-  // warn before the teardown rather than explain it after. Additive within v1;
-  // absent parses false, which is what a daemon without the failsafe is.
+  // warn before the teardown rather than explain it after. Since 2026-12-16 only
+  // the SdkUnresponsive rule ends a session (watchdog::ActionFor), so only its
+  // countdown sets this; the no-exit rules hold the traffic instead
+  // (waiting_for_provider). Additive within v1; absent parses false, which is
+  // what a daemon without the failsafe is.
   bool failsafe_armed = false;
+  // THE HOLD (owner rule 2026-12-16; TunnelWatchdog.hpp StepHold). The live
+  // session reached a no-exit verdict and nothing has got through since: its
+  // traffic is held in the tunnel, never sent on the ordinary route, while the
+  // daemon reconnects its destination in place, and the app says it is
+  // waiting for a provider. Additive within v1; absent parses false, which is
+  // what a daemon that predates the hold is (it ended such a session instead).
+  bool waiting_for_provider = false;
+  // THE HOLD ACROSS A RESTART (owner rule 2026-12-16; TunnelHost
+  // heldForReconnect_). The session went down for a reason the daemon or the
+  // app began by itself while the user was connected (the storm guard, the
+  // egress witness, DNS repair, an sdk that stopped answering and the daemon's
+  // restart over it, the io loop ending, the app's own restart): its traffic is
+  // held behind the armed floor, kill switch on or off, until the app starts the
+  // session again or the user disconnects. The app reconnects on it. Additive
+  // within v1; absent parses false.
+  bool held_for_reconnect = false;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1553,6 +1671,8 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["tunnel_interface"] = v.tunnel_interface;
   j["stop_reason"] = v.stop_reason;
   j["failsafe_armed"] = v.failsafe_armed;
+  j["waiting_for_provider"] = v.waiting_for_provider;
+  j["held_for_reconnect"] = v.held_for_reconnect;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1591,6 +1711,8 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "tunnel_interface", v.tunnel_interface);
   detail::Get(j, "stop_reason", v.stop_reason);
   detail::Get(j, "failsafe_armed", v.failsafe_armed);  // absent = no countdown
+  detail::Get(j, "waiting_for_provider", v.waiting_for_provider);  // absent = not held
+  detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed
@@ -1714,6 +1836,13 @@ struct ProviderStatsReply {
   bool status_loaded = false;
   std::string status_last_fetch_error;
   std::string provider_status_json;
+  // Beside it, the controller's newest settled SN25 epoch and the network's
+  // data in it that SN25 did not pay for want of a payout wallet, the unpaid
+  // data provided (its getProvidedEpoch and getUnpaidByteCount). 0 and 0
+  // before a settled epoch; a daemon that predates them sends neither, which
+  // reads the same: no unpaid data line while disconnected, as before.
+  int64_t status_provided_epoch = 0;
+  int64_t status_unpaid_byte_count = 0;
   // The device's own extender role (urnet::ExtenderProvideStatus, its
   // getExtenderProvideStatus: the read-only extender row, and in Enabled the
   // running state behind the extender statistics) and the contract view
@@ -1737,6 +1866,13 @@ struct ProviderStatsReply {
   // stays hidden while disconnected, and the setting still applies.
   bool measurements_enabled = true;
   bool measurements_enabled_writable = false;
+  // The router port mapping setting read beside them
+  // (getProvideExtenderPortMapping), the switch under the speed tests switch,
+  // and that this daemon takes its write (set_provide_extender_port_mapping). A
+  // daemon that predates them sends neither, which reads as the setting off and
+  // no writer: that switch stays hidden while disconnected.
+  bool provide_extender_port_mapping = false;
+  bool provide_extender_port_mapping_writable = false;
 };
 inline void to_json(nlohmann::json& j, const ProviderStatsReply& v) {
   j["running"] = v.running;
@@ -1747,12 +1883,16 @@ inline void to_json(nlohmann::json& j, const ProviderStatsReply& v) {
   j["status_loaded"] = v.status_loaded;
   j["status_last_fetch_error"] = v.status_last_fetch_error;
   j["provider_status_json"] = v.provider_status_json;
+  j["status_provided_epoch"] = v.status_provided_epoch;
+  j["status_unpaid_byte_count"] = v.status_unpaid_byte_count;
   j["extender_provide_status_json"] = v.extender_provide_status_json;
   j["extender_throughput_points_json"] = v.extender_throughput_points_json;
   j["provide_extender"] = v.provide_extender;
   j["provide_extender_writable"] = v.provide_extender_writable;
   j["measurements_enabled"] = v.measurements_enabled;
   j["measurements_enabled_writable"] = v.measurements_enabled_writable;
+  j["provide_extender_port_mapping"] = v.provide_extender_port_mapping;
+  j["provide_extender_port_mapping_writable"] = v.provide_extender_port_mapping_writable;
 }
 inline void from_json(const nlohmann::json& j, ProviderStatsReply& v) {
   detail::Get(j, "running", v.running);  // absent = nothing runs
@@ -1763,6 +1903,8 @@ inline void from_json(const nlohmann::json& j, ProviderStatsReply& v) {
   detail::Get(j, "status_loaded", v.status_loaded);
   detail::Get(j, "status_last_fetch_error", v.status_last_fetch_error);
   detail::Get(j, "provider_status_json", v.provider_status_json);
+  detail::Get(j, "status_provided_epoch", v.status_provided_epoch);  // absent = no epoch
+  detail::Get(j, "status_unpaid_byte_count", v.status_unpaid_byte_count);
   detail::Get(j, "extender_provide_status_json", v.extender_provide_status_json);
   detail::Get(j, "extender_throughput_points_json", v.extender_throughput_points_json);
   detail::Get(j, "provide_extender", v.provide_extender);
@@ -1770,6 +1912,10 @@ inline void from_json(const nlohmann::json& j, ProviderStatsReply& v) {
   detail::Get(j, "measurements_enabled", v.measurements_enabled);  // absent = on
   detail::Get(j, "measurements_enabled_writable",
               v.measurements_enabled_writable);  // absent = no writer
+  detail::Get(j, "provide_extender_port_mapping",
+              v.provide_extender_port_mapping);  // absent = off
+  detail::Get(j, "provide_extender_port_mapping_writable",
+              v.provide_extender_port_mapping_writable);  // absent = no writer
 }
 
 // ---- upload_logs -----------------------------------------------------------
@@ -1892,6 +2038,24 @@ inline std::optional<StartTunnelRejection> ValidateUploadLogsRequest(
   if (req.by_jwt.empty()) return StartTunnelRejection{"by_jwt is required", nullptr};
   if (req.instance_id.empty()) return StartTunnelRejection{"instance_id is required", nullptr};
   return std::nullopt;
+}
+
+// exempt_gui's answer (GuiExemption.hpp). The request carries nothing: the
+// daemon reads the peer itself.
+struct ExemptGuiReply {
+  bool exempt = false;
+  std::string cgroup;   // the scope whose sockets are marked, when exempt
+  std::string verdict;  // gui_exempt::ToString(Verdict), or why it could not attach
+};
+inline void to_json(nlohmann::json& j, const ExemptGuiReply& v) {
+  j["exempt"] = v.exempt;
+  j["cgroup"] = v.cgroup;
+  j["verdict"] = v.verdict;
+}
+inline void from_json(const nlohmann::json& j, ExemptGuiReply& v) {
+  detail::Get(j, "exempt", v.exempt);
+  detail::Get(j, "cgroup", v.cgroup);
+  detail::Get(j, "verdict", v.verdict);
 }
 
 struct LocationOverrideAvailableReply {

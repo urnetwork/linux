@@ -415,10 +415,13 @@ UR_TEST(TunnelWatchdog_TheFirstSampleIsTheBaseline) {
   int64_t elapsed = 3000;
   wd::DeadTunnelReason reason = wd::DeadTunnelReason::None;
   bool reset = false;
+  // The session's clock as the verdict judged it, read before each tick.
+  int64_t judgedFrom = 0;
   while (reason == wd::DeadTunnelReason::None && elapsed < 60000) {
     in.nowMillis += kSettings.evaluateIntervalMillis;
     in.outboundPackets += 10;
     in.lastSampleMillis = in.nowMillis;
+    judgedFrom = watch.sessionStartMillis();
     const wd::WatchTick tick = watch.Tick(in);
     reset = reset || tick.verdictClockReset || tick.trafficClockReset;
     reason = tick.verdict.reason;
@@ -427,7 +430,13 @@ UR_TEST(TunnelWatchdog_TheFirstSampleIsTheBaseline) {
   UR_EXPECT_FALSE(reset);
   UR_EXPECT_EQ(kSettings.deadFastMillis, elapsed);
   UR_EXPECT_TRUE(reason == wd::DeadTunnelReason::NoInbound);
-  UR_EXPECT_EQ(1000000, watch.sessionStartMillis());
+  UR_EXPECT_EQ(1000000, judgedFrom);
+  // CHANGED 2026-12-16 (owner rule; connect/CODESTYLE.md "Connected apps hold
+  // traffic until a provider is available"): this read the clock after the
+  // verdict, which was still the up edge because nothing acted on a verdict
+  // inside the watch. A no-exit verdict now holds the session and starts every
+  // window again (StepHold), so after it the clock is the verdict's tick.
+  UR_EXPECT_EQ(in.nowMillis, watch.sessionStartMillis());
 }
 
 // Readiness is one-way in a generation, and an older generation is a late

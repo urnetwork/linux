@@ -110,7 +110,7 @@ UR_TEST(FailsafeNoticeWiring_TheDisconnectedPollExplainsAStopItOwes) {
   const std::string window = ReadNoticeSource("MainWindow.cpp");
   const std::string apply = NoticeBody(window, "void MainWindow::ApplyConnectReading(");
   UR_EXPECT_TRUE(InOrder(apply, {"const bool wasConnected = connected_;",
-                                 "connected_ = view.action != health::Action::Connect;",
+                                 "connected_ = health::PressStops(signals);",
                                  "if (connected_ != wasConnected) stopExplanationOwed_ = "
                                  "wasConnected;"}));
   const std::string poll = NoticeBody(window, "void MainWindow::ApplyDaemonHealth(");

@@ -7,6 +7,7 @@
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "SessionLimitNotice.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -14,9 +15,11 @@ namespace {
 
 constexpr int kSheetWidth = 380;
 
+// The server's own words for a refusal, else the sheet's line; a call's own
+// error text goes to the log, never the screen (owner decision 5).
 std::string FirstMessage(const std::string& serverMessage, const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) return *err;
+  if (err && !err->empty()) g_message("guest conversion: a call failed: %s", err->c_str());
   return T_("something_went_wrong", "Something went wrong.");
 }
 
@@ -75,7 +78,13 @@ class SdkGuestConversionSession : public GuestConversionSession {
                                std::optional<urnet::AuthVerifyResult> result,
                                std::optional<std::string> err) {
                              std::string error;
-                             if (err || !result || result->error) {
+                             if (result && result->error &&
+                                 session_limit::Refused(result->error->code)) {
+                               // the account's session cap refused the
+                               // session the verification mints
+                               error = T_(session_limit::kSignedInBody.key,
+                                          session_limit::kSignedInBody.english);
+                             } else if (err || !result || result->error) {
                                error = FirstMessage(
                                    result && result->error ? result->error->message
                                                            : std::string(),
@@ -150,7 +159,8 @@ GuestConversionSheet::GuestConversionSheet(Gtk::Window& parent, SdkHost& host,
   add_ = Gtk::make_managed<Gtk::Button>(T_("add", "Add"));
   add_->add_css_class("suggested-action");
   add_->signal_clicked().connect([this] {
-    conversion_->SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw());
+    conversion_->SubmitSignIn(auth_->get_text().raw(), password_->get_text().raw(),
+                              urnet::passwordLongEnough(password_->get_text().raw()));
   });
   signInActions->append(*add_);
   signIn->append(*signInActions);
@@ -228,10 +238,12 @@ void ShowVerifySendNotice(Gtk::Label& label, const std::optional<VerifySendNotic
                                 static_cast<unsigned long>(notice->minutes)),
                             notice->minutes));
       break;
-    case VerifySendNoticeKind::SendFailed:
-      label.set_text(T_("error_sending_verification_code",
-                        "There was an error sending the verification code."));
+    case VerifySendNoticeKind::SendFailed: {
+      const ApiLine line =
+          VerifySendFailedLine(*notice, kVerifySendFailedLine, kVerifySendUnconfirmedLine);
+      label.set_text(T_(line.key, line.english));
       break;
+    }
     case VerifySendNoticeKind::ServerMessage:
       label.set_text(notice->message);
       break;
@@ -268,7 +280,7 @@ void GuestConversionSheet::Render() {
       auth_->set_sensitive(!busy);
       password_->set_sensitive(!busy);
       add_->set_sensitive(!busy && GuestConversion::CanSubmitSignIn(auth_->get_text().raw(),
-                                                                     password_->get_text().raw()));
+                                                                     urnet::passwordLongEnough(password_->get_text().raw())));
       return;
     case GuestConversionStep::EnterCode:
     case GuestConversionStep::Verifying:

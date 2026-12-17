@@ -12,7 +12,6 @@
 #   src/I18n.hpp        the T_/TN_ wrappers themselves — the only "T_(" text in
 #                       it is the documentation comment, not a real call site
 #   src/Ui.cpp          stylesheet + widget factories — no user-facing strings
-#   src/main.cpp        only the gettext bootstrap and stderr diagnostics
 src/AuthViews.cpp
 src/IpFamilyStatusRow.cpp
 src/ExtenderPanel.cpp
@@ -29,21 +28,25 @@ src/LocationOverrideGuide.cpp
 src/LocationsSheet.cpp
 src/LoginCarousel.cpp
 src/MainWindow.cpp
+src/SsoButtons.cpp
 src/NetworkPage.cpp
 src/NetworkServerSheet.cpp
 src/PostQuantumIdentity.cpp
 src/ProviderLocationsSheet.cpp
+src/ManageDevicesSheet.cpp
 src/RedeemCodeSheet.cpp
 src/SeedphraseSheet.cpp
 src/DeveloperPage.cpp
 src/SettingsPage.cpp
 src/VlessSheet.cpp
+src/HotspotProxySheet.cpp
 src/SplitRulesSheet.cpp
 src/SupportPage.cpp
 src/TransportBar.cpp
 src/TransportPresentation.cpp
 src/TransportSheet.cpp
 src/Tray.cpp
+src/main.cpp
 src/UpgradeSheet.cpp
 src/PaymentMethodRow.cpp
 src/CryptoInvoiceView.cpp
@@ -51,9 +54,9 @@ src/UsageBar.cpp
 src/DataInfoSheet.cpp
 src/EarningsPage.cpp
 src/ProtocolBoard.cpp
-src/SolanaWalletSheet.cpp
 src/StartupFailure.cpp
 src/AccountPage.cpp
+src/AdvancedSheet.cpp
 src/ReferralRoyalty.cpp
 src/ReferralCodeBox.cpp
 src/BittensorWalletChooser.cpp
@@ -64,7 +67,9 @@ src/ExtenderProvideRowPaint.hpp
 src/GuestConversionSheet.cpp
 src/HomeShell.cpp
 src/KillSwitchCopy.hpp
+src/HelpButton.hpp
 src/LicensesSheet.cpp
+src/ReleaseNotesSheet.cpp
 src/OfferCard.cpp
 src/Onboarding.cpp
 src/PlanPicker.cpp
@@ -75,7 +80,10 @@ src/ApiKeysPage.cpp
 src/TransferChart.cpp
 src/WalletConnect.cpp
 src/SlowInternetPill.cpp
+src/KillSwitchNotice.cpp
 src/BittensorKeyText.cpp
 src/BittensorKeyHost.cpp
 src/BittensorKeyScreen.cpp
 src/ClaimRelay.cpp
+src/ReengageHost.cpp
+src/WelcomeBackSheet.cpp

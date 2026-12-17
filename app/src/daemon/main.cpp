@@ -24,6 +24,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <climits>  // PATH_MAX
 #include <csignal>
@@ -32,11 +33,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <exception>
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include <gio/gio.h>
 #include <glib-unix.h>
 #include <glib.h>
 
@@ -44,6 +48,8 @@
 
 #include "LocationOverride.hpp"
 #include "Tunnel.hpp"
+#include "UpdateSignatureSdk.hpp"
+#include "daemon/CheckRelease.hpp"
 #include "daemon/ControlServer.hpp"
 #include "daemon/DaemonLog.hpp"
 #include "daemon/DiagnoseReport.hpp"
@@ -51,8 +57,10 @@
 #include "daemon/HostMemory.hpp"
 #include "daemon/InstanceGuard.hpp"
 #include "daemon/NetworkCountryWatcher.hpp"
+#include "daemon/RestartCount.hpp"
 #include "daemon/SelfPath.hpp"
 #include "daemon/SupportDiagnostics.hpp"
+#include "daemon/TextFile.hpp"
 #include "daemon/TunnelHost.hpp"
 #include "TunnelPolicy.hpp"
 
@@ -113,6 +121,90 @@ void NotifySystemdReady() {
   ::sendto(fd, kReady, sizeof(kReady) - 1, 0, reinterpret_cast<const sockaddr*>(&addr),
            addrLen);
   ::close(fd);
+}
+
+// ---- systemd's count of this unit's restarts (daemon/RestartCount.hpp) -----
+//
+// A run that stays up for the sdk's stable uptime asks systemd to reset the
+// count its restart pace grows from, so the next failure waits the first step
+// again. Every step is asynchronous on the main loop: the wait is a timeout
+// source, and the bus and the call are gio's async calls, so nothing here
+// holds the control socket or the reaper. Best effort and logged: a reset that
+// fails leaves the count where it was, at worst the longest wait.
+
+// The reply to ResetFailedUnit. `data` is the unit's name, owned here.
+void OnRestartCountResetReply(GObject* source, GAsyncResult* result, gpointer data) {
+  std::unique_ptr<std::string> unit(static_cast<std::string*>(data));
+  GError* error = nullptr;
+  GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+  if (reply != nullptr) {
+    g_variant_unref(reply);
+    urnw::DaemonLogf("[daemon] up for the stable uptime: reset %s's restart count, so its next "
+                     "restart waits the first step\n",
+                     unit->c_str());
+  } else {
+    urnw::DaemonLogf("[daemon] could not reset %s's restart count (%s); its next restart "
+                     "may wait longer\n",
+                     unit->c_str(), error != nullptr ? error->message : "no detail");
+  }
+  g_clear_error(&error);
+}
+
+struct RestartCountReset {
+  std::string unit;
+  int callTimeoutMillis = 0;
+};
+
+void OnRestartCountBus(GObject*, GAsyncResult* result, gpointer data) {
+  std::unique_ptr<RestartCountReset> reset(static_cast<RestartCountReset*>(data));
+  GError* error = nullptr;
+  GDBusConnection* bus = g_bus_get_finish(result, &error);
+  if (bus == nullptr) {
+    urnw::DaemonLogf("[daemon] could not reach the system bus to reset %s's restart count (%s)\n",
+                     reset->unit.c_str(), error != nullptr ? error->message : "no detail");
+    g_clear_error(&error);
+    return;
+  }
+  // NO_AUTO_START: systemd is the bus's own manager, never started by a call
+  g_dbus_connection_call(bus, "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                         "org.freedesktop.systemd1.Manager", "ResetFailedUnit",
+                         g_variant_new("(s)", reset->unit.c_str()), nullptr,
+                         G_DBUS_CALL_FLAGS_NO_AUTO_START, reset->callTimeoutMillis, nullptr,
+                         &OnRestartCountResetReply, new std::string(reset->unit));
+  g_object_unref(bus);
+}
+
+// The stable uptime has passed. Once: the source is removed.
+gboolean OnStableUptime(gpointer data) {
+  const auto* reset = static_cast<const RestartCountReset*>(data);
+  g_bus_get(G_BUS_TYPE_SYSTEM, nullptr, &OnRestartCountBus, new RestartCountReset(*reset));
+  return G_SOURCE_REMOVE;
+}
+
+// Arms the reset for this run, at ready. Nothing under a hand-started daemon.
+void ScheduleRestartCountReset() {
+  urnw::restartcount::RestartCountSettings settings;
+  // the stable uptime is the sdk's, the one source of the backoff's numbers
+  try {
+    if (const auto backoff = urnet::defaultTunnelStartBackoffSettings()) {
+      settings.stable_uptime_millis = backoff->stable_uptime_millis;
+    }
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "[daemon] the sdk's tunnel start backoff settings did not read (%s); "
+                         "using the stable uptime's default\n",
+                 e.what());
+  }
+  const bool underSystemd =
+      urnw::restartcount::UnderSystemd(std::getenv("INVOCATION_ID"), std::getenv("NOTIFY_SOCKET"));
+  const std::string unit =
+      urnw::restartcount::UnitOfCgroup(urnw::textfile::ReadAll("/proc/self/cgroup"));
+  const int64_t delayMillis = urnw::restartcount::ResetDelayMillis(settings, underSystemd, unit);
+  if (delayMillis < 0) return;
+  const guint interval =
+      static_cast<guint>(std::min<int64_t>(delayMillis, static_cast<int64_t>(G_MAXUINT)));
+  g_timeout_add_full(G_PRIORITY_DEFAULT, interval, &OnStableUptime,
+                     new RestartCountReset{unit, settings.reset_call_timeout_millis},
+                     [](gpointer data) { delete static_cast<RestartCountReset*>(data); });
 }
 
 // Where this binary is, for every command this file prints: the recovery
@@ -895,6 +987,45 @@ std::string DescribeOtherDaemon(const urnw::instance::Probe& probe) {
 
 }  // namespace
 
+// urnetworkd --check-release (daemon/CheckRelease.hpp), for install.sh
+// --update: the sdk's check, capped file reads, and GLib's SHA-256.
+static int RunCheckReleaseMain(int argc, char** argv, int at) {
+  const std::vector<std::string> args(argv + at + 1, argv + argc);
+  urnw::daemon::CheckReleaseIo io;
+  io.sdk = urnw::update::SdkCheckReleaseSignatures;
+  io.readFile = [](const std::string& path, std::uint64_t cap) -> std::optional<std::string> {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return std::nullopt;
+    std::string bytes(static_cast<std::size_t>(cap) + 1, '\0');
+    in.read(&bytes[0], static_cast<std::streamsize>(bytes.size()));
+    if (in.bad()) return std::nullopt;
+    bytes.resize(static_cast<std::size_t>(in.gcount()));
+    if (bytes.size() > cap) return std::nullopt;
+    return bytes;
+  };
+  io.sha256File = [](const std::string& path) -> std::string {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return "";
+    GChecksum* sum = g_checksum_new(G_CHECKSUM_SHA256);
+    std::vector<char> buffer(1 << 16);
+    while (in) {
+      in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+      if (in.gcount() > 0) {
+        g_checksum_update(sum, reinterpret_cast<const guchar*>(buffer.data()), static_cast<gssize>(in.gcount()));
+      }
+    }
+    const std::string hex = in.eof() && !in.bad() ? g_checksum_get_string(sum) : "";
+    g_checksum_free(sum);
+    return hex;
+  };
+  std::string out;
+  std::string err;
+  const int rc = urnw::daemon::RunCheckRelease(args, io, out, err);
+  std::fputs(out.c_str(), stdout);
+  std::fputs(err.c_str(), stderr);
+  return rc;
+}
+
 int main(int argc, char** argv) {
   bool foreground = false;
   // --revert --force, in either order.
@@ -906,6 +1037,10 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
     if (arg == "--force" || arg == "-f") continue;
+    if (arg == "--check-release") {
+      // the rest of the arguments are its own
+      return RunCheckReleaseMain(argc, argv, i);
+    }
     if (arg == "--version") {
       std::printf("urnetworkd %s (control protocol %d, sdk %s)\n", UR_APP_VERSION,
                   urnw::ctl::kControlProtocolVersion, urnet::version().c_str());
@@ -1305,6 +1440,9 @@ int main(int argc, char** argv) {
   g_unix_signal_add(SIGINT, &OnTerminate, &daemon);
 
   if (!foreground) NotifySystemdReady();
+  // A run that stays up starts systemd's restart count over, as the sdk's
+  // backoff does after a stable run (RestartCount.hpp).
+  ScheduleRestartCountReset();
   // Into the log ring as well as the journal, once per start: the ring is what
   // the GUI's log tail shows, and this is the line that has to be in front of a
   // user whose machine is blocked. Cheap insurance against the one failure mode

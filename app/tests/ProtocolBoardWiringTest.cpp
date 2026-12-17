@@ -4,7 +4,8 @@
 // own-status card and explainer in pane C, or on top of the list while pane C
 // is folded away; the requests made on the GUI's Api (snTop, snTopMe) with
 // their answers copied out on the sdk thread, posted to the main loop and
-// given up on there; nothing asked without a session; the Top 200 tile on
+// given up on there; nothing asked without a session; close to the line and
+// the Top 200 tile read off the sdk's answers; the Top 200 tile on
 // Earnings reading GET /sn/top/me instead of GET /sn/head, with no claim
 // button while binding is closed; "Claim on Earnings" going to that tile; one
 // "Show my network name" switch for both boards; a claimed row's sheet through
@@ -125,6 +126,42 @@ UR_TEST(ProtocolBoardWiring_TheRequestsAreTheGuiApisAndTheirAnswersOnlyPost) {
                           "card.body == pb::CardBody::Empty"));
 }
 
+// Close to the Top 200 line and the Earnings tile are the sdk's (SnTopRow's
+// close_to_line, SnTopMeResult's tile; owner, 2026-12-08: "Fix now, through
+// the SDK"): read off its answers, never decided here. Linux keyed the
+// prompt's "close to the line" on the borderline label alone, so an estimate
+// row, the board's state until fleets bind, never heard it, and decided the
+// tile from the row itself. A claimed tile's warning is the sdk's word too
+// (demotion_warning), where Linux reckoned it from the margin.
+UR_TEST(ProtocolBoardWiring_CloseToTheLineAndTheTileAreTheSdks) {
+  const std::string board = ReadCode("ProtocolBoard.cpp");
+  UR_EXPECT_TRUE(Contains(FunctionBody(board, "pb::Row RowOf(const urnet::SnTopRow& r)"),
+                          "out.closeToLine = r.close_to_line;"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(board, "pb::MeAnswer MeAnswerOf("),
+                          "if (result->tile) answer.me->tile = TileOf(*result->tile);"));
+  const std::string tile = FunctionBody(board, "pb::SdkTile TileOf(const urnet::SnTopTile& t)");
+  for (const char* value : {"urnet::SnTopTileKindClaim", "urnet::SnTopTileKindClaimed",
+                            "urnet::SnTopTileActionClaim", "urnet::SnTopTileActionClaimingSoon",
+                            "urnet::SnTopTileActionSign", "out.closeToLine = t.close_to_line;",
+                            "out.demotionWarning = t.demotion_warning;"}) {
+    UR_EXPECT_TRUE_MSG(value, Contains(tile, value));
+  }
+  // the sample board asks the sdk's rule too
+  UR_EXPECT_EQ(2u, CountOf(board, "row.closeToLine = urnet::snTopCloseToLine(row.label, row.margin);"));
+  const std::string presentation = ReadCode("ProtocolBoardPresentation.hpp");
+  UR_EXPECT_TRUE(Contains(presentation, "if (row.closeToLine) prompt.borderline = words.lookup(kClaimBorderlineText);"));
+  UR_EXPECT_FALSE(Contains(presentation, "IsBorderline("));
+  const std::string tileFor = FunctionBody(presentation, "inline Tile TileFor(");
+  UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.kind == SdkTileKind::None) return tile;"));
+  UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.closeToLine) tile.borderline = words.lookup(kClaimBorderlineText);"));
+  UR_EXPECT_FALSE(Contains(tileFor, "row.claimPrompt"));
+  // a claimed tile's warning is the sdk's word (SnTopTile.demotion_warning;
+  // owner, 2026-12-08: "Show the warning"), never reckoned from the margin
+  UR_EXPECT_TRUE(Contains(tileFor, "if (sdk.demotionWarning) tile.demotion = words.lookup(kDemotionText);"));
+  UR_EXPECT_FALSE(Contains(tileFor, "kBorderlineMargin"));
+  UR_EXPECT_FALSE(Contains(tileFor, "row.margin <"));
+}
+
 // No session: no service and no request, and the departed account's place goes.
 UR_TEST(ProtocolBoardWiring_NothingIsAskedWithoutASession) {
   const std::string board = ReadCode("ProtocolBoard.cpp");
@@ -175,8 +212,8 @@ UR_TEST(ProtocolBoardWiring_TheTop200TileReadsTheOwnPlace) {
 }
 
 // One "Show my network name" for both boards (Q12): the Protocol card's switch
-// asks through the Points board's request, and every programmatic write of it
-// goes through the echo guard.
+// asks through the Points board's request, whose one source is the points
+// controller, and every programmatic write of it goes through the echo guard.
 UR_TEST(ProtocolBoardWiring_OneSwitchForBothBoards) {
   const std::string page = ReadCode("EarningsPage.cpp");
   UR_EXPECT_TRUE(Contains(
@@ -184,9 +221,12 @@ UR_TEST(ProtocolBoardWiring_OneSwitchForBothBoards) {
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::OnPointsPublicToggled()"),
                           "RequestPointsPublic(pointsPublicToggle_->get_active());"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::SetPointsToggle(bool on)"),
-                          "if (protocol_) protocol_->SetPublic(on, !settingPointsPublic_);"));
-  UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::RequestPointsPublic(bool requested)"),
-                          "protocol_->SetPublic(requested, false);"));
+                          "if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());"));
+  const std::string request =
+      FunctionBody(page, "void EarningsPage::RequestPointsPublic(bool requested)");
+  UR_EXPECT_TRUE(Contains(request, "pointsVc_->setPublic("));
+  // both switches show the controller's state at once
+  UR_EXPECT_TRUE(Contains(request, "ReadPointsBoard();"));
   UR_EXPECT_TRUE(Contains(page, "protocol_->Reload();"));
   const std::string board = ReadCode("ProtocolBoard.cpp");
   const std::string set = FunctionBody(board, "void ProtocolSide::SetPublic(bool on, bool sensitive)");

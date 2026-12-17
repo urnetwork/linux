@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "Formatters.hpp"
+#include "HelpButton.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "UsageBarReferralRow.hpp"
@@ -16,11 +17,12 @@ constexpr double kBarHeight = 32.0;   // mac chart frame height
 constexpr double kBarRadius = 12.0;   // mac cornerRadius
 constexpr double kMinFraction = 0.015;  // mac minNonZeroValue: 1.5% floor
 
-// series colors (mac chartForegroundStyleScale: Used electric blue, Pending
-// coral, Available faint)
-const Rgba& UsedColor() { return kUrElectricBlue; }
-const Rgba& PendingColor() { return kUrCoral; }
-const Rgba& AvailableColor() { return kUrTextFaint; }
+// series colors (mac chartForegroundStyleScale: Used the series blue, Pending
+// coral, Available the bar's track, decoration: the dark-theme review)
+// (the scheme's in force at the call: read where it is drawn)
+Rgba UsedColor() { return kUrElectricBlue; }
+Rgba PendingColor() { return kUrCoral; }
+Rgba AvailableColor() { return kUrDecor; }
 
 // legend dot + muted label
 Gtk::Box* MakeLegendKey(const std::string& label, const Rgba& color) {
@@ -53,6 +55,8 @@ UsageBar::UsageBar() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   auto* legend = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   legend->append(*MakeLegendKey(T_("used_data_key", "Used"), UsedColor()));
   legend->append(*MakeLegendKey(T_("pending_data_key", "Pending"), PendingColor()));
+  // the '?' says what Pending is, beside its key
+  legend->append(*MakeHelpButton(HelpTopic::Pending));
   legend->append(*MakeLegendKey(T_("available_data_key", "Available"), AvailableColor()));
   append(*legend);
 
@@ -109,7 +113,8 @@ void UsageBar::SetData(const UsageBarData& data) {
   ApplyReferralRow();
 }
 
-// GiB per referral per DAY, on the server's terms (pro.yml referral)
+// the referral controller's count and the GiB per DAY it earns (the sdk's
+// earned_gib_per_day, on the server's terms)
 void UsageBar::ApplyReferralRow() {
   if (!referralCount_ || !referralBonus_) return;
   const UsageBarReferralRow row = UsageBarReferralRowFor(data_);
@@ -119,7 +124,7 @@ void UsageBar::ApplyReferralRow() {
           Format(TN_("total_referral_count", "Total referrals: {}", "Total referrals: {}",
                      row.totalReferrals),
                  row.totalReferrals));
-      referralBonus_->set_text(Format(T_("referral_bonus", "+{} GiB/Day"), row.bonusGibPerDay));
+      referralBonus_->set_text(Format(T_("referral_bonus", "+{} GiB/Day"), row.earnedGibPerDay));
       break;
     case UsageBarReferralKind::Loading:
       // the count is not known yet: not "+0"
@@ -169,8 +174,8 @@ void UsageBar::DrawBar(const Cairo::RefPtr<Cairo::Context>& cr, int width, int h
   const int64_t available = data_.availableByteCount;
   const double total = static_cast<double>(used + pending + available);
   if (total <= 0) {
-    // empty state: a faint full-width track
-    const Rgba& c = kUrTextFaint;
+    // empty state: a full-width track, decoration
+    const Rgba& c = kUrDecor;
     cr->set_source_rgba(c.r, c.g, c.b, 0.35);
     cr->paint();
     return;

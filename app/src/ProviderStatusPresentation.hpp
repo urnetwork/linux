@@ -15,6 +15,10 @@
 //     reason holding it back, and the numbers it is ranked by (the expandable
 //     "Why?").
 //
+// The same answer carries what SN25 counted in its newest settled epoch
+// (feature 14): this device's data with how it was paid, and the network's
+// unpaid data provided, which show beside the demand chart (ProvidedViewFor).
+//
 // Header-only and free of GTK and the SDK so the unit tests need no vendored
 // headers (tests/ProviderIdleReasonTest.cpp,
 // tests/ProviderStatusPresentationTest.cpp).
@@ -254,6 +258,20 @@ inline Histogram HistogramFor(const std::vector<int64_t>& countsPerMinute) {
 // ---- the controller's state -----------------------------------------------------
 
 // One number the network ranks this device by (the SDK's ProviderRankingNumber).
+// One line the sdk derived from a number's reason (its
+// ProviderStatusReasonLine, server FP2-PROTOCOL.md §5.5): why the network
+// checks downgraded this device, by a label this app has words for and the
+// count of checks behind it, or the server's English for any other label.
+struct ReasonLine {
+  std::string label;  // "tcp", "ipv4", or a label this app does not know
+  int64_t count = 0;  // the checks a tcp or ipv4 line counts
+  std::string text;   // the server's English, for any other label
+
+  bool operator==(const ReasonLine& other) const {
+    return label == other.label && count == other.count && text == other.text;
+  }
+};
+
 struct RankingNumber {
   std::string name;
   bool hasValue = false;
@@ -265,12 +283,25 @@ struct RankingNumber {
   bool passes = true;
   int64_t count = 0;
   int64_t total = 0;
+  // the sdk's lines, in the order they show (url_checks only)
+  std::vector<ReasonLine> reasonLines;
 };
 
 // Where clients find this device (the SDK's ProviderStatusCountry).
 struct Country {
   std::string countryCode;
   std::string country;
+};
+
+// ---- the states -----------------------------------------------------------------
+
+// What the demand area shows: the sdk's ProviderDemandView Area in the
+// presentation's terms.
+enum class ChartState {
+  Loading,      // loading, in place of the bars
+  Unavailable,  // provider_status_unavailable, in place of the bars
+  Empty,        // the baseline, the axis and provider_status_histogram_empty
+  Bars,         // the 60 bars and the total
 };
 
 // The controller's state, read together (SdkHost::ProviderStatusNow), in the
@@ -286,15 +317,22 @@ struct Poll {
   std::vector<int64_t> appearancesPerMinute;
   std::vector<RankingNumber> ranking;
   std::optional<Country> country;
-};
-
-// ---- the states -----------------------------------------------------------------
-
-enum class ChartState {
-  Loading,      // loading, in place of the bars
-  Unavailable,  // provider_status_unavailable, in place of the bars
-  Empty,        // the baseline, the axis and provider_status_histogram_empty
-  Bars,         // the 60 bars and the total
+  // this device's data in the newest settled SN25 epoch (its status's
+  // provided, feature 14): the epoch, 0 without one, the usage bytes SN25
+  // counted and how they were paid (the SDK's ProviderStatusProvided*)
+  int64_t providedEpoch = 0;
+  int64_t providedByteCount = 0;
+  std::string providedPayout;
+  // the network's data in the newest settled epoch that SN25 did not pay for
+  // want of a payout wallet (the controller's unpaid data provided), and that
+  // epoch, 0 without one
+  int64_t unpaidEpoch = 0;
+  int64_t unpaidByteCount = 0;
+  // what the demand area shows and whether "Why?" follows it: the sdk's rule
+  // over these readings (ProviderDemandViewFor, the rule of the controller's
+  // GetDemandView), one for every app
+  ChartState demandChart = ChartState::Loading;
+  bool demandShowsWhy = false;
 };
 
 struct StatusView {
@@ -307,34 +345,69 @@ struct StatusView {
 };
 
 // What the demand area shows; it shows at all only while the provider plots
-// do. Before the first successful poll: loading, or unavailable once a poll
-// failed (a 404 before the server route is deployed). The chart area is always
-// there while providing is enabled, so the layout does not jump: a poll that
-// has no status for this device shows unavailable too. With a status, "Why?"
-// shows its numbers, and the chart is unavailable without a histogram, the
-// empty state when every count is 0, and the bars otherwise. A failed poll
-// after a success keeps the last snapshot.
+// do. The area and "Why?" are the sdk's (Poll.demandChart, demandShowsWhy):
+// loading before the first poll, unavailable once a first poll failed, for a
+// poll with no status for this device and for a status with no histogram,
+// the empty state when every count is 0, the bars otherwise, and "Why?" with
+// a status. With no controller at all (it could not open) the area is
+// unavailable, never a spinner forever.
 inline StatusView StatusViewFor(const Poll& poll) {
   StatusView view;
   if (!poll.open) {
     view.chart = ChartState::Unavailable;
     return view;
   }
-  if (!poll.loaded) {
-    view.chart = poll.lastFetchError.empty() ? ChartState::Loading : ChartState::Unavailable;
-    return view;
+  view.chart = poll.demandChart;
+  view.showWhy = poll.demandShowsWhy;
+  return view;
+}
+
+// ---- the SN25 data provided (feature 14) ------------------------------------------
+
+// The SDK's ProviderStatusProvidedUnpaid: SN25 paid nothing for the data, for
+// want of a payout wallet.
+inline constexpr const char* kProvidedPayoutUnpaid = "unpaid";
+
+struct ProvidedView {
+  // provided_in_epoch with the epoch and this device's data
+  bool provided = false;
+  int64_t epoch = 0;
+  int64_t byteCount = 0;
+  // provided_not_paid_no_wallet under it
+  bool notPaid = false;
+  // unpaid_data_provided with the network's unpaid data, and under it
+  // unpaid_data_provided_help with its epoch
+  bool unpaid = false;
+  int64_t unpaidEpoch = 0;
+  int64_t unpaidByteCount = 0;
+
+  bool operator==(const ProvidedView& other) const {
+    return provided == other.provided && epoch == other.epoch && byteCount == other.byteCount &&
+           notPaid == other.notPaid && unpaid == other.unpaid &&
+           unpaidEpoch == other.unpaidEpoch && unpaidByteCount == other.unpaidByteCount;
   }
-  if (!poll.hasStatus) {
-    view.chart = ChartState::Unavailable;
-    return view;
+  bool operator!=(const ProvidedView& other) const { return !(*this == other); }
+};
+
+// What SN25 counted, beside this device's own status. The device's line shows
+// for a settled epoch in its status (epoch > 0), with "Not paid: no payout
+// wallet" under it when SN25 paid nothing for want of a wallet; nothing
+// without one. The unpaid data provided shows while the controller has a
+// settled epoch, and nothing while it has none (a server that predates the
+// figures reads as epoch 0). Like the rest of the status, a failed poll after
+// a success keeps the last figures.
+inline ProvidedView ProvidedViewFor(const Poll& poll) {
+  ProvidedView view;
+  if (poll.hasStatus && poll.providedEpoch > 0) {
+    view.provided = true;
+    view.epoch = poll.providedEpoch;
+    view.byteCount = poll.providedByteCount;
+    view.notPaid = poll.providedPayout == kProvidedPayoutUnpaid;
   }
-  view.showWhy = true;
-  if (!poll.hasAppearances) {
-    view.chart = ChartState::Unavailable;
-  } else if (HistogramFor(poll.appearancesPerMinute).empty) {
-    view.chart = ChartState::Empty;
-  } else {
-    view.chart = ChartState::Bars;
+  if (poll.unpaidEpoch > 0) {
+    view.unpaid = true;
+    view.unpaidEpoch = poll.unpaidEpoch;
+    view.unpaidByteCount = poll.unpaidByteCount;
   }
   return view;
 }
@@ -368,6 +441,9 @@ struct NumberWords {
   std::function<std::string(int64_t count, int64_t total)> countOfTotal;
   // the app's byte-rate formatter, for bytes per second
   std::function<std::string(double bytesPerSecond)> rate;
+  // provider_status_reason_line_tcp and _ipv4, plurals on the count
+  std::function<std::string(int64_t count)> reasonLineTcp;
+  std::function<std::string(int64_t count)> reasonLineIpv4;
   std::string notYet;     // provider_status_value_not_yet
   std::string noHistory;  // provider_status_value_no_history
   std::string notInPool;  // provider_status_value_not_in_pool
@@ -377,11 +453,32 @@ struct NumberRow {
   NumberLabel label = NumberLabel::Reliability5m;
   std::string value;
   bool passes = true;  // false tints the value amber
+  // under the help line, why the network checks downgraded this device
+  std::vector<std::string> reasons;
 
   bool operator==(const NumberRow& other) const {
-    return label == other.label && value == other.value && passes == other.passes;
+    return label == other.label && value == other.value && passes == other.passes &&
+           reasons == other.reasons;
   }
 };
+
+// The lines of a number's reason, in the sdk's order: tcp and ipv4 in the
+// store's words with their counts, any other label as the server's English,
+// and a line with neither left out.
+inline std::vector<std::string> ReasonsFor(const std::vector<ReasonLine>& lines,
+                                           const NumberWords& words) {
+  std::vector<std::string> reasons;
+  for (const ReasonLine& line : lines) {
+    if (line.label == "tcp") {
+      reasons.push_back(words.reasonLineTcp(line.count));
+    } else if (line.label == "ipv4") {
+      reasons.push_back(words.reasonLineIpv4(line.count));
+    } else if (!line.text.empty()) {
+      reasons.push_back(line.text);
+    }
+  }
+  return reasons;
+}
 
 // "82%": a 0-1 ratio as a whole percent, the app's percent text (the transport
 // bar's): the store owns the words, the digits are the same in every locale.
@@ -484,6 +581,7 @@ inline std::vector<NumberRow> NumberRowsFor(const std::vector<RankingNumber>& nu
     } else {
       continue;
     }
+    row.reasons = ReasonsFor(number.reasonLines, words);
     rows.push_back(row);
   }
   if (country) {

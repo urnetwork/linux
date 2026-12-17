@@ -17,6 +17,7 @@
 #include <cstring>
 #include <dirent.h>
 #include <exception>
+#include <optional>
 #include <fstream>
 #include <string>
 #include <utility>
@@ -25,6 +26,8 @@
 #include "AppPrefs.hpp"
 #include "Ui.hpp"
 #include "UpdateSchedule.hpp"
+#include "UpdateSignature.hpp"
+#include "UpdateSignatureSdk.hpp"
 
 // The build stamp: meson passes -DUR_APP_VERSION into the GUI (see
 // meson.build); the fallback keeps this TU self-contained, the same idiom
@@ -39,7 +42,8 @@ extern char** environ;
 namespace urnw {
 namespace {
 
-using Clock = std::chrono::steady_clock;
+// steady, and runs through a suspend: how long GitHub asked to wait is real time
+using Clock = BootClock;
 
 // The launch check waits out the startup rush (SDK init, daemon reconnect,
 // the tray settling) rather than adding an HTTP request to it.
@@ -62,7 +66,7 @@ const std::uint64_t kOwnCode = update::ParseReleaseCode(UR_APP_VERSION);
 
 std::int64_t NowUnix() { return g_get_real_time() / G_USEC_PER_SEC; }
 
-// Whole seconds from now until `deadline` on the steady clock, rounded up; 0
+// Whole seconds from now until `deadline` on the boot clock, rounded up; 0
 // once it has come.
 std::int64_t SecondsUntil(Clock::time_point deadline) {
   const Clock::duration left = deadline - Clock::now();
@@ -547,7 +551,7 @@ void UpdateChecker::RunCheck() {
       &headers, error);
   {
     // A list that came back ends a hold; a refusal that says when to ask
-    // again starts one, on the steady clock.
+    // again starts one, on the boot clock.
     const update::RateLimit limit{headers.retryAfterSeconds, headers.rateLimitResetUnixSeconds,
                                   headers.rateLimitExhausted, headers.serverUnixSeconds};
     const std::int64_t wait = fetched ? 0 : update::NextCheckDelaySeconds(0, limit);
@@ -604,7 +608,9 @@ void UpdateChecker::RunCheck() {
     if (kOwnCode == 0) {
       snapshot_.lastCheck = sel.newestCode ? CheckOutcome::DevBuild : CheckOutcome::NoUpdate;
     } else if (sel.updateAvailable) {
-      offer_ = Offer{sel.code, sel.version, sel.assetName, sel.assetUrl, sel.digestHex};
+      offer_ = Offer{sel.code,         sel.version,     sel.assetName,    sel.assetUrl,
+                     sel.digestHex,    sel.sumsAttached, sel.sigAttached, sel.sigsAttached,
+                     sel.sumsUrl,      sel.sigUrl,       sel.sigsUrl};
       snapshot_.lastCheck = CheckOutcome::UpdateFound;
       // A different (newer) release replaces whatever the notice said about
       // an older one; the SAME release keeps its standing Ready/Downloaded/
@@ -721,6 +727,71 @@ void UpdateChecker::RunApply() {
     return;
   }
   g_message("update: verified %s (%s)", offer.assetName.c_str(), actual.c_str());
+
+  // ---- (b2) the signed SHA256SUMS, checked by the sdk (UpdateSignature.hpp) ------
+  // CheckReleaseSignatures in the sdk (connect/releasesig): Ed25519 and
+  // ML-DSA-87, with the keys and the policy built into the sdk. A file the
+  // release lists but that cannot be fetched is refused: an attached
+  // signature is never skipped.
+  {
+    const auto fetchSmall = [this](const std::string& url,
+                                   std::uint64_t cap) -> std::optional<std::string> {
+      if (url.empty()) return std::nullopt;
+      std::string bytes;
+      std::string error;
+      const bool ok = FetchUrl(
+          url, nullptr, cap, /*followRedirects=*/true, cancellable_,
+          [&bytes](const char* data, gsize n) {
+            bytes.append(data, n);
+            return true;
+          },
+          nullptr, error);
+      if (!ok) {
+        g_warning("update: fetching %s failed: %s", url.c_str(), error.c_str());
+        return std::nullopt;
+      }
+      return bytes;
+    };
+    std::optional<std::string> sums;
+    std::optional<std::string> sig;
+    std::optional<std::string> sigs;
+    std::string unfetched;
+    const struct {
+      bool listed;
+      const std::string& url;
+      std::uint64_t cap;
+      const char* name;
+      std::optional<std::string>& out;
+    } files[] = {
+        {offer.sumsAttached, offer.sumsUrl, update::kMaxSumsBytes, update::kSumsAssetName, sums},
+        {offer.sigAttached, offer.sigUrl, update::kMaxSigBytes, update::kSumsSigAssetName, sig},
+        {offer.sigsAttached, offer.sigsUrl, update::kMaxSigsBytes, update::kSumsSigsAssetName, sigs},
+    };
+    for (const auto& file : files) {
+      if (!file.listed) continue;
+      file.out = fetchSmall(file.url, file.cap);
+      if (!file.out && unfetched.empty()) unfetched = file.name;
+    }
+    const update::SignatureCheck signature =
+        unfetched.empty()
+            ? update::CheckReleaseSignatures(update::SdkCheckReleaseSignatures, offer.version, offer.assetName,
+                                             sums, sig, sigs, actual)
+            : update::SignatureCheck{update::SignatureVerdict::Refused,
+                                     "the release lists " + unfetched + " but it could not be fetched", {}};
+    if (!signature.log.empty()) g_message("update: %s", signature.log.c_str());
+    if (signature.verdict == update::SignatureVerdict::Refused) {
+      g_warning("update: signature check refused %s: %s", offer.assetName.c_str(),
+                signature.reason.c_str());
+      ::unlink(part.c_str());
+      fail(Failure::Checksum);
+      return;
+    }
+    if (signature.verdict == update::SignatureVerdict::Unsigned) {
+      g_warning("update: %s -- proceeding on the asset digest alone", signature.reason.c_str());
+    } else {
+      g_message("update: the signed SHA256SUMS vouches for %s", offer.assetName.c_str());
+    }
+  }
 
   // ---- (c) make it the image ----------------------------------------------------
   Mutate([](Snapshot& s) { s.phase = Phase::Installing; });

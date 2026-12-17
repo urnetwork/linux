@@ -48,6 +48,10 @@ class SlowInternetPill : public Gtk::Widget {
   void size_allocate_vfunc(int width, int height, int baseline) override;
 
  private:
+  // What takes the header's room for the pill: the pill, or the column it
+  // shares with the kill switch notice (ConnectPage::topRight_), a vertical
+  // box in the header, whose width is the wider of the two.
+  const Gtk::Widget* InHeader() const;
   // The width its header leaves it once the title and the rest have their
   // natural widths. The pill asks for no more: more would widen a rail pane,
   // whose natural width sets its width, and cut the title short for a line

@@ -5,14 +5,26 @@
 // the Stripe webhook lands. The sheet then tracks the store: waiting ->
 // premium success, or the poll's 2-minute deadline -> a timed-out state (the
 // purchase still lands later; the background poll and the next launch pick it
-// up).
+// up). The finished payment is also reported to the server by its Stripe id
+// (ReportCardPayment), so a late webhook no longer keeps a paid plan on Free.
+// The report is also how a refused card payment comes back (a yearly trial
+// whose card failed the CVC check, incorrect_cvc, or whose bank declined the
+// trial's card check, card_declined; CardPaymentReport.hpp): the
+// attempt is over, the confirmation ends, and the sheet goes back to the
+// options with the refusal's line under the button, which reads Try again and
+// starts a new payment sheet or checkout session. It does so from waiting,
+// from timed out, and from the options; a hidden sheet shows it at its next
+// open.
 //
 // Three checkout paths, tried in order (mmm/onboarding/PLAN.md: inline
 // Stripe, never an external browser while a web view exists):
 //
 //   * payment sheet (preferred): Api::stripePaymentSheet{plan} -> the ur.io
-//     embedded pay page https://ur.io/app/pay-sheet?cs=&pk=&plan=&return=
-//     in the sheet's web view. The page mounts Stripe's Payment Element,
+//     embedded pay page in the sheet's web view, at the url the SDK builds
+//     from the result (urnet::buildPaySheetUrl: cs, pk, plan, the first
+//     charge and a trial's first charge date, return, and the app's
+//     language), so the page says above the form what the card is charged
+//     and when. The page mounts Stripe's Payment Element,
 //     confirms the SetupIntent (yearly: the trial, the welcome offer's coupon
 //     applied server-side) or the PaymentIntent (monthly), and hands control
 //     back by navigating to the return url urnetwork://pay/done or posting
@@ -23,6 +35,9 @@
 //     Embedded Checkout and hands control back over the urnetwork:// scheme
 //     (intercepted in "decide-policy"; the navigation never leaves the
 //     webview). Only compiled when meson found webkitgtk-6.0 (UR_HAVE_WEBKIT).
+//     The webview (both pages) has an ephemeral network session of its own
+//     that accepts third-party cookies, for the banks' 3D Secure challenges
+//     (EnsureWebView); nothing else in the app uses it.
 //   * hosted (fallback): ui_mode "hosted" -> open checkout_url in the system
 //     browser. Used when the app was built without webkit, when the webview
 //     cannot be created at runtime, when the embedded session request fails,
@@ -37,16 +52,23 @@
 // sheet then shows the native invoice as its Invoice state
 // (CryptoInvoiceView). The invoice polls only while it is on screen. Paid
 // does what a confirmed card purchase does: the confirmation poll flips Pro
-// and the sheet shows its success. A payment already going on is what the
+// and the sheet shows its success. The success also shows the paid invoice's
+// refund code again (RefundCodeView, ur.io's UpgradeSheet), read as it turned
+// paid and kept in memory until the success is closed; the success waits for
+// the buyer's Close, as it always did, and the window's Pro celebration waits
+// for that Close too (CryptoInvoiceHost::HoldCelebration). A payment already going on is what the
 // sheet opens onto (Open, OpenInvoice), never replaced by a second invoice.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include <gtkmm.h>
 
+#include "CardPaymentReport.hpp"
 #include "CryptoPay.hpp"
 #include "DataInfoSheet.hpp"
 #include "OfferCard.hpp"
@@ -56,6 +78,7 @@
 namespace urnw {
 
 class CryptoInvoiceView;
+class RefundCodeView;
 class PaymentMethodRow;
 class PlanPicker;
 
@@ -77,6 +100,20 @@ class UpgradeSheet : public Gtk::Window {
   // Account's "Payment in progress": the saved invoice, or the options when
   // there is none any more.
   void OpenInvoice();
+  // The payment failed notice's "Pay with crypto" (Account): the options on
+  // the yearly plan with a coin, the one this device chose last while the row
+  // offers it, else the coin a tap on the row's first coin tab chooses (the
+  // SDK's). A payment already going on is shown instead; Card stays while the
+  // server lists no coin, and while a refused card attempt's line shows.
+  void OpenCrypto();
+  // The follow-up of a crypto payment no sheet showed as it was credited
+  // (MainWindow::DeliverPaidCryptoInvoice: the Account row's status found it,
+  // or it landed while the sheet was hidden): the sheet opens on its success,
+  // with the paid invoice's refund code, and reports the purchase completed
+  // unless another surface already did (CryptoInvoiceHost::ClaimPaid). False,
+  // with nothing done, while the sheet is on screen with a card purchase going
+  // on, which it does not interrupt.
+  bool OpenPaidSuccess();
   // The balance store's tier/offer changed: reprint the plan cards and the
   // read-only offer line (shown while the offer state is active).
   void ApplyPrices();
@@ -124,17 +161,40 @@ class UpgradeSheet : public Gtk::Window {
   // One createStripeCheckoutSession round trip. An embedded failure retries
   // once as hosted; sessions are only ever created in sequence, never both.
   void RequestSession(bool embedded);
+  // Hands the server the id this attempt's card payment started with
+  // (Api::reportStripePurchase), so it reads the payment back from Stripe
+  // instead of waiting for the webhook: the payment sheet's subscription, or
+  // the checkout session's. Called where the confirmation poll starts, once
+  // per attempt; the sdk asks again while the answer is pending. A credited
+  // answer reads the balance at once; the state still follows the balance. A
+  // refusal (an answer with an error) ends the attempt (OnCardPaymentRefused).
+  void ReportCardPayment(bool paySheet);
+  // The card payment report of attempt `attempt` came back refused, with the
+  // server's code and English words: when it is still the sheet's to show
+  // (CardRefusalActionFor), the confirmation this attempt started ends and the
+  // sheet goes back to the options with the refusal, now or at its next open.
+  // Final for the attempt: nothing falls through to another checkout path.
+  void OnCardPaymentRefused(uint64_t attempt, const std::string& code, const std::string& message);
+  // The options, with refusal_ on the error line under the button, which
+  // reads Try again (JoinLabel).
+  void ShowCardRefusal();
+  // Where the sheet is, as far as a refusal cares.
+  CardRefusalStage RefusalStage() const;
   void SetState(State state);
   // The refusal for a guest network (PurchaseRefusalFor): no fallback, no
   // error line; the sheet hides and on_guest_sign_in_required runs.
   void RefuseForGuest();
+  void FailCheckoutCall(const std::string& kind);
 
 #ifdef UR_HAVE_WEBKIT
   // Creates the webview on first use; false means webkit is unusable at
   // runtime and checkout must go hosted.
   bool EnsureWebView();
   void OpenEmbedded(const std::string& clientSecret);
-  void OpenPaySheet(const std::string& clientSecret, const std::string& publishableKey);
+  // The pay page at the url the SDK built from the payment sheet result
+  // (urnet::buildPaySheetUrl): the page says above the form what the card is
+  // charged and, for the trial, when.
+  void OpenPaySheet(const std::string& url);
   // urnetwork://checkout?... and urnetwork://pay/... interception from the
   // webview's "decide-policy", and the pay page's posted {type:"ur-pay"} message.
   void HandleCheckoutCallback(const std::string& uri);
@@ -152,10 +212,40 @@ class UpgradeSheet : public Gtk::Window {
   State state_ = State::Options;
   // invalidates the in-flight checkout-session callback after a reset
   std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+  // the Stripe ids the server answered for this attempt, which
+  // ReportCardPayment reports: the payment sheet's subscription and the
+  // checkout session (embedded or hosted) of the latest leg
+  std::string paySheetSubscriptionId_;
+  std::string checkoutSessionId_;
+  bool cardPaymentReported_ = false;  // ReportCardPayment ran for this attempt
+  // the Stripe id this attempt's purchase events end with, from its report's
+  // answer (urnet::purchaseReportStoreId): the invoice the answer names, which
+  // the server's ledgers key the credit on, else the id it was reported by;
+  // "" until the report answers
+  std::string cardReportStoreId_;
+  // Every purchase the sheet starts (a checkout or an invoice) is a new
+  // attempt: a refused card payment is shown only for the latest one.
+  uint64_t attempt_ = 0;
+  // the latest card attempt's plan: Try again repeats it, and its events name it
+  bool attemptYearly_ = true;
+  // the network the latest card attempt was for: the sheet outlives a sign-out
+  std::string attemptNetwork_;
+  // A refused card attempt's words on the options' error line, "" without
+  // one; while set, the button reads Try again for that plan with the card.
+  Glib::ustring refusal_;
+  // refused while the sheet was hidden: its next Open shows refusal_
+  bool refusalAtOpen_ = false;
+  // Orphans the card payment report's callback when the sheet goes: the sdk
+  // can answer a pending hosted checkout about 21 minutes after the report.
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   Gtk::Box* optionsBox_ = nullptr;
   Gtk::Box* waitingBox_ = nullptr;
   Gtk::Box* successBox_ = nullptr;
+  // the account the plan is on, under the thanks; read when the success shows
+  Gtk::Label* successAccount_ = nullptr;
+  // the paid crypto invoice's refund code, above Close (paidRefundCode_)
+  RefundCodeView* successRefund_ = nullptr;
   Gtk::Box* timedOutBox_ = nullptr;
   PlanPicker* plans_ = nullptr;  // the onboarding plan picker, shared
   Gtk::Button* joinBtn_ = nullptr;
@@ -184,6 +274,15 @@ class UpgradeSheet : public Gtk::Window {
   std::string purchaseMethod_ = crypto_pay::kMethodCard;
   std::string purchasePlan_;
   bool cryptoStarting_ = false;    // this sheet's StartInvoice waits for its quote
+  // The refund code of the invoice paid here (crypto_pay::PaidRefundCode),
+  // read as it turned paid, for the success; "" for a card purchase or an
+  // invoice without one. Memory only, never logged; cleared when the success
+  // is closed and when another purchase starts.
+  std::string paidRefundCode_;
+  // This sheet's success shows a refund code, and holds the Pro celebration
+  // until it is closed (CryptoInvoiceHost::HoldCelebration)
+  bool holdsCelebration_ = false;
+  void ReleaseCelebration();
   std::string unavailableAsset_;   // the coin whose start was asset_unavailable
   int invoiceSubscription_ = 0;    // CryptoInvoiceHost::Subscribe
   bool invoiceViewer_ = false;     // counted as a visible viewer of the invoice

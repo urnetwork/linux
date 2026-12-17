@@ -37,7 +37,8 @@ UR_TEST(ApiAuthorization_TheStoredUserJwtGoesBack) {
   const std::string host = ReadCode("SdkHost.cpp");
   const std::string restore = FunctionBody(host, "void SdkHost::RestoreApiAuthorizationLocked()");
   UR_EXPECT_TRUE(!restore.empty());
-  UR_EXPECT_TRUE(Before(restore, "localState_->getByJwt()", "api_->setByJwt(byJwt)"));
+  // the stored sign-in: on the main loop the published one (StoredSignIn)
+  UR_EXPECT_TRUE(Before(restore, "StoredSignInLocked().byJwt", "api_->setByJwt(byJwt)"));
   UR_EXPECT_TRUE_MSG("an empty stored jwt is never installed",
                      Contains(restore, "!byJwt.empty()"));
 }
@@ -49,7 +50,9 @@ UR_TEST(ApiAuthorization_EveryStaleOrFailedDeviceTeardownRestoresIt) {
                                 "TunnelStartResult SdkHost::BindRemoteDeviceLocked(",
                                 "void SdkHost::ConnectBestAvailableNow()",
                                 "void SdkHost::ReconcileProviderLocked(",
-                                "void SdkHost::OnRpcBindDeadline()"}) {
+                                "void SdkHost::OnRpcBindDeadline()",
+                                // Retry's held restart (owner rule 2026-12-16)
+                                "void SdkHost::RestartHeld()"}) {
     const std::string body = Squeezed(FunctionBody(host, signature));
     UR_EXPECT_TRUE_MSG(std::string(signature) + " tears the device down",
                        Contains(body, "TeardownDeviceLocked();"));
@@ -70,5 +73,7 @@ UR_TEST(ApiAuthorization_SignOutQuitAndNetworkChangeDoNotRestoreIt) {
         std::string(signature) + " does not restore the credential",
         !Contains(FunctionBody(host, signature), "RestoreApiAuthorizationLocked();"));
   }
-  UR_EXPECT_EQ(std::size_t{5}, CountOf(host, "RestoreApiAuthorizationLocked();"));
+  // 6 since 2026-12-16: Retry's held restart (SdkHost::RestartHeld) is one more
+  // teardown that leaves the person signed in.
+  UR_EXPECT_EQ(std::size_t{6}, CountOf(host, "RestoreApiAuthorizationLocked();"));
 }

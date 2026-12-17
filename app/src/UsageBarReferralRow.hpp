@@ -1,14 +1,20 @@
-// The usage bar's referral row ("Total referrals: N" / "+N GiB/Day"), decided
-// pure so tests/UsageBarReferralRowTest.cpp can pin it without GTK or the SDK.
+// The usage bar's referral row ("Total referrals: N" / "+N GiB/Day"), drawn
+// from the referral controller's snapshot (urnet::ReferralSnapshot). Pure so
+// tests/UsageBarReferralRowTest.cpp can pin it without GTK or the SDK.
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <cstdint>
-
-#include "ReferralTotalsState.hpp"
+#include <string_view>
 
 namespace urnw {
+
+// The controller's load states of the code and its counts
+// (urnet::ReferralLoad*), by their text: SubscriptionBalance.cpp asserts they
+// match the sdk's.
+inline constexpr std::string_view kReferralLoadLoaded = "loaded";
+inline constexpr std::string_view kReferralLoadFailed = "failed";
 
 // What the row shows.
 enum class UsageBarReferralKind {
@@ -20,24 +26,21 @@ enum class UsageBarReferralKind {
 struct UsageBarReferralRow {
   UsageBarReferralKind kind = UsageBarReferralKind::Loading;
   int64_t totalReferrals = 0;
-  int64_t bonusGibPerDay = 0;
+  int64_t earnedGibPerDay = 0;
 };
 
-// The row for the referral count read (ReferralTotalsFetch) and the server's
-// terms (maxReferrals 0 = no cap). The count is 0 until the read lands and
-// stays 0 when it fails, so the raw count alone read as "+0 GiB/Day" for every
-// new user; the figures wait for the read. A failed background read keeps a
-// count already shown (the view stays Count).
-inline UsageBarReferralRow UsageBarReferralRowFor(ReferralTotalsView view, int64_t totalReferrals,
-                                                  int64_t maxReferrals, int64_t bonusGibPerDay) {
-  switch (view) {
-    case ReferralTotalsView::Loading: return {UsageBarReferralKind::Loading};
-    case ReferralTotalsView::Unavailable: return {UsageBarReferralKind::Unavailable};
-    case ReferralTotalsView::Count: break;
+// The row for the snapshot's load state, count and earned GiB per day
+// (earned_gib_per_day: the paid referrals at the server's bonus, as the sdk
+// works it out). The figures wait for a read, and a failed read is not
+// "+0 GiB/Day"; the sdk decides that a failed poll after a read stays loaded.
+inline UsageBarReferralRow UsageBarReferralRowFor(std::string_view loadState,
+                                                  int64_t totalReferrals,
+                                                  int64_t earnedGibPerDay) {
+  if (loadState == kReferralLoadLoaded) {
+    return {UsageBarReferralKind::Earned, totalReferrals, earnedGibPerDay};
   }
-  int64_t paid = (0 < maxReferrals && maxReferrals < totalReferrals) ? maxReferrals : totalReferrals;
-  if (paid < 0) paid = 0;
-  return {UsageBarReferralKind::Earned, totalReferrals, paid * bonusGibPerDay};
+  if (loadState == kReferralLoadFailed) return {UsageBarReferralKind::Unavailable};
+  return {UsageBarReferralKind::Loading};
 }
 
 }  // namespace urnw

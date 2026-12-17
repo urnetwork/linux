@@ -373,7 +373,60 @@ DaemonSessionState ControlClient::HelloLocked(std::string* error) {
   // previous one — most importantly a DeviceRemote bound to a DeviceLocal
   // that died with the old daemon process — is stale from here.
   ++sessionGeneration_;
+  // The GUI's exemption lives as long as the control session that asked for
+  // it (the daemon detaches it when the session closes), so every new session
+  // asks again: a daemon restart or a reconnect re-attaches it here.
+  if (requestGuiExemption_) ExemptGuiLocked();
   return DaemonSessionState::Ok;
+}
+
+void ControlClient::ExemptGuiLocked() {
+  const int64_t id = nextId_++;
+  const auto reply = RoundTripLocked(
+      ctl::MakeRequest(ctl::Verb::ExemptGui, id, nlohmann::json::object()), id);
+  ctl::ExemptGuiReply answer;
+  if (!reply) {
+    answer.verdict = "no reply";
+  } else if (!ctl::ReplyOk(*reply)) {
+    // an older daemon: "unknown verb"; a refusal: its reason
+    answer.verdict = ctl::ReplyError(*reply);
+  } else {
+    try {
+      answer = reply->get<ctl::ExemptGuiReply>();
+    } catch (const std::exception& e) {
+      answer.verdict = std::string("malformed reply: ") + e.what();
+    }
+  }
+  if (answer.exempt) {
+    std::fprintf(stderr, "[control] this app's own traffic leaves outside the tunnel (%s)\n",
+                 answer.cgroup.c_str());
+  } else {
+    std::fprintf(stderr, "[control] this app's own traffic is not exempt from the tunnel: %s\n",
+                 answer.verdict.c_str());
+  }
+  lastGuiExemption_ = std::move(answer);
+}
+
+void ControlClient::SetRequestGuiExemption(bool request) {
+  std::scoped_lock lock(mutex_);
+  requestGuiExemption_ = request;
+}
+
+ctl::ExemptGuiReply ControlClient::LastGuiExemption() {
+  std::scoped_lock lock(mutex_);
+  return lastGuiExemption_;
+}
+
+ctl::ExemptGuiReply ControlClient::AskGuiExemption() {
+  std::scoped_lock lock(mutex_);
+  const uint64_t before = sessionGeneration_.load();
+  if (EnsureSessionLocked(nullptr) != DaemonSessionState::Ok) {
+    ctl::ExemptGuiReply none;
+    none.verdict = "daemon unreachable";
+    return none;
+  }
+  if (sessionGeneration_.load() == before || !requestGuiExemption_) ExemptGuiLocked();
+  return lastGuiExemption_;
 }
 
 DaemonSessionState ControlClient::EnsureSessionLocked(std::string* error) {
@@ -558,6 +611,7 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
   req.rpc_client_cert_pem = options.rpc_client_cert_pem;
   req.rpc_listen_hostport = options.rpc_listen_hostport;
   req.rpc_session_id = options.rpc_session_id;
+  req.connect_location_json = options.connect_location_json;
 
   // ---- gate 1: refuse before the frame is built -----------------------------
   // The SAME pure validator the daemon runs, so the two halves can never
@@ -595,6 +649,9 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     outcome.session = lastState_;
     return outcome;
   }
+  // This uid now owns the tunnel: an exemption the daemon refused because
+  // another uid owned it (gui_exempt::Decide) is asked for again.
+  if (requestGuiExemption_ && !lastGuiExemption_.exempt) ExemptGuiLocked();
   const auto payload = reply->get<ctl::StartTunnelReply>();
   outcome.rpc_port = payload.rpc_port;
   outcome.tunnel_state = payload.tunnel_state;
@@ -631,7 +688,10 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     outcome.ok = false;
     // Leaving a running tunnel whose ROOT rpc listener is unauthenticated is
     // worse than no tunnel: any local process that can open a TCP socket to it
-    // could drive the daemon's DeviceLocal. Tear it down on the way out.
+    // could drive the daemon's DeviceLocal. Tear it down on the way out, as the
+    // app's own restart: the user is still connected, so their traffic stays
+    // held behind the floor until a start comes up (owner rule 2026-12-16;
+    // StopTunnelRequest::hold).
     //
     // That teardown is a SECOND round trip, and NoteReplyLocked would leave the
     // authorization verdict describing the stop rather than the start — which
@@ -641,7 +701,7 @@ ControlClient::StartTunnelOutcome ControlClient::StartTunnelEx(
     // must keep seeing, so it is restored afterwards.
     const DaemonAuthOutcome startAuth = lastAuth_;
     std::string stopError;
-    if (!StopTunnelLocked(&stopError)) {
+    if (!StopTunnelLocked(&stopError, /*disconnect=*/false, /*hold=*/true)) {
       std::fprintf(stderr,
                    "[control] could not stop the unpinned tunnel after refusing it: %s\n",
                    stopError.c_str());
@@ -717,6 +777,9 @@ ControlClient::StartTunnelOutcome ControlClient::AttachTunnel(
     outcome.session = lastState_;
     return outcome;
   }
+  // This uid now owns the tunnel: an exemption the daemon refused because
+  // another uid owned it (gui_exempt::Decide) is asked for again.
+  if (requestGuiExemption_ && !lastGuiExemption_.exempt) ExemptGuiLocked();
   const auto payload = reply->get<ctl::StartTunnelReply>();
   outcome.rpc_port = payload.rpc_port;
   outcome.tunnel_state = payload.tunnel_state;
@@ -781,9 +844,10 @@ bool ControlClient::SetKillSwitch(bool enabled, ctl::StatusReply* out, std::stri
   return true;
 }
 
-bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect) {
+bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold) {
   ctl::StopTunnelRequest request;
   request.disconnect = disconnect;
+  request.hold = hold;
   const auto reply = CallLocked(ctl::Verb::StopTunnel, nlohmann::json(request), error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   if (!reply) return false;
@@ -794,9 +858,9 @@ bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect) {
   return true;
 }
 
-bool ControlClient::StopTunnel(std::string* error, bool disconnect) {
+bool ControlClient::StopTunnel(std::string* error, bool disconnect, bool hold) {
   std::scoped_lock lock(mutex_);
-  return StopTunnelLocked(error, disconnect);
+  return StopTunnelLocked(error, disconnect, hold);
 }
 
 bool ControlClient::SetProvide(const std::string& mode, std::string* error) {
@@ -938,6 +1002,23 @@ bool ControlClient::SetMeasurementsEnabled(bool on, std::string* error) {
   // written twice changes nothing.
   const auto reply = CallLocked(ctl::Verb::SetMeasurementsEnabled, nlohmann::json(req), error,
                                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
+  if (!reply) return false;
+  if (!ctl::ReplyOk(*reply)) {
+    if (error) *error = ctl::ReplyError(*reply);
+    return false;
+  }
+  return true;
+}
+
+bool ControlClient::SetProvideExtenderPortMapping(bool on, std::string* error) {
+  std::scoped_lock lock(mutex_);
+  ctl::SetProvideExtenderPortMappingRequest req;
+  req.provide_extender_port_mapping = on;
+  // Re-sent once on a dead socket, as set_provide_extender: the same value
+  // written twice changes nothing.
+  const auto reply =
+      CallLocked(ctl::Verb::SetProvideExtenderPortMapping, nlohmann::json(req), error,
+                 /*allowRetry=*/true, PolkitAwareTimeoutLocked());
   if (!reply) return false;
   if (!ctl::ReplyOk(*reply)) {
     if (error) *error = ctl::ReplyError(*reply);

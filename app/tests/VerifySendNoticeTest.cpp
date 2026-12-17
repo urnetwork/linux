@@ -210,5 +210,35 @@ UR_TEST(rateLimitHoldsResendAndSendOff) {
                      account.find("resetRateLimit_.CanResend(") != std::string::npos);
 }
 
+// A send whose request failed is worded by the sdk's kind of its error, never
+// as plainly failed when its outcome is unknown: a code or link may be on its
+// way, and asking again resends the live one (linux audit LIN-13). SdkHost
+// reads the kind in the call's callback.
+UR_TEST(verifySendAnUnknownSendSaysItCouldNotConfirm) {
+  VerifySendNotice notice = DecideVerifySendNotice(true, "", "", 0);
+  for (const char* kind : {"outcome_unknown", "in_progress"}) {
+    notice.apiErrorKind = kind;
+    UR_EXPECT_TRUE_MSG(kind, std::string(VerifySendFailedLine(notice, kVerifySendFailedLine,
+                                                              kVerifySendUnconfirmedLine)
+                                             .key) == "verify_send_outcome_unknown");
+    UR_EXPECT_TRUE_MSG(kind, std::string(VerifySendFailedLine(notice, kResetSendFailedLine,
+                                                              kResetSendUnconfirmedLine)
+                                             .key) == "password_reset_outcome_unknown");
+  }
+  notice.apiErrorKind = "retry_shortly";
+  UR_EXPECT_TRUE(std::string(VerifySendFailedLine(notice, kVerifySendFailedLine,
+                                                  kVerifySendUnconfirmedLine)
+                                 .key) == "api_error_busy");
+  notice.apiErrorKind = "failed";
+  UR_EXPECT_TRUE(std::string(VerifySendFailedLine(notice, kVerifySendFailedLine,
+                                                  kVerifySendUnconfirmedLine)
+                                 .key) == "error_sending_verification_code");
+  for (const char* signature : {"void SdkHost::ResendVerifyCode(", "void SdkHost::SendPasswordResetLink("}) {
+    UR_EXPECT_TRUE_MSG(signature, FunctionBody(ReadSource("SdkHost.cpp"), signature)
+                                          .find("notice.apiErrorKind = ApiFailureOf(err).kind;") !=
+                                      std::string::npos);
+  }
+}
+
 }  // namespace
 }  // namespace urnw

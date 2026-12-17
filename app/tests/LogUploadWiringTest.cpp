@@ -288,8 +288,10 @@ UR_TEST(LogUploadWiring_TheGuiAsksTheDaemonFirstAndFallsBack) {
       sdk, "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId)");
   UR_EXPECT_TRUE(!daemon.empty());
   for (const char* field :
-       {"request.feedback_id = feedbackId;", "request.by_jwt = localState_->getByClientJwt();",
-        "request.instance_id = localState_->getInstanceId();",
+       {"request.feedback_id = feedbackId;",
+        // the stored sign-in: on the main loop the published one (StoredSignIn)
+        "const StoredSignIn stored = StoredSignInLocked();",
+        "request.by_jwt = stored.byClientJwt;", "request.instance_id = stored.instanceId;",
         "request.app_version = kAppVersion;",
         "request.network_space_json = networkSpace_->toJson();"}) {
     UR_EXPECT_TRUE_MSG(field, Contains(daemon, field));
@@ -363,7 +365,7 @@ UR_TEST(LogUploadWiring_TheGuiHandsOverItsOwnLogFilesByDescriptor) {
   UR_EXPECT_TRUE(!open.empty());
   UR_EXPECT_TRUE(Ahead(open, "urnet::flushGlog();", "urnet::uploadLogsInventory()"));
   UR_EXPECT_TRUE(Contains(open, "files.Size() >= logupload::kMaxGuiLogFiles"));
-  UR_EXPECT_TRUE(Contains(open, "logupload::LooksLikeGlogFileName(info.Name)"));
+  UR_EXPECT_TRUE(Contains(open, "logupload::LooksLikeGuiLogFileName(info.Name)"));
   UR_EXPECT_TRUE(Contains(open, "O_RDONLY | O_CLOEXEC | O_NOFOLLOW"));
   UR_EXPECT_TRUE(Ahead(open, "S_ISREG(fileStat.st_mode)", "files.Add(info.Name, fd);"));
   const std::string daemon = UploadFunctionBody(

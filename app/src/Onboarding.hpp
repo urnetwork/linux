@@ -60,12 +60,24 @@ class OnboardingWindow : public Gtk::Window {
   void OpenAt(int step);  // design review: open on a given page
   // The urnetwork://onboarding/offer destination: the offer page on its own
   // (no earlier pages; the link is the way out). Only while an offer is active.
-  void OpenOffer();
+  // Its paywall.shown says `entryPoint` (URNET_PAYWALL_ENTRY_POINT_*) and its
+  // offer.screen.shown `offerSurface`: the email link's by default, and
+  // out_of_data for the out-of-data upsell (MainWindow::OpenOutOfDataUpsell).
+  // Never the intro_step issue or the plan page's events.
+  void OpenOffer(const std::string& entryPoint = URNET_PAYWALL_ENTRY_POINT_EMAIL_LINK,
+                 const std::string& offerSurface = "final_screen");
+  // A balance or plan change, relayed by the owner (the store has one changed
+  // handler, MainWindow's): the flow's own checkout sheet moves on from
+  // "Processing payment" to its success, which reports purchase.completed,
+  // or to its timed-out state. Without it a purchase made from these pages
+  // never finished on screen.
+  void OnBalanceChanged();
   // the flow ended (skip, or Get connected): the owner clears the pending flag
   std::function<void()> on_finished;
-  // the server refused the flow's checkout because the network is a legacy
-  // guest (guest_sign_in_required): the flow hid, and the owner opens the
-  // conversion
+  // the flow's checkout is for a legacy guest network, which buys nothing:
+  // the balance said so at the tap, or the server refused the checkout
+  // (guest_sign_in_required). The flow hid, and the owner opens the
+  // conversion.
   std::function<void()> on_guest_sign_in_required;
 
  private:
@@ -86,6 +98,10 @@ class OnboardingWindow : public Gtk::Window {
   void ApplyPrices();
   // POST /onboarding/offer/issue from the plan page (once per open)
   void IssueOffer();
+  // The welcome offer decision, recorded once per open in every arm as soon
+  // as the balance has been fetched (offer.screen.eligible), keyed on the
+  // balance, never on whether the offer shows, so neither arm records it later
+  void RecordOfferDecision();
   void StartCheckout(bool yearly, const char* surface);
   int64_t StepElapsedMs() const;
   void SelectPlan(bool yearly);
@@ -116,8 +132,16 @@ class OnboardingWindow : public Gtk::Window {
   bool offerEnabled_ = true;   // not the offer.in_app holdout
   bool offerIssued_ = false;   // the issue call went out this open
   bool introOfferShown_ = false;  // offer.screen.shown(intro_step) emitted
+  // paywall.shown went out for this opening's plan page, offer page
+  bool planPaywallShown_ = false;
+  bool offerPaywallShown_ = false;
   bool standalone_ = false;    // OpenOffer: the offer page alone
+  // OpenOffer's paywall entry point and offer.screen.shown surface
+  std::string standaloneEntryPoint_;
+  std::string standaloneOfferSurface_;
   double stepShownAt_ = 0;     // ms, for the step events' elapsed_ms
+  // offer.screen.eligible(intro_step) sent this open
+  bool offerDecisionRecorded_ = false;
 
   Gtk::Overlay overlay_;
   Gtk::Stack stack_;

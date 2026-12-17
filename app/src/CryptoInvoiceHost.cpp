@@ -19,10 +19,16 @@ crypto_pay::InvoiceView NoInvoice() {
   return view;
 }
 
-// The controller's state as the screens read it, with the SDK's answers
-// beside it. The controller already drops a URI that fails the check; it is
-// checked again here because the screens must never show or open one that
-// fails it, whatever produced the state.
+// The controller's state as the screens read it, its status steps among it,
+// with the SDK's answers beside it. The controller already drops a URI that
+// fails the check; it is checked again here because the screens must never
+// show or open one that fails it, whatever produced the state, and the SDK's
+// check is the whole gate (an empty URI fails it too). The QR draws the
+// state's qr text (urnet::cryptoPaymentQrText); a coin without a payment URI
+// scheme (TAO) is paid by hand. The coin's lines and whether its memo shows
+// are the SDK's too, and so is when Bitcoin's confirmation grace holds an
+// expired quote open (mmm/BTCPAY.md §16.8): the state's
+// awaiting_confirmation, with no clock of this app's.
 crypto_pay::InvoiceView ViewOf(const urnet::CryptoInvoiceState& state) {
   crypto_pay::InvoiceView view;
   view.phase = state.phase;
@@ -34,24 +40,49 @@ crypto_pay::InvoiceView ViewOf(const urnet::CryptoInvoiceState& state) {
   view.amount = state.amount;
   view.ticker = state.ticker.empty() ? urnet::cryptoAssetTicker(state.asset) : state.ticker;
   view.uri = state.uri;
+  view.qrText = state.qr_text;
   view.memo = state.memo;
   view.priceUsd = state.price_usd;
   view.expiresAt = state.expires_at;
   view.secondsLeft = state.seconds_left;
+  view.awaitingConfirmation = state.awaiting_confirmation;
   view.status = state.status;
   view.reviewReason = state.review_reason;
   view.received = state.received;
   view.remaining = state.remaining;
   view.confirmations = state.confirmations;
   view.confirmationsRequired = state.confirmations_required;
+  if (state.steps) {
+    for (const urnet::CryptoPaymentStep& sdkStep : *state.steps) {
+      crypto_pay::Step step;
+      step.status = sdkStep.status;
+      step.progress = sdkStep.progress;
+      step.confirmations = sdkStep.confirmations;
+      step.confirmationsRequired = sdkStep.confirmations_required;
+      view.steps.push_back(std::move(step));
+    }
+  }
+  // what the invoice view and the paid success show (crypto_pay::RefundCodeShown);
+  // never logged
+  view.refundCode = state.refund_code;
   view.refreshing = state.refreshing;
   view.errorCode = state.error_code;
   view.errorMessage = state.error_message;
-  view.uriChecked =
-      !state.uri.empty() && urnet::checkCryptoPaymentUri(state.asset, state.uri, state.address);
+  view.uriChecked = urnet::checkCryptoPaymentUri(state.asset, state.uri, state.address);
   if (const auto wallets = urnet::cryptoWalletSuggestions(state.asset)) {
     view.wallets.assign(wallets->begin(), wallets->end());
   }
+  view.noPaymentLink =
+      crypto_pay::IsCoin(state.asset) && urnet::cryptoPaymentUriScheme(state.asset).empty();
+  if (const auto lines = urnet::cryptoAssetLinesFor(state.asset)) {
+    view.lines.networkLine = {lines->network_line_key, lines->network_line};
+    view.lines.networkWarning = {lines->network_warning_key, lines->network_warning};
+    view.lines.noPaymentLinkNote = {lines->no_payment_link_note_key, lines->no_payment_link_note};
+    view.lines.confirmationNote = {lines->confirmation_note_key, lines->confirmation_note};
+    view.lines.awaitingConfirmationNote = {lines->awaiting_confirmation_note_key,
+                                           lines->awaiting_confirmation_note};
+  }
+  view.showsMemo = urnet::cryptoPaymentShowsMemo(state.asset, state.memo);
   return view;
 }
 
@@ -100,6 +131,14 @@ void CryptoInvoiceHost::SignIn() {
     // The controller reads the network from the Api's jwt itself, and resumes
     // only an invoice saved for that network.
     vc_ = urnet::newCryptoInvoiceViewController(host_.api(), dir);
+    // Every invoice this app starts is shown in the invoice view, which shows
+    // its refund code from the moment it exists, and the paid success shows
+    // it again (CryptoInvoiceView, RefundCodeView; ur.io's RefundCode.jsx).
+    // So the controller tells the server so, before any start: the server
+    // then makes each invoice a refund code, and unlinks the payment from the
+    // account once it is credited and final on its chain, after which the
+    // code is the only way to a refund. Set nowhere else.
+    vc_->setShowsRefundCode(true);
     auto epoch = epoch_;
     const uint64_t issued = *epoch;
     // fires on an SDK thread: marshal only, and never touch this host there
@@ -139,6 +178,7 @@ void CryptoInvoiceHost::SignOut() {
 
 void CryptoInvoiceHost::CloseController() {
   ++*epoch_;
+  ++session_;
   sub_.reset();
   if (vc_) {
     try {
@@ -237,6 +277,27 @@ void CryptoInvoiceHost::RemoveVisibleViewer() {
   }
 }
 
+bool CryptoInvoiceHost::ClaimPaid(const std::string& intentId) {
+  return paidDeliveries_.Claim(intentId);
+}
+
+bool CryptoInvoiceHost::PaidClaimed(const std::string& intentId) const {
+  return paidDeliveries_.Claimed(intentId);
+}
+
+void CryptoInvoiceHost::HoldCelebration() { ++celebrationHolds_; }
+
+void CryptoInvoiceHost::ReleaseCelebration() {
+  if (celebrationHolds_ == 0) return;
+  --celebrationHolds_;
+  // the window plays a celebration it held back, once nothing holds it
+  Notify();
+}
+
+bool CryptoInvoiceHost::CelebrationHeld() const {
+  return crypto_pay::CelebrationHeld(celebrationHolds_, state_, PaidClaimed(state_.intentId));
+}
+
 int CryptoInvoiceHost::Subscribe(std::function<void()> changed) {
   const int token = nextToken_++;
   subscribers_[token] = std::move(changed);
@@ -257,6 +318,10 @@ void CryptoInvoiceHost::Refresh() {
     }
   }
   state_ = std::move(next);
+  Notify();
+}
+
+void CryptoInvoiceHost::Notify() {
   // a copy: a subscriber may unsubscribe itself, or another, while it runs
   const std::map<int, std::function<void()>> subscribers = subscribers_;
   for (const auto& [token, changed] : subscribers) {

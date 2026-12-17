@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ProvideModeGlyph.hpp"
+#include "ExternalLaunch.hpp"
 #include "EarningsPage.hpp"
 
 #include <adwaita.h>
@@ -8,14 +9,21 @@
 #include <gtk/gtk.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <string_view>
 #include <utility>
 
+#include "AccountCodeText.hpp"
+#include "ApiFailureText.hpp"
+#include "ClaimNowFailure.hpp"
+#include "WalletDisconnectFlow.hpp"
 #include "BittensorKeyScreen.hpp"
 #include "BittensorKeyText.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
+#include "ConnectionRegionSheet.hpp"
 #include "DisplayText.hpp"
 #include "EmojiKeyboard.hpp"
 #include "EmojiTagSheet.hpp"
@@ -23,12 +31,23 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "LeaderboardIndicator.hpp"
-#include "SolanaWalletSheet.hpp"
 #include "Top200SignSheet.hpp"
 #include "UrTheme.hpp"
 #include "WalletBridgeRoute.hpp"
 
 namespace urnw {
+// Claim now's codes for a call whose outcome is unknown, or that ran nothing,
+// are the api's kinds, which ClaimNowFailure.hpp words.
+static_assert(std::string_view(urnet::SnErrorCodeOutcomeUnknown) == api_error::kOutcomeUnknown &&
+                  std::string_view(urnet::SnErrorCodeInProgress) == api_error::kInProgress &&
+                  std::string_view(urnet::SnErrorCodeNotSent) == api_error::kNotSent &&
+                  std::string_view(urnet::SnErrorCodeRetryShortly) == api_error::kRetryShortly,
+              "Claim now's codes are the api's kinds");
+// The re-check outcomes WalletDisconnectFlow reads are the sdk's.
+static_assert(std::string_view(urnet::RecheckOutcomeDone) == wallet_disconnect::kRecheckDone &&
+                  std::string_view(urnet::RecheckOutcomeUnknown) == wallet_disconnect::kRecheckUnknown,
+              "the re-check outcomes are the sdk's");
+
 namespace {
 
 // ---- the numbers the destination is built from ------------------------------
@@ -36,8 +55,7 @@ constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // earnings | history | network
 constexpr int kTwoPaneDip = 900;     // earnings | history
-constexpr int kApiTimeoutMs = 20000;      // plain api calls
-constexpr int kChainTimeoutMs = 180000;   // a claim waits for a receipt
+constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
 constexpr int kSheetMinWidth = 480;
 constexpr int kClaimSheetMaxHeight = 560;
@@ -48,13 +66,6 @@ constexpr int kStatsChartHeight = 132;
 constexpr int kBlockedChartHeight = 66;
 constexpr int kCopiedResetMs = 1800;
 constexpr double kMultiplierHighlight = 2.0;   // a country multiplier goes lime at >= 2.0
-// A v1 claim's gas in the gas key, in TAO. The SDK signs a v1 claim with its
-// estimate plus a quarter and at least 2,700,000 gas (below that the vault
-// defers the payment), and sends it only when the key holds that limit at 1.1 x
-// the gas price, else needs_gas: about 0.0149 TAO at 5 gwei. The top-up is a v2
-// claim's (snledger::kClaimGasTao).
-constexpr double kMinGasTao = 0.015;           // below this the SDK refuses a claim
-constexpr double kSuggestedGasTao = 0.02;      // the top-up the dialog suggests
 // The one untranslatable string on this surface (store key sn_alpha_symbol,
 // translatable: false, so it is not in the catalog).
 constexpr const char* kAlphaSymbol = "SN25α";
@@ -65,10 +76,6 @@ constexpr const char* kExplorerTxUrlFallback = "https://evm.taostats.io/tx/";
 // The preview sample's coldkey: base58-shaped (no 0/O/I/l), 48 characters,
 // short form "5F3s…kQ9v" as in the design review. Obviously synthetic.
 constexpr const char* kSampleColdkey = "5F3sSAMPLEsampeSAMPLEsampeSAMPLEsampeSAMPLE1kQ9v";
-// The preview sample's Solana payout wallet: base58-shaped, 44 characters, short
-// form "7Xk9…3fQa"; and the email's "3.87 USDC waiting". Obviously synthetic.
-constexpr const char* kSampleSolanaAddress = "7Xk9SAMPLEsampeSAMPLEsampeSAMPLEsampeSAM3fQa";
-constexpr int64_t kSamplePendingNanoCents = 3870000000;
 
 // ---- presentation helpers ----------------------------------------------------
 
@@ -134,6 +141,27 @@ std::string SnErrorCode(const std::string& text) {
     if (!(std::islower(static_cast<unsigned char>(c)) || c == '_')) return {};
   }
   return code;
+}
+
+// A failed v1 claims read's line: the store's words for the sdk's kind of its
+// error (urnet::snClaimsReadErrorKind; owner, 2026-12-08: "Fix now, through
+// the SDK"), or the error's own words. `err` is the SDK's "code: message", or a
+// transport's words with no code.
+Glib::ustring ClaimsReadFailureText(const std::string& err) {
+  const std::string code = SnErrorCode(err);
+  std::string detail = err;
+  if (!code.empty()) {
+    const size_t start = err.find_first_not_of(": ", code.size());
+    detail = start == std::string::npos ? std::string() : err.substr(start);
+  }
+  const std::string kind = urnet::snClaimsReadErrorKind(code, detail);
+  if (kind == urnet::SnClaimsReadErrorKindUnreachable) {
+    return T_("chain_rpc_unreachable", "The chain RPC is unreachable. Try again.");
+  }
+  if (kind == urnet::SnClaimsReadErrorKindConnectWallet) {
+    return T_("connect_wallet_first", "Connect a Bittensor wallet first.");
+  }
+  return detail;
 }
 
 Glib::ustring SnErrorMessage(const std::string& text, const Glib::ustring& fallback) {
@@ -296,6 +324,18 @@ Gtk::Label* MakeStatusChip(const Glib::ustring& text) {
   return chip;
 }
 
+// A country's name in the reader's language, as the app's country lists name
+// it (iso-codes), else its code in capitals: the won slot's line names the
+// country bare, as the store's strings expect.
+std::string CountryNameOrCode(const std::string& countryCode) {
+  const std::string name = CountryDisplayName(countryCode);
+  if (!name.empty()) return name;
+  std::string upper = countryCode;
+  std::transform(upper.begin(), upper.end(), upper.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+  return upper;
+}
+
 // The provide control mode's label; the mode strings are the store keys of
 // their labels.
 Glib::ustring ProvideModeValueText(const std::string& mode) {
@@ -319,6 +359,9 @@ Gtk::Box* MakeChartRow(int height, TransferChart* chart) {
 
 static_assert(providerstatus::kProvideModePublic == urnet::ProvideModePublic,
               "the idle reason compares the live provide mode with the SDK's public mode");
+static_assert(std::string_view(providerstatus::kProvidedPayoutUnpaid) ==
+                  std::string_view(urnet::ProviderStatusProvidedUnpaid),
+              "the not-paid line reads the SDK's unpaid payout");
 
 Glib::ustring IdleReasonText(providerstatus::ProviderIdleReason reason) {
   switch (reason) {
@@ -497,6 +540,26 @@ providerstatus::NumberWords ProviderStatusNumberWords() {
   words.rate = [](double bytesPerSecond) {
     return FormatByteRate(static_cast<int64_t>(std::llround(bytesPerSecond)));
   };
+  words.reasonLineTcp = [](int64_t count) {
+    return Format(TN_("provider_status_reason_line_tcp",
+                      "{} of these checks failed only over HTTP/3 (UDP), so this device is "
+                      "offered for TCP traffic only. Some app builds and some networks do not "
+                      "route UDP.",
+                      "{} of these checks failed only over HTTP/3 (UDP), so this device is "
+                      "offered for TCP traffic only. Some app builds and some networks do not "
+                      "route UDP.",
+                      static_cast<unsigned long>(count)),
+                  count);
+  };
+  words.reasonLineIpv4 = [](int64_t count) {
+    return Format(TN_("provider_status_reason_line_ipv4",
+                      "{} of these checks failed only over IPv6, so this device is offered for "
+                      "IPv4 traffic only.",
+                      "{} of these checks failed only over IPv6, so this device is offered for "
+                      "IPv4 traffic only.",
+                      static_cast<unsigned long>(count)),
+                  count);
+  };
   words.notYet = T_("provider_status_value_not_yet", "Not yet");
   words.noHistory = T_("provider_status_value_no_history", "No history yet");
   words.notInPool = T_("provider_status_value_not_in_pool", "Not in this pool");
@@ -509,11 +572,38 @@ providerstatus::Poll ProviderStatusPollOf(const SdkHost::ProviderStatusSnapshot&
   poll.open = snapshot.open;
   poll.loaded = snapshot.loaded;
   poll.lastFetchError = snapshot.lastFetchError;
+  // the network's unpaid data provided does not need this device's status
+  poll.unpaidEpoch = snapshot.providedEpoch;
+  poll.unpaidByteCount = snapshot.unpaidByteCount;
+  // What the demand area shows, and whether "Why?" follows it: the sdk's rule
+  // over the controller's readings (ProviderDemandViewFor, which the
+  // controller's GetDemandView applies too), so it holds as well for the
+  // readings the daemon's controller sends while disconnected. A poll with no
+  // status for this device is unavailable, as on every app.
+  if (const auto demand = urnet::providerDemandViewFor(
+          snapshot.loaded, !snapshot.lastFetchError.empty(), snapshot.status)) {
+    if (demand->Area == urnet::ProviderDemandAreaLoading) {
+      poll.demandChart = providerstatus::ChartState::Loading;
+    } else if (demand->Area == urnet::ProviderDemandAreaEmpty) {
+      poll.demandChart = providerstatus::ChartState::Empty;
+    } else if (demand->Area == urnet::ProviderDemandAreaBars) {
+      poll.demandChart = providerstatus::ChartState::Bars;
+    } else {
+      // ProviderDemandAreaUnavailable, or an area this build does not know
+      poll.demandChart = providerstatus::ChartState::Unavailable;
+    }
+    poll.demandShowsWhy = demand->ShowsWhy;
+  }
   if (!snapshot.status) return poll;
   const urnet::ProviderStatus& status = *snapshot.status;
   poll.hasStatus = true;
   poll.reason = status.reason;
   poll.reasonText = status.reason_text;
+  if (status.provided) {
+    poll.providedEpoch = status.provided->epoch;
+    poll.providedByteCount = status.provided->usage_byte_count;
+    poll.providedPayout = status.provided->payout;
+  }
   if (status.appearances) {
     poll.hasAppearances = true;
     poll.appearancesPerMinute =
@@ -532,6 +622,11 @@ providerstatus::Poll ProviderStatusPollOf(const SdkHost::ProviderStatusSnapshot&
       out.passes = number.passes;
       out.count = number.count;
       out.total = number.total;
+      if (number.reason_lines) {
+        for (const urnet::ProviderStatusReasonLine& line : *number.reason_lines) {
+          out.reasonLines.push_back({line.label, line.count.value_or(0), line.text.value_or("")});
+        }
+      }
       poll.ranking.push_back(out);
     }
   }
@@ -561,39 +656,10 @@ Gtk::Label* MakeLinkLabel(const Glib::ustring& text, const std::string& url,
 
 // ---- points -----------------------------------------------------------------
 
-struct PointsBreakdown {
-  double net = 0;
-  double providing = 0;
-  double referral = 0;
-  double multiplier = 0;
-  double reliability = 0;
-};
-
-// The buckets, by the server's own event ids. NOTE the SDK naming trap:
-// nanoPointsToPoints divides by 1e6, NOT 1e9 despite the name — always the SDK
-// helper, never a hand-rolled divisor.
-PointsBreakdown AggregatePoints(const urnet::AccountPointsList& points) {
-  PointsBreakdown out;
-  for (const auto& point : points) {
-    const double value = urnet::nanoPointsToPoints(point.point_value);
-    out.net += value;
-    if (point.event == "payout") {
-      out.providing += value;  // "payout" is the server's id for points from providing
-    } else if (point.event == "payout_linked_account") {
-      out.referral += value;
-    } else if (point.event == "payout_multiplier") {
-      out.multiplier += value;
-    } else if (point.event == "payout_reliability") {
-      out.reliability += value;
-    }
-  }
-  return out;
-}
-
 // The points headline: the net figure over "net points earned", then the
 // Providing / Referral / Reliability cells, then the Seeker multiplier row
 // when one is earning — its points 2x never touches the alpha.
-Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
+Gtk::Widget* BuildPointsBreakdown(const urnet::AccountPointsSnapshot& points) {
   auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
 
   auto* total = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
@@ -607,8 +673,9 @@ Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
   auto* cells = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
   cells->set_homogeneous(true);
   cells->set_margin_top(12);
-  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.providing)));
-  cells->append(*MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.referral)));
+  cells->append(*MakeStatCell(T_("providing", "Providing"), FormatPointsValue(points.payout)));
+  cells->append(
+      *MakeStatCell(T_("referral", "Referral"), FormatPointsValue(points.linked_account)));
   cells->append(
       *MakeStatCell(T_("reliability", "Reliability"), FormatPointsValue(points.reliability)));
   column->append(*cells);
@@ -645,17 +712,43 @@ Gtk::Widget* BuildPointsBreakdown(const PointsBreakdown& points) {
 }
 
 // ---- the reliability chart ---------------------------------------------------
+// A stretch of a reliability chart's buckets (urnet::ReliabilityChartRun): the
+// first bucket and the one after the last.
+using ChartRun = std::pair<size_t, size_t>;
+
+std::vector<ChartRun> ChartRuns(const std::optional<urnet::ReliabilityChartRunList>& runs) {
+  std::vector<ChartRun> ranges;
+  if (!runs) return ranges;
+  for (const urnet::ReliabilityChartRun& run : *runs) {
+    if (run.start_index < 0 || run.end_index <= run.start_index) continue;
+    ranges.emplace_back(static_cast<size_t>(run.start_index), static_cast<size_t>(run.end_index));
+  }
+  return ranges;
+}
+
+// The narrowest band over an excused stretch, in px: it shows even when the
+// buckets are a fraction of a pixel apart.
+constexpr double kExcusedBandMinWidth = 3.0;
+
 // Three polylines on one canvas with INDEPENDENT scales: weights and the mean
 // normalize against max(mean, max(weights)); clients against max(clients). The
 // series are captured BY VALUE.
+//
+// The weights and clients draw over the sdk's draw runs (urnet::ReliabilityChart):
+// an excused bucket, a network-wide event that counts against no one, is a gap
+// in both, never a point, and a run of one bucket is a dot. Behind the gap is a
+// band in the hairline colour, from the last drawn bucket before it to the
+// first after it, and at least kExcusedBandMinWidth wide; the legend explains
+// it. The mean does not break.
 Gtk::Widget* MakeReliabilityChart(std::vector<double> weights, std::vector<double> clients,
-                                  double mean) {
+                                  double mean, std::vector<ChartRun> drawRuns,
+                                  std::vector<ChartRun> excusedRuns) {
   auto* area = Gtk::make_managed<Gtk::DrawingArea>();
   area->set_content_height(kReliabilityChartHeight);
   area->set_hexpand(true);
   kit::MarkDecorative(*area);  // the legend beside it carries the words
-  area->set_draw_func([weights, clients, mean](const Cairo::RefPtr<Cairo::Context>& cr,
-                                               int width, int height) {
+  area->set_draw_func([weights, clients, mean, drawRuns, excusedRuns](
+                          const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
     const double w = static_cast<double>(width);
     const double h = static_cast<double>(height);
     double weightMax = mean;
@@ -663,35 +756,80 @@ Gtk::Widget* MakeReliabilityChart(std::vector<double> weights, std::vector<doubl
     double clientMax = 0.0;
     for (const double value : clients) clientMax = std::max(clientMax, value);
 
+    const size_t bucketCount = std::max(weights.size(), clients.size());
+    if (bucketCount >= 2 && !excusedRuns.empty()) {
+      const double step = w / static_cast<double>(bucketCount - 1);
+      const Rgba band = kUrBorderBase;
+      cr->save();
+      cr->set_source_rgba(band.r, band.g, band.b, band.a);
+      for (const auto& [first, end] : excusedRuns) {
+        const double gapStart = static_cast<double>(0 < first ? first - 1 : 0) * step;
+        const double gapEnd = static_cast<double>(std::min(end, bucketCount - 1)) * step;
+        const double bandWidth = std::min(std::max(gapEnd - gapStart, kExcusedBandMinWidth), w);
+        const double bandStart =
+            std::clamp((gapStart + gapEnd - bandWidth) / 2, 0.0, std::max(w - bandWidth, 0.0));
+        cr->rectangle(bandStart, 0.0, bandWidth, h);
+      }
+      cr->fill();
+      cr->restore();
+    }
+
     auto plot = [&](const std::vector<double>& series, double scale, const Rgba& color,
-                    double lineWidth, bool dashed) {
+                    double lineWidth, bool dashed, const std::vector<ChartRun>& runs) {
       if (series.size() < 2 || scale <= 0.0) return;
       cr->save();
       cr->set_line_width(lineWidth);
+      // round caps draw the zero-length segment of a run of one bucket as a dot
+      if (!dashed) cr->set_line_cap(Cairo::Context::LineCap::ROUND);
       cr->set_source_rgba(color.r, color.g, color.b, color.a);
       if (dashed) cr->set_dash(std::vector<double>{5.0, 3.0}, 0.0);
       const double step = w / static_cast<double>(series.size() - 1);
-      for (size_t index = 0; index < series.size(); ++index) {
-        const double norm = std::min(1.0, std::max(0.0, series[index] / scale));
-        const double x = step * static_cast<double>(index);
-        const double y = h - norm * h;
-        if (index == 0) {
-          cr->move_to(x, y);
-        } else {
-          cr->line_to(x, y);
-        }
+      auto x = [&](size_t index) { return step * static_cast<double>(index); };
+      auto y = [&](size_t index) {
+        return h - std::min(1.0, std::max(0.0, series[index] / scale)) * h;
+      };
+      for (const auto& [first, end] : runs) {
+        if (series.size() <= first) continue;
+        const size_t last = std::min(end, series.size()) - 1;
+        cr->move_to(x(first), y(first));
+        if (last == first) cr->line_to(x(first), y(first));
+        for (size_t index = first + 1; index <= last; ++index) cr->line_to(x(index), y(index));
       }
       cr->stroke();
       cr->restore();
     };
 
     if (weightMax > 0.0 && weights.size() >= 2) {
-      plot(std::vector<double>(weights.size(), mean), weightMax, kUrTextMuted, 1.5, true);
+      plot(std::vector<double>(weights.size(), mean), weightMax, kUrTextMuted, 1.5, true,
+           {ChartRun{0, weights.size()}});
     }
-    plot(clients, clientMax, kUrGreen, 2.0, false);
-    plot(weights, weightMax, kUrPink, 2.0, false);
+    plot(clients, clientMax, kUrGreen, 2.0, false, drawRuns);
+    plot(weights, weightMax, kUrPink, 2.0, false, drawRuns);
   });
   return area;
+}
+
+// The band's legend entry: an 8px swatch painted in the hairline colour where
+// it draws, since a span's colour cannot carry the hairline's alpha, beside its
+// 12sp words.
+Gtk::Widget* MakeChartBandLegendEntry(const Glib::ustring& label) {
+  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* swatch = Gtk::make_managed<Gtk::DrawingArea>();
+  swatch->set_content_width(8);
+  swatch->set_content_height(8);
+  swatch->set_valign(Gtk::Align::CENTER);
+  kit::MarkDecorative(*swatch);
+  swatch->set_draw_func([](const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
+    const Rgba band = kUrBorderBase;
+    cr->set_source_rgba(band.r, band.g, band.b, band.a);
+    cr->arc(width / 2.0, height / 2.0, std::min(width, height) / 2.0, 0.0, 2 * M_PI);
+    cr->fill();
+  });
+  entry->append(*swatch);
+  auto* text = Gtk::make_managed<Gtk::Label>(label);
+  text->add_css_class("ur-caption");
+  entry->append(*text);
+  return entry;
 }
 
 // One legend entry: an 8px dot in the series colour beside its 12sp word.
@@ -789,17 +927,23 @@ SnWalletInfo ToWalletInfo(const urnet::SnWallet& wallet) {
 }
 
 // The wallet that counts for THIS device: the one attached to its provider
-// client, else the network-level one. ok=false is a transport/server failure;
-// ok=true with no wallet is the definite answer "none attached".
-using WalletDone =
-    std::function<void(bool ok, std::optional<SnWalletInfo> wallet, std::string err)>;
+// client, else the network-level one, and what the network's wallets allow
+// (the sdk's SnGetWalletResult.Disconnectable and HasWallet over the same
+// answer). ok=false is a transport/server failure; ok=true with no wallet is
+// the definite answer "none attached".
+using WalletDone = std::function<void(bool ok, std::optional<SnWalletInfo> wallet,
+                                      SnWalletPayout payout, std::string err)>;
 void FetchWallet(SdkHost& host, const std::string& clientId, WalletDone done) {
   host.api().snGetWallet([done, clientId](std::optional<urnet::SnGetWalletResult> result,
                                           std::optional<std::string> err) {
     if (err || !result || result->error) {
-      done(false, std::nullopt, ErrorText(result ? result->error : std::nullopt, err, "no result"));
+      done(false, std::nullopt, SnWalletPayout{},
+           ErrorText(result ? result->error : std::nullopt, err, "no result"));
       return;
     }
+    SnWalletPayout payout;
+    payout.disconnectable = urnet::snWalletDisconnectable(result);
+    payout.hasWallet = urnet::snWalletHasWallet(result);
     std::optional<SnWalletInfo> chosen;
     if (!clientId.empty() && result->wallets) {
       for (const auto& wallet : *result->wallets) {
@@ -812,7 +956,7 @@ void FetchWallet(SdkHost& host, const std::string& clientId, WalletDone done) {
     if (!chosen && result->wallet && !result->wallet->coldkey_ss58.empty()) {
       chosen = ToWalletInfo(*result->wallet);
     }
-    done(true, std::move(chosen), std::string());
+    done(true, std::move(chosen), payout, std::string());
   });
 }
 
@@ -997,12 +1141,17 @@ void Claim(SdkHost& host, const std::vector<int64_t>& epochs, ClaimEvents events
 // synced, as for the v1 claims: the read is the cached coldkey's. The chain
 // settings say whether the release configures v2 claims: the v2 vault's
 // address, which the release pins and no server sets. Any failure is the
-// ledger unavailable: the page shows no balance rather than a zero.
+// ledger unavailable: the page shows no balance rather than a zero. Each
+// account comes with its pool's kind (the operator's pool, or its capture the
+// flag pool), and an answer may leave out a pool the server could not read
+// just now (the SDK asks with partial=true): that pool is unavailable, and the
+// other accounts are read as usual.
 using LedgerDone = std::function<void(std::optional<std::vector<snledger::Account>> accounts,
+                                      std::vector<snledger::UnavailablePool> unavailable,
                                       bool claimConfigured, std::string err)>;
 void FetchLedger(SdkHost& host, LedgerDone done) {
   if (!host.DeviceSteady()) {
-    done(std::nullopt, false, kNoDevice);
+    done(std::nullopt, {}, false, kNoDevice);
     return;
   }
   urnet::DeviceRemote& device = host.device();
@@ -1016,7 +1165,7 @@ void FetchLedger(SdkHost& host, LedgerDone done) {
       const bool configured = settings && !settings->vault2_address.empty();
       // a result without its list is as unreadable as an error: never a zero
       if (err || !result || result->error || !result->accounts) {
-        done(std::nullopt, configured,
+        done(std::nullopt, {}, configured,
              ErrorText(result ? result->error : std::nullopt, err, "no accounts"));
         return;
       }
@@ -1025,6 +1174,7 @@ void FetchLedger(SdkHost& host, LedgerDone done) {
         snledger::Account row;
         row.vault = account.vault;
         row.noId = account.no_id;
+        row.kind = account.kind;
         row.index = account.index;
         row.finalizedRao = account.finalized_rao;
         row.claimableRao = account.claimable_rao;
@@ -1033,14 +1183,18 @@ void FetchLedger(SdkHost& host, LedgerDone done) {
         row.pendingRao = account.pending_rao;
         accounts.push_back(row);
       }
-      done(std::move(accounts), configured, std::string());
+      done(std::move(accounts), UnavailablePoolsOf(result->unavailable_pools), configured,
+           std::string());
     });
   });
 }
 
 // The v2 claim: the SDK claims every finalized v2 account of the coldkey whose
-// claimable it verified against the v2 vault, one transaction each, signed with
-// the gas key, and reports each as the receipts arrive, then Done.
+// claimable it verified against the v2 vault, its pool's and its capture the
+// flag account alike, signed with the gas key: one transaction for one account,
+// one STClaimBatcher transaction for two or more. It reports each account as
+// the receipts arrive (every account of a batch with the batch's transaction),
+// then Done.
 void LedgerClaim(SdkHost& host, urnet::SnLedgerClaimCallback callback) {
   if (!host.DeviceSteady()) {
     if (callback.done) callback.done();
@@ -1084,6 +1238,13 @@ void ClaimNow(SdkHost& host, const std::string& coldkeySs58, ClaimNowDone done) 
     if (err || !result || result->error) {
       outcome.kind = ClaimNowOutcome::Kind::Failed;
       outcome.message = ErrorText(result ? result->error : std::nullopt, err, "no result");
+      // the SnError's code, or the sdk's kind of a call that failed before
+      // any answer, read here, on the sdk's thread
+      outcome.code = result && result->error ? result->error->code.value_or(std::string())
+                                             : ApiFailureOf(err).kind;
+      outcome.detail = result && result->error ? result->error->message
+                       : err                   ? *err
+                                               : std::string("no result");
     } else if (result->requested) {
       outcome.kind = ClaimNowOutcome::Kind::Requested;
     } else {
@@ -1092,6 +1253,44 @@ void ClaimNow(SdkHost& host, const std::string& coldkeySs58, ClaimNowDone done) 
       outcome.nextAtMillis = result->next_at_millis.value_or(0);
     }
     done(std::move(outcome));
+  });
+}
+
+// The capture the flag wins whose awards are not claimed yet (GET
+// /sn/ctf/client, read by the SDK in the daemon with the network's credential,
+// and with the device's client token when that read fails, as ur.io reads
+// them; no answer of the route signs anyone out): each the role that won one
+// of a country's slots in an epoch's auction, and the country, newest first,
+// of all of the network's clients, or of this client alone when the answer is
+// the client token's (its ClientId set). nullopt for a read that failed
+// (ctf_unavailable among others), an answer that could not be read, or no read
+// at all (no steady device to ask): never "no wins", so the lines the last
+// answer drew stay (snledger::WinsLines, where a network's answer also beats a
+// client's).
+using CtfWinsDone = std::function<void(std::optional<snledger::WinsAnswer> answer)>;
+void FetchCtfWins(SdkHost& host, CtfWinsDone done) {
+  if (!host.DeviceSteady()) {
+    done(std::nullopt);
+    return;
+  }
+  host.device().snCtfClient([done](std::optional<urnet::SnCtfClientResult> result,
+                                   std::optional<std::string> err) {
+    if (err || !result || result->error || !result->unclaimed_wins) {
+      done(std::nullopt);
+      return;
+    }
+    snledger::WinsAnswer answer;
+    // "" for the network's answer, the client's id for the client token's
+    answer.clientId = result->client_id;
+    for (const urnet::SnCtfWin& unclaimed : *result->unclaimed_wins) {
+      snledger::Win win;
+      win.role = unclaimed.role;
+      win.country = unclaimed.country;
+      win.epoch = unclaimed.epoch;
+      win.claimState = unclaimed.claim_state;
+      answer.wins.push_back(std::move(win));
+    }
+    done(std::move(answer));
   });
 }
 
@@ -1229,6 +1428,19 @@ void BuildGasPanel(Gtk::Box& panel, Gtk::Window& sheet, const std::optional<SnGa
 
 }  // namespace
 
+namespace {
+
+// The claims of `epochs` among `claims`: a v1 claim's own rows.
+std::vector<SnClaimRow> ClaimRowsOf(const std::vector<SnClaimRow>& claims, const std::vector<int64_t>& epochs) {
+  std::vector<SnClaimRow> out;
+  for (const SnClaimRow& claim : claims) {
+    if (std::find(epochs.begin(), epochs.end(), claim.epoch) != epochs.end()) out.push_back(claim);
+  }
+  return out;
+}
+
+}  // namespace
+
 // ---- ClaimAlphaSheet ---------------------------------------------------------
 // The claim dialog. It OPENS AND READS with no session (the preview harness
 // needs that); the one action is the claim, which the page gates. Every
@@ -1247,7 +1459,15 @@ class ClaimAlphaSheet : public Gtk::Window {
   std::function<void(const std::string& url)> on_open_link;
   std::function<std::string(const std::string& txHash)> explorer_url;  // page: the chain settings
 
+  // page: Claim waits, while a v2 claim is in flight or the claims are read
+  // again after a claim's end (the page redraws the sheet as either ends)
+  std::function<bool()> claim_held;
+
+  // the claims of `epochs` as this sheet lists them: what its press claims
+  std::vector<SnClaimRow> ClaimsOf(const std::vector<int64_t>& epochs) const;
   void SetGas(std::optional<SnGasInfo> gas);
+  // the page's state moved (a claim of the other kind ended): draw again
+  void Redraw();
   void OnSending(const std::vector<int64_t>& epochs);
   void OnSent(int64_t epoch, const std::string& txHash);
   void OnConfirmed(int64_t epoch, const std::string& txHash, int64_t amountRao);
@@ -1281,6 +1501,15 @@ class ClaimAlphaSheet : public Gtk::Window {
   std::optional<SnGasInfo> gas_;
   bool claimsAvailable_ = false;
   bool busy_ = false;
+  // its claim ended (its Done, or the page's give-up): the sheet shows the
+  // outcome and offers no Claim from its rows, which are the read from before
+  // the claim; what is left is claimed from a sheet opened again, on the read
+  // since (owner, 2026-11-12, as Apple's sheets end in Done)
+  bool ended_ = false;
+  // what the claim in flight is moving: the epochs it sends and their amount,
+  // the figure while it runs (every app, 2026-11-12)
+  int64_t movingRao_ = 0;
+  size_t movingCount_ = 0;
   bool gasFailure_ = false;  // a claim came back "needs gas"
   sigc::connection copiedReset_;
   Gtk::Label* totalValue_ = nullptr;
@@ -1412,7 +1641,8 @@ ClaimAlphaSheet::Row* ClaimAlphaSheet::FindRow(int64_t epoch) {
 std::vector<int64_t> ClaimAlphaSheet::ClaimableEpochs() const {
   std::vector<int64_t> out;
   for (const auto& row : rows_) {
-    // a failed claim stays claimable: the user may top up gas and try again
+    // a failed claim is left unclaimed, as the figure counts it after the
+    // claim; this sheet claims none of it again (ended_)
     if (row.phase == Phase::Claimable || row.phase == Phase::Failed) out.push_back(row.claim.epoch);
   }
   return out;
@@ -1426,9 +1656,11 @@ int64_t ClaimAlphaSheet::ClaimableRao() const {
   return total;
 }
 
+// The sdk's rule (owner, 2026-12-08: "Hold only if one claim can't be paid"):
+// a claim came back needs_gas, or a known balance pays for no claim; a balance
+// that could not be read holds nothing, and the sdk's preflight decides.
 bool ClaimAlphaSheet::NeedsGas() const {
-  if (gasFailure_) return true;
-  return gas_ && gas_->balanceKnown && gas_->tao < kMinGasTao;
+  return urnet::snClaimNeedsGas(gasFailure_, gas_ && gas_->balanceKnown, gas_ ? gas_->tao : 0.0);
 }
 
 void ClaimAlphaSheet::RebuildRows() {
@@ -1503,22 +1735,43 @@ void ClaimAlphaSheet::RebuildRows() {
     rowsPanel_->append(*line);
   }
   openNote_->set_visible(anyOpen);
+  // the figure: while a claim runs, what it is moving, the epochs it sends, as
+  // Claim named them (every app, 2026-11-12), never a zero; between claims,
+  // what Claim would claim, and none while an epoch the claim sent has no
+  // outcome yet (its watchdog gave up): never a 0 for what may still land
+  bool unsettled = false;
+  for (const auto& row : rows_) {
+    if (row.phase == Phase::Sending || row.phase == Phase::Sent) unsettled = true;
+  }
+  const int64_t figure = busy_ ? movingRao_ : ClaimableRao();
+  const bool shown = busy_ ? 0 < movingRao_ : !unsettled;
+  totalValue_->set_visible(shown);
+  totalCaption_->set_visible(shown);
   totalValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
                           std::to_string(36 * PANGO_SCALE) + "'>" +
-                          Glib::Markup::escape_text(FormatAlphaRao(ClaimableRao())) + "</span>");
-  const size_t count = ClaimableEpochs().size();
+                          Glib::Markup::escape_text(FormatAlphaRao(figure)) + "</span>");
+  const size_t count = busy_ ? movingCount_ : ClaimableEpochs().size();
   totalCaption_->set_text(
       Format(T_("claim_across_epochs", "Claimable epochs: {}"), static_cast<int64_t>(count)));
 }
 
 void ClaimAlphaSheet::RebuildGas() {
-  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), kSuggestedGasTao, copiedReset_);
+  // the sdk's top-up: one claim's gas for each epoch still to send
+  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(),
+                urnet::snClaimGasTopUpTao(static_cast<int64_t>(ClaimableEpochs().size())),
+                copiedReset_);
 }
 
 void ClaimAlphaSheet::RebuildAction() {
-  const int64_t rao = ClaimableRao();
-  claimButton_->set_label(Format(T_("claim_amount_button", "Claim {}"), FormatAlphaRao(rao)));
-  claimButton_->set_sensitive(claimsAvailable_ && !busy_ && rao > 0 && !NeedsGas());
+  // what a press of this sheet claims: nothing once its claim ended
+  const int64_t rao = ended_ ? 0 : ClaimableRao();
+  // with nothing Claim would claim (a claim out or ended, or nothing left) it
+  // names no amount, never "Claim 0"
+  claimButton_->set_label(0 < rao ? Glib::ustring(Format(T_("claim_amount_button", "Claim {}"),
+                                                         FormatAlphaRao(rao)))
+                                  : Glib::ustring(T_("claim", "Claim")));
+  claimButton_->set_sensitive(claimsAvailable_ && !busy_ && rao > 0 && !NeedsGas() &&
+                              !(claim_held && claim_held()));
   bool anyConfirmed = false;
   for (const auto& row : rows_) {
     if (row.phase == Phase::Confirmed) anyConfirmed = true;
@@ -1527,7 +1780,7 @@ void ClaimAlphaSheet::RebuildAction() {
 }
 
 void ClaimAlphaSheet::OnClaimPressed() {
-  if (busy_) return;
+  if (busy_ || ended_) return;
   const std::vector<int64_t> epochs = ClaimableEpochs();
   if (epochs.empty()) return;
   ShowError({});
@@ -1538,6 +1791,14 @@ void ClaimAlphaSheet::OnClaimPressed() {
   on_claim(epochs);
 }
 
+std::vector<SnClaimRow> ClaimAlphaSheet::ClaimsOf(const std::vector<int64_t>& epochs) const {
+  std::vector<SnClaimRow> out;
+  for (const auto& row : rows_) {
+    if (std::find(epochs.begin(), epochs.end(), row.claim.epoch) != epochs.end()) out.push_back(row.claim);
+  }
+  return out;
+}
+
 void ClaimAlphaSheet::SetGas(std::optional<SnGasInfo> gas) {
   gas_ = std::move(gas);
   RebuildRows();  // the explorer resolver may have been wired after construction
@@ -1545,13 +1806,23 @@ void ClaimAlphaSheet::SetGas(std::optional<SnGasInfo> gas) {
   RebuildAction();
 }
 
+void ClaimAlphaSheet::Redraw() {
+  RebuildRows();
+  RebuildGas();
+  RebuildAction();
+}
+
 void ClaimAlphaSheet::OnSending(const std::vector<int64_t>& epochs) {
   busy_ = true;
   gasFailure_ = false;
+  movingRao_ = 0;
+  movingCount_ = 0;
   for (const int64_t epoch : epochs) {
     if (Row* row = FindRow(epoch)) {
       row->phase = Phase::Sending;
       row->message.clear();
+      movingRao_ += row->claim.amountRao;
+      ++movingCount_;
     }
   }
   RebuildRows();
@@ -1612,6 +1883,12 @@ void ClaimAlphaSheet::OnFailed(int64_t epoch, const std::string& message) {
 
 void ClaimAlphaSheet::OnDone() {
   busy_ = false;
+  // The claim's outcome: the figure is what it left unclaimed, and Claim stays
+  // off. A failed epoch may be a claim that landed (claim_failed after its
+  // transaction went through), which a resend from a node behind its block
+  // would revert; a sheet opened again lists the claims as read since.
+  ended_ = true;
+  RebuildRows();
   RebuildAction();
 }
 
@@ -1625,26 +1902,36 @@ void ClaimAlphaSheet::ShowError(const Glib::ustring& message) {
 // row per account (its pool, the amount, the progress and, once sent, the
 // transaction's explorer link), where the alpha lands, the gas key with the
 // needs-gas top-up, and the one action, which claims every claimable account
-// (SnLedgerClaim). What the rows say is snledger::ClaimProgress's. Like the v1
-// dialog it opens and reads with no session, and every failure renders ON THE
-// SHEET.
+// (SnLedgerClaim). What the rows say is snledger::ClaimProgress's: beside a
+// capture the flag account, Capture the flag and Provider pool, and Claim both
+// while the press claims both; a row below the claim minimum, alone or not; an
+// account the gas key could not pay for, still claimable under the top-up; a
+// pool that could not be read is a row of its own, without an amount. Like the
+// v1 dialog it opens and reads with no session, and every failure renders ON
+// THE SHEET.
 class LedgerClaimSheet : public Gtk::Window {
  public:
+  // `progress`: the rows the sheet draws, the page's. A sheet opened between
+  // claims gets rows of the accounts as the page last read them; one opened
+  // during a claim gets the claim in flight's (snledger::ClaimInFlight), which
+  // the claim's answers move whatever the page loaded since.
   LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
-                   const std::vector<snledger::Account>& accounts, std::optional<SnGasInfo> gas,
-                   bool claimsAvailable);
+                   std::shared_ptr<snledger::ClaimProgress> progress,
+                   std::optional<SnGasInfo> gas, bool claimsAvailable);
   ~LedgerClaimSheet() override;
 
   std::function<void()> on_claim;  // page: StartLedgerClaim
   std::function<void(const std::string& url)> on_open_link;
   std::function<std::string(const std::string& txHash)> explorer_url;  // page: the chain settings
+  // page: Claim waits, while a v1 claim is in flight or the accounts are read
+  // again after a claim's end (the page redraws the sheet as either ends)
+  std::function<bool()> claim_held;
 
+  // the rows it draws, which the page's claim takes when Claim is pressed
+  const std::shared_ptr<snledger::ClaimProgress>& Progress() const { return progress_; }
   void SetGas(std::optional<SnGasInfo> gas);
-  void OnSending();
-  void OnSent(int64_t noId, int64_t index, const std::string& txHash);
-  void OnConfirmed(int64_t noId, int64_t index, const std::string& txHash, int64_t amountRao);
-  void OnFailed(int64_t noId, int64_t index, const std::string& message);
-  void OnDone();
+  // the page moved the rows: draw them again
+  void Redraw();
   void ShowError(const Glib::ustring& message);
 
  private:
@@ -1652,7 +1939,7 @@ class LedgerClaimSheet : public Gtk::Window {
   void Rebuild();
 
   std::string coldkey_;
-  snledger::ClaimProgress progress_;
+  std::shared_ptr<snledger::ClaimProgress> progress_;
   std::optional<SnGasInfo> gas_;
   bool claimsAvailable_ = false;
   sigc::connection copiedReset_;
@@ -1665,10 +1952,10 @@ class LedgerClaimSheet : public Gtk::Window {
 };
 
 LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
-                                   const std::vector<snledger::Account>& accounts,
+                                   std::shared_ptr<snledger::ClaimProgress> progress,
                                    std::optional<SnGasInfo> gas, bool claimsAvailable)
     : coldkey_(std::move(coldkey)),
-      progress_(accounts),
+      progress_(std::move(progress)),
       gas_(std::move(gas)),
       claimsAvailable_(claimsAvailable) {
   set_transient_for(parent);
@@ -1710,7 +1997,7 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
   // 4. the action and the plain statement of what it does
   claimButton_ = MakeGoldButton({});
   claimButton_->signal_clicked().connect([this] {
-    if (progress_.Busy() || progress_.ClaimableRao() <= 0) return;
+    if (progress_->Busy() || progress_->Ended() || progress_->ClaimableRao() <= 0) return;
     ShowError({});
     if (!on_claim) {
       ShowError(T_("something_went_wrong", "Something went wrong."));
@@ -1743,26 +2030,31 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
   Rebuild();
   if (!claimsAvailable_) {
     ShowError(T_("claim_unavailable_linux", "Claiming is not available on this device yet."));
+  } else if (!progress_->FailureMessage().empty()) {
+    // opened on a claim that failed about no account: why nothing moved
+    ShowError(SnErrorMessage(progress_->FailureMessage(),
+                             T_("something_went_wrong", "Something went wrong.")));
   }
 }
 
 LedgerClaimSheet::~LedgerClaimSheet() { copiedReset_.disconnect(); }
 
+// The sdk's rule, as the v1 sheet's: a claim came back needs_gas, or a known
+// balance pays for no claim.
 bool LedgerClaimSheet::NeedsGas() const {
-  return snledger::NeedsGas(progress_.NeedsGas(), gas_ && gas_->balanceKnown,
-                            gas_ ? gas_->tao : 0.0);
+  return urnet::snClaimNeedsGas(progress_->NeedsGas(), gas_ && gas_->balanceKnown,
+                                gas_ ? gas_->tao : 0.0);
 }
 
 void LedgerClaimSheet::Rebuild() {
   RemoveAllChildren(*rowsPanel_);
-  for (const snledger::ClaimRow& row : progress_.Rows()) {
+  for (const snledger::ClaimRow& row : progress_->Rows()) {
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
     line->set_margin_top(6);
     line->set_margin_bottom(6);
     auto* left = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     left->set_hexpand(true);
-    left->append(*MakeSizedLabel(Format(T_("sn_ledger_pool", "Pool {}"), row.noId), 13,
-                                 "ur-value"));
+    left->append(*MakeSizedLabel(LedgerPoolName(progress_->NameOf(row), row.noId), 13, "ur-value"));
     if (row.phase == snledger::Phase::Failed) {
       // needs_gas reads "Add TAO for gas", with the top-up below
       left->append(*MakeSizedLabel(SnErrorMessage(row.message, T_("claim_failed", "Failed")), 12,
@@ -1781,15 +2073,25 @@ void LedgerClaimSheet::Rebuild() {
       }
     }
     line->append(*left);
-    auto* amount = MakeSizedLabel(FormatAlphaRao(row.amountRao), 13, "ur-value");
-    amount->set_valign(Gtk::Align::CENTER);
-    amount->set_wrap(false);
-    line->append(*amount);
+    // a pool that could not be read has no amount, nor has an account the SDK
+    // claims before its amount is known: never a zero
+    if (row.phase != snledger::Phase::Unavailable && 0 < row.amountRao) {
+      auto* amount = MakeSizedLabel(FormatAlphaRao(row.amountRao), 13, "ur-value");
+      amount->set_valign(Gtk::Align::CENTER);
+      amount->set_wrap(false);
+      line->append(*amount);
+    }
     Glib::ustring chipText;
     const char* chipClass = nullptr;
     switch (row.phase) {
       case snledger::Phase::Claimable:
         chipText = T_("unclaimed", "Unclaimed");
+        break;
+      case snledger::Phase::UnderFloor:
+        chipText = T_("sn_ledger_pool_under_floor", "Below the claim minimum");
+        break;
+      case snledger::Phase::Unavailable:
+        chipText = T_("sn_ledger_pool_unavailable", "Unavailable right now");
         break;
       case snledger::Phase::Sending:
         chipText = T_("claim_sending_linux", "Sending…");
@@ -1811,15 +2113,41 @@ void LedgerClaimSheet::Rebuild() {
     line->append(*chip);
     rowsPanel_->append(*line);
   }
-  const int64_t rao = progress_.ClaimableRao();
-  totalValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-                          std::to_string(36 * PANGO_SCALE) + "'>" +
-                          Glib::Markup::escape_text(FormatAlphaRao(rao)) + "</span>");
-  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(), snledger::kClaimGasTao, copiedReset_);
-  claimButton_->set_label(Format(T_("claim_amount_button", "Claim {}"), FormatAlphaRao(rao)));
-  claimButton_->set_sensitive(claimsAvailable_ && !progress_.Busy() && rao > 0 && !NeedsGas());
-  closeButton_->set_label(progress_.AnyClaimed() && !progress_.Busy() ? T_("done", "Done")
-                                                                       : T_("close", "Close"));
+  // what a press of these rows claims: nothing once their claim ended
+  // (ClaimProgress::Ended). The sheet then shows the outcome, and Claim, naming
+  // nothing, stays off: the rows are the read from before the claim, and what is
+  // left is claimed from a sheet opened again, on the read since.
+  const bool ended = progress_->Ended();
+  const int64_t rao = ended ? 0 : progress_->ClaimableRao();
+  // the figure, as on the other apps' sheets: while a press is out, what it is
+  // moving, the amount Claim named; between presses, what a press claims (once
+  // the claim ended, what it left), or a true zero once nothing is left; none
+  // while the rows left are below the claim minimum, unavailable or of an
+  // amount not known yet, which say what they are, never a zero
+  // (snledger::ClaimProgress::Figure)
+  const std::optional<int64_t> figure = progress_->Figure();
+  totalValue_->set_visible(figure.has_value());
+  if (figure) {
+    totalValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
+                            std::to_string(36 * PANGO_SCALE) + "'>" +
+                            Glib::Markup::escape_text(FormatAlphaRao(*figure)) + "</span>");
+  }
+  // the sdk's top-up: one claim's gas for each account a press claims, as a
+  // gas key that cannot pay for their batch claims them one at a time
+  BuildGasPanel(*gasPanel_, *this, gas_, NeedsGas(),
+                urnet::snClaimGasTopUpTao(static_cast<int64_t>(progress_->ClaimCount())),
+                copiedReset_);
+  // the pool's account and the capture the flag account in one transaction;
+  // with nothing a press claims, Claim names no amount, never "Claim 0"
+  claimButton_->set_label(progress_->ClaimsBoth() && !ended
+                              ? Glib::ustring(T_("sn_ledger_claim_both", "Claim both"))
+                          : 0 < rao ? Glib::ustring(Format(T_("claim_amount_button", "Claim {}"),
+                                                           FormatAlphaRao(rao)))
+                                    : Glib::ustring(T_("claim", "Claim")));
+  claimButton_->set_sensitive(claimsAvailable_ && !progress_->Busy() && rao > 0 && !NeedsGas() &&
+                              !(claim_held && claim_held()));
+  closeButton_->set_label(progress_->AnyClaimed() && !progress_->Busy() ? T_("done", "Done")
+                                                                         : T_("close", "Close"));
 }
 
 void LedgerClaimSheet::SetGas(std::optional<SnGasInfo> gas) {
@@ -1827,43 +2155,228 @@ void LedgerClaimSheet::SetGas(std::optional<SnGasInfo> gas) {
   Rebuild();
 }
 
-void LedgerClaimSheet::OnSending() {
-  progress_.Start();
-  Rebuild();
-}
-
-void LedgerClaimSheet::OnSent(int64_t noId, int64_t index, const std::string& txHash) {
-  progress_.Sent(noId, index, txHash);
-  Rebuild();
-}
-
-void LedgerClaimSheet::OnConfirmed(int64_t noId, int64_t index, const std::string& txHash,
-                                   int64_t amountRao) {
-  progress_.Confirmed(noId, index, txHash, amountRao);
-  Rebuild();
-}
-
-void LedgerClaimSheet::OnFailed(int64_t noId, int64_t index, const std::string& message) {
-  if (!progress_.Failed(noId, index, message)) {
-    ShowError(SnErrorMessage(message, T_("something_went_wrong", "Something went wrong.")));
-  }
-  Rebuild();
-}
-
-void LedgerClaimSheet::OnDone() {
-  progress_.Done();
-  Rebuild();
-}
+void LedgerClaimSheet::Redraw() { Rebuild(); }
 
 void LedgerClaimSheet::ShowError(const Glib::ustring& message) {
   if (!errorText_) return;
   kit::SetTextOrCollapse(*errorText_, message);
 }
 
+// ---- WalletDisconnectSheet ---------------------------------------------------
+// Disconnect wallet's dialog (sdk api_sn_wallet_disconnect.go): what having no
+// payout wallet means, then the code the server emails to the account's
+// sign-in addresses, which disconnects the wallet. Two steps: the
+// confirmation, whose Email me a code asks the page for a code, and the code,
+// whose Disconnect wallet sends it. The page makes the calls and answers here;
+// every refusal renders on the sheet (a snackbar behind a modal is
+// unreadable). Enter never disconnects: the code field submits nothing.
+class WalletDisconnectSheet : public Gtk::Window {
+ public:
+  explicit WalletDisconnectSheet(Gtk::Window& parent);
+
+  std::function<void()> on_send_code;                          // page: SendWalletDisconnectCode
+  std::function<void(const std::string& code)> on_disconnect;  // page: DisconnectWallet
+
+  // a call went out: the actions wait for its answer
+  void SetBusy();
+  // the keyed call out has run past keyed::Settings::slowNoticeMs: the step
+  // says it is still working, and the actions still wait
+  void ShowStillWorking();
+  // a code request whose outcome is unknown: the code step with `notice` in
+  // place of the addresses (a code may be on its way)
+  void ShowCodeUnconfirmed(const Glib::ustring& notice);
+  // the actions wait for a hold (WalletDisconnectFlow's): a code that may be
+  // on its way, a first copy that may still run, a busy server
+  void SetHeld(bool held);
+  // the code went to `sentTo` (the masked sign-in addresses, joined): the code
+  // step
+  void ShowCodeSent(const std::string& sentTo);
+  // a refusal, on the step it came from; with `askNewCode` the code ended and
+  // the confirmation asks for a new one
+  void ShowError(const Glib::ustring& message, bool askNewCode = false);
+
+ private:
+  void Render();
+
+  bool busy_ = false;
+  bool slow_ = false;
+  bool held_ = false;
+  bool codeStep_ = false;
+  Glib::ustring error_;
+  Gtk::Stack stack_;
+  Gtk::Label* confirmError_ = nullptr;
+  Gtk::Button* sendCode_ = nullptr;
+  Gtk::Label* codeSent_ = nullptr;
+  Gtk::Entry* code_ = nullptr;
+  Gtk::Label* codeError_ = nullptr;
+  Gtk::Button* disconnect_ = nullptr;
+};
+
+WalletDisconnectSheet::WalletDisconnectSheet(Gtk::Window& parent) {
+  set_transient_for(parent);
+  set_modal(true);
+  set_title(T_("wallet_disconnect_title", "Disconnect your payout wallet?"));
+  set_default_size(kSheetMinWidth, -1);
+  add_css_class("ur-sheet");
+
+  // 1. what it means, and Email me a code
+  auto* confirm = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  confirm->set_margin(24);
+  confirm->set_size_request(kSheetMinWidth, -1);
+  confirm->append(*MakeWrappedNote(
+      T_("wallet_disconnect_title", "Disconnect your payout wallet?"), "ur-step-heading"));
+  confirm->append(*MakeWrappedNote(
+      T_("wallet_disconnect_body",
+         "With no payout wallet, your earnings can't be paid out. Earnings already paid stay "
+         "claimable by the wallet they were paid to. To confirm, we'll email a code to your "
+         "account."),
+      "ur-body"));
+  confirmError_ = MakeSizedLabel({}, 12, "ur-danger-text");
+  confirmError_->set_visible(false);
+  confirm->append(*confirmError_);
+  auto* confirmActions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  confirmActions->set_halign(Gtk::Align::END);
+  auto* confirmCancel = Gtk::make_managed<Gtk::Button>(T_("cancel", "Cancel"));
+  confirmCancel->add_css_class("flat");
+  confirmCancel->signal_clicked().connect([this] { set_visible(false); });
+  confirmActions->append(*confirmCancel);
+  sendCode_ =
+      Gtk::make_managed<Gtk::Button>(T_("wallet_disconnect_send_code", "Email me a code"));
+  sendCode_->add_css_class("ur-pane-primary");
+  sendCode_->signal_clicked().connect([this] {
+    if (!busy_ && on_send_code) on_send_code();
+  });
+  confirmActions->append(*sendCode_);
+  confirm->append(*confirmActions);
+  stack_.add(*confirm, "confirm");
+
+  // 2. where the code went, the code, and Disconnect wallet
+  auto* code = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+  code->set_margin(24);
+  code->set_size_request(kSheetMinWidth, -1);
+  code->append(*MakeWrappedNote(
+      T_("wallet_disconnect_title", "Disconnect your payout wallet?"), "ur-step-heading"));
+  codeSent_ = MakeWrappedNote({}, "ur-body");
+  code->append(*codeSent_);
+  auto* codeLabel = Gtk::make_managed<Gtk::Label>(T_("code", "Code"));
+  codeLabel->add_css_class("ur-input-label");
+  codeLabel->set_xalign(0);
+  code->append(*codeLabel);
+  code_ = Gtk::make_managed<Gtk::Entry>();
+  code_->add_css_class("ur-otp");
+  code_->set_input_purpose(Gtk::InputPurpose::DIGITS);
+  kit::SetAccessibleLabel(*code_, T_("code", "Code"));
+  code_->signal_changed().connect([this] {
+    error_.clear();
+    Render();
+  });
+  code->append(*code_);
+  codeError_ = MakeSizedLabel({}, 12, "ur-danger-text");
+  codeError_->set_visible(false);
+  code->append(*codeError_);
+  auto* codeActions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  codeActions->set_halign(Gtk::Align::END);
+  auto* codeCancel = Gtk::make_managed<Gtk::Button>(T_("cancel", "Cancel"));
+  codeCancel->add_css_class("flat");
+  codeCancel->signal_clicked().connect([this] { set_visible(false); });
+  codeActions->append(*codeCancel);
+  disconnect_ = Gtk::make_managed<Gtk::Button>(T_("wallet_disconnect", "Disconnect wallet"));
+  disconnect_->add_css_class("destructive-action");  // red is the confirmation context
+  disconnect_->signal_clicked().connect([this] {
+    const std::string typed = TrimWhitespace(code_->get_text().raw());
+    if (!busy_ && !typed.empty() && on_disconnect) on_disconnect(typed);
+  });
+  codeActions->append(*disconnect_);
+  code->append(*codeActions);
+  stack_.add(*code, "code");
+
+  stack_.set_vhomogeneous(false);
+  set_child(stack_);
+  Render();
+}
+
+void WalletDisconnectSheet::SetBusy() {
+  busy_ = true;
+  slow_ = false;
+  error_.clear();
+  Render();
+}
+
+void WalletDisconnectSheet::ShowStillWorking() {
+  if (!busy_) return;
+  slow_ = true;
+  Render();
+}
+
+void WalletDisconnectSheet::ShowCodeSent(const std::string& sentTo) {
+  busy_ = false;
+  slow_ = false;
+  codeStep_ = true;
+  codeSent_->set_text(Format(
+      T_("wallet_disconnect_code_sent", "We sent a code to {}. Enter it to disconnect the wallet."),
+      sentTo));
+  code_->set_text("");
+  error_.clear();
+  Render();
+  code_->grab_focus();
+}
+
+void WalletDisconnectSheet::ShowCodeUnconfirmed(const Glib::ustring& notice) {
+  busy_ = false;
+  slow_ = false;
+  codeStep_ = true;
+  codeSent_->set_text(notice);
+  code_->set_text("");
+  error_.clear();
+  Render();
+  code_->grab_focus();
+}
+
+void WalletDisconnectSheet::SetHeld(bool held) {
+  held_ = held;
+  Render();
+}
+
+void WalletDisconnectSheet::ShowError(const Glib::ustring& message, bool askNewCode) {
+  busy_ = false;
+  slow_ = false;
+  if (askNewCode) {
+    codeStep_ = false;
+    code_->set_text("");
+  }
+  error_ = message;
+  Render();
+}
+
+void WalletDisconnectSheet::Render() {
+  stack_.set_visible_child(codeStep_ ? "code" : "confirm");
+  // a slow keyed call reads as still working, in the plain caption color
+  const Glib::ustring line =
+      busy_ && slow_ ? Glib::ustring(T_(kStillWorking.key, kStillWorking.english)) : error_;
+  for (Gtk::Label* label : {confirmError_, codeError_}) {
+    if (busy_ && slow_) {
+      label->remove_css_class("ur-danger-text");
+      label->add_css_class("ur-caption");
+    } else {
+      label->remove_css_class("ur-caption");
+      label->add_css_class("ur-danger-text");
+    }
+  }
+  kit::SetTextOrCollapse(*confirmError_, codeStep_ ? Glib::ustring() : line);
+  kit::SetTextOrCollapse(*codeError_, codeStep_ ? line : Glib::ustring());
+  sendCode_->set_sensitive(!busy_ && !held_);
+  code_->set_sensitive(!busy_);
+  disconnect_->set_sensitive(!busy_ && !held_ &&
+                             !TrimWhitespace(code_->get_text().raw()).empty());
+}
+
 // ---- EarningsPage ------------------------------------------------------------
 
 EarningsPage::EarningsPage(SdkHost& host)
-    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0), host_(host), consent_(ConsentPorts()) {
+    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0),
+      host_(host),
+      consent_(ConsentPorts()),
+      winsAfterClaim_(WinsAfterClaimPorts()) {
   EnsureBrandCss();
   EnsureDrawerCss();
   // the one-tap Bittensor key: its flow's mirror draws the payout card, the
@@ -1887,19 +2400,6 @@ EarningsPage::EarningsPage(SdkHost& host)
     Notify(SnErrorMessage(error, T_("something_went_wrong", "Something went wrong.")),
            kit::Snackbar::Severity::Error);
   };
-  // the wallet overflow menus, built once: one "earnings" action group on the
-  // page, one menu per overflow (the popovers resolve the actions up the tree)
-  walletActions_ = Gio::SimpleActionGroup::create();
-  connectSolanaAction_ = walletActions_->add_action(
-      "connect-solana", sigc::mem_fun(*this, &EarningsPage::OnConnectSolanaWallet));
-  removeSolanaAction_ = walletActions_->add_action(
-      "remove-solana", sigc::mem_fun(*this, &EarningsPage::OnRemoveSolanaWallet));
-  insert_action_group("earnings", walletActions_);
-  connectSolanaMenu_ = Gio::Menu::create();
-  connectSolanaMenu_->append(T_("connect_solana_wallet", "Connect Solana wallet"),
-                             "earnings.connect-solana");
-  solanaCardMenu_ = Gio::Menu::create();
-  solanaCardMenu_->append(T_("remove_wallet", "Remove wallet"), "earnings.remove-solana");
   // the Protocol board, before the panes that hold its two halves
   protocol_ = std::make_unique<ProtocolBoard>(host_);
   protocol_->can_call_api = [this] { return CanCallApi(); };
@@ -1907,7 +2407,6 @@ EarningsPage::EarningsPage(SdkHost& host)
   protocol_->on_public = [this](bool requested) { RequestPointsPublic(requested); };
   protocol_->on_mine_changed = [this] {
     RebuildTop200();
-    ApplyProtocolPublic();
     // deleting the key gives up one-tap Top 200 only until a fleet is bound
     keys_->SetTop200Registered(Top200Registered());
   };
@@ -1966,23 +2465,23 @@ EarningsPage::EarningsPage(SdkHost& host)
 
 EarningsPage::~EarningsPage() {
   ++*epoch_;        // orphan every in-flight completion
+  ++*keyedEpoch_;   // ...the keyed calls' too
   *alive_ = false;  // ... and every marshaled cleanup
   checkDebounce_.disconnect();
   connectFlow_.timer.disconnect();
   setWalletFlow_.timer.disconnect();
   claimFlow_.timer.disconnect();
   ledgerClaimFlow_.timer.disconnect();
-  pointsPublicFlow_.timer.disconnect();
   pointsScrollConn_.disconnect();
   // controller only: by now the window's teardown may have disposed the
   // page's widgets, so nothing here may touch them (issue #13: rebuilding
   // the rows on a disposed Gtk::Box segfaulted every quit)
-  ReleasePointsBoard(/*deviceAlive=*/true);
+  ReleasePointsBoard();
   if (protocol_) protocol_->Release();
   rankingFlow_.timer.disconnect();
-  legacyFlow_.timer.disconnect();
-  removeSolanaFlow_.timer.disconnect();
   consentStep_.timer.disconnect();
+  walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
   consent_.on_changed = nullptr;
   consent_.on_error = nullptr;
   // the key's flow ends with the page: nothing of it may reach a widget now
@@ -2073,10 +2572,8 @@ std::string EarningsPage::ProviderClientId() {
 }
 
 void EarningsPage::OpenLink(const std::string& url) {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) {
-    g_warning("earnings: could not open %s: %s", url.c_str(), err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
     Notify(T_("something_went_wrong", "Something went wrong."), kit::Snackbar::Severity::Error);
   }
 }
@@ -2085,18 +2582,19 @@ void EarningsPage::OpenLink(const std::string& url) {
 
 void EarningsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
-  // a Claim now still out was the previous load's: its answer is dropped
-  claimingNow_ = false;
-  claimNowOutcome_ = ClaimNowOutcome{};
+  // a Claim now still out is a keyed call: it stays out, and its answer lands
+  // (owner decision 8); only the last one's outcome goes
+  if (!claimingNow_) claimNowOutcome_ = ClaimNowOutcome{};
   if (samplePinned_) return;
   LoadEarnings();
-  LoadLegacyWallets();  // the Solana payout wallet: its own reads, never chained
   // the leaderboard is a one-shot per LOOK, never per PROCESS
   protocol_->ForgetList();
   if (leaderboardTab_ != nullptr && leaderboardTab_->get_active()) {
     leaderboardRequested_ = true;
     LoadLeaderboard();
-    if (pointsBoardShowing_) EnsurePointsBoard();
+    // both boards show the "Show my network name" switch, whose one source
+    // is the points controller
+    if (pointsBoardShowing_ || protocolBoardShowing_) EnsurePointsBoard();
     if (protocolBoardShowing_) protocol_->LoadList();
   } else {
     leaderboardRequested_ = false;
@@ -2104,28 +2602,50 @@ void EarningsPage::Load() {
 }
 
 void EarningsPage::ResetForSignOut() {
+  // the keyed calls in flight were the departed account's: no answer of one
+  // lands now (the disconnect's flow is abandoned below)
+  ++*keyedEpoch_;
+  claimingNow_ = false;
+  claimNowOutcome_ = ClaimNowOutcome{};
   // what marks the own row on the boards; the next load reads it from the jwt
   ownNetworkId_.clear();
-  // A switch's set still in flight was the departed account's. Load's epoch
-  // drops its answer, so it is abandoned here: its watchdog would otherwise
-  // report it failed to whoever signs in next, and the switch would stay
-  // insensitive until then.
-  ++pointsPublicFlow_.generation;
-  pointsPublicFlow_.timer.disconnect();
-  settingPointsPublic_ = false;
-  if (pointsPublicToggle_ != nullptr) pointsPublicToggle_->set_sensitive(true);
+  // the departed account's wins are not read again after its claim, its lines
+  // go, and no answer of a read from before shows
+  winsAfterClaim_.Stop();
+  ctfWins_.Reset();
+  // ...and its claims in flight end here, v1's and v2's: no answer of either
+  // counts any more (claim_ and ledgerClaim_, the session's), and their
+  // watchdogs go, so neither can give up on the next account's claim; Claim
+  // is the next account's. Their sheets, the departed account's, close, as
+  // Android's dialogs do.
+  ledgerClaim_.Drop();
+  claim_.Drop();
+  claimAnswers_.Clear();
+  claimRows_.clear();
+  ++claimFlow_.generation;
+  claimFlow_.timer.disconnect();
+  ++ledgerClaimFlow_.generation;
+  ledgerClaimFlow_.timer.disconnect();
+  if (auto open = claimSheet_.lock()) open->set_visible(false);
+  if (auto open = ledgerClaimSheet_.lock()) open->set_visible(false);
+  // a wallet disconnect in flight, and its sheet, were the departed account's:
+  // its watchdog goes too, so it cannot report to the next account
+  walletDisconnectFlow_.Abandon();
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = false;
+  if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
+  // The session's points controller closes with it, and with it the points
+  // header's emoji and switch: a switch change or an emoji save still in
+  // flight was the departed account's, and the next sign-in opens a
+  // controller of its own.
+  ClosePointsBoard();
+  // ...and so does its account points controller: the next sign-in's load
+  // opens one on its own Api
+  CloseAccountPoints();
   ++rankingFlow_.generation;
   rankingFlow_.timer.disconnect();
   settingRankingPublic_ = false;
   publicToggle_->set_sensitive(true);
-  // the points header's emoji and switch; with the edit markers, or the old
-  // account's last edit would keep the next one's first `me` from applying
-  pointsPublic_ = false;
-  emojiTag_.clear();
-  ownFlagsClock_ = 0;
-  ownFlagsEditedAt_ = 0;
-  ownFlagsAppliedAt_ = 0;
-  SetPointsToggle(false);
   // the public leaderboard switch: ApplyRanking writes it only with a ranking
   rankingPublic_ = false;
   SetRankingToggle(false);
@@ -2173,12 +2693,18 @@ void EarningsPage::ShowPreviewSnackbar() {
 void EarningsPage::SettleAllEmpty() {
   // no session: no consent to show, and nothing in flight counts any more
   consent_.Reset();
+  winsAfterClaim_.Stop();
   // ...and no key's flow: its phrase in memory, if any, goes
   keyConsentFed_.reset();
   keys_->SignedOut();
   claimStatus_.reset();
   claimNowOutcome_ = ClaimNowOutcome{};
-  ApplyPoints(urnet::AccountPointsList{}, Fetch::Ready);
+  ctfWins_.Reset();
+  // no session: no points controller, and no points, an answer
+  CloseAccountPoints();
+  urnet::AccountPointsSnapshot noPoints;
+  noPoints.load_state = urnet::AccountPointsLoadLoaded;
+  ApplyPoints(noPoints);
   ApplyEpochs(std::vector<AccountEpochRow>{}, Fetch::Ready);
   ApplySnWallet(std::nullopt, Fetch::Ready);
   ApplyClaims(std::vector<SnClaimRow>{}, 0, Fetch::Ready);
@@ -2191,11 +2717,6 @@ void EarningsPage::SettleAllEmpty() {
   }
   ApplyReliability(std::nullopt, Fetch::Ready);
   ApplyRanking(std::nullopt, false);
-  // no session: nothing is known about any network's Solana payout wallet, and
-  // the reads still out are refused
-  legacyLoad_.Abandon();
-  legacyCommitted_ = solana::LegacyCommitted{};
-  RebuildSolanaCard();
   // the leaderboard is not this network's data: "no session" is not an answer
   // about it, so it must never be settled Ready+empty here (the preview
   // harness is the only caller that wants the REAL empty state)
@@ -2419,10 +2940,6 @@ void EarningsPage::BuildEarningsPane() {
     auto row = MakePaddedRow(12);
     row.content->set_spacing(6);
     walletConnectedPanel_ = row.root;
-    // the USDC waiting for a network with no Solana payout wallet (RebuildSolanaCard)
-    usdcWaitingLineConnected_ = MakeWrappedNote({}, "ur-row-note");
-    usdcWaitingLineConnected_->set_visible(false);
-    row.content->append(*usdcWaitingLineConnected_);
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     walletAddressLabel_ = Gtk::make_managed<Gtk::Label>();
     walletAddressLabel_->add_css_class("ur-earn-address");
@@ -2436,14 +2953,22 @@ void EarningsPage::BuildEarningsPane() {
     changeWalletButton_->signal_clicked().connect(
         sigc::mem_fun(*this, &EarningsPage::OnChangeWallet));
     line->append(*changeWalletButton_);
-    walletMoreConnected_ = BuildWalletOverflow(connectSolanaMenu_);
-    line->append(*walletMoreConnected_);
     row.content->append(*line);
     row.content->append(*MakeWrappedNote(
         T_("wallet_connected_to_protocol",
            "Connected to the UR protocol. Claims land here. Alpha accrues from the next "
            "epoch after connecting."),
         "ur-row-note"));
+    // a wallet connected without a signed consent can go (the wallet read
+    // says so): flat on the card, red only in its confirmation
+    disconnectWalletButton_ =
+        Gtk::make_managed<Gtk::Button>(T_("wallet_disconnect", "Disconnect wallet"));
+    disconnectWalletButton_->add_css_class("flat");
+    disconnectWalletButton_->set_halign(Gtk::Align::START);
+    disconnectWalletButton_->set_visible(false);
+    disconnectWalletButton_->signal_clicked().connect(
+        sigc::mem_fun(*this, &EarningsPage::OnDisconnectWallet));
+    row.content->append(*disconnectWalletButton_);
     walletConnectedPanel_->set_visible(false);
     content->append(*row.root);
   }
@@ -2453,9 +2978,6 @@ void EarningsPage::BuildEarningsPane() {
     auto row = MakePaddedRow(12);
     row.content->set_spacing(6);
     walletKeyPanel_ = row.root;
-    usdcWaitingLineKey_ = MakeWrappedNote({}, "ur-row-note");
-    usdcWaitingLineKey_->set_visible(false);
-    row.content->append(*usdcWaitingLineKey_);
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     walletKeyIcon_ = Gtk::make_managed<Gtk::Image>();
     walletKeyIcon_->set_valign(Gtk::Align::CENTER);
@@ -2466,7 +2988,6 @@ void EarningsPage::BuildEarningsPane() {
     walletKeyAddress_->set_xalign(0);
     walletKeyAddress_->set_hexpand(true);
     line->append(*walletKeyAddress_);
-    line->append(*BuildWalletOverflow(connectSolanaMenu_));
     row.content->append(*line);
     walletKeyNote_ = MakeWrappedNote({}, "ur-row-note");
     row.content->append(*walletKeyNote_);
@@ -2478,9 +2999,13 @@ void EarningsPage::BuildEarningsPane() {
     auto row = MakePaddedRow(12);
     row.content->set_spacing(10);
     walletConnectPanel_ = row.root;
-    usdcWaitingLine_ = MakeWrappedNote({}, "ur-row-note");
-    usdcWaitingLine_->set_visible(false);
-    row.content->append(*usdcWaitingLine_);
+    // no wallet attached to the network at all: said plainly, above the hint
+    walletNoPayoutNote_ = MakeWrappedNote(
+        T_("wallet_none_no_payout",
+           "No payout wallet. Your earnings can't be paid out until you connect one."),
+        "ur-row-note");
+    walletNoPayoutNote_->set_visible(false);
+    row.content->append(*walletNoPayoutNote_);
     // plain note (not a link), then a "Learn more" link in the pink accent with
     // an outward arrow that opens the protocol site; inline, so it shares the
     // last line when it fits
@@ -2510,13 +3035,7 @@ void EarningsPage::BuildEarningsPane() {
     connectBridgeButton_->set_hexpand(true);
     connectBridgeButton_->signal_clicked().connect(
         sigc::mem_fun(*this, &EarningsPage::OnConnectWithBridge));
-    // the Bittensor action and, beside it, the overflow that reaches the
-    // Solana payout wallet
-    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    actions->append(*connectBridgeButton_);
-    walletMoreDisconnected_ = BuildWalletOverflow(connectSolanaMenu_);
-    actions->append(*walletMoreDisconnected_);
-    row.content->append(*actions);
+    row.content->append(*connectBridgeButton_);
     manualToggleButton_ =
         Gtk::make_managed<Gtk::Button>(T_("enter_address_manually", "Enter address manually"));
     manualToggleButton_->add_css_class("flat");
@@ -2554,41 +3073,6 @@ void EarningsPage::BuildEarningsPane() {
     connectingStatus_ = MakeWrappedNote({}, "ur-row-note");
     connectingStatus_->set_visible(false);
     row.content->append(*connectingStatus_);
-    content->append(*row.root);
-  }
-
-  // 4b. the Solana payout wallet: USDC payouts continue to it until the
-  //     migration to Bittensor completes (hidden until the legacy reads land
-  //     with a payout wallet)
-  {
-    auto row = MakePaddedRow(12);
-    row.content->set_spacing(6);
-    solanaCard_ = row.root;
-    auto* header = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    // "Solana wallet", or "Wallet" for a legacy Polygon payout wallet (RebuildSolanaCard)
-    solanaTitle_ = MakeSizedLabel(T_("solana_wallet", "Solana wallet"), 12, "ur-caption");
-    solanaTitle_->set_hexpand(true);
-    solanaTitle_->set_valign(Gtk::Align::CENTER);
-    header->append(*solanaTitle_);
-    // the card only ever shows the payout wallet, so the chip is always there
-    solanaDefaultTag_ =
-        MakeStatusChip(Glib::ustring(T_("default_wallet", "Default")).uppercase());
-    header->append(*solanaDefaultTag_);
-    solanaMore_ = BuildWalletOverflow(solanaCardMenu_);
-    header->append(*solanaMore_);
-    row.content->append(*header);
-    solanaAddressLabel_ = Gtk::make_managed<Gtk::Label>();
-    solanaAddressLabel_->add_css_class("ur-earn-address");
-    solanaAddressLabel_->set_xalign(0);
-    row.content->append(*solanaAddressLabel_);
-    row.content->append(*MakeWrappedNote(
-        T_("usdc_payouts_until_migration",
-           "USDC payouts continue to this wallet until the migration to Bittensor is complete."),
-        "ur-row-note"));
-    solanaPendingLabel_ = MakeWrappedNote({}, "ur-key");
-    solanaPendingLabel_->set_visible(false);
-    row.content->append(*solanaPendingLabel_);
-    solanaCard_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -2948,6 +3432,49 @@ void EarningsPage::BuildNetworkPane() {
   }
   content->append(*demandChartRow_);
 
+  // 9f'. what SN25 counted in its newest settled epoch (feature 14), beside
+  // this device's own status and from the same controller (ApplyProvidedLines):
+  // this device's data, with the line saying SN25 paid nothing for it while it
+  // had no payout wallet; then the network's unpaid data provided, built as a
+  // "Why?" row is (the label and the figure over the help line). Each row is
+  // hidden while there is nothing to say.
+  {
+    auto row = MakePaddedRow(8);
+    row.content->set_spacing(2);
+    providedText_ = MakeWrappedNote({}, "ur-key");
+    row.content->append(*providedText_);
+    providedNotPaidText_ = MakeWrappedNote(
+        T_("provided_not_paid_no_wallet", "Not paid: no payout wallet"), "ur-row-note");
+    providedNotPaidText_->set_visible(false);
+    row.content->append(*providedNotPaidText_);
+    providedRow_ = row.root;
+    providedRow_->set_visible(false);
+    content->append(*providedRow_);
+  }
+  {
+    auto row = MakePaddedRow(8);
+    row.content->set_spacing(2);
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    auto* label =
+        Gtk::make_managed<Gtk::Label>(T_("unpaid_data_provided", "Unpaid data provided"));
+    label->add_css_class("ur-key");
+    label->set_xalign(0);
+    label->set_hexpand(true);
+    label->set_wrap(true);
+    kit::MarkDecorative(*label);  // the value carries "Label, value"
+    line->append(*label);
+    unpaidValue_ = Gtk::make_managed<Gtk::Label>();
+    unpaidValue_->add_css_class("ur-value");
+    unpaidValue_->set_xalign(1.f);
+    line->append(*unpaidValue_);
+    row.content->append(*line);
+    unpaidHelpText_ = MakeWrappedNote({}, "ur-row-note");
+    row.content->append(*unpaidHelpText_);
+    unpaidRow_ = row.root;
+    unpaidRow_->set_visible(false);
+    content->append(*unpaidRow_);
+  }
+
   // 9g. "Why?": a disclosure, collapsed by default; expanded, one row per number
   // the network ranks this device by, in the server's order, then the country
   // (RebuildWhyRows)
@@ -2993,7 +3520,6 @@ void EarningsPage::LoadEarnings() {
     ownNetworkId_ = jwt->NetworkId.value_or(std::string());
   }
 
-  ApplyPoints(std::nullopt, Fetch::Loading);
   ApplyEpochs(std::nullopt, Fetch::Loading);
   ApplySnWallet(std::nullopt, Fetch::Loading);
   ApplyReliability(std::nullopt, Fetch::Loading);
@@ -3001,21 +3527,11 @@ void EarningsPage::LoadEarnings() {
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
 
-  // 1. account points (the headline)
-  host_.api().getAccountPoints(
-      [this, epoch, seen](std::optional<urnet::AccountPointsResult> result,
-                          std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result), err = std::move(err)] {
-          if (*epoch != seen) return;
-          if (err || !result) {
-            g_warning("earnings: getAccountPoints failed: %s",
-                      err ? err->c_str() : "(no result)");
-            ApplyPoints(std::nullopt, Fetch::Failed);
-            return;
-          }
-          ApplyPoints(result->network_points, Fetch::Ready);
-        });
-      });
+  // 1. account points (the headline): the sdk's controller reads them, sums
+  // them and keeps the figures shown when a reload fails; ApplyPoints draws
+  // each snapshot it reports
+  OpenAccountPoints();
+  if (accountPointsVc_) accountPointsVc_->refresh();
 
   // 2. the per-epoch history
   sn::FetchEpochs(host_, [this, epoch, seen](std::optional<std::vector<AccountEpochRow>> rows,
@@ -3032,20 +3548,7 @@ void EarningsPage::LoadEarnings() {
   });
 
   // 4. the attached wallet — and, once known, the claims behind it
-  sn::FetchWallet(host_, ProviderClientId(),
-                  [this, epoch, seen](bool ok, std::optional<SnWalletInfo> wallet,
-                                      std::string err) {
-    PostToMain([this, epoch, seen, ok, wallet = std::move(wallet), err = std::move(err)] {
-      if (*epoch != seen) return;
-      if (!ok) {
-        g_warning("earnings: sn wallet failed: %s", err.c_str());
-        ApplySnWallet(std::nullopt, Fetch::Failed);
-        return;
-      }
-      ApplySnWallet(std::move(wallet), Fetch::Ready);
-      LoadWalletLayer();
-    });
-  });
+  LoadSnWallet();
 
   // 4b. the payout consent: the status, whatever the wallet above
   consent_.Load();
@@ -3055,6 +3558,8 @@ void EarningsPage::LoadEarnings() {
   //     claim relay says of the network's settlement v2 balance
   VisitKeys();
   LoadClaimStatus();
+  // 4d. the capture the flag wins not claimed yet, a line each on the tile
+  LoadCtfWins();
 
   // 5. the Top 200 tile and the Protocol card: this network's own place on
   // the board (GET /sn/top/me). A failure only hides the tile: it must not
@@ -3078,66 +3583,99 @@ void EarningsPage::LoadEarnings() {
       });
 }
 
+// The Bittensor wallet card's read: the wallet that counts for this device and
+// what the network's wallets allow (Disconnect wallet, the no payout wallet
+// line), then the subnet layer behind the wallet.
+void EarningsPage::LoadSnWallet() {
+  auto epoch = epoch_;
+  const uint64_t seen = *epoch_;
+  sn::FetchWallet(host_, ProviderClientId(),
+                  [this, epoch, seen](bool ok, std::optional<SnWalletInfo> wallet,
+                                      SnWalletPayout payout, std::string err) {
+    PostToMain([this, epoch, seen, ok, wallet = std::move(wallet), payout,
+                err = std::move(err)] {
+      if (*epoch != seen) return;
+      if (!ok) {
+        g_warning("earnings: sn wallet failed: %s", err.c_str());
+        ApplySnWallet(std::nullopt, Fetch::Failed);
+        return;
+      }
+      ApplySnWallet(std::move(wallet), Fetch::Ready, payout);
+      LoadWalletLayer();
+    });
+  });
+}
+
 // The subnet layer: the vault's view of this network's epochs, the coldkey's
 // v2 accounts and the gas key. Only with an attached wallet — without one
-// there is nothing to read.
+// there is nothing to read. The claims and the accounts show Loading from here
+// until this read answers: a visit, a wallet connect and every claim's end
+// (its Done, or its watchdog's give-up) read them again, and only the newest
+// read of each counts (snledger::NewestRead), so a read still out from before
+// a claim's end, which may list what the claim paid, never lands over the
+// end's.
 void EarningsPage::LoadWalletLayer() {
   if (!wallet_ || !CanCallApi()) return;
   ApplyClaims(std::nullopt, 0, Fetch::Loading);
-  ApplyLedger(snledger::Load::Loading, {}, ledgerConfigured_);
+  ApplyLedger(snledger::Load::Loading, {}, {}, ledgerConfigured_);
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  sn::FetchClaims(host_, [this, epoch, seen](std::optional<std::vector<SnClaimRow>> claims,
-                                              int64_t total, std::string err,
-                                              std::optional<snpayout::EpochSchedule> schedule) {
-    PostToMain([this, epoch, seen, claims = std::move(claims), total, err = std::move(err),
-                schedule] {
+  const uint64_t claimsRead = claimsReads_.Start();
+  const uint64_t ledgerRead = ledgerReads_.Start();
+  sn::FetchClaims(host_, [this, epoch, seen, claimsRead](
+                             std::optional<std::vector<SnClaimRow>> claims, int64_t total,
+                             std::string err, std::optional<snpayout::EpochSchedule> schedule) {
+    PostToMain([this, epoch, seen, claimsRead, claims = std::move(claims), total,
+                err = std::move(err), schedule] {
       if (*epoch != seen) return;
+      if (!claimsReads_.Current(claimsRead)) return;  // a newer read of the claims decides
       if (!claims) {
         g_warning("earnings: sn claims failed: %s", err.c_str());
-        Glib::ustring text;
         if (err == sn::kNoDevice) {
-          // no device this session yet: the wallet is known, the vault is not
-          text = T_("claim_unavailable_linux", "Claiming is not available on this device yet.");
-        } else {
-          const std::string code = SnErrorCode(err);
-          const std::string lower = Lowercase(err);
-          const bool rpc = code == "chain_rpc_unreachable" || code == "chain_rpc_error" ||
-                           (code.empty() && (lower.find("rpc") != std::string::npos ||
-                                             lower.find("unreachable") != std::string::npos ||
-                                             lower.find("timeout") != std::string::npos));
-          text = rpc ? Glib::ustring(T_("chain_rpc_unreachable",
-                                        "The chain RPC is unreachable. Try again."))
-                     : Glib::ustring(T_("something_went_wrong", "Something went wrong."));
+          // no device this session yet: the wallet is known, the vault is
+          // not, and there are no claims to keep
+          ApplyClaims(std::vector<SnClaimRow>{}, 0, Fetch::Failed,
+                      T_("claim_unavailable_linux", "Claiming is not available on this device yet."));
+          return;
         }
-        ApplyClaims(std::nullopt, 0, Fetch::Failed, text);
+        // no answer: the claims the last read listed stay, and the line
+        // says why in the sdk's kind of the error
+        ApplyClaims(std::nullopt, 0, Fetch::Failed, ClaimsReadFailureText(err));
         return;
       }
       ApplyClaims(std::move(claims), total, Fetch::Ready, {}, schedule);
     });
   });
-  sn::FetchLedger(host_, [this, epoch, seen](std::optional<std::vector<snledger::Account>> accounts,
-                                              bool configured, std::string err) {
-    PostToMain([this, epoch, seen, accounts = std::move(accounts), configured,
-                err = std::move(err)] {
+  sn::FetchLedger(host_, [this, epoch, seen, ledgerRead](
+                             std::optional<std::vector<snledger::Account>> accounts,
+                             std::vector<snledger::UnavailablePool> unavailable, bool configured,
+                             std::string err) {
+    PostToMain([this, epoch, seen, ledgerRead, accounts = std::move(accounts),
+                unavailable = std::move(unavailable), configured, err = std::move(err)] {
       if (*epoch != seen) return;
+      if (!ledgerReads_.Current(ledgerRead)) return;  // a newer read of the accounts decides
       if (!accounts) {
         g_warning("earnings: sn ledger accounts failed: %s", err.c_str());
-        ApplyLedger(snledger::Load::Unavailable, {}, configured);
+        ApplyLedger(snledger::Load::Unavailable, {}, {}, configured);
         return;
       }
-      ApplyLedger(snledger::Load::Ready, *accounts, configured);
+      ApplyLedger(snledger::Load::Ready, *accounts, unavailable, configured);
     });
   });
   LoadGas();
 }
 
+// The gas key and its balance, which both sheets' top-up and Claim follow. The
+// newest read decides (snledger::NewestRead): one from before a claim spent gas
+// never lands over a read since.
 void EarningsPage::LoadGas() {
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
-  sn::FetchGas(host_, [this, epoch, seen](std::optional<SnGasInfo> gas, std::string err) {
-    PostToMain([this, epoch, seen, gas = std::move(gas), err = std::move(err)] {
+  const uint64_t read = gasReads_.Start();
+  sn::FetchGas(host_, [this, epoch, seen, read](std::optional<SnGasInfo> gas, std::string err) {
+    PostToMain([this, epoch, seen, read, gas = std::move(gas), err = std::move(err)] {
       if (*epoch != seen) return;
+      if (!gasReads_.Current(read)) return;  // a newer read of the gas decides
       if (!gas) g_message("earnings: sn gas key unavailable: %s", err.c_str());
       ApplyGas(std::move(gas));
     });
@@ -3201,24 +3739,68 @@ void EarningsPage::LoadLeaderboard() {
 
 // ---- appliers ----------------------------------------------------------------
 
-void EarningsPage::ApplyPoints(std::optional<urnet::AccountPointsList> points, Fetch state) {
-  pointsState_ = state;
-  if (state == Fetch::Loading) {
-    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
-    pointsCard_->set_visible(false);
+void EarningsPage::OpenAccountPoints() {
+  if (accountPointsVc_) return;  // open for this session
+  try {
+    urnet::AccountPointsViewController controller = host_.api().openAccountPointsViewController();
+    if (!controller) {
+      g_warning("earnings: the api opened no account points controller");
+      return;
+    }
+    accountPointsVc_.emplace(std::move(controller));
+    auto alive = alive_;
+    accountPointsOpen_ = std::make_shared<bool>(true);
+    auto open = accountPointsOpen_;
+    // on a goroutine of the controller's: marshal only, and drop a change of
+    // a controller since closed
+    accountPointsSub_.emplace(accountPointsVc_->addSnapshotListener(
+        [this, alive, open](std::optional<urnet::AccountPointsSnapshot> snapshot) {
+          if (!snapshot) return;
+          PostToMain([this, alive, open, snapshot = std::move(*snapshot)] {
+            if (!*alive || !*open) return;
+            ApplyPoints(snapshot);
+          });
+        }));
+    // a listener hears only later changes: the state now
+    ApplyPoints(accountPointsVc_->getSnapshot().value_or(urnet::AccountPointsSnapshot{}));
+  } catch (const std::exception& e) {
+    g_warning("earnings: the account points controller could not be opened: %s", e.what());
+    CloseAccountPoints();
+  }
+}
+
+void EarningsPage::CloseAccountPoints() {
+  // the listener first: nothing is posted for the controller that closes
+  accountPointsSub_.reset();
+  if (accountPointsOpen_) *accountPointsOpen_ = false;
+  accountPointsOpen_.reset();
+  if (accountPointsVc_) {
+    try {
+      accountPointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("earnings: the account points controller could not be closed: %s", e.what());
+    }
+    accountPointsVc_.reset();
+  }
+}
+
+void EarningsPage::ApplyPoints(const urnet::AccountPointsSnapshot& snapshot) {
+  points_ = snapshot;
+  // the sdk's load state: the card stays through a reload and a failed one;
+  // only the first load, and a failure with nothing shown, put it away
+  if (snapshot.load_state == urnet::AccountPointsLoadLoaded) {
+    kit::SetTextOrCollapse(*pointsStatus_, {});
+    pointsCard_->set_visible(true);
+    RebuildPointsCard();
     return;
   }
-  if (state == Fetch::Failed) {
-    points_.clear();
+  if (snapshot.load_state == urnet::AccountPointsLoadFailed) {
     kit::SetTextOrCollapse(*pointsStatus_, T_("something_went_wrong", "Something went wrong."));
-    pointsCard_->set_visible(false);
-    RemoveAllChildren(*pointsPanel_);
-    return;
+  } else {
+    kit::SetTextOrCollapse(*pointsStatus_, T_("loading", "Loading..."));
   }
-  points_ = points.value_or(urnet::AccountPointsList{});
-  kit::SetTextOrCollapse(*pointsStatus_, {});
-  pointsCard_->set_visible(true);
-  RebuildPointsCard();
+  pointsCard_->set_visible(false);
+  RemoveAllChildren(*pointsPanel_);
 }
 
 void EarningsPage::ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epochs, Fetch state) {
@@ -3244,8 +3826,10 @@ void EarningsPage::ApplyEpochs(std::optional<std::vector<AccountEpochRow>> epoch
   RebuildHistory();
 }
 
-void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state) {
+void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state,
+                                 std::optional<SnWalletPayout> payout) {
   walletState_ = state;
+  walletPayout_ = state == Fetch::Ready ? payout : std::nullopt;
   if (state == Fetch::Loading) {
     kit::SetTextOrCollapse(*walletStatus_, T_("loading", "Loading..."));
     RebuildWalletBlock();
@@ -3260,13 +3844,18 @@ void EarningsPage::ApplySnWallet(std::optional<SnWalletInfo> wallet, Fetch state
     kit::SetTextOrCollapse(*walletStatus_, {});
   }
   if (!wallet_) {
-    // no wallet: the subnet layer is empty by definition
+    // no wallet: the subnet layer is empty by definition, an answer that
+    // needs no read, and a read still out for the coldkey before counts no
+    // more (snledger::NewestRead)
+    claimsReads_.Start();
+    ledgerReads_.Start();
     claims_.clear();
-    totalClaimableRao_ = 0;
+    claimsTotal_ = {};
     claimsState_ = Fetch::Ready;
     claimsFailure_.clear();
     schedule_.reset();
     ledgerAccounts_.clear();
+    ledgerUnavailable_.clear();
     ledgerLoad_ = snledger::Load::Ready;
   }
   RebuildWalletBlock();
@@ -3282,19 +3871,35 @@ void EarningsPage::ApplyClaims(std::optional<std::vector<SnClaimRow>> claims,
                                std::optional<snpayout::EpochSchedule> schedule) {
   claimsState_ = state;
   claimsFailure_ = failure;
-  if (state == Fetch::Ready) {
-    claims_ = claims.value_or(std::vector<SnClaimRow>{});
-    totalClaimableRao_ = totalClaimableRao;
-    schedule_ = schedule;
+  // An answer replaces the claims: a read's (Ready), or none to keep (no
+  // device this session). A read that failed with no answer keeps the claims
+  // the last read listed and says why (owner, 2026-12-08: "Fix now, through
+  // the SDK"; Android's behaviour on every app); the sheet's Claim still waits
+  // for a read that answers (claimsState_).
+  if (claims) {
+    claims_ = std::move(*claims);
+    // an answer for the wallet sets the total, by the sdk's rule; none to keep
+    // leaves it unknown, "-"
+    claimsTotal_ = state == Fetch::Ready && wallet_.has_value()
+                       ? urnet::snClaimsTotalAfterRead(claimsTotal_, true, totalClaimableRao)
+                             .value_or(urnet::SnClaimsTotal{})
+                       : urnet::SnClaimsTotal{};
+    schedule_ = state == Fetch::Ready ? schedule : std::nullopt;
   } else if (state == Fetch::Failed) {
-    claims_.clear();
-    totalClaimableRao_ = 0;
-    schedule_.reset();
+    // a failed read keeps the total, unknown if no read has answered
+    claimsTotal_ =
+        urnet::snClaimsTotalAfterRead(claimsTotal_, false, 0).value_or(urnet::SnClaimsTotal{});
+  } else if (state == Fetch::Loading) {
+    // a read out keeps the last known total, the sdk's rule: never "-" again
+    claimsTotal_ = urnet::snClaimsTotalReadStarted(claimsTotal_).value_or(urnet::SnClaimsTotal{});
   }
   RebuildPayoutLine();
   RebuildUnclaimedTile();
   RebuildHistory();
   FeedKeyEarnings();
+  // a v1 sheet open meanwhile: its Claim waits while the claims are read
+  // again, and no longer once they answered (OpenClaimSheet's claim_held)
+  if (auto open = claimSheet_.lock()) open->Redraw();
 }
 
 void EarningsPage::ApplyGas(std::optional<SnGasInfo> gas) {
@@ -3304,12 +3909,17 @@ void EarningsPage::ApplyGas(std::optional<SnGasInfo> gas) {
 }
 
 void EarningsPage::ApplyLedger(snledger::Load load, std::vector<snledger::Account> accounts,
+                               std::vector<snledger::UnavailablePool> unavailable,
                                bool claimConfigured) {
   ledgerLoad_ = load;
   ledgerAccounts_ = std::move(accounts);
+  ledgerUnavailable_ = std::move(unavailable);
   ledgerConfigured_ = claimConfigured;
   RebuildLedgerTile();
   FeedKeyEarnings();
+  // a v2 sheet open meanwhile: its Claim waits while the accounts are read
+  // again, and no longer once they answered (OnLedgerClaim's claim_held)
+  if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
 }
 
 void EarningsPage::ApplyReliability(std::optional<urnet::ReliabilityWindow> window,
@@ -3410,7 +4020,7 @@ void EarningsPage::ApplyLeaderboard(std::optional<urnet::LeaderboardEarnersList>
 
 void EarningsPage::RebuildPointsCard() {
   RemoveAllChildren(*pointsPanel_);
-  pointsPanel_->append(*BuildPointsBreakdown(AggregatePoints(points_)));
+  pointsPanel_->append(*BuildPointsBreakdown(points_));
 }
 
 // How and when SN payouts happen, under the points. The decision is
@@ -3425,7 +4035,7 @@ void EarningsPage::RebuildPayoutLine() {
   const bool paysKeyHere = keys_->Card().pays_key_on_this_device;
   const snpayout::PayoutLineView view = snpayout::PayoutLineFor(
       walletState_ == Fetch::Ready || paysKeyHere, wallet_.has_value() || paysKeyHere,
-      totalClaimableRao_, schedule_,
+      claimsTotal_.claimable_rao, schedule_,
       g_get_real_time() / 1000, [](int64_t millis) {
         return snpayout::FormatScheduleTime(millis, LocalUtcOffsetMinutes(millis));
       });
@@ -3448,7 +4058,12 @@ void EarningsPage::RebuildPayoutLine() {
           : Glib::ustring());
   setColdkeyButton_->set_visible(setColdkey);
   payoutClaimButton_->set_visible(view.showClaim);
-  payoutClaimButton_->set_sensitive(view.showClaim && !claiming_);
+  // as the tile's Claim: while the claims read is out (after a visit, a wallet
+  // connect or a claim's Done) the total is the read before it's, which may
+  // still count what a claim paid
+  payoutClaimButton_->set_sensitive(
+      view.showClaim && snpayout::V1ClaimEnabled(claim_.InFlight(), claimsState_ == Fetch::Ready,
+                                                 claimsTotal_.claimable_rao, Claiming()));
 }
 
 void EarningsPage::RebuildUnclaimedTile() {
@@ -3457,14 +4072,16 @@ void EarningsPage::RebuildUnclaimedTile() {
   unclaimedCard_->set_visible(connected);
   if (!connected) return;
   const bool ready = claimsState_ == Fetch::Ready;
-  unclaimedValue_->set_markup(
-      "<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-      std::to_string(34 * PANGO_SCALE) + "'>" +
-      Glib::Markup::escape_text(ready ? FormatAlphaRao(totalClaimableRao_) : std::string("-")) +
-      "</span>");
+  // a failed read shows the claims the last read listed, with why; a total no
+  // read has answered is unknown, the sdk's word, and "-"; a read out keeps
+  // the last known total (owner, 2026-12-08, through the coordinator)
+  const bool known = claimsTotal_.known;
+  const std::string figure = known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string("-");
+  unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
+                              std::to_string(34 * PANGO_SCALE) + "'>" +
+                              Glib::Markup::escape_text(figure) + "</span>");
   kit::SetAccessibleLabel(*unclaimedValue_,
-                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " +
-                              (ready ? FormatAlphaRao(totalClaimableRao_) : std::string("-")));
+                          Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " + figure);
   Glib::ustring status;
   if (claimsState_ == Fetch::Loading) {
     status = T_("loading", "Loading...");
@@ -3472,12 +4089,17 @@ void EarningsPage::RebuildUnclaimedTile() {
     status = claimsFailure_.empty()
                  ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
                  : claimsFailure_;
-  } else if (totalClaimableRao_ <= 0) {
+  } else if (claimsTotal_.claimable_rao <= 0) {
     status = T_("no_claims_yet_linux",
                 "Nothing to claim yet. Alpha accrues from the next finalized epoch.");
   }
   kit::SetTextOrCollapse(*unclaimedStatus_, status);
-  claimButton_->set_sensitive(ready && totalClaimableRao_ > 0 && !claiming_);
+  // Claim waits while a claim is in flight, but the v1 claim's own opens its
+  // sheet on the claim in progress, whatever the read says, as the v2 tile's
+  // does for its claim; and it waits for the claims read, which a claim's Done
+  // starts again
+  claimButton_->set_sensitive(
+      snpayout::V1ClaimEnabled(claim_.InFlight(), ready, claimsTotal_.claimable_rao, Claiming()));
   // the first claim tile shown carries the claim card's disclaimer
   SetBittensorFundsDisclaimer(*unclaimedDisclaimer_, keys_->Card().claim_funds_disclaimer);
 }
@@ -3486,32 +4108,64 @@ void EarningsPage::RebuildUnclaimedTile() {
 // decision, with the alpha in the app's formatting. Claim opens the v2 claim
 // dialog. URnetwork's claim relay (ClaimRelay.hpp) takes the Claim's place
 // while it says something, and a network with no wallet here sees the balance
-// the relay claims for its consent.
+// the relay claims for its consent. Each pool's account is its own row, named
+// by its kind beside a capture the flag account; a pool the server could not
+// read says so in its row, an account below the claim minimum says so too,
+// and a line for each capture the flag win not claimed yet closes the rows.
 void EarningsPage::RebuildLedgerTile() {
   if (ledgerCard_ == nullptr) return;
   const bool connected = wallet_.has_value() && walletState_ == Fetch::Ready;
+  // while the v2 claim is in flight, Claim opens its sheet on its rows
   const snledger::SectionView view =
-      snledger::SectionFor(connected, ledgerLoad_, ledgerAccounts_, ledgerConfigured_, claiming_,
-                           FormatAlphaRao);
+      snledger::SectionFor(connected, ledgerLoad_, ledgerAccounts_, ledgerUnavailable_,
+                           TransferFloorRao(), ledgerConfigured_, Claiming(), FormatAlphaRao,
+                           ledgerClaim_.InFlight());
   const bool relayOnly = !view.visible && LedgerTileShowsRelayOnly();
   ledgerCard_->set_visible(view.visible || relayOnly);
   if (!view.visible && !relayOnly) return;
   RemoveAllChildren(*ledgerRows_);
   if (relayOnly) {
-    const Glib::ustring claimableLabel = T_("sn_ledger_claimable", "Claimable");
-    const std::string claimable = FormatAlphaRao(claimStatus_->claimable_rao);
-    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-    block->append(*MakeSizedLabel(claimableLabel, 12, "ur-caption"));
-    auto* value = MakeGoldLabel(claimable, 34, /*condensed=*/true);
-    kit::SetAccessibleLabel(*value, claimableLabel + ", " + claimable);
-    block->append(*value);
-    ledgerRows_->append(*block);
+    const std::vector<snledger::RelayAccount> relayAccounts = RelayAccountsOf(*claimStatus_);
+    const std::string coldkey = claimStatus_->coldkey_ss58.value_or(std::string());
+    const std::vector<snledger::UnavailablePool> unavailable =
+        UnavailablePoolsOf(claimStatus_->unavailable_pools);
+    const int64_t floorRao = claimStatus_->transfer_floor_rao;
+    // with none of the coldkey's pools read there is no sum to show, only the
+    // unavailable rows: never a zero
+    if (snledger::RelayTotalKnown(relayAccounts, coldkey, unavailable)) {
+      const Glib::ustring claimableLabel = T_("sn_ledger_claimable", "Claimable");
+      const std::string claimable = FormatAlphaRao(claimStatus_->claimable_rao);
+      auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+      block->append(*MakeSizedLabel(claimableLabel, 12, "ur-caption"));
+      auto* value = MakeGoldLabel(claimable, 34, /*condensed=*/true);
+      kit::SetAccessibleLabel(*value, claimableLabel + ", " + claimable);
+      block->append(*value);
+      // the sum is one account below the claim minimum: it says so, as the
+      // wallet's lone account does
+      if (snledger::RelayTileSumUnderFloor(relayAccounts, coldkey, unavailable, floorRao)) {
+        block->append(*MakeWrappedNote(
+            T_("sn_ledger_pool_under_floor", "Below the claim minimum"), "ur-row-note"));
+      }
+      ledgerRows_->append(*block);
+    }
+    // what the sum adds up, pool by pool, and the pools it leaves out, so it is
+    // not read as theirs too; Pending, with why, is the relay's part below
+    AppendRelayRows(*ledgerRows_,
+                    snledger::RelayTileRowsFor(relayAccounts, coldkey, unavailable, floorRao),
+                    [this](const std::string& url) { OpenLink(url); }, /*pendingPill=*/false);
   }
   for (const snledger::AccountView& account : view.accounts) {
     auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-    if (view.showPools) {
-      block->append(*MakeSizedLabel(Format(T_("sn_ledger_pool", "Pool {}"), account.noId), 12,
-                                    "ur-caption"));
+    if (account.pool != snledger::PoolName::None) {
+      block->append(*MakeSizedLabel(LedgerPoolName(account.pool, account.noId), 12, "ur-caption"));
+    }
+    if (account.unavailable) {
+      // its pool could not be read: no figure, never a zero, and the other
+      // rows as usual
+      block->append(*MakeWrappedNote(
+          T_("sn_ledger_pool_unavailable", "Unavailable right now"), "ur-row-note"));
+      ledgerRows_->append(*block);
+      continue;
     }
     const Glib::ustring claimableLabel = T_("sn_ledger_claimable", "Claimable");
     block->append(*MakeSizedLabel(claimableLabel, 12, "ur-caption"));
@@ -3528,7 +4182,22 @@ void EarningsPage::RebuildLedgerTile() {
                  account.pendingIncrease),
           "ur-row-note"));
     }
+    if (account.underFloor) {
+      // no claim moves it until it rises: it counts for no Claim
+      block->append(*MakeWrappedNote(
+          T_("sn_ledger_pool_under_floor", "Below the claim minimum"), "ur-row-note"));
+    }
     ledgerRows_->append(*block);
+  }
+  // every capture the flag win not claimed yet, newest first: one of a
+  // country's slots, by role
+  for (const snledger::WonLine& won : snledger::WonLinesFor(ctfWins_.Wins())) {
+    const std::string country = CountryNameOrCode(won.country);
+    ledgerRows_->append(*MakeWrappedNote(
+        won.slot == snledger::WonSlot::Provider
+            ? Format(T_("sn_ctf_won_provider_slot", "You won one of the {} provider slots"), country)
+            : Format(T_("sn_ctf_won_extender_slot", "You won one of the {} extender slots"), country),
+        "ur-row-note"));
   }
   Glib::ustring status;
   switch (view.status) {
@@ -3560,6 +4229,9 @@ void EarningsPage::RebuildLedgerTile() {
   }
   ledgerClaimButton_->set_visible(!relay && view.showClaim);
   ledgerClaimButton_->set_sensitive(view.claimEnabled);
+  // the pool's account and the capture the flag account, claimed together
+  ledgerClaimButton_->set_label(view.claimBoth ? T_("sn_ledger_claim_both", "Claim both")
+                                               : T_("claim", "Claim"));
   // the claim card's disclaimer when this is the first claim tile on Earnings:
   // with a wallet here the unclaimed tile above carries it
   SetBittensorFundsDisclaimer(*ledgerDisclaimer_,
@@ -3579,6 +4251,10 @@ void EarningsPage::RebuildWalletBlock() {
                                 wallet_->coldkeySs58);
     changeWalletButton_->set_sensitive(!connecting_ && !consent_.Busy());
   }
+  // Disconnect wallet only while the wallet read says one can go
+  disconnectWalletButton_->set_visible(connected && walletPayout_ &&
+                                       walletPayout_->disconnectable);
+  disconnectWalletButton_->set_sensitive(!connecting_ && !consent_.Busy());
   // the one-tap key on this device, while no wallet is read: its address, and
   // whether the consent pays it yet
   const bool keyPanel = KeyPanelShows();
@@ -3602,11 +4278,10 @@ void EarningsPage::RebuildWalletBlock() {
   const bool offerConnect =
       walletState_ != Fetch::Loading && (!connected || changingWallet_) && !keyPanel;
   walletConnectPanel_->set_visible(offerConnect);
-  // "Change" opens the connect panel under a connected wallet: its overflow
-  // would repeat the one beside "Change"
-  walletMoreDisconnected_->set_visible(!connected);
   // a link label keeps its markup; only its visibility follows the wallet state
   walletConnectNote_->set_visible(!connected);
+  // the read found no wallet attached to the network: nothing can be paid out
+  walletNoPayoutNote_->set_visible(!connected && walletPayout_ && !walletPayout_->hasWallet);
   // the bridge carries one wallet flow at a time: a consent signing holds it too
   const bool bridgeBusy = connecting_ || consent_.Busy();
   connectBridgeButton_->set_sensitive(!bridgeBusy);
@@ -3621,9 +4296,6 @@ void EarningsPage::RebuildWalletBlock() {
       connecting_ ? Glib::ustring(T_("opening_bittensor_wallet_in_browser",
                                      "Opening your Bittensor wallet in the browser…"))
                   : Glib::ustring());
-  // the overflow stays live while the bridge is out: a Solana connect
-  // supersedes the Bittensor one (SdkHost::ConnectSolanaWallet)
-  RebuildSolanaCard();  // the waiting line follows the Bittensor panel it sits in
   RebuildConsentSection();  // its button follows the connect's hold on the bridge
 }
 
@@ -3866,8 +4538,19 @@ void EarningsPage::RebuildReliabilityCard() {
     }
   }
   if (weights.size() >= 2 || clients.size() >= 2) {
-    reliabilityPanel_->append(
-        *MakeReliabilityChart(weights, clients, window.mean_reliability_weight));
+    // how the window draws (urnet::ReliabilityChart): an excused bucket, a
+    // network-wide event that counts against no one, is a gap under a band.
+    // Without an answer every bucket draws, as before the flag.
+    std::vector<ChartRun> drawRuns{{0, std::max(weights.size(), clients.size())}};
+    std::vector<ChartRun> excusedRuns;
+    bool showExcusedLegend = false;
+    if (const std::optional<urnet::ReliabilityChart> chart = urnet::reliabilityChartOf(window)) {
+      drawRuns = ChartRuns(chart->draw_runs);
+      excusedRuns = ChartRuns(chart->excused_runs);
+      showExcusedLegend = chart->show_excused_legend;
+    }
+    reliabilityPanel_->append(*MakeReliabilityChart(
+        weights, clients, window.mean_reliability_weight, drawRuns, excusedRuns));
     auto* legend = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
     legend->append(
         *MakeChartLegendEntry(kUrPink, T_("reliability_weight", "Reliability Weight")));
@@ -3875,6 +4558,11 @@ void EarningsPage::RebuildReliabilityCard() {
     legend->append(
         *MakeChartLegendEntry(kUrTextMuted, T_("average_reliability_2", "Average Reliability")));
     reliabilityPanel_->append(*legend);
+    // the band's meaning, on its own line, only while the chart has one
+    if (showExcusedLegend) {
+      reliabilityPanel_->append(*MakeChartBandLegendEntry(
+          T_("reliability_network_event_not_counted", "Network-wide event, not counted")));
+    }
   }
 
   std::vector<urnet::CountryMultiplier> multipliers;
@@ -3938,7 +4626,7 @@ void EarningsPage::OnLedgerTabChanged() {
     leaderboardRequested_ = true;
     LoadLeaderboard();
   }
-  if (!history && pointsBoardShowing_) EnsurePointsBoard();
+  if (!history && (pointsBoardShowing_ || protocolBoardShowing_)) EnsurePointsBoard();
   if (!history && protocolBoardShowing_ && !protocol_->ListRequested()) protocol_->LoadList();
   protocol_->SetShowing(!history && protocolBoardShowing_);
   UpdatePointsIndicator();
@@ -4153,8 +4841,9 @@ void EarningsPage::OnWalletSigned(uint32_t generation, const SdkHost::WalletSign
   if (!signature.ok) {
     FinishConnecting();
     if (bridge::IsSuperseded(signature.error)) {
-      // the user started another wallet flow (the Solana sheet): this attempt
-      // ended by their choice, and the block is simply ready again
+      // the user started another wallet flow (adding a sign-in method on
+      // Account): this attempt ended by their choice, and the block is simply
+      // ready again
       g_message("earnings: the Bittensor wallet connect was superseded (%s)",
                 signature.error.c_str());
       return;
@@ -4295,6 +4984,222 @@ void EarningsPage::FinishConnecting() {
   RebuildWalletBlock();
 }
 
+// ---- disconnect the payout wallet ----------------------------------------------
+// Disconnect wallet on the connected card (sdk api_sn_wallet_disconnect.go):
+// the confirmation, then the code the server emails, each call behind a 20 s
+// watchdog. The routes take only the network credential, which the sdk sends.
+// A disconnect lands on the card whether or not its sheet is still open: the
+// wallet is read again and the card says so.
+
+void EarningsPage::OnDisconnectWallet() {
+  // the card's wallet actions wait for the bridge's flow, as Change does
+  if (connecting_ || consent_.Busy()) return;
+  if (!CanCallApi()) {
+    RefuseNoSession();
+    return;
+  }
+  auto* root = dynamic_cast<Gtk::Window*>(get_root());
+  if (root == nullptr || sheet_ || (sheet_open && sheet_open())) return;
+  auto sheet = std::make_shared<WalletDisconnectSheet>(*root);
+  sheet->on_send_code = [this] { SendWalletDisconnectCode(); };
+  sheet->on_disconnect = [this](const std::string& code) { DisconnectWallet(code); };
+  walletDisconnectSheet_ = sheet;
+  // a keyed call of an earlier opening is still out: this sheet waits for its
+  // answer, which it shows (owner decision 8)
+  if (walletDisconnectFlow_.Running()) {
+    sheet->SetBusy();
+    if (walletDisconnectFlow_.Slow()) sheet->ShowStillWorking();
+  }
+  // a code that may be on its way still holds Email me a code
+  if (walletDisconnectHeld_) sheet->SetHeld(true);
+  PresentSheet(sheet);
+}
+
+void EarningsPage::SendWalletDisconnectCode() {
+  auto open = walletDisconnectSheet_.lock();
+  if (!open) return;
+  if (!CanCallApi()) {
+    open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
+    return;
+  }
+  // a keyed call: the sdk's operation is its only cut-off (owner decision 8),
+  // and past about 10 s the sheet says it is still working
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
+  });
+  if (generation == 0) return;
+  open->SetBusy();
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  host_.api().snWalletDisconnectCode(
+      [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectCodeResult> result,
+                                      std::optional<std::string> err) {
+        // the answer as plain data, read on the sdk's thread
+        wallet_disconnect::CodeAnswer answer;
+        answer.answered = result.has_value() && !err;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (result) {
+          // the masked sign-in addresses the code went to
+          for (const std::string& address : result->sent_to.value_or(urnet::StringList{})) {
+            if (!answer.sentTo.empty()) answer.sentTo += ", ";
+            answer.sentTo += address;
+          }
+          if (result->error) {
+            refusal = result->error;
+            answer.refusalCode = result->error->code;
+            answer.refusalMessage = result->error->message;
+          }
+        }
+        if (!answer.answered) {
+          // the kind of the very error this callback was handed
+          const ApiFailure failure = ApiFailureOf(err);
+          answer.errorKind = failure.kind;
+          answer.retryAfterMillis = failure.retryAfterMillis;
+          g_warning("earnings: the wallet disconnect code failed (%s)", answer.errorKind.c_str());
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
+          if (*epoch != seen) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideCode(answer, walletDisconnectSettings_), refusal);
+        });
+      });
+}
+
+// A verdict of the disconnect dialog (WalletDisconnectFlow.hpp): the code
+// step, a refusal, the disconnect done, or a line on the step it came from.
+void EarningsPage::ApplyWalletDisconnectVerdict(
+    const wallet_disconnect::Verdict& verdict,
+    const std::optional<urnet::SnWalletDisconnectError>& refusal) {
+  std::shared_ptr<WalletDisconnectSheet> sheet = walletDisconnectSheet_.lock();
+  HoldWalletDisconnect(verdict.holdMs);
+  switch (verdict.next) {
+    case wallet_disconnect::Next::Refusal:
+      if (refusal) ApplyWalletDisconnectRefusal(*refusal);
+      return;
+    case wallet_disconnect::Next::CodeStep:
+      if (!sheet) return;
+      if (verdict.sentTo.empty() && verdict.line.key[0] != '\0') {
+        // a code may be on its way: enter it if it arrives
+        sheet->ShowCodeUnconfirmed(T_(verdict.line.key, verdict.line.english));
+      } else {
+        sheet->ShowCodeSent(verdict.sentTo);
+      }
+      return;
+    case wallet_disconnect::Next::Done:
+      // the network has no payout wallet now: the sheet closes, the card
+      // reads the wallet again and says what that means
+      if (sheet) sheet->set_visible(false);
+      changingWallet_ = false;
+      LoadSnWallet();
+      Notify(T_("wallet_disconnected",
+                "Wallet disconnected. Your earnings can't be paid out until you connect a "
+                "payout wallet."),
+             kit::Snackbar::Severity::Success);
+      return;
+    case wallet_disconnect::Next::Line:
+      if (sheet) sheet->ShowError(T_(verdict.line.key, verdict.line.english));
+      return;
+  }
+}
+
+void EarningsPage::DisconnectWallet(const std::string& code) {
+  auto open = walletDisconnectSheet_.lock();
+  if (!open) return;
+  if (!CanCallApi()) {
+    open->ShowError(T_("please_login_to_urnetwork", "Please login to URnetwork"));
+    return;
+  }
+  const uint32_t generation = walletDisconnectFlow_.Begin([this] {
+    if (auto sheet = walletDisconnectSheet_.lock()) sheet->ShowStillWorking();
+  });
+  if (generation == 0) return;
+  open->SetBusy();
+  // the session's epoch, not the load's: navigating away cancels no keyed
+  // call, and its answer is still applied (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  // the sdk normalizes the code as an email change code; its re-check helper
+  // reads the wallets when the outcome is unknown, so a disconnect that
+  // happened is done, never "code expired" (linux audit LIN-7)
+  host_.api().snWalletDisconnectAndRecheck(
+      code, [this, epoch, seen, generation](std::optional<urnet::SnWalletDisconnectRecheck> recheck,
+                                            std::optional<std::string> err) {
+        wallet_disconnect::DisconnectAnswer answer;
+        std::optional<urnet::SnWalletDisconnectError> refusal;
+        if (recheck) {
+          answer.outcome = recheck->outcome;
+          answer.errorKind = SdkText(recheck->error_kind);
+          answer.retryAfterMillis = SdkMillis(recheck->retry_after_millis);
+          if (recheck->result) {
+            answer.answered = true;
+            answer.disconnected = recheck->result->disconnected;
+            if (recheck->result->error) {
+              refusal = recheck->result->error;
+              answer.refusalCode = recheck->result->error->code;
+              answer.refusalMessage = recheck->result->error->message;
+            }
+          }
+        } else {
+          answer.errorKind = ApiFailureOf(err).kind;
+        }
+        if (!answer.answered) {
+          g_warning("earnings: the wallet disconnect was not answered (%s, %s)",
+                    answer.outcome.c_str(), answer.errorKind.c_str());
+        }
+        PostToMain([this, epoch, seen, generation, answer, refusal] {
+          if (*epoch != seen) return;
+          if (!walletDisconnectFlow_.Settle(generation)) return;
+          ApplyWalletDisconnectVerdict(
+              wallet_disconnect::DecideDisconnect(answer, walletDisconnectSettings_), refusal);
+        });
+      });
+}
+
+// The dialog's actions wait `ms`: a code that may be on its way holds Email
+// me a code a minute, a first copy that may run or a busy server a few
+// seconds. The hold is the page's, so a reopened dialog keeps it.
+void EarningsPage::HoldWalletDisconnect(int64_t ms) {
+  if (ms <= 0) return;
+  walletDisconnectHoldTimer_.disconnect();
+  walletDisconnectHeld_ = true;
+  if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(true);
+  walletDisconnectHoldTimer_ = Glib::signal_timeout().connect(
+      [this]() -> bool {
+        walletDisconnectHeld_ = false;
+        if (auto sheet = walletDisconnectSheet_.lock()) sheet->SetHeld(false);
+        return false;
+      },
+      static_cast<unsigned int>(ms));
+}
+
+void EarningsPage::ApplyWalletDisconnectRefusal(const urnet::SnWalletDisconnectError& refusal) {
+  std::shared_ptr<WalletDisconnectSheet> sheet = walletDisconnectSheet_.lock();
+  if (refusal.code == urnet::SnWalletDisconnectErrorCodeNoWallet) {
+    // nothing is left to disconnect: the card reads the wallet again
+    if (sheet) sheet->set_visible(false);
+    LoadSnWallet();
+    return;
+  }
+  g_message("earnings: the wallet disconnect was refused: %s", refusal.code.c_str());
+  if (!sheet) return;
+  const std::optional<account_code::Text> text =
+      account_code::WalletDisconnectRefusalText(refusal.code);
+  Glib::ustring message;
+  if (text) {
+    message = g_dpgettext2(GETTEXT_PACKAGE, text->key, text->english);
+  } else if (!refusal.message.empty()) {
+    message = refusal.message;  // owner_only, or a newer server's code
+  } else {
+    message = T_("something_went_wrong", "Something went wrong.");
+  }
+  // an expired or used-up code: the confirmation asks for a new one; a wrong
+  // code keeps the field
+  sheet->ShowError(message, refusal.code == urnet::SnWalletDisconnectErrorCodeCodeExpired);
+}
+
 // ---- the network payout consent ------------------------------------------------
 // consent::Flow decides; the section draws its view, and its ports answer it
 // through the SDK's consent calls and the wallet's consent session over the
@@ -4387,8 +5292,9 @@ void EarningsPage::OnConsentAction() {
 // coldkey is a deliberate choice (it may not be the wallet's sign-in account),
 // so the field starts empty, and Continue waits for an address the SDK's ss58
 // check accepts: nothing is asked of the server before. The dialog is the
-// app's AdwMessageDialog idiom (OnRemoveSolanaWallet), its deprecation
-// warnings silenced here only.
+// app's AdwMessageDialog idiom (MainWindow::OnSolanaChooser): AdwMessageDialog
+// is deprecated from libadwaita 1.6 in favour of AdwAlertDialog, and stays the
+// one idiom this app uses, so its deprecation warnings are silenced here only.
 void EarningsPage::AskConsentColdkey(const std::string& walletId) {
   auto* window = dynamic_cast<Gtk::Window*>(get_root());
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
@@ -4590,7 +5496,8 @@ void EarningsPage::FeedKeyEarnings() {
   for (const snledger::Account& account : ledgerAccounts_) ledgerClaimableRao += account.claimableRao;
   const int64_t relayClaimableRao =
       claimStatus_ && !claimStatus_->error ? claimStatus_->claimable_rao : 0;
-  const bool claimable = 0 < totalClaimableRao_ || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
+  const bool claimable =
+      0 < claimsTotal_.claimable_rao || 0 < ledgerClaimableRao || 0 < relayClaimableRao;
   keys_->EarningsRead(schedule_ ? schedule_->epoch : 0, schedule_ ? schedule_->claimOpenMillis : 0,
                       schedule_ ? schedule_->epochBlocks : 0, claimable);
 }
@@ -5168,15 +6075,19 @@ void EarningsPage::StartClaimNow() {
   claimingNow_ = true;
   ApplyClaimRelaySheet();
   const std::string coldkey = claimStatus_->coldkey_ss58.value_or(std::string());
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // Claim now is a keyed money call: the session's epoch, so a load's answer
+  // still lands (owner decision 8)
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
   sn::ClaimNow(host_, coldkey, [this, epoch, seen](ClaimNowOutcome outcome) {
     PostToMain([this, epoch, seen, outcome = std::move(outcome)]() mutable {
       if (*epoch != seen) return;
       claimingNow_ = false;
       if (outcome.kind == ClaimNowOutcome::Kind::Failed) {
-        outcome.message =
-            SnErrorMessage(outcome.message, T_("something_went_wrong", "Something went wrong."));
+        // the line for its code (ClaimNowFailure.hpp)
+        g_message("earnings: Claim now failed (%s)", outcome.code.c_str());
+        const claim_now::FailureText text = claim_now::FailureTextFor(outcome.code, outcome.detail);
+        outcome.message = !text.detail.empty() ? text.detail : T_(text.line.key, text.line.english);
       }
       claimNowOutcome_ = std::move(outcome);
       ApplyClaimRelaySheet();
@@ -5193,427 +6104,48 @@ void EarningsPage::ApplyClaimRelaySheet() {
                keys_->FundsDisclaimerAt(urnet::BittensorFundsDisclaimerPlaceClaimSheet));
 }
 
-// ---- the Solana payout wallet --------------------------------------------------
-// USDC payouts continue to a Solana payout wallet until the migration to
-// Bittensor completes, and a network whose payouts are held for want of one is
-// emailed "N USDC waiting". The overflow beside the Bittensor actions opens the
-// connect sheet; the card under the Bittensor block shows the payout wallet and
-// removes it. What shows, and when, is SolanaWalletPresentation.hpp's.
-
-Gtk::MenuButton* EarningsPage::BuildWalletOverflow(
-    const Glib::RefPtr<const Gio::MenuModel>& menu) {
-  auto* button = Gtk::make_managed<Gtk::MenuButton>();
-  button->set_icon_name("view-more-symbolic");
-  button->add_css_class("flat");
-  button->set_valign(Gtk::Align::CENTER);  // the row keeps its height
-  button->set_menu_model(menu);
-  // Icon-only: the glyph names nothing, so the button carries the name. A
-  // GtkMenuButton hands keyboard focus to the toggle button inside it and does
-  // not pass its own label on, so the name goes on that inner button too: it is
-  // the control a keyboard or screen-reader user actually reaches.
-  const Glib::ustring name = T_("wallet_options", "Wallet options");
-  kit::SetAccessibleLabel(*button, name);
-  for (auto* child = button->get_first_child(); child != nullptr;
-       child = child->get_next_sibling()) {
-    if (GTK_IS_TOGGLE_BUTTON(child->gobj())) kit::SetAccessibleLabel(*child, name);
-  }
-  button->set_tooltip_text(name);
-  return button;
+int64_t EarningsPage::TransferFloorRao() const {
+  return claimStatus_ && !claimStatus_->error ? claimStatus_->transfer_floor_rao : 0;
 }
 
-// Three independent requests, never chained and never touching the Bittensor
-// block; each is marshaled with PostToMain and refused when the epoch moved or a
-// newer round began. The round lands when all three have answered
-// (solana::LegacyLoad), so the card never flashes in and out, and each read
-// fails on its own terms (solana::CardFor). A plain reload keeps what is shown
-// while the reads are out; a write passes `reset` and hides the card until they
-// land, and so does another network.
-void EarningsPage::LoadLegacyWallets(bool reset) {
-  if (!CanCallApi()) {
-    legacyLoad_.Abandon();
-    legacyCommitted_ = solana::LegacyCommitted{};
-    RebuildSolanaCard();
-    return;
-  }
-  std::string networkId;
-  if (auto jwt = host_.ParseByJwt()) networkId = jwt->NetworkId.value_or(std::string());
-  const uint64_t round = legacyLoad_.Begin(legacyCommitted_, networkId, reset);
-  RebuildSolanaCard();
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+// ---- capture the flag: the won slots' lines -------------------------------------------
 
-  // 1. the account wallets
-  host_.api().getAccountWallets(
-      [this, epoch, seen, round](std::optional<urnet::GetAccountWalletsResult> result,
-                                 std::optional<std::string> err) {
-        std::optional<std::vector<solana::LegacyWallet>> wallets;
-        if (!err && result) {
-          wallets.emplace();
-          for (const auto& wallet : result->wallets.value_or(urnet::AccountWalletsList{})) {
-            solana::LegacyWallet out;
-            out.id = wallet.wallet_id.value_or(std::string());
-            out.blockchain = wallet.blockchain;
-            out.address = wallet.wallet_address;
-            out.circleWalletId = wallet.circle_wallet_id.value_or(std::string());
-            out.active = wallet.active;
-            wallets->push_back(std::move(out));
-          }
-        }
-        PostToMain([this, epoch, seen, round, wallets = std::move(wallets),
-                    err = std::move(err)]() mutable {
-          if (*epoch != seen) return;
-          const bool ok = wallets.has_value();
-          if (!ok) {
-            g_warning("earnings: getAccountWallets failed: %s",
-                      err ? err->c_str() : "(no result)");
-          }
-          if (!legacyLoad_.AnswerWallets(
-                  round, ok, ok ? std::move(*wallets) : std::vector<solana::LegacyWallet>{})) {
-            return;
-          }
-          ApplyLegacyWallets();
-        });
-      });
-
-  // 2. which of them is the payout wallet (null when the network has none)
-  host_.api().getPayoutWallet(
-      [this, epoch, seen, round](std::optional<urnet::GetPayoutWalletIdResult> result,
-                                 std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, round, result = std::move(result), err = std::move(err)] {
-          if (*epoch != seen) return;
-          const bool ok = !err && result.has_value();
-          if (!ok) {
-            // the last known id stands (LegacyLoad::Commit)
-            g_message("earnings: getPayoutWallet failed: %s", err ? err->c_str() : "(no result)");
-          }
-          const std::string payoutWalletId =
-              ok ? result->wallet_id.value_or(std::string()) : std::string();
-          if (!legacyLoad_.AnswerPayout(round, ok, payoutWalletId)) return;
-          ApplyLegacyWallets();
-        });
-      });
-
-  // 3. the held payouts: every payment neither completed nor canceled
-  host_.api().getAccountPayments(
-      [this, epoch, seen, round](std::optional<urnet::GetNetworkAccountPaymentsResult> result,
-                                 std::optional<std::string> err) {
-        std::optional<int64_t> pending;
-        std::string failure = err.value_or(std::string());
-        if (!err && result && !result->error) {
-          std::vector<solana::HeldPayment> payments;
-          for (const auto& payment :
-               result->account_payments.value_or(urnet::AccountPaymentsList{})) {
-            solana::HeldPayment held;
-            held.payoutNanoCents = payment.payout_nano_cents;
-            held.completed = payment.completed.value_or(false);
-            held.canceled = payment.canceled;
-            payments.push_back(held);
-          }
-          pending = solana::PendingUsdcNanoCents(payments);
-        } else if (failure.empty() && result && result->error) {
-          failure = result->error->message;
-        }
-        PostToMain([this, epoch, seen, round, pending, failure] {
-          if (*epoch != seen) return;
-          if (!pending) {
-            // the figure is unknown: a card still shows, without it
-            g_warning("earnings: getAccountPayments failed: %s",
-                      failure.empty() ? "(no result)" : failure.c_str());
-          }
-          if (!legacyLoad_.AnswerPayments(round, pending.has_value(), pending.value_or(0))) return;
-          ApplyLegacyWallets();
-        });
-      });
-}
-
-void EarningsPage::ApplyLegacyWallets() {
-  if (legacyLoad_.Commit(legacyCommitted_)) {
-    RebuildSolanaCard();
-    NotifyPromotedPayoutWallet();
-  }
-}
-
-void EarningsPage::NotifyPromotedPayoutWallet() {
-  if (!payoutRemoval_) return;
-  const solana::PayoutRemoval removal = *payoutRemoval_;
-  payoutRemoval_.reset();
-  // the card shows the promoted wallet now; the line says payouts moved to it
-  if (const auto promoted = solana::PromotedPayoutWallet(removal, legacyCommitted_)) {
-    Notify(Format(T_("payouts_now_go_to", "Payouts now go to {}."),
-                  solana::ShortAddress(promoted->address)),
-           kit::Snackbar::Severity::Success);
-  }
-}
-
-void EarningsPage::RebuildSolanaCard() {
-  if (solanaCard_ == nullptr || usdcWaitingLine_ == nullptr ||
-      usdcWaitingLineConnected_ == nullptr || usdcWaitingLineKey_ == nullptr) {
-    return;
-  }
-  const solana::CardView view = solana::CardFor(legacyCommitted_);
-  const Glib::ustring waiting =
-      view.pendingUsd.empty()
-          ? Glib::ustring()
-          : Glib::ustring(Format(T_("usdc_waiting", "Final USDC payout: {} USDC waiting"),
-                                 view.pendingUsd));
-
-  solanaCard_->set_visible(view.showCard);
-  solanaCard_->set_sensitive(!removingSolanaWallet_);
-  // a removal or a payout switch is out: neither item may start another write,
-  // or the server could take a link and a removal of the same wallet in either
-  // order
-  const bool writing = removingSolanaWallet_ || switchingPayoutWallet_;
-  connectSolanaAction_->set_enabled(!writing);
-  removeSolanaAction_->set_enabled(!writing);
-  if (view.showCard) {
-    // a legacy Polygon payout wallet still receives USDC and keeps its card,
-    // under the plain "Wallet" rather than a chain it is not on
-    const Glib::ustring title = view.solana
-                                    ? Glib::ustring(T_("solana_wallet", "Solana wallet"))
-                                    : Glib::ustring(T_("wallet", "Wallet"));
-    solanaTitle_->set_text(title);
-    // the short form is visual only, and not selectable (copying it would not
-    // give an address): the full address is the tooltip and the name
-    solanaAddressLabel_->set_text(view.shortAddress);
-    solanaAddressLabel_->set_tooltip_text(view.address);
-    kit::SetAccessibleLabel(*solanaAddressLabel_, title + ", " + view.address);
-  }
-  kit::SetTextOrCollapse(*solanaPendingLabel_, view.showPending ? waiting : Glib::ustring());
-
-  // The one waiting line sits in whichever Bittensor panel shows. "Change"
-  // opens the connect panel under a connected wallet, and then the line stays
-  // with the connected panel rather than showing twice.
-  const bool bittensorConnected = wallet_.has_value() && walletState_ == Fetch::Ready;
-  // ...or in the one-tap key's panel, which takes the connect panel's place
-  const bool keyPanel = !bittensorConnected && KeyPanelShows();
-  kit::SetTextOrCollapse(*usdcWaitingLine_,
-                         view.showWaitingLine && !bittensorConnected && !keyPanel
-                             ? waiting
-                             : Glib::ustring());
-  kit::SetTextOrCollapse(*usdcWaitingLineConnected_, view.showWaitingLine && bittensorConnected
-                                                         ? waiting
-                                                         : Glib::ustring());
-  kit::SetTextOrCollapse(*usdcWaitingLineKey_,
-                         view.showWaitingLine && keyPanel ? waiting : Glib::ustring());
-}
-
-void EarningsPage::OnConnectSolanaWallet() {
-  if (sheet_ || (sheet_open && sheet_open())) {
-    g_message("earnings: solana wallet sheet suppressed — a modal is already open");
-    return;
-  }
-  if (removingSolanaWallet_ || switchingPayoutWallet_) {
-    // the menu item is already insensitive; checked again at press time, out loud
-    g_message("earnings: solana wallet sheet held while a payout wallet write is out");
-    return;
-  }
-  // the sheet ends in API writes, so it opens on a signed-in page only; the
-  // preview harness opens it with its actions off
-  if (!previewMode_ && !CanCallApi()) {
-    RefuseNoSession();
-    return;
-  }
-  auto* root = dynamic_cast<Gtk::Window*>(get_root());
-  if (root == nullptr) {
-    g_warning("earnings: no window root; the solana wallet sheet was not opened");
-    return;
-  }
-  auto sheet = std::make_shared<SolanaWalletSheet>(*root, host_, CanCallApi());
-  sheet->on_connected = [this](std::string walletId) { OnSolanaConnected(walletId); };
-  // dismissed while its create call was out: that answer is gone, so look again
-  sheet->on_abandoned_link = [this] { LoadLegacyWallets(/*reset=*/true); };
-  // a Bittensor connect still out does not hold the providers: pressing one
-  // supersedes it in the host, and OnWalletSigned settles it quietly
-  PresentSheet(sheet);
-}
-
-void EarningsPage::OnSolanaConnected(const std::string& walletId) {
-  if (!CanCallApi()) {
-    RefuseNoSession();
-    LoadLegacyWallets(/*reset=*/true);
-    return;
-  }
-  // The switch is decided on a FRESH read of the payout wallet, as android and
-  // apple decide it: the committed id may be stale (another device may have
-  // changed it), and the server adopts a new wallet on its own only when the
-  // network had none. A failed read counts as none, which switches: harmless
-  // for a wallet just linked. Until the flow settles the overflow's items wait.
-  switchingPayoutWallet_ = true;
-  RebuildSolanaCard();
-  // the SDK drops setPayoutWallet silently (no callback, ever) when the id is
-  // not a UUID: this watchdog is what reports it
-  const uint32_t generation = BeginFlow(legacyFlow_, kApiTimeoutMs, [this] {
-    switchingPayoutWallet_ = false;
-    Notify(SolanaFailureText({}), kit::Snackbar::Severity::Error);
-    LoadLegacyWallets(/*reset=*/true);
+void EarningsPage::LoadCtfWins() {
+  if (!CanCallApi()) return;
+  // Reads overlap (each visit's load, a claim's Done and the reads after it):
+  // the read's number orders its answer among theirs, in place of the load's
+  // epoch, which would drop an older read's good answer behind a newer read
+  // that fails. A sign-out (ctfWins_.Reset) drops every read from before it,
+  // and nothing lands once the page is gone.
+  const uint64_t read = ctfWins_.Start();
+  auto alive = alive_;
+  sn::FetchCtfWins(host_, [this, alive, read](std::optional<snledger::WinsAnswer> answer) {
+    PostToMain([this, alive, read, answer = std::move(answer)]() mutable {
+      if (!*alive) return;
+      ApplyCtfWins(read, std::move(answer));
+    });
   });
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().getPayoutWallet(
-      [this, epoch, seen, generation, walletId](
-          std::optional<urnet::GetPayoutWalletIdResult> result, std::optional<std::string> err) {
-        std::string current;
-        std::string failure;
-        if (!err && result) {
-          current = result->wallet_id.value_or(std::string());
-        } else {
-          failure = err.value_or(std::string("no result"));
-        }
-        PostToMain([this, epoch, seen, generation, walletId, current, failure] {
-          if (*epoch != seen || legacyFlow_.generation != generation) return;
-          if (!failure.empty()) {
-            g_message("earnings: the payout wallet read before the switch failed (%s); switching",
-                      failure.c_str());
-          }
-          if (!solana::NeedsPayoutSwitch(walletId, current)) {
-            SettleFlow(legacyFlow_, generation, "payout wallet read");
-            switchingPayoutWallet_ = false;
-            Notify(T_("payout_wallet_updated", "Payout wallet updated"),
-                   kit::Snackbar::Severity::Success);
-            LoadLegacyWallets(/*reset=*/true);
-            return;
-          }
-          SwitchPayoutWallet(walletId, generation);
-        });
-      });
 }
 
-void EarningsPage::SwitchPayoutWallet(const std::string& walletId, uint32_t generation) {
-  urnet::SetPayoutWalletArgs args;
-  args.wallet_id = walletId;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().setPayoutWallet(
-      args, [this, epoch, seen, generation](std::optional<urnet::SetPayoutWalletResult> result,
-                                            std::optional<std::string> err) {
-        const bool ok = result.has_value() && !err.has_value();
-        const std::string detail = err.value_or(std::string());
-        PostToMain([this, epoch, seen, generation, ok, detail] {
-          if (*epoch != seen) return;
-          if (!SettleFlow(legacyFlow_, generation, "payout wallet switch")) return;
-          switchingPayoutWallet_ = false;
-          if (ok) {
-            Notify(T_("payout_wallet_updated", "Payout wallet updated"),
-                   kit::Snackbar::Severity::Success);
-          } else {
-            // the wallet exists either way; the switch is the second half of
-            // linking, so it fails in linking's words
-            g_warning("earnings: setPayoutWallet failed: %s",
-                      detail.empty() ? "(no result)" : detail.c_str());
-            Notify(SolanaFailureText(detail), kit::Snackbar::Severity::Error);
-          }
-          LoadLegacyWallets(/*reset=*/true);
-        });
-      });
+void EarningsPage::ApplyCtfWins(uint64_t read, std::optional<snledger::WinsAnswer> answer) {
+  // the newest read's good answer, a network's over a client's; a failure, an
+  // older answer, or a client's once a network's has shown, changes nothing
+  if (ctfWins_.Apply(read, std::move(answer))) RebuildLedgerTile();
 }
 
-void EarningsPage::OnRemoveSolanaWallet() {
-  const solana::CardView card = solana::CardFor(legacyCommitted_);
-  // no card, nothing to remove; a write out holds the item
-  if (removingSolanaWallet_ || switchingPayoutWallet_ || !card.showCard) return;
-  if (sheet_ || (sheet_open && sheet_open())) {
-    g_message("earnings: wallet removal suppressed — a modal is already open");
-    return;
-  }
-  // CanCallApi BEFORE the confirmation: it ends in an API write. The preview
-  // harness opens the confirmation anyway, to be looked at, with Remove disabled
-  // (RemoveSolanaWallet is gated again).
-  const bool allowActions = CanCallApi();
-  if (!allowActions && !previewMode_) {
-    RefuseNoSession();
-    return;
-  }
-  auto* root = dynamic_cast<Gtk::Window*>(get_root());
-  if (root == nullptr) {
-    g_warning("earnings: no window root; the wallet removal was not confirmed");
-    return;
-  }
-  // The app's confirmation idiom (MainWindow::OnSolanaChooser). AdwMessageDialog
-  // is deprecated from libadwaita 1.6 in favour of AdwAlertDialog; it stays the
-  // one idiom this app uses, so its warnings are silenced here only. The body
-  // covers both outcomes of removing the payout wallet: another of the network's
-  // Solana or Polygon wallets takes over when there is one (the server picks it),
-  // and USDC payouts are held when there is none.
-  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-  GtkWidget* dialog = adw_message_dialog_new(
-      GTK_WINDOW(root->gobj()), T_("remove_wallet", "Remove wallet"),
-      T_("remove_wallet_moves_or_holds_payouts",
-         "USDC payouts move to another of your Solana or Polygon wallets, or are held until "
-         "you connect one."));
-  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"),
-                                   "remove", T_("remove", "Remove"), nullptr);
-  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "remove",
-                                             ADW_RESPONSE_DESTRUCTIVE);
-  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
-  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
-  if (!allowActions) {
-    adw_message_dialog_set_response_enabled(ADW_MESSAGE_DIALOG(dialog), "remove", FALSE);
-  }
-  G_GNUC_END_IGNORE_DEPRECATIONS
-  struct Ctx {
-    EarningsPage* self;
-    std::shared_ptr<bool> alive;
-    std::string walletId;
+// Built in the constructor's initializer list, which runs it after alive_.
+snledger::WinsAfterClaim::Ports EarningsPage::WinsAfterClaimPorts() {
+  snledger::WinsAfterClaim::Ports ports;
+  ports.read = [this] { LoadCtfWins(); };
+  // a read on the schedule: nothing once the page is gone
+  ports.schedule = [alive = alive_](int delayMs, std::function<void()> fire) {
+    Glib::signal_timeout().connect_once(
+        [alive, fire = std::move(fire)] {
+          if (*alive) fire();
+        },
+        delayMs);
   };
-  g_signal_connect_data(
-      dialog, "response",
-      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
-        auto* ctx = static_cast<Ctx*>(data);
-        if (!*ctx->alive || g_strcmp0(response, "remove") != 0) return;
-        ctx->self->RemoveSolanaWallet(ctx->walletId);
-      }),
-      new Ctx{this, alive_, card.walletId},
-      +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
-  gtk_window_present(GTK_WINDOW(dialog));
-}
-
-void EarningsPage::RemoveSolanaWallet(const std::string& walletId) {
-  if (removingSolanaWallet_ || walletId.empty()) return;
-  if (!CanCallApi()) {
-    RefuseNoSession();
-    return;
-  }
-  removingSolanaWallet_ = true;
-  RebuildSolanaCard();  // the card goes insensitive while the removal is out
-  const uint32_t generation = BeginFlow(removeSolanaFlow_, kApiTimeoutMs, [this] {
-    removingSolanaWallet_ = false;
-    Notify(SolanaFailureText({}), kit::Snackbar::Severity::Error);
-    LoadLegacyWallets();
-  });
-  urnet::RemoveWalletArgs args;
-  args.wallet_id = walletId;
-  // the payout wallet now, to tell a promotion from no payout wallet afterwards
-  const solana::PayoutRemoval removal{legacyCommitted_.networkId, walletId,
-                                      legacyCommitted_.payoutWalletId};
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().removeWallet(
-      args, [this, epoch, seen, generation, removal](std::optional<urnet::RemoveWalletResult> result,
-                                                     std::optional<std::string> err) {
-        const bool ok = !err.has_value() && result.has_value() && result->success;
-        std::string detail;
-        if (result && result->error) detail = result->error->message;
-        if (detail.empty() && err) detail = *err;
-        PostToMain([this, epoch, seen, generation, ok, detail, removal] {
-          if (*epoch != seen) return;
-          if (!SettleFlow(removeSolanaFlow_, generation, "wallet removal")) return;
-          removingSolanaWallet_ = false;
-          if (!ok) {
-            g_warning("earnings: removeWallet failed: %s",
-                      detail.empty() ? "(no detail)" : detail.c_str());
-            Notify(SolanaFailureText(detail), kit::Snackbar::Severity::Error);
-            RebuildSolanaCard();
-            return;
-          }
-          // Removing the payout wallet makes another active Solana or Polygon
-          // wallet the payout wallet when the network has one: the round after
-          // it names it (NotifyPromotedPayoutWallet). Otherwise the removal
-          // reports itself by the card leaving: the store has no "wallet
-          // removed" sentence, and inventing English is banned.
-          payoutRemoval_ = removal;
-          LoadLegacyWallets(/*reset=*/true);
-        });
-      });
+  return ports;
 }
 
 // ---- claim -------------------------------------------------------------------
@@ -5628,6 +6160,15 @@ void EarningsPage::OnClaim() {
     g_message("earnings: claim dialog suppressed — a modal is already open");
     return;
   }
+  // Between claims the sheet lists the claims as last read. While a read is
+  // out (after a visit, a wallet connect or a claim's Done) that is the read
+  // before it, which may still list what a claim paid, so the sheet waits for
+  // it, as both Claims that open it do (snpayout::V1ClaimEnabled) and as the
+  // v2 sheet does. A v1 claim in flight opens with its own rows.
+  if (!claim_.InFlight() && claimsState_ == Fetch::Loading) {
+    Notify(T_("loading", "Loading..."), kit::Snackbar::Severity::Info);
+    return;
+  }
   OpenClaimSheet(CanCallApi());
 }
 
@@ -5638,15 +6179,42 @@ void EarningsPage::OpenClaimSheet(bool allowActions) {
     return;
   }
   // the preview shows the dialog as it would be with a device that can claim;
-  // the action itself is gated in StartClaim
-  auto sheet = std::make_shared<ClaimAlphaSheet>(*root, wallet_->coldkeySs58, claims_, gas_,
+  // the action itself is gated in StartClaim. During the v1 claim the sheet
+  // lists the claim's own rows, as its press took them, whatever the claims
+  // read since (it may have failed, which leaves no rows); else the claims as
+  // last read
+  const std::vector<SnClaimRow>& rows = claim_.InFlight() ? claimRows_ : claims_;
+  auto sheet = std::make_shared<ClaimAlphaSheet>(*root, wallet_->coldkeySs58, rows, gas_,
                                                  sn::ClaimsAvailable(host_) || previewMode_);
   sheet->on_claim = [this](std::vector<int64_t> epochs) { StartClaim(std::move(epochs)); };
+  // a v2 claim in flight holds this sheet's Claim: the gas key sends one claim
+  // at a time; and so does the claims read its end starts, until it answers,
+  // as StartClaim would refuse the press (ApplyClaims redraws the sheet)
+  sheet->claim_held = [this] { return ledgerClaim_.InFlight() || claimsState_ != Fetch::Ready; };
   sheet->on_open_link = [this](const std::string& url) { OpenLink(url); };
   sheet->explorer_url = [this](const std::string& txHash) {
     return sn::ExplorerTxUrl(host_, txHash);
   };
   sheet->SetGas(gas_);  // re-renders the rows with the explorer resolver in place
+  // A sheet opened during the v1 claim (the tile's Claim opens it, as the v2
+  // tile's does) draws the claim in progress: its epochs sending, then every
+  // answer since, as a sheet left open drew them (snledger::EpochClaimAnswers)
+  if (claim_.InFlight()) {
+    sheet->OnSending(claimAnswers_.Epochs());
+    for (const snledger::EpochClaimAnswers::Answer& answer : claimAnswers_.Answers()) {
+      switch (answer.kind) {
+        case snledger::EpochClaimAnswers::Answer::Kind::Sent:
+          sheet->OnSent(answer.epoch, answer.txHash);
+          break;
+        case snledger::EpochClaimAnswers::Answer::Kind::Confirmed:
+          sheet->OnConfirmed(answer.epoch, answer.txHash, answer.amountRao);
+          break;
+        case snledger::EpochClaimAnswers::Answer::Kind::Failed:
+          sheet->OnFailed(answer.epoch, answer.message);
+          break;
+      }
+    }
+  }
   claimSheet_ = sheet;
   PresentSheet(sheet);
   if (allowActions && !gas_) LoadGas();
@@ -5654,7 +6222,15 @@ void EarningsPage::OpenClaimSheet(bool allowActions) {
 
 void EarningsPage::StartClaim(std::vector<int64_t> epochs) {
   auto sheet = claimSheet_.lock();
-  if (epochs.empty() || claiming_) return;
+  if (epochs.empty() || Claiming()) return;
+  // No claim starts from a stale read: until the claims read since the last
+  // claim's end has answered, what a sheet lists may be what that claim paid.
+  // The sheet's Claim waits for it too (claim_held); a press that slips
+  // through claims nothing.
+  if (claimsState_ != Fetch::Ready) {
+    g_message("earnings: claim refused: the claims are read again since the last claim");
+    return;
+  }
   if (!CanCallApi()) {
     // the sheet is modal: the refusal renders ON it
     g_warning("earnings: refusing a claim with no session");
@@ -5668,63 +6244,98 @@ void EarningsPage::StartClaim(std::vector<int64_t> epochs) {
     }
     return;
   }
-  claiming_ = true;
+  // The claim is the session's from here, not this load's (owner,
+  // 2026-11-12), as the v2 claim is: its answers count by claim_, which no
+  // Load touches. Each visit to Earnings loads the page again, so a user who
+  // leaves during the claim and comes back still gets its events and its
+  // Done, and the tile's Claim waits for it meanwhile. Only its Done, its
+  // watchdog and a sign-out end it.
+  const uint64_t claim = claim_.Start();
+  claimAnswers_.Start(epochs);
+  // the claim's own rows, as the sheet that pressed it lists them: a sheet
+  // opened during the claim is built from them
+  claimRows_ = sheet ? sheet->ClaimsOf(epochs) : ClaimRowsOf(claims_, epochs);
   if (sheet) sheet->OnSending(epochs);
+  RebuildPayoutLine();
   RebuildUnclaimedTile();
   RebuildLedgerTile();
-  const uint32_t generation = BeginFlow(claimFlow_, kChainTimeoutMs, [this] {
-    claiming_ = false;
+  // past the SDK's own bounds for every epoch, which it claims one at a time
+  const int watchdogMs = snledger::EpochClaimWatchdogMs(epochs.size());
+  const uint32_t generation = BeginFlow(claimFlow_, watchdogMs, [this] {
+    // the give-up is final: no later answer of the claim counts
+    claim_.End();
+    claimAnswers_.Clear();
+    claimRows_.clear();
     if (auto open = claimSheet_.lock()) {
       open->ShowError(T_("chain_rpc_unreachable", "The chain RPC is unreachable. Try again."));
       open->OnDone();
     }
+    // a v2 sheet open meanwhile offers its Claim again
+    if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
+    RebuildPayoutLine();
     RebuildUnclaimedTile();
     RebuildLedgerTile();
+    // the claim may have landed all the same: read again, as at its Done, so
+    // Claim waits for a read that started after the claim ended rather than
+    // following the one from before it (snledger::NewestRead)
+    LoadWalletLayer();
   });
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // Each answer lands on the main loop while the page lives and the claim is
+  // still the one in flight, into the page's rows and a v1 sheet open
+  // meanwhile.
+  auto alive = alive_;
   sn::ClaimEvents events;
-  events.sent = [this, epoch, seen](int64_t claimEpoch, std::string txHash) {
-    PostToMain([this, epoch, seen, claimEpoch, txHash = std::move(txHash)] {
-      if (*epoch != seen) return;
+  events.sent = [this, alive, claim](int64_t claimEpoch, std::string txHash) {
+    PostToMain([this, alive, claim, claimEpoch, txHash = std::move(txHash)] {
+      if (!*alive || !claim_.Current(claim)) return;
+      claimAnswers_.Sent(claimEpoch, txHash);
       for (auto& row : claims_) {
         if (row.epoch == claimEpoch) row.txHash = txHash;
       }
       if (auto open = claimSheet_.lock()) open->OnSent(claimEpoch, txHash);
     });
   };
-  events.confirmed = [this, epoch, seen](int64_t claimEpoch, std::string txHash,
-                                         int64_t amountRao) {
-    PostToMain([this, epoch, seen, claimEpoch, txHash = std::move(txHash), amountRao] {
-      if (*epoch != seen) return;
-      totalClaimableRao_ = 0;
+  events.confirmed = [this, alive, claim](int64_t claimEpoch, std::string txHash,
+                                          int64_t amountRao) {
+    PostToMain([this, alive, claim, claimEpoch, txHash = std::move(txHash), amountRao] {
+      if (!*alive || !claim_.Current(claim)) return;
+      claimAnswers_.Confirmed(claimEpoch, txHash, amountRao);
+      // what the claims still list as claimable: the claim moved the rest
+      int64_t claimable = 0;
       for (auto& row : claims_) {
         if (row.epoch == claimEpoch) {
           row.status = "claimed";
           if (!txHash.empty()) row.txHash = txHash;
           if (amountRao > 0) row.amountRao = amountRao;
         }
-        if (row.status == "claimable") totalClaimableRao_ += row.amountRao;
+        if (row.status == "claimable") claimable += row.amountRao;
       }
+      claimsTotal_.claimable_rao = claimable;
       RebuildUnclaimedTile();
       RebuildHistory();
       if (auto open = claimSheet_.lock()) open->OnConfirmed(claimEpoch, txHash, amountRao);
     });
   };
-  events.failed = [this, epoch, seen](int64_t claimEpoch, std::string message) {
-    PostToMain([this, epoch, seen, claimEpoch, message = std::move(message)] {
-      if (*epoch != seen) return;
+  events.failed = [this, alive, claim](int64_t claimEpoch, std::string message) {
+    PostToMain([this, alive, claim, claimEpoch, message = std::move(message)] {
+      if (!*alive || !claim_.Current(claim)) return;
       g_warning("earnings: claim for epoch %lld failed: %s",
                 static_cast<long long>(claimEpoch), message.c_str());
+      claimAnswers_.Failed(claimEpoch, message);
       if (auto open = claimSheet_.lock()) open->OnFailed(claimEpoch, message);
     });
   };
-  events.done = [this, epoch, seen, generation] {
-    PostToMain([this, epoch, seen, generation] {
-      if (*epoch != seen) return;
+  events.done = [this, alive, claim, generation] {
+    PostToMain([this, alive, claim, generation] {
+      if (!*alive || !claim_.Current(claim)) return;
       if (!SettleFlow(claimFlow_, generation, "claim")) return;
-      claiming_ = false;
+      claim_.End();
+      claimAnswers_.Clear();
+      claimRows_.clear();
       if (auto open = claimSheet_.lock()) open->OnDone();
+      // a v2 sheet open meanwhile offers its Claim again
+      if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
+      RebuildPayoutLine();
       RebuildUnclaimedTile();
       RebuildLedgerTile();
       LoadWalletLayer();  // the chain's answer replaces the optimistic rows
@@ -5745,15 +6356,41 @@ void EarningsPage::OnLedgerClaim() {
     g_message("earnings: v2 claim dialog suppressed — a modal is already open");
     return;
   }
+  // a sheet opened during a claim draws the claim in flight, the session's,
+  // whatever the page loaded since; otherwise the accounts as last read
+  std::shared_ptr<snledger::ClaimProgress> rows = ledgerClaim_.Rows();
+  if (!rows && ledgerLoad_ != snledger::Load::Ready) {
+    // No read has answered (one is out, after a visit or a claim's Done, or
+    // it failed): there are no rows to draw, and an empty sheet would read as
+    // a true zero. The relay's "Claim it yourself" link reaches here while
+    // the tile's own Claim waits; it says what the tile says.
+    if (ledgerLoad_ == snledger::Load::Loading) {
+      Notify(T_("loading", "Loading..."), kit::Snackbar::Severity::Info);
+    } else {
+      Notify(T_("sn_ledger_unavailable", "Unavailable"), kit::Snackbar::Severity::Error);
+    }
+    return;
+  }
+  if (!rows) {
+    rows = std::make_shared<snledger::ClaimProgress>(ledgerAccounts_, ledgerUnavailable_,
+                                                     TransferFloorRao());
+  }
   // the preview shows the dialog as it would be with a device that can claim;
   // the action itself is gated in StartLedgerClaim
-  auto sheet = std::make_shared<LedgerClaimSheet>(*root, wallet_->coldkeySs58, ledgerAccounts_,
+  auto sheet = std::make_shared<LedgerClaimSheet>(*root, wallet_->coldkeySs58, std::move(rows),
                                                   gas_, sn::ClaimsAvailable(host_) || previewMode_);
   sheet->on_claim = [this] { StartLedgerClaim(); };
   sheet->on_open_link = [this](const std::string& url) { OpenLink(url); };
   sheet->explorer_url = [this](const std::string& txHash) {
     return sn::ExplorerTxUrl(host_, txHash);
   };
+  // a v1 claim in flight holds this sheet's Claim (the relay's "Claim it
+  // yourself" opens it whatever the tiles say): the gas key sends one claim
+  // at a time; and so does the accounts read its end starts, until it
+  // answers, as StartLedgerClaim would refuse the press (ApplyLedger redraws
+  // the sheet)
+  sheet->claim_held = [this] { return claim_.InFlight() || ledgerLoad_ != snledger::Load::Ready; };
+  sheet->Redraw();
   ledgerClaimSheet_ = sheet;
   PresentSheet(sheet);
   if (CanCallApi() && !gas_) LoadGas();
@@ -5761,7 +6398,15 @@ void EarningsPage::OnLedgerClaim() {
 
 void EarningsPage::StartLedgerClaim() {
   auto sheet = ledgerClaimSheet_.lock();
-  if (claiming_) return;
+  if (Claiming()) return;
+  // No claim starts from a stale read: until the accounts read since the last
+  // claim's end has answered, what a sheet lists may be what that claim paid.
+  // The sheet's Claim waits for it too (claim_held); a press that slips
+  // through claims nothing.
+  if (ledgerLoad_ != snledger::Load::Ready) {
+    g_message("earnings: v2 claim refused: the accounts are read again since the last claim");
+    return;
+  }
   if (!CanCallApi()) {
     // the sheet is modal: the refusal renders ON it
     g_warning("earnings: refusing a v2 claim with no session");
@@ -5775,54 +6420,93 @@ void EarningsPage::StartLedgerClaim() {
     }
     return;
   }
-  claiming_ = true;
-  if (sheet) sheet->OnSending();
+  // The claim is the session's from here, not this load's (owner,
+  // 2026-11-12): it takes the sheet's rows, and its answers count by
+  // ledgerClaim_, which no Load touches. Each visit to Earnings loads the
+  // page again, so a user who leaves during the claim and comes back still
+  // gets its events and its Done; a sheet opened meanwhile draws the same
+  // rows. Only its Done, its watchdog and a sign-out end it.
+  const uint64_t claim = ledgerClaim_.Start(
+      sheet ? sheet->Progress()
+            : std::make_shared<snledger::ClaimProgress>(ledgerAccounts_, ledgerUnavailable_,
+                                                        TransferFloorRao()));
+  if (sheet) sheet->Redraw();
+  RebuildPayoutLine();
   RebuildUnclaimedTile();
   RebuildLedgerTile();
-  // past the SDK's own bounds for every account it may claim
-  const int watchdogMs = snledger::ClaimWatchdogMs(ledgerAccounts_);
+  // past the SDK's own bounds for every account it may claim, in an unavailable
+  // pool too: the SDK reads the ledger again
+  const int watchdogMs = snledger::ClaimWatchdogMs(ledgerAccounts_, ledgerUnavailable_);
   const uint32_t generation = BeginFlow(ledgerClaimFlow_, watchdogMs, [this] {
-    claiming_ = false;
+    // the give-up is final: no later answer of the claim counts
+    ledgerClaim_.End();
     if (auto open = ledgerClaimSheet_.lock()) {
       open->ShowError(T_("chain_rpc_unreachable", "The chain RPC is unreachable. Try again."));
-      open->OnDone();
+      open->Redraw();
     }
+    // a v1 sheet open meanwhile offers its Claim again
+    if (auto open = claimSheet_.lock()) open->Redraw();
+    RebuildPayoutLine();
     RebuildUnclaimedTile();
     RebuildLedgerTile();
+    // the claim may have landed all the same: read again, as at its Done, so
+    // Claim waits for a read that started after the claim ended rather than
+    // following the one from before it (snledger::NewestRead)
+    LoadWalletLayer();
   });
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
+  // Each answer lands on the main loop while the page lives and the claim is
+  // still the one in flight; a v2 sheet open meanwhile draws its rows (one
+  // opened during the claim was given them), so it draws them again.
+  auto alive = alive_;
   urnet::SnLedgerClaimCallback callback;
-  callback.sent = [this, epoch, seen](int64_t noId, int64_t index, std::string txHash) {
-    PostToMain([this, epoch, seen, noId, index, txHash = std::move(txHash)] {
-      if (*epoch != seen) return;
-      if (auto open = ledgerClaimSheet_.lock()) open->OnSent(noId, index, txHash);
+  callback.sent = [this, alive, claim](int64_t noId, int64_t index, std::string txHash) {
+    PostToMain([this, alive, claim, noId, index, txHash = std::move(txHash)] {
+      if (!*alive || !ledgerClaim_.Current(claim)) return;
+      ledgerClaim_.Rows()->Sent(noId, index, txHash);
+      if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
     });
   };
-  callback.confirmed = [this, epoch, seen](int64_t noId, int64_t index, std::string txHash,
-                                           int64_t amountRao) {
-    PostToMain([this, epoch, seen, noId, index, txHash = std::move(txHash), amountRao] {
-      if (*epoch != seen) return;
-      if (auto open = ledgerClaimSheet_.lock()) open->OnConfirmed(noId, index, txHash, amountRao);
+  callback.confirmed = [this, alive, claim](int64_t noId, int64_t index, std::string txHash,
+                                            int64_t amountRao) {
+    PostToMain([this, alive, claim, noId, index, txHash = std::move(txHash), amountRao] {
+      if (!*alive || !ledgerClaim_.Current(claim)) return;
+      ledgerClaim_.Rows()->Confirmed(noId, index, txHash, amountRao);
+      if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
     });
   };
-  callback.failed = [this, epoch, seen](int64_t noId, int64_t index, std::string message) {
-    PostToMain([this, epoch, seen, noId, index, message = std::move(message)] {
-      if (*epoch != seen) return;
+  callback.failed = [this, alive, claim](int64_t noId, int64_t index, std::string message) {
+    PostToMain([this, alive, claim, noId, index, message = std::move(message)] {
+      if (!*alive || !ledgerClaim_.Current(claim)) return;
       g_warning("earnings: v2 claim for pool %lld account %lld failed: %s",
                 static_cast<long long>(noId), static_cast<long long>(index), message.c_str());
-      if (auto open = ledgerClaimSheet_.lock()) open->OnFailed(noId, index, message);
+      // a failure about no account leaves the rows as they are: the sheet says it
+      const bool aboutAnAccount = ledgerClaim_.Rows()->Failed(noId, index, message);
+      if (auto open = ledgerClaimSheet_.lock()) {
+        if (!aboutAnAccount) {
+          open->ShowError(SnErrorMessage(message, T_("something_went_wrong", "Something went wrong.")));
+        }
+        open->Redraw();
+      }
     });
   };
-  callback.done = [this, epoch, seen, generation] {
-    PostToMain([this, epoch, seen, generation] {
-      if (*epoch != seen) return;
+  callback.done = [this, alive, claim, generation] {
+    PostToMain([this, alive, claim, generation] {
+      if (!*alive || !ledgerClaim_.Current(claim)) return;
       if (!SettleFlow(ledgerClaimFlow_, generation, "v2 claim")) return;
-      claiming_ = false;
-      if (auto open = ledgerClaimSheet_.lock()) open->OnDone();
+      // the press is over; whether it paid an account: claimed, or claimed
+      // already by another claim, which vault2 paid to the same coldkey
+      const bool paid = ledgerClaim_.End();
+      if (auto open = ledgerClaimSheet_.lock()) open->Redraw();
+      // a v1 sheet open meanwhile offers its Claim again
+      if (auto open = claimSheet_.lock()) open->Redraw();
+      RebuildPayoutLine();
       RebuildUnclaimedTile();
       RebuildLedgerTile();
       LoadWalletLayer();  // the accounts again, as the chain now has them
+      // and the wins: one this claim paid reads claimed once the finalized
+      // head covers the claim, so after a claim that paid they are read again
+      // on the apps' schedule
+      winsAfterClaim_.Done(paid);
     });
   };
   sn::LedgerClaim(host_, std::move(callback));
@@ -5946,6 +6630,7 @@ void EarningsPage::CloseSheet() {
   ledgerClaimSheet_.reset();
   claimRelaySheet_.reset();
   top200SignSheet_.reset();
+  walletDisconnectSheet_.reset();
   if (on_sheet_open_changed) on_sheet_open_changed(false);
 }
 
@@ -5965,9 +6650,9 @@ void EarningsPage::ApplyPreviewSample() {
     return out;
   };
   urnet::AccountPointsList samplePoints;
-  samplePoints.push_back(point("payout", 5120));
-  samplePoints.push_back(point("payout_linked_account", 640));
-  samplePoints.push_back(point("payout_reliability", 315));
+  samplePoints.push_back(point(urnet::AccountPointEventPayout, 5120));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutLinkedAccount, 640));
+  samplePoints.push_back(point(urnet::AccountPointEventPayoutReliability, 315));
 
   std::vector<AccountEpochRow> sampleEpochs;
   const int64_t epochShare[6][3] = {{42, 71, 1240}, {41, 64, 1105}, {40, 58, 990},
@@ -5988,12 +6673,23 @@ void EarningsPage::ApplyPreviewSample() {
   window.bucket_duration_seconds = 3600;
   urnet::Float64List weights;
   urnet::IntList clients;
+  urnet::BoolList excused;
   for (int bucket = 0; bucket < 24; ++bucket) {
+    // buckets 14 and 15: a network-wide event, filled from the bucket before
+    // as the server fills it, so the preview shows the band
+    const bool eventBucket = bucket == 14 || bucket == 15;
+    excused.push_back(eventBucket);
+    if (eventBucket) {
+      weights.push_back(weights.back());
+      clients.push_back(clients.back());
+      continue;
+    }
     weights.push_back(0.45 + 0.35 * std::sin(bucket * 0.5));
     clients.push_back(60 + (bucket * 7) % 120);
   }
   window.reliability_weights = weights;
   window.total_client_counts = clients;
+  window.excused = excused;
   urnet::CountryMultiplierList multipliers;
   auto multiplier = [](const char* country, const char* code, double factor) {
     urnet::CountryMultiplier out;
@@ -6032,7 +6728,17 @@ void EarningsPage::ApplyPreviewSample() {
   ranking.net_mib_count = 786432.f;
   ranking.leaderboard_public = true;
 
-  ApplyPoints(samplePoints, Fetch::Ready);
+  // the sample's points as the sdk sums them
+  const urnet::AccountPointsSums sampleSums =
+      urnet::accountPointsSumsOf(samplePoints).value_or(urnet::AccountPointsSums{});
+  urnet::AccountPointsSnapshot sample;
+  sample.load_state = urnet::AccountPointsLoadLoaded;
+  sample.net = sampleSums.net;
+  sample.payout = sampleSums.payout;
+  sample.linked_account = sampleSums.linked_account;
+  sample.multiplier = sampleSums.multiplier;
+  sample.reliability = sampleSums.reliability;
+  ApplyPoints(sample);
   // URNETWORK_PREVIEW_POINTS=1: the Leaderboard tab on its Points board, so
   // the position indicator can be looked at (ApplyPointsBoardSample)
   if (g_getenv("URNETWORK_PREVIEW_POINTS") != nullptr) {
@@ -6051,29 +6757,9 @@ void EarningsPage::ApplyPreviewSample() {
     leaderboardTab_->set_active(true);
   }
 
-  // URNETWORK_PREVIEW_SOLANA=1: a Solana payout wallet with 3.87 USDC waiting
-  // (the card); URNETWORK_PREVIEW_USDC_WAITING=1: the same figure with no payout
-  // wallet (the waiting line). Through the same round of reads the server's
-  // answers take.
-  const bool previewSolana = g_getenv("URNETWORK_PREVIEW_SOLANA") != nullptr;
-  if (previewSolana || g_getenv("URNETWORK_PREVIEW_USDC_WAITING") != nullptr) {
-    solana::LegacyWallet sample;
-    sample.id = "sample-solana-wallet";
-    sample.blockchain = urnet::SOL;
-    sample.address = kSampleSolanaAddress;
-    sample.active = true;
-    const uint64_t round =
-        legacyLoad_.Begin(legacyCommitted_, ownNetworkId_, /*reset=*/true);
-    legacyLoad_.AnswerWallets(round, true,
-                              previewSolana ? std::vector<solana::LegacyWallet>{sample}
-                                            : std::vector<solana::LegacyWallet>{});
-    legacyLoad_.AnswerPayout(round, true, previewSolana ? sample.id : std::string());
-    legacyLoad_.AnswerPayments(round, true, kSamplePendingNanoCents);
-    ApplyLegacyWallets();
-  }
-
   if (g_getenv("URNETWORK_PREVIEW_WALLET") == nullptr) {
-    ApplySnWallet(std::nullopt, Fetch::Ready);
+    // the sample network has no wallet at all: the no payout wallet line
+    ApplySnWallet(std::nullopt, Fetch::Ready, SnWalletPayout{});
     if (g_getenv("URNETWORK_PREVIEW_MANUAL") != nullptr) {
       // the manual entry with an address that passed the syntax check and
       // came back from the validate call as a new wallet (warn, allow)
@@ -6092,7 +6778,11 @@ void EarningsPage::ApplyPreviewSample() {
   wallet.coldkeySs58 = kSampleColdkey;
   wallet.clientId = "sample-client";
   wallet.setAtMillis = 1756000000000LL;
-  ApplySnWallet(wallet, Fetch::Ready);
+  // connected without a consent: Disconnect wallet shows
+  SnWalletPayout payout;
+  payout.disconnectable = true;
+  payout.hasWallet = true;
+  ApplySnWallet(wallet, Fetch::Ready, payout);
   auto claim = [](int64_t epoch, int64_t shareBps, int64_t rao, const char* status,
                   const char* tx) {
     SnClaimRow out;
@@ -6138,7 +6828,38 @@ void EarningsPage::ApplyPreviewSample() {
   ledger.claimableRao = 3241000000;
   ledger.pending = true;
   ledger.pendingRao = 5870000000;
-  ApplyLedger(snledger::Load::Ready, {ledger}, /*claimConfigured=*/true);
+  std::vector<snledger::Account> accounts = {ledger};
+  std::vector<snledger::UnavailablePool> unavailable;
+  // URNETWORK_PREVIEW_CTF=1: the capture the flag account beside it (Claim
+  // both) and the lines of two won slots; =unavailable: that pool could not be
+  // read
+  const char* ctfPreview = g_getenv("URNETWORK_PREVIEW_CTF");
+  if (ctfPreview && std::string(ctfPreview) == "unavailable") {
+    snledger::UnavailablePool ctf;
+    ctf.noId = snledger::kCtfPoolIdBase + 1;
+    ctf.kind = snledger::kKindCtf;
+    unavailable.push_back(ctf);
+  } else if (ctfPreview && std::string(ctfPreview) == "1") {
+    snledger::Account ctf;
+    ctf.vault = ledger.vault;
+    ctf.noId = snledger::kCtfPoolIdBase + 1;
+    ctf.kind = snledger::kKindCtf;
+    ctf.index = 7;
+    ctf.finalizedRao = 615000000;
+    ctf.claimableRao = 615000000;
+    accounts.push_back(ctf);
+    // two wins not claimed yet: a line each, newest first
+    snledger::Win provider;
+    provider.role = snledger::kRoleProvider;
+    provider.country = "is";
+    provider.epoch = 9;
+    snledger::Win extender;
+    extender.role = snledger::kRoleExtender;
+    extender.country = "ke";
+    extender.epoch = 8;
+    ApplyCtfWins(ctfWins_.Start(), snledger::WinsAnswer(std::vector<snledger::Win>{extender, provider}));
+  }
+  ApplyLedger(snledger::Load::Ready, accounts, unavailable, /*claimConfigured=*/true);
 }
 
 void EarningsPage::ShowPreviewClaimDialog() {
@@ -6366,8 +7087,9 @@ void EarningsPage::BuildPointsNetworkBlock() {
     auto row = MakePaddedRow(8);
     row.content->append(*MakeWrappedNote(
         T_("points_leaderboard_description",
-           "All-time points. A block is one finalized epoch; the streak counts consecutive "
-           "blocks with points, ending at the latest one."),
+           "All-time points. A block is one week; the streak counts consecutive blocks with "
+           "points, and a week whose points couldn't be awarded, or are still being awarded, "
+           "doesn't break it."),
         "ur-row-note"));
     pointsGroup_->append(*row.root);
   }
@@ -6390,7 +7112,9 @@ void EarningsPage::OnBoardTabChanged() {
   const bool looking = leaderboardTab_ != nullptr && leaderboardTab_->get_active();
   protocol_->SetShowing(looking && protocol);
   ApplyLedgerMeta();
-  if (points) EnsurePointsBoard();
+  // both boards show the "Show my network name" switch, whose one source is
+  // the points controller
+  if (points || protocol) EnsurePointsBoard();
   // the Protocol list is asked the first time it is looked at in a load
   if (protocol && looking && !protocol_->ListRequested()) protocol_->LoadList();
   UpdatePointsIndicator();
@@ -6424,43 +7148,39 @@ void EarningsPage::ShowProtocolBoard() {
   ResetBoardList(/*pointsBoard=*/false);
 }
 
-// The shared "Show my network name" switch, before the Points board's `me`
-// (which reads the setting itself) or the user's own change: the Protocol
-// board's own place carries the name exactly when the setting is on (Q12).
-void EarningsPage::ApplyProtocolPublic() {
-  if (pointsVc_ || ownFlagsEditedAt_ != 0 || settingPointsPublic_) return;
-  const std::optional<bool> shown = protocol_->PublicName();
-  if (!shown || *shown == pointsPublic_) return;
-  pointsPublic_ = *shown;
-  RenderPointsHeader();
-}
-
 void EarningsPage::EnsurePointsBoard() {
   if (previewMode_) {
     SettlePointsBoardPreview();
     return;
   }
-  // While connect commands are outstanding the device can be closed on the
-  // worker, and IsLoggedIn waits on the lock they hold: the board stays as it
-  // is, and the queue's settle replays the device's lifecycle here.
+  // While connect commands are outstanding IsLoggedIn waits on the lock they
+  // hold: the board stays as it is, and the queue's settle replays the look.
   if (host_.CommandsBusy()) return;
-  // the controller lives on the device: no session or no device, no board
-  if (!host_.IsLoggedIn() || !host_.hasDevice()) {
-    ClosePointsBoard(/*deviceAlive=*/false);
+  // The controller lives on the Api, one per sign-in: the board and the "Show
+  // my network name" switch it is the one source of (the Protocol card's
+  // too) work with no device, which this app has only while connected.
+  if (!host_.IsLoggedIn()) {
+    ClosePointsBoard();
     kit::SetTextOrCollapse(*pointsBoardStatus_,
                            T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  const uint64_t device = host_.device().handle();
-  if (pointsVc_ && pointsVcDevice_ == device) return;  // still the device it was opened on
-  ClosePointsBoard(pointsVcDevice_ == device);
-  pointsVcDevice_ = device;
+  // the same Api and network keep it; another Api (a network server switch)
+  // or another network is another sign-in
+  const uint64_t api = host_.api().handle();
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  const std::string network = jwt && jwt->NetworkId ? *jwt->NetworkId : std::string();
+  if (pointsVc_ && pointsVcApi_ == api && pointsVcNetwork_ == network) return;
+  ClosePointsBoard();
+  pointsVcApi_ = api;
+  pointsVcNetwork_ = network;
   try {
-    pointsVc_.emplace(host_.device().openPointsLeaderboardViewController());
+    pointsVc_.emplace(host_.api().openPointsLeaderboardViewController());
   } catch (const std::exception& e) {
     g_warning("points board: could not open the controller: %s", e.what());
     pointsVc_.reset();
-    pointsVcDevice_ = 0;
+    pointsVcApi_ = 0;
+    pointsVcNetwork_.clear();
     kit::SetTextOrCollapse(*pointsBoardStatus_, T_("something_went_wrong", "Something went wrong."));
     return;
   }
@@ -6479,25 +7199,32 @@ void EarningsPage::EnsurePointsBoard() {
   ReadPointsBoard();
 }
 
-void EarningsPage::ClosePointsBoard(bool deviceAlive) {
-  ReleasePointsBoard(deviceAlive);
+void EarningsPage::ClosePointsBoard() {
+  ReleasePointsBoard();
   if (pointsRows_ != nullptr) RebuildPointsRows();
   RenderPointsHeader();
   RenderPointsFooter();
   UpdatePointsIndicator();
 }
 
-void EarningsPage::ReleasePointsBoard(bool deviceAlive) {
+void EarningsPage::ReleasePointsBoard() {
   pointsSub_.reset();  // unsubscribes
   if (pointsVc_) {
-    // the controller must be closed on the device that opened it; a device
-    // that is gone took its controllers with it
-    if (deviceAlive && host_.DeviceSteady() && host_.device().handle() == pointsVcDevice_) {
-      host_.device().closePointsLeaderboardViewController(*pointsVc_);
+    // opened on the Api: it closes by itself (and ends with the Api)
+    try {
+      pointsVc_->close();
+    } catch (const std::exception& e) {
+      g_warning("points board: could not close the controller: %s", e.what());
     }
     pointsVc_.reset();
   }
-  pointsVcDevice_ = 0;
+  pointsVcApi_ = 0;
+  pointsVcNetwork_.clear();
+  // the own flags were the controller's: none without it
+  pointsMeKnown_ = false;
+  pointsPublic_ = false;
+  emojiTag_.clear();
+  settingPointsPublic_ = false;
   pointsRowsUi_.clear();
   pointsHasLoaded_ = false;
   pointsLoading_ = false;
@@ -6528,12 +7255,15 @@ void EarningsPage::ReadPointsBoard() {
     pointsTotalRanked_ = pointsVc_->getTotalRanked();
     pointsFirstPosition_ = std::max<int64_t>(1, pointsVc_->firstLoadedPosition());
     pointsHasMoreBefore_ = pointsVc_->hasMoreBefore();
+    // The own flags are the controller's, as `me` carries them: a change the
+    // user made shows from the tap until a page asked after it lands, and a
+    // failed one shows the server's value again (the sdk decides).
+    settingPointsPublic_ = pointsVc_->isSettingPublic();
     if (auto me = pointsVc_->getMe()) {
       pointsMe_ = me->Row ? std::optional<PointsRowUi>(ToPointsRowUi(*me->Row)) : std::nullopt;
-      if (ownFlagsAppliedAt_ >= ownFlagsEditedAt_) {
-        pointsPublic_ = me->PointsLeaderboardPublic;
-        emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
-      }
+      pointsPublic_ = me->PointsLeaderboardPublic;
+      emojiTag_ = pointsMe_ ? pointsMe_->emojiTag : std::string();
+      pointsMeKnown_ = true;
     }
   } catch (const std::exception& e) {
     // a malformed document must never take the page down
@@ -6762,7 +7492,7 @@ void EarningsPage::RenderPointsHeader() {
   pointsLongestLabel_->set_visible(hasMe);
 
   SetPointsToggle(pointsPublic_);
-  pointsPublicToggle_->set_sensitive(!settingPointsPublic_);
+  pointsPublicToggle_->set_sensitive(PointsSwitchSensitive());
   if (pointsPrivateHintRow_ != nullptr) pointsPrivateHintRow_->set_visible(!pointsPublic_);
 }
 
@@ -6905,15 +7635,16 @@ void EarningsPage::DrawPointsIndicator(const Cairo::RefPtr<Cairo::Context>& cr, 
   // the faint track
   RoundedRectPath(cr, centre - kIndicatorTrackWidth / 2, trackTop, kIndicatorTrackWidth, trackHeight,
                   kIndicatorTrackWidth / 2);
-  cr->set_source_rgba(kUrTextMuted.r, kUrTextMuted.g, kUrTextMuted.b, 0.22);
+  SetSourceRgba(cr, kUrTextMuted, 0.22);
   cr->fill();
   // the accent thumb, brighter in hand
   const double x = centre - urnw::leaderboard::kThumbWidth / 2;
   RoundedRectPath(cr, x, trackTop + thumb.top, urnw::leaderboard::kThumbWidth, thumb.height, 6.0);
-  cr->set_source_rgba(kUrAccent.r, kUrAccent.g, kUrAccent.b, pointsDragging_ ? 1.0 : 0.85);
+  SetSourceRgba(cr, kUrAccent, pointsDragging_ ? 1.0 : 0.85);
   cr->fill();
-  // a grip: three short dark lines across the thumb's middle
-  cr->set_source_rgba(0, 0, 0, 0.35);
+  // a grip: three short lines across the thumb's middle, dark on the dark
+  // scheme's pale thumb and light on the light scheme's deep one
+  SetSourceRgba(cr, ThemedRgba{RgbHex(0x000000), RgbHex(0xFFFFFF)}, 0.35);
   cr->set_line_width(1.5);
   const double gripY = trackTop + thumb.top + thumb.height / 2;
   for (int line = -1; line <= 1; ++line) {
@@ -7312,16 +8043,21 @@ void EarningsPage::OnPointsRetry() {
     return;
   }
   if (pointsRowsUi_.empty()) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;  // the next `me` is newer than any local edit
     pointsVc_->refresh();
   } else {
     pointsVc_->loadMore();
   }
 }
 
+// The switch takes a change once the controller's `me` has said what it is,
+// and none while a change is out (the controller's IsSettingPublic).
+bool EarningsPage::PointsSwitchSensitive() const {
+  return pointsVc_.has_value() && pointsMeKnown_ && !settingPointsPublic_;
+}
+
 void EarningsPage::SetPointsToggle(bool on) {
   // the Protocol card carries the same switch (one setting, Q12)
-  if (protocol_) protocol_->SetPublic(on, !settingPointsPublic_);
+  if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());
   if (pointsPublicToggle_ == nullptr) return;
   // THE ECHO GUARD: the handler cannot tell a user flip from the programmatic
   // render of the server's answer, so every programmatic write goes here
@@ -7337,72 +8073,51 @@ void EarningsPage::OnPointsPublicToggled() {
 
 void EarningsPage::RequestPointsPublic(bool requested) {
   if (requested == pointsPublic_) return;
-  if (settingPointsPublic_) {
-    SetPointsToggle(pointsPublic_);  // one in flight: snap back
-    return;
-  }
   if (!CanCallApi()) {
     SetPointsToggle(pointsPublic_);
     RefuseNoSession();
     return;
   }
-  settingPointsPublic_ = true;
-  // both switches show the request while it is out, neither can be flipped
-  applyingPointsToggle_ = true;
-  pointsPublicToggle_->set_active(requested);
-  applyingPointsToggle_ = false;
-  pointsPublicToggle_->set_sensitive(false);
-  protocol_->SetPublic(requested, false);
-  const uint32_t generation = BeginFlow(pointsPublicFlow_, kApiTimeoutMs, [this] {
-    settingPointsPublic_ = false;
-    pointsPublicToggle_->set_sensitive(true);
-    SetPointsToggle(pointsPublic_);
-    Notify(T_("something_went_wrong", "Something went wrong."),
-           kit::Snackbar::Severity::Error);
-  });
-
-  urnet::SetPointsLeaderboardPublicArgs args;
-  args.public_ = requested;
-  auto epoch = epoch_;
-  const uint64_t seen = *epoch_;
-  host_.api().setPointsLeaderboardPublic(
-      args, [this, epoch, seen, generation, requested](
-                std::optional<urnet::SetPointsLeaderboardPublicResult> result,
-                std::optional<std::string> err) {
-        std::string detail = err.value_or(std::string());
-        if (detail.empty() && result && result->error) detail = result->error->message;
-        const bool ok = !err.has_value() && result.has_value() && !result->error;
-        PostToMain([this, epoch, seen, generation, ok, requested, detail] {
-          if (*epoch != seen) return;
-          ApplyPointsPublicResult(generation, ok, requested, detail);
-        });
-      });
-}
-
-void EarningsPage::ApplyPointsPublicResult(uint32_t generation, bool ok, bool requested,
-                                           const std::string& serverError) {
-  if (!SettleFlow(pointsPublicFlow_, generation, "points leaderboard visibility set")) return;
-  settingPointsPublic_ = false;
-  pointsPublicToggle_->set_sensitive(true);
-  if (!ok) {
-    SetPointsToggle(pointsPublic_);
-    Notify(serverError.empty()
-               ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-               : Glib::ustring(serverError),
-           kit::Snackbar::Severity::Error);
-    return;
-  }
-  // the local value wins until a `me` newer than this edit lands
-  ownFlagsEditedAt_ = ++ownFlagsClock_;
-  pointsPublic_ = requested;
-  RenderPointsHeader();
-  // the list shows or hides the own row; `me` is re-read too
+  // The points controller holds the requested value in `me` from now until a
+  // page asked after the change lands, reads the rows again on success, puts
+  // the server's value back on failure, and takes one change at a time. Its
+  // change event repaints both switches; the answer is only for the error's
+  // snackbar and the Protocol board's own place.
+  bool sent = false;
   if (pointsVc_) {
-    ownFlagsAppliedAt_ = ++ownFlagsClock_;
-    pointsVc_->refresh();
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    try {
+      sent = pointsVc_->setPublic(
+          requested, [this, epoch, seen](std::optional<urnet::SetPointsLeaderboardPublicResult> result,
+                                         std::optional<std::string> err) {
+            std::string detail = err.value_or(std::string());
+            if (detail.empty() && result && result->error) detail = result->error->message;
+            const bool ok = !err.has_value() && result.has_value() && !result->error;
+            PostToMain([this, epoch, seen, ok, detail] {
+              if (*epoch != seen) return;
+              if (ok) {
+                // the Protocol board's own row and place show or hide the name too
+                protocol_->Reload();
+                return;
+              }
+              Notify(detail.empty()
+                         ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
+                         : Glib::ustring(detail),
+                     kit::Snackbar::Severity::Error);
+            });
+          });
+    } catch (const std::exception& e) {
+      g_warning("points board: the switch could not be set: %s", e.what());
+    }
   }
-  // the Protocol board's own row and place show or hide the name too
-  protocol_->Reload();
+  if (sent) {
+    // both switches show the request, and take no other change, from now
+    ReadPointsBoard();
+  } else {
+    // one change already out, or no controller: the switches show its value
+    SetPointsToggle(pointsPublic_);
+  }
 }
 
 void EarningsPage::OnEditEmoji() {
@@ -7430,50 +8145,45 @@ void EarningsPage::OnEditEmoji() {
 }
 
 // Stores the tag (already normalized by the SDK), or an empty string to clear
-// it; `done` gets the server's message on failure, on the main loop.
+// it, through the points controller, which shows the new tag in `me` until a
+// page asked after the save lands and puts the server's back on failure;
+// `done` gets the server's message on failure, on the main loop. A save while
+// one is out is refused (no request, no answer), as it was.
 void EarningsPage::SaveEmojiTag(std::string tag, std::function<void(std::string)> done) {
-  if (savingEmojiTag_) return;
   if (!CanCallApi()) {
     RefuseNoSession();
     if (done) done(T_("please_login_to_urnetwork", "Please login to URnetwork"));
     return;
   }
-  savingEmojiTag_ = true;
-  urnet::SetEmojiTagArgs args;
-  args.emoji_tag = tag;
+  if (!pointsVc_) {
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+    return;
+  }
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   auto alive = alive_;
-  host_.api().setEmojiTag(
-      args, [this, epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
-                                             std::optional<std::string> err) {
-        std::string error = err.value_or(std::string());
-        if (error.empty() && result && result->error) error = result->error->message;
-        if (error.empty() && !result) error = "set emoji tag: no result";
-        const std::string stored =
-            error.empty() && result && result->emoji_tag ? *result->emoji_tag : std::string();
-        if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
-        PostToMain([this, epoch, seen, alive, done, error, stored] {
-          if (!*alive) return;
-          savingEmojiTag_ = false;
-          if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
-          if (error.empty()) {
-            ownFlagsEditedAt_ = ++ownFlagsClock_;
-            emojiTag_ = stored;
-            RenderPointsHeader();
-            if (pointsVc_) {
-              ownFlagsAppliedAt_ = ++ownFlagsClock_;
-              pointsVc_->refresh();
-            }
-          }
-          if (done) done(error);
-        });
+  try {
+    pointsVc_->setEmojiTag(tag, [epoch, seen, alive, done](std::optional<urnet::SetEmojiTagResult> result,
+                                                          std::optional<std::string> err) {
+      std::string error = err.value_or(std::string());
+      if (error.empty() && result && result->error) error = result->error->message;
+      if (error.empty() && !result) error = "set emoji tag: no result";
+      if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
+      PostToMain([epoch, seen, alive, done, error] {
+        if (!*alive) return;
+        if (*epoch != seen) return;  // the session moved on; the sheet is gone with it
+        if (done) done(error);
       });
+    });
+  } catch (const std::exception& e) {
+    g_warning("points board: the emoji tag could not be saved: %s", e.what());
+    if (done) done(T_("something_went_wrong", "Something went wrong."));
+  }
 }
 
 // --preview-ui: the board on its real empty state, with no controller
 void EarningsPage::SettlePointsBoardPreview() {
-  ClosePointsBoard(/*deviceAlive=*/false);
+  ClosePointsBoard();
   if (samplePinned_) {
     ApplyPointsBoardSample();
     return;
@@ -7488,7 +8198,7 @@ void EarningsPage::SettlePointsBoardPreview() {
 
 void EarningsPage::ApplyProvideState(const LiveStats& stats) {
   const auto visual = ProvideModeGlyphFor(stats.provideMode, stats.providePaused);
-  provideModeDot_.set_markup(std::string("<span foreground='") + visual.colorHex + "'>" +
+  provideModeDot_.set_markup(std::string("<span foreground='") + HexForMarkup(*visual.color) + "'>" +
                              visual.glyph + "</span>");
   controlMode_ = host_.GetProvideControlMode();
   if (provideModeValue_) provideModeValue_->set_text(ProvideModeValueText(controlMode_));
@@ -7540,6 +8250,8 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::BlockStats:
     case DrawerEvent::Overrides:
     case DrawerEvent::DnsSettings:
+    case DrawerEvent::DnsStatus:
+    case DrawerEvent::DnsLookups:
     case DrawerEvent::TransportSettings:
     case DrawerEvent::Blocker:
     case DrawerEvent::RouteLocal:
@@ -7552,7 +8264,12 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ProviderLocations:
     case DrawerEvent::ProviderSelection:
     case DrawerEvent::ExtenderStatus:
-      // the connect page's and the window's surfaces
+    case DrawerEvent::ProvideShareStatus:
+    case DrawerEvent::HotspotProxyStatus:
+    case DrawerEvent::HotspotProxyDevices:
+    case DrawerEvent::AdvancedSettings:
+    case DrawerEvent::AdvancedPanel:
+      // the connect page's, the settings page's and the window's surfaces
       break;
   }
 }
@@ -7748,6 +8465,37 @@ void EarningsPage::ApplyProviderStatus() {
   RebuildWhyRows();
   ApplyWhyVisibility();
   ApplyStatusLine();
+  ApplyProvidedLines();
+}
+
+// What SN25 counted in its newest settled epoch (feature 14), from the reading
+// ApplyProviderStatus just took. A poll a minute that repeats the figures
+// redraws nothing.
+void EarningsPage::ApplyProvidedLines() {
+  if (providedRow_ == nullptr || unpaidRow_ == nullptr) return;
+  const providerstatus::ProvidedView view = providerstatus::ProvidedViewFor(providerStatus_);
+  if (providedApplied_ && view == providedDrawn_) return;
+  providedApplied_ = true;
+  providedDrawn_ = view;
+  providedRow_->set_visible(view.provided);
+  if (view.provided) {
+    providedText_->set_text(Format(T_("provided_in_epoch", "Provided in epoch {0}: {1}"),
+                                   view.epoch, FormatByteCountCompact(view.byteCount)));
+    providedNotPaidText_->set_visible(view.notPaid);
+  }
+  unpaidRow_->set_visible(view.unpaid);
+  if (view.unpaid) {
+    const std::string value = FormatByteCountCompact(view.unpaidByteCount);
+    unpaidValue_->set_text(value);
+    kit::SetAccessibleLabel(
+        *unpaidValue_,
+        Glib::ustring(T_("unpaid_data_provided", "Unpaid data provided")) + ", " + value);
+    unpaidHelpText_->set_text(Format(T_("unpaid_data_provided_help",
+                                        "Data SN25 counted in epoch {} but did not pay, because "
+                                        "no payout wallet was connected. This is data, not money "
+                                        "owed."),
+                                     view.unpaidEpoch));
+  }
 }
 
 void EarningsPage::RebuildWhyRows() {
@@ -7791,6 +8539,10 @@ void EarningsPage::RebuildWhyRows() {
     line->append(*value);
     row.content->append(*line);
     row.content->append(*MakeWrappedNote(NumberHelpText(number.label), "ur-row-note"));
+    // why the network checks downgraded this device, in the reader's language
+    for (const std::string& reason : number.reasons) {
+      row.content->append(*MakeWrappedNote(reason, "ur-row-note"));
+    }
     whyRows_->append(*row.root);
   }
 }

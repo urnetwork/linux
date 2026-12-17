@@ -548,8 +548,9 @@ namespace {
 struct CountingSink {
   int posts = 0;
   int withdraws = 0;
-  void Post(const balance_notice::Text&, const balance_notice::Text&) { ++posts; }
+  void Post(const balance_notice::Text&, const balance_notice::Text&, bool) { ++posts; }
   void Withdraw() { ++withdraws; }
+  bool QuietTimeAlerts() { return true; }
 };
 
 // The GUI's reading of a session the daemon runs: the status it reads from the
@@ -611,7 +612,7 @@ UR_TEST(FailsafeOutOfBalance_TheAlertAndNotificationStayForTheWholeHold) {
   signals.insufficientBalance = !gui.sessionEnded;
   const health::Reading reading = health::Render(signals);
   UR_EXPECT_TRUE(reading.state == health::State::Blocked);
-  UR_EXPECT_TRUE(reading.action == health::Action::Disconnect);
+  UR_EXPECT_TRUE(health::PressStops(signals));
 }
 
 // A session that runs out while up gets them the moment it is refused, not when

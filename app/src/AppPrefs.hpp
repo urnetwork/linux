@@ -15,6 +15,24 @@
 //                                    (WindowGeometry.hpp)
 //   "slow_internet_notify"    bool   the slow-internet notification, DEFAULT
 //                                    TRUE (SlowInternet.hpp kNotifyPrefKey)
+//   "trial_reminder"          bool   Settings' "Trial reminder", on by default
+//                                    (TrialReminder.hpp kEnabledPrefKey)
+//   "trial_reminder_scheduled_id", "trial_reminder_pending"
+//                             string, object   the trial reminder scheduled
+//                                    last and the one kept to show, dropped at
+//                                    a sign-out (TrialReminder.hpp)
+//   "data_plan_alerts"        bool   Settings' "Data and plan alerts", on by
+//                                    default (DataPlanAlerts.hpp kAlertsPrefKey)
+//   "data_low_notice_day", "data_low_notified_day", "data_low_event_day"
+//                             int    the local day the low-data alert, its
+//                                    notification and its event last went
+//                                    (once a local day each; DataPlanAlerts.hpp)
+//   "pro_ending_notified_end" int    the Pro end (unix seconds) the Pro ending
+//                                    notification was posted for
+//   "dns_settings_mirrored:<host>/<env>"
+//                             bool   one network space's dns settings mirror
+//                                    holds every write since it last matched
+//                                    the daemon's (DnsSettingsMirroredKey)
 // Header-only; nlohmann + glib only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -29,7 +47,9 @@
 namespace urnw::prefs {
 
 // Launch behaviour, owned by the Settings "Connect automatically when the app
-// starts" toggle and read once by MainWindow's constructor.
+// starts" toggle, which the auto-connect offer's Turn on also switches on
+// through the Settings page (SettingsPage::TurnOnAutoConnect), and read once
+// by MainWindow's constructor.
 //
 // DEFAULT FALSE, deliberately: a VPN that dials itself the moment it is opened
 // is a decision the user never made. It lives HERE rather than behind the
@@ -40,6 +60,20 @@ namespace urnw::prefs {
 // It governs the NEXT launch only. Nothing reads it after startup, so turning
 // it on connects nothing now.
 inline constexpr const char* kConnectOnLaunchKey = "connect_on_launch";
+
+// Whether the traffic dns settings the GUI keeps in one network space's
+// LocalState hold every write this app made since they last matched the
+// daemon's, so a bound device's sync applies them: a pick made with the tunnel
+// down reaches it (SdkHost::ReconcileDnsMirrorLocked, DnsMirror.hpp). One mark
+// per space, as each space has its own LocalState, keyed by its host and env.
+// False by default: a copy from before the mirror (the in-process device
+// before the daemon split kept one) can be older than the daemon's own, and
+// takes the daemon's at the first sync instead.
+inline constexpr const char* kDnsSettingsMirroredKey = "dns_settings_mirrored";
+
+inline std::string DnsSettingsMirroredKey(const std::string& hostName, const std::string& envName) {
+  return std::string(kDnsSettingsMirroredKey) + ":" + hostName + "/" + envName;
+}
 
 inline std::string PrefsPath() {
   std::string dir = std::string(g_get_user_config_dir()) + "/urnetwork";

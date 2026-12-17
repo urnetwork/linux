@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SettingsPage.hpp"
+#include "ExternalLaunch.hpp"
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -11,22 +12,35 @@
 #include <exception>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "AppPrefs.hpp"
+#include "ClientEvents.hpp"  // ClientEventLocale: the consent's language, as the events carry it
 #include "CloudProxyLink.hpp"
+#include "DataPlanAlerts.hpp"
+#include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
+#include "DisplayText.hpp"            // SanitizeExternalDisplayText
 #include "ExcludeAppsSheet.hpp"
+#include "HotspotProxySheet.hpp"
 #include "I18n.hpp"
 #include "KillSwitchCopy.hpp"
 #include "LaunchAtStartup.hpp"
 #include "LicensesSheet.hpp"
+#include "LocationFeed.hpp"       // TrimLocationQuery
+#include "LocationSelection.hpp"  // IsLocationSelected
+#include "ManageDevicesPresentation.hpp"  // the Device pane's Manage devices row
 #include "PaneKit.hpp"
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
+#include "ProductUpdatesFailure.hpp"
+#include "ReleaseNotesSheet.hpp"
 #include "SettingsFold.hpp"
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"      // reused as-is (the split-rule editor)
 #include "SupportContact.hpp"
+#include "SuspendClock.hpp"
+#include "TrialReminder.hpp"
 #include "Ui.hpp"
 #include "UpdateStatePresentation.hpp"
 #include "UrTheme.hpp"
@@ -153,6 +167,99 @@ Gtk::Switch* AddToggleRow(Gtk::Box& host, const Glib::ustring& label,
   return toggle;
 }
 
+// A line assistive tech reads out, hidden while empty: an alert for what kept
+// a change from happening, a status for a state. The role is construct-only,
+// so the label comes from the C constructor (PaymentMethodRow's group does
+// the same).
+Gtk::Label* MakeAnnouncedLine(GtkAccessibleRole role) {
+  auto* line = Gtk::manage(Glib::wrap(GTK_LABEL(
+      g_object_new(GTK_TYPE_LABEL, "accessible-role", role, nullptr))));
+  line->add_css_class("ur-caption");
+  line->set_xalign(0);
+  line->set_wrap(true);
+  // an address has no spaces to break at
+  line->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  line->set_hexpand(true);
+  line->set_visible(false);
+  return line;
+}
+
+// Shows `text` on an announced line in `tone`, or hides the line for "". The
+// line's role says what it is; a change of its words is also spoken where
+// GTK can (4.14 and later), while the line is on screen.
+void ShowAnnouncedLine(Gtk::Label& line, const Glib::ustring& text, const Rgba& tone) {
+  if (text.empty()) {
+    line.set_visible(false);
+    line.set_text("");
+    return;
+  }
+  const bool changed = !line.get_visible() || line.get_text() != text;
+  SetToned(line, tone, text);
+  kit::SetAccessibleLabel(line, text);
+  line.set_visible(true);
+#if GTK_CHECK_VERSION(4, 14, 0)
+  if (changed && line.get_mapped()) {
+    gtk_accessible_announce(GTK_ACCESSIBLE(line.gobj()), text.c_str(),
+                            GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
+  }
+#else
+  (void)changed;
+#endif
+}
+
+// The row's error code ProductUpdatesFailure.hpp decides is the sdk's.
+static_assert(std::string_view(urnet::ProductUpdatesEmailErrorFailed) ==
+                      product_updates::kErrorFailed &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorOutcomeUnknown) ==
+                      product_updates::kErrorOutcomeUnknown &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorNotSent) ==
+                      product_updates::kErrorNotSent &&
+                  std::string_view(urnet::ProductUpdatesEmailErrorRetryShortly) ==
+                      product_updates::kErrorRetryShortly,
+              "the product-updates failure codes are the sdk's");
+
+// The words for why the product-updates tick stayed off or its change was
+// refused (urnet::ProductUpdatesEmailError*): "" for none, and for an email
+// login, which only rebuilds the row; an unknown refusal reads as a failure.
+Glib::ustring ProductUpdatesErrorText(const std::string& code) {
+  if (code.empty() || code == urnet::ProductUpdatesEmailErrorEmailLogin) return {};
+  if (code == urnet::ProductUpdatesEmailErrorEmpty) {
+    return T_("product_updates_email_empty", "Enter your email address to turn this on.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorInvalid) {
+    return T_("email_change_invalid_email", "Enter a valid email address.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorRateLimited) {
+    return T_("product_updates_email_rate_limited",
+              "We've sent several links already. Try again later.");
+  }
+  // a change the read could not show: the row shows what's saved (LIN-10)
+  if (code == urnet::ProductUpdatesEmailErrorOutcomeUnknown) {
+    return T_("product_updates_email_outcome_unknown",
+              "We couldn't confirm the change. This shows what's saved.");
+  }
+  if (code == urnet::ProductUpdatesEmailErrorNotSent) {
+    return T_(kApiSignInAgain.key, kApiSignInAgain.english);
+  }
+  if (code == urnet::ProductUpdatesEmailErrorRetryShortly) {
+    return T_(kApiBusy.key, kApiBusy.english);
+  }
+  return T_("product_updates_email_failed", "Couldn't save. Check your connection and try again.");
+}
+
+// The product-updates row for a preferences read (sdk NewProductUpdatesView,
+// which holds every rule of it); nothing when the sdk could not answer, which
+// the row treats as a failed read.
+std::optional<urnet::ProductUpdatesView> ProductUpdatesViewOf(
+    const urnet::AccountPreferencesGetResult& preferences) {
+  try {
+    return urnet::newProductUpdatesView(preferences);
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates row could not be read: %s", e.what());
+    return std::nullopt;
+  }
+}
+
 // Where "Launch URnetwork on system startup" lives (LaunchAtStartup.hpp).
 startup::Locations StartupLocations() {
   startup::Locations locations;
@@ -197,13 +304,6 @@ std::string TrimSpace(const std::string& text) {
   if (begin == std::string::npos) return {};
   const auto end = text.find_last_not_of(kWs);
   return text.substr(begin, end - begin + 1);
-}
-
-std::string Lower(const std::string& text) {
-  std::string out = text;
-  std::transform(out.begin(), out.end(), out.begin(),
-                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-  return out;
 }
 
 }  // namespace
@@ -354,11 +454,197 @@ class SettingsDeviceNameSheet : public Gtk::Window {
 };
 
 // =============================================================================
+// Excluded exit locations — places a connection's picks avoid
+// =============================================================================
+// The countries, regions (such as US states) and cities the user excludes
+// (sdk exit_location_preferences.go). The list lives in the GUI's LocalState;
+// the provider location search the location list asks finds places to add;
+// every change applies to a connection in place
+// (SdkHost::SetExcludedExitLocation). A newer query or a reopen drops an
+// older answer.
+class SettingsExcludedExitLocationsSheet : public Gtk::Window {
+ public:
+  SettingsExcludedExitLocationsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
+    set_transient_for(parent);
+    set_modal(true);
+    set_title(T_("excluded_exit_locations", "Excluded exit locations"));
+    set_default_size(kSheetBlocked, 560);
+    set_hide_on_close(true);
+    add_css_class("ur-sheet");
+    AddEscapeToClose(*this);
+
+    auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
+    scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+    box->set_margin(24);
+
+    auto* heading = Gtk::make_managed<Gtk::Label>(
+        T_("excluded_exit_locations", "Excluded exit locations"));
+    heading->add_css_class("ur-step-heading");
+    heading->set_xalign(0);
+    box->append(*heading);
+
+    auto* description = Gtk::make_managed<Gtk::Label>(
+        T_("excluded_exit_locations_description",
+           "Connections won't use exits in these places, unless you pick one of them "
+           "directly."));
+    description->add_css_class("ur-caption");
+    description->set_xalign(0);
+    description->set_wrap(true);
+    box->append(*description);
+
+    excludedPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+    box->append(*excludedPanel_);
+    empty_ = Gtk::make_managed<Gtk::Label>();
+    empty_->add_css_class("ur-caption");
+    empty_->set_xalign(0);
+    empty_->set_wrap(true);
+    SetToned(*empty_, kUrTextFaint,
+             T_("no_excluded_exit_locations",
+                "No excluded locations yet. Search for a country, region or city to exclude "
+                "it."));
+    box->append(*empty_);
+
+    box->append(*kit::MakeDivider());
+
+    search_ = Gtk::make_managed<Gtk::SearchEntry>();
+    search_->set_placeholder_text(
+        T_("search_exit_locations_placeholder", "Search countries, regions and cities"));
+    // a placeholder is NOT an accessible name
+    kit::SetAccessibleLabel(
+        *search_, T_("search_exit_locations_placeholder", "Search countries, regions and cities"));
+    search_->signal_search_changed().connect([this] { Search(); });
+    box->append(*search_);
+
+    resultsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    box->append(*resultsPanel_);
+
+    scroller->set_child(*box);
+    set_child(*scroller);
+  }
+
+  void Open() {
+    ++*epoch_;  // an answer still in flight from a previous presentation dies
+    results_.clear();
+    search_->set_text("");
+    RenderExcluded();
+    RenderResults();
+    present();
+  }
+
+ private:
+  void RenderExcluded() {
+    RemoveAllChildren(*excludedPanel_);
+    const auto excluded = host_.ExcludedExitLocations();
+    empty_->set_visible(excluded.empty());
+    for (const auto& location : excluded) {
+      excludedPanel_->append(*MakeRow(location, T_("remove", "Remove"), false));
+    }
+  }
+
+  // The search's places the sdk lets the user exclude, less the excluded ones.
+  void RenderResults() {
+    RemoveAllChildren(*resultsPanel_);
+    const auto excluded = host_.ExcludedExitLocations();
+    for (const auto& location : results_) {
+      if (!urnet::canExcludeExitLocation(location)) continue;
+      const bool already = std::any_of(excluded.begin(), excluded.end(), [&](const auto& kept) {
+        return IsLocationSelected(std::optional<urnet::ConnectLocation>(kept), location);
+      });
+      if (!already) {
+        resultsPanel_->append(*MakeRow(location, T_("exclude_exit_location", "Exclude"), true));
+      }
+    }
+  }
+
+  // The country a region or a city is in, "" for a country: there is a
+  // Georgia of each kind.
+  static std::string CountryLine(const urnet::ConnectLocation& location) {
+    if (location.location_type && *location.location_type == urnet::LocationTypeCountry) {
+      return {};
+    }
+    std::string country = CountryDisplayName(location.country_code.value_or(std::string()));
+    if (country.empty()) country = location.country.value_or(std::string());
+    return SanitizeExternalDisplayText(country);
+  }
+
+  Gtk::Widget* MakeRow(const urnet::ConnectLocation& location, const char* action, bool exclude) {
+    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    column->set_hexpand(true);
+    column->set_valign(Gtk::Align::CENTER);
+    auto* name =
+        Gtk::make_managed<Gtk::Label>(SanitizeExternalDisplayText(LocationDisplayName(location)));
+    name->set_xalign(0);
+    name->set_ellipsize(Pango::EllipsizeMode::END);
+    column->append(*name);
+    if (const std::string country = CountryLine(location); !country.empty()) {
+      auto* caption = Gtk::make_managed<Gtk::Label>(country);
+      caption->add_css_class("ur-caption");
+      caption->set_xalign(0);
+      caption->set_ellipsize(Pango::EllipsizeMode::END);
+      column->append(*caption);
+    }
+    row->append(*column);
+    auto* button = Gtk::make_managed<Gtk::Button>(action);
+    button->add_css_class("flat");
+    const urnet::ConnectLocation locationCopy = location;
+    button->signal_clicked().connect([this, locationCopy, exclude] {
+      host_.SetExcludedExitLocation(locationCopy, exclude);
+      RenderExcluded();
+      RenderResults();
+    });
+    row->append(*button);
+    return row;
+  }
+
+  void Search() {
+    const std::string query = TrimLocationQuery(search_->get_text().raw());
+    auto epoch = epoch_;
+    const uint64_t seen = ++*epoch_;
+    if (query.empty()) {
+      results_.clear();
+      RenderResults();
+      return;
+    }
+    urnet::FindLocationsArgs args;
+    args.query = query;
+    host_.api().findProviderLocations(
+        args, [this, epoch, seen, query](std::optional<urnet::FindLocationsResult> result,
+                                         std::optional<std::string> err) {
+          PostToMain([this, epoch, seen, query, result = std::move(result), err = std::move(err)] {
+            if (*epoch != seen) return;
+            results_.clear();
+            if (result && !err) {
+              if (auto filtered = urnet::getFilteredLocationsFromResult(result, query)) {
+                for (const auto* list : {&filtered->BestMatches, &filtered->Countries,
+                                         &filtered->Regions, &filtered->Cities}) {
+                  if (*list) results_.insert(results_.end(), (*list)->begin(), (*list)->end());
+                }
+              }
+            }
+            RenderResults();
+          });
+        });
+  }
+
+  SdkHost& host_;
+  Gtk::Box* excludedPanel_ = nullptr;
+  Gtk::Label* empty_ = nullptr;
+  Gtk::SearchEntry* search_ = nullptr;
+  Gtk::Box* resultsPanel_ = nullptr;
+  std::vector<urnet::ConnectLocation> results_;
+  std::shared_ptr<uint64_t> epoch_ = std::make_shared<uint64_t>(0);
+};
+
+// =============================================================================
 // §6.2 BlockedLocationsSheet — the network's blocked countries
 // =============================================================================
-// BOTH lists carry their own FieldState. Without them a 401 arrived as an
-// empty list and rendered as the reassuring "No blocked locations" — the exact
-// failure mode rule 2 of the contract exists to prevent.
+// Drawn from the sdk's BlockedLocationsViewController: the network's blocked
+// locations, the countries a block can add (every provider country not
+// blocked yet, matched by the search, whatever the location list's search or
+// post-quantum filter), and the blocks and unblocks with their errors. Both
+// lists say their own state, so a 401 never reads as "No blocked locations".
 class SettingsBlockedLocationsSheet : public Gtk::Window {
  public:
   SettingsBlockedLocationsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
@@ -405,7 +691,9 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     // a placeholder is NOT an accessible name
     kit::SetAccessibleLabel(*search_,
                             T_("select_country_to_block", "Select country to block"));
-    search_->signal_search_changed().connect([this] { RenderCountries(); });
+    search_->signal_search_changed().connect([this] {
+      if (controller_) controller_->setCandidateQuery(search_->get_text().raw());
+    });
     box->append(*search_);
 
     auto* countryScroll = Gtk::make_managed<Gtk::ScrolledWindow>();
@@ -427,153 +715,120 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     set_child(*scroller);
   }
 
-  ~SettingsBlockedLocationsSheet() override { ++*epoch_; }
-
-  void Open(uint64_t authEpoch) {
+  ~SettingsBlockedLocationsSheet() override {
     ++*epoch_;
-    authEpoch_ = authEpoch;
-    const auto state = host_.AuthEpochCurrent(authEpoch_) && host_.IsLoggedIn()
-                           ? SettingsFieldState::Loading : SettingsFieldState::NoSession;
-    ClearRows(state);
-    present();
-    LoadBlocked();
-    LoadCountries();
+    CloseController();
   }
 
+  // Opens for the session `authEpoch`, from either door (the Settings row or
+  // the Network page): the lists are the sdk's BlockedLocationsViewController
+  // on that session's Api, and nothing from an earlier presentation or
+  // another session reaches them.
+  void Open(uint64_t authEpoch) {
+    ++*epoch_;  // every push from a previous presentation's controller dies
+    authEpoch_ = authEpoch;
+    error_->set_visible(false);
+    present();
+    CloseController();
+    // The lists gate on the signed-in session the window shows, NOT on "the
+    // api exists" (that is true from SDK init, long before a login).
+    if (!SessionCurrent()) {
+      noSession_ = true;
+      snapshot_.reset();
+      RenderBlocked();
+      RenderCountries();
+      return;
+    }
+    noSession_ = false;
+    controller_ = host_.api().openBlockedLocationsViewController();
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    // on an sdk thread, or this one inside an action: read back on the main
+    // loop, for this presentation in its session only. The epoch lives past
+    // the window: it is checked before anything touches this.
+    controllerSub_.emplace(controller_->addBlockedLocationsListener([this, epoch, seen] {
+      PostToMain([this, epoch, seen] {
+        if (*epoch != seen || !CanUseSession()) return;
+        Publish();
+      });
+    }));
+    controller_->setCandidateQuery(search_->get_text().raw());
+    controller_->start();
+    Publish();
+  }
+
+  // The session changed under the sheet: it closes with its controller, and
+  // nothing asked for in the session before shows.
   void CloseForAuthChange() {
     ++*epoch_;
     set_visible(false);
-    ClearRows(SettingsFieldState::NoSession);
+    CloseController();
+    noSession_ = true;
+    snapshot_.reset();
+    error_->set_visible(false);
     search_->set_text({});
+    RenderBlocked();
+    RenderCountries();
   }
 
  private:
-  struct Country {
-    std::string id;
-    std::string name;
-  };
+  bool SessionCurrent() const { return host_.AuthEpochCurrent(authEpoch_) && host_.IsLoggedIn(); }
+  bool CanUseSession() const { return get_visible() && SessionCurrent(); }
 
-  bool CanUseSession() const {
-    return get_visible() && host_.AuthEpochCurrent(authEpoch_) && host_.IsLoggedIn();
+  void CloseController() {
+    controllerSub_.reset();
+    if (controller_) controller_->close();
+    controller_.reset();
   }
 
-  template <typename Apply>
-  auto ForCurrentPresentation(Apply apply) {
-    auto epoch = epoch_;
-    const uint64_t seen = *epoch;
-    return [this, epoch, seen, apply = std::move(apply)](auto result, auto err) {
-      PostToMain([this, epoch, seen, apply, result = std::move(result), err = std::move(err)] {
-        // The epoch lives past the window. Check it before touching this.
-        if (*epoch != seen || !CanUseSession()) return;
-        apply(result, err);
-      });
-    };
-  }
-
-  void ClearRows(SettingsFieldState state) {
-    blocked_.clear();
-    countries_.clear();
-    blockedState_ = state;
-    countriesState_ = state;
-    loadingCountries_ = false;
-    error_->set_visible(false);
+  // the controller's snapshot, and its error said once
+  void Publish() {
+    if (!controller_) return;
+    snapshot_ = controller_->getSnapshot();
+    if (snapshot_ && snapshot_->Error == urnet::BlockedLocationsErrorBlockFailed) {
+      ShowError(T_("blocked_location_could_not_be_added_please_try",
+                   "Blocked location could not be added. Please try again later."));
+      controller_->clearError();
+    } else if (snapshot_ && snapshot_->Error == urnet::BlockedLocationsErrorUnblockFailed) {
+      ShowError(T_("blocked_location_could_not_be_removed_please_try",
+                   "Blocked location could not be removed. Please try again later."));
+      controller_->clearError();
+    }
     RenderBlocked();
     RenderCountries();
-  }
-
-  void LoadBlocked() {
-    if (!CanUseSession()) return;
-    blockedState_ = SettingsFieldState::Loading;
-    RenderBlocked();
-
-    host_.api().getNetworkBlockedLocations(
-        ForCurrentPresentation([this](
-            const std::optional<urnet::GetNetworkBlockedLocationsResult>& result,
-            const std::optional<std::string>& err) {
-            if (!result || err) {
-              g_warning("settings: getNetworkBlockedLocations failed: %s",
-                        err ? err->c_str() : "(no result)");
-              blockedState_ = SettingsFieldState::Failed;
-              blocked_.clear();
-            } else {
-              blocked_.clear();
-              if (result->blocked_locations) {
-                blocked_ = *result->blocked_locations;
-              }
-              std::sort(blocked_.begin(), blocked_.end(),
-                        [](const urnet::BlockedLocation& a,
-                           const urnet::BlockedLocation& b) {
-                          return a.location_name < b.location_name;
-                        });
-              blockedState_ = blocked_.empty() ? SettingsFieldState::Empty
-                                               : SettingsFieldState::Loaded;
-            }
-            RenderBlocked();
-            RenderCountries();  // an already-blocked country leaves the picker
-        }));
-  }
-
-  void LoadCountries() {
-    if (!CanUseSession() || loadingCountries_) return;
-    loadingCountries_ = true;
-    countriesState_ = SettingsFieldState::Loading;
-    RenderCountries();
-
-    host_.api().getProviderLocations(
-        ForCurrentPresentation([this](const std::optional<urnet::FindLocationsResult>& result,
-                                      const std::optional<std::string>& err) {
-            loadingCountries_ = false;
-            if (!result || err) {
-              g_warning("settings: getProviderLocations failed: %s",
-                        err ? err->c_str() : "(no result)");
-              countriesState_ = SettingsFieldState::Failed;
-              countries_.clear();
-              RenderCountries();
-              return;
-            }
-            countries_.clear();
-            if (result->locations) {
-              for (const auto& location : *result->locations) {
-                if (location.location_type != urnet::LocationTypeCountry) continue;
-                std::string id;
-                if (location.location_id && !location.location_id->empty()) {
-                  id = *location.location_id;
-                } else if (location.country_location_id &&
-                           !location.country_location_id->empty()) {
-                  id = *location.country_location_id;
-                }
-                if (id.empty() || location.name.empty()) continue;
-                countries_.push_back(Country{id, location.name});
-              }
-            }
-            std::sort(countries_.begin(), countries_.end(),
-                      [](const Country& a, const Country& b) { return a.name < b.name; });
-            countriesState_ = countries_.empty() ? SettingsFieldState::Empty
-                                                 : SettingsFieldState::Loaded;
-            RenderCountries();
-        }));
   }
 
   void RenderBlocked() {
     RemoveAllChildren(*blockedPanel_);
-    if (blockedState_ != SettingsFieldState::Loaded || blocked_.empty()) {
+    std::vector<urnet::BlockedLocation> blocked;
+    if (snapshot_ && snapshot_->BlockedLocations) blocked = *snapshot_->BlockedLocations;
+    SettingsFieldState state = SettingsFieldState::Loading;
+    if (noSession_) {
+      state = SettingsFieldState::NoSession;
+    } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateFailed) {
+      state = SettingsFieldState::Failed;
+    } else if (snapshot_ && snapshot_->BlockedState == urnet::BlockedLocationsStateLoaded) {
+      state = blocked.empty() ? SettingsFieldState::Empty : SettingsFieldState::Loaded;
+    }
+    if (state != SettingsFieldState::Loaded || blocked.empty()) {
       // The genuine-empty case gets the SPECIFIC line; every other state gets
       // its own words, so a 401 never reads as "nothing is blocked".
-      if (blockedState_ == SettingsFieldState::Empty ||
-          (blockedState_ == SettingsFieldState::Loaded && blocked_.empty())) {
+      if (state == SettingsFieldState::Empty) {
         // the SPECIFIC line beats the generic "None"
         SetToned(*blockedEmpty_, kUrTextFaint,
                  T_("no_blocked_locations", "No blocked locations"));
       } else {
-        ApplyFieldState(*blockedEmpty_, blockedState_);
+        ApplyFieldState(*blockedEmpty_, state);
       }
       blockedEmpty_->set_visible(true);
-      return;
+      if (blocked.empty()) return;
+    } else {
+      blockedEmpty_->set_visible(false);
     }
-    blockedEmpty_->set_visible(false);
+    // a row drawn for an earlier presentation, or in another session, does nothing
     const auto epoch = epoch_;
     const uint64_t seen = *epoch;
-    for (const auto& location : blocked_) {
+    for (const auto& location : blocked) {
       auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
       auto* name = Gtk::make_managed<Gtk::Label>(location.location_name);
       name->add_css_class("ur-body");
@@ -587,13 +842,13 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
       remove->set_valign(Gtk::Align::CENTER);
       kit::SetAccessibleLabel(*remove, Glib::ustring(T_("remove", "Remove")) + ". " +
                                            location.location_name);
-      const std::string id =
-          location.location_id ? *location.location_id : std::string();
       // an entry the server gave no id for cannot be unblocked — say so by
       // disabling, never by a click that silently does nothing
-      remove->set_sensitive(!id.empty());
-      remove->signal_clicked().connect([this, epoch, seen, id] {
-        if (*epoch == seen) Unblock(id);
+      remove->set_sensitive(location.location_id.has_value() && !snapshot_->Processing);
+      remove->signal_clicked().connect([this, epoch, seen, location] {
+        if (*epoch != seen || !controller_ || !CanUseSession()) return;
+        error_->set_visible(false);
+        controller_->unblock(location);
       });
       row->append(*remove);
       blockedPanel_->append(*row);
@@ -602,49 +857,44 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
 
   void RenderCountries() {
     RemoveAllChildren(*countryPanel_);
-    const std::string filter = Lower(TrimSpace(search_->get_text().raw()));
     const auto epoch = epoch_;
     const uint64_t seen = *epoch;
-    int shown = 0;
-    for (const auto& country : countries_) {
-      if (!filter.empty() && Lower(country.name).find(filter) == std::string::npos) {
-        continue;
+    if (snapshot_ && snapshot_->Candidates) {
+      for (const auto& country : *snapshot_->Candidates) {
+        const std::string name = country.name.value_or(std::string());
+        auto* button = Gtk::make_managed<Gtk::Button>();
+        button->add_css_class("flat");
+        auto* label = Gtk::make_managed<Gtk::Label>(name);
+        label->set_xalign(0);
+        label->set_hexpand(true);
+        label->set_ellipsize(Pango::EllipsizeMode::END);
+        button->set_child(*label);
+        kit::SetAccessibleLabel(*button, name);
+        button->set_sensitive(!snapshot_->Processing);
+        button->signal_clicked().connect([this, epoch, seen, country] {
+          if (*epoch != seen || !controller_ || !CanUseSession()) return;
+          error_->set_visible(false);
+          controller_->block(country);
+        });
+        countryPanel_->append(*button);
       }
-      bool alreadyBlocked = false;
-      for (const auto& location : blocked_) {
-        if (location.location_id && *location.location_id == country.id) {
-          alreadyBlocked = true;
-          break;
-        }
-      }
-      if (alreadyBlocked) continue;
-      auto* button = Gtk::make_managed<Gtk::Button>();
-      button->add_css_class("flat");
-      auto* label = Gtk::make_managed<Gtk::Label>(country.name);
-      label->set_xalign(0);
-      label->set_hexpand(true);
-      label->set_ellipsize(Pango::EllipsizeMode::END);
-      button->set_child(*label);
-      kit::SetAccessibleLabel(*button, country.name);
-      const std::string id = country.id;
-      button->signal_clicked().connect([this, epoch, seen, id] {
-        if (*epoch == seen) Block(id);
-      });
-      countryPanel_->append(*button);
-      ++shown;
     }
-    if (shown > 0) return;
-
-    // Zero rows has FOUR distinguishable causes; the line says WHICH.
+    // What the candidate list says, the sdk's: loading, failed, or no country
+    // matching the search. "No session" is this sheet's own.
     auto* line = Gtk::make_managed<Gtk::Label>();
     line->add_css_class("ur-caption");
     line->set_xalign(0);
     line->set_wrap(true);
-    if (countriesState_ == SettingsFieldState::Loaded && !countries_.empty()) {
-      // the list loaded and has rows — the SEARCH matched nothing
+    if (noSession_) {
+      ApplyFieldState(*line, SettingsFieldState::NoSession);
+    } else if (!snapshot_ || snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeLoading) {
+      ApplyFieldState(*line, SettingsFieldState::Loading);
+    } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeFailed) {
+      ApplyFieldState(*line, SettingsFieldState::Failed);
+    } else if (snapshot_->CandidatesNotice == urnet::LocationsFeedNoticeNoResults) {
       SetToned(*line, kUrTextFaint, T_("no_locations_found", "No locations found"));
     } else {
-      ApplyFieldState(*line, countriesState_);
+      return;
     }
     countryPanel_->append(*line);
   }
@@ -652,54 +902,6 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   void ShowError(const Glib::ustring& message) {
     error_->set_text(message);
     error_->set_visible(true);
-  }
-
-  void Block(const std::string& locationId) {
-    if (!CanUseSession() || locationId.empty()) return;
-    error_->set_visible(false);
-    urnet::NetworkBlockLocationArgs args{};
-    args.location_id = locationId;
-    host_.api().networkBlockLocation(
-        std::optional<urnet::NetworkBlockLocationArgs>(args),
-        ForCurrentPresentation([this](
-            const std::optional<urnet::NetworkBlockLocationResult>& result,
-            const std::optional<std::string>& err) {
-            if (!result || err || result->error) {
-              g_warning("settings: networkBlockLocation failed: %s",
-                        err ? err->c_str()
-                            : (result && result->error ? result->error->message.c_str()
-                                                       : "(no result)"));
-              ShowError(T_("blocked_location_could_not_be_added_please_try",
-                           "Blocked location could not be added. Please try again "
-                           "later."));
-            }
-            // Re-FETCH either way: the server owns the row's name and type; a
-            // locally built row would be a guess.
-            LoadBlocked();
-        }));
-  }
-
-  void Unblock(const std::string& locationId) {
-    if (!CanUseSession() || locationId.empty()) return;
-    error_->set_visible(false);
-    urnet::NetworkUnblockLocationArgs args{};
-    args.location_id = locationId;
-    host_.api().networkUnblockLocation(
-        std::optional<urnet::NetworkUnblockLocationArgs>(args),
-        ForCurrentPresentation([this](
-            const std::optional<urnet::NetworkUnblockLocationResult>& result,
-            const std::optional<std::string>& err) {
-            if (!result || err || result->error) {
-              g_warning("settings: networkUnblockLocation failed: %s",
-                        err ? err->c_str()
-                            : (result && result->error ? result->error->message.c_str()
-                                                       : "(no result)"));
-              ShowError(T_("blocked_location_could_not_be_removed_please_try",
-                           "Blocked location could not be removed. Please try again "
-                           "later."));
-            }
-            LoadBlocked();
-        }));
   }
 
   SdkHost& host_;
@@ -712,11 +914,11 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
   Gtk::Box* countryPanel_ = nullptr;
   Gtk::Label* error_ = nullptr;
 
-  std::vector<urnet::BlockedLocation> blocked_;
-  std::vector<Country> countries_;
-  SettingsFieldState blockedState_ = SettingsFieldState::Loading;
-  SettingsFieldState countriesState_ = SettingsFieldState::Loading;
-  bool loadingCountries_ = false;
+  std::optional<urnet::BlockedLocationsViewController> controller_;
+  std::optional<urnet::Sub> controllerSub_;
+  // the controller's last snapshot; with no session there is none
+  std::optional<urnet::BlockedLocationsSnapshot> snapshot_;
+  bool noSession_ = false;
 };
 
 // =============================================================================
@@ -741,6 +943,7 @@ SettingsPage::SettingsPage(SdkHost& host)
   paneA_.root->set_hexpand(true);
   kit::SetAccessibleLabel(*paneA_.root, T_("general", "General"));
   BuildGeneralSection(*paneA_.content);
+  BuildAppearanceSection(*paneA_.content);
   BuildConnectionsSection(*paneA_.content);
   // The second doors at the foot of pane A (SettingsFold.hpp, see
   // ApplyBreakpoint), each in its own group so it never reads as a
@@ -796,6 +999,7 @@ SettingsPage::SettingsPage(SdkHost& host)
 SettingsPage::~SettingsPage() {
   // Retire the page's pending replies before destroying its widgets.
   ++*epoch_;
+  ++*productUpdatesEpoch_;
   holdEnd_.disconnect();
   blockedSheetVisibility_.disconnect();
 }
@@ -804,10 +1008,18 @@ SettingsPage::~SettingsPage() {
 
 void SettingsPage::Load() {
   ++*epoch_;  // drop every completion armed for the previous session
+  // A new visit: the product-updates row as the server has it, and a tick
+  // turned on in it was turned on in Settings, unless the prompt opened it
+  // (ShowProductUpdatesFromPrompt, after this).
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfaceSettings;
+  focusProductUpdatesEmail_ = false;
+  productUpdatesEmailEdited_ = false;
+  ShowProductUpdatesError({});
 
   // 1. Local state first: no round trips, correct with no session at all.
   ApplyLocalDeviceState();
   ApplyLaunchAtStartup();
+  ApplyReminders();
 
   // 2. No session: EVERY server-backed field lands on NoSession and we return.
   //    Nothing may sit on a dash or an unresolving spinner. This branch is the
@@ -824,12 +1036,23 @@ void SettingsPage::Load() {
     productUpdates_->set_sensitive(false);
     ApplyFieldState(*productUpdatesState_, SettingsFieldState::NoSession);
     productUpdatesStateRow_->set_visible(true);
+    // ...and the email row of the account that left, with the answer of a
+    // change of it still in flight
+    ++*productUpdatesEpoch_;
+    productUpdatesUpdating_ = false;
+    FillProductUpdatesEmail({});
+    ApplyProductUpdatesView(urnet::ProductUpdatesView{});
+    // ...and the earnings email row, which nothing draws signed out
+    ApplyEarningsEmail();
     return;
   }
 
   // 3. Signed in: the two server reads this destination owns.
   LoadDeviceInfo();
   LoadPreferences();
+  // ...and the earnings email row as its controller has it, read again
+  ApplyEarningsEmail();
+  host_.RefreshEarningsEmail();
 }
 
 void SettingsPage::ApplyLocalDeviceState() {
@@ -861,40 +1084,61 @@ void SettingsPage::ApplyLocalDeviceState() {
   SetAdvancedMode(host_.CurrentAdvancedMode());
 }
 
-void SettingsPage::LoadPreferences() {
-  ApplyFieldState(*productUpdatesState_, SettingsFieldState::Loading);
-  productUpdatesStateRow_->set_visible(true);
+void SettingsPage::LoadPreferences(bool quiet) {
+  if (!quiet) {
+    ApplyFieldState(*productUpdatesState_, SettingsFieldState::Loading);
+    productUpdatesStateRow_->set_visible(true);
+  }
 
   auto epoch = epoch_;
   const uint64_t seen = *epoch_;
   host_.api().accountPreferencesGet(
-      [this, epoch, seen](std::optional<urnet::AccountPreferencesGetResult> result,
-                          std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, result = std::move(result),
+      [this, epoch, seen, quiet](std::optional<urnet::AccountPreferencesGetResult> result,
+                                 std::optional<std::string> err) {
+        PostToMain([this, epoch, seen, quiet, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;  // a newer Load() owns the page
-          if (!result || err) {
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && !err) view = ProductUpdatesViewOf(*result);
+          if (!view) {
+            g_warning("settings: accountPreferencesGet failed: %s",
+                      err ? err->c_str() : "(no result)");
+            // a quiet re-read leaves the row of an earlier read as it is
+            if (quiet && preferencesLoaded_) return;
             // The toggle STAYS DISABLED: we do not know what the server holds,
             // and an enabled switch over an unknown value invites a write that
             // silently disagrees with the account.
-            g_warning("settings: accountPreferencesGet failed: %s",
-                      err ? err->c_str() : "(no result)");
             ApplyFieldState(*productUpdatesState_, SettingsFieldState::Failed);
             productUpdatesStateRow_->set_visible(true);
             return;
           }
-          const bool allow =
-              result->product_updates.has_value() && *result->product_updates;
-          applyingPreference_ = true;  // echo guard around the programmatic write
-          productUpdates_->set_active(allow);
-          applyingPreference_ = false;
           preferencesLoaded_ = true;
-          productUpdates_->set_sensitive(true);
           // The toggle itself is the state now — the line has nothing to add.
           productUpdatesState_->set_text("");
           productUpdatesStateRow_->set_visible(false);
+          // a change of the email row in flight answers with the row it made
+          if (productUpdatesUpdating_) return;
+          ApplyProductUpdatesView(*view);
         });
       });
+}
+
+void SettingsPage::RefreshPreferences() {
+  // nothing to read with no session
+  if (!host_.IsLoggedIn()) return;
+  // the earnings email too, which its unsubscribe link stops outside the app
+  host_.RefreshEarningsEmail();
+  // a change in flight brings the row
+  if (productUpdatesUpdating_) return;
+  LoadPreferences(/*quiet=*/true);
+}
+
+void SettingsPage::ShowProductUpdatesFromPrompt() {
+  productUpdatesSurface_ = urnet::ProductUpdatesSurfacePrompt;
+  // the row opens the General pane
+  if (paneA_.scroller) paneA_.scroller->get_vadjustment()->set_value(0);
+  // the read Load started shows the field (ApplyProductUpdatesView)
+  focusProductUpdatesEmail_ = true;
 }
 
 void SettingsPage::LoadDeviceInfo() {
@@ -1016,6 +1260,129 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   ApplyFieldState(*productUpdatesState_, SettingsFieldState::NoSession);
   host.append(*state.root);
 
+  // Row 1b -- the tick's email field, for a network with no email login (a
+  // seed phrase, a wallet, a guest), whose product updates have nowhere to go
+  // without an address (sdk product_updates_email.go). Under the field, the
+  // consent line; then why the tick stayed off, and the confirmation's state
+  // with its resend. Hidden until a read says the network has no email login
+  // (ApplyProductUpdatesView); the sdk holds every rule, this row only shows.
+  {
+    auto* row = kit::MakePaneRow(0);  // height 0: the block sets the height
+    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    block->set_hexpand(true);
+    block->set_margin_top(kStatePadY);
+    block->set_margin_bottom(kStatePadY);
+
+    productUpdatesEmail_ = Gtk::make_managed<Gtk::Entry>();
+    productUpdatesEmail_->add_css_class("ur-input");
+    productUpdatesEmail_->set_hexpand(true);
+    productUpdatesEmail_->set_placeholder_text(T_("site_app_email", "Email"));
+    kit::SetAccessibleLabel(*productUpdatesEmail_, T_("site_app_email", "Email"));
+    // an address: the email keyboard and autofill, and nothing that changes
+    // what is typed
+    productUpdatesEmail_->set_input_purpose(Gtk::InputPurpose::EMAIL);
+    productUpdatesEmail_->set_input_hints(Gtk::InputHints::NO_SPELLCHECK |
+                                          Gtk::InputHints::NO_EMOJI);
+    productUpdatesEmail_->signal_changed().connect([this] {
+      if (applyingProductUpdatesEmail_) return;
+      // typing: a re-read keeps it, and the last refusal no longer applies
+      productUpdatesEmailEdited_ = true;
+      ShowProductUpdatesError({});
+    });
+    block->append(*productUpdatesEmail_);
+
+    productUpdatesConsent_ = Gtk::make_managed<Gtk::Label>(
+        T_("product_updates_email_consent",
+           "We'll email product news and tips to this address once you confirm it from the "
+           "link we send. Unsubscribe anytime."));
+    productUpdatesConsent_->add_css_class("ur-caption");
+    productUpdatesConsent_->set_xalign(0);
+    productUpdatesConsent_->set_wrap(true);  // never trimmed: it is consent text
+    productUpdatesConsent_->set_hexpand(true);
+    block->append(*productUpdatesConsent_);
+
+    productUpdatesError_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_ALERT);
+    block->append(*productUpdatesError_);
+    productUpdatesStatus_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_STATUS);
+    block->append(*productUpdatesStatus_);
+
+    productUpdatesResend_ = Gtk::make_managed<Gtk::Button>(
+        T_("product_updates_email_resend", "Send the link again"));
+    productUpdatesResend_->add_css_class("flat");
+    productUpdatesResend_->set_halign(Gtk::Align::START);
+    productUpdatesResend_->set_visible(false);
+    productUpdatesResend_->signal_clicked().connect([this] {
+      // the same change again: the server sends the confirmation again, as
+      // often as it allows (a refusal shows the rate-limited line)
+      if (productUpdatesView_.PendingConfirmation) {
+        SendProductUpdates(true, productUpdatesView_.Email);
+      }
+    });
+    block->append(*productUpdatesResend_);
+
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) {
+      inner->append(*block);
+    }
+    productUpdatesEmailRow_ = row;
+    productUpdatesEmailRow_->set_visible(false);
+    host.append(*row);
+  }
+
+  // The earnings email, beside product updates (owner 2026-12-09: "Keep it,
+  // add a toggle (Recommended)"): the email after each epoch the network
+  // earned in, which its unsubscribe link stops. The sdk's account
+  // preferences controller holds every rule (sdk earnings_email.go) and the
+  // row only draws it (ApplyEarningsEmail): shown for a network that signs in
+  // with an email, on a server that serves the setting.
+  earningsEmail_ = AddToggleRow(host, T_("earnings_emails_setting", "Send me earnings emails"), {},
+                                &earningsEmailRow_);
+  earningsEmail_->property_active().signal_changed().connect([this] { OnEarningsEmailToggled(); });
+  {
+    // the line under it for a change that did not reach the server, the
+    // product-updates row's alert
+    auto* row = kit::MakePaneRow(0);  // height 0: the line sets the height
+    earningsEmailError_ = MakeAnnouncedLine(GTK_ACCESSIBLE_ROLE_ALERT);
+    earningsEmailError_->set_margin_top(kStatePadY);
+    earningsEmailError_->set_margin_bottom(kStatePadY);
+    if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) {
+      inner->append(*earningsEmailError_);
+    }
+    earningsEmailErrorRow_ = row;
+    host.append(*row);
+  }
+  ApplyEarningsEmail();
+
+  // Row 1c — the trial reminder (owner 2026-11-30), on by default: a local
+  // preference with this toggle its only writer, like the rows below. The
+  // window applies the sdk's reminder plan when it changes
+  // (MainWindow::ApplyTrialReminder): off cancels a reminder still to come.
+  trialReminder_ = AddToggleRow(
+      host, T_("settings_trial_reminder", "Trial reminder"),
+      T_("settings_trial_reminder_description", "Notify me 2 days before my free trial ends"));
+  trialReminder_->set_active(
+      prefs::Get<bool>(trial_reminder::kEnabledPrefKey, trial_reminder::kEnabledByDefault));
+  trialReminder_->property_active().signal_changed().connect([this] {
+    const bool on = trialReminder_->get_active();
+    prefs::Set(trial_reminder::kEnabledPrefKey, on);
+    if (on_trial_reminder) on_trial_reminder(on);
+  });
+
+  // Row 1d — Data and plan alerts (owner 2026-12-15), on by default: a local
+  // preference like the row above. It governs the desktop notifications for
+  // low data and for a Pro year about to end, never the alerts in the window
+  // (DataPlanAlerts.hpp); off withdraws one showing now.
+  dataPlanAlerts_ = AddToggleRow(
+      host, T_("settings_data_plan_alerts", "Data and plan alerts"),
+      T_("settings_data_plan_alerts_description",
+         "Notify me when today's free data is nearly used, or when a year of Pro is about to end."));
+  dataPlanAlerts_->set_active(
+      prefs::Get<bool>(plan_alerts::kAlertsPrefKey, plan_alerts::kAlertsByDefault));
+  dataPlanAlerts_->property_active().signal_changed().connect([this] {
+    const bool on = dataPlanAlerts_->get_active();
+    prefs::Set(plan_alerts::kAlertsPrefKey, on);
+    if (on_data_plan_alerts) on_data_plan_alerts(on);
+  });
+
   // Row 2 — a LOCAL preference: no session gate, no FieldState, no echo guard
   // (this toggle is the only writer; nothing ever writes its state back).
   autoCheckUpdates_ = AddToggleRow(
@@ -1098,6 +1465,66 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   }
 }
 
+// Appearance (owner 2026-12-07; design1207 Appearance.dc.html): Dark, Light
+// and Auto, the default, in the app's segmented control (the linked toggles of
+// the Connect page's modes), over the line that says what Auto does. The
+// toggles only write; the value in force comes back through SetAppearance.
+void SettingsPage::BuildAppearanceSection(Gtk::Box& host) {
+  host.append(*kit::MakePaneGroupHeader(T_("appearance", "Appearance")).root);
+  auto* row = kit::MakePaneRow(0);  // height 0: the control sets the height
+  auto* segmented = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+  segmented->add_css_class("linked");
+  segmented->set_hexpand(true);
+  segmented->set_margin_top(8);
+  segmented->set_margin_bottom(8);
+  kit::SetAccessibleLabel(*segmented, T_("appearance", "Appearance"));
+  appearanceDark_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_dark", "Dark"));
+  appearanceLight_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_light", "Light"));
+  appearanceAuto_ = Gtk::make_managed<Gtk::ToggleButton>(T_("appearance_auto", "Auto"));
+  appearanceLight_->set_group(*appearanceDark_);
+  appearanceAuto_->set_group(*appearanceDark_);
+  const std::pair<Gtk::ToggleButton*, theme::Appearance> choices[] = {
+      {appearanceDark_, theme::Appearance::Dark},
+      {appearanceLight_, theme::Appearance::Light},
+      {appearanceAuto_, theme::Appearance::Auto},
+  };
+  for (const auto& choice : choices) {
+    Gtk::ToggleButton* button = choice.first;
+    const theme::Appearance appearance = choice.second;
+    button->set_hexpand(true);
+    segmented->append(*button);
+    button->signal_toggled().connect([this, button, appearance] {
+      // one write per selection, never the member toggling off, and never
+      // SetAppearance's own write
+      if (applyingAppearance_ || !button->get_active()) return;
+      host_.SetAppearance(appearance);
+    });
+  }
+  if (auto* inner = dynamic_cast<Gtk::Box*>(row->get_first_child())) inner->append(*segmented);
+  host.append(*row);
+  auto note = MakeProseRow(
+      T_("appearance_auto_note", "Auto follows your device's light or dark setting."), kStatePadY);
+  host.append(*note.root);
+  SetAppearance(host_.CurrentAppearance());
+}
+
+void SettingsPage::SetAppearance(theme::Appearance appearance) {
+  if (!appearanceDark_) return;
+  applyingAppearance_ = true;
+  switch (appearance) {
+    case theme::Appearance::Dark:
+      appearanceDark_->set_active(true);
+      break;
+    case theme::Appearance::Light:
+      appearanceLight_->set_active(true);
+      break;
+    case theme::Appearance::Auto:
+      appearanceAuto_->set_active(true);
+      break;
+  }
+  applyingAppearance_ = false;
+}
+
 void SettingsPage::SetUpdateChecker(UpdateChecker* checker) {
   updates_ = checker;
   if (checkNow_) checkNow_->set_sensitive(updates_ != nullptr);
@@ -1124,6 +1551,58 @@ void SettingsPage::OnLaunchAtStartupToggled() {
               enabled ? "on" : "off");
   }
   ApplyLaunchAtStartup();
+}
+
+bool SettingsPage::LaunchAtStartupAvailable() {
+  return startup::Available(startup::PosixFiles(), StartupLocations());
+}
+
+bool SettingsPage::AutoConnectOn() {
+  return startup::Enabled(startup::PosixFiles(), StartupLocations()) &&
+         prefs::Get<bool>(prefs::kConnectOnLaunchKey, false);
+}
+
+void SettingsPage::TurnOnAutoConnect() {
+  // as the launch at startup switch links the entry, and the row then shows
+  // what the filesystem says
+  if (!startup::Set(startup::PosixFiles(), StartupLocations(), true)) {
+    g_warning("settings: launch on system startup could not be turned on from the offer");
+  }
+  ApplyLaunchAtStartup();
+  // as the connect on launch switch saves it, for the next launch only:
+  // nothing connects now
+  prefs::Set(prefs::kConnectOnLaunchKey, true);
+  ApplyConnectOnLaunch();
+}
+
+// The switch as the prefs have it, written under the echo guard.
+void SettingsPage::ApplyConnectOnLaunch() {
+  if (!connectOnLaunch_) return;
+  applyingConnectOnLaunch_ = true;
+  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  applyingConnectOnLaunch_ = false;
+}
+
+// The switch as the sdk has it, written under the echo guard; at its default
+// (on) and insensitive when the sdk made no rules for the space.
+void SettingsPage::ApplyReminders() {
+  if (!reminders_) return;
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  applyingReminders_ = true;
+  reminders_->set_active(reengage ? reengage->getRemindersEnabled() : true);
+  applyingReminders_ = false;
+  reminders_->set_sensitive(reengage != nullptr);
+}
+
+// The user's switch: the sdk keeps it, and the window plans the reminders
+// again from it.
+void SettingsPage::OnRemindersToggled() {
+  if (applyingReminders_) return;
+  const bool on = reminders_->get_active();
+  const std::shared_ptr<urnet::ReengageInApp> reengage = host_.Reengage();
+  if (!reengage) return;
+  reengage->setRemindersEnabled(on);
+  if (on_reminders_changed) on_reminders_changed(on);
 }
 
 void SettingsPage::ApplyUpdate(const UpdateChecker::Snapshot& snap) {
@@ -1229,23 +1708,26 @@ void SettingsPage::ApplyUpdateState(const UpdateChecker::Snapshot& snap) {
   in.newestKnown = !snap.newestVersion.empty();
   in.newestOutranksOwn = snap.newestCode > update::ParseReleaseCode(UR_APP_VERSION);
   in.stale = snap.checkStale;
-  // Whether GitHub's hold lasts is read off the steady clock, as the checker
-  // reads it, so a system clock set back cannot stretch it; holdUntilUnix is
-  // only the time the line names.
-  const std::chrono::steady_clock::duration holdLeft =
-      snap.holdUntil - std::chrono::steady_clock::now();
-  in.held = holdLeft > std::chrono::steady_clock::duration::zero();
+  // Whether GitHub's hold lasts is read off the boot clock, as the checker
+  // reads it, so neither a system clock set back nor a suspend can stretch it;
+  // holdUntilUnix is only the time the line names.
+  const BootClock::duration holdLeft = snap.holdUntil - BootClock::now();
+  in.held = holdLeft > BootClock::duration::zero();
   const update::UpdateStateLine line = update::UpdateStateLineFor(in);
   // The hold ends without a snapshot to say so: read the line again then, so
-  // Check now does not wait for the next check.
+  // Check now does not wait for the next check. The timeout stops while the
+  // machine sleeps and the hold does not, so it is also read again every
+  // minute.
   holdEnd_.disconnect();
   if (in.held) {
+    const std::chrono::seconds wait =
+        std::min(std::chrono::ceil<std::chrono::seconds>(holdLeft), std::chrono::seconds(60));
     holdEnd_ = Glib::signal_timeout().connect_seconds(
         [this] {
           ApplyUpdateState(updateSnapshot_);
           return false;
         },
-        static_cast<unsigned int>(std::chrono::ceil<std::chrono::seconds>(holdLeft).count()));
+        static_cast<unsigned int>(wait.count()));
   }
   // The store's sentence with its {} filled in: a version is data (release
   // grammar), a date or time is this machine's locale's.
@@ -1298,8 +1780,11 @@ void SettingsPage::OnUpdateButton() {
       break;
     case Phase::Downloaded: {
       // The folder, not the file: launching the file would RUN the AppImage.
+      // Escaped as a URI, so a space in the path opens the folder.
       char* dir = g_path_get_dirname(snap.installedPath.c_str());
-      OpenLink(std::string("file://") + dir);
+      char* uri = g_filename_to_uri(dir, nullptr, nullptr);
+      if (uri != nullptr) OpenLink(uri);
+      g_free(uri);
       g_free(dir);
       break;
     }
@@ -1312,10 +1797,8 @@ void SettingsPage::OnUpdateButton() {
 }
 
 void SettingsPage::OpenLink(const std::string& url) {
-  GError* err = nullptr;
-  if (!g_app_info_launch_default_for_uri(url.c_str(), nullptr, &err)) {
-    g_warning("settings: could not open %s: %s", url.c_str(), err ? err->message : "?");
-    if (err) g_error_free(err);
+  // outside the app's own scope (ExternalLaunch.hpp), which logs why not
+  if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
 }
@@ -1329,17 +1812,19 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   // precedes what happens when a connection drops.
   //
   // A LOCAL preference, exactly like the updates auto-check row — no session
-  // gate, no FieldState, no echo guard, because this toggle is the only writer
-  // and nothing ever writes its state back. Read once by MainWindow's
-  // constructor; see prefs::kConnectOnLaunchKey.
+  // gate, no FieldState. Its other writer is the auto-connect offer's Turn on
+  // (TurnOnAutoConnect), which shows the saved value here again under the
+  // echo guard. Read once by MainWindow's constructor; see
+  // prefs::kConnectOnLaunchKey.
   connectOnLaunch_ = AddToggleRow(
       host, T_("conn_connect_on_launch", "Connect automatically when the app starts"),
       T_("conn_connect_on_launch_note",
          "Off by default. When on, URnetwork connects to your selected provider as "
          "soon as you open the app. This changes the next launch - it does not "
          "connect now."));
-  connectOnLaunch_->set_active(prefs::Get<bool>(prefs::kConnectOnLaunchKey, false));
+  ApplyConnectOnLaunch();
   connectOnLaunch_->property_active().signal_changed().connect([this] {
+    if (applyingConnectOnLaunch_) return;
     // Persisted immediately (whole-file read-modify-write, so it cannot clobber
     // the keys beside it). DELIBERATELY nothing else: turning this ON must not
     // start a tunnel — it records a launch preference, and connecting now would
@@ -1363,6 +1848,18 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
     prefs::Set(slow_internet::kNotifyPrefKey, on);
     if (on_slow_internet_notify) on_slow_internet_notify(on);
   });
+
+  // Connection reminders (ReengageHost), on by default: a notification after
+  // 14 and 30 days without a connection, posted while the app runs. No
+  // session gate: the sdk keeps the switch with the network space's settings,
+  // signed in or not.
+  reminders_ = AddToggleRow(
+      host, T_("reengage_reminders_setting_title", "Connection reminders"),
+      T_("reengage_reminders_setting_description",
+         "A notification after 14 and 30 days without a connection, then nothing until you "
+         "connect again."));
+  ApplyReminders();
+  reminders_->property_active().signal_changed().connect([this] { OnRemindersToggled(); });
 
   // Row 1 — the kill switch. The shipped store key site_app_kill_switch_note
   // is DELIBERATELY not used: it is wrong twice (this is not browser-only, and
@@ -1436,6 +1933,12 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   blockedRow.root->signal_clicked().connect([this] { ShowBlockedLocationsSheet(); });
   host.append(*blockedRow.root);
 
+  // Row 4a — excluded exit locations: the places a connection's picks avoid.
+  auto excludedRow = kit::MakePaneTwoLineRowButton(
+      T_("excluded_exit_locations", "Excluded exit locations"), {}, kRowTall);
+  excludedRow.root->signal_clicked().connect([this] { ShowExcludedExitLocationsSheet(); });
+  host.append(*excludedRow.root);
+
   // Row 4b — VLESS: a server of the user's own for the client strategy to dial
   // through when direct connections are blocked. A local edit of the network
   // space, readable and writable with no session (the login screen's network
@@ -1464,16 +1967,27 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
     excludeApps->signal_clicked().connect([this] { ShowExcludeAppsSheet(); });
   }
 
-  // Row 5b — cloud proxies. The app has no protocol switch, so WireGuard, SOCKS
-  // and HTTPS proxies are created on ur.io, and this row opens that page in the
-  // browser (CloudProxyLink.hpp).
+  // Row 5b — cloud proxies, for a TV, a console or a router (owner
+  // 2026-12-15). The app has no protocol switch, so WireGuard, OpenVPN, SOCKS
+  // and HTTPS proxies are created on ur.io, and this row opens that page in
+  // the browser (CloudProxyLink.hpp).
   auto proxiesRow = kit::MakePaneTwoLineRowButton(
-      T_("use_wireguard_socks_https_proxy", "Use WireGuard / SOCKS / HTTPS proxy"),
-      T_("use_wireguard_socks_https_proxy_note",
-         "Opens ur.io in your browser. SOCKS and WireGuard need Pro."),
+      T_("use_on_tv_console_router", "Use on a TV, console or router"),
+      T_("use_on_tv_console_router_note",
+         "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."),
       kRowTall);
   proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
   host.append(*proxiesRow.root);
+
+  // Row 5c — the hotspot proxy, as the android app's Settings > Hotspot proxy:
+  // this computer's connection shared with the devices on its hotspot or
+  // shared connection, through the tunnel only (HotspotProxySheet.hpp). The
+  // sheet says itself when no device is bound to reach the proxy through.
+  auto hotspotRow = kit::MakePaneTwoLineRowButton(
+      T_("hotspot_proxy", "Hotspot proxy"),
+      T_("hotspot_proxy_row_note", "Share URnetwork with the devices on your hotspot."), kRowTall);
+  hotspotRow.root->signal_clicked().connect([this] { ShowHotspotProxySheet(); });
+  host.append(*hotspotRow.root);
 
   // Row 6 — the VPN service row, wrapped in its own host so VISIBILITY moves
   // the WHOLE row: ButtonRow hands back only the button, and hiding the button
@@ -1509,6 +2023,16 @@ void SettingsPage::BuildDeviceSection(Gtk::Box& host) {
   // Server-assigned, read-only: a spec is reported, never chosen.
   deviceSpecValue_ = AddValueRow(host, T_("device_spec_label", "Spec"));
 
+  // The network's devices and hosted proxies, each a slot of the concurrent
+  // client limit: the window's device list (ManageDevicesSheet), where a
+  // removal frees one. It says itself when there is no sign-in to list with.
+  auto manageDevicesRow = kit::MakePaneTwoLineRowButton(
+      T_(manage_devices::kTitleText.key, manage_devices::kTitleText.english), {}, kRowTall);
+  manageDevicesRow.root->signal_clicked().connect([this] {
+    if (on_open_manage_devices) on_open_manage_devices();
+  });
+  host.append(*manageDevicesRow.root);
+
   // Both start at NoSession — the state the app OPENS in.
   ApplyFieldState(*deviceNameRow_.value, SettingsFieldState::NoSession);
   ApplyFieldState(*deviceSpecValue_, SettingsFieldState::NoSession);
@@ -1518,7 +2042,7 @@ void SettingsPage::BuildDeviceSection(Gtk::Box& host) {
 
 void SettingsPage::BuildIdentitySection(Gtk::Box& host) {
   host.append(
-      *kit::MakePaneGroupHeader(T_("post_quantum_identity", "Post Quantum Provider Identity")).root);
+      *kit::MakePaneGroupHeader(T_("post_quantum_identity", "Identity key")).root);
 
   auto row = kit::MakePaneTwoLineRowButton(T_("provider_identities", "Provider Identities"),
                                            {}, kRowTall);
@@ -1596,9 +2120,28 @@ void SettingsPage::BuildVersionSection(Gtk::Box& host) {
   ApplyFieldState(*sdkValue, SettingsFieldState::Loaded, sdkVersion);
 
   // The value is a compile-time constant — no round trip, and "0.0.0"
-  // outside a release build is the correct answer, not a bug.
-  auto* appValue = AddValueRow(host, T_("app_version", "App version"));
-  ApplyFieldState(*appValue, SettingsFieldState::Loaded, UR_APP_VERSION);
+  // outside a release build is the correct answer, not a bug. With the bundled
+  // release note readable the row opens it (ReleaseNotesSheet.hpp); without
+  // one it stays the plain value row, so a missing or broken file never offers
+  // a sheet with nothing in it.
+  if (!BundledReleaseNotes()) {
+    auto* appValue = AddValueRow(host, T_("app_version", "App version"));
+    ApplyFieldState(*appValue, SettingsFieldState::Loaded, UR_APP_VERSION);
+    return;
+  }
+  auto appRow = kit::MakePaneTwoLineRowButton(T_("app_version", "App version"), {}, kRowTall);
+  ApplyFieldState(*appRow.value, SettingsFieldState::Loaded, UR_APP_VERSION);
+  // The version is the row's fact and the release notes what it opens: the
+  // store's accessibility hint for this row, which is the pointer's tooltip
+  // too (the click-to-copy texts' idiom, Ui.cpp MakeCopyTextButton).
+  const Glib::ustring hint = T_("release_notes", "Release notes");
+  kit::SetAccessibleLabel(*appRow.root,
+                          Glib::ustring(T_("app_version", "App version")) + ", " + UR_APP_VERSION);
+  gtk_accessible_update_property(GTK_ACCESSIBLE(appRow.root->gobj()),
+                                 GTK_ACCESSIBLE_PROPERTY_DESCRIPTION, hint.c_str(), -1);
+  appRow.root->set_tooltip_text(hint);
+  appRow.root->signal_clicked().connect([this] { ShowReleaseNotesSheet(); });
+  host.append(*appRow.root);
 }
 
 // ---- Pane C: Licenses -------------------------------------------------------
@@ -1677,6 +2220,12 @@ void SettingsPage::OnProductUpdatesToggled() {
   // echo guard + not-yet-loaded guard: a load writes this switch, and a switch
   // nobody has read the value for must not push one.
   if (applyingPreference_ || !preferencesLoaded_) return;
+  // a network with no email login: the tick goes with an address and its
+  // consent. Below, the plain tick of a network that signs in with an email.
+  if (productUpdatesView_.ShowsEmail) {
+    OnProductUpdatesEmailToggled();
+    return;
+  }
 
   const bool allow = productUpdates_->get_active();
   productUpdates_->set_sensitive(false);  // in-flight: no second write
@@ -1690,24 +2239,269 @@ void SettingsPage::OnProductUpdatesToggled() {
       std::optional<urnet::AccountPreferencesSetArgs>(args),
       [this, epoch, seen, allow](std::optional<urnet::AccountPreferencesSetResult> result,
                                  std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, allow, result = std::move(result),
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, allow, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
-          productUpdates_->set_sensitive(true);  // on EVERY path
           // AccountPreferencesSetResult carries no error field: success is a
           // result AND no transport error. Never report success blindly.
-          if (result.has_value() && !err.has_value()) return;
-          g_warning("settings: accountPreferencesUpdate failed: %s",
-                    err ? err->c_str() : "(no result)");
+          if (result.has_value() && !err.has_value()) {
+            productUpdates_->set_sensitive(true);
+            return;
+          }
+          g_warning("settings: accountPreferencesUpdate failed (%s)", callKind.c_str());
+          const product_updates::AfterSetFailure after =
+              product_updates::AfterSetFailureFor(callKind);
+          if (after.rereadRow) {
+            // the change may have taken effect: the switch shows what the
+            // server holds, and says so only when that is not the change
+            RereadProductUpdates([this, allow](std::optional<urnet::ProductUpdatesView> view) {
+              productUpdates_->set_sensitive(true);
+              const bool held = view ? view->Checked : !allow;
+              applyingPreference_ = true;
+              productUpdates_->set_active(held);
+              applyingPreference_ = false;
+              const std::string code = view ? product_updates::AfterReread(allow, held)
+                                            : std::string(product_updates::kErrorOutcomeUnknown);
+              if (!code.empty()) Snack(ProductUpdatesErrorText(code), true);
+            });
+            return;
+          }
+          productUpdates_->set_sensitive(true);  // on EVERY path
           // Snap the switch back to what the server still holds.
           applyingPreference_ = true;
           productUpdates_->set_active(!allow);
           applyingPreference_ = false;
-          Snack(T_("couldnt_update_preferences",
-                   "Couldn't update your preferences. Please try again."),
+          Snack(after.errorCode == product_updates::kErrorFailed
+                    ? Glib::ustring(T_("couldnt_update_preferences",
+                                       "Couldn't update your preferences. Please try again."))
+                    : ProductUpdatesErrorText(after.errorCode),
                 true);
         });
       });
+}
+
+void SettingsPage::OnProductUpdatesEmailToggled() {
+  if (productUpdatesUpdating_) return;
+  if (!productUpdates_->get_active()) {
+    SendProductUpdates(false, {});
+    return;
+  }
+  const std::string email = productUpdatesEmail_->get_text().raw();
+  std::string problem;
+  try {
+    problem = urnet::productUpdatesEmailProblem(email);
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates address could not be checked: %s", e.what());
+    problem = urnet::ProductUpdatesEmailErrorFailed;
+  }
+  if (!problem.empty()) {
+    // the tick stays off until the field holds an address
+    applyingPreference_ = true;
+    productUpdates_->set_active(false);
+    applyingPreference_ = false;
+    ShowProductUpdatesError(problem);
+    productUpdatesEmail_->grab_focus();
+    return;
+  }
+  SendProductUpdates(true, email);
+}
+
+void SettingsPage::SendProductUpdates(bool checked, const std::string& email) {
+  if (productUpdatesUpdating_) return;
+  // The consent's context besides its words: this platform, and the version
+  // and language the app's client event queue was made with
+  // (SdkHost::Initialize).
+  std::optional<urnet::AccountPreferencesSetArgs> args;
+  try {
+    args = urnet::newProductUpdatesSetArgs(checked, email, productUpdatesSurface_,
+                                           urnet::EventPlatformLinux, UR_APP_VERSION,
+                                           ClientEventLocale());
+  } catch (const std::exception& e) {
+    g_warning("settings: the product-updates change could not be made: %s", e.what());
+  }
+  if (!args) {
+    // nothing was sent: the tick back where it was
+    ApplyProductUpdatesView(productUpdatesView_);
+    ShowProductUpdatesError(urnet::ProductUpdatesEmailErrorFailed);
+    return;
+  }
+
+  productUpdatesUpdating_ = true;  // in flight: no second change
+  ShowProductUpdatesError({});
+  ApplyProductUpdatesSensitivity();
+
+  auto epoch = productUpdatesEpoch_;
+  const uint64_t seen = *epoch;
+  host_.api().accountPreferencesUpdate(
+      args, [this, epoch, seen, checked](std::optional<urnet::AccountPreferencesSetResult> result,
+                                         std::optional<std::string> err) {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, checked, callKind, result = std::move(result),
+                    err = std::move(err)] {
+          if (*epoch != seen) return;  // signed out, or the page is gone
+          productUpdatesUpdating_ = false;
+          std::string code;
+          if (err || !result) {
+            g_warning("settings: accountPreferencesUpdate failed (%s)", callKind.c_str());
+            const product_updates::AfterSetFailure after =
+                product_updates::AfterSetFailureFor(callKind);
+            if (after.rereadRow) {
+              // the change may have taken effect: the row as the server holds
+              // it, and the unknown outcome only when it is not the change
+              const bool requested = checked;
+              productUpdatesUpdating_ = true;
+              RereadProductUpdates([this, epoch, seen, requested](
+                                       std::optional<urnet::ProductUpdatesView> view) {
+                if (*epoch != seen) return;
+                productUpdatesUpdating_ = false;
+                if (view) ApplyProductUpdatesView(*view);
+                else ApplyProductUpdatesView(productUpdatesView_);
+                ShowProductUpdatesError(
+                    view ? product_updates::AfterReread(requested, view->Checked)
+                         : std::string(product_updates::kErrorOutcomeUnknown));
+              });
+              return;
+            }
+            code = after.errorCode;
+          } else {
+            try {
+              code = urnet::productUpdatesSetResultError(result);
+            } catch (const std::exception& e) {
+              g_warning("settings: the product-updates answer could not be read: %s", e.what());
+              code = urnet::ProductUpdatesEmailErrorFailed;
+            }
+          }
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && result->preferences) view = ProductUpdatesViewOf(*result->preferences);
+          if (view) {
+            // the row after the change, as the server has it
+            ApplyProductUpdatesView(*view);
+          } else if (code.empty()) {
+            // done, with no row in the answer (a server before the email
+            // opt-in): the row is read back
+            ApplyProductUpdatesSensitivity();
+            LoadPreferences(/*quiet=*/true);
+          } else {
+            // refused with no row: the tick back where it was
+            ApplyProductUpdatesView(productUpdatesView_);
+          }
+          ShowProductUpdatesError(code);
+        });
+      });
+}
+
+// Reads the product-updates row again after a change whose outcome is
+// unknown (LIN-10): the row as the server holds it, or none when the read
+// failed. Main loop.
+void SettingsPage::RereadProductUpdates(
+    std::function<void(std::optional<urnet::ProductUpdatesView>)> done) {
+  auto epoch = epoch_;
+  const uint64_t seen = *epoch_;
+  host_.api().accountPreferencesGet(
+      [this, epoch, seen, done](std::optional<urnet::AccountPreferencesGetResult> result,
+                                std::optional<std::string> err) {
+        PostToMain([this, epoch, seen, done, result = std::move(result), err = std::move(err)] {
+          if (*epoch != seen) return;
+          std::optional<urnet::ProductUpdatesView> view;
+          if (result && !err) view = ProductUpdatesViewOf(*result);
+          done(view);
+        });
+      });
+}
+
+void SettingsPage::ApplyProductUpdatesView(const urnet::ProductUpdatesView& view) {
+  productUpdatesView_ = view;
+  applyingPreference_ = true;  // echo guard around the programmatic write
+  productUpdates_->set_active(view.Checked);
+  applyingPreference_ = false;
+
+  productUpdatesEmailRow_->set_visible(view.ShowsEmail);
+  if (view.ShowsEmail) {
+    // on: the address on file; off: what the user typed since the last fill
+    // stays, else the address on file
+    if (view.Checked || !productUpdatesEmailEdited_) FillProductUpdatesEmail(view.Email);
+    Glib::ustring status;
+    if (view.PendingConfirmation) {
+      status = Format(T_("product_updates_email_pending",
+                         "Check {} and tap the link to confirm. Nothing is sent until you do."),
+                      view.Email);
+    } else if (view.Confirmed) {
+      status = Format(T_("product_updates_email_confirmed", "Product updates go to {}."),
+                      view.Email);
+    }
+    ShowAnnouncedLine(*productUpdatesStatus_, status, kUrTextMuted);
+    productUpdatesResend_->set_visible(view.PendingConfirmation);
+    // the consent is the tick's label with the line under the field: the
+    // line's words describe the tick to assistive tech while they show
+    gtk_accessible_update_property(GTK_ACCESSIBLE(productUpdates_->gobj()),
+                                   GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
+                                   productUpdatesConsent_->get_text().c_str(), -1);
+  } else {
+    gtk_accessible_reset_property(GTK_ACCESSIBLE(productUpdates_->gobj()),
+                                  GTK_ACCESSIBLE_PROPERTY_DESCRIPTION);
+  }
+  ApplyProductUpdatesSensitivity();
+
+  if (focusProductUpdatesEmail_) {
+    // the prompt's visit, once a read shows the row: to the field while it
+    // takes an address
+    focusProductUpdatesEmail_ = false;
+    if (view.ShowsEmail && !view.Checked) productUpdatesEmail_->grab_focus();
+  }
+}
+
+void SettingsPage::ApplyProductUpdatesSensitivity() {
+  const bool idle = preferencesLoaded_ && !productUpdatesUpdating_;
+  productUpdates_->set_sensitive(idle);
+  // to change the address: off, edit, on
+  productUpdatesEmail_->set_editable(idle && !productUpdatesView_.Checked);
+  productUpdatesResend_->set_sensitive(idle);
+}
+
+void SettingsPage::ShowProductUpdatesError(const std::string& code) {
+  ShowAnnouncedLine(*productUpdatesError_, ProductUpdatesErrorText(code), kUrDanger);
+}
+
+void SettingsPage::FillProductUpdatesEmail(const std::string& email) {
+  applyingProductUpdatesEmail_ = true;
+  if (productUpdatesEmail_->get_text().raw() != email) productUpdatesEmail_->set_text(email);
+  applyingProductUpdatesEmail_ = false;
+  productUpdatesEmailEdited_ = false;
+}
+
+// The one writer of the earnings email row, from the sdk's row as its
+// controller has it now: never a value of the page's own.
+void SettingsPage::ApplyEarningsEmail() {
+  const SdkHost::EarningsEmailRow row = host_.CurrentEarningsEmail();
+  const bool shown = row.view && row.view->Shown;
+  earningsEmailRow_->set_visible(shown);
+  applyingEarningsEmail_ = true;  // echo guard around the programmatic write
+  earningsEmail_->set_active(shown && row.view->Checked);
+  applyingEarningsEmail_ = false;
+  // a change on its way: the switch waits for the server's answer
+  earningsEmail_->set_sensitive(shown && !row.view->Updating);
+  // no words for none, nor for no email login, which hides the row; an
+  // unknown refusal reads as a failure, as the product-updates row's does
+  Glib::ustring error;
+  if (shown && !row.error.empty() && row.error != urnet::EarningsEmailErrorNoEmailLogin) {
+    error = T_("product_updates_email_failed", "Couldn't save. Check your connection and try again.");
+  }
+  // the row first, so the line is on screen when it is announced
+  if (!error.empty()) earningsEmailErrorRow_->set_visible(true);
+  ShowAnnouncedLine(*earningsEmailError_, error, kUrDanger);
+  if (error.empty()) earningsEmailErrorRow_->set_visible(false);
+}
+
+// The user's switch: the controller takes the change, and the row is drawn
+// again at once, so the switch waits at the server's setting until the
+// answer moves it.
+void SettingsPage::OnEarningsEmailToggled() {
+  if (applyingEarningsEmail_) return;  // echo guard: a redraw is no tap
+  host_.UpdateEarningsEmail(earningsEmail_->get_active());
+  ApplyEarningsEmail();
 }
 
 // ONE writer for the state line under the switch. It never touches the switch
@@ -1937,6 +2731,10 @@ void SettingsPage::OnProviderIdentitiesEvent() {
   if (identitiesSheet_ && identitiesSheet_->get_visible()) identitiesSheet_->Refresh();
 }
 
+void SettingsPage::OnHotspotProxyEvent() {
+  if (hotspotProxySheet_ && hotspotProxySheet_->get_visible()) hotspotProxySheet_->Refresh();
+}
+
 // ---- sheets -----------------------------------------------------------------
 
 Gtk::Window* SettingsPage::RootWindow() {
@@ -1980,6 +2778,17 @@ void SettingsPage::SetBlockedLocationsAuthEpoch(uint64_t epoch) {
   if (blockedSheet_) blockedSheet_->CloseForAuthChange();
 }
 
+void SettingsPage::ShowExcludedExitLocationsSheet(Gtk::Window* over) {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) return;
+  if (!excludedExitSheet_) {
+    excludedExitSheet_ = std::make_unique<SettingsExcludedExitLocationsSheet>(*root, host_);
+  }
+  // over the sheet that opened it (the Advanced editor), else the window
+  excludedExitSheet_->set_transient_for(over ? *over : *root);
+  excludedExitSheet_->Open();
+}
+
 void SettingsPage::ShowAppSplitRulesSheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr) return;
@@ -2006,6 +2815,13 @@ void SettingsPage::ShowExcludeAppsSheet() {
   excludeAppsSheet_->Open();
 }
 
+void SettingsPage::ShowHotspotProxySheet() {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) return;
+  if (!hotspotProxySheet_) hotspotProxySheet_ = std::make_unique<HotspotProxySheet>(*root, host_);
+  hotspotProxySheet_->Open();
+}
+
 void SettingsPage::ShowIdentitySheet() {
   Gtk::Window* root = RootWindow();
   if (root == nullptr) return;
@@ -2022,6 +2838,17 @@ void SettingsPage::ShowLicensesSheet() {
   if (root == nullptr) return;
   if (!licensesSheet_) licensesSheet_ = std::make_unique<LicensesSheet>(*root);
   licensesSheet_->Open();
+}
+
+void SettingsPage::ShowReleaseNotesSheet() {
+  Gtk::Window* root = RootWindow();
+  if (root == nullptr) return;
+  if (!releaseNotesSheet_) {
+    auto notes = BundledReleaseNotes();
+    if (!notes) return;  // the row is a plain value then, so nothing asks
+    releaseNotesSheet_ = std::make_unique<ReleaseNotesSheet>(*root, std::move(notes));
+  }
+  releaseNotesSheet_->Open();
 }
 
 void SettingsPage::ShowVlessSheet() {

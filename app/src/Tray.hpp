@@ -10,11 +10,15 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
+#include <utility>
 
 #include <gio/gio.h>
 
+#include "NetworkMenuPresentation.hpp"
 #include "TrayNetworkMenu.hpp"
 
 namespace urnw {
@@ -41,14 +45,15 @@ class Tray {
   void SetSlow(int level, const std::string& text);
   // Which recovery items the menu offers (failsafe_notice::TrayRecovery).
   void SetRecovery(bool forceTunnelOff, bool liftKillSwitch);
-  // The signed-in session the menu's devices belong to, by its auth epoch;
-  // nullopt signed out, when the menu shows today's items only. Any change
-  // closes an open network menu.
+  // The signed-in session the menu's network rows belong to, by its auth
+  // epoch; nullopt signed out, when the menu shows today's items only. Any
+  // change closes an open network menu.
   void SetNetworkMenuSession(std::optional<uint64_t> epoch);
-  // A readout of the devices for the session `epoch`. Taken only while a host
-  // has the menu open in that session; otherwise dropped.
-  void SetNetworkMenuSnapshot(uint64_t epoch, const tray_network_menu::Snapshot& snapshot);
-  // Ends an opening at once: the devices are forgotten, and no click on a row
+  // The network rows changed (a read landed): while a host has the menu open
+  // in the current session they are read again (network_menu), and the host
+  // is told to fetch the part that changed; otherwise nothing is read.
+  void NetworkMenuChanged();
+  // Ends an opening at once: the rows are forgotten, and no click on a row
   // they showed is taken.
   void CloseNetworkMenu();
   // A StatusNotifierWatcher has taken the icon and says a host is registered
@@ -62,14 +67,26 @@ class Tray {
   std::function<void()> on_force_tunnel_off;  // menu: Force the tunnel off (recovery)
   std::function<void()> on_lift_kill_switch;  // menu: Turn off the kill switch
   std::function<void(bool available)> on_availability_change;  // Available() flipped
-  // A host opened the network menu, until `deadline` (g_get_monotonic_time's
-  // clock), or it closed: the devices are read only while it is open.
-  std::function<void(bool open, gint64 deadline)> on_network_menu_open;
+
+  // The network rows (NetworkMenuPresentation.hpp; owner, 2026-12-01; sidecar
+  // DESIGN-UI.md D1 to D3): this device, the Devices and Listeners submenus,
+  // as Tailscale's menu shows a network, for the session `epoch`. Read when a
+  // host opens the menu and at each NetworkMenuChanged while it stays open;
+  // an inactive Menu for a session that is no longer the signed-in one.
+  // Unset, the menu has no network rows.
+  std::function<networkmenu::Menu(uint64_t epoch)> network_menu;
+  // A host opened the menu (its AboutToShow or "opened" of the root or of a
+  // network submenu), and the opening ended (its "closed", a click, the
+  // opening's time running out, or the session ending): the sdk reads the
+  // network only while it is open.
+  std::function<void()> on_menu_opened;
+  std::function<void()> on_menu_closed;
   // Whether the session `epoch` is still the signed-in one; asked at every
-  // menu call, and a stale session's devices leave the menu.
+  // menu call, and a stale session's rows leave the menu.
   std::function<bool(uint64_t epoch)> network_menu_auth_current;
-  // A row the host showed was clicked: copy `address`, for the session `epoch`.
-  std::function<void(uint64_t epoch, const std::string& address)> on_copy_network_device;
+  // A copy row the host showed was clicked: copy `text`, for the session
+  // `epoch`.
+  std::function<void(uint64_t epoch, const std::string& text)> on_copy;
 
   // Read by the D-Bus vtable callbacks (free functions in the .cpp).
   bool sessionUp() const { return session_up_; }
@@ -89,6 +106,8 @@ class Tray {
                          const gchar* method, GVariant* params, GDBusMethodInvocation*, gpointer);
   void CheckNetworkMenu();
   void OpenNetworkMenu(int id, const char* sender);
+  // Reads the network rows again while the menu is open in the session.
+  void ReadNetworkMenu();
   void StopNetworkMenu(bool allowPendingClick);
   void HandleMenuEvent(int id, const char* event, const char* sender);
   void OnBusAcquired(GDBusConnection* conn);
@@ -109,7 +128,7 @@ class Tray {
   // register with the watcher under the connection's UNIQUE name.
   void OnNameLost(GDBusConnection* conn);
   // Bumps the revision and tells the host to fetch the menu again.
-  void EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes = {true, false});
+  void EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes = {true, false, false});
   // Tells the host the icon and the tooltip changed.
   void EmitIconAndToolTip();
 
@@ -142,9 +161,10 @@ class Tray {
   // the signed-in session's auth epoch; nullopt signed out
   std::optional<uint64_t> network_menu_epoch_;
   tray_network_menu::Rows network_rows_;
-  // a host has the menu open (AboutToShow or "opened" on the root or Devices)
+  // a host has the menu open (AboutToShow or "opened" on the root or on a
+  // network submenu)
   bool network_menu_open_ = false;
-  // ...and that opening is the root's, so closing Devices alone keeps it open
+  // ...and that opening is the root's, so closing a submenu alone keeps it open
   bool root_menu_open_ = false;
   // the unique bus name of the host that opened it, the only one whose
   // fetches show rows and whose clicks copy

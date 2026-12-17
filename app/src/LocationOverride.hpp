@@ -38,6 +38,7 @@
 #include <memory>
 #include <string>
 
+#include "ConnectCommandQueue.hpp"
 #include "LocationOverrideState.hpp"
 
 namespace urnw {
@@ -129,6 +130,7 @@ class LocationOverrideController {
 
   // Re-probe the system signals (GeoClue installed / static source enabled /
   // writer available). Cheap; call it when the guide or the sheet appears.
+  // The writer's answer can land later, with on_state_changed.
   virtual void RefreshSignals() = 0;
 
   // Fired on the GTK main loop whenever State() would return something new.
@@ -137,9 +139,21 @@ class LocationOverrideController {
 
 // The GeoClue implementation. Probing is read-only and unprivileged; every
 // mutation goes through the writer.
+//
+// Every method runs on the main loop, and none but the destructor waits on the
+// writer: its calls go to urnetworkd, so they run on a worker of this
+// override's own, one at a time, and their results apply on the main loop
+// through `post`. What is asked for while a call is out (a probe, the startup
+// cleanup, an input change) runs when it lands, with the inputs as they are
+// then, so each decision sees every earlier call's result, as when the calls
+// ran inline. A result that lands after the override is gone is dropped.
 class GeoClueLocationOverride : public LocationOverrideController {
  public:
-  explicit GeoClueLocationOverride(std::unique_ptr<GeoClueWriter> writer);
+  // `post` hands a closure to the main loop (PostToMain), from the worker.
+  GeoClueLocationOverride(std::unique_ptr<GeoClueWriter> writer,
+                          ConnectCommandQueue::Post post);
+  // Waits for the call out, if any, then clears an override still written:
+  // the window goes at exit, after the main loop.
   ~GeoClueLocationOverride() override;
 
   bool Available() override;
@@ -159,11 +173,17 @@ class GeoClueLocationOverride : public LocationOverrideController {
  private:
   void Apply();               // reconcile the written state with the inputs
   void Publish();             // recompute status + fire on_state_changed
+  void ProbeWriter();         // the writer's Available(), on the worker
+  // Runs `call` on the worker and `done` with its result on the main loop,
+  // then what was owed meanwhile. With no writer, `done` gets false at once.
+  void Call(std::function<bool(GeoClueWriter&)> call, std::function<void(bool)> done);
+  void RunOwed();
   void LoadSettings();
   void SaveSettings();
   static std::string SettingsPath();
 
-  std::unique_ptr<GeoClueWriter> writer_;
+  // shared with the call on the worker
+  std::shared_ptr<GeoClueWriter> writer_;
   LocationOverrideState state_;
   bool tunnelUp_ = false;
   bool hasTarget_ = false;
@@ -173,6 +193,15 @@ class GeoClueLocationOverride : public LocationOverrideController {
   // the marker BEFORE the override, never after)
   bool overrideWritten_ = false;
   bool orphaned_ = false;
+  bool calling_ = false;  // a writer call is out
+  // asked for while one was out
+  bool probeOwed_ = false;
+  bool cleanupOwed_ = false;
+  bool applyOwed_ = false;
+  // false from the destructor on, for the results still on their way
+  std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  // the connect commands' worker class, as this override's own queue
+  ConnectCommandQueue calls_;
 };
 
 }  // namespace urnw

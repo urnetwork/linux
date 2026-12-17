@@ -93,12 +93,15 @@ UR_TEST(SelfRestartWiring_OnlyAWedgedSdkRestartsAfterTheLanding) {
   const std::string check = RestartBody(host, "bool TunnelHost::CheckDeadTunnelLocked() {");
   UR_EXPECT_TRUE(InOrder(check, {"StopUnsafeSessionLocked(", "/*sdkWedged=*/tick.verdict.reason ==",
                                  "watchdog::DeadTunnelReason::SdkUnresponsive);"}));
+  // CHANGED 2026-12-16 (owner rule; connect/CODESTYLE.md "Restarts the app
+  // starts on its own keep traffic held"): the landing is the hold, the armed
+  // floor whatever the kill switch says (LandHeldLocked), where it used to be
+  // Armed or Off by the switch.
   const std::string unsafe = RestartBody(host, "void TunnelHost::StopUnsafeSessionLocked(");
-  UR_EXPECT_TRUE(InOrder(unsafe, {"RevertSessionMachineLocked();",
-                                  "ApplyFilterLocked(FilterState::Armed",
-                                  "ApplyFilterLocked(FilterState::Off",
+  UR_EXPECT_TRUE(InOrder(unsafe, {"LandHeldLocked(&filterError)",
                                   "if (sdkWedged) RestartForWedgedSdkLocked(reason, detail, code);",
                                   "StopInternalLocked(std::string());"}));
+  UR_EXPECT_FALSE(RestartHas(unsafe, "ApplyFilterLocked(FilterState::Off"));
   // No other caller: every other teardown's device half runs as before.
   size_t calls = 0;
   for (size_t at = host.find("RestartForWedgedSdkLocked("); at != std::string::npos;
@@ -113,7 +116,12 @@ UR_TEST(SelfRestartWiring_OnlyAWedgedSdkRestartsAfterTheLanding) {
 UR_TEST(SelfRestartWiring_TheRestartLeavesTheRecordAndNeverCallsTheSdk) {
   const std::string host = ReadRestartSource("daemon/TunnelHost.cpp");
   const std::string restart = RestartBody(host, "void TunnelHost::RestartForWedgedSdkLocked(");
-  UR_EXPECT_TRUE(InOrder(restart, {"WriteStopRecord(record, &writeError)",
+  // The hold outlives the restart: the record says so, and the floor is marked
+  // for the next daemon's sweep to keep, before the record is written.
+  UR_EXPECT_TRUE(InOrder(restart, {"record.held = heldForReconnect_.load() && "
+                                   "filter_.floorInstalled();",
+                                   "if (record.held) NetFilter::MarkFloorForRestart();",
+                                   "WriteStopRecord(record, &writeError)",
                                    "egressMarker_.Detach();",
                                    "::_exit(selfrestart::kExitStatus);"}));
   UR_EXPECT_FALSE(RestartHas(restart, "device_"));

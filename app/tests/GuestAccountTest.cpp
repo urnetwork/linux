@@ -79,7 +79,7 @@ UR_TEST(guestConvertsInPlaceAndNeverSignsOut) {
   UR_EXPECT_TRUE(!Has(sheet, "host_.VerifyCode("));  // the variant that signs in
   // the guest's upgrade door never reaches checkout: every upgrade entry
   // point lands on the window's OpenUpgrade, which converts a guest first
-  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade()");
+  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade(");
   const size_t gate = openUpgrade.find("if (balance_.IsGuest()) {");
   const size_t sheetOpen = openUpgrade.find("upgradeSheet_->Open(");
   UR_EXPECT_TRUE(gate != std::string::npos && sheetOpen != std::string::npos && gate < sheetOpen);
@@ -145,9 +145,10 @@ UR_TEST(accountAddedSignInIsVerifiedBeforeItCountsAsAdded) {
 // for the conversion.
 UR_TEST(guestPurchaseContinuesAfterTheConversion) {
   const std::string window = ReadSource("MainWindow.cpp");
-  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade()");
+  const std::string openUpgrade = FunctionBody(window, "void MainWindow::OpenUpgrade(");
   UR_EXPECT_TRUE_MSG("the upgrade continues after the conversion",
-                     Has(openUpgrade, "DivertGuestToConversion([this] { OpenUpgrade(); });"));
+                     Has(openUpgrade,
+                         "DivertGuestToConversion([this, entryPoint, feature] { OpenUpgrade(entryPoint, feature); });"));
   const std::string divert = FunctionBody(window, "void MainWindow::DivertGuestToConversion(");
   UR_EXPECT_TRUE(Has(divert, "guestUpgrade_.Divert(std::move(checkout));"));
   UR_EXPECT_TRUE(Has(divert, "OpenGuestConversion();"));

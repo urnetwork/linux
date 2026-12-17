@@ -1,6 +1,6 @@
 // The signed-in window shell — the GTK port of the windows NavigationView
-// home (docs/linux_agent_help.md §7.4/§7.5): a left nav rail (#151515, 44px
-// items, selected = card-fill pill + 3px #EFF7BB accent bar), a content stack
+// home (docs/linux_agent_help.md §7.4/§7.5): a left nav rail (the page colour
+// in dark, 44px items, selected = card-fill pill + 3px pink accent bar), a content stack
 // of sibling destination pages toggled by visibility (no navigation frame —
 // page swaps ride CrossfadePageSwap), the window-level ModeNoticeBar, and the
 // persistent bottom status strip under the rail and the content (normal 3

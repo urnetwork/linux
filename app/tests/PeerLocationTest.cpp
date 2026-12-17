@@ -10,6 +10,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "PeerLocation.hpp"
@@ -187,15 +188,19 @@ UR_TEST(samePeerRowsComparesEveryFieldARowUses) {
   UR_EXPECT_FALSE(urnw::SamePeerRows(List{office, second}, List{second, office}));
 }
 
-// a hand-built client id location is how the rows lost the flag
+// a hand-built client id location is how the rows lost the flag. The
+// chooser's one peer row builds it three times, every one through
+// PeerConnectLocation: to connect, and for the Advanced editor's Fixed IP
+// backup pick (the pick, and the sdk's rule over which peers it shows).
 UR_TEST(noPeerRowBuildsItsLocationByHand) {
-  for (const char* name : {"LocationsSheet.cpp", "NetworkPage.cpp"}) {
+  const std::pair<const char*, size_t> files[] = {{"LocationsSheet.cpp", 3}, {"NetworkPage.cpp", 1}};
+  for (const auto& [name, uses] : files) {
     const std::string source = ReadSource(name);
     UR_EXPECT_TRUE(!source.empty());
     if (Count(source, "client_id =") != 0)
       UR_FAIL(std::string(name) + " assigns a client id itself");
-    if (Count(source, "PeerConnectLocation<urnet::ConnectLocation>(") != 1)
-      UR_FAIL(std::string(name) + ": expected its one peer row to use PeerConnectLocation");
+    if (Count(source, "PeerConnectLocation<urnet::ConnectLocation>(") != uses)
+      UR_FAIL(std::string(name) + ": expected its peer row's every location from PeerConnectLocation");
   }
 }
 
