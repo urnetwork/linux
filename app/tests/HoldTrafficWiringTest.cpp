@@ -611,3 +611,28 @@ UR_TEST(HoldTrafficWiring_TheAppShowsTheWait) {
   const std::string set = HoldBody(page, "void ConnectPage::SetProviderWait(bool waiting) {");
   UR_EXPECT_TRUE(HoldInOrder(set, {"providerWait_ = waiting;", "ApplyConnectStatus();"}));
 }
+
+// A held session stays its owner's (security inbox 122 sweep). stop_tunnel with
+// hold clears the owning connection (the app is restarting) and keeps the
+// owner's uid; only a stop that ends the session clears it. And the predicate
+// that gates another uid counts the hold (ctl::HoldsSessionForOwner, run in
+// ControlProtocolTest.cpp), so another user at the seat needs the take-over
+// action to start, stop, log out or lift the floor of a held session.
+UR_TEST(HoldTrafficWiring_AHeldSessionKeepsItsOwner) {
+  const std::string server = ReadHoldSource("daemon/ControlServer.cpp");
+  const size_t start = server.find("case ctl::Verb::StopTunnel: {");
+  const size_t end = server.find("case ctl::Verb::Logout: {", start);
+  UR_EXPECT_TRUE(start != std::string::npos && end != std::string::npos);
+  const std::string stop = server.substr(start, end - start);
+  UR_EXPECT_TRUE(HoldInOrder(stop, {"tunnel_.Hold(ctl::kStopReasonAppRestart);",
+                                    "if (!hold) {", "tunnelOwnerUid_ = -1;",
+                                    "tunnel_.SetOwnerUid(-1);"}));
+  // the only clearing of the uid in the stop is behind the hold check
+  UR_EXPECT_TRUE(HoldCount(stop, "tunnelOwnerUid_ = -1;") == 1);
+  UR_EXPECT_TRUE(HoldInOrder(stop, {"if (!hold) {", "tunnelOwnerUid_ = -1;"}));
+  const std::string owned = HoldBody(server, "bool ControlServer::TunnelOwnedByOtherUid(");
+  UR_EXPECT_TRUE(HoldHas(owned, "return ctl::HoldsSessionForOwner(status);"));
+  const std::string protocol = ReadHoldSource("ControlProtocol.hpp");
+  UR_EXPECT_TRUE(HoldHas(HoldBody(protocol, "inline bool HoldsSessionForOwner("),
+                         "status.held_for_reconnect"));
+}
