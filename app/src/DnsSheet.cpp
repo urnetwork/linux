@@ -814,8 +814,13 @@ void DnsSheet::SyncFromDraft() {
 
 void DnsSheet::RefreshDirty() {
   // Update applies the draft only when it differs from the loaded settings: a
-  // selection that is not Custom always does, since the draft's is cleared
-  updateBtn_->set_sensitive(!SettingsEqual(draft_, original_));
+  // selection that is not Custom always does, since the draft's is cleared.
+  // A draft that names no resolver, no switch on with a server in its list,
+  // stays off: it would answer no lookup, connected with nothing loading, and
+  // the sdk would apply URnetwork's default in its place
+  // (DnsResolverSettingsHasResolver)
+  updateBtn_->set_sensitive(!SettingsEqual(draft_, original_) &&
+                            urnet::dnsResolverSettingsHasResolver(draft_));
 }
 
 bool DnsSheet::CustomEdited() const { return !SettingsEqual(draft_, customSeed_); }
