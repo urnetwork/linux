@@ -69,7 +69,7 @@ class Tray {
   std::function<void(bool available)> on_availability_change;  // Available() flipped
 
   // The network rows (NetworkMenuPresentation.hpp; owner, 2026-12-01; sidecar
-  // DESIGN-UI.md D1 to D3): this device, the Devices and Listeners submenus,
+  // DESIGN-UI.md D1 to D4): this device, the Devices, Listeners and Programs submenus,
   // as Tailscale's menu shows a network, for the session `epoch`. Read when a
   // host opens the menu and at each NetworkMenuChanged while it stays open;
   // an inactive Menu for a session that is no longer the signed-in one.

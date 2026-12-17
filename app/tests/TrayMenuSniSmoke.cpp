@@ -39,6 +39,7 @@
 
 #include "Tray.hpp"
 #include "TrayNetworkMenu.hpp"
+#include "NetworkMenuProgress.hpp"
 
 namespace {
 
@@ -63,6 +64,7 @@ constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
 constexpr int kIdDevices = 8;
 constexpr int kIdConnectionStatus = 9;
 constexpr int kIdListeners = 10;
+constexpr int kIdPrograms = 13;
 
 int failures = 0;
 int checks = 0;
@@ -873,6 +875,7 @@ struct ScriptedSdk {
     nm::Words words;
     words.lookup = [](const nm::Text& text) { return std::string(text.english); };
     words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+    words.progress = nm::ProgramProgress;
     words.pairedTitle = [](size_t n) { return "Paired devices (" + std::to_string(n) + ")"; };
     words.store = [](const std::string& name) { return "On " + name; };
     words.sync = [](const nm::Snapshot& snapshot) {
@@ -1208,6 +1211,70 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     const int sync = menu ? RowId(*menu, "12 changes waiting for test store") : -1;
     Check(sync >= 100 && host.Event(sync, "clicked") && sdk.destinations.size() == before + 2 &&
               sdk.destinations.back().screen == nm::Screen::Storage, "network: sync opens Storage");
+  }
+
+  // D4 follows Listeners. Distinct program ids retire stale click targets
+  // even if the text still matches, and a click never copies an address.
+  {
+    host.AboutToShow(0);
+    auto current = Devices();
+    current.listenersState = nm::kListenersLoading;
+    current.programsState = nm::kProgramsShown;
+    nm::Program review;
+    review.id = "review-id";
+    review.name = "Review";
+    review.busy = "working";
+    review.progressKind = "steps";
+    review.finished = 12;
+    review.total = 20;
+    review.hasTimeLeft = true;
+    review.timeLeftSeconds = 600;
+    review.needsYouCount = 2;
+    nm::Program tasks;
+    tasks.name = "Tasks";
+    tasks.id = "tasks-id";
+    tasks.busy = "waiting";
+    tasks.progressKind = "open_ended";
+    tasks.open = 5;
+    current.programs = {review, tasks};
+    sdk.Publish(*tray, current);
+    const auto menu = host.Layout();
+    const auto* programs = menu ? FindItem(*menu, kIdPrograms) : nullptr;
+    const std::string name = "● Review — 12 of 20 · about 10 min left · Needs you (2)";
+    Check(programs && programs->submenu && programs->label == "Programs" &&
+              Join(Shape(*programs)) == name + " | ◐ Tasks — 5 open" &&
+              Join(Shape(*menu)).find("Devices | Listeners | Programs | - | Connect") != std::string::npos,
+          "programs: order, busy dots, localized progress, remaining time and Needs you",
+          programs ? Join(Shape(*programs)) : "no Programs");
+    const int stale = programs ? RowId(*programs, name) : -1;
+    const size_t changes = host.layoutUpdates.size();
+    const size_t openings = sdk.destinations.size();
+    const size_t copies = sdk.copies.size();
+    current.programs[0].id = "different-id";
+    sdk.Publish(*tray, current);
+    Check(WaitFor([&] { return host.UpdatedSince(changes, kIdPrograms); }) &&
+              !host.UpdatedSince(changes, 0) && !host.UpdatedSince(changes, kIdListeners),
+          "programs: new id updates Programs alone");
+    Check(stale >= 100 && host.Event(stale, "clicked") && sdk.destinations.size() == openings,
+          "programs: retired id cannot open an identically named program");
+    host.AboutToShow(0);
+    sdk.Publish(*tray, current);
+    const auto fresh = host.Layout();
+    const int selected = fresh ? RowId(*fresh, name) : -1;
+    Check(selected >= 100 && host.Event(selected, "clicked") && sdk.destinations.size() == openings + 1 &&
+              sdk.destinations.back().screen == nm::Screen::Program &&
+              sdk.destinations.back().programId == "different-id" && sdk.copies.size() == copies,
+          "programs: opens the selected program in the app");
+    host.AboutToShow(0);
+    current.programOverflowCount = 7;
+    sdk.Publish(*tray, current);
+    const auto overflow = host.Layout();
+    const int more = overflow ? RowId(*overflow, "7 more") : -1;
+    host.Event(kIdPrograms, "opened");
+    host.Event(kIdPrograms, "closed");
+    Check(sdk.Open() && more >= 100 && host.Event(more, "clicked") && sdk.destinations.size() == openings + 2 &&
+              sdk.destinations.back().screen == nm::Screen::Programs && sdk.copies.size() == copies,
+          "programs: closing the submenu leaves the root open and N more opens Programs");
   }
 
   // Devices opened alone closes with Devices.

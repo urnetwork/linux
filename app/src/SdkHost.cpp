@@ -1100,7 +1100,7 @@ void SdkHost::OpenNetworkMenuController() {
       }
       return;
     }
-    if (!api_) return;
+    if (!api_ || !localState_) return;
     const uint64_t apiHandle = api_->handle();
     std::scoped_lock lock(networkMenuMutex_);
     // the network space changed, and its Api with it: a controller on the new one
@@ -1111,7 +1111,7 @@ void SdkHost::OpenNetworkMenuController() {
       networkMenuVc_.reset();
     }
     if (!networkMenuVc_) {
-      networkMenuVc_.emplace(api_->openNetworkMenuViewControllerWithDaemon());
+      networkMenuVc_.emplace(api_->openNetworkMenuViewControllerWithDaemon(*localState_));
       networkMenuApi_ = apiHandle;
       // on an sdk thread: the listener carries no host pointer and only
       // marshals (TrayMenuChanged); on the main loop the handler hears it
@@ -1214,6 +1214,7 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
       if (group.Entries) {
         for (const urnet::NetworkMenuListenerEntry& entry : *group.Entries) {
           networkmenu::ListenerEntry plainEntry;
+          plainEntry.kind = entry.Kind;
           plainEntry.address = entry.Address;
           plainEntry.description = entry.ListenerDescription;
           plainEntry.badge = entry.Badge;
@@ -1226,6 +1227,29 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
     }
   }
   plain.listenerOverflowCount = snapshot->ListenerOverflowCount;
+  plain.programsState = snapshot->ProgramsState;
+  plain.programOverflowCount = snapshot->ProgramOverflowCount;
+  if (snapshot->Programs) {
+    for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
+      networkmenu::Program row;
+      row.id = program.ProgramId;
+      row.name = program.Name;
+      row.busy = program.Busy;
+      row.needsYouCount = program.NeedsYouCount;
+      row.progressKind = program.ProgressKind;
+      row.finished = program.ProgressFinished;
+      row.failed = program.ProgressFailed;
+      row.open = program.ProgressOpen;
+      row.total = program.ProgressTotal;
+      row.unit = program.ProgressUnit;
+      row.done24h = program.ProgressDone24h;
+      row.hasDone24h = program.HasProgressDone24h;
+      row.timeLeftSeconds = program.TimeLeftSeconds;
+      row.hasTimeLeft = program.HasTimeLeft;
+      row.ended = program.Ended;
+      plain.programs.push_back(std::move(row));
+    }
+  }
   return plain;
 }
 

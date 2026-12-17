@@ -56,7 +56,8 @@ UR_TEST(NetworkMenuWiring_TheTrayOpensServesAndCopies) {
   const std::string build = wiring::FunctionBody(tray, "Tray::MenuItem Tray::BuildMenu() const {");
   UR_EXPECT_TRUE(InOrder(build, {"network_rows_.top()", "kIdDevices", "network_rows_.devices()",
                                  "if (network_rows_.showsListeners()) {", "kIdListeners",
-                                 "network_rows_.listeners()"}));
+                                 "network_rows_.listeners()", "if (network_rows_.showsPrograms()) {",
+                                 "kIdPrograms", "network_rows_.programs()"}));
 }
 
 UR_TEST(NetworkMenuWiring_TheHostTakesItsOwnLock) {
@@ -76,7 +77,7 @@ UR_TEST(NetworkMenuWiring_TheHostTakesItsOwnLock) {
   const std::string open = wiring::FunctionBody(host, "void SdkHost::OpenNetworkMenuController() {");
   UR_EXPECT_TRUE(InOrder(open, {"std::unique_lock apiLock(mutex_, std::try_to_lock);",
                                 "if (!apiLock.owns_lock()) {", "return;",
-                                "api_->openNetworkMenuViewControllerWithDaemon()",
+                                "api_->openNetworkMenuViewControllerWithDaemon(*localState_)",
                                 "urnet_network_menu_view_controller_add_network_menu_change_listener(",
                                 "networkMenuVc_->menuOpened();"}));
   const std::string logout = wiring::FunctionBody(host, "void SdkHost::Logout() {");

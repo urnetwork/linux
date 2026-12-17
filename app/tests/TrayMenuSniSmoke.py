@@ -43,7 +43,7 @@ def once(text, old, new):
 
 
 sources = {name: (src / name).read_text()
-           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp')}
+           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp', 'NetworkMenuProgress.hpp')}
 control = args.negative_control
 if control == 'sender-guard':
     # a click from any host copies
@@ -58,10 +58,10 @@ if control == 'shown-guard':
         'if (!row || !row->displayed || !row->Copyable()) return std::nullopt;',
         'if (!row || !row->Copyable()) return std::nullopt;')
 if control == 'submenu-close':
-    # closing Devices or Listeners closes the menu even while the root stays open
+    # closing a submenu closes the menu even while the root stays open
     sources['Tray.cpp'] = once(sources['Tray.cpp'],
-                               '(id == 0 || ((id == kIdDevices || id == kIdListeners) && !root_menu_open_))',
-                               '(id == 0 || id == kIdDevices || id == kIdListeners)')
+                               '(id == 0 || ((id == kIdDevices || id == kIdListeners || id == kIdPrograms) && !root_menu_open_))',
+                               '(id == 0 || id == kIdDevices || id == kIdListeners || id == kIdPrograms)')
 if control == 'offline-header':
     # the offline devices run on from the online ones
     sources['NetworkMenuPresentation.hpp'] = once(sources['NetworkMenuPresentation.hpp'],

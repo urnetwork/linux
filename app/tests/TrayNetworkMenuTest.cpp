@@ -21,6 +21,9 @@ nm::Words English() {
   nm::Words words;
   words.lookup = [](const nm::Text& text) { return std::string(text.english); };
   words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+  words.progress = [](const nm::Program& program) {
+    return program.needsYouCount ? "Needs you" : program.busy;
+  };
   words.pairedTitle = [](size_t n) { return "Paired devices (" + std::to_string(n) + ")"; };
   words.store = [](const std::string& name) { return "On " + name; };
   words.sync = [](const nm::Snapshot& snapshot) {
@@ -56,7 +59,7 @@ const Row* Labeled(const std::vector<Row>& rows, const std::string& label) {
   return nullptr;
 }
 
-bool Any(const LayoutChanges& changes) { return changes.root || changes.devices || changes.listeners; }
+bool Any(const LayoutChanges& changes) { return changes.root || changes.devices || changes.listeners || changes.programs; }
 
 }  // namespace
 
@@ -316,4 +319,101 @@ UR_TEST(TrayNetworkMenu_CommunitySyncStates) {
   snapshot.active = false;
   rows.Set(MenuOf(snapshot));
   UR_EXPECT_TRUE(rows.top().empty());
+}
+
+// D3 keeps the island's own badges in BR1 order. A named endpoint is
+// already complete without a listener description.
+UR_TEST(TrayNetworkMenu_NamedAndBlockedListenersKeepTheirPolicyBadges) {
+  auto snapshot = Devices();
+  snapshot.listenersState = nm::kListenersShown;
+  snapshot.listenerGroups = {
+      {"Local", true, "", false, {{"192.0.2.1:80", "web", "reachable", "", "192.0.2.1:80", "socket"}}},
+      {"Mine", false, "", false, {{"db.example:443", "description", nm::kBadgeBlocked, "db-rule", "db.example:443", "tls"},
+                                  {"build", "description", nm::kBadgeSharedPort, "", "build", "sock"}}},
+      {"Member", false, nm::kBadgeOffline, false, {{"192.0.2.3:25", "", nm::kBadgeNotFromHere, "", "192.0.2.3:25"},
+                                                  {"192.0.2.3:80", "", nm::kBadgeNoAddress, "", "192.0.2.3:80"}}},
+      {"Tagged", false, nm::kBadgeWaiting, false, {}}};
+  Rows rows;
+  rows.Set(MenuOf(snapshot));
+  std::vector<std::string> labels;
+  for (const auto& row : rows.listeners()) labels.push_back(row.label);
+  UR_EXPECT_TRUE(labels == std::vector<std::string>({"This device", "192.0.2.1:80 (web)", "", "Mine",
+      "db.example:443 · Blocked · db-rule", "build · Shared port", "", "Member · Offline",
+      "192.0.2.3:25 · Not from here", "192.0.2.3:80 · No address", "", "Tagged · Waiting"}));
+  const int tls = rows.listeners()[4].id;
+  UR_EXPECT_FALSE(rows.CopyText(tls).has_value());
+  rows.NoteDisplayed(tls);
+  UR_EXPECT_TRUE(rows.CopyText(tls) == "db.example:443");
+  UR_EXPECT_FALSE(rows.Destination(tls).has_value());
+  snapshot.listenersState = nm::kListenersFailed;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_FALSE(rows.CopyText(tls).has_value());
+  UR_EXPECT_EQ(1u, rows.listeners().size());
+  const int review = rows.listeners()[0].id;
+  rows.NoteDisplayed(review);
+  const auto link = rows.Destination(review);
+  UR_EXPECT_TRUE(link && link->screen == nm::Screen::Bridge);
+}
+
+UR_TEST(TrayNetworkMenu_ProgramStatesIndependentOfListeners) {
+  auto snapshot = Devices();
+  Rows rows;
+  for (const auto state : {nm::kProgramsUnavailable, nm::kProgramsSignedOut}) {
+    snapshot.programsState = state;
+    rows.Set(MenuOf(snapshot));
+    UR_EXPECT_FALSE(rows.showsPrograms());
+  }
+  const auto check = [&](const char* state, const char* label) {
+    snapshot.programsState = state;
+    rows.Set(MenuOf(snapshot));
+    UR_EXPECT_TRUE(rows.showsPrograms() && !rows.showsListeners());
+    UR_EXPECT_TRUE(rows.programsTitle() == "Programs");
+    UR_EXPECT_EQ(1u, rows.programs().size());
+    const auto& row = rows.programs().front();
+    rows.NoteDisplayed(row.id);
+    UR_EXPECT_TRUE(row.label == label && !rows.CopyText(row.id) && !rows.Destination(row.id));
+  };
+  check(nm::kProgramsLoading, "Loading...");
+  check(nm::kProgramsEmpty, "No programs running");
+  check(nm::kProgramsFailed, "Couldn't load your programs.");
+}
+
+// A capped sdk readout. No name sorting here: a need first, then working,
+// waiting and idle. The overflow target and a program target are separate.
+UR_TEST(TrayNetworkMenu_ProgramsKeepTheirOrderAndExactAppDestination) {
+  auto snapshot = Devices();
+  snapshot.programsState = nm::kProgramsShown;
+  for (int n = 0; n < 20; ++n) {
+    nm::Program program;
+    program.id = "program-" + std::to_string(n);
+    program.name = n == 0 ? "Z" : "A" + std::to_string(n);
+    program.needsYouCount = n == 0 ? 1 : 0;
+    program.busy = n == 1 ? "working" : n == 2 ? "waiting" : "idle";
+    snapshot.programs.push_back(program);
+  }
+  snapshot.programOverflowCount = 7;
+  Rows rows;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_EQ(22u, rows.programs().size());
+  UR_EXPECT_TRUE(rows.programs()[0].label == "○ Z — Needs you");
+  UR_EXPECT_TRUE(rows.programs()[1].label == "● A1 — working");
+  UR_EXPECT_TRUE(rows.programs()[2].label == "◐ A2 — waiting");
+  UR_EXPECT_TRUE(rows.programs()[3].label == "○ A3 — idle");
+  UR_EXPECT_TRUE(rows.programs().back().label == "7 more");
+  const int program = rows.programs()[0].id;
+  const int more = rows.programs().back().id;
+  UR_EXPECT_FALSE(rows.Destination(program).has_value());
+  rows.NoteDisplayed(program);
+  rows.NoteDisplayed(more);
+  const auto target = rows.Destination(program);
+  const auto list = rows.Destination(more);
+  UR_EXPECT_TRUE(target && target->screen == nm::Screen::Program && target->programId == "program-0");
+  UR_EXPECT_TRUE(list && list->screen == nm::Screen::Programs);
+  UR_EXPECT_FALSE(rows.CopyText(more).has_value());
+  snapshot.programs[0].id = "other";
+  const auto changes = rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(changes.programs && !changes.root && !changes.devices && !changes.listeners);
+  UR_EXPECT_FALSE(rows.Destination(program).has_value());
+  rows.Clear();
+  UR_EXPECT_FALSE(rows.Destination(more).has_value());
 }

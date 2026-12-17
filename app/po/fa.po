@@ -2067,6 +2067,30 @@ msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "پهنای باند خود را افزایش دهید"
 
+#. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
+msgctxt "bot_programs_title"
+msgid "Programs"
+msgstr "برنامه‌ها"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside a finished tool call: how long it took, in seconds, such as 2.1 s. {seconds} is the number, already written with one decimal.
+msgctxt "bot_run_duration"
+msgid "{} s"
+msgstr "{} ثانیه"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
+msgctxt "bot_work_hours_left"
+msgid "about {} h left"
+msgid_plural "about {} h left"
+msgstr[0] "حدود {} ساعت مانده"
+msgstr[1] "حدود {} ساعت مانده"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left, rounded, always "about": "about 10 min left".
+msgctxt "bot_work_minutes_left"
+msgid "about {} min left"
+msgid_plural "about {} min left"
+msgstr[0] "حدود {} دقیقه مانده"
+msgstr[1] "حدود {} دقیقه مانده"
+
 #. Call to action
 msgctxt "browse_locations"
 msgid "Browse Locations"
@@ -8370,6 +8394,11 @@ msgctxt "network_menu_paired"
 msgid "paired"
 msgstr "جفت‌شده"
 
+#. Desktop Programs menu. No program is running or waiting on the person.
+msgctxt "network_menu_programs_empty"
+msgid "No programs running"
+msgstr "هیچ برنامه‌ای در حال اجرا نیست"
+
 #. Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.
 msgctxt "network_menu_review_in_app"
 msgid "Review in app"
@@ -9343,6 +9372,93 @@ msgstr "اخبار محصول را با ایمیل می‌خواهید؟"
 msgctxt "profile"
 msgid "Profile"
 msgstr "نمایه"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.
+msgctxt "program_status_agents_running"
+msgid "{} agent running"
+msgid_plural "{} agents running"
+msgstr[0] "{} عامل در حال اجراست"
+msgstr[1] "{} عامل در حال اجرا هستند"
+
+#. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
+msgctxt "program_status_completed"
+msgid "Done"
+msgstr "تکمیل شد"
+
+#. Android Programs (T13 in DESIGN-UI.md). A finite batch count followed by a supplied unit. {count} is the formatted progress count.
+msgctxt "program_status_count_with_unit"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The previous run ended with work still open.
+msgctxt "program_status_ended"
+msgid "Ended"
+msgstr "پایان یافت"
+
+#. Android Programs (T13 in DESIGN-UI.md). Previous program run ended with an error. A status label.
+msgctxt "program_status_failed"
+msgid "Failed"
+msgstr "ناموفق بود"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of finished steps or items that failed. {count} is a localized number.
+msgctxt "program_status_failed_count"
+msgid "{} failed"
+msgstr "ناموفق: {}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The selected run is reachable and is idle.
+msgctxt "program_status_idle"
+msgid "Idle"
+msgstr "بیکار"
+
+#. Android Programs (T13 in DESIGN-UI.md). Passive notice with the number of outstanding human requests. {count} is a localized number.
+msgctxt "program_status_needs_you"
+msgid "Needs you ({})"
+msgstr "به توجه شما نیاز دارد ({})"
+
+#. Android Programs (T13 in DESIGN-UI.md). No agent on the selected run is reachable.
+msgctxt "program_status_offline"
+msgid "Offline"
+msgstr "آفلاین"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of open steps in an open-ended plan. {count} is a localized number.
+msgctxt "program_status_open_steps"
+msgid "{} open"
+msgstr "باز: {}"
+
+#. Android Programs (T13 in DESIGN-UI.md). A finite progress count. {finished} and {total} are localized numbers.
+msgctxt "program_status_progress_count"
+msgid "{0} of {1}"
+msgstr "{0} از {1}"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of finished steps in the last {hours} hours. Both placeholders are localized numbers.
+msgctxt "program_status_recent_steps"
+msgid "{0} done in {1} h"
+msgstr "انجام‌شده در {1} ساعت: {0}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The person stopped the previous run.
+msgctxt "program_status_stopped"
+msgid "Stopped"
+msgstr "متوقف شد"
+
+#. Android Programs (T13 in DESIGN-UI.md). A reported time estimate remaining. {duration} is a localized quantity with its time unit.
+msgctxt "program_status_time_left"
+msgid "about {} left"
+msgstr "حدود {} باقی مانده"
+
+#. Android Programs (T13 in DESIGN-UI.md). The reachable selected run is waiting.
+msgctxt "program_status_waiting"
+msgid "Waiting"
+msgstr "در انتظار"
+
+#. Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working.
+msgctxt "program_status_working"
+msgid "Working"
+msgstr "در حال کار"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).
+msgctxt "programs_failed"
+msgid "Couldn't load your programs."
+msgstr "برنامه‌های شما بارگیری نشد."
 
 #. VPN providers list option for promoted providers
 msgctxt "promoted"

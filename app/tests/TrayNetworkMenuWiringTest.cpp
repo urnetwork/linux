@@ -193,7 +193,7 @@ UR_TEST(TrayNetworkMenuWiring_OpeningNeverBlocksAndABadReadoutReadsFailed) {
       start, {"if (!networkMenuOpen_ || !trayMenuEpoch_ || !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) return;",
               "std::unique_lock apiLock(mutex_, std::try_to_lock);", "if (!apiLock.owns_lock()) {",
               "if (trayMenuSettings_.controllerRetryMs > 0) {", "trayMenuSettings_.controllerRetryMs,",
-              "host.OpenNetworkMenuController();", "return;", "api_->openNetworkMenuViewControllerWithDaemon()",
+              "host.OpenNetworkMenuController();", "return;", "api_->openNetworkMenuViewControllerWithDaemon(*localState_)",
               "urnet_network_menu_view_controller_add_network_menu_change_listener(",
               "networkMenuVc_->handle(), &TrayMenuChanged, nullptr)",
               "SetTrayMenuRefresher(this, [this] {", "networkMenuVc_->menuOpened();",

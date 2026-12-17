@@ -35,6 +35,7 @@
 #include "GuiScope.hpp"
 #include "MainWindow.hpp"
 #include "NetworkMenuPresentation.hpp"
+#include "NetworkMenuProgress.hpp"
 #include "QuitSequence.hpp"
 #include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
@@ -123,6 +124,7 @@ urnw::networkmenu::Words NetworkMenuWords() {
     return urnw::Format(TN_("storage_sync_waiting_for_holder", "{0} change waiting for {1}",
                             "{0} changes waiting for {1}", count), count, snapshot.syncHolder);
   };
+  words.progress = urnw::networkmenu::ProgramProgress;
   words.paired = T_("network_menu_paired", "paired");
   words.pairedTitle = [](size_t count) {
     return urnw::Format(T_("sessions_group_paired_devices", "Paired devices ({})"), count);

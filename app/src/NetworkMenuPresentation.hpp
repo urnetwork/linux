@@ -1,7 +1,7 @@
 // The tray menu's network rows (owner, 2026-12-01: "can the desktop menu bar
 // apps show the peer clients and active listeners on the network in the menu,
-// similar to the tailscale menu bar apps?"; sidecar DESIGN-UI.md D1 to D3):
-// this device, the Devices submenu and the Listeners submenu. The sdk's
+// similar to the tailscale menu bar apps?"; sidecar DESIGN-UI.md D1 to D4):
+// this device, the Devices, Listeners and Programs submenus. The sdk's
 // NetworkMenuViewController decides what is listed, in what order, what a row
 // copies and when anything is read: SdkHost opens it on the account api and
 // tells it when the menu opens and closes, and it reads the devices at most
@@ -34,6 +34,12 @@ inline constexpr const char* kListenersLoading = "loading";
 inline constexpr const char* kListenersReviewInApp = "review_in_app";
 inline constexpr const char* kListenersShown = "shown";
 inline constexpr const char* kListenersFailed = "failed";
+inline constexpr const char* kProgramsUnavailable = "unavailable";
+inline constexpr const char* kProgramsSignedOut = "signed_out";
+inline constexpr const char* kProgramsLoading = "loading";
+inline constexpr const char* kProgramsShown = "shown";
+inline constexpr const char* kProgramsEmpty = "empty";
+inline constexpr const char* kProgramsFailed = "failed";
 inline constexpr const char* kBadgeBlocked = "blocked";
 inline constexpr const char* kBadgeSharedPort = "shared_port";
 inline constexpr const char* kBadgeNotFromHere = "not_from_here";
@@ -61,6 +67,9 @@ inline constexpr Text kStorageText{"account_storage", "Storage"};
 inline constexpr Text kBridgeText{"account_bridge", "Bridge"};
 inline constexpr Text kOfflineText{"network_menu_offline", "Offline"};
 inline constexpr Text kListenersText{"network_menu_listeners", "Listeners"};
+inline constexpr Text kProgramsText{"bot_programs_title", "Programs"};
+inline constexpr Text kNoProgramsText{"network_menu_programs_empty", "No programs running"};
+inline constexpr Text kProgramsFailedText{"programs_failed", "Couldn't load your programs."};
 inline constexpr Text kReviewInAppText{"network_menu_review_in_app", "Review in app"};
 inline constexpr Text kBlockedText{"blocked", "Blocked"};
 inline constexpr Text kSharedPortText{"network_menu_badge_shared_port", "Shared port"};
@@ -94,6 +103,7 @@ struct ListenerEntry {
   // the rule the badge names; may be empty
   std::string rule;
   std::string copyText;
+  std::string kind{};
 };
 
 // One NetworkMenuListenerGroup in plain values.
@@ -105,6 +115,26 @@ struct ListenerGroup {
   // this desktop's own list waits for the person to confirm it in the app
   bool reviewInApp = false;
   std::vector<ListenerEntry> entries;
+};
+
+// The sdk selects running programs and those waiting on the person, puts
+// Needs you first, orders each group by name and limits the menu to twenty.
+struct Program {
+  std::string id;
+  std::string name;
+  std::string busy;
+  int64_t needsYouCount = 0;
+  std::string progressKind;
+  int64_t finished = 0;
+  int64_t failed = 0;
+  int64_t open = 0;
+  int64_t total = 0;
+  std::string unit;
+  int64_t done24h = 0;
+  bool hasDone24h = false;
+  int64_t timeLeftSeconds = 0;
+  bool hasTimeLeft = false;
+  std::string ended;
 };
 
 // One NetworkMenuSnapshot in plain values; `active` is false with no
@@ -128,6 +158,9 @@ struct Snapshot {
   std::string listenersState = kListenersUnavailable;
   std::vector<ListenerGroup> listenerGroups;
   int64_t listenerOverflowCount = 0;
+  std::string programsState = kProgramsUnavailable;
+  std::vector<Program> programs;
+  int64_t programOverflowCount = 0;
 };
 
 // What the platform lends the words: the catalog (T_ at run time), and the
@@ -137,6 +170,7 @@ struct Words {
   std::function<std::string(const Text&)> lookup;
   std::function<std::string(int64_t count)> more;
   std::function<std::string(const Snapshot&)> sync;
+  std::function<std::string(const Program&)> progress;
   std::string paired = "paired";
   std::function<std::string(size_t)> pairedTitle;
   std::function<std::string(const std::string&)> store;
@@ -153,15 +187,17 @@ enum class RowKind {
 };
 
 // The app destination is typed. Never parse a label as a command or URL.
-enum class Screen { Bridge, Storage, PairedDevices };
+enum class Screen { Bridge, Storage, PairedDevices, Programs, Program };
 
 struct Link {
   Screen screen = Screen::Bridge;
   std::string title;
   std::vector<std::string> lines;
+  std::string programId{};
 
   bool operator==(const Link& other) const {
-    return screen == other.screen && title == other.title && lines == other.lines;
+    return screen == other.screen && title == other.title && lines == other.lines &&
+           programId == other.programId;
   }
 };
 
@@ -172,7 +208,7 @@ struct Row {
   Link link{};
 };
 
-// The menu's network rows: the rows above the submenus, then the two
+// The menu's network rows: the rows above the submenus, then the three
 // submenus.
 struct Menu {
   // shown at all: someone is signed in
@@ -185,6 +221,9 @@ struct Menu {
   bool showsListeners = false;
   std::string listenersTitle;
   std::vector<Row> listeners;
+  bool showsPrograms = false;
+  std::string programsTitle;
+  std::vector<Row> programs;
 };
 
 // A badge's words; empty for plainly reachable and for a badge this build
@@ -209,7 +248,9 @@ inline std::string DeviceLabel(const Device& device) {
 // reachable: " · Blocked · <rule>".
 inline std::string ListenerLabel(const ListenerEntry& entry, const Words& words) {
   std::string label = entry.address;
-  if (!entry.description.empty()) label += " (" + entry.description + ")";
+  if (entry.kind != "sock" && entry.kind != "tls" && !entry.description.empty()) {
+    label += " (" + entry.description + ")";
+  }
   const std::string badge = BadgeText(entry.badge, words);
   if (!badge.empty()) {
     label += kSeparator + badge;
@@ -228,6 +269,79 @@ inline std::string GroupHeader(const ListenerGroup& group, const Words& words) {
 
 inline Row LabelRow(std::string label) { return Row{RowKind::Label, std::move(label), std::string()}; }
 inline Row SeparatorRow() { return Row{RowKind::Separator, std::string(), std::string()}; }
+
+inline void AddListeners(Menu& menu, const Snapshot& snapshot, const Words& words) {
+  // the listeners are sidecar's: no section where there are none, and until
+  // the person acknowledges listeners:publish, "Review in app" in the list's
+  // place, never an empty list
+  if (snapshot.listenersState == kListenersUnavailable) return;
+  menu.showsListeners = true;
+  menu.listenersTitle = words.lookup(kListenersText);
+  if (snapshot.listenersState == kListenersLoading) {
+    menu.listeners.push_back(LabelRow(words.lookup(kLoadingText)));
+    return;
+  }
+  if (snapshot.listenersState != kListenersShown) {
+    // review_in_app, or a list that could not be read: the app's Bridge says why
+    menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
+                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
+    return;
+  }
+  if (snapshot.listenerGroups.empty()) menu.listeners.push_back(LabelRow(words.lookup(kNoneText)));
+  for (const ListenerGroup& group : snapshot.listenerGroups) {
+    if (!menu.listeners.empty()) menu.listeners.push_back(SeparatorRow());
+    menu.listeners.push_back(LabelRow(GroupHeader(group, words)));
+    if (group.reviewInApp) {
+      menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
+                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
+    }
+    for (const ListenerEntry& entry : group.entries) {
+      menu.listeners.push_back(Row{RowKind::Copy, ListenerLabel(entry, words), entry.copyText});
+    }
+  }
+  if (0 < snapshot.listenerOverflowCount) {
+    menu.listeners.push_back(SeparatorRow());
+    menu.listeners.push_back(LabelRow(words.more(snapshot.listenerOverflowCount)));
+  }
+}
+
+// A text-only menu can distinguish the dot's states without color.
+inline std::string BusyDot(const Program& program) {
+  if (program.busy == "working") return "●";
+  if (program.busy == "waiting") return "◐";
+  if (program.busy == "idle") return "○";
+  return "◌";
+}
+
+// Preserve the sdk's selection and order. The click target includes the
+// program id, so a replacement with the same visible words retires the row.
+inline void AddPrograms(Menu& menu, const Snapshot& snapshot, const Words& words) {
+  const auto& state = snapshot.programsState;
+  if (state == kProgramsUnavailable || state == kProgramsSignedOut) return;
+  menu.showsPrograms = true;
+  menu.programsTitle = words.lookup(kProgramsText);
+  if (state != kProgramsShown || snapshot.programs.empty()) {
+    const Text& text = state == kProgramsLoading ? kLoadingText
+                       : state == kProgramsEmpty ? kNoProgramsText
+                                                 : kProgramsFailedText;
+    menu.programs.push_back(LabelRow(words.lookup(text)));
+    return;
+  }
+  Link list{Screen::Programs, menu.programsTitle, {}};
+  for (const auto& program : snapshot.programs) {
+    const std::string progress = words.progress(program);
+    const std::string label = BusyDot(program) + " " + program.name + " — " + progress;
+    list.lines.push_back(label);
+    Link detail{Screen::Program, program.name, {progress}, program.id};
+    menu.programs.push_back(Row{RowKind::OpenApp, label, {}, std::move(detail)});
+  }
+  if (snapshot.programOverflowCount > 0) {
+    auto more = words.more(snapshot.programOverflowCount);
+    list.lines.push_back(more);
+    menu.programs.push_back(SeparatorRow());
+    menu.programs.push_back(Row{RowKind::OpenApp, more, {}, std::move(list)});
+  }
+}
 
 inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
   Menu menu;
@@ -282,38 +396,8 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
                                Link{Screen::PairedDevices, title, std::move(lines)}});
   }
 
-  // the listeners are sidecar's: no section where there are none, and until
-  // the person acknowledges listeners:publish, "Review in app" in the list's
-  // place, never an empty list
-  if (snapshot.listenersState == kListenersUnavailable) return menu;
-  menu.showsListeners = true;
-  menu.listenersTitle = words.lookup(kListenersText);
-  if (snapshot.listenersState == kListenersLoading) {
-    menu.listeners.push_back(LabelRow(words.lookup(kLoadingText)));
-    return menu;
-  }
-  if (snapshot.listenersState != kListenersShown) {
-    // review_in_app, or a list that could not be read: the app's Bridge says why
-    menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
-                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
-    return menu;
-  }
-  if (snapshot.listenerGroups.empty()) menu.listeners.push_back(LabelRow(words.lookup(kNoneText)));
-  for (const ListenerGroup& group : snapshot.listenerGroups) {
-    if (!menu.listeners.empty()) menu.listeners.push_back(SeparatorRow());
-    menu.listeners.push_back(LabelRow(GroupHeader(group, words)));
-    if (group.reviewInApp) {
-      menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
-                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
-    }
-    for (const ListenerEntry& entry : group.entries) {
-      menu.listeners.push_back(Row{RowKind::Copy, ListenerLabel(entry, words), entry.copyText});
-    }
-  }
-  if (0 < snapshot.listenerOverflowCount) {
-    menu.listeners.push_back(SeparatorRow());
-    menu.listeners.push_back(LabelRow(words.more(snapshot.listenerOverflowCount)));
-  }
+  AddListeners(menu, snapshot, words);
+  AddPrograms(menu, snapshot, words);
   return menu;
 }
 

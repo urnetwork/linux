@@ -109,6 +109,7 @@ enum : int {
   kIdNetworkSep = 11,
   // Devices' one row until a host opens the menu
   kIdDevicesState = 12,
+  kIdPrograms = 13,
   // The network rows take ids from tray_network_menu::Row::kFirstId (100) up,
   // each kept while its row reads the same.
 };
@@ -271,7 +272,7 @@ Tray::MenuItem Tray::BuildMenu() const {
     return MenuItem(row.id, Kind::Disabled, row.label);
   };
   // D1 (sidecar DESIGN-UI.md): today's status row, then the network (this
-  // device, the Devices and Listeners submenus; owner, 2026-12-01), then
+  // device, the Devices, Listeners and Programs submenus; owner, 2026-12-01), then
   // today's actions. Signed out, today's items only. Until a host opens the
   // menu, Devices reads Loading and nothing of the network is shown.
   const bool network = network_menu_epoch_ && network_menu;
@@ -286,6 +287,10 @@ Tray::MenuItem Tray::BuildMenu() const {
       if (network_rows_.showsListeners()) {
         items.emplace_back(kIdListeners, Kind::Submenu, network_rows_.listenersTitle());
         for (const auto& row : network_rows_.listeners()) items.back().children.push_back(rowItem(row));
+      }
+      if (network_rows_.showsPrograms()) {
+        items.emplace_back(kIdPrograms, Kind::Submenu, network_rows_.programsTitle());
+        for (const auto& row : network_rows_.programs()) items.back().children.push_back(rowItem(row));
       }
     } else {
       items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
@@ -390,7 +395,7 @@ void Tray::CheckNetworkMenu() {
 
 void Tray::OpenNetworkMenu(int id, const char* sender) {
   if (!network_menu_epoch_ || !network_menu || !sender ||
-      (id != 0 && id != kIdDevices && id != kIdListeners)) {
+      (id != 0 && id != kIdDevices && id != kIdListeners && id != kIdPrograms)) {
     return;
   }
   if (network_menu_open_ && network_menu_sender_ == sender) {
@@ -471,7 +476,7 @@ void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
     OpenNetworkMenu(id, sender);
   } else if (g_str_equal(event, "closed")) {
     if (sender && network_menu_open_ && network_menu_sender_ == sender &&
-        (id == 0 || ((id == kIdDevices || id == kIdListeners) && !root_menu_open_))) {
+        (id == 0 || ((id == kIdDevices || id == kIdListeners || id == kIdPrograms) && !root_menu_open_))) {
       StopNetworkMenu(true);
     }
   } else if (g_str_equal(event, "clicked")) {
@@ -757,6 +762,11 @@ void Tray::EmitMenuLayoutUpdated(tray_network_menu::LayoutChanges changes) {
     g_dbus_connection_emit_signal(
         conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
         g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdListeners)), nullptr);
+  }
+  if (changes.programs && network_menu_epoch_) {
+    g_dbus_connection_emit_signal(
+        conn_, nullptr, "/MenuBar", "com.canonical.dbusmenu", "LayoutUpdated",
+        g_variant_new("(ui)", menu_revision_, static_cast<int>(kIdPrograms)), nullptr);
   }
 }
 
