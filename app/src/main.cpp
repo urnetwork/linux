@@ -71,6 +71,39 @@ bool TakeAutostartFlag() {
   return autostart;
 }
 
+// Only one network readout at a time. Retire it as soon as the session
+// changes, even if the main window stays up for a different account.
+class NetworkReadout {
+ public:
+  NetworkReadout() { g_weak_ref_init(&dialog_, nullptr); }
+  ~NetworkReadout() { g_weak_ref_clear(&dialog_); }
+
+  void Close() {
+    if (auto* dialog = g_weak_ref_get(&dialog_)) {
+      g_weak_ref_set(&dialog_, nullptr);
+      gtk_window_destroy(GTK_WINDOW(dialog));
+      g_object_unref(dialog);
+    }
+  }
+
+  void Show(GtkWindow* parent, const urnw::networkmenu::Link& link) {
+    Close();
+    std::string body;
+    for (const auto& line : link.lines) {
+      if (!body.empty()) body += "\n";
+      body += line;
+    }
+    auto* dialog = adw_message_dialog_new(parent, link.title.c_str(), body.c_str());
+    adw_message_dialog_add_response(ADW_MESSAGE_DIALOG(dialog), "close", T_("close", "Close"));
+    gtk_window_set_destroy_with_parent(GTK_WINDOW(dialog), true);
+    g_weak_ref_set(&dialog_, dialog);
+    gtk_window_present(GTK_WINDOW(dialog));
+  }
+
+ private:
+  GWeakRef dialog_;
+};
+
 // The tray's network rows' words (NetworkMenuPresentation.hpp): the catalog,
 // and the count's line of a long submenu.
 urnw::networkmenu::Words NetworkMenuWords() {
@@ -80,6 +113,22 @@ urnw::networkmenu::Words NetworkMenuWords() {
   };
   words.more = [](int64_t count) {
     return urnw::Format(TN_("network_menu_more", "{} more", "{} more", count), count);
+  };
+  words.sync = [](const urnw::networkmenu::Snapshot& snapshot) {
+    const auto count = snapshot.syncWaitingCount;
+    if (snapshot.syncOffline) {
+      return urnw::Format(TN_("storage_sync_offline_waiting", "{0} is offline · {1} change waiting",
+                              "{0} is offline · {1} changes waiting", count), snapshot.syncHolder, count);
+    }
+    return urnw::Format(TN_("storage_sync_waiting_for_holder", "{0} change waiting for {1}",
+                            "{0} changes waiting for {1}", count), count, snapshot.syncHolder);
+  };
+  words.paired = T_("network_menu_paired", "paired");
+  words.pairedTitle = [](size_t count) {
+    return urnw::Format(T_("sessions_group_paired_devices", "Paired devices ({})"), count);
+  };
+  words.store = [](const std::string& holder) {
+    return urnw::Format(T_("storage_on_indexer", "On {}, your store indexer"), holder);
   };
   return words;
 }
@@ -157,6 +206,7 @@ int main(int argc, char** argv) {
 
   std::shared_ptr<urnw::MainWindow> window;
   std::shared_ptr<urnw::Tray> tray;
+  NetworkReadout readout;
   // How the app ends (QuitSequence.hpp): the queued connect commands run
   // first, for at most kDrainMillis, then a Quit's teardown runs off the main
   // loop, and the app ends when it is done or at kAnswerMillis, whichever is
@@ -400,6 +450,13 @@ int main(int argc, char** argv) {
         display->get_clipboard()->set_text(text);
       }
     };
+    // The menu only opens a readout. Pairing and disclosure confirmations
+    // belong in the app and are never inferred from a click.
+    tray->on_navigate = [&](uint64_t epoch, const urnw::networkmenu::Link& link) {
+      if (!host->TrayNetworkMenuAuthCurrent(epoch) || !window || quit.Begun()) return;
+      window->present();
+      readout.Show(GTK_WINDOW(window->gobj()), link);
+    };
     // a read that lands while the menu shows: the host fetches the rows again
     host->SetNetworkMenuChangedHandler([&] {
       urnw::PostToMain([&] {
@@ -409,8 +466,9 @@ int main(int argc, char** argv) {
     // the signed-in session the rows belong to, now and at each change; none
     // once the app is quitting
     const std::weak_ptr<urnw::Tray> trayMenu = tray;
-    host->SetNetworkMenuSessionHandler([trayMenu, &quit](std::optional<uint64_t> epoch) {
+    host->SetNetworkMenuSessionHandler([trayMenu, &quit, &readout](std::optional<uint64_t> epoch) {
       if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {
+        readout.Close();
         activeTray->SetNetworkMenuSession(epoch);
       }
     });

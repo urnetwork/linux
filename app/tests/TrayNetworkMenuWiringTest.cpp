@@ -110,9 +110,13 @@ UR_TEST(TrayNetworkMenuWiring_TheAppHandsTheTrayItsSessionAndRows) {
        "tray->on_copy = [&](uint64_t epoch, const std::string& text) {",
        "if (!host->TrayNetworkMenuAuthCurrent(epoch)) return;",
        "display->get_clipboard()->set_text(text);",
+       "tray->on_navigate = [&](",
+       "if (!host->TrayNetworkMenuAuthCurrent(epoch) || !window || quit.Begun()) return;",
+       "readout.Show(GTK_WINDOW(window->gobj()), link);",
        "const std::weak_ptr<urnw::Tray> trayMenu = tray;",
        "host->SetNetworkMenuSessionHandler(",
        "if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {",
+       "readout.Close();",
        "activeTray->SetNetworkMenuSession(epoch);"}));
   UR_EXPECT_TRUE(NetworkMenuWiringHas(
       NetworkMenuWiringSpan(main, "const auto endApp = [&](bool teardown) {",
@@ -189,7 +193,7 @@ UR_TEST(TrayNetworkMenuWiring_OpeningNeverBlocksAndABadReadoutReadsFailed) {
       start, {"if (!networkMenuOpen_ || !trayMenuEpoch_ || !TrayNetworkMenuAuthCurrent(*trayMenuEpoch_)) return;",
               "std::unique_lock apiLock(mutex_, std::try_to_lock);", "if (!apiLock.owns_lock()) {",
               "if (trayMenuSettings_.controllerRetryMs > 0) {", "trayMenuSettings_.controllerRetryMs,",
-              "host.OpenNetworkMenuController();", "return;", "api_->openNetworkMenuViewController()",
+              "host.OpenNetworkMenuController();", "return;", "api_->openNetworkMenuViewControllerWithDaemon()",
               "urnet_network_menu_view_controller_add_network_menu_change_listener(",
               "networkMenuVc_->handle(), &TrayMenuChanged, nullptr)",
               "SetTrayMenuRefresher(this, [this] {", "networkMenuVc_->menuOpened();",

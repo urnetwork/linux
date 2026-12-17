@@ -54,6 +54,11 @@ inline constexpr Text kSignInRequiredText{"manage_devices_sign_in_required",
                                           "Sign in again to manage devices."};
 inline constexpr Text kLoadFailedText{"manage_devices_load_failed", "Couldn't load your devices."};
 inline constexpr Text kNoneText{"none", "None"};
+inline constexpr Text kPairText{"network_menu_pair_device", "Pair a device…"};
+inline constexpr Text kPairHelp{"network_menu_pair_in_app",
+                                "Open pairing on both devices and confirm that the numbers match."};
+inline constexpr Text kStorageText{"account_storage", "Storage"};
+inline constexpr Text kBridgeText{"account_bridge", "Bridge"};
 inline constexpr Text kOfflineText{"network_menu_offline", "Offline"};
 inline constexpr Text kListenersText{"network_menu_listeners", "Listeners"};
 inline constexpr Text kReviewInAppText{"network_menu_review_in_app", "Review in app"};
@@ -75,6 +80,7 @@ struct Device {
   bool online = false;
   // what a click copies
   std::string copyText;
+  bool paired = false;
 };
 
 // One NetworkMenuListenerEntry in plain values.
@@ -111,6 +117,11 @@ struct Snapshot {
   std::vector<Device> peers;
   int64_t peerOverflowCount = 0;
   bool loaded = false;
+  bool showPairDevice = false;
+  bool showSyncStatus = false;
+  bool syncOffline = false;
+  std::string syncHolder;
+  int32_t syncWaitingCount = 0;
   // a NetworkMenuError constant, "" after a success
   std::string errorId;
   // a NetworkMenuListeners constant
@@ -125,6 +136,10 @@ struct Snapshot {
 struct Words {
   std::function<std::string(const Text&)> lookup;
   std::function<std::string(int64_t count)> more;
+  std::function<std::string(const Snapshot&)> sync;
+  std::string paired = "paired";
+  std::function<std::string(size_t)> pairedTitle;
+  std::function<std::string(const std::string&)> store;
 };
 
 enum class RowKind {
@@ -137,10 +152,24 @@ enum class RowKind {
   Separator,
 };
 
+// The app destination is typed. Never parse a label as a command or URL.
+enum class Screen { Bridge, Storage, PairedDevices };
+
+struct Link {
+  Screen screen = Screen::Bridge;
+  std::string title;
+  std::vector<std::string> lines;
+
+  bool operator==(const Link& other) const {
+    return screen == other.screen && title == other.title && lines == other.lines;
+  }
+};
+
 struct Row {
   RowKind kind = RowKind::Label;
   std::string label;
   std::string copyText;
+  Link link{};
 };
 
 // The menu's network rows: the rows above the submenus, then the two
@@ -205,6 +234,11 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
   menu.active = snapshot.active;
   if (!snapshot.active) return menu;
 
+  if (snapshot.showSyncStatus) {
+    const std::string line = words.sync(snapshot);
+    Link storage{Screen::Storage, words.lookup(kStorageText), {words.store(snapshot.syncHolder), line}};
+    menu.top.push_back(Row{RowKind::OpenApp, line, {}, std::move(storage)});
+  }
   if (snapshot.hasThisDevice) {
     menu.top.push_back(LabelRow(words.lookup(kThisDeviceText)));
     menu.top.push_back(Row{RowKind::Copy, DeviceLabel(snapshot.thisDevice), snapshot.thisDevice.copyText});
@@ -226,12 +260,26 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
         if (!menu.devices.empty()) menu.devices.push_back(SeparatorRow());
         menu.devices.push_back(LabelRow(words.lookup(kOfflineText)));
       }
-      menu.devices.push_back(Row{RowKind::Copy, DeviceLabel(peer), peer.copyText});
+      std::string label = DeviceLabel(peer);
+      if (peer.paired) label += kSeparator + words.paired;
+      menu.devices.push_back(Row{RowKind::Copy, label, peer.copyText});
     }
     if (0 < snapshot.peerOverflowCount) {
       menu.devices.push_back(SeparatorRow());
       menu.devices.push_back(LabelRow(words.more(snapshot.peerOverflowCount)));
     }
+  }
+
+  if (snapshot.showPairDevice) {
+    std::vector<std::string> lines;
+    for (const auto& peer : snapshot.peers) {
+      if (peer.paired) lines.push_back(DeviceLabel(peer));
+    }
+    const auto title = words.pairedTitle(lines.size());
+    lines.push_back(words.lookup(kPairHelp));
+    menu.devices.push_back(SeparatorRow());
+    menu.devices.push_back(Row{RowKind::OpenApp, words.lookup(kPairText), {},
+                               Link{Screen::PairedDevices, title, std::move(lines)}});
   }
 
   // the listeners are sidecar's: no section where there are none, and until
@@ -246,7 +294,8 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
   }
   if (snapshot.listenersState != kListenersShown) {
     // review_in_app, or a list that could not be read: the app's Bridge says why
-    menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), std::string()});
+    menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
+                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
     return menu;
   }
   if (snapshot.listenerGroups.empty()) menu.listeners.push_back(LabelRow(words.lookup(kNoneText)));
@@ -254,7 +303,8 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
     if (!menu.listeners.empty()) menu.listeners.push_back(SeparatorRow());
     menu.listeners.push_back(LabelRow(GroupHeader(group, words)));
     if (group.reviewInApp) {
-      menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), std::string()});
+      menu.listeners.push_back(Row{RowKind::OpenApp, words.lookup(kReviewInAppText), {},
+                                 Link{Screen::Bridge, words.lookup(kBridgeText), {menu.listenersTitle}}});
     }
     for (const ListenerEntry& entry : group.entries) {
       menu.listeners.push_back(Row{RowKind::Copy, ListenerLabel(entry, words), entry.copyText});

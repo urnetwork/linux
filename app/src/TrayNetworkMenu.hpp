@@ -121,6 +121,7 @@ struct Row {
   networkmenu::RowKind kind = networkmenu::RowKind::Label;
   std::string label;
   std::string copyText;
+  networkmenu::Link link;
   bool displayed = false;
 
   bool Copyable() const {
@@ -128,7 +129,7 @@ struct Row {
   }
   bool OpensApp() const { return kind == networkmenu::RowKind::OpenApp && id >= kFirstId; }
   bool SameItem(const Row& other) const {
-    return kind == other.kind && label == other.label && copyText == other.copyText;
+    return kind == other.kind && label == other.label && copyText == other.copyText && link == other.link;
   }
 };
 
@@ -194,6 +195,14 @@ class Rows {
     return row->copyText;
   }
 
+  // Only a row displayed to the opener can navigate. A queued click after
+  // close still holds those exact words for the same signed-in session.
+  std::optional<networkmenu::Link> Destination(int id) {
+    const Row* row = Find(id);
+    if (!row || !row->displayed || !row->OpensApp()) return std::nullopt;
+    return row->link;
+  }
+
   // Whether a click on `id` opens the app ("Review in app").
   bool OpensApp(int id) {
     const Row* row = Find(id);
@@ -212,6 +221,11 @@ class Rows {
       row.kind = source.kind;
       if (source.kind != networkmenu::RowKind::Separator) row.label = RowLabel(source.label);
       if (source.kind == networkmenu::RowKind::Copy) row.copyText = source.copyText;
+      if (source.kind == networkmenu::RowKind::OpenApp) {
+        row.link = source.link;
+        row.link.title = RowLabel(row.link.title);
+        for (auto& line : row.link.lines) line = RowLabel(line);
+      }
       size_t match = old.size();
       for (size_t i = 0; i < old.size(); ++i) {
         if (!used[i] && old[i].id >= Row::kFirstId && old[i].SameItem(row)) {

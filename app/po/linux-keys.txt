@@ -4,9 +4,11 @@ about
 account
 account_auth_unverified
 account_auth_verified
+account_bridge
 account_code_expired
 account_code_invalid
 account_code_send_failed
+account_storage
 account_too_many_tries
 active_extenders
 activity
@@ -1205,6 +1207,9 @@ network_menu_badge_waiting
 network_menu_listeners
 network_menu_more
 network_menu_offline
+network_menu_pair_device
+network_menu_pair_in_app
+network_menu_paired
 network_menu_review_in_app
 network_name_check_failed
 network_name_label
@@ -1727,6 +1732,9 @@ stay_private
 staying_on_this_exit
 staying_on_this_exit_through_extender
 still_working
+storage_on_indexer
+storage_sync_offline_waiting
+storage_sync_waiting_for_holder
 streak
 strong_anonymization
 subscribe

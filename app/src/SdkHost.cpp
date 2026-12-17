@@ -1111,7 +1111,7 @@ void SdkHost::OpenNetworkMenuController() {
       networkMenuVc_.reset();
     }
     if (!networkMenuVc_) {
-      networkMenuVc_.emplace(api_->openNetworkMenuViewController());
+      networkMenuVc_.emplace(api_->openNetworkMenuViewControllerWithDaemon());
       networkMenuApi_ = apiHandle;
       // on an sdk thread: the listener carries no host pointer and only
       // marshals (TrayMenuChanged); on the main loop the handler hears it
@@ -1184,6 +1184,7 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
     plainDevice.name = device.Name;
     plainDevice.platform = device.Platform;
     plainDevice.online = device.Online;
+    plainDevice.paired = device.Paired;
     plainDevice.copyText = device.CopyText;
     return plainDevice;
   };
@@ -1197,6 +1198,11 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
   plain.peerOverflowCount = snapshot->PeerOverflowCount;
   plain.loaded = snapshot->Loaded;
   plain.errorId = snapshot->ErrorId;
+  plain.showPairDevice = snapshot->ShowPairDevice;
+  plain.showSyncStatus = snapshot->ShowSyncStatus;
+  plain.syncHolder = snapshot->SyncHolder;
+  plain.syncOffline = snapshot->SyncOffline;
+  plain.syncWaitingCount = snapshot->SyncWaitingCount;
   plain.listenersState = snapshot->ListenersState;
   if (snapshot->ListenerGroups) {
     for (const urnet::NetworkMenuListenerGroup& group : *snapshot->ListenerGroups) {
