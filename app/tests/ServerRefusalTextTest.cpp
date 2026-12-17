@@ -295,9 +295,14 @@ UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
   UR_EXPECT_TRUE(noAnswer < worded);
 }
 
-// Manage subscription words the billing portal's refusal with it; a request
-// that got no answer shows the row's own line, never the call's words
-// (FirstMessage keeps only the server's).
+// Manage subscription words the billing portal's refusal with it, and a
+// request that got no answer by the sdk's kind of its error, never the call's
+// words (FirstMessage keeps only the server's). The portal needs the network
+// credential (sdk apiAdminRouteAccess); when the server rejects it at a
+// renewal (a 401) the sdk drops it, and the portal is refused before it is
+// sent (not_sent) until the person signs in again, so the row says so, as
+// Windows does (owner 2026-12-17). It read "Something went wrong." for every
+// call that failed.
 UR_TEST(ServerRefusalText_ManageSubscriptionWordsTheRefusal) {
   const std::string page = ReadFile("AccountPage.cpp");
   if (page.empty()) {
@@ -313,15 +318,36 @@ UR_TEST(ServerRefusalText_ManageSubscriptionWordsTheRefusal) {
            "Snack(Glib::ustring(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), "
            "refusal)), true);",
            "FirstMessage(result && result->error ? result->error->message : std::string(), err);",
-           ": Glib::ustring(message),",
+           // the kind of the very error the callback was handed, read before
+           // it posts
+           "const std::string callKind = ApiFailureOf(err).kind; PostToMain([this, epoch, seen, "
+           "flow, callKind,",
+           "const ServerRefusalText failure = ServerRefusalTextFor(err && !callKind.empty() ? "
+           "std::string_view(callKind) : std::string_view(api_error::kFailed), std::string(), "
+           "kManageSubscriptionRefusalLine);",
+           "Snack(Glib::ustring(ServerRefusalDisplay(T_(failure.line.key, failure.line.english), "
+           "failure)), true);",
        }) {
     UR_EXPECT_TRUE_MSG(want, Find(body, want) != std::string::npos);
   }
+  // no line of the row's own for a call that failed, whatever its kind
+  UR_EXPECT_TRUE(Find(body, ": Glib::ustring(message),") == std::string::npos);
   // the refusal is worded before the no-answer line, and returns before it
-  const size_t worded = Find(body, "ServerRefusalTextFor(");
-  const size_t noAnswer = Find(body, ": Glib::ustring(message),");
+  const size_t worded = Find(body, "ServerRefusalTextFor(result->error->code");
+  const size_t noAnswer = Find(body, "const ServerRefusalText failure = ServerRefusalTextFor(");
   UR_EXPECT_TRUE(worded != std::string::npos && noAnswer != std::string::npos);
   UR_EXPECT_TRUE(worded < noAnswer);
   const size_t returned = Compact(body).find("return;", worded);
   UR_EXPECT_TRUE(returned != std::string::npos && returned < noAnswer);
+
+  // the lines the row reads for each kind
+  const urnw::RefusalLine& row = urnw::kManageSubscriptionRefusalLine;
+  UR_EXPECT_TRUE(std::string(urnw::ServerRefusalTextFor("not_sent", "", row).line.key) ==
+                 "api_error_sign_in_again");
+  UR_EXPECT_TRUE(std::string(urnw::ServerRefusalTextFor("retry_shortly", "", row).line.key) ==
+                 "api_error_busy");
+  for (const char* kind : {"outcome_unknown", "in_progress", "failed"}) {
+    UR_EXPECT_TRUE_MSG(kind, std::string(urnw::ServerRefusalTextFor(kind, "", row).line.key) ==
+                                 row.key);
+  }
 }
