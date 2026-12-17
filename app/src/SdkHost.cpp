@@ -692,6 +692,10 @@ SdkHost::~SdkHost() {
     std::scoped_lock resetLock(extenderResetWorkerMutex_);
     if (extenderResetWorker_.joinable()) extenderResetWorker_.join();
   }
+  // So does the log upload's ask (control_ and the marshal); unbounded for the
+  // same reason, and bounded in practice by the control client's receive
+  // timeout.
+  logUploadAsk_.Join();
   // The worker holds `this` and calls back into ReadReliability, so it must be
   // finished before any member dies. It never takes reliabilityWorkerMutex_,
   // so joining under that lock cannot deadlock. The join is NOT bounded — a
@@ -8806,53 +8810,118 @@ void SdkHost::FollowDaemonNetworkCountry(const ctl::StatusReply& status) {
   g_message("sdkhost: network country = \"%s\" (urnetworkd)", countryCode.c_str());
 }
 
-logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId) {
-  // This process's own log files ride with the request, by descriptor: the
-  // daemon may not read this user's home, and opens no path a client names.
-  // Closed when this returns; the daemon holds its own once the frame is sent.
-  const logupload::PassedLogFiles guiLogFiles = OpenGuiLogFiles();
-  // The request start_provider sends, so a daemon with no device builds the
-  // same one (client jwt, instance id, app version, the active network space).
-  ctl::UploadLogsRequest request;
-  request.feedback_id = feedbackId;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!localState_) return logupload::DaemonAnswer::NotTaken;
-    // the published stored sign-in on the main loop, never a read (StoredSignIn)
-    const StoredSignIn stored = StoredSignInLocked();
-    request.by_jwt = stored.byClientJwt;
-    request.instance_id = stored.instanceId;
-    request.app_version = kAppVersion;
+bool SdkHost::RequestLogUpload(const std::string& feedbackId) {
+  // Everything from here runs on logUploadAsk_, never on the main loop: the
+  // session read under mutex_ (a connect command holds it across its rpc), the
+  // round trip to urnetworkd, this app's files, and the old path's device rpc.
+  // It all ran in the send's completion on the main loop and froze the window
+  // while urnetworkd did not answer (monitor alert 220).
+  return logUploadAsk_.Start([this, feedbackId] {
+    logupload::DaemonAnswer answer = logupload::DaemonAnswer::NotTaken;
+    logupload::GuiStep step = logupload::GuiStep::Skip;
+    std::string carrier;
+    std::string error;
+    std::string code;
+    int64_t uploadId = 0;
+    size_t guiLogFileCount = 0;
+    std::string threw;
+    // An escaping exception on a worker thread is std::terminate.
     try {
-      if (networkSpace_) request.network_space_json = networkSpace_->toJson();
+      // The request start_provider sends, so a daemon with no device builds
+      // the same one (client jwt, instance id, app version, the active network
+      // space).
+      ctl::UploadLogsRequest request;
+      request.feedback_id = feedbackId;
+      bool haveSession = false;
+      {
+        std::scoped_lock lock(mutex_);
+        if (localState_) {
+          haveSession = true;
+          // off the main loop a read now (StoredSignIn)
+          const StoredSignIn stored = StoredSignInLocked();
+          request.by_jwt = stored.byClientJwt;
+          request.instance_id = stored.instanceId;
+          request.app_version = kAppVersion;
+          try {
+            if (networkSpace_) request.network_space_json = networkSpace_->toJson();
+          } catch (const std::exception& e) {
+            std::fprintf(stderr, "[sdk] network space toJson failed: %s\n", e.what());
+          }
+        }
+      }
+      if (haveSession) {
+        // This process's own log files ride with the request, by descriptor:
+        // the daemon may not read this user's home, and opens no path a client
+        // names. Closed when this scope ends; the daemon holds its own once the
+        // frame is sent.
+        const logupload::PassedLogFiles guiLogFiles = OpenGuiLogFiles();
+        guiLogFileCount = guiLogFiles.Size();
+        if (control_.UploadLogs(request, guiLogFiles, &carrier, &error, &code, &uploadId)) {
+          answer = logupload::DaemonAnswer::Accepted;
+        } else if (code == ctl::kCodeLogUploadBusy) {
+          answer = logupload::DaemonAnswer::Busy;
+        }
+      }
+      if (answer == logupload::DaemonAnswer::NotTaken) {
+        // The old path for a daemon that did not take it: the DeviceRemote's
+        // UploadLogs while one is bound. A synchronous device rpc, so under
+        // the host's lock (LockedDevice), as the Developer page's reads are:
+        // no teardown releases the device meanwhile.
+        std::unique_lock<std::mutex> deviceLock;
+        urnet::DeviceRemote* const device = LockedDevice(deviceLock);
+        step = logupload::GuiStepAfterDaemon(answer, device != nullptr && deviceBound_.load());
+        if (step == logupload::GuiStep::DeviceRemote) {
+          device->uploadLogs(feedbackId, [](std::optional<urnet::UploadLogsResult> result,
+                                            std::optional<std::string> err) {
+            // Failure is silent BY DESIGN here and only here: the feedback
+            // itself WAS accepted, so telling the user their report failed
+            // would be false. Log-only; no widget touch, so no marshal.
+            if (err.has_value()) {
+              g_warning("support: uploadLogs transport failure: %s", err->c_str());
+            } else if (result && result->error) {
+              g_warning("support: uploadLogs failed: %s", result->error->message.c_str());
+            }
+          });
+        }
+      } else {
+        step = logupload::GuiStepAfterDaemon(answer, false);
+      }
     } catch (const std::exception& e) {
-      std::fprintf(stderr, "[sdk] network space toJson failed: %s\n", e.what());
+      // the device rpc can throw synchronously (C-call failure), as can the
+      // ask before it
+      threw = e.what();
+    } catch (...) {
+      threw = "unknown exception";
     }
-  }
-  std::string carrier;
-  std::string error;
-  std::string code;
-  int64_t uploadId = 0;
-  if (control_.UploadLogs(request, guiLogFiles, &carrier, &error, &code, &uploadId)) {
-    // its outcome comes through status (FollowDaemonLogUpload)
-    pendingLogUploadId_ = uploadId;
-    g_message("support: urnetworkd took the log upload (%s device), with %zu of this app's log "
-              "files",
-              carrier.c_str(), guiLogFiles.Size());
-    return logupload::DaemonAnswer::Accepted;
-  }
-  if (code == ctl::kCodeLogUploadBusy) {
-    g_message("support: urnetworkd is uploading its logs for an earlier feedback already");
-    return logupload::DaemonAnswer::Busy;
-  }
-  if (error == ctl::kErrorUnknownVerb) {
-    g_message("support: the system service predates upload_logs; the logs go up only through "
-              "a connected tunnel");
-  } else {
-    g_warning("support: urnetworkd did not upload its logs (code=%s): %s",
-              code.empty() ? "none" : code.c_str(), error.empty() ? "no detail" : error.c_str());
-  }
-  return logupload::DaemonAnswer::NotTaken;
+    PostToMain([this, answer, step, carrier, error, code, uploadId, guiLogFileCount, threw] {
+      if (answer == logupload::DaemonAnswer::Accepted) {
+        // its outcome comes through status (FollowDaemonLogUpload)
+        pendingLogUploadId_ = uploadId;
+        g_message("support: urnetworkd took the log upload (%s device), with %zu of this app's "
+                  "log files",
+                  carrier.c_str(), guiLogFileCount);
+        return;
+      }
+      if (answer == logupload::DaemonAnswer::Busy) {
+        g_message("support: urnetworkd is uploading its logs for an earlier feedback already");
+        return;
+      }
+      if (error == ctl::kErrorUnknownVerb) {
+        g_message("support: the system service predates upload_logs; the logs go up only "
+                  "through a connected tunnel");
+      } else {
+        g_warning("support: urnetworkd did not upload its logs (code=%s): %s",
+                  code.empty() ? "none" : code.c_str(),
+                  error.empty() ? "no detail" : error.c_str());
+      }
+      if (!threw.empty()) {
+        g_warning("support: the log upload threw: %s", threw.c_str());
+      } else if (step == logupload::GuiStep::Skip) {
+        g_message("support: skipping log upload (the system service did not take it and no "
+                  "device is bound)");
+      }
+    });
+  });
 }
 
 void SdkHost::FollowDaemonLogUpload(const ctl::StatusReply& status) {

@@ -939,9 +939,12 @@ bool ControlClient::UploadLogs(const ctl::UploadLogsRequest& request,
   const std::vector<int> guiLogFds = guiLogFiles.Fds();
   // Not re-sent once delivered: a second frame would start a second upload,
   // which the server refuses (one per network per 5 minutes). The caller falls
-  // back to its own path instead.
+  // back to its own path instead. The daemon answers once it admitted the
+  // upload and never raises a dialog for it, so the ordinary bound is the
+  // verb's own: 0 kept whatever the last call set, up to 180 s after a
+  // synchronous start_tunnel (monitor alert 220).
   const auto reply = CallLocked(ctl::Verb::UploadLogs, nlohmann::json(withGuiLogFiles), error,
-                                /*allowRetry=*/false, /*receiveTimeoutSeconds=*/0, &guiLogFds);
+                                /*allowRetry=*/false, kReceiveTimeoutSeconds, &guiLogFds);
   if (!reply) return false;
   if (!ctl::ReplyOk(*reply)) {
     if (error) *error = ctl::ReplyError(*reply);

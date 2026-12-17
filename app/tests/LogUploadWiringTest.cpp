@@ -270,26 +270,44 @@ UR_TEST(LogUploadWiring_TheStatusCarriesTheUpload) {
 // The GUI asks the daemon first, with the credentials start_provider carries,
 // without holding its own lock across the call, and falls back to the
 // DeviceRemote only when the daemon did not take it (not when it is busy).
+// All of it off the main loop (monitor alert 220): the send's completion only
+// starts the ask, which reads the session, asks the daemon and calls the
+// DeviceRemote on its own thread, and hands the answer back to the main loop.
 UR_TEST(LogUploadWiring_TheGuiAsksTheDaemonFirstAndFallsBack) {
   const std::string page = ReadUploadSource("SupportPage.cpp");
   const std::string upload =
       UploadFunctionBody(page, "void SupportPage::UploadLogs(const std::string& feedbackId)");
   UR_EXPECT_TRUE(!upload.empty());
-  UR_EXPECT_TRUE(Ahead(upload, "feedbackId.empty()", "host_.UploadDaemonLogs(feedbackId)"));
-  UR_EXPECT_TRUE(Contains(upload, "logupload::GuiStepAfterDaemon(answer, host_.hasDevice())"));
-  UR_EXPECT_TRUE(Ahead(upload, "host_.UploadDaemonLogs(feedbackId)", "host_.device().uploadLogs("));
-  UR_EXPECT_TRUE(Ahead(upload, "logupload::GuiStep::Done", "host_.device().uploadLogs("));
+  UR_EXPECT_TRUE(Ahead(upload, "feedbackId.empty()", "host_.RequestLogUpload(feedbackId)"));
+  // nothing on the main loop that waits on the daemon
+  for (const char* blocking :
+       {"UploadDaemonLogs(", "host_.device()", "uploadLogs(", "hasDevice()", "control"}) {
+    UR_EXPECT_TRUE_MSG(blocking, !Contains(upload, blocking));
+  }
   // still only after the server accepted the feedback, with the box ticked
   const std::string send = UploadFunctionBody(page, "void SupportPage::OnSendFeedback()");
   UR_EXPECT_TRUE(Contains(send, "if (attachLogs && !feedbackId.empty()) UploadLogs(feedbackId);"));
 
   const std::string sdk = ReadUploadSource("SdkHost.cpp");
-  const std::string daemon = UploadFunctionBody(
-      sdk, "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId)");
-  UR_EXPECT_TRUE(!daemon.empty());
+  UR_EXPECT_FALSE(Contains(sdk, "SdkHost::UploadDaemonLogs("));
+  const std::string request =
+      UploadFunctionBody(sdk, "bool SdkHost::RequestLogUpload(const std::string& feedbackId) {");
+  UR_EXPECT_TRUE(!request.empty());
+  // the ask starts before anything that can wait: the lock, the files, the
+  // daemon, the device
+  const size_t startAt = request.find("return logUploadAsk_.Start([this, feedbackId] {");
+  UR_EXPECT_TRUE(startAt != std::string::npos);
+  for (const char* waits :
+       {"std::scoped_lock lock(mutex_);", "OpenGuiLogFiles()", "control_.UploadLogs(",
+        "LockedDevice(deviceLock)", "device->uploadLogs("}) {
+    const size_t at = request.find(waits);
+    UR_EXPECT_TRUE_MSG(waits, at != std::string::npos && startAt != std::string::npos &&
+                                  startAt < at);
+  }
+  const std::string daemon = startAt == std::string::npos ? std::string() : request.substr(startAt);
   for (const char* field :
        {"request.feedback_id = feedbackId;",
-        // the stored sign-in: on the main loop the published one (StoredSignIn)
+        // the stored sign-in: off the main loop a read now (StoredSignIn)
         "const StoredSignIn stored = StoredSignInLocked();",
         "request.by_jwt = stored.byClientJwt;", "request.instance_id = stored.instanceId;",
         "request.app_version = kAppVersion;",
@@ -297,25 +315,44 @@ UR_TEST(LogUploadWiring_TheGuiAsksTheDaemonFirstAndFallsBack) {
     UR_EXPECT_TRUE_MSG(field, Contains(daemon, field));
   }
   // the lock is scoped to reading the session, and the call comes after it
-  UR_EXPECT_TRUE(Contains(daemon, "{\n    std::scoped_lock lock(mutex_);"));
-  UR_EXPECT_TRUE(Ahead(daemon, "request.network_space_json = networkSpace_->toJson();\n",
-                       "control_.UploadLogs(request, guiLogFiles, &carrier, &error, &code, "
-                       "&uploadId)"));
+  UR_EXPECT_TRUE(Contains(daemon, "{\n        std::scoped_lock lock(mutex_);"));
   const size_t lockAt = daemon.find("std::scoped_lock lock(mutex_);");
-  const size_t scopeEnd = daemon.find("\n  }\n", lockAt == std::string::npos ? 0 : lockAt);
-  const size_t callAt = daemon.find("control_.UploadLogs(");
+  const size_t scopeEnd = daemon.find("\n      }\n", lockAt == std::string::npos ? 0 : lockAt);
+  const size_t callAt = daemon.find(
+      "control_.UploadLogs(request, guiLogFiles, &carrier, &error, &code, &uploadId)");
   UR_EXPECT_TRUE(lockAt != std::string::npos && scopeEnd != std::string::npos &&
                  callAt != std::string::npos && scopeEnd < callAt);
   // and nothing takes it again before the call returns
-  UR_EXPECT_TRUE(scopeEnd != std::string::npos &&
-                 daemon.find("mutex_", scopeEnd) == std::string::npos);
-  // the upload it waits on, and an answer that one is in flight already
-  UR_EXPECT_TRUE(Ahead(daemon,
-                       "control_.UploadLogs(request, guiLogFiles, &carrier, &error, &code, "
-                       "&uploadId)",
-                       "pendingLogUploadId_ = uploadId;"));
+  const size_t deviceAt = daemon.find("LockedDevice(deviceLock)");
+  UR_EXPECT_TRUE(scopeEnd != std::string::npos && deviceAt != std::string::npos &&
+                 daemon.substr(scopeEnd, deviceAt - scopeEnd).find("mutex_") ==
+                     std::string::npos);
+  UR_EXPECT_TRUE(callAt != std::string::npos && deviceAt != std::string::npos && callAt < deviceAt);
+  // an answer that one is in flight already ends it; anything else not taken
+  // falls back to the DeviceRemote while one is bound, under mutex_
   UR_EXPECT_TRUE(Ahead(daemon, "code == ctl::kCodeLogUploadBusy",
-                       "return logupload::DaemonAnswer::Busy;"));
+                       "answer = logupload::DaemonAnswer::Busy;"));
+  UR_EXPECT_TRUE(Ahead(daemon, "if (answer == logupload::DaemonAnswer::NotTaken) {",
+                       "LockedDevice(deviceLock)"));
+  UR_EXPECT_TRUE(Contains(daemon, "logupload::GuiStepAfterDaemon(answer, device != nullptr && "
+                                  "deviceBound_.load())"));
+  UR_EXPECT_TRUE(Ahead(daemon, "if (step == logupload::GuiStep::DeviceRemote) {",
+                       "device->uploadLogs(feedbackId,"));
+  // the upload it waits on is noted on the main loop
+  UR_EXPECT_TRUE(Ahead(daemon, "device->uploadLogs(feedbackId,", "PostToMain("));
+  UR_EXPECT_TRUE(Ahead(daemon, "PostToMain(", "pendingLogUploadId_ = uploadId;"));
+  UR_EXPECT_EQ(static_cast<size_t>(1), [&daemon] {
+    size_t count = 0;
+    for (size_t at = daemon.find("pendingLogUploadId_"); at != std::string::npos;
+         at = daemon.find("pendingLogUploadId_", at + 1)) {
+      ++count;
+    }
+    return count;
+  }());
+
+  // the host's teardown waits for the ask out
+  const std::string destructor = UploadFunctionBody(sdk, "SdkHost::~SdkHost() {");
+  UR_EXPECT_TRUE(Contains(destructor, "logUploadAsk_.Join();"));
 }
 
 // The outcome reaches the GUI: the health poll follows the daemon's status in
@@ -368,8 +405,8 @@ UR_TEST(LogUploadWiring_TheGuiHandsOverItsOwnLogFilesByDescriptor) {
   UR_EXPECT_TRUE(Contains(open, "logupload::LooksLikeGuiLogFileName(info.Name)"));
   UR_EXPECT_TRUE(Contains(open, "O_RDONLY | O_CLOEXEC | O_NOFOLLOW"));
   UR_EXPECT_TRUE(Ahead(open, "S_ISREG(fileStat.st_mode)", "files.Add(info.Name, fd);"));
-  const std::string daemon = UploadFunctionBody(
-      sdk, "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(const std::string& feedbackId)");
+  const std::string daemon =
+      UploadFunctionBody(sdk, "bool SdkHost::RequestLogUpload(const std::string& feedbackId) {");
   UR_EXPECT_TRUE(Ahead(daemon, "const logupload::PassedLogFiles guiLogFiles = OpenGuiLogFiles();",
                        "control_.UploadLogs(request, guiLogFiles,"));
 
@@ -378,7 +415,10 @@ UR_TEST(LogUploadWiring_TheGuiHandsOverItsOwnLogFilesByDescriptor) {
   UR_EXPECT_TRUE(Ahead(upload, "withGuiLogFiles.gui_log_files = guiLogFiles.Names();",
                        "CallLocked(ctl::Verb::UploadLogs, nlohmann::json(withGuiLogFiles), error,"));
   UR_EXPECT_TRUE(Contains(upload, "const std::vector<int> guiLogFds = guiLogFiles.Fds();"));
-  UR_EXPECT_TRUE(Contains(upload, "/*receiveTimeoutSeconds=*/0, &guiLogFds);"));
+  // its own bound, the ordinary receive timeout: 0 kept the last call's, up
+  // to 180 s after a synchronous start_tunnel (monitor alert 220)
+  UR_EXPECT_TRUE(Contains(upload, "/*allowRetry=*/false, kReceiveTimeoutSeconds, &guiLogFds);"));
+  UR_EXPECT_FALSE(Contains(upload, "/*receiveTimeoutSeconds=*/0"));
   const std::string call =
       UploadFunctionBody(client, "std::optional<nlohmann::json> ControlClient::CallLocked(");
   UR_EXPECT_TRUE(Contains(call, "&frameDelivered,\n                                     passFds)"));

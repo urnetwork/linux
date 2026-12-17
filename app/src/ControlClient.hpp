@@ -447,6 +447,10 @@ class ControlClient {
   // request (gui_log_files) and their descriptors ride with its frame
   // (FdPassing.hpp), for the daemon's zip. They stay the caller's to close; the
   // daemon holds its own once the frame is sent.
+  //
+  // Blocking for the round trip, bounded by the ordinary receive timeout, and
+  // behind any call that holds the client: never on the GTK main loop
+  // (SdkHost::RequestLogUpload; monitor alert 220).
   bool UploadLogs(const ctl::UploadLogsRequest& request,
                   const logupload::PassedLogFiles& guiLogFiles, std::string* carrier = nullptr,
                   std::string* error = nullptr, std::string* code = nullptr,
