@@ -196,7 +196,8 @@ class UpgradeSheet : public Gtk::Window {
   // charged and, for the trial, when.
   void OpenPaySheet(const std::string& url);
   // urnetwork://checkout?... and urnetwork://pay/... interception from the
-  // webview's "decide-policy", and the pay page's posted {type:"ur-pay"} message.
+  // webview's "decide-policy", and the pay page's posted {type:"ur-pay"} message,
+  // each taken only from the pay pages' own top document (sdk pay_web_view.go).
   void HandleCheckoutCallback(const std::string& uri);
   void HandlePayMessage(const std::string& json);
   // Checkout page failed before it ever rendered: retry the purchase hosted.

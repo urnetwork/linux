@@ -80,17 +80,31 @@ std::string SignedInNetworkId(SdkHost& host) {
 // url is the SDK's (urnet::buildPaySheetUrl, windows UpgradeSheet parity), so
 // the page says the first charge and its date above the form; the return url
 // is the SDK's urnet::PaySheetReturnLink.
+//
+// The message counts only from the pay page's own top document (sdk
+// pay_web_view.go). WebKitGTK does not say which frame posted a script
+// message, so the handler lives in a script world of its own
+// (kPayMessageWorld): the page's scripts and its frames (Stripe's, a bank's 3D
+// Secure frame) cannot reach it, only the relay injected into the top frame in
+// that world can. The relay takes a message the top window posted to itself
+// on the pay pages' origin, and the sheet checks the top document again when
+// the message arrives (urnet::isPayWebViewMessageSource).
 constexpr const char* kPayReturn = "urnetwork://pay/done";
 static_assert(std::string_view(urnet::PaySheetReturnLink) == kPayReturn);
 constexpr const char* kPayMessageHandler = "urpay";
-constexpr const char* kPayMessageBridge =
-    "window.addEventListener('message', function (e) {"
-    "  var d = e && e.data;"
-    "  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }"
-    "  if (!d || d.type !== 'ur-pay') return;"
-    "  var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.urpay;"
-    "  if (h) h.postMessage(JSON.stringify(d));"
-    "});";
+constexpr const char* kPayMessageWorld = "urnetwork-pay";
+std::string PayMessageRelay() {
+  const std::string origin = urnet::PayWebViewOrigin;
+  return "window.addEventListener('message', function (e) {"
+         "  if (!e || e.source !== window || e.origin !== '" + origin + "') return;"
+         "  if (window.top !== window || window.location.origin !== '" + origin + "') return;"
+         "  var d = e.data;"
+         "  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }"
+         "  if (!d || d.type !== 'ur-pay') return;"
+         "  var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.urpay;"
+         "  if (h) h.postMessage(JSON.stringify(d));"
+         "});";
+}
 
 std::string Escape(const std::string& s) {
   char* e = g_uri_escape_string(s.c_str(), nullptr, FALSE);
@@ -1134,23 +1148,30 @@ bool UpgradeSheet::EnsureWebView() {
   g_object_unref(session);  // the view holds its own reference
   if (!view) return false;  // webkit unusable at runtime -> hosted checkout
   webView_ = view;
-  // the pay page's posted {type:"ur-pay"} message: a page-side bridge forwards
-  // it to a script message handler, so the sheet hears it even when the page
-  // does not navigate to the return url
+  // the pay page's posted {type:"ur-pay"} message: the relay in the pay
+  // world's top frame forwards it to the handler in the same world, so the
+  // sheet hears it even when the page does not navigate to the return url,
+  // and hears no frame's and no other page's
   if (WebKitUserContentManager* ucm = webkit_web_view_get_user_content_manager(WEBKIT_WEB_VIEW(view))) {
     g_signal_connect(ucm, "script-message-received::urpay",
                      G_CALLBACK(+[](WebKitUserContentManager*, JSCValue* value, gpointer data) {
-                       if (!value || !jsc_value_is_string(value)) return;
+                       auto* self = static_cast<UpgradeSheet*>(data);
+                       if (!value || !jsc_value_is_string(value) || !self->webView_) return;
+                       // the top document showing as the message arrives
+                       const char* shown = webkit_web_view_get_uri(WEBKIT_WEB_VIEW(self->webView_));
+                       if (!urnet::isPayWebViewMessageSource(shown ? shown : "")) return;
                        char* text = jsc_value_to_string(value);
                        const std::string json = text ? text : "";
                        if (text) g_free(text);
-                       static_cast<UpgradeSheet*>(data)->HandlePayMessage(json);
+                       self->HandlePayMessage(json);
                      }),
                      this);
-    webkit_user_content_manager_register_script_message_handler(ucm, kPayMessageHandler, nullptr);
-    WebKitUserScript* bridge = webkit_user_script_new(
-        kPayMessageBridge, WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
-        WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, nullptr, nullptr);
+    webkit_user_content_manager_register_script_message_handler(ucm, kPayMessageHandler,
+                                                                kPayMessageWorld);
+    const std::string relay = PayMessageRelay();
+    WebKitUserScript* bridge = webkit_user_script_new_for_world(
+        relay.c_str(), WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
+        WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, kPayMessageWorld, nullptr, nullptr);
     webkit_user_content_manager_add_script(ucm, bridge);
     webkit_user_script_unref(bridge);
   }
@@ -1171,7 +1192,7 @@ bool UpgradeSheet::EnsureWebView() {
   // own signal emission would free the emitter under itself.
   g_signal_connect(
       view, "decide-policy",
-      G_CALLBACK(+[](WebKitWebView*, WebKitPolicyDecision* decision,
+      G_CALLBACK(+[](WebKitWebView* webView, WebKitPolicyDecision* decision,
                      WebKitPolicyDecisionType type, gpointer data) -> gboolean {
         auto* self = static_cast<UpgradeSheet*>(data);
         if (type != WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION &&
@@ -1183,21 +1204,41 @@ bool UpgradeSheet::EnsureWebView() {
             webkit_navigation_policy_decision_get_navigation_action(nav);
         WebKitURIRequest* request = action ? webkit_navigation_action_get_request(action) : nullptr;
         const char* uri = request ? webkit_uri_request_get_uri(request) : nullptr;
-        if (!uri) return FALSE;
-        if (g_str_has_prefix(uri, "urnetwork://")) {
-          // the checkout page handing control back — never a real navigation
-          webkit_policy_decision_ignore(decision);
-          self->HandleCheckoutCallback(uri);
+        if (!uri) {
+          webkit_policy_decision_ignore(decision);  // nothing to load
           return TRUE;
         }
+        // the top document, until a navigation the page starts commits
+        const char* shown = webkit_web_view_get_uri(webView);
+        const std::string document = shown ? shown : "";
         if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
-          // target=_blank links (Stripe's terms/privacy): the system browser
+          // a window (target=_blank: Stripe's terms/privacy) is never a web
+          // view of its own: an app link from the pay pages hands back, a web
+          // or mail link goes to the system browser, anything else nowhere
           webkit_policy_decision_ignore(decision);
-          // never in the web view's own (exempt) scope: ExternalLaunch.hpp
-          ext_launch::OpenUri(uri);
+          const std::string route =
+              urnet::payWebViewNavigationFor(uri, document, /*userLink=*/true);
+          if (route == urnet::PayWebViewNavigationHandBack) {
+            self->HandleCheckoutCallback(uri);
+          } else if (route != urnet::PayWebViewNavigationRefuse &&
+                     urnet::isPayWebViewSystemBrowserUri(uri)) {
+            // never in the web view's own (exempt) scope: ExternalLaunch.hpp
+            ext_launch::OpenUri(uri);
+          }
           return TRUE;
         }
-        return FALSE;
+        // The sdk's rules (urnet::payWebViewNavigationFor, sdk
+        // pay_web_view.go). WebKitGTK asks here for the top document's
+        // navigations and its frames' alike and does not say which, so none
+        // counts as a link the user followed (a bank's 3D Secure frame keeps
+        // its own links): https loads, an app link hands back only while the
+        // top document is the pay pages', and no other scheme loads.
+        const std::string route = urnet::payWebViewNavigationFor(uri, document, /*userLink=*/false);
+        if (route == urnet::PayWebViewNavigationLoad) return FALSE;
+        webkit_policy_decision_ignore(decision);
+        // the checkout page handing control back — never a real navigation
+        if (route == urnet::PayWebViewNavigationHandBack) self->HandleCheckoutCallback(uri);
+        return TRUE;
       }),
       this);
   g_signal_connect(view, "load-changed",
