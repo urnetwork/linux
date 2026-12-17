@@ -6765,6 +6765,11 @@ msgctxt "feedback_header"
 msgid "Get in touch"
 msgstr "Ponte en contacto"
 
+#. Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.
+msgctxt "feedback_id"
+msgid "Feedback ID"
+msgstr "ID del comentario"
+
 #. Call to action
 msgctxt "feedback_include_logs"
 msgid "Attach logs to feedback (optional)"
@@ -6774,6 +6779,31 @@ msgstr "Adjuntar registros al comentario (opcional)"
 msgctxt "feedback_label"
 msgid "Feedback box"
 msgstr "Cuadro de comentarios"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_rate_limited"
+msgid "Logs not uploaded: only one upload per network every 5 minutes. Try again later."
+msgstr "No se subieron los registros: solo se permite una subida por red cada 5 minutos. Inténtalo de nuevo más tarde."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_upload_failed"
+msgid "Logs upload failed."
+msgstr "No se pudieron subir los registros."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.
+msgctxt "feedback_logs_upload_unconfirmed"
+msgid "Logs sent, but the upload did not confirm it finished."
+msgstr "Registros enviados, pero no se confirmó que la subida terminara."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.
+msgctxt "feedback_logs_uploaded"
+msgid "Logs uploaded."
+msgstr "Registros subidos."
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.
+msgctxt "feedback_logs_uploading"
+msgid "Uploading logs…"
+msgstr "Subiendo registros…"
 
 #. Feedback Screen
 msgctxt "feedback_placeholder"

@@ -6667,6 +6667,11 @@ msgctxt "feedback_header"
 msgid "Get in touch"
 msgstr "聯繫我們"
 
+#. Feedback screen, the card shown after feedback is sent (under "Sent! Thanks for your feedback."): the small label above the sent feedback's id, which the user can copy with the Copy button beside it and quote to support. The id itself is shown as is.
+msgctxt "feedback_id"
+msgid "Feedback ID"
+msgstr "反饋 ID"
+
 #. Call to action
 msgctxt "feedback_include_logs"
 msgid "Attach logs to feedback (optional)"
@@ -6676,6 +6681,31 @@ msgstr "附加日誌到回饋（可選）"
 msgctxt "feedback_label"
 msgid "Feedback box"
 msgstr "反饋框"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the server refused the attached device logs because it takes only one log upload per network (the user's URnetwork network) every 5 minutes. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_rate_limited"
+msgid "Logs not uploaded: only one upload per network every 5 minutes. Try again later."
+msgstr "日誌未上載：每個網絡每 5 分鐘只可上載一次。請稍後再試。"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs could not be uploaded. The feedback itself was sent; only its logs are missing.
+msgctxt "feedback_logs_upload_failed"
+msgid "Logs upload failed."
+msgstr "日誌上載失敗。"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line when the attached device logs were handed off for upload (by the VPN extension) but no answer came back to confirm the upload finished, so they may or may not have arrived. The feedback itself was sent.
+msgctxt "feedback_logs_upload_unconfirmed"
+msgid "Logs sent, but the upload did not confirm it finished."
+msgstr "日誌已發送，但未能確認上載已完成。"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line once the attached device logs finished uploading.
+msgctxt "feedback_logs_uploaded"
+msgid "Logs uploaded."
+msgstr "日誌已上載。"
+
+#. Feedback screen, the card shown after feedback is sent with logs attached: the status line while the attached device logs are still uploading. The feedback itself has already been sent.
+msgctxt "feedback_logs_uploading"
+msgid "Uploading logs…"
+msgstr "正在上載日誌…"
 
 #. Feedback Screen
 msgctxt "feedback_placeholder"
