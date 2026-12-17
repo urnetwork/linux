@@ -2387,9 +2387,14 @@ class AccountDeleteSheet : public Gtk::Window {
           if (!opened) g_warning("account: the cancel page did not open");
         }
         if (!opened) {
+          // sign in again when the network credential stops the portal (the
+          // server rejected it, or the api no longer holds it): no retry
+          // works until then (owner 2026-12-17); else the portal's line
           SetToned(*pageError_, kUrDanger,
-                   T_("subscription_portal_open_failed",
-                      "Couldn't open the subscription portal. Please try again."));
+                   errorId == urnet::AccountDeletionCancelPageErrorSignInAgain
+                       ? T_(kApiSignInAgain.key, kApiSignInAgain.english)
+                       : T_("subscription_portal_open_failed",
+                            "Couldn't open the subscription portal. Please try again."));
           pageError_->set_visible(true);
         }
       });
