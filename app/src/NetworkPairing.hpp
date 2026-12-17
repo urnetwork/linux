@@ -4,10 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <chrono>
-#include <cstdint>
+#include <algorithm>
 #include <string>
-#include <vector>
 #include <nlohmann/json.hpp>
 
 namespace urnw::networkpage {
@@ -48,42 +46,34 @@ inline bool Available(const nlohmann::json& state, const std::string& part) {
   return true;
 }
 
+// The sdk's Storage controller projects the available controls and
+// retires them when the window expires. Absence always means no buttons.
 inline bool CanPair(const nlohmann::json& state) {
-  return state.contains("status") && state.at("status").is_object() &&
-         state.at("status").value("mode", "") == "island" &&
-         state.at("status").value("holder_this", false) &&
-         Available(state, "status") && Available(state, "pairings");
+  return state.contains("pairing_controls") && state.at("pairing_controls").is_object();
 }
 
-// Reject clicks after expiry even if no state change has arrived yet.
 inline bool PairingOpen(const nlohmann::json& state) {
-  using namespace std::chrono;
-  const auto now = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
-  return state.value("pairing_open", false) && now < state.value("pairing_open_until_millis", int64_t{0});
+  return CanPair(state) && state.at("pairing_controls").value("open", false);
 }
 
-// Bind the click to the current opening, peer, pairing and exact number.
-// Incoming offers need a separate choice of peer. A local match alone
-// never says a pairing is standing.
+// Match the action on the button to the latest sdk reading. A redraw
+// may be queued behind the click, even when the number has changed.
 inline bool Permitted(const nlohmann::json& state, const PairAction& action) {
   if (!CanPair(state)) return false;
-  if (action.kind == PairAct::Open) return !PairingOpen(state);
+  const auto& controls = state.at("pairing_controls");
+  if (action.kind == PairAct::Open) return controls.contains("open") && !PairingOpen(state);
   if (action.peer.empty()) return false;
-  const bool open = PairingOpen(state);
-  if (action.kind == PairAct::Start && action.pairing.empty() && open && state.contains("candidates")) {
-    for (const auto& row : state.at("candidates")) {
-      if (row.value("sidecar_id", "") == action.peer && row.value("state", "") == "live") return true;
-    }
+  if (action.kind == PairAct::Start && action.pairing.empty()) {
+    const auto& candidates = controls.at("candidates");
+    return std::find(candidates.begin(), candidates.end(), action.peer) != candidates.end();
   }
-  if (!state.contains("pairings")) return false;
+  if (action.pairing.empty() || !state.contains("pairings")) return false;
+  const auto choice = controls.at("actions").value(action.pairing, "");
   for (const auto& row : state.at("pairings")) {
-    if (row.value("peer_id", "") != action.peer || row.value("pairing_id", "") != action.pairing ||
-        action.pairing.empty()) continue;
-    const std::string phase = row.value("state", "");
-    if (action.kind == PairAct::Unpair) return phase == "paired";
-    if (action.kind == PairAct::Start) return open && phase == "incoming";
-    return open && phase == "confirming" && !row.value("confirmed", false) &&
-           SafetyNumber(action.number) && action.number == row.value("number", "");
+    if (row.value("peer_id", "") != action.peer || row.value("pairing_id", "") != action.pairing) continue;
+    if (action.kind == PairAct::Unpair) return choice == "unpair";
+    if (action.kind == PairAct::Start) return choice == "start";
+    return choice == "compare" && SafetyNumber(action.number) && action.number == row.value("number", "");
   }
   return false;
 }

@@ -497,7 +497,8 @@ class Page : public std::enable_shared_from_this<Page> {
       Line(name, "heading");
       const auto since = row.value("since_millis", int64_t{0});
       if (since > 0) Line(LocalDateTime(since / 1000));
-      if (phase == "paired") {
+      if (phase == "paired" || phase == "ended") {
+        if (row.value("hand_off_pending", false)) Line(words_.lookup(networkmenu::kWaitingText));
         PairButton(state, T_("network_pair_unpair", "Unpair"), {PairAct::Unpair, peer, id, {}});
       } else if (phase == "incoming") {
         Line(T_("network_pair_offer", "Wants to pair with this device"));
