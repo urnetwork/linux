@@ -330,6 +330,7 @@ blocked_location_could_not_be_removed_please_try
 blocked_locations
 blocked_locations_2
 blocks
+bridge_publish_unavailable
 browse_locations
 build_right
 by_subscribing_you_agree_to_urnetwork_s_terms
@@ -1215,6 +1216,12 @@ network_name_check_failed
 network_name_label
 network_name_length_error
 network_name_taken
+network_pair_explained
+network_pair_indexer
+network_pair_match
+network_pair_mismatch
+network_pair_offer
+network_pair_unpair
 network_peer_count
 network_peers
 never
@@ -1732,9 +1739,16 @@ stay_private
 staying_on_this_exit
 staying_on_this_exit_through_extender
 still_working
+storage_act_refused
+storage_cache_cap
+storage_hosted_line
 storage_on_indexer
+storage_on_this_device
+storage_size_and_room
+storage_store_cap
 storage_sync_offline_waiting
 storage_sync_waiting_for_holder
+storage_unread
 streak
 strong_anonymization
 subscribe

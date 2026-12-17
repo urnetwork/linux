@@ -2161,6 +2161,11 @@ msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "Увеличьте пропускную способность"
 
+#. Account Bridge. The signed publishing disclosure or its acknowledgment could not be verified.
+msgctxt "bridge_publish_unavailable"
+msgid "Publishing consent could not be verified"
+msgstr "Не удалось проверить согласие на публикацию"
+
 #. Call to action
 msgctxt "browse_locations"
 msgid "Browse Locations"
@@ -8531,6 +8536,36 @@ msgctxt "network_name_unavailable"
 msgid "Network name unavailable"
 msgstr "Имя сети недоступно"
 
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_explained"
+msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "Сопряжённые устройства получают доступ к службам и агентам друг друга и читают почту с устройства, которое её получает. У каждого остаётся своё хранилище."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_indexer"
+msgid "A store indexer keeps one storage for all your devices and replaces these pairings."
+msgstr "Индексатор использует единое хранилище для всех устройств и заменяет эти пары."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_match"
+msgid "Numbers match"
+msgstr "Номера совпадают"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_mismatch"
+msgid "Doesn’t match"
+msgstr "Не совпадают"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_offer"
+msgid "Wants to pair with this device"
+msgstr "Хочет создать пару с этим устройством"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_unpair"
+msgid "Unpair"
+msgstr "Разорвать пару"
+
 #. A label showing the number of connected network peers that have provide enabled. Shown under the location in the connect drawer and as the pinned section title in the location chooser. The argument is the number of peers.
 msgctxt "network_peer_count"
 msgid "You have {} other device online"
@@ -14309,10 +14344,40 @@ msgctxt "still_working"
 msgid "Still working…"
 msgstr "Всё ещё выполняется…"
 
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
+msgctxt "storage_act_refused"
+msgid "That change didn't go through."
+msgstr "Это изменение не применилось."
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
+msgctxt "storage_cache_cap"
+msgid "This device's cache: {0} of {1}"
+msgstr "Кеш этого устройства: {0} из {1}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
+msgctxt "storage_hosted_line"
+msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
+msgstr "Pro и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства."
+
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
 msgid "On {}, your store indexer"
 msgstr "На {}, вашем индексаторе хранилища"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.
+msgctxt "storage_on_this_device"
+msgid "On this device"
+msgstr "На этом устройстве"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
+msgctxt "storage_size_and_room"
+msgid "{0} stored · {1} free on its disk"
+msgstr "Хранится {0} · свободно на диске {1}"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
+msgctxt "storage_store_cap"
+msgid "This device holds {0}, capped at {1}"
+msgstr "Это устройство хранит {0}, ограничение {1}"
 
 #. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
 msgctxt "storage_sync_offline_waiting"
@@ -14329,6 +14394,11 @@ msgid_plural "{0} changes waiting for {1}"
 msgstr[0] "{0} изменение ждёт синхронизации с {1}"
 msgstr[1] "{0} изменения ждут синхронизации с {1}"
 msgstr[2] "{0} изменений ждут синхронизации с {1}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
+msgctxt "storage_unread"
+msgid "Your storage couldn't be read."
+msgstr "Не удалось прочитать хранилище."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"

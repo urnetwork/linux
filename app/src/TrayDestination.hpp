@@ -1,0 +1,379 @@
+// App pages reached from the desktop tray. No menu event can consent to
+// pairing. Only the controls in the signed-in GTK window below can do that.
+//
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <gtk/gtk.h>
+#include <nlohmann/json.hpp>
+
+#include <functional>
+#include <memory>
+#include <string>
+#include <utility>
+
+#include "Formatters.hpp"
+#include "I18n.hpp"
+#include "NetworkPairing.hpp"
+#include "OrderedWorker.hpp"
+#include "SdkHost.hpp"
+#include "Ui.hpp"
+
+namespace urnw::networkpage {
+
+using Json = nlohmann::json;
+using networkmenu::Screen;
+using tray_network_menu::RowLabel;
+
+// A returned handle may outlive the page if the account changed while the
+// worker was opening it. Close on every path, including that one.
+struct Session {
+  urnet::Sidecar owner;
+  ~Session() {
+    if (owner) owner.close();
+  }
+};
+
+class Page : public std::enable_shared_from_this<Page> {
+ public:
+  Page(OrderedWorker& worker, SdkHost& host, uint64_t epoch, networkmenu::Link link,
+       networkmenu::Words words)
+      : worker_(worker), host_(host), epoch_(epoch), link_(std::move(link)), words_(std::move(words)) {}
+
+  void Show(GtkWindow* parent) {
+    window_ = GTK_WINDOW(gtk_window_new());
+    gtk_window_set_transient_for(window_, parent);
+    gtk_window_set_destroy_with_parent(window_, true);
+    gtk_window_set_modal(window_, true);
+    gtk_window_set_title(window_, link_.title.c_str());
+    gtk_window_set_default_size(window_, 440, 520);
+    auto* scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    content_ = GTK_BOX(gtk_box_new(GTK_ORIENTATION_VERTICAL, 14));
+    auto* box = GTK_WIDGET(content_);
+    gtk_widget_set_margin_top(box, 24);
+    gtk_widget_set_margin_bottom(box, 24);
+    gtk_widget_set_margin_start(box, 24);
+    gtk_widget_set_margin_end(box, 24);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), box);
+    gtk_window_set_child(window_, scroll);
+    g_signal_connect(window_, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
+      static_cast<Page*>(data)->Retire();
+    }), this);
+    Line(T_("loading", "Loading..."));
+    gtk_window_present(window_);
+    const auto weak = weak_from_this();
+    worker_.Post([weak, host = &host_, epoch = epoch_] {
+      auto session = std::make_shared<Session>();
+      try {
+        if (!weak.expired()) session->owner = host->OpenDesktopSidecar(epoch);
+      } catch (const std::exception&) {
+      }
+      PostToMain([weak, session] {
+        if (auto page = weak.lock(); page && page->Current()) page->Ready(session);
+      });
+    });
+  }
+
+  void Close() {
+    if (window_) {
+      g_signal_handlers_disconnect_by_data(window_, this);
+      gtk_window_destroy(window_);
+    }
+    Retire();
+  }
+
+ private:
+  OrderedWorker& worker_;
+  SdkHost& host_;
+  const uint64_t epoch_;
+  networkmenu::Link link_;
+  networkmenu::Words words_;
+  GtkWindow* window_ = nullptr;
+  GtkBox* content_ = nullptr;
+  std::shared_ptr<Session> session_;
+  urnet::SidecarStorage storage_;
+  urnet::Sub changes_;
+  bool pending_ = false;
+  bool failed_ = false;
+
+  bool Current() const { return window_ && host_.TrayNetworkMenuAuthCurrent(epoch_); }
+
+  void Retire() {
+    window_ = nullptr;
+    if (changes_) changes_.close();
+    changes_.reset();
+    storage_.reset();
+    if (session_ && session_->owner) session_->owner.close();
+    session_.reset();
+  }
+
+  void Clear() {
+    while (auto* child = gtk_widget_get_first_child(GTK_WIDGET(content_))) gtk_box_remove(content_, child);
+  }
+
+  void Line(const std::string& text, const char* style = nullptr) {
+    auto* label = gtk_label_new(text.c_str());
+    gtk_label_set_wrap(GTK_LABEL(label), true);
+    gtk_label_set_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
+    gtk_label_set_xalign(GTK_LABEL(label), 0);
+    if (style) gtk_widget_add_css_class(label, style);
+    gtk_box_append(content_, label);
+  }
+
+  void Button(const std::string& label, std::function<void()> click) {
+    auto* button = gtk_button_new_with_label(label.c_str());
+    auto* action = new std::function<void()>(std::move(click));
+    g_signal_connect_data(button, "clicked", G_CALLBACK(+[](GtkButton*, gpointer data) {
+      // A redraw can destroy this very button.
+      auto fn = *static_cast<std::function<void()>*>(data);
+      fn();
+    }), action, +[](gpointer data, GClosure*) {
+      delete static_cast<std::function<void()>*>(data);
+    }, G_CONNECT_DEFAULT);
+    gtk_box_append(content_, button);
+  }
+
+  void Ready(const std::shared_ptr<Session>& session) {
+    Clear();
+    session_ = session;
+    if (!session_->owner) {
+      Line(T_("storage_unread", "Your storage couldn't be read."));
+      return;
+    }
+    if (link_.screen == Screen::Bridge) {
+      Bridge();
+      return;
+    }
+    const auto weak = weak_from_this();
+    storage_ = session_->owner.storage();
+    changes_ = storage_.addListener([weak] {
+      PostToMain([weak] {
+        if (auto page = weak.lock(); page && page->Current() && !page->pending_) page->Storage();
+      });
+    });
+    Line(T_("loading", "Loading..."));
+    storage_.refresh();
+  }
+
+  // The app re-reads the Bridge list for this session. A publication
+  // disclosure is never inferred from opening Review in app.
+  void Bridge() {
+    Clear();
+    Line(T_("loading", "Loading..."));
+    worker_.Post([weak = weak_from_this(), session = session_] {
+      Json result;
+      try {
+        if (!weak.expired()) result = Json::parse(session->owner.listeners().list(R"({"include_own_view":true})"));
+      } catch (const std::exception&) {
+      }
+      PostToMain([weak, result = std::move(result)] {
+        if (auto page = weak.lock(); page && page->Current()) page->ShowBridge(result);
+      });
+    });
+  }
+
+  void ShowBridge(const Json& result) {
+    Clear();
+    Line(words_.lookup(networkmenu::kListenersText), "title-2");
+    if (!result.is_object() || result.value("disclosure", "") != "acknowledged" ||
+        !result.contains("devices") || !result.at("devices").is_array()) {
+      Line(T_("bridge_publish_unavailable", "Publishing consent could not be verified"));
+    } else {
+      for (const auto& group : result.at("devices")) {
+        Line(RowLabel(group.value("name", "")), "heading");
+        if (!group.contains("entries")) continue;
+        for (const auto& row : group.at("entries")) {
+          networkmenu::ListenerEntry entry;
+          entry.address = row.value("address", "");
+          entry.description = row.value("desc", "");
+          entry.badge = row.value("badge", "");
+          entry.rule = row.value("rule", "");
+          Line(RowLabel(networkmenu::ListenerLabel(entry, words_)));
+        }
+      }
+    }
+    Button(T_("refresh", "Refresh"), [this] { if (Current()) Bridge(); });
+  }
+
+  void Storage() {
+    Clear();
+    try {
+      const auto state = Json::parse(storage_.state());
+      const auto& status = state.at("status");
+      if (!status.is_object() || !Available(state, "status")) {
+        Line(T_("storage_unread", "Your storage couldn't be read."));
+      } else if (link_.screen == Screen::PairedDevices) {
+        ShowPairings(state);
+      } else {
+        ShowStorage(status);
+      }
+    } catch (const std::exception&) {
+      Clear();
+      Line(T_("storage_unread", "Your storage couldn't be read."));
+    }
+    Button(T_("refresh", "Refresh"), [this] {
+      if (Current()) {
+        failed_ = false;
+        storage_.refresh();
+        Storage();
+      }
+    });
+  }
+
+  void ShowStorage(const Json& status) {
+    const auto bytes = [&](const char* field) {
+      return FormatByteCountCompact(status.value(field, int64_t{0}));
+    };
+    if (status.value("holder_this", false)) {
+      Line(T_("storage_on_this_device", "On this device"), "title-2");
+      if (status.contains("cap_byte_count")) {
+        Line(Format(T_("storage_store_cap", "This device holds {0}, capped at {1}"),
+                    bytes("store_byte_count"), bytes("cap_byte_count")));
+      }
+      if (status.value("mode", "") == "island") {
+        Button(words_.pairedTitle(status.value("paired_count", 0)), [this] {
+          if (!Current()) return;
+          link_.screen = Screen::PairedDevices;
+          Storage();
+        });
+      }
+    } else if (status.value("mode", "") == "network") {
+      networkmenu::Snapshot snapshot;
+      snapshot.syncHolder = RowLabel(status.value("holder", ""));
+      snapshot.syncWaitingCount = status.value("queued_count", 0);
+      snapshot.syncOffline = !status.value("holder_reachable", false);
+      Line(words_.store(snapshot.syncHolder), "title-2");
+      if (snapshot.syncOffline || snapshot.syncWaitingCount > 0) Line(words_.sync(snapshot));
+      if (status.contains("cache_cap_byte_count")) {
+        Line(Format(T_("storage_cache_cap", "This device's cache: {0} of {1}"),
+                    bytes("cache_byte_count"), bytes("cache_cap_byte_count")));
+      }
+    } else {
+      Line(T_("storage_hosted_line", "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."));
+    }
+    if (status.contains("disk_free_byte_count")) {
+      Line(Format(T_("storage_size_and_room", "{0} stored · {1} free on its disk"),
+                  bytes("store_byte_count"), bytes("disk_free_byte_count")));
+    }
+  }
+
+  void ShowPairings(const Json& state) {
+    const auto& status = state.at("status");
+    const auto title = words_.pairedTitle(status.value("paired_count", 0));
+    gtk_window_set_title(window_, title.c_str());
+    if (!CanPair(state)) {
+      if (status.value("mode", "") == "island") Line(T_("storage_unread", "Your storage couldn't be read."));
+      else Line(T_("network_pair_indexer", "A store indexer keeps one storage for all your devices and replaces these pairings."));
+      return;
+    }
+    Line(T_("network_pair_explained", "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."));
+    if (failed_) Line(T_("storage_act_refused", "That change didn't go through."), "error");
+    const bool open = state.value("pairing_open", false);
+    if (!open) PairButton(state, words_.lookup(networkmenu::kPairText), {PairAct::Open, {}, {}, {}});
+    else Line(words_.lookup(networkmenu::kPairHelp));
+    for (const auto& row : state.at("pairings")) {
+      const auto peer = row.value("peer_id", "");
+      const auto id = row.value("pairing_id", "");
+      const auto phase = row.value("state", "");
+      auto name = RowLabel(row.value("peer", peer));
+      if (phase == "paired") name += networkmenu::kSeparator + words_.paired;
+      if (phase == "ended" || phase == "retired") name += std::string(networkmenu::kSeparator) + T_("disconnected", "Disconnected");
+      Line(name, "heading");
+      const auto since = row.value("since_millis", int64_t{0});
+      if (since > 0) Line(LocalDateTime(since / 1000));
+      if (phase == "paired") {
+        PairButton(state, T_("network_pair_unpair", "Unpair"), {PairAct::Unpair, peer, id, {}});
+      } else if (phase == "incoming") {
+        Line(T_("network_pair_offer", "Wants to pair with this device"));
+        PairButton(state, words_.lookup(networkmenu::kPairText), {PairAct::Start, peer, id, {}});
+      } else if (phase == "confirming" && !row.value("confirmed", false) && open) {
+        const auto number = row.value("number", "");
+        if (!SafetyNumber(number)) {
+          Line(T_("storage_unread", "Your storage couldn't be read."));
+          continue;
+        }
+        Line(number, "monospace");
+        PairButton(state, T_("network_pair_mismatch", "Doesn’t match"), {PairAct::Mismatch, peer, id, number});
+        PairButton(state, T_("network_pair_match", "Numbers match"), {PairAct::Match, peer, id, number});
+      } else if (phase == "offered" || phase == "confirming") {
+        Line(words_.lookup(networkmenu::kWaitingText));
+      }
+    }
+    if (open) {
+      for (const auto& device : state.at("candidates")) {
+        const auto peer = device.value("sidecar_id", "");
+        PairButton(state, RowLabel(device.value("name", peer)), {PairAct::Start, peer, {}, {}});
+      }
+    }
+    Line(T_("network_pair_indexer", "A store indexer keeps one storage for all your devices and replaces these pairings."));
+  }
+
+  void PairButton(const Json& state, const std::string& label, PairAction action) {
+    if (!Permitted(state, action)) return;
+    Button(label, [this, action] {
+      if (!Current() || pending_) return;
+      try {
+        if (!Permitted(Json::parse(storage_.state()), action)) {
+          Storage();
+          return;
+        }
+        pending_ = true;
+        gtk_widget_set_sensitive(GTK_WIDGET(content_), false);
+        const auto finish = [weak = weak_from_this()](bool ok) {
+          PostToMain([weak, ok] {
+            if (auto page = weak.lock(); page && page->Current()) page->AfterAction(ok);
+          });
+        };
+        const auto done = [finish](auto result, auto error) { finish(!error && result && result->ok); };
+        auto pairs = storage_.pairings();
+        switch (action.kind) {
+          case PairAct::Open: pairs.open(done); break;
+          case PairAct::Start:
+            pairs.start(action.peer, [finish](auto result, auto error) { finish(!error && result.has_value()); });
+            break;
+          case PairAct::Match:
+          case PairAct::Mismatch:
+            pairs.confirm(action.pairing, action.kind == PairAct::Match, done);
+            break;
+          case PairAct::Unpair: pairs.unpair(action.peer, done); break;
+        }
+      } catch (const std::exception&) {
+        AfterAction(false);
+      }
+    });
+  }
+
+  void AfterAction(bool ok) {
+    pending_ = false;
+    failed_ = !ok;
+    gtk_widget_set_sensitive(GTK_WIDGET(content_), true);
+    storage_.refresh();
+    Storage();
+  }
+};
+
+// The main window owns one page at a time. All daemon reads except cached
+// state and asynchronous sdk methods are serialized off the GTK thread.
+class Pages {
+ public:
+  ~Pages() { Close(); }
+
+  void Show(GtkWindow* parent, SdkHost& host, uint64_t epoch, const networkmenu::Link& link,
+            const networkmenu::Words& words) {
+    Close();
+    active_ = std::make_shared<Page>(worker_, host, epoch, link, words);
+    active_->Show(parent);
+  }
+
+  void Close() {
+    if (active_) active_->Close();
+    active_.reset();
+  }
+
+ private:
+  OrderedWorker worker_;
+  std::shared_ptr<Page> active_;
+};
+
+}  // namespace urnw::networkpage

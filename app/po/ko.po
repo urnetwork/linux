@@ -2063,6 +2063,11 @@ msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "대역폭 높이기"
 
+#. Account Bridge. The signed publishing disclosure or its acknowledgment could not be verified.
+msgctxt "bridge_publish_unavailable"
+msgid "Publishing consent could not be verified"
+msgstr "게시 동의를 확인할 수 없습니다"
+
 #. Call to action
 msgctxt "browse_locations"
 msgid "Browse Locations"
@@ -8409,6 +8414,36 @@ msgctxt "network_name_unavailable"
 msgid "Network name unavailable"
 msgstr "네트워크 이름을 사용할 수 없습니다"
 
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_explained"
+msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "페어링된 기기는 서로의 서비스와 에이전트에 접근하고 메일을 받은 기기에서 메일을 읽습니다. 저장소는 각 기기에 남습니다."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_indexer"
+msgid "A store indexer keeps one storage for all your devices and replaces these pairings."
+msgstr "저장소 인덱서가 모든 기기에 하나의 저장소를 제공하고 이 페어링을 대체합니다."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_match"
+msgid "Numbers match"
+msgstr "번호 일치"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_mismatch"
+msgid "Doesn’t match"
+msgstr "일치하지 않음"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_offer"
+msgid "Wants to pair with this device"
+msgstr "이 기기와 페어링하려고 합니다"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_unpair"
+msgid "Unpair"
+msgstr "페어링 해제"
+
 #. A label showing the number of connected network peers that have provide enabled. Shown under the location in the connect drawer and as the pinned section title in the location chooser. The argument is the number of peers.
 msgctxt "network_peer_count"
 msgid "You have {} other device online"
@@ -12384,10 +12419,40 @@ msgctxt "still_working"
 msgid "Still working…"
 msgstr "아직 처리 중…"
 
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
+msgctxt "storage_act_refused"
+msgid "That change didn't go through."
+msgstr "변경 사항이 적용되지 않았습니다."
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
+msgctxt "storage_cache_cap"
+msgid "This device's cache: {0} of {1}"
+msgstr "이 기기의 캐시: {1} 중 {0}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
+msgctxt "storage_hosted_line"
+msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
+msgstr "Pro와 Team은 내 기기만 읽을 수 있도록 암호화한 저장 공간 사본을 호스팅합니다."
+
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
 msgid "On {}, your store indexer"
 msgstr "{}(저장소 인덱서)에"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.
+msgctxt "storage_on_this_device"
+msgid "On this device"
+msgstr "이 기기에"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
+msgctxt "storage_size_and_room"
+msgid "{0} stored · {1} free on its disk"
+msgstr "{0} 저장됨 · 디스크 여유 공간 {1}"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
+msgctxt "storage_store_cap"
+msgid "This device holds {0}, capped at {1}"
+msgstr "이 기기가 {0}를 보관합니다(한도 {1})"
 
 #. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
 msgctxt "storage_sync_offline_waiting"
@@ -12400,6 +12465,11 @@ msgctxt "storage_sync_waiting_for_holder"
 msgid "{0} change waiting for {1}"
 msgid_plural "{0} changes waiting for {1}"
 msgstr[0] "{1}에 동기화 대기 중인 변경사항 {0}개"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
+msgctxt "storage_unread"
+msgid "Your storage couldn't be read."
+msgstr "저장 공간을 읽을 수 없습니다."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"

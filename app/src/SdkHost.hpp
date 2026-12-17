@@ -596,6 +596,9 @@ class SdkHost {
   void SetNetworkMenuSessionHandler(std::function<void(std::optional<uint64_t>)> session);
   // Whether `epoch` is still the signed-in session the menu belongs to.
   bool TrayNetworkMenuAuthCurrent(uint64_t epoch);
+  // App page worker only. Opens a distinct handle for the signed-in
+  // device. Its owner closes it with the page or the session.
+  urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
 
   // Account discovery for the email-first login flow (Api::authLogin with just
   // the user_auth): says whether the auth belongs to a password account, to
