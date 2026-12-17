@@ -6545,16 +6545,6 @@ msgctxt "extension_ip_unavailable"
 msgid "IP unavailable"
 msgstr "IP niet beschikbaar"
 
-#. Browser extension popup, subtitle under the Kill switch toggle while it is on: if the proxy fails, the browser's traffic stops instead of going out without URnetwork. Short.
-msgctxt "extension_kill_switch_blocks_on_failure"
-msgid "Blocks traffic on failure"
-msgstr "Blokkeert verkeer bij een storing"
-
-#. Browser extension popup, subtitle under the Kill switch toggle while it is off (its default): if the proxy fails, the browser's traffic can go out without URnetwork. Short.
-msgctxt "extension_kill_switch_may_leak_on_failure"
-msgid "Traffic may leak on failure"
-msgstr "Verkeer kan lekken bij een storing"
-
 #. Browser extension popup, under the reason a location change failed: the change did not happen, and the browser stays connected through the proxy and the location it had before.
 msgctxt "extension_location_unchanged"
 msgid "The browser is still connected at the previous location."
@@ -6580,11 +6570,6 @@ msgctxt "extension_proxy_active_network_unreachable"
 msgid "Proxy active but network unreachable."
 msgstr "Proxy actief, maar netwerk onbereikbaar."
 
-#. Browser extension popup, under the Connect button (status Disconnected): the proxy failed three health checks in a row with the kill switch off, so the extension took its proxy setting off, and the browser went back to its own connection (direct, or the proxy its own settings name). Keep URnetwork as is.
-msgctxt "extension_proxy_fell_back"
-msgid "The proxy stopped answering, so the extension turned it off. This browser connects without URnetwork until you connect again."
-msgstr "De proxy reageerde niet meer, dus heeft de extensie hem uitgezet. Deze browser maakt verbinding zonder URnetwork totdat je opnieuw verbinding maakt."
-
 #. Browser extension popup, under the button while the status line reads Another extension controls the proxy (extension_status_other_extension). Turning the other extension off is done in the browser's extension settings. Keep URnetwork as is.
 msgctxt "extension_proxy_other_extension"
 msgid "Another extension controls this browser's proxy settings, so URnetwork can't connect. Turn that extension off to use URnetwork."
@@ -6594,11 +6579,6 @@ msgstr "Een andere extensie beheert de proxyinstellingen van deze browser, dus U
 msgctxt "extension_proxy_policy"
 msgid "This browser's proxy settings are managed by policy, so URnetwork can't connect."
 msgstr "De proxyinstellingen van deze browser worden beheerd door beleid, dus URnetwork kan geen verbinding maken."
-
-#. Browser extension popup, under the Disconnect button while the status line reads Proxy not answering (extension_status_proxy_not_answering): why pages don't load. Translate kill switch as the kill_switch key does.
-msgctxt "extension_proxy_unreachable_kill_switch"
-msgid "The proxy is not answering. The kill switch keeps the browser offline until it does."
-msgstr "De proxy reageert niet. De kill switch houdt de browser offline totdat de proxy weer reageert."
 
 #. Browser extension popup, under the Kill switch or the location sync toggle when saving a change failed: the toggle went back to its previous state.
 msgctxt "extension_setting_not_saved"
@@ -6610,11 +6590,6 @@ msgctxt "extension_status_other_extension"
 msgid "Another extension controls the proxy"
 msgstr "Een andere extensie beheert de proxy"
 
-#. Browser extension popup, status line at its foot: the kill switch keeps the extension's proxy set although the proxy failed three health checks in a row, so this browser is offline until the proxy answers or the user disconnects. Short.
-msgctxt "extension_status_proxy_not_answering"
-msgid "Proxy not answering"
-msgstr "Proxy reageert niet"
-
 #. Browser extension popup, status line at its foot: the browser's proxy settings are fixed by policy (set by an administrator or an organization), so no extension can set them and URnetwork is not connected. Short; use the word the browser itself uses for its managed settings in the language.
 msgctxt "extension_status_proxy_policy"
 msgid "Proxy managed by policy"
@@ -6624,6 +6599,11 @@ msgstr "Proxy beheerd door beleid"
 msgctxt "extension_turn_on_alerts"
 msgid "Turn on alerts"
 msgstr "Meldingen aanzetten"
+
+#. Browser extension popup, under the Disconnect button while the status line reads Finding providers… (conn_finding_providers): the browser is connected, the extension's proxy is set, and no provider answers through it. The extension keeps the proxy set, so pages fail rather than load without URnetwork, until a provider answers or the user presses Disconnect. Worded like extension_out_of_data_held.
+msgctxt "extension_waiting_for_provider_held"
+msgid "Pages won't load in this browser until a provider answers or you disconnect."
+msgstr "Pagina's laden in deze browser niet totdat een provider antwoordt of je de verbinding verbreekt."
 
 #. Used in Shared/Intents/ConnectIntent.swift.
 msgctxt "failed_to_connect"
