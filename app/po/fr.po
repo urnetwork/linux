@@ -69,7 +69,7 @@ msgctxt "account_isn_t_ready_for_purchases"
 msgid "Your account isn't ready for purchases. Please restart the app and try again."
 msgstr "Votre compte n’est pas encore prêt pour les achats. Redémarrez l’app et réessayez."
 
-#. Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.
+#. Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.
 msgctxt "account_too_many_tries"
 msgid "Too many tries. Please try again later."
 msgstr "Trop de tentatives. Veuillez réessayer plus tard."
@@ -11551,6 +11551,11 @@ msgstr "Avec le kill switch activé, les pages ne se chargeront pas dans ce navi
 msgctxt "site_payment_error_already_subscribed"
 msgid "You already have Pro, so nothing was charged. Manage your subscription from your account."
 msgstr "Vous avez déjà Pro, donc rien n'a été facturé. Gérez votre abonnement depuis votre compte."
+
+#. A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).
+msgctxt "site_payment_error_network"
+msgid "Could not connect. Check your internet connection and try again."
+msgstr "Connexion impossible. Vérifiez votre connexion Internet et réessayez."
 
 #. Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.
 msgctxt "site_payment_error_plan_unavailable"

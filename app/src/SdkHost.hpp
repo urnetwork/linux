@@ -148,7 +148,7 @@ struct AuthResult {
   // (SdkHost::RetryClientStep), never the create or the verify again.
   bool clientStepPending = false;
   // A failed verify (SdkHost::VerifyCode): the sdk's kind for it
-  // (urnet::verifyRefusalKindFor), which the verify page words in this app's
+  // (urnet::verifyRefusalKindForError), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
   // A call that failed (SignInCallErrored): the sdk's kind of its error

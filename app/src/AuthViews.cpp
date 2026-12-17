@@ -758,15 +758,24 @@ void VerifyPage::Submit() {
         // A code that verified, whose sign-in the account's cap of active
         // sessions or whose device the client limit then refused, is not a bad
         // code: say what to do about the cap or the limit instead. Otherwise
-        // the sdk's kind of the failed verify (urnet::verifyRefusalKindFor)
-        // in this app's words: a refused code, or any other failure. Never
-        // the server's English.
+        // the sdk's kind of the failed verify (urnet::verifyRefusalKindForError)
+        // in this app's words: a refused code; a code that was not checked,
+        // and why (monitor alert 202, the lines ur.io's verify screen uses):
+        // too many tries (a 429), no answer, or a busy server (a 503); or any
+        // other failure. Never the server's English.
         const Glib::ustring refusal = SignInRefusalText(r);
         errorLabel_->set_text(
             !refusal.empty() ? refusal
             : r.verifyRefusalKind == urnet::VerifyRefusalKindCode
                 ? Glib::ustring(T_("verify_input_invalid",
                                    "There was a problem authenticating your verification code."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindTooManyTries
+                ? Glib::ustring(T_("account_too_many_tries", "Too many tries. Please try again later."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindUnreachable
+                ? Glib::ustring(T_("site_payment_error_network",
+                                   "Could not connect. Check your internet connection and try again."))
+            : r.verifyRefusalKind == urnet::VerifyRefusalKindBusy
+                ? Glib::ustring(T_("api_error_busy", "The service is busy right now. Try again in a moment."))
                 : Glib::ustring(T_("there_was_an_error_logging_in", "There was an error logging in")));
         return;
       }

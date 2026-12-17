@@ -132,12 +132,18 @@ inline std::string signInRefusalText(const std::string& message) {
   });
   return text.empty() || code ? std::string() : text;
 }
-// A failed verify's kind (sdk VerifyRefusalKindFor).
+// A failed verify's kind (sdk VerifyRefusalKindForError), faked: a test's
+// error text "V:<kind>" has that kind, as the sdk reads the error it handed
+// out by its type; any other text is failed, and no error the result's kind.
 inline constexpr const char* VerifyRefusalKindCode = "code";
 inline constexpr const char* VerifyRefusalKindFailed = "failed";
-inline std::string verifyRefusalKindFor(const std::string& callError, bool hasResult,
-                                        const std::string& code, const std::string& message) {
-  if (!callError.empty() || !hasResult) return VerifyRefusalKindFailed;
+inline constexpr const char* VerifyRefusalKindTooManyTries = "too_many_tries";
+inline constexpr const char* VerifyRefusalKindUnreachable = "unreachable";
+inline constexpr const char* VerifyRefusalKindBusy = "busy";
+inline std::string verifyRefusalKindForError(const std::optional<std::string>& callError, bool hasResult,
+                                             const std::string& code, const std::string& message) {
+  if (callError) return callError->rfind("V:", 0) == 0 ? callError->substr(2) : VerifyRefusalKindFailed;
+  if (!hasResult) return VerifyRefusalKindFailed;
   if (code == "session_limit_reached") return "session_limit";
   if (!code.empty() || !message.empty()) return VerifyRefusalKindCode;
   return std::string();
@@ -739,6 +745,17 @@ int main() {
         Drain();
         Check(answer && answer->verifyRefusalKind == urnet::VerifyRefusalKindCode,
               "a refused verify code is the code's kind, which the page words itself");
+      }
+      // a code that was not checked: the kind of the very error the callback
+      // was handed (monitor alert 202), not one generic failure
+      for (const char* kind : {urnet::VerifyRefusalKindTooManyTries, urnet::VerifyRefusalKindUnreachable,
+                               urnet::VerifyRefusalKindBusy}) {
+        Fresh(); SdkHost h; std::optional<AuthResult> answer;
+        h.VerifyCode("person@example.com", "123456", [&](AuthResult r) { answer = std::move(r); });
+        h.api_->verify.back()(std::nullopt, "V:" + std::string(kind));
+        Drain();
+        Check(answer && answer->verifyRefusalKind == kind,
+              "a verify call's error is read by the sdk for its kind: " + std::string(kind));
       }
     }
     for(int stage=0;stage<2;++stage) {
