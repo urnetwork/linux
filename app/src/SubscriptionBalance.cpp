@@ -98,6 +98,7 @@ SubscriptionBalanceStore::~SubscriptionBalanceStore() {
   CloseReferral();
   backgroundTimer_.disconnect();
   pollingTimer_.disconnect();
+  readDeadline_.disconnect();
 }
 
 void SubscriptionBalanceStore::Emit() {
@@ -116,7 +117,8 @@ void SubscriptionBalanceStore::Start() {
   fetchedAtMillis_ = 0;
   // the epoch bump orphans a read in flight; a FetchBalanceThen waiter is
   // served by this session's first read instead
-  isLoading_ = false;
+  readGate_.Reset();
+  readDeadline_.disconnect();
   trialLoading_ = false;
   trialRead_ = false;
   // the coins and the crypto term belong to the network the fetch answers
@@ -165,7 +167,8 @@ void SubscriptionBalanceStore::Stop() {
   ++*epoch_;  // drop in-flight results
   started_ = false;
   StopPolling();
-  isLoading_ = false;
+  readGate_.Reset();
+  readDeadline_.disconnect();
   trialLoading_ = false;
   trialRead_ = false;
   hasFetched_ = false;
@@ -333,28 +336,42 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
 }
 
 void SubscriptionBalanceStore::FetchSubscriptionBalance() {
-  if (isLoading_) return;
+  // one read in flight: its answer, or its deadline, serves a caller meanwhile
+  const uint64_t read = readGate_.Begin();
+  if (read == 0) return;
   // the plan cards' trial, until the server has stated it this session
   FetchStripeTrial();
-  isLoading_ = true;
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
+  // CONTRACT rule 3: 20 s and then a verdict. An answer that never comes back
+  // fails the read here, and the next poll or Try again starts another.
+  readDeadline_.disconnect();
+  readDeadline_ = Glib::signal_timeout().connect(
+      [this, epoch, issued, read] {
+        if (*epoch == issued) ExpireRead(read);
+        return false;  // once
+      },
+      static_cast<unsigned int>(kBalanceReadDeadlineMillis));
   // the storefront variant of the balance call: the same balance plus the
   // price tier, the welcome offer and the experiment assignments. There is no
   // storefront on the desktop, so the server resolves the tier from billing
   // or the request's country (an estimate until the card's country is known).
   host_.api().subscriptionBalanceForStorefront(
-      "", [this, epoch, issued](std::optional<urnet::SubscriptionBalanceResult> result,
-                                std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, result = std::move(result), err = std::move(err)] {
+      "", [this, epoch, issued, read](std::optional<urnet::SubscriptionBalanceResult> result,
+                                      std::optional<std::string> err) {
+        PostToMain([this, epoch, issued, read, result = std::move(result),
+                    err = std::move(err)] {
           if (*epoch != issued) return;  // logged out (or re-logged-in) since
-          isLoading_ = false;
-          if (err || !result) {
-            if (err) std::fprintf(stderr, "[balance] fetch failed: %s\n", err->c_str());
-            errorFetching_ = true;
-            // before the server's first answer the plan turns failed, with
-            // Try again, never Free; the Emit below repaints it
-            proTracker_.balanceFailed();
+          const bool ok = !err && result;
+          if (err) std::fprintf(stderr, "[balance] fetch failed: %s\n", err->c_str());
+          const BalanceReadGate::Answer answer = readGate_.Answered(read, ok);
+          // the deadline is the read in flight's: it goes once that one answered
+          if (!readGate_.InFlight()) readDeadline_.disconnect();
+          // a failure its deadline reported already, or a balance older than
+          // the one shown
+          if (answer == BalanceReadGate::Answer::Drop) return;
+          if (!ok) {
+            NoteReadFailed();
           } else {
             errorFetching_ = false;
             hasFetched_ = true;
@@ -478,29 +495,47 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
                   }
                 });
           }
-
-          // confirmation poll bookkeeping. mac runs these checks after EVERY
-          // awaited fetch — errors included, or an unreachable server would
-          // keep the confirmation poll spinning past its deadline forever.
-          if (gate_.Confirming()) {
-            if (IsSupporterWithBalance()) {
-              StopPolling();
-            } else if (gate_.ExpiredAt(NowMillis())) {
-              // the server never confirmed within the (active-time) window —
-              // stop hammering the api and tell the user, rather than
-              // spinning for the session
-              GiveUpConfirmationPolling();
-            }
-          } else if (IsSupporterWithBalance()) {
-            StopPolling();  // background poll stops once supporter-with-balance
-          }
-          Emit();
-          std::vector<std::function<void(bool)>> waiters;
-          waiters.swap(fetchWaiters_);
-          const bool ok = !err && result;
-          for (auto& waiter : waiters) waiter(ok);
+          FinishRead(ok);
         });
       });
+}
+
+void SubscriptionBalanceStore::ExpireRead(uint64_t read) {
+  if (!readGate_.Expire(read)) return;
+  std::fprintf(stderr, "[balance] fetch failed: no answer after %llds\n",
+               static_cast<long long>(kBalanceReadDeadlineMillis / 1000));
+  NoteReadFailed();
+  FinishRead(false);
+}
+
+void SubscriptionBalanceStore::NoteReadFailed() {
+  errorFetching_ = true;
+  // before the server's first answer the plan turns failed, with Try again,
+  // never Free, and the figures turn failed with it; FinishRead's Emit
+  // repaints them
+  proTracker_.balanceFailed();
+}
+
+void SubscriptionBalanceStore::FinishRead(bool ok) {
+  // confirmation poll bookkeeping. mac runs these checks after EVERY
+  // awaited fetch — errors included, or an unreachable server would
+  // keep the confirmation poll spinning past its deadline forever.
+  if (gate_.Confirming()) {
+    if (IsSupporterWithBalance()) {
+      StopPolling();
+    } else if (gate_.ExpiredAt(NowMillis())) {
+      // the server never confirmed within the (active-time) window —
+      // stop hammering the api and tell the user, rather than
+      // spinning for the session
+      GiveUpConfirmationPolling();
+    }
+  } else if (IsSupporterWithBalance()) {
+    StopPolling();  // background poll stops once supporter-with-balance
+  }
+  Emit();
+  std::vector<std::function<void(bool)>> waiters;
+  waiters.swap(fetchWaiters_);
+  for (auto& waiter : waiters) waiter(ok);
 }
 
 void SubscriptionBalanceStore::SetOffer(const urnet::OnboardingOffer& offer) {

@@ -3,7 +3,9 @@
 // and until then its state, never "Free", with Upgrade only for a plan the
 // server said is Free and Try again after a failed read (support inbox 4074);
 // the daily balance and the usage bar's Used, Pending and Available show their
-// figure once a snapshot has landed and their state before it, never "0 B";
+// figure once a snapshot has landed and their state before it, never "0 B",
+// and a failed read fails them with Try again instead of loading for good
+// (monitor alert 213, support inbox 8769);
 // the referral rule sits under the referral numbers; and the Balance Codes
 // count shows for every answered fetch, zero included, and hides otherwise.
 // The page needs gtk and the sdk, so the wiring cases read AccountPage.cpp
@@ -26,6 +28,7 @@ namespace {
 using urnw::account_plan::CodeCountText;
 using urnw::account_plan::FigureFor;
 using urnw::account_plan::FigureView;
+using urnw::account_plan::OffersBalanceRetry;
 using urnw::account_plan::OffersRetry;
 using urnw::account_plan::OffersUpgrade;
 using urnw::account_plan::PlanView;
@@ -78,11 +81,53 @@ bool PlanRowsInOrder(const std::string& text, const std::vector<std::string>& ne
 }  // namespace
 
 UR_TEST(AccountPlanRows_AFigureWaitsForItsSnapshot) {
-  UR_EXPECT_TRUE(FigureFor(/*snapshotLoaded=*/true, /*canCallApi=*/true) == FigureView::Figure);
-  // a snapshot already landed is the figure, even after the session went
-  UR_EXPECT_TRUE(FigureFor(true, false) == FigureView::Figure);
-  UR_EXPECT_TRUE(FigureFor(false, true) == FigureView::Loading);
-  UR_EXPECT_TRUE(FigureFor(false, false) == FigureView::NoSession);
+  UR_EXPECT_TRUE(FigureFor(/*snapshotLoaded=*/true, /*lastReadFailed=*/false,
+                           /*canCallApi=*/true) == FigureView::Figure);
+  // a snapshot already landed is the figure, even after the session went, and
+  // through a later failed read, as the plan keeps the server's answer
+  UR_EXPECT_TRUE(FigureFor(true, false, false) == FigureView::Figure);
+  UR_EXPECT_TRUE(FigureFor(true, true, true) == FigureView::Figure);
+  UR_EXPECT_TRUE(FigureFor(false, false, true) == FigureView::Loading);
+  UR_EXPECT_TRUE(FigureFor(false, false, false) == FigureView::NoSession);
+  UR_EXPECT_TRUE(FigureFor(false, true, false) == FigureView::NoSession);
+}
+
+// Monitor alert 213, support inbox 8769: the reporter's balance read failed,
+// and Used, Pending ("reserved") and Available read "Loading..." with no error
+// and no Try again for the whole session. A failed read with no snapshot now
+// fails the figures, and Try again beside the plan reads the balance again,
+// also where the plan itself shows no failure: a Pro claim reads Pro before
+// the server answers, and a guest's plan reads Guest.
+UR_TEST(AccountPlanRows_AFailedReadFailsTheFigures) {
+  // control: the rule before this change had no failed state at all
+  const auto figureBefore = [](bool snapshotLoaded, bool canCallApi) -> std::string {
+    if (snapshotLoaded) return "Figure";
+    return canCallApi ? "Loading" : "NoSession";
+  };
+  UR_EXPECT_TRUE(figureBefore(/*snapshotLoaded=*/false, /*canCallApi=*/true) == "Loading");
+
+  // the reporter: signed in, no snapshot, every read failed
+  const FigureView failed = FigureFor(/*snapshotLoaded=*/false, /*lastReadFailed=*/true,
+                                      /*canCallApi=*/true);
+  UR_EXPECT_TRUE(failed == FigureView::Failed);
+  // a free network whose plan failed too: one Try again
+  UR_EXPECT_TRUE(OffersBalanceRetry(PlanViewFor("unknown", true, true), failed, /*guest=*/false));
+  // a Pro claim before the server answered: the plan reads Pro, the figures
+  // failed, and Try again is offered
+  UR_EXPECT_FALSE(OffersRetry(PlanView::Pro, /*guest=*/false));
+  UR_EXPECT_TRUE(OffersBalanceRetry(PlanView::Pro, failed, /*guest=*/false));
+  // a guest: the plan reads Guest, the figures failed
+  UR_EXPECT_FALSE(OffersRetry(PlanView::Failed, /*guest=*/true));
+  UR_EXPECT_TRUE(OffersBalanceRetry(PlanView::Failed, failed, /*guest=*/true));
+
+  // the first read on its way, or a snapshot shown: nothing to retry
+  const FigureView loading = FigureFor(false, false, true);
+  UR_EXPECT_FALSE(OffersBalanceRetry(PlanViewFor("unknown", false, true), loading, false));
+  UR_EXPECT_FALSE(OffersBalanceRetry(PlanView::Pro, loading, false));
+  UR_EXPECT_FALSE(OffersBalanceRetry(PlanView::Free, FigureFor(true, true, true), false));
+  UR_EXPECT_FALSE(OffersBalanceRetry(PlanView::Pro, FigureFor(true, true, true), true));
+  // no session: nothing to ask with
+  UR_EXPECT_FALSE(OffersBalanceRetry(PlanView::NoSession, FigureFor(false, true, false), false));
 }
 
 UR_TEST(AccountPlanRows_EveryAnsweredFetchHasACount) {
@@ -115,14 +160,16 @@ UR_TEST(AccountPlanRowsWiring_TheBalanceRelayFillsEveryFigure) {
   const std::string page = ReadPlanRowsSource("AccountPage.cpp");
   const std::string figure = PlanRowsBody(page, "void ApplyBalanceFigure(");
   UR_EXPECT_TRUE(PlanRowsInOrder(
-      figure, {"account_plan::FigureFor(snapshotLoaded, canCallApi)", "FigureView::Figure:",
-               "FormatByteCountCompact(byteCount)", "FigureView::Loading:",
-               "AccountFieldState::Loading", "FigureView::NoSession:",
+      figure, {"account_plan::FigureView figureView", "switch (figureView) {",
+               "FigureView::Figure:", "FormatByteCountCompact(byteCount)",
+               "FigureView::Loading:", "AccountFieldState::Loading", "FigureView::Failed:",
+               "AccountFieldState::Failed", "FigureView::NoSession:",
                "AccountFieldState::NoSession", "SetAccessibleLabel(value, key + \", \""}));
   const std::string relay =
       PlanRowsBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {");
   UR_EXPECT_TRUE(PlanRowsInOrder(
-      relay, {"ApplyBalanceFigure(*dailyValue_,", "balance_.startBalanceByteCount, balance_.loaded",
+      relay, {"account_plan::FigureFor(balance_.loaded, balance_.planReadFailed, canCallApi)",
+              "ApplyBalanceFigure(*dailyValue_,", "balance_.startBalanceByteCount, figureView",
               "ApplyBalanceFigure(*usedValue_,", "balance_.usedByteCount",
               "ApplyBalanceFigure(*pendingValue_,", "balance_.pendingByteCount",
               "ApplyBalanceFigure(*availableValue_,", "balance_.availableByteCount",
@@ -207,14 +254,17 @@ UR_TEST(AccountPlanRowsWiring_ThePlanValueIsTheSdksDecision) {
       PlanRowsBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {");
   UR_EXPECT_TRUE(PlanRowsInOrder(
       relay,
-      {"account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, CanCallApi())",
+      {"const bool canCallApi = CanCallApi();",
+       "account_plan::PlanViewFor(balance_.shownPlan, balance_.planReadFailed, canCallApi)",
+       "account_plan::FigureFor(balance_.loaded, balance_.planReadFailed, canCallApi)",
        "if (balance_.guest) {", "T_(\"guest\", \"Guest\")", "case account_plan::PlanView::Pro:",
        "kProGold, T_(\"supporter\", \"Pro\")", "case account_plan::PlanView::Free:",
        "T_(\"free\", \"Free\")", "case account_plan::PlanView::Loading:",
        "AccountFieldState::Loading", "case account_plan::PlanView::Failed:",
        "AccountFieldState::Failed", "case account_plan::PlanView::NoSession:",
        "AccountFieldState::NoSession",
-       "planRetryButton_->set_visible(account_plan::OffersRetry(planView, balance_.guest));",
+       "planRetryButton_->set_visible(\n      account_plan::OffersBalanceRetry(planView, "
+       "figureView, balance_.guest));",
        "account_plan::OffersUpgrade(planView, balance_.guest)"}));
   UR_EXPECT_TRUE(relay.find("!balance_.isPro") == std::string::npos);
   UR_EXPECT_TRUE(relay.find(": Glib::ustring(T_(\"free\", \"Free\"))") == std::string::npos);
@@ -229,8 +279,10 @@ UR_TEST(AccountPlanRowsWiring_ThePlanValueIsTheSdksDecision) {
 // wires Try again to a read.
 UR_TEST(AccountPlanRowsWiring_AFailedReadReachesThePlanValue) {
   const std::string store = ReadPlanRowsSource("SubscriptionBalance.cpp");
-  UR_EXPECT_TRUE(PlanRowsInOrder(store, {"if (err || !result) {", "errorFetching_ = true;",
-                                         "proTracker_.balanceFailed();", "} else {"}));
+  UR_EXPECT_TRUE(PlanRowsInOrder(store, {"if (!ok) {", "NoteReadFailed();", "} else {"}));
+  UR_EXPECT_TRUE(PlanRowsInOrder(
+      PlanRowsBody(store, "void SubscriptionBalanceStore::NoteReadFailed() {"),
+      {"errorFetching_ = true;", "proTracker_.balanceFailed();"}));
   UR_EXPECT_TRUE(PlanRowsInOrder(
       store, {"static_assert(std::string_view(urnet::ShownPlanPro) == account_plan::kShownPlanPro);",
               "static_assert(std::string_view(urnet::ShownPlanFree) == account_plan::kShownPlanFree);",

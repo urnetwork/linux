@@ -9,6 +9,11 @@
 //     like the mac view model it ports.
 //   * a 30s background poll while the network is not Pro (it drives the usage
 //     bar), gated on window visibility so a hidden tray window doesn't churn;
+//   * one read in flight at a time, with a 20 s deadline (BalanceReadGate): a
+//     read with no answer by then counts as failed, so the plan and the
+//     figures show the failure with Try again and the next read may start. A
+//     lost answer used to keep every later read out for the session, and the
+//     figures on "Loading..." (monitor alert 213);
 //   * a 5s confirmation poll with a 2-MINUTE DEADLINE for right after a
 //     checkout or a redeemed balance code: the purchase reaches the server
 //     asynchronously (Stripe webhook), so we poll to bridge the gap — and give
@@ -57,6 +62,7 @@
 
 #include <glibmm/main.h>
 
+#include "BalanceReadGate.hpp"
 #include "ConfirmationPollGate.hpp"
 #include "CryptoPay.hpp"
 #include "DataPlanAlerts.hpp"
@@ -296,6 +302,15 @@ class SubscriptionBalanceStore {
   // dropped after a sign-out or a new session.
   urnet::ReferralNetworkUpdateCallback ReferralOutcomeTo(ReferralNetworkUpdateHandler done);
   void FetchSubscriptionBalance();
+  // Read `read`'s deadline passed: when it is still the read in flight it is
+  // given up as failed (BalanceReadGate::Expire), as an error answer is.
+  void ExpireRead(uint64_t read);
+  // A read failed (an error, no result, or its deadline): the sdk's decision
+  // turns the plan and the figures failed until a balance loads.
+  void NoteReadFailed();
+  // After a read's answer or its deadline: the confirmation poll's checks, the
+  // changed handler, and the FetchBalanceThen callers, with `ok`.
+  void FinishRead(bool ok);
   // The yearly plan's free trial from the server's Stripe prices
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // tier_.yearlyTrialDays: asked with each balance read until the server
@@ -338,7 +353,9 @@ class SubscriptionBalanceStore {
 
   bool started_ = false;
   bool windowVisible_ = false;
-  bool isLoading_ = false;
+  // the balance read in flight and its deadline's timer
+  BalanceReadGate readGate_;
+  sigc::connection readDeadline_;
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
   bool errorFetching_ = false;

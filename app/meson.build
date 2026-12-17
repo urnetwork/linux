@@ -760,6 +760,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SupportContactTest.cpp',
     'tests/CloudProxyLinkTest.cpp',
     'tests/ConfirmationPollGateTest.cpp',
+    'tests/BalanceReadGateTest.cpp',
     'tests/AddSignInFlowTest.cpp',
     'tests/AddSignInWiringTest.cpp',
     'tests/UserAuthFieldWiringTest.cpp',
@@ -1066,6 +1067,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # TrayPolicyTest reads the tray's watcher and the window's close and
               # reachability the same way.
               # AccountPlanRowsTest reads the Account page's Plan pane the same way.
+              # BalanceReadGateTest reads the balance store's read and its deadline the same way.
               # AppPrefsTest reads AppPrefs.hpp's calls into PrefsFile.hpp the same way.
               # WindowGeometryTest reads the window's restore and save and their
               # callers the same way.

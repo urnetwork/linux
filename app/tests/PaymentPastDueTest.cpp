@@ -238,8 +238,10 @@ UR_TEST(paymentPastDueNoticeIsTheTrackers) {
   const std::string store = ReadCode("SubscriptionBalance.cpp");
   UR_EXPECT_TRUE(!store.empty());
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchSubscriptionBalance() {"),
-          {"if (err || !result) {", "} else {", "cryptoTerm_ = result->crypto_term;",
-           "if (stateTracker_) {", "stateTracker_->updateBalance(result);", "Emit();"});
+          {"if (!ok) {", "} else {", "cryptoTerm_ = result->crypto_term;",
+           "if (stateTracker_) {", "stateTracker_->updateBalance(result);", "FinishRead(ok);"});
+  // FinishRead emits the change, after every read's answer
+  InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FinishRead(bool ok) {"), {"Emit();"});
   Has(ReadCode("SubscriptionBalance.hpp"), "return subscriptionState_.PaymentFailed;");
   UR_EXPECT_TRUE_MSG("the scan saw the sources", EverySource().size() > 10);
   // (the field read, not the store keys that start with its name)
