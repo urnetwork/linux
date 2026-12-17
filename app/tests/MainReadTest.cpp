@@ -144,7 +144,7 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_TRUE(wiring::Before(locked, "if (OnMainLoop()) return PublishedStoredSignIn();", "return ReadStoredSignInNow();"));
   // ...which the code under mutex_ that the main loop runs takes
   for (const char* signature : {"void SdkHost::ReconcileProviderLocked(",
-                                "logupload::DaemonAnswer SdkHost::UploadDaemonLogs(",
+                                "bool SdkHost::RequestLogUpload(",
                                 "void SdkHost::RestoreApiAuthorizationLocked() {",
                                 "bool SdkHost::OpenManageDevicesOnApiLocked(bool forSignIn) {"}) {
     UR_EXPECT_TRUE_MSG(signature, wiring::Contains(wiring::FunctionBody(host, signature),

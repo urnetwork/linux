@@ -1270,13 +1270,19 @@ class SdkHost {
   // daemon answers once it admitted the upload, which then runs on its own
   // thread: Accepted (its outcome is followed in status, FollowDaemonLogUpload),
   // Busy (one is in flight already), or NotTaken when it cannot be asked,
-  // predates the verb or refused, and the caller then falls back to the
-  // DeviceRemote as before (logupload::GuiStepAfterDaemon). Blocking, bounded by
-  // the control client's receive timeout, and never holding mutex_ across the
-  // call. Main loop. This process's own newest glog files ride with the
-  // request, by descriptor, into the daemon's zip (PassedLogFiles.hpp).
-  logupload::DaemonAnswer UploadDaemonLogs(const std::string& feedbackId);
-  // The outcome of the upload UploadDaemonLogs left pending, once the daemon's
+  // predates the verb or refused, and then the DeviceRemote's UploadLogs
+  // carries them as before while one is bound (logupload::GuiStepAfterDaemon).
+  // This process's own newest glog files ride with the request, by
+  // descriptor, into the daemon's zip (PassedLogFiles.hpp).
+  //
+  // Returns at once: the session's read under mutex_, the round trip (bounded
+  // by the control client's receive timeout) and the DeviceRemote's rpc run on
+  // logUploadAsk_ (logupload::GuiAsk), and the answer is logged on the main
+  // loop. They ran on the main loop, in the send's completion, and froze the
+  // window while urnetworkd did not answer (monitor alert 220). False while an
+  // earlier ask is still out. Main loop.
+  bool RequestLogUpload(const std::string& feedbackId);
+  // The outcome of the upload RequestLogUpload left pending, once the daemon's
   // status names it finished (logupload::CompletionFor): logged, and the wait
   // ends. Main loop (MainWindow::ApplyDaemonHealth, with the poll's status).
   void FollowDaemonLogUpload(const ctl::StatusReply& status);
@@ -2829,9 +2835,13 @@ class SdkHost {
   // The network country last applied to this process (FollowDaemonNetworkCountry).
   // Main loop only.
   std::string followedNetworkCountry_;
-  // The daemon's id of the log upload this process waits on (UploadDaemonLogs),
-  // 0 for none. Main loop only, like the calls that read and write it.
+  // The daemon's id of the log upload this process waits on
+  // (RequestLogUpload), 0 for none. Main loop only, like the calls that read
+  // and write it: the ask's answer sets it there.
   int64_t pendingLogUploadId_ = 0;
+  // RequestLogUpload's ask, one at a time off the main loop; ~SdkHost joins
+  // it.
+  logupload::GuiAsk logUploadAsk_;
   // The Reset extenders owed to urnetworkd (FollowDaemonExtenderReset). Main
   // loop only: a press's answer is noted from the main loop, where the health
   // poll takes it. Never persisted, so a GUI that quits drops it.
