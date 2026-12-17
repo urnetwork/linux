@@ -161,7 +161,15 @@ class Page : public std::enable_shared_from_this<Page> {
         if (auto page = weak.lock(); page && page->Current() && !page->pending_) page->Storage();
       });
     });
-    Line(T_("loading", "Loading..."));
+    // Storage starts its first read when acquired. It may already have
+    // finished before we subscribed, and an unchanged refresh sends no event.
+    const auto initial = Json::parse(storage_.state(), nullptr, false);
+    if (initial.is_object() && ((initial.contains("status") && initial.at("status").is_object()) ||
+                                initial.contains("unavailable"))) {
+      Storage();
+    } else {
+      Line(T_("loading", "Loading..."));
+    }
     storage_.refresh();
   }
 
@@ -476,7 +484,7 @@ class Page : public std::enable_shared_from_this<Page> {
     }
     Line(T_("network_pair_explained", "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."));
     if (failed_) Line(T_("storage_act_refused", "That change didn't go through."), "error");
-    const bool open = state.value("pairing_open", false);
+    const bool open = PairingOpen(state);
     if (!open) PairButton(state, words_.lookup(networkmenu::kPairText), {PairAct::Open, {}, {}, {}});
     else Line(words_.lookup(networkmenu::kPairHelp));
     for (const auto& row : state.at("pairings")) {

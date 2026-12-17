@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -54,14 +55,21 @@ inline bool CanPair(const nlohmann::json& state) {
          Available(state, "status") && Available(state, "pairings");
 }
 
+// Reject clicks after expiry even if no state change has arrived yet.
+inline bool PairingOpen(const nlohmann::json& state) {
+  using namespace std::chrono;
+  const auto now = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+  return state.value("pairing_open", false) && now < state.value("pairing_open_until_millis", int64_t{0});
+}
+
 // Bind the click to the current opening, peer, pairing and exact number.
 // Incoming offers need a separate choice of peer. A local match alone
 // never says a pairing is standing.
 inline bool Permitted(const nlohmann::json& state, const PairAction& action) {
   if (!CanPair(state)) return false;
-  if (action.kind == PairAct::Open) return !state.value("pairing_open", false);
+  if (action.kind == PairAct::Open) return !PairingOpen(state);
   if (action.peer.empty()) return false;
-  const bool open = state.value("pairing_open", false);
+  const bool open = PairingOpen(state);
   if (action.kind == PairAct::Start && action.pairing.empty() && open && state.contains("candidates")) {
     for (const auto& row : state.at("candidates")) {
       if (row.value("sidecar_id", "") == action.peer && row.value("state", "") == "live") return true;
