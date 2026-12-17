@@ -36,6 +36,7 @@
 #include "MainWindow.hpp"
 #include "NetworkMenuPresentation.hpp"
 #include "NetworkMenuProgress.hpp"
+#include "TrayDestination.hpp"
 #include "QuitSequence.hpp"
 #include "ReengageHost.hpp"
 #include "RuntimePaths.hpp"
@@ -71,39 +72,6 @@ bool TakeAutostartFlag() {
   g_unsetenv(urnw::instance::kAutostartEnvironment);
   return autostart;
 }
-
-// Only one network readout at a time. Retire it as soon as the session
-// changes, even if the main window stays up for a different account.
-class NetworkReadout {
- public:
-  NetworkReadout() { g_weak_ref_init(&dialog_, nullptr); }
-  ~NetworkReadout() { g_weak_ref_clear(&dialog_); }
-
-  void Close() {
-    if (auto* dialog = g_weak_ref_get(&dialog_)) {
-      g_weak_ref_set(&dialog_, nullptr);
-      gtk_window_destroy(GTK_WINDOW(dialog));
-      g_object_unref(dialog);
-    }
-  }
-
-  void Show(GtkWindow* parent, const urnw::networkmenu::Link& link) {
-    Close();
-    std::string body;
-    for (const auto& line : link.lines) {
-      if (!body.empty()) body += "\n";
-      body += line;
-    }
-    auto* dialog = adw_message_dialog_new(parent, link.title.c_str(), body.c_str());
-    adw_message_dialog_add_response(ADW_MESSAGE_DIALOG(dialog), "close", T_("close", "Close"));
-    gtk_window_set_destroy_with_parent(GTK_WINDOW(dialog), true);
-    g_weak_ref_set(&dialog_, dialog);
-    gtk_window_present(GTK_WINDOW(dialog));
-  }
-
- private:
-  GWeakRef dialog_;
-};
 
 // The tray's network rows' words (NetworkMenuPresentation.hpp): the catalog,
 // and the count's line of a long submenu.
@@ -208,7 +176,7 @@ int main(int argc, char** argv) {
 
   std::shared_ptr<urnw::MainWindow> window;
   std::shared_ptr<urnw::Tray> tray;
-  NetworkReadout readout;
+  urnw::networkpage::Pages pages;
   // How the app ends (QuitSequence.hpp): the queued connect commands run
   // first, for at most kDrainMillis, then a Quit's teardown runs off the main
   // loop, and the app ends when it is done or at kAnswerMillis, whichever is
@@ -233,6 +201,7 @@ int main(int argc, char** argv) {
   const auto endApp = [&](bool teardown) {
     if (!quit.Begin(teardown)) return;
     if (tray) tray->SetNetworkMenuSession(std::nullopt);
+    pages.Close();
     // Launches are refused from here on: whatever arrives meanwhile is read,
     // if at all, by an instance about to end. A launch that meets it waits
     // for it to end, then starts.
@@ -452,12 +421,12 @@ int main(int argc, char** argv) {
         display->get_clipboard()->set_text(text);
       }
     };
-    // The menu only opens a readout. Pairing and disclosure confirmations
+    // The menu only opens a page. Pairing and disclosure confirmations
     // belong in the app and are never inferred from a click.
     tray->on_navigate = [&](uint64_t epoch, const urnw::networkmenu::Link& link) {
       if (!host->TrayNetworkMenuAuthCurrent(epoch) || !window || quit.Begun()) return;
       window->present();
-      readout.Show(GTK_WINDOW(window->gobj()), link);
+      pages.Show(GTK_WINDOW(window->gobj()), *host, epoch, link, NetworkMenuWords());
     };
     // a read that lands while the menu shows: the host fetches the rows again
     host->SetNetworkMenuChangedHandler([&] {
@@ -468,9 +437,9 @@ int main(int argc, char** argv) {
     // the signed-in session the rows belong to, now and at each change; none
     // once the app is quitting
     const std::weak_ptr<urnw::Tray> trayMenu = tray;
-    host->SetNetworkMenuSessionHandler([trayMenu, &quit, &readout](std::optional<uint64_t> epoch) {
+    host->SetNetworkMenuSessionHandler([trayMenu, &quit, &pages](std::optional<uint64_t> epoch) {
       if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {
-        readout.Close();
+        pages.Close();
         activeTray->SetNetworkMenuSession(epoch);
       }
     });
@@ -498,6 +467,7 @@ int main(int argc, char** argv) {
   app->signal_shutdown().connect([] { urnw::instance::BeginExiting(); }, false);
   app->signal_shutdown().connect([&] {
     if (tray) tray->SetNetworkMenuSession(std::nullopt);
+    pages.Close();
   }, false);
 
   // Verification hook (the frame-capture half of the windows preview harness):

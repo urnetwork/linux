@@ -1274,6 +1274,23 @@ void SdkHost::SetNetworkMenuSessionHandler(std::function<void(std::optional<uint
   ResetTrayNetworkMenu(IsLoggedIn() ? std::optional<uint64_t>(signInEpoch_.load()) : std::nullopt);
 }
 
+urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
+  urnet::Api api;
+  urnet::LocalState local;
+  {
+    std::scoped_lock lock(mutex_);
+    if (!AuthEpochCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+    api = networkSpace_->getApi();
+    local = asyncLocalState_->getLocalState();
+  }
+  auto owner = api.openDesktopSidecar(local);
+  if (!AuthEpochCurrent(epoch) || !IsLoggedIn()) {
+    if (owner) owner.close();
+    return {};
+  }
+  return owner;
+}
+
 bool SdkHost::TrayNetworkMenuAuthCurrent(uint64_t epoch) {
   return trayMenuEpoch_ == epoch && AuthEpochCurrent(epoch) && IsLoggedIn();
 }

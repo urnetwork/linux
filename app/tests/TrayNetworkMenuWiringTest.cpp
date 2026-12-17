@@ -112,11 +112,11 @@ UR_TEST(TrayNetworkMenuWiring_TheAppHandsTheTrayItsSessionAndRows) {
        "display->get_clipboard()->set_text(text);",
        "tray->on_navigate = [&](",
        "if (!host->TrayNetworkMenuAuthCurrent(epoch) || !window || quit.Begun()) return;",
-       "readout.Show(GTK_WINDOW(window->gobj()), link);",
+       "pages.Show(GTK_WINDOW(window->gobj()), *host, epoch, link, NetworkMenuWords());",
        "const std::weak_ptr<urnw::Tray> trayMenu = tray;",
        "host->SetNetworkMenuSessionHandler(",
        "if (const auto activeTray = trayMenu.lock(); activeTray && !quit.Begun()) {",
-       "readout.Close();",
+       "pages.Close();",
        "activeTray->SetNetworkMenuSession(epoch);"}));
   UR_EXPECT_TRUE(NetworkMenuWiringHas(
       NetworkMenuWiringSpan(main, "const auto endApp = [&](bool teardown) {",

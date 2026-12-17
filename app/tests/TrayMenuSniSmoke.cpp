@@ -37,6 +37,7 @@
 #include <utility>
 #include <vector>
 
+#include "NetworkPairing.hpp"
 #include "Tray.hpp"
 #include "TrayNetworkMenu.hpp"
 #include "NetworkMenuProgress.hpp"
@@ -1184,6 +1185,48 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
               sdk.copies.back().second == "100.88.1.20:5432",
           "listeners: a shown entry's click copies its address");
     host.Event(0, "closed");
+  }
+
+  // A menu target grants no pairing permission. Only the app can open
+  // pairing, select a live peer and answer the exact number still on screen.
+  {
+    using namespace urnw::networkpage;
+    nlohmann::json state{
+        {"status", {{"mode", "island"}, {"holder_this", true}}},
+        {"pairings", nlohmann::json::array()},
+        {"candidates", {{{"sidecar_id", "peer"}, {"state", "live"}}}}};
+    const PairAction open{PairAct::Open, {}, {}, {}};
+    const PairAction start{PairAct::Start, "peer", {}, {}};
+    Check(Permitted(state, open) && !Permitted(state, start), "pair: the app first opens its pairing window");
+    state["pairing_open"] = true;
+    Check(!Permitted(state, open) && Permitted(state, start), "pair: a live candidate is selectable");
+    state["candidates"] = nlohmann::json::array();
+    state["pairings"] = {{{"peer_id", "peer"}, {"pairing_id", "pair"}, {"state", "incoming"}}};
+    Check(Permitted(state, {PairAct::Start, "peer", "pair", {}}) && !Permitted(state, start),
+          "pair: accepting an incoming offer requires the offer still shown");
+    auto& pair = state["pairings"][0];
+    const std::string line = "12345 67890 12345 67890";
+    const std::string number = line + "\n" + line + "\n" + line;
+    const PairAction match{PairAct::Match, "peer", "pair", number};
+    const PairAction mismatch{PairAct::Mismatch, "peer", "pair", number};
+    pair["number"] = number;
+    pair["state"] = "confirming";
+    Check(Permitted(state, match) && Permitted(state, mismatch) && !SafetyNumber("12345"),
+          "pair: compare the full number on both devices");
+    pair["number"] = "67890" + number.substr(5);
+    Check(!Permitted(state, match) && !Permitted(state, mismatch), "pair: a changed number retires both answers");
+    pair["number"] = number;
+    pair["confirmed"] = true;
+    const PairAction unpair{PairAct::Unpair, "peer", "pair", {}};
+    Check(!Permitted(state, match) && !Permitted(state, unpair), "pair: local approval still waits on the peer");
+    pair["state"] = "paired";
+    state["pairing_open"] = false;
+    Check(Permitted(state, unpair) && !Permitted(state, match), "pair: only a standing pairing offers Unpair");
+    state["unavailable"] = {{{"part", "pairings"}}};
+    Check(!Permitted(state, unpair) && !Permitted(state, open), "pair: stale reads do not authorize an action");
+    state.erase("unavailable");
+    state["status"]["mode"] = "network";
+    Check(!Permitted(state, unpair) && !Permitted(state, open), "pair: designating an indexer retires pairing");
   }
 
   // Community links are scoped to their session and the host shown the row.
