@@ -139,7 +139,10 @@ UR_TEST(ProvideWiring_TheControlServerGatesAndOwnsTheProvider) {
   UR_EXPECT_TRUE(Before(handle, "CheckTunnelOwner(", "tunnel_.StartProvider(req)"));
   UR_EXPECT_TRUE(Before(handle, "tunnel_.StartProvider(req)", "ClaimTunnelOwnership(conn);"));
   const std::string owned = FunctionBody(server, "bool ControlServer::TunnelOwnedByOtherUid(");
-  UR_EXPECT_TRUE(Has(owned, "status.provider_running"));
+  UR_EXPECT_TRUE(Has(owned, "ctl::HoldsSessionForOwner(status)"));
+  const std::string protocol = ReadProvideSource("ControlProtocol.hpp");
+  UR_EXPECT_TRUE(Has(FunctionBody(protocol, "inline bool HoldsSessionForOwner("),
+                     "status.provider_running"));
 }
 
 // Disconnect keeps providing: after stop_tunnel the GUI reconciles the provider.
