@@ -1636,6 +1636,7 @@ site_app_no_traffic
 site_app_providers
 site_app_support_intro
 site_payment_error_already_subscribed
+site_payment_error_network
 site_payment_error_plan_unavailable
 site_sub_cancel
 site_subscription_error_no_customer

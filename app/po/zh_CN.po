@@ -69,7 +69,7 @@ msgctxt "account_isn_t_ready_for_purchases"
 msgid "Your account isn't ready for purchases. Please restart the app and try again."
 msgstr "您的账户暂时无法进行购买。请重启应用后重试。"
 
-#. Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.
+#. Email change, payout wallet disconnect, and the sign-in verify step (a 429: the sdk's VerifyRefusalKindForError too_many_tries): too many requests or codes were sent (rate limited); the person tries again later.
 msgctxt "account_too_many_tries"
 msgid "Too many tries. Please try again later."
 msgstr "尝试次数过多。请稍后再试。"
@@ -13000,7 +13000,7 @@ msgctxt "site_payment_error_item_unavailable"
 msgid "This data pack is not available right now. Try again later."
 msgstr "此流量包暂不可用。请稍后重试。"
 
-#. Pay page (/app/pay-sheet) and the Pro upgrade sheet on ur.io: Stripe or URnetwork's server could not be reached (offline, timed out, or blocked by the network).
+#. A call that got no answer (offline, timed out, or blocked by the network). ur.io: the pay page (/app/pay-sheet), the Pro upgrade sheet, and the sign-in verify step. Apps: the sign-in verify step, when the code was not checked because the call got no answer (the sdk's VerifyRefusalKindForError unreachable).
 msgctxt "site_payment_error_network"
 msgid "Could not connect. Check your internet connection and try again."
 msgstr "无法连接。请检查您的网络连接后重试。"
