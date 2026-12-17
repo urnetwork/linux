@@ -1379,11 +1379,11 @@ bool ControlServer::TunnelOwnedByOtherUid(const Connection* conn) const {
   // Ownership only bites while there is something to own. A tunnel that has
   // stopped on its own leaves tunnelOwnerUid_ set, and this is what makes that
   // harmless without polling for the transition. A provider-only device is
-  // something to own too: it provides on that user's account.
+  // something to own too: it provides on that user's account. So is a session
+  // held for its owner's app to reconnect: the floor holds that user's traffic
+  // (ctl::HoldsSessionForOwner).
   const ctl::StatusReply status = tunnel_.Status();
-  return status.tunnel_state == ctl::TunnelState::Up ||
-         status.tunnel_state == ctl::TunnelState::Starting ||
-         status.tunnel_state == ctl::TunnelState::Stopping || status.provider_running;
+  return ctl::HoldsSessionForOwner(status);
 }
 
 bool ControlServer::StatusMustBeRedactedFor(const Connection* conn) const {
@@ -1764,10 +1764,16 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
           tunnelOwner_ = nullptr;
           tunnel_.SetOwnerConnected(false);
         }
-        // The session is over, so nobody owns it any more. Leaving the uid set
-        // would make the next user's first Connect look like a take-over.
-        tunnelOwnerUid_ = -1;
-        tunnel_.SetOwnerUid(-1);
+        if (!hold) {
+          // The session is over, so nobody owns it any more. Leaving the uid
+          // set would make the next user's first Connect look like a take-over.
+          tunnelOwnerUid_ = -1;
+          tunnel_.SetOwnerUid(-1);
+        }
+        // A held session is not over: it is its owner's until their app
+        // reconnects it or the hold ends, and another uid still needs the
+        // take-over action to start, stop, log out or lift the floor
+        // (TunnelOwnedByOtherUid).
         reply(ctl::MakeReply(id, true, nlohmann::json(tunnel_.Status())));
         return;
       }

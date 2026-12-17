@@ -1771,3 +1771,40 @@ UR_TEST(authUidIsTheIdentityNeverAdjacentFields) {
   // a peer claiming gid 0 without uid 0 is NOT root
   UR_EXPECT_FALSE(ctl::AuthorizeControlPeer(1000, 0, {0}, kUrnetworkGid));
 }
+
+// ---- whose session is held -------------------------------------------------
+// A session its owner's app is restarting (stop_tunnel with hold) sits in Error
+// with held_for_reconnect: the floor holds the owner's traffic for their app's
+// reconnect. It is still theirs. Before, the daemon counted only Up, Starting,
+// Stopping and a provider, so another user at the seat could start, stop, log
+// out or lift the floor of the held session without the take-over action
+// (security inbox 122 sweep).
+
+UR_TEST(heldSessionIsStillItsOwners) {
+  ctl::StatusReply held;
+  held.tunnel_state = ctl::TunnelState::Error;
+  held.held_for_reconnect = true;
+  held.kill_switch = ctl::KillSwitchState::Armed;
+  UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(held));
+}
+
+UR_TEST(liveSessionOrProviderIsItsOwners) {
+  for (const ctl::TunnelState state :
+       {ctl::TunnelState::Up, ctl::TunnelState::Starting, ctl::TunnelState::Stopping}) {
+    ctl::StatusReply live;
+    live.tunnel_state = state;
+    UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(live));
+  }
+  ctl::StatusReply provider;
+  provider.provider_running = true;
+  UR_EXPECT_TRUE(ctl::HoldsSessionForOwner(provider));
+}
+
+UR_TEST(endedSessionHoldsNothing) {
+  ctl::StatusReply stopped;
+  UR_EXPECT_FALSE(ctl::HoldsSessionForOwner(stopped));
+  // a failed start that holds nothing for a reconnect is no one's
+  ctl::StatusReply failed;
+  failed.tunnel_state = ctl::TunnelState::Error;
+  UR_EXPECT_FALSE(ctl::HoldsSessionForOwner(failed));
+}
