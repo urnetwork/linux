@@ -239,7 +239,9 @@ void SplitRulesSheet::RebuildRules() {
     auto row = MakeEditorRow();
     std::vector<std::string> nameParts;
 
-    // green chips: the rule's host base names and exact ips (the whole rule is active)
+    // green chips: the rule's values, each exactly as it matches (an exact host as
+    // itself, "*." only for a wildcard the user typed), then its exact ips (the whole
+    // rule is active)
     std::vector<std::string> hostNames;
     std::vector<std::string> ips;
     for (const auto& value : rule.hosts) {
@@ -309,8 +311,8 @@ void SplitRulesSheet::RebuildActivity() {
 
     auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
     textColumn->set_hexpand(true);
-    // host/ip chips: matched (green) first, then the remaining hosts collapsed to
-    // base names (muted), then a single "X IPs" pill for the remaining ips (muted)
+    // host/ip chips: matched (green) first, then the remaining hosts, each as itself
+    // (muted), then a single "X IPs" pill for the remaining ips (muted)
     auto* flow = MakeChipFlow();
     for (const auto& name : action.matchedHosts) {
       flow->append(*MakeChip(name, "green", true));
@@ -410,6 +412,11 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLo
   hostValues.insert(hostValues.end(), action.hosts.begin(), action.hosts.end());
   hostValues.insert(hostValues.end(), action.matchedIps.begin(), action.matchedIps.end());
   hostValues.insert(hostValues.end(), action.ips.begin(), action.ips.end());
+  // then "*.<base>" for each of the action's sites as an explicit, unselected
+  // choice (sdk HostWildcardChoices): a rule holds exactly what is picked, so
+  // covering a site's future subdomains is never implied by the exact hosts
+  const std::vector<std::string> candidates =
+      OrderedUnion(hostValues, urnet::hostWildcardChoices(hostValues));
 
   // an action decided by a still-existing rule edits that rule
   const RuleItem* rule = nullptr;
@@ -422,7 +429,7 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLo
     }
   }
   if (rule) {
-    OpenEditor(OrderedUnion(rule->hosts, hostValues),
+    OpenEditor(OrderedUnion(rule->hosts, candidates),
                std::set<std::string>(rule->hosts.begin(), rule->hosts.end()), rule->id);
   } else {
     // new rule from the action's host values, all initially UNSELECTED: the common
@@ -431,7 +438,7 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLo
     // asked for exactly this traffic to go local.
     std::set<std::string> selected;
     if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor(hostValues, selected, std::string(), routeLocally);
+    OpenEditor(candidates, selected, std::string(), routeLocally);
   }
 }
 
