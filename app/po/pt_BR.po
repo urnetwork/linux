@@ -9450,6 +9450,11 @@ msgctxt "program_status_needs_you"
 msgid "Needs you ({})"
 msgstr "Precisa da sua atenção ({})"
 
+#. Android Programs (T13 in DESIGN-UI.md). The owner confirms the program has never run.
+msgctxt "program_status_no_runs"
+msgid "No runs yet"
+msgstr "Nenhuma execução ainda"
+
 #. Android Programs (T13 in DESIGN-UI.md). No agent on the selected run is reachable.
 msgctxt "program_status_offline"
 msgid "Offline"
@@ -9490,10 +9495,87 @@ msgctxt "program_status_working"
 msgid "Working"
 msgstr "Em atividade"
 
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown in place of the list when the person has no program yet.
+msgctxt "programs_empty"
+msgid "No programs yet"
+msgstr "Ainda não há programas"
+
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).
 msgctxt "programs_failed"
 msgid "Couldn't load your programs."
 msgstr "Não foi possível carregar seus programas."
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The spoken name of the star on a program's row that the person marked as a favorite; it is not a button.
+msgctxt "programs_favorite"
+msgid "Favorite"
+msgstr "Favorito"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.
+msgctxt "programs_partial"
+msgid "Some details of your programs couldn't be read."
+msgstr "Não foi possível ler alguns detalhes dos seus programas."
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.
+msgctxt "programs_place_device"
+msgid "Another device"
+msgstr "Outro dispositivo"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.
+msgctxt "programs_place_enclave"
+msgid "Enclave"
+msgstr "Enclave"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.
+msgctxt "programs_place_this_device"
+msgid "This device"
+msgstr "Este dispositivo"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.
+msgctxt "programs_row_agents"
+msgid "{0} of {1} agent running"
+msgid_plural "{0} of {1} agents running"
+msgstr[0] "{0} de {1} agente em execução"
+msgstr[1] "{0} de {1} agentes em execução"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.
+msgctxt "programs_row_next_run"
+msgid "Next run {}"
+msgstr "Próxima execução: {}"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row: its schedule is paused until the person answers it (an approval or a raise).
+msgctxt "programs_row_schedule_paused"
+msgid "Schedule paused"
+msgstr "Agendamento pausado"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, what its agents cost today. {amount} is a localized amount of money.
+msgctxt "programs_row_spend_today"
+msgid "{} today"
+msgstr "{} hoje"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs the person starred.
+msgctxt "programs_section_favorites"
+msgid "Favorites"
+msgstr "Favoritos"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over every other program the person has, after the running, scheduled, favorite and recent ones.
+msgctxt "programs_section_other"
+msgid "Other programs"
+msgstr "Outros programas"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that ran recently.
+msgctxt "programs_section_recent"
+msgid "Recent"
+msgstr "Recentes"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs with agents running now.
+msgctxt "programs_section_running"
+msgid "Running"
+msgstr "Em execução"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that start on a schedule.
+msgctxt "programs_section_scheduled"
+msgid "Scheduled"
+msgstr "Agendados"
 
 #. VPN providers list option for promoted providers
 msgctxt "promoted"

@@ -38,6 +38,7 @@
 #include <vector>
 
 #include "NetworkPairing.hpp"
+#include "NetworkProgramPage.hpp"
 #include "Tray.hpp"
 #include "TrayNetworkMenu.hpp"
 #include "NetworkMenuProgress.hpp"
@@ -1254,6 +1255,34 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     const int sync = menu ? RowId(*menu, "12 changes waiting for test store") : -1;
     Check(sync >= 100 && host.Event(sync, "clicked") && sdk.destinations.size() == before + 2 &&
               sdk.destinations.back().screen == nm::Screen::Storage, "network: sync opens Storage");
+  }
+
+  // T13 takes a fresh, uncapped library and opens by identity. T14
+  // accepts a status only for that program, with the tray's progress words.
+  {
+    using namespace urnw::networkpage;
+    nlohmann::json all = nlohmann::json::array();
+    for (int i = 0; i < 27; ++i) all.push_back({{"id", std::to_string(i)}, {"name", "Program"}});
+    const nlohmann::json view{{"running", {all[2]}}, {"scheduled", {all[2], all[1]}},
+                              {"favorites", {all[1], all[0]}}, {"recent", {all[3]}}, {"all", all}};
+    const auto library = ProgramsOf(view);
+    Check(library.size() == 27 && library[0].program.at("id") == "2" &&
+              library[1].section == "scheduled" && library[2].section == "favorites" &&
+              library[3].section == "recent" && library.back().program.at("id") == "26",
+          "programs: the app shows every library item once in section order");
+    const nlohmann::json status{{"v", 1}, {"program", "2"}, {"busy", "working"}, {"needs_you", 1},
+        {"progress", {{"kind", "count"}, {"done", 10}, {"failed", 1}, {"skipped", 1},
+                      {"total", 20}, {"unit", "files"}, {"time_left_s", 600}}}};
+    Check(nm::ProgramProgress(ProgramOf("2", status)) ==
+              "12 of 20 files · 1 failed · about 10 min left · Needs you (1)",
+          "programs: app progress uses the selected program's current count and time");
+    bool refused = false;
+    try {
+      ProgramOf("3", status);
+    } catch (const std::invalid_argument&) {
+      refused = true;
+    }
+    Check(refused, "programs: a different program's status never replaces this one");
   }
 
   // D4 follows Listeners. Distinct program ids retire stale click targets

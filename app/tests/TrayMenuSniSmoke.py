@@ -43,7 +43,7 @@ def once(text, old, new):
 
 
 sources = {name: (src / name).read_text()
-           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp', 'NetworkMenuProgress.hpp')}
+           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp', 'NetworkMenuProgress.hpp', 'NetworkProgramPage.hpp')}
 control = args.negative_control
 if control == 'sender-guard':
     # a click from any host copies
