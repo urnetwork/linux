@@ -3375,7 +3375,9 @@ void AccountPage::OpenCustomerPortal() {
       [this, epoch, seen, flow](
           std::optional<urnet::StripeCreateCustomerPortalResult> result,
           std::optional<std::string> err) {
-        PostToMain([this, epoch, seen, flow, result = std::move(result),
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, callKind, result = std::move(result),
                     err = std::move(err)] {
           if (*epoch != seen) return;
           if (!portalFlow_.Settle(flow, "customer portal")) return;
@@ -3398,9 +3400,17 @@ void AccountPage::OpenCustomerPortal() {
                     true);
               return;
             }
-            Snack(message.empty()
-                      ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                      : Glib::ustring(message),
+            // a call that failed reads by the sdk's kind, never its text (owner
+            // decision 5): sign in again for a portal refused before it was
+            // sent (the network credential it needs was dropped after the
+            // server rejected it), busy for retry_shortly, else the row's line;
+            // an answer without a url reads the row's line
+            const ServerRefusalText failure = ServerRefusalTextFor(
+                err && !callKind.empty() ? std::string_view(callKind)
+                                         : std::string_view(api_error::kFailed),
+                std::string(), kManageSubscriptionRefusalLine);
+            Snack(Glib::ustring(
+                      ServerRefusalDisplay(T_(failure.line.key, failure.line.english), failure)),
                   true);
             return;
           }
