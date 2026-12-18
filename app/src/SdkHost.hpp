@@ -1060,6 +1060,23 @@ class SdkHost {
   // queued, while a sign-out runs. Main loop.
   bool StartAndConnect(const char* reason, const ConnectTarget& target,
                        std::function<void(StartOutcome)> done);
+  // THE START GATE'S HOLD (owner rule 2026-12-16; connect/CODESTYLE.md "Capture
+  // starts at Connect, not at the first working provider"). While the start
+  // gate reads a stale balance for a press (MainWindow::ConnectBlockedByBalance
+  // answered WAITING, up to 5 s, the tap showing Connecting), the service holds
+  // this machine's traffic (hold_connect, TunnelHost::HoldConnect) with the
+  // kill switch the start will carry, so nothing the user sends leaves on the
+  // ordinary route between the press and the start. Queued as a connect is, so
+  // the start or the release the gate's answer queues runs after it. A service
+  // that predates the verb, or cannot hold, changes nothing: the connect goes
+  // on as before. Main loop.
+  void HoldForStartGate();
+  // The gate answered BLOCKED, or its wait ended with nothing to start: the
+  // service lifts the hold and the machine is back exactly as it was before the
+  // press. Only a hold this app placed, and only while no start came after it
+  // (the service's own record decides); never the user's Disconnect, so it arms
+  // nothing. Queued, as device work that always runs. Main loop.
+  void ReleaseStartGateHold();
   // A command is queued or running, or its result has not applied yet. While
   // one is, the GTK thread makes no device read (each would wait on the
   // device's state lock the command holds). Main loop.
@@ -2602,6 +2619,13 @@ class SdkHost {
   // False, with nothing queued, for a connect while a sign-out runs. Main loop.
   bool RunCommand(ConnectCommandQueue::Kind kind, std::function<void()> work,
                   std::function<void()> apply = nullptr);
+  // A hold this app placed for its start gate (HoldForStartGate) that no start
+  // has taken over yet, as far as this app knows: what a release is sent for.
+  // The service keeps the authoritative record; a release it no longer holds
+  // is a no-op there. Requires mutex_.
+  bool startGateHeld_ = false;
+  // Sends the release when startGateHeld_. Requires mutex_, on the worker.
+  void ReleaseStartGateHoldLocked(const char* why);
   // The commands' bodies, on the queue's worker. Each takes mutex_ itself.
   void ConnectBestAvailableNow();
   void ConnectNow(const std::optional<urnet::ConnectLocation>& location);

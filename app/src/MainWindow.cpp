@@ -904,9 +904,11 @@ void MainWindow::StartTunnelUi(const char* reason, const char* gesture,
   NoteTap(connect_tap::Pending::Connect);
   if (!host_.StartAndConnect(reason, target,
                              [this](SdkHost::StartOutcome outcome) { ShowStartOutcome(outcome); })) {
-    // a sign-out runs: nothing connects the account that is leaving
+    // a sign-out runs: nothing connects the account that is leaving, and a
+    // hold its balance read had is lifted with it
     g_message("connect: not started, a sign-out is running");
     NoteTap(connect_tap::Pending::None);
+    host_.ReleaseStartGateHold();
   }
 }
 
@@ -4885,9 +4887,17 @@ bool MainWindow::ConnectBlockedByBalance(const char* gesture, std::function<void
     pendingConnect_ = std::move(retry);
     balanceCheckPending_ = true;
     NoteTap(connect_tap::Pending::Connect);
+    // CAPTURE STARTS AT CONNECT (owner rule 2026-12-16; connect/CODESTYLE.md):
+    // the user's traffic is held from this press on, while the balance is read
+    // (up to 5 s) and the start runs after it. The service installs the
+    // floor the start installs anyway, before the wait; the start queued on
+    // ADMITTED takes it over, and BLOCKED or an unanswered end releases it.
+    host_.HoldForStartGate();
     return true;
   }
   ShowStartBlocked(std::move(retry));
+  // a press before this one may have waited, and its hold is this press's now
+  host_.ReleaseStartGateHold();
   return true;
 }
 
@@ -4908,12 +4918,19 @@ void MainWindow::OnStartGateAnswered(uint64_t check, const std::string& admissio
   }
   if (admission == urnet::ConnectAdmissionBlocked) {
     ShowStartBlocked(std::move(retry));
+    // Out of balance, nothing starts: the hold the wait had (HoldForStartGate)
+    // is lifted, and the machine is back as it was before the press. Not the
+    // user's Disconnect: the kill switch arms nothing here. After
+    // ShowStartBlocked, so the tap leaves Connecting before the upgrade opens.
+    host_.ReleaseStartGateHold();
     return;
   }
   // ended unanswered: the tap shows the reading again
   if (pendingTap_ == connect_tap::Pending::Connect && !host_.CommandsBusy()) {
     NoteTap(connect_tap::Pending::None);
   }
+  // and nothing starts, so nothing stays held for it
+  host_.ReleaseStartGateHold();
 }
 
 void MainWindow::ShowStartBlocked(std::function<void()> retry) {

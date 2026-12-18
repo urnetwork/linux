@@ -844,6 +844,28 @@ bool ControlClient::SetKillSwitch(bool enabled, ctl::StatusReply* out, std::stri
   return true;
 }
 
+bool ControlClient::HoldConnect(bool hold, bool killSwitch, ctl::HoldConnectReply* out,
+                                std::string* error) {
+  std::scoped_lock lock(mutex_);
+  ctl::HoldConnectRequest req;
+  req.hold = hold;
+  req.kill_switch = killSwitch;
+  // Re-sent once on a dead socket: a second hold keeps the first, and a second
+  // release finds nothing to release. Never interactive (VerbWantsInteraction),
+  // so the ordinary receive timeout.
+  const auto reply = CallLocked(ctl::Verb::HoldConnect, nlohmann::json(req), error,
+                                /*allowRetry=*/true);
+  if (!reply) return false;
+  if (!ctl::ReplyOk(*reply)) {
+    if (error) *error = ctl::ReplyError(*reply);
+    return false;
+  }
+  if (out) {
+    *out = reply->is_object() ? reply->get<ctl::HoldConnectReply>() : ctl::HoldConnectReply{};
+  }
+  return true;
+}
+
 bool ControlClient::StopTunnelLocked(std::string* error, bool disconnect, bool hold) {
   ctl::StopTunnelRequest request;
   request.disconnect = disconnect;

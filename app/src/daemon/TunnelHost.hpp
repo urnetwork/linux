@@ -187,6 +187,28 @@ class TunnelHost {
   // Main loop only.
   void Hold(const std::string& reason);
 
+  // THE CONNECT HOLD (hold_connect; owner rule 2026-12-16, connect/CODESTYLE.md
+  // "Capture starts at Connect, not at the first working provider"). The app's
+  // start gate reads a stale balance for up to 5 s before a connection starts,
+  // while the app shows Connecting; the app asks for this first, and the
+  // user's traffic is held from the press on: the floored Connecting the start
+  // installs anyway (FloorForTransition), installed early, with its exemptions
+  // (this daemon and its provider, the lan, DHCP, the resolver helper, SMTP
+  // with the switch off). `killSwitch` is the switch the start will carry, and
+  // becomes the daemon's as a start's does. ConnectHoldStepFor decides: a
+  // session up or starting, or a floor already in force, holds the traffic
+  // already and nothing changes. The start that follows takes the hold over
+  // (RunStart); every stop ends it (StopInternalLocked); the reaper lands one
+  // abandoned for the Connecting window by the kill switch (Reap). Never waits
+  // behind a bring-up. Main loop only.
+  ctl::HoldConnectReply HoldConnect(bool killSwitch);
+  // The gate answered BLOCKED (out of balance), or the app's start never
+  // reached the daemon: the hold is lifted and the machine is back exactly as
+  // it was before the press (LandingForConnectHoldRelease). Not the user's
+  // Disconnect, so it arms nothing whatever the kill switch says. Only a hold
+  // no start has taken over; anything else is a no-op. Main loop only.
+  ctl::HoldConnectReply ReleaseConnectHold();
+
   // Applies the provide control mode to the live device, or stashes it for
   // the next Start when the tunnel is down. With no tunnel session it also
   // decides the provider-only device: a mode that does not provide while
@@ -836,6 +858,15 @@ class TunnelHost {
   // MonotonicMillis; 0 for no hold. The reaper releases a hold no app has
   // tried for HostSettings::held_orphan_seconds (HoldOrphaned). Under opMutex_.
   int64_t heldSinceMillis_ = 0;
+  // THE CONNECT HOLD (HoldConnect): the app's start gate is reading the balance
+  // for a Connect, and the floored Connecting holds the user's traffic
+  // meanwhile. Since when, on MonotonicMillis, so the reaper can land one its
+  // app abandoned (ConnectHoldExpired). Both under opMutex_; cleared by
+  // ClearConnectHoldLocked only.
+  bool connectHold_ = false;
+  int64_t connectHoldSinceMillis_ = 0;
+  // Requires opMutex_.
+  void ClearConnectHoldLocked();
   std::atomic<bool> ownerConnected_{false};
   std::atomic<int> orphanTimeoutSeconds_{0};
   int64_t ownerLostMonotonicSeconds_ = 0;

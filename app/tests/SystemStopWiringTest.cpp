@@ -107,8 +107,9 @@ UR_TEST(SystemStopWiring_TheLandingLiftsAndTheStopIsKeptUntilTheUserConnects) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "std::string TunnelHost::SystemStopPath() const {"),
                                   "storageRoot_ + \"/\" + servicestop::kSystemStopFileName;"));
   // the orphaned hold is no system stop (HoldTrafficWiringTest.cpp reads its
-  // landing with its labels)
-  UR_EXPECT_EQ(2u, wiring::CountOf(host, "LandingForStop("));
+  // landing with its labels); the abandoned connect hold follows a system stop
+  // no start has ended (ConnectStartHoldTest.cpp reads its landing)
+  UR_EXPECT_EQ(3u, wiring::CountOf(host, "LandingForStop("));
   const std::string main = wiring::ReadCode("daemon/main.cpp");
   UR_EXPECT_TRUE(InOrder(main, {"tunnel.RestoreStopRecord();", "tunnel.RestoreSystemStop();",
                                 "if (!server.Start()) {"}));

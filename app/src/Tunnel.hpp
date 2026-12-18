@@ -544,17 +544,23 @@ enum class FilterState {
 const char* ToString(FilterState s);
 
 // The single authority on whether a transition carries the block floor. PURE.
-// `previous` is NetFilter::state() BEFORE the transition, and it is the whole
-// point: installing the bring-up state with the floor unconditionally lifted
-// is correct for a FIRST connect (a failed start must never cut the machine
-// off the net) but on a RECONNECT AFTER AN UNEXPECTED DROP it would lift the
-// kill switch for the entire attempt — exactly the window the kill switch
-// exists to close. Splitting on `previous` gets both.
+// `previous` is NetFilter::state() BEFORE the transition; `cgroupMatch` is
+// whether this kernel has the nftables socket-cgroup match, without which a
+// floor cannot exempt the daemon's own sockets (SelectNftCgroupMode).
+//
+// Every bring-up holds the user's traffic from the press on (owner rule
+// 2026-12-16, connect/CODESTYLE.md "Capture starts at Connect"; Linux since
+// 2026-12-18), so Connecting is floored whatever it comes from and whatever the
+// kill switch says. A failed start does not leave the machine blocked because
+// of it: LandingForFailedStart decides where it lands. Until 2026-12-18 only a
+// reconnect from Armed with the switch on was floored, and a first connect let
+// IPv4 out in the clear until its capture routes landed.
 //   Off        -> false
 //   Armed      -> true (structural; an Armed state without a floor is nothing)
 //   Connected  -> killSwitchRequested
-//   Connecting -> killSwitchRequested && previous == Armed
-bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested);
+//   Connecting -> cgroupMatch || (killSwitchRequested && previous == Armed)
+bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested,
+                        bool cgroupMatch);
 
 // Where a stop with a reason lands (TunnelHost::StopInternalLocked): the user's
 // Disconnect or Quit, a sign-out's stop, the daemon's clean shutdown or restart,
@@ -577,6 +583,74 @@ inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFl
                                   bool systemStop) {
   if (systemStop) return FilterState::Off;
   return killSwitchRequested && endsSessionOrFloor ? FilterState::Armed : FilterState::Off;
+}
+
+// Where a start that failed lands (TunnelHost::RunStart). PURE.
+//
+// connect/CODESTYLE.md's table: "The user's Connect fails before a tunnel
+// comes up": the ordinary route with the kill switch off, blocked with it on.
+// A held session's reconnect (owner rule 2026-12-16) stays held on the armed
+// floor, kill switch on or off: the user is still connected and the app tries
+// again. Since 2026-12-18 the switch decides whatever the start came from;
+// before, a failed first connect from a clean machine lifted even the switch.
+inline FilterState LandingForFailedStart(bool killSwitchRequested, bool entryHeld) {
+  return killSwitchRequested || entryHeld ? FilterState::Armed : FilterState::Off;
+}
+
+// ---- the connect hold (hold_connect) ----------------------------------------
+//
+// The app's start gate reads a stale balance before it starts a connection (the
+// sdk's ConnectStartGate answers WAITING for up to 5 s), and until 2026-12-18
+// nothing held the user's traffic while it did, though the app already showed
+// Connecting. The app now asks the daemon to hold it first (hold_connect): the
+// floored Connecting the start installs anyway, installed early. The start that
+// follows takes it over; a gate that answers BLOCKED (out of balance) releases
+// it, and the machine is back exactly as it was before the press.
+
+// What hold_connect does with a request to hold (TunnelHost::HoldConnect). PURE.
+enum class ConnectHoldStep {
+  Install,      // a clean machine: install the floored Connecting, record the hold
+  Refresh,      // a hold is in force: keep it, re-installed for the switch it carries
+  SessionHolds, // a session is up or starting: its own capture and floor hold the traffic
+  FloorHolds,   // a floor is already in force (the armed floor, a held session): nothing to add
+  Unsupported,  // no socket-cgroup match: a floor cannot be installed, so no hold
+};
+
+inline const char* ToString(ConnectHoldStep step) {
+  switch (step) {
+    case ConnectHoldStep::Install: return "installed";
+    case ConnectHoldStep::Refresh: return "kept";
+    case ConnectHoldStep::SessionHolds: return "session_holds";
+    case ConnectHoldStep::FloorHolds: return "floor_holds";
+    case ConnectHoldStep::Unsupported: return "unsupported";
+  }
+  return "unsupported";
+}
+
+inline ConnectHoldStep ConnectHoldStepFor(bool sessionLiveOrStarting, bool holdInForce,
+                                          bool floorInForce, bool cgroupMatch) {
+  if (sessionLiveOrStarting) return ConnectHoldStep::SessionHolds;
+  if (holdInForce) return ConnectHoldStep::Refresh;
+  if (floorInForce) return ConnectHoldStep::FloorHolds;
+  if (!cgroupMatch) return ConnectHoldStep::Unsupported;
+  return ConnectHoldStep::Install;
+}
+
+// Where a released hold lands (the gate answered BLOCKED, or the app's start
+// never reached the daemon). PURE. A hold is installed only over a machine with
+// no floor (ConnectHoldStepFor), so the state before the press is the table
+// removed. Never the kill switch's lockdown: the release is not the user's
+// Disconnect.
+inline FilterState LandingForConnectHoldRelease() { return FilterState::Off; }
+
+// A hold no start and no release has followed within the bound has been
+// abandoned by its app (killed or hung while its gate waited): the reaper lands
+// it as an app that went away, by the kill switch (LandingForStop). The gate
+// waits at most 5 s; the bound is the Connecting window's, which the floored
+// Connecting's resolver-helper permit already promises (kConnectingWindowSeconds).
+inline bool ConnectHoldExpired(int64_t heldSinceMillis, int64_t nowMillis) {
+  return heldSinceMillis > 0 &&
+         nowMillis - heldSinceMillis >= static_cast<int64_t>(kConnectingWindowSeconds) * 1000;
 }
 
 struct FilterConfig {
@@ -638,6 +712,12 @@ struct FilterConfig {
   // Emitted ONLY when state == Connecting && floor, and only for cgroups that
   // exist (see DnsHelperCgroupsV2).
   std::vector<CgroupRef> dns_helper_cgroups;
+  // The user's outbound SMTP (TCP port 25) passes a floored Connecting off the
+  // tunnel: the safety policy sends port 25 on the ordinary route (connect
+  // ip_smtp_policy.go), and the floor that holds a connect in flight must not
+  // refuse it while the kill switch is off. Set by the caller only with the
+  // switch off; BuildNftRuleset emits it only for state == Connecting && floor.
+  bool permit_smtp = false;
   // The tunnel owner's urnetwork-exclude slice, or nothing: marked, routed
   // through main, masqueraded and accepted ("per-app split tunnel",
   // TunnelPolicy.hpp). Emitted only with the socket-cgroup match
@@ -673,6 +753,7 @@ bool RulesetBlocksIpv6(const FilterConfig& cfg);
 bool RulesetPinsDns(const FilterConfig& cfg);
 bool RulesetOpensHelperDns(const FilterConfig& cfg);  // log at BOTH edges
 bool RulesetExcludesApps(const FilterConfig& cfg);
+bool RulesetPermitsSmtp(const FilterConfig& cfg);
 bool RulesetLogsWitness(const FilterConfig& cfg);
 
 // Read-only probe (`ip route show default table all`, both families): TRUE

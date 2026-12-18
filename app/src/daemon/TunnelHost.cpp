@@ -605,13 +605,18 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
     cfg.block_offtunnel_dns = tunnel_->report().dns_applied;
   }
   if (state == FilterState::Connecting && floor) {
-    // A FLOORED bring-up is a reconnect made from Armed, and on a
-    // systemd-resolved host the SDK's own lookup leaves resolved's cgroup, not
-    // ours: without this bounded permit the reconnect cannot resolve and the
-    // user is stuck in Armed forever. Emitted by the builder only for this
-    // exact case (state == Connecting && floor), and only for cgroups that
-    // exist.
+    // A FLOORED bring-up is every bring-up since 2026-12-18 (FloorForTransition:
+    // capture starts at Connect), and the connect hold the app asks for while
+    // its start gate reads the balance (HoldConnect). On a systemd-resolved
+    // host the SDK's own lookup leaves resolved's cgroup, not ours: without
+    // this bounded permit the connect cannot resolve and never comes up.
+    // Emitted by the builder only for this exact case (state == Connecting &&
+    // floor), and only for cgroups that exist.
     cfg.dns_helper_cgroups = DnsHelperCgroupsV2();
+    // With the kill switch off the user's SMTP (port 25) keeps its ordinary
+    // route while the connect is in flight, as the safety policy sends it
+    // once the tunnel is up (FilterConfig::permit_smtp).
+    cfg.permit_smtp = !killSwitchRequested_.load();
   }
   if (state != FilterState::Off) {
     // The tunnel owner's urnetwork-exclude slice, in every installed state:
@@ -746,8 +751,15 @@ bool TunnelHost::ApplyFilterLocked(FilterState next, std::string* error) {
   // an Armed landing stays Armed and the floored Connecting carries the
   // reconnect. The up edge clears the hold before the Connected apply, so the
   // Connected floor is still the kill switch's alone.
+  //
+  // And whether this kernel can exempt the daemon from a floor at all (the
+  // socket-cgroup match, probed by every bring-up and every connect hold):
+  // with it every Connecting is floored (capture starts at Connect, owner rule
+  // 2026-12-16), without it a first connect stays floorless rather than
+  // refused (SelectNftCgroupMode).
   const bool floor = FloorForTransition(filter_.state(), next,
-                                        killSwitchRequested_.load() || heldForReconnect_.load());
+                                        killSwitchRequested_.load() || heldForReconnect_.load(),
+                                        cgroupSocketMatchSupported_);
   return InstallFilterLocked(next, floor, error);
 }
 
@@ -947,15 +959,18 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
                    "the new one is up\n");
       }
     }
-    // What was in force BEFORE this attempt, captured before anything can
-    // change it. It decides where a FAILED start lands: back on the armed floor
-    // it interrupted, or on a completely clean machine. (StopInternalLocked
-    // with an empty reason deliberately does not touch the filter, so this
-    // stays true across the line below.)
-    const bool entryFloor = filter_.floorInstalled();
-    // And whether it came in as a held session's reconnect: a failed one stays
-    // held, floor and all, for the app's next attempt.
+    // Whether it came in as a held session's reconnect: a failed one stays
+    // held, floor and all, for the app's next attempt (LandingForFailedStart).
     const bool entryHeld = heldForReconnect_.load();
+    // THE START TAKES THE CONNECT HOLD OVER (HoldConnect). Its floored
+    // Connecting stays in force across the teardown below
+    // (StopInternalLocked with an empty reason does not touch the filter) and
+    // is installed again at step 1, so the user's traffic stays held from the
+    // press to the up edge; nothing releases it after this.
+    if (connectHold_) {
+      DaemonLogf("[tunnel] the start takes over the connect hold\n");
+      ClearConnectHoldLocked();
+    }
     // ONE DEVICE ACROSS CONNECT AND DISCONNECT (ProvideLifecycle.hpp). A
     // provider-only device built for this start's identity becomes the
     // session's device at step 3, so it leaves its role HERE, before the
@@ -1071,17 +1086,20 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       }
       if (egressPossible) {
         std::string filterError;
-        // The floor is NOT hardcoded here any more. FloorForTransition answers
-        // it, and it answers differently for the two bring-ups that used to be
-        // treated as one:
-        //   * from Off (a first connect): NO floor, because a failed start must
-        //     never leave a clean machine cut off the network.
-        //   * from Armed (a reconnect after an unexpected drop): the floor
-        //     STAYS, because that window is the whole reason the kill switch
-        //     exists. The bounded DNS-helper permit rides along so the
-        //     reconnect can still resolve.
-        // Hardcoding false meant the second case silently lifted the kill
-        // switch for the length of every reconnect attempt.
+        // The floor is NOT hardcoded here. FloorForTransition answers it, and
+        // since 2026-12-18 it answers yes for every bring-up this kernel can
+        // floor (capture starts at Connect, owner rule 2026-12-16;
+        // connect/CODESTYLE.md): from Off (a first connect, kill switch on or
+        // off), from Armed (a reconnect after an unexpected drop, a held
+        // session) and from the app's connect hold. Nothing the user sends
+        // takes the ordinary route while the device, the tun and the capture
+        // routes land. The bounded DNS-helper permit rides along so the
+        // connect can still resolve, the daemon's own sockets, providing, the
+        // lan and DHCP pass as they do under the armed floor, and with the kill
+        // switch off the user's SMTP keeps its ordinary route. A failed start
+        // does not stay blocked because of it: LandingForFailedStart, below.
+        // Until 2026-12-18 a first connect was floorless, and its IPv4 left in
+        // the clear until the routes were in (0.3-1 s).
         if (!ApplyFilterLocked(FilterState::Connecting, &filterError)) {
           throw std::runtime_error("could not install the egress-exclusion ruleset: " +
                                    filterError);
@@ -1527,41 +1545,66 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       // global IPv6 machine-wide — survived every failed start: no tunnel, no UI signal,
       // and nothing that would ever remove it short of a reboot.
       //
-      // Where it lands depends only on where the attempt came FROM:
-      //   * it interrupted an ARMED machine and the switch is still on -> go
-      //     back to Armed. Falling to Off here would lift the kill switch
-      //     BECAUSE the reconnect failed, which is the one moment it must not
-      //     lift.
+      // Where it lands is LandingForFailedStart's (Tunnel.hpp), as
+      // connect/CODESTYLE.md's table has it for "the user's Connect fails
+      // before a tunnel comes up":
+      //   * the kill switch on -> the armed floor, whatever the attempt came
+      //     from: blocked until the user connects again or turns the switch off.
+      //     From Armed, falling to Off here would lift the kill switch BECAUSE
+      //     the reconnect failed, the one moment it must not lift; from a clean
+      //     machine it lifted until 2026-12-18, against the table.
       //   * it was a held session's reconnect (entryHeld; owner rule 2026-12-16)
       //     -> stay held on the armed floor, kill switch on or off: the user is
       //     still connected, and the app tries again.
-      //   * anything else -> remove the table completely. A start that failed
-      //     from a clean machine must leave the machine exactly as it found it.
-      const bool restoreArmed = (entryFloor && killSwitchRequested_.load()) || entryHeld;
+      //   * anything else -> remove the table completely. With the switch off a
+      //     failed start leaves the machine on its ordinary route, the floor
+      //     this attempt held its traffic with included.
+      const bool restoreArmed =
+          LandingForFailedStart(killSwitchRequested_.load(), entryHeld) == FilterState::Armed;
       if (entryHeld) {
         heldForReconnect_.store(true);
         // an app that tries is an app that is there: the orphan window starts again
         heldSinceMillis_ = MonotonicMillis();
       }
+      // Whether the armed floor is in force after the landing, and why not.
+      bool armedLanded = false;
+      std::string armedError;
       {
         std::string filterError;
         if (restoreArmed) {
           // FloorForTransition returns true for Armed structurally, so this
           // cannot come back without a floor.
           if (!ApplyFilterLocked(FilterState::Armed, &filterError)) {
+            armedError = filterError;
             DaemonLogf(
-                "[tunnel] the start failed and the armed floor could not be restored: %s\n",
+                "[tunnel] the start failed and the armed floor could not be installed: %s\n",
                 filterError.c_str());
+            // What this attempt left is then neither the block nor a clean
+            // machine when it carries no floor (a kernel without the
+            // socket-cgroup match connects floorless, and refuses the armed
+            // floor): remove it, and say the kill switch failed (below). A
+            // floor still in force (a floored Connecting) keeps blocking.
+            if (!filter_.floorInstalled()) {
+              std::string offError;
+              if (!ApplyFilterLocked(FilterState::Off, &offError)) {
+                std::fprintf(stderr,
+                             "[tunnel] start failed and the ruleset could not be removed: %s\n",
+                             offError.c_str());
+              }
+            }
           } else if (entryHeld) {
+            armedLanded = true;
             DaemonLogf(
                 "[tunnel] the start failed; this machine's traffic stays blocked because the "
                 "user is still connected and the app reconnects. Disconnect in the app to lift "
                 "it, or run: %s\n",
                 NetFilter::RecoveryCommand());
           } else {
+            armedLanded = true;
             DaemonLogf(
                 "[tunnel] the start failed; this machine stays blocked because the kill switch "
-                "is armed. Disconnect in the app to lift it, or run: %s\n",
+                "is on. Connect again, or turn the kill switch off in the app to lift it, or "
+                "run: %s\n",
                 NetFilter::RecoveryCommand());
           }
         } else if (!ApplyFilterLocked(FilterState::Off, &filterError)) {
@@ -1578,13 +1621,15 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
         status_.error = keptError;
         status_.error_code = keptCode;
         status_.stop_reason = "start_failed";
-        if (!restoreArmed && keptCode == ctl::kCodeKillSwitchFailed) {
+        if (!armedLanded && (restoreArmed || keptCode == ctl::kCodeKillSwitchFailed)) {
           // The teardown above published kill_switch=Off, which is true of the
-          // machine but not of the request: the user asked for the switch and
-          // it could not be installed. KillSwitchState::Failed exists exactly
-          // so this is never rendered as Off.
+          // machine but not of the request: the user asked for the switch (or
+          // the hold) and it could not be installed. KillSwitchState::Failed
+          // exists exactly so this is never rendered as Off.
           status_.kill_switch = ctl::KillSwitchState::Failed;
-          status_.kill_switch_detail = keptError;
+          status_.kill_switch_detail =
+              keptCode == ctl::kCodeKillSwitchFailed || armedError.empty() ? keptError
+                                                                           : armedError;
         }
       }
       // The code, never the prose: the message can name paths and addresses.
@@ -1694,6 +1739,12 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect,
   // Read before anything below changes either (LOCKDOWN, below).
   const bool endsSessionOrFloor = device_.has_value() || tunnel_ != nullptr ||
                                   ioLoop_.has_value() || filter_.state() != FilterState::Off;
+  // Every stop ends a connect hold (HoldConnect). A stop with a reason lands
+  // by the kill switch below, the hold's floor counting as one in force: the
+  // user's Disconnect while the start gate waits is their Disconnect, as
+  // connect/CODESTYLE.md has it. A stop without one belongs to a start, which
+  // takes the hold's floor over.
+  ClearConnectHoldLocked();
   // First, and in every teardown: the provider-only device never shares a
   // moment with a tunnel session's device. RunStart opens with this function,
   // so a Connect retires the provider before the egress marker, the capture
@@ -2027,6 +2078,100 @@ void TunnelHost::Hold(const std::string& reason) {
     status_.error_code.clear();
   }
   glogflush::Request();
+}
+
+// ---- the connect hold --------------------------------------------------------
+
+void TunnelHost::ClearConnectHoldLocked() {
+  connectHold_ = false;
+  connectHoldSinceMillis_ = 0;
+}
+
+ctl::HoldConnectReply TunnelHost::HoldConnect(bool killSwitch) {
+  ctl::HoldConnectReply answer;
+  // Try-locked, as every main-loop entry here is: a bring-up holds opMutex_
+  // for its whole run, and its own floored Connecting holds the traffic.
+  std::unique_lock<std::mutex> lock(opMutex_, std::try_to_lock);
+  if (!lock.owns_lock()) {
+    answer.detail = ToString(ConnectHoldStep::SessionHolds);
+    return answer;
+  }
+  const bool sessionLiveOrStarting = busy_.load() || tunnel_ != nullptr;
+  // The floor needs the socket-cgroup match to exempt this daemon (probed as a
+  // bring-up probes it; --check commits nothing). Asked only when a hold could
+  // be installed at all.
+  bool cgroupMatch = cgroupSocketMatchSupported_;
+  if (!sessionLiveOrStarting && !connectHold_ && !filter_.floorInstalled()) {
+    const bool nftInstalled = !FindTool("nft").empty();
+    std::string probeError;
+    cgroupMatch =
+        nftInstalled && cgroup_.valid && NetFilter::CheckCgroupSocketMatch(cgroup_, &probeError);
+    cgroupSocketMatchSupported_ = cgroupMatch;
+  }
+  const ConnectHoldStep step = ConnectHoldStepFor(sessionLiveOrStarting, connectHold_,
+                                                  filter_.floorInstalled(), cgroupMatch);
+  answer.detail = ToString(step);
+  if (step != ConnectHoldStep::Install && step != ConnectHoldStep::Refresh) {
+    if (step == ConnectHoldStep::Unsupported) {
+      DaemonLogf("[tunnel] the connect hold cannot be installed on this kernel (no nftables "
+                 "socket cgroupv2 match); the connect starts without it\n");
+    }
+    return answer;
+  }
+  // The switch the start will carry, as Start() takes it: it decides whether a
+  // crash keeps this floor (floor_survives_crash) and whether SMTP passes it.
+  const bool switchChanged = killSwitchRequested_.exchange(killSwitch) != killSwitch;
+  // A press that waited again (a second gesture through the gate) restarts the
+  // window; the floor is installed again only for a switch that changed.
+  connectHold_ = true;
+  connectHoldSinceMillis_ = MonotonicMillis();
+  if (step == ConnectHoldStep::Refresh && !switchChanged) {
+    answer.held = true;
+    return answer;
+  }
+  std::string error;
+  if (!ApplyFilterLocked(FilterState::Connecting, &error)) {
+    // nft -f is transactional: what was in force before stays. For a new hold
+    // that is the clean machine, which is published again (the failed apply
+    // published Failed); the connect starts as before the hold existed.
+    DaemonLogf("[tunnel] the connect hold could not be installed: %s\n", error.c_str());
+    answer.detail = error;
+    if (step == ConnectHoldStep::Install) {
+      ClearConnectHoldLocked();
+      std::string ignored;
+      ApplyFilterLocked(FilterState::Off, &ignored);
+      return answer;
+    }
+    answer.held = filter_.floorInstalled();
+    return answer;
+  }
+  answer.held = true;
+  DaemonLogf("[tunnel] Connect pressed: this machine's traffic is held while the app reads the "
+             "balance, until the connection starts (kill switch %s)\n",
+             killSwitch ? "on" : "off");
+  return answer;
+}
+
+ctl::HoldConnectReply TunnelHost::ReleaseConnectHold() {
+  ctl::HoldConnectReply answer;
+  std::unique_lock<std::mutex> lock(opMutex_, std::try_to_lock);
+  // A bring-up running took the hold over (RunStart): nothing to release.
+  if (!lock.owns_lock() || !connectHold_ || busy_.load() || tunnel_ != nullptr) return answer;
+  ClearConnectHoldLocked();
+  // Back to before the press: a hold is only ever installed over a machine with
+  // no floor, so the table goes. Not LandingForStop: this is not the user's
+  // Disconnect, so the kill switch arms nothing here.
+  std::string error;
+  if (!ApplyFilterLocked(LandingForConnectHoldRelease(), &error)) {
+    // InstallFilterLocked has logged the recovery command and set
+    // filterRemovalPending_, so the reaper keeps retrying.
+    DaemonLogf("[tunnel] the connect hold could not be lifted: %s\n", error.c_str());
+    answer.detail = error;
+    return answer;
+  }
+  DaemonLogf("[tunnel] the connect hold is lifted: no connection started, and this machine is "
+             "back on its own network\n");
+  return answer;
 }
 
 // THE WAY OUT OF A WEDGED SDK (SelfRestart.hpp). The machine is already given
@@ -3037,6 +3182,11 @@ bool TunnelHost::SetKillSwitch(bool enabled, std::string* error) {
   // installed again only so the /run marker follows the new switch (whether a
   // crash of the daemon keeps it, FilterConfig::floor_survives_crash).
   if (!up && heldForReconnect_.load()) return ApplyFilterLocked(FilterState::Armed, error);
+  // A CONNECT HOLD STAYS TOO (HoldConnect): the user pressed Connect and the
+  // app's start gate is reading the balance, so they are connecting, which the
+  // kill switch does not govern either. Installed again only so the /run
+  // marker and the SMTP permit follow the new switch.
+  if (!up && connectHold_) return ApplyFilterLocked(FilterState::Connecting, error);
   // Both branches below re-derive the floor from killSwitchRequested_, which
   // was set at the top of this function — so the toggle is the input and
   // FloorForTransition is still the only place the answer is produced.
@@ -3819,6 +3969,43 @@ void TunnelHost::Reap() {
                    ? "the kill switch is on, so this machine stays blocked until you connect "
                      "again or turn it off"
                    : "the kill switch is off, so the block is lifted");
+  }
+
+  // THE ABANDONED CONNECT HOLD (HoldConnect). The app holds the user's traffic
+  // while its start gate reads the balance, which takes at most 5 s, and then
+  // starts or releases it. A hold neither has followed within the Connecting
+  // window belongs to an app that was killed or hung meanwhile: it lands as an
+  // app that went away does, by the kill switch (LandingForStop): off lifts it,
+  // on keeps the armed floor.
+  if (connectHold_ && tunnel_ == nullptr &&
+      ConnectHoldExpired(connectHoldSinceMillis_, MonotonicMillis())) {
+    ClearConnectHoldLocked();
+    // An administrator's system stop that no start has ended yet (RunStart
+    // clears it; a hold is not a start): the kill switch holds nothing until
+    // the user connects, so the abandoned hold lifts with the switch on too
+    // (owner decision 2026-12-18, "Yes, admin stop lifts it").
+    bool systemStopped = false;
+    {
+      std::scoped_lock statusLock(statusMutex_);
+      systemStopped = status_.system_stopped;
+    }
+    const FilterState landing = LandingForStop(killSwitchRequested_.load(),
+                                               /*endsSessionOrFloor=*/true, systemStopped);
+    std::string error;
+    if (!ApplyFilterLocked(landing, &error)) {
+      DaemonLogf("[tunnel] ERROR: the abandoned connect hold could not land (%s): %s\n",
+                 ToString(landing), error.c_str());
+    }
+    DaemonLogf("[tunnel] no start followed the connect hold within %ds, so it is treated as the "
+               "app having gone away: %s\n",
+               kConnectingWindowSeconds,
+               landing == FilterState::Armed
+                   ? "the kill switch is on, so this machine stays blocked until you connect "
+                     "again or turn it off"
+                   : systemStopped && killSwitchRequested_.load()
+                         ? "an administrator stopped urnetworkd and no connect has started since, "
+                           "so the kill switch holds nothing and the hold is lifted"
+                         : "the kill switch is off, so the hold is lifted");
   }
 
   // The log upload's standalone device once its upload has reported, and a

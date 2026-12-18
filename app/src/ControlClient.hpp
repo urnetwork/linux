@@ -198,6 +198,8 @@ inline bool VerbNeedsAuthorization(ctl::Verb verb) {
     case ctl::Verb::Logout:
     // control-tunnel, non-interactive
     case ctl::Verb::ExemptGui:
+    // control-tunnel, non-interactive, as exempt_gui
+    case ctl::Verb::HoldConnect:
       return true;
     case ctl::Verb::Hello:
     case ctl::Verb::Status:
@@ -489,6 +491,15 @@ class ControlClient {
   enum class LogoutOutcome { Done, Unsupported, Failed };
   LogoutOutcome Logout(const std::string& networkSpaceJson, std::string* error = nullptr,
                        std::string* code = nullptr);
+  // hold_connect (ControlProtocol.hpp, TunnelHost::HoldConnect): `hold` asks the
+  // daemon to hold this machine's traffic while the start gate reads the
+  // balance, carrying the kill switch the start will carry; false releases a
+  // hold no start has taken over. `out` gets the answer. False with `error` on
+  // a transport failure, a refusal (polkit's challenge included: the verb never
+  // raises a dialog) or a daemon that predates the verb (`error` is
+  // ctl::kErrorUnknownVerb); the connect then goes on as before the verb.
+  bool HoldConnect(bool hold, bool killSwitch, ctl::HoldConnectReply* out = nullptr,
+                   std::string* error = nullptr);
   // Asks the daemon to install (or lift) the nftables kill switch. `out`
   // receives the status whose kill_switch field is what is REALLY in force —
   // Failed is a distinct state from Off and must be rendered as such.

@@ -12,8 +12,9 @@
 // misread.
 //
 // The modes: connected with the kill switch off and on, each with and without
-// the per-app exclusion (urnetwork-exclude); a first connect and a reconnect
-// from the armed floor, before and after the capture routes land; the kill
+// the per-app exclusion (urnetwork-exclude); a first connect (kill switch on
+// and off: every connect is floored since 2026-12-18) and a reconnect from the
+// armed floor, before and after the capture routes land; the kill
 // switch holding with the tunnel down (armed); the kill switch off with the
 // tunnel down (no table); provide-only (the provider-only device changes no
 // route and no rule, ProvideLifecycle.hpp, and does not start under the armed
@@ -435,6 +436,13 @@ const std::vector<Mode>& Modes() {
        false, false},
       {"first connect, the routes landed", FilterState::Off, FilterState::Connecting, true, false,
        true, false},
+      // Since 2026-12-18 a first connect is floored with the kill switch off
+      // too (capture starts at Connect), and so is the app's connect hold
+      // while its start gate reads the balance (the same ruleset, no routes).
+      {"first connect, kill switch off, before the routes", FilterState::Off,
+       FilterState::Connecting, false, false, false, false},
+      {"first connect, kill switch off, the routes landed, per-app exclusion", FilterState::Off,
+       FilterState::Connecting, false, false, true, true},
       {"reconnect from the armed floor, before the routes", FilterState::Armed,
        FilterState::Connecting, true, false, false, false},
       {"reconnect from the armed floor, the routes landed, per-app exclusion",
@@ -471,7 +479,8 @@ const std::string kExcludeSlice =
 FilterConfig ConfigFor(const Mode& mode) {
   FilterConfig cfg;
   cfg.state = mode.state;
-  cfg.floor = urnw::FloorForTransition(mode.previous, mode.state, mode.killSwitch);
+  cfg.floor = urnw::FloorForTransition(mode.previous, mode.state, mode.killSwitch,
+                                       /*cgroupMatch=*/true);
   cfg.cgroup = Cgroup(kDaemonCgroup, 2);
   cfg.socket_mark_proven = true;
   cfg.cgroup_socket_match_supported = true;
@@ -486,6 +495,7 @@ FilterConfig ConfigFor(const Mode& mode) {
   }
   if (mode.state == FilterState::Connecting && cfg.floor) {
     cfg.dns_helper_cgroups = {Cgroup(kResolvedCgroup, 2)};
+    cfg.permit_smtp = !mode.killSwitch;
   }
   if (mode.state != FilterState::Off && mode.exclusion) {
     cfg.exclude_cgroups = {Cgroup(kExcludeSlice, 5)};
@@ -500,7 +510,8 @@ std::string Script(const Mode& mode) {
 
 bool Floored(const Mode& mode) {
   return mode.state != FilterState::Off &&
-         urnw::FloorForTransition(mode.previous, mode.state, mode.killSwitch);
+         urnw::FloorForTransition(mode.previous, mode.state, mode.killSwitch,
+                                  /*cgroupMatch=*/true);
 }
 
 // The DNS floor: connected, the tun named, DNS taken over and a resolver kept.
@@ -690,6 +701,7 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
       "cfg.block_offtunnel_dns = tunnel_->report().dns_applied;",
       "if (state == FilterState::Connecting && floor) {",
       "cfg.dns_helper_cgroups = DnsHelperCgroupsV2();",
+      "cfg.permit_smtp = !killSwitchRequested_.load();",
       "if (state != FilterState::Off) {",
       "if (slice.valid) cfg.exclude_cgroups.push_back(slice);",
   };
@@ -708,11 +720,13 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
       host, "bool TunnelHost::ApplyFilterLocked(FilterState next, std::string* error) {");
   // Its input is the kill switch or a held session (owner rule 2026-12-16;
   // TunnelHost heldForReconnect_): a restart the daemon or the app begins by
-  // itself blocks as the kill switch does.
+  // itself blocks as the kill switch does. And the socket-cgroup match the
+  // bring-up probed, which every mode here has (ConfigFor).
   UR_EXPECT_TRUE_MSG("ApplyFilterLocked asks FloorForTransition",
                      Contains(apply, "FloorForTransition(filter_.state(), next,") &&
                          Contains(apply, "killSwitchRequested_.load() || "
-                                         "heldForReconnect_.load());"));
+                                         "heldForReconnect_.load(),") &&
+                         Contains(apply, "cgroupSocketMatchSupported_);"));
   const std::string provider = FunctionBody(host, "TunnelHost::StartProvider(");
   // Since 2026-12-16 (owner decisions, fourth round) providing keeps working
   // under the armed floor (lockdown), through the floor's daemon permit; only a
@@ -802,6 +816,57 @@ UR_TEST(LocalRoutesMatrix_PublicDestinationsStayInTheTunnel) {
       }
     }
   }
+}
+
+// The user's SMTP while a connect is in flight (2026-12-18). The safety policy
+// sends TCP port 25 on the ordinary route (connect ip_smtp_policy.go), so the
+// floor every connect now holds the user's traffic with lets IPv4 port 25 out
+// with the kill switch off, as the floorless connect did before it; with the
+// switch on, and under the armed floor, it stays refused, as it was. The same
+// packet to any other port stays held, and v6 port 25 stays refused off the
+// tun in every installed state, as before the floor.
+UR_TEST(LocalRoutesMatrix_SmtpKeepsItsRouteWhileConnectingWithTheSwitchOff) {
+  int connectingOffModes = 0;
+  for (const Mode& mode : Modes()) {
+    const std::string script = Script(mode);
+    const bool connectingSwitchOff =
+        mode.state == FilterState::Connecting && Floored(mode) && !mode.killSwitch;
+    if (connectingSwitchOff) ++connectingOffModes;
+    for (const char* probe : {"192.0.2.25", "198.51.100.25"}) {
+      // before the routes, or a flow that leaves around them
+      Packet smtp = Outgoing(mode, probe, "tcp", 25);
+      smtp.outputInterface = kLan;
+      const Decision decision = Decide(script, Hook::Output, smtp);
+      const std::string what = std::string("tcp :25 to ") + probe + " off the tun";
+      if (connectingSwitchOff) {
+        if (decision.verdict != Verdict::Accept || decision.rule != "tcp dport 25 counter accept") {
+          UR_FAIL(Describe(mode, what, decision) + ", want the SMTP permit");
+        }
+      } else if (Floored(mode)) {
+        ExpectVerdict(mode, script, Hook::Output, smtp, Verdict::Reject, what);
+      }
+      Packet submission = Outgoing(mode, probe, "tcp", 587);
+      submission.outputInterface = kLan;
+      if (Floored(mode)) {
+        ExpectVerdict(mode, script, Hook::Output, submission, Verdict::Reject,
+                      std::string("tcp :587 to ") + probe + " off the tun");
+      }
+      // forwarded (a vm, a bridge) is not the user's own SMTP: held
+      Packet forwarded = smtp;
+      forwarded.inputInterface = "virbr0";
+      if (Floored(mode)) {
+        ExpectVerdict(mode, script, Hook::Forward, forwarded, Verdict::Drop,
+                      std::string("forwarded tcp :25 to ") + probe);
+      }
+    }
+    Packet smtp6 = Outgoing(mode, "2001:db8::25", "tcp", 25);
+    smtp6.outputInterface = kLan;
+    if (mode.state != FilterState::Off) {
+      ExpectVerdict(mode, script, Hook::Output, smtp6, Verdict::Reject,
+                    "tcp :25 to 2001:db8::25 off the tun");
+    }
+  }
+  UR_EXPECT_TRUE_MSG("the matrix has connects with the kill switch off", connectingOffModes >= 2);
 }
 
 // The app's own process leaves outside the tunnel in EVERY mode (parity P20,
@@ -1177,7 +1242,9 @@ UR_TEST(LocalRoutesRegression_TheArmedFloorRefusesLanDnsAndNetbios) {
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
     if (!ArmedNamesFloored(mode)) {
-      // a first connect runs with no floor and no DNS floor, and stays open
+      // a floorless state with no DNS floor stays open (since 2026-12-18 every
+      // connect is floored, so only a kernel without the socket-cgroup match
+      // has a floorless connect, and none of these modes is one)
       if (!Floored(mode) && !DnsFloored(mode) && mode.state != FilterState::Off) {
         ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, "192.168.1.1", "udp", 53),
                       Verdict::Accept, "udp :53 to the lan router without a floor");

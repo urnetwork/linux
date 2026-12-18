@@ -962,9 +962,16 @@ no tun and refuses :53 on every interface; NetBIOS is dropped on every interface
 the LAN router's resolver, or NetBIOS to a LAN host, no longer leaves through the LAN permit while
 the kill switch holds. mDNS and LLMNR to their groups still pass, :853 is unchanged (it was not
 part of the decision), and a floorless state (the kill switch off) closes nothing.
-One difference from Windows remains: with the kill switch off, Windows still installs its
-Connecting policy (the floor, the :53 block and the host-resolver window 9b) during every
-connect, while a Linux first connect runs with no floor at all.
+Since 2026-12-18 Linux matches Windows here: every connect installs the floored Connecting
+ruleset (the floor, the :53 block off the tun and the resolver helper's window), kill switch
+on or off and from any state, where the kernel has the nftables socket-cgroup match
+(`FloorForTransition`, owner rule 2026-12-16 "capture starts at Connect"). With the kill
+switch off it also passes the user's SMTP (`tcp dport 25`), the safety policy's port-25
+exception. The app's start gate holds the traffic the same way while it reads a stale
+balance (`hold_connect`, `TunnelHost::HoldConnect`), and a BLOCKED answer releases it back to
+the machine's state before the press. A failed start lands by the kill switch
+(`LandingForFailedStart`): the ordinary route with it off, the armed floor with it on.
+Before 2026-12-18 a Linux first connect ran with no floor at all.
 
 Kill-switch semantics (soft by design, NOT Mullvad lockdown): user disconnect **always** lifts
 the policy; only unexpected drops/reconnect gaps keep or install Armed (the `hadRoutes`
