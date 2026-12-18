@@ -39,6 +39,7 @@
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
 #include "StartupFailure.hpp"
+#include "StorageBackup.hpp"
 #include "ThemeHost.hpp"
 #include "Tray.hpp"
 #include "TrayPolicy.hpp"
@@ -257,6 +258,10 @@ int main(int argc, char** argv) {
     urnw::gui_scope::EnterOwnScope();
     exemption->Start(urnw::SdkHost::SdkVersion());
     exemption->WaitForFirstAnswer(urnw::gui_scope::ExemptionHolder::kFirstAnswerWaitMillis);
+    // the sign-in token and device keys stay out of backups (StorageBackup.hpp)
+    if (!urnw::storage_backup::Exclude(storageDir)) {
+      g_warning("launch: the sdk storage could not be marked excluded from backups");
+    }
     if (!host->Initialize(storageDir, logDir)) {
       // No window and no tray can come now. Said where a desktop launch can
       // see it, not only on stderr, and the app ends when the dialog closes.

@@ -921,6 +921,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ProtocolBoardWiringTest.cpp',
     'tests/LeaderboardSdkFlagsWiringTest.cpp',
     'tests/Top200BindingTest.cpp',
+    # the sdk storage stays out of backups (owner 2026-12-18)
+    'tests/StorageBackupTest.cpp',
     'tests/ConnectCommandQueueTest.cpp',
     'tests/ConnectTapStateTest.cpp',
     'tests/QuitSequenceTest.cpp',
@@ -1012,6 +1014,7 @@ urnetwork_tests = executable('urnetwork-tests',
               # NetworkCountryWiringTest reads the network country's watcher and its daemon and
               # GUI call sites the same way, and DiagnosticLogWiringTest the support log's.
               # LogUploadWiringTest reads the log upload's daemon and GUI call sites the same way.
+              # StorageBackupTest reads main.cpp's launch the same way.
               # DeveloperExitPresentationTest reads DeveloperPage.cpp and po/ the same way.
               # InstanceHandoverWiringTest reads the launch's call sites in main.cpp and
               # SingleInstance.cpp, the autostart entry and the launcher the same way.
