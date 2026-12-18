@@ -49,6 +49,11 @@ msgctxt "account_auth_verified"
 msgid "{} (verified)"
 msgstr "{} (doğrulanmış)"
 
+#. Account (A1): the row, and the title of the screen it opens (BR1), for Bridge: every device on the person's private network, its addresses, and every way to reach what it offers. Bridge as in a network bridge.
+msgctxt "account_bridge"
+msgid "Bridge"
+msgstr "Köprü"
+
 #. Payout wallet disconnect: no confirmation code is waiting (it expired, was used, or too many wrong tries ended it); the person asks for a new one.
 msgctxt "account_code_expired"
 msgid "That code expired or was already used. Ask for a new one."
@@ -68,6 +73,11 @@ msgstr "Kod gönderilemedi. Lütfen tekrar deneyin."
 msgctxt "account_isn_t_ready_for_purchases"
 msgid "Your account isn't ready for purchases. Please restart the app and try again."
 msgstr "Hesabınız satın alma işlemleri için hazır değil. Lütfen uygulamayı yeniden başlatıp tekrar deneyin."
+
+#. Account (A1): the row, and the title of the screen it opens (ST3), for Storage: where the network's data lives and moving it.
+msgctxt "account_storage"
+msgid "Storage"
+msgstr "Depolama"
 
 #. Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.
 msgctxt "account_too_many_tries"
@@ -2056,6 +2066,11 @@ msgstr "Her ay ücretsiz veri alırsınız ve arkadaşlarınızı davet ederek d
 msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "Bant genişliğinizi artırın"
+
+#. Account Bridge. The signed publishing disclosure or its acknowledgment could not be verified.
+msgctxt "bridge_publish_unavailable"
+msgid "Publishing consent could not be verified"
+msgstr "Yayımlama izni doğrulanamadı"
 
 #. Call to action
 msgctxt "browse_locations"
@@ -8345,6 +8360,21 @@ msgctxt "network_menu_offline"
 msgid "Offline"
 msgstr "Çevrimdışı"
 
+#. Desktop Devices menu item. Opens Paired devices in the app.
+msgctxt "network_menu_pair_device"
+msgid "Pair a device…"
+msgstr "Cihaz eşleştir…"
+
+#. Paired devices. Pairing requires confirmation on both devices.
+msgctxt "network_menu_pair_in_app"
+msgid "Open pairing on both devices and confirm that the numbers match."
+msgstr "Her iki cihazda da eşleştirmeyi açın ve sayıların eşleştiğini onaylayın."
+
+#. Desktop Devices menu suffix for a device paired with this island.
+msgctxt "network_menu_paired"
+msgid "paired"
+msgstr "eşleştirildi"
+
 #. Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.
 msgctxt "network_menu_review_in_app"
 msgid "Review in app"
@@ -8399,6 +8429,36 @@ msgstr "Bu ağ adı zaten alınmış"
 msgctxt "network_name_unavailable"
 msgid "Network name unavailable"
 msgstr "Ağ adı kullanılamıyor"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_explained"
+msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "Eşleşen cihazlar birbirlerinin hizmetlerine ve aracılarına erişir ve postayı alan cihazdan okur. Her cihaz kendi depolama alanını korur."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_indexer"
+msgid "A store indexer keeps one storage for all your devices and replaces these pairings."
+msgstr "Depolama dizinleyicisi tüm cihazlar için tek bir alan tutar ve bu eşleştirmelerin yerini alır."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_match"
+msgid "Numbers match"
+msgstr "Numaralar eşleşiyor"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_mismatch"
+msgid "Doesn’t match"
+msgstr "Eşleşmiyor"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_offer"
+msgid "Wants to pair with this device"
+msgstr "Bu cihazla eşleşmek istiyor"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_unpair"
+msgid "Unpair"
+msgstr "Eşleştirmeyi kaldır"
 
 #. A label showing the number of connected network peers that have provide enabled. Shown under the location in the connect drawer and as the pinned section title in the location chooser. The argument is the number of peers.
 msgctxt "network_peer_count"
@@ -12394,6 +12454,60 @@ msgstr "Adım 2"
 msgctxt "still_working"
 msgid "Still working…"
 msgstr "Hâlâ devam ediyor…"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
+msgctxt "storage_act_refused"
+msgid "That change didn't go through."
+msgstr "Bu değişiklik uygulanamadı."
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
+msgctxt "storage_cache_cap"
+msgid "This device's cache: {0} of {1}"
+msgstr "Bu cihazın önbelleği: {1} içinden {0}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
+msgctxt "storage_hosted_line"
+msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
+msgstr "Pro ve Team, depolamanızın barındırılan bir kopyasını yalnızca cihazlarınızın okuyabileceği şekilde şifreli tutar."
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
+msgctxt "storage_on_indexer"
+msgid "On {}, your store indexer"
+msgstr "{} üzerinde, depo dizinleyicinizde"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.
+msgctxt "storage_on_this_device"
+msgid "On this device"
+msgstr "Bu cihazda"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
+msgctxt "storage_size_and_room"
+msgid "{0} stored · {1} free on its disk"
+msgstr "{0} depolandı · diskinde {1} boş"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
+msgctxt "storage_store_cap"
+msgid "This device holds {0}, capped at {1}"
+msgstr "Bu cihaz {0} tutuyor, sınır {1}"
+
+#. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
+msgctxt "storage_sync_offline_waiting"
+msgid "{0} is offline · {1} change waiting"
+msgid_plural "{0} is offline · {1} changes waiting"
+msgstr[0] "{0} çevrimdışı · {1} değişiklik bekliyor"
+msgstr[1] "{0} çevrimdışı · {1} değişiklik bekliyor"
+
+#. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is reachable, and {count} changes are waiting to reach it.
+msgctxt "storage_sync_waiting_for_holder"
+msgid "{0} change waiting for {1}"
+msgid_plural "{0} changes waiting for {1}"
+msgstr[0] "{0} değişiklik {1} için bekliyor"
+msgstr[1] "{0} değişiklik {1} için bekliyor"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
+msgctxt "storage_unread"
+msgid "Your storage couldn't be read."
+msgstr "Depolamanız okunamadı."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"

@@ -49,6 +49,11 @@ msgctxt "account_auth_verified"
 msgid "{} (verified)"
 msgstr "{} (تم التحقق)"
 
+#. Account (A1): the row, and the title of the screen it opens (BR1), for Bridge: every device on the person's private network, its addresses, and every way to reach what it offers. Bridge as in a network bridge.
+msgctxt "account_bridge"
+msgid "Bridge"
+msgstr "الجسر"
+
 #. Payout wallet disconnect: no confirmation code is waiting (it expired, was used, or too many wrong tries ended it); the person asks for a new one.
 msgctxt "account_code_expired"
 msgid "That code expired or was already used. Ask for a new one."
@@ -68,6 +73,11 @@ msgstr "تعذّر إرسال الرمز. يرجى المحاولة مرة أخ�
 msgctxt "account_isn_t_ready_for_purchases"
 msgid "Your account isn't ready for purchases. Please restart the app and try again."
 msgstr "حسابك غير جاهز لعمليات الشراء بعد. يرجى إعادة تشغيل التطبيق والمحاولة مرة أخرى."
+
+#. Account (A1): the row, and the title of the screen it opens (ST3), for Storage: where the network's data lives and moving it.
+msgctxt "account_storage"
+msgid "Storage"
+msgstr "التخزين"
 
 #. Email change and payout wallet disconnect: too many requests or codes were sent (rate limited); the person tries again later.
 msgctxt "account_too_many_tries"
@@ -2162,6 +2172,11 @@ msgstr "من خلال المشاركة في الشبكة وتوفير عرض ا�
 msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "عزّز عرض النطاق الترددي لديك"
+
+#. Account Bridge. The signed publishing disclosure or its acknowledgment could not be verified.
+msgctxt "bridge_publish_unavailable"
+msgid "Publishing consent could not be verified"
+msgstr "تعذر التحقق من الموافقة على النشر"
 
 #. Call to action
 msgctxt "browse_locations"
@@ -8499,6 +8514,21 @@ msgctxt "network_menu_offline"
 msgid "Offline"
 msgstr "غير متصل"
 
+#. Desktop Devices menu item. Opens Paired devices in the app.
+msgctxt "network_menu_pair_device"
+msgid "Pair a device…"
+msgstr "إقران جهاز…"
+
+#. Paired devices. Pairing requires confirmation on both devices.
+msgctxt "network_menu_pair_in_app"
+msgid "Open pairing on both devices and confirm that the numbers match."
+msgstr "افتح الاقتران على كلا الجهازين وأكد تطابق الرقمين."
+
+#. Desktop Devices menu suffix for a device paired with this island.
+msgctxt "network_menu_paired"
+msgid "paired"
+msgstr "مقترن"
+
 #. Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.
 msgctxt "network_menu_review_in_app"
 msgid "Review in app"
@@ -8553,6 +8583,36 @@ msgstr "اسم الشبكة مستخدم بالفعل"
 msgctxt "network_name_unavailable"
 msgid "Network name unavailable"
 msgstr "اسم الشبكة غير متاح"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_explained"
+msgid "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."
+msgstr "تصل الأجهزة المقترنة إلى خدمات ووكلاء بعضها، وتقرأ البريد من الجهاز الذي يستقبله. يحتفظ كل جهاز بمساحة تخزينه."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_indexer"
+msgid "A store indexer keeps one storage for all your devices and replaces these pairings."
+msgstr "يوحد مفهرس التخزين بيانات أجهزتك ويحل محل هذه الاقترانات."
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_match"
+msgid "Numbers match"
+msgstr "الأرقام متطابقة"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_mismatch"
+msgid "Doesn’t match"
+msgstr "الأرقام غير متطابقة"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_offer"
+msgid "Wants to pair with this device"
+msgstr "يريد الاقتران بهذا الجهاز"
+
+#. Paired devices in the desktop app (ST18).
+msgctxt "network_pair_unpair"
+msgid "Unpair"
+msgstr "إلغاء الاقتران"
 
 #. A label showing the number of connected network peers that have provide enabled. Shown under the location in the connect drawer and as the pinned section title in the location chooser. The argument is the number of peers.
 msgctxt "network_peer_count"
@@ -14394,6 +14454,68 @@ msgstr "الخطوة2"
 msgctxt "still_working"
 msgid "Still working…"
 msgstr "لا يزال العمل جاريًا…"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
+msgctxt "storage_act_refused"
+msgid "That change didn't go through."
+msgstr "لم يتم تطبيق هذا التغيير."
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
+msgctxt "storage_cache_cap"
+msgid "This device's cache: {0} of {1}"
+msgstr "ذاكرة التخزين المؤقت لهذا الجهاز: {0} من {1}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
+msgctxt "storage_hosted_line"
+msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
+msgstr "تحتفظ خطتا Pro وTeam بنسخة مستضافة من مساحة التخزين لديك، مشفّرة بحيث لا تقرؤها إلا أجهزتك."
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
+msgctxt "storage_on_indexer"
+msgid "On {}, your store indexer"
+msgstr "على {}، مُفهرِس التخزين لديك"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): which device holds the network's data: this one.
+msgctxt "storage_on_this_device"
+msgid "On this device"
+msgstr "على هذا الجهاز"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
+msgctxt "storage_size_and_room"
+msgid "{0} stored · {1} free on its disk"
+msgstr "{0} مخزّنة · {1} متاحة على قرصه"
+
+#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size}, under a cap of {cap} (sizes such as 1.2 GB and 50 GB) the person set.
+msgctxt "storage_store_cap"
+msgid "This device holds {0}, capped at {1}"
+msgstr "يحتفظ هذا الجهاز بـ {0}، بحدّ أقصى {1}"
+
+#. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
+msgctxt "storage_sync_offline_waiting"
+msgid "{0} is offline · {1} change waiting"
+msgid_plural "{0} is offline · {1} changes waiting"
+msgstr[0] "{0} غير متصل · {1} تغييرات في الانتظار"
+msgstr[1] "{0} غير متصل · {1} تغيير في الانتظار"
+msgstr[2] "{0} غير متصل · تغييران ({1}) في الانتظار"
+msgstr[3] "{0} غير متصل · {1} تغييرات في الانتظار"
+msgstr[4] "{0} غير متصل · {1} تغييرًا في الانتظار"
+msgstr[5] "{0} غير متصل · {1} تغيير في الانتظار"
+
+#. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is reachable, and {count} changes are waiting to reach it.
+msgctxt "storage_sync_waiting_for_holder"
+msgid "{0} change waiting for {1}"
+msgid_plural "{0} changes waiting for {1}"
+msgstr[0] "{0} تغييرات بانتظار {1}"
+msgstr[1] "{0} تغيير بانتظار {1}"
+msgstr[2] "تغييران ({0}) بانتظار {1}"
+msgstr[3] "{0} تغييرات بانتظار {1}"
+msgstr[4] "{0} تغييرًا بانتظار {1}"
+msgstr[5] "{0} تغيير بانتظار {1}"
+
+#. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
+msgctxt "storage_unread"
+msgid "Your storage couldn't be read."
+msgstr "تعذّرت قراءة مساحة التخزين لديك."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"

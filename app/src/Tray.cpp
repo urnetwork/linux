@@ -487,9 +487,13 @@ void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
       on_force_tunnel_off();
     } else if (id == kIdLiftKillSwitch && offersLiftKillSwitch() && on_lift_kill_switch) {
       on_lift_kill_switch();
-    } else if (network_rows_.OpensApp(id)) {
-      // "Review in app": the app's Bridge says why
-      if (on_show) on_show();
+    } else if (opener && network_rows_.OpensApp(id)) {
+      if (const auto link = network_rows_.Destination(id)) {
+        const auto epoch = *network_menu_epoch_;
+        CloseNetworkMenu();
+        if (on_navigate) on_navigate(epoch, *link);
+        else if (on_show) on_show();
+      }
     } else if (opener && on_copy) {
       if (const auto text = network_rows_.CopyText(id)) {
         const auto epoch = *network_menu_epoch_;

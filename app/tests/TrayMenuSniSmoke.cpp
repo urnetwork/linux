@@ -37,6 +37,7 @@
 #include <utility>
 #include <vector>
 
+#include "NetworkPairing.hpp"
 #include "Tray.hpp"
 #include "TrayNetworkMenu.hpp"
 
@@ -867,11 +868,19 @@ struct ScriptedSdk {
   std::vector<uint64_t> reads;
   std::vector<std::pair<uint64_t, std::string>> copies;
   int shows = 0;
+  std::vector<nm::Link> destinations;
 
   static nm::Words English() {
     nm::Words words;
     words.lookup = [](const nm::Text& text) { return std::string(text.english); };
     words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+    words.pairedTitle = [](size_t n) { return "Paired devices (" + std::to_string(n) + ")"; };
+    words.store = [](const std::string& name) { return "On " + name; };
+    words.sync = [](const nm::Snapshot& snapshot) {
+      auto count = std::to_string(snapshot.syncWaitingCount);
+      return snapshot.syncOffline ? snapshot.syncHolder + " is offline · " + count + " changes waiting"
+                                  : count + " changes waiting for " + snapshot.syncHolder;
+    };
     return words;
   }
 
@@ -891,6 +900,11 @@ struct ScriptedSdk {
       if (authCurrent && session == epoch) copies.emplace_back(session, text);
     };
     tray.on_show = [this] { ++shows; };
+    tray.on_navigate = [this](uint64_t session, const nm::Link& link) {
+      if (!authCurrent || session != epoch) return;
+      destinations.push_back(link);
+      ++shows;
+    };
   }
 
   // the controller read `snapshot` and said so (SetNetworkMenuChangedHandler)
@@ -1168,6 +1182,87 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
               sdk.copies.back().second == "100.88.1.20:5432",
           "listeners: a shown entry's click copies its address");
     host.Event(0, "closed");
+  }
+
+  // A menu target grants no pairing permission. Only the app can open
+  // pairing, select a live peer and answer the exact number still on screen.
+  {
+    using namespace urnw::networkpage;
+    nlohmann::json state{
+        {"status", {{"mode", "island"}, {"holder_this", true}}},
+        {"pairings", nlohmann::json::array()},
+        {"candidates", {{{"sidecar_id", "peer"}, {"state", "live"}}}}};
+    const PairAction open{PairAct::Open, {}, {}, {}};
+    const PairAction start{PairAct::Start, "peer", {}, {}};
+    Check(!Permitted(state, open), "pair: raw storage rows give the app no controls");
+    auto& controls = state["pairing_controls"];
+    controls = {{"open", false}, {"actions", nlohmann::json::object()}, {"candidates", nlohmann::json::array()}};
+    Check(Permitted(state, open) && !Permitted(state, start), "pair: the app first opens its pairing window");
+    controls["open"] = true;
+    Check(!Permitted(state, start), "pair: no button for a cached candidate absent from the controls");
+    controls["candidates"] = {"peer"};
+    Check(!Permitted(state, open) && Permitted(state, start), "pair: a live candidate is selectable");
+    controls["candidates"] = nlohmann::json::array();
+    controls["actions"]["pair"] = "start";
+    state["pairings"] = {{{"peer_id", "peer"}, {"pairing_id", "pair"}, {"state", "incoming"}}};
+    Check(Permitted(state, {PairAct::Start, "peer", "pair", {}}) && !Permitted(state, start),
+          "pair: accepting an incoming offer requires the offer still shown");
+    auto& pair = state["pairings"][0];
+    const std::string line = "12345 67890 12345 67890";
+    const std::string number = line + "\n" + line + "\n" + line;
+    const PairAction match{PairAct::Match, "peer", "pair", number};
+    const PairAction mismatch{PairAct::Mismatch, "peer", "pair", number};
+    pair["number"] = number;
+    controls["actions"]["pair"] = "compare";
+    pair["state"] = "confirming";
+    Check(Permitted(state, match) && Permitted(state, mismatch) && !SafetyNumber("12345"),
+          "pair: compare the full number on both devices");
+    pair["number"] = "67890" + number.substr(5);
+    Check(!Permitted(state, match) && !Permitted(state, mismatch), "pair: a changed number retires both answers");
+    pair["number"] = number;
+    controls["actions"].erase("pair");
+    const PairAction unpair{PairAct::Unpair, "peer", "pair", {}};
+    Check(!Permitted(state, match) && !Permitted(state, unpair), "pair: local approval still waits on the peer");
+    controls["actions"]["pair"] = "unpair";
+    pair["state"] = "paired";
+    controls["open"] = false;
+    Check(Permitted(state, unpair) && !Permitted(state, match), "pair: a standing pairing offers Unpair");
+    pair["state"] = "ended";
+    Check(Permitted(state, unpair), "pair: app offers Unpair when a revocation needs local confirmation");
+    controls["actions"].erase("pair");
+    Check(!Permitted(state, unpair), "pair: no action after the sdk retires the revocation");
+    controls["actions"]["pair"] = "unpair";
+    pair["peer_id"] = "other";
+    Check(!Permitted(state, unpair), "pair: a different peer invalidates the button");
+    state.erase("pairing_controls");
+    Check(!Permitted(state, unpair) && !Permitted(state, open), "pair: designating an indexer retires pairing");
+  }
+
+  // Community links are scoped to their session and the host shown the row.
+  {
+    host.AboutToShow(0);
+    auto island = Devices();
+    island.showPairDevice = true;
+    island.peers[0].paired = true;
+    sdk.Publish(*tray, island);
+    const auto shown = host.Layout();
+    const int pair = shown ? RowId(*shown, "Pair a device…") : -1;
+    const auto before = sdk.destinations.size();
+    Check(pair >= 100 && other.Event(pair, "clicked") && sdk.destinations.size() == before && sdk.Open(),
+          "island: another host cannot open Paired devices");
+    Check(host.Event(pair, "clicked") && sdk.destinations.size() == before + 1 &&
+              sdk.destinations.back().screen == nm::Screen::PairedDevices && !sdk.Open(),
+          "island: Pair a device opens Paired devices");
+    host.AboutToShow(0);
+    auto network = Devices();
+    network.showSyncStatus = true;
+    network.syncHolder = "test store";
+    network.syncWaitingCount = 12;
+    sdk.Publish(*tray, network);
+    const auto menu = host.Layout();
+    const int sync = menu ? RowId(*menu, "12 changes waiting for test store") : -1;
+    Check(sync >= 100 && host.Event(sync, "clicked") && sdk.destinations.size() == before + 2 &&
+              sdk.destinations.back().screen == nm::Screen::Storage, "network: sync opens Storage");
   }
 
   // Devices opened alone closes with Devices.

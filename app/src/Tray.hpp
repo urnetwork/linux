@@ -88,6 +88,9 @@ class Tray {
   // `epoch`.
   std::function<void(uint64_t epoch, const std::string& text)> on_copy;
 
+  // A displayed link opens a screen in the same session, never a tray action.
+  std::function<void(uint64_t epoch, const networkmenu::Link& link)> on_navigate;
+
   // Read by the D-Bus vtable callbacks (free functions in the .cpp).
   bool sessionUp() const { return session_up_; }
   bool hasStatus() const { return has_status_; }

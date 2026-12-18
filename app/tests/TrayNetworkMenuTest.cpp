@@ -21,6 +21,13 @@ nm::Words English() {
   nm::Words words;
   words.lookup = [](const nm::Text& text) { return std::string(text.english); };
   words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+  words.pairedTitle = [](size_t n) { return "Paired devices (" + std::to_string(n) + ")"; };
+  words.store = [](const std::string& name) { return "On " + name; };
+  words.sync = [](const nm::Snapshot& snapshot) {
+    auto count = std::to_string(snapshot.syncWaitingCount);
+    return snapshot.syncOffline ? snapshot.syncHolder + " is offline · " + count + " changes waiting"
+                                : count + " changes waiting for " + snapshot.syncHolder;
+  };
   return words;
 }
 
@@ -259,4 +266,54 @@ UR_TEST(TrayNetworkMenu_DefaultSettingsMatchTheSdkOpening) {
   changed.openMs = 1;
   UR_EXPECT_EQ(1, changed.openMs);
   UR_EXPECT_EQ(10 * 60 * 1000, DefaultSettings().openMs);
+}
+
+// The sdk supplies the mark and route. An island's row remains last even
+// with an overflow line. No mark ever changes what a click copies.
+UR_TEST(TrayNetworkMenu_IslandAndIndexer) {
+  auto snapshot = Devices();
+  snapshot.showPairDevice = true;
+  snapshot.peers[0].paired = true;
+  Rows rows;
+  rows.Set(MenuOf(snapshot));
+  const auto& marked = rows.devices().front();
+  UR_EXPECT_TRUE(marked.label == "Z — Windows · paired");
+  rows.NoteDisplayed(marked.id);
+  UR_EXPECT_TRUE(rows.CopyText(marked.id) == "peer-1-address");
+  const auto& pair = rows.devices().back();
+  UR_EXPECT_TRUE(pair.label == "Pair a device…");
+  const int id = pair.id;
+  UR_EXPECT_FALSE(rows.Destination(id).has_value());
+  rows.NoteDisplayed(id);
+  UR_EXPECT_TRUE(rows.Destination(id)->screen == nm::Screen::PairedDevices);
+  UR_EXPECT_FALSE(rows.CopyText(id).has_value());
+  rows.Set(MenuOf(Devices()));
+  UR_EXPECT_FALSE(rows.Destination(id).has_value());
+  UR_EXPECT_TRUE(Labeled(rows.devices(), "Pair a device…") == nullptr);
+  UR_EXPECT_TRUE(rows.devices().front().label == "Z — Windows");
+}
+
+// D1 shows ST2 ahead of This device and takes the user to Storage.
+UR_TEST(TrayNetworkMenu_CommunitySyncStates) {
+  auto snapshot = Devices();
+  snapshot.showSyncStatus = true;
+  snapshot.syncHolder = "test store";
+  snapshot.syncWaitingCount = 12;
+  Rows rows;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.top()[0].label == "12 changes waiting for test store");
+  UR_EXPECT_TRUE(rows.top()[1].label == "This device");
+  const int id = rows.top()[0].id;
+  rows.NoteDisplayed(id);
+  UR_EXPECT_TRUE(rows.Destination(id)->screen == nm::Screen::Storage);
+  snapshot.syncOffline = true;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.top()[0].label == "test store is offline · 12 changes waiting");
+  UR_EXPECT_FALSE(rows.Destination(id).has_value());
+  snapshot.showSyncStatus = false;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.top()[0].label == "This device");
+  snapshot.active = false;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.top().empty());
 }
