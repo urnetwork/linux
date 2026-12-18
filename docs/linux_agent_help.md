@@ -965,9 +965,10 @@ part of the decision), and a floorless state (the kill switch off) closes nothin
 Since 2026-12-18 Linux matches Windows here: every connect installs the floored Connecting
 ruleset (the floor, the :53 block off the tun and the resolver helper's window), kill switch
 on or off and from any state, where the kernel has the nftables socket-cgroup match
-(`FloorForTransition`, owner rule 2026-12-16 "capture starts at Connect"). With the kill
-switch off it also passes the user's SMTP (`tcp dport 25`), the safety policy's port-25
-exception. The app's start gate holds the traffic the same way while it reads a stale
+(`FloorForTransition`, owner rule 2026-12-16 "capture starts at Connect"). The user's SMTP
+(port 25) is held with everything else until the tunnel has its destination, kill switch on
+or off (owner decision 2026-12-18); once connected the safety policy's port-25 exception
+applies as before. The app's start gate holds the traffic the same way while it reads a stale
 balance (`hold_connect`, `TunnelHost::HoldConnect`), and a BLOCKED answer releases it back to
 the machine's state before the press. A failed start lands by the kill switch
 (`LandingForFailedStart`): the ordinary route with it off, the armed floor with it on.

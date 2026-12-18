@@ -495,7 +495,6 @@ FilterConfig ConfigFor(const Mode& mode) {
   }
   if (mode.state == FilterState::Connecting && cfg.floor) {
     cfg.dns_helper_cgroups = {Cgroup(kResolvedCgroup, 2)};
-    cfg.permit_smtp = !mode.killSwitch;
   }
   if (mode.state != FilterState::Off && mode.exclusion) {
     cfg.exclude_cgroups = {Cgroup(kExcludeSlice, 5)};
@@ -701,7 +700,6 @@ UR_TEST(LocalRoutesMatrix_ModesAreTheDaemonsConfigs) {
       "cfg.block_offtunnel_dns = tunnel_->report().dns_applied;",
       "if (state == FilterState::Connecting && floor) {",
       "cfg.dns_helper_cgroups = DnsHelperCgroupsV2();",
-      "cfg.permit_smtp = !killSwitchRequested_.load();",
       "if (state != FilterState::Off) {",
       "if (slice.valid) cfg.exclude_cgroups.push_back(slice);",
   };
@@ -818,14 +816,13 @@ UR_TEST(LocalRoutesMatrix_PublicDestinationsStayInTheTunnel) {
   }
 }
 
-// The user's SMTP while a connect is in flight (2026-12-18). The safety policy
-// sends TCP port 25 on the ordinary route (connect ip_smtp_policy.go), so the
-// floor every connect now holds the user's traffic with lets IPv4 port 25 out
-// with the kill switch off, as the floorless connect did before it; with the
-// switch on, and under the armed floor, it stays refused, as it was. The same
-// packet to any other port stays held, and v6 port 25 stays refused off the
-// tun in every installed state, as before the floor.
-UR_TEST(LocalRoutesMatrix_SmtpKeepsItsRouteWhileConnectingWithTheSwitchOff) {
+// The user's SMTP while a connect is in flight (owner decision 2026-12-18,
+// "Hold port 25 everywhere"). The floor every connect now holds the user's
+// traffic with refuses IPv4 port 25 off the tun with the kill switch on or
+// off, like any other port, until the tunnel has its destination; once
+// connected the safety policy sends port 25 on the ordinary route from inside
+// the tunnel. v6 port 25 stays refused off the tun in every installed state.
+UR_TEST(LocalRoutesMatrix_SmtpIsHeldWhileConnecting) {
   int connectingOffModes = 0;
   for (const Mode& mode : Modes()) {
     const std::string script = Script(mode);
@@ -836,13 +833,8 @@ UR_TEST(LocalRoutesMatrix_SmtpKeepsItsRouteWhileConnectingWithTheSwitchOff) {
       // before the routes, or a flow that leaves around them
       Packet smtp = Outgoing(mode, probe, "tcp", 25);
       smtp.outputInterface = kLan;
-      const Decision decision = Decide(script, Hook::Output, smtp);
       const std::string what = std::string("tcp :25 to ") + probe + " off the tun";
-      if (connectingSwitchOff) {
-        if (decision.verdict != Verdict::Accept || decision.rule != "tcp dport 25 counter accept") {
-          UR_FAIL(Describe(mode, what, decision) + ", want the SMTP permit");
-        }
-      } else if (Floored(mode)) {
+      if (Floored(mode)) {
         ExpectVerdict(mode, script, Hook::Output, smtp, Verdict::Reject, what);
       }
       Packet submission = Outgoing(mode, probe, "tcp", 587);

@@ -71,9 +71,6 @@ struct FilterDerived {
   bool armed_names = false;
   bool block_v6 = false;
   bool helper_dns = false;
-  // The user's SMTP (tcp :25) passes a floored Connecting off the tunnel, with
-  // the kill switch off (FilterConfig::permit_smtp).
-  bool smtp = false;
   std::vector<std::string> resolvers;   // the v4 resolvers that passed inet_pton
   std::vector<std::string> resolvers6;  // the v6 resolvers that passed inet_pton
   // The urnetwork-exclude slices to mark, route around the tunnel and accept.
@@ -113,7 +110,6 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
   d.helper_dns = cgroupMode == NftCgroupMode::CgroupAndMark &&
                  cfg.state == FilterState::Connecting && cfg.floor &&
                  !cfg.dns_helper_cgroups.empty();
-  d.smtp = cfg.permit_smtp && cfg.floor && cfg.state == FilterState::Connecting;
   if (cgroupMode == NftCgroupMode::CgroupAndMark) {
     for (const auto& excluded : cfg.exclude_cgroups) {
       if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);
@@ -494,18 +490,11 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("");
   }
 
-  // The safety policy's SMTP exception (connect ip_smtp_policy.go: port 25 is
-  // local-only, so the tunnel sends it on the ordinary route) while a connect
-  // is in flight with the kill switch off. The floor that holds the user's
-  // traffic from the press on (FloorForTransition) would otherwise refuse the
-  // port-25 connections the tunnel itself is about to send out locally. Below
-  // the off-tunnel v6 block, which refuses v6 in every installed state, so
-  // this is IPv4 SMTP only, as before the floor. Never with the kill switch on:
-  // a reconnect from Armed refused it before and still does.
-  if (d.smtp) {
-    line("\t\ttcp dport 25 counter accept");
-    line("");
-  }
+  // No SMTP permit while a connect is in flight (owner decision 2026-12-18,
+  // "Hold port 25 everywhere"): from the press until the tunnel has its
+  // destination the user's port 25 is held with everything else, kill switch
+  // on or off. Once connected, the safety policy sends port 25 on the ordinary
+  // route from inside the tunnel (connect ip_smtp_policy.go), as before.
 
   // DHCPv4. Precise sport/dport pairs, not a bare `dport {67,68}`. The initial
   // DISCOVER/OFFER uses AF_PACKET and never reaches this hook; what this rule
@@ -631,9 +620,6 @@ bool RulesetOpensHelperDns(const FilterConfig& cfg) { return DeriveFilter(cfg).h
 
 bool RulesetExcludesApps(const FilterConfig& cfg) { return !DeriveFilter(cfg).excluded.empty(); }
 
-bool RulesetPermitsSmtp(const FilterConfig& cfg) {
-  return cfg.state != FilterState::Off && DeriveFilter(cfg).smtp;
-}
 
 // The log rides on urnw_probe's tun rule, so only a ruleset with a tun has it.
 bool RulesetLogsWitness(const FilterConfig& cfg) {

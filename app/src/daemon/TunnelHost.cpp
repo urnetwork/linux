@@ -613,10 +613,8 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
     // Emitted by the builder only for this exact case (state == Connecting &&
     // floor), and only for cgroups that exist.
     cfg.dns_helper_cgroups = DnsHelperCgroupsV2();
-    // With the kill switch off the user's SMTP (port 25) keeps its ordinary
-    // route while the connect is in flight, as the safety policy sends it
-    // once the tunnel is up (FilterConfig::permit_smtp).
-    cfg.permit_smtp = !killSwitchRequested_.load();
+    // No SMTP permit: the user's port 25 is held with everything else until
+    // the tunnel has its destination (owner decision 2026-12-18).
   }
   if (state != FilterState::Off) {
     // The tunnel owner's urnetwork-exclude slice, in every installed state:

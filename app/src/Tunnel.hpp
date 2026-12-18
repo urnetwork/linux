@@ -712,12 +712,6 @@ struct FilterConfig {
   // Emitted ONLY when state == Connecting && floor, and only for cgroups that
   // exist (see DnsHelperCgroupsV2).
   std::vector<CgroupRef> dns_helper_cgroups;
-  // The user's outbound SMTP (TCP port 25) passes a floored Connecting off the
-  // tunnel: the safety policy sends port 25 on the ordinary route (connect
-  // ip_smtp_policy.go), and the floor that holds a connect in flight must not
-  // refuse it while the kill switch is off. Set by the caller only with the
-  // switch off; BuildNftRuleset emits it only for state == Connecting && floor.
-  bool permit_smtp = false;
   // The tunnel owner's urnetwork-exclude slice, or nothing: marked, routed
   // through main, masqueraded and accepted ("per-app split tunnel",
   // TunnelPolicy.hpp). Emitted only with the socket-cgroup match
@@ -753,7 +747,6 @@ bool RulesetBlocksIpv6(const FilterConfig& cfg);
 bool RulesetPinsDns(const FilterConfig& cfg);
 bool RulesetOpensHelperDns(const FilterConfig& cfg);  // log at BOTH edges
 bool RulesetExcludesApps(const FilterConfig& cfg);
-bool RulesetPermitsSmtp(const FilterConfig& cfg);
 bool RulesetLogsWitness(const FilterConfig& cfg);
 
 // Read-only probe (`ip route show default table all`, both families): TRUE

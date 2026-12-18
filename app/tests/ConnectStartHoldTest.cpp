@@ -62,7 +62,6 @@ FilterConfig ConnectingConfig(FilterState previous, bool killSwitch) {
     resolved.path = "system.slice/systemd-resolved.service";
     resolved.level = 2;
     cfg.dns_helper_cgroups = {resolved};
-    cfg.permit_smtp = !killSwitch;
   }
   return cfg;
 }
@@ -206,32 +205,22 @@ UR_TEST(ConnectStartHold_AFirstConnectHoldsTheTrafficAndKeepsTheExemptions) {
 
 // ---- port 25 -----------------------------------------------------------------
 
-// With the kill switch off a connect in flight lets the user's SMTP out, as the
-// safety policy sends it once the tunnel is up; IPv4 only (below the off-tunnel
-// v6 block) and before the floor. With the switch on it does not, and neither
-// does any state but a floored Connecting, whatever the field says.
-UR_TEST(ConnectStartHold_SmtpPassesAConnectOnlyWithTheSwitchOff) {
-  const FilterConfig off = ConnectingConfig(FilterState::Off, /*killSwitch=*/false);
-  UR_EXPECT_TRUE(off.permit_smtp);
-  UR_EXPECT_TRUE(urnw::RulesetPermitsSmtp(off));
-  const std::string out = ChainText(urnw::BuildNftRuleset(off), urnw::kNftOutChainName);
-  UR_EXPECT_TRUE(Before(out, "meta nfproto ipv6 counter reject", "tcp dport 25 counter accept"));
-  UR_EXPECT_TRUE(Before(out, "tcp dport 25 counter accept", "\t\tcounter reject"));
-
-  const FilterConfig on = ConnectingConfig(FilterState::Off, /*killSwitch=*/true);
-  UR_EXPECT_FALSE(urnw::RulesetPermitsSmtp(on));
-  UR_EXPECT_FALSE(Has(urnw::BuildNftRuleset(on), "dport 25"));
-
-  for (const FilterState state : {FilterState::Armed, FilterState::Connected}) {
-    FilterConfig other = off;
-    other.state = state;
-    UR_EXPECT_TRUE_MSG(urnw::ToString(state), !urnw::RulesetPermitsSmtp(other));
-    UR_EXPECT_TRUE_MSG(urnw::ToString(state), !Has(urnw::BuildNftRuleset(other), "dport 25"));
+// Owner decision 2026-12-18, "Hold port 25 everywhere": while a connect is in
+// flight the user's SMTP is held with everything else, kill switch on or off.
+// No installed state carries a port-25 permit; once connected the safety
+// policy sends port 25 on the ordinary route from inside the tunnel.
+UR_TEST(ConnectStartHold_SmtpIsHeldWithEverythingElseWhileConnecting) {
+  for (const bool killSwitch : {false, true}) {
+    const FilterConfig connecting = ConnectingConfig(FilterState::Off, killSwitch);
+    UR_EXPECT_TRUE(connecting.floor);
+    UR_EXPECT_TRUE(urnw::RulesetHasBlockFloor(connecting));
+    for (const FilterState state :
+         {FilterState::Connecting, FilterState::Armed, FilterState::Connected}) {
+      FilterConfig cfg = connecting;
+      cfg.state = state;
+      UR_EXPECT_TRUE_MSG(urnw::ToString(state), !Has(urnw::BuildNftRuleset(cfg), "dport 25"));
+    }
   }
-  FilterConfig floorless = off;
-  floorless.floor = false;
-  UR_EXPECT_FALSE(urnw::RulesetPermitsSmtp(floorless));
-  UR_EXPECT_FALSE(Has(urnw::BuildNftRuleset(floorless), "dport 25"));
 }
 
 // ---- 3. a failed start lands by the kill switch ------------------------------
@@ -396,10 +385,9 @@ UR_TEST(ConnectStartHoldWiring_TheDaemonHoldsUntilAStartOrARelease) {
                                 "LandingForStop(killSwitchRequested_.load(),",
                                 "/*endsSessionOrFloor=*/true, systemStopped);",
                                 "ApplyFilterLocked(landing, &error)"}));
-  // the connect hold's floored Connecting carries the SMTP permit by the switch
-  UR_EXPECT_TRUE(InOrder(Body(host, "FilterConfig TunnelHost::FilterConfigForLocked("),
-                         {"if (state == FilterState::Connecting && floor) {",
-                          "cfg.permit_smtp = !killSwitchRequested_.load();"}));
+  // the connect hold's floored Connecting carries no SMTP permit (owner
+  // decision 2026-12-18: port 25 is held with everything else)
+  UR_EXPECT_FALSE(Has(Body(host, "FilterConfig TunnelHost::FilterConfigForLocked("), "smtp"));
 
   const std::string server = ReadSource("daemon/ControlServer.cpp");
   const std::string dispatch =
