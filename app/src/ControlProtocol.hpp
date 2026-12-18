@@ -1569,6 +1569,14 @@ struct StatusReply {
   // session again or the user disconnects. The app reconnects on it. Additive
   // within v1; absent parses false.
   bool held_for_reconnect = false;
+  // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+  // daemon/ServiceStop.hpp): an administrator stopped urnetworkd
+  // (`systemctl stop`), which lifted the kill switch's floor, and the kill
+  // switch holds nothing until the user connects in the app. Kept across the
+  // daemon's restarts and the machine's until a start_tunnel or a sign-out.
+  // The app shows the system stop notice for it (urnet::systemStopNoticeVisible)
+  // in the kill switch notice's place. Additive within v1; absent parses false.
+  bool system_stopped = false;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1687,6 +1695,7 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["failsafe_armed"] = v.failsafe_armed;
   j["waiting_for_provider"] = v.waiting_for_provider;
   j["held_for_reconnect"] = v.held_for_reconnect;
+  j["system_stopped"] = v.system_stopped;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1729,6 +1738,7 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "failsafe_armed", v.failsafe_armed);  // absent = no countdown
   detail::Get(j, "waiting_for_provider", v.waiting_for_provider);  // absent = not held
   detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
+  detail::Get(j, "system_stopped", v.system_stopped);              // absent = no system stop
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed

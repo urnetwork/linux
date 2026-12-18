@@ -14,6 +14,19 @@ set -e
 
 UNIT='urnetworkd.service'
 
+# AN UPGRADE'S STOP IS NOT AN ADMINISTRATOR'S (owner decision 2026-12-18).
+# The daemon lifts the kill switch's floor when an administrator stops it
+# (`systemctl stop`), and keeps it for an update's stop: this marker, written
+# right before the stop and removed by the daemon as it reads it, says the stop
+# is an update's (app/src/daemon/ServiceStop.hpp kUpdateStopMarkerPath). A
+# removal writes none: its own --revert below lifts the floor.
+case "$1" in
+    upgrade|failed-upgrade)
+        mkdir -p /run/urnetwork 2>/dev/null || :
+        : > /run/urnetwork/stop-for-update 2>/dev/null || :
+        ;;
+esac
+
 if [ -d /run/systemd/system ]; then
     if command -v deb-systemd-invoke >/dev/null 2>&1; then
         deb-systemd-invoke stop "$UNIT" >/dev/null || true

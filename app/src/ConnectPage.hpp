@@ -104,6 +104,12 @@ class ConnectPage : public Gtk::Box {
   // of its own under the daemon notice, in the failure colour, so it never
   // hides that notice's actionable words.
   void SetServiceKeepsStopping(bool keepsStopping);
+  // An administrator stopped urnetworkd (StatusReply::system_stopped; owner
+  // decision 2026-12-18): the kill switch notice's place says the VPN was
+  // turned off outside the app, by the sdk's rule (urnet::systemStopNoticeVisible),
+  // and the kill switch notice, which holds nothing until the user connects,
+  // does not show.
+  void SetSystemStopped(bool systemStopped);
   // The out-of-balance held alert under the connect action (urnetwork/android#483):
   // shown when balance_notice::HeldAlert holds, with Upgrade and Disconnect.
   void ApplyBalanceNotice(const balance_notice::Signals& signals);
@@ -301,7 +307,9 @@ class ConnectPage : public Gtk::Box {
   void ApplyKillSwitchUi();
   // The kill switch notice (KillSwitchNotice.hpp): shown by the sdk's rule
   // (urnet::killSwitchNoticeVisible) over the stored kill switch and the
-  // status the page last showed (killSwitchNoticeStatus_).
+  // status the page last showed (killSwitchNoticeStatus_), or in its place the
+  // system stop notice (urnet::systemStopNoticeVisible over systemStopped_),
+  // which hides it as the sdk's connect view controller does.
   void ApplyKillSwitchNotice();
   // The provider extender row under the provide control (EXTENDER.md N7): one
   // writer that re-reads the status and the setting beside it and draws the
@@ -673,6 +681,9 @@ class ConnectPage : public Gtk::Box {
   // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
   // so no notice, until ApplyConnectStatus has run.
   std::string killSwitchNoticeStatus_;
+  // The daemon's system stop, as the last status that answered said it
+  // (SetSystemStopped).
+  bool systemStopped_ = false;
 
   // ---- pane A ---------------------------------------------------------------
   kit::Pane paneA_;

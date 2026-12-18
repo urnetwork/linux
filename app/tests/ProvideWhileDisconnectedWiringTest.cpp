@@ -333,7 +333,7 @@ UR_TEST(ProvideWiring_TheDisconnectKeepsTheSessionDevice) {
   UR_EXPECT_TRUE(Before(disconnect, "JoinWorker();",
                         "StopInternalLocked(\"user\", /*disconnect=*/true);"));
   const std::string plain = FunctionBody(host, "void TunnelHost::Stop(");
-  UR_EXPECT_TRUE(Has(plain, "StopInternalLocked(reason);"));
+  UR_EXPECT_TRUE(Has(plain, "StopInternalLocked(reason, /*disconnect=*/false, systemStop);"));
   const std::string stop = FunctionBody(host, "void TunnelHost::StopInternalLocked(");
   UR_EXPECT_TRUE(Has(stop, "if (disconnect && device_ && !activeConfig_.by_jwt.empty()) {"));
   UR_EXPECT_TRUE(Before(stop, "RevertSessionMachineLocked();", "provide::KeepsSessionDevice(facts)"));

@@ -56,6 +56,12 @@ if [ -d /run/systemd/system ]; then
     # once, and an upgrade that disabled and re-enabled would quietly undo an
     # admin's decision. Stopping tears the tunnel down through the daemon's own
     # shutdown path; it comes back idle, exactly like a reboot.
+    #
+    # The marker says the stop is an update's (owner decision 2026-12-18): the
+    # daemon keeps the kill switch's floor for it, where an administrator's
+    # `systemctl stop` lifts it (app/src/daemon/ServiceStop.hpp).
+    mkdir -p /run/urnetwork 2>/dev/null || :
+    : > /run/urnetwork/stop-for-update 2>/dev/null || :
     systemctl stop "${UNIT}" >/dev/null 2>&1 || :
 fi
 

@@ -59,6 +59,8 @@
 #include "daemon/NetworkCountryWatcher.hpp"
 #include "daemon/RestartCount.hpp"
 #include "daemon/SelfPath.hpp"
+#include "daemon/ServiceStop.hpp"
+#include "daemon/ServiceStopFacts.hpp"
 #include "daemon/SupportDiagnostics.hpp"
 #include "daemon/TextFile.hpp"
 #include "daemon/TunnelHost.hpp"
@@ -818,6 +820,21 @@ struct Daemon {
   urnw::ControlServer* server = nullptr;
 };
 
+// Whether this exit is an administrator's `systemctl stop urnetworkd`: the
+// sdk's rule (urnet::serviceStopIsSystemStop) over the stop's facts.
+bool TerminationIsSystemStop() {
+  const urnw::servicestop::ServiceStopSettings settings;
+  const urnw::servicestop::StopFacts facts = urnw::servicestop::ReadStopFacts(settings);
+  const urnw::servicestop::StopInputs inputs = urnw::servicestop::InputsFor(facts);
+  const bool systemStop = urnet::serviceStopIsSystemStop(
+      inputs.stopRequested, inputs.systemShuttingDown, inputs.restarting, inputs.updating);
+  urnw::DaemonLogf("[daemon] the stop: %s: %s\n", urnw::servicestop::Describe(facts).c_str(),
+                   systemStop ? "an administrator's stop, which lifts the kill switch's block"
+                              : "a shutdown, restart, update or signal, which the kill switch "
+                                "decides as a clean stop");
+  return systemStop;
+}
+
 gboolean OnTerminate(gpointer data) {
   auto* d = static_cast<Daemon*>(data);
   std::fprintf(stderr, "[daemon] terminating\n");
@@ -825,7 +842,15 @@ gboolean OnTerminate(gpointer data) {
   // policy rules, the nftables table and the resolvectl revert all happen
   // under Stop).
   d->server->Stop();
-  d->tunnel->Stop("daemon_shutdown");
+  // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it"):
+  // an administrator's `systemctl stop` lifts the kill switch's floor and keeps
+  // the stop until the user connects; a shutdown, a restart, an update and a
+  // bare signal keep the lockdown floor (LandingForStop). Read once the
+  // control socket no longer serves: its reads on the system bus wait
+  // (ServiceStopFacts.cpp), and systemd's job for the stop is in force until
+  // this process exits.
+  const bool systemStop = TerminationIsSystemStop();
+  d->tunnel->Stop(systemStop ? "system_stop" : "daemon_shutdown", systemStop);
   g_main_loop_quit(d->loop);
   return G_SOURCE_REMOVE;
 }
@@ -1241,6 +1266,11 @@ int main(int argc, char** argv) {
       // the sweep could clear it, and the message below has to describe the
       // INTENT of this invocation.
       static_cast<void>(urnw::NetFilter::SweepStaleState(preserveArmed));
+      // The unconditional sweep forgets a system stop too (ServiceStop.hpp): it
+      // is an uninstall's, and a later install starts with none.
+      if (!preserveArmed) {
+        ::unlink((StateDir() + "/" + urnw::servicestop::kSystemStopFileName).c_str());
+      }
       // CONFIRM IT. SweepStaleState() returns void and only logs, and this is
       // the command a cut-off user is told to trust: reporting a failed sweep
       // as a completed one would send them away from the one thing that was
@@ -1401,6 +1431,9 @@ int main(int argc, char** argv) {
   // A daemon that ended itself over a wedged SDK left why its tunnel stopped;
   // the app reads it from this one (SelfRestart.hpp).
   tunnel.RestoreStopRecord();
+  // An administrator's stop of a previous daemon: the status says so until the
+  // user connects (ServiceStop.hpp).
+  tunnel.RestoreSystemStop();
   // Whether apps can be excluded from the tunnel here, asked of nftables now
   // and not only at the first connect: the Exclude apps sheet reads it from
   // status and must not make launchers that stay in the tunnel (AppSplit.hpp).

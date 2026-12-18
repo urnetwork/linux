@@ -1800,6 +1800,12 @@ if [ -z "${PREFIX}" ] && [ -d /run/systemd/system ]; then
     WAS_ACTIVE="$(systemctl is-active "${UNIT}" 2>/dev/null || true)"
     if [ "${WAS_ACTIVE}" = 'active' ]; then
         log "stopping ${UNIT} (open tunnel, if any, goes down for the upgrade)"
+        # The marker says the stop is an update's (owner decision 2026-12-18):
+        # the daemon keeps the kill switch's floor for it, where an
+        # administrator's `systemctl stop` lifts it
+        # (app/src/daemon/ServiceStop.hpp).
+        run mkdir -p /run/urnetwork || true
+        run touch /run/urnetwork/stop-for-update || true
         run systemctl stop "${UNIT}"
     fi
 fi

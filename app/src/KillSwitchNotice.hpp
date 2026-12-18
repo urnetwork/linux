@@ -21,10 +21,15 @@ class KillSwitchNotice : public Gtk::Widget {
  public:
   KillSwitchNotice();
   ~KillSwitchNotice() override;
+  // The system stop notice in the same place and frame (owner decision
+  // 2026-12-18): "VPN turned off outside the app" after an administrator
+  // stopped urnetworkd, instead of the kill switch's words.
+  void SetSystemStop(bool systemStop);
 
  private:
   Gtk::Box* frame_ = nullptr;
   Gtk::Label* label_ = nullptr;
+  bool systemStop_ = false;
 };
 
 }  // namespace urnw

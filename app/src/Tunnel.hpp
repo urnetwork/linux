@@ -567,7 +567,15 @@ bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchR
 // nothing (turning the switch on while disconnected does not block). With the
 // switch OFF every stop lifts. Until 2026-12-16 every such stop lifted, the
 // switch on too.
-inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFloor) {
+//
+// The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+// daemon/ServiceStop.hpp): an administrator's `systemctl stop urnetworkd` lifts
+// the floor with the switch on too, and the kill switch holds nothing until the
+// user connects in the app. A shutdown or reboot, a restart, an update and a
+// crash are not system stops and keep the lockdown above.
+inline FilterState LandingForStop(bool killSwitchRequested, bool endsSessionOrFloor,
+                                  bool systemStop) {
+  if (systemStop) return FilterState::Off;
   return killSwitchRequested && endsSessionOrFloor ? FilterState::Armed : FilterState::Off;
 }
 

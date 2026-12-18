@@ -369,6 +369,7 @@ executable('urnetworkd',
     'src/daemon/NetworkCountryWatcher.cpp',
     'src/daemon/SupportDiagnostics.cpp',
     'src/daemon/GlogFlusher.cpp',
+    'src/daemon/ServiceStopFacts.cpp',
     'src/Tunnel.cpp',
     'src/NftRuleset.cpp',
     'src/ControlClient.cpp',
@@ -848,6 +849,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/HoldTrafficTest.cpp',
     'tests/HoldTrafficWiringTest.cpp',
     'tests/HoldTrafficRulesetTest.cpp',
+    # an administrator's stop of urnetworkd lifts the kill switch's floor
+    # (owner decision 2026-12-18): the stop's facts, the landing and the notice
+    'tests/ServiceStopTest.cpp',
+    'tests/SystemStopWiringTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
     'tests/ClientLimitWiringTest.cpp',
     'tests/SessionLimitNoticeTest.cpp',
@@ -1041,6 +1046,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # EgressWitnessLogTest reads the tun counter's rule, its load retry, the
               # refusal and the stop that carries it, and the window, the same way.
               # TeardownOrderWiringTest reads TunnelHost's teardowns the same way.
+              # SystemStopWiringTest reads the daemon's stop, the landing, the package
+              # scripts' update stops and the app's system stop notice the same way.
               # SelfRestartWiringTest reads the daemon's self-restart and the unit the same way.
               # RestartPaceTest reads the unit's restart pace and the daemon's reset of
               # systemd's restart count the same way.

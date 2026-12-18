@@ -60,6 +60,21 @@ KillSwitchNotice::KillSwitchNotice() {
   kit::SetAccessibleLabel(*this, words);
 }
 
+void KillSwitchNotice::SetSystemStop(bool systemStop) {
+  if (systemStop == systemStop_) return;
+  systemStop_ = systemStop;
+  if (systemStop) {
+    label_->set_text(T_("system_stop_notice_outside_app", "VPN turned off outside the app"));
+    kit::SetAccessibleLabel(*this, T_("system_stop_notice_outside_app_accessibility",
+                                      "VPN turned off outside the app. Connect to turn it back "
+                                      "on."));
+  } else {
+    const Glib::ustring words = T_("kill_switch_notice", "Kill switch is on");
+    label_->set_text(words);
+    kit::SetAccessibleLabel(*this, words);
+  }
+}
+
 KillSwitchNotice::~KillSwitchNotice() {
   if (frame_) frame_->unparent();
 }

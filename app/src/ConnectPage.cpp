@@ -2660,6 +2660,12 @@ void ConnectPage::SetProviderWait(bool waiting) {
   ApplyConnectStatus();
 }
 
+void ConnectPage::SetSystemStopped(bool systemStopped) {
+  if (systemStopped == systemStopped_) return;
+  systemStopped_ = systemStopped;
+  ApplyKillSwitchNotice();
+}
+
 void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
   if (keepsStopping == serviceKeepsStopping_) return;
   serviceKeepsStopping_ = keepsStopping;
@@ -3960,10 +3966,20 @@ void ConnectPage::ApplyBlockerUi() {
 // as Settings reads it, through the main loop's read (SdkHost::CurrentKillSwitch),
 // which never waits on a command holding the host; the status is the page's
 // own, since Linux keeps no connect controller while disconnected.
+//
+// The system stop (owner decision 2026-12-18): after an administrator stopped
+// urnetworkd, the same notice says the VPN was turned off outside the app
+// (urnet::systemStopNoticeVisible), and the kill switch's words do not show:
+// the kill switch holds nothing until the user connects, as on android and
+// apple (the sdk's ConnectViewController reads killSwitch && !systemStopped).
 void ConnectPage::ApplyKillSwitchNotice() {
   if (!killSwitchNotice_) return;
-  killSwitchNotice_->set_visible(
-      urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), killSwitchNoticeStatus_));
+  const bool systemStopNotice =
+      urnet::systemStopNoticeVisible(systemStopped_, killSwitchNoticeStatus_);
+  const bool killSwitchNotice = urnet::killSwitchNoticeVisible(
+      host_.CurrentKillSwitch() && !systemStopped_, killSwitchNoticeStatus_);
+  killSwitchNotice_->SetSystemStop(systemStopNotice);
+  killSwitchNotice_->set_visible(systemStopNotice || killSwitchNotice);
 }
 
 // ONE writer for both halves: the switch shows the REQUEST (local, instant),
