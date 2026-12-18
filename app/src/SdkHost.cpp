@@ -2263,7 +2263,7 @@ void SdkHost::CreateNetworkWithPendingWallet(const std::string& networkName,
   }
 
   RequestWalletChallenge(walletAuth->blockchain.value_or(std::string()),
-                         walletAuth->wallet_address.value_or(std::string()),
+                         walletAuth->wallet_address.value_or(std::string()), std::string(),
                          [this, flow, networkName, referralCode, done = std::move(done)](
                              std::optional<std::string> message, std::string error) mutable {
     if (!message) {
@@ -2544,7 +2544,10 @@ void SdkHost::SetupWalletCallbacks() {
         // both sign a fresh challenge; the signature route decides where it goes
         break;
     }
+    // a wallet being added asks under the add purpose: the server issues an add
+    // challenge only to the network whose credential asks, and add-auth takes no other
     RequestWalletChallenge(kSolanaBlockchain, publicKey,
+                           std::string(bridge::ChallengePurpose(route)),
                            [this, flow](std::optional<std::string> message, std::string error) {
       if (!message) {
         // a newer wallet flow owns the slots now: it is not failed for this one
@@ -3444,10 +3447,12 @@ bool SdkHost::HasPendingSsoAuth() {
 
 void SdkHost::RequestWalletChallenge(
     const std::string& blockchain, const std::string& walletAddress,
+    const std::string& purpose,
     std::function<void(std::optional<std::string> message, std::string error)> done) {
   urnet::AuthWalletChallengeArgs args;
   args.blockchain = blockchain;
   if (!walletAddress.empty()) args.wallet_address = walletAddress;
+  if (!purpose.empty()) args.purpose = purpose;
   api_->authWalletChallenge(args, [done = std::move(done)](
                                       std::optional<urnet::AuthWalletChallengeResult> result,
                                       std::optional<std::string> err) mutable {
