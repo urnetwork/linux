@@ -102,9 +102,12 @@ UR_TEST(KillSwitchDefaults_TheDaemonStartsOffAndForgetsItAtSignOut) {
 UR_TEST(KillSwitchNoticeWiring_TheSdksRuleOverTheStoredSwitchAndTheShownStatus) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   const std::string apply = wiring::FunctionBody(page, "void ConnectPage::ApplyKillSwitchNotice() {");
-  UR_EXPECT_TRUE(InOrder(apply, {"if (!killSwitchNotice_) return;", "killSwitchNotice_->set_visible(",
-                                 "urnet::killSwitchNoticeVisible(host_.CurrentKillSwitch(), "
-                                 "killSwitchNoticeStatus_)"}));
+  // the kill switch's words hide while a system stop holds (owner decision
+  // 2026-12-18; SystemStopWiringTest.cpp), as in the sdk's connect view controller
+  UR_EXPECT_TRUE(InOrder(apply, {"if (!killSwitchNotice_) return;",
+                                 "urnet::killSwitchNoticeVisible(",
+                                 "host_.CurrentKillSwitch() && !systemStopped_, killSwitchNoticeStatus_)",
+                                 "killSwitchNotice_->set_visible(systemStopNotice || killSwitchNotice);"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
                          {"const health::Reading view = health::WithTone(",
                           "killSwitchNoticeStatus_ = health::SdkStatusToken(signals);",

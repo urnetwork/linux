@@ -158,7 +158,16 @@ class TunnelHost {
   // stop_tunnel, "daemon_shutdown" at exit; the reaper supplies "io_loop".
   // Blocks until a running bring-up has finished (bounded by the SDK call it
   // is inside). Main loop only.
-  void Stop(const std::string& reason = "user");
+  //
+  // `systemStop`: the daemon's exit is an administrator's `systemctl stop`
+  // (main.cpp OnTerminate, daemon/ServiceStop.hpp; owner decision 2026-12-18).
+  // The floor lifts with the kill switch on too (LandingForStop), and the
+  // system stop is kept (kSystemStopFileName) until the user connects.
+  void Stop(const std::string& reason = "user", bool systemStop = false);
+  // The system stop a previous daemon kept (Stop with systemStop), into the
+  // status (system_stopped), at startup. main.cpp calls it once, before the
+  // control socket serves.
+  void RestoreSystemStop();
   // The owning user's Disconnect (stop_tunnel with disconnect): Stop("user"),
   // with one difference. When a provider-only device could run in its place
   // (provide::KeepsSessionDevice), the session's DeviceLocal is not closed:
@@ -415,7 +424,16 @@ class TunnelHost {
   //
   // `disconnect` is Disconnect()'s: the session's device stays as the
   // provider-only device when provide::KeepsSessionDevice says it may.
-  void StopInternalLocked(const std::string& reason, bool disconnect = false);
+  // `systemStop` is Stop()'s: the landing lifts whatever the kill switch says,
+  // and the system stop is kept (SetSystemStoppedLocked).
+  void StopInternalLocked(const std::string& reason, bool disconnect = false,
+                          bool systemStop = false);
+  // Keeps the system stop in the state directory (kSystemStopFileName) and
+  // publishes it as StatusReply::system_stopped, or clears both: set by an
+  // administrator's stop, cleared by a start_tunnel (the user's connect) and a
+  // sign-out. Requires opMutex_.
+  void SetSystemStoppedLocked(bool systemStopped);
+  std::string SystemStopPath() const;
   // One device across connect and disconnect (ProvideLifecycle.hpp). A start
   // whose identity is the provider-only device's takes that device out of its
   // role into promotedDevice_ (its view controllers close, its published

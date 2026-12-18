@@ -450,14 +450,15 @@ UR_TEST(HoldTrafficWiring_LockdownKeepsTheFloorAcrossStopsAndRestarts) {
       stop, {"const bool endsSessionOrFloor = device_.has_value() || tunnel_ != nullptr ||",
              "RevertSessionMachineLocked();", "if (!reason.empty()) {",
              "heldForReconnect_.store(false);",
-             "if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor) == "
+             "if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor, systemStop) ==",
              "FilterState::Armed) {",
              "ApplyFilterLocked(FilterState::Armed, &ignored)",
              "ApplyFilterLocked(FilterState::Off, &ignored);", "device_->setTunnelStarted(false);"}));
   // the clean shutdown is a stop with a reason
   const std::string main = ReadHoldSource("daemon/main.cpp");
   UR_EXPECT_TRUE(HoldHas(HoldBody(main, "gboolean OnTerminate(gpointer data) {"),
-                         "d->tunnel->Stop(\"daemon_shutdown\");"));
+                         "d->tunnel->Stop(systemStop ? \"system_stop\" : \"daemon_shutdown\", "
+                         "systemStop);"));
   UR_EXPECT_TRUE(HoldHas(HoldBody(host, "TunnelHost::~TunnelHost() {"), "Stop(\"daemon_shutdown\");"));
   // the kill switch's armed floor outlives the process, a hold's does not
   const std::string tunnel = ReadHoldSource("Tunnel.cpp");
@@ -508,7 +509,12 @@ UR_TEST(HoldTrafficWiring_EveryWayOutOfLockdownWorks) {
   const std::string prerm = script("deb/scripts/prerm");
   UR_EXPECT_TRUE(HoldInOrder(prerm, {"stop \"$UNIT\"", "case \"$1\" in", "remove)",
                                      "/usr/lib/urnetwork/urnetworkd --revert"}));
-  UR_EXPECT_FALSE(HoldHas(prerm, "upgrade)"));
+  // an upgrade's only branch says the stop is an update's (owner decision
+  // 2026-12-18; SystemStopWiringTest.cpp), before the stop, and reverts nothing
+  UR_EXPECT_EQ(1, HoldCount(prerm, "upgrade)"));
+  UR_EXPECT_TRUE(HoldInOrder(prerm, {"upgrade|failed-upgrade)", ";;", "stop \"$UNIT\"",
+                                     "remove)", "--revert"}));
+  UR_EXPECT_FALSE(HoldHas(HoldBetween(prerm, "upgrade|failed-upgrade)", ";;"), "--revert"));
   UR_EXPECT_TRUE(HoldInOrder(script("rpm/scripts/preun"),
                              {"if [ \"${1:-0}\" -eq 0 ]; then", "disable --now",
                               "/usr/lib/urnetwork/urnetworkd --revert"}));
@@ -541,7 +547,8 @@ UR_TEST(HoldTrafficWiring_TheReaperReleasesAnOrphanedHoldByTheKillSwitch) {
              "heldForReconnect_.load() && tunnel_ == nullptr &&",
              "HoldOrphaned(settings_, heldSinceMillis_, MonotonicMillis())",
              "heldForReconnect_.store(false);", "heldSinceMillis_ = 0;",
-             "LandingForStop(killSwitchRequested_.load(), /*endsSessionOrFloor=*/true);",
+             "LandingForStop(killSwitchRequested_.load(),",
+             "/*endsSessionOrFloor=*/true, /*systemStop=*/false);",
              "ApplyFilterLocked(landing, &error)"}));
   UR_EXPECT_TRUE(HoldInOrder(HoldBody(host, "bool TunnelHost::LandHeldLocked("),
                              {"heldForReconnect_.store(true);",

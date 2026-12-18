@@ -34,6 +34,7 @@
 #include "daemon/DaemonLog.hpp"
 #include "daemon/GlogFlusher.hpp"
 #include "daemon/SelfRestart.hpp"
+#include "daemon/ServiceStop.hpp"
 #include "daemon/SupportDiagnostics.hpp"
 #include "daemon/TextFile.hpp"
 
@@ -329,6 +330,45 @@ void TunnelHost::RestoreStopRecord() {
              held ? ", and its traffic stays held until the app reconnects" : "");
   // The stopping daemon could not write this line: it was the SDK's log.
   support::LogTunnelEnded("stopped", record->stopReason, record->code);
+}
+
+std::string TunnelHost::SystemStopPath() const {
+  return storageRoot_ + "/" + servicestop::kSystemStopFileName;
+}
+
+void TunnelHost::SetSystemStoppedLocked(bool systemStopped) {
+  {
+    std::scoped_lock lock(statusMutex_);
+    if (status_.system_stopped == systemStopped) return;
+    status_.system_stopped = systemStopped;
+  }
+  const std::string path = SystemStopPath();
+  if (systemStopped) {
+    // Its presence is the whole record. A stop that cannot keep it still lifts
+    // the floor; only the notice after the next start is lost.
+    const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) {
+      DaemonLogf("[tunnel] could not keep the system stop in %s: %s\n", path.c_str(),
+                 std::strerror(errno));
+    } else {
+      ::close(fd);
+    }
+  } else if (::unlink(path.c_str()) != 0 && errno != ENOENT) {
+    DaemonLogf("[tunnel] could not clear the system stop in %s: %s\n", path.c_str(),
+               std::strerror(errno));
+  } else {
+    DaemonLogf("[tunnel] the system stop is over: the kill switch applies again\n");
+  }
+}
+
+void TunnelHost::RestoreSystemStop() {
+  if (::access(SystemStopPath().c_str(), F_OK) != 0) return;
+  {
+    std::scoped_lock lock(statusMutex_);
+    status_.system_stopped = true;
+  }
+  DaemonLogf("[daemon] an administrator stopped urnetworkd before this start: the kill switch "
+             "holds nothing until you connect in the app\n");
 }
 
 void TunnelHost::AdoptArmedFloor() {
@@ -880,6 +920,11 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
   std::string upInterface;
   {
     std::scoped_lock lock(opMutex_);
+    // The user connected: a system stop is over, and the kill switch applies
+    // again from this start (owner decision 2026-12-18). Only a connect starts
+    // a session after a system stop: it ends any hold, and the app starts
+    // nothing by itself without one.
+    SetSystemStoppedLocked(false);
     // A START OVER A LIVE SESSION HOLDS ITS TRAFFIC (owner rule 2026-12-16;
     // connect/CODESTYLE.md "Restarts the app starts on its own keep traffic
     // held"). A start_tunnel that the live session does not satisfy (CanAdopt)
@@ -1554,12 +1599,12 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
   glogflush::Request();
 }
 
-void TunnelHost::Stop(const std::string& reason) {
+void TunnelHost::Stop(const std::string& reason, bool systemStop) {
   stopRequested_.store(true);
   JoinWorker();
   {
     std::scoped_lock lock(opMutex_);
-    StopInternalLocked(reason);
+    StopInternalLocked(reason, /*disconnect=*/false, systemStop);
   }
   // The teardown's lines on disk now, from the flusher's thread: this is the
   // main loop, and the flush fsyncs.
@@ -1643,7 +1688,8 @@ void TunnelHost::RevertSessionMachineLocked() {
   tunnel_.reset();  // closes the fd: the tun, its routes and the policy rules go
 }
 
-void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) {
+void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect,
+                                    bool systemStop) {
   // Whether this stop ends something: a session, or a floor already in force.
   // Read before anything below changes either (LOCKDOWN, below).
   const bool endsSessionOrFloor = device_.has_value() || tunnel_ != nullptr ||
@@ -1688,11 +1734,25 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect) 
     // Until 2026-12-16 every stop with a reason lifted, the switch on too
     // (Windows semantics: only an unexpected drop kept Armed).
     //
+    // The system stop (owner decision 2026-12-18, "Yes, admin stop lifts it";
+    // daemon/ServiceStop.hpp): an administrator's `systemctl stop urnetworkd`
+    // lifts the floor with the switch on too, ends a hold as every stop with a
+    // reason does, and is kept until the user connects, so the kill switch
+    // holds nothing until then. A shutdown, a restart and an update reach here
+    // as the daemon's clean stop and keep the lockdown above.
+    //
     // Before the device's calls below, which take its state lock: a device
     // that never answers again must not keep this machine filtered.
     heldForReconnect_.store(false);
+    if (systemStop) {
+      SetSystemStoppedLocked(true);
+      DaemonLogf("[tunnel] stopped by an administrator (%s): the kill switch's block is lifted, "
+                 "and the kill switch holds nothing until you connect in the app\n",
+                 reason.c_str());
+    }
     std::string ignored;
-    if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor) == FilterState::Armed) {
+    if (LandingForStop(killSwitchRequested_.load(), endsSessionOrFloor, systemStop) ==
+        FilterState::Armed) {
       if (!ApplyFilterLocked(FilterState::Armed, &ignored)) {
         DaemonLogf("[tunnel] ERROR: the kill switch could not keep this machine blocked after "
                    "the stop (%s): %s\n",
@@ -2540,6 +2600,9 @@ bool TunnelHost::Logout(const std::string& networkSpaceJson, std::string* error,
     pendingProvideMode_.clear();
   }
   killSwitchRequested_.store(false);
+  // A system stop is the signed-out account's too: the next account starts
+  // with none (owner decision 2026-12-18).
+  SetSystemStoppedLocked(false);
   // The stop above kept the kill switch's floor (lockdown) when the account
   // had the switch on. The account is gone, and its switch with it, so its
   // floor goes too: a signed-out machine is never left blocked.
@@ -3742,8 +3805,8 @@ void TunnelHost::Reap() {
       HoldOrphaned(settings_, heldSinceMillis_, MonotonicMillis())) {
     heldForReconnect_.store(false);
     heldSinceMillis_ = 0;
-    const FilterState landing =
-        LandingForStop(killSwitchRequested_.load(), /*endsSessionOrFloor=*/true);
+    const FilterState landing = LandingForStop(killSwitchRequested_.load(),
+                                               /*endsSessionOrFloor=*/true, /*systemStop=*/false);
     std::string error;
     if (!ApplyFilterLocked(landing, &error)) {
       DaemonLogf("[tunnel] ERROR: the orphaned hold could not land (%s): %s\n", ToString(landing),

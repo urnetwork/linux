@@ -1405,6 +1405,10 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
     const balance_notice::Signals before = BalanceSignals();
     daemonStatus_ = status;
     ApplyStatusStripDetails();
+    // An administrator stopped urnetworkd (owner decision 2026-12-18): the
+    // connect page says the VPN was turned off outside the app until the user
+    // connects. Another user's redacted status says nothing of it.
+    if (connectPage_) connectPage_->SetSystemStopped(status->system_stopped && !status->redacted);
     // Whether apps can be excluded from the tunnel on this machine, for the
     // Exclude apps sheet and its Settings row (AppSplit.hpp). A host fact,
     // so it stays as last read while the daemon does not answer and across
@@ -1536,6 +1540,10 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
   ApplyConnectReading(DaemonTunnelGoneReading());
   // Explained here: the disconnected poll owes nothing more for this stop.
   stopExplanationOwed_ = false;
+  // An administrator's stop is explained by the system stop notice
+  // (SetSystemStopped above), as on android and apple: the session is not
+  // started again, and connecting is the user's.
+  if (status->system_stopped) return;
   if (connectPage_) connectPage_->SetDaemonNotice(detail);
 }
 

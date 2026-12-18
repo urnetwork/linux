@@ -1087,7 +1087,16 @@ kill switch ON, the user's Disconnect or Quit and a clean daemon stop or restart
 next daemon's sweep adopt it). Ways out: the switch turned off, a Connect, a sign-out, an uninstall
 (deb prerm `remove`, rpm `%preun` erase, arch `pre_remove`, the tarball's `uninstall.sh` all run
 `urnetworkd --revert`) or an explicit `urnetworkd --revert`. With the switch OFF every user stop
-lifts. The opt-in orphan timeout is such a stop. Fourth round: providing keeps working under
+lifts. The opt-in orphan timeout is such a stop. **Since 2026-12-18 (owner: "Yes, admin stop lifts
+it") an administrator's `systemctl stop urnetworkd` is the system stop**, as Android's VPN settings
+are: at the SIGTERM the daemon reads the unit's systemd job, systemd's `SystemState`, logind's
+`PreparingForShutdown` and the packages' `/run/urnetwork/stop-for-update` marker
+(`daemon/ServiceStop.hpp`, `ServiceStopFacts.cpp`) and asks the sdk's `ServiceStopIsSystemStop`; a stop
+job alone lifts the floor with the switch on too (`LandingForStop`'s `systemStop`) and keeps
+`/var/lib/urnetwork/system-stop` (`status.system_stopped`) until the user connects or signs out, and
+the app shows "VPN turned off outside the app" in the kill switch notice's place. A shutdown or reboot,
+a restart job, an update's stop (deb prerm upgrade, arch pre_upgrade, the tarball upgrade; rpm upgrades
+restart) and a bare signal keep the lockdown floor. Fourth round: providing keeps working under
 lockdown (the provider-only device is a daemon socket and leaves by the floor's rank-1 cgroup/mark
 permit; `StartProvider` refuses only while a session is held), and a hold no app has retried for
 `HostSettings::held_orphan_seconds` (120) is released as a quit (`HoldOrphaned`, `LandingForStop`).

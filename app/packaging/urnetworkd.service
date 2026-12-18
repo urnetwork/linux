@@ -27,6 +27,11 @@
 #     sudo systemctl stop urnetworkd
 #     sudo /usr/lib/urnetwork/urnetworkd --revert
 #
+# Since 2026-12-18 the stop alone lifts the kill switch's block: an
+# administrator's `systemctl stop` is the system stop (src/daemon/ServiceStop.hpp),
+# and the kill switch holds nothing until you connect in the app. A shutdown, a
+# restart and an update's stop keep it.
+#
 # --revert removes the table, the policy rules, the capture routes and the
 # armed marker, so the next start comes up open. If the binary itself is
 # broken, the firewall half alone is:
