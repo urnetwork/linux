@@ -374,6 +374,7 @@ class Page : public std::enable_shared_from_this<Page> {
     if (failed_) Line(unavailable, "error");
     try {
       if (shown) {
+        Line("listeners:publish · v" + std::to_string(shown->version), "heading");
         if (!shown->label.empty()) Line(shown->label, "heading");
         Line(shown->summary);
         Line(shown->asks);
@@ -392,7 +393,7 @@ class Page : public std::enable_shared_from_this<Page> {
           for (const auto& row : group.at("entries")) {
             networkmenu::ListenerEntry entry;
             entry.kind = row.value("kind", "");
-            entry.address = row.value("address", "");
+            entry.address = ReviewEndpoint(row);
             entry.description = row.value("desc", "");
             entry.badge = row.value("badge", "");
             entry.rule = row.value("rule", "");

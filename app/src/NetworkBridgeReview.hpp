@@ -12,6 +12,18 @@
 
 namespace urnw::networkpage {
 
+// The first review can precede the desktop's overlay address. Keep the
+// actual protocol and port visible in the app without creating a copy target.
+inline std::string ReviewEndpoint(const nlohmann::json& entry) {
+  const auto address = entry.value("address", "");
+  if (!address.empty()) return address;
+  auto label = entry.value("name", "");
+  if (label.empty()) label = entry.value("proto", "");
+  if (label.empty()) label = entry.at("kind").get<std::string>();
+  if (entry.contains("port")) label += ":" + std::to_string(entry.at("port").get<uint32_t>());
+  return label;
+}
+
 struct Publication {
   int64_t version;
   int64_t revision;
@@ -30,6 +42,8 @@ inline std::optional<Publication> PublicationOf(const nlohmann::json& list, cons
         policy.value("policy_version", int64_t{0}) <= 0 || !policy.value("unavailable", "").empty()) return {};
     for (const auto& text : policy.at("disclosures")) {
       if (text.at("id") != "listeners:publish") continue;
+      if (text.at("scope") != "person" || text.at("asks") != true ||
+          !text.at("exposed").is_array() || !text.at("private").is_array()) return {};
       Publication shown{};
       shown.version = text.at("version");
       shown.revision = text.at("revision");
@@ -40,7 +54,7 @@ inline std::optional<Publication> PublicationOf(const nlohmann::json& list, cons
       for (const auto& part : text.at("exposed")) shown.exposed.push_back(part.get<std::string>());
       for (const auto& part : text.at("private")) shown.privateItems.push_back(part.get<std::string>());
       if (shown.version <= 0 || shown.revision < 0 || shown.locale.empty() || shown.summary.empty() ||
-          shown.version != list.at("disclosure_version")) return {};
+          shown.asks.empty() || shown.version != list.at("disclosure_version")) return {};
       return shown;
     }
   } catch (const nlohmann::json::exception&) {

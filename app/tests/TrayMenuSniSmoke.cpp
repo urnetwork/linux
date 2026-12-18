@@ -1277,12 +1277,26 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     nlohmann::json list{{"v", 1}, {"disclosure", "required"}, {"disclosure_version", 3}};
     const nlohmann::json policy{{"policy_version", 5}, {"disclosures",
         {{{"id", "listeners:publish"}, {"version", 3}, {"revision", 2}, {"locale", "en"},
+          {"scope", "person"}, {"asks", true},
           {"summary", "A test notice"}, {"asks_text", "Before publishing"},
           {"exposed", {"endpoint"}}, {"private", {"other"}}}}}};
     auto shown = PublicationOf(list, policy);
     Check(shown && shown->version == 3 && shown->revision == 2 && shown->locale == "en" &&
               shown->exposed.size() == 1 && shown->privateItems.size() == 1,
           "bridge: review the complete current personal disclosure");
+    auto otherPolicy = policy;
+    auto& text = otherPolicy.at("disclosures").at(0);
+    text["scope"] = "network";
+    Check(!PublicationOf(list, otherPolicy), "bridge: no personal approval of a network disclosure");
+    text.erase("scope");
+    Check(!PublicationOf(list, otherPolicy), "bridge: no approval with unread scope");
+    text["scope"] = "person";
+    text["exposed"] = nullptr;
+    Check(!PublicationOf(list, otherPolicy), "bridge: no approval with unread exposure details");
+    nlohmann::json entry{{"kind", "socket"}, {"proto", "tcp"}, {"port", 8432}};
+    Check(ReviewEndpoint(entry) == "tcp:8432", "bridge: first review shows the port before claiming an address");
+    entry["address"] = "192.0.2.55:8432";
+    Check(ReviewEndpoint(entry) == "192.0.2.55:8432", "bridge: review keeps the assigned address");
     list["disclosure_version"] = 4;
     Check(!PublicationOf(list, policy), "bridge: no stale consent after the list advances");
     nlohmann::json device{{"whose", "this_device"}, {"withheld", "device"},
