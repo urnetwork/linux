@@ -122,8 +122,8 @@ UR_TEST(HoldTrafficWiring_TheDestinationIsSetBeforeTheFirstCapturedPacket) {
   // a failure there lands as every failed start does: the kill switch decides
   UR_EXPECT_TRUE(HoldInOrder(start, {"device_->setConnectLocationChecked(destination);",
                                      "} catch (const std::exception& e) {",
-                                     "const bool restoreArmed = (entryFloor && "
-                                     "killSwitchRequested_.load()) || entryHeld;"}));
+                                     "LandingForFailedStart(killSwitchRequested_.load(), "
+                                     "entryHeld) == FilterState::Armed;"}));
 }
 
 // The start_tunnel verb carries the destination both ways, and both halves run
@@ -282,18 +282,22 @@ UR_TEST(HoldTrafficWiring_TheFloorCarriesTheHoldThroughTheReconnect) {
   const std::string start = HoldBody(host, "void TunnelHost::RunStart(");
   UR_EXPECT_TRUE(HoldInOrder(
       start, {"if (tunnel_ != nullptr) {", "LandHeldLocked(&holdError)",
-              "const bool entryFloor = filter_.floorInstalled();",
               "const bool entryHeld = heldForReconnect_.load();", "StopInternalLocked(std::string());",
               "ApplyFilterLocked(FilterState::Connecting, &filterError)",
               "heldForReconnect_.store(false);",
               "ApplyFilterLocked(FilterState::Connected, &filterError)",
               "status_.tunnel_state = ctl::TunnelState::Up;", "} catch (const std::exception& e) {",
-              "const bool restoreArmed = (entryFloor && killSwitchRequested_.load()) || entryHeld;",
+              "LandingForFailedStart(killSwitchRequested_.load(), entryHeld) == "
+              "FilterState::Armed;",
               "if (entryHeld) {", "heldForReconnect_.store(true);",
               "ApplyFilterLocked(FilterState::Armed, &filterError)"}));
-  // the pure rule it rides on: a floored Connecting only from Armed
+  // the pure rule it rides on: since 2026-12-18 every Connecting the kernel can
+  // floor is floored (capture starts at Connect), and a reconnect from Armed
+  // keeps asking for the floor it had where it cannot
   const std::string ruleset = ReadHoldSource("NftRuleset.cpp");
-  UR_EXPECT_TRUE(HoldHas(HoldBody(ruleset, "bool FloorForTransition("), "FilterState::Armed"));
+  UR_EXPECT_TRUE(HoldHas(HoldBody(ruleset, "bool FloorForTransition("),
+                         "return cgroupMatch || (killSwitchRequested && previous == "
+                         "FilterState::Armed);"));
 }
 
 // The hold outlives the daemon's own restart over a wedged sdk, and not a

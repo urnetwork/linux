@@ -1989,6 +1989,29 @@ void ControlServer::DispatchAuthorized(uint64_t connId, int64_t id, ctl::Verb ve
         reply(HandleExemptGui(conn, id));
         return;
 
+      case ctl::Verb::HoldConnect: {
+        // THE CONNECT HOLD (TunnelHost::HoldConnect): the app's start gate is
+        // reading the balance for a Connect, and the user's traffic is held
+        // meanwhile; or that wait ended with nothing started, and the hold is
+        // released. Behind the same owner gate as start_tunnel: only the
+        // owning client while it is connected, another uid's session only as
+        // an authorized take-over. Neither sets an owner: a hold is no session,
+        // and the start that follows claims it as any start does.
+        nlohmann::json denied;
+        bool crossUid = false;
+        if (!CheckTunnelOwner(conn, id, &denied, &crossUid, authorizedCrossUid)) {
+          reply(std::move(denied));
+          return;
+        }
+        const ctl::HoldConnectRequest req = request.is_object()
+                                                ? request.get<ctl::HoldConnectRequest>()
+                                                : ctl::HoldConnectRequest{};
+        const ctl::HoldConnectReply answer =
+            req.hold ? tunnel_.HoldConnect(req.kill_switch) : tunnel_.ReleaseConnectHold();
+        reply(ctl::MakeReply(id, true, nlohmann::json(answer)));
+        return;
+      }
+
       case ctl::Verb::Hello:
       case ctl::Verb::Status:
       case ctl::Verb::ProviderStats:

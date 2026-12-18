@@ -71,6 +71,9 @@ struct FilterDerived {
   bool armed_names = false;
   bool block_v6 = false;
   bool helper_dns = false;
+  // The user's SMTP (tcp :25) passes a floored Connecting off the tunnel, with
+  // the kill switch off (FilterConfig::permit_smtp).
+  bool smtp = false;
   std::vector<std::string> resolvers;   // the v4 resolvers that passed inet_pton
   std::vector<std::string> resolvers6;  // the v6 resolvers that passed inet_pton
   // The urnetwork-exclude slices to mark, route around the tunnel and accept.
@@ -110,6 +113,7 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
   d.helper_dns = cgroupMode == NftCgroupMode::CgroupAndMark &&
                  cfg.state == FilterState::Connecting && cfg.floor &&
                  !cfg.dns_helper_cgroups.empty();
+  d.smtp = cfg.permit_smtp && cfg.floor && cfg.state == FilterState::Connecting;
   if (cgroupMode == NftCgroupMode::CgroupAndMark) {
     for (const auto& excluded : cfg.exclude_cgroups) {
       if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);
@@ -144,7 +148,8 @@ const char* ToString(FilterState s) {
   return "off";
 }
 
-bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested) {
+bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchRequested,
+                        bool cgroupMatch) {
   switch (next) {
     case FilterState::Off:
       // Off is the table removed: nothing to carry a floor. Whether a stop
@@ -158,11 +163,28 @@ bool FloorForTransition(FilterState previous, FilterState next, bool killSwitchR
     case FilterState::Connected:
       return killSwitchRequested;
     case FilterState::Connecting:
-      // A first connect from a clean machine fails OPEN — a failed start must
-      // never cut the user off the network. A reconnect made from Armed keeps
-      // the floor it already had, because that is precisely the window the
-      // kill switch exists to close.
-      return killSwitchRequested && previous == FilterState::Armed;
+      // CAPTURE STARTS AT CONNECT (owner rule 2026-12-16, connect/CODESTYLE.md
+      // "Connected apps hold traffic until a provider is available"; fixed on
+      // Linux 2026-12-18). Every bring-up holds the user's traffic from the
+      // press on, kill switch on or off and from wherever it starts: the floor
+      // goes in before the device, the tun and the capture routes, so nothing
+      // the user sends takes the ordinary route while they land. Until
+      // 2026-12-18 a first connect from a clean machine (Off) was floorless,
+      // and its IPv4 left in the clear for the 0.3-1 s the routes took; only a
+      // reconnect from Armed with the kill switch on was floored.
+      //
+      // A failed start does not cut the user off because of this: where it
+      // lands is LandingForFailedStart's (Tunnel.hpp), Off with the switch off.
+      // The floor's /run marker stays the kill switch's alone
+      // (FilterConfig::floor_survives_crash), so a crash mid-connect with the
+      // switch off lifts it.
+      //
+      // Where this kernel has no nftables socket-cgroup match, a floor cannot
+      // exempt the daemon's own sockets once its BPF program is gone, and
+      // NetFilter::Apply refuses one (SelectNftCgroupMode): there a first
+      // connect stays floorless, as before, and a reconnect from Armed keeps
+      // asking for the floor it had.
+      return cgroupMatch || (killSwitchRequested && previous == FilterState::Armed);
   }
   return false;
 }
@@ -359,7 +381,8 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("");
   }
 
-  // The Connecting-with-floor DNS path. On a systemd-resolved host the SDK's
+  // The Connecting-with-floor DNS path (every bring-up since 2026-12-18,
+  // FloorForTransition). On a systemd-resolved host the SDK's
   // wire query leaves RESOLVED's cgroup, not ours — the Linux reappearance of
   // the Windows svchost/Dnscache problem. Scoped to one service instead of
   // Windows' address-scoped machine-wide permit, and bounded by the caller's
@@ -468,6 +491,19 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     // delivered to the local socket, never onto the wire, so connect() fails
     // in milliseconds and Happy Eyeballs falls back to v4 at once.
     line("\t\tmeta nfproto ipv6 counter reject");
+    line("");
+  }
+
+  // The safety policy's SMTP exception (connect ip_smtp_policy.go: port 25 is
+  // local-only, so the tunnel sends it on the ordinary route) while a connect
+  // is in flight with the kill switch off. The floor that holds the user's
+  // traffic from the press on (FloorForTransition) would otherwise refuse the
+  // port-25 connections the tunnel itself is about to send out locally. Below
+  // the off-tunnel v6 block, which refuses v6 in every installed state, so
+  // this is IPv4 SMTP only, as before the floor. Never with the kill switch on:
+  // a reconnect from Armed refused it before and still does.
+  if (d.smtp) {
+    line("\t\ttcp dport 25 counter accept");
     line("");
   }
 
@@ -594,6 +630,10 @@ bool RulesetPinsDns(const FilterConfig& cfg) { return DeriveFilter(cfg).dns_floo
 bool RulesetOpensHelperDns(const FilterConfig& cfg) { return DeriveFilter(cfg).helper_dns; }
 
 bool RulesetExcludesApps(const FilterConfig& cfg) { return !DeriveFilter(cfg).excluded.empty(); }
+
+bool RulesetPermitsSmtp(const FilterConfig& cfg) {
+  return cfg.state != FilterState::Off && DeriveFilter(cfg).smtp;
+}
 
 // The log rides on urnw_probe's tun rule, so only a ruleset with a tun has it.
 bool RulesetLogsWitness(const FilterConfig& cfg) {

@@ -383,6 +383,10 @@ enum class Verb {
   // (GuiExemption.hpp). Additive, like attach_tunnel: an older daemon answers
   // `unknown verb` and the GUI stays in the tunnel, as before.
   ExemptGui,
+  // The app holds the user's traffic while its start gate reads the balance
+  // (HoldConnectRequest). Additive, like exempt_gui: an older daemon answers
+  // `unknown verb` and the app starts as before, with nothing held meanwhile.
+  HoldConnect,
   Unknown,
 };
 
@@ -407,6 +411,7 @@ inline const char* ToString(Verb v) {
     case Verb::UploadLogs: return "upload_logs";
     case Verb::Logout: return "logout";
     case Verb::ExemptGui: return "exempt_gui";
+    case Verb::HoldConnect: return "hold_connect";
     case Verb::Unknown: break;
   }
   return "unknown";
@@ -432,6 +437,7 @@ inline Verb VerbFromString(const std::string& s) {
   if (s == "upload_logs") return Verb::UploadLogs;
   if (s == "logout") return Verb::Logout;
   if (s == "exempt_gui") return Verb::ExemptGui;
+  if (s == "hold_connect") return Verb::HoldConnect;
   return Verb::Unknown;
 }
 
@@ -525,6 +531,13 @@ inline const char* ActionIdForVerb(Verb verb, bool is_log_tail, bool cross_uid) 
     // password could only buy a refusal.
     case Verb::ExemptGui:
       return kActionControlTunnel;
+    // hold_connect costs what Connect costs, since it is the first half of
+    // one: it installs the floor the start would install a moment later.
+    // Beside another uid's session it is that user's take-over, as a start
+    // would be; a session up or starting holds the traffic anyway, so the
+    // daemon changes nothing then (ConnectHoldStepFor).
+    case Verb::HoldConnect:
+      return cross_uid ? kActionTakeOverTunnel : kActionControlTunnel;
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -579,6 +592,10 @@ inline bool VerbWantsInteraction(Verb verb, bool is_log_tail) {
     // that needs a password answers with a challenge and the GUI stays in the
     // tunnel rather than raising a dialog at launch.
     case Verb::ExemptGui:
+    // A press, but the start_tunnel right behind it is the one that may ask
+    // for a password: a hold that would need one answers with a challenge,
+    // and the app starts with nothing held meanwhile, as before the verb.
+    case Verb::HoldConnect:
     case Verb::Hello:
     case Verb::Status:
     case Verb::ProviderStats:
@@ -2087,6 +2104,52 @@ inline void from_json(const nlohmann::json& j, ExemptGuiReply& v) {
   detail::Get(j, "exempt", v.exempt);
   detail::Get(j, "cgroup", v.cgroup);
   detail::Get(j, "verdict", v.verdict);
+}
+
+// hold_connect: THE CONNECT HOLD (owner rule 2026-12-16; connect/CODESTYLE.md
+// "Capture starts at Connect, not at the first working provider"). Before a
+// connection starts, the app's start gate may read a stale balance for up to
+// 5 s (the sdk's ConnectStartGate answers WAITING) while the app shows
+// Connecting. The app asks the daemon to hold the user's traffic first: the
+// floored Connecting ruleset the start installs anyway (TunnelHost::HoldConnect),
+// installed before the wait instead of after it. The start that follows takes
+// the hold over. `hold` false releases it: the gate answered BLOCKED (out of
+// balance), or the app's start never reached the daemon, and the machine goes
+// back exactly to what it was before the press; never a lockdown, since this
+// is not the user's Disconnect. A daemon changes nothing for a hold while a
+// session is up or starting or a floor already holds the traffic, and releases
+// only a hold no start has taken over. `kill_switch` is the switch the start
+// will carry: it decides whether a crash of the daemon keeps the hold's floor
+// and whether the user's SMTP passes it, as for the start. Additive within
+// protocol v1.
+struct HoldConnectRequest {
+  bool hold = true;
+  bool kill_switch = false;
+};
+inline void to_json(nlohmann::json& j, const HoldConnectRequest& v) {
+  j["hold"] = v.hold;
+  j["kill_switch"] = v.kill_switch;
+}
+inline void from_json(const nlohmann::json& j, HoldConnectRequest& v) {
+  detail::Get(j, "hold", v.hold);
+  detail::Get(j, "kill_switch", v.kill_switch);
+}
+
+// The answer. `held`: a connect hold is in force after this request (a hold
+// installed or kept), which a release then lifts. False for a release, and for
+// a hold the daemon did not need or could not make; `detail` says which
+// (ToString(ConnectHoldStep), or the floor's install error).
+struct HoldConnectReply {
+  bool held = false;
+  std::string detail;
+};
+inline void to_json(nlohmann::json& j, const HoldConnectReply& v) {
+  j["held"] = v.held;
+  j["detail"] = v.detail;
+}
+inline void from_json(const nlohmann::json& j, HoldConnectReply& v) {
+  detail::Get(j, "held", v.held);
+  detail::Get(j, "detail", v.detail);
 }
 
 struct LocationOverrideAvailableReply {

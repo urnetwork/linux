@@ -8031,6 +8031,22 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
                                    : DaemonAuthOutcome::None;
         outcome->unreachableReason = control_.LastUnreachableReason();
         outcome->lastError = LastTunnelError();
+        {
+          std::scoped_lock lock(mutex_);
+          if (outcome->result == TunnelStartResult::Started) {
+            // the service's start took the gate's hold over (TunnelHost::RunStart)
+            startGateHeld_ = false;
+          } else {
+            // A start that never reached the service (no sign-in, a service
+            // out of date, an owed sign-out) leaves the gate's hold behind:
+            // lift it, so the machine is back as before the press. One the
+            // service started and failed has landed already (by the kill
+            // switch, LandingForFailedStart), and the release finds nothing.
+            // After the reads above: the release's round trip resets the
+            // client's authorization verdict.
+            ReleaseStartGateHoldLocked("the start did not come up");
+          }
+        }
         if (outcome->result != TunnelStartResult::Started) return;
         if (IsBestAvailableSelected(location)) {
           g_message("connect: no destination selected, choosing the best available");
@@ -8043,6 +8059,51 @@ bool SdkHost::StartAndConnect(const char* reason, const ConnectTarget& target,
       [outcome, done] {
         if (done) done(*outcome);
       });
+}
+
+void SdkHost::HoldForStartGate() {
+  RunCommand(ConnectCommandQueue::Kind::Connect, [this] {
+    std::scoped_lock lock(mutex_);
+    // the switch the start will carry (StartTunnelLocked sends the same)
+    const bool killSwitch = KillSwitchRequestedLocked();
+    ctl::HoldConnectReply answer;
+    std::string error;
+    if (!control_.HoldConnect(/*hold=*/true, killSwitch, &answer, &error)) {
+      // An older service (unknown verb), a refusal or no service: nothing is
+      // held, and the connect goes on as it did before the verb.
+      g_message("connect: the service did not hold the traffic while the balance is read (%s)",
+                error.empty() ? "no detail" : error.c_str());
+      return;
+    }
+    // Sticky across a second press that waited too: the service keeps one hold.
+    if (answer.held) startGateHeld_ = true;
+    g_message("connect: %s while the balance is read (%s)",
+              answer.held ? "the service holds this machine's traffic"
+                          : "the service holds nothing new",
+              answer.detail.c_str());
+  });
+}
+
+void SdkHost::ReleaseStartGateHold() {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    ReleaseStartGateHoldLocked("no connection starts");
+  });
+}
+
+void SdkHost::ReleaseStartGateHoldLocked(const char* why) {
+  if (!startGateHeld_) return;
+  startGateHeld_ = false;
+  ctl::HoldConnectReply answer;
+  std::string error;
+  if (!control_.HoldConnect(/*hold=*/false, KillSwitchRequestedLocked(), &answer, &error)) {
+    // The service bounds a hold nobody follows up (the Connecting window), so
+    // one that could not be told is lifted, or kept by the kill switch, there.
+    g_warning("connect: the service could not be told to lift the hold (%s): %s", why,
+              error.empty() ? "no detail" : error.c_str());
+    return;
+  }
+  g_message("connect: the service lifts the hold (%s)", why);
 }
 
 void SdkHost::ConnectBestAvailable() {
@@ -8254,6 +8315,9 @@ void SdkHost::DisconnectNow() {
     // and contracts carry over. The provider reconcile after it adopts that
     // device (ctl::SameProviderDevice).
     control_.StopTunnel(nullptr, /*disconnect=*/true);
+    // The stop ends a start gate hold as well (TunnelHost::StopInternalLocked):
+    // the user's Disconnect, landing by the kill switch.
+    startGateHeld_ = false;
     if (connectVc_) {
       connectVc_->disconnect();
     } else if (device_) {
