@@ -6625,6 +6625,16 @@ msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "Les pages ne se chargeront pas dans ce navigateur tant qu’un fournisseur ne répond pas ou que vous ne vous déconnectez pas."
 
+#. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_not_limited"
+msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
+msgstr "URnetwork ne peut pas limiter WebRTC dans ce navigateur, les sites web peuvent donc toujours voir votre véritable adresse IP via WebRTC."
+
+#. Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_other_extension"
+msgid "Another extension controls this browser's WebRTC setting, so websites can still see your real IP address through WebRTC. Turn that extension off so URnetwork can hide it."
+msgstr "Une autre extension contrôle le paramètre WebRTC de ce navigateur, les sites web peuvent donc toujours voir votre véritable adresse IP via WebRTC. Désactivez cette extension pour que URnetwork puisse la masquer."
+
 #. Used in Shared/Intents/ConnectIntent.swift.
 msgctxt "failed_to_connect"
 msgid "Failed to connect"
@@ -11208,6 +11218,16 @@ msgstr "Se connecter avec dGEN1"
 msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "Échec de la connexion"
+
+#. Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.
+msgctxt "sign_in_link_details"
+msgid "Sign in only if you opened this link yourself: a link from someone else signs you in to their network."
+msgstr "Connectez-vous uniquement si vous avez ouvert ce lien vous-même : un lien envoyé par quelqu’un d’autre vous connecte à son réseau."
+
+#. Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.
+msgctxt "sign_in_link_title"
+msgid "Sign in to {}?"
+msgstr "Se connecter à {} ?"
 
 #. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
 msgctxt "sign_in_method_add_failed"

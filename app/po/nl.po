@@ -6625,6 +6625,16 @@ msgctxt "extension_waiting_for_provider_held"
 msgid "Pages won't load in this browser until a provider answers or you disconnect."
 msgstr "Pagina's laden in deze browser niet totdat een provider antwoordt of je de verbinding verbreekt."
 
+#. Browser extension popup, under the button while connected, when the browser does not let URnetwork limit WebRTC (policy fixes the setting, or the browser has none), so WebRTC can skip URnetwork's proxy and websites can read the user's real IP address. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_not_limited"
+msgid "URnetwork can't limit WebRTC in this browser, so websites can still see your real IP address through WebRTC."
+msgstr "URnetwork kan WebRTC in deze browser niet beperken, dus websites kunnen je echte IP-adres nog steeds via WebRTC zien."
+
+#. Browser extension popup, under the button while connected, when another extension holds the browser's WebRTC setting at a value that lets WebRTC skip URnetwork's proxy, so websites can read the user's real IP address. Turning the other extension off is done in the browser's extension settings. Keep URnetwork and WebRTC as is.
+msgctxt "extension_webrtc_other_extension"
+msgid "Another extension controls this browser's WebRTC setting, so websites can still see your real IP address through WebRTC. Turn that extension off so URnetwork can hide it."
+msgstr "Een andere extensie beheert de WebRTC-instelling van deze browser, dus websites kunnen je echte IP-adres nog steeds via WebRTC zien. Zet die extensie uit zodat URnetwork het kan verbergen."
+
 #. Used in Shared/Intents/ConnectIntent.swift.
 msgctxt "failed_to_connect"
 msgid "Failed to connect"
@@ -11208,6 +11218,16 @@ msgstr "Inloggen met dGEN1"
 msgctxt "sign_in_failed"
 msgid "Sign in failed"
 msgstr "Inloggen mislukt"
+
+#. Body of the Sign in to {network_name}? prompt (sign_in_link_title): why a link from outside the app asks before it signs in.
+msgctxt "sign_in_link_details"
+msgid "Sign in only if you opened this link yourself: a link from someone else signs you in to their network."
+msgstr "Meld je alleen aan als je deze link zelf hebt geopend: een link van iemand anders meldt je aan bij diens netwerk."
+
+#. Title of the prompt shown when a link from outside the app (an auth code link, or a wallet sign-in the app did not start) would sign a signed-out app or browser in to a network. {network_name} is the network the link signs in to, shown as typed. Its buttons are Sign in and Cancel.
+msgctxt "sign_in_link_title"
+msgid "Sign in to {}?"
+msgstr "Aanmelden bij {}?"
 
 #. Account > sign-in methods, Add: the add-auth call failed (the sdk's failed kind) and the server sent no words of its own. Shown in place of the call's text, which never reaches the screen (decision 5); a refusal the server worded may still show its words.
 msgctxt "sign_in_method_add_failed"
