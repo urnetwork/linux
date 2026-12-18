@@ -696,6 +696,13 @@ bool TunnelHost::InstallFilterLocked(FilterState state, bool floor, std::string*
     // rules. Reporting it only for Connected told an armed-but-disconnected
     // user that v6 was flowing while it was being dropped.
     status_.ipv6_blocked = ok && state != FilterState::Off && cfg.block_ipv6;
+    // Whose floor kill_switch reports (owner decision 2026-12-18): Connecting
+    // is a connect in flight, its floor the connect's own and never the kill
+    // switch's, so the app shows it as Connecting with the user's switch
+    // (StatusReply::connecting). What is in force changes with a transaction
+    // that took, as kill_switch does; a failed one leaves the old table, and
+    // the old answer, in force.
+    if (ok) status_.connecting = state == FilterState::Connecting;
   }
 
   if (state == FilterState::Off) {

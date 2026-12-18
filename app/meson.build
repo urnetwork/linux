@@ -854,6 +854,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ServiceStopTest.cpp',
     'tests/SystemStopWiringTest.cpp',
     'tests/ConnectStartHoldTest.cpp',
+    'tests/ConnectingStatusTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
     'tests/ClientLimitWiringTest.cpp',
     'tests/SessionLimitNoticeTest.cpp',
@@ -1042,6 +1043,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # HoldTrafficWiringTest reads the bring-up's destination, the failsafe's
               # hold, the sampler's reconnect, the start_tunnel verb's halves and the
               # app's start and held line the same way.
+              # ConnectingStatusTest reads the daemon's connecting publish, the status
+              # strip's Routes field and the kill switch line's call sites the same way.
               # ConnectStartHoldTest reads the daemon's connect hold, its failed-start
               # landing and hold_connect's dispatch, and the window's and SdkHost's
               # start gate hold and release, the same way.
