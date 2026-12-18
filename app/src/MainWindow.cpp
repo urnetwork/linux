@@ -5302,7 +5302,8 @@ void MainWindow::ApplyStatusStripDetails() {
   std::optional<status_strip::RouteFacts> facts;
   if (daemonStatus_) {
     facts = status_strip::RouteFacts{daemonStatus_->routes_installed, daemonStatus_->dns_applied,
-                                     daemonStatus_->kill_switch == ctl::KillSwitchState::Armed};
+                                     daemonStatus_->kill_switch == ctl::KillSwitchState::Armed,
+                                     daemonStatus_->connecting};
   }
   switch (status_strip::RoutesWordFor(haveSession, facts)) {
     case status_strip::RoutesWord::Unknown:
@@ -5319,6 +5320,11 @@ void MainWindow::ApplyStatusStripDetails() {
       break;
     case status_strip::RoutesWord::On:
       shell_->SetStatusRoutes(T_("on", "On"));
+      break;
+    case status_strip::RoutesWord::Connecting:
+      // the block of a connect in flight, in the words the Connect page uses
+      // for it (owner decision 2026-12-18)
+      shell_->SetStatusRoutes(T_("connecting_status_indicator", "Connecting to providers"));
       break;
   }
   const std::string rpc = status_strip::RpcText(haveSession, host_.RpcHostPort());

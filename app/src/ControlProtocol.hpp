@@ -1594,6 +1594,17 @@ struct StatusReply {
   // The app shows the system stop notice for it (urnet::systemStopNoticeVisible)
   // in the kill switch notice's place. Additive within v1; absent parses false.
   bool system_stopped = false;
+  // A CONNECT IN FLIGHT (owner decision 2026-12-18: while a connect is in
+  // flight, the status and the tray show the user's kill switch setting, never
+  // "armed", and the block only as Connecting). The floor in force is the
+  // connect's own, not the kill switch's: the bring-up's floored Connecting
+  // (TunnelHost::RunStart, every connect since 2026-12-18), or the app's
+  // connect hold while its start gate reads the balance (hold_connect).
+  // kill_switch still says what is installed (armed, for that floor), so what
+  // reads it for "is the traffic blocked" stays right; the status strip, the
+  // tray and the kill switch line read this first. Additive within v1; absent
+  // parses false, which a daemon that floors no first connect is.
+  bool connecting = false;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1713,6 +1724,7 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["waiting_for_provider"] = v.waiting_for_provider;
   j["held_for_reconnect"] = v.held_for_reconnect;
   j["system_stopped"] = v.system_stopped;
+  j["connecting"] = v.connecting;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1756,6 +1768,7 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "waiting_for_provider", v.waiting_for_provider);  // absent = not held
   detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
   detail::Get(j, "system_stopped", v.system_stopped);              // absent = no system stop
+  detail::Get(j, "connecting", v.connecting);                      // absent = no connect in flight
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed
@@ -1834,6 +1847,8 @@ inline StatusReply RedactStatusForForeignUid(const StatusReply& full) {
   out.tunnel_state = full.tunnel_state;
   out.kill_switch = full.kill_switch;
   out.kill_switch_detail = full.kill_switch_detail;
+  // says whose the floor kill_switch reports is, as kill_switch itself is shown
+  out.connecting = full.connecting;
   out.owner_connected = full.owner_connected;
   out.redacted = true;
   return out;

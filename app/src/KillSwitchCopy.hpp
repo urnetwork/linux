@@ -125,8 +125,11 @@ inline KillSwitchCopy KillSwitchStateLine(const KillSwitchStatus& status) {
 
     case KillSwitchDisplay::InForce:
       // Armed and Connected are both "in force", but they block different
-      // things and the user is entitled to know which one they are in.
-      if (status.installed == ctl::KillSwitchState::Armed) {
+      // things and the user is entitled to know which one they are in. The
+      // floor of a connect in flight is the connect's, not the switch armed
+      // (owner decision 2026-12-18): the line says what the switch, on, does
+      // for the connection coming up.
+      if (status.installed == ctl::KillSwitchState::Armed && !status.connecting) {
         out.line = T_("adv_kill_switch_state_armed",
                       "In force: nothing but local network traffic leaves this device "
                       "until you connect.");

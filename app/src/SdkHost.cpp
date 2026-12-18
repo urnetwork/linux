@@ -6376,6 +6376,7 @@ void SdkHost::SetKillSwitch(bool on, KillSwitchDone done) {
     status.pending = true;
     status.installed_known = false;
     status.in_force = false;
+    status.connecting = false;
     status.installed = ctl::KillSwitchState::Off;
     status.detail.clear();
   };
@@ -6490,6 +6491,7 @@ void SdkHost::RunKillSwitchRequest(KillSwitchRequest request) {
     out.detail = fresh->kill_switch_detail;
     out.in_force = out.installed == ctl::KillSwitchState::Armed ||
                    out.installed == ctl::KillSwitchState::Connected;
+    out.connecting = fresh->connecting;
   } else {
     // UNKNOWN, not off. The switch may well be armed from a previous session —
     // the nftables table is not process-bound and survives a dead daemon — so

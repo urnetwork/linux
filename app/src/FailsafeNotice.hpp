@@ -167,7 +167,10 @@ inline TrayRecovery TrayRecoveryFor(bool windowConnected, const ctl::StatusReply
   }
   recovery.forceTunnelOff =
       status.tunnel_state == ctl::TunnelState::Up || status.routes_installed;
-  recovery.liftKillSwitch = status.tunnel_state != ctl::TunnelState::Up &&
+  // A connect in flight holds the traffic with its own floor, not the kill
+  // switch's (ctl::StatusReply::connecting): the switch, on or off, is the
+  // user's setting then, never a block to turn off (owner decision 2026-12-18).
+  recovery.liftKillSwitch = status.tunnel_state != ctl::TunnelState::Up && !status.connecting &&
                             (status.kill_switch == ctl::KillSwitchState::Armed ||
                              status.kill_switch == ctl::KillSwitchState::Failed);
   return recovery;

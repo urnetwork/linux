@@ -85,18 +85,23 @@ UR_TEST(StatusStripPresentation_SessionIsTunnelOrNone) {
   UR_EXPECT_TRUE(SessionWordFor(false) == SessionWord::None);
 }
 
-// All eight combinations of the daemon's three facts, with and without a
-// session: the words come from the facts alone.
+// All sixteen combinations of the daemon's four facts, with and without a
+// session: the words come from the facts alone. A connect in flight with no
+// routes yet reads Connecting whatever the floor it holds the traffic with
+// (owner decision 2026-12-18): never the kill switch armed.
 UR_TEST(StatusStripPresentation_RoutesFromEveryCombinationOfFacts) {
   for (const bool haveSession : {false, true}) {
-    for (int bits = 0; bits < 8; ++bits) {
+    for (int bits = 0; bits < 16; ++bits) {
       RouteFacts facts;
       facts.routesInstalled = (bits & 1) != 0;
       facts.dnsApplied = (bits & 2) != 0;
       facts.killSwitchArmed = (bits & 4) != 0;
+      facts.connecting = (bits & 8) != 0;
       RoutesWord expected = RoutesWord::Off;
       if (!facts.routesInstalled) {
-        expected = facts.killSwitchArmed ? RoutesWord::KillSwitchArmed : RoutesWord::Off;
+        expected = facts.connecting        ? RoutesWord::Connecting
+                   : facts.killSwitchArmed ? RoutesWord::KillSwitchArmed
+                                           : RoutesWord::Off;
       } else {
         expected = facts.dnsApplied ? RoutesWord::On : RoutesWord::DnsNotApplied;
       }

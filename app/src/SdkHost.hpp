@@ -453,6 +453,11 @@ struct KillSwitchStatus {
   bool installed_known = false;
   // A floor is really up (Armed or Connected).
   bool in_force = false;
+  // The floor up is a connect's in flight, not the kill switch's
+  // (ctl::StatusReply::connecting): the line shows the user's setting then,
+  // never "armed" and never a block left under an off switch (owner decision
+  // 2026-12-18). Meaningful only when installed_known.
+  bool connecting = false;
   // The daemon's own tunnel state, so the UI can tell the daemon's DELIBERATE
   // "requested, nothing connected, so nothing is blocked yet" (TunnelHost::
   // SetKillSwitch refuses to cut a machine off that never connected) apart
@@ -517,8 +522,11 @@ inline KillSwitchDisplay ClassifyKillSwitch(const KillSwitchStatus& s) {
   if (!s.requested) {
     // Silence is correct ONLY when the daemon has told us nothing is up.
     // A floor still standing under an off switch is not a nuance, it is the
-    // user's network being blocked with no explanation on screen.
-    if (s.installed_known && s.in_force) return KillSwitchDisplay::InForceUnrequested;
+    // user's network being blocked with no explanation on screen. The floor of
+    // a connect in flight is the connect's, and the switch is off: say that.
+    if (s.installed_known && s.in_force && !s.connecting) {
+      return KillSwitchDisplay::InForceUnrequested;
+    }
     return KillSwitchDisplay::Off;
   }
   if (s.installed_known && s.installed == ctl::KillSwitchState::Failed) {
