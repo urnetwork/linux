@@ -1214,6 +1214,7 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
       if (group.Entries) {
         for (const urnet::NetworkMenuListenerEntry& entry : *group.Entries) {
           networkmenu::ListenerEntry plainEntry;
+          plainEntry.kind = entry.Kind;
           plainEntry.address = entry.Address;
           plainEntry.description = entry.ListenerDescription;
           plainEntry.badge = entry.Badge;
@@ -1226,6 +1227,29 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
     }
   }
   plain.listenerOverflowCount = snapshot->ListenerOverflowCount;
+  plain.programsState = snapshot->ProgramsState;
+  plain.programOverflowCount = snapshot->ProgramOverflowCount;
+  if (snapshot->Programs) {
+    for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
+      networkmenu::Program row;
+      row.id = program.ProgramId;
+      row.name = program.Name;
+      row.busy = program.Busy;
+      row.needsYouCount = program.NeedsYouCount;
+      row.progressKind = program.ProgressKind;
+      row.finished = program.ProgressFinished;
+      row.failed = program.ProgressFailed;
+      row.open = program.ProgressOpen;
+      row.total = program.ProgressTotal;
+      row.unit = program.ProgressUnit;
+      row.done24h = program.ProgressDone24h;
+      row.hasDone24h = program.HasProgressDone24h;
+      row.timeLeftSeconds = program.TimeLeftSeconds;
+      row.hasTimeLeft = program.HasTimeLeft;
+      row.ended = program.Ended;
+      plain.programs.push_back(std::move(row));
+    }
+  }
   return plain;
 }
 

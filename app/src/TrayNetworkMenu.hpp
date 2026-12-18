@@ -1,6 +1,6 @@
-// The network in the tray menu (sidecar DESIGN-UI.md D1 to D3): the rows
+// The network in the tray menu (sidecar DESIGN-UI.md D1 to D4): the rows
 // NetworkMenuPresentation.hpp makes of the sdk's NetworkMenuViewController
-// snapshot (this device, the Devices submenu and the Listeners submenu), held
+// snapshot (this device, the Devices, Listeners and Programs submenus), held
 // as the tray's dbusmenu items (Tray.cpp). The sdk decides what is listed, in
 // what order and what a row copies, and the presentation how each row reads;
 // this keeps each row's menu id stable while its kind, label and copy text
@@ -59,8 +59,9 @@ struct LayoutChanges {
   bool root = false;
   bool devices = false;
   bool listeners = false;
+  bool programs = false;
 
-  explicit operator bool() const { return root || devices || listeners; }
+  explicit operator bool() const { return root || devices || listeners || programs; }
 };
 
 // Other devices' words on one line: filtered for display (DisplayText.hpp),
@@ -147,10 +148,15 @@ class Rows {
   const std::string& listenersTitle() const { return listenersTitle_; }
   const std::vector<Row>& listeners() const { return listeners_; }
 
+  bool showsPrograms() const { return showsPrograms_; }
+  const std::string& programsTitle() const { return programsTitle_; }
+  const std::vector<Row>& programs() const { return programs_; }
+
   LayoutChanges Set(const networkmenu::Menu& menu) {
-    std::vector<Row> top, devices, listeners;
-    std::string devicesTitle, listenersTitle;
+    std::vector<Row> top, devices, listeners, programs;
+    std::string devicesTitle, listenersTitle, programsTitle;
     bool showsListeners = false;
+    bool showsPrograms = false;
     if (menu.active) {
       top = MakeRows(menu.top, top_);
       devicesTitle = RowLabel(menu.devicesTitle);
@@ -160,6 +166,11 @@ class Rows {
         listenersTitle = RowLabel(menu.listenersTitle);
         listeners = MakeRows(menu.listeners, listeners_);
       }
+      showsPrograms = menu.showsPrograms;
+      if (showsPrograms) {
+        programsTitle = RowLabel(menu.programsTitle);
+        programs = MakeRows(menu.programs, programs_);
+      }
     }
     const auto sameIds = [](const std::vector<Row>& a, const std::vector<Row>& b) {
       return std::equal(a.begin(), a.end(), b.begin(), b.end(),
@@ -168,9 +179,11 @@ class Rows {
     LayoutChanges changes;
     changes.root = active_ != menu.active || showsListeners_ != showsListeners ||
                    devicesTitle_ != devicesTitle || listenersTitle_ != listenersTitle ||
+                   showsPrograms_ != showsPrograms || programsTitle_ != programsTitle ||
                    !sameIds(top_, top);
     changes.devices = !sameIds(devices_, devices);
     changes.listeners = !sameIds(listeners_, listeners);
+    changes.programs = !sameIds(programs_, programs);
     if (!changes) return changes;
     active_ = menu.active;
     top_ = std::move(top);
@@ -179,6 +192,9 @@ class Rows {
     showsListeners_ = showsListeners;
     listenersTitle_ = std::move(listenersTitle);
     listeners_ = std::move(listeners);
+    showsPrograms_ = showsPrograms;
+    programsTitle_ = std::move(programsTitle);
+    programs_ = std::move(programs);
     return changes;
   }
 
@@ -247,7 +263,7 @@ class Rows {
 
   Row* Find(int id) {
     if (id < Row::kFirstId) return nullptr;
-    for (std::vector<Row>* rows : {&top_, &devices_, &listeners_}) {
+    for (std::vector<Row>* rows : {&top_, &devices_, &listeners_, &programs_}) {
       auto row = std::find_if(rows->begin(), rows->end(), [id](const Row& r) { return r.id == id; });
       if (row != rows->end()) return &*row;
     }
@@ -262,6 +278,9 @@ class Rows {
   bool showsListeners_ = false;
   std::string listenersTitle_;
   std::vector<Row> listeners_;
+  bool showsPrograms_ = false;
+  std::string programsTitle_;
+  std::vector<Row> programs_;
 };
 
 }  // namespace urnw::tray_network_menu

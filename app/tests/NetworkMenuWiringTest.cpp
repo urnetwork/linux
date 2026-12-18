@@ -56,7 +56,8 @@ UR_TEST(NetworkMenuWiring_TheTrayOpensServesAndCopies) {
   const std::string build = wiring::FunctionBody(tray, "Tray::MenuItem Tray::BuildMenu() const {");
   UR_EXPECT_TRUE(InOrder(build, {"network_rows_.top()", "kIdDevices", "network_rows_.devices()",
                                  "if (network_rows_.showsListeners()) {", "kIdListeners",
-                                 "network_rows_.listeners()"}));
+                                 "network_rows_.listeners()", "if (network_rows_.showsPrograms()) {",
+                                 "kIdPrograms", "network_rows_.programs()"}));
 }
 
 UR_TEST(NetworkMenuWiring_TheHostTakesItsOwnLock) {

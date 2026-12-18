@@ -2063,6 +2063,28 @@ msgctxt "boost_your_bandwidth"
 msgid "Boost Your Bandwidth"
 msgstr "提升你的頻寬"
 
+#. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
+msgctxt "bot_programs_title"
+msgid "Programs"
+msgstr "計劃"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside a finished tool call: how long it took, in seconds, such as 2.1 s. {seconds} is the number, already written with one decimal.
+msgctxt "bot_run_duration"
+msgid "{} s"
+msgstr "{} 秒"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
+msgctxt "bot_work_hours_left"
+msgid "about {} h left"
+msgid_plural "about {} h left"
+msgstr[0] "大約還剩 {} 小時"
+
+#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left, rounded, always "about": "about 10 min left".
+msgctxt "bot_work_minutes_left"
+msgid "about {} min left"
+msgid_plural "about {} min left"
+msgstr[0] "大約還剩 {} 分鐘"
+
 #. Account Bridge. The signed publishing disclosure or its acknowledgment could not be verified.
 msgctxt "bridge_publish_unavailable"
 msgid "Publishing consent could not be verified"
@@ -8359,6 +8381,11 @@ msgctxt "network_menu_paired"
 msgid "paired"
 msgstr "已配對"
 
+#. Desktop Programs menu. No program is running or waiting on the person.
+msgctxt "network_menu_programs_empty"
+msgid "No programs running"
+msgstr "沒有執行中的程式"
+
 #. Desktop menu bar and tray menu, in the Listeners submenu: opens the app's window, where the person reviews what their devices list to the network, or confirms this computer's first list. The menu never does either itself.
 msgctxt "network_menu_review_in_app"
 msgid "Review in app"
@@ -8454,6 +8481,11 @@ msgstr[0] "您還有 {} 部其他裝置在線"
 msgctxt "network_peers"
 msgid "Network peers"
 msgstr "網絡對等節點"
+
+#. Bridge in the desktop app. The person accepts publishing the first listener list on this device.
+msgctxt "network_publish_listeners"
+msgid "Publish this device’s listeners"
+msgstr "發佈此裝置的監聽服務"
 
 #. Call to action
 msgctxt "never"
@@ -9357,6 +9389,173 @@ msgstr "透過電郵接收產品消息？"
 msgctxt "profile"
 msgid "Profile"
 msgstr "個人資料"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of agents running, when the selected run affirmatively has no goal.
+msgctxt "program_status_agents_running"
+msgid "{} agent running"
+msgid_plural "{} agents running"
+msgstr[0] "{} 個代理程式正在執行"
+
+#. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
+msgctxt "program_status_completed"
+msgid "Done"
+msgstr "已完成"
+
+#. Android Programs (T13 in DESIGN-UI.md). A finite batch count followed by a supplied unit. {count} is the formatted progress count.
+msgctxt "program_status_count_with_unit"
+msgid "{0} {1}"
+msgstr "{0}{1}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The previous run ended with work still open.
+msgctxt "program_status_ended"
+msgid "Ended"
+msgstr "已結束"
+
+#. Android Programs (T13 in DESIGN-UI.md). Previous program run ended with an error. A status label.
+msgctxt "program_status_failed"
+msgid "Failed"
+msgstr "執行失敗"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of finished steps or items that failed. {count} is a localized number.
+msgctxt "program_status_failed_count"
+msgid "{} failed"
+msgstr "失敗：{}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The selected run is reachable and is idle.
+msgctxt "program_status_idle"
+msgid "Idle"
+msgstr "閒置"
+
+#. Android Programs (T13 in DESIGN-UI.md). Passive notice with the number of outstanding human requests. {count} is a localized number.
+msgctxt "program_status_needs_you"
+msgid "Needs you ({})"
+msgstr "需要你處理（{}）"
+
+#. Android Programs (T13 in DESIGN-UI.md). The owner confirms the program has never run.
+msgctxt "program_status_no_runs"
+msgid "No runs yet"
+msgstr "尚未執行"
+
+#. Android Programs (T13 in DESIGN-UI.md). No agent on the selected run is reachable.
+msgctxt "program_status_offline"
+msgid "Offline"
+msgstr "離線"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of open steps in an open-ended plan. {count} is a localized number.
+msgctxt "program_status_open_steps"
+msgid "{} open"
+msgstr "未完成：{}"
+
+#. Android Programs (T13 in DESIGN-UI.md). A finite progress count. {finished} and {total} are localized numbers.
+msgctxt "program_status_progress_count"
+msgid "{0} of {1}"
+msgstr "{0}/{1}"
+
+#. Android Programs (T13 in DESIGN-UI.md). Number of finished steps in the last {hours} hours. Both placeholders are localized numbers.
+msgctxt "program_status_recent_steps"
+msgid "{0} done in {1} h"
+msgstr "{1} 小時內完成：{0}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The person stopped the previous run.
+msgctxt "program_status_stopped"
+msgid "Stopped"
+msgstr "已停止"
+
+#. Android Programs (T13 in DESIGN-UI.md). A reported time estimate remaining. {duration} is a localized quantity with its time unit.
+msgctxt "program_status_time_left"
+msgid "about {} left"
+msgstr "約剩 {}"
+
+#. Android Programs (T13 in DESIGN-UI.md). The reachable selected run is waiting.
+msgctxt "program_status_waiting"
+msgid "Waiting"
+msgstr "等待中"
+
+#. Android Programs (T13 in DESIGN-UI.md). At least one agent on the selected run is working.
+msgctxt "program_status_working"
+msgid "Working"
+msgstr "正在工作"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown in place of the list when the person has no program yet.
+msgctxt "programs_empty"
+msgid "No programs yet"
+msgstr "尚未有程式"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The list could not be read; a Retry button sits beside it. The same words as the desktop menu's Programs (D4).
+msgctxt "programs_failed"
+msgid "Couldn't load your programs."
+msgstr "無法載入你的程式。"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The spoken name of the star on a program's row that the person marked as a favorite; it is not a button.
+msgctxt "programs_favorite"
+msgid "Favorite"
+msgstr "已加入最愛"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. Shown above the list when part of what it reads (agents, spend, schedules) failed, so a program may be missing from a section; a Retry button sits beside it.
+msgctxt "programs_partial"
+msgid "Some details of your programs couldn't be read."
+msgstr "無法讀取你的程式的部分詳情。"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.
+msgctxt "programs_place_device"
+msgid "Another device"
+msgstr "其他裝置"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: one of the person's enclaves, a protected computer in the cloud that runs agents.
+msgctxt "programs_place_enclave"
+msgid "Enclave"
+msgstr "安全飛地"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: this phone or tablet.
+msgctxt "programs_place_this_device"
+msgid "This device"
+msgstr "此裝置"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.
+msgctxt "programs_row_agents"
+msgid "{0} of {1} agent running"
+msgid_plural "{0} of {1} agents running"
+msgstr[0] "{1} 個代理程式中有 {0} 個正在執行"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, when its schedule starts it next. {time} is a localized date and time.
+msgctxt "programs_row_next_run"
+msgid "Next run {}"
+msgstr "下次執行 {}"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row: its schedule is paused until the person answers it (an approval or a raise).
+msgctxt "programs_row_schedule_paused"
+msgid "Schedule paused"
+msgstr "排程已暫停"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, what its agents cost today. {amount} is a localized amount of money.
+msgctxt "programs_row_spend_today"
+msgid "{} today"
+msgstr "今日 {}"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs the person starred.
+msgctxt "programs_section_favorites"
+msgid "Favorites"
+msgstr "我的最愛"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over every other program the person has, after the running, scheduled, favorite and recent ones.
+msgctxt "programs_section_other"
+msgid "Other programs"
+msgstr "其他程式"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that ran recently.
+msgctxt "programs_section_recent"
+msgid "Recent"
+msgstr "最近"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs with agents running now.
+msgctxt "programs_section_running"
+msgid "Running"
+msgstr "正在執行"
+
+#. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs that start on a schedule.
+msgctxt "programs_section_scheduled"
+msgid "Scheduled"
+msgstr "已排程"
 
 #. VPN providers list option for promoted providers
 msgctxt "promoted"
@@ -12540,6 +12739,21 @@ msgstr "適用於已連接國家的建議項目會以該國家的顏色標示。
 msgctxt "support"
 msgid "Support"
 msgstr "支援"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what others could come to read.
+msgctxt "support_exposed"
+msgid "Could be exposed"
+msgstr "可能外洩的內容"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what stays with the person.
+msgctxt "support_private"
+msgid "Private"
+msgstr "保持私密的內容"
+
+#. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The sheet's button: the person read the notice and takes it.
+msgctxt "support_understand"
+msgid "I understand"
+msgstr "我明白"
 
 #. Upgrade subscription overlay
 msgctxt "support_us"

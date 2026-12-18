@@ -14,7 +14,9 @@
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "NetworkBridgeReview.hpp"
 #include "NetworkPairing.hpp"
+#include "NetworkProgramPage.hpp"
 #include "OrderedWorker.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -94,6 +96,8 @@ class Page : public std::enable_shared_from_this<Page> {
   std::shared_ptr<Session> session_;
   urnet::SidecarStorage storage_;
   urnet::Sub changes_;
+  uint64_t programRead_ = 0;
+  Json programPage_;
   bool pending_ = false;
   bool failed_ = false;
 
@@ -104,6 +108,7 @@ class Page : public std::enable_shared_from_this<Page> {
     if (changes_) changes_.close();
     changes_.reset();
     storage_.reset();
+    programPage_ = nullptr;
     if (session_ && session_->owner) session_->owner.close();
     session_.reset();
   }
@@ -141,6 +146,10 @@ class Page : public std::enable_shared_from_this<Page> {
       Line(T_("storage_unread", "Your storage couldn't be read."));
       return;
     }
+    if (link_.screen == Screen::Program || link_.screen == Screen::Programs) {
+      Programs(link_.screen == Screen::Program ? link_.programId : std::string());
+      return;
+    }
     if (link_.screen == Screen::Bridge) {
       Bridge();
       return;
@@ -164,42 +173,241 @@ class Page : public std::enable_shared_from_this<Page> {
     storage_.refresh();
   }
 
-  // The app re-reads the Bridge list for this session. A publication
-  // disclosure is never inferred from opening Review in app.
+  // T13 and T14 use a fresh list or show. The selected program's live
+  // subscription ends before leaving the page or changing account.
+  void Programs(const std::string& id) {
+    if (!Current()) return;
+    if (changes_) changes_.close();
+    changes_.reset();
+    programPage_ = nullptr;
+    const auto read = ++programRead_;
+    Clear();
+    Line(T_("loading", "Loading..."));
+    const auto weak = weak_from_this();
+    worker_.Post([weak, session = session_, read, id] {
+      if (weak.expired()) return;
+      Json result;
+      try {
+        auto programs = session->owner.programs();
+        result = Json::parse(id.empty() ? programs.list(R"({"status":true})") : programs.show(id));
+      } catch (const std::exception&) {
+      }
+      PostToMain([weak, read, id, result = std::move(result)] {
+        if (auto page = weak.lock(); page && page->Current() && page->programRead_ == read) {
+          page->PresentPrograms(id, result);
+        }
+      });
+    });
+  }
+
+  void PresentPrograms(const std::string& id, const Json& result, bool subscribe = true) {
+    Clear();
+    const auto title = words_.lookup(networkmenu::kProgramsText);
+    gtk_window_set_title(window_, title.c_str());
+    try {
+      if (id.empty()) {
+        const auto items = ProgramsOf(result);
+        if (items.empty()) Line(T_("programs_empty", "No programs yet"));
+        std::string section;
+        for (const auto& item : items) {
+          if (item.section != section) {
+            section = item.section;
+            Line(SectionTitle(section), "title-2");
+          }
+          const auto& row = item.program;
+          const auto selected = row.at("id").get<std::string>();
+          Button(RowLabel(row.at("name").get<std::string>()), [this, selected] { Programs(selected); });
+          if (row.contains("status")) ProgramState(selected, row.at("status"));
+          ProgramInfo(row);
+        }
+      } else {
+        const auto& row = result.at("program");
+        if (row.at("id") != id) throw std::invalid_argument("program changed");
+        const auto name = RowLabel(row.at("name").get<std::string>());
+        gtk_window_set_title(window_, name.c_str());
+        Button(title, [this] { Programs({}); });
+        if (result.contains("status")) ProgramState(id, result.at("status"));
+        Line(RowLabel(result.value("description", "")));
+        ProgramInfo(row);
+        for (const auto& node : result.at("nodes")) {
+          std::string text = node.at("name");
+          for (const auto key : {"role", "model", "state"}) {
+            if (!MaybeText(node, key).empty()) text += networkmenu::kSeparator + MaybeText(node, key);
+          }
+          Line(RowLabel(text));
+        }
+        if (result.at("runs").empty()) Line(T_("program_status_no_runs", "No runs yet"));
+        for (const auto& run : result.at("runs")) {
+          Line(RowLabel(run.value("entry", "") + networkmenu::kSeparator + run.value("started", "")));
+          Spend(run);
+        }
+        if (subscribe) {
+          programPage_ = result;
+          auto programs = session_->owner.programs();
+          const auto read = programRead_;
+          changes_ = programs.subscribe(id, [weak = weak_from_this(), id, read](std::string status) {
+            PostToMain([weak, id, read, status = std::move(status)] {
+              auto page = weak.lock();
+              if (!page || !page->Current() || page->programRead_ != read) return;
+              auto updated = Json::parse(status, nullptr, false);
+              if (!updated.is_object() || !updated.contains("program") || updated.at("program") != id) return;
+              auto& result = page->programPage_;
+              if (result.contains("status") && updated == result.at("status")) return;
+              result["status"] = std::move(updated);
+              page->PresentPrograms(id, result, false);
+            });
+          });
+        }
+      }
+      if (result.contains("unavailable") && !result.at("unavailable").empty()) {
+        Line(T_("programs_partial", "Some details of your programs couldn't be read."));
+      }
+    } catch (const std::exception&) {
+      Clear();
+      Line(words_.lookup(networkmenu::kProgramsFailedText));
+    }
+    Button(T_("refresh", "Refresh"), [this, id] { Programs(id); });
+  }
+
+  void Spend(const Json& row) {
+    const auto amount = row.find("spend_today_nano_usd");
+    if (amount == row.end() || !amount->is_number_integer()) return;
+    auto value = amount->get<int64_t>();
+    if (value < 0) return;
+    std::string cents = std::to_string(value % 1000000000 + 1000000000).substr(1);
+    while (cents.size() > 2 && cents.back() == '0') cents.pop_back();
+    Line(Format(T_("programs_row_spend_today", "{} today"),
+                "$" + std::to_string(value / 1000000000) + "." + cents));
+  }
+
+  void ProgramInfo(const Json& row) {
+    if (row.value("favorite", false)) Line(T_("programs_favorite", "Favorite"));
+    if (!MaybeText(row, "source").empty()) Line(RowLabel(MaybeText(row, "source")));
+    const auto total = row.value("agents_total", 0);
+    Line(Format(TN_("programs_row_agents", "{0} of {1} agent running", "{0} of {1} agents running", total),
+                row.value("agents_running", 0), total));
+    if (row.contains("places")) {
+      for (const auto& place : row.at("places")) Line(RowLabel(Place(place)));
+    }
+    Spend(row);
+    if (row.contains("schedule")) {
+      const auto& schedule = row.at("schedule");
+      if (schedule.value("paused", false)) Line(T_("programs_row_schedule_paused", "Schedule paused"));
+      else Line(Format(T_("programs_row_next_run", "Next run {}"), RowLabel(schedule.value("next_run", ""))));
+    }
+  }
+
+  void ProgramState(const std::string& id, const Json& status) {
+    const auto row = ProgramOf(id, status);
+    if (status.contains("progress")) {
+      const auto& progress = status.at("progress");
+      const auto goal = MaybeText(progress, "goal");
+      if (!goal.empty()) Line(RowLabel(goal), "heading");
+      if (progress.contains("fraction") && progress.at("fraction").is_number()) {
+        auto* bar = gtk_progress_bar_new();
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(bar), progress.at("fraction").get<double>());
+        gtk_box_append(content_, bar);
+      }
+    }
+    Line(networkmenu::BusyDot(row) + " " + RowLabel(words_.progress(row)));
+    if (!MaybeText(status, "activity").empty()) Line(RowLabel(MaybeText(status, "activity")));
+  }
+
+  // A publication disclosure is always read from the verified policy, and
+  // shown in full before a person can acknowledge it in the app.
   void Bridge() {
     Clear();
     Line(T_("loading", "Loading..."));
     worker_.Post([weak = weak_from_this(), session = session_] {
       Json result;
+      std::optional<Publication> shown;
       try {
-        if (!weak.expired()) result = Json::parse(session->owner.listeners().list(R"({"include_own_view":true})"));
+        if (weak.expired()) return;
+        result = Json::parse(session->owner.listeners().list(R"({"include_own_view":true})"));
+        if (result.value("disclosure", "") != "acknowledged") {
+          shown = PublicationOf(result, Json::parse(session->owner.disclosures()));
+        }
       } catch (const std::exception&) {
+        result = nullptr;
       }
-      PostToMain([weak, result = std::move(result)] {
-        if (auto page = weak.lock(); page && page->Current()) page->ShowBridge(result);
+      PostToMain([weak, result = std::move(result), shown = std::move(shown)] {
+        if (auto page = weak.lock(); page && page->Current()) page->ShowBridge(result, shown);
       });
     });
   }
 
-  void ShowBridge(const Json& result) {
+  // Entered from the app's own buttons only. Re-read the exact list
+  // before a first publication, or bind consent to the text just shown.
+  void AcceptInBridge(std::optional<Publication> shown, Json list) {
+    if (!Current()) return;
+    Clear();
+    Line(T_("loading", "Loading..."));
+    worker_.Post([weak = weak_from_this(), session = session_, shown, list = std::move(list)] {
+      bool accepted = false;
+      try {
+        if (weak.expired()) return;
+        if (shown) {
+          session->owner.ackDisclosureShown("listeners:publish", shown->version, shown->revision, shown->locale);
+          accepted = true;
+        } else {
+          auto listeners = session->owner.listeners();
+          if (Json::parse(listeners.list(R"({"include_own_view":true})")) == list) {
+            listeners.confirm();
+            accepted = true;
+          }
+        }
+      } catch (const std::exception&) {
+      }
+      PostToMain([weak, accepted] {
+        if (auto page = weak.lock(); page && page->Current()) {
+          page->failed_ = !accepted;
+          page->Bridge();
+        }
+      });
+    });
+  }
+
+  void ShowBridge(const Json& result, const std::optional<Publication>& shown) {
     Clear();
     Line(words_.lookup(networkmenu::kListenersText), "title-2");
-    if (!result.is_object() || result.value("disclosure", "") != "acknowledged" ||
-        !result.contains("devices") || !result.at("devices").is_array()) {
-      Line(T_("bridge_publish_unavailable", "Publishing consent could not be verified"));
-    } else {
-      for (const auto& group : result.at("devices")) {
-        Line(RowLabel(group.value("name", "")), "heading");
-        if (!group.contains("entries")) continue;
-        for (const auto& row : group.at("entries")) {
-          networkmenu::ListenerEntry entry;
-          entry.address = row.value("address", "");
-          entry.description = row.value("desc", "");
-          entry.badge = row.value("badge", "");
-          entry.rule = row.value("rule", "");
-          Line(RowLabel(networkmenu::ListenerLabel(entry, words_)));
+    const auto unavailable = T_("bridge_publish_unavailable", "Publishing consent could not be verified");
+    if (failed_) Line(unavailable, "error");
+    try {
+      if (shown) {
+        Line("listeners:publish · v" + std::to_string(shown->version), "heading");
+        if (!shown->label.empty()) Line(shown->label, "heading");
+        Line(shown->summary);
+        Line(shown->asks);
+        Line(T_("support_exposed", "Could be exposed"), "heading");
+        for (const auto& text : shown->exposed) Line(text);
+        Line(T_("support_private", "Private"), "heading");
+        for (const auto& text : shown->privateItems) Line(text);
+        Button(T_("support_understand", "I understand"), [this, shown] { AcceptInBridge(shown, nullptr); });
+      } else if (!result.is_object() || result.value("v", 0) != 1 ||
+                 result.value("disclosure", "") != "acknowledged" || !result.at("devices").is_array()) {
+        Line(unavailable);
+      } else {
+        for (const auto& group : result.at("devices")) {
+          Line(RowLabel(group.value("name", "")), "heading");
+          if (!group.contains("entries")) continue;
+          for (const auto& row : group.at("entries")) {
+            networkmenu::ListenerEntry entry;
+            entry.kind = row.value("kind", "");
+            entry.address = ReviewEndpoint(row);
+            entry.description = row.value("desc", "");
+            entry.badge = row.value("badge", "");
+            entry.rule = row.value("rule", "");
+            Line(RowLabel(networkmenu::ListenerLabel(entry, words_)));
+          }
+          if (MayPublish(result, group)) {
+            Button(T_("network_publish_listeners", "Publish this device’s listeners"),
+                   [this, result] { AcceptInBridge({}, result); });
+          }
         }
       }
+    } catch (const Json::exception&) {
+      Clear();
+      Line(unavailable);
     }
     Button(T_("refresh", "Refresh"), [this] { if (Current()) Bridge(); });
   }
