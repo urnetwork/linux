@@ -5606,8 +5606,10 @@ void SdkHost::SubscribeDrawer() {
   // the dns resolver's status: its state, the selected preset's verification,
   // the selection it describes (not the blocked count, which the DNS sheet
   // reads while it shows)
+  const uint64_t dnsStatusBind = toldDnsStatus_.Bind();
   presentationSubs_.push_back(device_->addDnsResolverStatusChangeListener(
-      [this](std::optional<urnet::DnsResolverStatus>) {
+      [this, dnsStatusBind](std::optional<urnet::DnsResolverStatus> status) {
+        toldDnsStatus_.Tell(dnsStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::DnsStatus);
       }));
   // transport policies (dns-settings pattern): fired by the daemon's device on
@@ -5719,8 +5721,10 @@ void SdkHost::SubscribeDrawer() {
   // whose dials the rings describe -- rather than this process's. The SDK
   // coalesces to one callback per second, so no throttle is needed here; the
   // panel dedupes by value anyway.
+  const uint64_t extenderStatusBind = toldExtenderStatus_.Bind();
   presentationSubs_.push_back(device_->addExtenderStatusChangeListener(
-      [this](std::optional<urnet::ExtenderStatus>) {
+      [this, extenderStatusBind](std::optional<urnet::ExtenderStatus> status) {
+        toldExtenderStatus_.Tell(extenderStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ExtenderStatus);
       }));
   // ...and this device's OWN extender role (N2, N7): the connect page's
@@ -5729,8 +5733,10 @@ void SdkHost::SubscribeDrawer() {
   // per epoch (a second) after any change of the setting, the provide state or
   // the role, and fires none on registration, so the pages re-read the status
   // on DeviceLifecycle.
+  const uint64_t extenderProvideBind = toldExtenderProvideStatus_.Bind();
   presentationSubs_.push_back(device_->addExtenderProvideStatusChangeListener(
-      [this](std::optional<urnet::ExtenderProvideStatus>) {
+      [this, extenderProvideBind](std::optional<urnet::ExtenderProvideStatus> status) {
+        toldExtenderProvideStatus_.Tell(extenderProvideBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ExtenderProvideStatus);
       }));
   // ...and its sharing against the owner's sharing limits (feature 10): the
@@ -5738,8 +5744,10 @@ void SdkHost::SubscribeDrawer() {
   // at most once a second, and a change of the limits, the month or the budget
   // at once, and fires none on registration, so the page re-reads the status
   // on DeviceLifecycle.
+  const uint64_t shareStatusBind = toldProvideShareStatus_.Bind();
   presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(
-      [this](std::optional<urnet::ProvideShareStatus>) {
+      [this, shareStatusBind](std::optional<urnet::ProvideShareStatus> status) {
+        toldProvideShareStatus_.Tell(shareStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ProvideShareStatus);
       }));
   // ...and its hotspot proxy, which the daemon runs next to the device: the
@@ -5766,6 +5774,11 @@ void SdkHost::SubscribeDrawer() {
 
 void SdkHost::ClosePresentationLocked() {
   presentationSubs_.clear();
+  // what their listeners told goes with them
+  toldDnsStatus_.Drop();
+  toldExtenderStatus_.Drop();
+  toldExtenderProvideStatus_.Drop();
+  toldProvideShareStatus_.Drop();
   // the DNS sheet's lookups go with the presentation; a sheet still showing
   // opens them again with the next one
   CloseDnsLookupsLocked();
@@ -7329,6 +7342,28 @@ std::optional<urnet::ExtenderStatus> SdkHost::GetExtenderStatus() {
       return std::nullopt;
     }
   });
+}
+
+// The statuses as their listeners told them, for the handlers of the events the
+// listeners raise (ToldValue.hpp).
+std::optional<urnet::DnsResolverStatus> SdkHost::ToldDnsResolverStatus() {
+  return toldDnsStatus_.LastOr([this] { return GetDnsResolverStatus(); });
+}
+
+std::optional<urnet::ExtenderStatus> SdkHost::ToldExtenderStatus() {
+  return toldExtenderStatus_.LastOr([this] { return GetExtenderStatus(); });
+}
+
+std::optional<urnet::ExtenderProvideStatus> SdkHost::ToldExtenderProvideStatus() {
+  return toldExtenderProvideStatus_.LastOr([this] { return GetExtenderProvideStatus(); });
+}
+
+std::optional<urnet::ExtenderProvideStatus> SdkHost::ToldProviderExtenderProvideStatus() {
+  return toldExtenderProvideStatus_.LastOr([this] { return ProviderExtenderProvideStatus(); });
+}
+
+std::optional<urnet::ProvideShareStatus> SdkHost::ToldProvideShareStatus() {
+  return toldProvideShareStatus_.LastOr([this] { return GetProvideShareStatus(); });
 }
 
 std::optional<urnet::ExtenderProvideStatus> SdkHost::DeviceExtenderProvideStatusLocked() {

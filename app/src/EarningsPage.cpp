@@ -2441,7 +2441,7 @@ EarningsPage::EarningsPage(SdkHost& host)
   OnBoardTabChanged();  // the default board's halves in pane B and pane C
   // the statistics groups settle on what the host has now (nothing before a
   // session); the drawer feed keeps them current from there
-  ApplyExtenderProvideState();
+  ApplyExtenderProvideState(host_.ProviderExtenderProvideStatus());
   PullProviderThroughput(/*forced=*/true);
   ApplyStatsSections();
   ApplyProviderStatus();
@@ -8226,7 +8226,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
       // listener fires nothing on registration and the series controller is
       // new, so both are re-read, and so is the provider status controller
       // that opened (or closed) with the presentation
-      ApplyExtenderProvideState();
+      ApplyExtenderProvideState(host_.ProviderExtenderProvideStatus());
       PullProviderThroughput(/*forced=*/true);
       ApplyProviderStatus();
       break;
@@ -8234,7 +8234,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
       PullProviderThroughput(/*forced=*/false);
       break;
     case DrawerEvent::ExtenderProvideStatus:
-      ApplyExtenderProvideState();
+      ApplyExtenderProvideState(host_.ToldProviderExtenderProvideStatus());
       break;
     case DrawerEvent::ProviderStatus:
       ApplyProviderStatus();
@@ -8331,9 +8331,8 @@ void EarningsPage::PullProviderThroughput(bool forced) {
 // both from the pushed status of the device that provides: the session's, or
 // while disconnected the daemon's provider-only device's. This row draws no
 // switch, so the setting is not read here.
-void EarningsPage::ApplyExtenderProvideState() {
-  const std::optional<urnet::ExtenderProvideStatus> status =
-      host_.ProviderExtenderProvideStatus();
+void EarningsPage::ApplyExtenderProvideState(
+    const std::optional<urnet::ExtenderProvideStatus>& status) {
   DrawExtenderRow(extender::ProvideRowOf(status, [] { return false; }));
   const bool running = status && status->Enabled;
   if (running != extenderRunning_) {

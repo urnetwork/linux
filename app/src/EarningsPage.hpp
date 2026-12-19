@@ -431,9 +431,9 @@ class EarningsPage : public Gtk::Box {
   // contract view controller, which asks the device for the provider stats
   // flag rather than the controller, which has not sampled yet.
   void PullProviderThroughput(bool forced);
-  // Re-reads the extender status: the read-only row (N7) and the running state
+  // Draws the extender status: the read-only row (N7) and the running state
   // of the role, re-applying the sections when it flips.
-  void ApplyExtenderProvideState();
+  void ApplyExtenderProvideState(const std::optional<urnet::ExtenderProvideStatus>& status);
   void DrawExtenderRow(const extender::ProvideRow& row);
   // The O8 rule over its three inputs, applied to the two groups' rows.
   void ApplyStatsSections();

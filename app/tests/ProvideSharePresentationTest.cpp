@@ -176,9 +176,11 @@ UR_TEST(ProvideShareStatusListenerRidesThePresentation) {
   // re-read the limits, as they re-read the extender row's status
   const std::string page = ReadCode("ConnectPage.cpp");
   const std::string events = FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event)");
-  UR_EXPECT_TRUE(Before(events, "case DrawerEvent::ProvideShareStatus:", "ApplyShareStatus();"));
+  UR_EXPECT_TRUE(Before(events, "case DrawerEvent::ProvideShareStatus:",
+                        "if (shareLimits_) ApplyShareStatus(host_.ToldProvideShareStatus());"));
   const std::string refresh = FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force)");
-  UR_EXPECT_TRUE(Before(refresh, "ApplyExtenderProvideState();", "ApplyShareLimits();"));
+  UR_EXPECT_TRUE(Before(refresh, "ApplyExtenderProvideState(host_.GetExtenderProvideStatus());",
+                        "ApplyShareLimits();"));
 }
 
 UR_TEST(ProvideShareNothingIsWrittenWhileTheSectionIsHidden) {

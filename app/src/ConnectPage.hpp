@@ -312,10 +312,10 @@ class ConnectPage : public Gtk::Box {
   // which hides it as the sdk's connect view controller does.
   void ApplyKillSwitchNotice();
   // The provider extender row under the provide control (EXTENDER.md N7): one
-  // writer that re-reads the status and the setting beside it and draws the
-  // row, dropping a reading that changes nothing; the switch writes the
+  // writer that reads the setting beside the status given and draws the row,
+  // dropping a reading that changes nothing; the switch writes the
   // setting through the device and repaints with the guess.
-  void ApplyExtenderProvideState();
+  void ApplyExtenderProvideState(const std::optional<urnet::ExtenderProvideStatus>& status);
   void DrawExtenderRow(const extender::ProvideRow& row);
   void OnExtenderToggled();
   // The lag.dev speed tests switch under it (lag.dev/PLAN.md C4): drawn beside
@@ -340,7 +340,7 @@ class ConnectPage : public Gtk::Box {
   // and then the line; the line alone follows the status feed. A choice writes
   // both limits, the chosen one and the other as read.
   void ApplyShareLimits();
-  void ApplyShareStatus();
+  void ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status);
   // A picker's options and selection under the echo guard; its options are
   // replaced only when they change, and a reading that changes nothing draws
   // nothing.

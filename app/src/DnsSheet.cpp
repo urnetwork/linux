@@ -249,8 +249,8 @@ void DnsSheet::OpenConnectionRegion() {
   connectionRegionSheet_->Open();
 }
 
-void DnsSheet::RefreshStatus() {
-  status_ = host_.GetDnsResolverStatus();
+void DnsSheet::RefreshStatus(const std::optional<urnet::DnsResolverStatus>& status) {
+  status_ = status;
   RenderStatus();
 }
 

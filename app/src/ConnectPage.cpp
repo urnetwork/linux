@@ -3993,14 +3993,14 @@ void ConnectPage::ApplyKillSwitchUi() {
 
 // ---- the provider extender row (EXTENDER.md N7) -------------------------------
 
-// Re-reads the status, and beside a status that shows, the setting the switch
+// Draws the status, and beside a status that shows, the setting the switch
 // takes its position from: the bound device's, or while disconnected the
 // provider-only device's when the daemon takes the switch's write. No status
 // and an unsupported role both hide the row, and a row that will not show
-// reads nothing else. The status is read once, so the port mapping line under
+// reads nothing else. It is one status, so the port mapping line under
 // the switches speaks for the same role as the row.
-void ConnectPage::ApplyExtenderProvideState() {
-  const auto status = host_.GetExtenderProvideStatus();
+void ConnectPage::ApplyExtenderProvideState(
+    const std::optional<urnet::ExtenderProvideStatus>& status) {
   DrawExtenderRow(extender::ProvideRowOf(status, [this] { return host_.GetProvideExtender(); }));
   // the lag.dev speed tests switch under it, beside the row as just drawn: its
   // setting is read only when it will show
@@ -4147,7 +4147,8 @@ void ConnectPage::ApplyShareLimits() {
     DrawSharePicker(*shareMonthlyPicker_, shareMonthlyDrawn_,
                     provide_share::MonthlyPickerFor(shareLimits_->monthly_byte_count, words));
   }
-  ApplyShareStatus();
+  // a hidden section reads nothing
+  ApplyShareStatus(shown ? host_.GetProvideShareStatus() : std::nullopt);
 }
 
 void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
@@ -4167,11 +4168,8 @@ void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker
 // once the month's budget is reached, the day sharing with others resumes, in
 // the reader's own date format and zone; otherwise the month's data, of the
 // limit while there is one. Collapsed while there is no status.
-void ConnectPage::ApplyShareStatus() {
+void ConnectPage::ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status) {
   if (!shareStatusText_) return;
-  // a hidden section reads nothing
-  const std::optional<urnet::ProvideShareStatus> status =
-      shareLimits_ ? host_.GetProvideShareStatus() : std::nullopt;
   std::string text;
   switch (provide_share::LineFor(status.has_value(), status && status->budget_reached,
                                  status ? status->monthly_byte_count : 0)) {
@@ -4212,7 +4210,7 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
   limit = drawn.options[selected].value;
   shareLimits_ = limits;
   host_.SetProvideShareLimits(limits);
-  ApplyShareStatus();
+  ApplyShareStatus(host_.GetProvideShareStatus());
 }
 
 // ---- connect options: the performance profile (§2.8) ---------------------------
@@ -4587,7 +4585,7 @@ void ConnectPage::RefreshFeeds(bool force) {
     PullThroughput();
     // the extender row's listener fires nothing on registration, so a device
     // arriving, a re-show and the build all re-read the status
-    ApplyExtenderProvideState();
+    ApplyExtenderProvideState(host_.GetExtenderProvideStatus());
     // nor does the share status's: the sharing limits and their line are
     // re-read the same way
     ApplyShareLimits();
@@ -4740,7 +4738,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // did its recent lookups, and their event too when the queue held it.
       if (dnsSheet_ && dnsSheet_->is_visible()) {
         dnsSheet_->RefreshSettings();
-        dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshStatus(dnsStatus_);
         dnsSheet_->RefreshLookups();
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
@@ -4777,9 +4775,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::DnsStatus:
       // the provider's state and verification: the card's notice, and the
       // open sheet's status lines
-      dnsStatus_ = host_.GetDnsResolverStatus();
+      dnsStatus_ = host_.ToldDnsResolverStatus();
       ApplyDnsCard();
-      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus(dnsStatus_);
       break;
     case DrawerEvent::DnsLookups:
       // the open sheet's recent lookups, whose controller is open only while
@@ -4843,18 +4841,18 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ExtenderStatus:
       // the SDK coalesces this to one callback per second; the panel drops a
       // push that changes nothing, so this costs a read and a compare
-      if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+      if (extenderPanel_) extenderPanel_->SetStatus(host_.ToldExtenderStatus());
       break;
     case DrawerEvent::ExtenderProvideStatus:
-      ApplyExtenderProvideState();
+      ApplyExtenderProvideState(host_.ToldExtenderProvideStatus());
       break;
     case DrawerEvent::ProviderStatus:
       // the provider status is the earnings page's
       break;
     case DrawerEvent::ProvideShareStatus:
       // the month's sharing moved, or the limits, the month or the budget did:
-      // the line under the sharing limits re-reads the status
-      ApplyShareStatus();
+      // the line under the sharing limits follows, while the section shows
+      if (shareLimits_) ApplyShareStatus(host_.ToldProvideShareStatus());
       break;
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:

@@ -226,9 +226,9 @@ UR_TEST(DnsPresetsWiring_TheStatusReachesTheCardAndTheSheet) {
   const std::string events =
       wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {");
   const std::string status = CaseBody(events, "case DrawerEvent::DnsStatus:");
-  UR_EXPECT_TRUE(wiring::Before(status, "dnsStatus_ = host_.GetDnsResolverStatus();",
+  UR_EXPECT_TRUE(wiring::Before(status, "dnsStatus_ = host_.ToldDnsResolverStatus();",
                                 "ApplyDnsCard();"));
-  UR_EXPECT_TRUE(wiring::Contains(status, "dnsSheet_->RefreshStatus();"));
+  UR_EXPECT_TRUE(wiring::Contains(status, "dnsSheet_->RefreshStatus(dnsStatus_);"));
   UR_EXPECT_TRUE(wiring::Contains(CaseBody(events, "case DrawerEvent::DnsSettings:"),
                                   "dnsSheet_->RefreshSettings();"));
   // a device that came or went takes its status with it, and a change the
@@ -236,7 +236,7 @@ UR_TEST(DnsPresetsWiring_TheStatusReachesTheCardAndTheSheet) {
   // an open sheet re-reads both
   const std::string lifecycle = CaseBody(events, "case DrawerEvent::DeviceLifecycle:");
   UR_EXPECT_TRUE(wiring::Before(lifecycle, "dnsSheet_->RefreshSettings();",
-                                "dnsSheet_->RefreshStatus();"));
+                                "dnsSheet_->RefreshStatus(dnsStatus_);"));
   // the poll re-reads the status too, for a push that landed while hidden
   const std::string feeds = wiring::FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force) {");
   UR_EXPECT_TRUE(wiring::Contains(feeds, "!DnsStatusSame(status, dnsStatus_)"));

@@ -195,7 +195,7 @@ UR_TEST(PortMapping_TheGuiReadsAndWritesByItsOwnSource) {
 // the catalog's strings.
 UR_TEST(PortMapping_TheConnectPageDrawsItUnderTheSpeedTestsSwitch) {
   const std::string page = ReadCode("ConnectPage.cpp");
-  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState()");
+  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState(");
   UR_EXPECT_TRUE(Before(apply, "DrawExtenderRow(", "DrawPortMappingRow("));
   UR_EXPECT_TRUE(Before(apply, "DrawSpeedTestsRow(", "DrawPortMappingRow("));
   UR_EXPECT_TRUE(Contains(apply, "extender::PortMappingRowOf("));
@@ -261,8 +261,8 @@ UR_TEST(PortMapping_TheConnectPageDrawsTheStatusLineUnderTheSwitch) {
 
   // one status for the row and the line, so the line speaks for the same role
   const std::string page = ReadCode("ConnectPage.cpp");
-  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState()");
-  UR_EXPECT_EQ(1, int(CountOf(apply, "host_.GetExtenderProvideStatus()")));
+  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState(");
+  UR_EXPECT_EQ(0, int(CountOf(apply, "ExtenderProvideStatus()")));
   UR_EXPECT_TRUE(Contains(apply, "extender::ProvideRowOf(status,"));
   UR_EXPECT_TRUE(Contains(apply, "extender::PortMappingLineOf(portMappingDrawn_, status)"));
   UR_EXPECT_TRUE(Before(apply, "DrawPortMappingRow(", "DrawPortMappingLine("));
