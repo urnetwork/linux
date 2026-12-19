@@ -5665,8 +5665,14 @@ void SdkHost::SubscribeDrawer() {
     locationsVc_->setQuery(wanted);
   }
   peerVc_ = device_->openPeerViewController();
-  presentationSubs_.push_back(peerVc_->addPeersListener(
-      [this](std::optional<urnet::NetworkPeerList>) { EmitDrawerEvent(DrawerEvent::Peers); }));
+  // The stats carry the peers' count too (the provide line's clients), and no
+  // stats event says it moved: with no traffic the line kept the count from
+  // before the peers were read.
+  presentationSubs_.push_back(
+      peerVc_->addPeersListener([this](std::optional<urnet::NetworkPeerList>) {
+        PublishStats();
+        EmitDrawerEvent(DrawerEvent::Peers);
+      }));
   peerVc_->start();
   // this device's provider status (P008): the earnings page's reason line,
   // demand histogram and ranking numbers. Opened with the peers, but only

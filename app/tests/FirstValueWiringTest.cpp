@@ -70,4 +70,15 @@ UR_TEST(FirstValueWiring_ThePointsBoardOpensOnceTheQueueSettles) {
                         "if (pointsBoardOwed_ &&", "EnsurePointsBoard();"));
 }
 
+// The provide line's client count is the peers' count, read with the stats.
+UR_TEST(FirstValueWiring_ThePeersPublishTheStatsThatCountThem) {
+  const std::string drawer =
+      FunctionBody(ReadCode("SdkHost.cpp"), "void SdkHost::SubscribeDrawer()");
+  const size_t listener = drawer.find("peerVc_->addPeersListener(");
+  UR_EXPECT_TRUE(listener != std::string::npos);
+  if (listener == std::string::npos) return;
+  const std::string body = FunctionBody(drawer.substr(listener), "addPeersListener(");
+  UR_EXPECT_TRUE(Before(body, "PublishStats();", "EmitDrawerEvent(DrawerEvent::Peers);"));
+}
+
 }  // namespace
