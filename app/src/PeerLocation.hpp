@@ -22,7 +22,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <cstddef>
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -68,19 +69,28 @@ PeerList ConnectablePeers(PeerList peers) {
   return connectable;
 }
 
-// Whether two peer lists render the same rows: the same peers in the same
-// order, by every field a row shows or connects with. The provider-only
-// device's peers arrive with every status poll; only a change is pushed.
+// Whether two peer lists render the same rows: the same peers, by every field a
+// row shows or connects with, in any order. The device builds its list from a
+// map, so the same peers come in another order at every read, and the order says
+// nothing (owner, 2026-12-18: the comparison is independent of order). The
+// provider-only device's peers arrive with every status poll; only a change is
+// pushed, and the rows on screen keep their places.
 template <class PeerList>
 bool SamePeerRows(const PeerList& a, const PeerList& b) {
-  if (a.size() != b.size()) return false;
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    if (a[i].ClientId != b[i].ClientId || a[i].ProvideEnabled != b[i].ProvideEnabled ||
-        a[i].DeviceName != b[i].DeviceName || a[i].DeviceSpec != b[i].DeviceSpec) {
-      return false;
-    }
-  }
-  return true;
+  using Peer = typename PeerList::value_type;
+  return a.size() == b.size() &&
+         std::is_permutation(a.begin(), a.end(), b.begin(), [](const Peer& x, const Peer& y) {
+           return x.ClientId == y.ClientId && x.ProvideEnabled == y.ProvideEnabled &&
+                  x.DeviceName == y.DeviceName && x.DeviceSpec == y.DeviceSpec;
+         });
+}
+
+// SamePeerRows over a feed that can be unavailable: nullopt is "discovery is
+// not available", which is not "no peers".
+template <class PeerList>
+bool SamePeerFeed(const std::optional<PeerList>& a, const std::optional<PeerList>& b) {
+  if (!a || !b) return a.has_value() == b.has_value();
+  return SamePeerRows(*a, *b);
 }
 
 }  // namespace urnw

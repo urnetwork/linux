@@ -678,9 +678,9 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         networkPage_->OnLocationsEvent();
       }
       // the location chooser's pinned peers and its sections, while it is open
-      if (windowVisible_ && (event == DrawerEvent::Peers || event == DrawerEvent::Locations) &&
-          locationsSheet_ && locationsSheet_->is_visible()) {
-        locationsSheet_->Refresh();
+      if (windowVisible_ && locationsSheet_ && locationsSheet_->is_visible()) {
+        if (event == DrawerEvent::Locations) locationsSheet_->Refresh();
+        if (event == DrawerEvent::Peers) locationsSheet_->OnPeersEvent();
       }
       if (event == DrawerEvent::ProviderSelection) {
         // a wheel step (or any other app-side selection) landing back from the

@@ -251,19 +251,6 @@ uint64_t HostRulesSig(const std::vector<quick_action::HostRule>& rules) {
   return h;
 }
 
-uint64_t PeersSig(const std::optional<urnet::NetworkPeerList>& peers, int64_t count) {
-  if (!peers) return kAbsentSig;
-  uint64_t h = HashMix(4, static_cast<uint64_t>(count));
-  h = HashMix(h, peers->size());
-  for (const auto& peer : *peers) {
-    h = HashText(h, peer.ClientId.value_or(std::string()));
-    h = HashText(h, peer.DeviceName);
-    h = HashText(h, peer.DeviceSpec);
-    h = HashMix(h, peer.ProvideEnabled ? 1u : 0u);
-  }
-  return h;
-}
-
 uint64_t ProfileSig(const std::optional<urnet::PerformanceProfile>& profile) {
   if (!profile) return kAbsentSig;
   uint64_t h = HashText(5, profile->window_type);
@@ -4583,21 +4570,7 @@ void ConnectPage::RefreshFeeds(bool force) {
     locationRowDirty = true;
     ApplyDnsRecommendationPill();
   }
-  {
-    // the peers feed drives BOTH the peers group and the provider row's peer
-    // name resolution; nullopt is "discovery unavailable", not "no peers"
-    auto peers = host_.ConnectedProvidePeers();
-    const int64_t count = host_.ConnectedPeerCount();
-    const uint64_t sig = PeersSig(peers, count);
-    if (force || sig != peersSig_) {
-      peersSig_ = sig;
-      peers_ = std::move(peers);
-      peerCount_ = count;
-      ApplyPeerCount();
-      ApplyPeersList();
-      locationRowDirty = true;  // a peer's device name comes off this list
-    }
-  }
+  if (ReadPeers(force)) locationRowDirty = true;  // a peer's device name comes off this list
   if (locationRowDirty) ApplyLocationRow();
   {
     // the connect-options controls echo the device/persisted profile
@@ -4687,6 +4660,20 @@ void ConnectPage::ApplyOverrides(std::optional<urnet::BlockActionOverrideList> o
 // only what actually changed (each read is fingerprinted, so an idle session
 // rebuilds nothing). Once a real event has landed the poll steps back to 5 s.
 void ConnectPage::PollFeeds() { RefreshFeeds(false); }
+
+// The peers feed drives BOTH the peers group and the provider row's peer name
+// resolution; nullopt is "discovery unavailable", not "no peers". The same
+// peers in another order leave the rows on screen as they are (SamePeerRows).
+bool ConnectPage::ReadPeers(bool force) {
+  auto peers = host_.ConnectedProvidePeers();
+  const int64_t count = host_.ConnectedPeerCount();
+  if (!force && count == peerCount_ && SamePeerFeed(peers, peers_)) return false;
+  peers_ = std::move(peers);
+  peerCount_ = count;
+  ApplyPeerCount();
+  ApplyPeersList();
+  return true;
+}
 
 bool ConnectPage::ReadLocations(bool force) {
   // The provider row shows the selection, which a Disconnect leaves in place;
@@ -4842,12 +4829,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
-      peers_ = host_.ConnectedProvidePeers();
-      peerCount_ = host_.ConnectedPeerCount();
-      peersSig_ = PeersSig(peers_, peerCount_);
-      ApplyPeerCount();
-      ApplyPeersList();
-      ApplyLocationRow();
+      if (ReadPeers(/*force=*/false)) ApplyLocationRow();
       break;
     case DrawerEvent::Locations:
       // the location chooser is MainWindow's sheet

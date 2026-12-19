@@ -531,6 +531,9 @@ class ConnectPage : public Gtk::Box {
   // The provider row's selection and the dns pill's connected country, read
   // together; true when either moved (or `force`).
   bool ReadLocations(bool force);
+  // re-reads the peers feed and redraws what shows it; false when the peers are
+  // the ones shown
+  bool ReadPeers(bool force);
   // The clock-driven fallback for the change feed (see PollFeeds' comment):
   // until MainWindow routes DrawerEvent into OnHostEvent, the page's own clock
   // is the only thing that can keep panes B and C alive.
@@ -660,7 +663,6 @@ class ConnectPage : public Gtk::Box {
   uint64_t contractRowsSig_ = ~0ull;
   uint64_t splitRulesSig_ = ~0ull;
   uint64_t dnsSig_ = ~0ull;
-  uint64_t peersSig_ = ~0ull;
   uint64_t locationSig_ = ~0ull;
   uint64_t profileSig_ = ~0ull;
 

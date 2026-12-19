@@ -9082,7 +9082,8 @@ void SdkHost::NoteDaemonProviderLocked(const ctl::StatusReply& status) {
   const bool peersChanged =
       peers.has_value() != daemonProviderPeers_.has_value() ||
       (peers && !SamePeerRows(*peers, *daemonProviderPeers_));
-  daemonProviderPeers_ = std::move(peers);
+  // the same peers stay in the order they are shown in
+  if (peersChanged) daemonProviderPeers_ = std::move(peers);
   bool changed = daemonProviderRunning_.exchange(running) != running;
   changed = daemonProviderMode_.exchange(tier) != tier || changed;
   changed = daemonProviderNetworkKey_.exchange(networkKey) != networkKey || changed;

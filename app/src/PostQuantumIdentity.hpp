@@ -25,6 +25,7 @@
 #include <adwaita.h>
 #include <gtkmm.h>
 
+#include "IdentityRow.hpp"
 #include "SdkHost.hpp"
 
 namespace urnw {
@@ -64,18 +65,6 @@ class IdenticonWidget : public Gtk::DrawingArea {
   Glib::RefPtr<Gdk::Pixbuf> pixbuf_;
 };
 
-// One identity row (each provider in the list and the provider-locations
-// badge join): the client id, the canonical hash (what a copy takes), the
-// SDK's display form of it (urnet::PostQuantumIdentityRow DisplayHash: groups
-// of 4, the first 4, an ellipsis, the last 2), and the raw public identity key
-// the identicons render from.
-struct IdentityRow {
-  std::string clientId;
-  std::string hash;
-  std::string displayHash;
-  std::vector<uint8_t> key;
-};
-
 // the provider-locations trailing badge next to the client id (android
 // BADGE_IDENTICON_SIZE); rasters render at 2x like every other size
 constexpr int kBadgeIdenticonSize = 16;
@@ -85,10 +74,6 @@ constexpr int kBadgeIdenticonSize = 16;
 // hash and display hash) and decoded (PublicKey crosses as base64). Shared by
 // the identities list and the provider-locations badge join.
 std::vector<IdentityRow> ReadProviderIdentityRows(SdkHost& host);
-
-// value equality on (client id, hash) — the identicons derive from the key,
-// which the hash captures (apple ProviderIdentityRow ==)
-bool SameIdentityRows(const std::vector<IdentityRow>& a, const std::vector<IdentityRow>& b);
 
 class ProviderIdentitiesSheet : public Gtk::Window {
  public:
