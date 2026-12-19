@@ -4221,7 +4221,12 @@ void ConnectPage::OnExtenderToggled() {
 // none does it is hidden, never disabled (N1: the daemon has no verb for
 // them). Both pickers are drawn from the limits, then the line.
 void ConnectPage::ApplyShareLimits() {
-  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return;
+  // a hidden section reads nothing
+  ApplyShareStatus(DrawShareLimits() ? host_.GetProvideShareStatus() : std::nullopt);
+}
+
+bool ConnectPage::DrawShareLimits() {
+  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return false;
   shareLimits_ = host_.GetProvideShareLimits();
   const bool shown = shareLimits_.has_value();
   shareLimitsHeader_.root->set_visible(shown);
@@ -4235,8 +4240,7 @@ void ConnectPage::ApplyShareLimits() {
     DrawSharePicker(*shareMonthlyPicker_, shareMonthlyDrawn_,
                     provide_share::MonthlyPickerFor(shareLimits_->monthly_byte_count, words));
   }
-  // a hidden section reads nothing
-  ApplyShareStatus(shown ? host_.GetProvideShareStatus() : std::nullopt);
+  return shown;
 }
 
 void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
@@ -4937,11 +4941,21 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ProviderStatus:
       // the provider status is the earnings page's
       break;
-    case DrawerEvent::ProvideShareStatus:
+    case DrawerEvent::ProvideShareStatus: {
       // the month's sharing moved, or the limits, the month or the budget did:
       // the line under the sharing limits follows, while the section shows
-      if (shareLimits_) ApplyShareStatus(host_.ToldProvideShareStatus());
+      const std::optional<urnet::ProvideShareStatus> status = host_.ToldProvideShareStatus();
+      // The pickers follow limits set elsewhere (the cli), which the status
+      // carries, and the section shows with the device's first sync. The limits
+      // are read, not taken from the status: a write still on its way stands.
+      const bool moved = !shareLimits_ ||
+                         (status &&
+                          (status->max_bytes_per_second != shareLimits_->max_bytes_per_second ||
+                           status->monthly_byte_count != shareLimits_->monthly_byte_count));
+      const bool shown = moved ? DrawShareLimits() : true;
+      ApplyShareStatus(shown ? status : std::nullopt);
       break;
+    }
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)

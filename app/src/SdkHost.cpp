@@ -4382,6 +4382,7 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
           holdError + ")");
     }
     deviceBound_.store(false);
+    deviceSynced_.store(false);
     device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,
                                                  session.instance_id);
     deviceBound_.store(true);
@@ -4522,10 +4523,21 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     subs_.push_back(device_->addRemoteChangeListener([queueDnsReconcile](bool connected) {
       if (connected) queueDnsReconcile();
     }));
+    // The sharing limits are read from here on (GetProvideShareLimits). The
+    // status the sync told came before it, so the page is told again.
+    const auto noteSynced = [this, rpcGeneration] {
+      if (rpcGeneration != rpcSessionGeneration_.load()) return;  // a newer session owns it
+      if (deviceSynced_.exchange(true)) return;
+      EmitDrawerEvent(DrawerEvent::ProvideShareStatus);
+    };
+    subs_.push_back(device_->addRemoteChangeListener([noteSynced](bool connected) {
+      if (connected) noteSynced();
+    }));
     // A new listener hears nothing from before it, and setRpcServer dials at
     // once: a pair that synced already is reconciled now. A second run keeps.
     if (ReadGuarded<bool>("getRemoteConnected", [&] { return device_->getRemoteConnected(); },
                           false)) {
+      noteSynced();
       queueDnsReconcile();
     }
 
@@ -8445,6 +8457,8 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
   return ReadOnMain<std::optional<urnet::ProvideShareLimits>>("GetProvideShareLimits", [&]() -> std::optional<urnet::ProvideShareLimits> {
     // no device: nothing takes the limits, and the section hides
     if (!device_) return std::nullopt;
+    // nor are they known before its first sync
+    if (!deviceSynced_.load()) return std::nullopt;
     try {
       return device_->getProvideShareLimits();
     } catch (const std::exception& e) {

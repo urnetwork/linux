@@ -81,4 +81,22 @@ UR_TEST(FirstValueWiring_ThePeersPublishTheStatsThatCountThem) {
   UR_EXPECT_TRUE(Before(body, "PublishStats();", "EmitDrawerEvent(DrawerEvent::Peers);"));
 }
 
+// A DeviceRemote answers no sharing limits before its first sync, and a choice
+// in one picker writes both: the section hides until the sync, whose end tells
+// the page, since the status the sync tells comes before it.
+UR_TEST(FirstValueWiring_TheSharingLimitsWaitForTheFirstSync) {
+  const std::string host = ReadCode("SdkHost.cpp");
+  const std::string get =
+      FunctionBody(host, "std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits()");
+  UR_EXPECT_TRUE(Before(get, "if (!deviceSynced_.load()) return std::nullopt;",
+                        "device_->getProvideShareLimits()"));
+  UR_EXPECT_TRUE(Before(host, "deviceSynced_.store(false);",
+                        "device_ = urnet::newDeviceRemoteWithDefaults("));
+  UR_EXPECT_TRUE(Before(host, "if (deviceSynced_.exchange(true)) return;",
+                        "if (connected) noteSynced();"));
+  const std::string note = FunctionBody(host, "const auto noteSynced = [this, rpcGeneration]");
+  UR_EXPECT_TRUE(Before(note, "if (deviceSynced_.exchange(true)) return;",
+                        "EmitDrawerEvent(DrawerEvent::ProvideShareStatus);"));
+}
+
 }  // namespace

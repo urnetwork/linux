@@ -340,6 +340,8 @@ class ConnectPage : public Gtk::Box {
   // and then the line; the line alone follows the status feed. A choice writes
   // both limits, the chosen one and the other as read.
   void ApplyShareLimits();
+  // Reads the limits and draws the section's pickers; false while it is hidden.
+  bool DrawShareLimits();
   void ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status);
   // A picker's options and selection under the echo guard; its options are
   // replaced only when they change, and a reading that changes nothing draws

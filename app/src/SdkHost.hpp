@@ -1176,7 +1176,9 @@ class SdkHost {
   // (the daemon has no verb for them), so the getter answers nullopt, which the
   // connect page's Sharing limits section renders as hidden, and the setter,
   // never called while it is hidden (N1), drops the write. A read that throws
-  // reads as nullopt too.
+  // reads as nullopt too, and so do the limits until the device has synced
+  // once: the DeviceRemote answers {0, 0} then, which reads as No limit, and a
+  // choice in one picker would write the other's 0 over the owner's limit.
   std::optional<urnet::ProvideShareLimits> GetProvideShareLimits();
   void SetProvideShareLimits(const urnet::ProvideShareLimits& limits);
   // This month's sharing against the limits, from the device; nullopt with no
@@ -3040,6 +3042,9 @@ class SdkHost {
   // device_ is engaged: set with it, under mutex_, and read without the lock
   // by hasDevice() on the main loop while the worker may be setting it.
   std::atomic<bool> deviceBound_{false};
+  // device_ has synced with the daemon's device once, so its getters answer
+  // what that device holds (GetProvideShareLimits).
+  std::atomic<bool> deviceSynced_{false};
   // The reservation described by HoldDeviceRpcDefaultPortLocked: a bound,
   // NEVER-listening socket on 127.0.0.1:<ctl::kDeviceRpcPort>. -1 = not held.
   int deviceRpcDefaultPortFd_ = -1;

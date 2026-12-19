@@ -177,7 +177,14 @@ UR_TEST(ProvideShareStatusListenerRidesThePresentation) {
   const std::string page = ReadCode("ConnectPage.cpp");
   const std::string events = FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event)");
   UR_EXPECT_TRUE(Before(events, "case DrawerEvent::ProvideShareStatus:",
-                        "if (shareLimits_) ApplyShareStatus(host_.ToldProvideShareStatus());"));
+                        "const std::optional<urnet::ProvideShareStatus> status = "
+                        "host_.ToldProvideShareStatus();"));
+  // ...with the status told, and the pickers are read again for limits set
+  // elsewhere and for a section still hidden
+  UR_EXPECT_TRUE(Before(events, "!shareLimits_ ||",
+                        "status->max_bytes_per_second != shareLimits_->max_bytes_per_second"));
+  UR_EXPECT_TRUE(Before(events, "const bool shown = moved ? DrawShareLimits() : true;",
+                        "ApplyShareStatus(shown ? status : std::nullopt);"));
   const std::string refresh = FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force)");
   UR_EXPECT_TRUE(Before(refresh, "ApplyExtenderProvideState(host_.GetExtenderProvideStatus());",
                         "ApplyShareLimits();"));
@@ -187,7 +194,7 @@ UR_TEST(ProvideShareNothingIsWrittenWhileTheSectionIsHidden) {
   const std::string page = ReadCode("ConnectPage.cpp");
   const std::string chosen = FunctionBody(page, "void ConnectPage::OnShareLimitChosen(bool speed)");
   UR_EXPECT_TRUE(Before(chosen, "if (!shareLimits_) return;", "host_.SetProvideShareLimits(limits);"));
-  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyShareLimits()");
+  const std::string apply = FunctionBody(page, "bool ConnectPage::DrawShareLimits()");
   UR_EXPECT_TRUE(Contains(apply, "shareLimits_ = host_.GetProvideShareLimits();"));
   UR_EXPECT_TRUE(Contains(apply, "shareLimitsHeader_.root->set_visible(shown);"));
   // with no device the host reads none and drops a write
