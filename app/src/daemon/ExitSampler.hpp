@@ -55,6 +55,12 @@ class ExitSampler {
     // The device's client limit hold as the last sample that could read it
     // found it.
     watchdog::ClientLimitReading clientLimit;
+    // WindowStatus::DeviceClockWrong and DeviceClockSkewMillis as the last
+    // sample read them (DeviceClock.hpp): this machine's clock is measured
+    // more than 5 minutes off URnetwork's, by that much, positive when ahead.
+    // false and 0 before a sample has read them; the skew 0 unless wrong.
+    bool deviceClockWrong = false;
+    int64_t deviceClockSkewMillis = 0;
   };
   using Clock = int64_t (*)();
 

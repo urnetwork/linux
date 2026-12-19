@@ -12,6 +12,8 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 #include <gtkmm.h>
 
@@ -23,6 +25,7 @@
 #include "ConnectPage.hpp"
 #include "DataInfoSheet.hpp"
 #include "DataPlanAlerts.hpp"
+#include "DeviceClock.hpp"
 #include "FailsafeNotice.hpp"
 #include "HomeShell.hpp"
 #include "InsufficientBalanceNotice.hpp"
@@ -130,6 +133,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The tray's slow-internet icon level (1 to 4, 0 for none) and its tooltip
   // line ("Slow internet"), on change (Tray::SetSlow).
   std::function<void(int level, const std::string& text)> on_tray_slow;
+  // The tray's device clock line in its tooltip (DeviceClock.hpp): the message
+  // while it shows, "" for none, on change (Tray::SetDeviceClock).
+  std::function<void(const std::string& text)> on_tray_clock;
   // Settings' "Notify me when my internet is slow": off withdraws the
   // notification at once and posts none.
   void SetSlowInternetNotify(bool on);
@@ -260,6 +266,25 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OnPlatformUnreachable();
   // Raises the prompt where the user is (region::PlaceCantReachPrompt).
   void ShowCantReachPrompt();
+  // ---- the device clock (DeviceClock.hpp) -----------------------------------
+  // One connect reading's clock to every surface: the Connect page's message
+  // (prominent on a turn to device-clock-wrong, where the can't-reach prompt
+  // would have been raised, else the banner while the clock is wrong) and the
+  // tray's tooltip line. `turnedWrongOnStall` is urnet::deviceClockWrongOnStall
+  // over the reading before this one and this one.
+  void ApplyDeviceClock(bool turnedWrongOnStall);
+  // The message's words and the page's view of them, from the tracker.
+  void PushDeviceClock();
+  // A tap on the message: the desktop's date and time settings
+  // (device_clock::SettingsCommand), outside the GUI's scope.
+  void OpenDateTimeSettings();
+  device_clock::Tracker deviceClock_;
+  // the settings' command, read once (the desktop does not change under a run)
+  std::optional<std::vector<std::string>> dateTimeSettingsCommand_;
+  const std::vector<std::string>& DateTimeSettingsCommand();
+  // what the tray was last told
+  bool trayClockPushed_ = false;
+  std::string trayClockText_;
   void SetLoginNotice(const Glib::ustring& text);
   // the signed-out Hero Bloom (motion-overhaul §2.1): hero spring + ripple
   void RunSignedOutReveal();

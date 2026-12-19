@@ -350,6 +350,10 @@ int main(int argc, char** argv) {
     window->on_tray_slow = [&](int level, const std::string& text) {
       if (tray) tray->SetSlow(level, text);
     };
+    // the device clock message in the tooltip (DeviceClock.hpp)
+    window->on_tray_clock = [&](const std::string& text) {
+      if (tray) tray->SetDeviceClock(text);
+    };
     // The recovery items, for when the window holds no session
     // (failsafe_notice::TrayRecovery).
     tray->on_force_tunnel_off = [&] { window->ForceTunnelOff(); };

@@ -735,6 +735,9 @@ dev_worst_loss_detail
 dev_worst_single_failure_value
 developer
 device
+device_clock_ahead
+device_clock_behind
+device_clock_fix_dual_boot
 device_discoverable
 device_name
 device_name_label

@@ -804,6 +804,9 @@ ctl::StatusReply TunnelHost::Start(const ctl::StartTunnelRequest& config) {
     status_.stop_reason.clear();
     status_.failsafe_armed = false;
     status_.waiting_for_provider = false;
+    // the device clock was the session's device's measure (DeviceClock.hpp)
+    status_.device_clock_wrong = false;
+    status_.device_clock_skew_millis = 0;
     status_.routes_installed = false;
     status_.ipv6_captured = false;
     status_.egress_protected = false;
@@ -1903,6 +1906,9 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect,
     activeConfig_ = ctl::StartTunnelRequest();
     status_.failsafe_armed = false;
     status_.waiting_for_provider = false;
+    // the device clock was the session's device's measure (DeviceClock.hpp)
+    status_.device_clock_wrong = false;
+    status_.device_clock_skew_millis = 0;
     status_.routes_installed = false;
     status_.ipv6_captured = false;
     status_.egress_protected = false;
@@ -3810,6 +3816,7 @@ bool TunnelHost::CheckDeadTunnelLocked() {
   // waits for a provider. A no-exit countdown is never a warning: its verdict
   // holds the session.
   bool armedChanged = false;
+  bool clockChanged = false;
   {
     std::scoped_lock lock(statusMutex_);
     if (status_.failsafe_armed != tick.verdict.stopArmed) {
@@ -3817,6 +3824,26 @@ bool TunnelHost::CheckDeadTunnelLocked() {
       armedChanged = true;
     }
     status_.waiting_for_provider = tick.waitingForProvider;
+    // The device clock (DeviceClock.hpp; owner 2026-12-18): this machine's
+    // clock as the session's device measures it, in the status a terminal
+    // reads, and in the journal when it turns.
+    if (status_.device_clock_wrong != sample.deviceClockWrong ||
+        status_.device_clock_skew_millis != sample.deviceClockSkewMillis) {
+      clockChanged = status_.device_clock_wrong != sample.deviceClockWrong;
+      status_.device_clock_wrong = sample.deviceClockWrong;
+      status_.device_clock_skew_millis = sample.deviceClockSkewMillis;
+    }
+  }
+  if (clockChanged && sample.deviceClockWrong) {
+    const int64_t skew = sample.deviceClockSkewMillis;
+    const int64_t minutes = (skew < 0 ? -skew : skew) / 60000;
+    DaemonLogf("[tunnel] device clock: this computer's clock is %lld min %s URnetwork's. URnetwork "
+               "corrects for it, but other checks fail: turn on setting the date and time "
+               "automatically, and on a dual boot or a virtual machine keep the hardware clock "
+               "in UTC\n",
+               static_cast<long long>(minutes), skew > 0 ? "ahead of" : "behind");
+  } else if (clockChanged) {
+    DaemonLogf("[tunnel] device clock: this computer's clock agrees with URnetwork's again\n");
   }
   if (tick.waitEnded) {
     DaemonLogf("[tunnel] failsafe: something got through again; the wait for a provider is over "

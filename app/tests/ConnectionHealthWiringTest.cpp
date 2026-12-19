@@ -303,12 +303,15 @@ UR_TEST(ConnectionHealthWiring_TheStallReasonAndRetry) {
       facts, {"if (!sessionUp) {", "return r;",
               "if (connectVc_ && r.sdk != health::SdkStatus::Connected) {",
               "device_->getWindowStatus()", "r.stallReason = windowStatus->StallReason;"}));
-  // compared with the no-post-quantum-exits notice that follows it
+  // compared with the no-post-quantum-exits notice and the device clock that
+  // follow it (DeviceClock.hpp)
   UR_EXPECT_TRUE(HealthWiringInOrder(ReadHealthWiringSource("SdkHost.hpp"),
                                      {"stallReason == o.stallReason &&",
                                       "postQuantumUnavailable == o.postQuantumUnavailable &&",
                                       "postQuantumUnavailableLocation == "
-                                      "o.postQuantumUnavailableLocation;"}));
+                                      "o.postQuantumUnavailableLocation &&",
+                                      "deviceClockWrong == o.deviceClockWrong &&",
+                                      "deviceClockSkewMillis == o.deviceClockSkewMillis;"}));
   const std::string page = ReadHealthWiringSource("ConnectPage.cpp");
   const std::string status = HealthWiringBody(page, "void ConnectPage::ApplyConnectStatus() {");
   UR_EXPECT_TRUE(HealthWiringInOrder(
