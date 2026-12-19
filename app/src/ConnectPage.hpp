@@ -312,10 +312,10 @@ class ConnectPage : public Gtk::Box {
   // which hides it as the sdk's connect view controller does.
   void ApplyKillSwitchNotice();
   // The provider extender row under the provide control (EXTENDER.md N7): one
-  // writer that re-reads the status and the setting beside it and draws the
-  // row, dropping a reading that changes nothing; the switch writes the
+  // writer that reads the setting beside the status given and draws the row,
+  // dropping a reading that changes nothing; the switch writes the
   // setting through the device and repaints with the guess.
-  void ApplyExtenderProvideState();
+  void ApplyExtenderProvideState(const std::optional<urnet::ExtenderProvideStatus>& status);
   void DrawExtenderRow(const extender::ProvideRow& row);
   void OnExtenderToggled();
   // The lag.dev speed tests switch under it (lag.dev/PLAN.md C4): drawn beside
@@ -338,9 +338,11 @@ class ConnectPage : public Gtk::Box {
   // that re-reads the limits, shows the section while a device takes them and
   // hides it otherwise (N1), draws both pickers (ProvideSharePresentation.hpp)
   // and then the line; the line alone follows the status feed. A choice writes
-  // both limits, the chosen one and the other as read.
+  // the chosen limit alone.
   void ApplyShareLimits();
-  void ApplyShareStatus();
+  // Reads the limits and draws the section's pickers; false while it is hidden.
+  bool DrawShareLimits();
+  void ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status);
   // A picker's options and selection under the echo guard; its options are
   // replaced only when they change, and a reading that changes nothing draws
   // nothing.
@@ -362,6 +364,9 @@ class ConnectPage : public Gtk::Box {
   // from the device/persisted PerformanceProfile (echo-guarded), and the one
   // writer back to the SDK.
   void SeedConnectControls();
+  // The mode and the three switches, which are saved as one profile: none
+  // takes a change while the profile was not read (SeedConnectControls).
+  void SetConnectOptionsSensitive(bool sensitive);
   void PushPerformanceProfile();
   // The window type the mode segments select (auto, quality or speed).
   std::string SelectedWindowType() const;
@@ -472,6 +477,13 @@ class ConnectPage : public Gtk::Box {
            renderedState_ == health::State::Evaluating ||
            renderedState_ == health::State::Degraded;
   }
+  // One open contract's row, keyed by its peer's client id.
+  struct ContractRowView {
+    std::string clientId;
+    kit::PaneListRow row;
+  };
+  ContractRowView BuildContractRow(const std::string& clientId);
+  void UpdateContractRow(const ContractRowView& view, const urnet::ContractPeerRow& peer);
   void ApplyContractsList();
   void ApplySplitRuleCount();
   void ApplyDnsCard();
@@ -531,6 +543,9 @@ class ConnectPage : public Gtk::Box {
   // The provider row's selection and the dns pill's connected country, read
   // together; true when either moved (or `force`).
   bool ReadLocations(bool force);
+  // re-reads the peers feed and redraws what shows it; false when the peers are
+  // the ones shown
+  bool ReadPeers(bool force);
   // The clock-driven fallback for the change feed (see PollFeeds' comment):
   // until MainWindow routes DrawerEvent into OnHostEvent, the page's own clock
   // is the only thing that can keep panes B and C alive.
@@ -660,7 +675,6 @@ class ConnectPage : public Gtk::Box {
   uint64_t contractRowsSig_ = ~0ull;
   uint64_t splitRulesSig_ = ~0ull;
   uint64_t dnsSig_ = ~0ull;
-  uint64_t peersSig_ = ~0ull;
   uint64_t locationSig_ = ~0ull;
   uint64_t profileSig_ = ~0ull;
 
@@ -923,7 +937,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* providerCountLine_ = nullptr;
   Gtk::Label* providerCountText_ = nullptr;
   Gtk::Box* sessionHost_ = nullptr;
+  std::vector<kit::PaneKeyValueRow> sessionRows_;  // sessionHost_'s rows, in order
   Gtk::Box* contractsHost_ = nullptr;
+  // contractsHost_'s rows, in order (none while it holds the sentence), and the
+  // mode they were built for
+  std::vector<ContractRowView> contractRowViews_;
+  bool contractRowViewsAdvanced_ = false;
   Gtk::Label* splitRuleCountText_ = nullptr;
   Gtk::Box* splitRulesHost_ = nullptr;
   Gtk::Widget* dnsPillRow_ = nullptr;

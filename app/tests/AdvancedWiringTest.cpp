@@ -77,7 +77,7 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
                           "if (controlsSeeded_) PushPerformanceProfile();", "case DrawerEvent::AdvancedPanel:",
                           "RefreshAdvancedRow();"}));
   // never from the options' construction defaults
-  UR_EXPECT_TRUE(wiring::Contains(seed, "controlsSeeded_ = true;"));
+  UR_EXPECT_TRUE(wiring::Contains(seed, "controlsSeeded_ = host_.PerformanceProfileRead();"));
 
   const std::string host = wiring::ReadCode("SdkHost.cpp");
   // A sign-out's wipe tells the advanced settings' listeners: the leaving

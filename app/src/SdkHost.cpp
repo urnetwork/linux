@@ -4387,6 +4387,7 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
           holdError + ")");
     }
     deviceBound_.store(false);
+    deviceSynced_.store(false);
     device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,
                                                  session.instance_id);
     deviceBound_.store(true);
@@ -4527,10 +4528,21 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     subs_.push_back(device_->addRemoteChangeListener([queueDnsReconcile](bool connected) {
       if (connected) queueDnsReconcile();
     }));
+    // The sharing limits are read from here on (GetProvideShareLimits). The
+    // status the sync told came before it, so the page is told again.
+    const auto noteSynced = [this, rpcGeneration] {
+      if (rpcGeneration != rpcSessionGeneration_.load()) return;  // a newer session owns it
+      if (deviceSynced_.exchange(true)) return;
+      EmitDrawerEvent(DrawerEvent::ProvideShareStatus);
+    };
+    subs_.push_back(device_->addRemoteChangeListener([noteSynced](bool connected) {
+      if (connected) noteSynced();
+    }));
     // A new listener hears nothing from before it, and setRpcServer dials at
     // once: a pair that synced already is reconciled now. A second run keeps.
     if (ReadGuarded<bool>("getRemoteConnected", [&] { return device_->getRemoteConnected(); },
                           false)) {
+      noteSynced();
       queueDnsReconcile();
     }
 
@@ -5611,8 +5623,10 @@ void SdkHost::SubscribeDrawer() {
   // the dns resolver's status: its state, the selected preset's verification,
   // the selection it describes (not the blocked count, which the DNS sheet
   // reads while it shows)
+  const uint64_t dnsStatusBind = toldDnsStatus_.Bind();
   presentationSubs_.push_back(device_->addDnsResolverStatusChangeListener(
-      [this](std::optional<urnet::DnsResolverStatus>) {
+      [this, dnsStatusBind](std::optional<urnet::DnsResolverStatus> status) {
+        toldDnsStatus_.Tell(dnsStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::DnsStatus);
       }));
   // transport policies (dns-settings pattern): fired by the daemon's device on
@@ -5668,8 +5682,14 @@ void SdkHost::SubscribeDrawer() {
     locationsVc_->setQuery(wanted);
   }
   peerVc_ = device_->openPeerViewController();
-  presentationSubs_.push_back(peerVc_->addPeersListener(
-      [this](std::optional<urnet::NetworkPeerList>) { EmitDrawerEvent(DrawerEvent::Peers); }));
+  // The stats carry the peers' count too (the provide line's clients), and no
+  // stats event says it moved: with no traffic the line kept the count from
+  // before the peers were read.
+  presentationSubs_.push_back(
+      peerVc_->addPeersListener([this](std::optional<urnet::NetworkPeerList>) {
+        PublishStats();
+        EmitDrawerEvent(DrawerEvent::Peers);
+      }));
   peerVc_->start();
   // this device's provider status (P008): the earnings page's reason line,
   // demand histogram and ranking numbers. Opened with the peers, but only
@@ -5724,8 +5744,10 @@ void SdkHost::SubscribeDrawer() {
   // whose dials the rings describe -- rather than this process's. The SDK
   // coalesces to one callback per second, so no throttle is needed here; the
   // panel dedupes by value anyway.
+  const uint64_t extenderStatusBind = toldExtenderStatus_.Bind();
   presentationSubs_.push_back(device_->addExtenderStatusChangeListener(
-      [this](std::optional<urnet::ExtenderStatus>) {
+      [this, extenderStatusBind](std::optional<urnet::ExtenderStatus> status) {
+        toldExtenderStatus_.Tell(extenderStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ExtenderStatus);
       }));
   // ...and this device's OWN extender role (N2, N7): the connect page's
@@ -5734,8 +5756,10 @@ void SdkHost::SubscribeDrawer() {
   // per epoch (a second) after any change of the setting, the provide state or
   // the role, and fires none on registration, so the pages re-read the status
   // on DeviceLifecycle.
+  const uint64_t extenderProvideBind = toldExtenderProvideStatus_.Bind();
   presentationSubs_.push_back(device_->addExtenderProvideStatusChangeListener(
-      [this](std::optional<urnet::ExtenderProvideStatus>) {
+      [this, extenderProvideBind](std::optional<urnet::ExtenderProvideStatus> status) {
+        toldExtenderProvideStatus_.Tell(extenderProvideBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ExtenderProvideStatus);
       }));
   // ...and its sharing against the owner's sharing limits (feature 10): the
@@ -5743,8 +5767,10 @@ void SdkHost::SubscribeDrawer() {
   // at most once a second, and a change of the limits, the month or the budget
   // at once, and fires none on registration, so the page re-reads the status
   // on DeviceLifecycle.
+  const uint64_t shareStatusBind = toldProvideShareStatus_.Bind();
   presentationSubs_.push_back(device_->addProvideShareStatusChangeListener(
-      [this](std::optional<urnet::ProvideShareStatus>) {
+      [this, shareStatusBind](std::optional<urnet::ProvideShareStatus> status) {
+        toldProvideShareStatus_.Tell(shareStatusBind, std::move(status));
         EmitDrawerEvent(DrawerEvent::ProvideShareStatus);
       }));
   // ...and its hotspot proxy, which the daemon runs next to the device: the
@@ -5771,6 +5797,11 @@ void SdkHost::SubscribeDrawer() {
 
 void SdkHost::ClosePresentationLocked() {
   presentationSubs_.clear();
+  // what their listeners told goes with them
+  toldDnsStatus_.Drop();
+  toldExtenderStatus_.Drop();
+  toldExtenderProvideStatus_.Drop();
+  toldProvideShareStatus_.Drop();
   // the DNS sheet's lookups go with the presentation; a sheet still showing
   // opens them again with the next one
   CloseDnsLookupsLocked();
@@ -6246,6 +6277,10 @@ void SdkHost::SetPerformanceProfile(const std::optional<urnet::PerformanceProfil
     if (localState_) localState_->setPerformanceProfile(profile);
     if (device_) device_->setPerformanceProfile(profile);
   });
+}
+
+bool SdkHost::PerformanceProfileRead() {
+  return mainReads_.Has("GetPerformanceProfile", signInEpoch_.load());
 }
 
 bool SdkHost::GetBlockerEnabled() {
@@ -7178,10 +7213,19 @@ void SdkHost::FilterLocations(const std::string& query) {
   // instead of freezing the window, and one queued already, not run yet, runs
   // the query wanted as it runs (RunWantedLocationFilterLocked).
   if (locationsFilterOwed_.exchange(true)) return;
-  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
-    std::scoped_lock lock(mutex_);
-    RunWantedLocationFilterLocked();
-  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this] {
+        std::scoped_lock lock(mutex_);
+        RunWantedLocationFilterLocked();
+      },
+      // What the caller read since it asked is the main loop's last reading,
+      // this command being outstanding, and the controller says nothing for a
+      // query it already holds: the surface that asked reads again.
+      [this] {
+        EmitDrawerEvent(DrawerEvent::Locations);
+        EmitDrawerEvent(DrawerEvent::Peers);
+      });
 }
 
 void SdkHost::RunWantedLocationFilterLocked() {
@@ -7334,6 +7378,28 @@ std::optional<urnet::ExtenderStatus> SdkHost::GetExtenderStatus() {
       return std::nullopt;
     }
   });
+}
+
+// The statuses as their listeners told them, for the handlers of the events the
+// listeners raise (ToldValue.hpp).
+std::optional<urnet::DnsResolverStatus> SdkHost::ToldDnsResolverStatus() {
+  return toldDnsStatus_.LastOr([this] { return GetDnsResolverStatus(); });
+}
+
+std::optional<urnet::ExtenderStatus> SdkHost::ToldExtenderStatus() {
+  return toldExtenderStatus_.LastOr([this] { return GetExtenderStatus(); });
+}
+
+std::optional<urnet::ExtenderProvideStatus> SdkHost::ToldExtenderProvideStatus() {
+  return toldExtenderProvideStatus_.LastOr([this] { return GetExtenderProvideStatus(); });
+}
+
+std::optional<urnet::ExtenderProvideStatus> SdkHost::ToldProviderExtenderProvideStatus() {
+  return toldExtenderProvideStatus_.LastOr([this] { return ProviderExtenderProvideStatus(); });
+}
+
+std::optional<urnet::ProvideShareStatus> SdkHost::ToldProvideShareStatus() {
+  return toldProvideShareStatus_.LastOr([this] { return GetProvideShareStatus(); });
 }
 
 std::optional<urnet::ExtenderProvideStatus> SdkHost::DeviceExtenderProvideStatusLocked() {
@@ -8400,6 +8466,8 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
   return ReadOnMain<std::optional<urnet::ProvideShareLimits>>("GetProvideShareLimits", [&]() -> std::optional<urnet::ProvideShareLimits> {
     // no device: nothing takes the limits, and the section hides
     if (!device_) return std::nullopt;
+    // nor are they known before its first sync
+    if (!deviceSynced_.load()) return std::nullopt;
     try {
       return device_->getProvideShareLimits();
     } catch (const std::exception& e) {
@@ -8409,19 +8477,24 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
   });
 }
 
-void SdkHost::SetProvideShareLimits(const urnet::ProvideShareLimits& limits) {
+void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                                    std::optional<int64_t> monthlyByteCount) {
   // An edit (SetPerformanceProfile): a main-loop read before it applies says
   // what it writes.
-  KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
-      "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
-  RunCommand(ConnectCommandQueue::Kind::Device, [this, limits] {
+  if (std::optional<urnet::ProvideShareLimits> limits = GetProvideShareLimits()) {
+    if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;
+    if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;
+    KeepOnMain<std::optional<urnet::ProvideShareLimits>>("GetProvideShareLimits", limits);
+  }
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, maxBytesPerSecond, monthlyByteCount] {
     std::scoped_lock lock(mutex_);
     if (!device_) {
       g_warning("provide: dropping a sharing limits write with no device");
       return;
     }
     try {
-      device_->setProvideShareLimits(limits);
+      if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);
+      if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
     }
@@ -9087,7 +9160,8 @@ void SdkHost::NoteDaemonProviderLocked(const ctl::StatusReply& status) {
   const bool peersChanged =
       peers.has_value() != daemonProviderPeers_.has_value() ||
       (peers && !SamePeerRows(*peers, *daemonProviderPeers_));
-  daemonProviderPeers_ = std::move(peers);
+  // the same peers stay in the order they are shown in
+  if (peersChanged) daemonProviderPeers_ = std::move(peers);
   bool changed = daemonProviderRunning_.exchange(running) != running;
   changed = daemonProviderMode_.exchange(tier) != tier || changed;
   changed = daemonProviderNetworkKey_.exchange(networkKey) != networkKey || changed;

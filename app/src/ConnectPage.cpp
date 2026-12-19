@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <initializer_list>
 #include <utility>
 
 #include <adwaita.h>
@@ -19,6 +20,7 @@
 #include "ExtenderProvideRowPaint.hpp"
 #include "FailsafeNotice.hpp"
 #include "FastDnsCopy.hpp"
+#include "FeedClock.hpp"
 #include "Formatters.hpp"
 #include "HelpButton.hpp"
 #include "I18n.hpp"
@@ -247,19 +249,6 @@ uint64_t HostRulesSig(const std::vector<quick_action::HostRule>& rules) {
     for (const auto& host : rule.hosts) h = HashText(h, host);
     h = HashMix(h, (rule.hasBlockOverride ? 1u : 0u) | (rule.block ? 2u : 0u) |
                        (rule.hasRouteOverride ? 4u : 0u) | (rule.routeLocal ? 8u : 0u));
-  }
-  return h;
-}
-
-uint64_t PeersSig(const std::optional<urnet::NetworkPeerList>& peers, int64_t count) {
-  if (!peers) return kAbsentSig;
-  uint64_t h = HashMix(4, static_cast<uint64_t>(count));
-  h = HashMix(h, peers->size());
-  for (const auto& peer : *peers) {
-    h = HashText(h, peer.ClientId.value_or(std::string()));
-    h = HashText(h, peer.DeviceName);
-    h = HashText(h, peer.DeviceSpec);
-    h = HashMix(h, peer.ProvideEnabled ? 1u : 0u);
   }
   return h;
 }
@@ -546,6 +535,10 @@ ConnectPage::ConnectPage(SdkHost& host)
     ApplyConnectStatus();
     // the DNS pill's country dot is a span in a data color
     ApplyDnsRecommendationPill();
+    // so are the peers line's and the rows', which a push redraws only for a change
+    ApplyPeerCount();
+    ApplyContractsList();
+    ApplyPeersList();
   });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a
@@ -1523,6 +1516,7 @@ void ConnectPage::BuildPaneA() {
                              [this](bool) { PushPerformanceProfile(); });
   pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
                             [this](bool) { PushPerformanceProfile(); });
+  SetConnectOptionsSensitive(false);  // the rows' defaults, not a reading yet
   // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
   // the provider controls that opens the Advanced editor, with a chip for each
   // setting that is not its default (RefreshAdvancedRow)
@@ -3271,15 +3265,14 @@ void ConnectPage::ApplySessionCardsVisibility() {
 
 // ---- pane C: the session figures ----------------------------------------------
 
+// Every stats push, block count and decision lands here, several a second while
+// traffic moves, so the rows stay and a figure that moved is written in place;
+// they are built again only when the rows themselves change (the mode).
 void ConnectPage::ApplySessionRows() {
   if (!sessionHost_) return;
-  RemoveAllChildren(*sessionHost_);
-  auto add = [this](const Glib::ustring& key, const Glib::ustring& value) {
-    auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
-    CapNatural(row.key, 18);
-    CapNatural(row.value, 16);
-    sessionHost_->append(*row.root);
-    return row;
+  std::vector<std::pair<Glib::ustring, Glib::ustring>> figures;
+  auto add = [&figures](const Glib::ustring& key, const Glib::ustring& value) {
+    figures.emplace_back(key, value);
   };
   // an em dash is "no session", NOT a zero
   const Glib::ustring none = T_("adv_na", "—");
@@ -3323,14 +3316,47 @@ void ConnectPage::ApplySessionRows() {
         exits_ ? Glib::ustring(FormatCountCompact(static_cast<int64_t>(exits_->size())))
                : Glib::ustring(T_("adv_none", "none")));
   }
+  bool sameRows = figures.size() == sessionRows_.size();
+  for (size_t i = 0; sameRows && i < figures.size(); ++i) {
+    sameRows = sessionRows_[i].key->get_text() == figures[i].first;
+  }
+  if (!sameRows) {
+    RemoveAllChildren(*sessionHost_);
+    sessionRows_.clear();
+    for (const auto& [key, value] : figures) {
+      auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
+      CapNatural(row.key, 18);
+      CapNatural(row.value, 16);
+      sessionHost_->append(*row.root);
+      sessionRows_.push_back(row);
+    }
+    return;
+  }
+  for (size_t i = 0; i < figures.size(); ++i) {
+    const auto& [key, value] = figures[i];
+    if (sessionRows_[i].value->get_text() == value) continue;
+    sessionRows_[i].value->set_text(value);
+    kit::SetAccessibleLabel(*sessionRows_[i].value, key + ", " + value);
+  }
 }
 
 // ---- pane C: contracts ---------------------------------------------------------
 
+// Incremental, as the activity list is (ApplyConnectionsList): the feed pushes
+// about once a second while bytes move, and a rebuild dropped the selection a
+// user had just made in an Advanced row's id before they could copy it. Rows
+// are keyed by the peer's client id.
 void ConnectPage::ApplyContractsList() {
   if (!contractsHost_) return;
-  RemoveAllChildren(*contractsHost_);
-  if (!contractRows_ || contractRows_->empty()) {
+  const bool empty = !contractRows_ || contractRows_->empty();
+  // The sentence in the rows' place, and the mode (a row's text is selectable
+  // only in Advanced), are the changes an update in place cannot make.
+  if (empty || contractRowViews_.empty() || contractRowViewsAdvanced_ != advanced_) {
+    contractRowViews_.clear();
+    RemoveAllChildren(*contractsHost_);
+    contractRowViewsAdvanced_ = advanced_;
+  }
+  if (empty) {
     // still a ROW on the grid — never a hole
     auto row = MakeEmptySentenceRow(
         T_("contracts_appear_connected", "Contracts appear here while connected."),
@@ -3338,30 +3364,85 @@ void ConnectPage::ApplyContractsList() {
     contractsHost_->append(*row.root);
     return;
   }
-  for (const auto& peer : *contractRows_) {
-    auto row = kit::MakePaneListRow(kListRowHeight);
-    const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
-    row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
-    // Advanced shows the full client id and lets you select it
-    row.title->set_text(advanced_ ? peer.ClientId : ShortId(peer.ClientId));
-    // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
-    // label focusable, which would inject one keyboard stop per open contract
-    // into pane C (§3 states the doctrine for the sibling list). The spec asks
-    // for text selection, and a mouse drag still selects with focus off.
-    row.title->set_selectable(advanced_);
-    row.title->set_can_focus(false);
-    row.title->set_focus_on_click(false);
-    CapNatural(row.title, 16);
-    row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
-                       FormatByteCountCompact(peer.ReceiveByteCount));
-    CapNatural(row.meta, 18);
-    // the row's name is the whole announcement (the full id, always)
-    kit::MarkDecorative(*row.title);
-    kit::MarkDecorative(*row.meta);
-    kit::SetAccessibleLabel(*row.root,
-                            Glib::ustring(T_("contract", "Contract")) + ", " + peer.ClientId);
-    contractsHost_->append(*row.root);
+  std::vector<std::string> onScreen;
+  onScreen.reserve(contractRowViews_.size());
+  for (const ContractRowView& view : contractRowViews_) onScreen.push_back(view.clientId);
+  std::vector<std::string> keys;
+  keys.reserve(contractRows_->size());
+  for (const auto& peer : *contractRows_) keys.push_back(peer.ClientId);
+  for (const reconcile::Step& step : reconcile::Plan(onScreen, keys)) {
+    const auto at = contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index);
+    switch (step.kind) {
+      case reconcile::StepKind::Remove:
+        contractsHost_->remove(*at->row.root);
+        contractRowViews_.erase(at);
+        break;
+      case reconcile::StepKind::Update:
+        UpdateContractRow(*at, (*contractRows_)[step.wantedIndex]);
+        break;
+      case reconcile::StepKind::Move: {
+        ContractRowView view = contractRowViews_[step.from];
+        contractRowViews_.erase(contractRowViews_.begin() +
+                                static_cast<std::ptrdiff_t>(step.from));
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->reorder_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->reorder_child_after(*view.row.root,
+                                              *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index),
+                                 view);
+        break;
+      }
+      case reconcile::StepKind::Insert: {
+        ContractRowView view = BuildContractRow(keys[step.wantedIndex]);
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->insert_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->insert_child_after(*view.row.root,
+                                             *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(at, view);
+        break;
+      }
+    }
   }
+}
+
+// What a contract's row keeps for as long as its peer is listed.
+ConnectPage::ContractRowView ConnectPage::BuildContractRow(const std::string& clientId) {
+  ContractRowView view;
+  view.clientId = clientId;
+  view.row = kit::MakePaneListRow(kListRowHeight);
+  const kit::PaneListRow& row = view.row;
+  // Advanced shows the full client id and lets you select it
+  row.title->set_text(advanced_ ? clientId : ShortId(clientId));
+  // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
+  // label focusable, which would inject one keyboard stop per open contract
+  // into pane C (§3 states the doctrine for the sibling list). The spec asks
+  // for text selection, and a mouse drag still selects with focus off.
+  row.title->set_selectable(advanced_);
+  row.title->set_can_focus(false);
+  row.title->set_focus_on_click(false);
+  CapNatural(row.title, 16);
+  CapNatural(row.meta, 18);
+  // the row's name is the whole announcement (the full id, always)
+  kit::MarkDecorative(*row.title);
+  kit::MarkDecorative(*row.meta);
+  kit::SetAccessibleLabel(*row.root,
+                          Glib::ustring(T_("contract", "Contract")) + ", " + clientId);
+  return view;
+}
+
+// What moves: the dot and the two byte counts.
+void ConnectPage::UpdateContractRow(const ContractRowView& view,
+                                    const urnet::ContractPeerRow& peer) {
+  const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
+  view.row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
+  view.row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
+                          FormatByteCountCompact(peer.ReceiveByteCount));
 }
 
 // ---- pane C: split rules --------------------------------------------------------
@@ -4006,14 +4087,14 @@ void ConnectPage::ApplyKillSwitchUi() {
 
 // ---- the provider extender row (EXTENDER.md N7) -------------------------------
 
-// Re-reads the status, and beside a status that shows, the setting the switch
+// Draws the status, and beside a status that shows, the setting the switch
 // takes its position from: the bound device's, or while disconnected the
 // provider-only device's when the daemon takes the switch's write. No status
 // and an unsupported role both hide the row, and a row that will not show
-// reads nothing else. The status is read once, so the port mapping line under
+// reads nothing else. It is one status, so the port mapping line under
 // the switches speaks for the same role as the row.
-void ConnectPage::ApplyExtenderProvideState() {
-  const auto status = host_.GetExtenderProvideStatus();
+void ConnectPage::ApplyExtenderProvideState(
+    const std::optional<urnet::ExtenderProvideStatus>& status) {
   DrawExtenderRow(extender::ProvideRowOf(status, [this] { return host_.GetProvideExtender(); }));
   // the lag.dev speed tests switch under it, beside the row as just drawn: its
   // setting is read only when it will show
@@ -4146,7 +4227,12 @@ void ConnectPage::OnExtenderToggled() {
 // none does it is hidden, never disabled (N1: the daemon has no verb for
 // them). Both pickers are drawn from the limits, then the line.
 void ConnectPage::ApplyShareLimits() {
-  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return;
+  // a hidden section reads nothing
+  ApplyShareStatus(DrawShareLimits() ? host_.GetProvideShareStatus() : std::nullopt);
+}
+
+bool ConnectPage::DrawShareLimits() {
+  if (!shareSpeedPicker_ || !shareMonthlyPicker_) return false;
   shareLimits_ = host_.GetProvideShareLimits();
   const bool shown = shareLimits_.has_value();
   shareLimitsHeader_.root->set_visible(shown);
@@ -4160,7 +4246,7 @@ void ConnectPage::ApplyShareLimits() {
     DrawSharePicker(*shareMonthlyPicker_, shareMonthlyDrawn_,
                     provide_share::MonthlyPickerFor(shareLimits_->monthly_byte_count, words));
   }
-  ApplyShareStatus();
+  return shown;
 }
 
 void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker& drawn,
@@ -4180,11 +4266,8 @@ void ConnectPage::DrawSharePicker(Gtk::DropDown& dropDown, provide_share::Picker
 // once the month's budget is reached, the day sharing with others resumes, in
 // the reader's own date format and zone; otherwise the month's data, of the
 // limit while there is one. Collapsed while there is no status.
-void ConnectPage::ApplyShareStatus() {
+void ConnectPage::ApplyShareStatus(const std::optional<urnet::ProvideShareStatus>& status) {
   if (!shareStatusText_) return;
-  // a hidden section reads nothing
-  const std::optional<urnet::ProvideShareStatus> status =
-      shareLimits_ ? host_.GetProvideShareStatus() : std::nullopt;
   std::string text;
   switch (provide_share::LineFor(status.has_value(), status && status->budget_reached,
                                  status ? status->monthly_byte_count : 0)) {
@@ -4208,7 +4291,7 @@ void ConnectPage::ApplyShareStatus() {
   kit::SetTextOrCollapse(*shareStatusText_, text);
 }
 
-// A choice writes both limits: the one chosen, and the other as last read.
+// A choice writes the limit chosen, and the other stays as the device has it.
 // Never while hidden: no device takes them then (N1). The line follows at
 // once, since the device's status answers for the new limits.
 void ConnectPage::OnShareLimitChosen(bool speed) {
@@ -4219,13 +4302,15 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
   const guint selected = dropDown->get_selected();
   if (selected >= drawn.options.size()) return;
   drawn.selected = selected;
-  urnet::ProvideShareLimits limits = *shareLimits_;
-  int64_t& limit = speed ? limits.max_bytes_per_second : limits.monthly_byte_count;
+  int64_t& limit = speed ? shareLimits_->max_bytes_per_second : shareLimits_->monthly_byte_count;
   if (limit == drawn.options[selected].value) return;
   limit = drawn.options[selected].value;
-  shareLimits_ = limits;
-  host_.SetProvideShareLimits(limits);
-  ApplyShareStatus();
+  if (speed) {
+    host_.SetProvideShareLimits(limit, std::nullopt);
+  } else {
+    host_.SetProvideShareLimits(std::nullopt, limit);
+  }
+  ApplyShareStatus(host_.GetProvideShareStatus());
 }
 
 // ---- connect options: the performance profile (§2.8) ---------------------------
@@ -4233,9 +4318,22 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
 // nil profile is the SDK's default profile: Auto, direct off and post-quantum on
 // (urnet::defaultPerformanceProfile).
 
+void ConnectPage::SetConnectOptionsSensitive(bool sensitive) {
+  for (Gtk::Widget* option : std::initializer_list<Gtk::Widget*>{
+           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_, pqeToggle_}) {
+    option->set_sensitive(sensitive);
+  }
+}
+
 void ConnectPage::SeedConnectControls() {
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
   auto profile = host_.GetPerformanceProfile();
+  // The four options are saved as one profile. One that was not read yet
+  // (the host's lock was taken) takes no change: it would save the defaults
+  // shown here over the options the user has. The page's clock reads again.
+  controlsSeeded_ = host_.PerformanceProfileRead();
+  SetConnectOptionsSensitive(controlsSeeded_);
+  if (!controlsSeeded_) return;
   if (!profile) profile = urnet::defaultPerformanceProfile();
   updatingControls_ = true;
   if (profile && profile->window_type == urnet::WindowTypeQuality) {
@@ -4253,7 +4351,6 @@ void ConnectPage::SeedConnectControls() {
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
   fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
-  controlsSeeded_ = true;
 }
 
 void ConnectPage::OnConnectionModeChanged() {
@@ -4280,6 +4377,7 @@ std::string ConnectPage::SelectedWindowType() const {
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!controlsSeeded_) return;  // the options show no reading yet
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
@@ -4583,26 +4681,12 @@ void ConnectPage::RefreshFeeds(bool force) {
     locationRowDirty = true;
     ApplyDnsRecommendationPill();
   }
-  {
-    // the peers feed drives BOTH the peers group and the provider row's peer
-    // name resolution; nullopt is "discovery unavailable", not "no peers"
-    auto peers = host_.ConnectedProvidePeers();
-    const int64_t count = host_.ConnectedPeerCount();
-    const uint64_t sig = PeersSig(peers, count);
-    if (force || sig != peersSig_) {
-      peersSig_ = sig;
-      peers_ = std::move(peers);
-      peerCount_ = count;
-      ApplyPeerCount();
-      ApplyPeersList();
-      locationRowDirty = true;  // a peer's device name comes off this list
-    }
-  }
+  if (ReadPeers(force)) locationRowDirty = true;  // a peer's device name comes off this list
   if (locationRowDirty) ApplyLocationRow();
   {
     // the connect-options controls echo the device/persisted profile
     const uint64_t sig = ProfileSig(host_.GetPerformanceProfile());
-    if (force || sig != profileSig_) {
+    if (force || !controlsSeeded_ || sig != profileSig_) {
       profileSig_ = sig;
       SeedConnectControls();
     }
@@ -4614,7 +4698,7 @@ void ConnectPage::RefreshFeeds(bool force) {
     PullThroughput();
     // the extender row's listener fires nothing on registration, so a device
     // arriving, a re-show and the build all re-read the status
-    ApplyExtenderProvideState();
+    ApplyExtenderProvideState(host_.GetExtenderProvideStatus());
     // nor does the share status's: the sharing limits and their line are
     // re-read the same way
     ApplyShareLimits();
@@ -4688,6 +4772,20 @@ void ConnectPage::ApplyOverrides(std::optional<urnet::BlockActionOverrideList> o
 // rebuilds nothing). Once a real event has landed the poll steps back to 5 s.
 void ConnectPage::PollFeeds() { RefreshFeeds(false); }
 
+// The peers feed drives BOTH the peers group and the provider row's peer name
+// resolution; nullopt is "discovery unavailable", not "no peers". The same
+// peers in another order leave the rows on screen as they are (SamePeerRows).
+bool ConnectPage::ReadPeers(bool force) {
+  auto peers = host_.ConnectedProvidePeers();
+  const int64_t count = host_.ConnectedPeerCount();
+  if (!force && count == peerCount_ && SamePeerFeed(peers, peers_)) return false;
+  peers_ = std::move(peers);
+  peerCount_ = count;
+  ApplyPeerCount();
+  ApplyPeersList();
+  return true;
+}
+
 bool ConnectPage::ReadLocations(bool force) {
   // The provider row shows the selection, which a Disconnect leaves in place;
   // the dns pill's regional recommendation follows the connected country.
@@ -4753,7 +4851,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // did its recent lookups, and their event too when the queue held it.
       if (dnsSheet_ && dnsSheet_->is_visible()) {
         dnsSheet_->RefreshSettings();
-        dnsSheet_->RefreshStatus();
+        dnsSheet_->RefreshStatus(dnsStatus_);
         dnsSheet_->RefreshLookups();
       }
       if (transportBar_) transportBar_->SetDistribution(host_.ClientTransportDistribution());
@@ -4790,9 +4888,9 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::DnsStatus:
       // the provider's state and verification: the card's notice, and the
       // open sheet's status lines
-      dnsStatus_ = host_.GetDnsResolverStatus();
+      dnsStatus_ = host_.ToldDnsResolverStatus();
       ApplyDnsCard();
-      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus();
+      if (dnsSheet_ && dnsSheet_->is_visible()) dnsSheet_->RefreshStatus(dnsStatus_);
       break;
     case DrawerEvent::DnsLookups:
       // the open sheet's recent lookups, whose controller is open only while
@@ -4842,12 +4940,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::Peers:
       // the peers line/list AND the provider row's peer-name resolution
-      peers_ = host_.ConnectedProvidePeers();
-      peerCount_ = host_.ConnectedPeerCount();
-      peersSig_ = PeersSig(peers_, peerCount_);
-      ApplyPeerCount();
-      ApplyPeersList();
-      ApplyLocationRow();
+      if (ReadPeers(/*force=*/false)) ApplyLocationRow();
       break;
     case DrawerEvent::Locations:
       // the location chooser is MainWindow's sheet
@@ -4861,19 +4954,29 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::ExtenderStatus:
       // the SDK coalesces this to one callback per second; the panel drops a
       // push that changes nothing, so this costs a read and a compare
-      if (extenderPanel_) extenderPanel_->SetStatus(host_.GetExtenderStatus());
+      if (extenderPanel_) extenderPanel_->SetStatus(host_.ToldExtenderStatus());
       break;
     case DrawerEvent::ExtenderProvideStatus:
-      ApplyExtenderProvideState();
+      ApplyExtenderProvideState(host_.ToldExtenderProvideStatus());
       break;
     case DrawerEvent::ProviderStatus:
       // the provider status is the earnings page's
       break;
-    case DrawerEvent::ProvideShareStatus:
+    case DrawerEvent::ProvideShareStatus: {
       // the month's sharing moved, or the limits, the month or the budget did:
-      // the line under the sharing limits re-reads the status
-      ApplyShareStatus();
+      // the line under the sharing limits follows, while the section shows
+      const std::optional<urnet::ProvideShareStatus> status = host_.ToldProvideShareStatus();
+      // The pickers follow limits set elsewhere (the cli), which the status
+      // carries, and the section shows with the device's first sync. The limits
+      // are read, not taken from the status: a write still on its way stands.
+      const bool moved = !shareLimits_ ||
+                         (status &&
+                          (status->max_bytes_per_second != shareLimits_->max_bytes_per_second ||
+                           status->monthly_byte_count != shareLimits_->monthly_byte_count));
+      const bool shown = moved ? DrawShareLimits() : true;
+      ApplyShareStatus(shown ? status : std::nullopt);
       break;
+    }
     case DrawerEvent::HotspotProxyStatus:
     case DrawerEvent::HotspotProxyDevices:
       // the hotspot proxy is the settings page's (its Hotspot proxy sheet)
@@ -5130,9 +5233,10 @@ void ConnectPage::Tick() {
       g_get_monotonic_time() - placeholdersSinceUs_ > kPlaceholderCeilingUs) {
     SettlePlaceholders();
   }
-  // the charts ride the throughput feed; at 2fps the 60s window still reads
-  // live and the read stays off the per-frame path
-  if (tickCount_ % 5 == 0) PullThroughput();
+  // the charts scroll on their own timer; their points come with the
+  // throughput event, and this is its safety net (FeedClock.hpp)
+  const feed_clock::Due due = feed_clock::At(tickCount_, eventsWired_);
+  if (due.throughput) PullThroughput();
   // every 10th tick (~1 s): re-read the feeds the page has no event path for
   // (see PollFeeds), re-run the open split-rules sheet and age the activity
   // rows' meta lines.
@@ -5147,7 +5251,7 @@ void ConnectPage::Tick() {
     // rebuilds only the sections whose VALUES changed, so on an idle session
     // those captions keep the age they had when the sheet was opened (only
     // Open() forces a rebuild). Fixing it needs that entry point on the sheet.
-    if (!eventsWired_ || tickCount_ % 50 == 0) PollFeeds();
+    if (due.feeds) PollFeeds();
     // the activity rows' age, on screen only (the rows outlive a fold)
     if (paneB_.root && paneB_.root->get_visible()) RefreshConnectionRowTimes();
     // and every 5th of those (5 s), Advanced only: the exit-routing cache

@@ -779,6 +779,13 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/BlockedLocationsWiringTest.cpp',
     'tests/LocationsPostQuantumWiringTest.cpp',
     'tests/PostQuantumIdentityRowsWiringTest.cpp',
+    'tests/IdentityRowTest.cpp',
+    'tests/ToldValueTest.cpp',
+    'tests/FeedClockTest.cpp',
+    'tests/EventGateTest.cpp',
+    'tests/ConnectPageRowsWiringTest.cpp',
+    'tests/SettingsFeedWiringTest.cpp',
+    'tests/FirstValueWiringTest.cpp',
     'tests/IdentityKeyTitleWiringTest.cpp',
     'tests/ProviderIdleReasonTest.cpp',
     'tests/ProviderStatusPresentationTest.cpp',
@@ -1264,6 +1271,11 @@ test('provider-sheet-mutex-control', auth_session_python,
      args : [provider_sheet_regression, '--negative-control', 'mutex'])
 test('provider-sheet-inline-remove-control', auth_session_python,
      args : [provider_sheet_regression, '--negative-control', 'inline-remove'])
+
+# Run the Connect page's contract and session rows through a minute of pushes
+# over fake widgets: no push builds a row again, and a selected id stays so.
+connect_rows_regression = meson.current_source_dir() / 'tests/ConnectRowsRegression.py'
+test('connect-rows', auth_session_python, args : [connect_rows_regression])
 
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),

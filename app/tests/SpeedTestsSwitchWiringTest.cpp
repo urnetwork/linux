@@ -107,7 +107,7 @@ UR_TEST(SpeedTests_TheGuiReadsAndWritesByItsOwnSource) {
 // catalog's strings.
 UR_TEST(SpeedTests_TheConnectPageDrawsItBesideTheExtenderRow) {
   const std::string page = ReadCode("ConnectPage.cpp");
-  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState()");
+  const std::string apply = FunctionBody(page, "void ConnectPage::ApplyExtenderProvideState(");
   UR_EXPECT_TRUE(Before(apply, "DrawExtenderRow(", "DrawSpeedTestsRow("));
   UR_EXPECT_TRUE(Contains(apply, "extender::SpeedTestsRowOf(extenderRowDrawn_,"));
   UR_EXPECT_TRUE(Contains(apply, "host_.MeasurementsSwitchWritable()"));

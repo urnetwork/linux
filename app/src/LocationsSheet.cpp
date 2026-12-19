@@ -192,6 +192,11 @@ bool LocationsSheet::Shows(const urnet::ConnectLocation& location) const {
 
 void LocationsSheet::Refresh() { RebuildSections(); }
 
+void LocationsSheet::OnPeersEvent() {
+  if (SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_)) return;
+  RebuildSections();
+}
+
 void LocationsSheet::OnSearchChanged() {
   currentQuery_ = searchEntry_.get_text().raw();
   // The SDK debounces stale responses; it re-emits FilteredLocations (-> a
@@ -305,7 +310,8 @@ void LocationsSheet::RebuildSections() {
   const bool searching = !TrimLocationQuery(currentQuery_).empty();
 
   // 1. network peers (pinned first; self-hides when there are none)
-  const auto peers = host_.ConnectedProvidePeers();
+  drawnPeers_ = host_.ConnectedProvidePeers();
+  const auto& peers = drawnPeers_;
   const int peerCount = peers ? static_cast<int>(peers->size()) : 0;
   if (0 < peerCount) {
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);

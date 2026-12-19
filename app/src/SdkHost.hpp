@@ -61,6 +61,7 @@
 #include "BittensorWalletFlow.hpp"
 #include "SsoBridge.hpp"
 #include "ThemePalette.hpp"
+#include "ToldValue.hpp"
 #include "WalletBridgeRoute.hpp"
 #include "WalletConnect.hpp"
 
@@ -1175,15 +1176,25 @@ class SdkHost {
   // (the daemon has no verb for them), so the getter answers nullopt, which the
   // connect page's Sharing limits section renders as hidden, and the setter,
   // never called while it is hidden (N1), drops the write. A read that throws
-  // reads as nullopt too.
+  // reads as nullopt too, and so do the limits until the device has synced
+  // once: the DeviceRemote answers {0, 0} then, which reads as No limit.
+  // The setter writes the limit it is given and leaves one passed as nullopt as
+  // the device has it, which the sdk sees to (setProvideShareMaxBytesPerSecond).
   std::optional<urnet::ProvideShareLimits> GetProvideShareLimits();
-  void SetProvideShareLimits(const urnet::ProvideShareLimits& limits);
+  void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                             std::optional<int64_t> monthlyByteCount);
   // This month's sharing against the limits, from the device; nullopt with no
   // device. Changes arrive as DrawerEvent::ProvideShareStatus: the SDK tells
   // the data growing at most once a second, and a change of the limits, the
   // month or the budget at once, and fires none on registration, so the page
   // re-reads it on DeviceLifecycle.
   std::optional<urnet::ProvideShareStatus> GetProvideShareStatus();
+  // The same as DrawerEvent::ProvideShareStatus' listener told it, for that
+  // event's handler: asking the device again in answer to its listener told the
+  // listener again, for as long as the device shared (ToldValue.hpp). The other
+  // Told getters below are the same for their events. Each reads like its
+  // getter when the event came from no listener. Main loop.
+  std::optional<urnet::ProvideShareStatus> ToldProvideShareStatus();
 
   // The hotspot proxy (Settings > Hotspot proxy): an HTTP and a SOCKS5 proxy
   // on this computer's hotspot or shared connection that shares the tunnel
@@ -1627,6 +1638,9 @@ class SdkHost {
   // connect location): what the DNS recommendation reads its country from.
   std::optional<urnet::ConnectLocation> ConnectedLocation();
   std::optional<urnet::PerformanceProfile> GetPerformanceProfile();
+  // Main loop only. GetPerformanceProfile has answered a reading in this
+  // sign-in: until then its nullopt may only say that mutex_ was taken.
+  bool PerformanceProfileRead();
   // Persists to LocalState and applies to the device: unlike the other device
   // settings, DeviceLocal does not persist the profile itself (macOS parity).
   void SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile);
@@ -1697,6 +1711,8 @@ class SdkHost {
   // DrawerEvent::DnsStatus, but for the blocked count, which changes with no
   // callback: GetDnsBlockedCount reads it, 0 with no device.
   std::optional<urnet::DnsResolverStatus> GetDnsResolverStatus();
+  // for DrawerEvent::DnsStatus' handler (ToldProvideShareStatus)
+  std::optional<urnet::DnsResolverStatus> ToldDnsResolverStatus();
   int64_t GetDnsBlockedCount();
   // The DNS sheet's recent lookups (sdk DnsLookupViewController), oldest
   // first, in the local traffic list's window (5 minutes, the newest 200).
@@ -1928,6 +1944,8 @@ class SdkHost {
   // (Windows' rule). Changes arrive as DrawerEvent::ExtenderStatus, coalesced
   // by the SDK to one callback per second.
   std::optional<urnet::ExtenderStatus> GetExtenderStatus();
+  // for DrawerEvent::ExtenderStatus' handler (ToldProvideShareStatus)
+  std::optional<urnet::ExtenderStatus> ToldExtenderStatus();
 
   // The status of this device's OWN extender role (EXTENDER.md N2, N3), read
   // off the DEVICE like GetExtenderStatus, because the role runs in the
@@ -1951,6 +1969,12 @@ class SdkHost {
   // connect page's row keeps GetExtenderProvideStatus: its switch must stay
   // hidden over a daemon that cannot take its write (N1).
   std::optional<urnet::ExtenderProvideStatus> ProviderExtenderProvideStatus();
+  // The two above for DrawerEvent::ExtenderProvideStatus' handlers
+  // (ToldProvideShareStatus): with a session its listener's status, which is
+  // both rows', and with none, where the provider_stats poll raises the event,
+  // each one's own reading.
+  std::optional<urnet::ExtenderProvideStatus> ToldExtenderProvideStatus();
+  std::optional<urnet::ExtenderProvideStatus> ToldProviderExtenderProvideStatus();
   // The provider extender setting of the daemon's space, through the device:
   // the queued or last-known value while the daemon is out of contact, so the
   // toggle never snaps back during a daemon restart (N2). With no device, the
@@ -3028,6 +3052,9 @@ class SdkHost {
   // device_ is engaged: set with it, under mutex_, and read without the lock
   // by hasDevice() on the main loop while the worker may be setting it.
   std::atomic<bool> deviceBound_{false};
+  // device_ has synced with the daemon's device once, so its getters answer
+  // what that device holds (GetProvideShareLimits).
+  std::atomic<bool> deviceSynced_{false};
   // The reservation described by HoldDeviceRpcDefaultPortLocked: a bound,
   // NEVER-listening socket on 127.0.0.1:<ctl::kDeviceRpcPort>. -1 = not held.
   int deviceRpcDefaultPortFd_ = -1;
@@ -3170,6 +3197,12 @@ class SdkHost {
   void RetryRefusedSignIn();
   std::vector<urnet::Sub> subs_;
   std::vector<urnet::Sub> presentationSubs_;
+  // what the presentation's status listeners last told (SubscribeDrawer),
+  // dropped with them
+  ToldValue<std::optional<urnet::DnsResolverStatus>> toldDnsStatus_;
+  ToldValue<std::optional<urnet::ExtenderStatus>> toldExtenderStatus_;
+  ToldValue<std::optional<urnet::ExtenderProvideStatus>> toldExtenderProvideStatus_;
+  ToldValue<std::optional<urnet::ProvideShareStatus>> toldProvideShareStatus_;
 
   WalletConnect wallet_;
   // Guarded by mutex_: set on the UI thread (SignInWithSolana/Bittensor),

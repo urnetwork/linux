@@ -314,7 +314,11 @@ void NetworkPage::OnPeersEvent() {
   if (!navSelected_) return;
   // With no session the provider-only device's peers come through the same
   // read (SdkHost::ConnectedProvidePeers), so the event is read either way.
-  peers_ = host_.ConnectedProvidePeers();
+  auto peers = host_.ConnectedProvidePeers();
+  // the same peers, in whatever order they came, leave the list as it is: a
+  // render builds every row again, and the focus and the scroll go with them
+  if (SamePeerFeed(peers, peers_)) return;
+  peers_ = std::move(peers);
   Render();
 }
 
