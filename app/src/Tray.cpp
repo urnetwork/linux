@@ -292,6 +292,7 @@ Tray::MenuItem Tray::BuildMenu() const {
         items.emplace_back(kIdPrograms, Kind::Submenu, network_rows_.programsTitle());
         for (const auto& row : network_rows_.programs()) items.back().children.push_back(rowItem(row));
       }
+      for (const auto& row : network_rows_.leftOpen()) items.push_back(rowItem(row));
     } else {
       items.emplace_back(kIdDevices, Kind::Submenu, T_("devices", "Devices"));
       items.back().children.emplace_back(kIdDevicesState, Kind::Disabled, T_("loading", "Loading..."));

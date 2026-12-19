@@ -2171,6 +2171,120 @@ msgctxt "bot_run_duration"
 msgid "{} s"
 msgstr "{} с"
 
+#. Bot thread review (T35 through T37). Finish all. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_all"
+msgid "Finish all"
+msgstr "Завершить всё"
+
+#. Bot thread review (T35 through T37). Always for this repository. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_always"
+msgid "Always for this repository"
+msgstr "Всегда для этого репозитория"
+
+#. Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_close_pull"
+msgid "Close the pull request too"
+msgstr "Также закрыть запрос на слияние"
+
+#. Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_drop"
+msgid "Drop"
+msgstr "Отбросить"
+
+#. Bot thread review (T35 through T37). Finish. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_finish"
+msgid "Finish"
+msgstr "Завершить"
+
+#. Bot thread review (T35 through T37). Mark a reported problem fixed after review.
+msgctxt "bot_thr_fixed"
+msgid "Fixed"
+msgstr "Исправлено"
+
+#. Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_merge"
+msgid "Merge and push"
+msgstr "Объединить и отправить"
+
+#. Bot thread review (T35 through T37). Choose a practice in each repository first. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_one_repository"
+msgid "Choose a practice in each repository first"
+msgstr "Сначала выберите метод для каждого репозитория"
+
+#. Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.
+msgctxt "bot_thr_problems"
+msgid "{} problem"
+msgid_plural "{} problems"
+msgstr[0] "Проблемы {}"
+msgstr[1] "Проблемы {}"
+msgstr[2] "Проблемы {}"
+
+#. Bot thread review (T35 through T37). Open a pull request. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_pull"
+msgid "Open a pull request"
+msgstr "Открыть запрос на слияние"
+
+#. Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.
+msgctxt "bot_thr_questions"
+msgid "{} question"
+msgid_plural "{} questions"
+msgstr[0] "Вопросы {}"
+msgstr[1] "Вопросы {}"
+msgstr[2] "Вопросы {}"
+
+#. Bot thread review (T35 through T37). Use recommendation. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_recommended"
+msgid "Use recommendation"
+msgstr "Применить рекомендацию"
+
+#. Bot thread review (T35 through T37). Enter the full proposed answer to a question.
+msgctxt "bot_thr_reply"
+msgid "Reply"
+msgstr "Ответить"
+
+#. Bot thread review (T35 through T37). Runs reporting this problem · {count}. Number of distinct runs reporting this one problem.
+msgctxt "bot_thr_reports"
+msgid "Runs reporting this problem · {}"
+msgstr "Запуски, сообщившие об этой проблеме · {}"
+
+#. Bot thread review (T35 through T37). Restore. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_restore"
+msgid "Restore"
+msgstr "Восстановить"
+
+#. Bot thread review (T35 through T37). Read the whole proposed answer before confirming.
+msgctxt "bot_thr_review"
+msgid "Review"
+msgstr "Проверить"
+
+#. Bot thread review (T35 through T37). Left open. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_title"
+msgid "Left open"
+msgstr "Незавершённые"
+
+#. Bot thread review (T35 through T37). Current thread information could not be verified.
+msgctxt "bot_thr_unavailable"
+msgid "Unavailable"
+msgstr "Недоступно"
+
+#. Open thread indicator beside the balance. Count each open thread once, even when several runs reported a single problem.
+msgctxt "bot_thr_unmerged"
+msgid "{} unmerged"
+msgid_plural "{} unmerged"
+msgstr[0] "Без слияния {}"
+msgstr[1] "Без слияния {}"
+msgstr[2] "Без слияния {}"
+
+#. Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.
+msgctxt "bot_thr_untrusted"
+msgid "Untrusted content"
+msgstr "Ненадёжное содержимое"
+
+#. Open thread indicator beside the balance. The verified review is empty.
+msgctxt "bot_thr_zero"
+msgid "Nothing left behind"
+msgstr "Ничего не осталось"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
 msgctxt "bot_work_hours_left"
 msgid "about {} h left"
@@ -2206,6 +2320,11 @@ msgstr "Стройте\nинтернет\nправильно"
 msgctxt "build_right_description"
 msgid "Build the internet the right way with URnetwork"
 msgstr "Стройте интернет правильно вместе с URnetwork"
+
+#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search screen's title.
+msgctxt "burner_search_title"
+msgid "Search"
+msgstr "Поиск"
 
 #. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
 msgctxt "by_default_you_get_10_gib_month_here_s_how_you"

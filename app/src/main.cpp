@@ -83,6 +83,15 @@ urnw::networkmenu::Words NetworkMenuWords() {
   words.more = [](int64_t count) {
     return urnw::Format(TN_("network_menu_more", "{} more", "{} more", count), count);
   };
+  words.questions = [](int64_t n) {
+    return urnw::Format(TN_("bot_thr_questions", "{} question", "{} questions", n), n);
+  };
+  words.unmerged = [](int64_t n) {
+    return urnw::Format(TN_("bot_thr_unmerged", "{} unmerged", "{} unmerged", n), n);
+  };
+  words.problems = [](int64_t n) {
+    return urnw::Format(TN_("bot_thr_problems", "{} problem", "{} problems", n), n);
+  };
   words.sync = [](const urnw::networkmenu::Snapshot& snapshot) {
     const auto count = snapshot.syncWaitingCount;
     if (snapshot.syncOffline) {

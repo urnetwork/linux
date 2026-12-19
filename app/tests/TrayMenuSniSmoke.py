@@ -24,7 +24,7 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument('--negative-control',
                     choices=('sender-guard', 'shown-guard', 'submenu-close', 'offline-header',
-                             'stale-session', 'closed-read'))
+                             'stale-session', 'closed-read', 'stale-thread'))
 parser.add_argument('--session-bus', action='store_true',
                     help='run on DBUS_SESSION_BUS_ADDRESS rather than the fixture\'s own bus')
 args = parser.parse_args()
@@ -43,7 +43,7 @@ def once(text, old, new):
 
 
 sources = {name: (src / name).read_text()
-           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp', 'NetworkMenuProgress.hpp', 'NetworkProgramPage.hpp')}
+           for name in ('Tray.cpp', 'Tray.hpp', 'TrayNetworkMenu.hpp', 'NetworkMenuPresentation.hpp', 'NetworkMenuProgress.hpp', 'NetworkProgramPage.hpp', 'NetworkThreadPage.hpp')}
 control = args.negative_control
 if control == 'sender-guard':
     # a click from any host copies
@@ -67,6 +67,11 @@ if control == 'offline-header':
     sources['NetworkMenuPresentation.hpp'] = once(sources['NetworkMenuPresentation.hpp'],
                                                   'if (!peer.online && !offlineHeader) {',
                                                   'if (!peer.online && !offlineHeader && false) {')
+if control == 'stale-thread':
+    sources['NetworkMenuPresentation.hpp'] = once(
+        sources['NetworkMenuPresentation.hpp'],
+        'programId == other.programId && threadVersion == other.threadVersion;',
+        'programId == other.programId;')
 if control == 'stale-session':
     # a session that is no longer signed in keeps its devices
     sources['Tray.cpp'] = once(sources['Tray.cpp'],
