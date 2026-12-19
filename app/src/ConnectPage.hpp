@@ -338,7 +338,7 @@ class ConnectPage : public Gtk::Box {
   // that re-reads the limits, shows the section while a device takes them and
   // hides it otherwise (N1), draws both pickers (ProvideSharePresentation.hpp)
   // and then the line; the line alone follows the status feed. A choice writes
-  // both limits, the chosen one and the other as read.
+  // the chosen limit alone.
   void ApplyShareLimits();
   // Reads the limits and draws the section's pickers; false while it is hidden.
   bool DrawShareLimits();

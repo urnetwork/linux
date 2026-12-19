@@ -193,7 +193,10 @@ UR_TEST(ProvideShareStatusListenerRidesThePresentation) {
 UR_TEST(ProvideShareNothingIsWrittenWhileTheSectionIsHidden) {
   const std::string page = ReadCode("ConnectPage.cpp");
   const std::string chosen = FunctionBody(page, "void ConnectPage::OnShareLimitChosen(bool speed)");
-  UR_EXPECT_TRUE(Before(chosen, "if (!shareLimits_) return;", "host_.SetProvideShareLimits(limits);"));
+  // one limit a choice, and the other left to the device
+  UR_EXPECT_TRUE(Before(chosen, "if (!shareLimits_) return;",
+                        "host_.SetProvideShareLimits(limit, std::nullopt);"));
+  UR_EXPECT_TRUE(Contains(chosen, "host_.SetProvideShareLimits(std::nullopt, limit);"));
   const std::string apply = FunctionBody(page, "bool ConnectPage::DrawShareLimits()");
   UR_EXPECT_TRUE(Contains(apply, "shareLimits_ = host_.GetProvideShareLimits();"));
   UR_EXPECT_TRUE(Contains(apply, "shareLimitsHeader_.root->set_visible(shown);"));
@@ -203,5 +206,8 @@ UR_TEST(ProvideShareNothingIsWrittenWhileTheSectionIsHidden) {
       FunctionBody(host, "std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits()");
   UR_EXPECT_TRUE(Contains(get, "if (!device_) return std::nullopt;"));
   const std::string set = FunctionBody(host, "void SdkHost::SetProvideShareLimits(");
-  UR_EXPECT_TRUE(Before(set, "if (!device_) {", "device_->setProvideShareLimits(limits);"));
+  UR_EXPECT_TRUE(Before(set, "if (!device_) {", "device_->setProvideShareMaxBytesPerSecond("));
+  UR_EXPECT_TRUE(Before(set, "if (!device_) {", "device_->setProvideShareMonthlyByteCount("));
+  // both limits in one write put back a limit changed elsewhere since the read
+  UR_EXPECT_FALSE(Contains(set, "setProvideShareLimits("));
 }

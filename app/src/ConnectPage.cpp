@@ -4291,7 +4291,7 @@ void ConnectPage::ApplyShareStatus(const std::optional<urnet::ProvideShareStatus
   kit::SetTextOrCollapse(*shareStatusText_, text);
 }
 
-// A choice writes both limits: the one chosen, and the other as last read.
+// A choice writes the limit chosen, and the other stays as the device has it.
 // Never while hidden: no device takes them then (N1). The line follows at
 // once, since the device's status answers for the new limits.
 void ConnectPage::OnShareLimitChosen(bool speed) {
@@ -4302,12 +4302,14 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
   const guint selected = dropDown->get_selected();
   if (selected >= drawn.options.size()) return;
   drawn.selected = selected;
-  urnet::ProvideShareLimits limits = *shareLimits_;
-  int64_t& limit = speed ? limits.max_bytes_per_second : limits.monthly_byte_count;
+  int64_t& limit = speed ? shareLimits_->max_bytes_per_second : shareLimits_->monthly_byte_count;
   if (limit == drawn.options[selected].value) return;
   limit = drawn.options[selected].value;
-  shareLimits_ = limits;
-  host_.SetProvideShareLimits(limits);
+  if (speed) {
+    host_.SetProvideShareLimits(limit, std::nullopt);
+  } else {
+    host_.SetProvideShareLimits(std::nullopt, limit);
+  }
   ApplyShareStatus(host_.GetProvideShareStatus());
 }
 

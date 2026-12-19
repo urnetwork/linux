@@ -8472,19 +8472,24 @@ std::optional<urnet::ProvideShareLimits> SdkHost::GetProvideShareLimits() {
   });
 }
 
-void SdkHost::SetProvideShareLimits(const urnet::ProvideShareLimits& limits) {
+void SdkHost::SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                                    std::optional<int64_t> monthlyByteCount) {
   // An edit (SetPerformanceProfile): a main-loop read before it applies says
   // what it writes.
-  KeepOnMain<std::optional<urnet::ProvideShareLimits>>(
-      "GetProvideShareLimits", std::optional<urnet::ProvideShareLimits>(limits));
-  RunCommand(ConnectCommandQueue::Kind::Device, [this, limits] {
+  if (std::optional<urnet::ProvideShareLimits> limits = GetProvideShareLimits()) {
+    if (maxBytesPerSecond) limits->max_bytes_per_second = *maxBytesPerSecond;
+    if (monthlyByteCount) limits->monthly_byte_count = *monthlyByteCount;
+    KeepOnMain<std::optional<urnet::ProvideShareLimits>>("GetProvideShareLimits", limits);
+  }
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, maxBytesPerSecond, monthlyByteCount] {
     std::scoped_lock lock(mutex_);
     if (!device_) {
       g_warning("provide: dropping a sharing limits write with no device");
       return;
     }
     try {
-      device_->setProvideShareLimits(limits);
+      if (maxBytesPerSecond) device_->setProvideShareMaxBytesPerSecond(*maxBytesPerSecond);
+      if (monthlyByteCount) device_->setProvideShareMonthlyByteCount(*monthlyByteCount);
     } catch (const std::exception& e) {
       std::fprintf(stderr, "[sdk] setProvideShareLimits failed: %s\n", e.what());
     }

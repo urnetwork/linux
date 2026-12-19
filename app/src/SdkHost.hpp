@@ -1177,10 +1177,12 @@ class SdkHost {
   // connect page's Sharing limits section renders as hidden, and the setter,
   // never called while it is hidden (N1), drops the write. A read that throws
   // reads as nullopt too, and so do the limits until the device has synced
-  // once: the DeviceRemote answers {0, 0} then, which reads as No limit, and a
-  // choice in one picker would write the other's 0 over the owner's limit.
+  // once: the DeviceRemote answers {0, 0} then, which reads as No limit.
+  // The setter writes the limit it is given and leaves one passed as nullopt as
+  // the device has it, which the sdk sees to (setProvideShareMaxBytesPerSecond).
   std::optional<urnet::ProvideShareLimits> GetProvideShareLimits();
-  void SetProvideShareLimits(const urnet::ProvideShareLimits& limits);
+  void SetProvideShareLimits(std::optional<int64_t> maxBytesPerSecond,
+                             std::optional<int64_t> monthlyByteCount);
   // This month's sharing against the limits, from the device; nullopt with no
   // device. Changes arrive as DrawerEvent::ProvideShareStatus: the SDK tells
   // the data growing at most once a second, and a change of the limits, the
