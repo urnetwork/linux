@@ -6274,6 +6274,10 @@ void SdkHost::SetPerformanceProfile(const std::optional<urnet::PerformanceProfil
   });
 }
 
+bool SdkHost::PerformanceProfileRead() {
+  return mainReads_.Has("GetPerformanceProfile", signInEpoch_.load());
+}
+
 bool SdkHost::GetBlockerEnabled() {
   return ReadOnMain<bool>("GetBlockerEnabled", [&]() -> bool {
     if (device_) return device_->getBlockerEnabled();

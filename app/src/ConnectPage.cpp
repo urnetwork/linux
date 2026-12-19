@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <initializer_list>
 #include <utility>
 
 #include <adwaita.h>
@@ -1511,6 +1512,7 @@ void ConnectPage::BuildPaneA() {
                              [this](bool) { PushPerformanceProfile(); });
   pqeToggle_ = addToggleRow(T_("post_quantum_encryption", "Post Quantum Encryption"), false,
                             [this](bool) { PushPerformanceProfile(); });
+  SetConnectOptionsSensitive(false);  // the rows' defaults, not a reading yet
   // Advanced (owner 2026-12-07; design1207 Drawer.dc.html): the row under
   // the provider controls that opens the Advanced editor, with a chip for each
   // setting that is not its default (RefreshAdvancedRow)
@@ -4310,9 +4312,22 @@ void ConnectPage::OnShareLimitChosen(bool speed) {
 // nil profile is the SDK's default profile: Auto, direct off and post-quantum on
 // (urnet::defaultPerformanceProfile).
 
+void ConnectPage::SetConnectOptionsSensitive(bool sensitive) {
+  for (Gtk::Widget* option : std::initializer_list<Gtk::Widget*>{
+           modeAuto_, modeWeb_, modeStreaming_, fixedIpToggle_, anonToggle_, pqeToggle_}) {
+    option->set_sensitive(sensitive);
+  }
+}
+
 void ConnectPage::SeedConnectControls() {
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
   auto profile = host_.GetPerformanceProfile();
+  // The four options are saved as one profile. One that was not read yet
+  // (the host's lock was taken) takes no change: it would save the defaults
+  // shown here over the options the user has. The page's clock reads again.
+  controlsSeeded_ = host_.PerformanceProfileRead();
+  SetConnectOptionsSensitive(controlsSeeded_);
+  if (!controlsSeeded_) return;
   if (!profile) profile = urnet::defaultPerformanceProfile();
   updatingControls_ = true;
   if (profile && profile->window_type == urnet::WindowTypeQuality) {
@@ -4330,7 +4345,6 @@ void ConnectPage::SeedConnectControls() {
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
   fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
-  controlsSeeded_ = true;
 }
 
 void ConnectPage::OnConnectionModeChanged() {
@@ -4357,6 +4371,7 @@ std::string ConnectPage::SelectedWindowType() const {
 void ConnectPage::PushPerformanceProfile() {
   if (updatingControls_) return;
   if (!modeAuto_ || !fixedIpToggle_ || !anonToggle_ || !pqeToggle_) return;
+  if (!controlsSeeded_) return;  // the options show no reading yet
   // ALWAYS a profile, even for window type auto, so the orthogonal settings
   // (allow direct, post quantum encryption) persist and apply in every mode.
   // The sdk builds it from these and the Advanced settings (the provider
@@ -4665,7 +4680,7 @@ void ConnectPage::RefreshFeeds(bool force) {
   {
     // the connect-options controls echo the device/persisted profile
     const uint64_t sig = ProfileSig(host_.GetPerformanceProfile());
-    if (force || sig != profileSig_) {
+    if (force || !controlsSeeded_ || sig != profileSig_) {
       profileSig_ = sig;
       SeedConnectControls();
     }

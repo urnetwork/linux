@@ -364,6 +364,9 @@ class ConnectPage : public Gtk::Box {
   // from the device/persisted PerformanceProfile (echo-guarded), and the one
   // writer back to the SDK.
   void SeedConnectControls();
+  // The mode and the three switches, which are saved as one profile: none
+  // takes a change while the profile was not read (SeedConnectControls).
+  void SetConnectOptionsSensitive(bool sensitive);
   void PushPerformanceProfile();
   // The window type the mode segments select (auto, quality or speed).
   std::string SelectedWindowType() const;

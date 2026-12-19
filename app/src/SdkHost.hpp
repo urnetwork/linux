@@ -1636,6 +1636,9 @@ class SdkHost {
   // connect location): what the DNS recommendation reads its country from.
   std::optional<urnet::ConnectLocation> ConnectedLocation();
   std::optional<urnet::PerformanceProfile> GetPerformanceProfile();
+  // Main loop only. GetPerformanceProfile has answered a reading in this
+  // sign-in: until then its nullopt may only say that mutex_ was taken.
+  bool PerformanceProfileRead();
   // Persists to LocalState and applies to the device: unlike the other device
   // settings, DeviceLocal does not persist the profile itself (macOS parity).
   void SetPerformanceProfile(const std::optional<urnet::PerformanceProfile>& profile);

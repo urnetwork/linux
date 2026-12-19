@@ -99,4 +99,35 @@ UR_TEST(FirstValueWiring_TheSharingLimitsWaitForTheFirstSync) {
                         "EmitDrawerEvent(DrawerEvent::ProvideShareStatus);"));
 }
 
+// What the main loop was never given is not a reading, though it answers as
+// one: an unread profile and a profile the user never set are both none.
+UR_TEST(FirstValue_AnUnreadValueIsToldFromAReadOne) {
+  using Profile = std::optional<int>;
+  urnw::main_read::Snapshots snapshots;
+  UR_EXPECT_FALSE(snapshots.Get<Profile>("profile", 1).has_value());
+  UR_EXPECT_FALSE(snapshots.Has("profile", 1));
+  snapshots.Keep<Profile>("profile", 1, Profile{});
+  UR_EXPECT_FALSE(snapshots.Get<Profile>("profile", 1).has_value());
+  UR_EXPECT_TRUE(snapshots.Has("profile", 1));
+  // the next sign-in has read nothing yet, and the last one has no say
+  UR_EXPECT_FALSE(snapshots.Has("profile", 2));
+  UR_EXPECT_FALSE(snapshots.Has("profile", 1));
+}
+
+// The four connect options are saved as one profile, so a change of one before
+// the profile was read saved the defaults of the others.
+UR_TEST(FirstValueWiring_TheConnectOptionsAreNotSavedBeforeTheyAreRead) {
+  const std::string page = ReadCode("ConnectPage.cpp");
+  const std::string seed = FunctionBody(page, "void ConnectPage::SeedConnectControls()");
+  UR_EXPECT_TRUE(Before(seed, "host_.GetPerformanceProfile()",
+                        "controlsSeeded_ = host_.PerformanceProfileRead();"));
+  UR_EXPECT_TRUE(Before(seed, "SetConnectOptionsSensitive(controlsSeeded_);",
+                        "if (!controlsSeeded_) return;"));
+  UR_EXPECT_TRUE(Before(FunctionBody(page, "void ConnectPage::PushPerformanceProfile()"),
+                        "if (!controlsSeeded_) return;", "host_.SetConnectOptions("));
+  // the page's clock reads again until one lands, also when there is none to find
+  UR_EXPECT_TRUE(Contains(FunctionBody(page, "void ConnectPage::RefreshFeeds(bool force)"),
+                          "if (force || !controlsSeeded_ || sig != profileSig_) {"));
+}
+
 }  // namespace
