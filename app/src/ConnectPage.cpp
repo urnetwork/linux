@@ -535,6 +535,10 @@ ConnectPage::ConnectPage(SdkHost& host)
     ApplyConnectStatus();
     // the DNS pill's country dot is a span in a data color
     ApplyDnsRecommendationPill();
+    // so are the peers line's and the rows', which a push redraws only for a change
+    ApplyPeerCount();
+    ApplyContractsList();
+    ApplyPeersList();
   });
   ApplyMoreOptionsVisibility();
   // Seed every pane B/C surface at build time: a page that has never had a

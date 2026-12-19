@@ -46,4 +46,14 @@ UR_TEST(ConnectPageRows_TheSessionFiguresAreWrittenInPlace) {
                         "sessionRows_[i].value->set_text(value);"));
 }
 
+// A row's dot is a span in a color of the scheme it was drawn in, and rows that
+// stay between pushes are not drawn again by the next one.
+UR_TEST(ConnectPageRows_ALightOrDarkSwitchColorsTheRowsThatStay) {
+  const std::string page = ReadCode("ConnectPage.cpp");
+  const std::string changed = FunctionBody(page, "schemeChanged_ = theme::OnSchemeChanged([this]");
+  UR_EXPECT_TRUE(Contains(changed, "ApplyPeerCount();"));
+  UR_EXPECT_TRUE(Contains(changed, "ApplyContractsList();"));
+  UR_EXPECT_TRUE(Contains(changed, "ApplyPeersList();"));
+}
+
 }  // namespace
