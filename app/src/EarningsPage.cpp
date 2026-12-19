@@ -7154,8 +7154,10 @@ void EarningsPage::EnsurePointsBoard() {
     return;
   }
   // While connect commands are outstanding IsLoggedIn waits on the lock they
-  // hold: the board stays as it is, and the queue's settle replays the look.
-  if (host_.CommandsBusy()) return;
+  // hold: the board stays as it is, and the queue's settle replays the look
+  // (OnCommandsSettled).
+  pointsBoardOwed_ = host_.CommandsBusy();
+  if (pointsBoardOwed_) return;
   // The controller lives on the Api, one per sign-in: the board and the "Show
   // my network name" switch it is the one source of (the Protocol card's
   // too) work with no device, which this app has only while connected.
@@ -7197,6 +7199,10 @@ void EarningsPage::EnsurePointsBoard() {
   if (pointsVc_->getSort() != pointsSort_) pointsVc_->setSort(pointsSort_);
   kit::SetTextOrCollapse(*pointsBoardStatus_, T_("loading", "Loading..."));
   ReadPointsBoard();
+}
+
+void EarningsPage::OnCommandsSettled() {
+  if (pointsBoardOwed_ && (pointsBoardShowing_ || protocolBoardShowing_)) EnsurePointsBoard();
 }
 
 void EarningsPage::ClosePointsBoard() {

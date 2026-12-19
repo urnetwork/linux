@@ -713,6 +713,14 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
         if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
           providerLocationsSheet_->Refresh();
         }
+        // ...and the open Provider Identities sheet, whose rows these are and
+        // whose identicons arrive with this event
+        if (windowVisible_ && settingsPage_) settingsPage_->OnProviderIdentitiesEvent();
+      }
+      // the kill switch, changed from the connect page or the tray, or
+      // installed or lifted by the daemon: Settings shows both halves of it
+      if (windowVisible_ && settingsPage_ && event == DrawerEvent::RouteLocal) {
+        settingsPage_->OnRouteLocalEvent();
       }
       // Settings > Hotspot proxy, while its sheet shows: the proxy's status,
       // its devices from the sheet's controller, and a device arriving or
@@ -3658,8 +3666,18 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
   ApplyConnectReading(reading);
   // the reads the GTK thread held back while commands were outstanding
   if (connectPage_) connectPage_->OnCommandsSettled();
-  // ...the Hotspot proxy sheet's among them, which skips its read then
-  if (windowVisible_ && settingsPage_) settingsPage_->OnHotspotProxyEvent();
+  if (earningsPage_) earningsPage_->OnCommandsSettled();
+  // ...the Hotspot proxy sheet's among them, which skips its read then. What
+  // opened while the queue was busy drew the main loop's last readings, and no
+  // event is owed for those: each reads again, and draws only a difference.
+  if (windowVisible_ && settingsPage_) {
+    settingsPage_->OnHotspotProxyEvent();
+    settingsPage_->OnProviderIdentitiesEvent();
+  }
+  if (windowVisible_ && networkPage_) networkPage_->OnPeersEvent();
+  if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
+    providerLocationsSheet_->Refresh();
+  }
   if (drawerEventsOwed_) {
     drawerEventsOwed_ = false;
     if (windowVisible_ && connectPage_) connectPage_->OnHostEvent(DrawerEvent::DeviceLifecycle);
@@ -3667,9 +3685,9 @@ void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
     if (windowVisible_ && locationsSheet_ && locationsSheet_->is_visible()) {
       locationsSheet_->Refresh();
     }
-    if (windowVisible_ && providerLocationsSheet_ && providerLocationsSheet_->get_visible()) {
-      providerLocationsSheet_->Refresh();
-    }
+    // a search's answer while a connect runs is told once
+    if (windowVisible_ && networkPage_) networkPage_->OnLocationsEvent();
+    if (windowVisible_ && settingsPage_) settingsPage_->OnRouteLocalEvent();
     // the Advanced editor's read, held back with the rest
     if (advancedSheet_ && advancedSheet_->get_visible()) advancedSheet_->Refresh();
     SyncLocationOverrideTarget();

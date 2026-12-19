@@ -7186,10 +7186,19 @@ void SdkHost::FilterLocations(const std::string& query) {
   // instead of freezing the window, and one queued already, not run yet, runs
   // the query wanted as it runs (RunWantedLocationFilterLocked).
   if (locationsFilterOwed_.exchange(true)) return;
-  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
-    std::scoped_lock lock(mutex_);
-    RunWantedLocationFilterLocked();
-  });
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this] {
+        std::scoped_lock lock(mutex_);
+        RunWantedLocationFilterLocked();
+      },
+      // What the caller read since it asked is the main loop's last reading,
+      // this command being outstanding, and the controller says nothing for a
+      // query it already holds: the surface that asked reads again.
+      [this] {
+        EmitDrawerEvent(DrawerEvent::Locations);
+        EmitDrawerEvent(DrawerEvent::Peers);
+      });
 }
 
 void SdkHost::RunWantedLocationFilterLocked() {

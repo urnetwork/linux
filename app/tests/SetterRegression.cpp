@@ -387,7 +387,9 @@ struct ControlLock {
 thread_local int ControlLock::depth = 0;
 
 struct ConnectReading {};
-enum class DrawerEvent { RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups };
+enum class DrawerEvent {
+  RouteLocal, ProviderStatus, Overrides, ExtenderProvideStatus, DnsLookups, Locations, Peers
+};
 namespace auth_logout {
 struct Report {
   std::string cause;

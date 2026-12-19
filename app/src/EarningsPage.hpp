@@ -173,6 +173,9 @@ class EarningsPage : public Gtk::Box {
   // ledgerClaim_).
   void Load();
 
+  // The command queue settled: what was held back while it was busy runs.
+  void OnCommandsSettled();
+
   // Sign-out: forgets the own-account facts of the network that left, ends
   // its claims in flight, v1's and v2's (no answer of either counts any more,
   // their watchdogs go and their sheets close), then Loads, whose no-session
@@ -866,6 +869,8 @@ class EarningsPage : public Gtk::Box {
   uint64_t pointsVcApi_ = 0;
   std::string pointsVcNetwork_;
   bool pointsBoardShowing_ = false;
+  // a look at the points board waits for the commands (EnsurePointsBoard)
+  bool pointsBoardOwed_ = false;
   std::vector<PointsRowUi> pointsRowsUi_;
   std::string pointsSort_ = urnet::PointsLeaderboardSortPoints;
   std::string pointsRenderedSort_;
