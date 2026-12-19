@@ -642,8 +642,15 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   });
   // Connect drawer feed (charts / block actions / dns / blocker / controls).
   // Same visibility gate: dropped while hidden, resynced on show.
+  // One post waits for each event (EventGate.hpp): the handler re-reads the
+  // feed whole, so a second one behind it would be the same work again.
+  static_assert(static_cast<unsigned>(DrawerEvent::AdvancedPanel) < EventGate::kMaxEvents,
+                "every event has its place in the gate");
   host_.SetDrawerEventHandler([this](DrawerEvent event) {
+    if (!drawerEventGate_.Queue(static_cast<unsigned>(event))) return;
     PostToMain([this, event] {
+      // before any read: a change from here on posts again
+      drawerEventGate_.Take(static_cast<unsigned>(event));
       // The advanced settings changed: the profile is built and set again
       // from them now, whatever the queue holds (the build itself queues
       // behind the commands), and the reads below follow when it settles.

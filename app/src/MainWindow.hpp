@@ -23,6 +23,7 @@
 #include "ConnectPage.hpp"
 #include "DataInfoSheet.hpp"
 #include "DataPlanAlerts.hpp"
+#include "EventGate.hpp"
 #include "FailsafeNotice.hpp"
 #include "HomeShell.hpp"
 #include "InsufficientBalanceNotice.hpp"
@@ -522,6 +523,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Drawer events that arrived while commands were outstanding: their reads
   // would wait on the device's state lock, so they run once the queue settles.
   bool drawerEventsOwed_ = false;
+  // which drawer events have a post waiting on the main loop
+  EventGate drawerEventGate_;
   // Signed in (ApplyAuthState): the tray's connection has a status.
   bool signedIn_ = false;
   bool trayHasStatus_ = false;  // what the tray was last told

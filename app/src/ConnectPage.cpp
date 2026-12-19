@@ -19,6 +19,7 @@
 #include "ExtenderProvideRowPaint.hpp"
 #include "FailsafeNotice.hpp"
 #include "FastDnsCopy.hpp"
+#include "FeedClock.hpp"
 #include "Formatters.hpp"
 #include "HelpButton.hpp"
 #include "I18n.hpp"
@@ -5110,9 +5111,10 @@ void ConnectPage::Tick() {
       g_get_monotonic_time() - placeholdersSinceUs_ > kPlaceholderCeilingUs) {
     SettlePlaceholders();
   }
-  // the charts ride the throughput feed; at 2fps the 60s window still reads
-  // live and the read stays off the per-frame path
-  if (tickCount_ % 5 == 0) PullThroughput();
+  // the charts scroll on their own timer; their points come with the
+  // throughput event, and this is its safety net (FeedClock.hpp)
+  const feed_clock::Due due = feed_clock::At(tickCount_, eventsWired_);
+  if (due.throughput) PullThroughput();
   // every 10th tick (~1 s): re-read the feeds the page has no event path for
   // (see PollFeeds), re-run the open split-rules sheet and age the activity
   // rows' meta lines.
@@ -5127,7 +5129,7 @@ void ConnectPage::Tick() {
     // rebuilds only the sections whose VALUES changed, so on an idle session
     // those captions keep the age they had when the sheet was opened (only
     // Open() forces a rebuild). Fixing it needs that entry point on the sheet.
-    if (!eventsWired_ || tickCount_ % 50 == 0) PollFeeds();
+    if (due.feeds) PollFeeds();
     // the activity rows' age, on screen only (the rows outlive a fold)
     if (paneB_.root && paneB_.root->get_visible()) RefreshConnectionRowTimes();
     // and every 5th of those (5 s), Advanced only: the exit-routing cache
