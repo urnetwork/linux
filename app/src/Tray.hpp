@@ -40,6 +40,9 @@ class Tray {
   // above 0 the icon is the tunnel at that level and the tooltip adds `text`
   // ("Slow internet"); 0 and "" for none.
   void SetSlow(int level, const std::string& text);
+  // The device clock message (DeviceClock.hpp) on its own lines in the
+  // tooltip, under the state's words, while it shows; "" for none.
+  void SetDeviceClock(const std::string& text);
   // Which recovery items the menu offers (failsafe_notice::TrayRecovery).
   void SetRecovery(bool forceTunnelOff, bool liftKillSwitch);
   // A StatusNotifierWatcher has taken the icon and says a host is registered
@@ -76,6 +79,7 @@ class Tray {
   int slowLevelForIcon() const { return slow_level_; }
   const std::string& statusForToolTip() const { return status_; }
   const std::string& slowForToolTip() const { return slow_text_; }
+  const std::string& clockForToolTip() const { return clock_text_; }
   guint menuRevision() const { return menu_revision_; }
   bool offersForceTunnelOff() const { return force_tunnel_off_; }
   bool offersLiftKillSwitch() const { return lift_kill_switch_; }
@@ -129,6 +133,7 @@ class Tray {
   std::string status_;
   int slow_level_ = 0;
   std::string slow_text_;
+  std::string clock_text_;
   bool force_tunnel_off_ = false;
   bool lift_kill_switch_ = false;
   networkmenu::Menu served_network_menu_;

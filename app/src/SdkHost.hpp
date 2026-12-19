@@ -357,6 +357,15 @@ struct ConnectReading {
   bool postQuantumUnavailable = false;
   // the notice's location, by its name as the location list shows it
   std::string postQuantumUnavailableLocation;
+  // The device clock (sdk WindowStatus.DeviceClockWrong and
+  // DeviceClockSkewMillis; DeviceClock.hpp): the computer's clock is measured
+  // more than 5 minutes off URnetwork's, and by how much, to the minute,
+  // positive when it is ahead. Carried whenever a session is up, connected or
+  // not, with the presentation open or not (as the device's window status
+  // listener last said it): the message shows while connected and the tray
+  // says it with the window hidden. false and 0 otherwise.
+  bool deviceClockWrong = false;
+  int64_t deviceClockSkewMillis = 0;
 
   // Value equality, so a consumer can skip a rebuild when nothing moved. It
   // compares EVERY field on purpose: a partial comparison would be one more
@@ -368,7 +377,9 @@ struct ConnectReading {
            statusObserved == o.statusObserved &&
            stallReason == o.stallReason &&
            postQuantumUnavailable == o.postQuantumUnavailable &&
-           postQuantumUnavailableLocation == o.postQuantumUnavailableLocation;
+           postQuantumUnavailableLocation == o.postQuantumUnavailableLocation &&
+           deviceClockWrong == o.deviceClockWrong &&
+           deviceClockSkewMillis == o.deviceClockSkewMillis;
   }
   bool operator!=(const ConnectReading& o) const { return !(*this == o); }
 
@@ -3108,6 +3119,26 @@ class SdkHost {
   // Registers the device's notice listener in subs_ (a device-lifetime feed)
   // and reads the notice once after registering. Requires mutex_ and a device.
   void BindPostQuantumNoticeLocked();
+  // ---- the device clock (DeviceClock.hpp) ---------------------------------------
+  // The window status as the device's listener last said it: its device clock
+  // fields and its stall reason. A change of any of them publishes a reading,
+  // so the clock message follows the device while connected, where no other
+  // event comes, and with the window hidden, for the tray. A reading takes the
+  // clock from here, with no device rpc, or with the presentation open and the
+  // attempt building, from the window status it reads for the stall reason
+  // (ReadConnectFacts). Its own lock, declared before subs_ the same way.
+  std::mutex deviceClockMutex_;
+  // moved by each bind: a push from a device torn down since changes nothing
+  uint64_t deviceClockGeneration_ = 0;  // guarded by deviceClockMutex_
+  // moved by each push: the bind's read loses to a push that lands meanwhile
+  uint64_t deviceClockRevision_ = 0;    // guarded by deviceClockMutex_
+  bool deviceClockWrongSeen_ = false;   // guarded by deviceClockMutex_
+  int64_t deviceClockSkewSeen_ = 0;     // guarded by deviceClockMutex_
+  std::string stallReasonSeen_;         // guarded by deviceClockMutex_
+  // Registers the device's window status listener in subs_ (a device-lifetime
+  // feed) and reads the window status once after registering. Requires mutex_
+  // and a device.
+  void BindDeviceClockLocked();
   // ---- the hotspot proxy's joins (SetHotspotProxyDeviceEventHandler) ---------
   HotspotProxyDeviceEventHandler onHotspotProxyDeviceEvent_;
   // Registers the device's hotspot proxy device event listener in subs_ (a

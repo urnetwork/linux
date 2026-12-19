@@ -4570,6 +4570,9 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The hotspot proxy's joins, for the desktop notification the same way:
     // it follows them while the window sits in the tray.
     BindHotspotProxyDeviceEventsLocked();
+    // The device clock, for the Connect page while connected and for the tray
+    // while the window sits in the tray (DeviceClock.hpp).
+    BindDeviceClockLocked();
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -4925,6 +4928,62 @@ void SdkHost::BindPostQuantumNoticeLocked() {
   std::scoped_lock lock(postQuantumNoticeMutex_);
   if (generation == postQuantumNoticeGeneration_ && revision == postQuantumNoticeRevision_) {
     devicePostQuantumNotice_ = location;
+  }
+}
+
+// ---- the device clock (DeviceClock.hpp) -----------------------------------------
+// The window status listener says when to read again: a change of the device
+// clock fields, which nothing else announces while connected, or of the stall
+// reason, whose turn to device-clock-wrong raises the message. The reading
+// itself reads them (ReadConnectFacts), as it reads everything.
+void SdkHost::BindDeviceClockLocked() {
+  uint64_t generation = 0;
+  uint64_t revision = 0;
+  {
+    std::scoped_lock lock(deviceClockMutex_);
+    generation = ++deviceClockGeneration_;
+    revision = deviceClockRevision_;
+    deviceClockWrongSeen_ = false;
+    deviceClockSkewSeen_ = 0;
+    stallReasonSeen_.clear();
+  }
+  // The message is never a reason to fail the start it rides on: a throw
+  // leaves the clock as not wrong, which is what it shows without one anyway.
+  try {
+    subs_.push_back(device_->addWindowStatusChangeListener(
+        [this, generation](std::optional<urnet::WindowStatus> status) {
+          const bool wrong = status && status->DeviceClockWrong;
+          const int64_t skew = wrong ? status->DeviceClockSkewMillis : 0;
+          const std::string stallReason = status ? status->StallReason : std::string();
+          {
+            std::scoped_lock lock(deviceClockMutex_);
+            if (generation != deviceClockGeneration_) return;
+            ++deviceClockRevision_;
+            if (wrong == deviceClockWrongSeen_ && skew == deviceClockSkewSeen_ &&
+                stallReason == stallReasonSeen_) {
+              return;
+            }
+            deviceClockWrongSeen_ = wrong;
+            deviceClockSkewSeen_ = skew;
+            stallReasonSeen_ = stallReason;
+          }
+          PublishConnectReading();
+        }));
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the window status listener could not be added: %s", e.what());
+    return;
+  }
+  // A device measured wrong before this remote listened has told it already:
+  // read once, after registering, on this worker. A push that lands meanwhile
+  // is newer than the read and wins. The bind's caller publishes the reading.
+  const std::optional<urnet::WindowStatus> status =
+      ReadGuarded<std::optional<urnet::WindowStatus>>(
+          "getWindowStatus", [&] { return device_->getWindowStatus(); }, std::nullopt);
+  std::scoped_lock lock(deviceClockMutex_);
+  if (generation == deviceClockGeneration_ && revision == deviceClockRevision_ && status) {
+    deviceClockWrongSeen_ = status->DeviceClockWrong;
+    deviceClockSkewSeen_ = status->DeviceClockWrong ? status->DeviceClockSkewMillis : 0;
+    stallReasonSeen_ = status->StallReason;
   }
 }
 
@@ -5555,11 +5614,26 @@ ConnectReading SdkHost::ReadConnectFacts() {
   // connecting rather than claim a connection.
   r.statusObserved = connectVc_.has_value() || r.sdk != health::SdkStatus::Unknown ||
                      r.display != health::Display::Unknown || r.postQuantumUnavailable;
+  // The device clock, whenever a session is up (DeviceClock.hpp): the message
+  // shows while connected, and the tray says it with the window hidden. As the
+  // device's window status listener last said it (BindDeviceClockLocked), so
+  // a reading costs no device rpc for it.
+  {
+    std::scoped_lock lock(deviceClockMutex_);
+    r.deviceClockWrong = deviceClockWrongSeen_;
+    r.deviceClockSkewMillis = deviceClockSkewSeen_;
+  }
   // Why the window is not there yet, for the line under the status. A device
   // rpc, so only while the attempt is still building or has failed, and with
-  // the presentation open, as the grid's size is.
+  // the presentation open, as the grid's size is. The clock from the same
+  // window status, then: the stall and its skew are one answer's.
   if (connectVc_ && r.sdk != health::SdkStatus::Connected) {
-    if (auto windowStatus = device_->getWindowStatus()) r.stallReason = windowStatus->StallReason;
+    if (auto windowStatus = device_->getWindowStatus()) {
+      r.stallReason = windowStatus->StallReason;
+      r.deviceClockWrong = windowStatus->DeviceClockWrong;
+      r.deviceClockSkewMillis =
+          windowStatus->DeviceClockWrong ? windowStatus->DeviceClockSkewMillis : 0;
+    }
   }
   return r;
 }

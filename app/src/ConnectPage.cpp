@@ -690,6 +690,50 @@ void ConnectPage::BuildPaneA() {
   }
   postQuantumNoticeActions_->set_visible(false);
   statusColumn->append(*postQuantumNoticeActions_);
+  // The device clock message (DeviceClock.hpp; owner 2026-12-18), under the
+  // status it explains: how far off this computer's clock is and how to set
+  // it right, then what puts a dual-booted computer or a virtual machine whole
+  // hours off. Both lines are one tap, which opens the desktop's date and time
+  // settings where it has them; the prominent form also has a close
+  // (ApplyDeviceClockNotice).
+  deviceClockAlert_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  deviceClockAlert_->set_margin_top(4);
+  {
+    deviceClockTap_ = Gtk::make_managed<Gtk::Button>();
+    deviceClockTap_->add_css_class("flat");
+    deviceClockTap_->set_has_frame(false);
+    deviceClockTap_->set_hexpand(true);
+    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+    deviceClockMessage_ = Gtk::make_managed<Gtk::Label>();
+    deviceClockMessage_->set_xalign(0);
+    deviceClockMessage_->set_wrap(true);
+    CapNatural(deviceClockMessage_, 20);
+    lines->append(*deviceClockMessage_);
+    deviceClockDualBoot_ = Gtk::make_managed<Gtk::Label>();
+    deviceClockDualBoot_->add_css_class("ur-caption");
+    deviceClockDualBoot_->set_xalign(0);
+    deviceClockDualBoot_->set_wrap(true);
+    CapNatural(deviceClockDualBoot_, 34);
+    lines->append(*deviceClockDualBoot_);
+    deviceClockTap_->set_child(*lines);
+    deviceClockTap_->signal_clicked().connect([this] {
+      if (on_device_clock_open) on_device_clock_open();
+    });
+    deviceClockAlert_->append(*deviceClockTap_);
+    // a small close, named for the screen reader and the pointer alike
+    deviceClockClose_ = Gtk::make_managed<Gtk::Button>();
+    deviceClockClose_->set_icon_name("window-close-symbolic");
+    deviceClockClose_->add_css_class("flat");
+    deviceClockClose_->set_valign(Gtk::Align::START);
+    deviceClockClose_->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*deviceClockClose_, T_("close", "Close"));
+    deviceClockClose_->signal_clicked().connect([this] {
+      if (on_device_clock_close) on_device_clock_close();
+    });
+    deviceClockAlert_->append(*deviceClockClose_);
+  }
+  deviceClockAlert_->set_visible(false);
+  statusColumn->append(*deviceClockAlert_);
   statusRow->append(*statusColumn);
   paneAContent_->append(*statusRow);
   paneAContent_->append(*kit::MakeDivider());
@@ -2607,6 +2651,38 @@ void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {
 void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
   proEndingAlert_->set_visible(shows);
   if (shows) proEndingTitle_->set_text(Format(T_("pro_ending_title", "Your year of Pro ends {}"), endDate));
+}
+
+void ConnectPage::ApplyDeviceClockNotice(const DeviceClockView& view) {
+  if (!deviceClockAlert_) return;
+  const bool shows = view.prominence != device_clock::Prominence::None;
+  deviceClockAlert_->set_visible(shows);
+  if (!shows) return;
+  const bool prominent = view.prominence == device_clock::Prominence::Prominent;
+  deviceClockMessage_->set_text(view.message);
+  deviceClockDualBoot_->set_text(view.dualBoot);
+  // Prominent: the alerts' title, in the failure colour, as the can't-reach
+  // prompt it stands in for would have been raised. The banner: a supporting
+  // line under the status, like the lines above it.
+  if (prominent) {
+    deviceClockMessage_->remove_css_class("ur-caption");
+    deviceClockMessage_->add_css_class("ur-row-title");
+    deviceClockMessage_->add_css_class("ur-error-text");
+  } else {
+    deviceClockMessage_->remove_css_class("ur-row-title");
+    deviceClockMessage_->remove_css_class("ur-error-text");
+    deviceClockMessage_->add_css_class("ur-caption");
+  }
+  deviceClockClose_->set_visible(prominent);
+  // A tap opens the settings only where the desktop has them; elsewhere the
+  // lines are text, which neither the pointer nor the keyboard lands on.
+  deviceClockTap_->set_can_target(view.opensSettings);
+  deviceClockTap_->set_focusable(view.opensSettings);
+  if (view.opensSettings) {
+    SetPointerCursor(*deviceClockTap_);
+  } else {
+    deviceClockTap_->set_cursor(Glib::RefPtr<Gdk::Cursor>());
+  }
 }
 
 void ConnectPage::ApplyDataLowNotice(bool shows, const std::string& body) {

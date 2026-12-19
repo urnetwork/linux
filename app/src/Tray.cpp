@@ -278,8 +278,9 @@ static GVariant* SniGetProp(GDBusConnection*, const gchar*, const gchar*, const 
   // with the slow line after them while there is one
   if (g_strcmp0(prop, "ToolTip") == 0) {
     GVariant* noPixmaps = g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0);
-    const std::string text =
-        tray_policy::ToolTipFor(self->statusForToolTip(), self->slowForToolTip());
+    const std::string text = tray_policy::WithClockLine(
+        tray_policy::ToolTipFor(self->statusForToolTip(), self->slowForToolTip()),
+        self->clockForToolTip());
     return g_variant_new("(s@a(iiay)ss)", "", noPixmaps, "URnetwork", text.c_str());
   }
   return nullptr;
@@ -601,6 +602,13 @@ void Tray::SetSlow(int level, const std::string& text) {
   slow_level_ = level;
   slow_text_ = text;
   // the menu does not change: only the icon and the tooltip
+  EmitIconAndToolTip();
+}
+
+void Tray::SetDeviceClock(const std::string& text) {
+  if (text == clock_text_) return;
+  clock_text_ = text;
+  // the tooltip alone changes
   EmitIconAndToolTip();
 }
 

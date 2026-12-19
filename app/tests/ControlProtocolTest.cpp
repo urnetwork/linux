@@ -721,6 +721,35 @@ UR_TEST(controlStatusCarriesTheNetworkCountry) {
   UR_EXPECT_TRUE(ctl::RedactStatusForForeignUid(status).network_country_code.empty());
 }
 
+// The device clock as the session's device measures it (DeviceClock.hpp; owner
+// 2026-12-18) is in the status a terminal reads; a daemon that predates it
+// reports a clock that is not wrong, and another user's view carries none.
+UR_TEST(controlStatusCarriesTheDeviceClock) {
+  ctl::StatusReply status;
+  status.tunnel_state = ctl::TunnelState::Up;
+  status.device_clock_wrong = true;
+  status.device_clock_skew_millis = -2 * 60 * 60 * 1000;
+  const nlohmann::json wire = nlohmann::json(status);
+  UR_EXPECT_TRUE(wire.contains("device_clock_wrong"));
+  UR_EXPECT_TRUE(wire.contains("device_clock_skew_millis"));
+  const auto back = ctl::DecodeFrame(ctl::EncodeFrame(
+      ctl::MakeReply(13, true, wire)))->get<ctl::StatusReply>();
+  UR_EXPECT_TRUE(back.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{-2 * 60 * 60 * 1000}, back.device_clock_skew_millis);
+
+  nlohmann::json older = wire;
+  older.erase("device_clock_wrong");
+  older.erase("device_clock_skew_millis");
+  const auto fromOlder = ctl::DecodeFrame(ctl::EncodeFrame(
+      ctl::MakeReply(14, true, older)))->get<ctl::StatusReply>();
+  UR_EXPECT_FALSE(fromOlder.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{0}, fromOlder.device_clock_skew_millis);
+
+  const ctl::StatusReply redacted = ctl::RedactStatusForForeignUid(status);
+  UR_EXPECT_FALSE(redacted.device_clock_wrong);
+  UR_EXPECT_EQ(int64_t{0}, redacted.device_clock_skew_millis);
+}
+
 // The dead-tunnel failsafe's countdown and its stop reasons reach the GUI; a
 // daemon without the failsafe reports no countdown, and another user's view
 // carries none.

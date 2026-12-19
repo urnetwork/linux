@@ -165,6 +165,25 @@ if zxing.found() and build_gui
   zxing_args = ['-DUR_HAVE_ZXING']
 endif
 
+# THE DEVICE CLOCK MESSAGE'S DURATION in full words in the UI language ("2
+# hours, 5 minutes"; src/DurationWords.hpp): ICU's unit names and list patterns
+# (CLDR), since neither GLib nor GTK formats a duration and the localization
+# store holds no unit words. GUI-only, and required exactly when the GUI is, as
+# zxing is: ICU is already in the GUI's stack (gtk4's pango and harfbuzz build
+# against libicu-dev on Ubuntu 24.04, libxml2 links it under libadwaita's
+# appstream, and the GNOME runtime carries it for WebKitGTK), so the AppImage's
+# ldd walk bundles what it already bundled. Without it (an `auto` build) the
+# message names the duration with the catalog's compact "2h 5m".
+# icu-uc beside icu-i18n: the conversions and error names are the common
+# library's, and not every icu-i18n.pc pulls it in for the link.
+icu = dependency('icu-i18n', required : get_option('gui'))
+icu_uc = dependency('icu-uc', required : get_option('gui'))
+icu_args = []
+if icu.found() and icu_uc.found() and build_gui
+  gui_deps += [icu, icu_uc]
+  icu_args = ['-DUR_HAVE_ICU']
+endif
+
 # The vendored QR encoder's header (app/third_party/qrcodegen). is_system for
 # the same reason the SDK header is: it is upstream code kept verbatim, and a
 # local warning policy must never become a reason to patch it.
@@ -325,10 +344,12 @@ executable('urnetwork-gui',
     'src/LocationOverrideState.cpp',
     'src/LocationOverride.cpp',
     'src/LocationOverrideGuide.cpp',
+    # the device clock message's duration in full words (DurationWords.hpp)
+    'src/DurationWords.cpp',
   ],
   include_directories : [sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
-  cpp_args : wc_args + i18n_args + webkit_args + zxing_args + sdk_warn_args + pkgdata_args +
+  cpp_args : wc_args + i18n_args + webkit_args + zxing_args + icu_args + sdk_warn_args + pkgdata_args +
              version_args + distribution_args + exhaustive_switch_args,
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
@@ -862,6 +883,12 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SystemStopWiringTest.cpp',
     'tests/ConnectStartHoldTest.cpp',
     'tests/ConnectingStatusTest.cpp',
+    # the device clock message (owner 2026-12-18, "Server-clock offset + tell
+    # the user"): its turn handling, its duration and words, the desktop's
+    # date and time settings, and its sdk, window, page, tray and daemon call
+    # sites
+    'tests/DeviceClockTest.cpp',
+    'tests/DeviceClockWiringTest.cpp',
     'tests/ClientLimitNoticeTest.cpp',
     'tests/ClientLimitWiringTest.cpp',
     'tests/SessionLimitNoticeTest.cpp',
@@ -1052,6 +1079,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # app's start and held line the same way.
               # ConnectingStatusTest reads the daemon's connecting publish, the status
               # strip's Routes field and the kill switch line's call sites the same way.
+              # DeviceClockWiringTest reads the device clock message's window, host,
+              # page, tray and daemon call sites, meson.build and po/ the same way.
               # ConnectStartHoldTest reads the daemon's connect hold, its failed-start
               # landing and hold_connect's dispatch, and the window's and SdkHost's
               # start gate hold and release, the same way.
@@ -1216,6 +1245,26 @@ location_override_tests = executable('location-override-tests',
   cpp_args : exhaustive_switch_args,
   install : false)
 test('location-override', location_override_tests, protocol : 'exitcode')
+
+# The device clock message's duration in full words (src/DurationWords.cpp)
+# against ICU itself, in the languages the catalogs carry. It needs ICU, which
+# the unit binary above leaves out, so it is a binary of its own, built
+# wherever ICU is found.
+icu_for_tests = dependency('icu-i18n', required : false)
+icu_uc_for_tests = dependency('icu-uc', required : false)
+if icu_for_tests.found() and icu_uc_for_tests.found()
+  duration_words_tests = executable('duration-words-tests',
+    sources : [
+      'tests/main.cpp',
+      'tests/DurationWordsTest.cpp',
+      'src/DurationWords.cpp',
+    ],
+    include_directories : include_directories('src', 'tests'),
+    dependencies : [icu_for_tests, icu_uc_for_tests],
+    cpp_args : ['-DUR_HAVE_ICU'] + exhaustive_switch_args,
+    install : false)
+  test('duration-words', duration_words_tests, protocol : 'exitcode')
+endif
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.

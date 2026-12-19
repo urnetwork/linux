@@ -5008,6 +5008,21 @@ msgctxt "device"
 msgid "Device"
 msgstr "Dispositivo"
 
+#. Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).
+msgctxt "device_clock_ahead"
+msgid "This device's clock is {} ahead. Turn on setting the date and time automatically, then connect again."
+msgstr "O relógio deste dispositivo está {} adiantado. Ative a definição automática da data e hora e, depois, volte a ligar."
+
+#. Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the "Can't reach URnetwork" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute ("8 hours", "1 hour 12 minutes"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).
+msgctxt "device_clock_behind"
+msgid "This device's clock is {} behind. Turn on setting the date and time automatically, then connect again."
+msgstr "O relógio deste dispositivo está {} atrasado. Ative a definição automática da data e hora e, depois, volte a ligar."
+
+#. Windows and Linux only, under the device clock message (device_clock_ahead, device_clock_behind): the common cause of a clock off by whole hours on a computer that also runs another operating system (one keeps the hardware clock in local time, the other in UTC), or on a virtual machine that reads the host's hardware clock as local time. "They" are the two systems: this one and the other, or the virtual machine and its host. UTC stays as is.
+msgctxt "device_clock_fix_dual_boot"
+msgid "If this computer also runs another operating system, or this is a virtual machine, they may disagree about the time zone of the hardware clock: set both to keep it in UTC."
+msgstr "Se este computador também executa outro sistema operativo, ou se for uma máquina virtual, podem discordar quanto ao fuso horário do relógio de hardware: configure ambos para o manterem em UTC."
+
 #. Status label shown when this device can be discovered by peers on the network.
 msgctxt "device_discoverable"
 msgid "This device is discoverable"

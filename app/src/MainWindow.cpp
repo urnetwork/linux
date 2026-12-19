@@ -2,6 +2,7 @@
 #include "MainWindow.hpp"
 #include "ExternalLaunch.hpp"
 #include "DataInfo.hpp"
+#include "DurationWords.hpp"
 #include "ProUpgradeReaction.hpp"
 
 #include "SsoBridge.hpp"
@@ -1886,6 +1887,94 @@ void MainWindow::ShowCantReachPrompt() {
                        [this] { OpenConnectionRegion(); });
 }
 
+// ---- the device clock (DeviceClock.hpp) -----------------------------------------
+
+namespace {
+
+// The language of the catalog the app's strings come from ("de", "pt_BR"):
+// its header's Language field, English with none loaded. The duration is
+// written in it, so the message reads in one language.
+std::string UiLanguage() {
+  return device_clock::LanguageOfCatalogHeader(g_dgettext(GETTEXT_PACKAGE, ""));
+}
+
+// How far off, in full words in the UI language ("2 hours, 5 minutes"); with
+// no ICU, the catalog's compact duration ("2h 5m"), as the provider rows say
+// one.
+std::string ClockSkewWords(int64_t skewMillis) {
+  const device_clock::Duration duration = device_clock::DurationFor(skewMillis);
+  std::string words = duration_words::Format(duration, UiLanguage());
+  if (!words.empty()) return words;
+  const int64_t hours = duration.days * 24 + duration.hours;
+  if (hours > 0) {
+    return Format(T_("provider_connected_duration_hours", "{0}h {1}m"), hours, duration.minutes);
+  }
+  return Format(T_("provider_connected_duration_minutes", "{}m"), duration.minutes);
+}
+
+// The message's sentence: ahead or behind, by the skew's sign, with how far.
+std::string DeviceClockSentence(int64_t skewMillis) {
+  const device_clock::Text& sentence = device_clock::SentenceFor(skewMillis);
+  return Format(T_(sentence.key, sentence.english), ClockSkewWords(skewMillis));
+}
+
+}  // namespace
+
+void MainWindow::ApplyDeviceClock(bool turnedWrongOnStall) {
+  device_clock::Observation observation;
+  observation.signedIn = signedIn_;
+  observation.sessionUp = reading_.destinationSelected && reading_.tunnelBound;
+  observation.turnedWrongOnStall = turnedWrongOnStall && signedIn_;
+  observation.stallReason = reading_.stallReason;
+  observation.deviceClockWrong = reading_.deviceClockWrong;
+  observation.skewMillis = reading_.deviceClockSkewMillis;
+  const bool changed = deviceClock_.Observe(observation);
+  if (turnedWrongOnStall && signedIn_) {
+    g_message("device clock: the connect stalled on this computer's clock (%lld ms off)",
+              static_cast<long long>(deviceClock_.notice().skewMillis));
+  }
+  if (changed || !trayClockPushed_) PushDeviceClock();
+}
+
+void MainWindow::PushDeviceClock() {
+  const device_clock::Notice& notice = deviceClock_.notice();
+  ConnectPage::DeviceClockView view;
+  view.prominence = notice.prominence;
+  if (notice.Shows()) {
+    view.message = DeviceClockSentence(notice.skewMillis);
+    view.dualBoot = T_(device_clock::kDualBoot.key, device_clock::kDualBoot.english);
+    view.opensSettings = !DateTimeSettingsCommand().empty();
+  }
+  if (connectPage_) connectPage_->ApplyDeviceClockNotice(view);
+  // the tray's tooltip says it too, the window shown or not
+  const std::string trayText =
+      notice.Shows() ? view.message + "\n" + view.dualBoot : std::string();
+  if (on_tray_clock && (!trayClockPushed_ || trayText != trayClockText_)) {
+    trayClockPushed_ = true;
+    trayClockText_ = trayText;
+    on_tray_clock(trayText);
+  }
+}
+
+const std::vector<std::string>& MainWindow::DateTimeSettingsCommand() {
+  if (!dateTimeSettingsCommand_) {
+    const char* currentDesktop = g_getenv("XDG_CURRENT_DESKTOP");
+    dateTimeSettingsCommand_ = device_clock::SettingsCommand(
+        currentDesktop != nullptr ? currentDesktop : "",
+        [](const std::string& program) { return !Glib::find_program_in_path(program).empty(); });
+  }
+  return *dateTimeSettingsCommand_;
+}
+
+void MainWindow::OpenDateTimeSettings() {
+  const std::vector<std::string>& command = DateTimeSettingsCommand();
+  if (command.empty()) return;
+  // in a scope of its own, never this app's (ExternalLaunch.hpp)
+  if (!ext_launch::RunCommand(command)) {
+    g_warning("device clock: the date and time settings could not be opened");
+  }
+}
+
 // One label, two voices (windows: the muted "Opening your wallet..." progress
 // line is not an error and must not read coral).
 void MainWindow::SetLoginError(const Glib::ustring& text) {
@@ -2479,6 +2568,15 @@ void MainWindow::BuildHome() {
     prefs::Set(plan_alerts::kDataLowClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));
     ObserveDataLow();
   };
+  // the device clock message (DeviceClock.hpp): a tap opens the desktop's date
+  // and time settings, and the prominent form's close steps it down to the
+  // banner while the clock is still wrong
+  connectPage_->on_device_clock_open = [this] { OpenDateTimeSettings(); };
+  connectPage_->on_device_clock_close = [this] {
+    if (deviceClock_.Close()) PushDeviceClock();
+  };
+  // and the page shows what the window already holds
+  PushDeviceClock();
   connectPage_->on_balance_disconnect = [this] { DisconnectFromBalanceNotice(); };
   connectPage_->on_open_data_info = [this] { OpenDataInfo(); };
   connectPage_->on_cancel_balance_recovery = [this] { ClearBalanceRecovery(); };
@@ -3338,6 +3436,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
   // switch may have changed it); a prompt from the login screen ends with it
   if (loggedIn) cantReach_.Dismiss();
   if (loggedIn && cantReachBtn_) cantReachBtn_->set_visible(false);
+  // signed out, the device clock message goes with the session it was about
+  if (!loggedIn) ApplyDeviceClock(false);
   if (!loggedIn) RefreshConnectionRegionControl();
   if (!loggedIn) RefreshFinishSigningIn();
   stack_.set_visible_child(loggedIn ? "home" : "login",
@@ -3579,6 +3679,12 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // once per turn (reading_ is the reading before this one).
   const bool platformTurnedUnreachable =
       urnet::cantReachOnStall(reading_.stallReason, reading.stallReason);
+  // ... and whether it has just turned to the device clock being wrong, by
+  // the same rule (sdk cant_reach.go DeviceClockWrongOnStall): the clock
+  // message in the prompt's place, and never the connection region picker,
+  // which no region helps (cantReachOnStall stays false for it)
+  const bool clockTurnedWrong =
+      urnet::deviceClockWrongOnStall(reading_.stallReason, reading.stallReason);
   readingApplied_ = true;
   const bool wasConnected = connected_;
   reading_ = reading;
@@ -3642,6 +3748,8 @@ void MainWindow::ApplyConnectReading(const ConnectReading& reading) {
   // signed in, a connect that just found the platform unreachable offers the
   // connection region picker
   if (platformTurnedUnreachable && signedIn_) OnPlatformUnreachable();
+  // the device clock message, from this reading (DeviceClock.hpp)
+  ApplyDeviceClock(clockTurnedWrong);
 }
 
 void MainWindow::NoteTap(connect_tap::Pending pending) {

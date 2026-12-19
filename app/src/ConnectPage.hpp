@@ -41,6 +41,7 @@
 #include "ConnectionFilter.hpp"
 #include "ContractsSheet.hpp"
 #include "DataInfoSheet.hpp"
+#include "DeviceClock.hpp"
 #include "DnsSheet.hpp"
 #include "ExtenderPanel.hpp"
 #include "ExtenderProvidePresentation.hpp"
@@ -129,6 +130,20 @@ class ConnectPage : public Gtk::Box {
   // (a coin's year: the grace's end, never before its paid term ends), titled
   // with the end's medium date, with Renew and a close for the UTC day.
   void ApplyProEndingNotice(bool shows, const std::string& endDate);
+  // The device clock message (DeviceClock.hpp), under the status row: the
+  // sentence that says how far off and the dual-boot line under it.
+  // Prominent (a connect stalled on the clock, where "Can't reach URnetwork"
+  // would have been raised): in the alerts' voice, with a close. Banner (the
+  // clock is wrong while connected): in the supporting lines' voice, no close.
+  // A tap opens the date and time settings where the desktop has them
+  // (`opensSettings`). None hides it.
+  struct DeviceClockView {
+    device_clock::Prominence prominence = device_clock::Prominence::None;
+    std::string message;
+    std::string dualBoot;
+    bool opensSettings = false;
+  };
+  void ApplyDeviceClockNotice(const DeviceClockView& view);
   // The low-data notice above it (DataPlanAlerts.hpp DataLow, BannerShows): a
   // free plan with a fifth or less of the day's data left, with what is left
   // and when it refreshes (`body`), Get Pro and a close for the rest of the
@@ -242,6 +257,10 @@ class ConnectPage : public Gtk::Box {
   // the UTC day)
   std::function<void()> on_data_low_get_pro;
   std::function<void()> on_data_low_dismiss;
+  // the device clock message's tap (the date and time settings) and its
+  // prominent form's close (it steps down to the banner)
+  std::function<void()> on_device_clock_open;
+  std::function<void()> on_device_clock_close;
   // the held alert's Disconnect: the user disconnect path only, never connects
   std::function<void()> on_balance_disconnect;
   // the held alert's Why?: the "About your data" sheet the window owns
@@ -753,6 +772,13 @@ class ConnectPage : public Gtk::Box {
   // the low-data notice (ApplyDataLowNotice): its body says what is left
   Gtk::Box* dataLowAlert_ = nullptr;
   Gtk::Label* dataLowBody_ = nullptr;
+  // the device clock message (ApplyDeviceClockNotice): the alert, the tap
+  // over its two lines, the lines, and the prominent form's close
+  Gtk::Box* deviceClockAlert_ = nullptr;
+  Gtk::Button* deviceClockTap_ = nullptr;
+  Gtk::Label* deviceClockMessage_ = nullptr;
+  Gtk::Label* deviceClockDualBoot_ = nullptr;
+  Gtk::Button* deviceClockClose_ = nullptr;
   Gtk::Button* hero_ = nullptr;
   ConnectCanvas* canvas_ = nullptr;
   Gtk::Label* locationText_ = nullptr;

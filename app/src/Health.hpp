@@ -359,7 +359,9 @@ inline bool PressStops(const Signals& s) { return SessionUp(s) || s.disconnectRe
 // evaluating, platform-unreachable, providers-unresponsive, rate-limited,
 // auth-failing). Only while the attempt is building, held, degraded or
 // failed; "evaluating", an unknown reason and the empty one of an SDK that
-// predates the field say nothing the headline does not. A failure with no
+// predates the field say nothing the headline does not. Nor does
+// "device-clock-wrong": the device clock message under the status says it,
+// with how far off and how to fix it (DeviceClock.hpp). A failure with no
 // reason says what Retry does. A null key is no line.
 struct ReasonLine {
   const char* key = nullptr;

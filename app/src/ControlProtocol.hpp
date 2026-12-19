@@ -1605,6 +1605,18 @@ struct StatusReply {
   // tray and the kill switch line read this first. Additive within v1; absent
   // parses false, which a daemon that floors no first connect is.
   bool connecting = false;
+  // THE DEVICE CLOCK (owner 2026-12-18, "Server-clock offset + tell the user";
+  // sdk device_clock.go, DeviceClock.hpp). The live session's device measures
+  // this machine's clock more than 5 minutes off URnetwork's
+  // (WindowStatus.DeviceClockWrong), and by how much, to the minute, positive
+  // when the machine's clock is ahead (DeviceClockSkewMillis); 0 unless wrong.
+  // The status a terminal reads over the control socket, and the journal,
+  // say it as the app's message does; the app itself reads it off its device
+  // rpc. As the exit sampler last read it; false and 0 with no session.
+  // Additive within v1; absent parses false and 0. RedactStatusForForeignUid
+  // drops them like every field it does not list.
+  bool device_clock_wrong = false;
+  int64_t device_clock_skew_millis = 0;
   int64_t up_since_millis = 0;     // unix millis of the up edge, 0 while down
   // A control client currently owns this tunnel. false with tunnel_state=up is
   // a captured machine with no UI attached — the state the tray "Stop the
@@ -1725,6 +1737,8 @@ inline void to_json(nlohmann::json& j, const StatusReply& v) {
   j["held_for_reconnect"] = v.held_for_reconnect;
   j["system_stopped"] = v.system_stopped;
   j["connecting"] = v.connecting;
+  j["device_clock_wrong"] = v.device_clock_wrong;
+  j["device_clock_skew_millis"] = v.device_clock_skew_millis;
   j["up_since_millis"] = v.up_since_millis;
   j["owner_connected"] = v.owner_connected;
   j["rpc_pinned"] = v.rpc_pinned;
@@ -1769,6 +1783,8 @@ inline void from_json(const nlohmann::json& j, StatusReply& v) {
   detail::Get(j, "held_for_reconnect", v.held_for_reconnect);      // absent = not held
   detail::Get(j, "system_stopped", v.system_stopped);              // absent = no system stop
   detail::Get(j, "connecting", v.connecting);                      // absent = no connect in flight
+  detail::Get(j, "device_clock_wrong", v.device_clock_wrong);      // absent = not measured wrong
+  detail::Get(j, "device_clock_skew_millis", v.device_clock_skew_millis);
   detail::Get(j, "up_since_millis", v.up_since_millis);
   detail::Get(j, "owner_connected", v.owner_connected);
   detail::Get(j, "rpc_pinned", v.rpc_pinned);  // absent = false = fails closed
