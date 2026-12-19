@@ -3259,15 +3259,14 @@ void ConnectPage::ApplySessionCardsVisibility() {
 
 // ---- pane C: the session figures ----------------------------------------------
 
+// Every stats push, block count and decision lands here, several a second while
+// traffic moves, so the rows stay and a figure that moved is written in place;
+// they are built again only when the rows themselves change (the mode).
 void ConnectPage::ApplySessionRows() {
   if (!sessionHost_) return;
-  RemoveAllChildren(*sessionHost_);
-  auto add = [this](const Glib::ustring& key, const Glib::ustring& value) {
-    auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
-    CapNatural(row.key, 18);
-    CapNatural(row.value, 16);
-    sessionHost_->append(*row.root);
-    return row;
+  std::vector<std::pair<Glib::ustring, Glib::ustring>> figures;
+  auto add = [&figures](const Glib::ustring& key, const Glib::ustring& value) {
+    figures.emplace_back(key, value);
   };
   // an em dash is "no session", NOT a zero
   const Glib::ustring none = T_("adv_na", "—");
@@ -3311,14 +3310,47 @@ void ConnectPage::ApplySessionRows() {
         exits_ ? Glib::ustring(FormatCountCompact(static_cast<int64_t>(exits_->size())))
                : Glib::ustring(T_("adv_none", "none")));
   }
+  bool sameRows = figures.size() == sessionRows_.size();
+  for (size_t i = 0; sameRows && i < figures.size(); ++i) {
+    sameRows = sessionRows_[i].key->get_text() == figures[i].first;
+  }
+  if (!sameRows) {
+    RemoveAllChildren(*sessionHost_);
+    sessionRows_.clear();
+    for (const auto& [key, value] : figures) {
+      auto row = kit::MakePaneKeyValueRow(key, value, kKeyValueRowHeight);
+      CapNatural(row.key, 18);
+      CapNatural(row.value, 16);
+      sessionHost_->append(*row.root);
+      sessionRows_.push_back(row);
+    }
+    return;
+  }
+  for (size_t i = 0; i < figures.size(); ++i) {
+    const auto& [key, value] = figures[i];
+    if (sessionRows_[i].value->get_text() == value) continue;
+    sessionRows_[i].value->set_text(value);
+    kit::SetAccessibleLabel(*sessionRows_[i].value, key + ", " + value);
+  }
 }
 
 // ---- pane C: contracts ---------------------------------------------------------
 
+// Incremental, as the activity list is (ApplyConnectionsList): the feed pushes
+// about once a second while bytes move, and a rebuild dropped the selection a
+// user had just made in an Advanced row's id before they could copy it. Rows
+// are keyed by the peer's client id.
 void ConnectPage::ApplyContractsList() {
   if (!contractsHost_) return;
-  RemoveAllChildren(*contractsHost_);
-  if (!contractRows_ || contractRows_->empty()) {
+  const bool empty = !contractRows_ || contractRows_->empty();
+  // The sentence in the rows' place, and the mode (a row's text is selectable
+  // only in Advanced), are the changes an update in place cannot make.
+  if (empty || contractRowViews_.empty() || contractRowViewsAdvanced_ != advanced_) {
+    contractRowViews_.clear();
+    RemoveAllChildren(*contractsHost_);
+    contractRowViewsAdvanced_ = advanced_;
+  }
+  if (empty) {
     // still a ROW on the grid — never a hole
     auto row = MakeEmptySentenceRow(
         T_("contracts_appear_connected", "Contracts appear here while connected."),
@@ -3326,30 +3358,85 @@ void ConnectPage::ApplyContractsList() {
     contractsHost_->append(*row.root);
     return;
   }
-  for (const auto& peer : *contractRows_) {
-    auto row = kit::MakePaneListRow(kListRowHeight);
-    const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
-    row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
-    // Advanced shows the full client id and lets you select it
-    row.title->set_text(advanced_ ? peer.ClientId : ShortId(peer.ClientId));
-    // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
-    // label focusable, which would inject one keyboard stop per open contract
-    // into pane C (§3 states the doctrine for the sibling list). The spec asks
-    // for text selection, and a mouse drag still selects with focus off.
-    row.title->set_selectable(advanced_);
-    row.title->set_can_focus(false);
-    row.title->set_focus_on_click(false);
-    CapNatural(row.title, 16);
-    row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
-                       FormatByteCountCompact(peer.ReceiveByteCount));
-    CapNatural(row.meta, 18);
-    // the row's name is the whole announcement (the full id, always)
-    kit::MarkDecorative(*row.title);
-    kit::MarkDecorative(*row.meta);
-    kit::SetAccessibleLabel(*row.root,
-                            Glib::ustring(T_("contract", "Contract")) + ", " + peer.ClientId);
-    contractsHost_->append(*row.root);
+  std::vector<std::string> onScreen;
+  onScreen.reserve(contractRowViews_.size());
+  for (const ContractRowView& view : contractRowViews_) onScreen.push_back(view.clientId);
+  std::vector<std::string> keys;
+  keys.reserve(contractRows_->size());
+  for (const auto& peer : *contractRows_) keys.push_back(peer.ClientId);
+  for (const reconcile::Step& step : reconcile::Plan(onScreen, keys)) {
+    const auto at = contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index);
+    switch (step.kind) {
+      case reconcile::StepKind::Remove:
+        contractsHost_->remove(*at->row.root);
+        contractRowViews_.erase(at);
+        break;
+      case reconcile::StepKind::Update:
+        UpdateContractRow(*at, (*contractRows_)[step.wantedIndex]);
+        break;
+      case reconcile::StepKind::Move: {
+        ContractRowView view = contractRowViews_[step.from];
+        contractRowViews_.erase(contractRowViews_.begin() +
+                                static_cast<std::ptrdiff_t>(step.from));
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->reorder_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->reorder_child_after(*view.row.root,
+                                              *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(contractRowViews_.begin() + static_cast<std::ptrdiff_t>(step.index),
+                                 view);
+        break;
+      }
+      case reconcile::StepKind::Insert: {
+        ContractRowView view = BuildContractRow(keys[step.wantedIndex]);
+        UpdateContractRow(view, (*contractRows_)[step.wantedIndex]);
+        if (step.index == 0) {
+          contractsHost_->insert_child_at_start(*view.row.root);
+        } else {
+          contractsHost_->insert_child_after(*view.row.root,
+                                             *contractRowViews_[step.index - 1].row.root);
+        }
+        contractRowViews_.insert(at, view);
+        break;
+      }
+    }
   }
+}
+
+// What a contract's row keeps for as long as its peer is listed.
+ConnectPage::ContractRowView ConnectPage::BuildContractRow(const std::string& clientId) {
+  ContractRowView view;
+  view.clientId = clientId;
+  view.row = kit::MakePaneListRow(kListRowHeight);
+  const kit::PaneListRow& row = view.row;
+  // Advanced shows the full client id and lets you select it
+  row.title->set_text(advanced_ ? clientId : ShortId(clientId));
+  // COPYABLE, not a tab stop: Gtk::Label::set_selectable also makes the
+  // label focusable, which would inject one keyboard stop per open contract
+  // into pane C (§3 states the doctrine for the sibling list). The spec asks
+  // for text selection, and a mouse drag still selects with focus off.
+  row.title->set_selectable(advanced_);
+  row.title->set_can_focus(false);
+  row.title->set_focus_on_click(false);
+  CapNatural(row.title, 16);
+  CapNatural(row.meta, 18);
+  // the row's name is the whole announcement (the full id, always)
+  kit::MarkDecorative(*row.title);
+  kit::MarkDecorative(*row.meta);
+  kit::SetAccessibleLabel(*row.root,
+                          Glib::ustring(T_("contract", "Contract")) + ", " + clientId);
+  return view;
+}
+
+// What moves: the dot and the two byte counts.
+void ConnectPage::UpdateContractRow(const ContractRowView& view,
+                                    const urnet::ContractPeerRow& peer) {
+  const bool live = 0 < peer.LastActivityMillis && !peer.Closing;
+  view.row.dot->set_markup(DotMarkup(7, live ? kDotGreen : kDotFaint));
+  view.row.meta->set_text("↑ " + FormatByteCountCompact(peer.SendByteCount) + "   ↓ " +
+                          FormatByteCountCompact(peer.ReceiveByteCount));
 }
 
 // ---- pane C: split rules --------------------------------------------------------

@@ -472,6 +472,13 @@ class ConnectPage : public Gtk::Box {
            renderedState_ == health::State::Evaluating ||
            renderedState_ == health::State::Degraded;
   }
+  // One open contract's row, keyed by its peer's client id.
+  struct ContractRowView {
+    std::string clientId;
+    kit::PaneListRow row;
+  };
+  ContractRowView BuildContractRow(const std::string& clientId);
+  void UpdateContractRow(const ContractRowView& view, const urnet::ContractPeerRow& peer);
   void ApplyContractsList();
   void ApplySplitRuleCount();
   void ApplyDnsCard();
@@ -925,7 +932,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* providerCountLine_ = nullptr;
   Gtk::Label* providerCountText_ = nullptr;
   Gtk::Box* sessionHost_ = nullptr;
+  std::vector<kit::PaneKeyValueRow> sessionRows_;  // sessionHost_'s rows, in order
   Gtk::Box* contractsHost_ = nullptr;
+  // contractsHost_'s rows, in order (none while it holds the sentence), and the
+  // mode they were built for
+  std::vector<ContractRowView> contractRowViews_;
+  bool contractRowViewsAdvanced_ = false;
   Gtk::Label* splitRuleCountText_ = nullptr;
   Gtk::Box* splitRulesHost_ = nullptr;
   Gtk::Widget* dnsPillRow_ = nullptr;
