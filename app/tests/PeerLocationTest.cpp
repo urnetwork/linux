@@ -140,8 +140,8 @@ UR_TEST(networkPagePeerRowsConnectThroughPeerConnectLocation) {
 }
 
 // The provider-only device's peers reach the GUI with no PeerViewController,
-// so the GUI filters them as the controller filters a session's: the ones that
-// provide, in the device's order.
+// so the GUI lists them as the controller lists a session's: the ones that
+// provide, in client id order whatever the device's.
 UR_TEST(connectablePeersKeepTheProvidingOnesInOrder) {
   using List = std::vector<Peer>;
   Peer office = MakePeer("Office laptop", "Ubuntu 24.04");
@@ -151,7 +151,7 @@ UR_TEST(connectablePeersKeepTheProvidingOnesInOrder) {
   phone.ProvideEnabled = false;
   Peer desk = MakePeer("Desk", "Fedora 43");
   desk.ClientId = std::string("c");
-  const List connectable = urnw::ConnectablePeers(List{office, phone, desk});
+  const List connectable = urnw::ConnectablePeers(List{desk, phone, office});
   UR_EXPECT_EQ(size_t(2), connectable.size());
   if (connectable.size() != 2) return;
   UR_EXPECT_TRUE(connectable[0].ClientId == std::optional<std::string>("a"));

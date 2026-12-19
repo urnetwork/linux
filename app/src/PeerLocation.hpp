@@ -55,9 +55,9 @@ Location PeerConnectLocation(const Peer& peer) {
   return location;
 }
 
-// The peers a row can connect to: the ones that provide, in the device's
-// order. PeerViewController.getPeers filters a session's connected peers this
-// way (sdk peer_view_controller.go); SdkHost applies it to the provider-only
+// The peers a row can connect to: the ones that provide, in client id order (the
+// device's own is a map's, another at every read). PeerViewController.getPeers
+// lists a session's connected peers this way (sdk peer_view_controller.go); SdkHost applies it to the provider-only
 // device's connected peers, which reach the GUI in the daemon's status with no
 // controller, so both sources fill the lists alike.
 template <class PeerList>
@@ -66,6 +66,8 @@ PeerList ConnectablePeers(PeerList peers) {
   for (auto& peer : peers) {
     if (peer.ProvideEnabled) connectable.push_back(std::move(peer));
   }
+  std::stable_sort(connectable.begin(), connectable.end(),
+                   [](const auto& x, const auto& y) { return x.ClientId < y.ClientId; });
   return connectable;
 }
 
