@@ -2342,8 +2342,13 @@ class SdkHost {
   // Whether `flow` is still the newest wallet flow (walletFlows_); logs the drop
   // when it is not. Takes mutex_.
   bool WalletFlowIsCurrent(uint64_t flow);
+  // POST /auth/wallet-challenge on api_, which sends the signed-in network's
+  // credential when there is one. `purpose` is empty for a sign-in or a network
+  // creation, and bittensor::kPurposeAdd for a wallet being added
+  // (bridge::ChallengePurpose).
   void RequestWalletChallenge(
       const std::string& blockchain, const std::string& walletAddress,
+      const std::string& purpose,
       std::function<void(std::optional<std::string> message, std::string error)> done);
   void FailWalletOperation(const std::string& error);
   // A Google or Apple return refused for the sso sign-in in flight: its screen

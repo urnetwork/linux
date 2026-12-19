@@ -162,3 +162,15 @@ UR_TEST(AddSignIn_BittensorAddHasItsOwnPurpose) {
   UR_EXPECT_TRUE(urnw::bittensor::kPurposeAdd != urnw::bittensor::kPurposeLogin);
   UR_EXPECT_TRUE(urnw::bittensor::Classify("purpose_mismatch") == urnw::bittensor::Outcome::Ignore);
 }
+
+// A Solana wallet being added asks for its challenge under the add purpose:
+// the server issues an add challenge only to the network whose credential
+// asks, and add-auth takes no other. A sign-in asks under none.
+UR_TEST(AddSignIn_AnAddedWalletAsksForTheAddChallenge) {
+  using urnw::bridge::ChallengePurpose;
+  UR_EXPECT_TRUE(ChallengePurpose(PublicKeyRoute::AddSignIn) == urnw::bittensor::kPurposeAdd);
+  // an add waiting beside a sign-in still asks for the add challenge
+  UR_EXPECT_TRUE(ChallengePurpose(RoutePublicKey(false, true, true)) == "add");
+  UR_EXPECT_TRUE(ChallengePurpose(RoutePublicKey(false, true, false)).empty());
+  UR_EXPECT_TRUE(ChallengePurpose(PublicKeyRoute::Drop).empty());
+}

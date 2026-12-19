@@ -15,6 +15,8 @@
 #include <cstdint>
 #include <string_view>
 
+#include "BittensorWalletFlow.hpp"
+
 namespace urnw::bridge {
 
 // every reason a superseded wallet flow is answered with starts with this
@@ -35,6 +37,15 @@ constexpr PublicKeyRoute RoutePublicKey(bool bittensor, bool walletSignInWaiting
   if (bittensor) return PublicKeyRoute::Drop;  // no connect hop to chain
   if (walletAddWaiting) return PublicKeyRoute::AddSignIn;
   return walletSignInWaiting ? PublicKeyRoute::SignIn : PublicKeyRoute::Drop;
+}
+
+// The /auth/wallet-challenge purpose a connect return's challenge asks for:
+// the add purpose (bittensor::kPurposeAdd, the sdk's BittensorWalletPurposeAdd)
+// for a wallet being added, none for a sign-in. The server issues an add
+// challenge only to the network whose credential asks, and add-auth takes no
+// other, so a sign-in challenge is refused there.
+constexpr std::string_view ChallengePurpose(PublicKeyRoute route) noexcept {
+  return route == PublicKeyRoute::AddSignIn ? bittensor::kPurposeAdd : std::string_view();
 }
 
 // A signature return carries the wallet's signature over the last message the
