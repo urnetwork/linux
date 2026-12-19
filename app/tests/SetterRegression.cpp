@@ -406,6 +406,7 @@ struct KillSwitchStatus {
   bool in_force = false;
   std::string detail;
   bool pending = false;
+  bool connecting = false;
 };
 
 class SdkHost {
