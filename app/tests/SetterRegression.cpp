@@ -402,6 +402,7 @@ struct KillSwitchStatus {
   ctl::KillSwitchState installed = ctl::KillSwitchState::Off;
   bool installed_known = false;
   bool in_force = false;
+  bool connecting = false;
   std::string detail;
   bool pending = false;
 };
