@@ -7,7 +7,9 @@
 #include <gtk/gtk.h>
 #include <nlohmann/json.hpp>
 
+#include <atomic>
 #include <functional>
+#include <set>
 #include <memory>
 #include <string>
 #include <utility>
@@ -17,6 +19,7 @@
 #include "NetworkBridgeReview.hpp"
 #include "NetworkPairing.hpp"
 #include "NetworkProgramPage.hpp"
+#include "NetworkThreadPage.hpp"
 #include "OrderedWorker.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
@@ -98,6 +101,11 @@ class Page : public std::enable_shared_from_this<Page> {
   urnet::Sub changes_;
   uint64_t programRead_ = 0;
   Json programPage_;
+  uint64_t threadRead_ = 0;
+  Json threadReview_;
+  std::shared_ptr<std::atomic_bool> threadAction_;
+  std::set<size_t> threadExpanded_;
+  std::string threadFilter_;
   bool pending_ = false;
   bool failed_ = false;
 
@@ -105,6 +113,9 @@ class Page : public std::enable_shared_from_this<Page> {
 
   void Retire() {
     window_ = nullptr;
+    InvalidateThreads();
+    threadReview_ = nullptr;
+    threadFilter_.clear();
     if (changes_) changes_.close();
     changes_.reset();
     storage_.reset();
@@ -146,6 +157,10 @@ class Page : public std::enable_shared_from_this<Page> {
       Line(T_("storage_unread", "Your storage couldn't be read."));
       return;
     }
+    if (link_.screen == Screen::Threads) {
+      Threads();
+      return;
+    }
     if (link_.screen == Screen::Program || link_.screen == Screen::Programs) {
       Programs(link_.screen == Screen::Program ? link_.programId : std::string());
       return;
@@ -171,6 +186,384 @@ class Page : public std::enable_shared_from_this<Page> {
       Line(T_("loading", "Loading..."));
     }
     storage_.refresh();
+  }
+
+  // T35 always starts on a freshly opened session. A new enumeration,
+  // loss of access or close invalidates pending reads and confirmations.
+  void InvalidateThreads() {
+    if (threadAction_) threadAction_->store(false);
+    threadAction_.reset();
+  }
+
+  void ThreadFailure() {
+    InvalidateThreads();
+    Clear();
+    Line(words_.lookup(networkmenu::kThreadUnavailable));
+    Button(T_("refresh", "Refresh"), [this] { Threads(); });
+  }
+
+  void Threads() {
+    if (!Current()) return;
+    InvalidateThreads();
+    const auto generation = ++threadRead_;
+    if (changes_) changes_.close();
+    changes_.reset();
+    threadReview_ = nullptr;
+    threadExpanded_.clear();
+    threadFilter_.clear();
+    Clear();
+    Line(T_("loading", "Loading..."));
+    const auto weak = weak_from_this();
+    try {
+      auto threads = session_->owner.threads();
+      if (!threads) return ThreadFailure();
+      changes_ = threads.addListener([weak, generation](std::string raw) {
+        auto review = Json::parse(raw, nullptr, false);
+        PostToMain([weak, generation, review = std::move(review)] {
+          if (auto page = weak.lock(); page && page->Current() && generation == page->threadRead_) {
+            page->InvalidateThreads();
+            page->threadReview_ = review;
+            page->threadExpanded_.clear();
+            page->ThreadList();
+          }
+        });
+      });
+      if (!changes_) ThreadFailure();
+    } catch (const std::exception&) {
+      ThreadFailure();
+    }
+  }
+
+  void ThreadList() {
+    if (!Current()) return;
+    InvalidateThreads();
+    Clear();
+    try {
+      auto snapshot = ThreadSnapshot(threadReview_);
+      const auto& groups = threadReview_.at("groups");
+      size_t count = 0;
+      for (const auto& group : groups) count += group.at("rows").size();
+      Line(networkmenu::ThreadIndicator(snapshot, words_), snapshot.threadAmber ? "warning" : "title-3");
+      const auto settings = DefaultThreadViewSettings();
+      const bool large = count > settings.searchAfter;
+      if (!large) threadFilter_.clear();
+      if (large) {
+        auto* search = gtk_search_entry_new();
+        gtk_editable_set_text(GTK_EDITABLE(search), threadFilter_.c_str());
+        gtk_box_append(content_, search);
+        Button(T_("burner_search_title", "Search"), [this, search] {
+          threadFilter_ = gtk_editable_get_text(GTK_EDITABLE(search));
+          threadExpanded_.clear();
+          ThreadList();
+        });
+      }
+      const bool full = threadFilter_.empty();
+      if (snapshot.threadWork && full) {
+        Button(T_("bot_thr_all", "Finish all"), [this] {
+          ThreadRequest({{"verb", "finish"}, {"all", true}});
+        });
+      }
+      size_t position = 0;
+      for (const auto& group : groups) {
+        const auto section = position++;
+        const auto heading = RowLabel(group.at("name").get<std::string>());
+        const auto kind = group.at("kind").get<std::string>();
+        const auto& rows = group.at("rows");
+        std::vector<const Json*> visible;
+        for (const auto& row : rows) {
+          if (full || ThreadMatch(heading, row, threadFilter_)) visible.push_back(&row);
+        }
+        if (visible.empty()) continue;
+        const bool compact = gtk_widget_get_width(GTK_WIDGET(window_)) < settings.compactWidth;
+        const bool folding = full && kind != "waiting" &&
+                             (large || (compact && count > settings.foldAfter));
+        if (folding) {
+          const bool folded = !threadExpanded_.count(section);
+          Button(heading + " · " + std::to_string(rows.size()) + (folded ? " ▸" : " ▾"),
+                 [this, section, folded] {
+            if (folded) threadExpanded_.insert(section);
+            else threadExpanded_.erase(section);
+            ThreadList();
+          });
+          if (folded) continue;
+        } else {
+          Line(heading, "heading");
+        }
+        if (full && kind == "repository") {
+          for (const auto* item : visible) {
+            const auto repository = item->value("repository", "");
+            if (ThreadCanReview(*item) && item->at("kind") == "work" && !repository.empty()) {
+              Button(T_("bot_thr_all", "Finish all"), [this, repository] {
+                ThreadRequest({{"verb", "finish"}, {"repository", repository}, {"all", true}});
+              });
+              break;
+            }
+          }
+        }
+        if (full && kind == "backlog" && !group.value("backlog", "").empty()) {
+          Button(T_("bot_thr_drop", "Drop"), [this, backlog = group.at("backlog")] {
+            ThreadRequest({{"verb", "drop"}, {"backlog", backlog}});
+          });
+        }
+        for (const auto* item : visible) ThreadItem(*item);
+      }
+    } catch (const std::exception&) {
+      ThreadFailure();
+    }
+  }
+
+  void ThreadItem(const Json& row) {
+    const auto kind = row.at("kind").get<std::string>();
+    const auto state = row.at("state").get<std::string>();
+    const auto id = row.at("id").get<std::string>();
+    const auto revision = row.at("revision").get<std::string>();
+    if (row.value("untrusted", false)) Line(T_("bot_thr_untrusted", "Untrusted content"), "warning");
+    Line(RowLabel(row.at("title").get<std::string>()), row.value("amber", false) ? "warning" : "heading");
+    for (const auto* field : {"why", "next", "repository", "branch", "worktree", "device", "source", "closed"}) {
+      const auto text = RowLabel(row.value(field, ""));
+      if (!text.empty()) Line(text);
+    }
+    if (row.contains("paths")) {
+      for (const auto& path : row.at("paths")) Line(RowLabel(path.get<std::string>()));
+    }
+    if (kind == "problem" && row.contains("problemRunIds")) {
+      Line(Format(T_("bot_thr_reports", "Runs reporting this problem · {}"), row.at("problemRunIds").size()));
+    }
+    if (row.contains("ageMillis") && state != "dropped" && state != "finished") {
+      Line(RelativeTime(row.at("ageMillis").get<int64_t>() / 1000), "dim-label");
+    }
+    if (!ThreadCanReview(row)) {
+      if (row.value("unverified", false)) Line(words_.lookup(networkmenu::kThreadUnavailable));
+      return;
+    }
+    if (state == "dropped") {
+      Button(T_("bot_thr_restore", "Restore"), [this, id, revision] {
+        ThreadRequest({{"verb", "restore"}, {"id", id}}, revision);
+      });
+      return;
+    }
+    if (row.value("what", "") != "pull request") {
+      Button(kind == "problem" ? T_("bot_thr_fixed", "Fixed") : T_("bot_thr_finish", "Finish"),
+             [this, id, revision] { ThreadRequest({{"verb", "finish"}, {"id", id}}, revision); });
+    }
+    if (kind == "question" && !row.value("default", "").empty()) {
+      Line(RowLabel(row.at("default").get<std::string>()));
+      Button(T_("bot_thr_recommended", "Use recommendation"), [this, id, revision] {
+        ThreadRequest({{"verb", "finish"}, {"id", id}, {"recommended", true}}, revision);
+      });
+    }
+    if (!row.contains("question")) {
+      Button(T_("bot_thr_drop", "Drop"), [this, id, revision] {
+        ThreadRequest({{"verb", "drop"}, {"id", id}}, revision);
+      });
+    }
+  }
+
+  // Match only the visible review fields, never digests or opaque action ids.
+  static bool ThreadMatch(const std::string& heading, const Json& row, const std::string& query) {
+    const auto folded = [](const std::string& text) {
+      gchar* value = g_utf8_casefold(text.c_str(), -1);
+      const std::string result(value);
+      g_free(value);
+      return result;
+    };
+    auto text = heading;
+    for (const auto* field : {"title", "why", "next", "repository", "branch", "device", "source", "closed"}) {
+      text += "\n" + RowLabel(row.value(field, ""));
+    }
+    return folded(text).find(folded(query)) != std::string::npos;
+  }
+
+  // Skip a queued request once navigation, a new record or account
+  // teardown has superseded this review. The SDK checks it again at use.
+  void ThreadRequest(const Json& choice, const std::string& revision = {}, const std::string& digest = {}) {
+    if (!Current() || !session_ || !threadReview_.is_object()) return;
+    InvalidateThreads();
+    const auto gate = threadAction_ = std::make_shared<std::atomic_bool>(true);
+    const auto cursor = threadReview_.at("cursor").get<std::string>();
+    Clear();
+    Line(T_("loading", "Loading..."));
+    const auto weak = weak_from_this();
+    if (!worker_.Post([weak, gate, session = session_, host = &host_, epoch = epoch_,
+                       cursor, choice, revision, digest] {
+      const auto live = [&] {
+        return gate->load() && !weak.expired() && host->AuthEpochCurrent(epoch) && host->IsLoggedIn();
+      };
+      if (!live()) return;
+      Json preview;
+      bool completed = false;
+      try {
+        auto threads = session->owner.threads();
+        RequireThread(static_cast<bool>(threads));
+        auto current = Json::parse(threads.list());
+        RequireThread(live() && current.at("cursor") == cursor);
+        const auto request = choice.dump();
+        if (digest.empty()) {
+          preview = Json::parse(threads.preview(request));
+        } else {
+          const auto verb = choice.at("verb").get<std::string>();
+          RequireThread(live());
+          if (verb == "finish") threads.finish(request, digest);
+          else if (verb == "restore") threads.restore(request, digest);
+          else if (verb == "drop") threads.drop(request, digest);
+          else RequireThread(false);
+          completed = true;
+        }
+      } catch (const std::exception&) {
+        preview = nullptr;
+      }
+      PostToMain([weak, gate, choice, revision, preview = std::move(preview), completed] {
+        if (auto page = weak.lock(); page && gate->load() && page->Current()) {
+          if (completed) page->Threads();
+          else if (preview.is_object()) page->ThreadSheet(choice, revision, preview);
+          else page->ThreadFailure();
+        }
+      });
+    })) ThreadFailure();
+  }
+
+  // Refuse confirmation if displaying the authenticated terms would
+  // remove characters. Multiline text remains multiline plain text.
+  void ThreadTerms(const Json& preview) {
+    const auto term = [this](const std::string& text, const char* style = nullptr) {
+      RequireThread(text.find('\0') == std::string::npos && SanitizeExternalDisplayText(text) == text);
+      Line(text, style);
+    };
+    if (preview.value("untrusted", false)) Line(T_("bot_thr_untrusted", "Untrusted content"), "warning");
+    term(preview.at("title").get<std::string>(), "heading");
+    if (preview.contains("lines") && !preview.at("lines").is_null()) {
+      RequireThread(preview.at("lines").is_array());
+      for (const auto& line : preview.at("lines")) term(line.get<std::string>());
+    }
+    if (preview.contains("blocked")) term(preview.at("blocked").get<std::string>(), "warning");
+    if (preview.contains("members")) {
+      RequireThread(preview.at("members").is_array());
+      for (const auto& item : preview.at("members")) {
+        RequireThread(!item.contains("members"));
+        ThreadTerms(item);
+      }
+    }
+  }
+
+  void ThreadSheet(Json choice, const std::string& revision, const Json& preview) {
+    Clear();
+    try {
+      Button(T_("back", "Back"), [this] { ThreadList(); });
+      if (!revision.empty()) RequireThread(preview.value("revision", "") == revision);
+      ThreadTerms(preview);
+      const auto need = preview.value("need", "");
+      if (need == "answer") {
+        auto* input = gtk_entry_new();
+        gtk_box_append(content_, input);
+        Button(T_("bot_thr_review", "Review"), [this, choice, revision, input]() mutable {
+          choice["answer"] = gtk_editable_get_text(GTK_EDITABLE(input));
+          if (choice.at("answer") != "") ThreadRequest(choice, revision);
+        });
+      } else if (need == "answers") {
+        ThreadQuestions(choice, revision, preview.at("question"));
+      } else if (need == "practice") {
+        if (choice.value("all", false) && !choice.contains("repository")) {
+          Line(T_("bot_thr_one_repository", "Choose a practice in each repository first"));
+          return;
+        }
+        Button(T_("bot_thr_merge", "Merge and push"), [this, choice, revision]() mutable {
+          choice["practice"] = "merge";
+          ThreadRequest(choice, revision);
+        });
+        Button(T_("bot_thr_pull", "Open a pull request"), [this, choice, revision]() mutable {
+          choice["practice"] = "pull_request";
+          ThreadRequest(choice, revision);
+        });
+      }
+      if (!ThreadCanConfirm(preview, revision)) return;
+      const auto verb = choice.at("verb").get<std::string>();
+      if (verb == "drop" && choice.contains("id") && !choice.value("closePull", false) &&
+          preview.value("closePullAvailable", false)) {
+        Button(T_("bot_thr_close_pull", "Close the pull request too"), [this, choice, revision]() mutable {
+          choice["closePull"] = true;
+          ThreadRequest(choice, revision);
+        });
+      }
+      if (verb == "finish" && !choice.value("always", false) && !preview.value("untrusted", false) &&
+          preview.contains("plan") && preview.at("plan").at("items").size() == 1) {
+        Button(T_("bot_thr_always", "Always for this repository"), [this, choice, revision]() mutable {
+          choice["always"] = true;
+          ThreadRequest(choice, revision);
+        });
+      }
+      const auto action = verb == "drop" ? T_("bot_thr_drop", "Drop")
+                          : verb == "restore" ? T_("bot_thr_restore", "Restore")
+                                              : T_("bot_thr_finish", "Finish");
+      const auto digest = preview.at("digest").get<std::string>();
+      Button(action, [this, choice, revision, digest] { ThreadRequest(choice, revision, digest); });
+    } catch (const std::exception&) {
+      ThreadFailure();
+    }
+  }
+
+  // Never preselect a recommendation. A reply and choices are mutually
+  // exclusive and every answer is reviewed before the signed application.
+  void ThreadQuestions(Json choice, const std::string& revision, const Json& card) {
+    struct Input {
+      std::vector<GtkCheckButton*> options;
+      GtkWidget* other = nullptr;
+    };
+    std::vector<Input> inputs;
+    const auto& questions = card.at("questions");
+    RequireThread(questions.is_array() && !questions.empty());
+    bool recommended = true;
+    for (const auto& question : questions) {
+      Input input;
+      Line(RowLabel(question.at("header").get<std::string>()), "heading");
+      Line(RowLabel(question.at("question").get<std::string>()));
+      const auto& options = question.at("options");
+      RequireThread(options.is_array() && !options.empty());
+      const bool multi = question.value("multi_select", false);
+      const int proposed = question.value("recommended", -1);
+      recommended = recommended && proposed >= 0 && static_cast<size_t>(proposed) < options.size();
+      for (const auto& item : options) {
+        const auto label = RowLabel(item.at("label").get<std::string>());
+        auto* button = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(label.c_str()));
+        if (!multi && !input.options.empty()) gtk_check_button_set_group(button, input.options.front());
+        if (proposed == static_cast<int>(input.options.size())) {
+          gtk_widget_set_tooltip_text(GTK_WIDGET(button), T_("bot_thr_recommended", "Use recommendation"));
+        }
+        gtk_box_append(content_, GTK_WIDGET(button));
+        input.options.push_back(button);
+        Line(RowLabel(item.at("description").get<std::string>()), "dim-label");
+        if (item.contains("preview")) Line(RowLabel(item.at("preview").get<std::string>()));
+      }
+      input.other = gtk_entry_new();
+      gtk_entry_set_placeholder_text(GTK_ENTRY(input.other), T_("bot_thr_reply", "Reply"));
+      gtk_box_append(content_, input.other);
+      inputs.push_back(std::move(input));
+    }
+    if (recommended) {
+      Button(T_("bot_thr_recommended", "Use recommendation"), [this, choice, revision]() mutable {
+        choice["recommended"] = true;
+        ThreadRequest(choice, revision);
+      });
+    }
+    Button(T_("bot_thr_review", "Review"), [this, choice, revision, inputs]() mutable {
+      Json answers = Json::array();
+      for (const auto& input : inputs) {
+        Json answer = {{"question", answers.size()}};
+        const std::string other = gtk_editable_get_text(GTK_EDITABLE(input.other));
+        std::vector<size_t> selected;
+        for (size_t i = 0; i < input.options.size(); ++i) {
+          if (gtk_check_button_get_active(input.options[i])) selected.push_back(i);
+        }
+        if (other.empty() == selected.empty()) {
+          gtk_widget_grab_focus(input.other);
+          return;
+        }
+        if (other.empty()) answer["choices"] = selected;
+        else answer["other"] = other;
+        answers.push_back(std::move(answer));
+      }
+      choice["answers"] = std::move(answers);
+      ThreadRequest(choice, revision);
+    });
   }
 
   // T13 and T14 use a fresh list or show. The selected program's live

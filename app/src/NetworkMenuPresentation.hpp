@@ -67,6 +67,9 @@ inline constexpr Text kStorageText{"account_storage", "Storage"};
 inline constexpr Text kBridgeText{"account_bridge", "Bridge"};
 inline constexpr Text kOfflineText{"network_menu_offline", "Offline"};
 inline constexpr Text kListenersText{"network_menu_listeners", "Listeners"};
+inline constexpr Text kThreadTitle{"bot_thr_title", "Left open"};
+inline constexpr Text kThreadZero{"bot_thr_zero", "Nothing left behind"};
+inline constexpr Text kThreadUnavailable{"bot_thr_unavailable", "Unavailable"};
 inline constexpr Text kProgramsText{"bot_programs_title", "Programs"};
 inline constexpr Text kNoProgramsText{"network_menu_programs_empty", "No programs running"};
 inline constexpr Text kProgramsFailedText{"programs_failed", "Couldn't load your programs."};
@@ -161,6 +164,12 @@ struct Snapshot {
   std::string programsState = kProgramsUnavailable;
   std::vector<Program> programs;
   int64_t programOverflowCount = 0;
+  std::string threadsState;
+  int64_t threadQuestions = 0;
+  int64_t threadWork = 0;
+  int64_t threadProblems = 0;
+  bool threadAmber = false;
+  int64_t threadVersion = 0;
 };
 
 // What the platform lends the words: the catalog (T_ at run time), and the
@@ -169,6 +178,9 @@ struct Snapshot {
 struct Words {
   std::function<std::string(const Text&)> lookup;
   std::function<std::string(int64_t count)> more;
+  std::function<std::string(int64_t count)> questions;
+  std::function<std::string(int64_t count)> unmerged;
+  std::function<std::string(int64_t count)> problems;
   std::function<std::string(const Snapshot&)> sync;
   std::function<std::string(const Program&)> progress;
   std::string paired = "paired";
@@ -187,17 +199,18 @@ enum class RowKind {
 };
 
 // The app destination is typed. Never parse a label as a command or URL.
-enum class Screen { Bridge, Storage, PairedDevices, Programs, Program };
+enum class Screen { Bridge, Storage, PairedDevices, Programs, Program, Threads };
 
 struct Link {
   Screen screen = Screen::Bridge;
   std::string title;
   std::vector<std::string> lines;
   std::string programId{};
+  int64_t threadVersion = 0;
 
   bool operator==(const Link& other) const {
     return screen == other.screen && title == other.title && lines == other.lines &&
-           programId == other.programId;
+           programId == other.programId && threadVersion == other.threadVersion;
   }
 };
 
@@ -224,6 +237,7 @@ struct Menu {
   bool showsPrograms = false;
   std::string programsTitle;
   std::vector<Row> programs;
+  std::vector<Row> leftOpen;
 };
 
 // A badge's words; empty for plainly reachable and for a badge this build
@@ -343,6 +357,43 @@ inline void AddPrograms(Menu& menu, const Snapshot& snapshot, const Words& words
   }
 }
 
+// The SDK has already checked every row in the sealed review and ruled
+// out duplicates. A failed read is different from a measured zero.
+inline std::string ThreadIndicator(const Snapshot& s, const Words& words) {
+  if (s.threadsState == "loading") return words.lookup(kLoadingText);
+  if (s.threadsState != "ready" || s.threadQuestions < 0 || s.threadWork < 0 ||
+      s.threadProblems < 0 || !words.questions || !words.unmerged || !words.problems) {
+    return words.lookup(kThreadUnavailable);
+  }
+  std::string label;
+  const auto add = [&](const std::string& text) {
+    if (!label.empty()) label += " · ";
+    label += text;
+  };
+  if (s.threadQuestions) add(words.questions(s.threadQuestions));
+  if (s.threadWork) add(words.unmerged(s.threadWork));
+  if (s.threadProblems) add(words.problems(s.threadProblems));
+  if (label.empty()) return words.lookup(kThreadZero);
+  // dbusmenu hosts render plain labels and may disable menu icons.
+  return s.threadAmber ? "🟠 " + label : label;
+}
+
+// Only the displayed version can open a new T35 page. The link carries
+// no title from a thread, operation, policy or approval.
+inline void AddLeftOpen(Menu& menu, const Snapshot& s, const Words& words) {
+  if (s.threadsState.empty()) return;
+  const auto label = ThreadIndicator(s, words);
+  const auto title = words.lookup(kThreadTitle);
+  if (s.threadsState != "ready" || s.threadVersion <= 0 || s.threadQuestions < 0 ||
+      s.threadWork < 0 || s.threadProblems < 0) {
+    menu.leftOpen.push_back(LabelRow(title + " · " + label));
+    return;
+  }
+  Link open{Screen::Threads, title, {}};
+  open.threadVersion = s.threadVersion;
+  menu.leftOpen.push_back(Row{RowKind::OpenApp, label, {}, std::move(open)});
+}
+
 inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
   Menu menu;
   menu.active = snapshot.active;
@@ -398,6 +449,7 @@ inline Menu MenuOf(const Snapshot& snapshot, const Words& words) {
 
   AddListeners(menu, snapshot, words);
   AddPrograms(menu, snapshot, words);
+  AddLeftOpen(menu, snapshot, words);
   return menu;
 }
 

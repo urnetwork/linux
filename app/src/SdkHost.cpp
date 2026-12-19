@@ -1229,6 +1229,12 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
   plain.listenerOverflowCount = snapshot->ListenerOverflowCount;
   plain.programsState = snapshot->ProgramsState;
   plain.programOverflowCount = snapshot->ProgramOverflowCount;
+  plain.threadsState = snapshot->ThreadsState;
+  plain.threadQuestions = snapshot->ThreadQuestions;
+  plain.threadWork = snapshot->ThreadWork;
+  plain.threadProblems = snapshot->ThreadProblems;
+  plain.threadAmber = snapshot->ThreadAmber;
+  plain.threadVersion = snapshot->ThreadVersion;
   if (snapshot->Programs) {
     for (const urnet::NetworkMenuProgram& program : *snapshot->Programs) {
       networkmenu::Program row;

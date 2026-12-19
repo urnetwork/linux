@@ -57,7 +57,7 @@ UR_TEST(NetworkMenuWiring_TheTrayOpensServesAndCopies) {
   UR_EXPECT_TRUE(InOrder(build, {"network_rows_.top()", "kIdDevices", "network_rows_.devices()",
                                  "if (network_rows_.showsListeners()) {", "kIdListeners",
                                  "network_rows_.listeners()", "if (network_rows_.showsPrograms()) {",
-                                 "kIdPrograms", "network_rows_.programs()"}));
+                                 "kIdPrograms", "network_rows_.programs()", "network_rows_.leftOpen()"}));
 }
 
 UR_TEST(NetworkMenuWiring_TheHostTakesItsOwnLock) {

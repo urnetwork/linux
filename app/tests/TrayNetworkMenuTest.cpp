@@ -21,6 +21,9 @@ nm::Words English() {
   nm::Words words;
   words.lookup = [](const nm::Text& text) { return std::string(text.english); };
   words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+  words.questions = [](int64_t n) { return std::to_string(n) + (n == 1 ? " question" : " questions"); };
+  words.unmerged = [](int64_t n) { return std::to_string(n) + " unmerged"; };
+  words.problems = [](int64_t n) { return std::to_string(n) + (n == 1 ? " problem" : " problems"); };
   words.progress = [](const nm::Program& program) {
     return program.needsYouCount ? "Needs you" : program.busy;
   };
@@ -416,4 +419,60 @@ UR_TEST(TrayNetworkMenu_ProgramsKeepTheirOrderAndExactAppDestination) {
   UR_EXPECT_FALSE(rows.Destination(program).has_value());
   rows.Clear();
   UR_EXPECT_FALSE(rows.Destination(more).has_value());
+}
+
+// THR-8. Even a matching count needs a fresh displayed id after the
+// underlying review changes. A click opens a page and copies nothing.
+UR_TEST(TrayNetworkMenu_LeftOpenIsAReadOnlyVersionedDestination) {
+  auto snapshot = Devices();
+  Rows rows;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen().empty());
+  snapshot.threadsState = "loading";
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen().size() == 1 && !rows.leftOpen()[0].OpensApp());
+  snapshot.threadsState = "ready";
+  snapshot.threadVersion = 1;
+  snapshot.threadQuestions = 2;
+  snapshot.threadWork = 3;
+  snapshot.threadAmber = true;
+  const auto first = rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(first.root && !first.devices && !first.programs && !first.listeners);
+  UR_EXPECT_TRUE(rows.leftOpen().size() == 1);
+  const auto item = rows.leftOpen()[0];
+  UR_EXPECT_TRUE(item.label == "🟠 2 questions · 3 unmerged");
+  UR_EXPECT_FALSE(rows.Destination(item.id).has_value());
+  rows.NoteDisplayed(item.id);
+  const auto shown = rows.Destination(item.id);
+  UR_EXPECT_TRUE(shown && shown->screen == nm::Screen::Threads &&
+                 shown->threadVersion == 1 && shown->title == "Left open" &&
+                 shown->lines.empty() && shown->programId.empty());
+  UR_EXPECT_FALSE(rows.CopyText(item.id).has_value());
+  ++snapshot.threadVersion;
+  UR_EXPECT_TRUE(rows.Set(MenuOf(snapshot)).root);
+  UR_EXPECT_FALSE(rows.Destination(item.id).has_value());
+  snapshot.threadAmber = false;
+  ++snapshot.threadVersion;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "2 questions · 3 unmerged");
+  snapshot.threadQuestions = snapshot.threadWork = 0;
+  snapshot.threadProblems = 1;
+  ++snapshot.threadVersion;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "1 problem");
+  snapshot.threadProblems = 0;
+  ++snapshot.threadVersion;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "Nothing left behind");
+  const auto quiet = rows.leftOpen()[0].id;
+  rows.NoteDisplayed(quiet);
+  UR_EXPECT_TRUE(rows.Destination(quiet).has_value());
+  snapshot.threadsState = "unavailable";
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_FALSE(rows.Destination(quiet).has_value());
+  UR_EXPECT_TRUE(rows.leftOpen()[0].label == "Left open · Unavailable");
+  UR_EXPECT_FALSE(rows.leftOpen()[0].OpensApp());
+  snapshot.active = false;
+  rows.Set(MenuOf(snapshot));
+  UR_EXPECT_TRUE(rows.leftOpen().empty());
 }

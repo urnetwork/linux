@@ -148,17 +148,20 @@ class Rows {
   const std::string& listenersTitle() const { return listenersTitle_; }
   const std::vector<Row>& listeners() const { return listeners_; }
 
+  const std::vector<Row>& leftOpen() const { return leftOpen_; }
+
   bool showsPrograms() const { return showsPrograms_; }
   const std::string& programsTitle() const { return programsTitle_; }
   const std::vector<Row>& programs() const { return programs_; }
 
   LayoutChanges Set(const networkmenu::Menu& menu) {
-    std::vector<Row> top, devices, listeners, programs;
+    std::vector<Row> top, devices, listeners, programs, leftOpen;
     std::string devicesTitle, listenersTitle, programsTitle;
     bool showsListeners = false;
     bool showsPrograms = false;
     if (menu.active) {
       top = MakeRows(menu.top, top_);
+      leftOpen = MakeRows(menu.leftOpen, leftOpen_);
       devicesTitle = RowLabel(menu.devicesTitle);
       devices = MakeRows(menu.devices, devices_);
       showsListeners = menu.showsListeners;
@@ -180,13 +183,14 @@ class Rows {
     changes.root = active_ != menu.active || showsListeners_ != showsListeners ||
                    devicesTitle_ != devicesTitle || listenersTitle_ != listenersTitle ||
                    showsPrograms_ != showsPrograms || programsTitle_ != programsTitle ||
-                   !sameIds(top_, top);
+                   !sameIds(top_, top) || !sameIds(leftOpen_, leftOpen);
     changes.devices = !sameIds(devices_, devices);
     changes.listeners = !sameIds(listeners_, listeners);
     changes.programs = !sameIds(programs_, programs);
     if (!changes) return changes;
     active_ = menu.active;
     top_ = std::move(top);
+    leftOpen_ = std::move(leftOpen);
     devicesTitle_ = std::move(devicesTitle);
     devices_ = std::move(devices);
     showsListeners_ = showsListeners;
@@ -263,7 +267,7 @@ class Rows {
 
   Row* Find(int id) {
     if (id < Row::kFirstId) return nullptr;
-    for (std::vector<Row>* rows : {&top_, &devices_, &listeners_, &programs_}) {
+    for (std::vector<Row>* rows : {&top_, &devices_, &listeners_, &programs_, &leftOpen_}) {
       auto row = std::find_if(rows->begin(), rows->end(), [id](const Row& r) { return r.id == id; });
       if (row != rows->end()) return &*row;
     }
@@ -273,6 +277,7 @@ class Rows {
   int64_t nextId_ = Row::kFirstId;
   bool active_ = false;
   std::vector<Row> top_;
+  std::vector<Row> leftOpen_;
   std::string devicesTitle_;
   std::vector<Row> devices_;
   bool showsListeners_ = false;

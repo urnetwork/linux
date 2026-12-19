@@ -40,6 +40,7 @@
 #include "NetworkBridgeReview.hpp"
 #include "NetworkPairing.hpp"
 #include "NetworkProgramPage.hpp"
+#include "NetworkThreadPage.hpp"
 #include "Tray.hpp"
 #include "TrayNetworkMenu.hpp"
 #include "NetworkMenuProgress.hpp"
@@ -878,6 +879,9 @@ struct ScriptedSdk {
     nm::Words words;
     words.lookup = [](const nm::Text& text) { return std::string(text.english); };
     words.more = [](int64_t count) { return std::to_string(count) + " more"; };
+    words.questions = [](int64_t n) { return std::to_string(n) + (n == 1 ? " question" : " questions"); };
+    words.unmerged = [](int64_t n) { return std::to_string(n) + " unmerged"; };
+    words.problems = [](int64_t n) { return std::to_string(n) + (n == 1 ? " problem" : " problems"); };
     words.progress = nm::ProgramProgress;
     words.pairedTitle = [](size_t n) { return "Paired devices (" + std::to_string(n) + ")"; };
     words.store = [](const std::string& name) { return "On " + name; };
@@ -1398,6 +1402,94 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     Check(sdk.Open() && more >= 100 && host.Event(more, "clicked") && sdk.destinations.size() == openings + 2 &&
               sdk.destinations.back().screen == nm::Screen::Programs && sdk.copies.size() == copies,
           "programs: closing the submenu leaves the root open and N more opens Programs");
+  }
+
+  // The real network-page predicates run over synthetic SDK responses.
+  {
+    using namespace urnw::networkpage;
+    const std::string revision(32, 'b');
+    const std::string digest(64, 'c');
+    ThreadData row = {{"id", std::string(32, 'a')}, {"revision", revision}, {"title", "Fix branch"},
+                      {"kind", "work"}, {"state", "open"}, {"waitsOn", "person"}, {"amber", true}};
+    ThreadData review = {{"cursor", digest}, {"questions", 0}, {"work", 1}, {"problems", 0}, {"amber", true},
+                         {"groups", ThreadData::array({{{"name", "app"}, {"kind", "repository"},
+                                                       {"rows", ThreadData::array({row})}}})}};
+    const auto counts = ThreadSnapshot(review);
+    Check(counts.threadWork == 1 && counts.threadAmber && ThreadCanReview(row),
+          "threads: the session's review uses the exact work and warning");
+    review.at("groups").at(0).at("rows").push_back(row);
+    bool invalid = false;
+    try {
+      (void)ThreadSnapshot(review);
+    } catch (const std::exception&) {
+      invalid = true;
+    }
+    Check(invalid, "threads: duplicate rows cannot become two actions");
+    row["what"] = "redacted";
+    const bool privateRow = !ThreadCanReview(row);
+    row["what"] = "editor draft";
+    Check(privateRow && !ThreadCanReview(row), "threads: private rows cannot use a generic action");
+    ThreadData sheet = {{"title", "Finish work"}, {"digest", digest}, {"revision", revision}};
+    Check(ThreadCanConfirm(sheet, revision) && !ThreadCanConfirm(sheet, std::string(32, 'e')),
+          "threads: confirmation binds the displayed revision");
+    sheet["blocked"] = "offline";
+    Check(!ThreadCanConfirm(sheet, revision), "threads: no action while unavailable");
+    sheet.erase("blocked");
+    sheet["need"] = "practice";
+    Check(!ThreadCanConfirm(sheet, revision), "threads: missing practice requires another review");
+    sheet.erase("need");
+    sheet.erase("digest");
+    Check(!ThreadCanConfirm(sheet, revision), "threads: a sheet with no digest never grants consent");
+  }
+
+  // D1 retains the quiet zero and only opens a fresh, app-owned T35.
+  {
+    host.AboutToShow(0);
+    auto current = Devices();
+    current.listenersState = nm::kListenersLoading;
+    current.programsState = nm::kProgramsLoading;
+    current.threadsState = "ready";
+    current.threadVersion = 1;
+    current.threadQuestions = 2;
+    current.threadWork = 3;
+    current.threadAmber = true;
+    const size_t openings = sdk.destinations.size();
+    const size_t copies = sdk.copies.size();
+    sdk.Publish(*tray, current);
+    auto first = host.Layout();
+    const std::string label = "🟠 2 questions · 3 unmerged";
+    const int stale = first ? RowId(*first, label) : -1;
+    Check(stale >= 100 && Join(Shape(*first)).find(
+              "Devices | Listeners | Programs | " + label + " | - | Connect") != std::string::npos,
+          "threads: amber counts follow Programs and precede the actions");
+    const size_t changes = host.layoutUpdates.size();
+    ++current.threadVersion;
+    sdk.Publish(*tray, current);
+    Check(WaitFor([&] { return host.UpdatedSince(changes, 0); }) &&
+              !host.UpdatedSince(changes, kIdPrograms) && !host.UpdatedSince(changes, kIdListeners),
+          "threads: changed work with equal counts updates the root alone");
+    Check(host.Event(stale, "clicked") && sdk.destinations.size() == openings,
+          "threads: stale revision cannot open a destination");
+    host.AboutToShow(0);
+    current.threadAmber = false;
+    ++current.threadVersion;
+    sdk.Publish(*tray, current);
+    const auto fresh = host.Layout();
+    const int selected = fresh ? RowId(*fresh, "2 questions · 3 unmerged") : -1;
+    Check(selected >= 100 && host.Event(selected, "clicked") && sdk.destinations.size() == openings + 1 &&
+              sdk.destinations.back().screen == nm::Screen::Threads &&
+              sdk.destinations.back().threadVersion == current.threadVersion &&
+              sdk.destinations.back().lines.empty() && sdk.copies.size() == copies,
+          "threads: a new commit clears amber, click only opens T35");
+    host.AboutToShow(0);
+    current.threadQuestions = current.threadWork = 0;
+    ++current.threadVersion;
+    sdk.Publish(*tray, current);
+    const auto zero = host.Layout();
+    const int quiet = zero ? RowId(*zero, "Nothing left behind") : -1;
+    Check(quiet >= 100 && host.Event(quiet, "clicked") && sdk.destinations.size() == openings + 2 &&
+              sdk.destinations.back().screen == nm::Screen::Threads && sdk.copies.size() == copies,
+          "threads: a verified zero still opens the review of dropped work");
   }
 
   // Devices opened alone closes with Devices.
