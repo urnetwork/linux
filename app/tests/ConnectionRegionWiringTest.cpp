@@ -222,3 +222,18 @@ UR_TEST(ConnectionRegionWiring_TheLocationListNamesCountriesAsThePickerDoes) {
   UR_EXPECT_TRUE(Has(Body(connect, "void ConnectPage::ApplyLocationRow("),
                      "SanitizeExternalDisplayText(LocationDisplayName(*location))"));
 }
+
+// Support inbox 10804, 10755: the location searches find a country by the name
+// the rows show. The sdk matches a search against the rows' own lookup, which
+// the app hands it once the host is up (urnet::setCountryNamer); before, a
+// search went to the server's English names alone.
+UR_TEST(ConnectionRegionWiring_TheLocationSearchMatchesTheNamesTheRowsShow) {
+  const std::string main = Source("main.cpp");
+  const size_t initialized = main.find("if (!host->Initialize(storageDir, logDir))");
+  const size_t namer = main.find("urnet::setCountryNamer(");
+  UR_EXPECT_TRUE(initialized != std::string::npos);
+  UR_EXPECT_TRUE_MSG("main.cpp does not tell the sdk the rows' country names", namer != std::string::npos);
+  UR_EXPECT_TRUE(initialized < namer);
+  UR_EXPECT_TRUE(namer != std::string::npos &&
+                 Has(main.substr(namer, 160), "return urnw::CountryDisplayName(countryCode);"));
+}
