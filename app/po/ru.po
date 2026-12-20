@@ -12674,6 +12674,16 @@ msgctxt "site_gift_gamma_outcome_unknown"
 msgid "We couldn't confirm the gift order. If your Gamma deposit holds the price, it may already be paid: check your email before giving again."
 msgstr "Не удалось подтвердить заказ подарка. Если ваш депозит Gamma покрывает цену, заказ, возможно, уже оплачен: проверьте почту, прежде чем дарить снова."
 
+#. Proxies list: the body under site_hosted_smtp_warning_title. warn is the formatted date and time of the warning; start is 24 hours after it, when another attempt starts to suspend the network; end is 30 days after the warning, when the warning lapses. Keep SMTP and 25 as they are.
+msgctxt "site_hosted_smtp_warning_message"
+msgid "On {0}, a hosted proxy on this network tried to send email over SMTP port 25. It was blocked, and your network is not suspended. Sending email through hosted proxies isn't allowed. Find the app or tool that did it and stop it before {1}. If a hosted proxy on this network tries again between {1} and {2}, the network will be suspended."
+msgstr "{0} размещённый прокси в этой сети пытался отправить почту через SMTP-порт 25. Попытка заблокирована, ваша сеть не приостановлена. Отправлять почту через размещённые прокси запрещено. Найдите приложение или инструмент, который это сделал, и остановите его до {1}. Если размещённый прокси в этой сети попробует снова в период с {1} по {2}, сеть будет приостановлена."
+
+#. Proxies list (ur.io/app/proxies and the account panel): the title of the notice shown for 30 days after a hosted proxy of the network tried to send email over SMTP port 25. The connection was blocked and the network was warned, not suspended. Keep SMTP and 25 as they are.
+msgctxt "site_hosted_smtp_warning_title"
+msgid "A hosted proxy tried to send email"
+msgstr "Размещённый прокси пытался отправить почту"
+
 #. Create proxy and proxies list: under the HTTPS and SOCKS choices and every new HTTPS or SOCKS proxy's URL; the proxy's end of the connection runs inside the operator, so it has no sealed session, and the native apps are the most private path
 msgctxt "site_https_socks_no_seal"
 msgid "HTTPS and SOCKS have no sealed session: the connection ends on our servers. Where a device can run the URnetwork app, the app is the most private path."
