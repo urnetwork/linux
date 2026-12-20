@@ -443,7 +443,12 @@ void CreateNetworkPage::ApplyAnswer(const std::string& userAuth, const AuthResul
   // the server's words by the sdk's rule (AuthResult::refusalText), never
   // the call's own error, nor a wallet flow's own English (owner decision 5)
   const std::string& words = r.refusalText;
-  const ApiLine failed = ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
+  // too many tries (the api's attempt limit, a 429) and no answer by the
+  // sdk's sign-in kind, else by the call's api kind
+  const ApiLine kindLine = SignInFailureKindLine(r.signInFailureKind);
+  const ApiLine failed = kindLine.key[0] != '\0'
+                             ? kindLine
+                             : ApiFailureLine(r.apiErrorKind, kCreateNetworkFailed, kCreateNetworkFailed);
   errorLabel_->set_text(!refusal.empty() ? refusal
                         : !words.empty() ? Glib::ustring(words)
                                          : Glib::ustring(T_(failed.key, failed.english)));

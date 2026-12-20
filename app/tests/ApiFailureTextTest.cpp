@@ -43,3 +43,16 @@ UR_TEST(ApiFailureText_OnlyAnUnknownOutcomeIsUnconfirmed) {
   UR_EXPECT_FALSE(e::Unconfirmed(e::kFailed));
   UR_EXPECT_FALSE(e::Unconfirmed(""));
 }
+
+// Support inbox 10236: a failed sign-in call's sign-in kind
+// (urnet::signInFailureKindForError) has its line: too many tries for the
+// api's attempt limit (a 429), could not connect for no answer, busy for a
+// 503, and none for any other kind, which keeps the screen's own line.
+UR_TEST(ApiFailureText_EachSignInFailureKindHasItsLine) {
+  namespace k = urnw::sign_in_failure;
+  UR_EXPECT_TRUE(std::string(urnw::SignInFailureKindLine(k::kTooManyTries).key) == "account_too_many_tries");
+  UR_EXPECT_TRUE(std::string(urnw::SignInFailureKindLine(k::kUnreachable).key) == "site_payment_error_network");
+  UR_EXPECT_TRUE(Same(urnw::kApiBusy, urnw::SignInFailureKindLine(k::kBusy)));
+  UR_EXPECT_TRUE(urnw::SignInFailureKindLine(k::kFailed).key[0] == '\0');
+  UR_EXPECT_TRUE(urnw::SignInFailureKindLine("").key[0] == '\0');
+}

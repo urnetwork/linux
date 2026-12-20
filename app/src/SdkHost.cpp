@@ -72,13 +72,17 @@ AuthResult SignInCallFailed(const std::string& error) {
 
 // A sign-in call that failed with the sdk's error `err`: as SignInCallFailed,
 // with the sdk's kind of that very error and the server's wait
-// (ApiFailureOf), read here, in the callback, before anything posts it. A
-// screen words an unknown outcome as "couldn't confirm", busy as busy.
+// (ApiFailureOf), and its sign-in kind (urnet::signInFailureKindForError),
+// read here, in the callback, before anything posts it. A screen words an
+// unknown outcome as "couldn't confirm", busy as busy, the api's attempt limit
+// as too many tries and no answer as could not connect.
 AuthResult SignInCallErrored(const std::string& err) {
   AuthResult r = SignInCallFailed(err);
   const ApiFailure failure = ApiFailureOf(err);
   r.apiErrorKind = failure.kind;
   r.retryAfterMillis = failure.retryAfterMillis;
+  // why it failed, for the screen's line: too many tries, no answer, busy
+  r.signInFailureKind = urnet::signInFailureKindForError(err);
   return r;
 }
 
@@ -120,6 +124,13 @@ static_assert(std::string_view(urnet::ApiErrorKindOutcomeUnknown) == api_error::
                   std::string_view(urnet::ApiErrorKindRetryShortly) == api_error::kRetryShortly &&
                   std::string_view(urnet::ApiErrorKindFailed) == api_error::kFailed,
               "the app's api error kinds are the sdk's");
+// The sign-in kinds the screens word (ApiFailureText.hpp) are the sdk's
+// (urnet::SignInFailureKind*).
+static_assert(std::string_view(urnet::SignInFailureKindTooManyTries) == sign_in_failure::kTooManyTries &&
+                  std::string_view(urnet::SignInFailureKindUnreachable) == sign_in_failure::kUnreachable &&
+                  std::string_view(urnet::SignInFailureKindBusy) == sign_in_failure::kBusy &&
+                  std::string_view(urnet::SignInFailureKindFailed) == sign_in_failure::kFailed,
+              "the app's sign-in failure kinds are the sdk's");
 // The single sign-on stack's ids are the api's (sdk SignInMethod*).
 static_assert(std::string_view(sso::kProviderGoogle) == urnet::SignInMethodGoogle &&
                   std::string_view(sso::kProviderApple) == urnet::SignInMethodApple &&
@@ -1157,6 +1168,7 @@ void SdkHost::StartLogin(const std::string& userAuth, std::function<void(LoginRo
       routing.refusalText = failed.refusalText;
       routing.apiErrorKind = failed.apiErrorKind;
       routing.retryAfterMillis = failed.retryAfterMillis;
+      routing.signInFailureKind = failed.signInFailureKind;
       done(routing);
       return;
     }
