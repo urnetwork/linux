@@ -29,6 +29,7 @@
 #include "InstanceHandover.hpp"
 #include "LaunchAtStartup.hpp"
 #include "BittensorKeyHost.hpp"
+#include "ConnectionRegionSheet.hpp"  // CountryDisplayName: the lookup the location rows name a country with
 #include "ExternalLaunch.hpp"
 #include "GuiScope.hpp"
 #include "MainWindow.hpp"
@@ -271,6 +272,14 @@ int main(int argc, char** argv) {
       if (!urnw::startup_failure::Show(*app, host->InitializeError(), logDir)) app->quit();
       return;
     }
+    // The location searches find a country by the name the rows show
+    // (LocationDisplayName): the sdk matches a search against the rows' own
+    // lookup, CountryDisplayName, beside the server's English names.
+    // Process-wide, before any list opens; the sdk calls it from its own
+    // threads, and dgettext is safe there.
+    urnet::setCountryNamer([](std::string countryCode) {
+      return urnw::CountryDisplayName(countryCode);
+    });
     adw_init();  // libadwaita stylesheet + platform integration
     // Every label link and link button opens through the one launcher, never
     // GTK's default, which would start the browser inside this app's exempt
