@@ -6,7 +6,7 @@
 #include <utility>
 
 #include "DisplayText.hpp"
-#include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words
+#include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words; LocalDateTime
 #include "I18n.hpp"
 #include "Ui.hpp"
 
@@ -52,6 +52,13 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
     } else if (snapshot.ProFeatures->Prompt == urnet::ProFeaturesPromptStopped) {
       plain.proFeatures = pro_features::Prompt::Stopped;
     }
+  }
+  // the same: no warning
+  if (snapshot.SmtpWarning && snapshot.SmtpWarning->Show) {
+    plain.smtpWarningShown = true;
+    plain.smtpWarnMillis = snapshot.SmtpWarning->WarnTime;
+    plain.smtpRepeatBanStartMillis = snapshot.SmtpWarning->RepeatBanStartTime;
+    plain.smtpRepeatBanEndMillis = snapshot.SmtpWarning->RepeatBanEndTime;
   }
   return plain;
 }
@@ -122,6 +129,19 @@ void ManageDevicesSheet::BuildUi() {
   proFeaturesBox_->append(*proFeaturesGetPro_);
   proFeaturesBox_->set_visible(false);
   root->append(*proFeaturesBox_);
+
+  // A hosted proxy of the network tried to send email over SMTP port 25: the
+  // sdk's warning, with no action (the user stops the app or tool that sent
+  // it). Render's words; hidden while none.
+  smtpWarningBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  smtpWarningTitle_ = MakeLine("", "ur-row-title");
+  smtpWarningBox_->append(*smtpWarningTitle_);
+  smtpWarningBody_ = MakeLine("", "ur-body");
+  smtpWarningBox_->append(*smtpWarningBody_);
+  smtpWarningRepeat_ = MakeLine("", "ur-body");
+  smtpWarningBox_->append(*smtpWarningRepeat_);
+  smtpWarningBox_->set_visible(false);
+  root->append(*smtpWarningBox_);
 
   listBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   listBox_->append(
@@ -259,6 +279,23 @@ void ManageDevicesSheet::Render() {
   proFeaturesTitle_->set_text(T_(proFeatures.title.key, proFeatures.title.english));
   proFeaturesBody_->set_text(T_(proFeatures.body.key, proFeatures.body.english));
   proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));
+
+  // the SMTP warning, whatever the list's own state says; dates and times in
+  // the user's locale
+  smtpWarningBox_->set_visible(snapshot_.smtpWarningShown);
+  if (snapshot_.smtpWarningShown) {
+    const std::string warn = LocalDateTime(snapshot_.smtpWarnMillis / 1000);
+    const std::string start = LocalDateTime(snapshot_.smtpRepeatBanStartMillis / 1000);
+    const std::string end = LocalDateTime(snapshot_.smtpRepeatBanEndMillis / 1000);
+    smtpWarningTitle_->set_text(
+        T_(manage_devices::kSmtpWarningTitleText.key, manage_devices::kSmtpWarningTitleText.english));
+    smtpWarningBody_->set_text(Format(T_(manage_devices::kSmtpWarningMessageText.key,
+                                         manage_devices::kSmtpWarningMessageText.english),
+                                      warn, start));
+    smtpWarningRepeat_->set_text(Format(T_(manage_devices::kSmtpWarningRepeatText.key,
+                                           manage_devices::kSmtpWarningRepeatText.english),
+                                        start, end));
+  }
 
   const manage_devices::Status status = manage_devices::StatusOf(snapshot_, canManage_);
   if (status.line) {
