@@ -158,6 +158,12 @@ struct AuthResult {
   // "" for a refusal or a success. Screens word an outcome_unknown as
   // "couldn't confirm", never as failed (owner decision 2).
   std::string apiErrorKind = {};
+  // A call that failed (SignInCallErrored): the sdk's sign-in kind of its
+  // error (urnet::signInFailureKindForError, ApiFailureText.hpp
+  // sign_in_failure): too many tries (a 429), no answer, busy (a 503), else
+  // failed; "" for a refusal, a success, or a failure the app made itself.
+  // Screens word it with SignInFailureKindLine.
+  std::string signInFailureKind = {};
   int64_t retryAfterMillis = 0;
 };
 
@@ -205,6 +211,8 @@ struct LoginRouting {
   // Error, from a call that failed (AuthResult::apiErrorKind, retryAfterMillis)
   std::string apiErrorKind;
   int64_t retryAfterMillis = 0;
+  // Error, from a call that failed: its sign-in kind (AuthResult::signInFailureKind)
+  std::string signInFailureKind;
 };
 
 // Change notifications for the connect drawer (charts, block actions, dns,

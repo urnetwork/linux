@@ -127,6 +127,12 @@ Glib::ustring SignInFailureText(const AuthResult& r, const char* screenLine) {
   const ApiLine line = ApiFailureLine(r.apiErrorKind, ApiLine{"", screenLine},
                                       ApiLine{"", screenLine});
   if (line.key[0] != '\0') screenLine = T_(line.key, line.english);
+  // too many tries (the api's attempt limit or the edge's, a 429) and no
+  // answer, by the sdk's sign-in kind of the call's error, in place of the
+  // screen's own line (support inbox 10236)
+  if (const ApiLine kindLine = SignInFailureKindLine(r.signInFailureKind); kindLine.key[0] != '\0') {
+    screenLine = T_(kindLine.key, kindLine.english);
+  }
   // an api call's failure in the sdk's words; a wallet flow's own failure in
   // the words it carries
   return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,
@@ -3000,11 +3006,16 @@ void MainWindow::OnGetStarted() {
               Format(T_("login_error_auth_allowed", "Please login with one of: {}."),
                      routing.authAllowed));
           break;
-        case LoginRoute::Error:
+        case LoginRoute::Error: {
+          // too many tries (the api's attempt limit, a 429) and no answer by
+          // the sdk's sign-in kind of the call's error, else this step's line
+          const ApiLine kindLine = SignInFailureKindLine(routing.signInFailureKind);
           loginError_.set_text(SignInFailureText(
               routing.sessionLimit, routing.clientLimitPrompt, routing.refusalText,
-              T_("there_was_an_error_logging_in", "There was an error logging in")));
+              kindLine.key[0] != '\0' ? T_(kindLine.key, kindLine.english)
+                                      : T_("there_was_an_error_logging_in", "There was an error logging in")));
           break;
+        }
       }
     });
   });
