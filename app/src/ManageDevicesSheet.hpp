@@ -86,6 +86,11 @@ class ManageDevicesSheet : public Gtk::Window {
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
   Gtk::Button* proFeaturesGetPro_ = nullptr;
+  // the SMTP warning: its title, its words and the repeat's window
+  Gtk::Box* smtpWarningBox_ = nullptr;
+  Gtk::Label* smtpWarningTitle_ = nullptr;
+  Gtk::Label* smtpWarningBody_ = nullptr;
+  Gtk::Label* smtpWarningRepeat_ = nullptr;
   // the list: the help, the state line with its Retry, the spinner, the rows
   Gtk::Box* listBox_ = nullptr;
   Gtk::Label* statusText_ = nullptr;
