@@ -592,10 +592,12 @@ void TunnelHost::OpenSplitEnforcementLocked() {
     splitEnforcement_ = device_->openSplitTunnelEnforcement();
     splitEnforcement_->setCapabilities(SplitCapabilities());
     // the current plan at once, then each change, on an sdk thread: only the
-    // atomic is touched there, and the reaper installs the ruleset it asks for
+    // requested values are touched there, and the reaper installs the ruleset
+    // they ask for
     splitEnforcement_->setAdapter([this](std::optional<urnet::SplitTunnelPlan> plan) {
       if (!plan) return;
       SetIncludeMode(plan->AppMode == urnet::SplitAppModeAllowlist);
+      SetBypassHostRoutes(plan->BypassHostRoutes.value_or(urnet::StringList{}));
     });
   } catch (const std::exception& e) {
     // without a plan the last include mode stays (none on a fresh daemon)
@@ -618,6 +620,19 @@ void TunnelHost::SetIncludeMode(bool includeMode) {
     DaemonLogf("[tunnel] include mode %s: %s\n", includeMode ? "on" : "off",
                includeMode ? "only included apps use the VPN" : "every app uses the VPN");
   }
+}
+
+void TunnelHost::SetBypassHostRoutes(std::vector<std::string> routes) {
+  std::scoped_lock lock(bypassRoutesMutex_);
+  if (routes == bypassRoutesRequested_) return;
+  // a count only: the addresses are the user's own destinations
+  DaemonLogf("[tunnel] host bypass routes: %d\n", static_cast<int>(routes.size()));
+  bypassRoutesRequested_ = std::move(routes);
+}
+
+std::vector<std::string> TunnelHost::BypassHostRoutesRequested() const {
+  std::scoped_lock lock(bypassRoutesMutex_);
+  return bypassRoutesRequested_;
 }
 
 void TunnelHost::SetNetworkCountryCode(const std::string& countryCode) {
@@ -702,6 +717,9 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
       cfg.native_dns_port = nativeDns_->Port();
       cfg.native_dns_ipv6 = nativeDns_->RunsIpv6();
     }
+    // The hosts the split rules bypass, in every installed state: in Armed,
+    // with no tunnel for the sdk to route them from, the floor lets them out.
+    cfg.bypass_routes = BypassHostRoutesRequested();
   }
   return cfg;
 }
@@ -792,6 +810,10 @@ bool TunnelHost::InstallFilterLocked(FilterState state, bool floor, std::string*
   }
   const bool ok = filter_.Apply(cfg, error);
   if (ok) {
+    // The routes asked for, not those in force: a kernel that refused them
+    // (NetFilter::Apply then installs the ruleset without them) is not asked
+    // again until they change.
+    bypassRoutesApplied_ = cfg.bypass_routes;
     // Include mode as it is in force: NetFilter::Apply drops it where the
     // kernel cannot match a slice or refused the rules.
     const bool includeMode = RulesetIncludesApps(filter_.appliedConfig());
@@ -2916,8 +2938,10 @@ bool TunnelHost::Logout(const std::string& networkSpaceJson, std::string* error,
   }
   killSwitchRequested_.store(false);
   // The account's app rules went with it (logout wipes settings): every app
-  // keeps the tunnel until the next account's plan says otherwise.
+  // keeps the tunnel until the next account's plan says otherwise, and so do
+  // its host bypasses.
   SetIncludeMode(false);
+  SetBypassHostRoutes({});
   // A system stop is the signed-out account's too: the next account starts
   // with none (owner decision 2026-12-18).
   SetSystemStoppedLocked(false);
@@ -3429,7 +3453,10 @@ void TunnelHost::MaintainFilterLocked() {
         includeModeRequested_.load() && cgroupV2Only_ && cgroupSocketMatchSupported_;
     const bool includeChanged =
         includeMode != includeModeApplied_ || (includeMode && includeId != includeAppliedId_);
-    if ((excludeId != excludeAppliedId_ || includeChanged) && --excludeRetryTicks_ <= 0) {
+    // And the host bypasses' routes, which the split rules change.
+    const bool bypassChanged = BypassHostRoutesRequested() != bypassRoutesApplied_;
+    if ((excludeId != excludeAppliedId_ || includeChanged || bypassChanged) &&
+        --excludeRetryTicks_ <= 0) {
       std::string excludeError;
       if (ReinstallFilterLocked(&excludeError)) {
         excludeRetryTicks_ = 0;

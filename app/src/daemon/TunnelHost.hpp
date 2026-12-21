@@ -375,6 +375,12 @@ class TunnelHost {
   // reaper picks a change up on its next tick.
   void SetIncludeMode(bool includeMode);
 
+  // The addresses and ranges the split rules' host bypasses name (the sdk
+  // plan's BypassHostRoutes), which the ruleset lets through in every
+  // installed state, the kill switch's floor included (FilterConfig::
+  // bypass_routes); the reaper picks a change up on its next tick.
+  void SetBypassHostRoutes(std::vector<std::string> routes);
+
   // The country of the mobile network this machine is on, "" for none
   // (NetworkCountry.hpp, P052; the daemon's NetworkCountryWatcher reads it).
   // Process-wide in the sdk, so it is in force for every device built after
@@ -796,6 +802,16 @@ class TunnelHost {
   // compared by MaintainFilterLocked like excludeAppliedId_.
   bool includeModeApplied_ = false;
   uint64_t includeAppliedId_ = 0;
+  // The host bypasses' routes the plan asks for (SetBypassHostRoutes, from the
+  // device's split rules), guarded by bypassRoutesMutex_ since the plan's
+  // adapter runs on an sdk thread; kept across a disconnect like include
+  // mode, so an armed floor keeps letting them out, and cleared at sign-out.
+  // What the installed ruleset was built with, compared by
+  // MaintainFilterLocked like excludeAppliedId_ (opMutex_).
+  mutable std::mutex bypassRoutesMutex_;
+  std::vector<std::string> bypassRoutesRequested_;
+  std::vector<std::string> bypassRoutesApplied_;
+  std::vector<std::string> BypassHostRoutesRequested() const;
   // The session device's split tunnel plan (opMutex_).
   std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
   // The forwarder of bypassed apps' DNS (NativeDnsForwarder), started by
