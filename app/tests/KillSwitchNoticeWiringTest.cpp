@@ -12,11 +12,12 @@
 // adopt the armed floor of a daemon that died armed, which the /run marker
 // says and a reboot clears.
 //
-// The notice: the sdk's rule over the stored kill switch and the status the
-// page shows, refreshed with that status and with every kill switch change;
-// under the slow-internet pill in one column that moves with the fold; the
-// pill's square frame; a readout with one accessible name; and its words in
-// the catalogs.
+// The notice: a pill of the pill stack (owner, 2026-12-21;
+// ConnectPillStackWiringTest.cpp), which the sdk's rule shows over the stored
+// kill switch and the status the page shows, refreshed with that status and
+// with every kill switch change; in the stack under the slow-internet pill in
+// one column that moves with the fold; the pill's square frame; a readout with
+// one accessible name; and its words in the catalogs.
 //
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
@@ -97,24 +98,30 @@ UR_TEST(KillSwitchDefaults_TheDaemonStartsOffAndForgetsItAtSignOut) {
 }
 
 // The sdk's rule, over the stored kill switch as Settings reads it and the
-// status the page shows in the sdk's words; refreshed with that status and
-// with every change of the kill switch.
+// status the page shows in the sdk's words, through the pill stack's rule for
+// a host with no controller; refreshed with that status and with every change
+// of the kill switch.
 UR_TEST(KillSwitchNoticeWiring_TheSdksRuleOverTheStoredSwitchAndTheShownStatus) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  const std::string apply = wiring::FunctionBody(page, "void ConnectPage::ApplyKillSwitchNotice() {");
+  const std::string apply = wiring::FunctionBody(page, "void ConnectPage::ApplyPillStack() {");
   // the kill switch's words hide while a system stop holds (owner decision
-  // 2026-12-18; SystemStopWiringTest.cpp), as in the sdk's connect view controller
-  UR_EXPECT_TRUE(InOrder(apply, {"if (!killSwitchNotice_) return;",
-                                 "urnet::killSwitchNoticeVisible(",
-                                 "host_.CurrentKillSwitch() && !systemStopped_, killSwitchNoticeStatus_)",
-                                 "killSwitchNotice_->set_visible(systemStopNotice || killSwitchNotice);"}));
+  // 2026-12-18; SystemStopWiringTest.cpp): the sdk's stack rule decides it
+  UR_EXPECT_TRUE(InOrder(apply, {"if (!pillStack_) return;",
+                                 "state.ConnectionStatus = pillStackStatus_;",
+                                 "state.KillSwitch = host_.CurrentKillSwitch();",
+                                 "state.SystemStopped = systemStopped_;",
+                                 "urnet::connectPillStackFor(state)",
+                                 "pillStack_->Apply(pill_stack::RowsFor(pills));"}));
+  // no rule of the page's own: the notice's visibility is the stack's
+  UR_EXPECT_FALSE(wiring::Contains(page, "urnet::killSwitchNoticeVisible("));
+  UR_EXPECT_FALSE(wiring::Contains(page, "urnet::systemStopNoticeVisible("));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyConnectStatus() {"),
                          {"const health::Reading view = health::WithTone(",
-                          "killSwitchNoticeStatus_ = health::SdkStatusToken(signals);",
-                          "ApplyKillSwitchNotice();"}));
+                          "pillStackStatus_ = health::SdkStatusToken(signals);",
+                          "ApplyPillStack();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::OnHostEvent(DrawerEvent event) {"),
                          {"case DrawerEvent::RouteLocal:", "ApplyKillSwitchUi();",
-                          "ApplyKillSwitchNotice();", "break;"}));
+                          "ApplyPillStack();", "break;"}));
   // the stored kill switch is read through the main loop's read, which never
   // waits on a command holding the host
   const std::string host = wiring::ReadCode("SdkHost.cpp");
@@ -126,27 +133,28 @@ UR_TEST(KillSwitchNoticeWiring_TheSdksRuleOverTheStoredSwitchAndTheShownStatus) 
                           "EmitDrawerEvent(DrawerEvent::RouteLocal);"}));
 }
 
-// Under the pill, in one column that moves with the fold: 8 px apart while both
-// show, and the notice in the pill's place while the pill is not up. The
-// column shows while either does, so a header with neither spaces nothing.
+// In the pill stack under the pill, in one column that moves with the fold: 6
+// px apart while both show, and the stack in the pill's place while the pill
+// is not up. The column shows while either does, so a header with neither
+// spaces nothing.
 UR_TEST(KillSwitchNoticeWiring_UnderThePillInOneColumn) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);",
                                 "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
                                 "topRight_->append(*slowPill_);",
-                                "killSwitchNotice_ = Gtk::make_managed<KillSwitchNotice>();",
-                                "topRight_->append(*killSwitchNotice_);",
+                                "pillStack_ = Gtk::make_managed<ConnectPillStack>(",
+                                "topRight_->append(*pillStack_);",
                                 "topRight_->set_visible(slowPill_->get_visible() || "
-                                "killSwitchNotice_->get_visible());",
+                                "pillStack_->get_visible());",
                                 "slowPillShown_ = slowPill_->property_visible().signal_changed()"
                                 ".connect(showTopRight);",
-                                "killSwitchNotice_->property_visible().signal_changed().connect("
-                                "showTopRight);",
+                                "pillStackShown_ = pillStack_->property_visible().signal_changed()"
+                                ".connect(showTopRight);",
                                 "showTopRight();", "paneA_.header->append(*topRight_);"}));
   // the two followers are cut before the page's children die
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "ConnectPage::~ConnectPage() {"),
-                         {"slowPillShown_.disconnect();", "killSwitchNoticeShown_.disconnect();"}));
-  UR_EXPECT_EQ(1u, wiring::CountOf(page, "->append(*killSwitchNotice_)"));
+                         {"slowPillShown_.disconnect();", "pillStackShown_.disconnect();"}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(page, "->append(*pillStack_)"));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::PlaceSlowPill(int panes) {"),
                          {"g_object_ref(topRight_->gobj());", "->remove(*topRight_);",
                           "header->append(*topRight_);", "g_object_unref(topRight_->gobj());"}));
@@ -154,7 +162,13 @@ UR_TEST(KillSwitchNoticeWiring_UnderThePillInOneColumn) {
   const std::string pill = wiring::ReadCode("SlowInternetPill.cpp");
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(pill, "int SlowInternetPill::HeaderRoom() const {"),
                                   "const Gtk::Widget* inHeader = InHeader();"));
-  // the notice sits at the column's right end
+  // the notice is the stack's notice pill, at the stack's right end
+  const std::string stack = wiring::ReadCode("ConnectPillStack.cpp");
+  UR_EXPECT_TRUE(InOrder(stack, {"case pill_stack::Style::Notice:",
+                                 "return Gtk::make_managed<KillSwitchNotice>();"}));
+  UR_EXPECT_TRUE(InOrder(stack, {"case pill_stack::Style::Notice:",
+                                 "static_cast<KillSwitchNotice*>(slot.widget)->SetWords("
+                                 "Words(row.label), Words(row.accessible));"}));
   const std::string notice = wiring::ReadCode("KillSwitchNotice.cpp");
   UR_EXPECT_TRUE(wiring::Contains(notice, "set_halign(Gtk::Align::END);"));
 }
@@ -176,12 +190,12 @@ UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
                                   ".ur-kill-switch-notice-label " + words}));
   UR_EXPECT_EQ(1u, wiring::CountOf(notice, "border-radius"));
   UR_EXPECT_TRUE(InOrder(notice, {"\"accessible-role\", GTK_ACCESSIBLE_ROLE_STATUS",
-                                  "set_visible(false);",
                                   "frame_->add_css_class(\"ur-kill-switch-notice\");",
                                   "kit::MarkDecorative(*frame_);",
-                                  "T_(\"kill_switch_notice\", \"Kill switch is on\")",
-                                  "label_->add_css_class(\"ur-kill-switch-notice-label\");",
-                                  "kit::SetAccessibleLabel(*this, words);"}));
+                                  "label_->add_css_class(\"ur-kill-switch-notice-label\");"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(notice, "void KillSwitchNotice::SetWords("),
+                         {"label_->set_text(words);",
+                          "kit::SetAccessibleLabel(*this, accessibleLabel);"}));
   // a readout, not a button: nothing opens from it
   const std::string header = wiring::ReadCode("KillSwitchNotice.hpp");
   for (const char* control : {"Button", "MenuButton", "Popover", "GestureClick", "signal_clicked",
@@ -190,10 +204,14 @@ UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
     UR_EXPECT_FALSE(wiring::Contains(header, control));
   }
 
-  // the build compiles it, and its words are looked up and in the catalogs
+  // the build compiles it, and its words are looked up by the stack, which
+  // names their key and English (ConnectPillStackPresentation.hpp), and are in
+  // the catalogs
   const std::string build = wiring::ReadRaw("../meson.build");
   UR_EXPECT_TRUE(wiring::Contains(build, "'src/KillSwitchNotice.cpp',"));
-  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../po/POTFILES.in"), "src/KillSwitchNotice.cpp\n"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("ConnectPillStackPresentation.hpp"),
+                                  "{\"kill_switch_notice\", \"Kill switch is on\"},"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../po/POTFILES.in"), "src/ConnectPillStack.cpp\n"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadRaw("../po/linux-keys.txt"), "kill_switch_notice\n"));
   UR_EXPECT_TRUE(InOrder(wiring::ReadRaw("../po/urnetwork.pot"),
                          {"msgctxt \"kill_switch_notice\"", "msgid \"Kill switch is on\""}));

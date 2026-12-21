@@ -11,7 +11,8 @@
 //   - the answer reaches the landing, which lifts for the system stop, and the
 //     stop is kept for the status until the user connects or signs out;
 //   - each package script that stops the daemon for an update says so first;
-//   - the app shows the system stop notice in the kill switch notice's place.
+//   - the app shows the system stop notice in the kill switch notice's place,
+//     both pills of the connect page's pill stack (owner, 2026-12-21).
 //
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
@@ -145,9 +146,10 @@ UR_TEST(SystemStopWiring_AnUpdatesStopSaysSoFirst) {
 }
 
 // The app: the last status that answered says whether a system stop holds, the
-// connect page shows the system stop notice by the sdk's rule in the kill switch
-// notice's place and hides the kill switch's words, and a session the daemon
-// ended for it is explained by that notice alone.
+// connect page's pill stack shows the system stop notice by the sdk's rule in
+// the kill switch notice's place and hides the kill switch's words (the sdk's
+// stack rule for a host with no controller decides both), and a session the
+// daemon ended for it is explained by that notice alone.
 UR_TEST(SystemStopWiring_TheAppShowsTheSystemStopNotice) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string health = wiring::FunctionBody(window, "void MainWindow::ApplyDaemonHealth(");
@@ -160,18 +162,20 @@ UR_TEST(SystemStopWiring_TheAppShowsTheSystemStopNotice) {
                                   "connectPage_->SetDaemonNotice(detail);"}));
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::SetSystemStopped("),
-                         {"systemStopped_ = systemStopped;", "ApplyKillSwitchNotice();"}));
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyKillSwitchNotice() {"),
-                         {"urnet::systemStopNoticeVisible(systemStopped_, killSwitchNoticeStatus_);",
-                          "host_.CurrentKillSwitch() && !systemStopped_, killSwitchNoticeStatus_)",
-                          "killSwitchNotice_->SetSystemStop(systemStopNotice);",
-                          "killSwitchNotice_->set_visible(systemStopNotice || killSwitchNotice);"}));
-  const std::string notice = wiring::ReadCode("KillSwitchNotice.cpp");
-  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(notice, "void KillSwitchNotice::SetSystemStop("),
-                         {"if (systemStop) {",
-                          "T_(\"system_stop_notice_outside_app\", \"VPN turned off outside the app\")",
-                          "T_(\"system_stop_notice_outside_app_accessibility\",",
-                          "T_(\"kill_switch_notice\", \"Kill switch is on\")"}));
+                         {"systemStopped_ = systemStopped;", "ApplyPillStack();"}));
+  // the platform names the system stop's words: linux's name no platform
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::ApplyPillStack() {"),
+                         {"state.Platform = urnet::SplitPlatformLinux;",
+                          "state.ConnectionStatus = pillStackStatus_;",
+                          "state.KillSwitch = host_.CurrentKillSwitch();",
+                          "state.SystemStopped = systemStopped_;",
+                          "urnet::connectPillStackFor(state)"}));
+  // the stack's words for the sdk's keys: the words and what a screen reader says
+  const std::string words = wiring::ReadRaw("ConnectPillStackPresentation.hpp");
+  UR_EXPECT_TRUE(InOrder(words, {"{\"kill_switch_notice\", \"Kill switch is on\"},",
+                                 "{\"system_stop_notice_outside_app\", \"VPN turned off outside the app\"},",
+                                 "{\"system_stop_notice_outside_app_accessibility\",",
+                                 "\"VPN turned off outside the app. Connect to turn it back on.\"},"}));
   const std::string keys = wiring::ReadRaw("../po/linux-keys.txt");
   UR_EXPECT_TRUE(wiring::Contains(keys, "\nsystem_stop_notice_outside_app\n"));
   UR_EXPECT_TRUE(wiring::Contains(keys, "\nsystem_stop_notice_outside_app_accessibility\n"));

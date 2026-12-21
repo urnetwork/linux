@@ -83,7 +83,7 @@ src/ApiKeysPage.cpp
 src/TransferChart.cpp
 src/WalletConnect.cpp
 src/SlowInternetPill.cpp
-src/KillSwitchNotice.cpp
+src/ConnectPillStack.cpp
 src/BittensorKeyText.cpp
 src/BittensorKeyHost.cpp
 src/BittensorKeyScreen.cpp
