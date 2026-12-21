@@ -2112,7 +2112,7 @@ msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
 msgstr "सदस्यता लेने पर, आप URnetwork के [नियम और सेवाएँ](https://ur.io/terms) और [गोपनीयता नीति](https://ur.io/privacy) से सहमत हैं"
 
-#. App split rules: rule choice sending the app around the VPN (local route).
+#. App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.
 msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "VPN बायपास करें"
@@ -12359,11 +12359,6 @@ msgstr "स्प्लिट नियम"
 msgctxt "split_rules_activity_hint"
 msgid "Routing activity appears here while connected."
 msgstr "कनेक्ट होने पर रूटिंग गतिविधि यहाँ दिखाई देगी।"
-
-#. Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.
-msgctxt "split_rules_connect_to_load"
-msgid "Connect once to load the rules you already have."
-msgstr "अपने मौजूदा नियम लोड करने के लिए एक बार कनेक्ट करें।"
 
 #. A description of how to route traffic locally.
 msgctxt "split_rules_hint"

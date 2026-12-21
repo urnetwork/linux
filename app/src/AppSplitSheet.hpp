@@ -56,7 +56,6 @@ class AppSplitSheet : public Gtk::Window {
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Box* rows_ = nullptr;
   Gtk::Label* status_ = nullptr;
-  Gtk::Label* loadNote_ = nullptr;
   Gtk::Label* launcherNote_ = nullptr;
   Gtk::Label* includeNote_ = nullptr;
   Gtk::Label* unavailableTitle_ = nullptr;

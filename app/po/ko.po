@@ -2108,7 +2108,7 @@ msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
 msgstr "구독하면 URnetwork의 [이용약관](https://ur.io/terms) 및 [개인정보 보호정책](https://ur.io/privacy)에 동의하는 것입니다."
 
-#. App split rules: rule choice sending the app around the VPN (local route).
+#. App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.
 msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "VPN 우회"
@@ -12323,11 +12323,6 @@ msgstr "분할 규칙"
 msgctxt "split_rules_activity_hint"
 msgid "Routing activity appears here while connected."
 msgstr "연결 중에 라우팅 활동이 여기에 표시됩니다."
-
-#. Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.
-msgctxt "split_rules_connect_to_load"
-msgid "Connect once to load the rules you already have."
-msgstr "이미 있는 규칙을 불러오려면 한 번 연결하세요."
 
 #. A description of how to route traffic locally.
 msgctxt "split_rules_hint"

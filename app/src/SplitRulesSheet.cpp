@@ -187,15 +187,6 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   banner->append(*bannerLabel);
   content->append(*banner);
 
-  // no controller before the first device of a run: nothing to edit yet
-  loadNote_.set_text(
-      T_("split_rules_connect_to_load", "Connect once to load the rules you already have."));
-  loadNote_.add_css_class("dim-label");
-  loadNote_.set_wrap(true);
-  loadNote_.set_xalign(0);
-  loadNote_.set_visible(false);
-  content->append(loadNote_);
-
   // a typed host, its mode and Add; the controller checks it as it is typed
   auto* entryRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
   hostEntry_.set_hexpand(true);
@@ -514,8 +505,9 @@ void SplitRulesSheet::OpenEditorForRule(const RuleItem& rule) {
 }
 
 void SplitRulesSheet::RebuildEditorBar() {
+  // the stored rules' controller with no device, the device's with one: the
+  // rules are editable before the first connect of a run
   const bool loaded = snapshot_.Loaded;
-  loadNote_.set_visible(!loaded);
   editorBar_.set_visible(loaded && snapshot_.CanCreateRule);
   // the typed host's modes: the controller's, the mode a press keeps when the
   // list did not change

@@ -89,8 +89,6 @@ class SplitRulesSheet : public Gtk::Window {
   Gtk::Label countsLabel_;      // "A allowed · B blocked"
   // the controller's snapshot as last drawn
   urnet::SplitRulesSnapshot snapshot_;
-  // shown while there is no controller yet
-  Gtk::Label loadNote_;
   // the typed host, its mode, its check's message and Add; the presets
   Gtk::Box editorBar_{Gtk::Orientation::VERTICAL, 6};
   Gtk::Entry hostEntry_;

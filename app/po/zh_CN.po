@@ -2198,7 +2198,7 @@ msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
 msgstr "订阅即表示您同意 URnetwork 的[条款和服务](https://ur.io/terms)和[隐私政策](https://ur.io/privacy)"
 
-#. App split rules: rule choice sending the app around the VPN (local route).
+#. App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.
 msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "绕过 VPN"
@@ -14179,11 +14179,6 @@ msgstr "分流规则"
 msgctxt "split_rules_activity_hint"
 msgid "Routing activity appears here while connected."
 msgstr "连接后，路由活动会显示在这里。"
-
-#. Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.
-msgctxt "split_rules_connect_to_load"
-msgid "Connect once to load the rules you already have."
-msgstr "请连接一次，以加载你已有的规则。"
 
 #. A description of how to route traffic locally.
 msgctxt "split_rules_hint"

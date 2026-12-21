@@ -142,3 +142,70 @@ UR_TEST(AppSplitWiring_StringsAreInTheCatalog) {
   UR_EXPECT_TRUE(Contains(keys, "\napp_split_unavailable\n"));
   UR_EXPECT_TRUE(Contains(keys, "\napp_split_unavailable_linux_note\n"));
 }
+
+// Both split screens open over the space's stored rules with no device
+// (owner 2026-12-10: defaults need no user action; sdk phase 1b,
+// LocalState.OpenSplitRulesViewController and OpenAppSplitViewController).
+// The root cause: the host opened the two controllers only on a device, which
+// the GUI makes only for a session, so before the first connect of a run both
+// sheets said "Connect once to load the rules you already have" and nothing
+// could be read or changed. Now the space's controllers are open from its
+// first read, after a disconnect and after a sign-in, the device's replace
+// them only while it is there (it keeps the rules in memory), and with no
+// device the launcher copies follow the stored rules' plan.
+UR_TEST(AppSplitWiring_TheScreensOpenOverTheStoredRulesWithNoDevice) {
+  const std::string host = ReadCode("SdkHost.cpp");
+  const std::string stored = FunctionBody(host, "void SdkHost::OpenStoredSplitTunnelLocked(");
+  UR_EXPECT_TRUE(Contains(
+      stored, "if (device_ || !localState_ || splitSource_ != SplitTunnelSource::None) return;"));
+  UR_EXPECT_TRUE(Before(stored, "MigrateSplitTunnelRulesLocked();",
+                        "splitRulesVc_ = localState_->openSplitRulesViewController();"));
+  UR_EXPECT_TRUE(Contains(stored, "appSplitVc_ = localState_->openAppSplitViewController();"));
+  UR_EXPECT_TRUE(Contains(stored, "if (installedApps_) appSplitVc_->setInstalledApps(installedApps_);"));
+  UR_EXPECT_TRUE(Contains(stored, "PostToMain([this] { ReconcileStoredLaunchers(); });"));
+  UR_EXPECT_TRUE(Contains(stored, "splitSource_ = SplitTunnelSource::Stored;"));
+  const std::string launchers = FunctionBody(host, "void SdkHost::ReconcileStoredLaunchers(");
+  UR_EXPECT_TRUE(Contains(launchers, "if (splitSource_ != SplitTunnelSource::Stored || !localState_) return;"));
+  UR_EXPECT_TRUE(Contains(launchers, "urnet::newSplitTunnelPlan(localState_->getBlockActionOverrides(),"));
+  UR_EXPECT_TRUE(Contains(launchers, "ReconcileLaunchers(**plan);"));
+
+  // from the space's first read, and over a new space's
+  const std::string initialize = FunctionBody(host, "bool SdkHost::Initialize(");
+  UR_EXPECT_TRUE(Before(initialize, "localState_ = asyncLocalState_->getLocalState();",
+                        "OpenStoredSplitTunnelLocked();"));
+  const size_t switched = host.find(
+      "CloseSplitTunnelLocked();\n            asyncLocalState_ = networkSpace_->getAsyncLocalState();");
+  UR_EXPECT_TRUE(switched != std::string::npos);
+  if (switched != std::string::npos) {
+    const std::string space = host.substr(switched, host.find("RenewReengageLocked();", switched) - switched);
+    UR_EXPECT_TRUE(Before(space, "localState_ = asyncLocalState_->getLocalState();",
+                          "OpenStoredSplitTunnelLocked();"));
+  }
+  // after every device, read anew (a sign-out wiped them), and after a sign-in
+  UR_EXPECT_TRUE(Before(FunctionBody(host, "void SdkHost::TeardownDeviceLocked("), "device_.reset();",
+                        "ReopenStoredSplitTunnelLocked();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "void SdkHost::FinishNetworkClientRegistration("),
+                          "if (published) ReopenStoredSplitTunnelLocked();"));
+
+  // the device's replace them: before the device is made, and at its presentation
+  UR_EXPECT_TRUE(Before(host, "if (splitSource_ == SplitTunnelSource::Stored) CloseSplitTunnelLocked();",
+                        "device_ = urnet::newDeviceRemoteWithDefaults("));
+  const std::string open = FunctionBody(host, "void SdkHost::OpenSplitTunnelLocked(");
+  UR_EXPECT_TRUE(Before(open, "if (!device_ || splitSource_ == SplitTunnelSource::Device) return;",
+                        "CloseSplitTunnelLocked();"));
+  UR_EXPECT_TRUE(Before(open, "CloseSplitTunnelLocked();",
+                        "splitRulesVc_ = device_->openSplitRulesViewController();"));
+  // hiding the window closes the device's, never the stored rules'
+  const std::string presentation = FunctionBody(host, "void SdkHost::ClosePresentationLocked(");
+  UR_EXPECT_TRUE(Contains(presentation,
+                          "if (splitSource_ == SplitTunnelSource::Device) CloseSplitTunnelLocked();"));
+
+  // and neither sheet asks for a connect first
+  for (const char* sheet : {"SplitRulesSheet.cpp", "AppSplitSheet.cpp", "SplitRulesSheet.hpp",
+                            "AppSplitSheet.hpp"}) {
+    const std::string code = ReadCode(sheet);
+    UR_EXPECT_TRUE_MSG(sheet, !code.empty());
+    UR_EXPECT_TRUE_MSG(sheet, !Contains(code, "split_rules_connect_to_load"));
+    UR_EXPECT_TRUE_MSG(sheet, !Contains(code, "loadNote_"));
+  }
+}
