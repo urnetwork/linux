@@ -101,10 +101,18 @@ std::string FormatPointsValue(double value) {
 }
 
 // The SDK owns the render rules (parity across every app): "3.2410 SN25α"
-// from rao, "0.71%" from basis points, "5F3s…kQ9v" for an ss58 address.
+// from rao ("0.00004 SN25α" under 0.0001 α: a nonzero amount never reads as
+// zero), "0.71%" from basis points, "5F3s…kQ9v" for an ss58 address.
 std::string FormatAlphaRao(int64_t rao) { return urnet::formatAlpha(rao); }
 
 std::string FormatShareBps(int64_t shareBps) { return urnet::formatShareBps(shareBps); }
+
+// An epoch's share for the history: "0.71%"; "<0.01%" for a share under one
+// basis point that paid an amount, which the server rounds to 0 basis points
+// beside it; "0%" for no share, so a true zero reads apart from a tiny one.
+std::string FormatEpochShare(int64_t shareBps, int64_t amountRao) {
+  return urnet::formatEpochShare(shareBps, amountRao);
+}
 
 std::string ShortSs58(const std::string& address) { return urnet::shortSs58(address); }
 
@@ -911,6 +919,7 @@ void FetchEpochs(SdkHost& host, EpochsDone done) {
         row.endMillis = epoch.end_millis;
         row.points = epoch.points;
         row.shareBps = epoch.share_bps;
+        row.amountRao = epoch.amount_rao;
         rows.push_back(row);
       }
     }
@@ -4420,7 +4429,8 @@ void EarningsPage::RebuildHistory() {
     for (const auto& row : epochs_) {
       auto cells = kit::MakePaneTableRow(weights, 36, 2);
       cells.cells[0]->set_text(std::to_string(row.epoch));
-      cells.cells[1]->set_text(FormatShareBps(row.shareBps));
+      // a paid share under 0.01% reads "<0.01%", never 0
+      cells.cells[1]->set_text(FormatEpochShare(row.shareBps, row.amountRao));
       cells.cells[2]->set_text(FormatPointsValue(row.points));
       cells.cells[2]->remove_css_class("dim-label");
       Glib::ustring name = Format(T_("epoch_row_title", "Epoch {}"), row.epoch);
@@ -4435,11 +4445,18 @@ void EarningsPage::RebuildHistory() {
           }
         }
         if (claim == nullptr) {
-          // no claim row from the SDK (before the wallet was attached, or out of its
-          // window): points only
-          cells.cells[3]->set_text("-");
-          cells.cells[3]->add_css_class("ur-label-faint");
-          cells.cells[4]->set_text("");
+          if (0 < row.amountRao) {
+            // a settlement v2 epoch's amount: no v1 claim, claimed through the ledger
+            cells.cells[3]->set_text(FormatAlphaRao(row.amountRao));
+            cells.cells[4]->set_text("");
+            name += Glib::ustring(", ") + FormatAlphaRao(row.amountRao);
+          } else {
+            // no claim row from the SDK (before the wallet was attached, or out of its
+            // window): points only
+            cells.cells[3]->set_text("-");
+            cells.cells[3]->add_css_class("ur-label-faint");
+            cells.cells[4]->set_text("");
+          }
         } else {
           cells.cells[3]->set_text(FormatAlphaRao(claim->amountRao));
           Glib::ustring status;
