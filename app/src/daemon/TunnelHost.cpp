@@ -694,6 +694,8 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
       cfg.include_mode = true;
       const CgroupRef include = IncludeSliceLocked(nullptr);
       if (include.valid) cfg.include_cgroups.push_back(include);
+      // the system resolver answers the included apps through the tunnel
+      if (tunnel_ != nullptr) cfg.include_resolver_cgroups = DnsHelperCgroupsV2();
     }
     // The forwarder bypassed apps' DNS goes to, guarded in every state.
     if (nativeDns_ != nullptr && nativeDns_->Port() != 0) {

@@ -202,7 +202,6 @@ appearance_light
 apple
 apple_sign_in_method_added
 apps
-apps_listed_bypass_vpn
 are_you_sure_delete_account
 auth_code
 auth_code_create
@@ -924,13 +923,9 @@ error_sending_verification_code
 error_signing_in_with_microsoft
 error_signing_in_with_x
 error_updating_device_name
-exclude_app_launcher_failed
 exclude_app_launcher_name
-exclude_apps_from_vpn
-exclude_apps_from_vpn_note
 exclude_apps_launcher_note
 exclude_exit_location
-excluded
 excluded_exit_locations
 excluded_exit_locations_description
 expires
@@ -1731,7 +1726,6 @@ solflare
 something_went_wrong
 something_went_wrong_please_try_again_later
 split_rule_count
-split_rule_description
 split_rule_error_bad_name
 split_rule_error_bad_range
 split_rule_error_bad_wildcard
@@ -1746,9 +1740,7 @@ split_rule_preset_microsoft_teams_calls
 split_rules
 split_rules_activity_hint
 split_rules_connect_to_load
-split_rules_hint
 split_rules_host_hint
-split_rules_info_note
 split_rules_info_note_block_cluster
 split_rules_preset_ranges_header
 split_rules_start_from_preset

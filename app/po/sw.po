@@ -1119,6 +1119,11 @@ msgctxt "app_split_include_launcher_note_linux"
 msgid "An included app uses the VPN when you open it from its (VPN only) launcher."
 msgstr "Programu iliyojumuishwa hutumia VPN unapoifungua kutoka kwa kizindua chake (kupitia VPN pekee)."
 
+#. App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.
+msgctxt "app_split_lockdown_note"
+msgid "Android's “Block connections without VPN” setting is on: apps outside the VPN can't connect. Turn it off in Android's VPN settings to let them connect."
+msgstr "Mpangilio wa Android “Zuia miunganisho bila VPN” umewashwa: programu zilizo nje ya VPN haziwezi kuunganishwa. Uzime katika mipangilio ya VPN ya Android ili ziweze kuunganishwa."
+
 #. transfer stats and split rules
 msgctxt "app_split_precedence_note"
 msgid "Included apps take precedence: when any app is included, only included apps use the VPN and exclusions have no effect."
@@ -6325,25 +6330,10 @@ msgctxt "exclude_app_description"
 msgid "This app bypasses the tunnel."
 msgstr "Programu hii inaepuka tuneli."
 
-#. Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.
-msgctxt "exclude_app_launcher_failed"
-msgid "Couldn't change the launcher. Check that your applications folder can be written."
-msgstr "Imeshindwa kubadilisha kizindua. Hakikisha folda yako ya programu inaweza kuandikwa."
-
 #. Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.
 msgctxt "exclude_app_launcher_name"
 msgid "{} (outside VPN)"
 msgstr "{} (nje ya VPN)"
-
-#. Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).
-msgctxt "exclude_apps_from_vpn"
-msgid "Exclude apps from the VPN"
-msgstr "Tenga programu kutoka VPN"
-
-#. Settings, Connections: note under the Exclude apps from the VPN row.
-msgctxt "exclude_apps_from_vpn_note"
-msgid "Adds a launcher to your app menu that opens the app outside the VPN."
-msgstr "Huongeza kizindua kwenye menyu ya programu kinachofungua programu nje ya VPN."
 
 #. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.
 msgctxt "exclude_apps_launcher_note"

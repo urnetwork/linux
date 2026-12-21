@@ -1486,6 +1486,13 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
       }
     }
     cfg.include_cgroups = std::move(usable);
+    std::vector<CgroupRef> resolvers;
+    for (const auto& resolver : cfg.include_resolver_cgroups) {
+      if (cgroupMode == NftCgroupMode::CgroupAndMark && CgroupInstallable(resolver)) {
+        resolvers.push_back(resolver);
+      }
+    }
+    cfg.include_resolver_cgroups = std::move(resolvers);
     if (cgroupMode != NftCgroupMode::CgroupAndMark) {
       std::fprintf(stderr,
                    "[filter] include mode is off: this kernel does not support nftables socket "
@@ -1557,6 +1564,7 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
       cfg.exclude_cgroups.clear();
       cfg.include_mode = false;
       cfg.include_cgroups.clear();
+      cfg.include_resolver_cgroups.clear();
       if (!ApplyScript(BuildNftRuleset(cfg), ToString(cfg.state), error)) {
         std::fprintf(stderr, "[filter] apply %s failed: %s\n", ToString(cfg.state),
                      lastError_.c_str());

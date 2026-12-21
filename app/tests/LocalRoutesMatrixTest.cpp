@@ -179,6 +179,10 @@ struct Packet {
   // The sending socket's cgroup path; "" for an ordinary app.
   std::string cgroup;
   bool established = false;
+  // A reply of a connection that came in (conntrack's reply direction), and
+  // a packet with no connection at all.
+  bool reply = false;
+  bool untracked = false;
 };
 
 enum class Verdict { Accept, Drop, Reject };
@@ -1414,6 +1418,9 @@ std::uint32_t MarkChainMark(const std::string& script, Packet packet) {
       } else if (w == "socket" && word(i + 1) == "cgroupv2") {
         matches = matches && packet.cgroup == Unquoted(word(i + 4));
         i += 5;
+      } else if (w == "ct" && word(i + 1) == "direction" && word(i + 2) == "original") {
+        matches = matches && !packet.reply && !packet.untracked;
+        i += 3;
       } else if ((w == "ip" || w == "ip6") && word(i + 1) == "daddr") {
         bool member = false;
         for (const auto& text : SetMembers(word(i + 2))) {
@@ -1466,6 +1473,7 @@ FilterConfig IncludeConfigFor(const Mode& mode, bool includeSliceRunning) {
   FilterConfig cfg = ConfigFor(mode);
   cfg.include_mode = true;
   if (includeSliceRunning) cfg.include_cgroups = {Cgroup(kIncludeSlice, 5)};
+  if (mode.tunnel) cfg.include_resolver_cgroups = {Cgroup(kResolvedCgroup, 2)};
   return cfg;
 }
 
@@ -1539,8 +1547,29 @@ UR_TEST(IncludeMode_OnlyTheIncludeSliceKeepsTheTunnel) {
   }
 }
 
+// Include mode marks only connections this machine opens: a reply of one that
+// came in through the tunnel goes back the way it came, and a packet with no
+// connection (the kernel's reset of an unknown one) follows the capture rule,
+// never the physical network with the tunnel's address.
+UR_TEST(IncludeMode_RepliesAndUntrackedPacketsKeepTheirWay) {
+  for (const Mode& mode : IncludeModes()) {
+    const std::string script = urnw::BuildNftRuleset(IncludeConfigFor(mode, true));
+    Packet reply = Outgoing(mode, "192.0.2.1", "tcp", 443);
+    reply.reply = true;
+    UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": a reply is not marked",
+                       MarkChainMark(script, reply) == 0);
+    Packet reset = Outgoing(mode, "192.0.2.1", "tcp", 443);
+    reset.untracked = true;
+    UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": an untracked packet is not marked",
+                       MarkChainMark(script, reset) == 0);
+  }
+}
+
 // The system resolver answers the included apps through the tunnel: its query
-// to a tunnel resolver keeps the tunnel in include mode.
+// to a tunnel resolver keeps the tunnel in include mode. An app outside the
+// include slice that asks a tunnel resolver itself (where the tunnel wrote
+// /etc/resolv.conf) or the stub is marked and answered natively, by the
+// forwarder.
 UR_TEST(IncludeMode_TheTunnelResolversKeepTheTunnel) {
   for (const Mode& mode : IncludeModes()) {
     if (!mode.tunnel) continue;
@@ -1552,6 +1581,21 @@ UR_TEST(IncludeMode_TheTunnelResolversKeepTheTunnel) {
                          query.mark == 0 && query.outputInterface == kTun);
       ExpectVerdict(mode, script, Hook::Output, query, Verdict::Accept,
                     "resolved's query to " + resolver + " by the tun");
+    }
+    FilterConfig withForwarder = IncludeConfigFor(mode, true);
+    withForwarder.native_dns_port = kForwarderPort;
+    withForwarder.native_dns_ipv6 = true;
+    const std::string forwarded = urnw::BuildNftRuleset(withForwarder);
+    for (const std::string& target : {kDnsStandIn, kDnsStandInV6, std::string("127.0.0.53")}) {
+      const Packet app = MarkedOutgoing(mode, forwarded, "", 0, target, "udp", 53);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": a bypassed app's query to " + target +
+                             " goes to the forwarder",
+                         app.mark == urnw::kBypassMark &&
+                             RedirectedPort(forwarded, app) == kForwarderPort);
+      const Packet included = MarkedOutgoing(mode, forwarded, kIncludeSlice, 0, target, "udp", 53);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": the included app's query to " + target +
+                             " is not redirected",
+                         included.mark == 0 && RedirectedPort(forwarded, included) == 0);
     }
   }
 }

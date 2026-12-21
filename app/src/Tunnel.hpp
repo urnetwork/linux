@@ -732,6 +732,10 @@ struct FilterConfig {
   // included app running means.
   bool include_mode = false;
   std::vector<CgroupRef> include_cgroups;
+  // In include mode, the system resolver's cgroups (DnsHelperCgroupsV2): their
+  // queries to the tunnel resolvers keep the tunnel. Only ones that exist
+  // (NetFilter::Apply drops the rest).
+  std::vector<CgroupRef> include_resolver_cgroups;
   // The native DNS forwarder's loopback port (NativeDnsForwarder), 0 for none.
   // urnw_out lets only redirected queries reach it, in every installed state,
   // and while something is bypassed (an exclusion or include mode) urnw_dns

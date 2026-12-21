@@ -484,6 +484,25 @@ UR_TEST(importTakesTheOldCopiesAppsWithoutARule) {
                  (std::vector<std::string>{"a.desktop", "b.desktop"}));
 }
 
+// The round trip the migration makes: the old copies' apps become bypass rules
+// (the sdk imports ImportedExcludeAppIds as they are spelled), the plan names
+// them back in the rules' spelling (sdk TestSplitTunnelLinuxLauncherExcludes-
+// MigrateIntoModel), and the copies that plan wants are exactly the copies on
+// disk: nothing is written or removed, so no launcher is lost or duplicated.
+UR_TEST(importedCopiesRoundTripThroughThePlanUnchanged) {
+  using urnw::exclude::CopyMode;
+  const std::map<std::string, CopyMode> onDisk = {{"org.example.Browser.desktop", CopyMode::Exclude},
+                                                  {"org.example.Mail.desktop", CopyMode::Exclude}};
+  const std::vector<std::string> imported = urnw::exclude::ImportedExcludeAppIds(onDisk, {});
+  // the plan of the imported bypass rules: denylist, the same ids
+  const auto wanted = urnw::exclude::WantedCopies(imported, {}, /*includeMode=*/false);
+  UR_EXPECT_TRUE(wanted == onDisk);
+  const std::set<std::string> installed = {"org.example.Browser.desktop", "org.example.Mail.desktop"};
+  const auto plan = urnw::exclude::PlanCopies(wanted, onDisk, installed, /*canWrite=*/true);
+  UR_EXPECT_TRUE(plan.write.empty());
+  UR_EXPECT_TRUE(plan.remove.empty());
+}
+
 // ---- the host -------------------------------------------------------------------
 
 UR_TEST(exclusionNeedsTheUnifiedHierarchyAndTheLauncher) {

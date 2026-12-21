@@ -200,8 +200,13 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::SetProvideShareLimits(", "void SdkHost::SetProvideExtender(",
       "void SdkHost::SetMeasurementsEnabled(", "void SdkHost::SetProvideExtenderPortMapping(",
       "void SdkHost::RefreshJwt(", "void SdkHost::AddBlockActionOverride(",
-      "std::string SdkHost::AddHostBlockRule(", "std::string SdkHost::AddHostRouteRule(",
-      "void SdkHost::SetBlockActionOverrideHosts(", "void SdkHost::RemoveBlockActionOverride(",
+      "void SdkHost::RemoveBlockActionOverride(",
+      // the split tunnel's writes: the rules screen's, the inspector's quick
+      // actions, an app row's mode, the installed apps and the availability
+      // (sdk SplitRulesViewController, AppSplitViewController)
+      "void SdkHost::SplitRulesAction(", "void SdkHost::RunSplitQuickAction(",
+      "void SdkHost::SetSplitAppMode(", "void SdkHost::SetInstalledApps(",
+      "void SdkHost::SetAppSplitAvailability(",
       "void SdkHost::SetFavoriteLocation(", "void SdkHost::SetExcludedExitLocation(",
       "void SdkHost::SetContractsAtTop(", "void SdkHost::SetDnsLookupsAtTop(",
       "void SdkHost::FilterLocations(", "void SdkHost::SetProviderStatusPolling(",

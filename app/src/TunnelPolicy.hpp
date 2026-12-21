@@ -1398,10 +1398,12 @@ inline std::vector<std::string> BypassRuleSelector() {
 // started by its "(VPN only)" launcher (`urnetwork-exclude --include
 // <command>`), and the daemon inverts the exclusion's mark. In urnw_mark_out
 // every locally originated packet that carries no mark yet, is not from the
-// tunnel owner's include slice and is not bound for a tunnel resolver gets
-// kBypassMark, which the exclusion's policy rule, accept and masquerade already
-// send around the tunnel. The tunnel resolvers keep the tunnel, so the system
-// resolver still answers the included apps through it. The kill switch then
+// tunnel owner's include slice and is not the system resolver's query to a
+// tunnel resolver gets kBypassMark, which the exclusion's policy rule, accept
+// and masquerade already send around the tunnel. The system resolver's
+// queries to the tunnel resolvers keep the tunnel, so it still answers the
+// included apps through it, while a bypassed app's own query to the stub or a
+// tunnel resolver is marked and answered natively (urnw_dns). The kill switch then
 // protects only what keeps the tunnel (owner decision 2026-12-21). Forwarded
 // traffic (containers, VMs) is not locally originated and keeps the tunnel in
 // both modes.
@@ -1422,17 +1424,24 @@ inline std::string IncludeKeepRule(std::string_view cgroupPath, int level) {
          "\" counter return";
 }
 
-// urnw_mark_out in include mode: a packet to a tunnel resolver keeps the
-// tunnel, whoever sends it. `set` is an NftSetText of one family's resolvers.
-inline std::string IncludeResolverKeepRule(bool ipv6, std::string_view set) {
-  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(set) + " counter return";
+// urnw_mark_out in include mode: the system resolver's query to a tunnel
+// resolver keeps the tunnel (the resolver's cgroup, DnsHelperCgroupsV2). `set`
+// is an NftSetText of one family's resolvers.
+inline std::string IncludeResolverKeepRule(std::string_view cgroupPath, int level, bool ipv6,
+                                           std::string_view set) {
+  return "socket cgroupv2 level " + std::to_string(level) + " \"" + std::string(cgroupPath) +
+         "\" " + (ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(set) + " counter return";
 }
 
 // urnw_mark_out in include mode, last: what carries no mark yet leaves outside
-// the tunnel. A packet another program marked (another VPN's own sockets)
-// keeps its mark, and the capture rule decides it as without include mode.
+// the tunnel. Only a connection this machine opened (ct direction original):
+// a reply to one that came in keeps the way it came in, and a packet with no
+// connection (the kernel's own reset of an unknown one) the capture rule's. A
+// packet another program marked (another VPN's own sockets) keeps its mark,
+// and the capture rule decides it as without include mode.
 inline std::string IncludeBypassRule() {
-  return "meta mark 0x00000000 counter meta mark set " + MarkText(kBypassMark);
+  return "ct direction original meta mark 0x00000000 counter meta mark set " +
+         MarkText(kBypassMark);
 }
 
 // ---- native DNS for apps outside the tunnel ----------------------------------

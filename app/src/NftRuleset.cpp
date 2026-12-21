@@ -79,6 +79,7 @@ struct FilterDerived {
   // Include mode and its include slices, under the same match.
   bool include_mode = false;
   std::vector<CgroupRef> included;
+  std::vector<CgroupRef> includeResolvers;
   // Something leaves outside the tunnel: an excluded slice or include mode.
   // The bypass accept, the masquerade and the native DNS redirect follow it.
   bool bypassing = false;
@@ -129,6 +130,9 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
     if (d.include_mode) {
       for (const auto& included : cfg.include_cgroups) {
         if (CgroupQuotable(included)) d.included.push_back(included);
+      }
+      for (const auto& resolver : cfg.include_resolver_cgroups) {
+        if (CgroupQuotable(resolver)) d.includeResolvers.push_back(resolver);
       }
     }
   }
@@ -298,19 +302,23 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   for (const auto& excluded : d.excluded) {
     line("\t\t" + ExcludeMarkRule(excluded.path, excluded.level));
   }
-  // Include mode: the include slice and the tunnel resolvers keep the tunnel,
-  // and what is left unmarked gets the exclusion's mark ("per-app include
-  // mode", TunnelPolicy.hpp). After the daemon's rule, so its own packets keep
-  // kEgressMark.
+  // Include mode: the include slice and the system resolver's queries to the
+  // tunnel resolvers keep the tunnel, and what is left unmarked gets the
+  // exclusion's mark ("per-app include mode", TunnelPolicy.hpp). After the
+  // daemon's rule, so its own packets keep kEgressMark.
   if (d.include_mode) {
     for (const auto& included : d.included) {
       line("\t\t" + IncludeKeepRule(included.path, included.level));
     }
-    if (!d.resolvers.empty()) {
-      line("\t\t" + IncludeResolverKeepRule(/*ipv6=*/false, NftSetText(d.resolvers)));
-    }
-    if (!d.resolvers6.empty()) {
-      line("\t\t" + IncludeResolverKeepRule(/*ipv6=*/true, NftSetText(d.resolvers6)));
+    for (const auto& resolver : d.includeResolvers) {
+      if (!d.resolvers.empty()) {
+        line("\t\t" + IncludeResolverKeepRule(resolver.path, resolver.level, /*ipv6=*/false,
+                                               NftSetText(d.resolvers)));
+      }
+      if (!d.resolvers6.empty()) {
+        line("\t\t" + IncludeResolverKeepRule(resolver.path, resolver.level, /*ipv6=*/true,
+                                               NftSetText(d.resolvers6)));
+      }
     }
     line("\t\t" + IncludeBypassRule());
   }
