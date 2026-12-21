@@ -1559,7 +1559,8 @@ void ConnectPage::BuildPaneA() {
                                 [this](bool on) { host_.SetBlockerEnabled(on); },
                                 T_("dns_builtin_blocker_note",
                                    "URnetwork's own blocker. It works with any DNS choice and "
-                                   "checks each name first."));
+                                   "checks each name first. Sites your split rules send outside "
+                                   "the VPN are not checked."));
   // The kill switch. THREE legs behind this one control
   // (SdkHost::SetKillSwitch): the persisted preference, the device's
   // routeLocal, and — the leg that makes it a kill switch rather than a

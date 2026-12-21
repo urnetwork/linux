@@ -595,8 +595,9 @@ UR_TEST(excludeAppsStringsAreInTheCatalog) {
            "msgctxt \"include_app_launcher_name\"\nmsgid \"{} (VPN only)\"",
            "msgctxt \"exclude_apps_launcher_note\"\nmsgid \"Each app you turn on gets a second "
            "launcher in your app menu, with (outside VPN) after its name. An app opened from that "
-           "launcher bypasses the VPN and the kill switch. An app that is already running stays in "
-           "the VPN until you quit it, and Flatpak and Snap apps are not listed.\"",
+           "launcher bypasses the VPN and the kill switch, but on some systems it can't look up "
+           "names while the kill switch is blocking traffic. An app that is already running stays "
+           "in the VPN until you quit it, and Flatpak and Snap apps are not listed.\"",
            "msgctxt \"search_apps_placeholder\"\nmsgid \"Search apps\"",
            "msgctxt \"no_apps_found\"\nmsgid \"No apps found\"",
            "msgctxt \"manage_apps\"\nmsgid \"Manage apps\"",
