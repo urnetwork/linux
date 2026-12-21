@@ -70,8 +70,9 @@ AppSplitSheet::AppSplitSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
       T_("exclude_apps_launcher_note",
          "Each app you turn on gets a second launcher in your app menu, with (outside VPN) "
          "after its name. An app opened from that launcher bypasses the VPN and the kill "
-         "switch. An app that is already running stays in the VPN until you quit it, and "
-         "Flatpak and Snap apps are not listed."),
+         "switch, but on some systems it can't look up names while the kill switch is "
+         "blocking traffic. An app that is already running stays in the VPN until you quit "
+         "it, and Flatpak and Snap apps are not listed."),
       "ur-caption");
   intro->append(*launcherNote_);
   // while an app is included: what that means, and on Linux which launchers

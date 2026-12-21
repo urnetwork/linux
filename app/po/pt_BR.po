@@ -5245,10 +5245,10 @@ msgctxt "dns_builtin_blocker_label"
 msgid "URnetwork ad blocker"
 msgstr "Bloqueador de anúncios da URnetwork"
 
-#. Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.
+#. Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.
 msgctxt "dns_builtin_blocker_note"
-msgid "URnetwork's own blocker. It works with any DNS choice and checks each name first."
-msgstr "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro."
+msgid "URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked."
+msgstr "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro. Os sites que as regras de divisão enviam para fora da VPN não são verificados."
 
 #. DNS settings, Custom: note that a filtering DNS server added beside URnetwork's default servers doesn't filter, because each lookup takes the fastest answer, usually an unfiltered one.
 msgctxt "dns_custom_mix_note"
@@ -6335,10 +6335,10 @@ msgctxt "exclude_app_launcher_name"
 msgid "{} (outside VPN)"
 msgstr "{} (fora da VPN)"
 
-#. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.
+#. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. On systems whose name lookups go through systemd-resolved's own socket (nss-resolve), an excluded app cannot resolve names (DNS) while the kill switch is blocking traffic. The suffix in parentheses must match exclude_app_launcher_name.
 msgctxt "exclude_apps_launcher_note"
-msgid "Each app you turn on gets a second launcher in your app menu, with (outside VPN) after its name. An app opened from that launcher bypasses the VPN and the kill switch. An app that is already running stays in the VPN until you quit it, and Flatpak and Snap apps are not listed."
-msgstr "Cada app que você ativar ganha um segundo atalho no menu de apps, com (fora da VPN) depois do nome. Um app aberto por esse atalho contorna a VPN e o kill switch. Um app que já está em execução continua na VPN até você fechá-lo, e apps Flatpak e Snap não são listados."
+msgid "Each app you turn on gets a second launcher in your app menu, with (outside VPN) after its name. An app opened from that launcher bypasses the VPN and the kill switch, but on some systems it can't look up names while the kill switch is blocking traffic. An app that is already running stays in the VPN until you quit it, and Flatpak and Snap apps are not listed."
+msgstr "Cada app que você ativar ganha um segundo atalho no menu de apps, com (fora da VPN) depois do nome. Um app aberto por esse atalho contorna a VPN e o kill switch, mas em alguns sistemas não consegue resolver nomes enquanto o kill switch bloqueia o tráfego. Um app que já está em execução continua na VPN até você fechá-lo, e apps Flatpak e Snap não são listados."
 
 #. Button beside a search result on the Excluded exit locations screen: adds that country, region or city to the excluded list. Short.
 msgctxt "exclude_exit_location"
@@ -12374,11 +12374,6 @@ msgstr "Adicione um host acima ou toque no tráfego abaixo para roteá-lo localm
 msgctxt "split_rules_host_hint_modes"
 msgid "Add a host above, or tap traffic below to route it locally or hold it to one provider."
 msgstr "Adicione um host acima ou toque no tráfego abaixo para roteá-lo localmente ou mantê-lo em um único provedor."
-
-#. transfer stats and split rules
-msgctxt "split_rules_info_note"
-msgid "Exclusions apply to the whole co-associated network cluster, so related traffic is caught together."
-msgstr "As exclusões se aplicam a todo o cluster de rede coassociado, para que o tráfego relacionado seja capturado em conjunto."
 
 #. Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.
 msgctxt "split_rules_info_note_block_cluster"
