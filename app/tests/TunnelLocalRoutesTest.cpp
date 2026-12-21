@@ -199,7 +199,8 @@ UR_TEST(localDestinationsAreTheSdkList) {
 // complement of its excluded list (the cover tests below), the capture sets are
 // the sdk's GetTunnelCaptureRoutesIpv4/Ipv6 too. Without an sdk beside this
 // repository (URNETWORK_SDK_SOURCE names one elsewhere) there is nothing to
-// read, and the sdk's own cross-platform test checks this repository instead.
+// read, and build.sh and the nightly check TunnelPolicy.hpp's tables instead,
+// with the sdk's tools/localroutescopy.
 UR_TEST(localDestinationsAreTheSiblingSdks) {
   const std::string source = ReadSdkRoutesSource();
   if (source.empty()) {
