@@ -996,7 +996,8 @@ UR_TEST(onlyTheTunnelOwnersSliceIsOfferedToTheFilter) {
                          Contains(config, carry));
   const std::string maintain = FunctionBody(host, "void TunnelHost::MaintainFilterLocked() {");
   const std::string retryGate =
-      "if ((excludeId != excludeAppliedId_ || includeChanged) && --excludeRetryTicks_ <= 0) {";
+      "if ((excludeId != excludeAppliedId_ || includeChanged || bypassChanged) &&\n"
+      "        --excludeRetryTicks_ <= 0) {";
   UR_EXPECT_TRUE_MSG("the reaper re-installs on a slice change",
                      Contains(maintain, "ExcludeSliceLocked(&excludeId);") &&
                          Contains(maintain, retryGate));

@@ -745,6 +745,18 @@ struct FilterConfig {
   // The forwarder also listens on [::1] (a host without IPv6 on loopback
   // cannot), so the IPv6 tunnel resolvers are redirected too.
   bool native_dns_ipv6 = false;
+  // The addresses and ranges the user's host bypass rules name (the sdk
+  // plan's BypassHostRoutes: no names, nothing a block rule overlaps). They
+  // pass the firewall off the tun in every installed state, the floor
+  // included, out, in and forwarded (owner decisions 2026-12-21: a bypassed
+  // host always goes out directly, and the kill switch holds only the traffic
+  // meant for the VPN). While a tunnel is up the routes send them into it and
+  // the sdk sends them out locally; with none (armed) no packet reaches the
+  // sdk, so only the firewall can let them out. :53 to them stays the DNS
+  // floors' to decide, as Windows' DNS sublayer does, and a rule by name stays
+  // held under the floor (no address to match). A value that is not an
+  // address or a prefix is left out.
+  std::vector<std::string> bypass_routes;
   // The kernel log on urnw_probe_tun's rule (TunnelPolicy.hpp, ProbeTunRule),
   // so a leg-3 refusal can say where the packets were going. A diagnostic:
   // NetFilter::Apply loads the ruleset without it when the kernel refuses it.
@@ -777,6 +789,10 @@ bool RulesetOpensHelperDns(const FilterConfig& cfg);  // log at BOTH edges
 bool RulesetExcludesApps(const FilterConfig& cfg);
 bool RulesetIncludesApps(const FilterConfig& cfg);
 bool RulesetRedirectsNativeDns(const FilterConfig& cfg);
+// The bypass routes the ruleset lifts, each in nft's text (an address, or a
+// prefix with its host bits cleared), v4 then v6: FilterConfig::bypass_routes
+// without a value that is no address or prefix, or that another value covers.
+std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg);
 
 // The launcher's state file (NetFilter::ExcludeStatePath), one path per line:
 // the exclude slices in force, then, in include mode, kIncludeModeStateLine

@@ -66,10 +66,6 @@ AppSplitSheet::AppSplitSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   intro->append(*MakeWrappedLabel(T_("app_split_rules", "App split rules"), "ur-step-heading"));
   status_ = MakeWrappedLabel("", "ur-row-title");
   intro->append(*status_);
-  loadNote_ = MakeWrappedLabel(
-      T_("split_rules_connect_to_load", "Connect once to load the rules you already have."),
-      "ur-caption");
-  intro->append(*loadNote_);
   launcherNote_ = MakeWrappedLabel(
       T_("exclude_apps_launcher_note",
          "Each app you turn on gets a second launcher in your app menu, with (outside VPN) "
@@ -143,7 +139,6 @@ void AppSplitSheet::ApplyNotices() {
       loaded && snapshot_.Availability == urnet::SplitAvailabilityUnavailable;
   status_->set_text(StatusText(snapshot_.AppMode));
   status_->set_visible(loaded);
-  loadNote_->set_visible(!loaded);
   launcherNote_->set_visible(loaded && !unavailable);
   includeNote_->set_visible(loaded && snapshot_.IncludeNotice);
   unavailableTitle_->set_visible(unavailable);

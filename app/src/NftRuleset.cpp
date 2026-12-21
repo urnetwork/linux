@@ -12,6 +12,7 @@
 #include <netinet/in.h>
 
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,83 @@ bool CgroupQuotable(const CgroupRef& ref) {
 
 namespace {
 
+// A bypass route as nft matches it: the address with its host bits cleared,
+// and its prefix length (32 or 128 for an address).
+struct BypassRoute {
+  bool ipv6 = false;
+  unsigned char bytes[16] = {};
+  int length = 0;
+};
+
+// An address or a prefix of one ("192.0.2.10", "198.51.100.0/24",
+// "2001:db8::1"); nullopt for anything else, a name included, so no other
+// text reaches a rule.
+std::optional<BypassRoute> ParseBypassRoute(const std::string& value) {
+  if (value.empty() || value.size() > 64) return std::nullopt;
+  const size_t slash = value.find('/');
+  const std::string address = value.substr(0, slash);
+  BypassRoute route;
+  if (::inet_pton(AF_INET, address.c_str(), route.bytes) == 1) {
+    route.length = 32;
+  } else if (::inet_pton(AF_INET6, address.c_str(), route.bytes) == 1) {
+    route.ipv6 = true;
+    route.length = 128;
+  } else {
+    return std::nullopt;
+  }
+  if (slash != std::string::npos) {
+    const std::string length = value.substr(slash + 1);
+    if (length.empty() || length.size() > 3 ||
+        length.find_first_not_of("0123456789") != std::string::npos) {
+      return std::nullopt;
+    }
+    const int bits = std::stoi(length);
+    if (bits > route.length) return std::nullopt;
+    route.length = bits;
+  }
+  // the network address, as nft lists a prefix
+  for (int bit = route.length; bit < (route.ipv6 ? 128 : 32); ++bit) {
+    route.bytes[bit / 8] &= static_cast<unsigned char>(~(0x80 >> (bit % 8)));
+  }
+  return route;
+}
+
+bool BypassRouteCovers(const BypassRoute& outer, const BypassRoute& inner) {
+  if (outer.ipv6 != inner.ipv6 || outer.length > inner.length) return false;
+  for (int bit = 0; bit < outer.length; ++bit) {
+    const int mask = 0x80 >> (bit % 8);
+    if ((outer.bytes[bit / 8] & mask) != (inner.bytes[bit / 8] & mask)) return false;
+  }
+  return true;
+}
+
+std::string BypassRouteText(const BypassRoute& route) {
+  char text[INET6_ADDRSTRLEN] = {};
+  ::inet_ntop(route.ipv6 ? AF_INET6 : AF_INET, route.bytes, text, sizeof(text));
+  if (route.length == (route.ipv6 ? 128 : 32)) return text;
+  return std::string(text) + "/" + std::to_string(route.length);
+}
+
+// The routes nft can take, per family: each one parsed, less one that another
+// covers or repeats, so no element of a set overlaps another.
+void DeriveBypassRoutes(const std::vector<std::string>& values, std::vector<std::string>* routes4,
+                        std::vector<std::string>* routes6) {
+  std::vector<BypassRoute> parsed;
+  for (const auto& value : values) {
+    if (const auto route = ParseBypassRoute(value)) parsed.push_back(*route);
+  }
+  for (size_t i = 0; i < parsed.size(); ++i) {
+    bool covered = false;
+    for (size_t j = 0; j < parsed.size() && !covered; ++j) {
+      if (i == j || !BypassRouteCovers(parsed[j], parsed[i])) continue;
+      // of two equal routes the first stays
+      covered = parsed[j].length < parsed[i].length || j < i;
+    }
+    if (covered) continue;
+    (parsed[i].ipv6 ? routes6 : routes4)->push_back(BypassRouteText(parsed[i]));
+  }
+}
+
 // Everything BuildNftRuleset derives from a config, in ONE place, so the
 // predicates below and the emitted text can never disagree.
 struct FilterDerived {
@@ -88,6 +166,10 @@ struct FilterDerived {
   // something is bypassed.
   uint16_t native_dns_port = 0;
   bool native_dns_redirect = false;
+  // The host bypasses' addresses and ranges, per family, that every installed
+  // state lets through (FilterConfig::bypass_routes).
+  std::vector<std::string> bypass_routes4;
+  std::vector<std::string> bypass_routes6;
 };
 
 FilterDerived DeriveFilter(const FilterConfig& cfg) {
@@ -139,6 +221,7 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
   d.bypassing = !d.excluded.empty() || d.include_mode;
   d.native_dns_port = cfg.native_dns_port;
   d.native_dns_redirect = d.bypassing && d.native_dns_port != 0;
+  DeriveBypassRoutes(cfg.bypass_routes, &d.bypass_routes4, &d.bypass_routes6);
   return d;
 }
 
@@ -526,6 +609,24 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("");
   }
 
+  // The hosts the user sends around the VPN (owner decisions 2026-12-21: a
+  // bypassed host always goes out directly, and the kill switch holds only
+  // the traffic meant for the VPN), in every installed state. Armed has no
+  // tunnel and no packet reaches the sdk, so this is what lets them out under
+  // the floor; with a tunnel the routes send them into it, and the sdk sends
+  // them out locally. Below the DNS floors, so :53 to such a host is decided
+  // there, as Windows' DNS sublayer decides it, and above the off-tunnel v6
+  // block, which would refuse a bypassed v6 host.
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
+
   if (d.block_v6) {
     // OFF-TUNNEL v6 ONLY. Everything the v6 capture routes send into the tun
     // was accepted by the `oifname` permit just above, and the daemon's own
@@ -593,6 +694,17 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
   }
   line("");
+  // From a host the user sends around the VPN, as Windows' floor permits it
+  // in (urnw_out's bypass permit).
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsSourceAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsSourceAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
   if (d.block_v6) {
     // From the lan, and to a multicast group: the same table as the egress
     // permits, matched by source so nothing on the internet reaches in.
@@ -635,6 +747,17 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("\t\tiifname \"" + cfg.tun_name + "\" counter accept");
   }
   line("");
+  // To a host the user sends around the VPN: forwarded traffic reaches it
+  // through the sdk while a tunnel is up, so the floor lets it out too.
+  if (!d.bypass_routes4.empty() || !d.bypass_routes6.empty()) {
+    if (!d.bypass_routes4.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/false, NftSetText(d.bypass_routes4)));
+    }
+    if (!d.bypass_routes6.empty()) {
+      line("\t\t" + BypassHostsAcceptRule(/*ipv6=*/true, NftSetText(d.bypass_routes6)));
+    }
+    line("");
+  }
   if (d.block_v6) {
     line("\t\t" + LanAcceptRule(/*ipv6=*/true));
     line("\t\tmeta nfproto ipv6 counter drop");
@@ -714,6 +837,13 @@ std::string ExcludeStateText(const FilterConfig& cfg) {
 
 bool RulesetRedirectsNativeDns(const FilterConfig& cfg) {
   return DeriveFilter(cfg).native_dns_redirect;
+}
+
+std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg) {
+  const FilterDerived d = DeriveFilter(cfg);
+  std::vector<std::string> routes = d.bypass_routes4;
+  routes.insert(routes.end(), d.bypass_routes6.begin(), d.bypass_routes6.end());
+  return routes;
 }
 
 

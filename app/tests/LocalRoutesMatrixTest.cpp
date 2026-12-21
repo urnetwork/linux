@@ -1690,3 +1690,186 @@ UR_TEST(NativeDns_OnlyRedirectedQueriesReachTheForwarder) {
     }
   }
 }
+
+// ---- host bypass rules under the floor (owner decisions 2026-12-21) ---------------
+//
+// A host rule in bypass mode sends its host around the VPN, and the kill switch
+// holds only the traffic meant for the VPN. While a tunnel is up the sdk sends
+// a bypassed host's traffic out locally from inside it; with the kill switch
+// holding and no tunnel (armed) no packet reaches the sdk, so the ruleset lets
+// the plan's bypass routes (FilterConfig::bypass_routes, the sdk's
+// SplitTunnelPlan.BypassHostRoutes) through itself, as Windows' WFP floor does.
+
+namespace {
+
+// A plan's routes: an address, a range and a v6 address (documentation
+// addresses), and the probes inside them.
+const std::vector<std::string> kBypassRoutes = {"192.0.2.10", "198.51.100.0/24", "2001:db8::1"};
+const char* const kBypassedProbes[] = {"192.0.2.10", "198.51.100.77", "2001:db8::1"};
+// Their neighbors, which no rule bypasses.
+const char* const kNotBypassedProbes[] = {"192.0.2.11", "198.51.101.1", "2001:db8::2"};
+
+FilterConfig BypassConfigFor(const Mode& mode) {
+  FilterConfig cfg = ConfigFor(mode);
+  cfg.bypass_routes = kBypassRoutes;
+  return cfg;
+}
+
+}  // namespace
+
+// The root cause: the floor had no permit for a bypassed host, so with the kill
+// switch holding and no tunnel its traffic was held with everything else. In
+// every installed state an ordinary app's packet to a bypassed address or
+// range passes, out, in and forwarded, in both families; its neighbors stay
+// held wherever the floor holds them.
+UR_TEST(BypassHosts_LeaveInEveryInstalledState) {
+  for (const Mode& mode : Modes()) {
+    if (mode.state == FilterState::Off) continue;
+    const std::string script = urnw::BuildNftRuleset(BypassConfigFor(mode));
+    for (const char* probe : kBypassedProbes) {
+      ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, probe, "tcp", 443), Verdict::Accept,
+                    std::string("an app to the bypassed ") + probe);
+      ExpectVerdict(mode, script, Hook::Output, Outgoing(mode, probe, "udp", 443), Verdict::Accept,
+                    std::string("an app's udp to the bypassed ") + probe);
+      const bool ipv6 = Addr(probe).ipv6;
+      ExpectVerdict(mode, script, Hook::Input,
+                    Incoming(probe, ipv6 ? "fd00::50" : "192.168.1.50", "tcp", 22),
+                    Verdict::Accept, std::string("a connection in from the bypassed ") + probe);
+      Packet forwarded = Outgoing(mode, probe, "tcp", 443);
+      forwarded.inputInterface = "docker0";
+      ExpectVerdict(mode, script, Hook::Forward, forwarded, Verdict::Accept,
+                    std::string("a container to the bypassed ") + probe);
+    }
+    if (!Floored(mode) || mode.routes) continue;
+    for (const char* probe : kNotBypassedProbes) {
+      const Decision decision = Decide(script, Hook::Output, Outgoing(mode, probe, "tcp", 443));
+      if (decision.verdict == Verdict::Accept) {
+        UR_FAIL(Describe(mode, std::string("an app to ") + probe + ", which no rule bypasses",
+                         decision) +
+                ", want it held");
+      }
+    }
+  }
+}
+
+// The same probes without the plan's routes are held under the armed floor:
+// what the permit changes, and nothing else.
+UR_TEST(BypassHosts_WithoutTheRoutesTheArmedFloorHoldsThem) {
+  for (const Mode& mode : Modes()) {
+    if (mode.state != FilterState::Armed) continue;
+    const std::string script = urnw::BuildNftRuleset(ConfigFor(mode));
+    for (const char* probe : kBypassedProbes) {
+      const Decision decision = Decide(script, Hook::Output, Outgoing(mode, probe, "tcp", 443));
+      UR_EXPECT_TRUE_MSG(Describe(mode, std::string("an app to ") + probe, decision),
+                         decision.verdict != Verdict::Accept);
+    }
+    UR_EXPECT_TRUE_MSG(mode.name, !Contains(script, "198.51.100.0/24"));
+  }
+}
+
+// :53 to a bypassed host stays the DNS floors' to decide, as Windows' DNS
+// sublayer decides it: in every installed state a query to a bypassed address
+// gets the verdict it gets without the routes, so a resolver the user routes
+// locally does not reopen the name channels the armed name floor and the DNS
+// floor close.
+UR_TEST(BypassHosts_DnsStaysTheFloorsToDecide) {
+  for (const Mode& mode : Modes()) {
+    if (mode.state == FilterState::Off) continue;
+    const std::string script = urnw::BuildNftRuleset(BypassConfigFor(mode));
+    const std::string without = urnw::BuildNftRuleset(ConfigFor(mode));
+    for (const char* probe : {"192.0.2.10", "198.51.100.53", "2001:db8::1"}) {
+      for (const char* protocol : {"udp", "tcp"}) {
+        const Packet query = Outgoing(mode, probe, protocol, 53);
+        const Decision decision = Decide(script, Hook::Output, query);
+        const Decision before = Decide(without, Hook::Output, query);
+        if (decision.verdict != before.verdict) {
+          UR_FAIL(Describe(mode, std::string(protocol) + " :53 to the bypassed " + probe,
+                           decision) +
+                  ", want " + VerdictText(before.verdict) + " as without the routes");
+        }
+      }
+    }
+    if (ArmedNamesFloored(mode) && !mode.routes) {
+      const Decision decision =
+          Decide(script, Hook::Output, Outgoing(mode, "192.0.2.10", "udp", 53));
+      UR_EXPECT_TRUE_MSG(Describe(mode, "udp :53 to the bypassed 192.0.2.10", decision),
+                         decision.verdict == Verdict::Reject);
+    }
+  }
+}
+
+// Only an address or a prefix of one reaches the ruleset, in nft's text: a
+// name (the plan has none, and a firewall cannot match one), anything
+// malformed or carrying nft syntax is left out, a prefix's host bits are
+// cleared, and a route another covers or repeats is left out, so no element
+// of a set overlaps another. Nothing at all leaves no rule, never an empty
+// set (which nft refuses).
+UR_TEST(BypassHosts_OnlyAddressesReachTheRuleset) {
+  const Mode& armed = Modes()[10];
+  UR_EXPECT_TRUE(armed.state == FilterState::Armed);
+  FilterConfig cfg = ConfigFor(armed);
+  cfg.bypass_routes = {"teams.bypass.example",
+                       "192.0.2.300",
+                       "10.0.0.0/33",
+                       "192.0.2.1/",
+                       "192.0.2.1/-1",
+                       "192.0.2.1; flush ruleset",
+                       "192.0.2.1 } counter accept",
+                       "\"",
+                       "",
+                       "198.51.100.0/24",
+                       "198.51.100.7",
+                       "198.51.100.0/24",
+                       "203.0.113.5/24",
+                       "2001:DB8:0:0::1",
+                       "2001:db8::/32",
+                       "::ffff:192.0.2.1"};
+  const std::vector<std::string> want = {"198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32",
+                                         "::ffff:192.0.2.1"};
+  const std::vector<std::string> routes = urnw::RulesetBypassRoutes(cfg);
+  std::string got;
+  for (const auto& route : routes) got += route + " ";
+  UR_EXPECT_TRUE_MSG("the routes: " + got, routes == want);
+  const std::string script = urnw::BuildNftRuleset(cfg);
+  for (const char* left : {"example", "flush", "192.0.2.300", "/33", "198.51.100.7",
+                           "203.0.113.5", "2001:db8::1 "}) {
+    UR_EXPECT_TRUE_MSG(std::string("the ruleset carries ") + left, !Contains(script, left));
+  }
+  cfg.bypass_routes = {"teams.bypass.example", "not an address"};
+  const std::string none = urnw::BuildNftRuleset(cfg);
+  UR_EXPECT_TRUE(urnw::RulesetBypassRoutes(cfg).empty());
+  UR_EXPECT_TRUE(!Contains(none, "{  }") && !Contains(none, "{ }"));
+  UR_EXPECT_TRUE(none == urnw::BuildNftRuleset(ConfigFor(armed)));
+}
+
+// The daemon lifts the plan's routes: the split tunnel adapter hands them on,
+// every installed state's config carries them, a change installs the ruleset
+// again on the reaper's next tick, a sign-out drops them with the account's
+// rules, and a kernel that refuses the ruleset never costs the floor for them.
+UR_TEST(BypassHosts_TheDaemonLiftsThePlansRoutes) {
+  const std::string host = ReadSource("daemon/TunnelHost.cpp");
+  const std::string open = FunctionBody(host, "void TunnelHost::OpenSplitEnforcementLocked() {");
+  UR_EXPECT_TRUE_MSG("the adapter hands the plan's routes on",
+                     Contains(open, "SetBypassHostRoutes(plan->BypassHostRoutes.value_or("));
+  const std::string build = FunctionBody(
+      host, "FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,");
+  const size_t installed = build.find("if (state != FilterState::Off) {");
+  const size_t routes = build.find("cfg.bypass_routes = BypassHostRoutesRequested();");
+  UR_EXPECT_TRUE_MSG("every installed state's config carries the routes",
+                     installed != std::string::npos && routes != std::string::npos &&
+                         installed < routes);
+  const std::string install =
+      FunctionBody(host, "bool TunnelHost::InstallFilterLocked(FilterState state, bool floor,");
+  UR_EXPECT_TRUE_MSG("an install records the routes it was built with",
+                     Contains(install, "bypassRoutesApplied_ = cfg.bypass_routes;"));
+  const std::string maintain = FunctionBody(host, "void TunnelHost::MaintainFilterLocked() {");
+  UR_EXPECT_TRUE_MSG("a change of the routes installs the ruleset again",
+                     Contains(maintain, "BypassHostRoutesRequested() != bypassRoutesApplied_") &&
+                         Contains(maintain, "|| bypassChanged)"));
+  const std::string logout = FunctionBody(host, "bool TunnelHost::Logout(");
+  UR_EXPECT_TRUE_MSG("a sign-out drops the routes", Contains(logout, "SetBypassHostRoutes({});"));
+  const std::string apply =
+      FunctionBody(ReadSource("Tunnel.cpp"), "bool NetFilter::Apply(const FilterConfig& requested,");
+  UR_EXPECT_TRUE_MSG("the floor goes in without the routes when the kernel refuses them",
+                     Contains(apply, "cfg.bypass_routes.clear();"));
+}

@@ -1845,19 +1845,24 @@ class SdkHost {
   // CODESTYLE, SDK): SplitRulesViewController (host rules, the typed editor,
   // presets, the activity's editor choices and quick actions) and
   // AppSplitViewController (app rows and modes by this platform's
-  // capabilities, availability, include mode). Both open with the
-  // presentation while a device is there; each change of a snapshot is
-  // DrawerEvent::SplitRules or AppSplit (read again). Before the first device
-  // of a run there is no controller: the snapshots read unloaded and the
-  // screens say to connect once.
+  // capabilities, availability, include mode). With no device they are the
+  // space's, over its stored rules (LocalState.OpenSplitRulesViewController
+  // and OpenAppSplitViewController), from the space's first read on, so the
+  // rules show and change before the first connect of a run; the next device
+  // applies what they wrote when it loads. While a device is there they open
+  // with its presentation, since the device keeps the rules in memory and a
+  // write to the stored list would not reach it. Each change of a snapshot is
+  // DrawerEvent::SplitRules or AppSplit (read again).
   //
   // The Linux adapter (SplitTunnelEnforcement on the same device) makes the
   // launcher copies follow the plan: an "(outside VPN)" copy per bypassed app,
   // and in include mode a "(VPN only)" copy per app kept in the tunnel
-  // (ExcludeLauncher.hpp PlanCopies). urnetworkd's own adapter applies the
-  // plan's mode to its ruleset. The copies a build before the sdk rules wrote
-  // are imported once as bypass rules (LocalState.MigrateSplitTunnelRules)
-  // before each device is made.
+  // (ExcludeLauncher.hpp PlanCopies). With no device the copies follow the
+  // stored rules' plan (NewSplitTunnelPlan) after each change of them.
+  // urnetworkd's own adapter applies the plan's mode and bypassed hosts to its
+  // ruleset. The copies a build before the sdk rules wrote are imported once
+  // as bypass rules (LocalState.MigrateSplitTunnelRules) before each device
+  // is made and before the stored rules' controllers open.
   //
   // The snapshots as last read; unloaded ones with no controller.
   urnet::SplitRulesSnapshot SplitRules();
@@ -3380,8 +3385,11 @@ class SdkHost {
   std::optional<urnet::Sub> advancedPanelSub_;
 
   // ---- split tunnel ----
-  // The two screens' controllers and the adapter's enforcement (mutex_), with
-  // the presentation while a device is there, and their listeners.
+  // The two screens' controllers and the adapter's enforcement (mutex_), and
+  // their listeners: the space's over its stored rules with no device, the
+  // device's with its presentation (splitSource_ says which).
+  enum class SplitTunnelSource { None, Stored, Device };
+  SplitTunnelSource splitSource_ = SplitTunnelSource::None;
   std::optional<urnet::SplitRulesViewController> splitRulesVc_;
   std::optional<urnet::Sub> splitRulesSub_;
   std::optional<urnet::AppSplitViewController> appSplitVc_;
@@ -3398,15 +3406,24 @@ class SdkHost {
   // (and this GUI's own: the launcher installed, the unified hierarchy), and
   // URnetwork's own desktop id. Requires mutex_.
   urnet::SplitTunnelCapabilities SplitCapabilitiesLocked() const;
-  // Opens, re-configures and closes the three. Require mutex_.
+  // Opens the device's three (in place of the stored rules' controllers),
+  // re-configures and closes whichever are open. Require mutex_.
   void OpenSplitTunnelLocked();
   void ApplySplitCapabilitiesLocked();
   void CloseSplitTunnelLocked();
+  // Opens the two screens' controllers over the space's stored rules while
+  // there is no device and none is open, the launcher copies imported first;
+  // the reopen reads the stored rules again (a sign-in). Require mutex_.
+  void OpenStoredSplitTunnelLocked();
+  void ReopenStoredSplitTunnelLocked();
   // The import of the pre-sdk launcher copies into the local state the device
   // is made from. Requires mutex_.
   void MigrateSplitTunnelRulesLocked();
   // The adapter: the launcher copies to the plan. Main loop.
   void ReconcileLaunchers(const urnet::SplitTunnelPlan& plan);
+  // With no device, the launcher copies to the stored rules' plan, read
+  // behind the commands. Main loop.
+  void ReconcileStoredLaunchers();
 
   // the Advanced panel's controller, opened with the presentation while a
   // device is there and closed with it. Require mutex_.

@@ -143,8 +143,7 @@ UR_TEST(SplitRulesSheet_TypedHostsAreTheControllers) {
                                   "const urnet::StringList hosts{validation->Normalized};",
                                   "rules.createHostRule(hosts, mode);"}));
   const std::string bar = SheetBody(sheet, "void SplitRulesSheet::RebuildEditorBar()");
-  UR_EXPECT_TRUE(SheetInSequence(bar, {"loadNote_.set_visible(!loaded);",
-                                       "editorBar_.set_visible(loaded && snapshot_.CanCreateRule);",
+  UR_EXPECT_TRUE(SheetInSequence(bar, {"editorBar_.set_visible(loaded && snapshot_.CanCreateRule);",
                                        "snapshot_.EditorModes.value_or(urnet::StringList{})",
                                        "snapshot_.Presets.value_or(urnet::SplitPresetRowList{})",
                                        "button->set_sensitive(!preset.Applied);",

@@ -1739,7 +1739,6 @@ split_rule_preset_google_meet_calls
 split_rule_preset_microsoft_teams_calls
 split_rules
 split_rules_activity_hint
-split_rules_connect_to_load
 split_rules_host_hint
 split_rules_info_note_block_cluster
 split_rules_preset_ranges_header

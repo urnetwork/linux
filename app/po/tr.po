@@ -2112,7 +2112,7 @@ msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
 msgstr "Abone olarak URnetwork'ün [Hizmet Şartlarını](https://ur.io/terms) ve [Gizlilik Politikasını](https://ur.io/privacy) kabul etmiş olursunuz"
 
-#. App split rules: rule choice sending the app around the VPN (local route).
+#. App split rules: rule choice sending the app around the VPN (local route). Also the DNS lookups list: the source of a lookup a bypass rule answered with the device's own resolver.
 msgctxt "bypass_vpn"
 msgid "Bypass VPN"
 msgstr "VPN'i atla"
@@ -12359,11 +12359,6 @@ msgstr "Bölünmüş tünel kuralları"
 msgctxt "split_rules_activity_hint"
 msgid "Routing activity appears here while connected."
 msgstr "Bağlıyken yönlendirme etkinliği burada görünür."
-
-#. Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.
-msgctxt "split_rules_connect_to_load"
-msgid "Connect once to load the rules you already have."
-msgstr "Mevcut kurallarınızı yüklemek için bir kez bağlanın."
 
 #. A description of how to route traffic locally.
 msgctxt "split_rules_hint"

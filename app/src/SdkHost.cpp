@@ -923,6 +923,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     localState_ = asyncLocalState_->getLocalState();
     AdoptStoredSignInLocalStateLocked();
     AdoptAppearanceLocalStateLocked();
+    // the split screens over the space's stored rules, before any device
+    OpenStoredSplitTunnelLocked();
     // The launch's one read of the stored sign-in, published for the main
     // loop's reads (StoredSignIn): on this thread, before any window, as the
     // launch decides on it whether it is signed in. Nothing in this process
@@ -1609,11 +1611,12 @@ void SdkHost::AdvancedPanelAction(
 }
 
 // ---- split tunnel (sdk SPLIT-TUNNEL.md) ----------------------------------------
-// The two screens' controllers and the launcher adapter open with the
-// presentation while a device is there and close with it. Their listeners
-// only tell the handler; the screens read the snapshots again on the main
-// loop. The adapter's plans reach the main loop, where the copies are made to
-// follow them.
+// With no device the two screens' controllers are the space's, over its stored
+// rules, open from the space's first read on. While a device is there they and
+// the launcher adapter open with the presentation and close with it. Their
+// listeners only tell the handler; the screens read the snapshots again on the
+// main loop. The adapter's plans, or with no device the stored rules' plan,
+// reach the main loop, where the copies are made to follow them.
 
 urnet::SplitTunnelCapabilities SdkHost::SplitCapabilitiesLocked() const {
   auto capabilities = urnet::newSplitTunnelCapabilities(urnet::SplitPlatformLinux, 0)
@@ -1636,7 +1639,10 @@ urnet::SplitTunnelCapabilities SdkHost::SplitCapabilitiesLocked() const {
 }
 
 void SdkHost::OpenSplitTunnelLocked() {
-  if (!device_ || splitRulesVc_) return;
+  if (!device_ || splitSource_ == SplitTunnelSource::Device) return;
+  // the device keeps the rules in memory: the stored rules' controllers go
+  CloseSplitTunnelLocked();
+  splitSource_ = SplitTunnelSource::Device;
   const urnet::SplitTunnelCapabilities capabilities = SplitCapabilitiesLocked();
   splitRulesVc_ = device_->openSplitRulesViewController();
   splitRulesVc_->setCapabilities(capabilities);
@@ -1654,6 +1660,60 @@ void SdkHost::OpenSplitTunnelLocked() {
     if (!plan) return;
     PostToMain([this, plan = std::move(*plan)] { ReconcileLaunchers(plan); });
   });
+  // the screens read the device's snapshots
+  EmitDrawerEvent(DrawerEvent::SplitRules);
+  EmitDrawerEvent(DrawerEvent::AppSplit);
+}
+
+void SdkHost::OpenStoredSplitTunnelLocked() {
+  if (device_ || !localState_ || splitSource_ != SplitTunnelSource::None) return;
+  // the pre-sdk launcher copies come in first, as before a device (dropped
+  // while signed out; a sign-in reopens these)
+  MigrateSplitTunnelRulesLocked();
+  try {
+    const urnet::SplitTunnelCapabilities capabilities = SplitCapabilitiesLocked();
+    splitRulesVc_ = localState_->openSplitRulesViewController();
+    splitRulesVc_->setCapabilities(capabilities);
+    splitRulesSub_.emplace(splitRulesVc_->addListener([this](std::optional<urnet::SplitRulesSnapshot>) {
+      EmitDrawerEvent(DrawerEvent::SplitRules);
+    }));
+    appSplitVc_ = localState_->openAppSplitViewController();
+    appSplitVc_->setCapabilities(capabilities);
+    if (installedApps_) appSplitVc_->setInstalledApps(installedApps_);
+    // a write tells this inline, under mutex_: the copies follow on the main
+    // loop, the plan read behind the commands
+    appSplitSub_.emplace(appSplitVc_->addListener([this](std::optional<urnet::AppSplitSnapshot>) {
+      EmitDrawerEvent(DrawerEvent::AppSplit);
+      PostToMain([this] { ReconcileStoredLaunchers(); });
+    }));
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the split rules could not be opened: %s", e.what());
+    CloseSplitTunnelLocked();
+    return;
+  }
+  splitSource_ = SplitTunnelSource::Stored;
+  EmitDrawerEvent(DrawerEvent::SplitRules);
+  EmitDrawerEvent(DrawerEvent::AppSplit);
+}
+
+void SdkHost::ReopenStoredSplitTunnelLocked() {
+  if (splitSource_ == SplitTunnelSource::Stored) CloseSplitTunnelLocked();
+  OpenStoredSplitTunnelLocked();
+}
+
+void SdkHost::ReconcileStoredLaunchers() {
+  auto plan = std::make_shared<std::optional<urnet::SplitTunnelPlan>>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, plan] {
+        std::scoped_lock lock(mutex_);
+        if (splitSource_ != SplitTunnelSource::Stored || !localState_) return;
+        *plan = urnet::newSplitTunnelPlan(localState_->getBlockActionOverrides(),
+                                          SplitCapabilitiesLocked());
+      },
+      [this, plan] {
+        if (*plan) ReconcileLaunchers(**plan);
+      });
 }
 
 void SdkHost::ApplySplitCapabilitiesLocked() {
@@ -1673,6 +1733,7 @@ void SdkHost::CloseSplitTunnelLocked() {
   appSplitVc_.reset();
   if (splitRulesVc_) splitRulesVc_->close();
   splitRulesVc_.reset();
+  splitSource_ = SplitTunnelSource::None;
 }
 
 void SdkHost::MigrateSplitTunnelRulesLocked() {
@@ -2031,10 +2092,14 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // new host, the LocalState holds the new host's jwt
             api_ = networkSpace_->getApi();
             AdoptSpaceApiLocked();
+            // the split screens go with the old space's rules...
+            CloseSplitTunnelLocked();
             asyncLocalState_ = networkSpace_->getAsyncLocalState();
             localState_ = asyncLocalState_->getLocalState();
             AdoptStoredSignInLocalStateLocked();
             AdoptAppearanceLocalStateLocked();
+            // ...and open over the new space's
+            OpenStoredSplitTunnelLocked();
             // One read of the new space's stored sign-in: the Api's token, whether
             // it is signed in, and what the main loop answers once the switch is
             // published (StoredSignIn), for the sign-in the switch starts.
@@ -4097,6 +4162,9 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
     // The new sign-in's stored sign-in, read here, before the apply tells the
     // window, so its first reads on the main loop answer it (StoredSignIn).
     if (published) ReadStoredSignInNow();
+    // the split screens over the new sign-in's stored rules, its launcher
+    // copies imported first (signed out, the import was dropped)
+    if (published) ReopenStoredSplitTunnelLocked();
     // A sign-in the client limit refused earlier, or whose client step
     // failed, has nothing left to retry.
     if (published) {
@@ -4603,6 +4671,9 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // the device seeds its rules from the local state: the pre-sdk launcher
     // copies come in first (sdk SPLIT-TUNNEL.md, migration)
     MigrateSplitTunnelRulesLocked();
+    // the device keeps the rules in memory from here: the stored rules'
+    // controllers go, and the device's open with its presentation
+    if (splitSource_ == SplitTunnelSource::Stored) CloseSplitTunnelLocked();
     device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,
                                                  session.instance_id);
     deviceBound_.store(true);
@@ -6098,8 +6169,8 @@ void SdkHost::ClosePresentationLocked() {
   CloseDnsLookupsLocked();
   // and so does the Advanced panel's controller
   CloseAdvancedPanelLocked();
-  // and the split tunnel's
-  CloseSplitTunnelLocked();
+  // and the split tunnel's, the device's (the stored rules' stay with no device)
+  if (splitSource_ == SplitTunnelSource::Device) CloseSplitTunnelLocked();
   // and so do the Hotspot proxy sheet's devices
   CloseHotspotProxyDevicesLocked();
   if (!device_) {
@@ -9543,6 +9614,9 @@ void SdkHost::TeardownDeviceLocked() {
   deviceBound_.store(false);
   if (device_) { device_->close(); device_.reset(); }
   provideHasNetworkKey_.store(false);
+  // with no device the split screens are the stored rules' again, read anew
+  // (a sign-out wiped them first)
+  ReopenStoredSplitTunnelLocked();
 }
 
 void SdkHost::RestoreApiAuthorizationLocked() {
@@ -9561,6 +9635,8 @@ void SdkHost::Shutdown() {
   // to the daemon's device, and the machine's network does not wait on them.
   control_.StopTunnel();
   TeardownDeviceLocked();
+  // nothing draws the split screens after a quit
+  CloseSplitTunnelLocked();
   // The daemon's DeviceLocal (and its pinned listener with it) is gone, so the
   // remembered session can no longer be attached to by anything.
   ForgetRpcSession();

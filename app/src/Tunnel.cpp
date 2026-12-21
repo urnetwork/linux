@@ -1552,19 +1552,25 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
       }
     }
     if (!loaded) {
-      if (cfg.exclude_cgroups.empty() && !cfg.include_mode) return false;
+      if (cfg.exclude_cgroups.empty() && !cfg.include_mode && cfg.bypass_routes.empty()) {
+        return false;
+      }
       // An exclusion never costs the floor. Its rules and include mode's,
       // with the native DNS redirect that follows them, are the only ones here
       // that need nftables NAT (an inet nat chain, Linux 5.2), and a slice
       // removed between the check above and the load fails the transaction
       // too. Either way the protective ruleset goes in without them, and every
       // app stays in the tunnel. The forwarder's guard needs no NAT and stays.
-      std::fprintf(stderr, "[filter] retrying %s without the per-app exclusion\n",
+      // Nor does a host bypass: its permits go too, and its hosts are held
+      // with everything else under the floor.
+      std::fprintf(stderr, "[filter] retrying %s without the per-app exclusion and the host "
+                   "bypasses\n",
                    ToString(cfg.state));
       cfg.exclude_cgroups.clear();
       cfg.include_mode = false;
       cfg.include_cgroups.clear();
       cfg.include_resolver_cgroups.clear();
+      cfg.bypass_routes.clear();
       if (!ApplyScript(BuildNftRuleset(cfg), ToString(cfg.state), error)) {
         std::fprintf(stderr, "[filter] apply %s failed: %s\n", ToString(cfg.state),
                      lastError_.c_str());
@@ -1585,14 +1591,15 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
   std::fprintf(stderr,
                "[filter] %s (floor=%d ipv6_blocked=%d dns_pinned=%d helper_dns=%d lan=%d "
                "socket_mark=%d cgroup_match=%d cgroup=%s excluded=%d included=%d native_dns=%d "
-               "witness_log=%d)\n",
+               "bypass_routes=%d witness_log=%d)\n",
                ToString(cfg.state), cfg.floor ? 1 : 0, RulesetBlocksIpv6(cfg) ? 1 : 0,
                RulesetPinsDns(cfg) ? 1 : 0, RulesetOpensHelperDns(cfg) ? 1 : 0,
                cfg.allow_lan ? 1 : 0, cfg.socket_mark_proven ? 1 : 0,
                cgroupMode == NftCgroupMode::CgroupAndMark ? 1 : 0,
                cfg.cgroup.valid ? cfg.cgroup.path.c_str() : "(none)",
                RulesetExcludesApps(cfg) ? 1 : 0, RulesetIncludesApps(cfg) ? 1 : 0,
-               RulesetRedirectsNativeDns(cfg) ? 1 : 0, RulesetLogsWitness(cfg) ? 1 : 0);
+               RulesetRedirectsNativeDns(cfg) ? 1 : 0,
+               static_cast<int>(RulesetBypassRoutes(cfg).size()), RulesetLogsWitness(cfg) ? 1 : 0);
   if (cfg.floor) {
     // Printed at the moment the floor goes in, so the recovery command is in
     // the journal BEFORE anyone needs it.

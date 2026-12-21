@@ -1480,6 +1480,26 @@ inline std::string NativeDnsGuardRule(bool ipv6, bool tcp, std::uint16_t port) {
          MarkText(kBypassMark) + " counter drop";
 }
 
+// ---- host bypass rules under the floor ---------------------------------------
+//
+// The sdk sends a host the user bypasses out locally from inside the tunnel.
+// With the kill switch holding and no tunnel (armed) no packet reaches the sdk,
+// so the ruleset lets the bypassed addresses and ranges through itself
+// (FilterConfig::bypass_routes, the sdk plan's BypassHostRoutes), as Windows'
+// WFP floor does (owner decisions 2026-12-21: a bypassed host always goes out
+// directly, and the kill switch holds only the traffic meant for the VPN).
+// `set` is an NftSetText of one family's routes.
+
+// urnw_out and urnw_fwd: a packet to a bypassed address.
+inline std::string BypassHostsAcceptRule(bool ipv6, std::string_view set) {
+  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(set) + " counter accept";
+}
+
+// urnw_in: a packet from a bypassed address.
+inline std::string BypassHostsSourceAcceptRule(bool ipv6, std::string_view set) {
+  return std::string(ipv6 ? "ip6 saddr " : "ip saddr ") + std::string(set) + " counter accept";
+}
+
 // ---- the egress witness's kernel log ----------------------------------------
 //
 // Leg 3 of Tunnel::VerifyEgressWitness stops a session on urnw_probe_tun, the
