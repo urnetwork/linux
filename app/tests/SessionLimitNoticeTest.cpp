@@ -164,7 +164,7 @@ UR_TEST(SessionLimitWiring_EverySignInScreenShowsIt) {
       window, "Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLimitPrompt,");
   UR_EXPECT_TRUE(SessionLimitInOrder(
       text, {"session_limit::SignInRefusalBody(sessionLimit, clientLimitPrompt)",
-             "return T_(body->key, body->english);", "error.empty()"}));
+             "return client_limit::BodyText(*body);", "error.empty()"}));
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window, "Glib::ustring SignInFailureText(const AuthResult& r,"),
       "return SignInFailureText(r.sessionLimit, r.clientLimitPrompt,\n"

@@ -14,6 +14,7 @@
 #include <gtk/gtk.h>
 
 #include "AdvancedPresentation.hpp"
+#include "ClientLimitText.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"
 #include "DnsPresetsPresentation.hpp"
@@ -938,8 +939,8 @@ void ConnectPage::BuildPaneA() {
     title->set_wrap(true);
     CapNatural(title, 20);
     clientLimitAlert_->append(*title);
-    clientLimitBody_ = Gtk::make_managed<Gtk::Label>(
-        T_(client_limit::kUpgradeBody.key, client_limit::kUpgradeBody.english));
+    clientLimitBody_ =
+        Gtk::make_managed<Gtk::Label>(client_limit::BodyText(client_limit::kUpgradeBody));
     clientLimitBody_->set_xalign(0);
     clientLimitBody_->set_wrap(true);
     CapNatural(clientLimitBody_, 20);
@@ -2587,7 +2588,7 @@ void ConnectPage::ApplyBalanceNotice(const balance_notice::Signals& signals) {
 
 void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {
   clientLimitAlert_->set_visible(notice.shows);
-  clientLimitBody_->set_text(T_(notice.body.key, notice.body.english));
+  clientLimitBody_->set_text(client_limit::BodyText(notice.body));
   clientLimitUpgrade_->set_visible(notice.offersUpgrade);
   clientLimitManage_->set_visible(!notice.offersUpgrade);
 }

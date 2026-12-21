@@ -17,7 +17,9 @@
 //     while the app is away, replaced quietly, withdrawn), resets the tracker
 //     at a sign-out, and retries on an upgrade seen in this run, never at
 //     launch; nothing here disconnects;
-//   - the Connect page offers Get Pro on a free plan and Retry.
+//   - the Connect page offers Get Pro on a free plan and Retry;
+//   - every surface renders a body with ClientLimitText.hpp BodyText, whose
+//     free plan's body names the free plan's limit, a plural looked up with TN_.
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
 #include <vector>
@@ -145,7 +147,7 @@ UR_TEST(ClientLimitWiring_EverySignInScreenSaysWhatToDo) {
   const std::string text = wiring::FunctionBody(
       window, "Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLimitPrompt,");
   UR_EXPECT_TRUE(ClientLimitInOrder(text, {"session_limit::SignInRefusalBody(sessionLimit, clientLimitPrompt)",
-                                           "return T_(body->key, body->english);",
+                                           "return client_limit::BodyText(*body);",
                                            "error.empty()"}));
   // no sign-in screen shows a refusal's raw words by itself any more
   UR_EXPECT_FALSE(wiring::Contains(window, ": r.error.c_str());"));
@@ -255,6 +257,53 @@ UR_TEST(ClientLimitWiring_TheNoticeOffersTheUpgradePathAndRetry) {
   const std::string render = wiring::FunctionBody(
       page, "void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {");
   UR_EXPECT_TRUE(wiring::Contains(render, "clientLimitAlert_->set_visible(notice.shows);"));
-  UR_EXPECT_TRUE(wiring::Contains(render, "T_(notice.body.key, notice.body.english)"));
+  UR_EXPECT_TRUE(wiring::Contains(render, "client_limit::BodyText(notice.body)"));
   UR_EXPECT_TRUE(wiring::Contains(render, "clientLimitUpgrade_->set_visible(notice.offersUpgrade);"));
+}
+
+// The free plan's body names the free plan's limit (owner 2026-12-21: "Your free
+// plan connects 2 devices at once."): one lookup, a plural with the limit as its
+// count, and every surface that shows a body renders it there. The body has no
+// English of its own (ClientLimitNotice.hpp), so a surface that still read
+// T_(body.key, body.english) would look up nothing; none is left.
+UR_TEST(ClientLimitWiring_EverySurfaceSaysTheFreePlansLimit) {
+  const std::string text = wiring::ReadCode("ClientLimitText.hpp");
+  const std::string render = wiring::FunctionBody(text, "inline std::string BodyText(const Text& body) {");
+  UR_EXPECT_TRUE(ClientLimitInOrder(
+      render, {"std::strcmp(body.key, kUpgradeBody.key) == 0",
+               "Format(TN_(\"client_limit_upgrade_message_count\",",
+               "static_cast<unsigned long>(kFreePlanDeviceLimit)),", "kFreePlanDeviceLimit);",
+               "return T_(body.key, body.english);"}));
+  UR_EXPECT_EQ(1u, wiring::CountOf(text, "TN_("));
+
+  // the Connect page's notice, built and shown
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_TRUE(ClientLimitInOrder(
+      page, {"clientLimitBody_ =", "client_limit::BodyText(client_limit::kUpgradeBody)",
+             "clientLimitAlert_->append(*clientLimitBody_);"}));
+  const std::string apply =
+      wiring::FunctionBody(page, "void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {");
+  UR_EXPECT_TRUE(wiring::Contains(apply, "clientLimitBody_->set_text(client_limit::BodyText(notice.body));"));
+
+  // the notification, a refused sign-in's words and the device list it opens
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(ClientLimitInOrder(
+      wiring::FunctionBody(window, "void MainWindow::ApplyClientLimitNotification(const std::string& trackerAction) {"),
+      {"client_limit::BodyFor(clientLimitReading_.status.prompt);",
+       "notification->set_body(client_limit::BodyText(body));"}));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLimitPrompt,"),
+      "return client_limit::BodyText(*body);"));
+  UR_EXPECT_EQ(2u, wiring::CountOf(
+      wiring::FunctionBody(window, "void MainWindow::OfferSignInManageDevices(client_limit::Prompt prompt) {"),
+      "client_limit::BodyText(*body)"));
+  const std::string views = wiring::ReadCode("AuthViews.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(views, "Glib::ustring SignInRefusalText(const AuthResult& r) {"),
+                                  "Glib::ustring(client_limit::BodyText(*body))"));
+
+  // no surface looks a body up by its fields any more
+  UR_EXPECT_FALSE(wiring::Contains(page, "client_limit::kUpgradeBody.english"));
+  UR_EXPECT_FALSE(wiring::Contains(apply, "notice.body.english"));
+  UR_EXPECT_FALSE(wiring::Contains(window, "T_(body->key, body->english)"));
+  UR_EXPECT_FALSE(wiring::Contains(views, "T_(body->key, body->english)"));
 }
