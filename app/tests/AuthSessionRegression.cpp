@@ -355,6 +355,9 @@ struct SdkHost {
   // ...and Settings' earnings email controller
   void CloseAccountPreferences() {}
   void DropDaemonProviderStatsLocked() {}
+  // A published sign-in reopens the split screens over its stored rules
+  // (FinishNetworkClientRegistration); the split screens are not under test.
+  void ReopenStoredSplitTunnelLocked() {}
   int SignOutDaemonLocked() { return 0; }
   bool RunCommand(ConnectCommandQueue::Kind, Task work, Task apply={}) {
     workerTasks.push_back([work,apply] { work(); PostToMain([apply] { if (apply) apply(); }); }); return true;
