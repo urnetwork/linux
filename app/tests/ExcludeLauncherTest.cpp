@@ -7,7 +7,9 @@
 #include "TestHarness.hpp"
 
 #include <fstream>
+#include <map>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -78,7 +80,7 @@ Exec=firefox --safe-mode
 const char* const kFirefoxCopy =
     R"desktop(# Written by URnetwork: this launcher starts the app through urnetwork-exclude,
 # outside the VPN tunnel. Remove it in URnetwork, under Settings > Connections >
-# Exclude apps from the VPN.
+# App split rules.
 [Desktop Entry]
 Name=Firefox (outside VPN)
 TryExec=urnetwork-exclude
@@ -398,6 +400,88 @@ UR_TEST(copySourceRecognizesOnlyTheCopies) {
   UR_EXPECT_FALSE(CopySource(kFirefox).has_value());
   UR_EXPECT_FALSE(CopySource("not a desktop file").has_value());
   UR_EXPECT_FALSE(CopySource(Entry("X-URnetwork-Exclude-Source=\n")).has_value());
+}
+
+// ---- include copies and the sdk's app rules --------------------------------------
+
+UR_TEST(includeCopyRunsTheAppInTheIncludeSlice) {
+  const auto file = DesktopEntryFile::Parse(kFirefox);
+  const auto copy = file ? MakeCopy(*file, "firefox.desktop", "Firefox (VPN only)",
+                                    urnw::exclude::CopyMode::Include)
+                         : std::nullopt;
+  UR_EXPECT_TRUE(copy.has_value());
+  if (!copy) return;
+  const auto copied = DesktopEntryFile::Parse(*copy);
+  UR_EXPECT_TRUE(copied.has_value());
+  if (!copied) return;
+  for (const auto& line : copied->Lines()) {
+    if (line.key != "Exec") continue;
+    const auto args = SplitExec(UnescapeValue(line.value));
+    if (!args || args->size() < 2 || (*args)[0] != "urnetwork-exclude" ||
+        (*args)[1] != "--include") {
+      UR_FAIL("an include command line without urnetwork-exclude --include: " + line.text);
+    }
+  }
+  UR_EXPECT_TRUE(CopySource(*copy) == std::optional<std::string>("firefox.desktop"));
+  UR_EXPECT_TRUE(urnw::exclude::CopyModeOf(*copy) ==
+                 std::optional<urnw::exclude::CopyMode>(urnw::exclude::CopyMode::Include));
+  // a copy written before include mode excludes
+  UR_EXPECT_TRUE(urnw::exclude::CopyModeOf(kFirefoxCopy) ==
+                 std::optional<urnw::exclude::CopyMode>(urnw::exclude::CopyMode::Exclude));
+  UR_EXPECT_FALSE(urnw::exclude::CopyModeOf(kFirefox).has_value());
+  UR_EXPECT_TRUE(Classify(*copied, "urnetwork-exclude-firefox.desktop") == Offer::Excluded);
+}
+
+// The copies follow the plan's sets: bypassed apps get an exclude copy, and in
+// include mode the apps kept in the tunnel an include copy; an app in both is
+// outside (the sdk's first-wins put it there).
+UR_TEST(wantedCopiesFollowThePlansSets) {
+  using urnw::exclude::CopyMode;
+  using urnw::exclude::WantedCopies;
+  const auto denylist = WantedCopies({"a.desktop", "b.desktop"}, {"c.desktop"}, false);
+  UR_EXPECT_TRUE(denylist == (std::map<std::string, CopyMode>{{"a.desktop", CopyMode::Exclude},
+                                                               {"b.desktop", CopyMode::Exclude}}));
+  const auto allowlist = WantedCopies({"a.desktop"}, {"a.desktop", "c.desktop"}, true);
+  UR_EXPECT_TRUE(allowlist == (std::map<std::string, CopyMode>{{"a.desktop", CopyMode::Exclude},
+                                                                {"c.desktop", CopyMode::Include}}));
+  UR_EXPECT_TRUE(WantedCopies({}, {}, true).empty());
+}
+
+UR_TEST(planWritesWhatIsMissingAndRemovesWhatNoRuleWants) {
+  using urnw::exclude::CopyMode;
+  using urnw::exclude::PlanCopies;
+  const std::map<std::string, CopyMode> wanted = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Include},
+                                                  {"gone.desktop", CopyMode::Exclude}};
+  const std::map<std::string, CopyMode> onDisk = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Exclude},
+                                                  {"old.desktop", CopyMode::Exclude}};
+  const std::set<std::string> installed = {"a.desktop", "b.desktop", "old.desktop"};
+  const auto plan = PlanCopies(wanted, onDisk, installed, /*canWrite=*/true);
+  // b's copy is rewritten in its new mode; gone is not installed, so no copy
+  UR_EXPECT_TRUE(plan.write ==
+                 (std::vector<std::pair<std::string, CopyMode>>{{"b.desktop", CopyMode::Include}}));
+  UR_EXPECT_TRUE(plan.remove == std::vector<std::string>{"old.desktop"});
+
+  // unavailable here: nothing is written; a copy of the wrong mode goes, so it
+  // never starts its app on the wrong side of the tunnel
+  const auto unavailable = PlanCopies(wanted, onDisk, installed, /*canWrite=*/false);
+  UR_EXPECT_TRUE(unavailable.write.empty());
+  UR_EXPECT_TRUE(unavailable.remove == (std::vector<std::string>{"b.desktop", "old.desktop"}));
+}
+
+// The lossless import of the copies a build before the sdk rules wrote: each
+// exclude copy whose app has no app rule becomes an Exclude rule; an app the
+// rules already name keeps its rule.
+UR_TEST(importTakesTheOldCopiesAppsWithoutARule) {
+  using urnw::exclude::CopyMode;
+  const std::map<std::string, CopyMode> onDisk = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Exclude},
+                                                  {"c.desktop", CopyMode::Include}};
+  UR_EXPECT_TRUE(urnw::exclude::ImportedExcludeAppIds(onDisk, {"b.desktop"}) ==
+                 std::vector<std::string>{"a.desktop"});
+  UR_EXPECT_TRUE(urnw::exclude::ImportedExcludeAppIds(onDisk, {}) ==
+                 (std::vector<std::string>{"a.desktop", "b.desktop"}));
 }
 
 // ---- the host -------------------------------------------------------------------

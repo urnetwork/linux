@@ -169,6 +169,45 @@ run_launcher "$host" --
 case "$out" in *"usage: urnetwork-exclude"*) ;; *) fail "usage: no usage line: $out" ;; esac
 [ -s "$host/log" ] && fail "usage: systemd-run was called: $(cat "$host/log")"
 
+# ---- --include: an app's "(VPN only)" launcher -------------------------------
+
+islice="user.slice/user-${uid}.slice/user@${uid}.service/urnetwork.slice/urnetwork-include.slice"
+
+# 8. Not in include mode (a ruleset with an exclusion only): the command runs in
+#    the include slice at once; every app is in the tunnel, so nothing waits.
+new_host include-off yes "$v2"
+printf '%s\n' "$slice" >"$host/excluded-slices"
+run_launcher "$host" FAKE_SLICE="$islice" -- --include echo include-off-ran
+[ "$rc" = 0 ] || fail "include-off: exit status $rc ($out)"
+case "$out" in *include-off-ran*) ;; *) fail "include-off: the command did not run: $out" ;; esac
+grep -q '^sleep' "$host/log" && fail "include-off: waited although include mode is off"
+grep -Fqx -- "--user --scope --quiet --collect --slice=urnetwork-include.slice -- echo include-off-ran" "$host/log" ||
+    fail "include-off: not run in the include slice: $(cat "$host/log")"
+[ -d "$host/cgroup/$islice" ] || fail "include-off: the include slice is not at $islice"
+
+# 9. Include mode and a new include slice: the command starts only after the
+#    daemon keeps the slice in the tunnel (its first tick here).
+new_host include-waits yes "$v2"
+printf 'include-mode\n' >"$host/excluded-slices"
+run_launcher "$host" FAKE_SLICE="$islice" FAKE_ARM_ON_SLEEP=1 -- --include echo include-waited-ran
+[ "$rc" = 0 ] || fail "include-waits: exit status $rc ($out)"
+[ "$(grep -c '^sleep' "$host/log")" = 1 ] || fail "include-waits: expected one wait, got: $(cat "$host/log")"
+[ "$(tail -n1 "$host/log")" = "--user --scope --quiet --collect --slice=urnetwork-include.slice -- echo include-waited-ran" ] ||
+    fail "include-waits: the command did not start after the wait: $(cat "$host/log")"
+
+# 10. Include mode and the slice is never kept (another user's tunnel): the
+#     command is refused, because outside the kept slice it would leave
+#     outside the VPN while its launcher says "VPN only".
+new_host include-refused yes "$v2"
+mkdir -p "$host/cgroup/$islice"
+printf 'include-mode\n%s\n' "user.slice/user-4242.slice/user@4242.service/urnetwork.slice/urnetwork-include.slice" >"$host/excluded-slices"
+run_launcher "$host" FAKE_SLICE="$islice" -- --include echo include-refused-ran
+[ "$rc" = 1 ] || fail "include-refused: exit status $rc, want 1 ($out)"
+case "$out" in *"cannot keep this command in the VPN"*) ;; *) fail "include-refused: no refusal: $out" ;; esac
+case "$out" in *include-refused-ran*) fail "include-refused: the command ran: $out" ;; esac
+[ "$(grep -c '^sleep' "$host/log")" = 5 ] || fail "include-refused: expected five waits, got: $(cat "$host/log")"
+grep -Fq -- "-- echo include-refused-ran" "$host/log" && fail "include-refused: systemd-run ran the command"
+
 if [ "$failures" -ne 0 ]; then
     echo "urnetwork-exclude: $failures failure(s)" >&2
     exit 1

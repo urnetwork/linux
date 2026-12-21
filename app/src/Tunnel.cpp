@@ -1216,17 +1216,17 @@ std::vector<std::string> ManualResolvConfRestoreCommands() {
   return out;
 }
 
-// The launcher's view of the exclusion (NetFilter::ExcludeStatePath): the
-// slices `applied` carries, or no file at all when nothing is installed. Best
-// effort, like the armed marker: a launcher that cannot read it waits a few
-// seconds and warns, and the ruleset in the kernel is the same either way.
+// The launcher's view of the exclusion and include mode
+// (NetFilter::ExcludeStatePath, ExcludeStateText): what `applied` carries, or
+// no file at all when nothing is installed. Best effort, like the armed marker:
+// a launcher that cannot read it waits a few seconds and warns, and the ruleset
+// in the kernel is the same either way.
 void SetExcludeState(const FilterConfig* applied) {
   if (applied == nullptr) {
     ::unlink(kExcludeStatePath);
     return;
   }
-  std::string text;
-  for (const auto& excluded : applied->exclude_cgroups) text += excluded.path + "\n";
+  const std::string text = ExcludeStateText(*applied);
   ::mkdir(kArmedMarkerDir, 0755);
   std::string error;
   if (!WriteFileAtomic(kExcludeStatePath, text, 0644, /*inPlaceFallbackOk=*/false, &error)) {
@@ -1475,6 +1475,24 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
     }
     cfg.dns_helper_cgroups = std::move(usable);
   }
+  // The same for an include slice: absent, include mode leaves every app
+  // outside the tunnel until an included app starts. Without the socket-cgroup
+  // match there is no include mode, and every app keeps the tunnel.
+  if (cfg.include_mode) {
+    std::vector<CgroupRef> usable;
+    for (const auto& included : cfg.include_cgroups) {
+      if (cgroupMode == NftCgroupMode::CgroupAndMark && CgroupInstallable(included)) {
+        usable.push_back(included);
+      }
+    }
+    cfg.include_cgroups = std::move(usable);
+    if (cgroupMode != NftCgroupMode::CgroupAndMark) {
+      std::fprintf(stderr,
+                   "[filter] include mode is off: this kernel does not support nftables socket "
+                   "cgroupv2 matching, so every app stays in the tunnel\n");
+      cfg.include_mode = false;
+    }
+  }
   // The same for an urnetwork-exclude slice: one that has gone (its user's
   // systemd manager stopped) would fail the whole transaction. Without the
   // socket-cgroup match there is nothing to mark it with, and its commands stay
@@ -1527,15 +1545,18 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
       }
     }
     if (!loaded) {
-      if (cfg.exclude_cgroups.empty()) return false;
-      // An exclusion never costs the floor. Its rules are the only ones here
+      if (cfg.exclude_cgroups.empty() && !cfg.include_mode) return false;
+      // An exclusion never costs the floor. Its rules and include mode's,
+      // with the native DNS redirect that follows them, are the only ones here
       // that need nftables NAT (an inet nat chain, Linux 5.2), and a slice
-      // removed between the check above and the load fails the transaction too.
-      // Either way the protective ruleset goes in without them, and the slice's
-      // commands stay in the tunnel.
+      // removed between the check above and the load fails the transaction
+      // too. Either way the protective ruleset goes in without them, and every
+      // app stays in the tunnel. The forwarder's guard needs no NAT and stays.
       std::fprintf(stderr, "[filter] retrying %s without the per-app exclusion\n",
                    ToString(cfg.state));
       cfg.exclude_cgroups.clear();
+      cfg.include_mode = false;
+      cfg.include_cgroups.clear();
       if (!ApplyScript(BuildNftRuleset(cfg), ToString(cfg.state), error)) {
         std::fprintf(stderr, "[filter] apply %s failed: %s\n", ToString(cfg.state),
                      lastError_.c_str());
@@ -1555,13 +1576,15 @@ bool NetFilter::Apply(const FilterConfig& requested, std::string* error) {
   SetExcludeState(&applied_);
   std::fprintf(stderr,
                "[filter] %s (floor=%d ipv6_blocked=%d dns_pinned=%d helper_dns=%d lan=%d "
-               "socket_mark=%d cgroup_match=%d cgroup=%s excluded=%d witness_log=%d)\n",
+               "socket_mark=%d cgroup_match=%d cgroup=%s excluded=%d included=%d native_dns=%d "
+               "witness_log=%d)\n",
                ToString(cfg.state), cfg.floor ? 1 : 0, RulesetBlocksIpv6(cfg) ? 1 : 0,
                RulesetPinsDns(cfg) ? 1 : 0, RulesetOpensHelperDns(cfg) ? 1 : 0,
                cfg.allow_lan ? 1 : 0, cfg.socket_mark_proven ? 1 : 0,
                cgroupMode == NftCgroupMode::CgroupAndMark ? 1 : 0,
                cfg.cgroup.valid ? cfg.cgroup.path.c_str() : "(none)",
-               RulesetExcludesApps(cfg) ? 1 : 0, RulesetLogsWitness(cfg) ? 1 : 0);
+               RulesetExcludesApps(cfg) ? 1 : 0, RulesetIncludesApps(cfg) ? 1 : 0,
+               RulesetRedirectsNativeDns(cfg) ? 1 : 0, RulesetLogsWitness(cfg) ? 1 : 0);
   if (cfg.floor) {
     // Printed at the moment the floor goes in, so the recovery command is in
     // the journal BEFORE anyone needs it.

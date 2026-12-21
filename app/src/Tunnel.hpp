@@ -466,6 +466,10 @@ inline constexpr const char* kNftProbeChainName = "urnw_probe";
 // "per-app split tunnel" in TunnelPolicy.hpp for why the source address needs
 // it).
 inline constexpr const char* kNftNatChainName = "urnw_nat";
+// The seventh chain, present only while the native DNS forwarder runs and
+// something is bypassed: it redirects kBypassMark queries to the forwarder
+// ("native DNS for apps outside the tunnel", TunnelPolicy.hpp).
+inline constexpr const char* kNftDnsChainName = "urnw_dns";
 
 // Named counters, so the readers find them BY NAME instead of by position in a
 // chain listing. `nft` is free to print rules in any order it likes and a
@@ -512,6 +516,8 @@ inline constexpr int kEgressProbePort = 9;
 inline constexpr int kMarkChainPriority = -150;
 // NF_IP_PRI_NAT_SRC, for urnw_nat.
 inline constexpr int kNatChainPriority = 100;
+// NF_IP_PRI_NAT_DST, for urnw_dns: after urnw_mark_out marked the packet.
+inline constexpr int kDnatChainPriority = -100;
 // NF_IP_PRI_FILTER. Post-DNAT, so the LAN matches are on the address the
 // packet actually goes to. Priority is NOT the defence here: at
 // every hook every registered base chain runs, `accept` is terminal only for
@@ -717,6 +723,24 @@ struct FilterConfig {
   // TunnelPolicy.hpp). Emitted only with the socket-cgroup match
   // (CgroupAndMark), and NetFilter::Apply drops a path that does not exist.
   std::vector<CgroupRef> exclude_cgroups;
+  // Include mode (the sdk's app rules include an app; "per-app include mode",
+  // TunnelPolicy.hpp): only the tunnel owner's include slice and the tunnel
+  // resolvers keep the tunnel, and every other locally originated packet is
+  // marked like an excluded one. Emitted only with the socket-cgroup match,
+  // like the exclusion. NetFilter::Apply drops an include slice that does not
+  // exist, which leaves every app outside the tunnel, as include mode with no
+  // included app running means.
+  bool include_mode = false;
+  std::vector<CgroupRef> include_cgroups;
+  // The native DNS forwarder's loopback port (NativeDnsForwarder), 0 for none.
+  // urnw_out lets only redirected queries reach it, in every installed state,
+  // and while something is bypassed (an exclusion or include mode) urnw_dns
+  // redirects bypassed queries for the local stubs and the tunnel resolvers
+  // onto it.
+  uint16_t native_dns_port = 0;
+  // The forwarder also listens on [::1] (a host without IPv6 on loopback
+  // cannot), so the IPv6 tunnel resolvers are redirected too.
+  bool native_dns_ipv6 = false;
   // The kernel log on urnw_probe_tun's rule (TunnelPolicy.hpp, ProbeTunRule),
   // so a leg-3 refusal can say where the packets were going. A diagnostic:
   // NetFilter::Apply loads the ruleset without it when the kernel refuses it.
@@ -747,6 +771,16 @@ bool RulesetBlocksIpv6(const FilterConfig& cfg);
 bool RulesetPinsDns(const FilterConfig& cfg);
 bool RulesetOpensHelperDns(const FilterConfig& cfg);  // log at BOTH edges
 bool RulesetExcludesApps(const FilterConfig& cfg);
+bool RulesetIncludesApps(const FilterConfig& cfg);
+bool RulesetRedirectsNativeDns(const FilterConfig& cfg);
+
+// The launcher's state file (NetFilter::ExcludeStatePath), one path per line:
+// the exclude slices in force, then, in include mode, kIncludeModeStateLine
+// and the include slices in force. A "(VPN only)" launcher waits for its slice
+// only while the file says include mode, because only then would an included
+// app's first connections leave outside the tunnel.
+inline constexpr const char* kIncludeModeStateLine = "include-mode";
+std::string ExcludeStateText(const FilterConfig& cfg);
 bool RulesetLogsWitness(const FilterConfig& cfg);
 
 // Read-only probe (`ip route show default table all`, both families): TRUE

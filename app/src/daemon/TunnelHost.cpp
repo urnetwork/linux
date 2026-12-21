@@ -409,6 +409,19 @@ void TunnelHost::ProbeAppSplit() {
                probeError.empty() ? "the kernel rejected the expression" : probeError.c_str());
   }
   NoteAppSplitProbe(nftInstalled, match);
+  // Bypassed apps' DNS (owner decision 2026-12-21): only where an app can be
+  // bypassed at all.
+  if (match && nativeDns_ == nullptr) {
+    nativeDns_ = std::make_unique<NativeDnsForwarder>(native_dns::Settings{},
+                                                      [this] { return ReadNativeResolvers(); });
+    std::string forwarderError;
+    if (!nativeDns_->Start(&forwarderError)) {
+      DaemonLogf("[dns] the native DNS forwarder did not start (%s); apps outside the tunnel "
+                 "resolve through it\n",
+                 forwarderError.c_str());
+      nativeDns_.reset();
+    }
+  }
 }
 
 void TunnelHost::NoteAppSplitProbe(bool nftInstalled, bool socketCgroupMatch) {
@@ -453,6 +466,8 @@ TunnelHost::~TunnelHost() {
     resolvedWatchId_ = 0;
   }
   Stop("daemon_shutdown");
+  // Its thread reads this object's resolver state.
+  if (nativeDns_ != nullptr) nativeDns_->Stop();
   // A log upload still zipping is given a moment to come out of the sdk's
   // call, and no more: it holds nothing of this object, and the exit must not
   // wait on a disk.
@@ -554,6 +569,13 @@ void TunnelHost::SetOwnerConnected(bool connected) {
 
 void TunnelHost::SetOwnerUid(int64_t uid) { ownerUid_.store(uid); }
 
+void TunnelHost::SetIncludeMode(bool includeMode) {
+  if (includeModeRequested_.exchange(includeMode) != includeMode) {
+    DaemonLogf("[tunnel] include mode %s: %s\n", includeMode ? "on" : "off",
+               includeMode ? "only included apps use the VPN" : "every app uses the VPN");
+  }
+}
+
 void TunnelHost::SetNetworkCountryCode(const std::string& countryCode) {
   // The sdk's own setter, not a device's: the value belongs to the network,
   // and the next device (a Connect, the provider-only device) must be built
@@ -621,8 +643,74 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
     // in Armed too, where the floor lets it out and nothing else.
     const CgroupRef slice = ExcludeSliceLocked(excludeId);
     if (slice.valid) cfg.exclude_cgroups.push_back(slice);
+    // Include mode, in every installed state as well: the include slice keeps
+    // the tunnel (under the armed floor, blocked with it) and every other app
+    // leaves outside it. Only where the slice could be matched at all.
+    if (includeModeRequested_.load() && cgroupV2Only_ && cgroupSocketMatchSupported_) {
+      cfg.include_mode = true;
+      const CgroupRef include = IncludeSliceLocked(nullptr);
+      if (include.valid) cfg.include_cgroups.push_back(include);
+    }
+    // The forwarder bypassed apps' DNS goes to, guarded in every state.
+    if (nativeDns_ != nullptr && nativeDns_->Port() != 0) {
+      cfg.native_dns_port = nativeDns_->Port();
+      cfg.native_dns_ipv6 = nativeDns_->RunsIpv6();
+    }
   }
   return cfg;
+}
+
+CgroupRef TunnelHost::IncludeSliceLocked(uint64_t* id) const {
+  if (id != nullptr) *id = 0;
+  if (!includeModeRequested_.load() || !cgroupV2Only_ || !cgroupSocketMatchSupported_) {
+    return CgroupRef();
+  }
+  const std::string path = IncludeSliceCgroupPath(ownerUid_.load());
+  if (path.empty()) return CgroupRef();
+  struct stat st {};
+  const std::string full = std::string("/sys/fs/cgroup/") + path;
+  if (::stat(full.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) return CgroupRef();
+  CgroupRef ref;
+  ref.valid = true;
+  ref.path = path;
+  ref.level = CgroupPathLevel(path);
+  if (id != nullptr) *id = static_cast<uint64_t>(st.st_ino);
+  return ref;
+}
+
+std::vector<std::string> TunnelHost::ReadNativeResolvers() {
+  native_dns::Sources sources;
+  std::vector<std::string> tunnelResolvers;
+  {
+    std::scoped_lock lock(nativeDnsMutex_);
+    tunnelResolvers = nativeDnsTunnelResolvers_;
+    sources.tunName = nativeDnsTunName_;
+  }
+  const auto read = [](const std::string& path) -> std::optional<std::string> {
+    std::ifstream in(path);
+    if (!in) return std::nullopt;
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
+  };
+  // resolved's uplink list only while resolved runs (its runtime directory).
+  struct stat st {};
+  if (::stat("/run/systemd/resolve", &st) == 0 && S_ISDIR(st.st_mode)) {
+    sources.resolvedUplinks = read("/run/systemd/resolve/resolv.conf");
+  }
+  sources.resolvConfBackup = read(DirectResolvConfBackupPath());
+  for (const char* dir : {"/run/resolvconf/interface", "/run/resolvconf/interfaces"}) {
+    if (GDir* entries = g_dir_open(dir, 0, nullptr)) {
+      while (const gchar* name = g_dir_read_name(entries)) {
+        if (auto text = read(std::string(dir) + "/" + name)) {
+          sources.resolvconfInterfaces.emplace_back(name, std::move(*text));
+        }
+      }
+      g_dir_close(entries);
+    }
+  }
+  sources.resolvConf = read("/etc/resolv.conf");
+  return native_dns::NativeResolvers(sources, tunnelResolvers);
 }
 
 CgroupRef TunnelHost::ExcludeSliceLocked(uint64_t* id) const {
@@ -648,8 +736,27 @@ CgroupRef TunnelHost::ExcludeSliceLocked(uint64_t* id) const {
 bool TunnelHost::InstallFilterLocked(FilterState state, bool floor, std::string* error) {
   uint64_t excludeId = 0;
   const FilterConfig cfg = FilterConfigForLocked(state, floor, &excludeId);
+  uint64_t includeId = 0;
+  IncludeSliceLocked(&includeId);
+  {
+    // What the forwarder's resolver read leaves out from now on.
+    std::scoped_lock lock(nativeDnsMutex_);
+    nativeDnsTunnelResolvers_ = cfg.tunnel_resolvers;
+    nativeDnsTunName_ = cfg.tun_name;
+  }
   const bool ok = filter_.Apply(cfg, error);
   if (ok) {
+    // Include mode as it is in force: NetFilter::Apply drops it where the
+    // kernel cannot match a slice or refused the rules.
+    const bool includeMode = RulesetIncludesApps(filter_.appliedConfig());
+    if (includeMode != includeModeApplied_) {
+      DaemonLogf("[tunnel] include mode %s\n",
+                 includeMode ? "in force: only the include slice keeps the tunnel"
+                             : "lifted: every app keeps the tunnel");
+    }
+    includeModeApplied_ = includeMode;
+    includeAppliedId_ =
+        includeMode && !filter_.appliedConfig().include_cgroups.empty() ? includeId : 0;
     // What is in force: NetFilter::Apply drops a slice the kernel refused.
     const bool excluded = !filter_.appliedConfig().exclude_cgroups.empty();
     if (excludeId != 0 && !excluded) {
@@ -3259,7 +3366,15 @@ void TunnelHost::MaintainFilterLocked() {
   if (filter_.installed()) {
     uint64_t excludeId = 0;
     ExcludeSliceLocked(&excludeId);
-    if (excludeId != excludeAppliedId_ && --excludeRetryTicks_ <= 0) {
+    // Include mode the same way: the rules turning it on or off, and its slice
+    // appearing, going or coming back.
+    uint64_t includeId = 0;
+    IncludeSliceLocked(&includeId);
+    const bool includeMode =
+        includeModeRequested_.load() && cgroupV2Only_ && cgroupSocketMatchSupported_;
+    const bool includeChanged =
+        includeMode != includeModeApplied_ || (includeMode && includeId != includeAppliedId_);
+    if ((excludeId != excludeAppliedId_ || includeChanged) && --excludeRetryTicks_ <= 0) {
       std::string excludeError;
       if (ReinstallFilterLocked(&excludeError)) {
         excludeRetryTicks_ = 0;

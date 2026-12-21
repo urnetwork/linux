@@ -1,7 +1,8 @@
 #!/bin/sh
-# /usr/bin/urnetwork-exclude -- run a command outside the URnetwork tunnel.
+# /usr/bin/urnetwork-exclude -- run a command outside the URnetwork tunnel,
+# or, with --include, in it while URnetwork's include mode is on.
 #
-#   urnetwork-exclude <command> [<argument>...]
+#   urnetwork-exclude [--include] <command> [<argument>...]
 #
 # The command runs in the user's systemd slice urnetwork-exclude.slice
 # (systemd-run --user --scope), and so do its children. While the tunnel is up,
@@ -9,6 +10,13 @@
 # around the kill switch as well, and keeps everything else in the tunnel. Only
 # the slice of the user who started the tunnel is let out: another user's
 # command still runs, in the tunnel, and this script says so.
+#
+# --include runs it in urnetwork-include.slice instead, an app's "(VPN only)"
+# launcher. While an app rule includes an app (include mode), urnetworkd keeps
+# only that slice in the tunnel and lets everything else out; otherwise every
+# app is in the tunnel anyway. In include mode the command waits until
+# urnetworkd keeps the slice, so its first connections never leave outside the
+# tunnel.
 #
 # Needs systemd and the cgroup v2 unified hierarchy. urnetworkd matches the
 # slice by socket cgroup, which a cgroup v1 or hybrid host does not have, so
@@ -26,9 +34,13 @@ proc_cgroup="${URNETWORK_PROC_CGROUP:-/proc/self/cgroup}"
 # present while it has a ruleset installed.
 state="${URNETWORK_EXCLUDE_STATE:-/run/urnetwork/excluded-slices}"
 
-usage="usage: urnetwork-exclude <command> [<argument>...]"
+usage="usage: urnetwork-exclude [--include] <command> [<argument>...]"
+name="urnetwork-exclude"
 case "${1:-}" in
     -h|--help) echo "${usage}"; exit 0 ;;
+    --include) name="urnetwork-include"; shift ;;
+esac
+case "${1:-}" in
     --) shift ;;
 esac
 if [ "$#" -eq 0 ]; then
@@ -50,29 +62,46 @@ if ! command -v systemd-run >/dev/null 2>&1; then
 fi
 
 uid="$(id -u)"
-# ExcludeSliceCgroupPath in app/src/TunnelPolicy.hpp. The dash makes the slice a
-# child of urnetwork.slice.
-slice="user.slice/user-${uid}.slice/user@${uid}.service/urnetwork.slice/urnetwork-exclude.slice"
+# ExcludeSliceCgroupPath and IncludeSliceCgroupPath in app/src/TunnelPolicy.hpp.
+# The dash makes the slice a child of urnetwork.slice.
+slice="user.slice/user-${uid}.slice/user@${uid}.service/urnetwork.slice/${name}.slice"
 
 # Create the slice before the command exists, so urnetworkd can mark it before
 # the command opens its first socket. systemd keeps an empty slice until the
 # user's manager stops, so this runs once per login.
 if [ ! -d "${cgroup_root}/${slice}" ]; then
-    systemd-run --user --scope --quiet --collect --slice=urnetwork-exclude.slice -- true || exit
+    systemd-run --user --scope --quiet --collect --slice="${name}.slice" -- true || exit
 fi
 
 # urnetworkd looks for the slice once a second. Wait until it lets the slice
-# out, so the command's first connections already leave outside the tunnel.
+# out, so the command's first connections already leave outside the tunnel. An
+# included command waits, and is refused when it is not kept, only in include mode (the state file's include-mode
+# line, kIncludeModeStateLine in app/src/Tunnel.hpp): otherwise every app is in
+# the tunnel and there is nothing to wait for.
+wait_for_slice=no
 if [ -e "${state}" ]; then
+    if [ "${name}" = urnetwork-exclude ] || grep -Fqx include-mode "${state}" 2>/dev/null; then
+        wait_for_slice=yes
+    fi
+fi
+if [ "${wait_for_slice}" = yes ]; then
     tries=0
     until grep -Fqx "${slice}" "${state}" 2>/dev/null; do
         tries=$((tries + 1))
         if [ "${tries}" -gt 5 ]; then
-            echo "urnetwork-exclude: URnetwork is not excluding this command (the tunnel was started by another user, or this machine cannot exclude apps); its traffic stays in the tunnel" >&2
+            if [ "${name}" = urnetwork-include ]; then
+                # Refused rather than run: in include mode a command outside the
+                # kept slice leaves outside the VPN, the opposite of what its
+                # launcher says.
+                echo "urnetwork-exclude: URnetwork cannot keep this command in the VPN (the tunnel was started by another user, or this machine cannot keep apps apart), so it does not run" >&2
+                exit 1
+            else
+                echo "urnetwork-exclude: URnetwork is not excluding this command (the tunnel was started by another user, or this machine cannot exclude apps); its traffic stays in the tunnel" >&2
+            fi
             break
         fi
         sleep 1
     done
 fi
 
-exec systemd-run --user --scope --quiet --collect --slice=urnetwork-exclude.slice -- "$@"
+exec systemd-run --user --scope --quiet --collect --slice="${name}.slice" -- "$@"

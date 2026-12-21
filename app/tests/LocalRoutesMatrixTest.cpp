@@ -309,10 +309,11 @@ RuleReading ReadRule(const std::vector<std::string>& words, const Packet& packet
       matches = matches && packet.protocol == w && member;
       i += 3;
     } else if (w == "meta" && word(i + 1) == "mark") {
-      const std::string text = word(i + 2);
+      const bool negated = word(i + 2) == "!=";
+      const std::string text = word(i + 2 + (negated ? 1 : 0));
       if (text.rfind("0x", 0) != 0) return fail("not a mark: " + text);
-      matches = matches && std::stoul(text, nullptr, 16) == packet.mark;
-      i += 3;
+      matches = matches && ((std::stoul(text, nullptr, 16) == packet.mark) != negated);
+      i += negated ? 4 : 3;
     } else if (w == "meta" && word(i + 1) == "nfproto") {
       const std::string family = word(i + 2);
       if (family != "ipv6" && family != "ipv4") return fail("an unknown family: " + family);
@@ -1364,6 +1365,284 @@ UR_TEST(LocalRoutesMatrix_TheRuleReaderIsStrict) {
                               "ip daddr 192.0.2.1 accept counter"}) {
     if (ReadRule(RuleWords(unknown), packet).error.empty()) {
       UR_FAIL(std::string("read a rule it does not know: ") + unknown);
+    }
+  }
+}
+
+// ---- include mode and native DNS (owner decisions 2026-12-21) ----------------------
+//
+// Include mode: while an app rule includes an app, only the owner's include
+// slice keeps the tunnel and every other app leaves outside it ("per-app
+// include mode", TunnelPolicy.hpp). The mark chain decides it, so these cases
+// run urnw_mark_out first (MarkChainMark), route by the mark it leaves, and
+// then decide urnw_out as above. Native DNS: a bypassed app's query to a local
+// stub or a tunnel resolver goes to urnetworkd's forwarder (RedirectedPort),
+// and only such a query reaches it (urnw_out's guard).
+
+namespace {
+
+const std::string kIncludeSlice =
+    "user.slice/user-1000.slice/user@1000.service/urnetwork.slice/urnetwork-include.slice";
+// Another VPN's own sockets (wg-quick's fwmark).
+constexpr std::uint32_t kOtherVpnMark = 0xca6cu;
+constexpr std::uint16_t kForwarderPort = 45353;
+
+// The mark a packet leaves urnw_mark_out with: its rules in order, `meta mark
+// set` changing the mark and `return` ending the chain.
+std::uint32_t MarkChainMark(const std::string& script, Packet packet) {
+  const Chain chain = ReadChain(script, urnw::kNftMarkChainName);
+  for (const auto& rule : chain.rules) {
+    const auto words = RuleWords(rule);
+    bool matches = true;
+    bool stop = false;
+    std::optional<std::uint32_t> setMark;
+    size_t i = 0;
+    const auto word = [&](size_t at) -> std::string { return at < words.size() ? words[at] : ""; };
+    while (i < words.size()) {
+      const std::string& w = words[i];
+      if (w == "counter") {
+        i += word(i + 1) == "name" ? 3 : 1;
+      } else if (w == "return") {
+        stop = true;
+        ++i;
+      } else if (w == "meta" && word(i + 1) == "mark" && word(i + 2) == "set") {
+        setMark = static_cast<std::uint32_t>(std::stoul(word(i + 3), nullptr, 16));
+        i += 4;
+      } else if (w == "meta" && word(i + 1) == "mark") {
+        matches = matches && std::stoul(word(i + 2), nullptr, 16) == packet.mark;
+        i += 3;
+      } else if (w == "socket" && word(i + 1) == "cgroupv2") {
+        matches = matches && packet.cgroup == Unquoted(word(i + 4));
+        i += 5;
+      } else if ((w == "ip" || w == "ip6") && word(i + 1) == "daddr") {
+        bool member = false;
+        for (const auto& text : SetMembers(word(i + 2))) {
+          const auto prefix = ParsePrefix(text);
+          member = member || (prefix && PrefixContains(*prefix, packet.destination));
+        }
+        matches = matches && packet.destination.ipv6 == (w == "ip6") && member;
+        i += 3;
+      } else {
+        UR_FAIL("cannot read the mark rule \"" + rule + "\": " + w);
+        return packet.mark;
+      }
+    }
+    if (!matches) continue;
+    if (setMark) packet.mark = *setMark;
+    if (stop) break;
+  }
+  return packet.mark;
+}
+
+// The port urnw_dns redirects a packet to, 0 when it does not.
+int RedirectedPort(const std::string& script, const Packet& packet) {
+  const Chain chain = ReadChain(script, urnw::kNftDnsChainName);
+  for (const auto& rule : chain.rules) {
+    const auto words = RuleWords(rule);
+    // meta mark M ip|ip6 daddr SET udp|tcp dport 53 counter redirect to :P
+    if (words.size() != 13 || words[0] != "meta" || words[1] != "mark" ||
+        words[10] != "redirect" || words[11] != "to") {
+      UR_FAIL("cannot read the dns rule \"" + rule + "\"");
+      return 0;
+    }
+    if (std::stoul(words[2], nullptr, 16) != packet.mark) continue;
+    if (packet.destination.ipv6 != (words[3] == "ip6")) continue;
+    bool member = false;
+    for (const auto& text : SetMembers(words[5])) {
+      const auto prefix = ParsePrefix(text);
+      member = member || (prefix && PrefixContains(*prefix, packet.destination));
+    }
+    if (!member || packet.protocol != words[6] || std::stoi(words[8]) != packet.destinationPort) {
+      continue;
+    }
+    return std::stoi(words[12].substr(1));
+  }
+  return 0;
+}
+
+// A mode's config with include mode on: the include slice exists while
+// `includeSliceRunning`.
+FilterConfig IncludeConfigFor(const Mode& mode, bool includeSliceRunning) {
+  FilterConfig cfg = ConfigFor(mode);
+  cfg.include_mode = true;
+  if (includeSliceRunning) cfg.include_cgroups = {Cgroup(kIncludeSlice, 5)};
+  return cfg;
+}
+
+// A packet from `cgroup` with `mark` as its socket made it, through
+// urnw_mark_out and the routes.
+Packet MarkedOutgoing(const Mode& mode, const std::string& script, const std::string& cgroup,
+                      std::uint32_t mark, const std::string& destination,
+                      const std::string& protocol, int port) {
+  Packet packet = Outgoing(mode, destination, protocol, port);
+  packet.cgroup = cgroup;
+  packet.mark = mark;
+  packet.mark = MarkChainMark(script, packet);
+  packet.outputInterface = RoutedInterface(mode.routes, packet.mark, packet.destination);
+  return packet;
+}
+
+const std::vector<Mode>& IncludeModes() {
+  static const std::vector<Mode> modes = {
+      {"connected, include mode", FilterState::Connecting, FilterState::Connected, false, true,
+       true, false},
+      {"connected, kill switch on, include mode", FilterState::Connecting,
+       FilterState::Connected, true, true, true, false},
+      {"first connect, the routes landed, include mode", FilterState::Off,
+       FilterState::Connecting, true, false, true, false},
+      {"kill switch on, tunnel down, include mode", FilterState::Connected, FilterState::Armed,
+       true, false, false, false},
+  };
+  return modes;
+}
+
+}  // namespace
+
+// Include mode: an app outside the include slice leaves outside the tunnel, to
+// a public destination, in both families, past the kill switch's floor (owner
+// decision 2026-12-21: the kill switch lets excluded apps out). The included
+// app keeps the tunnel, and under the armed floor it is held with it.
+UR_TEST(IncludeMode_OnlyTheIncludeSliceKeepsTheTunnel) {
+  for (const Mode& mode : IncludeModes()) {
+    const std::string script = urnw::BuildNftRuleset(IncludeConfigFor(mode, true));
+    for (const char* probe : {"192.0.2.1", "2001:db8::1"}) {
+      const Packet app = MarkedOutgoing(mode, script, "", 0, probe, "tcp", 443);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": an app outside the include slice is marked",
+                         app.mark == urnw::kBypassMark);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": and routed around the tunnel",
+                         app.outputInterface == kLan);
+      ExpectVerdict(mode, script, Hook::Output, app, Verdict::Accept,
+                    std::string("an app outside the include slice to ") + probe);
+
+      const Packet included = MarkedOutgoing(mode, script, kIncludeSlice, 0, probe, "tcp", 443);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": the included app is not marked",
+                         included.mark == 0);
+      if (mode.routes) {
+        UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": the included app keeps the tunnel",
+                           included.outputInterface == kTun);
+        ExpectVerdict(mode, script, Hook::Output, included, Verdict::Accept,
+                      std::string("the included app to ") + probe + " by the tun");
+      } else {
+        ExpectVerdict(mode, script, Hook::Output, included, Verdict::Reject,
+                      std::string("the included app to ") + probe + " under the floor");
+      }
+    }
+    // the daemon keeps its own mark; another VPN's marked socket keeps its
+    // mark and the capture rule decides it
+    UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": the daemon keeps its mark",
+                       MarkChainMark(script, MarkedOutgoing(mode, script, kDaemonCgroup, 0,
+                                                            "192.0.2.1", "tcp", 443)) ==
+                           urnw::kEgressMark);
+    UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": another program's mark is kept",
+                       MarkedOutgoing(mode, script, "", kOtherVpnMark, "192.0.2.1", "tcp", 443)
+                               .mark == kOtherVpnMark);
+  }
+}
+
+// The system resolver answers the included apps through the tunnel: its query
+// to a tunnel resolver keeps the tunnel in include mode.
+UR_TEST(IncludeMode_TheTunnelResolversKeepTheTunnel) {
+  for (const Mode& mode : IncludeModes()) {
+    if (!mode.tunnel) continue;
+    const std::string script = urnw::BuildNftRuleset(IncludeConfigFor(mode, true));
+    for (const std::string& resolver : {kDnsStandIn, kDnsStandInV6}) {
+      const Packet query = MarkedOutgoing(mode, script, kResolvedCgroup, 0, resolver, "udp", 53);
+      UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": resolved's query to " + resolver +
+                             " is not marked",
+                         query.mark == 0 && query.outputInterface == kTun);
+      ExpectVerdict(mode, script, Hook::Output, query, Verdict::Accept,
+                    "resolved's query to " + resolver + " by the tun");
+    }
+  }
+}
+
+// No included app running: every app leaves outside the tunnel, as include
+// mode means. Without the socket-cgroup match there is no include mode, and
+// every app keeps the tunnel (the safe way for it to fail).
+UR_TEST(IncludeMode_NoSliceAndNoCgroupMatch) {
+  const Mode& connected = IncludeModes()[0];
+  const std::string noSlice = urnw::BuildNftRuleset(IncludeConfigFor(connected, false));
+  UR_EXPECT_TRUE(MarkedOutgoing(connected, noSlice, "", 0, "192.0.2.1", "tcp", 443).mark ==
+                 urnw::kBypassMark);
+  UR_EXPECT_TRUE(urnw::RulesetIncludesApps(IncludeConfigFor(connected, false)));
+
+  FilterConfig noMatch = IncludeConfigFor(connected, true);
+  noMatch.cgroup_socket_match_supported = false;
+  const std::string script = urnw::BuildNftRuleset(noMatch);
+  UR_EXPECT_FALSE(urnw::RulesetIncludesApps(noMatch));
+  const Packet app = MarkedOutgoing(connected, script, "", 0, "192.0.2.1", "tcp", 443);
+  UR_EXPECT_TRUE(app.mark == 0 && app.outputInterface == kTun);
+}
+
+// The include slice's rules are the ruleset's only include rules, and the
+// launcher's state file says include mode and lists the kept slice.
+UR_TEST(IncludeMode_TheStateFileSaysIncludeMode) {
+  FilterConfig cfg = IncludeConfigFor(IncludeModes()[0], true);
+  cfg.exclude_cgroups = {Cgroup(kExcludeSlice, 5)};
+  UR_EXPECT_TRUE(urnw::ExcludeStateText(cfg) == kExcludeSlice + "\n" +
+                                                   urnw::kIncludeModeStateLine + "\n" +
+                                                   kIncludeSlice + "\n");
+  cfg.include_mode = false;
+  UR_EXPECT_TRUE(urnw::ExcludeStateText(cfg) == kExcludeSlice + "\n");
+}
+
+// The root cause of excluded apps resolving through the tunnel: their query to
+// the system resolver's stub, or to the tunnel's resolver where the tunnel
+// wrote /etc/resolv.conf, went where every other app's went. With the
+// forwarder up, a bypassed query is redirected to it, over UDP and TCP, in
+// every installed state; a tunnelled app's query is not.
+UR_TEST(NativeDns_BypassedQueriesGoToTheForwarder) {
+  for (const Mode& mode : Modes()) {
+    if (!mode.exclusion) continue;
+    FilterConfig cfg = ConfigFor(mode);
+    cfg.native_dns_port = kForwarderPort;
+    cfg.native_dns_ipv6 = true;
+    const std::string script = urnw::BuildNftRuleset(cfg);
+    UR_EXPECT_TRUE_MSG(mode.name, urnw::RulesetRedirectsNativeDns(cfg));
+    std::vector<std::string> targets = {"127.0.0.53", "127.0.0.54"};
+    if (mode.tunnel) {
+      targets.push_back(kDnsStandIn);
+      targets.push_back(kDnsStandInV6);
+    }
+    for (const auto& target : targets) {
+      for (const char* protocol : {"udp", "tcp"}) {
+        Packet excluded = ExcludedOutgoing(mode, target, protocol, 53);
+        UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": the excluded app's " + protocol +
+                               " query to " + target + " goes to the forwarder",
+                           RedirectedPort(script, excluded) == kForwarderPort);
+        Packet app = Outgoing(mode, target, protocol, 53);
+        UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": a tunnelled app's query to " + target +
+                               " is not redirected",
+                           RedirectedPort(script, app) == 0);
+      }
+    }
+  }
+}
+
+// Only a redirected query reaches the forwarder: an app in the tunnel that
+// sends to its port directly is dropped before the loopback permit, in every
+// installed state, with or without anything bypassed.
+UR_TEST(NativeDns_OnlyRedirectedQueriesReachTheForwarder) {
+  for (const Mode& mode : Modes()) {
+    if (mode.state == FilterState::Off) continue;
+    FilterConfig cfg = ConfigFor(mode);
+    cfg.native_dns_port = kForwarderPort;
+    cfg.native_dns_ipv6 = true;
+    const std::string script = urnw::BuildNftRuleset(cfg);
+    UR_EXPECT_TRUE_MSG(std::string(mode.name) + ": no redirect without a bypass",
+                       mode.exclusion || !urnw::RulesetRedirectsNativeDns(cfg));
+    for (const char* loopback : {"127.0.0.1", "::1"}) {
+      for (const char* protocol : {"udp", "tcp"}) {
+        Packet direct = Outgoing(mode, loopback, protocol, kForwarderPort);
+        direct.outputInterface = "lo";
+        ExpectVerdict(mode, script, Hook::Output, direct, Verdict::Drop,
+                      std::string("a tunnelled app's ") + protocol + " to the forwarder at " +
+                          loopback);
+        Packet redirected = direct;
+        redirected.mark = urnw::kBypassMark;
+        ExpectVerdict(mode, script, Hook::Output, redirected, Verdict::Accept,
+                      std::string("a redirected ") + protocol + " query at " + loopback);
+      }
     }
   }
 }

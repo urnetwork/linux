@@ -76,6 +76,17 @@ struct FilterDerived {
   // The urnetwork-exclude slices to mark, route around the tunnel and accept.
   // Only with the socket-cgroup match: the mark rule is that match.
   std::vector<CgroupRef> excluded;
+  // Include mode and its include slices, under the same match.
+  bool include_mode = false;
+  std::vector<CgroupRef> included;
+  // Something leaves outside the tunnel: an excluded slice or include mode.
+  // The bypass accept, the masquerade and the native DNS redirect follow it.
+  bool bypassing = false;
+  // The native DNS forwarder's port: its guard in every installed state, so
+  // nothing in the tunnel resolves around it, and its redirect while
+  // something is bypassed.
+  uint16_t native_dns_port = 0;
+  bool native_dns_redirect = false;
 };
 
 FilterDerived DeriveFilter(const FilterConfig& cfg) {
@@ -114,7 +125,16 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
     for (const auto& excluded : cfg.exclude_cgroups) {
       if (CgroupQuotable(excluded)) d.excluded.push_back(excluded);
     }
+    d.include_mode = cfg.include_mode;
+    if (d.include_mode) {
+      for (const auto& included : cfg.include_cgroups) {
+        if (CgroupQuotable(included)) d.included.push_back(included);
+      }
+    }
   }
+  d.bypassing = !d.excluded.empty() || d.include_mode;
+  d.native_dns_port = cfg.native_dns_port;
+  d.native_dns_redirect = d.bypassing && d.native_dns_port != 0;
   return d;
 }
 
@@ -278,6 +298,22 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   for (const auto& excluded : d.excluded) {
     line("\t\t" + ExcludeMarkRule(excluded.path, excluded.level));
   }
+  // Include mode: the include slice and the tunnel resolvers keep the tunnel,
+  // and what is left unmarked gets the exclusion's mark ("per-app include
+  // mode", TunnelPolicy.hpp). After the daemon's rule, so its own packets keep
+  // kEgressMark.
+  if (d.include_mode) {
+    for (const auto& included : d.included) {
+      line("\t\t" + IncludeKeepRule(included.path, included.level));
+    }
+    if (!d.resolvers.empty()) {
+      line("\t\t" + IncludeResolverKeepRule(/*ipv6=*/false, NftSetText(d.resolvers)));
+    }
+    if (!d.resolvers6.empty()) {
+      line("\t\t" + IncludeResolverKeepRule(/*ipv6=*/true, NftSetText(d.resolvers6)));
+    }
+    line("\t\t" + IncludeBypassRule());
+  }
   line("\t}");
   line("");
 
@@ -333,6 +369,18 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   line(std::string("\t\ttype filter hook output priority ") +
        std::to_string(kFilterChainPriority) + "; policy " + policy + ";");
   line("");
+  // Rank 0: the native DNS forwarder takes only the queries urnw_dns
+  // redirected to it, which carry kBypassMark, so nothing in the tunnel
+  // resolves around it.
+  if (d.native_dns_port != 0) {
+    for (const bool tcp : {false, true}) {
+      line("\t\t" + NativeDnsGuardRule(/*ipv6=*/false, tcp, d.native_dns_port));
+      if (cfg.native_dns_ipv6) {
+        line("\t\t" + NativeDnsGuardRule(/*ipv6=*/true, tcp, d.native_dns_port));
+      }
+    }
+    line("");
+  }
   // Rank 1: our own sockets. By CGROUP first — SO_MARK needs CAP_NET_ADMIN, so
   // a privileged third party could forge the mark and inherit our exemption,
   // while cgroup membership cannot be forged. Without this rule the machine is
@@ -372,7 +420,7 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   // itself — because the command was explicitly asked to leave outside the
   // tunnel. Only packets the mark chain marked from the tunnel owner's slice
   // carry this mark.
-  if (!d.excluded.empty()) {
+  if (d.bypassing) {
     line("\t\t" + ExcludeAcceptRule());
     line("");
   }
@@ -596,12 +644,35 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
   //    tun's address; the mark re-routes the packet out of the physical
   //    interface but keeps that address (see EgressSocketMarker). Masquerade
   //    gives it the physical one. Only in the states that route into a tun.
-  if (!d.excluded.empty() && d.tun_named) {
+  if (d.bypassing && d.tun_named) {
     line("");
     line(std::string("\tchain ") + kNftNatChainName + " {");
     line("\t\ttype nat hook postrouting priority " + std::to_string(kNatChainPriority) +
          "; policy accept;");
     line("\t\t" + ExcludeMasqueradeRule(cfg.tun_name));
+    line("\t}");
+  }
+
+  // -- 5. Native DNS for what leaves outside the tunnel (owner decision
+  //    2026-12-21): a bypassed query for a local stub or a tunnel resolver
+  //    goes to the forwarder, which asks the native network's resolvers. In
+  //    every installed state: under the armed floor it is also how an
+  //    excluded app resolves at all.
+  if (d.native_dns_redirect) {
+    std::vector<std::string> targets4 = NativeDnsStubAddresses();
+    targets4.insert(targets4.end(), d.resolvers.begin(), d.resolvers.end());
+    line("");
+    line(std::string("\tchain ") + kNftDnsChainName + " {");
+    line("\t\ttype nat hook output priority " + std::to_string(kDnatChainPriority) +
+         "; policy accept;");
+    for (const bool tcp : {false, true}) {
+      line("\t\t" + NativeDnsRedirectRule(/*ipv6=*/false, NftSetText(targets4), tcp,
+                                           d.native_dns_port));
+      if (cfg.native_dns_ipv6 && !d.resolvers6.empty()) {
+        line("\t\t" + NativeDnsRedirectRule(/*ipv6=*/true, NftSetText(d.resolvers6), tcp,
+                                             d.native_dns_port));
+      }
+    }
     line("\t}");
   }
   line("}");
@@ -619,6 +690,23 @@ bool RulesetPinsDns(const FilterConfig& cfg) { return DeriveFilter(cfg).dns_floo
 bool RulesetOpensHelperDns(const FilterConfig& cfg) { return DeriveFilter(cfg).helper_dns; }
 
 bool RulesetExcludesApps(const FilterConfig& cfg) { return !DeriveFilter(cfg).excluded.empty(); }
+
+bool RulesetIncludesApps(const FilterConfig& cfg) { return DeriveFilter(cfg).include_mode; }
+
+std::string ExcludeStateText(const FilterConfig& cfg) {
+  const FilterDerived d = DeriveFilter(cfg);
+  std::string text;
+  for (const auto& excluded : d.excluded) text += excluded.path + "\n";
+  if (d.include_mode) {
+    text += std::string(kIncludeModeStateLine) + "\n";
+    for (const auto& included : d.included) text += included.path + "\n";
+  }
+  return text;
+}
+
+bool RulesetRedirectsNativeDns(const FilterConfig& cfg) {
+  return DeriveFilter(cfg).native_dns_redirect;
+}
 
 
 // The log rides on urnw_probe's tun rule, so only a ruleset with a tun has it.

@@ -1389,6 +1389,88 @@ inline std::vector<std::string> BypassRuleSelector() {
           "pref",   std::to_string(kBypassRulePriority)};
 }
 
+// ---- per-app include mode: urnetwork-exclude --include -----------------------
+//
+// The sdk's app rules can include apps (owner decision 2026-12-21: Include
+// where the OS can enforce it): while any app is included, only the included
+// apps use the VPN and every other app leaves outside it, as on Android and
+// Windows. Here an included app runs in the user's urnetwork-include.slice,
+// started by its "(VPN only)" launcher (`urnetwork-exclude --include
+// <command>`), and the daemon inverts the exclusion's mark. In urnw_mark_out
+// every locally originated packet that carries no mark yet, is not from the
+// tunnel owner's include slice and is not bound for a tunnel resolver gets
+// kBypassMark, which the exclusion's policy rule, accept and masquerade already
+// send around the tunnel. The tunnel resolvers keep the tunnel, so the system
+// resolver still answers the included apps through it. The kill switch then
+// protects only what keeps the tunnel (owner decision 2026-12-21). Forwarded
+// traffic (containers, VMs) is not locally originated and keeps the tunnel in
+// both modes.
+
+// The slice `systemd-run --user --slice=urnetwork-include.slice` creates, as a
+// path below /sys/fs/cgroup (no leading slash). "" for a negative uid.
+inline std::string IncludeSliceCgroupPath(std::int64_t uid) {
+  if (uid < 0) return std::string();
+  const std::string id = std::to_string(uid);
+  return "user.slice/user-" + id + ".slice/user@" + id +
+         ".service/urnetwork.slice/urnetwork-include.slice";
+}
+
+// urnw_mark_out in include mode: a packet of the include slice keeps the
+// tunnel; `return` ends the chain before the bypass mark.
+inline std::string IncludeKeepRule(std::string_view cgroupPath, int level) {
+  return "socket cgroupv2 level " + std::to_string(level) + " \"" + std::string(cgroupPath) +
+         "\" counter return";
+}
+
+// urnw_mark_out in include mode: a packet to a tunnel resolver keeps the
+// tunnel, whoever sends it. `set` is an NftSetText of one family's resolvers.
+inline std::string IncludeResolverKeepRule(bool ipv6, std::string_view set) {
+  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(set) + " counter return";
+}
+
+// urnw_mark_out in include mode, last: what carries no mark yet leaves outside
+// the tunnel. A packet another program marked (another VPN's own sockets)
+// keeps its mark, and the capture rule decides it as without include mode.
+inline std::string IncludeBypassRule() {
+  return "meta mark 0x00000000 counter meta mark set " + MarkText(kBypassMark);
+}
+
+// ---- native DNS for apps outside the tunnel ----------------------------------
+//
+// Owner decision 2026-12-21: apps outside the tunnel resolve with the native
+// network's DNS, apps in the tunnel with the VPN's. An app resolves through
+// the system resolver, which the tunnel points at its own resolvers, so an
+// excluded app's lookups used to leave through the tunnel. While urnetworkd's
+// forwarder runs (NativeDnsForwarder), urnw_dns sends every kBypassMark query
+// to a local stub (127.0.0.53, 127.0.0.54) or to a tunnel resolver onto the
+// forwarder, which asks the native resolvers (NativeDns.hpp) from the daemon's
+// own sockets. A program that resolves through systemd-resolved's varlink
+// socket (nss-resolve) never sends :53 and keeps the tunnel's answer.
+
+// The local stub resolver addresses an app outside the tunnel queries.
+inline const std::vector<std::string>& NativeDnsStubAddresses() {
+  static const std::vector<std::string> kStubs = {"127.0.0.53", "127.0.0.54"};
+  return kStubs;
+}
+
+// urnw_dns (type nat hook output): a bypassed query to `set` (an NftSetText of
+// one family's stub and tunnel resolver addresses) goes to the forwarder's
+// loopback port.
+inline std::string NativeDnsRedirectRule(bool ipv6, std::string_view set, bool tcp,
+                                         std::uint16_t port) {
+  return "meta mark " + MarkText(kBypassMark) + (ipv6 ? " ip6 daddr " : " ip daddr ") +
+         std::string(set) + (tcp ? " tcp dport 53" : " udp dport 53") +
+         " counter redirect to :" + std::to_string(port);
+}
+
+// urnw_out, first: only a redirected query, which carries kBypassMark, reaches
+// the forwarder, so no program in the tunnel resolves around it.
+inline std::string NativeDnsGuardRule(bool ipv6, bool tcp, std::uint16_t port) {
+  return std::string(ipv6 ? "ip6 daddr ::1" : "ip daddr 127.0.0.1") +
+         (tcp ? " tcp dport " : " udp dport ") + std::to_string(port) + " meta mark != " +
+         MarkText(kBypassMark) + " counter drop";
+}
+
 // ---- the egress witness's kernel log ----------------------------------------
 //
 // Leg 3 of Tunnel::VerifyEgressWitness stops a session on urnw_probe_tun, the
