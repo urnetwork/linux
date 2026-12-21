@@ -495,23 +495,40 @@ void OnboardingWindow::ApplyPrices() {
     welcomeOffer_->set_visible(showOffer);
     if (showOffer) welcomeOffer_->Update(offer, tier);
   }
-  // the final page always prints the offer's numbers (a page the holdout never sees);
-  // the headline states the offer itself, 25% off the first year ("3 months of
-  // Pro, free" read as a longer trial), under the welcome offer eyebrow
+  // The final page (a page the holdout never sees) prints the welcome offer's
+  // numbers only while the server answered with an active offer, the plan
+  // response's or the issue call's, as android and ur.io /app do; with none
+  // ("not available", or not answered yet) it is the regular yearly plan: Get
+  // Pro, the billed price first and the per-month equivalent under it, the
+  // regular trial button (owner 2026-12-21, "Fix desktop first"). With the
+  // offer the headline states it, 25% off the first year ("3 months of Pro,
+  // free" read as a longer trial), under the welcome offer eyebrow.
+  const OfferPagePrice page = OfferPagePriceFor(ShowsOffer(), tier, offer);
   if (offerEyebrow_) {
     offerEyebrow_->set_text(T_("welcome_offer_eyebrow", "Welcome offer"));
+    offerEyebrow_->set_visible(page.offer);
   }
   if (offerHeadline_) {
     offerHeadline_->set_text(
-        Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff));
+        page.offer
+            ? Format(T_("offer_percent_off_first_year", "{}% off your first year"), offer.percentOff)
+            : T_("get_pro", "Get Pro"));
   }
   if (offerPrice_) {
-    offerPrice_->set_text(Format(T_("offer_first_year_price", "{} for your first year"),
-                                 FormatMoney(offer.firstYear, offer.currency)));
+    offerPrice_->set_text(
+        page.offer ? Format(T_("offer_first_year_price", "{} for your first year"),
+                            FormatMoney(page.yearPrice, page.currency))
+                   : Format(T_("plan_price_per_year", "{}/year"),
+                            FormatMoney(page.yearPrice, page.currency)));
   }
   if (offerThen_) {
-    offerThen_->set_text(Format(T_("offer_then_regular_price", "then {}/year"),
-                                FormatMoney(offer.regularYear, offer.currency)));
+    // the offer's renewal ("then $40/year"), which a coin never pays; else
+    // the yearly plan's per-month equivalent, which it does
+    offerThenRenews_ = page.offer;
+    offerThen_->set_text(page.offer ? Format(T_("offer_then_regular_price", "then {}/year"),
+                                             FormatMoney(page.renewal, page.currency))
+                                    : ComposePlanCardTexts(tier, OfferView{}).yearlyEquivalent);
+    ApplyOfferThen();
   }
   if (offerTrial_) {
     // the server's trial; no trial line while it states none, nor for a coin
@@ -677,7 +694,7 @@ void OnboardingWindow::BuildWelcome() {
 
   // the plan cards (the shared picker: annual in the gold dress, monthly plain)
   plans_ = Gtk::make_managed<PlanPicker>();
-  plans_->set_margin_top(52);  // room for the halo and the pill, and air after the tagline
+  plans_->set_margin_top(52);  // room for the halo, and air after the tagline
   plans_->on_select = [this](bool yearly) {
     if (yearly && offerEnabled_ && balance_.OfferActive()) {
       host_.events().OfferCardTapped(PlanName(true));
@@ -799,11 +816,17 @@ void OnboardingWindow::ApplyMethod() {
   // page's CTA sits under a spacer, so the card shrinking moves nothing else.
   if (welcomeOffer_) welcomeOffer_->SetCardTermsShown(!coin);
   if (offerCard_) offerCard_->SetCardTermsShown(!coin);
-  if (offerThen_) offerThen_->set_visible(!coin);
+  ApplyOfferThen();
   if (offerTrial_) offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   if (welcomeFinePrint_) welcomeFinePrint_->set_visible(coin);
   if (offerFinePrint_) offerFinePrint_->set_visible(coin);
+}
+
+void OnboardingWindow::ApplyOfferThen() {
+  if (!offerThen_) return;
+  const bool coin = crypto_pay::IsCoin(method_);
+  offerThen_->set_visible(!offerThen_->get_text().empty() && !(coin && offerThenRenews_));
 }
 
 Glib::ustring OnboardingWindow::StartLabel() const {
@@ -817,6 +840,9 @@ Glib::ustring OnboardingWindow::OfferCtaLabel() const {
   if (crypto_pay::IsCoin(method_)) {
     return Format(T_("crypto_pay_button", "Pay with {}"), PaymentMethodName(method_).raw());
   }
+  // no offer on the page: the regular yearly plan's button (Start free trial,
+  // or Subscribe with no trial), never the offer's percent off
+  if (!ShowsOffer()) return PlanPicker::CtaLabel(true, balance_.Tier().yearlyTrialDays);
   // the trial only while the server states one
   if (balance_.Tier().yearlyTrialDays <= 0) return T_("subscribe", "Subscribe");
   const OfferView& offer = balance_.Offer();
@@ -1142,12 +1168,15 @@ void OnboardingWindow::ShowStep(int step) {
   }
   if (step == kOnboardingStepOffer) {
     ApplyPrices();
+    // the price the page shows: the offer's first year, or with no offer the
+    // regular yearly price and no deadline (as android reports it)
     const OfferView& offer = balance_.Offer();
+    const OfferPagePrice page = OfferPagePriceFor(ShowsOffer(), balance_.Tier(), offer);
     host_.events().OfferScreenShown(standalone_ ? standaloneOfferSurface_ : std::string("final_screen"),
                                     balance_.ExperimentId(kOfferExperimentSurface),
                                     balance_.ExperimentVariant(kOfferExperimentSurface),
-                                    balance_.Tier().name, offer.firstYear, offer.currency,
-                                    OfferExpiresInSeconds(offer));
+                                    balance_.Tier().name, page.yearPrice, page.currency,
+                                    page.offer ? OfferExpiresInSeconds(offer) : 0);
   }
   // the connector: large in page 1's route, small beside the bubbles after it
   // the flight measures both slots, so it waits for the layout pass that

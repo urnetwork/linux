@@ -17,9 +17,10 @@
 //     prominently;
 //   * WindowStatus.DeviceClockSkewMillis says by how much, to the minute,
 //     positive when the computer's clock is ahead. The message names the
-//     difference in full words in the UI language (DeviceClockText.hpp), and
-//     under it says what puts a dual-booted computer or a virtual machine
-//     whole hours off.
+//     difference in full words in the UI language, in at most its two largest
+//     units ("8 hours", "1 hour, 12 minutes", "55 years, 11 months";
+//     MessageDuration, DurationWords.hpp), and under it says what puts a
+//     dual-booted computer or a virtual machine whole hours off.
 //
 // A tap opens the desktop's date and time settings where they are known
 // (SettingsCommand), through ext_launch::RunCommand like every program the GUI
@@ -71,16 +72,22 @@ inline constexpr const Text& SentenceFor(int64_t skewMillis) {
   return skewMillis > 0 ? kAhead : kBehind;
 }
 
-// How far off, rounded to the minute, in the units the message names it with:
-// whole days, then the hours and the minutes within them.
+// How far off, to the minute, in calendar units, largest first: the whole
+// years and months between the two clocks' readings, then the days, hours and
+// minutes left over.
 struct Duration {
+  int64_t years = 0;
+  int64_t months = 0;
   int64_t days = 0;
   int64_t hours = 0;
   int64_t minutes = 0;
 
-  bool Empty() const { return days == 0 && hours == 0 && minutes == 0; }
+  bool Empty() const {
+    return years == 0 && months == 0 && days == 0 && hours == 0 && minutes == 0;
+  }
   bool operator==(const Duration& other) const {
-    return days == other.days && hours == other.hours && minutes == other.minutes;
+    return years == other.years && months == other.months && days == other.days &&
+           hours == other.hours && minutes == other.minutes;
   }
   bool operator!=(const Duration& other) const { return !(*this == other); }
 };
@@ -89,19 +96,130 @@ inline constexpr int64_t kMinuteMillis = 60 * 1000;
 inline constexpr int64_t kHourMinutes = 60;
 inline constexpr int64_t kDayMinutes = 24 * kHourMinutes;
 
-// |skewMillis| to the nearest minute (the sdk sends it to the minute already),
-// split into days, hours and minutes. The sign is the sentence's (SentenceFor).
-inline Duration DurationFor(int64_t skewMillis) {
+// The message names at most this many units: the largest ones that are not
+// zero, "8 hours", "1 hour, 12 minutes", "55 years, 11 months" (owner
+// 2026-12-19, "Two largest units"). What is below them is left out.
+inline constexpr int kNamedUnits = 2;
+
+// |skewMillis| to the nearest minute (the sdk sends it to the minute already).
+inline int64_t MagnitudeMinutes(int64_t skewMillis) {
   // the magnitude in unsigned arithmetic, which INT64_MIN cannot overflow
   const uint64_t magnitude = skewMillis < 0 ? uint64_t{0} - static_cast<uint64_t>(skewMillis)
                                             : static_cast<uint64_t>(skewMillis);
   const uint64_t minuteMillis = static_cast<uint64_t>(kMinuteMillis);
-  const uint64_t totalMinutes = magnitude / minuteMillis + (magnitude % minuteMillis >= minuteMillis / 2 ? 1 : 0);
+  return static_cast<int64_t>(magnitude / minuteMillis +
+                              (magnitude % minuteMillis >= minuteMillis / 2 ? 1 : 0));
+}
+
+// ---- the proleptic Gregorian calendar, in UTC ----------------------------------
+// (H. Hinnant's days_from_civil and civil_from_days, over int64.)
+
+namespace calendar {
+
+inline int64_t FloorDiv(int64_t a, int64_t b) { return a / b - (a % b != 0 && (a < 0) != (b < 0)); }
+
+// Days since 1970-01-01 of year `y`, month `m` (1..12), day `d` (1..31).
+inline int64_t DaysFromCivil(int64_t y, int64_t m, int64_t d) {
+  y -= m <= 2 ? 1 : 0;
+  const int64_t era = FloorDiv(y, 400);
+  const int64_t yoe = y - era * 400;
+  const int64_t doy = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1;
+  const int64_t doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097 + doe - 719468;
+}
+
+struct Civil {
+  int64_t year = 1970;
+  int64_t month = 1;  // 1..12
+  int64_t day = 1;    // 1..31
+};
+
+inline Civil CivilFromDays(int64_t z) {
+  z += 719468;
+  const int64_t era = FloorDiv(z, 146097);
+  const int64_t doe = z - era * 146097;
+  const int64_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+  const int64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+  const int64_t mp = (5 * doy + 2) / 153;
+  Civil civil;
+  civil.day = doy - (153 * mp + 2) / 5 + 1;
+  civil.month = mp < 10 ? mp + 3 : mp - 9;
+  civil.year = yoe + era * 400 + (civil.month <= 2 ? 1 : 0);
+  return civil;
+}
+
+inline int64_t DaysInMonth(int64_t y, int64_t m) {
+  static constexpr int64_t kDays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  const bool leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+  return m == 2 && leap ? 29 : kDays[m - 1];
+}
+
+// The minute `months` calendar months after `fromMinutes` (minutes since the
+// epoch, UTC), the day of the month kept, or the month's last day when it is
+// shorter (January 31 and a month is February's last day), the time of day
+// kept.
+inline int64_t AddMonths(int64_t fromMinutes, int64_t months) {
+  const int64_t days = FloorDiv(fromMinutes, kDayMinutes);
+  const int64_t minuteOfDay = fromMinutes - days * kDayMinutes;
+  const Civil from = CivilFromDays(days);
+  const int64_t total = from.year * 12 + (from.month - 1) + months;
+  const int64_t year = FloorDiv(total, 12);
+  const int64_t month = total - year * 12 + 1;
+  const int64_t day = from.day < DaysInMonth(year, month) ? from.day : DaysInMonth(year, month);
+  return DaysFromCivil(year, month, day) * kDayMinutes + minuteOfDay;
+}
+
+}  // namespace calendar
+
+// How far off, as the calendar counts it between the two clocks' readings now:
+// this computer's (`nowMillis`, its own clock) and URnetwork's (`nowMillis`
+// less the skew), in UTC. The whole years and months from the earlier reading,
+// then the days, hours and minutes left, all to the nearest minute. The sign
+// is the sentence's (SentenceFor).
+inline Duration DurationFor(int64_t skewMillis, int64_t nowMillis) {
+  const int64_t span = MagnitudeMinutes(skewMillis);
+  const int64_t nowMinutes = calendar::FloorDiv(nowMillis, kMinuteMillis);
+  // ahead: URnetwork's reading is the earlier one; behind, this computer's
+  const int64_t earlier = skewMillis > 0 ? nowMinutes - span : nowMinutes;
+  const int64_t later = earlier + span;
+  const calendar::Civil from = calendar::CivilFromDays(calendar::FloorDiv(earlier, kDayMinutes));
+  const calendar::Civil to = calendar::CivilFromDays(calendar::FloorDiv(later, kDayMinutes));
+  // the calendar months between the two months, one fewer when the earlier
+  // reading's day and time of day are not reached in the later one's month
+  int64_t months = (to.year * 12 + to.month) - (from.year * 12 + from.month);
+  if (months > 0 && later < calendar::AddMonths(earlier, months)) --months;
+  const int64_t rest = later - calendar::AddMonths(earlier, months);
   Duration duration;
-  duration.days = static_cast<int64_t>(totalMinutes / kDayMinutes);
-  duration.hours = static_cast<int64_t>(totalMinutes % kDayMinutes / kHourMinutes);
-  duration.minutes = static_cast<int64_t>(totalMinutes % kHourMinutes);
+  duration.years = months / 12;
+  duration.months = months % 12;
+  duration.days = rest / kDayMinutes;
+  duration.hours = rest % kDayMinutes / kHourMinutes;
+  duration.minutes = rest % kHourMinutes;
   return duration;
+}
+
+// The units the message names: at most kNamedUnits of `duration`'s units that
+// are not zero, the largest first; the rest are left out.
+inline Duration NamedUnits(const Duration& duration) {
+  Duration named;
+  int kept = 0;
+  const auto keep = [&kept](int64_t value, int64_t& into) {
+    if (value == 0 || kept == kNamedUnits) return;
+    into = value;
+    ++kept;
+  };
+  keep(duration.years, named.years);
+  keep(duration.months, named.months);
+  keep(duration.days, named.days);
+  keep(duration.hours, named.hours);
+  keep(duration.minutes, named.minutes);
+  return named;
+}
+
+// What the message says: how far off (DurationFor), in its largest units
+// (NamedUnits).
+inline Duration MessageDuration(int64_t skewMillis, int64_t nowMillis) {
+  return NamedUnits(DurationFor(skewMillis, nowMillis));
 }
 
 // ---- when the message shows --------------------------------------------------

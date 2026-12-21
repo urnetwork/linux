@@ -283,8 +283,9 @@ void AdvancedSheet::BuildUi() {
     statusGetPro_ = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
     statusGetPro_->add_css_class("ur-advanced-link");
     statusGetPro_->set_valign(Gtk::Align::CENTER);
+    // only the residential gate offers it (advanced::OffersGetPro)
     statusGetPro_->signal_clicked().connect([this] {
-      if (on_upgrade) on_upgrade();
+      if (on_upgrade) on_upgrade(false);
     });
     statusLine_->append(*statusGetPro_);
     statusLine_->set_visible(false);
@@ -452,7 +453,8 @@ void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {
     syncing_ = true;
     source.set_active(residential ? snapshot_.ResidentialOnly : snapshot_.UniqueIp);
     syncing_ = false;
-    if (on_upgrade) on_upgrade();
+    // Unique IP's gate is the unique_exit feature; residential's has none
+    if (on_upgrade) on_upgrade(!residential);
     return;
   }
   host_.AdvancedPanelAction([residential, on](const urnet::AdvancedSettingsViewController& vc) {

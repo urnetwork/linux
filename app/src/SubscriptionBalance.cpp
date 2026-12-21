@@ -544,6 +544,9 @@ void SubscriptionBalanceStore::SetOffer(const urnet::OnboardingOffer& offer) {
   if (0 < offer.percent_off) offer_.percentOff = offer.percent_off;
   if (0 < offer.months_free) offer_.monthsFree = offer.months_free;
   if (0 < offer.regular_year_usd) offer_.regularYear = offer.regular_year_usd;
+  // the year it renews at, when the server left it out: the tier's, never a
+  // number of the app's own (OfferView)
+  if (offer_.regularYear <= 0) offer_.regularYear = tier_.yearly;
   offer_.firstYear = 0 < offer.first_year_usd ? offer.first_year_usd
                                               : OfferFirstYear(offer_.regularYear, offer_.percentOff);
   if (!offer.currency.empty()) offer_.currency = offer.currency;

@@ -1,6 +1,7 @@
-// A duration in full words in a language: "1 hour, 12 minutes", "2 Tage, 3
-// Stunden und 5 Minuten", "1 час 12 минут". The device clock message names how
-// far the computer's clock is off this way (DeviceClock.hpp).
+// A duration in full words in a language: "1 hour, 12 minutes", "55 years, 11
+// months", "2 Tage und 3 Stunden", "1 час 12 минут". The device clock message
+// names how far the computer's clock is off this way, in its two largest units
+// (DeviceClock.hpp MessageDuration).
 //
 // Through ICU (CLDR's unit names, plural forms and list patterns: each unit
 // with unumf's full-name width, joined with ulistfmt's wide unit list), since
@@ -24,8 +25,9 @@ namespace urnw {
 namespace duration_words {
 
 // `duration`'s nonzero units, largest first, in full words in `language` (an
-// ICU locale id, "de", "pt_BR", "es_419"). "" for an empty duration, without
-// ICU, or when ICU fails.
+// ICU locale id, "de", "pt_BR", "es_419"): every unit it is given, so the
+// caller chooses which (device_clock::NamedUnits). "" for an empty duration,
+// without ICU, or when ICU fails.
 std::string Format(const device_clock::Duration& duration, const std::string& language);
 
 }  // namespace duration_words

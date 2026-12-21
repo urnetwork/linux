@@ -8,7 +8,7 @@
 //     is a sub-line only, ceiling-rounded by the SDK, and only when the SDK
 //     says so and the tier is the standard one — the regional $4 tier never
 //     shows one
-//   * "Save N%" from the SDK's saving percent, only when there is one
+//   * no saving badge: neither "Save N%" nor "Best value" (owner 2026-12-19)
 //   * the welcome offer: the first year at percent_off, then the regular
 //     price; the deadline is a static local date and time, never a countdown
 // SPDX-License-Identifier: MPL-2.0
@@ -39,24 +39,59 @@ struct PriceTierView {
   int64_t yearlyTrialDays = 0;
 };
 
-// urnet_compute_price_equivalent's answer, as the cards need it.
+// urnet_compute_price_equivalent's answer, as the cards need it (its saving
+// percent is not: the cards show no saving badge).
 struct PriceEquivalentView {
   double monthlyEquivalent = 0;
   bool showEquivalent = false;
-  int64_t savingPercent = 0;
 };
 
 // The network's welcome offer, as the cards need it (SubscriptionBalance
-// onboarding_offer / POST /onboarding/offer/issue).
+// onboarding_offer / POST /onboarding/offer/issue). Its numbers are the
+// server's alone: none until the plan response or the issue call returns an
+// offer, so no surface can print an offer the network does not have (owner
+// 2026-12-21, "Fix desktop first": the last onboarding page showed 25%, $30
+// and $40 with no offer, and the purchase charged the regular price).
 struct OfferView {
   bool active = false;
-  int64_t percentOff = 25;
-  int64_t monthsFree = 3;
-  double firstYear = 30.0;
-  double regularYear = 40.0;
+  int64_t percentOff = 0;
+  int64_t monthsFree = 0;
+  double firstYear = 0;
+  double regularYear = 0;
   std::string currency = "USD";
   std::string expiresAt;  // RFC 3339, as the server sent it
 };
+
+// What the final offer page prices (Onboarding.cpp), as android and ur.io
+// /app do: the welcome offer only while the server answered with an active
+// one (the plan response or the issue call) and the page shows it; otherwise
+// the regular yearly plan, its billed price first, under the Get Pro headline
+// with the regular trial button. "Not available" (the issue call's 200 with
+// no offer: IR, CU, KP and SY, and an unknown country) is the regular plan.
+struct OfferPagePrice {
+  bool offer = false;      // the eyebrow, the percent-off headline and CTA, the deadline
+  int64_t percentOff = 0;  // the offer's; 0 without one
+  double yearPrice = 0;    // the first year: the offer's price, else the tier's yearly
+  double renewal = 0;      // what the year renews at
+  std::string currency;
+};
+
+inline OfferPagePrice OfferPagePriceFor(bool pageShowsOffer, const PriceTierView& tier,
+                                        const OfferView& offer) {
+  OfferPagePrice price;
+  price.offer = pageShowsOffer && offer.active;
+  if (price.offer) {
+    price.percentOff = offer.percentOff;
+    price.yearPrice = offer.firstYear;
+    price.renewal = 0 < offer.regularYear ? offer.regularYear : tier.yearly;
+    price.currency = offer.currency.empty() ? tier.currency : offer.currency;
+  } else {
+    price.yearPrice = tier.yearly;
+    price.renewal = tier.yearly;
+    price.currency = tier.currency;
+  }
+  return price;
+}
 
 // A money amount in the tier's currency: whole amounts without decimals
 // ("$40"), anything else with two ("$3.34", "$0.50"). USD is the default
@@ -81,8 +116,6 @@ inline std::string FormatMoney(double amount, const std::string& currency) {
 inline bool ShowMonthlyEquivalent(const PriceTierView& tier, const PriceEquivalentView& eq) {
   return eq.showEquivalent && tier.name != kPriceTierRegional && 0 < eq.monthlyEquivalent;
 }
-
-inline bool ShowSaving(const PriceEquivalentView& eq) { return 0 < eq.savingPercent; }
 
 // The offer's first-year amount from the tier when the server did not send
 // one (the picker before the issue call answers): percent_off of the yearly

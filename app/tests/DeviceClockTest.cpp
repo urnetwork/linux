@@ -215,31 +215,108 @@ UR_TEST(DeviceClock_TheSentenceFollowsTheSign) {
   EXPECT_TEXT(std::string("device-clock-wrong"), std::string(dc::kStallReason));
 }
 
-// |skew| to the nearest minute, in days, hours and minutes, whatever the sign.
+namespace {
+
+// 2026-12-21T12:00Z, as the computer's own clock reads it
+constexpr int64_t kNow = 1797854400000;
+
+dc::Duration DurationOf(int64_t years, int64_t months, int64_t days, int64_t hours,
+                        int64_t minutes) {
+  dc::Duration d;
+  d.years = years;
+  d.months = months;
+  d.days = days;
+  d.hours = hours;
+  d.minutes = minutes;
+  return d;
+}
+
+}  // namespace
+
+// |skew| to the nearest minute, whatever the sign: within a month, the days,
+// hours and minutes.
 UR_TEST(DeviceClock_TheDurationIsTheMagnitudeToTheMinute) {
-  const auto duration = [](int64_t days, int64_t hours, int64_t minutes) {
-    dc::Duration d;
-    d.days = days;
-    d.hours = hours;
-    d.minutes = minutes;
-    return d;
-  };
-  UR_EXPECT_TRUE(dc::DurationFor(5 * kMinute) == duration(0, 0, 5));
-  UR_EXPECT_TRUE(dc::DurationFor(-5 * kMinute) == duration(0, 0, 5));
-  UR_EXPECT_TRUE(dc::DurationFor(72 * kMinute) == duration(0, 1, 12));
-  UR_EXPECT_TRUE(dc::DurationFor(-8 * kHour) == duration(0, 8, 0));
-  UR_EXPECT_TRUE(dc::DurationFor(51 * kHour + 5 * kMinute) == duration(2, 3, 5));
-  UR_EXPECT_TRUE(dc::DurationFor(24 * kHour) == duration(1, 0, 0));
+  UR_EXPECT_TRUE(dc::DurationFor(5 * kMinute, kNow) == DurationOf(0, 0, 0, 0, 5));
+  UR_EXPECT_TRUE(dc::DurationFor(-5 * kMinute, kNow) == DurationOf(0, 0, 0, 0, 5));
+  UR_EXPECT_TRUE(dc::DurationFor(72 * kMinute, kNow) == DurationOf(0, 0, 0, 1, 12));
+  UR_EXPECT_TRUE(dc::DurationFor(-8 * kHour, kNow) == DurationOf(0, 0, 0, 8, 0));
+  UR_EXPECT_TRUE(dc::DurationFor(51 * kHour + 5 * kMinute, kNow) == DurationOf(0, 0, 2, 3, 5));
+  UR_EXPECT_TRUE(dc::DurationFor(24 * kHour, kNow) == DurationOf(0, 0, 1, 0, 0));
   // to the nearest minute: half a minute rounds up, less rounds down
-  UR_EXPECT_TRUE(dc::DurationFor(kHour + 30 * 1000) == duration(0, 1, 1));
-  UR_EXPECT_TRUE(dc::DurationFor(-(kHour + 29 * 1000)) == duration(0, 1, 0));
-  UR_EXPECT_TRUE(dc::DurationFor(59 * kMinute + 45 * 1000) == duration(0, 1, 0));
-  UR_EXPECT_TRUE(dc::DurationFor(0).Empty());
-  UR_EXPECT_TRUE(dc::DurationFor(29 * 1000).Empty());
-  // the extremes neither overflow nor go negative
-  const dc::Duration most = dc::DurationFor(std::numeric_limits<int64_t>::min());
-  UR_EXPECT_TRUE(most.days > 0 && most.hours >= 0 && most.minutes >= 0);
-  UR_EXPECT_TRUE(dc::DurationFor(std::numeric_limits<int64_t>::max()) == most);
+  UR_EXPECT_TRUE(dc::DurationFor(kHour + 30 * 1000, kNow) == DurationOf(0, 0, 0, 1, 1));
+  UR_EXPECT_TRUE(dc::DurationFor(-(kHour + 29 * 1000), kNow) == DurationOf(0, 0, 0, 1, 0));
+  UR_EXPECT_TRUE(dc::DurationFor(59 * kMinute + 45 * 1000, kNow) == DurationOf(0, 0, 0, 1, 0));
+  UR_EXPECT_TRUE(dc::DurationFor(0, kNow).Empty());
+  UR_EXPECT_TRUE(dc::DurationFor(29 * 1000, kNow).Empty());
+  UR_EXPECT_EQ(int64_t{0}, dc::MagnitudeMinutes(29 * 1000));
+  UR_EXPECT_EQ(int64_t{61}, dc::MagnitudeMinutes(-(kHour + 30 * 1000)));
+}
+
+// Past a month, the calendar's years and months between the two clocks'
+// readings now: this computer's, and URnetwork's (this one's less the skew).
+UR_TEST(DeviceClock_TheDurationCountsCalendarYearsAndMonths) {
+  // a computer whose clock reset to the epoch, on URnetwork's 2026-12-21 12:00
+  UR_EXPECT_TRUE(dc::DurationFor(-kNow, 0) == DurationOf(56, 11, 20, 12, 0));
+  // one that reads 1971-01-01 00:00
+  const int64_t at1971 = 31536000000;
+  UR_EXPECT_TRUE(dc::DurationFor(at1971 - kNow, at1971) == DurationOf(55, 11, 20, 12, 0));
+  // ahead by the same span reads the same calendar from the other end
+  UR_EXPECT_TRUE(dc::DurationFor(kNow - at1971, kNow) == DurationOf(55, 11, 20, 12, 0));
+  // a month is the calendar's: January 31 10:00 to March 1 09:00 is a month
+  // (to February 28 10:00, the month's last day) and 23 hours
+  const int64_t jan31 = 1769853600000;  // 2026-01-31T10:00Z
+  const int64_t mar1 = 1772355600000;   // 2026-03-01T09:00Z
+  UR_EXPECT_TRUE(dc::DurationFor(mar1 - jan31, mar1) == DurationOf(0, 1, 0, 23, 0));
+  UR_EXPECT_TRUE(dc::DurationFor(jan31 - mar1, jan31) == DurationOf(0, 1, 0, 23, 0));
+  // to March 1 10:00 it is a month and a day
+  UR_EXPECT_TRUE(dc::DurationFor(mar1 + kHour - jan31, mar1 + kHour) == DurationOf(0, 1, 1, 0, 0));
+  // a year exactly, and a day short of one
+  const int64_t day = 24 * kHour;
+  UR_EXPECT_TRUE(dc::DurationFor(365 * day, kNow) == DurationOf(1, 0, 0, 0, 0));
+  // (2026-12-21 to 2027-11-21, then 29 days to 2027-12-20)
+  UR_EXPECT_TRUE(dc::DurationFor(-364 * day, kNow) == DurationOf(0, 11, 29, 0, 0));
+  // the extremes neither overflow nor go out of range
+  for (const int64_t skew :
+       {std::numeric_limits<int64_t>::min(), std::numeric_limits<int64_t>::max()}) {
+    const dc::Duration most = dc::DurationFor(skew, kNow);
+    UR_EXPECT_TRUE(most.years > 290000);
+    UR_EXPECT_TRUE(0 <= most.months && most.months < 12);
+    UR_EXPECT_TRUE(0 <= most.days && most.days < 31);
+    UR_EXPECT_TRUE(0 <= most.hours && most.hours < 24);
+    UR_EXPECT_TRUE(0 <= most.minutes && most.minutes < 60);
+  }
+}
+
+// The message names at most the two largest units that are not zero (owner
+// 2026-12-19, "Two largest units"): "8 hours", "1 hour, 12 minutes", "55
+// years, 11 months".
+UR_TEST(DeviceClock_TheMessageNamesTheTwoLargestUnits) {
+  UR_EXPECT_EQ(2, dc::kNamedUnits);
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(0, 0, 0, 8, 0)) == DurationOf(0, 0, 0, 8, 0));
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(0, 0, 0, 1, 12)) == DurationOf(0, 0, 0, 1, 12));
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(55, 11, 20, 12, 0)) == DurationOf(55, 11, 0, 0, 0));
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(0, 0, 2, 3, 5)) == DurationOf(0, 0, 2, 3, 0));
+  // the two largest that are not zero: a zero between them is passed over
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(1, 0, 3, 4, 5)) == DurationOf(1, 0, 3, 0, 0));
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(0, 0, 1, 0, 5)) == DurationOf(0, 0, 1, 0, 5));
+  UR_EXPECT_TRUE(dc::NamedUnits(DurationOf(0, 0, 0, 0, 0)).Empty());
+  // what the message says, from the skew and the computer's clock
+  UR_EXPECT_TRUE(dc::MessageDuration(-kNow, 0) == DurationOf(56, 11, 0, 0, 0));
+  // the units left out are dropped, never rounded into the ones named: a
+  // clock reset to the epoch, on URnetwork's 2025-12-31 23:59, is 55 years,
+  // 11 months, 30 days, 23 hours and 59 minutes behind, and says 55 years, 11
+  // months (not 55 years, 12 months, nor 56 years)
+  const int64_t lastMinuteOf2025 = 1767225540000;  // 2025-12-31T23:59Z
+  UR_EXPECT_TRUE(dc::DurationFor(-lastMinuteOf2025, 0) == DurationOf(55, 11, 30, 23, 59));
+  UR_EXPECT_TRUE(dc::MessageDuration(-lastMinuteOf2025, 0) == DurationOf(55, 11, 0, 0, 0));
+  // 1 day, 23 hours and 45 minutes says 1 day, 23 hours (not 1 day, 24 hours)
+  UR_EXPECT_TRUE(dc::MessageDuration(47 * kHour + 45 * kMinute, kNow) ==
+                 DurationOf(0, 0, 1, 23, 0));
+  // 59 minutes and 59 seconds is the sdk's minute, rounded once: 1 hour
+  UR_EXPECT_TRUE(dc::MessageDuration(59 * kMinute + 59 * 1000, kNow) ==
+                 DurationOf(0, 0, 0, 1, 0));
+  UR_EXPECT_TRUE(dc::MessageDuration(51 * kHour + 5 * kMinute, kNow) == DurationOf(0, 0, 2, 3, 0));
+  UR_EXPECT_TRUE(dc::MessageDuration(-8 * kHour, kNow) == DurationOf(0, 0, 0, 8, 0));
 }
 
 // The duration is written in the language of the catalog the strings come

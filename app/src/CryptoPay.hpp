@@ -298,9 +298,11 @@ inline bool MonthlyAllowed(std::string_view method) { return !IsCoin(method); }
 // The yearly plan card's lines between its price and its trial line, top to
 // bottom, for the selected method (§6.1: no renewal or trial wording while a
 // coin is selected). Card shows them all. A coin buys one year once: the
-// offer's renewal line ("then $40/year", `secondaryRenews`) goes, while "Save
-// N%" and the monthly equivalent stay. The trial line itself is the card's
-// alone (PlanPicker hides it for a coin). Empty texts are no line.
+// offer's renewal line ("then $40/year", `secondaryRenews`) goes, while a
+// secondary that does not renew and the monthly equivalent stay (the card has
+// no saving badge, owner 2026-12-19, so without the offer the secondary is
+// empty). The trial line itself is the card's alone (PlanPicker hides it for a
+// coin). Empty texts are no line.
 inline std::vector<std::string> YearlyCardLines(const std::string& secondary, bool secondaryRenews,
                                                 const std::string& equivalent, bool coin) {
   std::vector<std::string> lines;
