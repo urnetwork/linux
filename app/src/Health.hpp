@@ -466,8 +466,8 @@ struct HeldLine {
 inline HeldLine HeldLineFor(bool floorInForce) {
   if (floorInForce) {
     return {"conn_traffic_blocked",
-            "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-            "to go back to your normal connection."};
+            "No working provider right now — your traffic is held, not exposed, except apps and "
+            "sites you chose to bypass. Disconnect to go back to your normal connection."};
   }
   return {"conn_traffic_blocked_unprotected",
           "No working provider right now — traffic sent into the tunnel is going nowhere, and "

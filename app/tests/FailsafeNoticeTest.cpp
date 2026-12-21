@@ -56,24 +56,27 @@ UR_TEST(FailsafeNotice_OtherStopsKeepTheDaemonsSentence) {
 
 // The English is the store's, byte for byte (CatalogLookupTest checks the
 // catalog too): the restored line keeps its emphasis on NOT, and the blocked
-// one its dash.
+// one says traffic is held, never that nothing leaves: since 2026-12-21 the
+// kill switch lets out the apps and sites the user chose to bypass (owner).
 UR_TEST(FailsafeNotice_TheEnglishIsTheStores) {
   const auto blocked =
       notice::StoppedCopy(ctl::kStopReasonFailsafeNoExit, ctl::KillSwitchState::Armed);
   const auto restored =
       notice::StoppedCopy(ctl::kStopReasonFailsafeNoExit, ctl::KillSwitchState::Off);
-  UR_EXPECT_TRUE(blocked && std::string(blocked->english).find("off \xe2\x80\x94 nothing") !=
+  UR_EXPECT_TRUE(blocked && std::string(blocked->english).find("traffic is held") !=
                                 std::string::npos);
+  UR_EXPECT_TRUE(blocked && std::string(blocked->english).find("nothing") == std::string::npos);
   UR_EXPECT_TRUE(restored &&
                  std::string(restored->english).find("is NOT protected") != std::string::npos);
   // Reworded 2026-12-16 in the store for all 30 locales (owner rules: connected
   // traffic is held, and restarts the app begins by itself keep it held): the
   // countdown now ends in the service's own restart, and the traffic stays
-  // blocked, where it used to say the tunnel was turned off to keep the
-  // internet.
+  // held, where it used to say the tunnel was turned off to keep the internet.
+  // 2026-12-21: held except the apps and sites the user chose to bypass.
   UR_EXPECT_TRUE(std::string(notice::ArmedCopy().english) ==
                  "If URnetwork doesn't respond shortly, the connection restarts automatically. "
-                 "Your traffic stays blocked until it reconnects.");
+                 "Until it reconnects, traffic is held, except apps and sites you chose to "
+                 "bypass.");
 }
 
 namespace {

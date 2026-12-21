@@ -41,8 +41,8 @@ struct Copy {
 // for all 30 locales.
 inline Copy ArmedCopy() {
   return {"conn_failsafe_armed",
-          "If URnetwork doesn't respond shortly, the connection restarts automatically. Your "
-          "traffic stays blocked until it reconnects."};
+          "If URnetwork doesn't respond shortly, the connection restarts automatically. Until it "
+          "reconnects, traffic is held, except apps and sites you chose to bypass."};
 }
 
 // The warning shows while the live tunnel's countdown runs, and only then.
@@ -113,8 +113,8 @@ inline std::optional<Copy> StoppedCopy(const std::string& stopReason,
     case ctl::KillSwitchState::Armed:
       return Copy{"conn_failsafe_blocked",
                   "The tunnel could not carry traffic, so URnetwork shut it down. The kill "
-                  "switch is on, so nothing leaves this machine until you connect again or "
-                  "turn the kill switch off — nothing is leaking."};
+                  "switch is on, so traffic is held until you connect again or turn the kill "
+                  "switch off. Only apps and sites you chose to bypass can still connect."};
     case ctl::KillSwitchState::Off:
       return Copy{"conn_failsafe_restored",
                   "URnetwork disconnected you to keep you online: the tunnel was up but "
