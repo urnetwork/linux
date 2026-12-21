@@ -119,15 +119,18 @@ UR_TEST(PlanPicker_NoSavingBadge) {
 }
 
 // Every Get Pro sheet says what UR Pro adds, under its title, on every
-// opening (owner 2026-12-21), in the owner's approved sentence the
-// out-of-data alert already says: one constant, so the two cannot drift.
+// opening (owner 2026-12-21), in the benefits sentence every Get Pro sheet
+// uses (pro_benefits_tooltip, "Longer, with hosted proxies"); the out-of-data
+// alert keeps its own approved line (out_of_data_free_body).
 UR_TEST(PlanPicker_TheGetProSheetSaysWhatProAdds) {
   const std::string notice = ReadCode("InsufficientBalanceNotice.hpp");
   UR_EXPECT_TRUE(
-      Contains(notice, "inline constexpr Text kProBenefits{\n    \"out_of_data_free_body\","));
-  UR_EXPECT_TRUE(Contains(FunctionBody(notice, "inline Text AlertBody(const Signals& s) {"),
-                          "return kProBenefits;"));
+      Contains(notice, "inline constexpr Text kProBenefits{\n    \"pro_benefits_tooltip\","));
+  const std::string alertBody = FunctionBody(notice, "inline Text AlertBody(const Signals& s) {");
+  UR_EXPECT_TRUE(Contains(alertBody, "return {\"out_of_data_free_body\","));
+  UR_EXPECT_TRUE(!Contains(alertBody, "kProBenefits"));
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  UR_EXPECT_TRUE(!Contains(sheet, "out_of_data_free_body"));
   const std::string build = FunctionBody(sheet, "void UpgradeSheet::BuildUi() {");
   UR_EXPECT_TRUE(Before(build, "T_(\"get_pro\", \"Get Pro\")",
                         "balance_notice::kProBenefits.key, balance_notice::kProBenefits.english"));

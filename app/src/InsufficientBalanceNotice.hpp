@@ -125,24 +125,28 @@ inline Text AlertTitle(const Signals& s) {
   return {"out_of_data_free_title", "You've used today's free data"};
 }
 
-// What UR Pro adds over the free plan, in the owner's approved words: the
-// out-of-data alert's line for a free account, and the line under the title
-// of every Get Pro sheet (UpgradeSheet; owner 2026-12-21), so the two cannot
-// drift.
+// What UR Pro adds over the free plan, the line under the title of every Get
+// Pro sheet (UpgradeSheet), in the benefits sentence every Get Pro sheet uses,
+// Android's and Apple's too (pro_benefits_tooltip; owner 2026-12-21, "Longer,
+// with hosted proxies"). The out-of-data alert keeps its own approved line
+// (AlertBody, out_of_data_free_body).
 inline constexpr Text kProBenefits{
-    "out_of_data_free_body",
-    "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS "
-    "profiles."};
+    "pro_benefits_tooltip",
+    "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS "
+    "profiles, and more hosted proxies."};
 
 // The alert's line about what to do next: what UR Pro adds for a free account,
-// a data pack for a paying account at its limit.
+// in the out-of-data upsell's approved line, a data pack for a paying account
+// at its limit.
 inline Text AlertBody(const Signals& s) {
   if (s.dataLimit) {
     return {"out_of_data_pro_body",
             "You've used your plan's data. A data pack keeps you connected and stays valid for a "
             "year."};
   }
-  return kProBenefits;
+  return {"out_of_data_free_body",
+          "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and "
+          "SOCKS profiles."};
 }
 
 inline Text TrafficText(const Signals& s) {

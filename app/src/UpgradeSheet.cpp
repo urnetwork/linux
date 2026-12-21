@@ -191,9 +191,9 @@ void UpgradeSheet::BuildUi() {
   optionsBox_->append(*proTitle);
 
   // What UR Pro adds, under the title on every opening (owner 2026-12-21: the
-  // benefits on every Get Pro sheet): the owner's approved sentence the
-  // out-of-data alert already says (balance_notice::kProBenefits), no copy of
-  // its own.
+  // benefits on every Get Pro sheet, "Longer, with hosted proxies"): the
+  // benefits sentence every Get Pro sheet uses (balance_notice::kProBenefits,
+  // pro_benefits_tooltip); the out-of-data alert keeps its own line.
   auto* benefits = Gtk::make_managed<Gtk::Label>(
       T_(balance_notice::kProBenefits.key, balance_notice::kProBenefits.english));
   benefits->add_css_class("dim-label");
