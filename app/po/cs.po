@@ -2391,6 +2391,14 @@ msgctxt "client_limit_upgrade_message"
 msgid "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
 msgstr "Váš bezplatný tarif umožňuje připojit najednou jen omezený počet zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
 
+#. Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.
+msgctxt "client_limit_upgrade_message_count"
+msgid "Your free plan connects {} device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+msgid_plural "Your free plan connects {} devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+msgstr[0] "Váš bezplatný tarif umožňuje připojit najednou {} zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+msgstr[1] "Váš bezplatný tarif umožňuje připojit najednou {} zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+msgstr[2] "Váš bezplatný tarif umožňuje připojit najednou {} zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+
 #. Title of a card that shows statistics about the client's network usage.
 msgctxt "client_statistics"
 msgid "Client statistics"

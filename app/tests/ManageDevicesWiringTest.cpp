@@ -153,8 +153,8 @@ UR_TEST(ManageDevicesWiring_TheWindowOpensAndClosesTheList) {
       wiring::FunctionBody(window, "void MainWindow::OfferSignInManageDevices(client_limit::Prompt prompt) {");
   UR_EXPECT_TRUE(ManageDevicesInOrder(
       offer, {"client_limit::SignInRefusalBody(prompt);", "manageDevicesSheet_->ForSignIn()",
-              "manageDevicesSheet_->SetMessage(T_(body->key, body->english));",
-              "if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, T_(body->key, body->english));"}));
+              "manageDevicesSheet_->SetMessage(client_limit::BodyText(*body));",
+              "if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, client_limit::BodyText(*body));"}));
   const std::string retried =
       wiring::FunctionBody(window, "void MainWindow::OnRefusedSignInRetry(const AuthResult& result) {");
   UR_EXPECT_TRUE(ManageDevicesInOrder(

@@ -32,8 +32,12 @@ cl::Reading Available(const cl::Status& status) {
   return reading;
 }
 
+// The free plan's body has no English of its own (a plural: ClientLimitText.hpp
+// BodyText has its two forms).
 bool SameText(const cl::Text& a, const cl::Text& b) {
-  return std::strcmp(a.key, b.key) == 0 && std::strcmp(a.english, b.english) == 0;
+  if (std::strcmp(a.key, b.key) != 0) return false;
+  if (a.english == nullptr || b.english == nullptr) return a.english == b.english;
+  return std::strcmp(a.english, b.english) == 0;
 }
 
 }  // namespace
@@ -81,8 +85,31 @@ UR_TEST(ClientLimitNotice_NoPromptReadsAsFree) {
 // po/urnetwork.pot byte for byte).
 UR_TEST(ClientLimitNotice_TheWordsAreTheStoresKeys) {
   UR_EXPECT_TRUE(std::string(cl::kTitle.key) == "client_limit_reached");
-  UR_EXPECT_TRUE(std::string(cl::kUpgradeBody.key) == "client_limit_upgrade_message");
+  UR_EXPECT_TRUE(std::string(cl::kUpgradeBody.key) == "client_limit_upgrade_message_count");
   UR_EXPECT_TRUE(std::string(cl::kRemoveClientBody.key) == "client_limit_remove_client_message");
+}
+
+// The free plan's body names the free plan's limit (owner 2026-12-21: "Your
+// free plan connects 2 devices at once."): config/all/pro.yml
+// free.concurrent_clients, 2. It is a plural with no English here, which
+// ClientLimitText.hpp BodyText looks up with TN_. A Pro plan, which the sdk
+// never offers the upgrade, keeps its own words with no count, on every surface:
+// the notice, the notification and a refused sign-in.
+UR_TEST(ClientLimitNotice_TheFreePlansBodyNamesItsLimit) {
+  UR_EXPECT_EQ(2, cl::kFreePlanDeviceLimit);
+  UR_EXPECT_TRUE(cl::kUpgradeBody.english == nullptr);
+  for (const cl::Prompt free : {cl::Prompt::Upgrade, cl::Prompt::None}) {
+    UR_EXPECT_TRUE(SameText(cl::BodyFor(free), cl::kUpgradeBody));
+  }
+  UR_EXPECT_TRUE(SameText(*cl::SignInRefusalBody(cl::Prompt::Upgrade), cl::kUpgradeBody));
+
+  const cl::Text& pro = cl::BodyFor(cl::Prompt::RemoveClient);
+  UR_EXPECT_TRUE(SameText(pro, cl::kRemoveClientBody));
+  UR_EXPECT_TRUE(SameText(*cl::SignInRefusalBody(cl::Prompt::RemoveClient), cl::kRemoveClientBody));
+  UR_EXPECT_TRUE(pro.english != nullptr);
+  UR_EXPECT_TRUE(std::string(pro.english) ==
+                 "Your plan's limit of devices connected at once is reached. Sign out of URnetwork "
+                 "on a device you no longer use, then try again.");
 }
 
 // ---- a refused sign-in ---------------------------------------------------------

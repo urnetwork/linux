@@ -24,6 +24,7 @@
 #include "BittensorWalletFlow.hpp"
 #include "ReferralRoyalty.hpp"
 #include "BrandIcons.hpp"
+#include "ClientLimitText.hpp"
 #include "CryptoInvoiceHost.hpp"
 #include "CryptoPay.hpp"
 #include "DaemonUnreachableCopy.hpp"
@@ -115,7 +116,7 @@ Glib::ustring SignInFailureText(bool sessionLimit, client_limit::Prompt clientLi
                                 const std::string& error, const char* screenLine) {
   if (const client_limit::Text* body =
           session_limit::SignInRefusalBody(sessionLimit, clientLimitPrompt)) {
-    return T_(body->key, body->english);
+    return client_limit::BodyText(*body);
   }
   return error.empty() ? Glib::ustring(screenLine) : Glib::ustring(error);
 }
@@ -4005,7 +4006,7 @@ void MainWindow::ApplyClientLimitNotification(const std::string& trackerAction) 
       const client_limit::Text& body = client_limit::BodyFor(clientLimitReading_.status.prompt);
       auto notification =
           Gio::Notification::create(T_(client_limit::kTitle.key, client_limit::kTitle.english));
-      notification->set_body(T_(body.key, body.english));
+      notification->set_body(client_limit::BodyText(body));
       // shown again for the same connection, or corrected: in place, without
       // alerting again
       if (step == client_limit::NotificationStep::SendQuietly) {
@@ -4674,14 +4675,14 @@ void MainWindow::OfferSignInManageDevices(client_limit::Prompt prompt) {
   if (!body) return;
   if (manageDevicesSheet_ && manageDevicesSheet_->IsOpen() && manageDevicesSheet_->ForSignIn()) {
     // a retry of the refused sign-in answered: what it said, above the list
-    manageDevicesSheet_->SetMessage(T_(body->key, body->english));
+    manageDevicesSheet_->SetMessage(client_limit::BodyText(*body));
     return;
   }
   // The network's client limit refused the sign-in: its device list, where a
   // removal frees a slot and runs the sign-in again (SdkHost keeps it). No Get
   // Pro here: a purchase needs a signed-in account, and the server signs the
   // apps in and holds a free plan at connect, where the notice offers it.
-  if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, T_(body->key, body->english));
+  if (host_.HasRefusedSignIn()) ShowManageDevicesSheet(true, client_limit::BodyText(*body));
 }
 
 void MainWindow::OnRefusedSignInRetry(const AuthResult& result) {

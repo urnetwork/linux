@@ -2,6 +2,7 @@
 #include "AuthViews.hpp"
 
 
+#include "ClientLimitText.hpp"
 #include "Formatters.hpp"
 #include "KeyedFlow.hpp"
 #include "I18n.hpp"
@@ -58,7 +59,7 @@ Gtk::Label* MakeStepHeading(const Glib::ustring& text) {
 Glib::ustring SignInRefusalText(const AuthResult& r) {
   const client_limit::Text* body =
       session_limit::SignInRefusalBody(r.sessionLimit, r.clientLimitPrompt);
-  return body ? Glib::ustring(T_(body->key, body->english)) : Glib::ustring();
+  return body ? Glib::ustring(client_limit::BodyText(*body)) : Glib::ustring();
 }
 
 }  // namespace
