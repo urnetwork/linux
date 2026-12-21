@@ -14,6 +14,7 @@
 #include <gtk/gtk.h>
 
 #include "AdvancedPresentation.hpp"
+#include "ConnectPillStack.hpp"
 #include "ConnectionRegionSheet.hpp"  // LocationDisplayName: the location list's name
 #include "DisplayText.hpp"
 #include "DnsPresetsPresentation.hpp"
@@ -26,7 +27,6 @@
 #include "I18n.hpp"
 #include "KeyedReconcile.hpp"
 #include "KillSwitchCopy.hpp"
-#include "KillSwitchNotice.hpp"
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
 #include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
@@ -457,22 +457,25 @@ ConnectPage::ConnectPage(SdkHost& host)
   paneCRule_ = kit::MakePaneVRule();
   append(*paneCRule_);
   BuildPaneC();
-  // The top right: the slow-internet pill, and the kill switch notice under
-  // it, 8 px apart while both show. Pane A's header until the fold says
-  // otherwise. The column shows while either does, so a header with neither
-  // spaces nothing for it.
-  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  // The top right: the slow-internet pill, and the pill stack under it (the
+  // design's one stack, 6 px apart, on one right edge). Pane A's header until
+  // the fold says otherwise. The column shows while either does, so a header
+  // with neither spaces nothing for it. 4 px above and below, so the 44 px
+  // mode pill does not touch the header's edges; a 30 px pill alone still
+  // fits the 40 px header.
+  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
   topRight_->set_valign(Gtk::Align::CENTER);
+  topRight_->set_margin_top(4);
+  topRight_->set_margin_bottom(4);
   slowPill_ = Gtk::make_managed<SlowInternetPill>();
   topRight_->append(*slowPill_);
-  killSwitchNotice_ = Gtk::make_managed<KillSwitchNotice>();
-  topRight_->append(*killSwitchNotice_);
+  pillStack_ = Gtk::make_managed<ConnectPillStack>([this] { OnModePillPressed(); });
+  topRight_->append(*pillStack_);
   const auto showTopRight = [this] {
-    topRight_->set_visible(slowPill_->get_visible() || killSwitchNotice_->get_visible());
+    topRight_->set_visible(slowPill_->get_visible() || pillStack_->get_visible());
   };
   slowPillShown_ = slowPill_->property_visible().signal_changed().connect(showTopRight);
-  killSwitchNoticeShown_ =
-      killSwitchNotice_->property_visible().signal_changed().connect(showTopRight);
+  pillStackShown_ = pillStack_->property_visible().signal_changed().connect(showTopRight);
   showTopRight();
   paneA_.header->append(*topRight_);
   ApplyConnectStatus();
@@ -527,7 +530,7 @@ ConnectPage::~ConnectPage() {
   tick_.disconnect();
   // the top right column follows its two children, which die after this page
   slowPillShown_.disconnect();
-  killSwitchNoticeShown_.disconnect();
+  pillStackShown_.disconnect();
   // and the theme host outlives it
   schemeChanged_.disconnect();
   // the row menu is parented by hand, so it is unparented by hand
@@ -717,7 +720,20 @@ void ConnectPage::BuildPaneA() {
     focus->signal_leave().connect([this] { canvas_->SetFocusRingVisible(false); });
     hero_->add_controller(focus);
   }
-  paneAContent_->append(*hero_);
+  // The mode pill's toast (ConnectPillToast) over the foot of the hero, above
+  // the location row, 20 px in from each side (the design's).
+  {
+    auto* heroOverlay = Gtk::make_managed<Gtk::Overlay>();
+    heroOverlay->set_child(*hero_);
+    pillToast_ = Gtk::make_managed<ConnectPillToast>();
+    pillToast_->set_halign(Gtk::Align::FILL);
+    pillToast_->set_valign(Gtk::Align::END);
+    pillToast_->set_margin_start(20);
+    pillToast_->set_margin_end(20);
+    pillToast_->set_margin_bottom(8);
+    heroOverlay->add_overlay(*pillToast_);
+    paneAContent_->append(*heroOverlay);
+  }
   paneAContent_->append(*kit::MakeDivider());
 
   // 2.3 the selected-provider row -> the location chooser
@@ -2389,9 +2405,9 @@ void ConnectPage::ApplyConnectStatus() {
       rendered,
       sdkDisplayState ? urnet::connectDotToneFor(sdkDisplayState, statusNotice) : std::string());
   renderedState_ = view.state;
-  // the kill switch notice reads the status shown, in the sdk's words
-  killSwitchNoticeStatus_ = health::SdkStatusToken(signals);
-  ApplyKillSwitchNotice();
+  // the pill stack reads the status shown, in the sdk's words
+  pillStackStatus_ = health::SdkStatusToken(signals);
+  ApplyPillStack();
 
   Glib::ustring text = T_(view.textKey, view.textEnglish);
   const ThemedRgba* dotColor = &kDotIdle;
@@ -2683,7 +2699,7 @@ void ConnectPage::SetProviderWait(bool waiting) {
 void ConnectPage::SetSystemStopped(bool systemStopped) {
   if (systemStopped == systemStopped_) return;
   systemStopped_ = systemStopped;
-  ApplyKillSwitchNotice();
+  ApplyPillStack();
 }
 
 void ConnectPage::SetServiceKeepsStopping(bool keepsStopping) {
@@ -4035,25 +4051,61 @@ void ConnectPage::ApplyBlockerUi() {
   updatingControls_ = false;
 }
 
-// The sdk's rule, the one every app uses (owner, 2026-12-07): the kill switch
-// on and the network disconnected. The kill switch is the stored setting, read
-// as Settings reads it, through the main loop's read (SdkHost::CurrentKillSwitch),
-// which never waits on a command holding the host; the status is the page's
-// own, since Linux keeps no connect controller while disconnected.
+// The pill stack (ConnectPillStack.hpp; owner, 2026-12-21): the pills the sdk
+// decides (urnet::connectPillStackFor) from what this page shows. Linux keeps
+// no connect controller while disconnected, so the page asks the sdk's rule
+// for a host with none, which decides the mode pill (Pro, in Auto or Speed),
+// the post-quantum readout (connected with post-quantum on) and the two
+// notices by their own rules (urnet::killSwitchNoticeVisible,
+// systemStopNoticeVisible: a system stop hides the kill switch's).
 //
-// The system stop (owner decision 2026-12-18): after an administrator stopped
-// urnetworkd, the same notice says the VPN was turned off outside the app
-// (urnet::systemStopNoticeVisible), and the kill switch's words do not show:
-// the kill switch holds nothing until the user connects, as on android and
-// apple (the sdk's ConnectViewController reads killSwitch && !systemStopped).
-void ConnectPage::ApplyKillSwitchNotice() {
-  if (!killSwitchNotice_) return;
-  const bool systemStopNotice =
-      urnet::systemStopNoticeVisible(systemStopped_, killSwitchNoticeStatus_);
-  const bool killSwitchNotice = urnet::killSwitchNoticeVisible(
-      host_.CurrentKillSwitch() && !systemStopped_, killSwitchNoticeStatus_);
-  killSwitchNotice_->SetSystemStop(systemStopNotice);
-  killSwitchNotice_->set_visible(systemStopNotice || killSwitchNotice);
+// The inputs: the plan (SetBalancePlan, false while it is not known), the
+// profile's window type and post-quantum encryption as the connect options
+// last read them (SeedConnectControls), the status the page last showed in
+// the sdk's words, the stored kill switch, read as Settings reads it through
+// the main loop's read (SdkHost::CurrentKillSwitch), which never waits on a
+// command holding the host, and the daemon's system stop (SetSystemStopped,
+// owner decision 2026-12-18).
+void ConnectPage::ApplyPillStack() {
+  if (!pillStack_) return;
+  urnet::ConnectPillStackState state;
+  state.Platform = urnet::SplitPlatformLinux;
+  state.Pro = balancePro_;
+  state.WindowType = pillWindowType_;
+  state.PostQuantumEncryption = pillPostQuantum_;
+  state.ConnectionStatus = pillStackStatus_;
+  state.KillSwitch = host_.CurrentKillSwitch();
+  state.SystemStopped = systemStopped_;
+  std::vector<pill_stack::Pill> pills;
+  for (const urnet::ConnectPill& pill :
+       urnet::connectPillStackFor(state).value_or(urnet::ConnectPillList{})) {
+    pills.push_back(pill_stack::Pill{pill.Kind, pill.Visible, pill.LabelKey, pill.TagKey,
+                                     pill.IconId, pill.TrailingIconId,
+                                     pill.AccessibilityLabelKey, pill.Tappable, pill.Tone});
+  }
+  pillStack_->Apply(pill_stack::RowsFor(pills));
+}
+
+// A press on the mode pill: the sdk's next window type
+// (urnet::connectPillNextWindowType: Speed from Auto, Auto from Speed),
+// applied through the connect options' own mode segment, as a choice there
+// would be: its toggled handler moves Fixed IP and builds and sends the
+// profile through the one writer (OnConnectionModeChanged,
+// PushPerformanceProfile). The pill follows the profile once it reads back
+// (SeedConnectControls). The next is taken from the segments, which a press
+// moved at once, so a second press before the profile reads back switches
+// back. Then the toast for the mode it switched to, for
+// urnet::ConnectPillToastMillis. Nothing switches, and no toast shows, while
+// the options have not shown the stored profile (they take no change then).
+void ConnectPage::OnModePillPressed() {
+  if (!controlsSeeded_ || !modeAuto_ || !modeStreaming_) return;
+  const std::string next = urnet::connectPillNextWindowType(SelectedWindowType());
+  Gtk::ToggleButton* segment = next == urnet::WindowTypeSpeed  ? modeStreaming_
+                               : next == urnet::WindowTypeAuto ? modeAuto_
+                                                               : nullptr;
+  if (!segment) return;
+  segment->set_active(true);
+  if (pillToast_) pillToast_->Show(urnet::connectPillToastKeyFor(next));
 }
 
 // ONE writer for both halves: the switch shows the REQUEST (local, instant),
@@ -4328,6 +4380,9 @@ void ConnectPage::SeedConnectControls() {
   SetConnectOptionsSensitive(controlsSeeded_);
   if (!controlsSeeded_) return;
   if (!profile) profile = urnet::defaultPerformanceProfile();
+  // the pill stack shows the profile as read here
+  pillWindowType_ = profile ? profile->window_type : std::string();
+  pillPostQuantum_ = profile && profile->post_quantum_encryption;
   updatingControls_ = true;
   if (profile && profile->window_type == urnet::WindowTypeQuality) {
     modeWeb_->set_active(true);
@@ -4344,6 +4399,7 @@ void ConnectPage::SeedConnectControls() {
   fixedIpToggle_->set_active(SdkHost::IsFixedIpProfile(profile));
   fixedIpToggle_->set_sensitive(SdkHost::CanUseFixedIp(SelectedWindowType()));
   updatingControls_ = false;
+  ApplyPillStack();
 }
 
 void ConnectPage::OnConnectionModeChanged() {
@@ -4876,7 +4932,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       break;
     case DrawerEvent::RouteLocal:
       ApplyKillSwitchUi();
-      ApplyKillSwitchNotice();
+      ApplyPillStack();
       break;
     case DrawerEvent::Contracts:
       // the SDK view controller already coalesced the two streams: one event
@@ -5133,8 +5189,8 @@ void ConnectPage::ApplyFold(bool force) {
   }
 }
 
-// Moves the top right column, the pill with the kill switch notice under it,
-// to the rightmost pane's header.
+// Moves the top right column, the slow-internet pill with the pill stack under
+// it, to the rightmost pane's header.
 void ConnectPage::PlaceSlowPill(int panes) {
   if (!topRight_) return;
   Gtk::Box* header = panes == 3 ? paneC_.header : panes == 2 ? paneB_.header : paneA_.header;

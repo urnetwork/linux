@@ -287,10 +287,12 @@ executable('urnetwork-gui',
     'src/LogTailClient.cpp',
     'src/Tray.cpp',
     # the slow-internet tunnel and the Connect page's pill around it, and the
-    # kill switch notice under the pill
+    # pill stack under the pill: the mode pill, the post-quantum readout and
+    # the notice pill of the kill switch and the system stop
     'src/TunnelIndicator.cpp',
     'src/SlowInternetPill.cpp',
     'src/KillSwitchNotice.cpp',
+    'src/ConnectPillStack.cpp',
     'src/Ui.cpp',
     'src/Formatters.cpp',
     'src/TransferChart.cpp',
@@ -868,6 +870,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/FailsafeNoticeWiringTest.cpp',
     'tests/KillSwitchNoticeTest.cpp',
     'tests/KillSwitchNoticeWiringTest.cpp',
+    # the Connect page's pill stack (owner 2026-12-21): the rows it draws from
+    # the sdk's pills, and the page's inputs, mode switch and toast
+    'tests/ConnectPillStackPresentationTest.cpp',
+    'tests/ConnectPillStackWiringTest.cpp',
     'tests/ThemePaletteTest.cpp',
     'tests/ThemeWiringTest.cpp',
     'tests/AdvancedPresentationTest.cpp',
@@ -1090,6 +1096,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # KillSwitchNoticeWiringTest reads the kill switch notice's Connect page,
               # widget and pill call sites, and the kill switch's defaults in SdkHost
               # and the daemon, the same way.
+              # ConnectPillStackWiringTest reads the pill stack's Connect page call
+              # sites, its widget, the toast, meson.build and po/ the same way.
               # TunPrefixRouteTest reads Tunnel::Configure's address steps and the
               # egress witness's tun-counter refusal the same way.
               # EgressWitnessLogTest reads the tun counter's rule, its load retry, the

@@ -123,7 +123,10 @@ UR_TEST(ThemePalette_TheDarkReviewIsPinned) {
       {"accentFillActive", "mix(#638BFC, #101010, 0.12)"}, {"accentLine", "#638BFC"},
       {"rail", "#101010"},
       {"chipFill", "#2B2B2B"},      {"pillFill", "#000000"},
-      {"snackFill", "#1C1C1C"},     {"snackText", "#FFFFFF"},     {"floatShadow", "none"},
+      {"snackFill", "#1C1C1C"},     {"snackText", "#FFFFFF"},
+      // the Connect page's mode switch toast: the light card with ink
+      {"pillToastFill", "#E9EBEF"}, {"pillToastText", "#101010"},
+      {"floatShadow", "none"},
       {"overImageText", "#FFFFFF"}, {"overImageHalo", "none"},
   };
   UR_EXPECT_EQ(dark.size(), sizeof(theme::kCssTokens) / sizeof(theme::kCssTokens[0]));

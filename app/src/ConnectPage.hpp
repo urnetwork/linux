@@ -62,7 +62,8 @@
 
 namespace urnw {
 
-class KillSwitchNotice;
+class ConnectPillStack;
+class ConnectPillToast;
 class SlowInternetPill;
 
 class ConnectPage : public Gtk::Box {
@@ -105,10 +106,10 @@ class ConnectPage : public Gtk::Box {
   // hides that notice's actionable words.
   void SetServiceKeepsStopping(bool keepsStopping);
   // An administrator stopped urnetworkd (StatusReply::system_stopped; owner
-  // decision 2026-12-18): the kill switch notice's place says the VPN was
-  // turned off outside the app, by the sdk's rule (urnet::systemStopNoticeVisible),
-  // and the kill switch notice, which holds nothing until the user connects,
-  // does not show.
+  // decision 2026-12-18): the pill stack's system stop notice says the VPN was
+  // turned off outside the app, in the kill switch notice's place, which holds
+  // nothing until the user connects and does not show (the sdk's rules,
+  // ApplyPillStack).
   void SetSystemStopped(bool systemStopped);
   // The out-of-balance held alert under the connect action (urnetwork/android#483):
   // shown when balance_notice::HeldAlert holds, with Upgrade and Disconnect.
@@ -323,12 +324,15 @@ class ConnectPage : public Gtk::Box {
   void ApplyProvideControlMode();
   void ApplyBlockerUi();
   void ApplyKillSwitchUi();
-  // The kill switch notice (KillSwitchNotice.hpp): shown by the sdk's rule
-  // (urnet::killSwitchNoticeVisible) over the stored kill switch and the
-  // status the page last showed (killSwitchNoticeStatus_), or in its place the
-  // system stop notice (urnet::systemStopNoticeVisible over systemStopped_),
-  // which hides it as the sdk's connect view controller does.
-  void ApplyKillSwitchNotice();
+  // The pill stack (ConnectPillStack.hpp): the pills the sdk decides for a
+  // host with no controller (urnet::connectPillStackFor) from the plan, the
+  // profile the connect options last read, the status the page last showed
+  // (pillStackStatus_), the stored kill switch and the system stop. The kill
+  // switch and system stop notices are two of its pills.
+  void ApplyPillStack();
+  // A press on the mode pill: the sdk's next window type through the connect
+  // options' mode segment, then its toast.
+  void OnModePillPressed();
   // The provider extender row under the provide control (EXTENDER.md N7): one
   // writer that reads the setting beside the status given and draws the row,
   // dropping a reading that changes nothing; the switch writes the
@@ -695,22 +699,28 @@ class ConnectPage : public Gtk::Box {
   uint64_t profileSig_ = ~0ull;
 
   // The top right of the rightmost pane's header, in one pane header at a time
-  // (PlaceSlowPill): the slow-internet pill, and the kill switch notice under
-  // it, in one column that moves as one. It shows while either does, so the
-  // header spaces it only then, and the notice takes the pill's place while the
-  // pill is not up.
+  // (PlaceSlowPill): the slow-internet pill, and the pill stack under it, in
+  // one column that moves as one. It shows while either does, so the header
+  // spaces it only then, and the stack takes the pill's place while the pill
+  // is not up.
   Gtk::Box* topRight_ = nullptr;
   SlowInternetPill* slowPill_ = nullptr;
-  KillSwitchNotice* killSwitchNotice_ = nullptr;
+  ConnectPillStack* pillStack_ = nullptr;
   // the column's visibility following each of the two, cut in the destructor
   sigc::connection slowPillShown_;
-  sigc::connection killSwitchNoticeShown_;
+  sigc::connection pillStackShown_;
+  // the mode pill's toast, over the foot of the hero (OnModePillPressed)
+  ConnectPillToast* pillToast_ = nullptr;
   // the status line rendered again at a scheme switch (theme::OnSchemeChanged)
   sigc::connection schemeChanged_;
   // The status the page last showed, in the sdk's words
-  // (health::SdkStatusToken), for the kill switch notice's rule. Unknown, and
-  // so no notice, until ApplyConnectStatus has run.
-  std::string killSwitchNoticeStatus_;
+  // (health::SdkStatusToken), for the pill stack's rules. Unknown, and so no
+  // notice and no post-quantum readout, until ApplyConnectStatus has run.
+  std::string pillStackStatus_;
+  // The profile's window type ("" is Auto) and post-quantum encryption as the
+  // connect options last read them (SeedConnectControls), for the pill stack.
+  std::string pillWindowType_;
+  bool pillPostQuantum_ = false;
   // The daemon's system stop, as the last status that answered said it
   // (SetSystemStopped).
   bool systemStopped_ = false;

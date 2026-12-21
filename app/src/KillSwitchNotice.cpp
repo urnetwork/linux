@@ -3,7 +3,6 @@
 
 #include <gtk/gtk.h>
 
-#include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
 
@@ -41,10 +40,8 @@ KillSwitchNotice::KillSwitchNotice() {
   EnsureNoticeCss();
   set_layout_manager(Gtk::BinLayout::create());
   set_valign(Gtk::Align::CENTER);
-  // at the right end of the column it shares with the pill
+  // at the right end of the stack it sits in
   set_halign(Gtk::Align::END);
-  // nothing to show until the page says so
-  set_visible(false);
 
   frame_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   frame_->add_css_class("ur-kill-switch-notice");
@@ -52,27 +49,15 @@ KillSwitchNotice::KillSwitchNotice() {
   frame_->set_parent(*this);
   // the whole words: they are the notice's narrowest width as well as its
   // widest, so it never asks the header for more than it shows
-  const Glib::ustring words = T_("kill_switch_notice", "Kill switch is on");
-  label_ = Gtk::make_managed<Gtk::Label>(words);
+  label_ = Gtk::make_managed<Gtk::Label>();
   label_->add_css_class("ur-kill-switch-notice-label");
   label_->set_valign(Gtk::Align::CENTER);
   frame_->append(*label_);
-  kit::SetAccessibleLabel(*this, words);
 }
 
-void KillSwitchNotice::SetSystemStop(bool systemStop) {
-  if (systemStop == systemStop_) return;
-  systemStop_ = systemStop;
-  if (systemStop) {
-    label_->set_text(T_("system_stop_notice_outside_app", "VPN turned off outside the app"));
-    kit::SetAccessibleLabel(*this, T_("system_stop_notice_outside_app_accessibility",
-                                      "VPN turned off outside the app. Connect to turn it back "
-                                      "on."));
-  } else {
-    const Glib::ustring words = T_("kill_switch_notice", "Kill switch is on");
-    label_->set_text(words);
-    kit::SetAccessibleLabel(*this, words);
-  }
+void KillSwitchNotice::SetWords(const Glib::ustring& words, const Glib::ustring& accessibleLabel) {
+  if (label_->get_text() != words) label_->set_text(words);
+  kit::SetAccessibleLabel(*this, accessibleLabel);
 }
 
 KillSwitchNotice::~KillSwitchNotice() {

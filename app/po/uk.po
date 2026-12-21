@@ -2601,6 +2601,41 @@ msgctxt "connect_options"
 msgid "Connect options"
 msgstr "Параметри підключення"
 
+#. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads "Quality" with an "Auto" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
+msgctxt "connect_pill_auto_accessibility"
+msgid "Connection mode Auto, using Quality providers. Switch to Speed."
+msgstr "Режим підключення: «Авто», з провайдерами рівня «Якість». Перемкнути на «Швидкість»."
+
+#. The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.
+msgctxt "connect_pill_post_quantum"
+msgid "Post-quantum"
+msgstr "Постквантове"
+
+#. The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small "Auto" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.
+msgctxt "connect_pill_quality"
+msgid "Quality"
+msgstr "Якість"
+
+#. The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Speed, which connects to more providers for the fastest setup. One word, the mode's name; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Speed toast. Apple reads the word from advanced_speed (the same English "Speed").
+msgctxt "connect_pill_speed"
+msgid "Speed"
+msgstr "Швидкість"
+
+#. What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads "Speed"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.
+msgctxt "connect_pill_speed_accessibility"
+msgid "Connection mode Speed. Switch back to Auto, which uses Quality."
+msgstr "Режим підключення: «Швидкість». Повернутися до «Авто», який використовує «Якість»."
+
+#. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep "Pro" as is (the plan's name). Use the same words for Auto and Quality as the pill.
+msgctxt "connect_pill_toast_auto"
+msgid "Auto: as a Pro member, Auto uses Quality providers."
+msgstr "«Авто»: для учасників Pro режим «Авто» використовує провайдерів рівня «Якість»."
+
+#. A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.
+msgctxt "connect_pill_toast_speed"
+msgid "Speed: connects to more providers for the fastest setup. Tap again for Auto."
+msgstr "«Швидкість»: підключається до більшої кількості провайдерів для найшвидшого налаштування. Торкніться ще раз, щоб повернутися до «Авто»."
+
 #. Call to action
 msgctxt "connect_seeker_wallet"
 msgid "Connect a wallet with the Saga Genesis or Seeker Pre-Order Token"

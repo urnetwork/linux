@@ -72,6 +72,8 @@ const Sheet kSheets[] = {
     // the notice pills, on the notice pill's roles since the light-theme review
     {"SlowInternetPill.cpp", "constexpr const char* kPillCss = R\"CSS(", ")CSS\";"},
     {"KillSwitchNotice.cpp", "constexpr const char* kNoticeCss = R\"CSS(", ")CSS\";"},
+    // the pill stack's mode pill, post-quantum readout and toast
+    {"ConnectPillStack.cpp", "constexpr const char* kStackCss = R\"CSS(", ")CSS\";"},
 };
 
 }  // namespace
