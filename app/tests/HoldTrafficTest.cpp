@@ -617,12 +617,13 @@ UR_TEST(HoldTraffic_TheStopRecordCarriesTheHold) {
 }
 
 // The countdown warning says what happens now: the connection restarts and the
-// traffic stays blocked. It no longer promises the internet back.
-UR_TEST(HoldTraffic_TheWarningSaysTheTrafficStaysBlocked) {
+// traffic is held (the 2026-12-21 wording, 5786593d). It no longer promises the
+// internet back.
+UR_TEST(HoldTraffic_TheWarningSaysTheTrafficIsHeld) {
   const notice::Copy armed = notice::ArmedCopy();
   UR_EXPECT_TRUE(std::string(armed.key) == "conn_failsafe_armed");
   const std::string english = armed.english;
-  UR_EXPECT_TRUE(english.find("blocked") != std::string::npos);
+  UR_EXPECT_TRUE(english.find("traffic is held") != std::string::npos);
   UR_EXPECT_TRUE(english.find("restarts") != std::string::npos);
   UR_EXPECT_TRUE(english.find("keep your internet") == std::string::npos);
   UR_EXPECT_TRUE(english.find("turn the tunnel off") == std::string::npos);
