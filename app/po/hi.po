@@ -365,10 +365,10 @@ msgctxt "adv_kill_switch_deliberate"
 msgid "Pressing Disconnect always restores your internet straight away. The kill switch only applies to drops you did not ask for - a tunnel that stops carrying traffic, a network change, or the URnetwork service stopping."
 msgstr "डिस्कनेक्ट दबाने से इंटरनेट हमेशा तुरंत बहाल हो जाता है। किल स्विच केवल उन रुकावटों पर लागू होता है जो आपने नहीं माँगीं - ऐसी टनल जो ट्रैफ़िक ले जाना बंद कर दे, नेटवर्क में बदलाव, या URnetwork सेवा का रुक जाना।"
 
-#. Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt.
+#. Settings, kill switch: what may leave the device while the switch is on, and the name-lookup window during a connection attempt. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_dns_window"
-msgid "While it is on and nothing is connecting, nothing leaves this device - name lookups included. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays blocked."
-msgstr "जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो इस डिवाइस से कुछ भी बाहर नहीं जाता - नाम लुकअप भी नहीं। कनेक्शन के प्रयास के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब कुछ रुका रहता है।"
+msgid "While it is on and nothing is connecting, traffic is held, name lookups included. Only apps and sites you chose to bypass can still connect. During a connection attempt, name lookups from any app on this device can leave in the clear so URnetwork can reach its servers; everything else stays held."
+msgstr "जब यह चालू हो और कुछ भी कनेक्ट न हो रहा हो, तो ट्रैफ़िक रोका जाता है, नाम लुकअप भी। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है। कनेक्शन की कोशिश के दौरान, इस डिवाइस के किसी भी ऐप के नाम लुकअप बिना एन्क्रिप्शन के बाहर जा सकते हैं ताकि URnetwork अपने सर्वर तक पहुँच सके; बाकी सब रुका रहता है।"
 
 #. Settings: explanation under the kill switch switch.
 msgctxt "adv_kill_switch_note"
@@ -380,15 +380,15 @@ msgctxt "adv_kill_switch_recovery"
 msgid "If this device cannot reach the network, a block installed earlier may still be in place; remove it with: {}"
 msgstr "यदि यह डिवाइस नेटवर्क तक नहीं पहुँच पा रहा है, तो पहले लगाया गया ब्लॉक अभी भी लागू हो सकता है; इसे हटाने के लिए चलाएँ: {}"
 
-#. Kill switch status: in force and armed, only local traffic leaves until connected.
+#. Kill switch status: in force and armed, only local traffic leaves until connected. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_state_armed"
-msgid "In force: nothing but local network traffic leaves this device until you connect."
-msgstr "प्रभावी: जब तक आप कनेक्ट नहीं करते, स्थानीय नेटवर्क ट्रैफ़िक के अलावा कुछ भी इस डिवाइस से बाहर नहीं जाता।"
+msgid "In force: until you connect, only local network traffic and the apps and sites you chose to bypass can leave this device."
+msgstr "प्रभावी: जब तक आप कनेक्ट नहीं करते, इस डिवाइस से सिर्फ़ स्थानीय नेटवर्क ट्रैफ़िक और वे ऐप और साइटें बाहर जाती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।"
 
-#. Kill switch status: in force while connected, traffic is blocked if the tunnel drops.
+#. Kill switch status: in force while connected, traffic is blocked if the tunnel drops. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "adv_kill_switch_state_connected"
-msgid "In force: if the tunnel drops, this device's traffic is blocked instead of going out unprotected."
-msgstr "प्रभावी: यदि टनल गिर जाए, तो इस डिवाइस का ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोक दिया जाता है।"
+msgid "In force: if the tunnel drops, traffic is held instead of going out unprotected. Only apps and sites you chose to bypass can still connect."
+msgstr "प्रभावी: अगर टनल टूट जाता है, तो ट्रैफ़िक असुरक्षित बाहर जाने के बजाय रोका जाता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।"
 
 #. Kill switch status: the system service could not install the block.
 msgctxt "adv_kill_switch_state_failed"
@@ -2472,15 +2472,15 @@ msgctxt "conn_failed_detail"
 msgid "No providers could be reached. Retry rebuilds the connection from scratch."
 msgstr "किसी भी प्रदाता तक नहीं पहुँचा जा सका। दोबारा कोशिश करने पर कनेक्शन शुरू से फिर बनता है।"
 
-#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held).
+#. Connect page notice while the service counts down to restarting a connection that stopped responding (Windows: appended to the line above; Linux: on its own on the notice line under the connect controls while no other notice is there). The user stays connected through the restart, and their traffic stays blocked until it reconnects, kill switch on or off (owner rule 2026-12-16: connected apps hold traffic, and restarts the app starts on its own keep it held). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_failsafe_armed"
-msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Your traffic stays blocked until it reconnects."
-msgstr "अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक आपका ट्रैफ़िक अवरुद्ध रहेगा।"
+msgid "If URnetwork doesn't respond shortly, the connection restarts automatically. Until it reconnects, traffic is held, except apps and sites you chose to bypass."
+msgstr "अगर URnetwork जल्द जवाब नहीं देता, तो कनेक्शन अपने आप फिर से शुरू हो जाएगा। दोबारा कनेक्ट होने तक ट्रैफ़िक रुका रहता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है।"
 
-#. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked.
+#. Windows and Linux Connect page line after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_failsafe_blocked"
-msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so nothing leaves this machine until you connect again or turn the kill switch off — nothing is leaking."
-msgstr "टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, इस कंप्यूटर से कुछ भी बाहर नहीं जाता — कुछ भी लीक नहीं हो रहा।"
+msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so traffic is held until you connect again or turn the kill switch off. Only apps and sites you chose to bypass can still connect."
+msgstr "टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए जब तक आप फिर से कनेक्ट नहीं करते या किल स्विच बंद नहीं करते, ट्रैफ़िक रुका रहता है। सिर्फ़ वे ऐप और साइटें अब भी कनेक्ट हो सकती हैं जिन्हें आपने VPN को बायपास करने के लिए चुना है।"
 
 #. Windows and Linux Connect page line, and Windows tray notification, after the service stopped a tunnel that carried nothing, with the kill switch off. Keep the emphasis on NOT.
 msgctxt "conn_failsafe_restored"
@@ -2517,10 +2517,10 @@ msgctxt "conn_reason_rate_limited"
 msgid "Rate limited — waiting…"
 msgstr "अनुरोध सीमा पूरी — प्रतीक्षा हो रही है…"
 
-#. Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor).
+#. Windows and Linux Connect page line while connected but no provider carries traffic, with leak protection in force (on Linux, the kill switch's block floor). Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_traffic_blocked"
-msgid "No working provider right now — your traffic is blocked, not exposed. Disconnect to go back to your normal connection."
-msgstr "अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक अवरुद्ध है, उजागर नहीं। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।"
+msgid "No working provider right now — your traffic is held, not exposed, except apps and sites you chose to bypass. Disconnect to go back to your normal connection."
+msgstr "अभी कोई काम करने वाला प्रदाता नहीं है — आपका ट्रैफ़िक रुका हुआ है, उजागर नहीं, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। अपने सामान्य कनेक्शन पर लौटने के लिए डिस्कनेक्ट करें।"
 
 #. Windows and Linux Connect page line while connected but no provider carries traffic, and leak protection (the Windows firewall policy, the Linux kill switch's block floor) is not in force.
 msgctxt "conn_traffic_blocked_unprotected"
@@ -2542,10 +2542,10 @@ msgctxt "conn_tray_disconnecting"
 msgid "Disconnecting — traffic is still going through the tunnel"
 msgstr "डिस्कनेक्ट हो रहा है — ट्रैफ़िक अभी भी टनल से जा रहा है"
 
-#. Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu.
+#. Windows tray notification after the service stopped a tunnel that carried nothing, while the kill switch keeps this computer blocked. "This menu" is the tray icon's menu. Apps and sites the user chose to bypass with split rules still connect while traffic is held (owner 2026-12-21), so the text says traffic is held, never that nothing leaves.
 msgctxt "conn_tray_failsafe_blocked"
-msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch is on, so this machine stays blocked and nothing is leaking. Reconnect, or turn off the kill switch from this menu."
-msgstr "टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच चालू है, इसलिए यह कंप्यूटर अवरुद्ध रहता है और कुछ भी लीक नहीं हो रहा। फिर से कनेक्ट करें, या इस मेनू से किल स्विच बंद करें।"
+msgid "The tunnel could not carry traffic, so URnetwork shut it down. The kill switch holds traffic, except apps and sites you chose to bypass. Reconnect, or turn it off from this menu."
+msgstr "टनल ट्रैफ़िक नहीं ले जा पा रहा था, इसलिए URnetwork ने उसे बंद कर दिया। किल स्विच ट्रैफ़िक रोके रखता है, सिवाय उन ऐप और साइटों के जिन्हें आपने VPN को बायपास करने के लिए चुना है। फिर से कनेक्ट करें, या इसे इसी मेनू से बंद करें।"
 
 #. Windows tray tooltip after the service stopped a tunnel that carried nothing.
 msgctxt "conn_tray_failsafe_stopped"

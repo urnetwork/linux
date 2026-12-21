@@ -1867,10 +1867,11 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
                    .root);
   host.append(*MakeProseRow(
                    T_("adv_kill_switch_dns_window",
-                      "While it is on and nothing is connecting, nothing leaves this "
-                      "device - name lookups included. During a connection attempt, name "
-                      "lookups from any app on this device can leave in the clear so "
-                      "URnetwork can reach its servers; everything else stays blocked."),
+                      "While it is on and nothing is connecting, traffic is held, name lookups "
+                      "included. Only apps and sites you chose to bypass can still connect. "
+                      "During a connection attempt, name lookups from any app on this device can "
+                      "leave in the clear so URnetwork can reach its servers; everything else "
+                      "stays held."),
                    kProsePadY)
                    .root);
   // Rows 3b-3c — the kill switch exceptions, the two texts Windows shows

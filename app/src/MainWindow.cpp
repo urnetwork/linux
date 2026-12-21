@@ -1604,8 +1604,8 @@ bool MainWindow::ApplyHeldSession(const ctl::StatusReply& status) {
     connectPage_->SetProviderWait(false);
     connectPage_->SetDaemonNotice(T_(
         "conn_traffic_blocked",
-        "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-        "to go back to your normal connection."));
+        "No working provider right now — your traffic is held, not exposed, except apps and "
+        "sites you chose to bypass. Disconnect to go back to your normal connection."));
   }
   const int64_t nowMillis = g_get_monotonic_time() / 1000;
   if (failsafe_notice::ReconnectsHeldSession(status) && !host_.CommandsBusy() &&

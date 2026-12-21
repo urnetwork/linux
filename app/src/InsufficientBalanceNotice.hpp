@@ -150,8 +150,8 @@ inline Text TrafficText(const Signals& s) {
               "Your traffic is held in the tunnel until you upgrade or disconnect."};
     case TrafficLine::Blocked:
       return {"conn_traffic_blocked",
-              "No working provider right now — your traffic is blocked, not exposed. Disconnect "
-              "to go back to your normal connection."};
+              "No working provider right now — your traffic is held, not exposed, except apps "
+              "and sites you chose to bypass. Disconnect to go back to your normal connection."};
     case TrafficLine::NotProtected:
       break;
   }
