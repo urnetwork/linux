@@ -34,9 +34,7 @@ UR_TEST(standardTierShowsTheEquivalentOnlyWhenTheSdkSaysSo) {
   PriceEquivalentView eq;
   eq.monthlyEquivalent = 3.34;
   eq.showEquivalent = true;
-  eq.savingPercent = 33;
   UR_EXPECT_TRUE(ShowMonthlyEquivalent(standard, eq));
-  UR_EXPECT_TRUE(ShowSaving(eq));
   eq.showEquivalent = false;
   UR_EXPECT_FALSE(ShowMonthlyEquivalent(standard, eq));
 }
@@ -49,23 +47,82 @@ UR_TEST(regionalTierNeverShowsTheEquivalent) {
   PriceEquivalentView eq;
   eq.monthlyEquivalent = 0.34;
   eq.showEquivalent = true;  // even if the SDK would show one
-  eq.savingPercent = 33;
   UR_EXPECT_FALSE(ShowMonthlyEquivalent(regional, eq));
-  UR_EXPECT_TRUE(ShowSaving(eq));
   UR_EXPECT_TRUE(FormatMoney(regional.yearly, regional.currency) == "$4");
   UR_EXPECT_TRUE(FormatMoney(regional.monthly, regional.currency) == "$0.50");
-}
-
-UR_TEST(noSavingBadgeWithoutASaving) {
-  PriceEquivalentView eq;
-  eq.savingPercent = 0;
-  UR_EXPECT_FALSE(ShowSaving(eq));
 }
 
 UR_TEST(offerFirstYearIsPercentOffTheYearlyPrice) {
   UR_EXPECT_NEAR(30.0, OfferFirstYear(40.0, 25), 1e-9);
   UR_EXPECT_NEAR(3.0, OfferFirstYear(4.0, 25), 1e-9);
   UR_EXPECT_NEAR(29.99, OfferFirstYear(39.99, 25), 0.005);
+}
+
+// The welcome offer's numbers are the server's alone: an offer view carries
+// none of its own (it said 25%, $30 and $40 before any offer came), so the
+// final onboarding page could print an offer the network did not have.
+UR_TEST(offerViewCarriesNoNumbersOfItsOwn) {
+  const OfferView none;
+  UR_EXPECT_FALSE(none.active);
+  UR_EXPECT_EQ(int64_t{0}, none.percentOff);
+  UR_EXPECT_EQ(int64_t{0}, none.monthsFree);
+  UR_EXPECT_NEAR(0.0, none.firstYear, 1e-9);
+  UR_EXPECT_NEAR(0.0, none.regularYear, 1e-9);
+}
+
+// No active offer (never issued, "not available" for IR, CU, KP, SY or an
+// unknown country, expired or redeemed): the final page prices the regular
+// yearly plan, whatever numbers an old offer left (owner 2026-12-21).
+UR_TEST(offerPageWithNoOfferPricesTheRegularYear) {
+  PriceTierView standard;  // $40 / $5
+  standard.yearlyTrialDays = 14;
+  for (const bool pageShowsOffer : {true, false}) {
+    const OfferPagePrice none = OfferPagePriceFor(pageShowsOffer, standard, OfferView{});
+    UR_EXPECT_FALSE(none.offer);
+    UR_EXPECT_EQ(int64_t{0}, none.percentOff);
+    UR_EXPECT_NEAR(40.0, none.yearPrice, 1e-9);
+    UR_EXPECT_NEAR(40.0, none.renewal, 1e-9);
+    UR_EXPECT_TRUE(none.currency == "USD");
+    UR_EXPECT_TRUE(FormatMoney(none.yearPrice, none.currency) == "$40");
+  }
+  // an offer that is no longer active keeps its numbers in the store, and
+  // none of them reaches the page
+  OfferView expired;
+  expired.active = false;
+  expired.percentOff = 25;
+  expired.firstYear = 30.0;
+  expired.regularYear = 40.0;
+  expired.expiresAt = "2026-12-01T00:00:00Z";
+  const OfferPagePrice gone = OfferPagePriceFor(true, standard, expired);
+  UR_EXPECT_FALSE(gone.offer);
+  UR_EXPECT_EQ(int64_t{0}, gone.percentOff);
+  UR_EXPECT_NEAR(40.0, gone.yearPrice, 1e-9);
+  // the regional tier's own yearly price, with no offer
+  PriceTierView regional;
+  regional.name = kPriceTierRegional;
+  regional.yearly = 4.0;
+  regional.monthly = 0.5;
+  UR_EXPECT_TRUE(FormatMoney(OfferPagePriceFor(true, regional, OfferView{}).yearPrice, "USD") == "$4");
+}
+
+// An active offer the server answered with is what the page prices, while the
+// page shows it (the holdout's never does).
+UR_TEST(offerPageWithAnActiveOfferPricesTheOffer) {
+  PriceTierView standard;
+  OfferView offer;
+  offer.active = true;
+  offer.percentOff = 25;
+  offer.firstYear = 30.0;
+  offer.regularYear = 40.0;
+  const OfferPagePrice shown = OfferPagePriceFor(true, standard, offer);
+  UR_EXPECT_TRUE(shown.offer);
+  UR_EXPECT_EQ(int64_t{25}, shown.percentOff);
+  UR_EXPECT_NEAR(30.0, shown.yearPrice, 1e-9);
+  UR_EXPECT_NEAR(40.0, shown.renewal, 1e-9);
+  // the renewal the server left out is the tier's
+  offer.regularYear = 0;
+  UR_EXPECT_NEAR(40.0, OfferPagePriceFor(true, standard, offer).renewal, 1e-9);
+  UR_EXPECT_FALSE(OfferPagePriceFor(false, standard, offer).offer);
 }
 
 UR_TEST(planVocabularyFollowsTheSelection) {

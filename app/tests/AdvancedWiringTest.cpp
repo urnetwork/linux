@@ -241,7 +241,11 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
       wiring::FunctionBody(sheet, "void AdvancedSheet::OnExitTypeToggled(Gtk::Switch& source, bool residential) {"),
       {"if (syncing_) return;", "if (on && !(is_pro && is_pro())) {",
        "source.set_active(residential ? snapshot_.ResidentialOnly : snapshot_.UniqueIp);",
-       "if (on_upgrade) on_upgrade();", "return;", "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);"}));
+       "if (on_upgrade) on_upgrade(!residential);", "return;",
+       "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);"}));
+  // the status line's Get Pro is the residential gate's: no unique_exit
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "if (on_upgrade) on_upgrade(false);"));
+  UR_EXPECT_EQ(2u, wiring::CountOf(sheet, "on_upgrade("));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyStatus() {"),
                          {"advanced::StatusLineFor(snapshot_.ExitFilterStatus)",
                           "\"advanced_residential_requires_pro\"",
@@ -281,7 +285,9 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
                          {"advancedSheet_->is_pro = [this] { return balance_.IsPro(); };",
-                          "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);",
+                          "advancedSheet_->on_upgrade = [this](bool uniqueExit) {",
+                          "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,",
+                          "uniqueExit ? URNET_PAYWALL_FEATURE_UNIQUE_EXIT : \"\");",
                           "settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());",
                           "locationsSheet_->OpenToPickBackup(", "advancedSheet_->SetFixedIpBackup(location);",
                           "advancedSheet_->Open();"}));

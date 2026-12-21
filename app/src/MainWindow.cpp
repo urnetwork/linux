@@ -1911,18 +1911,23 @@ std::string UiLanguage() {
   return device_clock::LanguageOfCatalogHeader(g_dgettext(GETTEXT_PACKAGE, ""));
 }
 
-// How far off, in full words in the UI language ("2 hours, 5 minutes"); with
-// no ICU, the catalog's compact duration ("2h 5m"), as the provider rows say
-// one.
+// How far off, in full words in the UI language, in at most its two largest
+// units ("8 hours", "1 hour, 12 minutes", "55 years, 11 months";
+// device_clock::MessageDuration, counted on the calendar from this computer's
+// clock now); with no ICU, the catalog's compact duration ("2h 5m"), as the
+// provider rows say one.
 std::string ClockSkewWords(int64_t skewMillis) {
-  const device_clock::Duration duration = device_clock::DurationFor(skewMillis);
+  const device_clock::Duration duration =
+      device_clock::MessageDuration(skewMillis, g_get_real_time() / 1000);
   std::string words = duration_words::Format(duration, UiLanguage());
   if (!words.empty()) return words;
-  const int64_t hours = duration.days * 24 + duration.hours;
+  const int64_t totalMinutes = device_clock::MagnitudeMinutes(skewMillis);
+  const int64_t hours = totalMinutes / device_clock::kHourMinutes;
+  const int64_t minutes = totalMinutes % device_clock::kHourMinutes;
   if (hours > 0) {
-    return Format(T_("provider_connected_duration_hours", "{0}h {1}m"), hours, duration.minutes);
+    return Format(T_("provider_connected_duration_hours", "{0}h {1}m"), hours, minutes);
   }
-  return Format(T_("provider_connected_duration_minutes", "{}m"), duration.minutes);
+  return Format(T_("provider_connected_duration_minutes", "{}m"), minutes);
 }
 
 // The message's sentence: ahead or behind, by the skew's sign, with how far.
@@ -5275,6 +5280,15 @@ void MainWindow::OpenCryptoPayment() {
       DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
+  // the paywall impression, once for this opening, from the payment failed
+  // notice (its Pay with crypto is the only way it opens the plans; android
+  // and apple tag the same entry payment_failed). A payment already going on
+  // opens on its invoice, not the plans: no impression, as Account's Payment
+  // in progress makes none.
+  if (!crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
+    host_.events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED, "",
+                                balance_.OfferActive());
+  }
   upgradeSheet_->OpenCrypto();
 }
 
@@ -5350,9 +5364,12 @@ void MainWindow::OpenAdvanced() {
   if (!advancedSheet_) {
     advancedSheet_ = std::make_unique<AdvancedSheet>(*this, host_);
     advancedSheet_->is_pro = [this] { return balance_.IsPro(); };
-    // the exit type is Pro: the paywall as any feature gate opens it
-    advancedSheet_->on_upgrade = [this] {
-      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_UNIQUE_EXIT);
+    // the exit type is Pro: the paywall as any feature gate opens it, about
+    // unique_exit for Unique IP; Residential exits only has no schema feature
+    // (android and windows send the gate without one)
+    advancedSheet_->on_upgrade = [this](bool uniqueExit) {
+      OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,
+                  uniqueExit ? URNET_PAYWALL_FEATURE_UNIQUE_EXIT : "");
     };
     // Settings' list, over the editor, as the backup chooser opens
     advancedSheet_->on_open_excluded_locations = [this] {

@@ -54,7 +54,6 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
   if (auto computed = urnet::computePriceEquivalent(tier.yearly, tier.monthly, 2)) {
     eq.monthlyEquivalent = computed->monthly_equivalent;
     eq.showEquivalent = computed->show_equivalent;
-    eq.savingPercent = computed->saving_percent;
   }
   const std::string yearly = FormatMoney(tier.yearly, tier.currency);
   const std::string monthly = FormatMoney(tier.monthly, tier.currency);
@@ -65,9 +64,8 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
                                    FormatMoney(offer.regularYear, offer.currency));
     texts.yearlySecondaryRenews = true;
   } else {
+    // the billed price, and no saving badge under it (owner 2026-12-19)
     texts.yearlyPrice = Format(T_("plan_price_per_year", "{}/year"), yearly);
-    texts.yearlySecondary =
-        ShowSaving(eq) ? Format(T_("plan_save_percent", "Save {}%"), eq.savingPercent) : "";
   }
   texts.yearlyEquivalent =
       ShowMonthlyEquivalent(tier, eq)
@@ -140,10 +138,13 @@ void OfferCard::SetCardTermsShown(bool shown) {
 void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
   const int64_t trialDays = tier.yearlyTrialDays;
   trialDays_ = trialDays;
-  const std::string first = FormatMoney(offer.firstYear, offer.currency);
-  const std::string regular = FormatMoney(0 < offer.regularYear ? offer.regularYear : tier.yearly,
-                                          offer.currency.empty() ? tier.currency : offer.currency);
-  const std::string deadline = OfferDeadlineText(offer);
+  // the welcome offer's numbers only while the server has an active offer;
+  // else the regular yearly plan's (OfferPagePriceFor): never an offer's
+  // price, deadline or terms with no offer
+  const OfferPagePrice price = OfferPagePriceFor(true, tier, offer);
+  const std::string first = FormatMoney(price.yearPrice, price.currency);
+  const std::string regular = FormatMoney(price.renewal, price.currency);
+  const std::string deadline = price.offer ? OfferDeadlineText(offer) : std::string();
   deadline_->set_text(deadline);
   deadline_->set_visible(!deadline.empty());
   if (chargeLine_) {
@@ -159,6 +160,21 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
   // the trial length selects the plural form ("1 day", "14 days"); with no
   // trial, the first year and the renewal alone. The English must be the
   // catalog's msgid exactly, positional markers included.
+  if (!price.offer) {
+    // no offer: the regular yearly plan's terms, as android's plan terms line
+    // says them
+    terms_->set_text(
+        0 < trialDays
+            ? Format(TN_("plan_terms_yearly", "{0} day free, then {1}/year. Cancel anytime.",
+                         "{0} days free, then {1}/year. Cancel anytime.",
+                         static_cast<unsigned long>(trialDays)),
+                     trialDays, regular)
+            : Format(T_("plan_terms_yearly_billed_today",
+                        "{} billed today, then every year. Cancel anytime."),
+                     regular));
+    SetCardTermsShown(cardTermsShown_);
+    return;
+  }
   terms_->set_text(
       0 < trialDays
           ? Format(TN_("offer_terms_first_year",

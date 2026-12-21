@@ -457,9 +457,13 @@ UR_TEST(CryptoPayWiring_TheOnboardingPagesCarryTheRow) {
   InOrder(FunctionBody(onboarding, "void OnboardingWindow::ApplyMethod() {"),
           {"plans_->SetMonthlyAllowed(!coin);", "plans_->SetCardTermsShown(!coin);", "SelectPlan(true);",
            "welcomeOffer_->SetCardTermsShown(!coin);", "offerCard_->SetCardTermsShown(!coin);",
-           "offerThen_->set_visible(!coin);",
+           "ApplyOfferThen();",
            "offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);",
            "offerCta_->set_label(OfferCtaLabel());"});
+  // the offer's renewal line goes for a coin; the regular plan's equivalent
+  // (the page with no offer) stays
+  Has(FunctionBody(onboarding, "void OnboardingWindow::ApplyOfferThen() {"),
+      "offerThen_->set_visible(!offerThen_->get_text().empty() && !(coin && offerThenRenews_));");
   // both pages pick the one method, remembered on this device
   UR_EXPECT_EQ(size_t{2}, CountOf(onboarding, "host_.CryptoInvoice().SetPaymentMethod(method);"));
 }

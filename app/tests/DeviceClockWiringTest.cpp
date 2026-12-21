@@ -168,6 +168,11 @@ UR_TEST(DeviceClockWiring_TheWordsAndTheTray) {
   const std::string window = Source("MainWindow.cpp");
   UR_EXPECT_TRUE(Has(window, "device_clock::LanguageOfCatalogHeader(g_dgettext(GETTEXT_PACKAGE, \"\"))"));
   UR_EXPECT_TRUE(Has(window, "duration_words::Format(duration, UiLanguage())"));
+  // at most its two largest units, on the calendar from this computer's clock
+  // now (owner 2026-12-19, "Two largest units")
+  UR_EXPECT_TRUE(Has(Body(window, "std::string ClockSkewWords(int64_t skewMillis) {"),
+                     "device_clock::MessageDuration(skewMillis, g_get_real_time() / 1000)"));
+  UR_EXPECT_TRUE(!Has(window, "device_clock::DurationFor("));
   UR_EXPECT_TRUE(Has(window, "Format(T_(sentence.key, sentence.english), ClockSkewWords(skewMillis))"));
   const std::string push = Body(window, "void MainWindow::PushDeviceClock(");
   UR_EXPECT_TRUE(Has(push, "T_(device_clock::kDualBoot.key, device_clock::kDualBoot.english)"));

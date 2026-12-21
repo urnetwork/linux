@@ -190,10 +190,21 @@ void UpgradeSheet::BuildUi() {
   proTitle->set_xalign(0);
   optionsBox_->append(*proTitle);
 
-  // No explainer under the title: the sheet is the title and the two plan
-  // options (android UpgradeScreenHeader). A blocked connect is the exception:
-  // upgrading must not read as the only way back, so the sheet says when the
-  // free data refreshes and offers to wait for it (Open).
+  // What UR Pro adds, under the title on every opening (owner 2026-12-21: the
+  // benefits on every Get Pro sheet): the owner's approved sentence the
+  // out-of-data alert already says (balance_notice::kProBenefits), no copy of
+  // its own.
+  auto* benefits = Gtk::make_managed<Gtk::Label>(
+      T_(balance_notice::kProBenefits.key, balance_notice::kProBenefits.english));
+  benefits->add_css_class("dim-label");
+  benefits->set_xalign(0);
+  benefits->set_wrap(true);
+  benefits->set_margin_top(8);
+  optionsBox_->append(*benefits);
+
+  // A blocked connect adds to it: upgrading must not read as the only way
+  // back, so the sheet says when the free data refreshes and offers to wait
+  // for it (Open).
   freeRefreshBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   freeRefreshBox_->set_margin_top(8);
   freeRefreshLabel_ = Gtk::make_managed<Gtk::Label>();
@@ -224,7 +235,7 @@ void UpgradeSheet::BuildUi() {
   // dress with the trial, selected by default, monthly plain below it. One
   // component, so Get Pro and onboarding cannot drift.
   plans_ = Gtk::make_managed<PlanPicker>();
-  plans_->set_margin_top(36);  // room for the halo and the Best value pill
+  plans_->set_margin_top(36);  // room for the halo
   plans_->on_select = [this](bool) {
     // a coin reads "Pay with {method}" whatever the plan (monthly is greyed
     // for it anyway)

@@ -28,9 +28,11 @@ namespace urnw {
 
 // The plan cards' texts for a tier and (optionally) the offer, composed from
 // the store's strings. One composer, so the picker and the offer page agree.
+// The yearly card carries no saving badge (owner 2026-12-19: no "Save N%", no
+// "Best value"): the billed price first, the per-month equivalent under it.
 struct PlanCardTexts {
   std::string yearlyPrice;       // "$40/year" | "$30 for your first year"
-  std::string yearlySecondary;   // "Save 33%" | "then $40/year"
+  std::string yearlySecondary;   // "" | the offer's "then $40/year"
   // the secondary is the offer's renewal price ("then $40/year"), which a coin
   // never pays: hidden while one is selected (crypto_pay::YearlyCardLines)
   bool yearlySecondaryRenews = false;
@@ -51,7 +53,10 @@ class OfferCard : public Gtk::Box {
   explicit OfferCard(bool compact = false);
   // Reprints the card; the trial is the tier's (yearlyTrialDays, from the
   // server): with none, the timeline, which describes one, goes, and the
-  // terms say the first year and the renewal alone.
+  // terms say the first year and the renewal alone. With no active offer
+  // the card is the regular yearly plan's: no deadline, the tier's yearly
+  // price in the timeline, and the plan's own terms (plan_terms_yearly, or
+  // plan_terms_yearly_billed_today with no trial).
   void Update(const OfferView& offer, const PriceTierView& tier);
   // The trial timeline and the terms describe the card subscription (a trial,
   // then a charge, then renewals); a coin buys the first year once

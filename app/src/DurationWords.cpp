@@ -43,8 +43,8 @@ struct ListClose {
   void operator()(UListFormatter* formatter) const { ulistfmt_close(formatter); }
 };
 
-// `count` of `unit` (a CLDR duration unit: "day", "hour", "minute") in full
-// words, UTF-16; empty on failure.
+// `count` of `unit` (a CLDR duration unit: "year", "month", "day", "hour",
+// "minute") in full words, UTF-16; empty on failure.
 std::u16string UnitWords(const char* unit, int64_t count, const std::string& language) {
   std::u16string skeleton = u"measure-unit/duration-";
   for (const char* c = unit; *c != '\0'; ++c) skeleton.push_back(static_cast<char16_t>(*c));
@@ -74,8 +74,11 @@ std::string Format(const device_clock::Duration& duration, const std::string& la
 #ifdef UR_HAVE_ICU
   if (duration.Empty() || language.empty()) return std::string();
   std::vector<std::u16string> parts;
-  const std::pair<const char*, int64_t> units[] = {
-      {"day", duration.days}, {"hour", duration.hours}, {"minute", duration.minutes}};
+  const std::pair<const char*, int64_t> units[] = {{"year", duration.years},
+                                                    {"month", duration.months},
+                                                    {"day", duration.days},
+                                                    {"hour", duration.hours},
+                                                    {"minute", duration.minutes}};
   for (const auto& [unit, count] : units) {
     if (count == 0) continue;
     std::u16string words = UnitWords(unit, count, language);

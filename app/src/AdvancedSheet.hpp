@@ -56,8 +56,11 @@ class AdvancedSheet : public Gtk::Window {
   // Whether the plan is Pro: the exit type's switches write only for Pro.
   std::function<bool()> is_pro;
   // A non-Pro tap on an exit type switch, and the status line's Get Pro: the
-  // window's upgrade flow.
-  std::function<void()> on_upgrade;
+  // window's upgrade flow. `uniqueExit`: Unique IP's switch, the schema's
+  // unique_exit feature; Residential exits only (its switch and the status
+  // line's Get Pro, which only its gate offers) is a feature gate with no
+  // schema feature, as android and windows send it.
+  std::function<void(bool uniqueExit)> on_upgrade;
   // Excluded exit locations: Settings' sheet of them.
   std::function<void()> on_open_excluded_locations;
   // Backup exit: the location chooser picking one (LocationsSheet::OpenToPickBackup).

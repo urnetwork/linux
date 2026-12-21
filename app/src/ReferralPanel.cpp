@@ -57,7 +57,6 @@ void EnsureOnboardingCss() {
 .ur-onb-plan.selected { border-color: $pink; }
 .ur-onb-gold-card { border-radius: 12px; }
 .ur-onb-gold-card:focus-visible { outline: 2px solid alpha(@accent_color, 0.5); outline-offset: -2px; }
-.ur-onb-pill-gold { background: linear-gradient(#FFE082, #FFC400); color: #101010; border-radius: 16px; padding: 4px 14px; font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; border: 1px solid alpha(#FFFFFF, 0.45); }
 .ur-onb-gold { color: $gold; }
 .ur-onb-gold-light { color: $goldLight; }
 .ur-onb-ref-gold-light { color: $refGoldLight; }

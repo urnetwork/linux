@@ -125,6 +125,15 @@ inline Text AlertTitle(const Signals& s) {
   return {"out_of_data_free_title", "You've used today's free data"};
 }
 
+// What UR Pro adds over the free plan, in the owner's approved words: the
+// out-of-data alert's line for a free account, and the line under the title
+// of every Get Pro sheet (UpgradeSheet; owner 2026-12-21), so the two cannot
+// drift.
+inline constexpr Text kProBenefits{
+    "out_of_data_free_body",
+    "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS "
+    "profiles."};
+
 // The alert's line about what to do next: what UR Pro adds for a free account,
 // a data pack for a paying account at its limit.
 inline Text AlertBody(const Signals& s) {
@@ -133,9 +142,7 @@ inline Text AlertBody(const Signals& s) {
             "You've used your plan's data. A data pack keeps you connected and stays valid for a "
             "year."};
   }
-  return {"out_of_data_free_body",
-          "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and "
-          "SOCKS profiles."};
+  return kProBenefits;
 }
 
 inline Text TrafficText(const Signals& s) {
