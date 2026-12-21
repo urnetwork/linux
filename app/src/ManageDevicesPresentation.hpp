@@ -58,16 +58,18 @@ inline constexpr Text kRemoveFailedText{"manage_devices_remove_failed",
 // from when another try suspends the network; then {0} is that start and {1}
 // 30 days after the warning, until when (Formatters.hpp LocalDateTime)
 inline constexpr Text kSmtpWarningTitleText{"hosted_proxy_smtp_warning_title",
-                                            "A hosted proxy tried to send email"};
+                                            "Port 25 is blocked on hosted proxies"};
 inline constexpr Text kSmtpWarningMessageText{
     "hosted_proxy_smtp_warning_message",
-    "On {0}, a hosted proxy on this network tried to send email over SMTP port 25. It was blocked, "
-    "and your network is not suspended. Sending email through hosted proxies isn't allowed. Find "
-    "the app or tool that did it and stop it before {1}."};
+    "Hosted proxies block SMTP port 25, the port mail servers use to deliver to each other. On "
+    "{0}, a hosted proxy on this network hit this block. This is a warning: your network is not "
+    "suspended. The block checks only the port number, and we keep only the time of this "
+    "warning. To send email through a hosted proxy, use your email provider's submission port "
+    "(587 or 465) or an email service. Please make that change before {1}."};
 inline constexpr Text kSmtpWarningRepeatText{
     "hosted_proxy_smtp_warning_repeat",
-    "If a hosted proxy on this network tries again between {0} and {1}, the network will be "
-    "suspended."};
+    "If a hosted proxy on this network hits the block again between {0} and {1}, the network "
+    "will be suspended. From {1}, the next one gets a new warning instead."};
 
 // The separator between a line's parts, the sessions screen's.
 inline constexpr const char* kSeparator = " · ";
