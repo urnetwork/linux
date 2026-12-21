@@ -1381,3 +1381,37 @@ UR_TEST(theNetworkSwitchPathReadsItsTimingsFromSettings) {
   UR_EXPECT_TRUE(Contains(quality, "holdUntilMillis_ = nowMillis + settings_.holdoff_millis;"));
   UR_EXPECT_TRUE(Contains(quality, "suspendedMillis - last_ >= settings_.threshold_millis;"));
 }
+
+// Include mode is the sdk's plan for the session's device (SplitTunnelEnforcement):
+// opened as the device is made or taken over, its adapter turns include mode
+// on for an allowlist plan only, it closes before the device goes, a sign-out
+// clears the mode, and every installed state carries the mode, the include
+// slice and the native DNS forwarder's port.
+UR_TEST(includeModeFollowsTheSdkPlan) {
+  const std::string host = ReadAppSource("daemon/TunnelHost.cpp");
+  const std::string open =
+      FunctionBody(host, "void TunnelHost::OpenSplitEnforcementLocked() {");
+  UR_EXPECT_TRUE_MSG("the plan's enforcement opens on the session's device",
+                     Contains(open, "splitEnforcement_ = device_->openSplitTunnelEnforcement();"));
+  UR_EXPECT_TRUE_MSG("an allowlist plan turns include mode on, any other off",
+                     Contains(open, "SetIncludeMode(plan->AppMode == urnet::SplitAppModeAllowlist);"));
+  const std::string run = FunctionBody(host, "void TunnelHost::RunStart(");
+  const size_t made = run.find("device_ = NewDeviceLocked(");
+  const size_t opened = run.find("OpenSplitEnforcementLocked();");
+  UR_EXPECT_TRUE_MSG("opened once the device is there, made or taken over",
+                     made != std::string::npos && opened != std::string::npos && made < opened);
+  const std::string stop = FunctionBody(host, "void TunnelHost::StopInternalLocked(");
+  const size_t closed = stop.find("CloseSplitEnforcementLocked();");
+  const size_t gone = stop.find("device_->close();");
+  UR_EXPECT_TRUE_MSG("closed before the device goes",
+                     closed != std::string::npos && gone != std::string::npos && closed < gone);
+  UR_EXPECT_TRUE_MSG("a sign-out clears include mode",
+                     Contains(FunctionBody(host, "bool TunnelHost::Logout("), "SetIncludeMode(false);"));
+  const std::string config = FunctionBody(host, "FilterConfig TunnelHost::FilterConfigForLocked(");
+  UR_EXPECT_TRUE(Contains(config, "if (includeModeRequested_.load() && cgroupV2Only_ && "
+                                  "cgroupSocketMatchSupported_) {"));
+  UR_EXPECT_TRUE(Contains(config, "if (include.valid) cfg.include_cgroups.push_back(include);"));
+  UR_EXPECT_TRUE(Contains(config, "cfg.native_dns_port = nativeDns_->Port();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "CgroupRef TunnelHost::IncludeSliceLocked("),
+                          "IncludeSliceCgroupPath(ownerUid_.load())"));
+}

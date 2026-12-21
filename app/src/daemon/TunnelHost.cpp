@@ -569,6 +569,50 @@ void TunnelHost::SetOwnerConnected(bool connected) {
 
 void TunnelHost::SetOwnerUid(int64_t uid) { ownerUid_.store(uid); }
 
+urnet::SplitTunnelCapabilities TunnelHost::SplitCapabilities() const {
+  auto capabilities = urnet::newSplitTunnelCapabilities(urnet::SplitPlatformLinux, 0)
+                          .value_or(urnet::SplitTunnelCapabilities{});
+  appsplit::State state;
+  {
+    std::scoped_lock lock(statusMutex_);
+    state = appSplit_;
+  }
+  if (state.availability == appsplit::Availability::Available) {
+    capabilities.AppSplitAvailability = urnet::SplitAvailabilityAvailable;
+  } else if (state.availability == appsplit::Availability::Unavailable) {
+    capabilities.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;
+    capabilities.AppSplitUnavailableReason = appsplit::ToString(state.reason);
+  }
+  return capabilities;
+}
+
+void TunnelHost::OpenSplitEnforcementLocked() {
+  if (!device_ || splitEnforcement_) return;
+  try {
+    splitEnforcement_ = device_->openSplitTunnelEnforcement();
+    splitEnforcement_->setCapabilities(SplitCapabilities());
+    // the current plan at once, then each change, on an sdk thread: only the
+    // atomic is touched there, and the reaper installs the ruleset it asks for
+    splitEnforcement_->setAdapter([this](std::optional<urnet::SplitTunnelPlan> plan) {
+      if (!plan) return;
+      SetIncludeMode(plan->AppMode == urnet::SplitAppModeAllowlist);
+    });
+  } catch (const std::exception& e) {
+    // without a plan the last include mode stays (none on a fresh daemon)
+    DaemonLogf("[tunnel] the split tunnel plan is unavailable: %s\n", e.what());
+    splitEnforcement_.reset();
+  }
+}
+
+void TunnelHost::CloseSplitEnforcementLocked() {
+  if (!splitEnforcement_) return;
+  try {
+    splitEnforcement_->close();
+  } catch (const std::exception&) {
+  }
+  splitEnforcement_.reset();
+}
+
 void TunnelHost::SetIncludeMode(bool includeMode) {
   if (includeModeRequested_.exchange(includeMode) != includeMode) {
     DaemonLogf("[tunnel] include mode %s: %s\n", includeMode ? "on" : "off",
@@ -1275,6 +1319,9 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
         // built it, so a promotion never starts a second.
         device_->startHotspotProxy();
       }
+      // The split tunnel's plan for this device's rules (sdk SPLIT-TUNNEL.md):
+      // include mode, before the capture routes land.
+      OpenSplitEnforcementLocked();
       // The network this device's first dials go out on, so the reaper's first
       // tick after the bring-up kicks it only for a path that has moved since
       // — a switch during the bring-up included, which a baseline taken on that
@@ -1961,6 +2008,9 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect,
   // here, with the machine already given back. close() itself only cancels:
   // the SDK hands its joins to its own lifecycle workers.
   if (device_) {
+    // the plan goes with the session's device; the last include mode stays
+    // for the floor a stop may leave (the kill switch's)
+    CloseSplitEnforcementLocked();
     device_->setTunnelStarted(false);
     if (keepDevice) {
       // The device stays: take off it only what the session put on it. The
@@ -2863,6 +2913,9 @@ bool TunnelHost::Logout(const std::string& networkSpaceJson, std::string* error,
     pendingProvideMode_.clear();
   }
   killSwitchRequested_.store(false);
+  // The account's app rules went with it (logout wipes settings): every app
+  // keeps the tunnel until the next account's plan says otherwise.
+  SetIncludeMode(false);
   // A system stop is the signed-out account's too: the next account starts
   // with none (owner decision 2026-12-18).
   SetSystemStoppedLocked(false);

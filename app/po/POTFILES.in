@@ -62,7 +62,9 @@ src/ReferralCodeBox.cpp
 src/BittensorWalletChooser.cpp
 src/Top200SignSheet.cpp
 src/EmojiTagSheet.cpp
-src/ExcludeAppsSheet.cpp
+src/AppSplitSheet.cpp
+src/AppLaunchers.cpp
+src/SplitModeText.hpp
 src/ExtenderProvideRowPaint.hpp
 src/GuestConversionSheet.cpp
 src/HomeShell.cpp

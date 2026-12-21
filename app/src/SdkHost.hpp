@@ -56,6 +56,8 @@
 #include "SlowInternet.hpp"
 #include "VerifySendNotice.hpp"
 #include "AddSignInFlow.hpp"
+#include "AppLaunchers.hpp"
+#include "AppSplit.hpp"
 #include "ApiFailureText.hpp"
 #include "AuthLogout.hpp"
 #include "BittensorWalletFlow.hpp"
@@ -270,6 +272,12 @@ enum class DrawerEvent {
   // presentation): a setting, the row's chips, the carriers, Fixed IP's
   // backup, a row's reason, the exit filter's status, or the speed check
   AdvancedPanel,
+  // the split rules screen's controller changed its snapshot (open with the
+  // presentation): a rule, the editor's modes, the presets or the counts
+  SplitRules,
+  // the app rules screen's controller changed its snapshot: a row, a mode,
+  // the availability or include mode
+  AppSplit,
 };
 
 // Outcome of StartTunnel. Everything except Started is a degraded state the
@@ -1829,18 +1837,58 @@ class SdkHost {
   std::optional<urnet::BlockStats> BlockStatsSnapshot();
   std::optional<urnet::BlockActionOverrideList> BlockActionOverrides();
   void AddBlockActionOverride(const urnet::BlockActionOverride& override_);
-  // The connect inspector's host rules (QuickAction.hpp), written like any
-  // override and returning the new override's id for the press's Undo, or ""
-  // when nothing was written (no hosts, or no device and no local state).
-  // AddHostBlockRule: BlockOverride{block}, true blocks the hosts and false
-  // countermands a block. AddHostRouteRule: RouteOverride{local} with Pin
-  // off, true bypasses the tunnel and false keeps the hosts in it (a pin is
-  // exit placement inside the tunnel, never tunnel membership).
-  std::string AddHostBlockRule(const urnet::StringList& hosts, bool block);
-  std::string AddHostRouteRule(const urnet::StringList& hosts, bool local);
-  // Replaces the hosts of the override with the given id (full-list rebuild).
-  void SetBlockActionOverrideHosts(const std::string& overrideId, const urnet::StringList& hosts);
   void RemoveBlockActionOverride(const std::string& overrideId);
+
+  // ---- split tunnel (sdk SPLIT-TUNNEL.md) ----------------------------------
+  // The split rules screen, the inspector's quick actions and the app rules
+  // screen draw two controllers of the sdk's and nothing else (connect
+  // CODESTYLE, SDK): SplitRulesViewController (host rules, the typed editor,
+  // presets, the activity's editor choices and quick actions) and
+  // AppSplitViewController (app rows and modes by this platform's
+  // capabilities, availability, include mode). Both open with the
+  // presentation while a device is there; each change of a snapshot is
+  // DrawerEvent::SplitRules or AppSplit (read again). Before the first device
+  // of a run there is no controller: the snapshots read unloaded and the
+  // screens say to connect once.
+  //
+  // The Linux adapter (SplitTunnelEnforcement on the same device) makes the
+  // launcher copies follow the plan: an "(outside VPN)" copy per bypassed app,
+  // and in include mode a "(VPN only)" copy per app kept in the tunnel
+  // (ExcludeLauncher.hpp PlanCopies). urnetworkd's own adapter applies the
+  // plan's mode to its ruleset. The copies a build before the sdk rules wrote
+  // are imported once as bypass rules (LocalState.MigrateSplitTunnelRules)
+  // before each device is made.
+  //
+  // The snapshots as last read; unloaded ones with no controller.
+  urnet::SplitRulesSnapshot SplitRules();
+  urnet::AppSplitSnapshot AppSplit();
+  // The rule editor's check of a typed host against the values already in the
+  // rule; nullopt with no controller.
+  std::optional<urnet::SplitHostValidation> ValidateSplitHost(const std::string& raw,
+                                                              const urnet::StringList& existing);
+  // An activity row's editor choices and quick actions, from the rules in
+  // force now; nullopt with no controller.
+  std::optional<urnet::SplitEditorChoices> SplitEditorChoicesFor(const urnet::BlockAction& action);
+  std::optional<urnet::SplitQuickActions> SplitQuickActionsFor(const urnet::BlockAction& action);
+  // A quick action's press (urnet::SplitQuickKind*): `done` gets, on the main
+  // loop, the id of a rule it made (for the press's Undo), or "" when it
+  // removed one or did nothing.
+  void RunSplitQuickAction(const urnet::BlockAction& action, const std::string& kind,
+                           std::function<void(std::string)> done);
+  // One of the split rules controller's writes (CreateHostRule, UpdateHostRule,
+  // RemoveRule, ApplyPreset, RouteLocally), queued behind the commands; nothing
+  // with no controller. The snapshot follows.
+  void SplitRulesAction(std::function<void(const urnet::SplitRulesViewController&)> action);
+  // An app row's mode (urnet::SplitMode*; Default removes the rule), queued
+  // behind the commands. The snapshot follows.
+  void SetSplitAppMode(const std::string& appId, const std::string& mode);
+  // The apps this host offers (AppLaunchers.hpp ScanInstalledApps), for the
+  // app rules screen's rows. Main loop.
+  void SetInstalledApps(const std::vector<launchers::InstalledApp>& apps);
+  // urnetworkd's answer on per-app rules here (AppSplit.hpp, the health
+  // poll): the capabilities' availability, for the screens and the adapter.
+  // Main loop.
+  void SetAppSplitAvailability(const appsplit::State& state);
   std::string ClientId();
   // Per-peer, per-contract rows for this device's own (client) traffic, straight
   // from the single-feed SDK ContractDetailsViewController. One row per peer client
@@ -3330,6 +3378,35 @@ class SdkHost {
   // presentation while a device is there
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+
+  // ---- split tunnel ----
+  // The two screens' controllers and the adapter's enforcement (mutex_), with
+  // the presentation while a device is there, and their listeners.
+  std::optional<urnet::SplitRulesViewController> splitRulesVc_;
+  std::optional<urnet::Sub> splitRulesSub_;
+  std::optional<urnet::AppSplitViewController> appSplitVc_;
+  std::optional<urnet::Sub> appSplitSub_;
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
+  // urnetworkd's answer on per-app rules and the installed apps last scanned,
+  // the capabilities' and the rows' inputs (mutex_; set from the main loop
+  // through the commands).
+  appsplit::State appSplitState_;
+  std::optional<urnet::SplitInstalledAppList> installedApps_;
+  // The same answer as the main loop last handed it on (main loop).
+  appsplit::State appSplitStateMain_;
+  // The capabilities of this host: Linux's matrix, the daemon's availability
+  // (and this GUI's own: the launcher installed, the unified hierarchy), and
+  // URnetwork's own desktop id. Requires mutex_.
+  urnet::SplitTunnelCapabilities SplitCapabilitiesLocked() const;
+  // Opens, re-configures and closes the three. Require mutex_.
+  void OpenSplitTunnelLocked();
+  void ApplySplitCapabilitiesLocked();
+  void CloseSplitTunnelLocked();
+  // The import of the pre-sdk launcher copies into the local state the device
+  // is made from. Requires mutex_.
+  void MigrateSplitTunnelRulesLocked();
+  // The adapter: the launcher copies to the plan. Main loop.
+  void ReconcileLaunchers(const urnet::SplitTunnelPlan& plan);
 
   // the Advanced panel's controller, opened with the presentation while a
   // device is there and closed with it. Require mutex_.

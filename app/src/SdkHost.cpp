@@ -20,6 +20,7 @@
 #include <fstream>
 #include <future>
 #include <random>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -28,6 +29,7 @@
 
 #include <glib/gstdio.h>
 
+#include "AppLaunchers.hpp"
 #include "AppPrefs.hpp"
 #include "Config.hpp"
 #include "CryptoInvoiceHost.hpp"
@@ -1603,6 +1605,204 @@ void SdkHost::AdvancedPanelAction(
   RunCommand(ConnectCommandQueue::Kind::Device, [this, action] {
     std::scoped_lock lock(mutex_);
     if (advancedPanelVc_) action(*advancedPanelVc_);
+  });
+}
+
+// ---- split tunnel (sdk SPLIT-TUNNEL.md) ----------------------------------------
+// The two screens' controllers and the launcher adapter open with the
+// presentation while a device is there and close with it. Their listeners
+// only tell the handler; the screens read the snapshots again on the main
+// loop. The adapter's plans reach the main loop, where the copies are made to
+// follow them.
+
+urnet::SplitTunnelCapabilities SdkHost::SplitCapabilitiesLocked() const {
+  auto capabilities = urnet::newSplitTunnelCapabilities(urnet::SplitPlatformLinux, 0)
+                          .value_or(urnet::SplitTunnelCapabilities{});
+  // the daemon's answer (its nftables probe) and this GUI's own: an app rule
+  // takes effect only through a launcher, which needs urnetwork-exclude and
+  // the unified hierarchy here
+  if (!launchers::HostCanExcludeApps()) {
+    capabilities.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;
+    capabilities.AppSplitUnavailableReason = appsplit::ToString(appsplit::Reason::NotCgroupV2);
+  } else if (appSplitState_.availability == appsplit::Availability::Available) {
+    capabilities.AppSplitAvailability = urnet::SplitAvailabilityAvailable;
+  } else if (appSplitState_.availability == appsplit::Availability::Unavailable) {
+    capabilities.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;
+    capabilities.AppSplitUnavailableReason = appsplit::ToString(appSplitState_.reason);
+  }
+  // URnetwork itself is always outside its own tunnel
+  capabilities.SelfAppIds = urnet::StringList{exclude::kOwnDesktopId};
+  return capabilities;
+}
+
+void SdkHost::OpenSplitTunnelLocked() {
+  if (!device_ || splitRulesVc_) return;
+  const urnet::SplitTunnelCapabilities capabilities = SplitCapabilitiesLocked();
+  splitRulesVc_ = device_->openSplitRulesViewController();
+  splitRulesVc_->setCapabilities(capabilities);
+  splitRulesSub_.emplace(splitRulesVc_->addListener(
+      [this](std::optional<urnet::SplitRulesSnapshot>) { EmitDrawerEvent(DrawerEvent::SplitRules); }));
+  appSplitVc_ = device_->openAppSplitViewController();
+  appSplitVc_->setCapabilities(capabilities);
+  if (installedApps_) appSplitVc_->setInstalledApps(installedApps_);
+  appSplitSub_.emplace(appSplitVc_->addListener(
+      [this](std::optional<urnet::AppSplitSnapshot>) { EmitDrawerEvent(DrawerEvent::AppSplit); }));
+  // the adapter: the current plan at once, then each change, on an sdk thread
+  splitEnforcement_ = device_->openSplitTunnelEnforcement();
+  splitEnforcement_->setCapabilities(capabilities);
+  splitEnforcement_->setAdapter([this](std::optional<urnet::SplitTunnelPlan> plan) {
+    if (!plan) return;
+    PostToMain([this, plan = std::move(*plan)] { ReconcileLaunchers(plan); });
+  });
+}
+
+void SdkHost::ApplySplitCapabilitiesLocked() {
+  const urnet::SplitTunnelCapabilities capabilities = SplitCapabilitiesLocked();
+  if (splitRulesVc_) splitRulesVc_->setCapabilities(capabilities);
+  if (appSplitVc_) appSplitVc_->setCapabilities(capabilities);
+  if (splitEnforcement_) splitEnforcement_->setCapabilities(capabilities);
+}
+
+void SdkHost::CloseSplitTunnelLocked() {
+  // the listeners go first, so nothing fires for a controller being closed
+  splitRulesSub_.reset();
+  appSplitSub_.reset();
+  if (splitEnforcement_) splitEnforcement_->close();
+  splitEnforcement_.reset();
+  if (appSplitVc_) appSplitVc_->close();
+  appSplitVc_.reset();
+  if (splitRulesVc_) splitRulesVc_->close();
+  splitRulesVc_.reset();
+}
+
+void SdkHost::MigrateSplitTunnelRulesLocked() {
+  if (!localState_) return;
+  // the desktop ids of the "(outside VPN)" copies, imported once per space
+  urnet::StringList legacy;
+  for (const auto& [appId, mode] : launchers::ScanCopies().modes) {
+    if (mode == exclude::CopyMode::Exclude) legacy.push_back(appId);
+  }
+  try {
+    localState_->migrateSplitTunnelRules(SplitCapabilitiesLocked(), legacy);
+  } catch (const std::exception& e) {
+    // the device reads the rules as they were; the import runs at the next one
+    g_warning("sdkhost: split tunnel rules migration failed: %s", e.what());
+  }
+}
+
+void SdkHost::ReconcileLaunchers(const urnet::SplitTunnelPlan& plan) {
+  const auto bypass = plan.BypassAppIds.value_or(urnet::StringList{});
+  const auto tunnel = plan.TunnelAppIds.value_or(urnet::StringList{});
+  const auto wanted = exclude::WantedCopies(bypass, tunnel,
+                                            plan.AppMode == urnet::SplitAppModeAllowlist);
+  const launchers::CopiesOnDisk onDisk = launchers::ScanCopies();
+  const std::vector<launchers::InstalledApp> apps = launchers::ScanInstalledApps();
+  std::set<std::string> installed;
+  for (const auto& app : apps) installed.insert(app.id);
+  // while app rules cannot take effect here no launcher is made, and the ones
+  // made stay for when they can (AppSplitPresentation.hpp)
+  const bool canWrite = launchers::HostCanExcludeApps() &&
+                        appSplitStateMain_.availability != appsplit::Availability::Unavailable;
+  const exclude::CopyPlan copyPlan = exclude::PlanCopies(wanted, onDisk.modes, installed, canWrite);
+  if (copyPlan.write.empty() && copyPlan.remove.empty()) return;
+  if (!launchers::ApplyCopyPlan(copyPlan, onDisk, apps)) {
+    g_warning("sdkhost: some app rule launchers could not be written or removed");
+  }
+}
+
+urnet::SplitRulesSnapshot SdkHost::SplitRules() {
+  return ReadOnMain<urnet::SplitRulesSnapshot>("SplitRules", [&]() -> urnet::SplitRulesSnapshot {
+    if (!splitRulesVc_) return {};
+    return splitRulesVc_->getSnapshot().value_or(urnet::SplitRulesSnapshot{});
+  });
+}
+
+urnet::AppSplitSnapshot SdkHost::AppSplit() {
+  return ReadOnMain<urnet::AppSplitSnapshot>("AppSplit", [&]() -> urnet::AppSplitSnapshot {
+    if (!appSplitVc_) return {};
+    return appSplitVc_->getSnapshot().value_or(urnet::AppSplitSnapshot{});
+  });
+}
+
+std::optional<urnet::SplitHostValidation> SdkHost::ValidateSplitHost(
+    const std::string& raw, const urnet::StringList& existing) {
+  return ReadOnMain<std::optional<urnet::SplitHostValidation>>(
+      "ValidateSplitHost", [&]() -> std::optional<urnet::SplitHostValidation> {
+        if (!splitRulesVc_) return std::nullopt;
+        return splitRulesVc_->validateHost(raw, existing);
+      });
+}
+
+std::optional<urnet::SplitEditorChoices> SdkHost::SplitEditorChoicesFor(
+    const urnet::BlockAction& action) {
+  return ReadOnMain<std::optional<urnet::SplitEditorChoices>>(
+      "SplitEditorChoicesFor", [&]() -> std::optional<urnet::SplitEditorChoices> {
+        if (!splitRulesVc_) return std::nullopt;
+        return splitRulesVc_->editorChoicesFor(action);
+      });
+}
+
+std::optional<urnet::SplitQuickActions> SdkHost::SplitQuickActionsFor(
+    const urnet::BlockAction& action) {
+  return ReadOnMain<std::optional<urnet::SplitQuickActions>>(
+      "SplitQuickActionsFor", [&]() -> std::optional<urnet::SplitQuickActions> {
+        if (!splitRulesVc_) return std::nullopt;
+        return splitRulesVc_->quickActionsFor(action);
+      });
+}
+
+void SdkHost::RunSplitQuickAction(const urnet::BlockAction& action, const std::string& kind,
+                                  std::function<void(std::string)> done) {
+  auto created = std::make_shared<std::string>();
+  RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, action, kind, created] {
+        std::scoped_lock lock(mutex_);
+        if (splitRulesVc_) *created = splitRulesVc_->runQuickAction(action, kind);
+      },
+      [created, done] {
+        if (done) done(*created);
+      });
+}
+
+void SdkHost::SplitRulesAction(
+    std::function<void(const urnet::SplitRulesViewController&)> action) {
+  if (!action) return;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, action] {
+    std::scoped_lock lock(mutex_);
+    if (splitRulesVc_) action(*splitRulesVc_);
+  });
+}
+
+void SdkHost::SetSplitAppMode(const std::string& appId, const std::string& mode) {
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, appId, mode] {
+    std::scoped_lock lock(mutex_);
+    if (appSplitVc_) appSplitVc_->setAppMode(appId, mode);
+  });
+}
+
+void SdkHost::SetInstalledApps(const std::vector<launchers::InstalledApp>& scanned) {
+  urnet::SplitInstalledAppList apps;
+  for (const auto& app : scanned) {
+    urnet::SplitInstalledApp installed;
+    installed.AppId = app.id;
+    installed.Name = app.name;
+    apps.push_back(std::move(installed));
+  }
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, apps = std::move(apps)] {
+    std::scoped_lock lock(mutex_);
+    installedApps_ = apps;
+    if (appSplitVc_) appSplitVc_->setInstalledApps(apps);
+  });
+}
+
+void SdkHost::SetAppSplitAvailability(const appsplit::State& state) {
+  if (state == appSplitStateMain_) return;  // every health poll hands it on
+  appSplitStateMain_ = state;
+  RunCommand(ConnectCommandQueue::Kind::Device, [this, state] {
+    std::scoped_lock lock(mutex_);
+    appSplitState_ = state;
+    ApplySplitCapabilitiesLocked();
   });
 }
 
@@ -4400,6 +4600,9 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     }
     deviceBound_.store(false);
     deviceSynced_.store(false);
+    // the device seeds its rules from the local state: the pre-sdk launcher
+    // copies come in first (sdk SPLIT-TUNNEL.md, migration)
+    MigrateSplitTunnelRulesLocked();
     device_ = urnet::newDeviceRemoteWithDefaults(*networkSpace_, clientJwt,
                                                  session.instance_id);
     deviceBound_.store(true);
@@ -5698,6 +5901,8 @@ void SdkHost::SubscribeDrawer() {
   OpenDnsLookupsLocked();
   // the Advanced panel's controller: the connect options' row and its editor
   OpenAdvancedPanelLocked();
+  // the split tunnel's two screens and the launcher adapter
+  OpenSplitTunnelLocked();
   presentationSubs_.push_back(device_->addBlockActionOverridesChangeListener(
       [this](std::optional<urnet::BlockActionOverrideList>) {
         EmitDrawerEvent(DrawerEvent::Overrides);
@@ -5893,6 +6098,8 @@ void SdkHost::ClosePresentationLocked() {
   CloseDnsLookupsLocked();
   // and so does the Advanced panel's controller
   CloseAdvancedPanelLocked();
+  // and the split tunnel's
+  CloseSplitTunnelLocked();
   // and so do the Hotspot proxy sheet's devices
   CloseHotspotProxyDevicesLocked();
   if (!device_) {
@@ -7048,68 +7255,6 @@ bool SdkHost::AddBlockActionOverrideLocked(const urnet::BlockActionOverride& ove
     return true;
   }
   return false;
-}
-
-std::string SdkHost::AddHostBlockRule(const urnet::StringList& hosts, bool block) {
-  if (hosts.empty()) return {};
-  urnet::BlockActionOverride override_;
-  // minted here, so the press's Undo removes it by id at once
-  override_.OverrideId = urnet::newId();
-  override_.Hosts = hosts;
-  urnet::BlockOverride blockOverride;
-  blockOverride.Block = block;
-  override_.BlockOverride = blockOverride;
-  AddBlockActionOverride(override_);
-  return *override_.OverrideId;
-}
-
-std::string SdkHost::AddHostRouteRule(const urnet::StringList& hosts, bool local) {
-  if (hosts.empty()) return {};
-  urnet::BlockActionOverride override_;
-  override_.OverrideId = urnet::newId();
-  override_.Hosts = hosts;
-  urnet::RouteOverride route;
-  route.Local = local;
-  route.Pin = false;
-  override_.RouteOverride = route;
-  AddBlockActionOverride(override_);
-  return *override_.OverrideId;
-}
-
-void SdkHost::SetBlockActionOverrideHosts(const std::string& overrideId,
-                                          const urnet::StringList& hosts) {
-  const auto setHosts = [overrideId, hosts](urnet::BlockActionOverrideList& overrides) {
-    // set the hosts on the backing override; false when there is none
-    for (auto& override_ : overrides) {
-      if (override_.OverrideId && *override_.OverrideId == overrideId) {
-        override_.Hosts = hosts;
-        return true;
-      }
-    }
-    return false;
-  };
-  EditBlockActionOverrides([setHosts](urnet::BlockActionOverrideList& overrides) {
-    setHosts(overrides);
-  });
-  RunCommand(
-      ConnectCommandQueue::Kind::Device,
-      [this, setHosts] {
-        std::scoped_lock lock(mutex_);
-        std::optional<urnet::BlockActionOverrideList> overrides;
-        if (device_) {
-          overrides = device_->getBlockActionOverrides();
-        } else if (localState_) {
-          overrides = localState_->getBlockActionOverrides();
-        }
-        if (!overrides || !setHosts(*overrides)) return;
-        // rebuild the full list
-        if (device_) {
-          device_->setBlockActionOverrides(overrides);
-        } else if (localState_) {
-          localState_->setBlockActionOverrides(overrides);
-        }
-      },
-      [this] { EmitDrawerEvent(DrawerEvent::Overrides); });
 }
 
 void SdkHost::RemoveBlockActionOverride(const std::string& overrideId) {

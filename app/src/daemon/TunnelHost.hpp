@@ -654,6 +654,13 @@ class TunnelHost {
   // The same for the owner's urnetwork-include slice, while include mode is
   // asked for. Requires opMutex_.
   CgroupRef IncludeSliceLocked(uint64_t* id) const;
+  // The split tunnel plan for the session's device (sdk SplitTunnelEnforcement):
+  // its adapter turns include mode on and off (SetIncludeMode). Opened with
+  // the session's device, closed before it goes. Require opMutex_.
+  void OpenSplitEnforcementLocked();
+  void CloseSplitEnforcementLocked();
+  // Linux's capabilities with the app split availability published now.
+  urnet::SplitTunnelCapabilities SplitCapabilities() const;
   // The native resolvers the forwarder asks (NativeDns.hpp), read from the
   // machine's resolver files now; from the forwarder's thread.
   std::vector<std::string> ReadNativeResolvers();
@@ -789,6 +796,8 @@ class TunnelHost {
   // compared by MaintainFilterLocked like excludeAppliedId_.
   bool includeModeApplied_ = false;
   uint64_t includeAppliedId_ = 0;
+  // The session device's split tunnel plan (opMutex_).
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
   // The forwarder of bypassed apps' DNS (NativeDnsForwarder), started by
   // ProbeAppSplit where something can be bypassed at all.
   std::unique_ptr<NativeDnsForwarder> nativeDns_;

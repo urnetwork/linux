@@ -1,5 +1,5 @@
-// Per-app exclusion's availability (AppSplit.hpp) and the Exclude apps sheet's
-// reading of it (AppSplitPresentation.hpp). On a kernel without nftables
+// Per-app exclusion's availability (AppSplit.hpp) and the App split rules
+// row's reading of it (AppSplitPresentation.hpp). On a kernel without nftables
 // socket cgroupv2 matching the daemon never emits the urnetwork-exclude
 // slice's rules, so excluded apps stay in the tunnel; it only logged that, and
 // the sheet went on making "(outside VPN)" launchers. These pin the answer the
@@ -63,7 +63,6 @@ UR_TEST(AppSplit_UnsupportedKernelIsReportedUnavailable) {
   const State read = urnw::appsplit::FromStatus(ServedStatus(facts));
   UR_EXPECT_TRUE(read == state);
   UR_EXPECT_TRUE(urnw::appsplit::ShowsUnavailableNotice(read));
-  UR_EXPECT_FALSE(urnw::appsplit::CanAddExclusion(read.availability));
 }
 
 // Each fact the daemon learns, and the order they answer in: the hierarchy is
@@ -138,33 +137,13 @@ UR_TEST(AppSplit_WireReadsBackAndOlderDaemonsReadUnknown) {
                  (State{Availability::Available, Reason::None}));
 }
 
-// While unavailable no launcher is made: an app without one offers no switch,
-// a launcher already made is kept and its switch only turns off, and the
-// notice shows. Unknown and available draw the sheet as before.
-UR_TEST(AppSplit_UnavailableSheetMakesNoNewLauncher) {
-  using urnw::appsplit::AllowsChange;
-  using urnw::appsplit::SwitchSensitive;
-  const Availability unavailable = Availability::Unavailable;
-  UR_EXPECT_FALSE(SwitchSensitive(unavailable, /*hasCopy=*/false, /*appInstalled=*/true));
-  UR_EXPECT_TRUE(SwitchSensitive(unavailable, /*hasCopy=*/true, /*appInstalled=*/true));
-  UR_EXPECT_FALSE(AllowsChange(unavailable, /*excluded=*/true, /*appInstalled=*/true));
-  UR_EXPECT_TRUE(AllowsChange(unavailable, /*excluded=*/false, /*appInstalled=*/true));
+// While unavailable the row says so; no launcher is made then (PlanCopies,
+// ExcludeLauncherTest) and the sheet offers what the sdk's controller says.
+// Unknown and available draw the row as before.
+UR_TEST(AppSplit_UnavailableRowSaysSo) {
   UR_EXPECT_TRUE(urnw::appsplit::ShowsUnavailableNotice(
-      State{unavailable, Reason::SocketCgroupUnsupported}));
-
+      State{Availability::Unavailable, Reason::SocketCgroupUnsupported}));
   for (const Availability drawnAsBefore : {Availability::Unknown, Availability::Available}) {
-    UR_EXPECT_TRUE(urnw::appsplit::CanAddExclusion(drawnAsBefore));
-    UR_EXPECT_TRUE(SwitchSensitive(drawnAsBefore, false, true));
-    UR_EXPECT_TRUE(SwitchSensitive(drawnAsBefore, true, true));
-    UR_EXPECT_TRUE(AllowsChange(drawnAsBefore, true, true));
     UR_EXPECT_FALSE(urnw::appsplit::ShowsUnavailableNotice(State{drawnAsBefore, Reason::None}));
-  }
-
-  // a copy whose app is gone can be removed, and never made again
-  for (const Availability any :
-       {Availability::Unknown, Availability::Available, Availability::Unavailable}) {
-    UR_EXPECT_TRUE(SwitchSensitive(any, /*hasCopy=*/true, /*appInstalled=*/false));
-    UR_EXPECT_FALSE(SwitchSensitive(any, /*hasCopy=*/false, /*appInstalled=*/false));
-    UR_EXPECT_FALSE(AllowsChange(any, /*excluded=*/true, /*appInstalled=*/false));
   }
 }

@@ -70,9 +70,8 @@
 
 namespace urnw {
 
-// Reused sheets (docs/parity/linux-reuse.md): the split-rules editor and the
-// provider-identities list already exist in this tree and are opened as-is.
-class SplitRulesSheet;
+// Reused sheets (docs/parity/linux-reuse.md): the provider-identities list
+// already exists in this tree and is opened as-is.
 class ProviderIdentitiesSheet;
 // Built for this destination, file-local to SettingsPage.cpp (spec §6.1/§6.2).
 class SettingsDeviceNameSheet;
@@ -85,9 +84,8 @@ class ReleaseNotesSheet;
 // The VLESS editor (VlessSheet.hpp); the login screen's network sheet opens
 // its own instance for the same space.
 class VlessSheet;
-// The apps excluded from the tunnel through urnetwork-exclude
-// (ExcludeAppsSheet.hpp).
-class ExcludeAppsSheet;
+// The app rules (AppSplitSheet.hpp, the sdk's AppSplitViewController).
+class AppSplitSheet;
 // The hotspot proxy the daemon runs for the devices on this computer's
 // hotspot (HotspotProxySheet.hpp).
 class HotspotProxySheet;
@@ -137,11 +135,14 @@ class SettingsPage : public Gtk::Box {
   // together with its rule — never left as a zero-width column.
   void ApplyBreakpoint(int widthDip);
 
-  // Whether apps can be excluded from the tunnel on this machine, as
-  // urnetworkd's status says (AppSplit.hpp; MainWindow's health poll). While it
-  // is unavailable the Exclude apps row says so under its title and the sheet
-  // makes no new launcher (AppSplitPresentation.hpp).
+  // Whether app rules can take effect on this machine, as urnetworkd's status
+  // says (AppSplit.hpp; MainWindow's health poll). While it is unavailable the
+  // App split rules row says so under its title; the sheet draws the
+  // controller's availability, which SdkHost takes from the same status.
   void SetAppSplit(const appsplit::State& state);
+  // The app rules controller's snapshot changed, or a device came or went:
+  // the row's note and an open sheet are drawn again.
+  void OnAppSplitEvent();
 
   // PUBLIC because the Network destination's detail pane is a SECOND door to
   // the same sheet; the blocked list is a network-API read this page owns.
@@ -276,9 +277,9 @@ class SettingsPage : public Gtk::Box {
   Gtk::Window* RootWindow();  // the transient parent, resolved lazily
   void ShowDeviceNameSheet();
   void ShowAppSplitRulesSheet();
-  void ShowExcludeAppsSheet();
-  // The Exclude apps row's note, from appSplit_ (SetAppSplit).
-  void DrawExcludeAppsNote();
+  // The App split rules row's note: not available here (appSplit_), else what
+  // the rules do (the controller's AppMode).
+  void DrawAppSplitNote();
   void ShowHotspotProxySheet();
   void ShowIdentitySheet();
   void ShowLicensesSheet();
@@ -441,15 +442,14 @@ class SettingsPage : public Gtk::Box {
   std::unique_ptr<SettingsDeviceNameSheet> deviceNameSheet_;
   std::unique_ptr<SettingsBlockedLocationsSheet> blockedSheet_;
   std::unique_ptr<SettingsExcludedExitLocationsSheet> excludedExitSheet_;
-  std::unique_ptr<SplitRulesSheet> splitRulesSheet_;
   std::unique_ptr<ProviderIdentitiesSheet> identitiesSheet_;
   std::unique_ptr<LicensesSheet> licensesSheet_;
   std::unique_ptr<ReleaseNotesSheet> releaseNotesSheet_;
   std::unique_ptr<VlessSheet> vlessSheet_;
-  std::unique_ptr<ExcludeAppsSheet> excludeAppsSheet_;
-  // The Exclude apps row's note (null where the row is hidden) and the
-  // availability it and the sheet draw (SetAppSplit).
-  Gtk::Label* excludeAppsNote_ = nullptr;
+  std::unique_ptr<AppSplitSheet> appSplitSheet_;
+  // The App split rules row's note (null where the row is hidden) and the
+  // availability it draws (SetAppSplit).
+  Gtk::Label* appSplitNote_ = nullptr;
   appsplit::State appSplit_;
   std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation

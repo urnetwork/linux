@@ -50,7 +50,6 @@
 #include "PaneKit.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideSharePresentation.hpp"
-#include "QuickAction.hpp"
 #include "SdkHost.hpp"
 #include "SlowInternet.hpp"
 #include "SplitRulesSheet.hpp"
@@ -454,7 +453,6 @@ class ConnectPage : public Gtk::Box {
   // for Copy details, and what the quick actions rule on.
   struct RowTarget {
     urnet::BlockAction action;
-    quick_action::Facts facts;
   };
   std::optional<RowTarget> ResolveRowTarget(const std::string& key) const;
   // the row's menu (Advanced Mode): the quick actions and Copy details
@@ -514,18 +512,16 @@ class ConnectPage : public Gtk::Box {
   void ApplyInspectorVisibility();
   // the selection in the current feed, or nullptr (none, or aged out)
   const urnet::BlockAction* SelectedConnectionAction() const;
-  // ---- the per-connection quick actions (QuickAction.hpp) ----
+  // ---- the per-connection quick actions (sdk SplitRulesViewController) ----
   // label, sensitivity and on state of one inspector button
-  void ApplyQuickActionButton(Gtk::Button& button, const quick_action::State& state,
-                              quick_action::Kind kind, const quick_action::Facts& facts);
-  // one press, from the inspector or a row's menu, confirmed by a toast with
-  // Undo when it created a rule
-  void RunQuickAction(quick_action::Kind kind, const quick_action::State& state,
-                      const quick_action::Facts& facts);
+  void ApplyQuickActionButton(Gtk::Button& button, const urnet::SplitQuickAction& quick);
+  // one press (urnet::SplitQuickKind*), from the inspector or a row's menu,
+  // confirmed by a toast with Undo when it created a rule
+  void RunQuickAction(const urnet::BlockAction& action, const std::string& kind);
   void CopyConnectionDetails(const urnet::BlockAction& action);
-  // the overrides read once into the split rules and the host rules;
-  // force re-applies both
-  void ApplyOverrides(std::optional<urnet::BlockActionOverrideList> overrides, bool force);
+  // the split rules controller's snapshot into pane C and an open sheet;
+  // force re-applies it
+  void ApplySplitRules(bool force);
   // The exit a destination ip routed through, and that exit's health, joined
   // out of the reliability snapshot (DestinationExit.DestinationIp ->
   // ClientId -> Exit). nullopt = "no recorded address of this action is in the
@@ -668,7 +664,8 @@ class ConnectPage : public Gtk::Box {
   std::optional<urnet::BlockActionList> blockActions_;
   std::optional<urnet::BlockStats> blockStats_;
   std::optional<urnet::ContractPeerRowList> contractRows_;
-  std::optional<urnet::BlockActionOverrideList> splitRules_;
+  // the split rules controller's snapshot (unloaded with no controller)
+  urnet::SplitRulesSnapshot splitRules_;
   std::optional<urnet::DnsResolverSettings> dnsSettings_;
   // the dns resolver's status: nullopt with no device
   std::optional<urnet::DnsResolverStatus> dnsStatus_;
@@ -940,11 +937,6 @@ class ConnectPage : public Gtk::Box {
   Gtk::Button* inspectorBlockButton_ = nullptr;
   Gtk::Button* inspectorRouteButton_ = nullptr;
   Gtk::Button* inspectorCopyButton_ = nullptr;
-  quick_action::State blockQuick_;
-  quick_action::State routeQuick_;
-  // the live host rules the quick actions read (ApplyOverrides)
-  std::vector<quick_action::HostRule> hostRules_;
-  uint64_t hostRulesSig_ = ~0ull;
   // the quick actions' confirmations, one at a time
   ToastSlot quickToast_;
   // the fields over Reason and under it, rebuilt on every render

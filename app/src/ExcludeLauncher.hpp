@@ -29,7 +29,7 @@
 // app into a systemd scope of their own, out of the slice, so the copy would
 // start them inside the tunnel while it says otherwise.
 //
-// Pure C++17, no GTK, GLib or SDK: ExcludeAppsSheet.cpp finds the apps (GIO)
+// Pure C++17, no GTK, GLib or SDK: AppLaunchers.cpp finds the apps (GIO)
 // and writes the files; tests/ExcludeLauncherTest.cpp covers everything here.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once

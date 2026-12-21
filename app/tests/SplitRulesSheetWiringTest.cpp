@@ -51,7 +51,9 @@ bool SheetInSequence(const std::string& text, std::initializer_list<const char*>
 UR_TEST(SplitRulesSheet_TheActivityIsSearchable) {
   const std::string sheet = ReadSheetSource("SplitRulesSheet.cpp");
   const std::string build = SheetBody(sheet, "SplitRulesSheet::SplitRulesSheet(");
-  UR_EXPECT_TRUE(SheetInSequence(build, {"T_(\"adv_split_rules_note\"", "T_(\"split_rules_info_note\"",
+  UR_EXPECT_TRUE(SheetInSequence(build, {"T_(\"adv_split_rules_note\"",
+                                         "T_(\"split_rules_info_note_block_cluster\"",
+                                         "content->append(editorBar_);",
                                          "content->append(rulesBox_);", "T_(\"activity\", \"Activity\")",
                                          "T_(\"adv_search_activity_placeholder\", \"Search activity\")",
                                          "activitySearch_.signal_search_changed().connect([this] { RebuildActivity(); });",
@@ -73,11 +75,14 @@ UR_TEST(SplitRulesSheet_TheActivityIsSearchable) {
 
 // Local means bypassed the tunnel: amber on both the rule rows and the
 // activity rows, as the connect page's verdict dots paint it; matched hosts
-// stay green.
+// stay green. A rule row draws its own mode (the controller's), never Local
+// for every rule.
 UR_TEST(SplitRulesSheet_LocalChipsAreAmber) {
   const std::string sheet = ReadSheetSource("SplitRulesSheet.cpp");
-  UR_EXPECT_TRUE(SheetBody(sheet, "void SplitRulesSheet::RebuildRules()")
-                     .find("MakeChip(T_(\"local\", \"Local\"), \"amber\", true)") != std::string::npos);
+  const std::string rules = SheetBody(sheet, "void SplitRulesSheet::RebuildRules()");
+  UR_EXPECT_TRUE(SheetInSequence(rules, {"if (rule.mode == urnet::SplitModeBypass) {",
+                                         "MakeChip(T_(\"local\", \"Local\"), \"amber\", true)",
+                                         "split_text::HostModeChip(rule.mode), ModeChipColor(rule.mode)"}));
   const std::string activity = SheetBody(sheet, "void SplitRulesSheet::RebuildActivity()");
   UR_EXPECT_TRUE(activity.find("action.local ? \"amber\" : \"muted\"") != std::string::npos);
   UR_EXPECT_TRUE(activity.find("MakeChip(name, \"green\", true)") != std::string::npos);
@@ -122,4 +127,32 @@ UR_TEST(SplitRulesSheet_RowsAreNamedButtons) {
        "kit::SetAccessibleLabel(*row.button, JoinRowName(nameParts));",
        "row.button->signal_clicked().connect([this, actionCopy] { OpenEditorForAction(actionCopy); });",
        "row.row->append(*routeLocal);", "activityBox_.append(*row.row);"}));
+}
+
+// The typed host: the controller checks it as it is typed and names the
+// error; Add makes a rule of its normalized form in the chosen mode, through
+// the controller. The modes and the presets are the controller's.
+UR_TEST(SplitRulesSheet_TypedHostsAreTheControllers) {
+  const std::string sheet = ReadSheetSource("SplitRulesSheet.cpp");
+  UR_EXPECT_TRUE(SheetInSequence(SheetBody(sheet, "void SplitRulesSheet::CheckTypedHost()"),
+                                 {"host_.ValidateSplitHost(text, urnet::StringList{});",
+                                  "addHost_.set_sensitive(accepted);",
+                                  "hostError_.set_text(HostErrorText(*validation));"}));
+  UR_EXPECT_TRUE(SheetInSequence(SheetBody(sheet, "void SplitRulesSheet::AddTypedHost()"),
+                                 {"if (!validation || !validation->Accepted || hostMode_ == nullptr) return;",
+                                  "const urnet::StringList hosts{validation->Normalized};",
+                                  "rules.createHostRule(hosts, mode);"}));
+  const std::string bar = SheetBody(sheet, "void SplitRulesSheet::RebuildEditorBar()");
+  UR_EXPECT_TRUE(SheetInSequence(bar, {"loadNote_.set_visible(!loaded);",
+                                       "editorBar_.set_visible(loaded && snapshot_.CanCreateRule);",
+                                       "snapshot_.EditorModes.value_or(urnet::StringList{})",
+                                       "snapshot_.Presets.value_or(urnet::SplitPresetRowList{})",
+                                       "button->set_sensitive(!preset.Applied);",
+                                       "rules.applyPreset(presetId);"}));
+  // every error code of the controller has its words
+  for (const char* code : {"urnet::SplitHostErrorNotAscii", "urnet::SplitHostErrorBadWildcard",
+                           "urnet::SplitHostErrorBadRange", "urnet::SplitHostErrorDuplicate",
+                           "urnet::SplitHostErrorCovered"}) {
+    UR_EXPECT_TRUE(SheetBody(sheet, "std::string HostErrorText(").find(code) != std::string::npos);
+  }
 }

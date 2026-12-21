@@ -377,7 +377,7 @@ struct SessionMutex : std::mutex {
 };
 
 // The negative control's lock: mutex_ taken first again in each setter, once
-// per thread, since one setter calls another (AddHostBlockRule).
+// per thread, since one setter may call another.
 struct ControlLock {
   static thread_local int depth;
   SessionMutex& mutex;
@@ -465,9 +465,6 @@ class SdkHost {
   void SetProvideExtenderPortMappingLocked(bool on);
   void RefreshJwt();
   void AddBlockActionOverride(const urnet::BlockActionOverride& override_);
-  std::string AddHostBlockRule(const urnet::StringList& hosts, bool block);
-  std::string AddHostRouteRule(const urnet::StringList& hosts, bool local);
-  void SetBlockActionOverrideHosts(const std::string& overrideId, const urnet::StringList& hosts);
   void RemoveBlockActionOverride(const std::string& overrideId);
   void SetContractsAtTop(bool atTop);
   void SetDnsLookupsAtTop(bool atTop);
@@ -774,7 +771,6 @@ int main() {
     bool privateSaved = false;
     bool shareAnswered = false;
     std::string region;
-    std::string ruleId;
     urnet::DnsResolverSettings pick;
     pick.preset = "preset-picked";
     urnet::TransportSettings mode;
@@ -846,12 +842,8 @@ int main() {
            override_.Hosts = {"split.example"};
            h.AddBlockActionOverride(override_);
          }},
-        {"AddHostBlockRule",
-         [&](SdkHost& h) { ruleId = h.AddHostBlockRule({"blocked.example"}, true); }},
-        {"AddHostRouteRule", [](SdkHost& h) { h.AddHostRouteRule({"local.example"}, true); }},
-        {"SetBlockActionOverrideHosts",
-         [](SdkHost& h) { h.SetBlockActionOverrideHosts("rule-split", {"split2.example"}); }},
-        {"RemoveBlockActionOverride", [&](SdkHost& h) { h.RemoveBlockActionOverride(ruleId); }},
+        {"RemoveBlockActionOverride",
+         [](SdkHost& h) { h.RemoveBlockActionOverride("rule-split"); }},
         {"SetFavoriteLocation", [](SdkHost& h) { h.SetFavoriteLocation(Place("north"), true); }},
         {"SetExcludedExitLocation", [](SdkHost& h) { h.SetExcludedExitLocation(Place("south"), true); }},
         {"SetContractsAtTop", [](SdkHost& h) { h.SetContractsAtTop(false); }},
@@ -963,8 +955,7 @@ int main() {
       for (const auto& o : overrides.value_or(urnet::BlockActionOverrideList{})) {
         for (const auto& name : o.Hosts) hosts += " " + name;
       }
-      check(hosts == " split2.example local.example",
-            ("the split rules as" + hosts + ", not as edited").c_str());
+      check(hosts.empty(), ("the split rules as" + hosts + ", not as edited").c_str());
     }
 
     Drain(host);
@@ -1003,10 +994,7 @@ int main() {
       "local provide mode always", "reconcile provide mode changed", "device share speed 1000",
       "device provide extender off", "device measurements off", "device port mapping on",
       "device refresh token", "device set overrides split.example",
-      "device set overrides split.example blocked.example",
-      "device set overrides split.example blocked.example local.example",
-      "device set overrides split2.example blocked.example local.example",
-      "device remove override rule-1", "local favorite north", "local exclude south",
+      "device remove override rule-split", "local favorite north", "local exclude south",
       "contracts at top no", "dns lookups at top no", "locations filter west",
       "provider stats poll armed", "provider status start", "provider stats poll armed",
       "space vless vless.example", "reconcile after VLESS settings saved",
