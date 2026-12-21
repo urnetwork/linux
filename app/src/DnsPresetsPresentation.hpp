@@ -141,7 +141,8 @@ inline Text KeyText(std::string_view key) {
       {"dns_personal_id_quota_adguard", "{}'s free plan is limited to 300,000 requests a month."},
       // a recent lookup's result, in place of its addresses, and who answered
       // it besides the picks above: the backup, Fast DNS on connect,
-      // URnetwork's ad blocker and the device itself
+      // URnetwork's ad blocker, the device itself, and the device's own
+      // resolver for a name a host bypass rule decides (sdk phase 1b)
       {"dns_lookup_no_records", "No records"},
       {"dns_lookup_blocked", "Lookup blocked"},
       {"dns_lookup_failed", "Lookup failed"},
@@ -150,6 +151,7 @@ inline Text KeyText(std::string_view key) {
       {kFastDnsLabel.key, kFastDnsLabel.english},
       {"dns_builtin_blocker_label", "URnetwork ad blocker"},
       {"dns_lookup_source_local", "Answered on this device"},
+      {"bypass_vpn", "Bypass VPN"},
   };
   for (const Text& text : kTexts) {
     if (text.key == key) return text;
