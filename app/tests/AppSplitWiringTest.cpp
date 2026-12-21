@@ -68,53 +68,63 @@ UR_TEST(AppSplitWiring_TheDaemonReportsTheProbe) {
   UR_EXPECT_TRUE(Before(daemon, "tunnel.ProbeAppSplit();", "server.Start()"));
 }
 
-// The app: the health poll hands each status's answer to Settings, which draws
-// its row's note and hands it to the sheet; the sheet shows the notice and
-// makes no new launcher while unavailable.
+// The app: the health poll hands each status's answer to the host, whose
+// capabilities carry it to the sdk's controllers and the launcher adapter,
+// and to Settings, which draws its row's note; the sheet draws the
+// controller's availability and the adapter makes no launcher while
+// unavailable.
 UR_TEST(AppSplitWiring_TheSheetDrawsTheDaemonsAnswer) {
   const std::string window = ReadCode("MainWindow.cpp");
   const std::string health = FunctionBody(window, "void MainWindow::ApplyDaemonHealth(");
   UR_EXPECT_TRUE(Before(health, "daemonStatus_ = status;",
+                        "host_.SetAppSplitAvailability(appsplit::FromStatus(*status));"));
+  UR_EXPECT_TRUE(Before(health, "host_.SetAppSplitAvailability(appsplit::FromStatus(*status));",
                         "settingsPage_->SetAppSplit(appsplit::FromStatus(*status));"));
+
+  const std::string host = ReadCode("SdkHost.cpp");
+  const std::string caps = FunctionBody(host, "urnet::SplitTunnelCapabilities SdkHost::SplitCapabilitiesLocked(");
+  UR_EXPECT_TRUE(Contains(caps, "urnet::newSplitTunnelCapabilities(urnet::SplitPlatformLinux, 0)"));
+  UR_EXPECT_TRUE(Contains(caps, "if (!launchers::HostCanExcludeApps()) {"));
+  UR_EXPECT_TRUE(Contains(caps, "capabilities.AppSplitAvailability = urnet::SplitAvailabilityUnavailable;"));
+  UR_EXPECT_TRUE(Contains(caps, "appsplit::ToString(appSplitState_.reason)"));
+  UR_EXPECT_TRUE(Contains(caps, "urnet::StringList{exclude::kOwnDesktopId}"));
+  UR_EXPECT_TRUE(Before(FunctionBody(host, "void SdkHost::SetAppSplitAvailability("),
+                        "appSplitState_ = state;", "ApplySplitCapabilitiesLocked();"));
+  // the adapter writes no launcher while app rules cannot take effect here
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "void SdkHost::ReconcileLaunchers("),
+                          "appSplitStateMain_.availability != appsplit::Availability::Unavailable;"));
 
   const std::string settings = ReadCode("SettingsPage.cpp");
   const std::string set = FunctionBody(settings, "void SettingsPage::SetAppSplit(");
-  UR_EXPECT_TRUE(Before(set, "appSplit_ = state;", "DrawExcludeAppsNote();"));
-  UR_EXPECT_TRUE(Contains(set, "excludeAppsSheet_->SetAppSplit(state);"));
-  const std::string note = FunctionBody(settings, "void SettingsPage::DrawExcludeAppsNote(");
+  UR_EXPECT_TRUE(Before(set, "appSplit_ = state;", "DrawAppSplitNote();"));
+  const std::string note = FunctionBody(settings, "void SettingsPage::DrawAppSplitNote(");
   UR_EXPECT_TRUE(Contains(note, "appsplit::ShowsUnavailableNotice(appSplit_)"));
   UR_EXPECT_TRUE(Contains(note, "T_(\"app_split_unavailable\", \"Not available on this PC\")"));
-  const std::string show = FunctionBody(settings, "void SettingsPage::ShowExcludeAppsSheet(");
-  UR_EXPECT_TRUE(Before(show, "excludeAppsSheet_->SetAppSplit(appSplit_);",
-                        "excludeAppsSheet_->Open();"));
-  const size_t gate = settings.find("if (HostCanExcludeApps()) {");
+  const size_t gate = settings.find("if (launchers::HostCanExcludeApps()) {");
   UR_EXPECT_TRUE(gate != std::string::npos);
   if (gate != std::string::npos) {
     const std::string row = settings.substr(gate, settings.find("\n  }\n", gate) - gate);
-    UR_EXPECT_TRUE(Contains(row, "&excludeAppsNote_);"));
-    UR_EXPECT_TRUE(Contains(row, "DrawExcludeAppsNote();"));
+    UR_EXPECT_TRUE(Contains(row, "&appSplitNote_);"));
+    UR_EXPECT_TRUE(Contains(row, "ShowAppSplitRulesSheet();"));
+    UR_EXPECT_TRUE(Contains(row, "DrawAppSplitNote();"));
   }
 
-  const std::string sheet = ReadCode("ExcludeAppsSheet.cpp");
-  const std::string notice = FunctionBody(sheet, "void ExcludeAppsSheet::ApplyNotice(");
-  UR_EXPECT_TRUE(Contains(notice, "appsplit::ShowsUnavailableNotice(appSplit_)"));
-  UR_EXPECT_TRUE(Contains(notice, "launcherNote_->set_visible(!unavailable);"));
+  const std::string sheet = ReadCode("AppSplitSheet.cpp");
+  const std::string notice = FunctionBody(sheet, "void AppSplitSheet::ApplyNotices(");
+  UR_EXPECT_TRUE(Contains(notice, "snapshot_.Availability == urnet::SplitAvailabilityUnavailable;"));
+  UR_EXPECT_TRUE(Contains(notice, "launcherNote_->set_visible(loaded && !unavailable);"));
   UR_EXPECT_TRUE(Contains(notice, "unavailableTitle_->set_visible(unavailable);"));
   UR_EXPECT_TRUE(Contains(notice, "unavailableNote_->set_visible(unavailable);"));
+  UR_EXPECT_TRUE(Contains(notice, "includeNote_->set_visible(loaded && snapshot_.IncludeNotice);"));
   UR_EXPECT_TRUE(Contains(sheet, "T_(\"app_split_unavailable\", \"Not available on this PC\")"));
   UR_EXPECT_TRUE(Contains(sheet, "T_(\"app_split_unavailable_linux_note\","));
-  const std::string open = FunctionBody(sheet, "void ExcludeAppsSheet::Open(");
-  UR_EXPECT_TRUE(Before(open, "ApplyNotice();", "Render();"));
-  const std::string follow = FunctionBody(sheet, "void ExcludeAppsSheet::SetAppSplit(");
-  UR_EXPECT_TRUE(Before(follow, "ApplyNotice();", "Render();"));
-
-  // a row's switch: offered only where a launcher can be made or removed, and a
-  // change it should not take never reaches the file
-  const std::string row = FunctionBody(sheet, "void ExcludeAppsSheet::RenderRow(");
-  UR_EXPECT_TRUE(Contains(row, "toggle->set_sensitive(appsplit::SwitchSensitive(appSplit_.availability, "
-                               "!app.copyPath.empty(),"));
-  UR_EXPECT_TRUE(Before(row, "appsplit::AllowsChange(appSplit_.availability, excluded,",
-                        "!SetExcluded(changed, excluded)"));
+  const std::string open = FunctionBody(sheet, "void AppSplitSheet::Open(");
+  UR_EXPECT_TRUE(Before(open, "host_.SetInstalledApps(apps);", "Render();"));
+  // a row's choices are the controller's: Default and the row's own modes,
+  // set through the controller
+  const std::string row = FunctionBody(sheet, "void AppSplitSheet::RenderRow(");
+  UR_EXPECT_TRUE(Contains(row, "row.Modes.value_or(urnet::StringList{})"));
+  UR_EXPECT_TRUE(Contains(row, "host_.SetSplitAppMode(appId, modes[index]);"));
 }
 
 UR_TEST(AppSplitWiring_StringsAreInTheCatalog) {

@@ -52,7 +52,8 @@ Ground rules (all final unless the owner says otherwise):
    address, a capture route set per family, and resolvers per family; the firewall refuses
    *off-tunnel* IPv6 in the same table (v6 leaves through the tunnel or not at all). A host with
    IPv6 disabled outright gets the v4 half only, reported as `ipv6_captured=false`.
-6. **Do not promise split tunneling in the UI.** It is not delivered on any platform (see §12).
+6. **Split tunneling is the sdk's** (sdk SPLIT-TUNNEL.md, 2026-12-21): the app draws the sdk's
+   SplitRulesViewController and AppSplitViewController and implements only the adapter (§6.7).
 7. **Product tiering (owner decision 2026-08-08):** mobile = simple floor; desktop = advanced.
    Linux, like Windows, ships an app-wide persisted **Advanced Mode** toggle (Portmaster-style,
    inline on every page — "same pages, deeper view", NOT a separate destination), read AND
@@ -1248,9 +1249,17 @@ SET_EXCLUDED_PATHS/CLEAR/SET_MODE`) rebinding excluded processes' sockets to the
 source address at bind() time (per-process, child-inheriting; graceful no-op when absent). On
 Linux this whole subsystem collapses to **cgroup v2 + fwmark + `ip rule`** (put excluded apps
 in a cgroup, match with nftables `socket cgroupv2` or a cgroup eBPF program setting an fwmark,
-route marked traffic via the physical table) — no kernel driver. But note the driver is
-**written yet unbuilt/undelivered** on Windows (§12): do not promise per-app bypass in the
-Linux UI until an implementation exists.
+route marked traffic via the physical table) — no kernel driver. Delivered (2026-12-21) as the
+sdk's split tunnel adapter: app rules (desktop ids, sdk `AppIdKind linux_desktop_id`) take
+effect through launcher copies — "(outside VPN)" runs `urnetwork-exclude` into
+`urnetwork-exclude.slice`, "(VPN only)" runs `urnetwork-exclude --include` into
+`urnetwork-include.slice` — which the GUI keeps in step with the sdk's plan
+(`SdkHost::ReconcileLaunchers`). urnetworkd marks the exclude slice (`kBypassMark`), and in
+include mode (an allowlist plan, its own `SplitTunnelEnforcement`) marks every other locally
+originated socket instead; marked traffic leaves through main, past every floor (owner: the
+kill switch holds only tunnel traffic), and its :53 is redirected to the daemon's native DNS
+forwarder. Host rules (bypass, tunnel, pin, block, allow) are the sdk's inside the tunnel. App
+pin is not offered: the daemon attributes no flow to an app (sock_diag + cgroup would).
 
 ### 6.8 Windows → Linux mechanism table
 
@@ -2495,11 +2504,12 @@ Connected requires proven ≥ 1; 7 s one-sided hysteresis).
   crash is still open** (windows task #39): 4× identical-offset AV in ntdll (`0x2f6a3`) +
   1× STATUS_INVALID_HANDLE under the storm, unexplained. A port embedding the cgo SDK should
   keep crash reporting enabled at entry.
-- **Split tunneling is NOT delivered**: the Windows driver is written but unbuilt (open task:
-  "stop promising what we cannot deliver"). What exists at the connect level and IS usable on
-  Linux: per-app/per-site exit **pinning** via `RouteOverride.Pin` + the `FlowOwnerLookup`
-  seam (`connect:ip_remote_multi_client.go` ~:1289, atomic.Pointer, nil-default) and site
-  split rules. The Linux UI must not promise per-app bypass until cgroup/fwmark work exists.
+- **Split tunneling** is delivered through the sdk's model (§6.7). Linux limits: app rules
+  take effect only for apps opened from their launcher copies (an app already running keeps
+  its path until relaunched; Flatpak and Snap apps leave the slices by themselves and are not
+  offered); app pin needs per-flow attribution the daemon does not have; a program that
+  resolves through systemd-resolved's varlink socket (nss-resolve) never sends :53, so its
+  lookups keep the tunnel's answer even when it is bypassed.
 - **Connect window honesty** (connect#199 track): the window has no deadline — a failing
   connect shows climbing yellow dots forever; fix is 45 s deadline → one silent rebuild →
   failure state with reason on WindowStatus. Consume it, don't reinvent.

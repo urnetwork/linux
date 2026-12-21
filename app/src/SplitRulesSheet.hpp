@@ -1,9 +1,12 @@
-// "Split rules" sheet (port of the apple SplitRulesView): the pinned split
-// rules (block action overrides whose route override forces local) above the
-// live block-action activity feed, with an editor sheet to create/update a
-// rule from a host-value checklist. The activity searches by host or address
-// (ConnectionFilter.hpp's match, as the connect page's list), and its Local
-// chips are amber like the connect page's bypass dots. SPDX-License-Identifier: MPL-2.0
+// "Split rules" sheet: the sdk's SplitRulesViewController drawn (sdk
+// SPLIT-TUNNEL.md). Its host rules in every mode (bypass, use the tunnel, keep
+// on one provider, block, allow), a typed host with the controller's check and
+// a mode, the presets, and the live block-action activity feed, whose rows open
+// an editor over the controller's choices for them. The activity searches by
+// host or address (ConnectionFilter.hpp's match, as the connect page's list),
+// and its Local chips are amber like the connect page's bypass dots. Before
+// the first device of a run there is no controller, and the sheet says to
+// connect once. SPDX-License-Identifier: MPL-2.0
 #pragma once
 
 #include <cstdint>
@@ -31,7 +34,10 @@ class SplitRulesSheet : public Gtk::Window {
   struct RuleItem {
     std::string id;
     std::vector<std::string> hosts;
-    bool operator==(const RuleItem& o) const { return id == o.id && hosts == o.hosts; }
+    std::string mode;  // urnet::SplitMode*
+    bool operator==(const RuleItem& o) const {
+      return id == o.id && hosts == o.hosts && mode == o.mode;
+    }
   };
   struct ActionItem {
     std::string id;
@@ -65,19 +71,34 @@ class SplitRulesSheet : public Gtk::Window {
 
   void RebuildRules();
   void RebuildActivity();
+  // the typed host's check, its mode, and the presets, from the snapshot
+  void RebuildEditorBar();
+  void CheckTypedHost();
+  void AddTypedHost();
   void OpenEditorForRule(const RuleItem& rule);
-  // routeLocally is the "Route locally" offer: every host value pre-checked,
-  // and the rule it creates is the sdk's (urnet::newRouteLocallyOverride, the
-  // hosts routed locally and allowed); a row tap leaves them unchecked and
-  // creates a plain local rule.
+  // routeLocally is the "Route locally" offer: every host value pre-checked;
+  // a row tap leaves them unchecked. Either way the rule is the controller's
+  // bypass (the hosts routed locally and allowed), or the mode picked.
   void OpenEditorForAction(const ActionItem& action, bool routeLocally = false);
-  // ruleId empty -> create a new rule from the selected candidates.
+  // ruleId empty -> create a new rule from the selected candidates in `mode`.
   void OpenEditor(const std::vector<std::string>& candidates,
                   const std::set<std::string>& selected, const std::string& ruleId,
-                  bool routeLocally = false);
+                  const std::string& mode);
 
   SdkHost& host_;
   Gtk::Label countsLabel_;      // "A allowed · B blocked"
+  // the controller's snapshot as last drawn
+  urnet::SplitRulesSnapshot snapshot_;
+  // shown while there is no controller yet
+  Gtk::Label loadNote_;
+  // the typed host, its mode, its check's message and Add; the presets
+  Gtk::Box editorBar_{Gtk::Orientation::VERTICAL, 6};
+  Gtk::Entry hostEntry_;
+  Gtk::DropDown* hostMode_ = nullptr;
+  std::vector<std::string> hostModes_;  // the dropdown's modes, in order
+  Gtk::Label hostError_;
+  Gtk::Button addHost_;
+  Gtk::Box presetsBox_{Gtk::Orientation::HORIZONTAL, 6};
   Gtk::Box rulesBox_{Gtk::Orientation::VERTICAL, 4};
   Gtk::SearchEntry activitySearch_;  // filters the activity, never the rules
   Gtk::Box activityBox_{Gtk::Orientation::VERTICAL, 4};
@@ -85,6 +106,8 @@ class SplitRulesSheet : public Gtk::Window {
   bool built_ = false;
   std::vector<RuleItem> rules_;
   std::vector<ActionItem> actions_;  // newest first
+  // the block actions as read, by id, for the controller's editor choices
+  std::vector<urnet::BlockAction> blockActions_;
   int64_t allowedCount_ = 0;
   int64_t blockedCount_ = 0;
 

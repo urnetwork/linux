@@ -44,8 +44,8 @@ libcrypto = dependency('libcrypto', version : '>= 3.0', required : get_option('g
 build_gui = gtkmm.found() and adwaita.found()
 
 gio     = dependency('gio-2.0')         # raw GDBus C API for the SNI tray (also brings glib/gobject)
-# GDesktopAppInfo, behind the app list of Settings > Exclude apps from the VPN
-# (src/ExcludeAppsSheet.cpp). GUI only, like gtkmm.
+# GDesktopAppInfo, behind the app list of Settings > App split rules and the
+# launchers its rules make (src/AppLaunchers.cpp). GUI only, like gtkmm.
 gio_unix = dependency('gio-unix-2.0', required : get_option('gui'))
 json    = dependency('nlohmann_json')
 threads = dependency('threads')
@@ -311,7 +311,8 @@ executable('urnetwork-gui',
     'src/ContractsSheet.cpp',
     'src/LocationsSheet.cpp',
     'src/SplitRulesSheet.cpp',
-    'src/ExcludeAppsSheet.cpp',
+    'src/AppSplitSheet.cpp',
+    'src/AppLaunchers.cpp',
     'src/ExcludeLauncher.cpp',
     'src/DnsSheet.cpp',
     'src/SubscriptionBalance.cpp',
@@ -388,6 +389,7 @@ executable('urnetworkd',
     'src/daemon/ExitSampler.cpp',
     'src/daemon/HostMemory.cpp',
     'src/daemon/NetworkCountryWatcher.cpp',
+    'src/daemon/NativeDnsForwarder.cpp',
     'src/daemon/SupportDiagnostics.cpp',
     'src/daemon/GlogFlusher.cpp',
     'src/daemon/ServiceStopFacts.cpp',
@@ -684,6 +686,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ControlProtocolTest.cpp',
     'tests/RpcSessionStoreTest.cpp',
     'tests/TunnelPolicyTest.cpp',
+    'tests/NativeDnsTest.cpp',
     'tests/TunnelLocalRoutesTest.cpp',
     'tests/LocalRoutesMatrixTest.cpp',
     'tests/EgressWitnessIpv6Test.cpp',
@@ -824,7 +827,6 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ConnectFoldDoorsWiringTest.cpp',
     'tests/KeyedReconcileTest.cpp',
     'tests/ConnectionFilterTest.cpp',
-    'tests/QuickActionTest.cpp',
     'tests/QuickActionWiringTest.cpp',
     'tests/SplitRulesSheetWiringTest.cpp',
     'tests/SignOutTest.cpp',

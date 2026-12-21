@@ -884,10 +884,11 @@ UR_TEST(buildNftRulesetPlacesTheExclusionRules) {
                          body.find("kNftNatChainName") < masquerade &&
                          fwdChain < body.find("kNftNatChainName"));
   UR_EXPECT_TRUE_MSG("the masquerade needs a tun",
-                     Contains(body, "if (!d.excluded.empty() && d.tun_named) {"));
+                     Contains(body, "if (d.bypassing && d.tun_named) {"));
   const std::string acceptGate =
-      "if (!d.excluded.empty()) {\n    line(\"\\t\\t\" + ExcludeAcceptRule());";
-  UR_EXPECT_TRUE_MSG("the accept needs an excluded slice", Contains(body, acceptGate));
+      "if (d.bypassing) {\n    line(\"\\t\\t\" + ExcludeAcceptRule());";
+  UR_EXPECT_TRUE_MSG("the accept needs an excluded slice or include mode",
+                     Contains(body, acceptGate));
   UR_EXPECT_TRUE_MSG("the rules come from the derived list",
                      Contains(body, "for (const auto& excluded : d.excluded)") &&
                          !Contains(body, "cfg.exclude_cgroups"));
@@ -995,7 +996,7 @@ UR_TEST(onlyTheTunnelOwnersSliceIsOfferedToTheFilter) {
                          Contains(config, carry));
   const std::string maintain = FunctionBody(host, "void TunnelHost::MaintainFilterLocked() {");
   const std::string retryGate =
-      "if (excludeId != excludeAppliedId_ && --excludeRetryTicks_ <= 0) {";
+      "if ((excludeId != excludeAppliedId_ || includeChanged) && --excludeRetryTicks_ <= 0) {";
   UR_EXPECT_TRUE_MSG("the reaper re-installs on a slice change",
                      Contains(maintain, "ExcludeSliceLocked(&excludeId);") &&
                          Contains(maintain, retryGate));
@@ -1016,14 +1017,25 @@ UR_TEST(theLauncherUsesTheDaemonsSliceAndSliceList) {
     UR_FAIL("could not read packaging/urnetwork-exclude");
     return;
   }
-  std::string slice = urnw::ExcludeSliceCgroupPath(1000);
-  for (size_t at = slice.find("1000"); at != std::string::npos; at = slice.find("1000", at)) {
-    slice.replace(at, 4, "${uid}");
+  // ExcludeSliceCgroupPath and IncludeSliceCgroupPath, with the uid and the
+  // slice's name ("urnetwork-exclude" or, with --include, "urnetwork-include")
+  // as the launcher spells them.
+  for (const std::string& path :
+       {urnw::ExcludeSliceCgroupPath(1000), urnw::IncludeSliceCgroupPath(1000)}) {
+    std::string slice = path;
+    for (size_t at = slice.find("1000"); at != std::string::npos; at = slice.find("1000", at)) {
+      slice.replace(at, 4, "${uid}");
+    }
+    const std::string name = slice.substr(slice.rfind('/') + 1);
+    slice.replace(slice.rfind('/') + 1, std::string::npos, "${name}.slice");
+    UR_EXPECT_TRUE_MSG("the launcher waits for " + path, Contains(launcher, "slice=\"" + slice + "\""));
+    UR_EXPECT_TRUE_MSG("the launcher names " + name,
+                       Contains(launcher, "name=\"" + name.substr(0, name.size() - 6) + "\""));
   }
-  UR_EXPECT_TRUE_MSG("the launcher waits for ExcludeSliceCgroupPath",
-                     Contains(launcher, "slice=\"" + slice + "\""));
   UR_EXPECT_TRUE_MSG("the launcher runs the command in that slice",
-                     Contains(launcher, "--slice=urnetwork-exclude.slice -- \"$@\""));
+                     Contains(launcher, "--slice=\"${name}.slice\" -- \"$@\""));
+  UR_EXPECT_TRUE_MSG("an included command waits only in include mode",
+                     Contains(launcher, std::string("grep -Fqx ") + urnw::kIncludeModeStateLine));
   const std::string tunnel = ReadTunnelSource();
   const std::string decl = "constexpr const char* kExcludeStatePath = \"";
   const size_t at = tunnel.find(decl);
@@ -1368,4 +1380,38 @@ UR_TEST(theNetworkSwitchPathReadsItsTimingsFromSettings) {
       Contains(watchdog, "int64_t evaluatorFrozenMillis = 5 * evaluateIntervalMillis;"));
   UR_EXPECT_TRUE(Contains(quality, "holdUntilMillis_ = nowMillis + settings_.holdoff_millis;"));
   UR_EXPECT_TRUE(Contains(quality, "suspendedMillis - last_ >= settings_.threshold_millis;"));
+}
+
+// Include mode is the sdk's plan for the session's device (SplitTunnelEnforcement):
+// opened as the device is made or taken over, its adapter turns include mode
+// on for an allowlist plan only, it closes before the device goes, a sign-out
+// clears the mode, and every installed state carries the mode, the include
+// slice and the native DNS forwarder's port.
+UR_TEST(includeModeFollowsTheSdkPlan) {
+  const std::string host = ReadAppSource("daemon/TunnelHost.cpp");
+  const std::string open =
+      FunctionBody(host, "void TunnelHost::OpenSplitEnforcementLocked() {");
+  UR_EXPECT_TRUE_MSG("the plan's enforcement opens on the session's device",
+                     Contains(open, "splitEnforcement_ = device_->openSplitTunnelEnforcement();"));
+  UR_EXPECT_TRUE_MSG("an allowlist plan turns include mode on, any other off",
+                     Contains(open, "SetIncludeMode(plan->AppMode == urnet::SplitAppModeAllowlist);"));
+  const std::string run = FunctionBody(host, "void TunnelHost::RunStart(");
+  const size_t made = run.find("device_ = NewDeviceLocked(");
+  const size_t opened = run.find("OpenSplitEnforcementLocked();");
+  UR_EXPECT_TRUE_MSG("opened once the device is there, made or taken over",
+                     made != std::string::npos && opened != std::string::npos && made < opened);
+  const std::string stop = FunctionBody(host, "void TunnelHost::StopInternalLocked(");
+  const size_t closed = stop.find("CloseSplitEnforcementLocked();");
+  const size_t gone = stop.find("device_->close();");
+  UR_EXPECT_TRUE_MSG("closed before the device goes",
+                     closed != std::string::npos && gone != std::string::npos && closed < gone);
+  UR_EXPECT_TRUE_MSG("a sign-out clears include mode",
+                     Contains(FunctionBody(host, "bool TunnelHost::Logout("), "SetIncludeMode(false);"));
+  const std::string config = FunctionBody(host, "FilterConfig TunnelHost::FilterConfigForLocked(");
+  UR_EXPECT_TRUE(Contains(config, "if (includeModeRequested_.load() && cgroupV2Only_ && "
+                                  "cgroupSocketMatchSupported_) {"));
+  UR_EXPECT_TRUE(Contains(config, "if (include.valid) cfg.include_cgroups.push_back(include);"));
+  UR_EXPECT_TRUE(Contains(config, "cfg.native_dns_port = nativeDns_->Port();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "CgroupRef TunnelHost::IncludeSliceLocked("),
+                          "IncludeSliceCgroupPath(ownerUid_.load())"));
 }

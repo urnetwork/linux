@@ -651,7 +651,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   // Same visibility gate: dropped while hidden, resynced on show.
   // One post waits for each event (EventGate.hpp): the handler re-reads the
   // feed whole, so a second one behind it would be the same work again.
-  static_assert(static_cast<unsigned>(DrawerEvent::AdvancedPanel) < EventGate::kMaxEvents,
+  static_assert(static_cast<unsigned>(DrawerEvent::AppSplit) < EventGate::kMaxEvents,
                 "every event has its place in the gate");
   host_.SetDrawerEventHandler([this](DrawerEvent event) {
     if (!drawerEventGate_.Queue(static_cast<unsigned>(event))) return;
@@ -742,6 +742,12 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       if (advancedSheet_ && advancedSheet_->get_visible() &&
           (event == DrawerEvent::AdvancedPanel || event == DrawerEvent::DeviceLifecycle)) {
         advancedSheet_->Refresh();
+      }
+      // Settings > App split rules, while its sheet shows, and the row's note:
+      // the app rules controller's snapshot, and a device coming or going
+      if (settingsPage_ &&
+          (event == DrawerEvent::AppSplit || event == DrawerEvent::DeviceLifecycle)) {
+        settingsPage_->OnAppSplitEvent();
       }
     });
   });
@@ -1433,10 +1439,11 @@ void MainWindow::ApplyDaemonHealth(const std::optional<ctl::StatusReply>& status
     // connect page says the VPN was turned off outside the app until the user
     // connects. Another user's redacted status says nothing of it.
     if (connectPage_) connectPage_->SetSystemStopped(status->system_stopped && !status->redacted);
-    // Whether apps can be excluded from the tunnel on this machine, for the
-    // Exclude apps sheet and its Settings row (AppSplit.hpp). A host fact,
-    // so it stays as last read while the daemon does not answer and across
-    // sessions.
+    // Whether app rules can take effect on this machine, for the app rules
+    // screen, its Settings row and the launcher adapter (AppSplit.hpp; the
+    // sdk capabilities' availability). A host fact, so it stays as last read
+    // while the daemon does not answer and across sessions.
+    host_.SetAppSplitAvailability(appsplit::FromStatus(*status));
     if (settingsPage_) settingsPage_->SetAppSplit(appsplit::FromStatus(*status));
     // the held alert says what the traffic is doing, from this reply too
     const balance_notice::Signals after = BalanceSignals();

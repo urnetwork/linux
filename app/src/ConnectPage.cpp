@@ -33,6 +33,7 @@
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
 #include "SlowInternetPill.hpp"
+#include "SplitModeText.hpp"
 #include "ThemeHost.hpp"
 #include "Ui.hpp"
 
@@ -197,12 +198,6 @@ uint64_t HashText(uint64_t h, const std::string& text) {
   for (const unsigned char c : text) h = HashMix(h, c);
   return h;
 }
-uint64_t HashList(uint64_t h, const std::optional<urnet::StringList>& values) {
-  if (!values) return HashMix(h, 1);
-  h = HashMix(h, values->size());
-  for (const auto& value : *values) h = HashText(h, value);
-  return h;
-}
 
 uint64_t BlockActionsSig(const std::optional<urnet::BlockActionList>& actions) {
   if (!actions) return kAbsentSig;
@@ -230,27 +225,11 @@ uint64_t ContractRowsSig(const std::optional<urnet::ContractPeerRowList>& rows) 
   return h;
 }
 
-uint64_t SplitRulesSig(const std::optional<urnet::BlockActionOverrideList>& rules) {
-  if (!rules) return kAbsentSig;
-  uint64_t h = HashMix(3, rules->size());
-  for (const auto& rule : *rules) {
-    h = HashText(h, rule.OverrideId.value_or(std::string()));
-    h = HashList(h, rule.Hosts);
-    h = HashMix(h, rule.RouteOverride && rule.RouteOverride->Local ? 1u : 0u);
-  }
-  return h;
-}
-
-uint64_t HostRulesSig(const std::vector<quick_action::HostRule>& rules) {
-  uint64_t h = HashMix(7, rules.size());
-  for (const auto& rule : rules) {
-    h = HashText(h, rule.overrideId);
-    h = HashMix(h, rule.hosts.size());
-    for (const auto& host : rule.hosts) h = HashText(h, host);
-    h = HashMix(h, (rule.hasBlockOverride ? 1u : 0u) | (rule.block ? 2u : 0u) |
-                       (rule.hasRouteOverride ? 4u : 0u) | (rule.routeLocal ? 8u : 0u));
-  }
-  return h;
+// The split rules snapshot's identity: its controller's version, which moves
+// on every change, and whether one is loaded at all.
+uint64_t SplitRulesSig(const urnet::SplitRulesSnapshot& snapshot) {
+  if (!snapshot.Loaded) return kAbsentSig;
+  return HashMix(3, static_cast<uint64_t>(snapshot.Version));
 }
 
 uint64_t ProfileSig(const std::optional<urnet::PerformanceProfile>& profile) {
@@ -334,36 +313,6 @@ const char* ReasonText(const urnet::BlockAction& action) {
   if (action.BlockOverride) return T_("adv_reason_block", "Block override");
   if (action.RouteOverride) return T_("adv_reason_route", "Route override");
   return T_("adv_reason_override", "Override");
-}
-
-// What the quick actions read of a decision (QuickAction.hpp).
-quick_action::Facts QuickFacts(const urnet::BlockAction& action) {
-  quick_action::Facts facts;
-  if (action.Hosts) facts.hosts = *action.Hosts;
-  if (action.Ips) facts.ips = *action.Ips;
-  if (action.MatchedHosts) facts.matchedHosts = *action.MatchedHosts;
-  if (action.MatchedIps) facts.matchedIps = *action.MatchedIps;
-  facts.overrideId = action.OverrideId.value_or(std::string());
-  facts.hasBlockOverride = action.BlockOverride.has_value();
-  facts.hasRouteOverride = action.RouteOverride.has_value();
-  facts.block = action.Block;
-  facts.local = action.Local;
-  return facts;
-}
-
-// A quick action's label: what the press leaves behind.
-const char* QuickActionText(quick_action::Label label) {
-  switch (label) {
-    case quick_action::Label::BlockHost:
-      return T_("adv_block_host", "Block this host");
-    case quick_action::Label::AllowHost:
-      return T_("adv_allow_host", "Allow this host");
-    case quick_action::Label::BypassTunnel:
-      return T_("adv_bypass_tunnel", "Bypass the tunnel");
-    case quick_action::Label::AlwaysTunnel:
-      return T_("adv_always_tunnel", "Always tunnel");
-  }
-  return "";
 }
 
 std::string ShortId(const std::string& id) {
@@ -2008,9 +1957,9 @@ void ConnectPage::BuildInspectorGroup() {
   headline->append(*verdictRow);
   inspectorGroup_->append(*headline);
 
-  // the per-connection quick actions (QuickAction.hpp): the block and route
-  // toggles and Copy details, labelled and lit by ApplyInspector from the live
-  // host rules; gone while nothing is selected. A flow, so a longer language
+  // the per-connection quick actions (the sdk's SplitRulesViewController): the
+  // block and route toggles and Copy details, labelled and lit by
+  // ApplyInspector from the live host rules; gone while nothing is selected. A flow, so a longer language
   // wraps the three onto two lines instead of widening the 380dip rail.
   {
     auto* actions = Gtk::make_managed<Gtk::FlowBox>();
@@ -2035,12 +1984,12 @@ void ConnectPage::BuildInspectorGroup() {
     add(inspectorCopyButton_, T_("adv_copy_details", "Copy details"));
     inspectorBlockButton_->signal_clicked().connect([this] {
       if (const auto* action = SelectedConnectionAction()) {
-        RunQuickAction(quick_action::Kind::Block, blockQuick_, QuickFacts(*action));
+        RunQuickAction(*action, urnet::SplitQuickKindBlock);
       }
     });
     inspectorRouteButton_->signal_clicked().connect([this] {
       if (const auto* action = SelectedConnectionAction()) {
-        RunQuickAction(quick_action::Kind::Route, routeQuick_, QuickFacts(*action));
+        RunQuickAction(*action, urnet::SplitQuickKindRoute);
       }
     });
     inspectorCopyButton_->signal_clicked().connect([this] {
@@ -3137,13 +3086,13 @@ void ConnectPage::ApplyVerdictRatioBar() {
 // owned: the feed is live, and neither the menu nor its presses may point
 // into a list the next push replaces. A group resolves to its host's
 // aggregate over the same filtered feed the list folded, ruled on as the
-// host itself (quick_action::GroupFacts), with its newest decision's
-// deciding override; nullopt once the row has left the feed.
+// host itself, with its newest decision's deciding override; nullopt once the
+// row has left the feed.
 std::optional<ConnectPage::RowTarget> ConnectPage::ResolveRowTarget(const std::string& key) const {
   if (!blockActions_) return std::nullopt;
   if (key.rfind("g:", 0) != 0) {
     for (const auto& action : *blockActions_) {
-      if (ConnectionRowKey(action) == key) return RowTarget{action, QuickFacts(action)};
+      if (ConnectionRowKey(action) == key) return RowTarget{action};
     }
     return std::nullopt;
   }
@@ -3161,8 +3110,6 @@ std::optional<ConnectPage::RowTarget> ConnectPage::ResolveRowTarget(const std::s
   if (!newest) return std::nullopt;
   const connection_filter::Group group = connection_filter::FoldGroups(members).front();
   RowTarget target;
-  target.facts =
-      quick_action::GroupFacts(host, group.blocked(), group.bypassed(), QuickFacts(*newest));
   if (!host.empty()) target.action.Hosts = urnet::StringList{host};
   target.action.Block = group.blocked();
   target.action.Local = group.bypassed();
@@ -3188,11 +3135,11 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
   if (!connectionsArea_) return;
   const std::optional<RowTarget> target = ResolveRowTarget(key);
   if (!target) return;  // aged out of the feed: nothing honest to offer
-  const quick_action::Facts& facts = target->facts;
-  const quick_action::State blockState =
-      quick_action::StateFor(facts, hostRules_, quick_action::Kind::Block);
-  const quick_action::State routeState =
-      quick_action::StateFor(facts, hostRules_, quick_action::Kind::Route);
+  // the sdk's reading of the rules in force now
+  const urnet::SplitQuickActions quick =
+      host_.SplitQuickActionsFor(target->action).value_or(urnet::SplitQuickActions{});
+  const urnet::SplitQuickAction blockState = quick.Block.value_or(urnet::SplitQuickAction{});
+  const urnet::SplitQuickAction routeState = quick.Route.value_or(urnet::SplitQuickAction{});
 
   if (!rowMenu_) {
     rowMenu_ = Gtk::make_managed<Gtk::Popover>();
@@ -3200,7 +3147,7 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
     rowMenu_->set_position(Gtk::PositionType::BOTTOM);
   }
   auto* menu = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
-  auto item = [this, menu](const char* text, bool sensitive, bool active,
+  auto item = [this, menu](const std::string& text, bool sensitive, bool active,
                            std::function<void()> run) {
     auto* button = Gtk::make_managed<Gtk::Button>();
     auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -3218,14 +3165,10 @@ void ConnectPage::OpenConnectionRowMenu(const std::string& key, Gtk::Widget& anc
     });
     menu->append(*button);
   };
-  item(QuickActionText(quick_action::LabelFor(blockState, quick_action::Kind::Block, facts)),
-       blockState.enabled, blockState.active, [this, blockState, facts] {
-         RunQuickAction(quick_action::Kind::Block, blockState, facts);
-       });
-  item(QuickActionText(quick_action::LabelFor(routeState, quick_action::Kind::Route, facts)),
-       routeState.enabled, routeState.active, [this, routeState, facts] {
-         RunQuickAction(quick_action::Kind::Route, routeState, facts);
-       });
+  item(split_text::QuickActionLabel(blockState.Label), blockState.Enabled, blockState.Active,
+       [this, action = target->action] { RunQuickAction(action, urnet::SplitQuickKindBlock); });
+  item(split_text::QuickActionLabel(routeState.Label), routeState.Enabled, routeState.Active,
+       [this, action = target->action] { RunQuickAction(action, urnet::SplitQuickKindRoute); });
   menu->append(*Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL));
   item(T_("adv_copy_details", "Copy details"), true, false,
        [this, action = target->action] { CopyConnectionDetails(action); });
@@ -3524,15 +3467,16 @@ void ConnectPage::UpdateContractRow(const ContractRowView& view,
 // ---- pane C: split rules --------------------------------------------------------
 
 void ConnectPage::ApplySplitRuleCount() {
-  size_t count = splitRules_ ? splitRules_->size() : 0;
+  const urnet::SplitHostRuleRowList rules = splitRules_.Rules.value_or(urnet::SplitHostRuleRowList{});
+  const size_t count = rules.size();
   if (splitRuleCountText_) {
     kit::SetTextOrCollapse(
         *splitRuleCountText_,
-        splitRules_ ? Glib::ustring(Format(TN_("split_rule_count", "{} split rule",
-                                               "{} split rules",
-                                               static_cast<unsigned long>(count)),
-                                           count))
-                    : Glib::ustring());
+        splitRules_.Loaded ? Glib::ustring(Format(TN_("split_rule_count", "{} split rule",
+                                                      "{} split rules",
+                                                      static_cast<unsigned long>(count)),
+                                                  count))
+                           : Glib::ustring());
   }
   if (!splitRulesHost_) return;
   RemoveAllChildren(*splitRulesHost_);
@@ -3542,19 +3486,19 @@ void ConnectPage::ApplySplitRuleCount() {
     splitRulesHost_->append(*row.root);
     return;
   }
-  for (const auto& rule : *splitRules_) {
+  for (const auto& rule : rules) {
     auto row = kit::MakePaneListRow(kListRowHeight);
-    const bool routeLocal = rule.RouteOverride && rule.RouteOverride->Local;
-    // amber = sent around the tunnel, the same "not protected, on purpose"
-    // color the connections table uses
-    row.dot->set_markup(DotMarkup(7, routeLocal ? kDotAmber : kDotGreen));
-    const size_t hosts = rule.Hosts ? rule.Hosts->size() : 0;
-    row.title->set_text(hosts > 0 ? rule.Hosts->front() : std::string(T_("unknown", "unknown")));
-    row.meta->set_text(hosts > 1 ? Glib::ustring(Format(TN_("host_count", "{} host", "{} hosts",
-                                                            static_cast<unsigned long>(hosts)),
-                                                        hosts))
-                                 : Glib::ustring(routeLocal ? T_("local", "Local")
-                                                            : T_("remote", "Remote")));
+    // amber = sent around the tunnel, coral = blocked, the colors the
+    // connections table uses; green keeps the tunnel
+    const ThemedRgba dot = rule.Mode == urnet::SplitModeBypass  ? kDotAmber
+                      : rule.Mode == urnet::SplitModeBlock ? kDotCoral
+                                                           : kDotGreen;
+    row.dot->set_markup(DotMarkup(7, dot));
+    const urnet::StringList hosts = rule.Hosts.value_or(urnet::StringList{});
+    std::string title = hosts.empty() ? std::string(T_("unknown", "unknown")) : hosts.front();
+    if (hosts.size() > 1) title += " +" + std::to_string(hosts.size() - 1);
+    row.title->set_text(title);
+    row.meta->set_text(split_text::HostModeChip(rule.Mode));
     CapNatural(row.title, 20);
     CapNatural(row.meta, 12);
     kit::SetAccessibleLabel(*row.root, row.title->get_text() + ", " + row.meta->get_text());
@@ -3773,8 +3717,6 @@ void ConnectPage::ApplyInspector() {
     // connection that is gone
     inspectorActions_->set_visible(false);
     inspectorReasonRow_->set_visible(false);
-    blockQuick_ = {};
-    routeQuick_ = {};
     return;
   }
 
@@ -3785,15 +3727,14 @@ void ConnectPage::ApplyInspector() {
   inspectorVerdict_->set_text(VerdictSentence(action->Block, action->Local));
   if (inspectorClear_) inspectorClear_->set_visible(true);
 
-  // The quick actions, derived on every render from the live host rules: the
-  // press handlers act on the stored state, so a press does exactly what the
-  // button showed.
+  // The quick actions, read on every render from the sdk's reading of the
+  // rules in force (SplitRulesViewController.QuickActionsFor); a press asks it
+  // again for the same connection.
   {
-    const quick_action::Facts facts = QuickFacts(*action);
-    blockQuick_ = quick_action::StateFor(facts, hostRules_, quick_action::Kind::Block);
-    routeQuick_ = quick_action::StateFor(facts, hostRules_, quick_action::Kind::Route);
-    ApplyQuickActionButton(*inspectorBlockButton_, blockQuick_, quick_action::Kind::Block, facts);
-    ApplyQuickActionButton(*inspectorRouteButton_, routeQuick_, quick_action::Kind::Route, facts);
+    const urnet::SplitQuickActions quick =
+        host_.SplitQuickActionsFor(*action).value_or(urnet::SplitQuickActions{});
+    ApplyQuickActionButton(*inspectorBlockButton_, quick.Block.value_or(urnet::SplitQuickAction{}));
+    ApplyQuickActionButton(*inspectorRouteButton_, quick.Route.value_or(urnet::SplitQuickAction{}));
     inspectorActions_->set_visible(true);
   }
 
@@ -3927,13 +3868,12 @@ const urnet::BlockAction* ConnectPage::SelectedConnectionAction() const {
 // rule, filled action blue while one is in force and a press removes it. The
 // word changes too, and the name says the on state, so the fill is never the
 // only channel.
-void ConnectPage::ApplyQuickActionButton(Gtk::Button& button, const quick_action::State& state,
-                                         quick_action::Kind kind,
-                                         const quick_action::Facts& facts) {
-  const char* label = QuickActionText(quick_action::LabelFor(state, kind, facts));
+void ConnectPage::ApplyQuickActionButton(Gtk::Button& button,
+                                         const urnet::SplitQuickAction& quick) {
+  const std::string label = split_text::QuickActionLabel(quick.Label);
   button.set_label(label);
-  button.set_sensitive(state.enabled);
-  if (state.active) {
+  button.set_sensitive(quick.Enabled);
+  if (quick.Active) {
     button.add_css_class("ur-quick-on");
     kit::SetAccessibleLabel(button, Glib::ustring(label) + ", " +
                                         T_("adv_rule_active", "rule active, click to remove"));
@@ -3943,53 +3883,29 @@ void ConnectPage::ApplyQuickActionButton(Gtk::Button& button, const quick_action
   }
 }
 
-// A quick action's press, from the inspector or a row's menu, against the
-// state its button showed: remove the rule in force, or write the inverse of
-// the verdict, then confirm with a toast whose Undo deletes the new rule by
-// id. The overrides are re-read at once: the local-state fallback (no
-// device) fires no override event.
-void ConnectPage::RunQuickAction(quick_action::Kind kind, const quick_action::State& state,
-                                 const quick_action::Facts& facts) {
-  const quick_action::Effect effect = quick_action::EffectFor(state, kind, facts);
-  std::string created;
-  const char* message = nullptr;
-  switch (effect) {
-    case quick_action::Effect::None:
-      return;
-    case quick_action::Effect::RemoveRule:
-      host_.RemoveBlockActionOverride(state.overrideId);
-      message = T_("adv_rule_removed", "Rule removed");
-      break;
-    case quick_action::Effect::CreateBlock:
-      created = host_.AddHostBlockRule(state.hosts, true);
-      message = T_("adv_host_blocked", "This host will be blocked");
-      break;
-    case quick_action::Effect::CreateAllow:
-      created = host_.AddHostBlockRule(state.hosts, false);
-      message = T_("adv_host_allowed", "This host will be allowed");
-      break;
-    case quick_action::Effect::CreateBypass:
-      created = host_.AddHostRouteRule(state.hosts, true);
-      message = T_("adv_host_bypassed", "This host will bypass the tunnel");
-      break;
-    case quick_action::Effect::CreateTunnel:
-      created = host_.AddHostRouteRule(state.hosts, false);
-      message = T_("adv_host_tunnelled", "This host will use the tunnel");
-      break;
-  }
-  // a create that found nowhere to write wrote nothing to confirm
-  if (effect != quick_action::Effect::RemoveRule && created.empty()) return;
-  // (a changed rule re-renders the inspector from there)
-  ApplyOverrides(host_.BlockActionOverrides(), /*force=*/false);
-  if (created.empty()) {
-    quickToast_.Show(*this, message);
-    return;
-  }
+// A quick action's press, from the inspector or a row's menu: the sdk removes
+// the rule in force or writes the inverse of the verdict, then a toast
+// confirms it, with an Undo that deletes the new rule by id.
+void ConnectPage::RunQuickAction(const urnet::BlockAction& action, const std::string& kind) {
+  const urnet::SplitQuickActions quick =
+      host_.SplitQuickActionsFor(action).value_or(urnet::SplitQuickActions{});
+  const urnet::SplitQuickAction state =
+      (kind == urnet::SplitQuickKindBlock ? quick.Block : quick.Route)
+          .value_or(urnet::SplitQuickAction{});
+  if (!state.Enabled) return;
+  const std::string message = split_text::QuickActionToast(state.Label, state.Active);
   auto alive = alive_;
-  quickToast_.Show(*this, message, T_("adv_undo", "Undo"), [this, alive, created] {
+  host_.RunSplitQuickAction(action, kind, [this, alive, message](std::string created) {
     if (!*alive) return;
-    host_.RemoveBlockActionOverride(created);
-    ApplyOverrides(host_.BlockActionOverrides(), /*force=*/false);
+    if (created.empty()) {
+      quickToast_.Show(*this, message);
+      return;
+    }
+    quickToast_.Show(*this, message, T_("adv_undo", "Undo"), [this, alive, created] {
+      if (!*alive) return;
+      host_.SplitRulesAction(
+          [created](const urnet::SplitRulesViewController& rules) { rules.removeRule(created); });
+    });
   });
 }
 
@@ -4735,7 +4651,7 @@ void ConnectPage::RefreshFeeds(bool force) {
       if (contractsSheet_ && contractsSheet_->is_visible()) contractsSheet_->Refresh();
     }
   }
-  ApplyOverrides(host_.BlockActionOverrides(), force);
+  ApplySplitRules(force);
   {
     auto settings = host_.GetDnsResolverSettings();
     auto status = host_.GetDnsResolverStatus();
@@ -4796,44 +4712,16 @@ void ConnectPage::RefreshFeeds(bool force) {
   }
 }
 
-// The overrides, read once, feed two surfaces: the split rules (an override
-// whose route override forces local) behind pane C's count and the sheet,
-// and the host rules the inspector's quick actions read, at full fidelity:
-// a rule's kind and value are the buttons' whole state, and a rule written
-// from any surface (the sheet, the row menu, another device) re-renders them.
-void ConnectPage::ApplyOverrides(std::optional<urnet::BlockActionOverrideList> overrides,
-                                 bool force) {
-  std::optional<urnet::BlockActionOverrideList> rules;
-  std::vector<quick_action::HostRule> hostRules;
-  if (overrides) {
-    urnet::BlockActionOverrideList kept;
-    for (const auto& override_ : *overrides) {
-      if (override_.RouteOverride && override_.RouteOverride->Local) kept.push_back(override_);
-      if (!override_.OverrideId || !override_.Hosts || override_.Hosts->empty()) continue;
-      quick_action::HostRule rule;
-      rule.overrideId = *override_.OverrideId;
-      rule.hosts = *override_.Hosts;
-      rule.hasBlockOverride = override_.BlockOverride.has_value();
-      rule.block = override_.BlockOverride && override_.BlockOverride->Block;
-      rule.hasRouteOverride = override_.RouteOverride.has_value();
-      rule.routeLocal = override_.RouteOverride && override_.RouteOverride->Local;
-      hostRules.push_back(std::move(rule));
-    }
-    rules = std::move(kept);
-  }
-  const uint64_t sig = SplitRulesSig(rules);
-  if (force || sig != splitRulesSig_) {
-    splitRulesSig_ = sig;
-    splitRules_ = std::move(rules);
-    ApplySplitRuleCount();
-    if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
-  }
-  const uint64_t hostSig = HostRulesSig(hostRules);
-  if (force || hostSig != hostRulesSig_) {
-    hostRulesSig_ = hostSig;
-    hostRules_ = std::move(hostRules);
-    if (!selectedConnectionId_.empty()) ApplyInspector();
-  }
+// The split rules controller's snapshot feeds pane C's rules and an open
+// sheet; the inspector's quick actions read the controller themselves.
+void ConnectPage::ApplySplitRules(bool force) {
+  urnet::SplitRulesSnapshot snapshot = host_.SplitRules();
+  const uint64_t sig = SplitRulesSig(snapshot);
+  if (!force && sig == splitRulesSig_) return;
+  splitRulesSig_ = sig;
+  splitRules_ = std::move(snapshot);
+  ApplySplitRuleCount();
+  if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
 }
 
 // The clock-driven fallback for the change feed.
@@ -4952,7 +4840,7 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
       break;
     case DrawerEvent::Overrides:
-      ApplyOverrides(host_.BlockActionOverrides(), /*force=*/true);
+      ApplySplitRules(/*force=*/false);
       break;
     case DrawerEvent::DnsSettings:
       dnsSettled_ = true;
@@ -5061,6 +4949,16 @@ void ConnectPage::OnHostEvent(DrawerEvent event) {
       // the Advanced panel's controller: the row's chips (its editor is
       // MainWindow's sheet)
       RefreshAdvancedRow();
+      break;
+    case DrawerEvent::SplitRules:
+      // the split rules controller: pane C's rules, the open sheet, and the
+      // inspector's quick actions, which read the rules in force
+      ApplySplitRules(/*force=*/true);
+      if (splitRulesSheet_ && splitRulesSheet_->is_visible()) splitRulesSheet_->Refresh();
+      if (!selectedConnectionId_.empty()) ApplyInspector();
+      break;
+    case DrawerEvent::AppSplit:
+      // the app rules screen is the settings page's
       break;
   }
 }

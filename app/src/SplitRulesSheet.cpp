@@ -10,6 +10,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "SplitModeText.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -85,6 +86,64 @@ std::vector<std::string> OrderedUnion(const std::vector<std::string>& a,
 
 int64_t NowMs() { return g_get_real_time() / 1000; }
 
+// A rule's mode chip color: amber leaves the tunnel, coral is blocked, green
+// keeps the tunnel (as the connect page's verdict dots).
+const char* ModeChipColor(const std::string& mode) {
+  if (mode == urnet::SplitModeBypass) return "amber";
+  if (mode == urnet::SplitModeBlock) return "coral";
+  if (mode == urnet::SplitModeAllow) return "muted";
+  return "green";
+}
+
+// The typed host check's message, by the controller's error code.
+std::string HostErrorText(const urnet::SplitHostValidation& validation) {
+  const std::string& error = validation.Error;
+  if (error == urnet::SplitHostErrorNotAscii) {
+    return T_("split_rule_error_not_ascii", "Use the ASCII form of the name.");
+  }
+  if (error == urnet::SplitHostErrorBadWildcard) {
+    return T_("split_rule_error_bad_wildcard",
+              "A wildcard needs a name after it, like *.example.com.");
+  }
+  if (error == urnet::SplitHostErrorBadRange) {
+    return T_("split_rule_error_bad_range", "Enter an IP range like 10.0.0.0/8.");
+  }
+  if (error == urnet::SplitHostErrorDuplicate) {
+    return T_("split_rule_error_duplicate", "Already in this rule.");
+  }
+  if (error == urnet::SplitHostErrorCovered) {
+    return Format(T_("split_rule_error_covered", "Already covered by {} in this rule."),
+                  validation.CoveredBy);
+  }
+  return T_("split_rule_error_bad_name", "Enter a host name like example.com.");
+}
+
+// A preset's name, in the user's language for the ones this app knows.
+std::string PresetName(const urnet::SplitPresetRow& preset) {
+  if (preset.PresetId == urnet::SplitPresetMicrosoftTeams) {
+    return T_("split_rule_preset_microsoft_teams_calls", "Microsoft Teams calls");
+  }
+  if (preset.PresetId == urnet::SplitPresetGoogleMeet) {
+    return T_("split_rule_preset_google_meet_calls", "Google Meet calls");
+  }
+  return preset.Name;
+}
+
+// A dropdown of the modes, each named for the editor, with `selected` chosen
+// (the first when it is not among them).
+Gtk::DropDown* MakeModeDropDown(const std::vector<std::string>& modes, const std::string& selected) {
+  std::vector<Glib::ustring> labels;
+  guint index = 0;
+  for (size_t i = 0; i < modes.size(); ++i) {
+    labels.emplace_back(split_text::HostModeChoice(modes[i]));
+    if (modes[i] == selected) index = static_cast<guint>(i);
+  }
+  auto* dropDown = Gtk::make_managed<Gtk::DropDown>(labels);
+  dropDown->set_selected(index);
+  dropDown->set_valign(Gtk::Align::CENTER);
+  return dropDown;
+}
+
 }  // namespace
 
 SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
@@ -114,18 +173,56 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   note->set_xalign(0);
   content->append(*note);
 
-  // info banner: how exclusions work
+  // how far a rule reaches: only a block covers the network cluster (connect
+  // 0944ef26: a local route applies only to the hosts it names)
   auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
   banner->add_css_class("ur-banner");
   auto* bannerLabel = Gtk::make_managed<Gtk::Label>(
-      T_("split_rules_info_note",
-         "Exclusions apply to the whole co-associated network cluster, so related traffic is "
-         "caught together."));
+      T_("split_rules_info_note_block_cluster",
+         "A block covers the whole co-associated network cluster, so related traffic is caught "
+         "together. Other rules apply only to the hosts and addresses they name."));
   bannerLabel->add_css_class("dim-label");
   bannerLabel->set_wrap(true);
   bannerLabel->set_xalign(0);
   banner->append(*bannerLabel);
   content->append(*banner);
+
+  // no controller before the first device of a run: nothing to edit yet
+  loadNote_.set_text(
+      T_("split_rules_connect_to_load", "Connect once to load the rules you already have."));
+  loadNote_.add_css_class("dim-label");
+  loadNote_.set_wrap(true);
+  loadNote_.set_xalign(0);
+  loadNote_.set_visible(false);
+  content->append(loadNote_);
+
+  // a typed host, its mode and Add; the controller checks it as it is typed
+  auto* entryRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  hostEntry_.set_hexpand(true);
+  hostEntry_.set_placeholder_text(
+      T_("split_rule_host_placeholder", "example.com, *.example.com, 10.0.0.0/8"));
+  // a placeholder is not an accessible name
+  kit::SetAccessibleLabel(hostEntry_, T_("split_rule_host_placeholder",
+                                         "example.com, *.example.com, 10.0.0.0/8"));
+  hostEntry_.signal_changed().connect([this] { CheckTypedHost(); });
+  hostEntry_.signal_activate().connect([this] { AddTypedHost(); });
+  entryRow->append(hostEntry_);
+  addHost_.set_label(T_("create", "Create"));
+  addHost_.add_css_class("suggested-action");
+  addHost_.set_sensitive(false);
+  addHost_.signal_clicked().connect([this] { AddTypedHost(); });
+  entryRow->append(addHost_);
+  editorBar_.append(*entryRow);
+  hostError_.add_css_class("ur-error-text");
+  hostError_.add_css_class("caption");
+  hostError_.set_wrap(true);
+  hostError_.set_xalign(0);
+  hostError_.set_visible(false);
+  editorBar_.append(hostError_);
+  presetsBox_.set_visible(false);
+  editorBar_.append(presetsBox_);
+  editorBar_.set_visible(false);
+  content->append(editorBar_);
 
   content->append(*MakeCaption(T_("rules", "Rules")));
   content->append(rulesBox_);
@@ -153,27 +250,32 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
 void SplitRulesSheet::Open() {
   built_ = false;  // relative times go stale while hidden; always rebuild
   activitySearch_.set_text("");  // a new visit reads the whole feed
+  hostEntry_.set_text("");
   Refresh();
   present();
 }
 
 void SplitRulesSheet::Refresh() {
-  // split rules = overrides whose route override forces local
+  // the controller's host rules, every mode, newest first
+  urnet::SplitRulesSnapshot snapshot = host_.SplitRules();
   std::vector<RuleItem> rules;
-  if (auto overrides = host_.BlockActionOverrides()) {
-    for (const auto& override_ : *overrides) {
-      if (!override_.OverrideId) continue;
-      if (!override_.RouteOverride || !override_.RouteOverride->Local) continue;
-      RuleItem rule;
-      rule.id = *override_.OverrideId;
-      if (override_.Hosts) rule.hosts = *override_.Hosts;
-      rules.push_back(std::move(rule));
-    }
+  for (const auto& row : snapshot.Rules.value_or(urnet::SplitHostRuleRowList{})) {
+    RuleItem rule;
+    rule.id = row.RuleId;
+    if (row.Hosts) rule.hosts = *row.Hosts;
+    rule.mode = row.Mode;
+    rules.push_back(std::move(rule));
   }
+  const bool editorChanged = !built_ || snapshot.Version != snapshot_.Version ||
+                             snapshot.Loaded != snapshot_.Loaded;
+  snapshot_ = std::move(snapshot);
+  if (editorChanged) RebuildEditorBar();
 
   // live activity, newest first
   std::vector<ActionItem> actions;
+  blockActions_.clear();
   if (auto blockActions = host_.BlockActions()) {
+    blockActions_ = *blockActions;
     actions.reserve(blockActions->size());
     for (auto it = blockActions->rbegin(); it != blockActions->rend(); ++it) {
       ActionItem item;
@@ -228,7 +330,8 @@ void SplitRulesSheet::RebuildRules() {
   RemoveAllChildren(rulesBox_);
   if (rules_.empty()) {
     auto* empty = Gtk::make_managed<Gtk::Label>(
-        T_("split_rules_hint", "Tap traffic below to route it locally, bypassing the tunnel."));
+        T_("split_rules_host_hint",
+           "Add a host above, or tap traffic below to route it locally, bypassing the tunnel."));
     empty->add_css_class("dim-label");
     empty->set_wrap(true);
     empty->set_xalign(0);
@@ -258,10 +361,15 @@ void SplitRulesSheet::RebuildRules() {
     }
     row.content->append(*flow);
 
-    // Local = bypassed the tunnel: amber, as the Activity feed's verdict dots
-    // paint it (green there means tunnelled and protected)
-    row.content->append(*MakeChip(T_("local", "Local"), "amber", true));
-    nameParts.push_back(T_("local", "Local"));
+    // the rule's mode. Local = bypassed the tunnel: amber, as the Activity
+    // feed's verdict dots paint it (green there means tunnelled and protected)
+    if (rule.mode == urnet::SplitModeBypass) {
+      row.content->append(*MakeChip(T_("local", "Local"), "amber", true));
+    } else {
+      row.content->append(
+          *MakeChip(split_text::HostModeChip(rule.mode), ModeChipColor(rule.mode), true));
+    }
+    nameParts.push_back(split_text::HostModeChip(rule.mode));
     kit::SetAccessibleLabel(*row.button, JoinRowName(nameParts));
     const RuleItem ruleCopy = rule;
     row.button->signal_clicked().connect([this, ruleCopy] { OpenEditorForRule(ruleCopy); });
@@ -274,8 +382,8 @@ void SplitRulesSheet::RebuildRules() {
     kit::SetAccessibleLabel(*remove, T_("remove", "Remove"));
     const std::string ruleId = rule.id;
     remove->signal_clicked().connect([this, ruleId] {
-      host_.RemoveBlockActionOverride(ruleId);
-      Refresh();  // no override-change event fires on the local-state fallback path
+      host_.SplitRulesAction(
+          [ruleId](const urnet::SplitRulesViewController& rules) { rules.removeRule(ruleId); });
     });
     row.row->append(*remove);
 
@@ -401,22 +509,103 @@ void SplitRulesSheet::RebuildActivity() {
 }
 
 void SplitRulesSheet::OpenEditorForRule(const RuleItem& rule) {
-  OpenEditor(rule.hosts, std::set<std::string>(rule.hosts.begin(), rule.hosts.end()), rule.id);
+  OpenEditor(rule.hosts, std::set<std::string>(rule.hosts.begin(), rule.hosts.end()), rule.id,
+             rule.mode);
+}
+
+void SplitRulesSheet::RebuildEditorBar() {
+  const bool loaded = snapshot_.Loaded;
+  loadNote_.set_visible(!loaded);
+  editorBar_.set_visible(loaded && snapshot_.CanCreateRule);
+  // the typed host's modes: the controller's, the mode a press keeps when the
+  // list did not change
+  std::vector<std::string> modes;
+  for (const auto& mode : snapshot_.EditorModes.value_or(urnet::StringList{})) modes.push_back(mode);
+  if (modes.empty()) modes.push_back(urnet::SplitModeBypass);
+  if (modes != hostModes_ || hostMode_ == nullptr) {
+    std::string kept = urnet::SplitModeBypass;
+    if (hostMode_ != nullptr && hostMode_->get_selected() < hostModes_.size()) {
+      kept = hostModes_[hostMode_->get_selected()];
+    }
+    if (hostMode_ != nullptr) {
+      if (auto* entryRow = dynamic_cast<Gtk::Box*>(hostMode_->get_parent())) {
+        entryRow->remove(*hostMode_);
+      }
+      hostMode_ = nullptr;
+    }
+    hostModes_ = modes;
+    hostMode_ = MakeModeDropDown(hostModes_, kept);
+    if (auto* entryRow = dynamic_cast<Gtk::Box*>(hostEntry_.get_parent())) {
+      entryRow->insert_child_after(*hostMode_, hostEntry_);
+    }
+  }
+  // the presets, each once: an applied one is done
+  RemoveAllChildren(presetsBox_);
+  const auto presets = snapshot_.Presets.value_or(urnet::SplitPresetRowList{});
+  presetsBox_.set_visible(!presets.empty());
+  if (!presets.empty()) {
+    auto* caption = MakeCaption(T_("split_rules_start_from_preset", "Start from a preset"));
+    caption->set_tooltip_text(T_("split_rules_preset_ranges_header",
+                                 "Ranges each service publishes for use outside a VPN"));
+    presetsBox_.append(*caption);
+  }
+  for (const auto& preset : presets) {
+    auto* button = Gtk::make_managed<Gtk::Button>(PresetName(preset));
+    button->add_css_class("pill");
+    button->set_sensitive(!preset.Applied);
+    const std::string presetId = preset.PresetId;
+    button->signal_clicked().connect([this, presetId] {
+      host_.SplitRulesAction([presetId](const urnet::SplitRulesViewController& rules) {
+        rules.applyPreset(presetId);
+      });
+    });
+    presetsBox_.append(*button);
+  }
+  CheckTypedHost();
+}
+
+void SplitRulesSheet::CheckTypedHost() {
+  const std::string text = hostEntry_.get_text();
+  if (text.empty()) {
+    hostError_.set_visible(false);
+    addHost_.set_sensitive(false);
+    return;
+  }
+  const auto validation = host_.ValidateSplitHost(text, urnet::StringList{});
+  const bool accepted = validation && validation->Accepted;
+  addHost_.set_sensitive(accepted);
+  hostError_.set_visible(validation && !accepted);
+  if (validation && !accepted) hostError_.set_text(HostErrorText(*validation));
+}
+
+void SplitRulesSheet::AddTypedHost() {
+  const auto validation = host_.ValidateSplitHost(hostEntry_.get_text(), urnet::StringList{});
+  if (!validation || !validation->Accepted || hostMode_ == nullptr) return;
+  const guint index = hostMode_->get_selected();
+  const std::string mode =
+      index < hostModes_.size() ? hostModes_[index] : std::string(urnet::SplitModeBypass);
+  const urnet::StringList hosts{validation->Normalized};
+  host_.SplitRulesAction([hosts, mode](const urnet::SplitRulesViewController& rules) {
+    rules.createHostRule(hosts, mode);
+  });
+  hostEntry_.set_text("");
 }
 
 void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLocally) {
-  // every host value the editor can add, host names first (matched + unmatched),
-  // then ips (matched + unmatched). the matched sets are DISJOINT from hosts/ips,
-  // so the editor still sees the values an override already matched.
-  std::vector<std::string> hostValues = action.matchedHosts;
-  hostValues.insert(hostValues.end(), action.hosts.begin(), action.hosts.end());
-  hostValues.insert(hostValues.end(), action.matchedIps.begin(), action.matchedIps.end());
-  hostValues.insert(hostValues.end(), action.ips.begin(), action.ips.end());
-  // then "*.<base>" for each of the action's sites as an explicit, unselected
-  // choice (sdk HostWildcardChoices): a rule holds exactly what is picked, so
-  // covering a site's future subdomains is never implied by the exact hosts
-  const std::vector<std::string> candidates =
-      OrderedUnion(hostValues, urnet::hostWildcardChoices(hostValues));
+  // every host value the editor can add, then "*.<base>" for each of the
+  // action's sites as an explicit, unselected choice: the controller's choices
+  // for the row (SplitRulesViewController.EditorChoicesFor)
+  std::vector<std::string> hostValues;
+  std::vector<std::string> wildcards;
+  for (const auto& blockAction : blockActions_) {
+    if (blockAction.BlockActionId.value_or(std::string()) != action.id) continue;
+    if (const auto choices = host_.SplitEditorChoicesFor(blockAction)) {
+      hostValues = choices->Hosts.value_or(urnet::StringList{});
+      wildcards = choices->WildcardChoices.value_or(urnet::StringList{});
+    }
+    break;
+  }
+  const std::vector<std::string> candidates = OrderedUnion(hostValues, wildcards);
 
   // an action decided by a still-existing rule edits that rule
   const RuleItem* rule = nullptr;
@@ -430,7 +619,8 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLo
   }
   if (rule) {
     OpenEditor(OrderedUnion(rule->hosts, candidates),
-               std::set<std::string>(rule->hosts.begin(), rule->hosts.end()), rule->id);
+               std::set<std::string>(rule->hosts.begin(), rule->hosts.end()), rule->id,
+               rule->mode);
   } else {
     // new rule from the action's host values, all initially UNSELECTED: the common
     // case is picking one or a few server names, so pre-selecting everything just
@@ -438,13 +628,13 @@ void SplitRulesSheet::OpenEditorForAction(const ActionItem& action, bool routeLo
     // asked for exactly this traffic to go local.
     std::set<std::string> selected;
     if (routeLocally) selected.insert(hostValues.begin(), hostValues.end());
-    OpenEditor(candidates, selected, std::string(), routeLocally);
+    OpenEditor(candidates, selected, std::string(), urnet::SplitModeBypass);
   }
 }
 
 void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
                                  const std::set<std::string>& selected,
-                                 const std::string& ruleId, bool routeLocally) {
+                                 const std::string& ruleId, const std::string& mode) {
   const bool editing = !ruleId.empty();
 
   editor_ = std::make_unique<Gtk::Window>();
@@ -460,12 +650,18 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
   content->set_margin(16);
   editor_->set_child(*content);
 
-  auto* subtitle = Gtk::make_managed<Gtk::Label>(
-      T_("split_rule_description", "Selected hosts are routed locally and bypass the tunnel."));
-  subtitle->add_css_class("dim-label");
-  subtitle->set_wrap(true);
-  subtitle->set_xalign(0);
-  content->append(*subtitle);
+  // the rule's mode: the controller's modes, and the rule's own when it is
+  // not among them (an allow rule made from the inspector)
+  std::vector<std::string> modes;
+  for (const auto& choice : snapshot_.EditorModes.value_or(urnet::StringList{})) {
+    modes.push_back(choice);
+  }
+  if (modes.empty()) modes.push_back(urnet::SplitModeBypass);
+  if (std::find(modes.begin(), modes.end(), mode) == modes.end() && !mode.empty()) {
+    modes.push_back(mode);
+  }
+  auto* modeDropDown = MakeModeDropDown(modes, mode);
+  content->append(*modeDropDown);
 
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -500,36 +696,28 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
   }
   updateSensitivity();
 
-  updateBtn->signal_clicked().connect([this, checks, ruleId, editing, routeLocally] {
+  updateBtn->signal_clicked().connect([this, checks, ruleId, editing, modes, modeDropDown] {
     urnet::StringList hosts;
     for (const auto& entry : *checks) {
       if (entry.second->get_active()) hosts.push_back(entry.first);
     }
+    const guint index = modeDropDown->get_selected();
+    const std::string chosen =
+        index < modes.size() ? modes[index] : std::string(urnet::SplitModeBypass);
+    // the controller's rules: a bypass routes the hosts locally AND allows
+    // them, so a safety drop the kill switch blocked leaves from this
+    // device's address (owner 2026-12-08: "User's choice wins"); an empty
+    // selection removes an edited rule
     if (editing) {
-      if (hosts.empty()) {
-        // an empty selection removes the rule
-        host_.RemoveBlockActionOverride(ruleId);
-      } else {
-        host_.SetBlockActionOverrideHosts(ruleId, hosts);
-      }
-    } else if (!hosts.empty() && routeLocally) {
-      // the offer's rule is the sdk's: the hosts routed locally AND allowed, so
-      // a safety drop the kill switch blocked leaves from this device's
-      // address (owner 2026-12-08: "User's choice wins")
-      if (const auto rule = urnet::newRouteLocallyOverride(urnet::newId(), hosts)) {
-        host_.AddBlockActionOverride(*rule);
-      }
+      host_.SplitRulesAction([ruleId, hosts, chosen](const urnet::SplitRulesViewController& rules) {
+        rules.updateHostRule(ruleId, hosts, chosen);
+      });
     } else if (!hosts.empty()) {
-      urnet::BlockActionOverride override_;
-      override_.OverrideId = urnet::newId();
-      override_.Hosts = hosts;
-      urnet::RouteOverride route;
-      route.Local = true;
-      override_.RouteOverride = route;
-      host_.AddBlockActionOverride(override_);
+      host_.SplitRulesAction([hosts, chosen](const urnet::SplitRulesViewController& rules) {
+        rules.createHostRule(hosts, chosen);
+      });
     }
     editor_->set_visible(false);
-    Refresh();  // no override-change event fires on the local-state fallback path
   });
   content->append(*updateBtn);
 
@@ -538,9 +726,9 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
     removeBtn->add_css_class("flat");
     removeBtn->add_css_class("destructive-action");
     removeBtn->signal_clicked().connect([this, ruleId] {
-      host_.RemoveBlockActionOverride(ruleId);
+      host_.SplitRulesAction(
+          [ruleId](const urnet::SplitRulesViewController& rules) { rules.removeRule(ruleId); });
       editor_->set_visible(false);
-      Refresh();
     });
     content->append(*removeBtn);
   }

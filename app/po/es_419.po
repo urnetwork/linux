@@ -1114,6 +1114,16 @@ msgctxt "app_split_active_none"
 msgid "No app split — all apps use the VPN"
 msgstr "Sin división por app — todas las apps usan la VPN"
 
+#. Linux, App split rules sheet: shown after app_split_precedence_note while any app is included (include mode). On Linux an app's rule takes effect through a launcher copy: an included app keeps the VPN only when opened from its "(VPN only)" launcher (include_app_launcher_name); every other app leaves outside the VPN. The suffix in parentheses must match include_app_launcher_name. Keep VPN unchanged.
+msgctxt "app_split_include_launcher_note_linux"
+msgid "An included app uses the VPN when you open it from its (VPN only) launcher."
+msgstr "Una app incluida usa la VPN cuando la abres desde su lanzador (solo con VPN)."
+
+#. App split rules screen (Android): shown while Android's Always-on VPN setting "Block connections without VPN" is on, which blocks every app outside the VPN, so apps set to bypass it (or, with an included app, every other app) cannot connect at all.
+msgctxt "app_split_lockdown_note"
+msgid "Android's “Block connections without VPN” setting is on: apps outside the VPN can't connect. Turn it off in Android's VPN settings to let them connect."
+msgstr "La opción de Android «Bloquear conexiones sin VPN» está activada: las apps fuera de la VPN no pueden conectarse. Desactívala en la configuración de VPN de Android para que puedan conectarse."
+
 #. transfer stats and split rules
 msgctxt "app_split_precedence_note"
 msgid "Included apps take precedence: when any app is included, only included apps use the VPN and exclusions have no effect."
@@ -6320,25 +6330,10 @@ msgctxt "exclude_app_description"
 msgid "This app bypasses the tunnel."
 msgstr "Esta app evita el túnel."
 
-#. Exclude apps from the VPN sheet: error when a launcher copy could not be written or removed in the user's applications folder.
-msgctxt "exclude_app_launcher_failed"
-msgid "Couldn't change the launcher. Check that your applications folder can be written."
-msgstr "No se pudo cambiar el lanzador. Verifica que se pueda escribir en tu carpeta de aplicaciones."
-
 #. Exclude apps from the VPN: the name of an app's launcher copy in the user's app menu. {app} is the app's own name.
 msgctxt "exclude_app_launcher_name"
 msgid "{} (outside VPN)"
 msgstr "{} (fuera de la VPN)"
-
-#. Settings, Connections: row and sheet title for the apps that get a launcher copy that starts them outside the VPN tunnel (urnetwork-exclude).
-msgctxt "exclude_apps_from_vpn"
-msgid "Exclude apps from the VPN"
-msgstr "Excluir apps de la VPN"
-
-#. Settings, Connections: note under the Exclude apps from the VPN row.
-msgctxt "exclude_apps_from_vpn_note"
-msgid "Adds a launcher to your app menu that opens the app outside the VPN."
-msgstr "Agrega a tu menú de apps un lanzador que abre la app fuera de la VPN."
 
 #. Exclude apps from the VPN sheet: how the launcher copies work and what stays in the VPN. The suffix in parentheses must match exclude_app_launcher_name.
 msgctxt "exclude_apps_launcher_note"
@@ -7252,6 +7247,11 @@ msgstr "Enrutar por la VPN"
 msgctxt "include_app_description"
 msgid "Only included apps use the tunnel."
 msgstr "Solo las apps incluidas usan el túnel."
+
+#. Linux, App split rules: the name of an included app's launcher copy in the user's app menu. While any app is included, only apps opened from these launchers use the VPN. {app} is the app's own name. The suffix in parentheses must match app_split_include_launcher_note_linux, and parallel exclude_app_launcher_name.
+msgctxt "include_app_launcher_name"
+msgid "{} (VPN only)"
+msgstr "{} (solo con VPN)"
 
 #. Toggle on the share screen: also include the extender DNS name, gossip URL and root keys in the code.
 msgctxt "include_extender_settings"
@@ -12300,6 +12300,21 @@ msgctxt "split_rule_host_placeholder"
 msgid "example.com, *.example.com, 10.0.0.0/8"
 msgstr "example.com, *.example.com, 10.0.0.0/8"
 
+#. Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.
+msgctxt "split_rule_mode_allow_description"
+msgid "Selected hosts are never blocked, even by a safety rule."
+msgstr "Los hosts seleccionados nunca se bloquean, ni siquiera por una regla de seguridad."
+
+#. Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.
+msgctxt "split_rule_mode_block_description"
+msgid "Selected hosts are blocked, with the whole network cluster they belong to."
+msgstr "Los hosts seleccionados se bloquean, junto con todo el clúster de red al que pertenecen."
+
+#. Split rule editor: title of the mode that blocks the selected hosts.
+msgctxt "split_rule_mode_block_title"
+msgid "Block"
+msgstr "Bloquear"
+
 #. Split rule editor: description of the Route locally mode.
 msgctxt "split_rule_mode_excluded_description"
 msgid "Selected hosts bypass the tunnel."
@@ -12365,10 +12380,10 @@ msgctxt "split_rules_info_note"
 msgid "Exclusions apply to the whole co-associated network cluster, so related traffic is caught together."
 msgstr "Las exclusiones se aplican a todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto."
 
-#. Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.
-msgctxt "split_rules_info_note_modes"
-msgid "Rules apply to the whole co-associated network cluster, so related traffic is caught together."
-msgstr "Las reglas se aplican a todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto."
+#. Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.
+msgctxt "split_rules_info_note_block_cluster"
+msgid "A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name."
+msgstr "Un bloqueo cubre todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto. Las demás reglas se aplican solo a los hosts y direcciones que indican."
 
 #. Split rules screen on macOS 15 and later: the rules match sites and addresses, and an app is kept off the VPN by adding it in the Apps section below (the section is titled with the "Apps" string, so use the same word as that title). Notes that local network addresses already bypass the VPN. Keep Mac and VPN unchanged.
 msgctxt "split_rules_match_sites_and_apps_macos"

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ExcludeLauncher.hpp"
 
+#include <algorithm>
 #include <set>
 
 #include "TunnelPolicy.hpp"  // IsCgroupV2Only, the daemon's own check
@@ -12,7 +13,12 @@ namespace {
 constexpr const char* kCopyHeader =
     R"(# Written by URnetwork: this launcher starts the app through urnetwork-exclude,
 # outside the VPN tunnel. Remove it in URnetwork, under Settings > Connections >
-# Exclude apps from the VPN.
+# App split rules.
+)";
+constexpr const char* kIncludeCopyHeader =
+    R"(# Written by URnetwork: this launcher starts the app through urnetwork-exclude
+# --include, which keeps it in the VPN tunnel while only included apps use the
+# VPN. Remove it in URnetwork, under Settings > Connections > App split rules.
 )";
 
 // What the copy leaves out of the [Desktop Entry] group: the names (the copy
@@ -23,7 +29,7 @@ constexpr const char* kCopyHeader =
 bool DroppedFromCopy(const std::string& key) {
   return key == "Name" || key == "X-GNOME-FullName" || key == "TryExec" ||
          key == "DBusActivatable" || key == "Implements" || key == "MimeType" ||
-         key == kSourceKey;
+         key == kSourceKey || key == kModeKey;
 }
 
 bool StartsWith(std::string_view text, std::string_view prefix) {
@@ -292,13 +298,15 @@ std::string ProgramOf(const std::vector<std::string>& args) {
   return i < args.size() ? args[i] : std::string();
 }
 
-std::optional<std::string> WrapExec(std::string_view rawExec) {
+std::optional<std::string> WrapExec(std::string_view rawExec, CopyMode mode) {
   const std::string_view exec = Trim(rawExec);
   const auto args = SplitExec(UnescapeValue(exec));
   if (!args) return std::nullopt;
   const std::string program = ProgramOf(*args);
   if (program.empty() || BaseName(program) == kLauncher) return std::nullopt;
-  return std::string(kLauncher) + " " + std::string(exec);
+  const std::string option =
+      mode == CopyMode::Include ? std::string(" ") + kIncludeOption : std::string();
+  return std::string(kLauncher) + option + " " + std::string(exec);
 }
 
 Offer Classify(const DesktopEntryFile& file, std::string_view desktopId) {
@@ -337,7 +345,7 @@ std::string CopyFileName(std::string_view desktopId) {
 }
 
 std::optional<std::string> MakeCopy(const DesktopEntryFile& file, std::string_view desktopId,
-                                    std::string_view name) {
+                                    std::string_view name, CopyMode mode) {
   if (Classify(file, desktopId) != Offer::Offered) return std::nullopt;
 
   // The actions the copy keeps: listed, present, and with a command line the
@@ -349,13 +357,14 @@ std::optional<std::string> MakeCopy(const DesktopEntryFile& file, std::string_vi
     for (const auto& action : ListItems(*listed)) {
       const std::string group = kDesktopActionGroupPrefix + action;
       const auto exec = file.Raw(group, "Exec");
-      if (file.HasGroup(group) && exec && WrapExec(*exec) && actionGroups.insert(group).second) {
+      if (file.HasGroup(group) && exec && WrapExec(*exec, mode) &&
+          actionGroups.insert(group).second) {
         actions.push_back(action);
       }
     }
   }
 
-  std::string out = kCopyHeader;
+  std::string out = mode == CopyMode::Include ? kIncludeCopyHeader : kCopyHeader;
   std::set<std::string> seenGroups;
   std::string group;
   bool keep = false;
@@ -372,6 +381,9 @@ std::optional<std::string> MakeCopy(const DesktopEntryFile& file, std::string_vi
         out += "Name=" + EscapeValue(name) + "\n";
         out += std::string("TryExec=") + kLauncher + "\n";
         out += std::string(kSourceKey) + "=" + EscapeValue(desktopId) + "\n";
+        if (mode == CopyMode::Include) {
+          out += std::string(kModeKey) + "=" + kIncludeModeValue + "\n";
+        }
       }
       continue;
     }
@@ -379,7 +391,7 @@ std::optional<std::string> MakeCopy(const DesktopEntryFile& file, std::string_vi
     if (line.group.empty() || !keep) continue;
     if (group == kDesktopEntryGroup && DroppedFromCopy(line.key)) continue;
     if (line.key == "Exec") {
-      const auto wrapped = line.locale.empty() ? WrapExec(line.value) : std::nullopt;
+      const auto wrapped = line.locale.empty() ? WrapExec(line.value, mode) : std::nullopt;
       if (wrapped) out += "Exec=" + *wrapped + "\n";
       continue;
     }
@@ -398,6 +410,62 @@ std::optional<std::string> CopySource(std::string_view text) {
   auto source = file->Value(kDesktopEntryGroup, kSourceKey);
   if (!source || source->empty()) return std::nullopt;
   return source;
+}
+
+std::optional<CopyMode> CopyModeOf(std::string_view text) {
+  const auto file = DesktopEntryFile::Parse(text);
+  if (!file) return std::nullopt;
+  const auto source = file->Value(kDesktopEntryGroup, kSourceKey);
+  if (!source || source->empty()) return std::nullopt;
+  return file->Value(kDesktopEntryGroup, kModeKey) == std::optional<std::string>(kIncludeModeValue)
+             ? CopyMode::Include
+             : CopyMode::Exclude;
+}
+
+std::map<std::string, CopyMode> WantedCopies(const std::vector<std::string>& bypassAppIds,
+                                             const std::vector<std::string>& tunnelAppIds,
+                                             bool includeMode) {
+  std::map<std::string, CopyMode> wanted;
+  for (const auto& appId : bypassAppIds) {
+    if (!appId.empty()) wanted[appId] = CopyMode::Exclude;
+  }
+  if (includeMode) {
+    for (const auto& appId : tunnelAppIds) {
+      if (!appId.empty()) wanted.emplace(appId, CopyMode::Include);  // never over a bypass
+    }
+  }
+  return wanted;
+}
+
+CopyPlan PlanCopies(const std::map<std::string, CopyMode>& wanted,
+                    const std::map<std::string, CopyMode>& onDisk,
+                    const std::set<std::string>& installed, bool canWrite) {
+  CopyPlan plan;
+  for (const auto& [appId, mode] : wanted) {
+    const auto disk = onDisk.find(appId);
+    if (disk != onDisk.end() && disk->second == mode) continue;
+    if (canWrite && installed.count(appId) != 0) {
+      plan.write.emplace_back(appId, mode);
+    } else if (disk != onDisk.end()) {
+      // a copy of the other mode that cannot be rewritten would start the app
+      // on the wrong side of the tunnel
+      plan.remove.push_back(appId);
+    }
+  }
+  for (const auto& [appId, mode] : onDisk) {
+    if (wanted.count(appId) == 0) plan.remove.push_back(appId);
+  }
+  std::sort(plan.remove.begin(), plan.remove.end());
+  return plan;
+}
+
+std::vector<std::string> ImportedExcludeAppIds(const std::map<std::string, CopyMode>& onDisk,
+                                               const std::set<std::string>& ruledAppIds) {
+  std::vector<std::string> appIds;
+  for (const auto& [appId, mode] : onDisk) {
+    if (mode == CopyMode::Exclude && ruledAppIds.count(appId) == 0) appIds.push_back(appId);
+  }
+  return appIds;
 }
 
 bool ExclusionAvailable(std::string_view procSelfCgroup, bool launcherInstalled) {

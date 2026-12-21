@@ -7,7 +7,9 @@
 #include "TestHarness.hpp"
 
 #include <fstream>
+#include <map>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -78,7 +80,7 @@ Exec=firefox --safe-mode
 const char* const kFirefoxCopy =
     R"desktop(# Written by URnetwork: this launcher starts the app through urnetwork-exclude,
 # outside the VPN tunnel. Remove it in URnetwork, under Settings > Connections >
-# Exclude apps from the VPN.
+# App split rules.
 [Desktop Entry]
 Name=Firefox (outside VPN)
 TryExec=urnetwork-exclude
@@ -400,6 +402,107 @@ UR_TEST(copySourceRecognizesOnlyTheCopies) {
   UR_EXPECT_FALSE(CopySource(Entry("X-URnetwork-Exclude-Source=\n")).has_value());
 }
 
+// ---- include copies and the sdk's app rules --------------------------------------
+
+UR_TEST(includeCopyRunsTheAppInTheIncludeSlice) {
+  const auto file = DesktopEntryFile::Parse(kFirefox);
+  const auto copy = file ? MakeCopy(*file, "firefox.desktop", "Firefox (VPN only)",
+                                    urnw::exclude::CopyMode::Include)
+                         : std::nullopt;
+  UR_EXPECT_TRUE(copy.has_value());
+  if (!copy) return;
+  const auto copied = DesktopEntryFile::Parse(*copy);
+  UR_EXPECT_TRUE(copied.has_value());
+  if (!copied) return;
+  for (const auto& line : copied->Lines()) {
+    if (line.key != "Exec") continue;
+    const auto args = SplitExec(UnescapeValue(line.value));
+    if (!args || args->size() < 2 || (*args)[0] != "urnetwork-exclude" ||
+        (*args)[1] != "--include") {
+      UR_FAIL("an include command line without urnetwork-exclude --include: " + line.text);
+    }
+  }
+  UR_EXPECT_TRUE(CopySource(*copy) == std::optional<std::string>("firefox.desktop"));
+  UR_EXPECT_TRUE(urnw::exclude::CopyModeOf(*copy) ==
+                 std::optional<urnw::exclude::CopyMode>(urnw::exclude::CopyMode::Include));
+  // a copy written before include mode excludes
+  UR_EXPECT_TRUE(urnw::exclude::CopyModeOf(kFirefoxCopy) ==
+                 std::optional<urnw::exclude::CopyMode>(urnw::exclude::CopyMode::Exclude));
+  UR_EXPECT_FALSE(urnw::exclude::CopyModeOf(kFirefox).has_value());
+  UR_EXPECT_TRUE(Classify(*copied, "urnetwork-exclude-firefox.desktop") == Offer::Excluded);
+}
+
+// The copies follow the plan's sets: bypassed apps get an exclude copy, and in
+// include mode the apps kept in the tunnel an include copy; an app in both is
+// outside (the sdk's first-wins put it there).
+UR_TEST(wantedCopiesFollowThePlansSets) {
+  using urnw::exclude::CopyMode;
+  using urnw::exclude::WantedCopies;
+  const auto denylist = WantedCopies({"a.desktop", "b.desktop"}, {"c.desktop"}, false);
+  UR_EXPECT_TRUE(denylist == (std::map<std::string, CopyMode>{{"a.desktop", CopyMode::Exclude},
+                                                               {"b.desktop", CopyMode::Exclude}}));
+  const auto allowlist = WantedCopies({"a.desktop"}, {"a.desktop", "c.desktop"}, true);
+  UR_EXPECT_TRUE(allowlist == (std::map<std::string, CopyMode>{{"a.desktop", CopyMode::Exclude},
+                                                                {"c.desktop", CopyMode::Include}}));
+  UR_EXPECT_TRUE(WantedCopies({}, {}, true).empty());
+}
+
+UR_TEST(planWritesWhatIsMissingAndRemovesWhatNoRuleWants) {
+  using urnw::exclude::CopyMode;
+  using urnw::exclude::PlanCopies;
+  const std::map<std::string, CopyMode> wanted = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Include},
+                                                  {"gone.desktop", CopyMode::Exclude}};
+  const std::map<std::string, CopyMode> onDisk = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Exclude},
+                                                  {"old.desktop", CopyMode::Exclude}};
+  const std::set<std::string> installed = {"a.desktop", "b.desktop", "old.desktop"};
+  const auto plan = PlanCopies(wanted, onDisk, installed, /*canWrite=*/true);
+  // b's copy is rewritten in its new mode; gone is not installed, so no copy
+  UR_EXPECT_TRUE(plan.write ==
+                 (std::vector<std::pair<std::string, CopyMode>>{{"b.desktop", CopyMode::Include}}));
+  UR_EXPECT_TRUE(plan.remove == std::vector<std::string>{"old.desktop"});
+
+  // unavailable here: nothing is written; a copy of the wrong mode goes, so it
+  // never starts its app on the wrong side of the tunnel
+  const auto unavailable = PlanCopies(wanted, onDisk, installed, /*canWrite=*/false);
+  UR_EXPECT_TRUE(unavailable.write.empty());
+  UR_EXPECT_TRUE(unavailable.remove == (std::vector<std::string>{"b.desktop", "old.desktop"}));
+}
+
+// The lossless import of the copies a build before the sdk rules wrote: each
+// exclude copy whose app has no app rule becomes an Exclude rule; an app the
+// rules already name keeps its rule.
+UR_TEST(importTakesTheOldCopiesAppsWithoutARule) {
+  using urnw::exclude::CopyMode;
+  const std::map<std::string, CopyMode> onDisk = {{"a.desktop", CopyMode::Exclude},
+                                                  {"b.desktop", CopyMode::Exclude},
+                                                  {"c.desktop", CopyMode::Include}};
+  UR_EXPECT_TRUE(urnw::exclude::ImportedExcludeAppIds(onDisk, {"b.desktop"}) ==
+                 std::vector<std::string>{"a.desktop"});
+  UR_EXPECT_TRUE(urnw::exclude::ImportedExcludeAppIds(onDisk, {}) ==
+                 (std::vector<std::string>{"a.desktop", "b.desktop"}));
+}
+
+// The round trip the migration makes: the old copies' apps become bypass rules
+// (the sdk imports ImportedExcludeAppIds as they are spelled), the plan names
+// them back in the rules' spelling (sdk TestSplitTunnelLinuxLauncherExcludes-
+// MigrateIntoModel), and the copies that plan wants are exactly the copies on
+// disk: nothing is written or removed, so no launcher is lost or duplicated.
+UR_TEST(importedCopiesRoundTripThroughThePlanUnchanged) {
+  using urnw::exclude::CopyMode;
+  const std::map<std::string, CopyMode> onDisk = {{"org.example.Browser.desktop", CopyMode::Exclude},
+                                                  {"org.example.Mail.desktop", CopyMode::Exclude}};
+  const std::vector<std::string> imported = urnw::exclude::ImportedExcludeAppIds(onDisk, {});
+  // the plan of the imported bypass rules: denylist, the same ids
+  const auto wanted = urnw::exclude::WantedCopies(imported, {}, /*includeMode=*/false);
+  UR_EXPECT_TRUE(wanted == onDisk);
+  const std::set<std::string> installed = {"org.example.Browser.desktop", "org.example.Mail.desktop"};
+  const auto plan = urnw::exclude::PlanCopies(wanted, onDisk, installed, /*canWrite=*/true);
+  UR_EXPECT_TRUE(plan.write.empty());
+  UR_EXPECT_TRUE(plan.remove.empty());
+}
+
 // ---- the host -------------------------------------------------------------------
 
 UR_TEST(exclusionNeedsTheUnifiedHierarchyAndTheLauncher) {
@@ -419,72 +522,77 @@ UR_TEST(exclusionNeedsTheUnifiedHierarchyAndTheLauncher) {
 UR_TEST(settingsShowsTheRowOnlyWhereTheHostCanExclude) {
   const std::string settings = ReadSource("SettingsPage.cpp");
   UR_EXPECT_TRUE(!settings.empty());
-  const size_t gate = settings.find("if (HostCanExcludeApps()) {");
+  const size_t gate = settings.find("if (launchers::HostCanExcludeApps()) {");
   UR_EXPECT_TRUE(gate != std::string::npos);
   if (gate == std::string::npos) return;
   const std::string row = settings.substr(gate, settings.find("\n  }\n", gate) - gate);
-  UR_EXPECT_TRUE(Contains(row, "T_(\"exclude_apps_from_vpn\", \"Exclude apps from the VPN\")"));
-  UR_EXPECT_TRUE(Contains(row, "ShowExcludeAppsSheet();"));
-  const std::string show = DefinitionBody(settings, "void SettingsPage::ShowExcludeAppsSheet(");
-  UR_EXPECT_TRUE(Contains(show, "excludeAppsSheet_->Open();"));
+  UR_EXPECT_TRUE(Contains(row, "T_(\"app_split_rules\", \"App split rules\")"));
+  UR_EXPECT_TRUE(Contains(row, "ShowAppSplitRulesSheet();"));
+  const std::string show = DefinitionBody(settings, "void SettingsPage::ShowAppSplitRulesSheet(");
+  UR_EXPECT_TRUE(Contains(show, "appSplitSheet_->Open();"));
+  // the old separate Exclude apps row is gone: one row, the sdk's app rules
+  UR_EXPECT_FALSE(Contains(settings, "ShowExcludeAppsSheet"));
 
-  const std::string sheet = ReadSource("ExcludeAppsSheet.cpp");
-  const std::string host = DefinitionBody(sheet, "bool HostCanExcludeApps(");
+  const std::string launchers = ReadSource("AppLaunchers.cpp");
+  const std::string host = DefinitionBody(launchers, "bool HostCanExcludeApps(");
   UR_EXPECT_TRUE(Contains(host, "std::ifstream f(\"/proc/self/cgroup\");"));
   UR_EXPECT_TRUE(Contains(host, "exclude::ExclusionAvailable(text.str(),"));
   UR_EXPECT_TRUE(Contains(host, "Glib::find_program_in_path(exclude::kLauncher)"));
 }
 
-UR_TEST(sheetOffersClassifiedAppsAndRemovesOnlyItsOwnCopies) {
-  const std::string sheet = ReadSource("ExcludeAppsSheet.cpp");
-  UR_EXPECT_TRUE(!sheet.empty());
-  const std::string scan = DefinitionBody(sheet, "void ExcludeAppsSheet::Scan(");
+// The files: the offered apps are the classified ones, a copy is read back by
+// its source and mode, written from the app's own entry in the plan's mode
+// and named in the user's language, and removed only after it proved it is
+// that app's copy.
+UR_TEST(launchersOfferClassifiedAppsAndRemoveOnlyTheirOwnCopies) {
+  const std::string launchers = ReadSource("AppLaunchers.cpp");
+  UR_EXPECT_TRUE(!launchers.empty());
+  const std::string scan = DefinitionBody(launchers, "std::vector<InstalledApp> ScanInstalledApps(");
   UR_EXPECT_TRUE(Contains(scan, "exclude::Classify(*file, id) != exclude::Offer::Offered"));
-  UR_EXPECT_TRUE(Contains(scan, "exclude::CopySource(*text)"));
+  const std::string copies = DefinitionBody(launchers, "CopiesOnDisk ScanCopies(");
+  UR_EXPECT_TRUE(Contains(copies, "exclude::CopySource(*text)"));
+  UR_EXPECT_TRUE(Contains(copies, "exclude::CopyModeOf(*text)"));
 
-  const std::string set = DefinitionBody(sheet, "bool ExcludeAppsSheet::SetExcluded(");
-  UR_EXPECT_TRUE(Contains(set, "exclude::MakeCopy(*file, app.id,"));
-  UR_EXPECT_TRUE(Contains(set, "T_(\"exclude_app_launcher_name\", \"{} (outside VPN)\")"));
-  UR_EXPECT_TRUE(Contains(set, "exclude::CopyFileName(app.id)"));
+  const std::string write = DefinitionBody(launchers, "bool WriteCopy(");
+  UR_EXPECT_TRUE(Contains(write, "exclude::MakeCopy(*file, app.id, name, mode)"));
+  UR_EXPECT_TRUE(Contains(write, "T_(\"exclude_app_launcher_name\", \"{} (outside VPN)\")"));
+  UR_EXPECT_TRUE(Contains(write, "T_(\"include_app_launcher_name\", \"{} (VPN only)\")"));
+  UR_EXPECT_TRUE(Contains(write, "exclude::CopyFileName(app.id)"));
   // a file is removed only after it proved it is this app's copy
-  const size_t check = set.find("exclude::CopySource(*text) == std::optional<std::string>(app.id)");
-  const size_t unlink = set.find("g_unlink(app.copyPath.c_str())");
+  const std::string remove = DefinitionBody(launchers, "bool RemoveCopy(");
+  const size_t check = remove.find("exclude::CopySource(*text) != std::optional<std::string>(appId)");
+  const size_t unlink = remove.find("g_unlink(path.c_str())");
   UR_EXPECT_TRUE(check != std::string::npos && unlink != std::string::npos && check < unlink);
 }
 
-// The apps already excluded are pinned on top under Excluded and the rest
-// follow under Apps, each header only over rows; the search reads the desktop
-// id as well as the name; each row's switch stays bound to its app.
-UR_TEST(sheetPinsTheExcludedAppsOnTop) {
-  const std::string sheet = ReadSource("ExcludeAppsSheet.cpp");
-  const std::string render = DefinitionBody(sheet, "void ExcludeAppsSheet::Render()");
-  const size_t groups = render.find("for (const bool excludedGroup : {true, false}) {");
-  const size_t skip = render.find("if (app.copyPath.empty() == excludedGroup || !matches(app)) continue;");
-  const size_t header = render.find(
-      "excludedGroup ? T_(\"excluded\", \"Excluded\")");
-  const size_t apps = render.find(": T_(\"apps\", \"Apps\")");
-  const size_t row = render.find("RenderRow(index);");
-  UR_EXPECT_TRUE(groups != std::string::npos && skip != std::string::npos &&
-                 header != std::string::npos && apps != std::string::npos &&
-                 row != std::string::npos);
-  UR_EXPECT_TRUE(groups < skip && skip < header && header < row);
-  UR_EXPECT_TRUE(Contains(render, "if (!headed) {"));
-  UR_EXPECT_TRUE(Contains(render, "Glib::ustring(app.id).casefold().find(query)"));
-  UR_EXPECT_TRUE(Contains(render, "T_(\"no_apps_found\", \"No apps found\")"));
-  const std::string one = DefinitionBody(sheet, "void ExcludeAppsSheet::RenderRow(size_t index)");
-  UR_EXPECT_TRUE(Contains(one, "App& changed = apps_[index];"));
+// The adapter: each plan the sdk hands over is applied on the main loop, the
+// copies following its sets (WantedCopies, PlanCopies); before each device is
+// made the old copies are imported once as bypass rules.
+UR_TEST(theAdapterMakesTheCopiesFollowThePlan) {
+  const std::string host = ReadSource("SdkHost.cpp");
+  const std::string open = DefinitionBody(host, "void SdkHost::OpenSplitTunnelLocked(");
+  UR_EXPECT_TRUE(Contains(open, "splitEnforcement_ = device_->openSplitTunnelEnforcement();"));
+  UR_EXPECT_TRUE(Contains(open, "PostToMain([this, plan = std::move(*plan)] { ReconcileLaunchers(plan); });"));
+  const std::string reconcile = DefinitionBody(host, "void SdkHost::ReconcileLaunchers(");
+  UR_EXPECT_TRUE(Contains(reconcile, "exclude::WantedCopies(bypass, tunnel,"));
+  UR_EXPECT_TRUE(Contains(reconcile, "plan.AppMode == urnet::SplitAppModeAllowlist"));
+  UR_EXPECT_TRUE(Contains(reconcile, "exclude::PlanCopies(wanted, onDisk.modes, installed, canWrite);"));
+  UR_EXPECT_TRUE(Contains(reconcile, "launchers::ApplyCopyPlan(copyPlan, onDisk, apps)"));
+  const std::string migrate = DefinitionBody(host, "void SdkHost::MigrateSplitTunnelRulesLocked(");
+  UR_EXPECT_TRUE(Contains(migrate, "if (mode == exclude::CopyMode::Exclude) legacy.push_back(appId);"));
+  UR_EXPECT_TRUE(Contains(migrate, "localState_->migrateSplitTunnelRules(SplitCapabilitiesLocked(), legacy);"));
+  const std::string bind = DefinitionBody(host, "TunnelStartResult SdkHost::BindRemoteDeviceLocked(");
+  const size_t migrated = bind.find("MigrateSplitTunnelRulesLocked();");
+  const size_t made = bind.find("device_ = urnet::newDeviceRemoteWithDefaults(");
+  UR_EXPECT_TRUE(migrated != std::string::npos && made != std::string::npos && migrated < made);
 }
 
 UR_TEST(excludeAppsStringsAreInTheCatalog) {
   const std::string catalog = ReadSource("../po/en.po");
   UR_EXPECT_TRUE(!catalog.empty());
   for (const char* entry : {
-           "msgctxt \"exclude_apps_from_vpn\"\nmsgid \"Exclude apps from the VPN\"",
-           "msgctxt \"exclude_apps_from_vpn_note\"\nmsgid \"Adds a launcher to your app menu that "
-           "opens the app outside the VPN.\"",
            "msgctxt \"exclude_app_launcher_name\"\nmsgid \"{} (outside VPN)\"",
-           "msgctxt \"exclude_app_launcher_failed\"\nmsgid \"Couldn't change the launcher. Check "
-           "that your applications folder can be written.\"",
+           "msgctxt \"include_app_launcher_name\"\nmsgid \"{} (VPN only)\"",
            "msgctxt \"exclude_apps_launcher_note\"\nmsgid \"Each app you turn on gets a second "
            "launcher in your app menu, with (outside VPN) after its name. An app opened from that "
            "launcher bypasses the VPN and the kill switch. An app that is already running stays in "
@@ -492,7 +600,6 @@ UR_TEST(excludeAppsStringsAreInTheCatalog) {
            "msgctxt \"search_apps_placeholder\"\nmsgid \"Search apps\"",
            "msgctxt \"no_apps_found\"\nmsgid \"No apps found\"",
            "msgctxt \"manage_apps\"\nmsgid \"Manage apps\"",
-           "msgctxt \"excluded\"\nmsgid \"Excluded\"",
            "msgctxt \"apps\"\nmsgid \"Apps\"",
        }) {
     if (!Contains(catalog, entry)) UR_FAIL(std::string("po/en.po lacks ") + entry);

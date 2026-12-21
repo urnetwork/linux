@@ -70,6 +70,7 @@
 #include "TunnelWatchdog.hpp"
 #include "daemon/ExitSampler.hpp"
 #include "daemon/HostSettings.hpp"
+#include "daemon/NativeDnsForwarder.hpp"
 
 namespace urnw {
 
@@ -98,7 +99,8 @@ class TunnelHost {
   // `socket cgroupv2` match per-app exclusion needs, and publishes the answer
   // (StatusReply app_split, AppSplit.hpp), so the Exclude apps sheet tells the
   // truth before the first connect too. Every bring-up asks again. Call before
-  // the control socket serves anyone.
+  // the control socket serves anyone. Where something can be bypassed, also
+  // starts the native DNS forwarder for bypassed apps (NativeDnsForwarder).
   void ProbeAppSplit();
 
   TunnelHost(const TunnelHost&) = delete;
@@ -367,6 +369,11 @@ class TunnelHost {
   // tunnel ("per-app split tunnel", TunnelPolicy.hpp); the reaper picks a
   // change up on its next tick.
   void SetOwnerUid(int64_t uid);
+
+  // Whether the sdk's app rules include an app, so only the owner's include
+  // slice keeps the tunnel ("per-app include mode", TunnelPolicy.hpp); the
+  // reaper picks a change up on its next tick.
+  void SetIncludeMode(bool includeMode);
 
   // The country of the mobile network this machine is on, "" for none
   // (NetworkCountry.hpp, P052; the daemon's NetworkCountryWatcher reads it).
@@ -644,6 +651,19 @@ class TunnelHost {
   // with its cgroup id (the directory's inode) in *id; an invalid ref and 0
   // otherwise. Requires opMutex_.
   CgroupRef ExcludeSliceLocked(uint64_t* id) const;
+  // The same for the owner's urnetwork-include slice, while include mode is
+  // asked for. Requires opMutex_.
+  CgroupRef IncludeSliceLocked(uint64_t* id) const;
+  // The split tunnel plan for the session's device (sdk SplitTunnelEnforcement):
+  // its adapter turns include mode on and off (SetIncludeMode). Opened with
+  // the session's device, closed before it goes. Require opMutex_.
+  void OpenSplitEnforcementLocked();
+  void CloseSplitEnforcementLocked();
+  // Linux's capabilities with the app split availability published now.
+  urnet::SplitTunnelCapabilities SplitCapabilities() const;
+  // The native resolvers the forwarder asks (NativeDns.hpp), read from the
+  // machine's resolver files now; from the forwarder's thread.
+  std::vector<std::string> ReadNativeResolvers();
   // Per-app exclusion's availability (AppSplit.hpp): what nftables said
   // (ProbeAppSplit, a bring-up), and whether the kernel refused the slice's
   // rules (InstallFilterLocked). Each takes statusMutex_ and publishes the
@@ -766,6 +786,26 @@ class TunnelHost {
   // ruleset without them). Not offered again until its id changes, so a kernel
   // without nftables NAT does not cost an nft run every second.
   uint64_t excludeRefusedId_ = 0;
+  // ---- per-app include mode and native DNS ----------------------------------
+  // See "per-app include mode" in TunnelPolicy.hpp. Whether the sdk's app
+  // rules include an app (SetIncludeMode, from the device's app rules); kept
+  // across a disconnect, so an armed floor keeps the mode the rules asked for,
+  // and cleared at sign-out.
+  std::atomic<bool> includeModeRequested_{false};
+  // What the installed ruleset carries: include mode and its slice's cgroup id,
+  // compared by MaintainFilterLocked like excludeAppliedId_.
+  bool includeModeApplied_ = false;
+  uint64_t includeAppliedId_ = 0;
+  // The session device's split tunnel plan (opMutex_).
+  std::optional<urnet::SplitTunnelEnforcement> splitEnforcement_;
+  // The forwarder of bypassed apps' DNS (NativeDnsForwarder), started by
+  // ProbeAppSplit where something can be bypassed at all.
+  std::unique_ptr<NativeDnsForwarder> nativeDns_;
+  // What the forwarder's resolver read leaves out: the tunnel's resolvers and
+  // the tun's resolvconf file, as the last installed ruleset named them.
+  std::mutex nativeDnsMutex_;
+  std::vector<std::string> nativeDnsTunnelResolvers_;
+  std::string nativeDnsTunName_;
   // Backoff for a re-install that failed (main loop only).
   int excludeRetryTicks_ = 0;
   int excludeRetryFailures_ = 0;
