@@ -9068,6 +9068,11 @@ msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "Nous confirmons votre paiement. Votre forfait se mettra à jour automatiquement — vous n’avez rien à faire."
 
+#. Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.
+msgctxt "payment_failed_not_charged"
+msgid "Your payment didn't go through, and nothing was charged. Try again, or pay another way."
+msgstr "Votre paiement n’a pas abouti, et rien n’a été débité. Réessayez ou payez d’une autre façon."
+
 #. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
 msgctxt "payment_failed_pay_with_crypto"
 msgid "Pay with crypto"
@@ -9083,10 +9088,10 @@ msgctxt "payment_failed_trial_notice"
 msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
 msgstr "Votre essai gratuit est terminé, mais le premier paiement n’a pas abouti. Réessayez le paiement pour conserver Pro."
 
-#. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
-msgctxt "payment_not_completed"
-msgid "Your payment could not be completed."
-msgstr "Votre paiement n’a pas pu aboutir."
+#. Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.
+msgctxt "payment_outcome_unknown"
+msgid "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again."
+msgstr "Nous n’avons pas pu savoir si votre paiement a abouti. Vérifiez votre plan dans quelques minutes avant de payer à nouveau."
 
 #. In-app notice while the renewal payment of a UR Pro subscription has failed (a declined card, for example) and the store is still retrying it. If no payment goes through before the retries end, the subscription is cancelled. Keep UR Pro and Pro (the plan's name) unchanged. Didn't go through = failed.
 msgctxt "payment_past_due_notice"
@@ -11719,6 +11724,11 @@ msgctxt "site_payment_error_network"
 msgid "Could not connect. Check your internet connection and try again."
 msgstr "Connexion impossible. Vérifiez votre connexion Internet et réessayez."
 
+#. The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.
+msgctxt "site_payment_error_outcome_unknown"
+msgid "We couldn't confirm checkout started. Nothing was charged, so you can try again."
+msgstr "Nous n’avons pas pu confirmer que le paiement a commencé. Rien n’a été débité, vous pouvez donc réessayer."
+
 #. Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.
 msgctxt "site_payment_error_plan_unavailable"
 msgid "This plan is not available right now. Try again later."
@@ -12858,11 +12868,6 @@ msgstr "Merci de construire le nouvel internet avec nous"
 msgctxt "thanks_for_the_feedback"
 msgid "Thanks for the feedback!"
 msgstr "Merci pour votre retour !"
-
-#. Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.
-msgctxt "the_purchase_could_not_be_completed"
-msgid "The purchase could not be completed. Please try again."
-msgstr "L’achat n’a pas pu aboutir. Réessayez."
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
