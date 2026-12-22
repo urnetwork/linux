@@ -246,6 +246,14 @@ class SubscriptionBalanceStore {
   const std::optional<urnet::PaymentFailedNotice>& PaymentFailed() const {
     return subscriptionState_.PaymentFailed;
   }
+  // The other-plan notice: a crypto payment was credited beside another plan,
+  // whose renewal we turned off or the user has to cancel. nullopt for none,
+  // and once the user closed it.
+  const std::optional<urnet::OtherPlanNotice>& OtherPlan() const {
+    return subscriptionState_.OtherPlan;
+  }
+  // The user closed the other-plan notice: it stays closed on this device.
+  void CloseOtherPlanNotice();
   // The free trial's status, nullopt outside a trial and before the tracker's
   // first state.
   const std::optional<urnet::TrialStatus>& Trial() const { return subscriptionState_.Trial; }

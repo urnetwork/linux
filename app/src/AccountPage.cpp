@@ -64,6 +64,13 @@ static_assert(std::string_view(subscription_state::NoticeCopyFor(
               urnet::PaymentFailedMessageFirstCharge);
 static_assert(std::string_view(subscription_state::NoticeCopyFor(
                   urnet::PaymentFailedMessageRenewal).key) == urnet::PaymentFailedMessageRenewal);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewalOff) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsApple) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsGoogle) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsCard) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsGamma) != nullptr);
+static_assert(std::string_view(subscription_state::kOtherPlanCancel.key) ==
+              urnet::OtherPlanActionCancel);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
@@ -2916,6 +2923,22 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
     paymentFailedRow_->set_visible(balance_.paymentFailed.has_value());
   }
 
+  // The other-plan notice, exactly while the sdk's tracker reports one: its
+  // words by the sdk's key. It can be closed once we turned the other plan's
+  // renewal off; while that plan still renews its action opens the page where
+  // it is canceled.
+  if (otherPlanRow_) {
+    const std::optional<urnet::OtherPlanNotice>& notice = balance_.otherPlan;
+    const subscription_state::Copy* copy =
+        notice ? subscription_state::OtherPlanCopyFor(notice->MessageKey) : nullptr;
+    if (copy != nullptr) {
+      otherPlanLine_->set_text(T_(copy->key, copy->english));
+      otherPlanClose_->set_visible(notice->RenewalOff);
+      otherPlanCancelButton_->set_visible(!notice->CancelUrl.empty());
+    }
+    otherPlanRow_->set_visible(copy != nullptr);
+  }
+
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
   // "does not renew". Never a system notification.
@@ -3130,6 +3153,42 @@ void AccountPage::BuildPlanPane() {
     row.content->append(*actions);
     paymentFailedRow_ = row.root;
     paymentFailedRow_->set_visible(false);
+    content->append(*row.root);
+  }
+
+  //     the other plan beside a credited crypto payment (ApplyBalance): the
+  //     other-plan notice in the sdk's words, in the same place and styling. A
+  //     close once we turned its renewal off, else Cancel the other plan
+  //     (OpenOtherPlan). The sdk never reports both notices for one store.
+  {
+    auto row = MakePaddedRow(kProsePadY);
+    auto* heading = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    otherPlanLine_ = Gtk::make_managed<Gtk::Label>();
+    otherPlanLine_->add_css_class("ur-caption");
+    otherPlanLine_->set_xalign(0);
+    otherPlanLine_->set_wrap(true);
+    otherPlanLine_->set_hexpand(true);
+    heading->append(*otherPlanLine_);
+    otherPlanClose_ = Gtk::make_managed<Gtk::Button>();
+    otherPlanClose_->set_icon_name("window-close-symbolic");
+    otherPlanClose_->add_css_class("flat");
+    otherPlanClose_->set_valign(Gtk::Align::START);
+    otherPlanClose_->set_tooltip_text(T_("close", "Close"));
+    kit::SetAccessibleLabel(*otherPlanClose_, T_("close", "Close"));
+    otherPlanClose_->signal_clicked().connect([this] {
+      if (on_close_other_plan) on_close_other_plan();
+    });
+    heading->append(*otherPlanClose_);
+    row.content->append(*heading);
+    otherPlanCancelButton_ = Gtk::make_managed<Gtk::Button>(
+        T_(subscription_state::kOtherPlanCancel.key, subscription_state::kOtherPlanCancel.english));
+    otherPlanCancelButton_->add_css_class("ur-pane-primary");
+    otherPlanCancelButton_->set_halign(Gtk::Align::START);
+    otherPlanCancelButton_->set_margin_top(8);
+    otherPlanCancelButton_->signal_clicked().connect([this] { OpenOtherPlan(); });
+    row.content->append(*otherPlanCancelButton_);
+    otherPlanRow_ = row.root;
+    otherPlanRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -3438,6 +3497,22 @@ void AccountPage::OpenRetryPayment() {
       balance_.paymentFailed ? balance_.paymentFailed->RetryUrl : std::string();
   if (url.empty()) return;
   // observe the launch verdict, as the portal does (ExternalLaunch.hpp)
+  if (!ext_launch::OpenUri(url)) {
+    Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
+}
+
+void AccountPage::OpenOtherPlan() {
+  // read at the press; "" once the plan no longer renews
+  if (!balance_.otherPlan || balance_.otherPlan->CancelUrl.empty()) return;
+  // ur.io's Manage Subscription opens signed in, as Update payment method opens
+  // it: from the app's constant, never the notice's url
+  if (balance_.otherPlan->CancelOnUrIo) {
+    OpenUpdatePayment();
+    return;
+  }
+  // the store's own page (https only), with no sign-in code
+  const std::string url = balance_.otherPlan->CancelUrl;
   if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
   }
