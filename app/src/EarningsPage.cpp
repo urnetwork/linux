@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ProvideModeGlyph.hpp"
 #include "ExternalLaunch.hpp"
+#include "LogText.hpp"
 #include "EarningsPage.hpp"
 
 #include <adwaita.h>
@@ -995,7 +996,7 @@ void FetchClaims(SdkHost& host, ClaimsDone done) {
                                              std::optional<std::string> epochErr) {
     if (epochErr || !epoch) {
       g_message("earnings: sn chain settings sync failed: %s",
-                epochErr ? epochErr->c_str() : "(no result)");
+                logtext::WithoutAddresses(epochErr ? *epochErr : "(no result)").c_str());
     }
     device.syncSnWallet([&device, done](std::optional<urnet::SnGetWalletResult> synced,
                                         std::optional<std::string> syncErr) {
@@ -2570,7 +2571,8 @@ void EarningsPage::Notify(const Glib::ustring& message, kit::Snackbar::Severity 
     on_snackbar(message, error);
     return;
   }
-  g_warning("earnings: no visible snackbar surface; dropping message: %s", message.c_str());
+  g_warning("earnings: no visible snackbar surface; dropping message: %s",
+            logtext::WithoutAddresses(message).c_str());
 }
 
 void EarningsPage::SetStatValue(Gtk::Label* value, const Glib::ustring& key,
@@ -3570,7 +3572,7 @@ void EarningsPage::LoadEarnings() {
     PostToMain([this, epoch, seen, rows = std::move(rows), err = std::move(err)] {
       if (*epoch != seen) return;
       if (!rows) {
-        g_warning("earnings: account epochs failed: %s", err.c_str());
+        g_warning("earnings: account epochs failed: %s", logtext::WithoutAddresses(err).c_str());
         ApplyEpochs(std::nullopt, Fetch::Failed);
         return;
       }
@@ -3605,7 +3607,7 @@ void EarningsPage::LoadEarnings() {
           if (*epoch != seen) return;
           if (err || !result || result->error) {
             g_warning("earnings: getNetworkReliability failed: %s",
-                      err ? err->c_str() : "(server error)");
+                      logtext::WithoutAddresses(err ? *err : "(server error)").c_str());
             ApplyReliability(std::nullopt, Fetch::Failed);
             return;
           }
@@ -3627,7 +3629,7 @@ void EarningsPage::LoadSnWallet() {
                 err = std::move(err)] {
       if (*epoch != seen) return;
       if (!ok) {
-        g_warning("earnings: sn wallet failed: %s", err.c_str());
+        g_warning("earnings: sn wallet failed: %s", logtext::WithoutAddresses(err).c_str());
         ApplySnWallet(std::nullopt, Fetch::Failed);
         return;
       }
@@ -3661,7 +3663,7 @@ void EarningsPage::LoadWalletLayer() {
       if (*epoch != seen) return;
       if (!claimsReads_.Current(claimsRead)) return;  // a newer read of the claims decides
       if (!claims) {
-        g_warning("earnings: sn claims failed: %s", err.c_str());
+        g_warning("earnings: sn claims failed: %s", logtext::WithoutAddresses(err).c_str());
         if (err == sn::kNoDevice) {
           // no device this session yet: the wallet is known, the vault is
           // not, and there are no claims to keep
@@ -3686,7 +3688,8 @@ void EarningsPage::LoadWalletLayer() {
       if (*epoch != seen) return;
       if (!ledgerReads_.Current(ledgerRead)) return;  // a newer read of the accounts decides
       if (!accounts) {
-        g_warning("earnings: sn ledger accounts failed: %s", err.c_str());
+        g_warning("earnings: sn ledger accounts failed: %s",
+                  logtext::WithoutAddresses(err).c_str());
         ApplyLedger(snledger::Load::Unavailable, {}, {}, configured);
         return;
       }
@@ -3707,7 +3710,8 @@ void EarningsPage::LoadGas() {
     PostToMain([this, epoch, seen, read, gas = std::move(gas), err = std::move(err)] {
       if (*epoch != seen) return;
       if (!gasReads_.Current(read)) return;  // a newer read of the gas decides
-      if (!gas) g_message("earnings: sn gas key unavailable: %s", err.c_str());
+      if (!gas) g_message("earnings: sn gas key unavailable: %s",
+                          logtext::WithoutAddresses(err).c_str());
       ApplyGas(std::move(gas));
     });
   });
@@ -3736,9 +3740,10 @@ void EarningsPage::LoadLeaderboard() {
           if (*epoch != seen) return;
           if (err || !result || result->error || !result->network_ranking) {
             g_warning("earnings: getNetworkLeaderboardRanking failed: %s",
-                      err ? err->c_str()
-                          : (result && result->error ? result->error->message.c_str()
-                                                     : "(no ranking)"));
+                      logtext::WithoutAddresses(
+                          err ? *err
+                              : (result && result->error ? result->error->message : "(no ranking)"))
+                          .c_str());
             ApplyRanking(std::nullopt, false);
             return;
           }
@@ -3756,9 +3761,11 @@ void EarningsPage::LoadLeaderboard() {
           // result arrives as an engaged optional whose fields are all unset
           if (err || !result || result->error || !result->earners) {
             g_warning("earnings: getLeaderboard failed: %s",
-                      err ? err->c_str()
-                          : (result && result->error ? result->error->message.c_str()
-                                                     : "(no earners in the result)"));
+                      logtext::WithoutAddresses(
+                          err ? *err
+                              : (result && result->error ? result->error->message
+                                                         : "(no earners in the result)"))
+                          .c_str());
             ApplyLeaderboard(std::nullopt, Fetch::Failed);
             return;
           }
@@ -4800,7 +4807,7 @@ void EarningsPage::ApplyWalletCheck(uint64_t generation, const std::string& addr
   if (!check) {
     // the validate call itself failed: the address is NOT sent anywhere until
     // it can be checked; retyping retries
-    g_warning("earnings: sn wallet validate failed: %s", err.c_str());
+    g_warning("earnings: sn wallet validate failed: %s", logtext::WithoutAddresses(err).c_str());
     kit::ApplySupportingText(*walletSupportingText_,
                              T_("something_went_wrong", "Something went wrong."),
                              kit::ValidationState::Invalid);
@@ -4906,7 +4913,7 @@ void EarningsPage::OnWalletSigned(uint32_t generation, const SdkHost::WalletSign
       // Account): this attempt ended by their choice, and the block is simply
       // ready again
       g_message("earnings: the Bittensor wallet connect was superseded (%s)",
-                signature.error.c_str());
+                logtext::WithoutAddresses(signature.error).c_str());
       return;
     }
     Notify(signature.error.empty()
@@ -4957,7 +4964,8 @@ void EarningsPage::OnWalletSigned(uint32_t generation, const SdkHost::WalletSign
                       if (*epoch != seen) return;
                       if (!SettleFlow(setWalletFlow_, checkGeneration, "wallet validate")) return;
                       if (!check) {
-                        g_warning("earnings: sn wallet validate failed: %s", err.c_str());
+                        g_warning("earnings: sn wallet validate failed: %s",
+                                  logtext::WithoutAddresses(err).c_str());
                         FinishConnecting();
                         Notify(T_("something_went_wrong", "Something went wrong."),
                                kit::Snackbar::Severity::Error);
@@ -5425,7 +5433,8 @@ consent::Flow::Ports EarningsPage::ConsentPorts() {
                                                       std::string err) {
       PostToMain([epoch, seen, done, status = std::move(status), err = std::move(err)] {
         if (*epoch != seen) return;
-        if (!status) g_warning("earnings: sn consent status failed: %s", err.c_str());
+        if (!status) g_warning("earnings: sn consent status failed: %s",
+                               logtext::WithoutAddresses(err).c_str());
         done(status, err);
       });
     });
@@ -5445,7 +5454,8 @@ consent::Flow::Ports EarningsPage::ConsentPorts() {
                       err = std::move(err)] {
             if (*epoch != seen) return;
             if (!SettleFlow(consentStep_, generation, "consent challenge")) return;
-            if (!challenge) g_warning("earnings: sn consent challenge failed: %s", err.c_str());
+            if (!challenge) g_warning("earnings: sn consent challenge failed: %s",
+                                      logtext::WithoutAddresses(err).c_str());
             done(challenge, err);
           });
         });
@@ -5488,7 +5498,8 @@ consent::Flow::Ports EarningsPage::ConsentPorts() {
                         PostToMain([this, epoch, seen, generation, done, ok, err = std::move(err)] {
                           if (*epoch != seen) return;
                           if (!SettleFlow(consentStep_, generation, "consent submit")) return;
-                          if (!ok) g_warning("earnings: sn consent submit failed: %s", err.c_str());
+                          if (!ok) g_warning("earnings: sn consent submit failed: %s",
+                                             logtext::WithoutAddresses(err).c_str());
                           done(consent::Submitted{ok, err});
                         });
                       });
@@ -6593,7 +6604,7 @@ void EarningsPage::StartClaim(std::vector<int64_t> epochs) {
     PostToMain([this, alive, claim, claimEpoch, message = std::move(message)] {
       if (!*alive || !claim_.Current(claim)) return;
       g_warning("earnings: claim for epoch %lld failed: %s",
-                static_cast<long long>(claimEpoch), message.c_str());
+                static_cast<long long>(claimEpoch), logtext::WithoutAddresses(message).c_str());
       claimAnswers_.Failed(claimEpoch, message);
       if (auto open = claimSheet_.lock()) open->OnFailed(claimEpoch, message);
     });
@@ -6751,7 +6762,8 @@ void EarningsPage::StartLedgerClaim() {
     PostToMain([this, alive, claim, noId, index, message = std::move(message)] {
       if (!*alive || !ledgerClaim_.Current(claim)) return;
       g_warning("earnings: v2 claim for pool %lld account %lld failed: %s",
-                static_cast<long long>(noId), static_cast<long long>(index), message.c_str());
+                static_cast<long long>(noId), static_cast<long long>(index),
+                logtext::WithoutAddresses(message).c_str());
       // a failure about no account leaves the rows as they are: the sheet says it
       const bool aboutAnAccount = ledgerClaim_.Rows()->Failed(noId, index, message);
       if (auto open = ledgerClaimSheet_.lock()) {
@@ -8455,7 +8467,8 @@ void EarningsPage::SaveEmojiTag(std::string tag, std::function<void(std::string)
       std::string error = err.value_or(std::string());
       if (error.empty() && result && result->error) error = result->error->message;
       if (error.empty() && !result) error = "set emoji tag: no result";
-      if (!error.empty()) g_warning("points board: setEmojiTag failed: %s", error.c_str());
+      if (!error.empty()) g_warning("points board: setEmojiTag failed: %s",
+                                    logtext::WithoutAddresses(error).c_str());
       PostToMain([epoch, seen, alive, done, error] {
         if (!*alive) return;
         if (*epoch != seen) return;  // the session moved on; the sheet is gone with it

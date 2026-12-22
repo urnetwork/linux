@@ -14,6 +14,7 @@
 
 #include "BittensorWalletFlow.hpp"
 #include "I18n.hpp"
+#include "LogText.hpp"
 #include "SolanaWalletPresentation.hpp"
 #include "SsoBridge.hpp"
 
@@ -115,7 +116,7 @@ void WalletConnect::OpenSolanaBridge(Provider p, const std::string& url) {
   // SDK's: the browser would not open, in the words the Windows app uses for
   // it (the launcher's own words are only logged)
   std::fprintf(stderr, "[wallet] the browser would not open the %s bridge page: %s\n",
-               std::string(Host(p)).c_str(), error.c_str());
+               std::string(Host(p)).c_str(), logtext::WithoutAddresses(error).c_str());
   if (on_error) on_error(T_("sso_browser_open_failed", "Could not open the browser. Please try again."));
 }
 
@@ -139,7 +140,7 @@ void WalletConnect::FailSolana(Provider p, const std::string& source, const std:
       failure ? failure->wallet_name.value_or(std::string()) : std::string(), walletName);
   std::fprintf(stderr, "[wallet] a Solana wallet step failed (%s, %s %s), shown as %s: %s\n",
                walletId.empty() ? "no wallet" : walletId.c_str(), source.c_str(), code.c_str(),
-               message.text.key, detail.c_str());
+               message.text.key, logtext::WithoutAddresses(detail).c_str());
   if (!on_error) return;
   // the msgid is a literal of the table, so it outlives `localized`
   const char* localized = g_dpgettext2(GETTEXT_PACKAGE, message.text.key, message.text.english);

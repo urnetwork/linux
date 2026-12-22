@@ -38,6 +38,7 @@
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
 #include "LocationSelection.hpp"
+#include "LogText.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PeerLocation.hpp"
 // The Secret Service backend for the remembered rpc session. GUI-ONLY: this is
@@ -2422,7 +2423,8 @@ std::vector<std::string> SdkHost::IngressPlainDnsServers(const std::string& coun
 void SdkHost::NoteApiError(const std::optional<std::string>& err) {
   // the SDK's one rule for every app (sdk cant_reach.go)
   if (!err || !urnet::isCantReachError(*err)) return;
-  g_message("sdkhost: a call to URnetwork got no answer: %s", err->c_str());
+  g_message("sdkhost: a call to URnetwork got no answer: %s",
+            logtext::WithoutAddresses(*err).c_str());
   if (onApiUnreachable_) onApiUnreachable_(*err);
 }
 

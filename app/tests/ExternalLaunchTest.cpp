@@ -57,10 +57,20 @@ UR_TEST(ExternalLaunch_OnlyPlainUris) {
 }
 
 UR_TEST(ExternalLaunch_SystemdRunArgv) {
+  // the description is the link's name (LogText.hpp): systemd writes it to the
+  // journal, and takes the whole command where there is none
   const std::vector<std::string> argv =
-      el::SystemdRunArgv("/usr/bin/systemd-run", {"/usr/bin/xdg-open", "https://ur.io/"});
-  const std::vector<std::string> want = {"/usr/bin/systemd-run", "--user", "--scope", "--quiet",
-                                         "--collect", "--", "/usr/bin/xdg-open", "https://ur.io/"};
+      el::SystemdRunArgv("/usr/bin/systemd-run", "https://ur.io/connect",
+                         {"/usr/bin/xdg-open", "https://ur.io/connect?address=5abc"});
+  const std::vector<std::string> want = {"/usr/bin/systemd-run",
+                                         "--user",
+                                         "--scope",
+                                         "--quiet",
+                                         "--collect",
+                                         "--description=URnetwork: https://ur.io/connect",
+                                         "--",
+                                         "/usr/bin/xdg-open",
+                                         "https://ur.io/connect?address=5abc"};
   UR_EXPECT_TRUE(argv == want);
   UR_EXPECT_TRUE((el::OpenerCommand("/usr/bin/xdg-open", "/usr/bin/gio", "https://ur.io/") ==
                   std::vector<std::string>{"/usr/bin/xdg-open", "https://ur.io/"}));
