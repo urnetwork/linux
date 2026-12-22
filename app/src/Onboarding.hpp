@@ -186,6 +186,7 @@ class OnboardingWindow : public Gtk::Window {
   Gtk::Label* offerThen_ = nullptr;
   bool offerThenRenews_ = false;  // offerThen_ is the offer's renewal line
   Gtk::Label* offerTrial_ = nullptr;
+  Gtk::Label* offerTrialNote_ = nullptr;
   OfferCard* offerCard_ = nullptr;
   Gtk::Button* offerCta_ = nullptr;
 

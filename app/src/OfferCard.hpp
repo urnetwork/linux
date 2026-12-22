@@ -12,9 +12,9 @@
 // The compact form (the upgrade sheet) is the deadline line and the terms
 // only. All texts come from the store; the numbers from the offer and tier.
 // With no trial, the terms are the first year and the renewal alone
-// (plan_terms_first_year_price), under no timeline:
+// (plan_terms_first_year_billed_today), under no timeline:
 //
-//   $30 for your first year, then $40/year. Cancel anytime.
+//   $30 billed today for your first year, then $40/year. Cancel anytime.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -38,6 +38,7 @@ struct PlanCardTexts {
   bool yearlySecondaryRenews = false;
   std::string yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
   std::string yearlyTrial;       // "Includes 14 day free trial", "" with no trial
+  std::string trialNote;         // "One free trial per account and per card.", "" for none
   std::string monthlyPrice;      // "$5/month"
   std::string monthlyLine;       // "Billed monthly · cancel anytime"
 };

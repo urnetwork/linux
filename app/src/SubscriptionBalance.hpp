@@ -114,6 +114,10 @@ class SubscriptionBalanceStore {
   void SetAppFocused(bool focused);
 
   void FetchNow();
+  // Reads the Stripe prices' trial again (FetchStripeTrial): a payment came in,
+  // or a card payment was refused, after which the account may have had its one
+  // trial.
+  void ReadTrialAgain();
   // Fetch the balance now and call done(true) when a fresh result landed, or
   // done(false) when the read failed. A read already in flight is shared. Not
   // called after Stop(), and never without a session (done(false) at once).
@@ -348,7 +352,8 @@ class SubscriptionBalanceStore {
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // tier_.yearlyTrialDays: asked with each balance read until the server
   // answers once per session (a failed call is asked again), then emitted
-  // when it changed. The app keeps no trial number of its own.
+  // when it changed, with the line about that trial (urnet::stripeTrialNoteKey,
+  // tier_.trialNoteKey). The app keeps no trial number of its own.
   void FetchStripeTrial();
   // Reads those prices again once the balance's paid_time_end changed: the
   // server gives a card year no trial while time already paid for runs, so a

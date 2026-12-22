@@ -997,6 +997,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PaymentPastDueTest.cpp',
     'tests/SubscriptionStateTest.cpp',
     'tests/PlanChangeTest.cpp',
+    'tests/TrialQuestionTest.cpp',
     'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
@@ -1221,6 +1222,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # wire's update_payment_url and payment_past_due.
               # PlanChangeTest reads the change to yearly's sheet, the window and
               # the Account plan pane the same way.
+              # TrialQuestionTest reads the upgrade sheet, the balance store, the
+              # plan picker, the offer card and the onboarding the same way.
               # SubscriptionStateTest reads the balance store's tracker, the
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's

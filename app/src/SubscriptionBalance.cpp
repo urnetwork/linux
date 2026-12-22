@@ -335,8 +335,10 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
           trialRead_ = true;
           // the sdk's reading: 0 (no trial words) for refused prices or none
           const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
-          if (trialDays == tier_.yearlyTrialDays) return;
+          const std::string trialNoteKey = urnet::stripeTrialNoteKey(result);
+          if (trialDays == tier_.yearlyTrialDays && trialNoteKey == tier_.trialNoteKey) return;
           tier_.yearlyTrialDays = trialDays;
+          tier_.trialNoteKey = trialNoteKey;
           Emit();
         });
       });
@@ -347,8 +349,11 @@ void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment(const std::optional<s
   // the first balance is as old as the first prices
   const bool changed = paidTimeEnd_ && *paidTimeEnd_ != end;
   paidTimeEnd_ = end;
-  if (!changed) return;
-  ++trialSerial_;  // an answer from before the payment is dropped
+  if (changed) ReadTrialAgain();
+}
+
+void SubscriptionBalanceStore::ReadTrialAgain() {
+  ++trialSerial_;  // an answer from before is dropped
   trialLoading_ = false;
   trialRead_ = false;
   FetchStripeTrial();

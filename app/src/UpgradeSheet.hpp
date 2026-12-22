@@ -44,6 +44,12 @@
 //     or when the checkout page itself fails to load — a payment path must
 //     never hard-fail.
 //
+// A yearly payment whose free trial didn't start (its card or its account
+// already had one, or the way to pay is no card) asks in a state of its own
+// whether to subscribe now (TrialQuestion.hpp; owner 2026-12-22): only its
+// button pays, the amount in its label, and a yes that is paid takes the success
+// path of any card payment. Not now leaves the free plan.
+//
 // Crypto (mmm/ZCASH-CONTRACT.md §6): the method row (PaymentMethodRow) sits
 // directly above the buy button, after the plan cards, and lists Card and the
 // coins the server enabled. A coin greys monthly out, the button reads "Pay
@@ -74,6 +80,7 @@
 #include "OfferCard.hpp"
 #include "SdkHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "TrialQuestion.hpp"
 
 namespace urnw {
 
@@ -127,7 +134,7 @@ class UpgradeSheet : public Gtk::Window {
   std::function<void()> on_guest_sign_in_required;
 
  private:
-  enum class State { Options, Launching, Checkout, Waiting, Success, TimedOut, Invoice };
+  enum class State { Options, Launching, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void BuildUi();
   void StartCheckout();
@@ -176,11 +183,27 @@ class UpgradeSheet : public Gtk::Window {
   // server's code and English words: when it is still the sheet's to show
   // (CardRefusalActionFor), the confirmation this attempt started ends and the
   // sheet goes back to the options with the refusal, now or at its next open.
-  // Final for the attempt: nothing falls through to another checkout path.
-  void OnCardPaymentRefused(uint64_t attempt, const std::string& code, const std::string& message);
+  // Final for the attempt: nothing falls through to another checkout path. A
+  // `report` with a question the sdk can ask asks it (AskTrialQuestion).
+  void OnCardPaymentRefused(uint64_t attempt, const std::string& code, const std::string& message,
+                            std::optional<urnet::VerifyStorePurchaseResult> report);
   // The options, with refusal_ on the error line under the button, which
   // reads Try again (JoinLabel).
   void ShowCardRefusal();
+  // ---- a free trial that didn't start (TrialQuestion.hpp) ----
+  // Asks whether to subscribe now, from the refused report, in the TrialQuestion
+  // state. False, and nothing changed, without a question the sdk can ask: the
+  // refusal's line and Try again stay.
+  bool AskTrialQuestion();
+  // The controller's state: the page, or what follows when the question ends.
+  void ApplyTrialQuestion(trial_question::TrialQuestionView view);
+  void RenderTrialQuestion();
+  void RunTrialCommand();
+  void OpenTrialConfirmation();
+  // The controller goes, its listener first. The sheet's closing says no before
+  // it (LeaveTrialQuestion): no answer is a no, and one on its way stays sent.
+  void EndTrialQuestion();
+  void LeaveTrialQuestion();
   // Where the sheet is, as far as a refusal cares.
   CardRefusalStage RefusalStage() const;
   void SetState(State state);
@@ -246,6 +269,18 @@ class UpgradeSheet : public Gtk::Window {
   Glib::ustring refusal_;
   // refused while the sheet was hidden: its next Open shows refusal_
   bool refusalAtOpen_ = false;
+  // The refused report, while its refusal is the sheet's to show: what the sdk
+  // asks its question from.
+  std::optional<urnet::VerifyStorePurchaseResult> refusalReport_;
+  // the sdk's question, while one is asked; the listener goes before its
+  // controller
+  std::optional<urnet::TrialQuestionViewController> trialQuestion_;
+  std::optional<urnet::Sub> trialQuestionSub_;
+  // drops what a controller that went posted
+  std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
+  trial_question::TrialQuestionView trialView_;
+  std::string trialSubscriptionId_;  // the question's, for the purchase event
+  bool withoutTrial_ = false;        // the attempt is a yes: it has no free days
   // Orphans the card payment report's callback when the sheet goes: the sdk
   // can answer a pending hosted checkout about 21 minutes after the report.
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
@@ -259,6 +294,15 @@ class UpgradeSheet : public Gtk::Window {
   // the paid crypto invoice's refund code, above Close (paidRefundCode_)
   RefundCodeView* successRefund_ = nullptr;
   Gtk::Box* timedOutBox_ = nullptr;
+  // the question after a free trial that didn't start
+  Gtk::Box* trialBox_ = nullptr;
+  Gtk::Label* trialTitle_ = nullptr;
+  Gtk::Label* trialText_ = nullptr;
+  Gtk::Label* trialTerms_ = nullptr;
+  Gtk::Spinner* trialRing_ = nullptr;
+  Gtk::Button* trialPay_ = nullptr;
+  Gtk::Button* trialNotNow_ = nullptr;
+  Gtk::Button* trialClose_ = nullptr;
   PlanPicker* plans_ = nullptr;  // the onboarding plan picker, shared
   Gtk::Button* joinBtn_ = nullptr;
   Gtk::Label* joinLabel_ = nullptr;  // follows the selection: trial vs subscribe

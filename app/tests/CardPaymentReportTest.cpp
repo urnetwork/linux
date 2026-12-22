@@ -164,7 +164,7 @@ UR_TEST(CardPaymentReport_TheDeclinedCardReadsItsOwnLine) {
       sheet, "void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& code,");
   // the person has paid: a refusal without a line of its own is an unknown
   // outcome, not "nothing was charged"
-  Has(refused, "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine);");
+  Has(refused, "CardReportRefusalTextFor(code, message, urnet::stripeTrialRefusalKey(report));");
   UR_EXPECT_FALSE(Contains(sheet, "\"incorrect_cvc\"") || Contains(sheet, "\"card_declined\""));
   // the catalog the app reads carries it with that English
   const std::string pot = urnw::testing::wiring::ReadRaw("../po/urnetwork.pot");
@@ -189,7 +189,8 @@ UR_TEST(CardPaymentReport_TheReportHandsTheRefusalOn) {
                  "case CardReportOutcome::Credited:", "if (attempt == attempt_) cardCredited_ = true;",
                  "balance_.FetchNow();",
                  "case CardReportOutcome::Refused:",
-                 "OnCardPaymentRefused(attempt, code, result->error->message);",
+                 "OnCardPaymentRefused(attempt, code, result->error->message, result);",
+                 "balance_.ReadTrialAgain();",
                  "case CardReportOutcome::Confirming:"});
   // the server's English words are shown, never logged
   UR_EXPECT_FALSE(Contains(body, "message.c_str()"));
@@ -208,7 +209,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
                  "if (action == CardRefusalAction::Ignore) return;", "++*epoch_;",
                  "if (CardRefusalEndsConfirmation(stage)) balance_.StopConfirmationPolling();",
                  "EmitPurchase(\"failed\",",
-                 "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine)",
+                 "CardReportRefusalTextFor(code, message, urnet::stripeTrialRefusalKey(report))",
                  "ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal)",
                  "if (action == CardRefusalAction::ShowAtOpen) {", "refusalAtOpen_ = true;",
                  "SetState(State::Options);", "return;", "ShowCardRefusal();"});
@@ -257,9 +258,9 @@ UR_TEST(CardPaymentReport_AttemptsAndTheNextOpen) {
            "const bool showRefusal = refusalAtOpen_ && SignedInNetworkId(host_) == attemptNetwork_ &&",
            "!balance_.IsPolling() &&",
            "!crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State());",
-           "refusalAtOpen_ = false;", "if (!showRefusal) refusal_.clear();",
+           "refusalAtOpen_ = false;", "if (!showRefusal) {", "refusal_.clear();", "refusalReport_.reset();",
            "plans_->Select(showRefusal ? attemptYearly_ : true);", "SetState(State::Waiting);",
-           "ShowInvoice();", "SetState(State::Options);", "if (showRefusal) ShowCardRefusal();"});
+           "ShowInvoice();", "SetState(State::Options);", "if (showRefusal) {", "ShowCardRefusal();"});
   for (const char* signature :
        {"void UpgradeSheet::OpenCryptoCheckout(", "void UpgradeSheet::OpenInvoice() {"}) {
     InOrder(FunctionBody(sheet, signature),
@@ -300,8 +301,9 @@ UR_TEST(CardPaymentReport_TheWaitOfAnAccountThatAlreadyWasPro) {
                     "if (proBeforeAttempt_) balance_.StopConfirmationPolling();", "return;",
                     "if (state_ == State::Waiting && balance_.PurchaseConfirmationTimedOut()) {",
                     "SetState(State::TimedOut);"});
-  // every wait for a card passes the mark; the paid crypto invoice's does not
-  UR_EXPECT_EQ(size_t{3}, CountOf(sheet, "balance_.StartConfirmationPolling(proBeforeAttempt_);"));
+  // every wait for a card passes the mark, a paid yes to the trial question's
+  // too; the paid crypto invoice's does not
+  UR_EXPECT_EQ(size_t{4}, CountOf(sheet, "balance_.StartConfirmationPolling(proBeforeAttempt_);"));
   InOrder(FunctionBody(sheet, "void UpgradeSheet::OnCryptoPaid() {"),
           {"proBeforeAttempt_ = false;", "balance_.StartConfirmationPolling();",
            "SetState(State::Success);"});

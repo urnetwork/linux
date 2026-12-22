@@ -18,6 +18,7 @@
 #include "ReferralPanel.hpp"
 #include "ReferralRoyalty.hpp"
 #include "RuntimePaths.hpp"
+#include "TrialQuestion.hpp"  // the line about the trial
 #include "Ui.hpp"
 #include "UrMotion.hpp"
 #include "UrTheme.hpp"
@@ -539,6 +540,12 @@ void OnboardingWindow::ApplyPrices() {
     offerTrial_->set_visible(!crypto_pay::IsCoin(method_) && 0 < tier.yearlyTrialDays);
   }
   if (offerCard_) offerCard_->Update(offer, tier);
+  if (offerTrialNote_) {
+    // one trial per account and per card, or that this account had its one
+    const trial_question::Copy* note = trial_question::NoteFor(tier.trialNoteKey);
+    offerTrialNote_->set_text(note ? T_(note->key, note->english) : "");
+    offerTrialNote_->set_visible(!crypto_pay::IsCoin(method_) && note != nullptr);
+  }
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   // the buttons say Start free trial only while the server states a trial
   if (startButton_) startButton_->set_label(StartLabel());
@@ -818,6 +825,9 @@ void OnboardingWindow::ApplyMethod() {
   if (offerCard_) offerCard_->SetCardTermsShown(!coin);
   ApplyOfferThen();
   if (offerTrial_) offerTrial_->set_visible(!coin && 0 < balance_.Tier().yearlyTrialDays);
+  if (offerTrialNote_) {
+    offerTrialNote_->set_visible(!coin && trial_question::NoteFor(balance_.Tier().trialNoteKey) != nullptr);
+  }
   if (offerCta_) offerCta_->set_label(OfferCtaLabel());
   if (welcomeFinePrint_) welcomeFinePrint_->set_visible(coin);
   if (offerFinePrint_) offerFinePrint_->set_visible(coin);
@@ -1069,6 +1079,10 @@ void OnboardingWindow::BuildOffer() {
   offerCard_ = Gtk::make_managed<OfferCard>();
   offerCard_->set_margin_top(12);
   card->append(*offerCard_);
+  offerTrialNote_ = MakeLabel("", "ur-onb-body");
+  offerTrialNote_->add_css_class("ur-onb-muted");
+  offerTrialNote_->set_visible(false);
+  card->append(*offerTrialNote_);
   top->append(*card);
   page->append(*top);
 

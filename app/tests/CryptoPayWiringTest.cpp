@@ -246,7 +246,7 @@ UR_TEST(CryptoPayWiring_PaidAndRefusals) {
   InOrder(emit, {"PaymentMethodEventStore(purchaseMethod_)",
                  "const std::string coinProduct = coin ? PaymentMethodEventProduct(purchaseMethod_) : std::string();",
                  "const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;",
-                 "const bool trial = yearly && !coin;", "events.StartPurchase(store, product,",
+                 "const bool trial = yearly && !coin && !withoutTrial_;", "events.StartPurchase(store, product,",
                  "events.SetPurchaseTerms(trial, price,", "events.CompletePurchase(storeId);",
                  "events.CancelPurchase();", "events.FailPurchase(errorClass, storeId);"});
   UR_EXPECT_FALSE(Contains(emit, "(store, PlanProduct("));
