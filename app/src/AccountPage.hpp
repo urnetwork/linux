@@ -151,6 +151,10 @@ struct AccountBalance {
   // PaymentFailed): a free trial's first charge or a renewal its store is
   // still retrying. nullopt for none.
   std::optional<urnet::PaymentFailedNotice> paymentFailed;
+  // The other-plan notice (the store's OtherPlan): a crypto payment was
+  // credited beside another plan, whose renewal we turned off or the user has
+  // to cancel. nullopt for none.
+  std::optional<urnet::OtherPlanNotice> otherPlan;
   // The free trial's status (the store's Trial), nullopt outside a trial.
   std::optional<urnet::TrialStatus> trial;
   bool loaded = false;      // HasFetched: a snapshot has landed at least once
@@ -228,6 +232,9 @@ class AccountPage : public Gtk::Box {
   // upgrade sheet's crypto payment for the yearly plan
   // (UpgradeSheet::OpenCrypto).
   std::function<void()> on_pay_with_crypto;
+  // The user closed the other-plan notice: the window tells the store
+  // (SubscriptionBalanceStore::CloseOtherPlanNotice).
+  std::function<void()> on_close_other_plan;
   // The signed-in network's crypto invoice, relayed by the window
   // (CryptoInvoiceHost): an unpaid one shows the "Payment in progress" row,
   // with the network it is paid on under it.
@@ -313,6 +320,9 @@ class AccountPage : public Gtk::Box {
   // The payment failed notice's "Retry payment": the failing invoice's page
   // the notice names (its RetryUrl), in the browser.
   void OpenRetryPayment();
+  // The other-plan notice's "Cancel the other plan": the page the notice names
+  // (its CancelUrl), in the browser; ur.io's Manage Subscription signed in.
+  void OpenOtherPlan();
   // The payment failed notice's "Update payment method": a one-time auth code,
   // then ur.io's Manage Subscription signed in with it
   // (past_due::UpdatePaymentUrl).
@@ -404,6 +414,12 @@ class AccountPage : public Gtk::Box {
   // the sdk offers it)
   Gtk::Widget* paymentFailedRow_ = nullptr;
   Gtk::Label* paymentFailedLine_ = nullptr;
+  // the other plan beside a crypto payment: the other-plan notice, with a close
+  // once we turned its renewal off, or "Cancel the other plan" while it renews
+  Gtk::Widget* otherPlanRow_ = nullptr;
+  Gtk::Label* otherPlanLine_ = nullptr;
+  Gtk::Button* otherPlanClose_ = nullptr;
+  Gtk::Button* otherPlanCancelButton_ = nullptr;
   // A new account whose recovery phrase was never confirmed (owner decision
   // 10; RecoveryPhraseNotice.hpp): the notice and Show recovery phrase, its
   // Regenerate (a keyed call) and the sheet that shows the new phrase once.

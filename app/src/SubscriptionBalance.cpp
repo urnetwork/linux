@@ -1006,6 +1006,16 @@ std::optional<urnet::TrialReminderPlan> SubscriptionBalanceStore::ReminderPlan(
   }
 }
 
+void SubscriptionBalanceStore::CloseOtherPlanNotice() {
+  if (!stateTracker_) return;
+  try {
+    // the tracker's listener brings the state without it (ReadSubscriptionState)
+    stateTracker_->closeOtherPlanNotice();
+  } catch (const std::exception& e) {
+    g_warning("balance: the other-plan notice could not be closed: %s", e.what());
+  }
+}
+
 void SubscriptionBalanceStore::RefreshSubscriptionState() {
   if (!stateTracker_) return;
   try {
