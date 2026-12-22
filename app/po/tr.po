@@ -1452,11 +1452,6 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "En iyi eşleşmeler"
 
-#. Gold pill on the recommended (annual) plan card.
-msgctxt "best_value"
-msgid "Best value"
-msgstr "En avantajlı"
-
 #. Used in Main/Account/Wallet/WalletView.swift.
 msgctxt "bittensor"
 msgid "Bittensor"
@@ -8868,6 +8863,36 @@ msgctxt "other"
 msgid "Other"
 msgstr "Diğer"
 
+#. Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.
+msgctxt "other_plan_cancel"
+msgid "Cancel the other plan"
+msgstr "Diğer planı iptal et"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.
+msgctxt "other_plan_renewal_off"
+msgid "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "Kripto ödemeniz ulaştı. Diğer Pro planınızın yenilenmesini kapattık, bu yüzden o plan için sizden bir daha ücret alınmayacak."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_renews_apple"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak App Store planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_renews_card"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak kartla ödenen planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_renews_gamma"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Gamma planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_renews_google"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Google Play planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+
 #. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
 msgctxt "out_of_data_buy_data"
 msgid "Buy data"
@@ -8883,7 +8908,7 @@ msgctxt "out_of_data_buy_data_kill_switch_note"
 msgid "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device."
 msgstr "Kill switch açık, bu yüzden bu sayfa burada yüklenemiyor. Ayarlar'dan kapatın veya ur.io/buy-data adresini başka bir cihazda açın."
 
-#. Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+#. What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "out_of_data_free_body"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 msgstr "UR Pro; ayda 10 TiB, sağlayıcıların kalite kademesini ve WireGuard, OpenVPN ve SOCKS profillerini ekler."
@@ -9177,11 +9202,6 @@ msgstr "{}/ay"
 msgctxt "plan_price_per_year"
 msgid "{}/year"
 msgstr "{}/yıl"
-
-#. Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.
-msgctxt "plan_save_percent"
-msgid "Save {}%"
-msgstr "%{} tasarruf"
 
 #. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
@@ -12783,6 +12803,26 @@ msgstr "Bağlanmak için dokunun"
 msgctxt "tap_to_refetch"
 msgid "Tap to try and fetch location."
 msgstr "Konumu yeniden almayı denemek için dokunun."
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_api_key"
+msgid "API key"
+msgstr "API anahtarı"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_consumer_subscription"
+msgid "Consumer subscription"
+msgstr "Bireysel abonelik"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_team_plan"
+msgid "Team or business plan"
+msgstr "Ekip veya işletme planı"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_terms_notice"
+msgid "The vendor's terms apply to every use of this login, and sharing a consumer subscription across a Team may break them."
+msgstr "Hizmetin koşulları bu oturum açma bilgilerinin her kullanımında geçerlidir ve bireysel bir aboneliği bir Team içinde paylaşmak bu koşulları ihlal edebilir."
 
 #. Label for the terms and conditions acceptance checkbox.
 #. It should read like "I agree to URnetwork's <link>Terms and Services</link> and <link>Privacy Policy</link>"
