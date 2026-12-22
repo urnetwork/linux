@@ -2936,12 +2936,12 @@ void SdkHost::SetupWalletCallbacks() {
     // sign-in in flight).
     if (!attemptReturn) {
       std::fprintf(stderr, "[sso] ignored a return that is not the attempt in flight's (%s)\n",
-                   verdict.error.c_str());
+                   sso::LogReason(r, verdict).c_str());
       return;
     }
     if (!verdict.ok) {
       std::fprintf(stderr, "[sso] rejected return for %s: %s\n", provider.c_str(),
-                   verdict.error.c_str());
+                   sso::LogReason(r, verdict).c_str());
       // the attempt's own return carried the refusal of the api's callback:
       // its words for the screen, "" for none a person can read, such as a
       // bare code (sdk SignInRefusalText)
@@ -3372,9 +3372,11 @@ void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& re
   }
   sso::BrowserFailure failure = sso::BrowserFailure::None;
   if (!refusal.empty()) {
-    failure = sso::BrowserFailureFor(urnet::browserSignInErrorCodeOf(refusal));
-    std::fprintf(stderr, "[sso] the %s return was refused: %s\n", provider.c_str(),
-                 refusal.c_str());
+    // the code alone is logged: the text after it can be the provider's own
+    const std::string code = urnet::browserSignInErrorCodeOf(refusal);
+    failure = sso::BrowserFailureFor(code);
+    std::fprintf(stderr, "[sso] the %s return was refused (%s)\n", provider.c_str(),
+                 code.empty() ? "no code" : code.c_str());
     // a stray or replayed return: the attempt waits on for its own
     if (failure == sso::BrowserFailure::KeepWaiting) return;
   }

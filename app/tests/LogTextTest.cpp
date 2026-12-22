@@ -178,7 +178,7 @@ UR_TEST(LogText_TheOtherLinesAWalletErrorReaches) {
     size_t count;
   } lines[] = {
       {"AccountPage.cpp", "\"account: a call failed: %s\"", 1},
-      {"AccountPage.cpp", "\"account: add sign-in failed: %s\"", 2},
+      {"AccountPage.cpp", "\"account: add sign-in failed: %s\"", 1},
       {"AccountPage.cpp", "\"account: snackbar unbound; dropping message: %s\"", 1},
       {"SdkHost.cpp", "\"sdkhost: a call to URnetwork got no answer: %s\"", 1},
   };
@@ -191,6 +191,44 @@ UR_TEST(LogText_TheOtherLinesAWalletErrorReaches) {
     }
     UR_EXPECT_EQ(want.count, found);
   }
+}
+
+// A sign-in's and a purchase's lines say that the step ended and how: no email,
+// phone number, sign-in code, token or link that carries one, and of a browser
+// sign-in that failed its code, never the provider's text.
+UR_TEST(LogText_TheSignInAndPurchaseLinesLogNoValueOfTheirs) {
+  const std::regex value(
+      "\\b(\\w*[uU]serAuth_?|user_auth|\\w*[eE]mail_?|\\w*[pP]hone\\w*|password_?|\\w*[jJ]wt|"
+      "\\w*[tT]oken_?|\\w*[sS]ecret_?|authCode|payUrl|checkoutUrl|\\w*[sS]essionId_?|"
+      "\\w*SubscriptionId_?|cardReportStoreId_|refusal|refusalText|returnUrl|verdict\\.error|"
+      "r\\.error|state|nonce)(\\.raw\\(\\))?\\.c_str\\(\\)");
+  // the reading finds such a value, and lets a code by
+  const auto reads = [&value](const std::string& call) { return std::regex_search(call, value); };
+  UR_EXPECT_TRUE(reads("g_message(\"to %s\", loginUserAuth_.c_str());"));
+  UR_EXPECT_TRUE(reads("g_message(\"%s\", verdict.error.c_str());"));
+  UR_EXPECT_FALSE(reads("g_message(\"%s\", code.c_str());"));
+  for (const char* const file :
+       {"SdkHost.cpp", "MainWindow.cpp", "AuthViews.cpp", "AccountPage.cpp", "Onboarding.cpp",
+        "GuestConversionSheet.cpp", "UpgradeSheet.cpp", "SubscriptionBalance.cpp",
+        "CryptoInvoiceHost.cpp", "CryptoInvoiceView.cpp"}) {
+    const std::string code = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file, !code.empty());
+    for (const std::string& call : LogCalls(code)) {
+      UR_EXPECT_TRUE_MSG(std::string(file) + ": " + call, !reads(call));
+    }
+  }
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(host, "sso::LogReason(r, verdict).c_str()"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::FinishApiSignIn("),
+                                  "code.empty() ? \"no code\" : code.c_str()"));
+  // adding a sign-in with a provider: that it failed, without the error's text
+  size_t provider = 0;
+  for (const std::string& call : LogCalls(wiring::ReadCode("AccountPage.cpp"))) {
+    if (call.find("add sign-in with a provider failed") == std::string::npos) continue;
+    ++provider;
+    UR_EXPECT_TRUE_MSG(call, call.find("result.error") == std::string::npos);
+  }
+  UR_EXPECT_EQ(size_t{1}, provider);
 }
 
 // systemd writes a scope's description to the journal, so the launcher names
