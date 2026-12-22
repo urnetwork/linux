@@ -3,6 +3,7 @@
 #include "ExternalLaunch.hpp"
 #include "DataInfo.hpp"
 #include "DurationWords.hpp"
+#include "ProFeaturesText.hpp"
 #include "ProUpgradeReaction.hpp"
 
 #include "SsoBridge.hpp"
@@ -14,7 +15,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
-#include <langinfo.h>
 
 #include <glibmm/datetime.h>
 
@@ -71,23 +71,6 @@ std::optional<int64_t> UnixSecondsOf(const std::string& rfc3339) {
   const Glib::DateTime when = Glib::DateTime::create_from_iso8601(rfc3339);
   if (!when) return std::nullopt;
   return static_cast<int64_t>(when.to_unix());
-}
-
-// Unix seconds as the locale's medium date, with no time ("Dec 29, 2026"):
-// the end a Pro ending notice names (parity P16; plan_alerts::MediumDatePattern
-// over the C library's date order and month names).
-std::string MediumDateTextOf(int64_t unixSeconds) {
-  GDateTime* when = g_date_time_new_from_unix_local(unixSeconds);
-  if (!when) return std::string();
-  const char* order = nl_langinfo(D_FMT);
-  const std::string pattern = plan_alerts::MediumDatePattern(order ? order : "");
-  gchar* text = g_date_time_format(when, pattern.c_str());
-  if (!text) text = g_date_time_format(when, "%x");
-  g_date_time_unref(when);
-  if (!text) return std::string();
-  std::string out(text);
-  g_free(text);
-  return out;
 }
 
 // The wall clock, in seconds: the data and plan alerts' UTC days and ends are
@@ -2813,6 +2796,10 @@ void MainWindow::BuildHome() {
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
+  // Settings > Connections: the hosted proxies row of an account that needs Pro
+  settingsPage_->on_hosted_proxies_upgrade = [this] {
+    OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE, URNET_PAYWALL_FEATURE_PROXY_PROTOCOL);
+  };
   shell_->SetPage("settings", *settingsPage_);
   // the windows tag->load mapping: each destination loads on selection (and
   // again on auth change, through ApplyAuthState)
@@ -4415,7 +4402,7 @@ void MainWindow::ObserveProEnding() {
   const bool shows =
       plan_alerts::BannerShows(due, PrefInt64(plan_alerts::kProEndingClosedDayKey), today);
   if (connectPage_) {
-    connectPage_->ApplyProEndingNotice(shows, shows ? MediumDateTextOf(*end) : std::string());
+    connectPage_->ApplyProEndingNotice(shows, shows ? LocalMediumDate(*end) : std::string());
   }
   // its event: once a UTC day, for the banner in a window on screen (P14)
   if (plan_alerts::BannerEventDue(shows, windowVisible_, today,
@@ -4441,7 +4428,7 @@ void MainWindow::ObserveProEnding() {
   if (plan_alerts::ProEndingNotifies(due, proEnd->posts, alertsOn, static_cast<bool>(app), *end,
                                      PrefInt64(plan_alerts::kProEndingNotifiedEndKey))) {
     auto notification = Gio::Notification::create(
-        Format(T_("pro_ending_title", "Your year of Pro ends {}"), MediumDateTextOf(*end)));
+        Format(T_("pro_ending_title", "Your year of Pro ends {}"), LocalMediumDate(*end)));
     notification->set_body(T_("pro_ending_body", "It doesn't renew on its own. Renew to keep Pro."));
     app->send_notification(kProEndingNoticeId, notification);
     proEndingNoticePosted_ = true;
@@ -4703,14 +4690,6 @@ void MainWindow::OnRefusedSignInRetry(const AuthResult& result) {
 // ---- the Pro features in use (ProFeaturesNotice.hpp) ----------------------------
 
 namespace {
-// The sdk's prompt (ProFeaturesSnapshot.MainPrompt), by its exported values;
-// anything else, or none, is no notice.
-pro_features::Prompt ToProFeaturesPrompt(const std::string& prompt) {
-  if (prompt == urnet::ProFeaturesPromptUpgrade) return pro_features::Prompt::Upgrade;
-  if (prompt == urnet::ProFeaturesPromptStopped) return pro_features::Prompt::Stopped;
-  return pro_features::Prompt::None;
-}
-
 // The network the stored jwt names, "" when it names none or cannot be read.
 std::string SignedInNetworkId(SdkHost& host) {
   const std::optional<urnet::ByJwt> byJwt = host.ParseByJwt();
@@ -4801,11 +4780,17 @@ void MainWindow::RefreshProFeatures(const char* reason) {
 void MainWindow::ApplyProFeatures() {
   pro_features::Prompt prompt = pro_features::Prompt::None;
   std::string mainPrompt;
+  int64_t endTimeMillis = 0;
+  pro_features::HostedProxies hosted;
   if (signedIn_ && proFeaturesVc_) {
     try {
       if (const std::optional<urnet::ProFeaturesSnapshot> snapshot = proFeaturesVc_->getSnapshot()) {
         mainPrompt = snapshot->MainPrompt;
-        prompt = ToProFeaturesPrompt(snapshot->MainPrompt);
+        prompt = pro_features::PromptOf(snapshot->MainPrompt);
+        if (snapshot->Status && snapshot->Status->HostedProxies) {
+          endTimeMillis = snapshot->Status->HostedProxies->EndTime;
+          hosted = pro_features::HostedProxiesOf(*snapshot->Status->HostedProxies);
+        }
       }
     } catch (const std::exception& e) {
       // the page keeps what it shows; the next change reads again
@@ -4821,7 +4806,10 @@ void MainWindow::ApplyProFeatures() {
       g_message("pro features: the Connect page shows the notice (\"%s\")", mainPrompt.c_str());
     }
   }
-  if (connectPage_) connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt));
+  if (connectPage_) connectPage_->ApplyProFeaturesNotice(pro_features::NoticeFor(prompt), endTimeMillis);
+  // the Settings row that leads to hosted proxies, and the Get Pro sheets
+  host_.SetHostedProxies(hosted);
+  if (settingsPage_) settingsPage_->SetHostedProxiesEntry(hosted.entry);
 }
 
 void MainWindow::DismissProFeaturesNotice() {

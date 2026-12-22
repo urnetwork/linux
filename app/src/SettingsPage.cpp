@@ -1773,6 +1773,15 @@ void SettingsPage::OpenLink(const std::string& url) {
   }
 }
 
+void SettingsPage::SetHostedProxiesEntry(pro_features::Entry entry) {
+  hostedProxiesEntry_ = entry;
+  const pro_features::Text note = pro_features::EntryNote(entry);
+  const Glib::ustring text = T_(note.key, note.english);
+  cloudProxiesRow_.note->set_text(text);
+  // the row's name is its title and its note (kit::MakePaneTwoLineRowButton)
+  kit::SetAccessibleLabel(*cloudProxiesRow_.root, cloudProxiesRow_.title->get_text() + ". " + text);
+}
+
 // ---- Pane A: Connections (§3.2) --------------------------------------------
 
 void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
@@ -1935,14 +1944,20 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
   // Row 5b — cloud proxies, for a TV, a console or a router (owner
   // 2026-12-15). The app has no protocol switch, so WireGuard, OpenVPN, SOCKS
   // and HTTPS proxies are created on ur.io, and this row opens that page in
-  // the browser (CloudProxyLink.hpp).
-  auto proxiesRow = kit::MakePaneTwoLineRowButton(
+  // the browser (CloudProxyLink.hpp). For an account that needs Pro for one, the
+  // row opens the window's Get Pro instead (SetHostedProxiesEntry).
+  const pro_features::Text proxiesNote = pro_features::EntryNote(hostedProxiesEntry_);
+  cloudProxiesRow_ = kit::MakePaneTwoLineRowButton(
       T_("use_on_tv_console_router", "Use on a TV, console or router"),
-      T_("use_on_tv_console_router_note",
-         "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."),
-      kRowTall);
-  proxiesRow.root->signal_clicked().connect([this] { OpenLink(cloudproxy::kProxiesUrl); });
-  host.append(*proxiesRow.root);
+      T_(proxiesNote.key, proxiesNote.english), kRowTall);
+  cloudProxiesRow_.root->signal_clicked().connect([this] {
+    if (hostedProxiesEntry_ == pro_features::Entry::Upgrade) {
+      if (on_hosted_proxies_upgrade) on_hosted_proxies_upgrade();
+      return;
+    }
+    OpenLink(cloudproxy::kProxiesUrl);
+  });
+  host.append(*cloudProxiesRow_.root);
 
   // Row 5c — the hotspot proxy, as the android app's Settings > Hotspot proxy:
   // this computer's connection shared with the devices on its hotspot or

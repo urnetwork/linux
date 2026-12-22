@@ -659,6 +659,13 @@ UR_TEST(dataLimitAlertIsTheSameKindWithDataToBuy) {
   UR_EXPECT_TRUE(std::string(urnw::balance_notice::kProBenefits.english) ==
                  "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and "
                  "SOCKS profiles, and more hosted proxies.");
+  // and once the server reports hosted proxies as part of Pro, the one that
+  // names them and the browser extension
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::ProBenefits(false).key) == "pro_benefits_tooltip");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::ProBenefits(true).key) == "pro_benefits_with_extension");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::ProBenefits(true).english) ==
+                 "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and "
+                 "hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN.");
   s.captured = true;
   UR_EXPECT_TRUE(std::string(TrafficText(s).key) == "data_limit_held_notice");
   s.captured = false;

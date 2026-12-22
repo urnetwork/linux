@@ -64,6 +64,7 @@
 
 #include "AppSplit.hpp"
 #include "PaneKit.hpp"
+#include "ProFeaturesNotice.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 #include "UpdateChecker.hpp"
@@ -140,6 +141,10 @@ class SettingsPage : public Gtk::Box {
   // App split rules row says so under its title; the sheet draws the
   // controller's availability, which SdkHost takes from the same status.
   void SetAppSplit(const appsplit::State& state);
+  // What the row that leads to hosted proxies does, as the server reports them
+  // (ProFeaturesNotice.hpp): its note, and whether a click opens the ur.io page
+  // or the window's Get Pro.
+  void SetHostedProxiesEntry(pro_features::Entry entry);
   // The app rules controller's snapshot changed, or a device came or went:
   // the row's note and an open sheet are drawn again.
   void OnAppSplitEvent();
@@ -217,6 +222,9 @@ class SettingsPage : public Gtk::Box {
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
+  // The hosted proxies row of an account that needs Pro for one: the window's
+  // Get Pro.
+  std::function<void()> on_hosted_proxies_upgrade;
 
  private:
   // ---- construction --------------------------------------------------------
@@ -451,6 +459,9 @@ class SettingsPage : public Gtk::Box {
   // availability it draws (SetAppSplit).
   Gtk::Label* appSplitNote_ = nullptr;
   appsplit::State appSplit_;
+  // The hosted proxies row and what it does (SetHostedProxiesEntry).
+  kit::PaneTwoLineRowButton cloudProxiesRow_;
+  pro_features::Entry hostedProxiesEntry_ = pro_features::Entry::Unchanged;
   std::unique_ptr<HotspotProxySheet> hotspotProxySheet_;
   std::unique_ptr<Gtk::Window> confirmDialog_;  // the uninstall confirmation
 };

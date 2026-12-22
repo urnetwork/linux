@@ -795,8 +795,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Reads the network's proxies again; `reason` (a literal) names why in the
   // log. Nothing while signed out or with no controller.
   void RefreshProFeatures(const char* reason);
-  // The Connect page's notice from the controller's latest snapshot; none
-  // without a controller.
+  // The Connect page's notice from the controller's latest snapshot, with what
+  // the Settings row that leads to hosted proxies and the Get Pro sheets say;
+  // no notice, and both as before the server reports them, without a
+  // controller.
   void ApplyProFeatures();
   // The notice's close: the sdk withdraws it while its prompt stays the same.
   void DismissProFeaturesNotice();
