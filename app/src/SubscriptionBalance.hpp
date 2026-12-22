@@ -126,8 +126,10 @@ class SubscriptionBalanceStore {
   void OnJwtRefreshed();
 
   // The upgrade/redeem confirmation poll: 5s interval, 2 minutes of active
-  // (visible and focused) polling before it gives up.
-  void StartConfirmationPolling();
+  // (visible and focused) polling before it gives up. `alreadyPro`: the network
+  // was Pro before this payment, so Pro ends neither the poll nor its give-up;
+  // the caller, who hears of the credit, stops it (StopConfirmationPolling).
+  void StartConfirmationPolling(bool alreadyPro = false);
   void ClearPurchaseConfirmationTimeout();
   // The purchase being confirmed was refused (the upgrade sheet's card
   // payment report, CardPaymentReport.hpp): nothing will land, so the
@@ -428,6 +430,7 @@ class SubscriptionBalanceStore {
   sigc::connection pollingTimer_;
   ConfirmationPollGate gate_{kConfirmationBudgetMillis};
   bool purchaseConfirmationTimedOut_ = false;
+  bool confirmingAlreadyPro_ = false;  // StartConfirmationPolling's alreadyPro
 };
 
 }  // namespace urnw

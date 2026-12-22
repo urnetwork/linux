@@ -66,7 +66,7 @@ UR_TEST(webProcessTerminationIsRoutedThroughTheCrashRoute) {
   const std::string body = FunctionBody(sheet, "void UpgradeSheet::OnWebProcessTerminated()");
   UR_EXPECT_TRUE(Has(body, "RouteCheckoutCrash(pageLoaded_, webFallbackTried_)"));
   UR_EXPECT_TRUE(Has(body, "\"checkout_interrupted_confirming\""));
-  UR_EXPECT_TRUE(Has(body, "balance_.StartConfirmationPolling()"));
+  UR_EXPECT_TRUE(Has(body, "balance_.StartConfirmationPolling(proBeforeAttempt_)"));
   UR_EXPECT_TRUE(Has(body, "SetState(State::Waiting)"));
   UR_EXPECT_TRUE(Has(body, "OnCheckoutLoadFailed()"));
 }

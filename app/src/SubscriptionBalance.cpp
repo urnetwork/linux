@@ -111,6 +111,7 @@ void SubscriptionBalanceStore::Start() {
   hasFetched_ = false;
   errorFetching_ = false;
   purchaseConfirmationTimedOut_ = false;
+  confirmingAlreadyPro_ = false;
   didDetectUpgradeToPro_ = false;
   subscriptionStoreFamily_.clear();
   usedByteCount_ = pendingByteCount_ = availableByteCount_ = startBalanceByteCount_ = 0;
@@ -451,7 +452,7 @@ void SubscriptionBalanceStore::FetchSubscriptionBalance() {
                 serverIsPro ? urnet::classifySubscriptionStore(result->current_subscription->store)
                             : std::string(),
                 activeFamilies);
-            if (serverIsPro) {
+            if (serverIsPro && !confirmingAlreadyPro_) {
               // A Pro confirmation resolves an earlier confirmation give-up,
               // even when it lands late (background poll, next window focus):
               // the upgrade sheet recovers TimedOut -> Success off this flip.
@@ -521,7 +522,7 @@ void SubscriptionBalanceStore::FinishRead(bool ok) {
   // awaited fetch — errors included, or an unreachable server would
   // keep the confirmation poll spinning past its deadline forever.
   if (gate_.Confirming()) {
-    if (IsSupporterWithBalance()) {
+    if (IsSupporterWithBalance() && !confirmingAlreadyPro_) {
       StopPolling();
     } else if (gate_.ExpiredAt(NowMillis())) {
       // the server never confirmed within the (active-time) window —
@@ -861,7 +862,8 @@ void SubscriptionBalanceStore::StartBackgroundPolling(bool fetchNow) {
       kBackgroundPollingSeconds);
 }
 
-void SubscriptionBalanceStore::StartConfirmationPolling() {
+void SubscriptionBalanceStore::StartConfirmationPolling(bool alreadyPro) {
+  confirmingAlreadyPro_ = alreadyPro;
   if (gate_.Confirming()) return;
   backgroundTimer_.disconnect();
 
@@ -924,6 +926,7 @@ void SubscriptionBalanceStore::StopPolling() {
 
 void SubscriptionBalanceStore::ClearPurchaseConfirmationTimeout() {
   purchaseConfirmationTimedOut_ = false;
+  confirmingAlreadyPro_ = false;
   Emit();
 }
 
@@ -931,6 +934,7 @@ void SubscriptionBalanceStore::StopConfirmationPolling() {
   const bool confirming = gate_.Confirming();
   if (!confirming && !purchaseConfirmationTimedOut_) return;
   purchaseConfirmationTimedOut_ = false;
+  confirmingAlreadyPro_ = false;
   if (confirming) {
     pollingTimer_.disconnect();
     gate_.Stop();

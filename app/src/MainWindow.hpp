@@ -637,11 +637,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   enum class UpsellOpening { Tap, BlockedPress, LowData };
   // THE ONE ROUTE every out-of-data upgrade takes. A guest converts first. A
   // Pro plan is offered data (Buy data, Redeem), never Pro. A free plan is
-  // offered the welcome offer's page while it can be redeemed; a network that
-  // never had the offer gets it issued from out_of_data first (a tap waits
-  // for the server up to plan_alerts::kIssueWaitMillis); otherwise the
+  // offered the welcome offer's page while it can be redeemed; otherwise the
   // upgrade sheet's regular trial, which says when the free data refreshes
-  // when `freeRefresh` (only a blocked connect's opening).
+  // when `freeRefresh` (only a blocked connect's opening). A network that
+  // never had the offer has it issued from out_of_data meanwhile, and its
+  // price lands on the open plans: the tap never waits for the server.
   void OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh = false);
   // The free plan's page as the offer stands now, with the out-of-data events.
   void FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh);
@@ -672,9 +672,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   // (a call with no answer is asked again at the next out-of-data surface).
   void IssueOutOfDataOffer();
   void OnOutOfDataOfferIssued();
-  // The tap waiting on the issue goes on: when it answered, or when the wait
-  // is over.
-  void ResumeUpsellAwaitingIssue();
   bool OutOfDataOfferEligible() const;
   plan_alerts::UpsellRoute OutOfDataRouteNow() const;
   // The Connect page's held alert shows or goes (UpdateBalanceNotice): the
@@ -685,12 +682,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   enum class OfferIssue { None, InFlight, Answered };
   OfferIssue outOfDataIssue_ = OfferIssue::None;
   uint64_t outOfDataIssueEpoch_ = 0;  // a sign-in or sign-out drops an answer in flight
-  struct AwaitingUpsell {
-    UpsellOpening opening = UpsellOpening::Tap;
-    bool freeRefresh = false;
-  };
-  std::optional<AwaitingUpsell> upsellAwaitingIssue_;
-  sigc::connection upsellIssueWait_;
   bool upsellShownAwaitsIssue_ = false;  // the alert's shown event waits on the issue
   plan_alerts::UpsellEpisode upsellEpisode_;
 

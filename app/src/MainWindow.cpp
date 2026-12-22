@@ -1689,8 +1689,7 @@ MainWindow::~MainWindow() {
   instantWindowTimer_.disconnect();
   instantSlowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
-  // the out-of-data upsell's waits carry `this` too
-  upsellIssueWait_.disconnect();
+  // Buy data's wait carries `this` too
   buyDataWait_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
@@ -4105,22 +4104,11 @@ void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
     return;
   }
   // a free account: Pro first, with the welcome offer (D2). A network that
-  // never had the offer gets it now; the tap waits for the server's answer,
-  // and opens the trial if none comes in time.
-  if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
-    upsellAwaitingIssue_ = AwaitingUpsell{opening, freeRefresh};
-    upsellIssueWait_.disconnect();
-    upsellIssueWait_ = Glib::signal_timeout().connect(
-        [this]() -> bool {
-          upsellIssueWait_ = sigc::connection();
-          g_message("upsell: the welcome offer was not issued in time; opening the trial");
-          ResumeUpsellAwaitingIssue();
-          return false;
-        },
-        plan_alerts::kIssueWaitMillis);
-    IssueOutOfDataOffer();
-    return;
-  }
+  // never had the offer is asked for it now, and the plans open at once: buying
+  // never waits for the server's answer (mmm DESIGNSTYLE "Paying is always
+  // easy"), and an offer that lands goes on the plans already showing
+  // (OnOutOfDataOfferIssued).
+  if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) IssueOutOfDataOffer();
   FinishOutOfDataUpsell(opening, freeRefresh);
 }
 
@@ -4133,7 +4121,8 @@ void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) 
   if (OutOfDataOfferEligible()) {
     OpenOutOfDataOffer();
   } else {
-    // expired, redeemed, refused, held out, or no answer: the regular trial
+    // expired, redeemed, refused, held out, or not answered yet: the plans
+    // with the regular trial
     OpenOutOfDataTrial(freeRefresh);
   }
 }
@@ -4240,7 +4229,7 @@ void MainWindow::OpenRedeemDataCode() {
 }
 
 void MainWindow::IssueOutOfDataOffer() {
-  if (outOfDataIssue_ == OfferIssue::InFlight) return;  // its answer resumes what waits
+  if (outOfDataIssue_ == OfferIssue::InFlight) return;
   if (outOfDataIssue_ == OfferIssue::Answered || !host_.IsLoggedIn()) {
     OnOutOfDataOfferIssued();
     return;
@@ -4257,7 +4246,7 @@ void MainWindow::IssueOutOfDataOffer() {
           if (epoch != outOfDataIssueEpoch_) return;  // a sign-in or sign-out since
           if (err || !result) {
             // no answer (a held tunnel, no network): asked again at the next
-            // out-of-data surface; this one goes on to the trial
+            // out-of-data surface; the plans show the regular trial
             if (err) g_warning("upsell: the welcome offer issue failed: %s", err->c_str());
             outOfDataIssue_ = OfferIssue::None;
           } else {
@@ -4281,15 +4270,8 @@ void MainWindow::OnOutOfDataOfferIssued() {
     upsellShownAwaitsIssue_ = false;
     SendUpsellEvent(plan_alerts::kEventUpsellShown, false);
   }
-  ResumeUpsellAwaitingIssue();
-}
-
-void MainWindow::ResumeUpsellAwaitingIssue() {
-  upsellIssueWait_.disconnect();
-  if (!upsellAwaitingIssue_) return;
-  const AwaitingUpsell awaiting = *upsellAwaitingIssue_;
-  upsellAwaitingIssue_.reset();
-  FinishOutOfDataUpsell(awaiting.opening, awaiting.freeRefresh);
+  // the plans opened before the answer: the offer's price goes on them
+  if (upgradeSheet_) upgradeSheet_->OnBalanceChanged();
 }
 
 bool MainWindow::OutOfDataOfferEligible() const {
@@ -4466,12 +4448,10 @@ void MainWindow::WithdrawDataPlanNotifications() {
 void MainWindow::ResetDataPlanAlerts() {
   WithdrawDataPlanNotifications();
   CloseOutOfDataProDialog();
-  // the upsell: a new episode, the offer issue asked again, nothing waiting
+  // the upsell: a new episode, the offer issue asked again
   upsellEpisode_.End();
   outOfDataIssue_ = OfferIssue::None;
   ++outOfDataIssueEpoch_;
-  upsellAwaitingIssue_.reset();
-  upsellIssueWait_.disconnect();
   upsellShownAwaitsIssue_ = false;
   // the banners go with the session; Settings' switch stays as it was set
   // (P13)

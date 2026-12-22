@@ -118,11 +118,6 @@ inline constexpr const char* kProEndingNotifiedEndKey = "pro_ending_notified_end
 // reads as no offer: the regular trial.
 inline constexpr const char* kOfferSurfaceOutOfData = "out_of_data";
 
-// How long a tap that needs the offer issued waits for the server before the
-// regular trial opens instead (a held tunnel can keep the call from answering).
-// One wait for every app (parity P2).
-inline constexpr int kIssueWaitMillis = 4000;
-
 // Whether the welcome offer can be redeemed now: the server answered it active
 // and its deadline, which must parse, is still ahead (the sdk's
 // OnboardingOffer.IsRedeemableAt: an answer kept past the deadline still reads
@@ -134,7 +129,8 @@ constexpr bool OfferEligible(bool active, std::optional<int64_t> expiresAtUnix, 
 enum class UpsellRoute {
   // the welcome offer's page (the onboarding offer page on its own)
   WelcomeOffer,
-  // the network never had the offer: issue it from out_of_data, then route again
+  // the network never had the offer: issue it from out_of_data, and open the
+  // plans meanwhile
   IssueOffer,
   // the regular trial at the regular price (the upgrade sheet)
   Trial,

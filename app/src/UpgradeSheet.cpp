@@ -788,6 +788,9 @@ void UpgradeSheet::StartCheckout() {
   paySheetSubscriptionId_.clear();
   checkoutSessionId_.clear();
   cardPaymentReported_ = false;
+  // read now: a webhook can make the network Pro before the pay page hands back
+  proBeforeAttempt_ = balance_.IsPro();
+  cardCredited_ = false;
   cardReportStoreId_.clear();
   // a card purchase's success shows no refund code
   paidRefundCode_.clear();
@@ -1013,7 +1016,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
                  "Complete your purchase in the browser. Your plan updates here automatically "
                  "once payment is confirmed."));
           ReportCardPayment(/*paySheet=*/false);
-          balance_.StartConfirmationPolling();
+          balance_.StartConfirmationPolling(proBeforeAttempt_);
           SetState(State::Waiting);
         });
       });
@@ -1065,7 +1068,8 @@ void UpgradeSheet::ReportCardPayment(bool paySheet) {
           switch (CardReportOutcomeFor(credited, refused)) {
             case CardReportOutcome::Credited:
               // the server holds the credit: read the balance now, which also
-              // takes a timed-out wait to the success state
+              // takes a timed-out wait to the success state (OnBalanceChanged)
+              if (attempt == attempt_) cardCredited_ = true;
               balance_.FetchNow();
               return;
             case CardReportOutcome::Refused:
@@ -1374,7 +1378,7 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
       if (!sessionId.empty()) checkoutSessionId_ = sessionId;
       ReportCardPayment(/*paySheet=*/!checkoutRedirect);
       waitingLabel_->set_text(T_("processing_payment", "Processing payment"));
-      balance_.StartConfirmationPolling();
+      balance_.StartConfirmationPolling(proBeforeAttempt_);
       SetState(State::Waiting);
       return;
     }
@@ -1423,7 +1427,7 @@ void UpgradeSheet::OnWebProcessTerminated() {
                "The checkout view closed unexpectedly. If your payment went through, your plan "
                "updates here automatically — there's no need to buy again."));
         ReportCardPayment(/*paySheet=*/paySheetActive_);
-        balance_.StartConfirmationPolling();
+        balance_.StartConfirmationPolling(proBeforeAttempt_);
         SetState(State::Waiting);
         return;
       case CheckoutCrashRoute::RetryCheckout:
@@ -1476,14 +1480,17 @@ void UpgradeSheet::OnBalanceChanged() {
   // confirmation deadline gave up (the store falls back to the background
   // poll, and every window re-show fetches) — the purchase did go through,
   // so recover straight to the success state.
-  if (state_ == State::TimedOut && balance_.IsPro()) {
+  // An account that already was Pro waits for its payment's credit: Pro alone
+  // says nothing about it.
+  const bool confirmed =
+      CardPaymentConfirmed(proBeforeAttempt_, cardCredited_, balance_.IsPro());
+  if (confirmed && (state_ == State::Waiting || state_ == State::TimedOut)) {
     SetState(State::Success);
+    // the poll of an account that already was Pro doesn't end on Pro
+    if (proBeforeAttempt_) balance_.StopConfirmationPolling();
     return;
   }
-  if (state_ != State::Waiting) return;
-  if (balance_.IsPro()) {
-    SetState(State::Success);
-  } else if (balance_.PurchaseConfirmationTimedOut()) {
+  if (state_ == State::Waiting && balance_.PurchaseConfirmationTimedOut()) {
     SetState(State::TimedOut);
   }
 }
@@ -1676,6 +1683,9 @@ void UpgradeSheet::OnCryptoPaid() {
     holdsCelebration_ = true;
     host_.CryptoInvoice().HoldCelebration();
   }
+  // the paid invoice is this payment's confirmation: a wait the sheet opens
+  // onto again follows Pro
+  proBeforeAttempt_ = false;
   // What a confirmed card purchase does: the confirmation poll reads the
   // credited Pro (the window's Pro celebration follows the flip), and the
   // sheet shows its success, which reports the purchase completed once.

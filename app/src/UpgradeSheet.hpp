@@ -219,6 +219,10 @@ class UpgradeSheet : public Gtk::Window {
   std::string paySheetSubscriptionId_;
   std::string checkoutSessionId_;
   bool cardPaymentReported_ = false;  // ReportCardPayment ran for this attempt
+  // The network was Pro as the latest card attempt started, and its report came
+  // back credited: what CardPaymentConfirmed reads.
+  bool proBeforeAttempt_ = false;
+  bool cardCredited_ = false;
   // the Stripe id this attempt's purchase events end with, from its report's
   // answer (urnet::purchaseReportStoreId): the invoice the answer names, which
   // the server's ledgers key the credit on, else the id it was reported by;
