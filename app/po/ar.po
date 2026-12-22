@@ -1483,6 +1483,176 @@ msgctxt "bittensor_continue_in_browser"
 msgid "Continue in your browser and approve the request in the {} extension."
 msgstr "تابع في متصفحك ووافق على الطلب في إضافة {}."
 
+#. Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.
+msgctxt "bittensor_convert_action"
+msgid "Convert to TAO"
+msgstr "حوّل إلى TAO"
+
+#. Convert SN25α to TAO screen, label before the SN25α this key holds.
+msgctxt "bittensor_convert_balance"
+msgid "On this key"
+msgstr "في هذا المفتاح"
+
+#. Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.
+msgctxt "bittensor_convert_body"
+msgid "The TAO lands on this same key. To send it, use a Bittensor wallet with your recovery phrase."
+msgstr "يصل TAO إلى المفتاح نفسه. لإرساله، استخدم محفظة Bittensor مع عبارة النسخ الاحتياطي الخاصة بك."
+
+#. Convert SN25α to TAO screen, the button that sends the conversion.
+msgctxt "bittensor_convert_confirm"
+msgid "Convert"
+msgstr "حوّل"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.
+msgctxt "bittensor_convert_done_body"
+msgid "{0} became {1}."
+msgstr "أصبح {0} الآن {1}."
+
+#. Convert SN25α to TAO screen, title when the conversion is done.
+msgctxt "bittensor_convert_done_title"
+msgid "Converted"
+msgstr "تم التحويل"
+
+#. Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.
+msgctxt "bittensor_convert_error_amount"
+msgid "Enter an amount, like 1.5."
+msgstr "أدخل مبلغًا، مثل 1.5."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_high"
+msgid "You can convert up to {}."
+msgstr "يمكنك تحويل ما يصل إلى {}."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_low"
+msgid "The smallest conversion is about {}."
+msgstr "أصغر تحويل هو نحو {}."
+
+#. Convert SN25α to TAO screen, an error when Bittensor can't be reached.
+msgctxt "bittensor_convert_error_chain"
+msgid "Couldn't reach Bittensor. Try again in a minute."
+msgstr "تعذّر الوصول إلى Bittensor. حاول مرة أخرى بعد دقيقة."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.
+msgctxt "bittensor_convert_error_expired"
+msgid "This conversion didn't go through in time, and now it can't. Nothing was charged."
+msgstr "لم يكتمل هذا التحويل في الوقت المحدد، ولا يمكن أن يكتمل الآن. لم يُخصم أي شيء."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.
+msgctxt "bittensor_convert_error_failed"
+msgid "Bittensor couldn't complete this conversion, so nothing was sold. The network fee was still charged."
+msgstr "تعذّر على Bittensor إكمال هذا التحويل، لذلك لم يُبع أي شيء. ومع ذلك خُصمت رسوم الشبكة."
+
+#. Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.
+msgctxt "bittensor_convert_error_impact"
+msgid "That much at once would move the price too far. Convert less at a time."
+msgstr "تحويل هذا القدر دفعة واحدة سيحرّك السعر أكثر من اللازم. حوّل مبلغًا أقل في كل مرة."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_nothing"
+msgid "There's no SN25α on this key yet."
+msgstr "لا يوجد SN25α في هذا المفتاح بعد."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_pending"
+msgid "Another transaction from this key is still on its way. Try again in a few minutes."
+msgstr "لا تزال معاملة أخرى من هذا المفتاح في الطريق. حاول مرة أخرى بعد بضع دقائق."
+
+#. Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.
+msgctxt "bittensor_convert_error_price"
+msgid "The price moved, so nothing was sent. Check the new numbers and try again."
+msgstr "تغيّر السعر، لذلك لم يُرسل أي شيء. راجع الأرقام الجديدة وحاول مرة أخرى."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.
+msgctxt "bittensor_convert_error_refused"
+msgid "Bittensor refused this conversion. Nothing was charged."
+msgstr "رفضت Bittensor هذا التحويل. لم يُخصم أي شيء."
+
+#. Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.
+msgctxt "bittensor_convert_error_too_little"
+msgid "This key holds too little SN25α to convert. It has to cover the fee and Bittensor's smallest conversion."
+msgstr "في هذا المفتاح قدر قليل جدًا من SN25α لا يكفي للتحويل. يجب أن يغطي الرسوم وأصغر تحويل تقبله Bittensor."
+
+#. Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.
+msgctxt "bittensor_convert_error_update"
+msgid "Bittensor changed how converting works. The app needs an update before it can convert."
+msgstr "غيّرت Bittensor طريقة عمل التحويل. يحتاج التطبيق إلى تحديث قبل أن يتمكن من التحويل."
+
+#. Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.
+msgctxt "bittensor_convert_failed_title"
+msgid "Nothing was converted"
+msgstr "لم يُحوَّل أي شيء"
+
+#. Convert SN25α to TAO screen, label before Bittensor's network fee.
+msgctxt "bittensor_convert_fee"
+msgid "Network fee"
+msgstr "رسوم الشبكة"
+
+#. Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_fee_in_alpha"
+msgid "This key has too little TAO for the fee, so it pays about {} instead."
+msgstr "في هذا المفتاح قدر قليل جدًا من TAO لا يكفي للرسوم، لذلك يدفع نحو {} بدلًا من ذلك."
+
+#. Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.
+msgctxt "bittensor_convert_max"
+msgid "Max"
+msgstr "الأقصى"
+
+#. Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.
+msgctxt "bittensor_convert_minimum"
+msgid "Sells for at least"
+msgstr "البيع مقابل ما لا يقل عن"
+
+#. Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.
+msgctxt "bittensor_convert_price"
+msgid "Price of 1 SN25α"
+msgstr "سعر 1 SN25α"
+
+#. Convert SN25α to TAO screen, label before the TAO that should arrive.
+msgctxt "bittensor_convert_receive"
+msgid "You get about"
+msgstr "تحصل على نحو"
+
+#. Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_remainder"
+msgid "The other {} converts too, because Bittensor doesn't keep a balance that small."
+msgstr "يُحوَّل المتبقي {} أيضًا، لأن Bittensor لا تحتفظ برصيد بهذا الصغر."
+
+#. Convert SN25α to TAO screen, under bittensor_convert_sending_title.
+msgctxt "bittensor_convert_sending_body"
+msgid "This usually takes a few seconds."
+msgstr "يستغرق هذا عادةً بضع ثوانٍ."
+
+#. Convert SN25α to TAO screen, title while the conversion is being sent.
+msgctxt "bittensor_convert_sending_title"
+msgid "Sending your conversion"
+msgstr "جارٍ إرسال التحويل"
+
+#. Convert SN25α to TAO screen, title.
+msgctxt "bittensor_convert_title"
+msgid "Convert SN25α to TAO"
+msgstr "حوّل SN25α إلى TAO"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_unknown_title.
+msgctxt "bittensor_convert_unknown_body"
+msgid "We couldn't confirm what this conversion did. Check your balance before you convert again."
+msgstr "لم نتمكن من تأكيد نتيجة هذا التحويل. تحقق من رصيدك قبل أن تحوّل مرة أخرى."
+
+#. Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.
+msgctxt "bittensor_convert_unknown_title"
+msgid "Check your balance"
+msgstr "تحقق من رصيدك"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_waiting_title.
+msgctxt "bittensor_convert_waiting_body"
+msgid "Your conversion was sent. It usually takes about a minute. You can close the app and look again later."
+msgstr "أُرسل التحويل. يستغرق عادةً نحو دقيقة. يمكنك إغلاق التطبيق والعودة لاحقًا للتحقق."
+
+#. Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.
+msgctxt "bittensor_convert_waiting_title"
+msgid "Waiting for Bittensor"
+msgstr "في انتظار Bittensor"
+
 #. Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).
 msgctxt "bittensor_error_address_not_in_wallet"
 msgid "Your {} wallet doesn't have the address you entered. Add or connect that account in the wallet, or enter an address it has."
@@ -2013,7 +2183,7 @@ msgctxt "bittensor_manual_choice_hint"
 msgid "btcli, or any wallet that can sign a pasted message"
 msgstr "btcli أو أي محفظة يمكنها توقيع رسالة تلصقها فيها"
 
-#. Button in ur.io's manual signing form: copies the full btcli command, which contains the message to sign.
+#. Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.
 msgctxt "bittensor_manual_copy_command"
 msgid "Copy btcli command"
 msgstr "نسخ أمر btcli"
@@ -2428,7 +2598,7 @@ msgctxt "claim_to_address_linux"
 msgid "To {}"
 msgstr "إلى {}"
 
-#. Shown when the device cannot send claims (no gas key on this host).
+#. Shown when the device cannot send claims (no gas key on this host). Linux and Windows.
 msgctxt "claim_unavailable_linux"
 msgid "Claiming is not available on this device yet."
 msgstr "المطالبة غير متاحة على هذا الجهاز بعد."
@@ -12291,6 +12461,16 @@ msgctxt "site_app_top200_add_signature"
 msgid "Add device"
 msgstr "إضافة جهاز"
 
+#. App top200: how the URnetwork app claims the spot; {path} is Earnings › Top 200 and {button} the button Claim your spot (claim_your_spot), both in the reader's language. The payout key is the Bittensor key the network is paid to
+msgctxt "site_app_top200_app_body"
+msgid "In the newest version of the URnetwork app, open {0} and tap {1}. If your payout key is in your own wallet, you also sign one message and run one btcli command on a computer."
+msgstr "في أحدث إصدار من تطبيق URnetwork، افتح {0} واضغط على «{1}». إذا كان مفتاح الدفع الخاص بك في محفظتك، فستوقّع أيضًا رسالة واحدة وتشغّل أمر btcli واحدًا على كمبيوتر."
+
+#. App top200: heads the first card, for a network that may claim a spot, about claiming in the URnetwork app
+msgctxt "site_app_top200_app_title"
+msgid "Claim in the app"
+msgstr "احجز في التطبيق"
+
 #. App top200: re-check every device with the hotkey signature
 msgctxt "site_app_top200_apply_hotkey_sig"
 msgid "Apply hotkey signature"
@@ -12435,6 +12615,16 @@ msgstr "اكتب بيان الأسطول على جهاز مزوّد باستخد
 msgctxt "site_app_top200_manifest_hotkey_mismatch"
 msgid "The manifest's hotkey is not the hotkey entered in step 1."
 msgstr "المفتاح الساخن في البيان ليس المفتاح الساخن الذي أُدخل في الخطوة 1."
+
+#. App top200: above the manual steps; someone who claims in the app must skip them, or pays the registration a second time
+msgctxt "site_app_top200_manual_body"
+msgid "Use the steps below only if you run your own hotkey. If you claim in the app, skip them: registering twice costs twice."
+msgstr "استخدم الخطوات أدناه فقط إذا كنت تشغّل hotkey خاصًا بك. إذا كنت تحجز في التطبيق، فتخطَّها: التسجيل مرتين يكلّف مرتين."
+
+#. App top200: heads the card above the manual steps, for people who run their own hotkey
+msgctxt "site_app_top200_manual_title"
+msgid "Run your own hotkey"
+msgstr "شغّل hotkey خاصًا بك"
 
 #. App top200 limits: when the next settlement epoch starts. {when} is an estimated local date and time
 msgctxt "site_app_top200_next_epoch"
@@ -14924,13 +15114,380 @@ msgstr "أفضل 200"
 
 #. Detail under the bound status.
 msgctxt "top200_bound_detail"
-msgid "Emission is paid to your coldkey directly. Bindings renew per epoch."
-msgstr "تُدفع مكافآت الإصدار مباشرةً إلى coldkey الخاص بك. تتجدد عمليات الربط في كل فترة."
+msgid "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."
+msgstr "تُدفع مكافآت الإصدار مباشرةً إلى coldkey الخاص بك. يستمر الربط حتى 12 فترة، ثم يجب تجديده."
 
 #. Status row once bound.
 msgctxt "top200_bound_status"
 msgid "UID {0} · rank #{1}"
 msgstr "UID {0} · المرتبة #{1}"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.
+msgctxt "top200_claim_again_body"
+msgid "Another miner's registration replaced yours. Claiming again pays the registration cost again, and it isn't refunded."
+msgstr "حلّ تسجيل معدِّن آخر محل تسجيلك. الحجز مرة أخرى يعني دفع تكلفة التسجيل مجددًا، وهي لا تُسترد."
+
+#. Top 200 screen of the one-tap claim, title when another registration replaced the network's.
+msgctxt "top200_claim_again_title"
+msgid "You lost your spot"
+msgstr "لقد فقدت مكانك"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.
+msgctxt "top200_claim_choosing_body"
+msgid "This takes about 12 hours after you claim. Your devices check in, then URnetwork picks one for each IP prefix. Open the app again after that to finish."
+msgstr "يستغرق هذا نحو 12 ساعة بعد الحجز. تسجّل أجهزتك حضورها، ثم يختار URnetwork جهازًا واحدًا لكل بادئة IP. افتح التطبيق مرة أخرى بعد ذلك لإنهاء العملية."
+
+#. Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.
+msgctxt "top200_claim_choosing_title"
+msgid "Choosing your devices"
+msgstr "جارٍ اختيار أجهزتك"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.
+msgctxt "top200_claim_convert_all_body"
+msgid "Registering needs TAO, and your SN25α balance is too small to convert only part of it. The app would convert all {0} into about {1}. Registering uses part of that, and the rest stays on your key. Or send about {2} TAO to the address below, then open this screen again."
+msgstr "يحتاج التسجيل إلى TAO، ورصيدك من SN25α أصغر من أن يُحوَّل جزء منه فقط. سيتعين على التطبيق تحويل الرصيد كله، {0}، إلى نحو {1}. يستخدم التسجيل جزءًا منه، ويبقى الباقي في مفتاحك. أو أرسل نحو {2} TAO إلى العنوان أدناه، ثم افتح هذه الشاشة مرة أخرى."
+
+#. Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.
+msgctxt "top200_claim_convert_all_confirm"
+msgid "Convert all and claim"
+msgstr "حوّل الكل واحجز المكان"
+
+#. Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.
+msgctxt "top200_claim_convert_all_title"
+msgid "Convert all your SN25α?"
+msgstr "هل تريد تحويل كل SN25α؟"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.
+msgctxt "top200_claim_converting_body"
+msgid "This pays the registration cost. Any TAO left over stays on your key."
+msgstr "يدفع هذا تكلفة التسجيل. وأي TAO متبقٍ يظل في مفتاحك."
+
+#. Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.
+msgctxt "top200_claim_converting_title"
+msgid "Converting SN25α to TAO"
+msgstr "جارٍ تحويل SN25α إلى TAO"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.
+msgctxt "top200_claim_cost_body"
+msgid "Registering costs more than usual right now. It usually drops within hours, and the app goes on by itself while it's open."
+msgstr "يكلّف التسجيل الآن أكثر من المعتاد. عادةً ما تنخفض التكلفة خلال ساعات، ويتابع التطبيق تلقائيًا ما دام مفتوحًا."
+
+#. Top 200 screen of the one-tap claim, title while the registration cost is unusually high.
+msgctxt "top200_claim_cost_title"
+msgid "Waiting for lower cost"
+msgstr "في انتظار تكلفة أقل"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.
+msgctxt "top200_claim_device_in"
+msgid "This device is in the spot, so it isn't in the pool."
+msgstr "هذا الجهاز ضمن المكان، لذلك ليس في المجمّع."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.
+msgctxt "top200_claim_device_joining"
+msgid "This device joins the spot on {}. Until then it stays in the pool."
+msgstr "ينضم هذا الجهاز إلى المكان في هذا الموعد: {}. وحتى ذلك الحين يبقى في المجمّع."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.
+msgctxt "top200_claim_device_left"
+msgid "This device left the spot. It's back in the pool from {}."
+msgstr "غادر هذا الجهاز المكان. يعود إلى المجمّع في هذا الموعد: {}."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.
+msgctxt "top200_claim_device_left_now"
+msgid "This device left the spot. It's in the pool."
+msgstr "غادر هذا الجهاز المكان. وهو في المجمّع."
+
+#. Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.
+msgctxt "top200_claim_device_stopped"
+msgid "Your network's payout key or spot key changed, so this device stopped signing. If you changed it, let it join again."
+msgstr "تغيّر مفتاح الدفع لشبكتك أو مفتاح المكان، لذلك توقف هذا الجهاز عن التوقيع. إذا كنت أنت من غيّره، فاسمح له بالانضمام مجددًا."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.
+msgctxt "top200_claim_devices_body"
+msgid "Signed: {0} of {1}. Each device signs by itself while it's online."
+msgstr "تم التوقيع: {0} من {1}. يوقّع كل جهاز تلقائيًا ما دام متصلًا بالإنترنت."
+
+#. Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.
+msgctxt "top200_claim_devices_title"
+msgid "Your devices are signing"
+msgstr "أجهزتك توقّع الآن"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.
+msgctxt "top200_claim_done_body"
+msgid "{} device is in it."
+msgid_plural "{} devices are in it."
+msgstr[0] "لا توجد فيه أي أجهزة ({})."
+msgstr[1] "فيه جهاز واحد ({})."
+msgstr[2] "فيه جهازان ({})."
+msgstr[3] "فيه {} أجهزة."
+msgstr[4] "فيه {} جهازًا."
+msgstr[5] "فيه {} جهاز."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_body.
+msgctxt "top200_claim_done_renew"
+msgid "It renews by itself if you open the app on this device at least once a week."
+msgstr "يتجدد تلقائيًا إذا فتحت التطبيق على هذا الجهاز مرة واحدة على الأقل أسبوعيًا."
+
+#. Top 200 screen of the one-tap claim, title when the spot is claimed.
+msgctxt "top200_claim_done_title"
+msgid "Your spot is claimed"
+msgstr "تم حجز مكانك"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.
+msgctxt "top200_claim_elsewhere_body"
+msgid "The key for this spot is on another device in your network. Open the app there at least once a week to keep the spot renewed."
+msgstr "مفتاح هذا المكان موجود على جهاز آخر في شبكتك. افتح التطبيق هناك مرة واحدة على الأقل أسبوعيًا ليستمر تجديد المكان."
+
+#. Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.
+msgctxt "top200_claim_elsewhere_title"
+msgid "Claimed on another device"
+msgstr "محجوز على جهاز آخر"
+
+#. Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.
+msgctxt "top200_claim_error_chain"
+msgid "Couldn't finish this step on Bittensor. The app tries again by itself."
+msgstr "تعذّر إنهاء هذه الخطوة على Bittensor. يحاول التطبيق مرة أخرى تلقائيًا."
+
+#. Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.
+msgctxt "top200_claim_error_closed"
+msgid "Bittensor isn't taking registrations right now, so the registration cost wasn't paid. Try again later."
+msgstr "لا تقبل Bittensor التسجيلات الآن، لذلك لم تُدفع تكلفة التسجيل. حاول مرة أخرى لاحقًا."
+
+#. Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.
+msgctxt "top200_claim_error_list"
+msgid "The device list didn't pass this device's checks, so nothing was signed. The app tries again by itself."
+msgstr "لم تجتز قائمة الأجهزة عمليات التحقق في هذا الجهاز، لذلك لم يُوقَّع أي شيء. يحاول التطبيق مرة أخرى تلقائيًا."
+
+#. Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.
+msgctxt "top200_claim_error_no_store"
+msgid "This device has no secure storage for the spot's key. Claim on another device in your network."
+msgstr "لا يوجد في هذا الجهاز تخزين آمن لمفتاح المكان. احجز على جهاز آخر في شبكتك."
+
+#. Top 200 screen of the one-tap claim, an error after the payout key changed.
+msgctxt "top200_claim_error_old_key"
+msgid "This spot belongs to your earlier payout key, so the new one can't register it. The registration cost wasn't paid."
+msgstr "هذا المكان تابع لمفتاح الدفع السابق، لذلك لا يمكن للمفتاح الجديد تسجيله. لم تُدفع تكلفة التسجيل."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.
+msgctxt "top200_claim_error_refused"
+msgid "URnetwork didn't accept this key's approval. Try again."
+msgstr "لم يقبل URnetwork الموافقة على هذا المفتاح. حاول مرة أخرى."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.
+msgctxt "top200_claim_error_server"
+msgid "Couldn't finish this step with URnetwork. The app tries again by itself."
+msgstr "تعذّر إنهاء هذه الخطوة مع URnetwork. يحاول التطبيق مرة أخرى تلقائيًا."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.
+msgctxt "top200_claim_error_top_up"
+msgid "URnetwork can't cover the registration cost right now. Try again later."
+msgstr "لا يمكن لـ URnetwork تغطية تكلفة التسجيل الآن. حاول مرة أخرى لاحقًا."
+
+#. Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.
+msgctxt "top200_claim_failed_title"
+msgid "Something went wrong"
+msgstr "حدث خطأ ما"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.
+msgctxt "top200_claim_funds_body"
+msgid "Your payout key needs about {} TAO more to register. Send it to the address below, then try again."
+msgstr "يحتاج مفتاح الدفع الخاص بك إلى نحو {} TAO إضافية للتسجيل. أرسلها إلى العنوان أدناه، ثم حاول مرة أخرى."
+
+#. Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.
+msgctxt "top200_claim_funds_title"
+msgid "Not enough TAO"
+msgstr "لا يوجد TAO كافٍ"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.
+msgctxt "top200_claim_leave"
+msgid "Take this device out"
+msgstr "أخرج هذا الجهاز"
+
+#. Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.
+msgctxt "top200_claim_leave_body"
+msgid "When the next epoch starts, on {}, it's out of the spot and in the pool. Your other devices stay in the spot."
+msgstr "عندما تبدأ الفترة التالية ({})، سيكون خارج المكان وفي المجمّع. وتبقى أجهزتك الأخرى في المكان."
+
+#. Top 200 screen of the one-tap claim, the confirmation's button. It is this device.
+msgctxt "top200_claim_leave_confirm"
+msgid "Take it out"
+msgstr "أخرجه"
+
+#. Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.
+msgctxt "top200_claim_leave_failed"
+msgid "Couldn't take this device out yet. It won't sign anything new. Try again."
+msgstr "تعذّر إخراج هذا الجهاز حتى الآن. لن يوقّع أي شيء جديد. حاول مرة أخرى."
+
+#. Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.
+msgctxt "top200_claim_leave_title"
+msgid "Take this device out?"
+msgstr "هل تريد إخراج هذا الجهاز؟"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.
+msgctxt "top200_claim_needs_device_online"
+msgid "None of your devices can join the spot yet. Turn on providing on a device with the latest URnetwork, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "لا يمكن لأي من أجهزتك الانضمام إلى المكان بعد. شغّل التوفير على جهاز عليه أحدث إصدار من URnetwork، وأبقه متصلًا بالإنترنت. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.
+msgctxt "top200_claim_needs_device_stopped"
+msgid "Your payout key or spot key changed, so your devices stopped signing. If you changed it, let each device join again, in the app on that device. The registration cost isn't paid until one is ready."
+msgstr "تغيّر مفتاح الدفع الخاص بك أو مفتاح المكان، لذلك توقفت أجهزتك عن التوقيع. إذا كنت أنت من غيّره، فاسمح لكل جهاز بالانضمام مجددًا، من التطبيق على ذلك الجهاز. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا."
+
+#. Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.
+msgctxt "top200_claim_needs_device_title"
+msgid "No device ready yet"
+msgstr "لا يوجد جهاز جاهز بعد"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.
+msgctxt "top200_claim_needs_device_update"
+msgid "None of your devices can join the spot yet. Update URnetwork on a device that provides, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "لا يمكن لأي من أجهزتك الانضمام إلى المكان بعد. حدّث URnetwork على جهاز يوفّر، وأبقه متصلًا بالإنترنت. لا تُدفع تكلفة التسجيل حتى يصبح أحدها جاهزًا."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.
+msgctxt "top200_claim_new_key_body"
+msgid "Your network's payout key changed. One tap lets the new key keep this spot going. Anything the spot earns still goes to the earlier key."
+msgstr "تغيّر مفتاح الدفع لشبكتك. نقرة واحدة تتيح للمفتاح الجديد الحفاظ على هذا المكان. وكل ما يكسبه المكان يظل يذهب إلى المفتاح السابق."
+
+#. Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.
+msgctxt "top200_claim_new_key_title"
+msgid "Approve new payout key"
+msgstr "وافق على مفتاح الدفع الجديد"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.
+msgctxt "top200_claim_no_payout_body"
+msgid "A spot needs a payout key, and your network doesn't have one yet."
+msgstr "يحتاج المكان إلى مفتاح دفع، وليس لدى شبكتك مفتاح بعد."
+
+#. Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.
+msgctxt "top200_claim_no_payout_title"
+msgid "Set up payouts first"
+msgstr "أعدّ المدفوعات أولًا"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.
+msgctxt "top200_claim_not_yet_body"
+msgid "You can claim while your network is measured and projected in the top 200. The leaderboard shows where it stands."
+msgstr "يمكنك حجز مكان ما دامت شبكتك تُقاس ويُتوقع أن تكون ضمن أفضل 200. تعرض لوحة الصدارة موقعها."
+
+#. Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.
+msgctxt "top200_claim_not_yet_title"
+msgid "Not ready to claim"
+msgstr "غير متاح بعد"
+
+#. Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.
+msgctxt "top200_claim_open"
+msgid "See your spot"
+msgstr "اعرض مكانك"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.
+msgctxt "top200_claim_owner_body"
+msgid "Only the network owner can claim a spot. If that's you, sign in as the owner."
+msgstr "يمكن لمالك الشبكة فقط حجز مكان. إذا كنت أنت المالك، فسجّل الدخول بصفتك المالك."
+
+#. Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.
+msgctxt "top200_claim_owner_title"
+msgid "Ask the network owner"
+msgstr "اطلب من مالك الشبكة"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.
+msgctxt "top200_claim_publishing_body"
+msgid "The list of picked devices is being recorded on Bittensor. This goes on by itself."
+msgstr "تُسجَّل قائمة الأجهزة المختارة على Bittensor. يستمر هذا تلقائيًا."
+
+#. Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.
+msgctxt "top200_claim_publishing_title"
+msgid "Publishing your devices"
+msgstr "جارٍ نشر أجهزتك"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.
+msgctxt "top200_claim_ready_body"
+msgid "One tap claims a spot for your whole network. URnetwork picks the devices that add score. They leave the pool when the spot starts, and the rest stay in it. Open the app again a day or more later to finish."
+msgstr "نقرة واحدة تحجز مكانًا لشبكتك بأكملها. يختار URnetwork الأجهزة التي تزيد النقاط. تغادر هذه الأجهزة المجمّع عندما يبدأ المكان، ويبقى الباقي فيه. افتح التطبيق مرة أخرى بعد يوم أو أكثر لإنهاء العملية."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.
+msgctxt "top200_claim_ready_cost"
+msgid "Registering costs a little TAO and isn't refunded. If your key has too little TAO, the app converts some of its SN25α, or URnetwork may cover the cost once. The app asks before it converts all your SN25α."
+msgstr "يكلّف التسجيل قليلًا من TAO ولا يُسترد. إذا كان في مفتاحك قدر قليل جدًا من TAO، فسيحوّل التطبيق جزءًا من SN25α الخاص به، أو قد يغطي URnetwork التكلفة مرة واحدة. يسألك التطبيق قبل أن يحوّل كل SN25α الخاص بك."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.
+msgctxt "top200_claim_ready_cost_wallet"
+msgid "Registering costs a little TAO and isn't refunded. You'll sign one message in your wallet, then run one btcli command on a computer."
+msgstr "يكلّف التسجيل قليلًا من TAO ولا يُسترد. ستوقّع رسالة واحدة في محفظتك، ثم تشغّل أمر btcli واحدًا على كمبيوتر."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.
+msgctxt "top200_claim_registering_body"
+msgid "Bittensor is confirming it. This usually takes about a minute."
+msgstr "تؤكد Bittensor التسجيل. يستغرق هذا عادةً نحو دقيقة."
+
+#. Top 200 screen of the one-tap claim, title while the registration is being confirmed.
+msgctxt "top200_claim_registering_title"
+msgid "Registering your spot"
+msgstr "جارٍ تسجيل مكانك"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.
+msgctxt "top200_claim_rejoin"
+msgid "Let it join again"
+msgstr "اسمح له بالانضمام مجددًا"
+
+#. Text of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_body"
+msgid "Open URnetwork on this device for the next step."
+msgstr "افتح URnetwork على هذا الجهاز للخطوة التالية."
+
+#. Title of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_title"
+msgid "Continue your Top 200 claim"
+msgstr "تابع حجز مكانك ضمن أفضل 200"
+
+#. Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.
+msgctxt "top200_claim_still_to_update"
+msgid "{} device can't be picked yet. It may need an update."
+msgid_plural "{} devices can't be picked yet. They may need an update."
+msgstr[0] "لا توجد أجهزة ({}) يتعذّر اختيارها."
+msgstr[1] "لا يمكن اختيار جهاز واحد ({}) بعد. قد يحتاج إلى تحديث."
+msgstr[2] "لا يمكن اختيار جهازين ({}) بعد. قد يحتاجان إلى تحديث."
+msgstr[3] "لا يمكن اختيار {} أجهزة بعد. قد تحتاج إلى تحديث."
+msgstr[4] "لا يمكن اختيار {} جهازًا بعد. قد تحتاج إلى تحديث."
+msgstr[5] "لا يمكن اختيار {} جهاز بعد. قد تحتاج إلى تحديث."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.
+msgctxt "top200_claim_top_up_body"
+msgid "URnetwork is covering the registration cost. This can take up to an hour."
+msgstr "يغطي URnetwork تكلفة التسجيل. قد يستغرق هذا ما يصل إلى ساعة."
+
+#. Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.
+msgctxt "top200_claim_top_up_title"
+msgid "Waiting for the TAO"
+msgstr "في انتظار TAO"
+
+#. Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.
+msgctxt "top200_claim_wallet_register_body"
+msgid "Run this btcli command on the computer that holds your payout key. It costs about {} TAO, which isn't refunded. The app goes on by itself once it's registered."
+msgstr "شغّل أمر btcli هذا على الكمبيوتر الذي يحتوي على مفتاح الدفع الخاص بك. يكلّف نحو {} TAO، وهي لا تُسترد. يتابع التطبيق تلقائيًا بعد اكتمال التسجيل."
+
+#. Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.
+msgctxt "top200_claim_wallet_register_title"
+msgid "Register from a computer"
+msgstr "سجّل من كمبيوتر"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.
+msgctxt "top200_claim_wallet_sign_body"
+msgid "Sign one message with the wallet that holds your payout key. It approves this device's key for the spot and moves no funds."
+msgstr "وقّع رسالة واحدة بالمحفظة التي تحتوي على مفتاح الدفع الخاص بك. توافق الرسالة على مفتاح هذا الجهاز للمكان ولا تنقل أي أموال."
+
+#. Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.
+msgctxt "top200_claim_wallet_sign_title"
+msgid "Approve in your wallet"
+msgstr "وافق في محفظتك"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.
+msgctxt "top200_claim_window_body"
+msgid "Open the app after {} and it goes on by itself. Registering earlier could lose the spot before it starts. The registration cost isn't paid yet."
+msgstr "افتح التطبيق بعد هذا الموعد وسيتابع تلقائيًا: {}. قد يؤدي التسجيل قبل ذلك إلى فقدان المكان قبل أن يبدأ. لم تُدفع تكلفة التسجيل بعد."
+
+#. Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.
+msgctxt "top200_claim_window_title"
+msgid "Registering opens later"
+msgstr "يُفتح التسجيل لاحقًا"
 
 #. Warning when the score nears the floor.
 msgctxt "top200_demotion_warning"

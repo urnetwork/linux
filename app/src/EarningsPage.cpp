@@ -4345,7 +4345,7 @@ void EarningsPage::RebuildTop200() {
   top200Card_->set_visible(show);
   ApplySpotTileShown();
   if (!show) return;
-  // Sign fleet binding, once binding is open: bindings renew per epoch window
+  // Sign fleet binding, once binding is open: a binding lasts up to 12 epochs,
   // and new devices join the fleet after the spot is bound
   const auto signButton = [this, &tile] {
     auto* sign = Gtk::make_managed<Gtk::Button>(tile.signText);
