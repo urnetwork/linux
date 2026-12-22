@@ -60,6 +60,36 @@ UR_TEST(refreshedLegacyGuestIsStillAGuest) {
   UR_EXPECT_FALSE(urnw::IsGuestNetwork(false, false));
 }
 
+// Pay first, sign-in after (owner, 2026-12-22), once the server says that it
+// takes a guest's payment. An app ahead of its server asks first, as before.
+UR_TEST(aGuestPaysFirstOnceItsServerTakesIt) {
+  UR_EXPECT_FALSE(urnw::GuestSignsInFirst(/*guest=*/true, /*guestCanPay=*/true));
+  UR_EXPECT_TRUE(urnw::GuestSignsInFirst(true, false));  // an older server
+  UR_EXPECT_FALSE(urnw::GuestSignsInFirst(false, false));
+  UR_EXPECT_FALSE(urnw::GuestSignsInFirst(false, true));
+}
+
+// An email added after the payment, its code never entered: the sheet opens on
+// that code with a new one sent, adds nothing again, and is done once it is
+// verified.
+UR_TEST(anAddedSignInResumesOnItsCode) {
+  FakeSession session;
+  GuestConversion conversion(session);
+  conversion.ResumeCode("  ");
+  UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterSignIn);
+  UR_EXPECT_TRUE(session.calls.empty());
+  conversion.ResumeCode(" guest@example.com ");
+  UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::EnterCode);
+  UR_EXPECT_TRUE(conversion.UserAuth() == "guest@example.com");
+  conversion.ResumeCode("other@example.com");  // resumed once
+  UR_EXPECT_TRUE(conversion.UserAuth() == "guest@example.com");
+  conversion.SubmitCode("123456");
+  UR_EXPECT_TRUE(conversion.Step() == GuestConversionStep::Done);
+  const std::vector<std::string> expected = {"sendCode guest@example.com",
+                                             "verify guest@example.com 123456", "refreshBalance"};
+  UR_EXPECT_TRUE(session.calls == expected);
+}
+
 UR_TEST(conversionAddsAndVerifiesOnTheSameNetwork) {
   FakeSession session;
   GuestConversion conversion(session);

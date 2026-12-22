@@ -206,15 +206,17 @@ UR_TEST(AccountPlanRows_AFailedReadIsNeverFree) {
   UR_EXPECT_TRUE(planValueBefore(/*isPro=*/false, /*guest=*/false) == "Free");
   UR_EXPECT_TRUE(failedPlanView == PlanView::Failed);
   UR_EXPECT_TRUE(OffersRetry(failedPlanView, /*guest=*/false));
-  UR_EXPECT_FALSE(OffersUpgrade(failedPlanView, /*guest=*/false));
+  // ...with Upgrade beside it: buying never waits for a read (owner, 2026-12-22)
+  UR_EXPECT_TRUE(OffersUpgrade(failedPlanView, /*signsInFirst=*/false));
 
-  // the first read on its way: Loading, nothing to retry, no Upgrade
+  // the first read on its way: Loading, nothing to retry, and Upgrade
   const PlanView loadingPlanView = PlanViewFor("unknown", false, true);
   UR_EXPECT_TRUE(loadingPlanView == PlanView::Loading);
   UR_EXPECT_FALSE(OffersRetry(loadingPlanView, false));
-  UR_EXPECT_FALSE(OffersUpgrade(loadingPlanView, false));
+  UR_EXPECT_TRUE(OffersUpgrade(loadingPlanView, false));
 
-  // no session to ask with
+  // no session to ask with, and none to pay with
+  UR_EXPECT_FALSE(OffersUpgrade(PlanView::NoSession, false));
   UR_EXPECT_TRUE(PlanViewFor("unknown", false, false) == PlanView::NoSession);
   UR_EXPECT_TRUE(PlanViewFor("unknown", true, false) == PlanView::NoSession);
   // a value it does not know is unknown, not Free
@@ -223,7 +225,8 @@ UR_TEST(AccountPlanRows_AFailedReadIsNeverFree) {
 }
 
 // Pro and Free as the server answered, Pro also by a claim before it does;
-// Upgrade only for Free, and a guest gets neither Upgrade nor Try again.
+// Upgrade for Free and none for Pro, and a guest whose payment the server
+// refuses gets neither Upgrade nor Try again.
 UR_TEST(AccountPlanRows_ProAndFreeAreTheServers) {
   // the server's Pro, or a Pro claim before it answers, also through a failed read
   UR_EXPECT_TRUE(PlanViewFor("pro", false, true) == PlanView::Pro);
@@ -237,16 +240,17 @@ UR_TEST(AccountPlanRows_ProAndFreeAreTheServers) {
   UR_EXPECT_FALSE(OffersRetry(PlanView::Free, false));
   // a snapshot already relayed stands after the session went, like a figure
   UR_EXPECT_TRUE(PlanViewFor("free", false, false) == PlanView::Free);
-  // a guest creates an account instead: no Upgrade, no Try again
+  // a guest the server refuses creates an account instead: no Upgrade. One that
+  // can pay has it as anyone does (GuestConversion.hpp GuestSignsInFirst)
   for (const PlanView planView :
        {PlanView::Pro, PlanView::Free, PlanView::Loading, PlanView::Failed, PlanView::NoSession}) {
-    UR_EXPECT_FALSE(OffersUpgrade(planView, /*guest=*/true));
+    UR_EXPECT_FALSE(OffersUpgrade(planView, /*signsInFirst=*/true));
     UR_EXPECT_FALSE(OffersRetry(planView, /*guest=*/true));
   }
 }
 
 // The relay paints the plan value from the sdk's decision: its state while
-// unknown, Upgrade only for a server Free, and Try again after a failed read;
+// unknown, Upgrade for every plan but Pro, and Try again after a failed read;
 // the old rule (Free and Upgrade whenever not Pro) is gone.
 UR_TEST(AccountPlanRowsWiring_ThePlanValueIsTheSdksDecision) {
   const std::string page = ReadPlanRowsSource("AccountPage.cpp");
@@ -265,7 +269,8 @@ UR_TEST(AccountPlanRowsWiring_ThePlanValueIsTheSdksDecision) {
        "AccountFieldState::NoSession",
        "planRetryButton_->set_visible(\n      account_plan::OffersBalanceRetry(planView, "
        "figureView, balance_.guest));",
-       "account_plan::OffersUpgrade(planView, balance_.guest)"}));
+       "account_plan::OffersUpgrade(planView, balance_.signsInFirst)",
+       "createAccountButton_->set_visible(balance_.guest && !balance_.signsInFirst);"}));
   UR_EXPECT_TRUE(relay.find("!balance_.isPro") == std::string::npos);
   UR_EXPECT_TRUE(relay.find(": Glib::ustring(T_(\"free\", \"Free\"))") == std::string::npos);
   const std::string build = PlanRowsBody(page, "void AccountPage::BuildPlanPane() {");

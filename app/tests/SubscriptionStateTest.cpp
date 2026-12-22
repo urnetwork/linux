@@ -20,13 +20,21 @@
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
 
+using urnw::subscription_state::BuyProAction;
+using urnw::subscription_state::BuyProActionFor;
+using urnw::subscription_state::BuyProLabelCopyFor;
+using urnw::subscription_state::BuyProNoteCopyFor;
 using urnw::subscription_state::Copy;
+using urnw::subscription_state::kGuestSignInBody;
+using urnw::subscription_state::kGuestSignInPutOff;
+using urnw::subscription_state::kGuestSignInTitle;
 using urnw::subscription_state::kOtherPlanCancel;
 using urnw::subscription_state::kReminderTitle;
 using urnw::subscription_state::NoticeCopyFor;
 using urnw::subscription_state::OtherPlanCopyFor;
 using urnw::subscription_state::PriceText;
 using urnw::subscription_state::ReminderBodyCopyFor;
+using urnw::subscription_state::ShowsBuyMorePro;
 using urnw::subscription_state::TrialStatusCopyFor;
 using urnw::testing::wiring::Contains;
 using urnw::testing::wiring::CountOf;
@@ -124,10 +132,103 @@ UR_TEST(subscriptionStateOtherPlanWordsByKey) {
     const Copy* copy = OtherPlanCopyFor(c.key);
     UR_EXPECT_TRUE_MSG(c.key, copy != nullptr && Is(*copy, c.key, english.c_str()));
   }
+  // the same after a card payment
+  UR_EXPECT_TRUE(OtherPlanCopyFor("other_plan_card_renewal_off") != nullptr);
+  UR_EXPECT_TRUE(Is(*OtherPlanCopyFor("other_plan_card_renewal_off"), "other_plan_card_renewal_off",
+                    "Your card payment arrived. We turned off the renewal of your other Pro plan, "
+                    "so you won't be charged for it again."));
+  for (const Case& c : {
+           Case{"other_plan_card_renews_apple", "App Store"},
+           Case{"other_plan_card_renews_google", "Google Play"},
+           Case{"other_plan_card_renews_gamma", "Gamma"},
+       }) {
+    const std::string english =
+        std::string("You have two active payments for Pro. Your card payment arrived, but your ") +
+        c.store + " plan still renews. Cancel it so you aren't charged again.";
+    const Copy* copy = OtherPlanCopyFor(c.key);
+    UR_EXPECT_TRUE_MSG(c.key, copy != nullptr && Is(*copy, c.key, english.c_str()));
+  }
   for (const char* unknown : {"", "other_plan", "other_plan_renews_newstore"}) {
     UR_EXPECT_TRUE_MSG(unknown, OtherPlanCopyFor(unknown) == nullptr);
   }
   UR_EXPECT_TRUE(Is(kOtherPlanCancel, "other_plan_cancel", "Cancel the other plan"));
+}
+
+// The button that sells someone with Pro more, in the owner's words of
+// 2026-12-22, by the sdk's keys; Get Pro is the pane's own Upgrade, and a guest
+// the server refuses has no button that sells.
+UR_TEST(subscriptionStateBuyProWordsByKey) {
+  struct Case {
+    const char* key;
+    const char* english;
+  };
+  for (const Case& c : {
+           Case{"crypto_term_renew", "Renew"},
+           Case{"buy_pro_add_year", "Add a year"},
+           Case{"buy_pro_change_to_yearly", "Change to yearly"},
+       }) {
+    const Copy* copy = BuyProLabelCopyFor(c.key);
+    UR_EXPECT_TRUE_MSG(c.key, copy != nullptr && Is(*copy, c.key, c.english));
+    UR_EXPECT_TRUE_MSG(c.key, ShowsBuyMorePro(/*pro=*/true, /*signsInFirst=*/false, c.key));
+    UR_EXPECT_FALSE(ShowsBuyMorePro(false, false, c.key));
+    UR_EXPECT_FALSE(ShowsBuyMorePro(true, true, c.key));
+  }
+  for (const char* unknown : {"", "get_pro", "buy_pro_some_new_button"}) {
+    UR_EXPECT_TRUE_MSG(unknown, BuyProLabelCopyFor(unknown) == nullptr);
+    UR_EXPECT_FALSE(ShowsBuyMorePro(true, false, unknown));
+  }
+  UR_EXPECT_TRUE(BuyProNoteCopyFor("buy_pro_new_year_note") != nullptr);
+  UR_EXPECT_TRUE(Is(*BuyProNoteCopyFor("buy_pro_new_year_note"), "buy_pro_new_year_note",
+                    "Your new year starts when your current time ends."));
+  UR_EXPECT_TRUE(BuyProNoteCopyFor("buy_pro_difference_note") != nullptr);
+  UR_EXPECT_TRUE(Is(*BuyProNoteCopyFor("buy_pro_difference_note"), "buy_pro_difference_note",
+                    "You pay only the difference today."));
+  UR_EXPECT_TRUE(BuyProNoteCopyFor("") == nullptr);
+
+  UR_EXPECT_TRUE(BuyProActionFor("add_year", false) == BuyProAction::Plans);
+  UR_EXPECT_TRUE(BuyProActionFor("add_year", true) == BuyProAction::Crypto);
+  UR_EXPECT_TRUE(BuyProActionFor("change_to_yearly", false) == BuyProAction::ChangeToYearly);
+
+  UR_EXPECT_TRUE(Is(kGuestSignInTitle, "add_a_sign_in_method", "Add a sign-in method"));
+  UR_EXPECT_TRUE(Is(kGuestSignInBody, "guest_paid_add_sign_in_body",
+                    "What you paid for is tied to this device. Add a sign-in method so you don't "
+                    "lose it if you lose the device."));
+  UR_EXPECT_TRUE(Is(kGuestSignInPutOff, "not_now", "Not now"));
+}
+
+// Account's plan pane has the one quiet button, right under the plan, from the
+// sdk's decision, read again at every change of the plan, the balance and the
+// details. The connect screen and the data notices have none.
+UR_TEST(subscriptionStateAccountSellsProMore) {
+  const std::string page = ReadCode("AccountPage.cpp");
+  InOrder(FunctionBody(page, "void AccountPage::BuildPlanPane() {"),
+          {"planValueBox->append(*planRetryButton_);", "buyMoreProButton_->add_css_class(\"ur-pane-action\");",
+           "buyMoreProButton_->signal_clicked().connect([this] { OpenBuyMorePro(); });",
+           "buyMoreProRow_->set_visible(false);", "planAccountRow_ = row.root;",
+           "createAccountButton_->signal_clicked().connect([this] {", "on_create_account();"});
+  InOrder(FunctionBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {"),
+          {"subscription_state::ShowsBuyMorePro(planView == account_plan::PlanView::Pro,",
+           "balance_.signsInFirst, buyPro->LabelKey);",
+           "buyMoreProButton_->set_label(T_(label.key, label.english));",
+           "buyMoreProNote_->set_visible(note != nullptr);", "buyMoreProRow_->set_visible(shows);"});
+  InOrder(FunctionBody(page, "void AccountPage::OpenBuyMorePro() {"),
+          {"subscription_state::BuyProActionFor(balance_.buyPro->Kind, balance_.buyPro->CryptoOnly)",
+           "on_change_to_yearly();", "on_buy_with_crypto();", "on_open_upgrade();"});
+  const std::string window = ReadCode("MainWindow.cpp");
+  InOrder(window, {"snapshot.signsInFirst = balance_.SignsInFirst();", "snapshot.buyPro = balance_.BuyPro();",
+                   "accountPage_->ApplyBalance(snapshot);"});
+  Has(window, "accountPage_->on_buy_with_crypto = [this] { "
+              "OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_GET_PRO); };");
+  Has(window, "accountPage_->on_change_to_yearly = [this] { OpenPlanChange(); };");
+  Has(FunctionBody(ReadCode("SubscriptionBalance.cpp"),
+                   "std::optional<urnet::BuyProOffer> SubscriptionBalanceStore::BuyPro() const {"),
+      "return stateTracker_->getBuyProOffer(proTracker_.getShownPlan());");
+  for (const char* file : {"ConnectPage.cpp", "ConnectPage.hpp", "DataPlanAlerts.hpp",
+                           "InsufficientBalanceNotice.hpp"}) {
+    const std::string source = ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file, !source.empty());
+    UR_EXPECT_FALSE(Contains(source, "BuyPro") || Contains(source, "buyPro"));
+  }
 }
 
 // Account shows the other-plan notice right after the payment failed notice,

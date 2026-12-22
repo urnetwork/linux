@@ -469,7 +469,7 @@ UR_TEST(DataPlanAlertsWiring_OneRoute) {
   UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_upgrade = [this] { OpenOutOfDataUpsell(UpsellOpening::Tap); };"));
   const std::string route = wiring::FunctionBody(
       window, "void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {");
-  UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.IsGuest()) {", "if (balance_.IsPro()) {"));
+  UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.SignsInFirst()) {", "if (balance_.IsPro()) {"));
   UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.IsPro()) {", "ShowOutOfDataProDialog();"));
   UR_EXPECT_TRUE(wiring::Before(route, "== plan_alerts::UpsellRoute::IssueOffer", "IssueOutOfDataOffer();"));
   UR_EXPECT_TRUE(wiring::Contains(route, "FinishOutOfDataUpsell(opening, freeRefresh);"));
@@ -648,7 +648,7 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_TRUE(wiring::Contains(balance, "urnet::classifySubscriptionStore(store) == urnet::SubscriptionStoreGift"));
   // the term notice stays Account's
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("AccountPage.cpp"),
-                                  "const bool termNotice = balance_.cryptoTermNotice && !balance_.guest;"));
+                                  "const bool termNotice = balance_.cryptoTermNotice && !balance_.signsInFirst;"));
 }
 
 // The switch off and a sign-in or sign-out withdraw both notifications,

@@ -52,6 +52,7 @@ src/PaymentMethodRow.cpp
 src/CryptoInvoiceView.cpp
 src/UsageBar.cpp
 src/DataInfoSheet.cpp
+src/PlanChangeSheet.cpp
 src/EarningsPage.cpp
 src/ProtocolBoard.cpp
 src/StartupFailure.cpp

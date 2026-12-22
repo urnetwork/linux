@@ -509,7 +509,7 @@ UR_TEST(CryptoPayWiring_TheAccountRows) {
                   "T_(\"crypto_payment_in_progress\", \"Payment in progress\")",
                   "on_open_crypto_invoice();"});
   const std::string apply = FunctionBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {");
-  InOrder(apply, {"balance_.cryptoTermNotice && !balance_.guest",
+  InOrder(apply, {"balance_.cryptoTermNotice && !balance_.signsInFirst",
                   "T_(\"crypto_term_ended_notice\",", "Renew by {} to keep Pro.",
                   "balance_.cryptoTermRenewBy", "crypto_pay::StoreDoesNotRenew(balance_.subscriptionStoreFamily)"});
   // a crypto store never gets the Stripe portal

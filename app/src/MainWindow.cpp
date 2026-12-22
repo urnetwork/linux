@@ -456,6 +456,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       snapshot.shownPlan = balance_.ShownPlan();
       snapshot.planReadFailed = balance_.PlanReadFailed();
       snapshot.guest = balance_.IsGuest();
+      snapshot.signsInFirst = balance_.SignsInFirst();
+      snapshot.buyPro = balance_.BuyPro();
       snapshot.subscriptionStoreFamily = balance_.SubscriptionStoreFamily();
       // a one-time crypto year: due for renewal, and by when
       snapshot.cryptoTermNotice = balance_.CryptoTermNoticeDue();
@@ -521,6 +523,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     }
     // low data on a free plan, and a Pro that will not renew (D4)
     ObserveDataPlanAlerts();
+    // a guest that has paid is asked to add a sign-in, after the celebration
+    OfferGuestSignIn();
   });
 
   // Referral celebrations (the king-frog gold moments): the first referral
@@ -1683,6 +1687,8 @@ MainWindow::~MainWindow() {
   if (cryptoRowViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
   cryptoPaidFollowUp_.disconnect();
   cryptoPaidRetry_.disconnect();
+  guestSignInRetry_.disconnect();
+  ++*guestSignInSession_;  // an answer posted before this opens nothing
   geometrySave_.disconnect();
   slowNoticeTimer_.disconnect();
   instantHoldTimer_.disconnect();
@@ -2658,16 +2664,22 @@ void MainWindow::BuildHome() {
                                              : kit::Snackbar::Severity::Success);
     }
   };
-  // Same guest fork as Earnings: a guest has no account to hang a plan on.
-  // A guest's button reads "Create an account": the conversion is all it asks
-  // for, so it does not continue to the upgrade.
+  // A guest whose payment the server refuses reads "Create an account" on the
+  // button: the conversion is all it asks for, so it does not continue to the
+  // upgrade.
   accountPage_->on_open_upgrade = [this] {
-    if (balance_.IsGuest()) {
+    if (balance_.SignsInFirst()) {
       OpenGuestConversion();
     } else {
       OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
     }
   };
+  // a guest that can pay still finds the account it can create
+  accountPage_->on_create_account = [this] { OpenGuestConversion(); };
+  // what someone with Pro can buy: a year only a coin pays, or a monthly card
+  // plan's change to yearly (the plans are on_open_upgrade's)
+  accountPage_->on_buy_with_crypto = [this] { OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_GET_PRO); };
+  accountPage_->on_change_to_yearly = [this] { OpenPlanChange(); };
   // a Pro network's plan label replays the Pro celebration
   accountPage_->on_plan_label_tap = [this] { LaunchProCelebration(); };
   // the plan value's Try again after a failed balance read: read it now
@@ -2693,7 +2705,9 @@ void MainWindow::BuildHome() {
   // "Payment in progress": the saved crypto invoice, in the upgrade sheet
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
   // the payment failed notice's Pay with crypto: the sheet's crypto payment
-  accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
+  accountPage_->on_pay_with_crypto = [this] {
+    OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);
+  };
   // the other-plan notice, closed: the sdk keeps it closed
   accountPage_->on_close_other_plan = [this] { balance_.CloseOtherPlanNotice(); };
   // "Payment in progress" on screen keeps the invoice's status current, as
@@ -3062,7 +3076,7 @@ void MainWindow::OnSignIn() {
   });
 }
 
-void MainWindow::OpenGuestConversion() {
+void MainWindow::OpenGuestConversion(const std::string& codeUserAuth) {
   if (!guestConversionSheet_) {
     guestConversionSheet_ = std::make_unique<GuestConversionSheet>(*this, host_, balance_);
     guestConversionSheet_->on_done = [this] {
@@ -3080,7 +3094,91 @@ void MainWindow::OpenGuestConversion() {
       guestUpgrade_.Poll(balance_.IsGuest());
     });
   }
-  guestConversionSheet_->Open();
+  guestConversionSheet_->Open(codeUserAuth);
+}
+
+// ---- a guest that has paid adds a sign-in (owner, 2026-12-22) ------------------
+
+bool MainWindow::WindowIsCovered() {
+  if (sheetOpen_ || (proCelebration_ && proCelebration_->Active())) return true;
+  GListModel* toplevels = gtk_window_get_toplevels();
+  bool covered = false;
+  for (guint i = 0; !covered && i < g_list_model_get_n_items(toplevels); ++i) {
+    auto* window = static_cast<GtkWindow*>(g_list_model_get_item(toplevels, i));
+    if (!window) continue;
+    covered = window != GTK_WINDOW(gobj()) && gtk_window_get_modal(window) &&
+              gtk_widget_get_visible(GTK_WIDGET(window));
+    g_object_unref(window);
+  }
+  return covered;
+}
+
+void MainWindow::OfferGuestSignIn() {
+  guestSignInRetry_.disconnect();
+  if (guestSignInDialog_ || !balance_.AsksGuestSignIn() || !host_.IsLoggedIn()) return;
+  // out of sight: the read as the window shows again asks
+  if (!windowVisible_) return;
+  if (WindowIsCovered()) {
+    // the payment's own success page included: again in a moment
+    guestSignInRetry_ = Glib::signal_timeout().connect(
+        [this]() -> bool {
+          OfferGuestSignIn();
+          return false;  // once
+        },
+        1000);
+    return;
+  }
+  ShowGuestSignIn();
+}
+
+void MainWindow::ShowGuestSignIn() {
+  GtkWidget* dialog = adw_message_dialog_new(
+      GTK_WINDOW(gobj()),
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      T_(subscription_state::kGuestSignInBody.key, subscription_state::kGuestSignInBody.english));
+  guestSignInDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&guestSignInDialog_));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "close",
+      T_(subscription_state::kGuestSignInPutOff.key, subscription_state::kGuestSignInPutOff.english),
+      "add",
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "add",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "add");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "close");
+  g_signal_connect(dialog, "response",
+                   G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+                     auto* window = static_cast<MainWindow*>(data);
+                     // asked for this start, whichever way it closed: the next
+                     // start asks again until there is a sign-in
+                     window->balance_.PutOffGuestSignIn();
+                     if (g_strcmp0(response, "add") == 0) window->OpenGuestSignIn();
+                   }),
+                   this);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::OpenGuestSignIn() {
+  // still a guest: nothing was added yet
+  if (balance_.IsGuest()) {
+    OpenGuestConversion();
+    return;
+  }
+  // a sign-in was added and its code never entered: the sheet opens on the code
+  auto session = guestSignInSession_;
+  const uint64_t seen = *session;
+  host_.api().getNetworkUser([this, session, seen](std::optional<urnet::GetNetworkUserResult> result,
+                                                   std::optional<std::string> err) {
+    // a read that failed names no address: the sheet asks for one
+    std::optional<urnet::NetworkUser> user;
+    if (!err && result && !result->error) user = result->network_user;
+    PostToMain([this, session, seen, user = std::move(user)] {
+      if (*session != seen) return;  // signed out since
+      OpenGuestConversion(balance_.GuestSignInCodeUserAuth(user));
+    });
+  });
 }
 
 void MainWindow::DivertGuestToConversion(std::function<void()> checkout) {
@@ -3547,6 +3645,11 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // that started it
     guestUpgrade_.Clear();
     if (guestConversionSheet_) guestConversionSheet_->set_visible(false);
+    // ...and so do a change of its plan and the request to add a sign-in to it
+    if (planChangeSheet_) planChangeSheet_->set_visible(false);
+    guestSignInRetry_.disconnect();
+    ++*guestSignInSession_;
+    if (guestSignInDialog_) gtk_window_destroy(GTK_WINDOW(guestSignInDialog_));
     // Earnings forgets the departed network's own row, emoji and public
     // switches, then its reload settles every panel on empty
     if (earningsPage_) earningsPage_->ResetForSignOut();
@@ -4089,9 +4192,9 @@ void MainWindow::CloseLowDataDialog() {
 // ---- the out-of-data upsell (DataPlanAlerts.hpp, the monetize spec's D2/D3) ---------
 
 void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {
-  // No purchase for a legacy guest network (OpenUpgrade): the conversion
+  // A guest whose payment the server refuses (OpenUpgrade): the conversion
   // first, then this route once a sign-in is added
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion(
         [this, opening, freeRefresh] { OpenOutOfDataUpsell(opening, freeRefresh); });
     return;
@@ -4297,7 +4400,7 @@ void MainWindow::ObserveOutOfDataAlert(const balance_notice::Signals& signals) {
   }
   // a free network that never had the welcome offer gets it at this moment
   // (D2), and the event says what the alert offers once the server answered
-  if (!balance_.IsGuest() && OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
+  if (!balance_.SignsInFirst() && OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) {
     upsellShownAwaitsIssue_ = true;
     IssueOutOfDataOffer();
     return;
@@ -4392,7 +4495,7 @@ void MainWindow::ObserveProEnding() {
       proEnd ? std::optional<int64_t>(proEnd->endUnix) : std::nullopt;
   const std::optional<int64_t> promptFrom =
       proEnd ? plan_alerts::ProEndingPromptFrom(*proEnd, term) : std::nullopt;
-  const bool due = plan_alerts::ProEndingDue(balance_.IsPro(), balance_.IsGuest(), end, promptFrom, now);
+  const bool due = plan_alerts::ProEndingDue(balance_.IsPro(), balance_.SignsInFirst(), end, promptFrom, now);
   proEndingRenewBuysAgain_ = !windows || plan_alerts::RenewBuysAgain(*windows);
   // the Connect page's banner, until its close for the rest of the UTC day;
   // the crypto term's own notice is on Account only, so it does not hide it
@@ -5212,11 +5315,12 @@ void MainWindow::OpenDataInfo() {
 }
 
 void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
-  // No purchase for a legacy guest network: whatever was bought would stay on
-  // a network with no login (every upgrade entry point lands here). The gate
-  // lifts once a sign-in is added (the server's `guest` turns false), and the
-  // conversion then continues here to the upgrade it was opening.
-  if (balance_.IsGuest()) {
+  // A guest pays first and adds a sign-in after (OfferGuestSignIn), once its
+  // server takes the payment. Until then it adds the sign-in first (every
+  // upgrade entry point lands here): the gate lifts once the server's `guest`
+  // turns false, and the conversion then continues here to the upgrade it was
+  // opening.
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion([this, entryPoint, feature] { OpenUpgrade(entryPoint, feature); });
     return;
   }
@@ -5234,11 +5338,11 @@ void MainWindow::OpenUpgrade(std::string entryPoint, std::string feature) {
 }
 
 void MainWindow::OpenCryptoInvoice() {
-  // No purchase for a legacy guest network, as in OpenUpgrade: with no invoice
+  // A guest whose payment the server refuses, as in OpenUpgrade: with no invoice
   // in progress the sheet opens on the card and coin options
   // (UpgradeSheet::OpenInvoice). The conversion first, then the invoice once
   // a sign-in is added (windows MainWindow::ShowCryptoInvoice parity).
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     DivertGuestToConversion([this] { OpenCryptoInvoice(); });
     return;
   }
@@ -5251,11 +5355,28 @@ void MainWindow::OpenCryptoInvoice() {
   upgradeSheet_->OpenInvoice();
 }
 
-void MainWindow::OpenCryptoPayment() {
-  // no purchase for a legacy guest network, as in OpenUpgrade: the conversion
+void MainWindow::OpenPlanChange() {
+  if (!planChangeSheet_) {
+    planChangeSheet_ = std::make_unique<PlanChangeSheet>(*this, host_);
+    planChangeSheet_->on_closed = [this](plan_change::Leave left) {
+      if (!host_.IsLoggedIn()) return;
+      // yearly now, or a payment that was sent and not answered, or one that
+      // failed: the pane and its notices say which
+      balance_.FetchNow();
+      balance_.RefreshSubscriptionState();
+      // no monthly card plan to change any more: the plans, as Get Pro opens
+      // them
+      if (left == plan_change::Leave::OpenPlans) OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_GET_PRO, "");
+    };
+  }
+  planChangeSheet_->Open();
+}
+
+void MainWindow::OpenCryptoPayment(std::string entryPoint) {
+  // a guest whose payment the server refuses, as in OpenUpgrade: the conversion
   // first, then the crypto payment once a sign-in is added
-  if (balance_.IsGuest()) {
-    DivertGuestToConversion([this] { OpenCryptoPayment(); });
+  if (balance_.SignsInFirst()) {
+    DivertGuestToConversion([this, entryPoint] { OpenCryptoPayment(entryPoint); });
     return;
   }
   if (!upgradeSheet_) {
@@ -5264,14 +5385,13 @@ void MainWindow::OpenCryptoPayment() {
       DivertGuestToConversion([this] { OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_OTHER, ""); });
     };
   }
-  // the paywall impression, once for this opening, from the payment failed
-  // notice (its Pay with crypto is the only way it opens the plans; android
-  // and apple tag the same entry payment_failed). A payment already going on
+  // the paywall impression, once for this opening: the payment failed notice's
+  // Pay with crypto sends payment_failed, as android and apple tag it, and the
+  // Account button's year a get_pro. A payment already going on
   // opens on its invoice, not the plans: no impression, as Account's Payment
   // in progress makes none.
   if (!crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {
-    host_.events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED, "",
-                                balance_.OfferActive());
+    host_.events().PaywallShown(entryPoint, "", balance_.OfferActive());
   }
   upgradeSheet_->OpenCrypto();
 }

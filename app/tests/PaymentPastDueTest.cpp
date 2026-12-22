@@ -307,19 +307,20 @@ UR_TEST(paymentPastDueRetryOpensTheInvoicePage) {
 }
 
 // Pay with crypto opens the upgrade sheet's crypto payment: the window's
-// guest fork, then the sheet on the yearly plan with a coin (the device's
+// fork for a guest the server refuses, then the sheet on the yearly plan with a coin (the device's
 // last while offered, else the coin a tap on the first tab chooses), or the
 // payment already going on. The plans' opening is a paywall impression from
 // the payment failed notice (entry point payment_failed, as android and apple
 // tag it); the invoice's is none.
 UR_TEST(paymentPastDuePayWithCryptoOpensTheCryptoPayment) {
   const std::string window = ReadCode("MainWindow.cpp");
-  Has(window, "accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };");
-  InOrder(FunctionBody(window, "void MainWindow::OpenCryptoPayment() {"),
-          {"if (balance_.IsGuest()) {", "DivertGuestToConversion([this] { OpenCryptoPayment(); });",
+  Has(window, "accountPage_->on_pay_with_crypto = [this] {");
+  Has(window, "OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED);");
+  InOrder(FunctionBody(window, "void MainWindow::OpenCryptoPayment(std::string entryPoint) {"),
+          {"if (balance_.SignsInFirst()) {",
+           "DivertGuestToConversion([this, entryPoint] { OpenCryptoPayment(entryPoint); });",
            "if (!crypto_pay::InvoiceInProgress(host_.CryptoInvoice().State())) {",
-           "host_.events().PaywallShown(URNET_PAYWALL_ENTRY_POINT_PAYMENT_FAILED, \"\",",
-           "balance_.OfferActive());",
+           "host_.events().PaywallShown(entryPoint, \"\", balance_.OfferActive());",
            "upgradeSheet_->OpenCrypto();"});
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
   InOrder(FunctionBody(sheet, "void UpgradeSheet::OpenCrypto() {"),

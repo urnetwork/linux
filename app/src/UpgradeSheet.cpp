@@ -797,11 +797,11 @@ void UpgradeSheet::StartCheckout() {
   purchaseMethod_ = crypto_pay::kMethodCard;
   purchasePlan_.clear();
   EmitPurchase("started");
-  // A legacy guest network buys nothing. The owners gate their entries
+  // A guest network whose server refuses its payment buys nothing. The owners gate their entries
   // (MainWindow::OpenUpgrade, OnboardingWindow::StartCheckout); this is a
   // guest the balance reported after the sheet opened. As for the server's
   // refusal, the sheet hides and its owner opens the conversion.
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     RefuseForGuest();
     return;
   }
@@ -919,7 +919,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
     errorLabel_->set_visible(true);
     return;
   }
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     RefuseForGuest();
     return;
   }

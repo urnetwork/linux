@@ -329,6 +329,7 @@ executable('urnetwork-gui',
     # the device list behind the client limit notice and Settings > Device
     'src/ManageDevicesSheet.cpp',
     'src/DataInfoSheet.cpp',
+    'src/PlanChangeSheet.cpp',
     'src/UpgradeSheet.cpp',
     # the payment-method toggle and the native crypto invoice
     'src/PaymentMethodRow.cpp',
@@ -983,6 +984,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
     'tests/SubscriptionStateTest.cpp',
+    'tests/PlanChangeTest.cpp',
     'tests/TrialReminderTest.cpp',
     'tests/SlowInternetTest.cpp',
     'tests/SlowInternetWiringTest.cpp',
@@ -1200,6 +1202,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # Account plan pane, the upgrade sheet's crypto payment and the
               # payment-method row the same way, and every source for the
               # wire's update_payment_url and payment_past_due.
+              # PlanChangeTest reads the change to yearly's sheet, the window and
+              # the Account plan pane the same way.
               # SubscriptionStateTest reads the balance store's tracker, the
               # window and the Account plan pane the same way, and every source
               # for the balance reads; TrialReminderTest reads the window's

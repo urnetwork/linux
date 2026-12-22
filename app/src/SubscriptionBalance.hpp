@@ -66,6 +66,7 @@
 #include "ConfirmationPollGate.hpp"
 #include "CryptoPay.hpp"
 #include "DataPlanAlerts.hpp"
+#include "GuestConversion.hpp"
 #include "PricePresentation.hpp"
 #include "SdkHost.hpp"
 
@@ -148,6 +149,10 @@ class SubscriptionBalanceStore {
   // the last read failed, and none has loaded since (getLastReadFailed)
   bool PlanReadFailed() const { return proTracker_.getLastReadFailed(); }
   bool IsGuest() const { return isGuest_; }
+  // A guest whose payment the server refuses adds a sign-in before it pays; one
+  // whose server takes the payment (guest_can_pay) pays first, and is asked
+  // after (AsksGuestSignIn). The sheets that sell gate on this one.
+  bool SignsInFirst() const { return GuestSignsInFirst(isGuest_, guestCanPay_); }
   // the current subscription's store family (urnet::classifySubscriptionStore:
   // "stripe", "apple", "google", "crypto" for a one-time USDC, Zcash or
   // Monero year, which never renews, "gift" for a gift code's year of Pro,
@@ -254,6 +259,18 @@ class SubscriptionBalanceStore {
   const std::optional<urnet::OtherPlanNotice>& OtherPlan() const {
     return subscriptionState_.OtherPlan;
   }
+  // The button that sells Pro for the plan shown (urnet::BuyProOffer): someone
+  // with Pro can add a year or change a monthly card plan to yearly. nullopt
+  // for none, and without a session.
+  std::optional<urnet::BuyProOffer> BuyPro() const;
+  // A guest that has paid is asked to add a sign-in now: right after the
+  // payment, and at every start until there is one or the user puts it off.
+  bool AsksGuestSignIn() const;
+  // Put off for this start: the next start asks again.
+  void PutOffGuestSignIn();
+  // The email or phone `user` added whose code was never entered, "" for none:
+  // the request goes on with that code instead of asking for a sign-in again.
+  std::string GuestSignInCodeUserAuth(const std::optional<urnet::NetworkUser>& user) const;
   // The user closed the other-plan notice: it stays closed on this device.
   void CloseOtherPlanNotice();
   // The free trial's status, nullopt outside a trial and before the tracker's
@@ -327,6 +344,10 @@ class SubscriptionBalanceStore {
   // answers once per session (a failed call is asked again), then emitted
   // when it changed. The app keeps no trial number of its own.
   void FetchStripeTrial();
+  // Reads those prices again once the balance's paid_time_end changed: the
+  // server gives a card year no trial while time already paid for runs, so a
+  // payment changes its answer. The app never works the trial out itself.
+  void ReadTrialAgainAfterAPayment(const std::optional<std::string>& paidTimeEnd);
   void UpdateIsPro(bool isPro);  // mac updateIsPro: flips the polling mode
   // GET /subscription/details while plan_alerts::DetailsDue says so, into
   // proWindows_ (emits when it answered)
@@ -368,6 +389,10 @@ class SubscriptionBalanceStore {
   sigc::connection readDeadline_;
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  uint64_t trialSerial_ = 0;   // moves on with each read, and past one a payment made old
+  // the last balance's paid_time_end, "" for none; nullopt before this
+  // session's first balance
+  std::optional<std::string> paidTimeEnd_;
   bool errorFetching_ = false;
   bool hasFetched_ = false;
 
@@ -381,6 +406,7 @@ class SubscriptionBalanceStore {
   bool isGuest_ = false;
   bool jwtGuest_ = false;
   bool serverGuest_ = false;
+  bool guestCanPay_ = false;  // the server takes a guest's payment (guest_can_pay)
   std::string subscriptionStoreFamily_;
   bool didDetectUpgradeToPro_ = false;
 

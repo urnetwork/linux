@@ -209,7 +209,7 @@ GuestConversionSheet::~GuestConversionSheet() {
   session_.reset();
 }
 
-void GuestConversionSheet::Open() {
+void GuestConversionSheet::Open(const std::string& codeUserAuth) {
   cooldownTick_.disconnect();
   conversion_->Reset();  // first: clearing the fields re-renders
   auth_->set_text("");
@@ -217,6 +217,7 @@ void GuestConversionSheet::Open() {
   code_->set_text("");
   notice_->set_text("");
   Render();
+  conversion_->ResumeCode(codeUserAuth);
   present();
 }
 
