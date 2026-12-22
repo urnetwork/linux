@@ -103,9 +103,9 @@ UR_TEST(ProFeaturesNotice_TheSettingsRowFollowsTheServer) {
   UR_EXPECT_FALSE(pf::HostedProxies{}.partOfPro);
   UR_EXPECT_TRUE(std::string(pf::EntryNote(pf::Entry::Unchanged).key) == "use_on_tv_console_router_note");
   UR_EXPECT_TRUE(std::string(pf::EntryNote(pf::Entry::Site).key) == "opens_ur_io_in_browser");
-  UR_EXPECT_TRUE(SameText(pf::EntryNote(pf::Entry::Upgrade), pf::kHostedProRequiredBody));
+  UR_EXPECT_TRUE(SameText(pf::EntryNote(pf::Entry::Upgrade), pf::kHostedProRequiredNote));
   for (const pf::Text& text : {pf::EntryNote(pf::Entry::Site), pf::EntryNote(pf::Entry::Upgrade),
-                               pf::kHostedGraceBody, pf::kStoppedGraceBody}) {
+                               pf::kHostedGraceBody, pf::kStoppedGraceBody, pf::kHostedProRequiredBody}) {
     const std::string english = text.english;
     UR_EXPECT_TRUE(english.find("doesn't") == std::string::npos);
     UR_EXPECT_TRUE(english.find("still work") == std::string::npos);
@@ -130,6 +130,7 @@ UR_TEST(ProFeaturesNotice_TheWordsAreTheStoresKeys) {
   UR_EXPECT_TRUE(std::string(pf::kStoppedGraceBody.key) == "pro_features_stopped_grace_message");
   UR_EXPECT_TRUE(std::string(pf::kHostedTitle.key) == "hosted_proxies");
   UR_EXPECT_TRUE(std::string(pf::kHostedGraceBody.key) == "hosted_proxies_grace");
-  UR_EXPECT_TRUE(std::string(pf::kHostedProRequiredBody.key) == "hosted_proxies_pro_required");
+  UR_EXPECT_TRUE(std::string(pf::kHostedProRequiredBody.key) == "hosted_proxies_pro_required_message");
+  UR_EXPECT_TRUE(std::string(pf::kHostedProRequiredNote.key) == "hosted_proxies_pro_required");
   UR_EXPECT_TRUE(std::string(pf::kEmbedPlan.key) == "embed_plan_many_proxies");
 }

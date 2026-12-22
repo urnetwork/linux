@@ -56,14 +56,19 @@ inline constexpr Text kStoppedBody{
 inline constexpr Text kStoppedGraceBody{
     "pro_features_stopped_grace_message",
     "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS "
-    "are moving to Pro too: they work until {}. Upgrade to keep using all of them."};
+    "are moving to Pro too: they work until {}. Upgrade to keep using all of them. WireGuard can take up to "
+    "30 minutes to reconnect, and OpenVPN devices need to connect again."};
 // Hosted proxies as a whole: moving to Pro, the network's until the date
 // (ProFeaturesPromptHostedProxiesGrace), and part of it
 // (ProFeaturesPromptHostedProxiesProRequired).
 inline constexpr Text kHostedTitle{"hosted_proxies", "Hosted proxies"};
 inline constexpr Text kHostedGraceBody{"hosted_proxies_grace",
                                        "Hosted proxies are moving to Pro. Yours works until {}."};
-inline constexpr Text kHostedProRequiredBody{"hosted_proxies_pro_required", "Hosted proxies are part of Pro."};
+inline constexpr Text kHostedProRequiredBody{
+    "hosted_proxies_pro_required_message", "Hosted proxies are part of Pro. Upgrade to use them again."};
+// The Settings row's note, which also stands where the account never had a
+// proxy: the body's first sentence, without the call to upgrade.
+inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Hosted proxies are part of Pro."};
 // One line under a notice about hosted proxies as a whole, for someone running
 // many: the Embed plan, a link to its page (ProFeaturesText.hpp
 // MakeEmbedPlanLink). This app ships outside the stores that limit such a link.
@@ -152,7 +157,7 @@ struct HostedProxies {
 // store apps'.
 inline constexpr Text EntryNote(Entry entry) {
   if (entry == Entry::Site) return Text{"opens_ur_io_in_browser", "Opens ur.io in your browser."};
-  if (entry == Entry::Upgrade) return kHostedProRequiredBody;
+  if (entry == Entry::Upgrade) return kHostedProRequiredNote;
   return Text{"use_on_tv_console_router_note",
               "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."};
 }
