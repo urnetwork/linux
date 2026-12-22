@@ -651,6 +651,14 @@ UR_TEST(dataLimitAlertIsTheSameKindWithDataToBuy) {
   UR_EXPECT_TRUE(std::string(AlertTitle(Held()).english) == "You've used today's free data");
   UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(s).key) == "out_of_data_pro_body");
   UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(Held()).key) == "out_of_data_free_body");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::AlertBody(Held()).english) ==
+                 "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN "
+                 "and SOCKS profiles.");
+  // the Get Pro sheet's line is the benefits sentence, not the alert's
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::kProBenefits.key) == "pro_benefits_tooltip");
+  UR_EXPECT_TRUE(std::string(urnw::balance_notice::kProBenefits.english) ==
+                 "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and "
+                 "SOCKS profiles, and more hosted proxies.");
   s.captured = true;
   UR_EXPECT_TRUE(std::string(TrafficText(s).key) == "data_limit_held_notice");
   s.captured = false;
