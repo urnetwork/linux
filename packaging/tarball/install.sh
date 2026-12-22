@@ -1587,6 +1587,8 @@ INSTALL_LIST="$(cd "${PAYLOAD_DIR}" && find . -type f | sed 's|^\.||' | LC_ALL=C
 file_mode() {
     case "$1" in
         /usr/bin/urnetwork|/usr/bin/urnetwork-exclude|/usr/lib/urnetwork/urnetworkd) printf '0755' ;;
+        # the app's own ur and its engine (packaging/lib/common.sh stage_ur)
+        /usr/lib/urnetwork/ur|/usr/lib/urnetwork/ur-engine) printf '0755' ;;
         *) printf '0644' ;;
     esac
 }

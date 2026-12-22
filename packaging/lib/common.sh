@@ -101,6 +101,37 @@ glob_nonempty() {
     die "staging tree has no ${desc} (looked for: $*) -- see linux/MIGRATION.md"
 }
 
+# stage_ur <root>
+# The app's own `ur` (sidecar/DESIGN.md 18.4), which runs the person's sidecar
+# daemon and is the only way the app reaches the sidecar on a desktop. From
+# UR_BIN_DIR, a folder with `ur` and `ur-engine` for this arch (build/all/
+# build-linux.sh makes it from sidecar/cli at the app's own release).
+#
+#   where   /usr/lib/urnetwork, beside urnetworkd, not on PATH: a person's own
+#           `ur` (the ur package's /usr/bin/ur, install.sh's /usr/local/bin/ur)
+#           is another install, and neither package owns the other's files.
+#   as whom nobody here. No unit, no setuid, no service: the app starts it as
+#           the person signed in, and its socket and state are theirs. Root
+#           owns the file because it approves for them, so no program of theirs
+#           may be able to swap it.
+#
+# ur-engine must sit beside ur: ur starts it for local models.
+# Without UR_BIN_DIR the package has no ur and says so; UR_REQUIRE_UR=true, as
+# the release sets it, makes that an error.
+stage_ur() {
+    local root="$1" name
+    if [ -z "${UR_BIN_DIR:-}" ]; then
+        [ "${UR_REQUIRE_UR:-false}" != true ] || \
+            die "UR_BIN_DIR is not set and UR_REQUIRE_UR=true: this package must carry the app's ur"
+        warn "UR_BIN_DIR is not set: this package has no ur, so the app's sidecar screens find none"
+        return 0
+    fi
+    for name in ur ur-engine; do
+        [ -s "${UR_BIN_DIR}/${name}" ] || die "UR_BIN_DIR has no ${name}: ${UR_BIN_DIR}/${name}"
+        cp "${UR_BIN_DIR}/${name}" "${root}/usr/lib/urnetwork/${name}"
+    done
+}
+
 # assemble_daemon_root <staging> <root>
 # Builds the daemon package root (shared by .deb and install tarball) per the
 # MIGRATION.md installed-path table. <root> must exist and be empty.
@@ -124,6 +155,7 @@ assemble_daemon_root() {
     cp "${staging}/usr/lib/urnetwork/libURnetworkSdk.so" "${root}/usr/lib/urnetwork/libURnetworkSdk.so"
     chmod 0755 "${root}/usr/lib/urnetwork/urnetworkd"
     chmod 0644 "${root}/usr/lib/urnetwork/libURnetworkSdk.so"
+    stage_ur "${root}"
 
     # Globe land outlines + tray art: the whole app share dir is daemon-pkg
     # owned per the table (the AppImage is never installed system-wide).
@@ -209,11 +241,14 @@ assemble_daemon_root() {
     cp "${PACKAGING_DIR}/polkit/com.bringyour.network.policy" \
         "${root}/usr/share/polkit-1/actions/com.bringyour.network.policy"
 
-    # Normalize modes: directories 0755; everything except the three
-    # executables 0644 (shared libraries ship 0644 on Debian).
+    # Normalize modes: directories 0755; everything except the executables
+    # 0644 (shared libraries ship 0644 on Debian).
     find "${root}" -type d -exec chmod 0755 {} +
     find "${root}" -type f ! -path '*/usr/bin/*' ! -name 'urnetworkd' -exec chmod 0644 {} +
     chmod 0755 "${root}/usr/bin/urnetwork" "${root}/usr/bin/urnetwork-exclude" "${root}/usr/lib/urnetwork/urnetworkd"
+    if [ -f "${root}/usr/lib/urnetwork/ur" ]; then
+        chmod 0755 "${root}/usr/lib/urnetwork/ur" "${root}/usr/lib/urnetwork/ur-engine"
+    fi
 
     # Prove the polkit action file is exactly 0644 before it goes into a
     # package. polkit's rejection of a writable action file is SILENT (it logs
@@ -226,10 +261,13 @@ assemble_daemon_root() {
 }
 
 # check_payload_arch <root> <arch>
-# Asserts the two ELF payloads match the arch being packaged.
+# Asserts the ELF payloads match the arch being packaged.
 check_payload_arch() {
     local root="$1" want="$2" f got
-    for f in usr/lib/urnetwork/urnetworkd usr/lib/urnetwork/libURnetworkSdk.so; do
+    for f in usr/lib/urnetwork/urnetworkd usr/lib/urnetwork/libURnetworkSdk.so \
+             usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine; do
+        # a package without ur was let through, or refused, by stage_ur
+        case "${f}" in */ur|*/ur-engine) [ -e "${root}/${f}" ] || continue ;; esac
         got="$(elf_arch "${root}/${f}")"
         if [ "${got}" != "${want}" ]; then
             die "${f} is '${got}' but this build is --arch ${want} -- staging tree and target arch disagree"

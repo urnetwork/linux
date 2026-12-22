@@ -375,6 +375,11 @@ if command -v rpm >/dev/null 2>&1; then
         /usr/share/selinux/packages/urnetwork/urnetwork.te ; do
         grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }
     done
+    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
+        for want in /usr/lib/urnetwork/ur /usr/lib/urnetwork/ur-engine; do
+            grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }
+        done
+    fi
     # The compiled policy module, when this build was able to produce one. Its
     # absence in that case would mean %post has to find checkpolicy on every
     # target machine, which is the thing shipping a .pp exists to avoid.

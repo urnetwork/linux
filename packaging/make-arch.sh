@@ -430,6 +430,11 @@ if [ -n "${PKG_TAR}" ]; then
         usr/share/urnetwork/world-110m.json ; do
         grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
     done
+    if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
+        for want in usr/lib/urnetwork/ur usr/lib/urnetwork/ur-engine; do
+            grep -Fxq "${want}" "${listing}" || { warn "MISSING from the payload: ${want}"; fail=1; }
+        done
+    fi
     # THE HARD BLOCKER, asserted in the built artifact rather than trusted from
     # the remap above. Widened past /lib on purpose: /bin, /sbin and /lib64 are
     # every one of them filesystem-owned symlinks on Arch and would abort the
