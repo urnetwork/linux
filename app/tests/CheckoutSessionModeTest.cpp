@@ -57,7 +57,7 @@ UR_TEST(upgradeSheetOpensNeverSessionsOnTheInlineBridge) {
   UR_EXPECT_FALSE(Has(sheet, "urnet::buildCheckoutBridgeUrl(clientSecret)"));
   UR_EXPECT_FALSE(Has(sheet, "redirect_on_completion stays unset"));
   // the hand-back still waits for the webhook
-  UR_EXPECT_TRUE(Has(sheet, "balance_.StartConfirmationPolling();"));
+  UR_EXPECT_TRUE(Has(sheet, "balance_.StartConfirmationPolling(proBeforeAttempt_);"));
 }
 
 // desktop_card_checkout_1: only the hosted_checkout arm opens the browser
