@@ -13,10 +13,13 @@
 //   host's worker, in the order asked; never on the main loop, where a snapshot's
 //   decoding or a busy core would hold a frame.
 // - A burst of changes is one read: a change heard while a read is due asks for
-//   nothing more, and the main loop draws the newest snapshot, once a turn.
+//   nothing more, and one heard while a snapshot waits to be drawn is read once
+//   that is drawn, so nothing is decoded that no frame shows.
 // - A snapshot is delivered only if its Version moved past the last one drawn.
 // - SetShown(false) stops the controller while its page is out of sight, and
 //   SetShown(true) starts it and reads it again. The last snapshot stays.
+// - Where `open` gives no controller the page is told once, with null, so it can
+//   say so in place of its skeleton.
 // - After Close, or the holder's destruction, nothing is drawn. The listener goes
 //   first, so the sdk calls nobody that is being torn down.
 //
@@ -52,11 +55,12 @@ class ControllerHolder {
   ControllerHolder(const ControllerHolder&) = delete;
   ControllerHolder& operator=(const ControllerHolder&) = delete;
 
-  // The snapshot drawn last; null before the first and after a Close.
+  // The snapshot drawn last; null before the first, after a Close, and where there
+  // is no controller.
   const SnapshotPtr& snapshot() const { return snapshot_; }
 
   // Opens the controller `open` returns, in place of any before it. `open` runs
-  // on the worker; one that returns a false handle leaves the holder empty.
+  // on the worker; a false handle, or a throw, is no controller.
   void Open(std::function<Controller()> open) {
     Close();
     auto held = std::make_shared<Held>();
@@ -69,13 +73,20 @@ class ControllerHolder {
     held_ = held;
     loops_.worker([held, open = std::move(open), shown = shown_] {
       if (held->closed()) return;
-      Controller controller = open();
-      if (!controller) return;
-      held->controller.emplace(std::move(controller));
-      held->subscription = std::make_unique<Subscription>(held->controller->addListener(
-          [weak = std::weak_ptr<Held>(held)](auto&&...) { Held::Heard(weak); }));
-      if (shown) held->controller->start();
-      Held::ReadNow(held);
+      try {
+        Controller controller = open();
+        if (controller) {
+          held->controller.emplace(std::move(controller));
+          held->subscription = std::make_unique<Subscription>(held->controller->addListener(
+              [weak = std::weak_ptr<Held>(held)](auto&&...) { Held::Heard(weak); }));
+          if (shown) held->controller->start();
+          Held::ReadNow(held);
+          return;
+        }
+      } catch (...) {
+        // the sdk's refusal: what it says of the state is the shell's to show
+      }
+      Held::Draw(held, nullptr);
     });
   }
 
@@ -134,10 +145,10 @@ class ControllerHolder {
     std::mutex stateLock;
     bool isClosed = false;
     bool readDue = false;  // a read is queued on the worker
-    bool drawDue = false;  // a delivery is queued on the main loop
-    SnapshotPtr newest;    // the snapshot that delivery draws
+    bool drawDue = false;  // a snapshot is on its way to the main loop
+    bool readAfterDraw = false;
 
-    std::optional<int64_t> version;  // of `newest`; the worker's
+    std::optional<int64_t> version;  // of the last snapshot read; the worker's
 
     bool closed() {
       std::scoped_lock lock(stateLock);
@@ -146,7 +157,6 @@ class ControllerHolder {
     void Shut() {
       std::scoped_lock lock(stateLock);
       isClosed = true;
-      newest.reset();
     }
 
     // The controller changed: on whatever thread the sdk calls from.
@@ -156,11 +166,16 @@ class ControllerHolder {
       {
         std::scoped_lock lock(held->stateLock);
         if (held->isClosed || held->readDue) return;
+        if (held->drawDue) {
+          held->readAfterDraw = true;
+          return;
+        }
         held->readDue = true;
       }
       held->loops.worker([held] { ReadNow(held); });
     }
 
+    // on the worker
     static void ReadNow(const std::shared_ptr<Held>& held) {
       {
         std::scoped_lock lock(held->stateLock);
@@ -172,24 +187,26 @@ class ControllerHolder {
       std::optional<Snapshot> read = held->controller->getSnapshot();
       if (!read || (held->version && read->Version <= *held->version)) return;
       held->version = read->Version;
-      auto snapshot = std::make_shared<const Snapshot>(*std::move(read));
+      Draw(held, std::make_shared<const Snapshot>(*std::move(read)));
+    }
+
+    static void Draw(const std::shared_ptr<Held>& held, SnapshotPtr snapshot) {
       {
         std::scoped_lock lock(held->stateLock);
         if (held->isClosed) return;
-        held->newest = std::move(snapshot);
-        if (held->drawDue) return;
         held->drawDue = true;
       }
-      held->loops.main([held] {
-        SnapshotPtr draw;
+      held->loops.main([held, snapshot = std::move(snapshot)] {
+        // Close runs on this loop, so what is not closed here still has its page
+        if (!held->closed()) held->deliver(snapshot);
         {
           std::scoped_lock lock(held->stateLock);
           held->drawDue = false;
-          draw = std::move(held->newest);
-          held->newest.reset();
+          if (!held->readAfterDraw || held->isClosed) return;
+          held->readAfterDraw = false;
+          held->readDue = true;
         }
-        // Close ran on this loop, so what is not closed here still has its page
-        if (draw && !held->closed()) held->deliver(draw);
+        held->loops.worker([held] { ReadNow(held); });
       });
     }
   };

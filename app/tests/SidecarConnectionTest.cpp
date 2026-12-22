@@ -114,7 +114,7 @@ struct Page {
   using Holder = ControllerHolder<FakeController, Snapshot>;
   std::unique_ptr<Holder> holder = std::make_unique<Holder>(
       Loops{worker.post(), main.post()},
-      [this](const auto& snapshot) { drawn.push_back(snapshot->text); });
+      [this](const auto& snapshot) { drawn.push_back(snapshot ? snapshot->text : "none"); });
 
   void Open() {
     holder->Open([sdk = sdk] { return FakeController{sdk}; });
@@ -274,13 +274,35 @@ UR_TEST(ABurstOfChangesIsOneReadAndOneDraw) {
   p.Turn();
   UR_EXPECT_EQ(p.sdk->readCount, before + 1);
   UR_EXPECT_EQ(p.drawn.size(), 2u);
-  // a main loop behind the worker draws the newest alone
-  p.Change(1002, "older");
+  // while the main loop is behind, what changes meanwhile is read once, after it
+  p.Change(1002, "waiting");
   p.worker.Turn();
-  p.Change(1003, "newest");
+  for (int64_t version = 1003; version <= 1100; ++version) {
+    p.Change(version, "newest");
+    p.worker.Turn();
+  }
+  UR_EXPECT_EQ(p.sdk->readCount, before + 2);
   p.Turn();
-  UR_EXPECT_EQ(p.drawn.size(), 3u);
+  p.Turn();
+  UR_EXPECT_EQ(p.sdk->readCount, before + 3);
+  UR_EXPECT_EQ(p.drawn.size(), 4u);
   UR_EXPECT_TRUE(p.drawn.back() == "newest");
+}
+
+UR_TEST(APageWithNoControllerIsToldOnce) {
+  for (const bool throws : {false, true}) {
+    Page p;
+    p.holder->Open([throws]() -> FakeController {
+      if (throws) throw 1;
+      return FakeController{};
+    });
+    p.Turn();
+    UR_EXPECT_TRUE(p.drawn == Calls{"none"});
+    p.holder->Act([](const FakeController& c) { c.state->calls.push_back("act"); });
+    p.holder->Close();
+    p.Turn();
+    UR_EXPECT_TRUE(p.drawn == Calls{"none"});
+  }
 }
 
 UR_TEST(AClosedPageDrawsNothingAndItsListenerGoesFirst) {
