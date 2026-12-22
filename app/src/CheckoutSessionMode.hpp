@@ -36,6 +36,23 @@ inline CheckoutSessionMode CheckoutSessionModeFor(bool embedded) {
   return {"hosted", "", false};
 }
 
+// The desktop card form test (config main/onboarding.yml
+// desktop_card_checkout_1): the plan response's assignment on this surface
+// says which card form a card purchase opens first. The server stamps the
+// purchase's events with the same arm. Windows CheckoutSessionMode.h parity.
+inline constexpr const char* kCardFormExperimentSurface = "purchase.desktop_card";
+// the arm that opens Stripe's hosted Checkout in the system browser first
+inline constexpr const char* kCardFormHostedCheckout = "hosted_checkout";
+
+// Only the hosted_checkout arm opens hosted Checkout first: the control
+// arm, an arm this build does not know, a paused arm (the server serves it as
+// control) and no assignment (a draft or stopped test, an older server) keep
+// the pay sheet when a web view can be made. The sheet asks this before it
+// makes one (UpgradeSheet::EnsureWebView), so the hosted arm makes none.
+inline bool CardFormHostedFirst(const std::string& variant) {
+  return variant == kCardFormHostedCheckout;
+}
+
 // What the upgrade sheet does after a checkout leg's call failed with `kind`
 // (the sdk's kind of its error, ApiFailureText.hpp): the payment sheet falls
 // through to an embedded session, and that to a hosted one, each a keyed

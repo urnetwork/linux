@@ -805,8 +805,12 @@ void UpgradeSheet::StartCheckout() {
 #ifdef UR_HAVE_WEBKIT
   // The inline payment sheet first, then embedded checkout — but only once a
   // webview actually exists (webkit can be present at build time and still
-  // unusable at runtime).
-  if (EnsureWebView()) {
+  // unusable at runtime). The desktop card form test's hosted_checkout arm
+  // opens the hosted session first instead (CardFormHostedFirst; windows
+  // UpgradeSheet::BeginCheckout parity); its purchase events carry the arm,
+  // which the server stamps.
+  if (!CardFormHostedFirst(balance_.ExperimentVariant(kCardFormExperimentSurface)) &&
+      EnsureWebView()) {
     RequestPaymentSheet();
     return;
   }
