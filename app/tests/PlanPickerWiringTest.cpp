@@ -197,3 +197,20 @@ UR_TEST(OfferPage_NoOfferShowsTheRegularYearlyPlan) {
     UR_EXPECT_TRUE_MSG(fallback, !Contains(presentation, fallback));
   }
 }
+
+// Under the button that buys a plan: it starts when the time already paid for
+// ends. The sdk decides by the plan and the method (BuyProPlanNoteFor), so the
+// line follows a tap on either, and a payment made since.
+UR_TEST(PlanPicker_TheLineUnderTheButtonFollowsPlanAndMethod) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  const std::string note = FunctionBody(sheet, "void UpgradeSheet::ApplyPlanNote() {");
+  UR_EXPECT_TRUE(Contains(note, "balance_.PlanNote(plans_->Yearly(), !crypto_pay::IsCoin(method_))"));
+  UR_EXPECT_TRUE(Before(note, "BuyProNoteCopyFor(", "planNote_->set_visible(note != nullptr);"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyPrices() {"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyMethod() {"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::OpenCheckout("), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "plans_->on_select = [this](bool)"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(ReadCode("SubscriptionBalance.cpp"),
+                                       "std::string SubscriptionBalanceStore::PlanNote("),
+                          "stateTracker_->getPlanNote(yearly, card);"));
+}

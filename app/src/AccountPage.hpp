@@ -275,6 +275,9 @@ class AccountPage : public Gtk::Box {
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
   std::function<void()> on_back_up_bittensor_key;
+  // The window asks a guest that has paid before the sign-out goes on, and
+  // calls `signOut` at once for anyone else (MainWindow::AskBeforeSignOut).
+  std::function<void(std::function<void()> signOut)> before_sign_out;
   // The window's one-modal-at-a-time gate (§0.8): every sheet path asks first
   // and reports both edges.
   std::function<bool()> sheet_open;
@@ -360,6 +363,7 @@ class AccountPage : public Gtk::Box {
   void ShowDeleteAccountSheet();
   // Sign out, with the warning while the network's one-tap key isn't backed up
   void RequestSignOut();
+  void SignOutUnlessKeyNeedsBackup();
   void ShowKeySignOutWarning();
   void ShowExtenderShareSheet();
   void ShowExtenderImportSheet();

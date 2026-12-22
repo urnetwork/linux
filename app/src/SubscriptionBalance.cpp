@@ -1041,6 +1041,26 @@ std::optional<urnet::BuyProOffer> SubscriptionBalanceStore::BuyPro() const {
   }
 }
 
+std::string SubscriptionBalanceStore::PlanNote(bool yearly, bool card) const {
+  if (!stateTracker_) return std::string();
+  try {
+    return stateTracker_->getPlanNote(yearly, card);
+  } catch (const std::exception& e) {
+    g_warning("balance: the plan's line could not be read: %s", e.what());
+    return std::string();
+  }
+}
+
+bool SubscriptionBalanceStore::AsksBeforeSignOut() const {
+  if (!stateTracker_) return false;
+  try {
+    return stateTracker_->asksBeforeSignOut();
+  } catch (const std::exception& e) {
+    g_warning("balance: the question before a sign-out could not be read: %s", e.what());
+    return false;
+  }
+}
+
 bool SubscriptionBalanceStore::AsksGuestSignIn() const {
   return subscriptionState_.GuestSignIn == urnet::GuestSignInAfterPayment;
 }

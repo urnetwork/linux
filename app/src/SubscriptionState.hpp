@@ -123,6 +123,8 @@ inline constexpr Copy kBuyProLabelCopies[] = {
 inline constexpr Copy kBuyProNoteCopies[] = {
     {"buy_pro_new_year_note", "Your new year starts when your current time ends."},
     {"buy_pro_difference_note", "You pay only the difference today."},
+    // under the button that buys a month by card (urnet::BuyProPlanNoteFor)
+    {"buy_pro_new_plan_note", "Your new plan starts when your current time ends."},
 };
 
 // The button's words by its key, nullptr for none (urnet::BuyProLabel*).
@@ -172,6 +174,16 @@ inline constexpr Copy kGuestSignInBody{
     "lose the device."};
 // put off for this start
 inline constexpr Copy kGuestSignInPutOff{"not_now", "Not now"};
+
+// The question before that guest signs out (urnet::GuestSignOut*), whose first
+// button is kGuestSignInTitle.
+inline constexpr Copy kGuestSignOutTitle{"guest_paid_sign_out_title",
+                                         "Sign out and lose what you paid for?"};
+inline constexpr Copy kGuestSignOutBody{
+    "guest_paid_sign_out_body",
+    "You can't sign back in to this network yet, so you would lose what you paid for. Add a "
+    "sign-in method first."};
+inline constexpr Copy kGuestSignOutAnyway{"guest_paid_sign_out_anyway", "Sign out anyway"};
 
 // ---- the free trial's status line (urnet::TrialStatusMessage*) ----------------
 

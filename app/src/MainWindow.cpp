@@ -2676,6 +2676,9 @@ void MainWindow::BuildHome() {
   };
   // a guest that can pay still finds the account it can create
   accountPage_->on_create_account = [this] { OpenGuestConversion(); };
+  accountPage_->before_sign_out = [this](std::function<void()> signOut) {
+    AskBeforeSignOut(std::move(signOut));
+  };
   // what someone with Pro can buy: a year only a coin pays, or a monthly card
   // plan's change to yearly (the plans are on_open_upgrade's)
   accountPage_->on_buy_with_crypto = [this] { OpenCryptoPayment(URNET_PAYWALL_ENTRY_POINT_GET_PRO); };
@@ -2769,6 +2772,9 @@ void MainWindow::BuildHome() {
   // app's sign-out follows it however the sdk reports it (OnAccountSignInRequired)
   sessionsPage_->on_own_session_sign_out = [this] {
     ownSessionSignOut_ = host_.SignInNow("own session signed out from Sessions");
+  };
+  sessionsPage_->before_own_sign_out = [this](std::function<void()> signOut) {
+    AskBeforeSignOut(std::move(signOut));
   };
   accountPage_->on_open_sessions = [this] {
     if (shell_) shell_->Navigate("sessions");
@@ -3157,6 +3163,56 @@ void MainWindow::ShowGuestSignIn() {
                      if (g_strcmp0(response, "add") == 0) window->OpenGuestSignIn();
                    }),
                    this);
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void MainWindow::AskBeforeSignOut(std::function<void()> signOut) {
+  if (!balance_.AsksBeforeSignOut()) {
+    signOut();
+    return;
+  }
+  if (guestSignOutDialog_) {
+    gtk_window_present(GTK_WINDOW(guestSignOutDialog_));
+    return;
+  }
+  GtkWidget* dialog = adw_message_dialog_new(
+      GTK_WINDOW(gobj()),
+      T_(subscription_state::kGuestSignOutTitle.key, subscription_state::kGuestSignOutTitle.english),
+      T_(subscription_state::kGuestSignOutBody.key, subscription_state::kGuestSignOutBody.english));
+  guestSignOutDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&guestSignOutDialog_));
+  adw_message_dialog_add_responses(
+      ADW_MESSAGE_DIALOG(dialog), "cancel", T_("cancel", "Cancel"), "add",
+      T_(subscription_state::kGuestSignInTitle.key, subscription_state::kGuestSignInTitle.english),
+      "sign-out",
+      T_(subscription_state::kGuestSignOutAnyway.key, subscription_state::kGuestSignOutAnyway.english),
+      nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "add",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "sign-out",
+                                             ADW_RESPONSE_DESTRUCTIVE);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "add");
+  // Escape, or closed any other way: still signed in
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  struct Ctx {
+    MainWindow* window;
+    std::shared_ptr<uint64_t> session;
+    uint64_t seen;
+    std::function<void()> signOut;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (*ctx->session != ctx->seen) return;  // signed out since
+        if (g_strcmp0(response, "add") == 0) {
+          ctx->window->OpenGuestSignIn();
+        } else if (g_strcmp0(response, "sign-out") == 0) {
+          ctx->signOut();
+        }
+      }),
+      new Ctx{this, guestSignInSession_, *guestSignInSession_, std::move(signOut)},
+      +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -3650,6 +3706,7 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     guestSignInRetry_.disconnect();
     ++*guestSignInSession_;
     if (guestSignInDialog_) gtk_window_destroy(GTK_WINDOW(guestSignInDialog_));
+    if (guestSignOutDialog_) gtk_window_destroy(GTK_WINDOW(guestSignOutDialog_));
     // Earnings forgets the departed network's own row, emoji and public
     // switches, then its reload settles every panel on empty
     if (earningsPage_) earningsPage_->ResetForSignOut();

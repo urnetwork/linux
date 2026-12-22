@@ -31,6 +31,7 @@
 #include "I18n.hpp"
 #include "PricePresentation.hpp"
 #include "ServerRefusalText.hpp"
+#include "SubscriptionState.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -240,6 +241,7 @@ void UpgradeSheet::BuildUi() {
     // a coin reads "Pay with {method}" whatever the plan (monthly is greyed
     // for it anyway)
     if (joinLabel_) joinLabel_->set_text(JoinLabel());
+    ApplyPlanNote();
   };
   optionsBox_->append(*plans_);
 
@@ -290,6 +292,16 @@ void UpgradeSheet::BuildUi() {
     }
   });
   optionsBox_->append(*joinBtn_);
+
+  // when the plan starts, for someone with time left that they paid for
+  planNote_ = Gtk::make_managed<Gtk::Label>();
+  planNote_->add_css_class("dim-label");
+  planNote_->add_css_class("caption");
+  planNote_->set_wrap(true);
+  planNote_->set_xalign(0);
+  planNote_->set_margin_top(8);
+  planNote_->set_visible(false);
+  optionsBox_->append(*planNote_);
 
   // a coin's terms under its button: one payment, no renewal, no trial
   finePrint_ = Gtk::make_managed<Gtk::Label>(
@@ -563,6 +575,15 @@ void UpgradeSheet::ApplyPrices() {
     offerLine_->set_visible(offer.active);
     if (offer.active) offerLine_->Update(offer, tier);
   }
+  ApplyPlanNote();  // a payment since moves the start too
+}
+
+void UpgradeSheet::ApplyPlanNote() {
+  if (!planNote_ || !plans_) return;
+  const subscription_state::Copy* note = subscription_state::BuyProNoteCopyFor(
+      balance_.PlanNote(plans_->Yearly(), !crypto_pay::IsCoin(method_)));
+  planNote_->set_text(note ? T_(note->key, note->english) : "");
+  planNote_->set_visible(note != nullptr);
 }
 
 void UpgradeSheet::EmitPurchase(const char* outcome, const std::string& errorClass) {
@@ -674,6 +695,7 @@ void UpgradeSheet::OpenCheckout(bool yearly) {
   SelectMethod(crypto_pay::kMethodCard);
   if (plans_) plans_->Select(yearly);
   if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly, balance_.Tier().yearlyTrialDays));
+  ApplyPlanNote();
   present();
   StartCheckout();
 }
@@ -1517,6 +1539,7 @@ void UpgradeSheet::ApplyMethod() {
   if (coin && !plans_->Yearly()) plans_->Select(true);
   joinLabel_->set_text(JoinLabel());
   finePrint_->set_visible(coin);
+  ApplyPlanNote();
   if (offerLine_) offerLine_->SetCardTermsShown(!coin);
   // a coin that could not be quoted stays selectable for a retry
   methodRow_->SetUnavailable(coin && method_ == unavailableAsset_);

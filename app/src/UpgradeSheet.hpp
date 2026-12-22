@@ -139,6 +139,9 @@ class UpgradeSheet : public Gtk::Window {
   // What the selected method changes: monthly, the trial line, the button,
   // the fine print, the offer's card terms, "Temporarily unavailable".
   void ApplyMethod();
+  // The line under the button for the chosen plan and method: it starts when
+  // the time already paid for ends.
+  void ApplyPlanNote();
   Glib::ustring JoinLabel() const;
   // POST /pay/crypto/intent through the invoice controller.
   void StartCrypto(const std::string& plan);
@@ -270,6 +273,7 @@ class UpgradeSheet : public Gtk::Window {
 
   // ---- crypto ----
   PaymentMethodRow* methodRow_ = nullptr;
+  Gtk::Label* planNote_ = nullptr;   // when the plan starts, under the button
   Gtk::Label* finePrint_ = nullptr;  // a coin's fine print under the button
   Gtk::Box* invoiceBox_ = nullptr;   // the Invoice state
   CryptoInvoiceView* invoiceView_ = nullptr;

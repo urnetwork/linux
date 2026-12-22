@@ -263,6 +263,12 @@ class SubscriptionBalanceStore {
   // with Pro can add a year or change a monthly card plan to yearly. nullopt
   // for none, and without a session.
   std::optional<urnet::BuyProOffer> BuyPro() const;
+  // The key of the line under the button that buys a plan, "" for none: it
+  // starts when the time already paid for ends (urnet::BuyProPlanNoteFor).
+  std::string PlanNote(bool yearly, bool card) const;
+  // A sign-out would lose what a guest paid for, so the app asks first (the
+  // tracker's AsksBeforeSignOut), also once the request below was put off.
+  bool AsksBeforeSignOut() const;
   // A guest that has paid is asked to add a sign-in now: right after the
   // payment, and at every start until there is one or the user puts it off.
   bool AsksGuestSignIn() const;

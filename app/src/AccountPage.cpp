@@ -82,6 +82,7 @@ static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelChangeToY
 static_assert(urnet::BuyProLabelGetPro == subscription_state::kBuyProLabelGetPro);
 static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewYear) != nullptr);
 static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteDifference) != nullptr);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewPlan) != nullptr);
 static_assert(urnet::BuyProKindChangeToYearly == subscription_state::kBuyProKindChangeToYearly);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
@@ -4839,10 +4840,23 @@ void AccountPage::ShowDeleteAccountSheet() {
   });
 }
 
-// Sign out asks nothing, unless the network's one-tap key isn't backed up (3e,
-// 3f): the key stays on this device and comes back with the network's next
-// sign-in, but a device lost before its phrase is saved takes the only copy.
+// Sign out asks nothing, unless something would be lost. First what a guest paid
+// for: nothing signs back in to its network (owner, 2026-12-22).
 void AccountPage::RequestSignOut() {
+  if (!before_sign_out) {
+    SignOutUnlessKeyNeedsBackup();
+    return;
+  }
+  auto alive = alive_;
+  before_sign_out([this, alive] {
+    if (*alive) SignOutUnlessKeyNeedsBackup();
+  });
+}
+
+// Then the network's one-tap key that isn't backed up (3e, 3f): the key stays on
+// this device and comes back with the network's next sign-in, but a device lost
+// before its phrase is saved takes the only copy.
+void AccountPage::SignOutUnlessKeyNeedsBackup() {
   const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
   const std::string networkId = jwt ? jwt->NetworkId.value_or(std::string()) : std::string();
   auto alive = alive_;

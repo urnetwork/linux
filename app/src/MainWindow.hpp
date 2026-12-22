@@ -317,6 +317,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   void OfferGuestSignIn();
   void ShowGuestSignIn();
   void OpenGuestSignIn();
+  // Before a sign-out the user asks for: while it would lose what a guest paid
+  // for (SubscriptionBalanceStore::AsksBeforeSignOut), a question whose first
+  // button adds a sign-in and which signs out only by "Sign out anyway"; closed,
+  // the user stays signed in. `signOut` runs at once for anyone else. An account
+  // that was deleted, or a session another device ended, asks nothing.
+  void AskBeforeSignOut(std::function<void()> signOut);
   // A sheet, a dialog or the onboarding is over the window (each is a modal
   // window of its own), or the Pro celebration plays.
   bool WindowIsCovered();
@@ -324,6 +330,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Moves on at a sign-out: an answer for the session before it opens nothing.
   std::shared_ptr<uint64_t> guestSignInSession_ = std::make_shared<uint64_t>(0);
   GtkWidget* guestSignInDialog_ = nullptr;
+  GtkWidget* guestSignOutDialog_ = nullptr;
   void NavigateVerify(const std::string& userAuth);
   // The sdk reported that the server rejected this app's sign-in
   // (SdkHost::SetAuthInvalidHandler), marshaled here: the normal Logout(), once

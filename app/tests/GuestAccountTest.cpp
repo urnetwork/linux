@@ -177,6 +177,43 @@ UR_TEST(guestThatHasPaidIsAskedForASignIn) {
                      "stateTracker_->putOffGuestSignIn();"));
 }
 
+// A sign-out that would lose what a guest paid for is asked about first,
+// wherever the user asks for it: the Account page's row and this app's own
+// session on the Sessions page. "Sign out anyway" alone signs out; the first
+// button adds a sign-in, and closing the question leaves the user signed in.
+UR_TEST(guestThatHasPaidIsAskedBeforeASignOut) {
+  const std::string window = ReadSource("MainWindow.cpp");
+  const std::string ask = FunctionBody(window, "void MainWindow::AskBeforeSignOut(");
+  const auto inOrder = [](const std::string& text, std::initializer_list<const char*> needles) {
+    size_t at = 0;
+    for (const char* needle : needles) {
+      const size_t found = text.find(needle, at);
+      UR_EXPECT_TRUE_MSG(needle, found != std::string::npos);
+      if (found == std::string::npos) return;
+      at = found + 1;
+    }
+  };
+  inOrder(ask, {"if (!balance_.AsksBeforeSignOut()) {", "signOut();", "return;",
+                "kGuestSignOutTitle", "kGuestSignOutBody", "\"cancel\"", "\"add\"",
+                "kGuestSignInTitle", "\"sign-out\"", "kGuestSignOutAnyway",
+                "adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), \"cancel\");",
+                "if (*ctx->session != ctx->seen) return;",
+                "if (g_strcmp0(response, \"add\") == 0) {", "ctx->window->OpenGuestSignIn();",
+                "else if (g_strcmp0(response, \"sign-out\") == 0) {", "ctx->signOut();"});
+  UR_EXPECT_TRUE(Has(window, "accountPage_->before_sign_out = [this](std::function<void()> signOut) {\n"
+                             "    AskBeforeSignOut(std::move(signOut));"));
+  UR_EXPECT_TRUE(Has(window, "sessionsPage_->before_own_sign_out = [this](std::function<void()> signOut) {\n"
+                             "    AskBeforeSignOut(std::move(signOut));"));
+  inOrder(FunctionBody(ReadSource("AccountPage.cpp"), "void AccountPage::RequestSignOut()"),
+          {"before_sign_out([this, alive] {", "if (*alive) SignOutUnlessKeyNeedsBackup();"});
+  // a sign-out that another device or a deletion caused closes the question
+  UR_EXPECT_TRUE(Has(FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn)"),
+                     "gtk_window_destroy(GTK_WINDOW(guestSignOutDialog_));"));
+  UR_EXPECT_TRUE(Has(FunctionBody(ReadSource("SubscriptionBalance.cpp"),
+                                  "bool SubscriptionBalanceStore::AsksBeforeSignOut() const"),
+                     "stateTracker_->asksBeforeSignOut();"));
+}
+
 // Account > Login methods adds an email or phone through the same add -> code
 // -> verify flow and reports it added (reloads the methods) only once the code
 // is accepted; before, it reported the sign-in added as soon as addAuth

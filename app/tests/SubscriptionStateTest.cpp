@@ -183,12 +183,21 @@ UR_TEST(subscriptionStateBuyProWordsByKey) {
   UR_EXPECT_TRUE(BuyProNoteCopyFor("buy_pro_difference_note") != nullptr);
   UR_EXPECT_TRUE(Is(*BuyProNoteCopyFor("buy_pro_difference_note"), "buy_pro_difference_note",
                     "You pay only the difference today."));
+  UR_EXPECT_TRUE(BuyProNoteCopyFor("buy_pro_new_plan_note") != nullptr);
+  UR_EXPECT_TRUE(Is(*BuyProNoteCopyFor("buy_pro_new_plan_note"), "buy_pro_new_plan_note",
+                    "Your new plan starts when your current time ends."));
   UR_EXPECT_TRUE(BuyProNoteCopyFor("") == nullptr);
 
   UR_EXPECT_TRUE(BuyProActionFor("add_year", false) == BuyProAction::Plans);
   UR_EXPECT_TRUE(BuyProActionFor("add_year", true) == BuyProAction::Crypto);
   UR_EXPECT_TRUE(BuyProActionFor("change_to_yearly", false) == BuyProAction::ChangeToYearly);
 
+  UR_EXPECT_TRUE(Is(kGuestSignOutTitle, "guest_paid_sign_out_title",
+                    "Sign out and lose what you paid for?"));
+  UR_EXPECT_TRUE(Is(kGuestSignOutBody, "guest_paid_sign_out_body",
+                    "You can't sign back in to this network yet, so you would lose what you paid "
+                    "for. Add a sign-in method first."));
+  UR_EXPECT_TRUE(Is(kGuestSignOutAnyway, "guest_paid_sign_out_anyway", "Sign out anyway"));
   UR_EXPECT_TRUE(Is(kGuestSignInTitle, "add_a_sign_in_method", "Add a sign-in method"));
   UR_EXPECT_TRUE(Is(kGuestSignInBody, "guest_paid_add_sign_in_body",
                     "What you paid for is tied to this device. Add a sign-in method so you don't "
