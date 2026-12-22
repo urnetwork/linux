@@ -59,6 +59,8 @@
 #include "TrialReminder.hpp"
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
+#include "sidecar/Host.hpp"
+#include "sidecar/ShellFrame.hpp"
 
 namespace urnw {
 
@@ -213,6 +215,12 @@ class MainWindow : public Gtk::ApplicationWindow {
   // out to every destination so their pane folds actually fire (each page owns
   // its own thresholds; the window only measures).
   void ApplyPageBreakpoint(int widthDip);
+  // The sidecar's gate opened or closed: the five sections take the rail's place,
+  // or give it back (sidecar/ShellFrame.hpp).
+  void ApplySections();
+#ifdef UR_DEVELOPER_SHELL
+  void AddDeveloperShellSwitch();
+#endif
   // Poll the daemon's own view of the tunnel. Nothing else does: the app learns
   // about the daemon only when the user presses something, so a session the
   // daemon tore down PROTECTIVELY (proven-unprotected traffic, or an
@@ -451,6 +459,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   ReferralsPage* referralsPage_ = nullptr;  // reached from Account's Referrals row
   SessionsPage* sessionsPage_ = nullptr;    // reached from Account's Sessions row
   ApiKeysPage* apiKeysPage_ = nullptr;      // reached from Account's API keys row
+  // The sidecar, and the shell its gate opens; null while it is closed.
+  std::unique_ptr<sidecar::Host> sidecar_;
+  std::unique_ptr<sidecar::ShellFrame> sections_;
   // The in-app updater (UpdateChecker.hpp): built after the pages, bound to
   // Settings (the notice + the auto-check toggle) and Developer (the manual
   // check), then started. Its worker is joined when the window goes.

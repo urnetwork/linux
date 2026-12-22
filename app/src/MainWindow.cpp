@@ -385,6 +385,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     ObserveProFeaturesFront();
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
+    // ...and a sidecar that was not there is looked for again
+    if (windowVisible_) sidecar_->LookAgain();
     // ...records a connection that is up, and a showing signed in asks about
     // the welcome back (once per run), then the product-updates prompt
     // (ReengageHost)
@@ -554,6 +556,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     PostToMain([this, loggedIn, epoch] {
       if (!host_.AuthEpochCurrent(epoch)) return;
       if (settingsPage_) settingsPage_->SetBlockedLocationsAuthEpoch(epoch);
+      sidecar_->SetSignIn(loggedIn ? std::optional<uint64_t>(epoch) : std::nullopt);
       ApplyAuthState(loggedIn);
     });
   });
@@ -812,6 +815,13 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     Glib::signal_timeout().connect_once([this, tag] {
       g_message("preview: navigating to '%s'", tag.c_str());
       try {
+#ifdef UR_DEVELOPER_SHELL
+        if (tag.rfind("sidecar.", 0) == 0) {
+          sidecar_->ShowPreview({});
+          sections_->ShowPreview(tag.substr(tag.find('.') + 1));
+          return;
+        }
+#endif
         if (shell_ && !tag.empty() && tag != "1") shell_->Navigate(tag);
         if (tag == "account" && accountPage_) accountPage_->ShowPreviewState();
         if (tag == "referrals" && referralsPage_) referralsPage_->ShowPreviewState();
@@ -1615,6 +1625,10 @@ void MainWindow::LiftKillSwitch() {
 void MainWindow::ApplyPageBreakpoint(int widthDip) {
   // the shell first: its rail takes its width out of the room the pages get
   if (shell_) shell_->ApplyBreakpoint(widthDip);
+  if (sections_) {
+    sections_->ApplyBreakpoint(widthDip);
+    widthDip = sections_->AppPageDip();
+  }
   if (connectPage_) connectPage_->ApplyBreakpoint(widthDip);
   if (networkPage_) networkPage_->ApplyBreakpoint(widthDip);
   if (settingsPage_) settingsPage_->ApplyBreakpoint(widthDip);
@@ -1624,11 +1638,73 @@ void MainWindow::ApplyPageBreakpoint(int widthDip) {
   if (accountPage_) accountPage_->ApplyBreakpoint(widthDip);
 }
 
+void MainWindow::ApplySections() {
+  const bool open = sidecar_->state().open;
+  if (!shell_ || open == (sections_ != nullptr)) return;
+  if (!open) {
+    shell_->CloseSections();
+    sections_.reset();
+    ApplyPageBreakpoint(pageWidthDip_);
+    return;
+  }
+  const std::string tag = shell_->CurrentTag();
+  sections_ = std::make_unique<sidecar::ShellFrame>(
+      *sidecar_, sidecar::MakeAreas(), [this](const sidecar::Route& route) {
+        if (route.screen == "earnings" && earningsPage_) {
+          earningsPage_->ShowLedgerTab(/*leaderboard=*/route.argument == "leaderboard");
+        }
+        shell_->ShowPage(route.screen);
+        // a page beside Account's list has less room than Connect
+        ApplyPageBreakpoint(pageWidthDip_);
+      });
+  HomeShell::Sections sections;
+  sections.side = &sections_->side();
+  sections.content = &sections_->content();
+  sections.foot = &sections_->foot();
+  sections.placeFor = [this](const std::string& page) -> Gtk::Stack& {
+    return sections_->PlaceForAppPage(page);
+  };
+  sections.open = [this](const std::string& page) { sections_->OpenAppPage(page); };
+  shell_->OpenSections(std::move(sections));
+  ApplyPageBreakpoint(pageWidthDip_);
+  sections_->OpenAppPage(tag);
+}
+
+#ifdef UR_DEVELOPER_SHELL
+void MainWindow::AddDeveloperShellSwitch() {
+  constexpr const char* kPrefKey = "developer_shell";
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+  row->set_margin(16);
+  auto* title = Gtk::make_managed<Gtk::Label>("Sidecar shell, before this network has it");
+  title->set_hexpand(true);
+  title->set_xalign(0);
+  row->append(*title);
+  auto* toggle = Gtk::make_managed<Gtk::Switch>();
+  toggle->set_active(prefs::Get(kPrefKey, false));
+  toggle->set_valign(Gtk::Align::CENTER);
+  kit::SetAccessibleLabel(*toggle, title->get_text());
+  toggle->property_active().signal_changed().connect([this, toggle] {
+    const bool on = toggle->get_active();
+    prefs::Set(kPrefKey, on);
+    // the switch's own page moves with the shell
+    PostToMain([this, on] { sidecar_->SetDeveloperShell(on); });
+  });
+  row->append(*toggle);
+  developerPage_->prepend(*row);
+  sidecar_->SetDeveloperShell(toggle->get_active());
+}
+#endif
+
 // Only the initial step shows the carousel, and only while the window is on
 // screen — a tray app spends most of its life hidden, and a slideshow nobody
 // can see is pure wakeups.
 MainWindow::~MainWindow() {
   ext_launch::SetFailureHandler(nullptr);
+  // the pages go back to the shell that owns them; then the sidecar's screens and
+  // their controllers, and the sidecar
+  if (sections_) shell_->CloseSections();
+  sections_.reset();
+  sidecar_.reset();
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
   host_.CryptoInvoice().Unsubscribe(cryptoInvoiceSubscription_);
@@ -2714,6 +2790,11 @@ void MainWindow::BuildHome() {
     }
   };
   shell_->Navigate("connect");
+  sidecar_ = std::make_unique<sidecar::Host>(host_);
+  sidecar_->signal_state().connect(sigc::mem_fun(*this, &MainWindow::ApplySections));
+#ifdef UR_DEVELOPER_SHELL
+  AddDeveloperShellSwitch();
+#endif
   // 5s: slow enough to cost nothing on a local socket, fast enough that a
   // protective teardown is not sat on.
   Glib::signal_timeout().connect(sigc::mem_fun(*this, &MainWindow::PollDaemonHealth), 5000);
@@ -2738,6 +2819,7 @@ void MainWindow::BuildHome() {
   host_.SetAdvancedModeHandler([this](bool on) {
     PostToMain([this, on] {
       if (shell_) shell_->SetAdvancedMode(on);
+      sidecar_->SetDeveloperRow(on);
       if (connectPage_) connectPage_->SetAdvancedMode(on);
       if (settingsPage_) settingsPage_->SetAdvancedMode(on);
       if (developerPage_) developerPage_->SetAdvancedMode(on);

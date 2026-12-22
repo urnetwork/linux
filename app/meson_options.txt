@@ -70,3 +70,10 @@ option('walletconnect_project_id', type : 'string', value : '',
 # puts the vendored SDK where the GUI's own rpath ($ORIGIN/../lib) finds it.
 option('host_integration', type : 'boolean', value : true,
        description : 'Install the daemon + systemd/udev/NM/autostart integration files (false for Flatpak: GUI only)')
+
+# The switch that opens the sidecar's five-section shell before URnetwork has it
+# for the network, and the previews of its screens (URNETWORK_PREVIEW_UI=
+# sidecar.<name>). 'auto' has them in a build with no release version alone
+# (app_version's 0.0.0 sentinel); a release never does.
+option('developer_shell', type : 'feature', value : 'auto',
+       description : 'Developer switch and previews for the sidecar shell')

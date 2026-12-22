@@ -60,6 +60,12 @@ fontconfig = dependency('fontconfig', required : get_option('gui'))
 # passes -Dapp_version=$VERSION; the default is a dev sentinel.
 version_args = ['-DUR_APP_VERSION="' + get_option('app_version') + '"']
 
+# Developer switch and previews for the sidecar shell: only in a build with no
+# release version, unless asked for (meson_options.txt).
+developer_shell = get_option('developer_shell').disable_auto_if(
+    get_option('app_version') != '0.0.0').allowed()
+developer_shell_args = developer_shell ? ['-DUR_DEVELOPER_SHELL'] : []
+
 # The build's distribution -> UR_DISTRIBUTION in both binaries, which report it
 # in their client info (NetworkSpaceConfig.hpp UrDistribution). The packaging
 # passes -Ddistribution, as it passes the version; the default is linux, a
@@ -200,6 +206,8 @@ endif
 # copies an explicit file list out of the staging tree (never all of
 # usr/bin), so the GUI binary cannot leak into the .deb/tarball — "the
 # AppImage is never packaged" still holds.
+# the five-section shell and its areas: sidecar_sources and sidecar_test_sources
+subdir('src/sidecar')
 if build_gui
 executable('urnetwork-gui',
   sources : [
@@ -325,11 +333,11 @@ executable('urnetwork-gui',
     'src/LocationOverrideState.cpp',
     'src/LocationOverride.cpp',
     'src/LocationOverrideGuide.cpp',
-  ],
-  include_directories : [sdk_inc, qrcodegen_inc],
+  ] + sidecar_sources,
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
   cpp_args : wc_args + i18n_args + webkit_args + zxing_args + sdk_warn_args + pkgdata_args +
-             version_args + distribution_args + exhaustive_switch_args,
+             version_args + distribution_args + developer_shell_args + exhaustive_switch_args,
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
   install_rpath : '$ORIGIN/../lib')
@@ -865,6 +873,11 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ConnectFunnelWiringTest.cpp',
     'tests/RowConnectCoalescerTest.cpp',
     'tests/ShellLayoutTest.cpp',
+    # the sidecar's shell: its connection and controller holder, its navigation
+    # and windowed lists, and the kit's rules on the vectors every app shares
+    'tests/SidecarConnectionTest.cpp',
+    'tests/SidecarNavigationTest.cpp',
+    'tests/SidecarKitTest.cpp',
     'tests/StatusStripPresentationTest.cpp',
     'tests/ConnectionHealthWiringTest.cpp',
     'tests/DaemonStatusPollWiringTest.cpp',
@@ -950,7 +963,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/NftRuleset.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
-  ] + signature_test_sources + qr_decode_test_sources,
+  ] + sidecar_test_sources + signature_test_sources + qr_decode_test_sources,
   include_directories : [include_directories('src', 'tests'), qrcodegen_inc],
   dependencies : [json] + signature_test_deps + qr_decode_test_deps,
   cpp_args : ['-DUR_ASSETS_DIR="' + meson.project_source_root() / 'assets' + '"',

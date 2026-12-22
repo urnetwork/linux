@@ -1,0 +1,39 @@
+// The five sections as tabs, an icon and a title each (DESIGN-UI.md Tabs): beside
+// the title down a wide window's side, over it on a medium one's, and along a
+// narrow one's foot. A section with something unread or waiting carries its count.
+//
+// GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <array>
+#include <functional>
+#include <vector>
+
+#include <gtkmm.h>
+
+#include "sidecar/Navigation.hpp"
+#include "sidecar/ShellState.hpp"
+
+namespace urnw::sidecar {
+
+class SectionTabs : public Gtk::Box {
+ public:
+  explicit SectionTabs(std::function<void(Section)> onSelect);
+
+  void SetForm(SectionBar form);
+  void Select(Section section);
+  void SetBadges(const std::vector<Badge>& badges);
+
+ private:
+  struct Tab {
+    Gtk::Button button;
+    Gtk::Box line{Gtk::Orientation::HORIZONTAL, 10};
+    Gtk::Box accent;
+    Gtk::Label title;
+    Gtk::Label badge;
+  };
+  std::array<Tab, kSections.size()> tabs_;
+};
+
+}  // namespace urnw::sidecar

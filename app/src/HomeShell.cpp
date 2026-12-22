@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "HomeShell.hpp"
 
+#include <utility>
+
 #include "I18n.hpp"
 #include "ShellLayout.hpp"
 #include "UrMotion.hpp"
@@ -156,9 +158,54 @@ HomeShell::NavItem* HomeShell::MakeNavItem(Gtk::Box& parent, const std::string& 
 
 void HomeShell::SetPage(const std::string& tag, Gtk::Widget& page) {
   stack_.add(page, tag);
+  pages_.emplace_back(tag, &page);
+}
+
+void HomeShell::OpenSections(Sections sections) {
+  sections_ = std::move(sections);
+  MovePages(sections_->placeFor);
+  navRail_.set_visible(false);
+  stack_.set_visible(false);
+  body_.prepend(*sections_->side);
+  contentColumn_.append(*sections_->content);
+  insert_child_after(*sections_->foot, body_);
+}
+
+void HomeShell::CloseSections() {
+  if (!sections_) return;
+  const Sections closing = *std::exchange(sections_, std::nullopt);
+  MovePages([this](const std::string&) -> Gtk::Stack& { return stack_; });
+  body_.remove(*closing.side);
+  contentColumn_.remove(*closing.content);
+  remove(*closing.foot);
+  navRail_.set_visible(true);
+  stack_.set_visible(true);
+  if (currentTag_.empty()) currentTag_ = "connect";
+  // the page in sight loaded when it was opened, and the sign-in may be gone
+  stack_.set_visible_child(currentTag_);
+  PaintSelection();
+}
+
+void HomeShell::MovePages(const std::function<Gtk::Stack&(const std::string& tag)>& placeFor) {
+  for (const auto& [tag, page] : pages_) {
+    // between the two stacks nobody else holds it
+    page->reference();
+    dynamic_cast<Gtk::Stack&>(*page->get_parent()).remove(*page);
+    placeFor(tag).add(*page, tag);
+    page->unreference();
+  }
+}
+
+void HomeShell::ShowPage(const std::string& tag) {
+  currentTag_ = tag;
+  if (on_navigate) on_navigate(tag);
 }
 
 void HomeShell::Navigate(const std::string& tag) {
+  if (sections_) {
+    sections_->open(tag);
+    return;
+  }
   if (!stack_.get_child_by_name(tag)) return;
   currentTag_ = tag;
   stack_.set_visible_child(tag);

@@ -87,3 +87,20 @@ src/BittensorKeyScreen.cpp
 src/ClaimRelay.cpp
 src/ReengageHost.cpp
 src/WelcomeBackSheet.cpp
+# the tray's sidecar menu
+src/NetworkMenuProgress.hpp
+src/NetworkProgramPage.hpp
+src/TrayDestination.hpp
+# the sidecar's shell and kit
+src/sidecar/AccountList.cpp
+src/sidecar/Kit.cpp
+src/sidecar/KitControls.cpp
+src/sidecar/Screen.cpp
+src/sidecar/SectionTabs.cpp
+src/sidecar/ShellFrame.cpp
+src/sidecar/WindowedList.cpp
+# the sidecar's Burner
+# the sidecar's Bot
+# the sidecar's Support
+# the sidecar's Account
+# the sidecar's Storage

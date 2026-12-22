@@ -7140,6 +7140,11 @@ void EarningsPage::OnProtocolClaim() {
   if (top200ClaimButton_ != nullptr) top200ClaimButton_->grab_focus();
 }
 
+void EarningsPage::ShowLedgerTab(bool leaderboard) {
+  Gtk::ToggleButton* tab = leaderboard ? leaderboardTab_ : historyTab_;
+  if (tab != nullptr) tab->set_active(true);
+}
+
 // The tile's "See the Protocol leaderboard": the Leaderboard tab on its
 // Protocol board, from the top.
 void EarningsPage::ShowProtocolBoard() {

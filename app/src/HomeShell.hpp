@@ -18,7 +18,9 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtkmm.h>
@@ -38,7 +40,25 @@ class HomeShell : public Gtk::Box {
   // Navigate (nav click or programmatic): crossfades the stack, paints the
   // rail selection, fires on_navigate for the per-destination API loads.
   void Navigate(const std::string& tag);
+  // The destination on show; "" while a screen of the sections' own is.
   const std::string& CurrentTag() const { return currentTag_; }
+
+  // ---- the five sections (sidecar/ShellFrame.hpp) -------------------------
+  // What stands in for the rail and the pages while the sidecar's gate is open.
+  struct Sections {
+    Gtk::Widget* side = nullptr;     // in the rail's place
+    Gtk::Widget* content = nullptr;  // in the pages', which move into it
+    Gtk::Widget* foot = nullptr;     // over the status strip
+    std::function<Gtk::Stack&(const std::string& tag)> placeFor;
+    // a navigation to a destination; it answers through ShowPage
+    std::function<void(const std::string& tag)> open;
+  };
+  void OpenSections(Sections sections);
+  // The rail and the pages are back as they were.
+  void CloseSections();
+  // The destination in sight in the sections, "" for none: its load runs, and the
+  // others stop theirs.
+  void ShowPage(const std::string& tag);
 
   // The Advanced-only Developer item is INSERTED/REMOVED, not hidden; a user
   // standing on it when the mode turns off is navigated away (to settings).
@@ -80,6 +100,8 @@ class HomeShell : public Gtk::Box {
   NavItem* MakeNavItem(Gtk::Box& parent, const std::string& tag, NavIcon::Kind icon,
                        const Glib::ustring& label);
   void PaintSelection();
+  // each page into the stack that `placeFor` names
+  void MovePages(const std::function<Gtk::Stack&(const std::string& tag)>& placeFor);
   // one item in the rail's current mode: the label, or the tooltip in its place
   void ApplyCompact(NavItem& item);
   // shows or hides the strip's Advanced fields, faded when animations are on
@@ -101,7 +123,9 @@ class HomeShell : public Gtk::Box {
   Gtk::Box contentColumn_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label modeNotice_;
   Gtk::Stack stack_;
+  std::vector<std::pair<std::string, Gtk::Widget*>> pages_;  // as SetPage was given them
   std::string currentTag_ = "connect";
+  std::optional<Sections> sections_;
 
   // status strip fields
   Gtk::Box statusStrip_{Gtk::Orientation::HORIZONTAL, 0};

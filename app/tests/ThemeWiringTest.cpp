@@ -46,11 +46,11 @@ std::string Between(const std::string& text, const std::string& begin, const std
   return stop == std::string::npos ? std::string() : text.substr(from, stop - from);
 }
 
-// Every source file of the app's GUI.
+// Every source file of the app, by its path under src/.
 std::vector<std::string> SourceFiles() {
   std::vector<std::string> files;
-  for (const auto& entry : std::filesystem::directory_iterator(std::string(UR_SRC_DIR))) {
-    const std::string name = entry.path().filename().string();
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(UR_SRC_DIR)) {
+    const std::string name = std::filesystem::relative(entry.path(), UR_SRC_DIR).generic_string();
     const std::string extension = entry.path().extension().string();
     if (extension == ".cpp" || extension == ".hpp") files.push_back(name);
   }
@@ -72,6 +72,8 @@ const Sheet kSheets[] = {
     // the notice pills, on the notice pill's roles since the light-theme review
     {"SlowInternetPill.cpp", "constexpr const char* kPillCss = R\"CSS(", ")CSS\";"},
     {"KillSwitchNotice.cpp", "constexpr const char* kNoticeCss = R\"CSS(", ")CSS\";"},
+    // the sidecar's kit and shell
+    {"sidecar/Kit.cpp", "constexpr const char* kKitCss = R\"CSS(", ")CSS\";"},
 };
 
 }  // namespace

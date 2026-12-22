@@ -240,6 +240,10 @@ class EarningsPage : public Gtk::Box {
   // upgrade affordance any more — the Account destination owns plans).
   void SetBalanceState(bool isPro, bool guest);
 
+  // The ledger's Leaderboard tab, or History (the sidecar shell's Account list
+  // has a row for each).
+  void ShowLedgerTab(bool leaderboard);
+
   // ---- preview harness (--preview-ui) ---------------------------------------
   // Preview mode makes CanCallApi() false everywhere and swaps the loads for
   // ShowPreviewState(), which settles EVERY panel on its real empty state.

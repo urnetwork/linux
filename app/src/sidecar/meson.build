@@ -1,0 +1,22 @@
+# The sidecar's screens: the parts every area is made of, then a directory for each
+# area. An area adds its sources and tests in its own meson.build.
+sidecar_sources = files(
+  'AccountList.cpp',
+  'Areas.cpp',
+  'Host.cpp',
+  'Kit.cpp',
+  'KitControls.cpp',
+  'Screen.cpp',
+  'SectionTabs.cpp',
+  'ShellFrame.cpp',
+  'WindowedList.cpp',
+)
+sidecar_test_sources = []
+if developer_shell
+  sidecar_sources += files('Previews.cpp')
+endif
+subdir('burner')
+subdir('bot')
+subdir('support')
+subdir('account')
+subdir('storage')
