@@ -460,9 +460,10 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
       // a one-time crypto year: due for renewal, and by when
       snapshot.cryptoTermNotice = balance_.CryptoTermNoticeDue();
       snapshot.cryptoTermRenewBy = LocalDateText(balance_.CryptoTermGraceEnd());
-      // the payment failed notice and the free trial's status, as the sdk's
-      // tracker decides them
+      // the payment failed notice, the other-plan notice and the free trial's
+      // status, as the sdk's tracker decides them
       snapshot.paymentFailed = balance_.PaymentFailed();
+      snapshot.otherPlan = balance_.OtherPlan();
       snapshot.trial = balance_.Trial();
       snapshot.loaded = balance_.HasFetched();
       snapshot.confirming = balance_.IsPolling();
@@ -2694,6 +2695,8 @@ void MainWindow::BuildHome() {
   accountPage_->on_open_crypto_invoice = [this] { OpenCryptoInvoice(); };
   // the payment failed notice's Pay with crypto: the sheet's crypto payment
   accountPage_->on_pay_with_crypto = [this] { OpenCryptoPayment(); };
+  // the other-plan notice, closed: the sdk keeps it closed
+  accountPage_->on_close_other_plan = [this] { balance_.CloseOtherPlanNotice(); };
   // "Payment in progress" on screen keeps the invoice's status current, as
   // the sheet's invoice does (apple's account row, android's entry)
   accountPage_->on_crypto_invoice_row_shown = [this](bool shown) {

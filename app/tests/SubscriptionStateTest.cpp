@@ -1,9 +1,9 @@
 // The subscription state's words (SubscriptionState.hpp) and its tracker's
 // wiring (owner 2026-11-30). The sdk decides the payment failed notice, the
-// free trial's status line and the trial reminder, each by a localizations
-// key; each key reads as the store's English byte for byte, lowered for C++
-// ({} for one placeholder, {0} and {1} for two, the date first), and {price}
-// reads as the plan cards print a price. The balance store keeps one tracker
+// free trial's status line, the trial reminder and the other-plan notice, each
+// by a localizations key; each key reads as the store's English byte for byte,
+// lowered for C++ ({} for one placeholder, {0} and {1} for two, the date
+// first), and {price} reads as the plan cards print a price. The balance store keeps one tracker
 // per session (made by Start, closed by Stop), feeds it every balance and
 // reads its state on the main loop; Account shows the trial's line and asks
 // the tracker to read the details again when it opens. The store, the window
@@ -21,8 +21,10 @@
 #include "WiringSource.hpp"
 
 using urnw::subscription_state::Copy;
+using urnw::subscription_state::kOtherPlanCancel;
 using urnw::subscription_state::kReminderTitle;
 using urnw::subscription_state::NoticeCopyFor;
+using urnw::subscription_state::OtherPlanCopyFor;
 using urnw::subscription_state::PriceText;
 using urnw::subscription_state::ReminderBodyCopyFor;
 using urnw::subscription_state::TrialStatusCopyFor;
@@ -96,6 +98,69 @@ UR_TEST(subscriptionStateNoticeWordsByKey) {
   for (const char* unknown : {"", "payment_failed_some_new_kind", "PAYMENT_FAILED_TRIAL_NOTICE"}) {
     UR_EXPECT_TRUE_MSG(unknown, std::string(NoticeCopyFor(unknown).key) == "payment_past_due_notice");
   }
+}
+
+// The other-plan notice by the sdk's key, in the owner's words of 2026-12-22: we
+// turned the other plan's renewal off, or it still renews, by its store. A key
+// this app does not know shows no notice.
+UR_TEST(subscriptionStateOtherPlanWordsByKey) {
+  UR_EXPECT_TRUE(OtherPlanCopyFor("other_plan_renewal_off") != nullptr);
+  UR_EXPECT_TRUE(Is(*OtherPlanCopyFor("other_plan_renewal_off"), "other_plan_renewal_off",
+                    "Your crypto payment arrived. We turned off the renewal of your other Pro "
+                    "plan, so you won't be charged for it again."));
+  struct Case {
+    const char* key;
+    const char* store;
+  };
+  for (const Case& c : {
+           Case{"other_plan_renews_apple", "App Store"},
+           Case{"other_plan_renews_google", "Google Play"},
+           Case{"other_plan_renews_card", "card"},
+           Case{"other_plan_renews_gamma", "Gamma"},
+       }) {
+    const std::string english =
+        std::string("You have two active payments for Pro. Your crypto payment arrived, but your ") +
+        c.store + " plan still renews. Cancel it so you aren't charged again.";
+    const Copy* copy = OtherPlanCopyFor(c.key);
+    UR_EXPECT_TRUE_MSG(c.key, copy != nullptr && Is(*copy, c.key, english.c_str()));
+  }
+  for (const char* unknown : {"", "other_plan", "other_plan_renews_newstore"}) {
+    UR_EXPECT_TRUE_MSG(unknown, OtherPlanCopyFor(unknown) == nullptr);
+  }
+  UR_EXPECT_TRUE(Is(kOtherPlanCancel, "other_plan_cancel", "Cancel the other plan"));
+}
+
+// Account shows the other-plan notice right after the payment failed notice,
+// in its styling, exactly while the tracker reports it: the close only once we
+// turned the renewal off, the action only while the notice has a page. The
+// action opens ur.io's page signed in, from the app's own constant, and every
+// other store's page as the notice names it. The close goes to the tracker,
+// which keeps it.
+UR_TEST(subscriptionStateAccountShowsTheOtherPlanNotice) {
+  const std::string page = ReadCode("AccountPage.cpp");
+  InOrder(FunctionBody(page, "void AccountPage::BuildPlanPane() {"),
+          {"paymentFailedRow_->set_visible(false);", "otherPlanLine_->add_css_class(\"ur-caption\");",
+           "kit::SetAccessibleLabel(*otherPlanClose_, T_(\"close\", \"Close\"));",
+           "if (on_close_other_plan) on_close_other_plan();",
+           "otherPlanCancelButton_->add_css_class(\"ur-pane-primary\");",
+           "otherPlanCancelButton_->signal_clicked().connect([this] { OpenOtherPlan(); });",
+           "otherPlanRow_->set_visible(false);", "T_(\"crypto_term_renew\", \"Renew\")"});
+  InOrder(FunctionBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {"),
+          {"notice ? subscription_state::OtherPlanCopyFor(notice->MessageKey) : nullptr;",
+           "otherPlanLine_->set_text(T_(copy->key, copy->english));",
+           "otherPlanClose_->set_visible(notice->RenewalOff);",
+           "otherPlanCancelButton_->set_visible(!notice->CancelUrl.empty());",
+           "otherPlanRow_->set_visible(copy != nullptr);"});
+  InOrder(FunctionBody(page, "void AccountPage::OpenOtherPlan() {"),
+          {"if (!balance_.otherPlan || balance_.otherPlan->CancelUrl.empty()) return;",
+           "if (balance_.otherPlan->CancelOnUrIo) {", "OpenUpdatePayment();", "return;",
+           "const std::string url = balance_.otherPlan->CancelUrl;", "ext_launch::OpenUri(url)"});
+  const std::string window = ReadCode("MainWindow.cpp");
+  InOrder(window, {"snapshot.otherPlan = balance_.OtherPlan();", "accountPage_->ApplyBalance(snapshot);"});
+  Has(window, "accountPage_->on_close_other_plan = [this] { balance_.CloseOtherPlanNotice(); };");
+  Has(FunctionBody(ReadCode("SubscriptionBalance.cpp"),
+                   "void SubscriptionBalanceStore::CloseOtherPlanNotice() {"),
+      "stateTracker_->closeOtherPlanNotice();");
 }
 
 // The status line by the sdk's key, the store's English lowered for C++: a
@@ -238,6 +303,9 @@ UR_TEST(subscriptionStateAccountShowsTheTrialLine) {
 UR_TEST(subscriptionStateTablesMatchTheSdksKeys) {
   const std::string page = ReadCode("AccountPage.cpp");
   for (const char* key : {"urnet::PaymentFailedMessageFirstCharge", "urnet::PaymentFailedMessageRenewal",
+                          "urnet::OtherPlanMessageRenewalOff", "urnet::OtherPlanMessageRenewsApple",
+                          "urnet::OtherPlanMessageRenewsGoogle", "urnet::OtherPlanMessageRenewsCard",
+                          "urnet::OtherPlanMessageRenewsGamma", "urnet::OtherPlanActionCancel",
                           "urnet::TrialStatusMessageThenYearly", "urnet::TrialStatusMessageThenMonthly",
                           "urnet::TrialStatusMessageRenews", "urnet::TrialStatusMessageNoRenew"}) {
     UR_EXPECT_TRUE_MSG(key, Contains(page, std::string("static_assert(")) && Contains(page, key));

@@ -1448,11 +1448,6 @@ msgctxt "best_matches"
 msgid "Best matches"
 msgstr "最佳匹配"
 
-#. Gold pill on the recommended (annual) plan card.
-msgctxt "best_value"
-msgid "Best value"
-msgstr "最超值"
-
 #. Used in Main/Account/Wallet/WalletView.swift.
 msgctxt "bittensor"
 msgid "Bittensor"
@@ -8848,6 +8843,36 @@ msgctxt "other"
 msgid "Other"
 msgstr "其他"
 
+#. Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.
+msgctxt "other_plan_cancel"
+msgid "Cancel the other plan"
+msgstr "取消另一個方案"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.
+msgctxt "other_plan_renewal_off"
+msgid "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "你的加密貨幣付款已到帳。我們已關閉你另一個 Pro 方案的自動續訂，因此不會再就該方案向你收費。"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_renews_apple"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你在 App Store 的方案仍會自動續訂。請將其取消，以免再次被收費。"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_renews_card"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again."
+msgstr "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你以信用卡付款的方案仍會自動續訂。請將其取消，以免再次被收費。"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_renews_gamma"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你以 Gamma 付款的方案仍會自動續訂。請將其取消，以免再次被收費。"
+
+#. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_renews_google"
+msgid "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你在 Google Play 的方案仍會自動續訂。請將其取消，以免再次被收費。"
+
 #. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
 msgctxt "out_of_data_buy_data"
 msgid "Buy data"
@@ -8863,7 +8888,7 @@ msgctxt "out_of_data_buy_data_kill_switch_note"
 msgid "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device."
 msgstr "斷線開關已開啟，因此無法在這裡載入此頁面。請在「設定」中將其關閉，或在其他裝置上開啟 ur.io/buy-data。"
 
-#. Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
+#. What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "out_of_data_free_body"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 msgstr "UR Pro 額外提供每月 10 TiB、質素層級的供應商，以及 WireGuard、OpenVPN 和 SOCKS 設定檔。"
@@ -9157,11 +9182,6 @@ msgstr "{}/月"
 msgctxt "plan_price_per_year"
 msgid "{}/year"
 msgstr "{}/年"
-
-#. Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.
-msgctxt "plan_save_percent"
-msgid "Save {}%"
-msgstr "慳 {}%"
 
 #. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
@@ -12746,6 +12766,26 @@ msgstr "點按以連接"
 msgctxt "tap_to_refetch"
 msgid "Tap to try and fetch location."
 msgstr "點按以嘗試獲取位置。"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: an API key of the model's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_api_key"
+msgid "API key"
+msgstr "API 金鑰"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a personal plan of the harness's vendor, such as a Claude, ChatGPT, Grok or Google AI plan. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_consumer_subscription"
+msgid "Consumer subscription"
+msgstr "個人訂閱"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; item 7 of AGENTS-HANDOFF.md). The kind of login a Team member shares with their Team's members' agents, named on the grant sheet before the member grants it and beside each shared model in harness_models: a team or business plan of the harness's vendor. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_login_team_plan"
+msgid "Team or business plan"
+msgstr "團隊或企業計劃"
+
+#. Owner-approved word for word on 2026-12-21 (sidecar DESIGN-MCP.md §51.11, Q-AG-6; CO-52's Q-HARN-17 disclosure, widened; item 7 of AGENTS-HANDOFF.md). Shown on the grant sheet, under the login's kind (team_share_login_*), before a Team member shares a connected harness's login or a model server with their Team's members' agents. The member decides; nothing is shared until they grant it. Untagged until the grant sheet ships on a platform.
+msgctxt "team_share_terms_notice"
+msgid "The vendor's terms apply to every use of this login, and sharing a consumer subscription across a Team may break them."
+msgstr "此登入的每次使用均受服務條款約束，在 Team 中共用個人訂閱可能違反這些條款。"
 
 #. Label for the terms and conditions acceptance checkbox.
 #. It should read like "I agree to URnetwork's <link>Terms and Services</link> and <link>Privacy Policy</link>"
