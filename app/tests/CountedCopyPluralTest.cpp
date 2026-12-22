@@ -53,6 +53,12 @@ const CountedCopy kCounted[] = {
     {"ClaimRelay.cpp", "sn_claim_relay_requested_period",
      "Your next Claim now opens a day after this claim goes through.",
      "Your next Claim now opens {} days after this claim goes through."},
+    // the devices of a Top 200 spot
+    {"SnFleetClaimWords.cpp", "top200_claim_done_body", "{} device is in it.",
+     "{} devices are in it."},
+    {"SnFleetClaimWords.cpp", "top200_claim_still_to_update",
+     "{} device can't be picked yet. It may need an update.",
+     "{} devices can't be picked yet. They may need an update."},
 };
 
 UR_TEST(CountedCopyIsLookedUpAsAPlural) {

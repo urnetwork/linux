@@ -1463,6 +1463,176 @@ msgctxt "bittensor_continue_in_browser"
 msgid "Continue in your browser and approve the request in the {} extension."
 msgstr "브라우저에서 계속하고 {} 확장 프로그램에서 요청을 승인하세요."
 
+#. Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.
+msgctxt "bittensor_convert_action"
+msgid "Convert to TAO"
+msgstr "TAO로 전환"
+
+#. Convert SN25α to TAO screen, label before the SN25α this key holds.
+msgctxt "bittensor_convert_balance"
+msgid "On this key"
+msgstr "이 키의 잔액"
+
+#. Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.
+msgctxt "bittensor_convert_body"
+msgid "The TAO lands on this same key. To send it, use a Bittensor wallet with your recovery phrase."
+msgstr "TAO는 이 키로 그대로 들어옵니다. 보내려면 복구 문구가 들어 있는 Bittensor 지갑을 사용하세요."
+
+#. Convert SN25α to TAO screen, the button that sends the conversion.
+msgctxt "bittensor_convert_confirm"
+msgid "Convert"
+msgstr "전환"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.
+msgctxt "bittensor_convert_done_body"
+msgid "{0} became {1}."
+msgstr "{0}가 {1}로 전환되었습니다."
+
+#. Convert SN25α to TAO screen, title when the conversion is done.
+msgctxt "bittensor_convert_done_title"
+msgid "Converted"
+msgstr "전환됨"
+
+#. Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.
+msgctxt "bittensor_convert_error_amount"
+msgid "Enter an amount, like 1.5."
+msgstr "1.5처럼 수량을 입력하세요."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_high"
+msgid "You can convert up to {}."
+msgstr "최대 {}까지 전환할 수 있습니다."
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_low"
+msgid "The smallest conversion is about {}."
+msgstr "최소 전환 금액은 약 {}입니다."
+
+#. Convert SN25α to TAO screen, an error when Bittensor can't be reached.
+msgctxt "bittensor_convert_error_chain"
+msgid "Couldn't reach Bittensor. Try again in a minute."
+msgstr "Bittensor에 연결하지 못했습니다. 1분 후에 다시 시도하세요."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.
+msgctxt "bittensor_convert_error_expired"
+msgid "This conversion didn't go through in time, and now it can't. Nothing was charged."
+msgstr "이 전환은 제때 완료되지 않았고, 이제는 완료될 수 없습니다. 비용은 청구되지 않았습니다."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.
+msgctxt "bittensor_convert_error_failed"
+msgid "Bittensor couldn't complete this conversion, so nothing was sold. The network fee was still charged."
+msgstr "Bittensor가 이 전환을 완료하지 못해 아무것도 판매되지 않았습니다. 네트워크 수수료는 그대로 청구되었습니다."
+
+#. Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.
+msgctxt "bittensor_convert_error_impact"
+msgid "That much at once would move the price too far. Convert less at a time."
+msgstr "한 번에 그만큼 전환하면 가격이 너무 많이 움직입니다. 한 번에 더 적게 전환하세요."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_nothing"
+msgid "There's no SN25α on this key yet."
+msgstr "이 키에는 아직 SN25α가 없습니다."
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_pending"
+msgid "Another transaction from this key is still on its way. Try again in a few minutes."
+msgstr "이 키의 다른 거래가 아직 처리 중입니다. 몇 분 후에 다시 시도하세요."
+
+#. Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.
+msgctxt "bittensor_convert_error_price"
+msgid "The price moved, so nothing was sent. Check the new numbers and try again."
+msgstr "가격이 변동되어 아무것도 보내지 않았습니다. 새 숫자를 확인하고 다시 시도하세요."
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.
+msgctxt "bittensor_convert_error_refused"
+msgid "Bittensor refused this conversion. Nothing was charged."
+msgstr "Bittensor가 이 전환을 거부했습니다. 비용은 청구되지 않았습니다."
+
+#. Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.
+msgctxt "bittensor_convert_error_too_little"
+msgid "This key holds too little SN25α to convert. It has to cover the fee and Bittensor's smallest conversion."
+msgstr "이 키의 SN25α가 너무 적어 전환할 수 없습니다. 수수료와 Bittensor의 최소 전환 금액을 충당할 수 있어야 합니다."
+
+#. Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.
+msgctxt "bittensor_convert_error_update"
+msgid "Bittensor changed how converting works. The app needs an update before it can convert."
+msgstr "Bittensor의 전환 방식이 변경되었습니다. 전환하려면 먼저 앱을 업데이트해야 합니다."
+
+#. Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.
+msgctxt "bittensor_convert_failed_title"
+msgid "Nothing was converted"
+msgstr "아무것도 전환되지 않음"
+
+#. Convert SN25α to TAO screen, label before Bittensor's network fee.
+msgctxt "bittensor_convert_fee"
+msgid "Network fee"
+msgstr "네트워크 수수료"
+
+#. Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_fee_in_alpha"
+msgid "This key has too little TAO for the fee, so it pays about {} instead."
+msgstr "이 키에는 수수료로 쓸 TAO가 너무 적어 대신 약 {}를 냅니다."
+
+#. Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.
+msgctxt "bittensor_convert_max"
+msgid "Max"
+msgstr "최대"
+
+#. Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.
+msgctxt "bittensor_convert_minimum"
+msgid "Sells for at least"
+msgstr "최소 판매 금액"
+
+#. Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.
+msgctxt "bittensor_convert_price"
+msgid "Price of 1 SN25α"
+msgstr "1 SN25α 가격"
+
+#. Convert SN25α to TAO screen, label before the TAO that should arrive.
+msgctxt "bittensor_convert_receive"
+msgid "You get about"
+msgstr "예상 수령액"
+
+#. Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_remainder"
+msgid "The other {} converts too, because Bittensor doesn't keep a balance that small."
+msgstr "나머지 {}도 전환됩니다. Bittensor는 그렇게 적은 잔액을 유지하지 않기 때문입니다."
+
+#. Convert SN25α to TAO screen, under bittensor_convert_sending_title.
+msgctxt "bittensor_convert_sending_body"
+msgid "This usually takes a few seconds."
+msgstr "보통 몇 초 정도 걸립니다."
+
+#. Convert SN25α to TAO screen, title while the conversion is being sent.
+msgctxt "bittensor_convert_sending_title"
+msgid "Sending your conversion"
+msgstr "전환을 보내는 중"
+
+#. Convert SN25α to TAO screen, title.
+msgctxt "bittensor_convert_title"
+msgid "Convert SN25α to TAO"
+msgstr "SN25α를 TAO로 전환"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_unknown_title.
+msgctxt "bittensor_convert_unknown_body"
+msgid "We couldn't confirm what this conversion did. Check your balance before you convert again."
+msgstr "이 전환의 결과를 확인하지 못했습니다. 다시 전환하기 전에 잔액을 확인하세요."
+
+#. Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.
+msgctxt "bittensor_convert_unknown_title"
+msgid "Check your balance"
+msgstr "잔액을 확인하세요"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_waiting_title.
+msgctxt "bittensor_convert_waiting_body"
+msgid "Your conversion was sent. It usually takes about a minute. You can close the app and look again later."
+msgstr "전환을 보냈습니다. 보통 1분 정도 걸립니다. 앱을 닫고 나중에 다시 확인해도 됩니다."
+
+#. Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.
+msgctxt "bittensor_convert_waiting_title"
+msgid "Waiting for Bittensor"
+msgstr "Bittensor를 기다리는 중"
+
 #. Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).
 msgctxt "bittensor_error_address_not_in_wallet"
 msgid "Your {} wallet doesn't have the address you entered. Add or connect that account in the wallet, or enter an address it has."
@@ -1948,6 +2118,11 @@ msgctxt "bittensor_manual_choice"
 msgid "Sign manually"
 msgstr "수동으로 서명"
 
+#. Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.
+msgctxt "bittensor_manual_copy_command"
+msgid "Copy btcli command"
+msgstr "btcli 명령 복사"
+
 #. First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.
 msgctxt "bittensor_manual_no_popup"
 msgid "No wallet window opens for this. You sign the message yourself, then paste the signature below."
@@ -2318,7 +2493,7 @@ msgctxt "claim_to_address_linux"
 msgid "To {}"
 msgstr "받는 곳: {}"
 
-#. Shown when the device cannot send claims (no gas key on this host).
+#. Shown when the device cannot send claims (no gas key on this host). Linux and Windows.
 msgctxt "claim_unavailable_linux"
 msgid "Claiming is not available on this device yet."
 msgstr "이 기기에서는 아직 받기를 사용할 수 없습니다."
@@ -12878,13 +13053,370 @@ msgstr "Top 200"
 
 #. Detail under the bound status.
 msgctxt "top200_bound_detail"
-msgid "Emission is paid to your coldkey directly. Bindings renew per epoch."
-msgstr "에미션은 coldkey로 직접 지급됩니다. 바인딩은 에포크마다 갱신됩니다."
+msgid "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."
+msgstr "에미션은 coldkey로 직접 지급됩니다. 바인딩은 최대 12에포크 동안 유효하며, 그 후에는 갱신해야 합니다."
 
 #. Status row once bound.
 msgctxt "top200_bound_status"
 msgid "UID {0} · rank #{1}"
 msgstr "UID {0} · 순위 #{1}"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.
+msgctxt "top200_claim_again_body"
+msgid "Another miner's registration replaced yours. Claiming again pays the registration cost again, and it isn't refunded."
+msgstr "다른 채굴자의 등록이 내 등록을 대체했습니다. 다시 확보하면 등록 비용을 또 내야 하며, 환불되지 않습니다."
+
+#. Top 200 screen of the one-tap claim, title when another registration replaced the network's.
+msgctxt "top200_claim_again_title"
+msgid "You lost your spot"
+msgstr "자리를 잃었습니다"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.
+msgctxt "top200_claim_choosing_body"
+msgid "This takes about 12 hours after you claim. Your devices check in, then URnetwork picks one for each IP prefix. Open the app again after that to finish."
+msgstr "자리를 확보한 뒤 약 12시간이 걸립니다. 기기들이 응답하면 URnetwork가 IP 프리픽스마다 하나씩 고릅니다. 마무리하려면 그 후에 앱을 다시 여세요."
+
+#. Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.
+msgctxt "top200_claim_choosing_title"
+msgid "Choosing your devices"
+msgstr "기기를 고르는 중"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.
+msgctxt "top200_claim_convert_all_body"
+msgid "Registering needs TAO, and your SN25α balance is too small to convert only part of it. The app would convert all {0} into about {1}. Registering uses part of that, and the rest stays on your key. Or send about {2} TAO to the address below, then open this screen again."
+msgstr "등록에는 TAO가 필요한데, SN25α 잔액이 너무 적어 일부만 전환할 수 없습니다. 앱이 {0} 전부를 약 {1}로 전환하게 됩니다. 등록에 그 일부를 쓰고, 나머지는 키에 남습니다. 또는 아래 주소로 약 {2} TAO를 보낸 다음 이 화면을 다시 여세요."
+
+#. Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.
+msgctxt "top200_claim_convert_all_confirm"
+msgid "Convert all and claim"
+msgstr "모두 전환하고 자리 확보"
+
+#. Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.
+msgctxt "top200_claim_convert_all_title"
+msgid "Convert all your SN25α?"
+msgstr "SN25α를 모두 전환할까요?"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.
+msgctxt "top200_claim_converting_body"
+msgid "This pays the registration cost. Any TAO left over stays on your key."
+msgstr "이것으로 등록 비용을 냅니다. 남은 TAO는 키에 그대로 있습니다."
+
+#. Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.
+msgctxt "top200_claim_converting_title"
+msgid "Converting SN25α to TAO"
+msgstr "SN25α를 TAO로 전환하는 중"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.
+msgctxt "top200_claim_cost_body"
+msgid "Registering costs more than usual right now. It usually drops within hours, and the app goes on by itself while it's open."
+msgstr "지금은 등록 비용이 평소보다 높습니다. 보통 몇 시간 안에 내려가며, 앱이 열려 있는 동안 자동으로 계속 진행됩니다."
+
+#. Top 200 screen of the one-tap claim, title while the registration cost is unusually high.
+msgctxt "top200_claim_cost_title"
+msgid "Waiting for lower cost"
+msgstr "비용이 낮아지길 기다리는 중"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.
+msgctxt "top200_claim_device_in"
+msgid "This device is in the spot, so it isn't in the pool."
+msgstr "이 기기는 자리에 들어 있으므로 풀에는 없습니다."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.
+msgctxt "top200_claim_device_joining"
+msgid "This device joins the spot on {}. Until then it stays in the pool."
+msgstr "이 기기는 이 시각에 자리에 들어갑니다: {}. 그때까지는 풀에 남아 있습니다."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.
+msgctxt "top200_claim_device_left"
+msgid "This device left the spot. It's back in the pool from {}."
+msgstr "이 기기는 자리에서 나갔습니다. 이 시각에 풀로 돌아갑니다: {}."
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.
+msgctxt "top200_claim_device_left_now"
+msgid "This device left the spot. It's in the pool."
+msgstr "이 기기는 자리에서 나갔습니다. 풀에 있습니다."
+
+#. Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.
+msgctxt "top200_claim_device_stopped"
+msgid "Your network's payout key or spot key changed, so this device stopped signing. If you changed it, let it join again."
+msgstr "네트워크의 지급 키 또는 자리의 키가 변경되어 이 기기가 서명을 중지했습니다. 직접 변경했다면 다시 참여시키세요."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.
+msgctxt "top200_claim_devices_body"
+msgid "Signed: {0} of {1}. Each device signs by itself while it's online."
+msgstr "서명됨: {1}개 중 {0}개. 각 기기는 온라인인 동안 자동으로 서명합니다."
+
+#. Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.
+msgctxt "top200_claim_devices_title"
+msgid "Your devices are signing"
+msgstr "기기가 서명하는 중"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.
+msgctxt "top200_claim_done_body"
+msgid "{} device is in it."
+msgid_plural "{} devices are in it."
+msgstr[0] "기기 {}대가 들어 있습니다."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_body.
+msgctxt "top200_claim_done_renew"
+msgid "It renews by itself if you open the app on this device at least once a week."
+msgstr "이 기기에서 일주일에 한 번 이상 앱을 열면 자동으로 갱신됩니다."
+
+#. Top 200 screen of the one-tap claim, title when the spot is claimed.
+msgctxt "top200_claim_done_title"
+msgid "Your spot is claimed"
+msgstr "자리를 확보했습니다"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.
+msgctxt "top200_claim_elsewhere_body"
+msgid "The key for this spot is on another device in your network. Open the app there at least once a week to keep the spot renewed."
+msgstr "이 자리의 키는 네트워크의 다른 기기에 있습니다. 자리가 계속 갱신되도록 그 기기에서 일주일에 한 번 이상 앱을 여세요."
+
+#. Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.
+msgctxt "top200_claim_elsewhere_title"
+msgid "Claimed on another device"
+msgstr "다른 기기에서 확보됨"
+
+#. Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.
+msgctxt "top200_claim_error_chain"
+msgid "Couldn't finish this step on Bittensor. The app tries again by itself."
+msgstr "Bittensor에서 이 단계를 마치지 못했습니다. 앱이 자동으로 다시 시도합니다."
+
+#. Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.
+msgctxt "top200_claim_error_closed"
+msgid "Bittensor isn't taking registrations right now, so the registration cost wasn't paid. Try again later."
+msgstr "지금은 Bittensor가 등록을 받지 않아 등록 비용이 지불되지 않았습니다. 나중에 다시 시도하세요."
+
+#. Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.
+msgctxt "top200_claim_error_list"
+msgid "The device list didn't pass this device's checks, so nothing was signed. The app tries again by itself."
+msgstr "기기 목록이 이 기기의 확인을 통과하지 못해 아무것도 서명되지 않았습니다. 앱이 자동으로 다시 시도합니다."
+
+#. Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.
+msgctxt "top200_claim_error_no_store"
+msgid "This device has no secure storage for the spot's key. Claim on another device in your network."
+msgstr "이 기기에는 자리의 키를 보관할 보안 저장소가 없습니다. 네트워크의 다른 기기에서 확보하세요."
+
+#. Top 200 screen of the one-tap claim, an error after the payout key changed.
+msgctxt "top200_claim_error_old_key"
+msgid "This spot belongs to your earlier payout key, so the new one can't register it. The registration cost wasn't paid."
+msgstr "이 자리는 이전 지급 키에 속하므로 새 키로 등록할 수 없습니다. 등록 비용은 지불되지 않았습니다."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.
+msgctxt "top200_claim_error_refused"
+msgid "URnetwork didn't accept this key's approval. Try again."
+msgstr "URnetwork가 이 키의 승인을 받아들이지 않았습니다. 다시 시도하세요."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.
+msgctxt "top200_claim_error_server"
+msgid "Couldn't finish this step with URnetwork. The app tries again by itself."
+msgstr "URnetwork와 이 단계를 마치지 못했습니다. 앱이 자동으로 다시 시도합니다."
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.
+msgctxt "top200_claim_error_top_up"
+msgid "URnetwork can't cover the registration cost right now. Try again later."
+msgstr "지금은 URnetwork가 등록 비용을 부담할 수 없습니다. 나중에 다시 시도하세요."
+
+#. Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.
+msgctxt "top200_claim_failed_title"
+msgid "Something went wrong"
+msgstr "문제가 발생했습니다"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.
+msgctxt "top200_claim_funds_body"
+msgid "Your payout key needs about {} TAO more to register. Send it to the address below, then try again."
+msgstr "등록하려면 지급 키에 약 {} TAO가 더 필요합니다. 아래 주소로 보낸 다음 다시 시도하세요."
+
+#. Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.
+msgctxt "top200_claim_funds_title"
+msgid "Not enough TAO"
+msgstr "TAO가 부족합니다"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.
+msgctxt "top200_claim_leave"
+msgid "Take this device out"
+msgstr "이 기기 빼기"
+
+#. Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.
+msgctxt "top200_claim_leave_body"
+msgid "When the next epoch starts, on {}, it's out of the spot and in the pool. Your other devices stay in the spot."
+msgstr "다음 에포크가 시작되면({}) 이 기기는 자리에서 나와 풀에 있게 됩니다. 다른 기기는 자리에 남습니다."
+
+#. Top 200 screen of the one-tap claim, the confirmation's button. It is this device.
+msgctxt "top200_claim_leave_confirm"
+msgid "Take it out"
+msgstr "빼기"
+
+#. Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.
+msgctxt "top200_claim_leave_failed"
+msgid "Couldn't take this device out yet. It won't sign anything new. Try again."
+msgstr "이 기기를 아직 빼지 못했습니다. 새로운 서명은 하지 않습니다. 다시 시도하세요."
+
+#. Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.
+msgctxt "top200_claim_leave_title"
+msgid "Take this device out?"
+msgstr "이 기기를 뺄까요?"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.
+msgctxt "top200_claim_needs_device_online"
+msgid "None of your devices can join the spot yet. Turn on providing on a device with the latest URnetwork, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "아직 자리에 들어갈 수 있는 기기가 없습니다. 최신 URnetwork가 설치된 기기에서 제공을 켜고 온라인 상태로 두세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.
+msgctxt "top200_claim_needs_device_stopped"
+msgid "Your payout key or spot key changed, so your devices stopped signing. If you changed it, let each device join again, in the app on that device. The registration cost isn't paid until one is ready."
+msgstr "지급 키 또는 자리의 키가 변경되어 기기들이 서명을 중지했습니다. 직접 변경했다면 각 기기의 앱에서 그 기기를 다시 참여시키세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다."
+
+#. Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.
+msgctxt "top200_claim_needs_device_title"
+msgid "No device ready yet"
+msgstr "아직 준비된 기기 없음"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.
+msgctxt "top200_claim_needs_device_update"
+msgid "None of your devices can join the spot yet. Update URnetwork on a device that provides, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "아직 자리에 들어갈 수 있는 기기가 없습니다. 제공 중인 기기에서 URnetwork를 업데이트하고 온라인 상태로 두세요. 준비된 기기가 생길 때까지 등록 비용은 지불되지 않습니다."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.
+msgctxt "top200_claim_new_key_body"
+msgid "Your network's payout key changed. One tap lets the new key keep this spot going. Anything the spot earns still goes to the earlier key."
+msgstr "네트워크의 지급 키가 변경되었습니다. 한 번 탭하면 새 키로 이 자리를 유지할 수 있습니다. 자리에서 얻는 수익은 계속 이전 키로 들어갑니다."
+
+#. Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.
+msgctxt "top200_claim_new_key_title"
+msgid "Approve new payout key"
+msgstr "새 지급 키를 승인하세요"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.
+msgctxt "top200_claim_no_payout_body"
+msgid "A spot needs a payout key, and your network doesn't have one yet."
+msgstr "자리에는 지급 키가 필요하지만, 내 네트워크에는 아직 없습니다."
+
+#. Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.
+msgctxt "top200_claim_no_payout_title"
+msgid "Set up payouts first"
+msgstr "먼저 지급을 설정하세요"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.
+msgctxt "top200_claim_not_yet_body"
+msgid "You can claim while your network is measured and projected in the top 200. The leaderboard shows where it stands."
+msgstr "네트워크가 측정되고 있고 Top 200에 들 것으로 예상되는 동안 자리를 확보할 수 있습니다. 리더보드에서 현재 위치를 볼 수 있습니다."
+
+#. Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.
+msgctxt "top200_claim_not_yet_title"
+msgid "Not ready to claim"
+msgstr "아직 확보할 수 없음"
+
+#. Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.
+msgctxt "top200_claim_open"
+msgid "See your spot"
+msgstr "내 자리 보기"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.
+msgctxt "top200_claim_owner_body"
+msgid "Only the network owner can claim a spot. If that's you, sign in as the owner."
+msgstr "네트워크 소유자만 자리를 확보할 수 있습니다. 본인이 소유자라면 소유자로 로그인하세요."
+
+#. Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.
+msgctxt "top200_claim_owner_title"
+msgid "Ask the network owner"
+msgstr "네트워크 소유자에게 요청하세요"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.
+msgctxt "top200_claim_publishing_body"
+msgid "The list of picked devices is being recorded on Bittensor. This goes on by itself."
+msgstr "선택된 기기 목록을 Bittensor에 기록하고 있습니다. 자동으로 계속 진행됩니다."
+
+#. Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.
+msgctxt "top200_claim_publishing_title"
+msgid "Publishing your devices"
+msgstr "기기를 게시하는 중"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.
+msgctxt "top200_claim_ready_body"
+msgid "One tap claims a spot for your whole network. URnetwork picks the devices that add score. They leave the pool when the spot starts, and the rest stay in it. Open the app again a day or more later to finish."
+msgstr "한 번 탭하면 전체 네트워크의 자리를 확보합니다. 점수를 높이는 기기는 URnetwork가 고릅니다. 선택된 기기는 자리가 시작될 때 풀에서 나가고, 나머지는 풀에 남습니다. 마무리하려면 하루 이상 지난 뒤 앱을 다시 여세요."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.
+msgctxt "top200_claim_ready_cost"
+msgid "Registering costs a little TAO and isn't refunded. If your key has too little TAO, the app converts some of its SN25α, or URnetwork may cover the cost once. The app asks before it converts all your SN25α."
+msgstr "등록에는 소량의 TAO가 들며 환불되지 않습니다. 키에 TAO가 너무 적으면 앱이 그 키의 SN25α 일부를 전환하거나, URnetwork가 비용을 한 번 부담할 수도 있습니다. 앱은 SN25α를 모두 전환하기 전에 먼저 묻습니다."
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.
+msgctxt "top200_claim_ready_cost_wallet"
+msgid "Registering costs a little TAO and isn't refunded. You'll sign one message in your wallet, then run one btcli command on a computer."
+msgstr "등록에는 소량의 TAO가 들며 환불되지 않습니다. 지갑에서 메시지 하나에 서명한 다음, 컴퓨터에서 btcli 명령 하나를 실행하게 됩니다."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.
+msgctxt "top200_claim_registering_body"
+msgid "Bittensor is confirming it. This usually takes about a minute."
+msgstr "Bittensor가 확인하고 있습니다. 보통 1분 정도 걸립니다."
+
+#. Top 200 screen of the one-tap claim, title while the registration is being confirmed.
+msgctxt "top200_claim_registering_title"
+msgid "Registering your spot"
+msgstr "자리를 등록하는 중"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.
+msgctxt "top200_claim_rejoin"
+msgid "Let it join again"
+msgstr "다시 참여시키기"
+
+#. Text of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_body"
+msgid "Open URnetwork on this device for the next step."
+msgstr "다음 단계를 위해 이 기기에서 URnetwork를 여세요."
+
+#. Title of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_title"
+msgid "Continue your Top 200 claim"
+msgstr "Top 200 자리 확보 계속하기"
+
+#. Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.
+msgctxt "top200_claim_still_to_update"
+msgid "{} device can't be picked yet. It may need an update."
+msgid_plural "{} devices can't be picked yet. They may need an update."
+msgstr[0] "기기 {}대는 아직 선택할 수 없습니다. 업데이트가 필요할 수 있습니다."
+
+#. Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.
+msgctxt "top200_claim_top_up_body"
+msgid "URnetwork is covering the registration cost. This can take up to an hour."
+msgstr "URnetwork가 등록 비용을 부담하고 있습니다. 최대 1시간이 걸릴 수 있습니다."
+
+#. Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.
+msgctxt "top200_claim_top_up_title"
+msgid "Waiting for the TAO"
+msgstr "TAO를 기다리는 중"
+
+#. Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.
+msgctxt "top200_claim_wallet_register_body"
+msgid "Run this btcli command on the computer that holds your payout key. It costs about {} TAO, which isn't refunded. The app goes on by itself once it's registered."
+msgstr "지급 키가 들어 있는 컴퓨터에서 이 btcli 명령을 실행하세요. 약 {} TAO가 들며 환불되지 않습니다. 등록되면 앱이 자동으로 계속 진행합니다."
+
+#. Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.
+msgctxt "top200_claim_wallet_register_title"
+msgid "Register from a computer"
+msgstr "컴퓨터에서 등록하세요"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.
+msgctxt "top200_claim_wallet_sign_body"
+msgid "Sign one message with the wallet that holds your payout key. It approves this device's key for the spot and moves no funds."
+msgstr "지급 키가 들어 있는 지갑으로 메시지 하나에 서명하세요. 자리에 사용할 이 기기의 키를 승인하는 것이며, 자금은 이동하지 않습니다."
+
+#. Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.
+msgctxt "top200_claim_wallet_sign_title"
+msgid "Approve in your wallet"
+msgstr "지갑에서 승인하세요"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.
+msgctxt "top200_claim_window_body"
+msgid "Open the app after {} and it goes on by itself. Registering earlier could lose the spot before it starts. The registration cost isn't paid yet."
+msgstr "이 시각 이후에 앱을 열면 자동으로 계속 진행됩니다: {}. 더 일찍 등록하면 시작하기 전에 자리를 잃을 수 있습니다. 등록 비용은 아직 지불되지 않았습니다."
+
+#. Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.
+msgctxt "top200_claim_window_title"
+msgid "Registering opens later"
+msgstr "등록은 나중에 열립니다"
 
 #. Warning when the score nears the floor.
 msgctxt "top200_demotion_warning"

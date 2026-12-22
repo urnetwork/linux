@@ -88,6 +88,9 @@ src/ConnectPillStack.cpp
 src/BittensorKeyText.cpp
 src/BittensorKeyHost.cpp
 src/BittensorKeyScreen.cpp
+src/SnFleetClaimWords.cpp
+src/SnFleetClaimScreen.cpp
+src/BittensorConvertScreen.cpp
 src/ClaimRelay.cpp
 src/ReengageHost.cpp
 src/WelcomeBackSheet.cpp

@@ -96,6 +96,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // BittensorKeyHost::kReminderAction, registered in main.cpp). Signed out:
   // nothing.
   void OpenEarningsKeyScreen();
+  // The Top 200 claim's notification (SnFleetClaimHost::kReminderAction): shows
+  // the window on Earnings, with the Top 200 screen open.
+  void OpenTop200Claim();
   // The trial reminder's notification ("app." + kTrialReminderAction,
   // registered in main.cpp): the window, on Account, where the plan and the
   // trial show. Signed out: the window alone.

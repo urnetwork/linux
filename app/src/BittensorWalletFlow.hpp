@@ -92,6 +92,16 @@ inline constexpr std::string_view kPurposeAdd = "add";
 // the network payout consent (NetworkConsent.hpp): the session signs the
 // message SnNetworkConsentChallenge issued, not a /auth/wallet-challenge one
 inline constexpr std::string_view kPurposeConsent = "consent";
+// the Top 200 spot's key approval (the sdk's BittensorWalletPurposeFleet): the
+// session signs the claim snapshot's wallet_message, with its wallet_address
+inline constexpr std::string_view kPurposeFleet = "fleet";
+
+// The session signs a message this app was given, with one named coldkey, and
+// not a /auth/wallet-challenge one: its hand-back carries the message's hash,
+// and what follows holds for it (CONSENT.md A1, A3).
+constexpr bool SignsGivenMessage(std::string_view purpose) noexcept {
+  return purpose == kPurposeConsent || purpose == kPurposeFleet;
+}
 
 // What a session answer means for the flow waiting on it.
 enum class Outcome {
@@ -220,16 +230,18 @@ constexpr FailureText FailureTextFor(std::string_view errorCode, std::string_vie
 // A consent session's expired challenge reaches its flow as the SDK's own
 // "challenge_expired: ..." error, the form its consent calls fail in
 // (CONSENT.md A1), so the consent section words it itself
-// (sn_consent_expired). Every other refusal reads as for any flow.
+// (sn_consent_expired), and so does the Top 200 screen. Every other refusal
+// reads as for any flow.
 constexpr bool ReportsCode(std::string_view purpose, std::string_view errorCode) noexcept {
-  return purpose == kPurposeConsent && errorCode == "challenge_expired";
+  return SignsGivenMessage(purpose) && errorCode == "challenge_expired";
 }
 
 // A consent never shows a return's own words (CONSENT.md A3): any opener of the
 // app's link can put text in a hand-back, so a page failure without a code this
-// app words reads as the generic failure. Every other flow shows them as before.
+// app words reads as the generic failure; nor does a spot's key approval. Every
+// other flow shows them as before.
 constexpr bool ShowsPageText(std::string_view purpose) noexcept {
-  return purpose != kPurposeConsent;
+  return !SignsGivenMessage(purpose);
 }
 
 // the session state of a bridge transport waiting for its hand-back (the SDK's
@@ -238,10 +250,11 @@ inline constexpr std::string_view kStateAwaitingWallet = "awaiting_wallet";
 
 // A bridge return a consent session did not take, and that left it waiting (a
 // forged hand-back, or one for another message, CONSENT.md A3), is not the
-// consent's answer: the consent keeps waiting for its own.
+// consent's answer: the consent keeps waiting for its own, and so does a spot's
+// key approval.
 constexpr bool KeepsWaiting(std::string_view purpose, std::string_view sessionState,
                             bool proof) noexcept {
-  return purpose == kPurposeConsent && !proof && sessionState == kStateAwaitingWallet;
+  return SignsGivenMessage(purpose) && !proof && sessionState == kStateAwaitingWallet;
 }
 
 // How long a flow waits for its answer. A bridge round trip reports nothing
@@ -253,5 +266,9 @@ constexpr bool KeepsWaiting(std::string_view purpose, std::string_view sessionSt
 // the watchdog fired is dropped for good (EarningsPage::BeginFlow), so a shorter
 // wait throws away a proof the server would still take.
 inline constexpr uint32_t kBridgeTimeoutMs = 330'000;
+// The Top 200 spot's key approval: its message has no expiry of its own, so the
+// SDK's session keeps for 30 minutes (another device, or btcli, may do the
+// signing), and the same margin is added.
+inline constexpr uint32_t kFleetBridgeTimeoutMs = 1'830'000;
 
 }  // namespace urnw::bittensor

@@ -853,6 +853,39 @@ class SdkHost {
                             const urnet::SnNetworkConsentChallengeResult& challenge,
                             std::function<void(WalletSignature)> done);
 
+  // The same signer for the Top 200 spot's key (SnFleetClaimHost.hpp): a session
+  // with purpose "fleet" takes the claim snapshot's wallet_message as it came,
+  // and `walletId` signs it with the coldkey the snapshot names. The session
+  // waits 30 minutes; a wallet flow started meanwhile takes its place, and its
+  // answer is then "superseded by ..." (bridge::IsSuperseded).
+  void SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                              const std::string& coldkeySs58,
+                              std::function<void(WalletSignature)> done);
+
+  // ---- the one-tap Top 200 spot and Convert to TAO --------------------------
+  // Both of the SDK's controllers work on this process's own network space: the
+  // Api, the chain and the keys on this device, which are there from the sign-in
+  // to the sign-out. The DeviceRemote is there only while the tunnel is up, so
+  // the claim is given it as it comes (BindRemoteDeviceLocked) and told as it
+  // goes (TeardownDeviceLocked), for this device's own place in the spot.
+  //
+  // Each opens on the command queue, since the space is read under mutex_, and
+  // `opened` runs on the main loop, with null when there is none (signed out
+  // meanwhile, or the SDK made none). Main loop only.
+  void OpenFleetClaim(
+      urnet::SnFleetClaimStore store,
+      std::function<void(std::shared_ptr<urnet::SnFleetClaimViewController>)> opened);
+  // Ends the claim (a sign-out, another sign-in): no device reaches it any more.
+  // Never waits on mutex_.
+  void CloseFleetClaim(const std::shared_ptr<urnet::SnFleetClaimViewController>& claim);
+  // Keeps what was closed as long as this host lives: a goroutine of the SDK may
+  // still be in a closed controller's store or listener, whose callbacks the C++
+  // wrapper holds.
+  void KeepClosed(std::shared_ptr<void> closed);
+  void OpenBittensorConvert(
+      urnet::BittensorLocalKeyStore store,
+      std::function<void(std::shared_ptr<urnet::BittensorConvertViewController>)> opened);
+
   // ---- add a sign-in method to the signed-in network (AddSignInFlow.hpp) ----
   // Account > Login methods. Each runs the login's own flow (the provider's web
   // flow, the wallet bridge, the Bittensor session with purpose "add") but ends
@@ -2458,12 +2491,15 @@ class SdkHost {
   // waiting flow (FailWalletOperation), or `fail` when given -- which also hears a
   // superseded flow (the create-network flow, whose slot is set by `prepare`).
   // A consent (SignBittensorConsent) brings its challenge, the
-  // SnNetworkConsentChallenge result, instead of /auth/wallet-challenge.
+  // SnNetworkConsentChallenge result, instead of /auth/wallet-challenge, and so
+  // does a spot's key approval (SignFleetAuthorization), signed by
+  // `expectedAddress`.
   void StartBittensorSession(
       const std::string& walletId, const std::string& purpose, const std::string& expectedAddress,
       uint64_t flow, std::function<bool(const std::string& message)> prepare,
       std::function<void(const std::string& error)> fail = nullptr,
-      std::optional<urnet::SnNetworkConsentChallengeResult> consent = std::nullopt);
+      std::optional<urnet::SnNetworkConsentChallengeResult> consent = std::nullopt,
+      std::optional<std::string> fleetMessage = std::nullopt);
   void FinishCreateNetworkWithWallet(const std::string& signature);
   // blockchain: "solana" (ed25519, base64 signature) | urnet::TAO (sr25519, hex)
   void AuthLoginWithWallet(const std::string& address, const std::string& signature,
@@ -2885,6 +2921,12 @@ class SdkHost {
   // mutex_ held too, so the code under mutex_ reads it as it is.
   std::shared_ptr<urnet::ExtenderViewController> extenderVc_;
   std::mutex extenderMutex_;
+  // The Top 200 claim that takes the device as it comes and goes, null with none
+  // open (OpenFleetClaim). The leaf lock is held only to copy or swap it.
+  std::shared_ptr<urnet::SnFleetClaimViewController> fleetClaim_;
+  std::mutex fleetClaimMutex_;
+  std::vector<std::shared_ptr<void>> closed_;  // KeepClosed; main loop only
+  std::shared_ptr<urnet::SnFleetClaimViewController> FleetClaim();
   // A reference to extenderVc_, null with no presentation.
   std::shared_ptr<urnet::ExtenderViewController> ExtenderController();
   // this device's provider status (P008), open with the presentation while the
@@ -3348,6 +3390,10 @@ class SdkHost {
   addsignin::WalletChain walletAddChain_ = addsignin::WalletChain::Solana;
   // Answers a waiting add (wallet and sso) with `reason`. Takes mutex_.
   void CancelPendingAddSignIn(const std::string& reason);
+  // The same for a signature request another one takes the place of: a spot's key
+  // approval may wait for half an hour, and only the newest session's return is
+  // taken (bridge::IsSuperseded is how its caller reads this).
+  void CancelPendingWalletSign(const std::string& reason);
   // Identity from an sso sign-in with no network: the token and its type,
   // consumed by CreateNetworkWithPendingSso.
   bool pendingSsoAuth_ = false;
