@@ -37,6 +37,7 @@
 #include "Formatters.hpp"
 #include "GuestConversionSheet.hpp"
 #include "I18n.hpp"
+#include "LogText.hpp"
 #include "ManageSubscription.hpp"
 #include "PaneKit.hpp"
 #include "PaymentPastDue.hpp"
@@ -430,7 +431,9 @@ std::vector<std::string> ParseAuthMethods(const urnet::NetworkUser& user) {
 std::string FirstMessage(const std::string& serverMessage,
                          const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) g_message("account: a call failed: %s", err->c_str());
+  if (err && !err->empty()) {
+    g_message("account: a call failed: %s", logtext::WithoutAddresses(*err).c_str());
+  }
   return {};
 }
 
@@ -1097,12 +1100,14 @@ class AccountAddAuthSheet : public Gtk::Window {
           // a refused sso add: the server's own words (sdk SignInRefusalText),
           // and this sheet's line only when it sent none
           g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+                    result.error.empty() ? "(no error text)"
+                                         : logtext::WithoutAddresses(result.error).c_str());
           providerError_ = sso::RefusalLine(
               result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+                    result.error.empty() ? "(no error text)"
+                                         : logtext::WithoutAddresses(result.error).c_str());
           providerError_ = result.error.empty()
                                ? std::string(T_("something_went_wrong", "Something went wrong."))
                                : result.error;
@@ -2585,7 +2590,8 @@ void AccountPage::Snack(const Glib::ustring& message, bool error) {
     on_snackbar(message, error);
     return;
   }
-  g_warning("account: snackbar unbound; dropping message: %s", message.c_str());
+  g_warning("account: snackbar unbound; dropping message: %s",
+            logtext::WithoutAddresses(message.raw()).c_str());
 }
 
 void AccountPage::CopyFull(const std::string& value, const Glib::ustring& confirmation) {
