@@ -6,7 +6,7 @@
 //   ControllerHolder<urnet::SidecarStorageViewController,
 //                    urnet::SidecarStorageSnapshot> storage_{
 //       host.loops(), [this](const auto& snapshot) { Draw(*snapshot); }};
-//   storage_.Open([](const urnet::Sidecar& s) { return s.openSidecarStorageViewController(); });
+//   storage_.Open([sidecar] { return sidecar->openStorageViewController(); });
 //   storage_.Act([](const auto& controller) { controller.refresh(); });
 //
 // - The controller is opened, started, read, acted on, stopped and closed on the
@@ -15,16 +15,19 @@
 // - A burst of changes is one read: a change heard while a read is due asks for
 //   nothing more, and one heard while a snapshot waits to be drawn is read once
 //   that is drawn, so nothing is decoded that no frame shows.
-// - A snapshot is delivered only if its Version moved past the last one drawn.
-// - SetShown(false) stops the controller while its page is out of sight, and
-//   SetShown(true) starts it and reads it again. The last snapshot stays.
+// - One read at a time, each from the version the last one gave, so a long list
+//   and a streamed text cross as what changed in them. Every snapshot read is
+//   delivered, in order, and one whose Version did not move is not.
+// - SetShown(false) stops the controller while its page is out of sight, which
+//   clears what is secret in it, and SetShown(true) starts it again. What it held
+//   stays drawn, less the secrets.
 // - Where `open` gives no controller the page is told once, with null, so it can
 //   say so in place of its skeleton.
 // - After Close, or the holder's destruction, nothing is drawn. The listener goes
 //   first, so the sdk calls nobody that is being torn down.
 //
-// Free of GTK and the SDK: a controller is any type with addListener, getSnapshot,
-// start, stop and close, as the sdk's are.
+// Free of GTK and the SDK: a controller is any type with addListener,
+// getSnapshotSince, start, stop and close, as the sdk's are.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -56,7 +59,8 @@ class ControllerHolder {
   ControllerHolder& operator=(const ControllerHolder&) = delete;
 
   // The snapshot drawn last; null before the first, after a Close, and where there
-  // is no controller.
+  // is no controller. Its lists and texts are only what changed: a WindowedList
+  // holds the rows.
   const SnapshotPtr& snapshot() const { return snapshot_; }
 
   // Opens the controller `open` returns, in place of any before it. `open` runs
@@ -108,10 +112,10 @@ class ControllerHolder {
       if (!held->controller || held->closed()) return;
       if (shown) {
         held->controller->start();
-        Held::ReadNow(held);
       } else {
         held->controller->stop();
       }
+      Held::ReadNow(held);
     });
   }
 
@@ -148,7 +152,7 @@ class ControllerHolder {
     bool drawDue = false;  // a snapshot is on its way to the main loop
     bool readAfterDraw = false;
 
-    std::optional<int64_t> version;  // of the last snapshot read; the worker's
+    int64_t version = 0;  // of the last snapshot read; the worker's
 
     bool closed() {
       std::scoped_lock lock(stateLock);
@@ -184,8 +188,8 @@ class ControllerHolder {
         if (held->isClosed) return;
       }
       if (!held->controller) return;
-      std::optional<Snapshot> read = held->controller->getSnapshot();
-      if (!read || (held->version && read->Version <= *held->version)) return;
+      std::optional<Snapshot> read = held->controller->getSnapshotSince(held->version);
+      if (!read || read->Version <= held->version) return;
       held->version = read->Version;
       Draw(held, std::make_shared<const Snapshot>(*std::move(read)));
     }

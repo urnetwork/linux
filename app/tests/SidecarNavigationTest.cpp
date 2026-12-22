@@ -1,6 +1,6 @@
 // The five-section shell's places and layout (sidecar/Navigation.hpp, the cases
-// of Android's TopLevelTabsTest a desktop shares), and a windowed list's own part
-// (sidecar/ListWindow.hpp).
+// of Android's TopLevelTabsTest a desktop shares), a windowed list's own part
+// (sidecar/ListWindow.hpp) and the words of a read's state (sidecar/ReadState.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -9,57 +9,111 @@
 
 #include "sidecar/ListWindow.hpp"
 #include "sidecar/Navigation.hpp"
+#include "sidecar/ReadState.hpp"
 
 using namespace urnw::sidecar;
+
+namespace {
+
+Navigator TwoPanes() {
+  Navigator nav;
+  nav.SetTwoPanes(true);
+  return nav;
+}
+
+struct Edit {
+  int64_t Start = 0;
+  int64_t Removed = 0;
+  int64_t Added = 0;
+};
+
+struct Read {
+  std::string State;
+  std::string Stale = "none";
+  bool CanRetry = false;
+  int64_t UpdatedAtMillis = 0;
+};
+
+}  // namespace
 
 UR_TEST(TheShellShowsFiveSectionsInOrderEachWithATitle) {
   std::vector<std::string> ids;
   for (const SectionInfo& info : kSections) {
     ids.push_back(info.id);
     UR_EXPECT_TRUE(&InfoOf(info.section) == &info);
+    UR_EXPECT_TRUE(SectionById(info.id) == info.section);
     UR_EXPECT_TRUE(*info.title.english != '\0');
   }
   UR_EXPECT_TRUE(ids == (std::vector<std::string>{"connect", "burner", "bot", "support", "account"}));
-}
-
-UR_TEST(EveryPageOfTodaysAppHasASection) {
-  UR_EXPECT_TRUE(SectionOfTag("connect") == Section::Connect);
-  for (const char* tag : {"account", "network", "earnings", "settings", "developer", "referrals",
-                          "sessions", "api_keys", "account_area"}) {
-    UR_EXPECT_TRUE(SectionOfTag(tag) == Section::Account);
-  }
-  UR_EXPECT_TRUE(SectionOfTag("support") == Section::Support);
-  UR_EXPECT_TRUE(SectionOfTag("support_area") == Section::Support);
-  UR_EXPECT_TRUE(AreaSection("burner.message") == Section::Burner);
-  UR_EXPECT_TRUE(AreaSection("bot.run") == Section::Bot);
-  UR_EXPECT_TRUE(AreaSection("support.conversation") == Section::Support);
-  for (const char* id : {"account.plans", "team.roles", "storage.cap", "bridge"}) {
-    UR_EXPECT_TRUE(AreaSection(id) == Section::Account);
-  }
+  UR_EXPECT_FALSE(SectionById("leaderboard").has_value());
 }
 
 UR_TEST(APressOnAnotherSectionComesBackToWhereItWasLeft) {
-  Navigation nav;
-  UR_EXPECT_TRUE(nav.place() == (Place{"connect", true}));
-  UR_EXPECT_TRUE(nav.Press(Section::Account) == (Place{"account", false}));
-  nav.Open("earnings");
-  UR_EXPECT_TRUE(nav.Press(Section::Bot) == (Place{"bot", false}));
-  UR_EXPECT_TRUE(nav.Press(Section::Account) == (Place{"earnings", true}));
-  // the section in front goes to its first place, and stays there on return
-  UR_EXPECT_TRUE(nav.Press(Section::Account) == (Place{"account", false}));
-  nav.Press(Section::Connect);
-  UR_EXPECT_TRUE(nav.Press(Section::Account) == (Place{"account", false}));
+  Navigator nav;
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Connect, true, {}, false}));
+  nav.Select(Section::Bot);
+  nav.OpenFromFirst({"T8", "agent 1"});
+  nav.Open({"T3"});
+  nav.Select(Section::Burner);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, {}, false}));
+  nav.Select(Section::Bot);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, false, Route{"T3"}, true}));
+  // the section on show goes to its first screen
+  nav.Select(Section::Bot);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Bot, true, {}, false}));
 }
 
-UR_TEST(APageOpensInItsSectionAndBackShowsTheList) {
-  Navigation nav;
-  // a link from Connect to a page of Account's
-  UR_EXPECT_TRUE(nav.Open("sessions") == (Place{"sessions", true}));
+UR_TEST(BackClosesOneScreenAndEndsAtTheList) {
+  Navigator nav;
+  nav.Select(Section::Burner);
+  nav.OpenFromFirst({"B5", "m1"});
+  nav.Open({"B9"});
+  nav.Open({"B9"});  // twice is once
+  nav.Back();
+  UR_EXPECT_TRUE(nav.Current().detail == Route({"B5", "m1"}));
+  nav.Back();
+  nav.Back();
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, {}, false}));
+}
+
+UR_TEST(TwoPanesKeepTheListAndResizingLosesNothing) {
+  Navigator nav = TwoPanes();
+  nav.Select(Section::Burner);
+  nav.OpenFromFirst({"B5", "m1"});
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, Route{"B5", "m1"}, false}));
+  // another row takes the pane, and a screen from it can go back
+  nav.OpenFromFirst({"B5", "m2"});
+  nav.Open({"B9"});
+  UR_EXPECT_TRUE(nav.Current().canGoBack);
+  nav.SetTwoPanes(false);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, false, Route{"B9"}, true}));
+  nav.SetTwoPanes(true);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, Route{"B9"}, true}));
+}
+
+UR_TEST(TodaysPagesOpenUnderAccount) {
+  Navigator nav = TwoPanes();
+  nav.Select(Section::Account);
+  // the account page stands beside the list until a row is chosen
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"account"}, false}));
+  nav.Select(Section::Connect);
+  nav.FollowAppPage("sessions");
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"sessions"}, false}));
+  // the survey, not the Support section's conversation
+  nav.FollowAppPage("support");
   UR_EXPECT_TRUE(nav.section() == Section::Account);
-  UR_EXPECT_TRUE(nav.ShowList() == (Place{"sessions", false}));
-  UR_EXPECT_TRUE(nav.Press(Section::Connect) == (Place{"connect", true}));
-  // a section with no list has nothing to go back to
-  UR_EXPECT_TRUE(nav.ShowList() == (Place{"connect", true}));
+  nav.FollowAppPage("connect");
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Connect, true, {}, false}));
+  UR_EXPECT_TRUE(IsAppPage("api_keys"));
+  UR_EXPECT_FALSE(IsAppPage("A1"));
+  // one pane shows the list first
+  nav.SetTwoPanes(false);
+  nav.Select(Section::Account);
+  nav.Select(Section::Account);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, {}, false}));
+  nav.Reset();
+  UR_EXPECT_TRUE(nav.section() == Section::Connect);
+  UR_EXPECT_TRUE(nav.screens(Section::Account).empty());
 }
 
 UR_TEST(TheShellFoldsWithTheWindow) {
@@ -71,72 +125,111 @@ UR_TEST(TheShellFoldsWithTheWindow) {
   for (const Case& c : std::vector<Case>{{400, SectionBar::Bottom, false},
                                          {599, SectionBar::Bottom, false},
                                          {600, SectionBar::Rail, false},
-                                         {927, SectionBar::Rail, false},
-                                         {928, SectionBar::Rail, true},
-                                         {1120, SectionBar::Rail, true},
-                                         {1160, SectionBar::WideRail, true},
+                                         {767, SectionBar::Rail, false},
+                                         {768, SectionBar::Rail, true},
+                                         {1007, SectionBar::Rail, true},
+                                         {1008, SectionBar::WideRail, true},
                                          {1920, SectionBar::WideRail, true}}) {
     UR_EXPECT_TRUE(ShellLayoutFor(c.width) == (ShellLayout{c.bar, c.twoPanes}));
   }
-  // two panes never close as the window widens
+  // two panes never close as the window widens, and a page keeps its 400
   bool twoPanes = false;
   for (int width = 400; width < 2000; ++width) {
     UR_EXPECT_TRUE(ShellLayoutFor(width).twoPanes || !twoPanes);
     twoPanes = ShellLayoutFor(width).twoPanes;
+    UR_EXPECT_TRUE(PageFoldDip(width, true) >= 400);
   }
-  // what is left for a page: 1120 - 88 - 300, and today's 48 it reckons with
-  UR_EXPECT_EQ(PageFoldDip(1120, true), 780);
-  UR_EXPECT_EQ(PageFoldDip(1120, false), 1080);
-  UR_EXPECT_EQ(PageFoldDip(500, true), 548);
+  UR_EXPECT_EQ(PageFoldDip(1120, true), 1120 - 220 - 280 + 48);
+  UR_EXPECT_EQ(PageFoldDip(1120, false), 1120 - 220 + 48);
 }
 
-UR_TEST(AListAsksForEachEndOnceUntilItsWindowChanges) {
+UR_TEST(ASnapshotsEditsAreSplicesOverTheRowsHeld) {
+  using Splices = std::vector<RowSplice>;
+  UR_EXPECT_TRUE(RowSplices(0, true, std::vector<Edit>{{0, 0, 3}}, 3) == (Splices{{0, 0, 0, 3}}));
+  // a reset clears what is held first
+  UR_EXPECT_TRUE(RowSplices(5, true, std::vector<Edit>{{0, 0, 2}}, 2) ==
+                 (Splices{{0, 5, 0, 0}, {0, 0, 0, 2}}));
+  // a page in front, one row changed, and the oldest gone, each after the last
+  UR_EXPECT_TRUE(RowSplices(4, false, std::vector<Edit>{{0, 0, 2}, {3, 1, 1}, {5, 1, 0}}, 3) ==
+                 (Splices{{0, 0, 0, 2}, {3, 1, 2, 1}, {5, 1, 3, 0}}));
+  UR_EXPECT_TRUE(RowSplices(4, false, std::vector<Edit>{}, 0) == Splices{});
+  // what does not fit is another snapshot's
+  for (const Edit& bad : {Edit{5, 0, 1}, Edit{3, 2, 1}, Edit{-1, 0, 1}, Edit{0, 0, 2}, Edit{0, 0, 0}}) {
+    UR_EXPECT_FALSE(RowSplices(4, false, std::vector<Edit>{bad}, 1).has_value());
+  }
+}
+
+UR_TEST(AListAsksForAnEndOnceUntilTheNextSnapshot) {
+  UR_EXPECT_TRUE(ListEndOf(true, "idle") == ListEnd::More);
+  UR_EXPECT_TRUE(ListEndOf(false, "idle") == ListEnd::None);
+  UR_EXPECT_TRUE(ListEndOf(true, "loading") == ListEnd::Loading);
+  UR_EXPECT_TRUE(ListEndOf(true, "failed") == ListEnd::Failed);
   ListWindow window;
-  window.SetRows("b", "z", true, false);
-  // at the newest end, far from the oldest
-  UR_EXPECT_FALSE(window.OnScrolled({9000, 10000, 1000}, true).older);
-  UR_EXPECT_TRUE(window.OnScrolled({900, 10000, 1000}, true).older);
-  UR_EXPECT_FALSE(window.OnScrolled({0, 10000, 1000}, true).older);
-  // rows at the other end are not the older ones it waits for
-  window.SetRows("b", "zz", true, false);
-  UR_EXPECT_FALSE(window.OnScrolled({0, 10000, 1000}, true).older);
-  window.SetRows("a", "zz", true, false);
-  UR_EXPECT_TRUE(window.OnScrolled({0, 10000, 1000}, true).older);
-  window.AskAgain();
-  UR_EXPECT_TRUE(window.OnScrolled({0, 10000, 1000}, true).older);
-  window.SetRows("0", "zz", false, false);
-  UR_EXPECT_FALSE(window.OnScrolled({0, 10000, 1000}, true).older);
+  window.SetEnds(ListEnd::More, ListEnd::None);
+  UR_EXPECT_FALSE(window.OnScroll({9000, 10000, 1000}).older);
+  UR_EXPECT_TRUE(window.OnScroll({900, 10000, 1000}).older);
+  UR_EXPECT_FALSE(window.OnScroll({0, 10000, 1000}).older);
+  window.SetEnds(ListEnd::Loading, ListEnd::None);
+  UR_EXPECT_FALSE(window.OnScroll({0, 10000, 1000}).older);
+  window.SetEnds(ListEnd::More, ListEnd::None);
+  UR_EXPECT_TRUE(window.OnScroll({0, 10000, 1000}).older);
+  // what failed is the person's to ask for again
+  window.SetEnds(ListEnd::Failed, ListEnd::None);
+  UR_EXPECT_FALSE(window.OnScroll({0, 10000, 1000}).older);
 }
 
 UR_TEST(AListFollowsItsNewestRowOnlyWhileThePersonIsAtIt) {
   ListWindow window;
-  window.SetRows("a", "m", false, false);
   UR_EXPECT_TRUE(window.follows());
-  // rows arrived below: the list moved, the person did not
-  window.OnScrolled({0, 3000, 1000}, false);
+  window.OnScroll({2000, 3000, 1000});
+  // rows arrived below, and a row grew: the end moved, the person did not
+  window.OnScroll({2000, 3400, 1000});
   UR_EXPECT_TRUE(window.follows());
-  window.OnScrolled({500, 3000, 1000}, true);
+  window.OnScroll({1900, 3400, 1000});
   UR_EXPECT_FALSE(window.follows());
-  window.OnScrolled({1980, 3000, 1000}, true);
+  // rows above were measured while the person reads
+  window.OnScroll({1950, 3450, 1000});
+  UR_EXPECT_FALSE(window.follows());
+  window.OnScroll({2440, 3450, 1000});
   UR_EXPECT_TRUE(window.follows());
   // the end of a window with newer rows past it is not the newest row
-  window.SetRows("a", "m", true, true);
+  window.SetEnds(ListEnd::None, ListEnd::More);
   UR_EXPECT_FALSE(window.follows());
-  UR_EXPECT_TRUE(window.OnScrolled({2000, 3000, 1000}, true).newer);
-  window.SetRows("d", "z", true, false);
+  UR_EXPECT_TRUE(window.OnScroll({2450, 3450, 1000}).newer);
+  window.SetEnds(ListEnd::More, ListEnd::None);
   UR_EXPECT_TRUE(window.follows());
 }
 
 UR_TEST(ANewestFirstListTurnsBothEndsAround) {
   ListWindow window(ListWindow::Newest::Top);
-  window.SetRows("z", "b", true, false);
-  UR_EXPECT_TRUE(window.OnScrolled({9000, 10000, 1000}, true).older);
-  UR_EXPECT_FALSE(window.follows());
-  // a new head is not the older rows it asked for
-  window.SetRows("zz", "b", true, false);
-  UR_EXPECT_FALSE(window.OnScrolled({9000, 10000, 1000}, true).older);
-  window.SetRows("zz", "a", true, false);
-  UR_EXPECT_TRUE(window.OnScrolled({9000, 10000, 1000}, true).older);
-  window.OnScrolled({0, 10000, 1000}, true);
+  window.SetEnds(ListEnd::More, ListEnd::None);
+  window.OnScroll({0, 10000, 1000});
   UR_EXPECT_TRUE(window.follows());
+  UR_EXPECT_TRUE(window.OnScroll({9000, 10000, 1000}).older);
+  UR_EXPECT_FALSE(window.follows());
+  window.Follow();
+  UR_EXPECT_TRUE(window.follows());
+}
+
+// The kit's "shown" cases (Android's kit-vectors.json), from the state on: which
+// state a read is in is decided and tested in the sdk.
+UR_TEST(EachStateOfAReadHasItsOwnWords) {
+  const ReadWords words{"No sessions yet", "Sessions couldn't be read", "", "Only an admin can see this", ""};
+  const auto view = [&words](const Read& read) {
+    return ReadViewOf(read, words, "Not available right now", "Unlock this device to use this");
+  };
+  UR_EXPECT_TRUE(view({"loading"}).body == ReadBody::Loading);
+  const ReadView kept = view({"content", "offline", false, 1700});
+  UR_EXPECT_TRUE(kept.body == ReadBody::Content && kept.stale == Staleness::Offline);
+  UR_EXPECT_EQ(kept.updatedAtMillis, 1700);
+  UR_EXPECT_TRUE(view({"content", "refresh_failed", true}).retry);
+  UR_EXPECT_TRUE(view({"empty"}).message == "No sessions yet");
+  UR_EXPECT_TRUE(view({"failed", "none", true}).message == "Sessions couldn't be read");
+  UR_EXPECT_TRUE(view({"not_allowed"}).message == "Only an admin can see this");
+  UR_EXPECT_TRUE(view({"locked"}).message == "Unlock this device to use this");
+  // a state this app does not know is never drawn as empty
+  for (const char* state : {"unavailable", "", "something_new"}) {
+    UR_EXPECT_TRUE(view({state}).message == "Not available right now");
+    UR_EXPECT_TRUE(view({state}).body == ReadBody::Message);
+  }
 }

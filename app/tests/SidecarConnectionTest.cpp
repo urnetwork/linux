@@ -37,8 +37,6 @@ struct Loop {
 
 struct FakeSession : Session {
   std::vector<std::function<void()>> closes;
-  int clockCheckCount = 0;
-  void CheckClock() override { ++clockCheckCount; }
   void Close(std::function<void()> closed) override { closes.push_back(std::move(closed)); }
 };
 
@@ -81,6 +79,7 @@ struct FakeController {
     Snapshot snapshot{1, "first"};
     std::vector<std::string> calls;
     int readCount = 0;
+    std::vector<int64_t> sinces;
   };
   struct Sub {
     std::shared_ptr<State> state;
@@ -97,8 +96,9 @@ struct FakeController {
     state->changed = std::move(changed);
     return Sub(state);
   }
-  std::optional<Snapshot> getSnapshot() const {
+  std::optional<Snapshot> getSnapshotSince(int64_t version) const {
     ++state->readCount;
+    state->sinces.push_back(version);
     return state->snapshot;
   }
   void start() const { state->calls.push_back("start"); }
@@ -172,7 +172,7 @@ UR_TEST(EachSidecarStateHasItsLine) {
   }
 }
 
-UR_TEST(ASignInOpensOneSessionAndChecksItsClock) {
+UR_TEST(ASignInOpensOneSession) {
   Attachment a;
   UR_EXPECT_TRUE(a.opens.empty());
   a.connection->SetSignIn(1);
@@ -182,9 +182,6 @@ UR_TEST(ASignInOpensOneSessionAndChecksItsClock) {
   auto session = a.Answer(0);
   UR_EXPECT_TRUE(a.connection->session() == session);
   UR_EXPECT_FALSE(a.connection->opening());
-  UR_EXPECT_EQ(session->clockCheckCount, 1);
-  a.connection->CheckClock();
-  UR_EXPECT_EQ(session->clockCheckCount, 2);
   UR_EXPECT_EQ(a.changeCount, 2);
 }
 
@@ -263,6 +260,12 @@ UR_TEST(AHeldControllerDrawsItsFirstSnapshotAndEachNewerOne) {
   p.Turn();
   UR_EXPECT_TRUE(p.drawn == (Calls{"first", "second"}));
   UR_EXPECT_TRUE(p.holder->snapshot()->text == "second");
+  // each read from the version the last one gave, so a list crosses as its edits
+  UR_EXPECT_TRUE(p.sdk->sinces == (std::vector<int64_t>{0, 1, 2}));
+  // another controller is read whole
+  p.Open();
+  p.Turn();
+  UR_EXPECT_EQ(p.sdk->sinces.back(), 0);
 }
 
 UR_TEST(ABurstOfChangesIsOneReadAndOneDraw) {
@@ -324,14 +327,16 @@ UR_TEST(APageOutOfSightStopsItsControllerAndReadsItOnTheWayBack) {
   Page p;
   p.Open();
   p.Turn();
+  // stopping clears what is secret, and the page draws what is left
+  p.sdk->snapshot = {2, "cleared"};
   p.holder->SetShown(false);
   p.Turn();
-  p.sdk->snapshot = {2, "while away"};
-  UR_EXPECT_TRUE(p.holder->snapshot()->text == "first");
+  UR_EXPECT_TRUE(p.holder->snapshot()->text == "cleared");
+  p.sdk->snapshot = {3, "while away"};
   p.holder->SetShown(true);
   p.Turn();
   UR_EXPECT_TRUE(p.sdk->calls == (Calls{"start", "stop", "start"}));
-  UR_EXPECT_TRUE(p.drawn == (Calls{"first", "while away"}));
+  UR_EXPECT_TRUE(p.drawn == (Calls{"first", "cleared", "while away"}));
 }
 
 UR_TEST(ActionsRunInOrderOffTheMainLoop) {

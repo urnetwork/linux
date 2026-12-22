@@ -1,19 +1,26 @@
 // Where the person is in the five-section shell (DESIGN-UI.md Tabs), and how it
-// is laid out for the window's width. Native navigation only: which sections
-// show, their badges and what a link opens are the sdk's to say.
+// is laid out for the window's width. Native navigation only: whether the shell
+// is open, its badges and what a link opens are the sdk's to say.
 //
-// A place is a page tag, HomeShell's own ("connect", "earnings", "settings"),
-// or a section's own screens under its tag ("burner", "bot", "support_area",
-// "account_area"), and whether the section's list or that page is in front where
-// the window has room for one of them.
+// Each section has a first screen and the screens opened over it, and keeps them
+// while another section shows. Burner, Bot and Account are a list with the
+// chosen row's screen beside it where there is room for two readable panes; with
+// less, one of the two shows, and Back returns to the list.
+//
+// The pages of today's app are screens too, by their HomeShell tag. All but
+// Connect open under Account.
 //
 // Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "sidecar/StateWords.hpp"
 
@@ -23,129 +30,162 @@ enum class Section { Connect, Burner, Bot, Support, Account };
 
 struct SectionInfo {
   Section section;
-  // the sdk's id and the rail item's tag
-  const char* id;
+  const char* id;  // the sdk's
   Words title;
-  bool hasList;            // a list of places beside the page
-  const char* rootTag;     // the page a press on the section opens first
-  const char* screensTag;  // where the section's own screens show; "" for none
+  const char* first;  // its first screen
+  bool listDetail;
+  const char* rest;  // the screen beside the list until one is chosen; "" for none
 };
 
 // in the order the shell shows them
 inline constexpr std::array<SectionInfo, 5> kSections = {{
-    {Section::Connect, "connect", {"connect", "Connect"}, false, "connect", ""},
-    {Section::Burner, "burner", {"tab_burner", "Burner"}, true, "burner", "burner"},
-    {Section::Bot, "bot", {"tab_bot", "Bot"}, true, "bot", "bot"},
-    {Section::Support, "support", {"support", "Support"}, false, "support_area", "support_area"},
-    {Section::Account, "account", {"account", "Account"}, true, "account", "account_area"},
+    {Section::Connect, "connect", {"connect", "Connect"}, "connect", false, ""},
+    {Section::Burner, "burner", {"tab_burner", "Burner"}, "B1", true, ""},
+    {Section::Bot, "bot", {"tab_bot", "Bot"}, "T1", true, ""},
+    {Section::Support, "support", {"support", "Support"}, "S1", false, ""},
+    {Section::Account, "account", {"account", "Account"}, "A1", true, "account"},
 }};
 
 inline constexpr const SectionInfo& InfoOf(Section section) {
   return kSections[static_cast<size_t>(section)];
 }
 
-// The section a page belongs to. Every page of today's app that is not Connect
-// is reached from Account.
-inline Section SectionOfTag(std::string_view tag) {
+inline std::optional<Section> SectionById(std::string_view id) {
   for (const SectionInfo& info : kSections) {
-    if (tag == info.id || tag == info.rootTag || tag == info.screensTag) return info.section;
+    if (id == info.id) return info.section;
   }
-  return Section::Account;
+  return std::nullopt;
 }
 
-// A screen of an area: "<area>.<screen>", and the thing it shows where it shows
-// one, by its stable key. The part before the dot names who builds it, and the
-// section it shows in (AreaSection).
+// A screen by its DESIGN-UI.md id, or a page of today's app by its tag, and what
+// it is of, by its stable key: an address, an agent, a device.
 struct Route {
-  std::string id;
-  std::string item;
+  std::string screen;
+  std::string argument = {};
 
-  bool operator==(const Route& other) const { return id == other.id && item == other.item; }
+  bool operator==(const Route& other) const {
+    return screen == other.screen && argument == other.argument;
+  }
+  bool operator!=(const Route& other) const { return !(*this == other); }
 };
 
-// Account, Team, Bridge, Storage and Cloud all show under Account.
-inline Section AreaSection(std::string_view routeId) {
-  const std::string_view area = routeId.substr(0, routeId.find('.'));
-  if (area == "burner") return Section::Burner;
-  if (area == "bot") return Section::Bot;
-  if (area == "support") return Section::Support;
-  return Section::Account;
+inline bool IsAppPage(std::string_view screen) {
+  constexpr std::array<std::string_view, 10> kTags = {
+      "connect",  "network",   "earnings",  "account",  "support",
+      "settings", "developer", "referrals", "sessions", "api_keys"};
+  return std::find(kTags.begin(), kTags.end(), screen) != kTags.end();
 }
 
-struct Place {
-  std::string tag = "connect";
-  bool pageInFront = true;  // over the section's list, in a window with room for one
+// What the shell shows now.
+struct Panes {
+  Section section = Section::Connect;
+  bool showsFirst = true;
+  // the open screen, beside the first or in its place
+  std::optional<Route> detail = {};
+  bool canGoBack = false;
 
-  bool operator==(const Place& other) const {
-    return tag == other.tag && pageInFront == other.pageInFront;
+  bool operator==(const Panes& other) const {
+    return section == other.section && showsFirst == other.showsFirst && detail == other.detail &&
+           canGoBack == other.canGoBack;
   }
 };
 
-class Navigation {
+class Navigator {
  public:
-  const Place& place() const { return place_; }
-  Section section() const { return SectionOfTag(place_.tag); }
+  Section section() const { return section_; }
+  // the screens open over a section's first, the last on show
+  const std::vector<Route>& screens(Section section) const {
+    return screens_[static_cast<size_t>(section)];
+  }
 
-  // A press on a section. Another section comes back to where it was left; the
-  // one already in front goes to its first place.
-  const Place& Press(Section section) {
-    const Place root = RootOf(section);
-    if (section == this->section()) {
-      left_[static_cast<size_t>(section)] = root;
-      place_ = root;
-      return place_;
+  void SetTwoPanes(bool twoPanes) { twoPanes_ = twoPanes; }
+
+  // A press on a section. Another one shows as it was left; the one on show
+  // returns to its first screen.
+  void Select(Section section) {
+    if (section == section_) Of(section).clear();
+    section_ = section;
+  }
+
+  // A row of the section's list: its screen takes the place of whatever was open.
+  void OpenFromFirst(Route route) { Of(section_) = {std::move(route)}; }
+
+  // A screen opened from another, in the same section.
+  void Open(Route route) {
+    std::vector<Route>& screens = Of(section_);
+    if (!screens.empty() && screens.back() == route) return;
+    screens.push_back(std::move(route));
+  }
+
+  // A link from outside the section: the tray, a notification, another section.
+  // Back leads to the section's first screen.
+  void Follow(Section section, std::vector<Route> routes) {
+    section_ = section;
+    Of(section) = std::move(routes);
+  }
+
+  // A page of today's app, opened by today's code.
+  void FollowAppPage(const std::string& tag) {
+    if (tag == "connect") {
+      Follow(Section::Connect, {});
+    } else {
+      Follow(Section::Account, {Route{tag}});
     }
-    left_[static_cast<size_t>(this->section())] = place_;
-    const Place& last = left_[static_cast<size_t>(section)];
-    place_ = last.tag.empty() ? root : last;
-    return place_;
   }
 
-  // A page is opened, by a row, a link or another page.
-  const Place& Open(std::string tag) {
-    const Section opened = SectionOfTag(tag);
-    if (opened != section()) left_[static_cast<size_t>(section())] = place_;
-    place_ = Place{std::move(tag), true};
-    return place_;
+  void Back() {
+    if (Current().canGoBack) Of(section_).pop_back();
   }
 
-  // Back from a section's page to its list.
-  const Place& ShowList() {
-    if (InfoOf(section()).hasList) place_.pageInFront = false;
-    return place_;
+  // Another person, or nobody: every section starts at its first screen.
+  void Reset() {
+    for (std::vector<Route>& screens : screens_) screens.clear();
+    section_ = Section::Connect;
   }
 
-  static Place RootOf(Section section) {
-    const SectionInfo& info = InfoOf(section);
-    return Place{info.rootTag, !info.hasList};
+  Panes Current() const {
+    const SectionInfo& info = InfoOf(section_);
+    const std::vector<Route>& screens = this->screens(section_);
+    Panes panes;
+    panes.section = section_;
+    if (!screens.empty()) panes.detail = screens.back();
+    if (info.listDetail && twoPanes_) {
+      if (!panes.detail && *info.rest != '\0') panes.detail = Route{info.rest};
+      // the row beside it is the way back from the first of them
+      panes.canGoBack = screens.size() > 1;
+      return panes;
+    }
+    panes.showsFirst = screens.empty();
+    panes.canGoBack = !screens.empty();
+    return panes;
   }
 
  private:
-  Place place_;
-  // where each section was left; an empty tag before its first visit
-  std::array<Place, kSections.size()> left_ = {Place{"", true}, Place{"", true}, Place{"", true},
-                                               Place{"", true}, Place{"", true}};
+  std::vector<Route>& Of(Section section) { return screens_[static_cast<size_t>(section)]; }
+
+  Section section_ = Section::Connect;
+  bool twoPanes_ = false;
+  std::array<std::vector<Route>, kSections.size()> screens_;
 };
 
-// How the five sections take the window (DESIGN-UI.md's size classes: compact
-// under 600, two panes from 840 of the width left to them).
+// How the five sections take the window.
 enum class SectionBar {
   Bottom,    // an icon over its title, along the window's foot
   Rail,      // the same down its side
-  WideRail,  // an icon beside its title
+  WideRail,  // an icon beside its title, as today's
 };
 
-inline constexpr int kCompactMaxDip = 600;
-inline constexpr int kTwoPanesMinDip = 840;
+inline constexpr int kRailMinDip = 600;       // DESIGN-UI.md's medium width
+inline constexpr int kWideRailMinDip = 1008;  // today's rail (ShellLayout.hpp)
 inline constexpr int kRailDip = 88;
 inline constexpr int kWideRailDip = 220;
-inline constexpr int kListDip = 300;
-// the wide rail waits until it still leaves the two panes their room
-inline constexpr int kWideRailMinDip = 1160;
+inline constexpr int kListDip = 280;
+// a list, and the narrowest window a page of this app is made for
+inline constexpr int kTwoPanesMinDip = kListDip + 400;
 
 struct ShellLayout {
   SectionBar bar = SectionBar::Rail;
-  bool twoPanes = true;  // a section's list beside its page
+  bool twoPanes = true;
 
   bool operator==(const ShellLayout& other) const {
     return bar == other.bar && twoPanes == other.twoPanes;
@@ -158,20 +198,20 @@ inline constexpr int SectionBarDip(SectionBar bar) {
 
 inline constexpr ShellLayout ShellLayoutFor(int windowDip) {
   ShellLayout layout;
-  layout.bar = windowDip < kCompactMaxDip    ? SectionBar::Bottom
+  layout.bar = windowDip < kRailMinDip       ? SectionBar::Bottom
                : windowDip < kWideRailMinDip ? SectionBar::Rail
                                              : SectionBar::WideRail;
   layout.twoPanes = windowDip - SectionBarDip(layout.bar) >= kTwoPanesMinDip;
   return layout;
 }
 
-// The window width at which today's pages, which fold on it with today's compact
-// rail (48) taken out, get the room this layout leaves them.
+// Today's pages fold on the window's width and reckon with today's compact rail
+// beside them. The window width at which they have the room this layout leaves.
 inline constexpr int PageFoldDip(int windowDip, bool listShows) {
-  constexpr int kTodaysCompactRailDip = 48;
+  constexpr int kTodaysRailDip = 48;
   const ShellLayout layout = ShellLayoutFor(windowDip);
   const int list = listShows && layout.twoPanes ? kListDip : 0;
-  return windowDip - SectionBarDip(layout.bar) - list + kTodaysCompactRailDip;
+  return windowDip - SectionBarDip(layout.bar) - list + kTodaysRailDip;
 }
 
 }  // namespace urnw::sidecar

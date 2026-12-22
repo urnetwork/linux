@@ -14,7 +14,8 @@
 //
 // Confined to the main loop. Open and Close answer on any thread; the answers
 // come back through `post`, and none runs after the connection is destroyed.
-// No clock and no thread of its own. Free of GTK and the SDK.
+// No clock and no thread of its own, and none to check after a sleep: the
+// daemon reads its own. Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -26,11 +27,10 @@
 
 namespace urnw::sidecar {
 
-// One attached sidecar. Its calls return at once.
+// One attached sidecar.
 class Session {
  public:
   virtual ~Session() = default;
-  virtual void CheckClock() = 0;
   // ends it, keeping the sidecar's state, then calls `closed` once, on any thread
   virtual void Close(std::function<void()> closed) = 0;
 };
@@ -79,11 +79,6 @@ class Connection {
     if (looked_ && MayOpen()) Open();
   }
 
-  // The machine woke, or its clock was set.
-  void CheckClock() {
-    if (session_) session_->CheckClock();
-  }
-
  private:
   bool MayOpen() const { return signIn_ && !session_ && unsettledCount_ == 0; }
 
@@ -118,10 +113,7 @@ class Connection {
     const bool wasOpening = opening();
     looked_ = true;
     session_ = std::move(session);
-    if (session_) {
-      ++generation_;
-      session_->CheckClock();
-    }
+    if (session_) ++generation_;
     if (session_ || wasOpening) Changed();
   }
 
