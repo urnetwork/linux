@@ -161,8 +161,6 @@ UR_TEST(EachSidecarStateHasItsLine) {
            {"unavailable", "enroll_refused", "sidecar_state_enroll_refused"},
            {"unavailable", "keystore_failed", "sidecar_state_keystore_failed"},
            {"unavailable", "open_failed", "sidecar_state_open_failed"},
-           {"unavailable", "no_daemon", "sidecar_state_no_daemon"},
-           {"unavailable", "other_sign_in", "sidecar_state_other_sign_in"},
            {"unavailable", "unknown_state", "sidecar_state_unavailable"},
            // never read as working
            {"a_newer_state", "", "sidecar_state_unavailable"},

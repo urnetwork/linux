@@ -7,9 +7,12 @@
 #include <string>
 #include <vector>
 
+#include "GlyphPath.hpp"
+#include "sidecar/Icons.hpp"
 #include "sidecar/ListWindow.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/ReadState.hpp"
+#include "sidecar/ShellState.hpp"
 
 using namespace urnw::sidecar;
 
@@ -231,5 +234,35 @@ UR_TEST(EachStateOfAReadHasItsOwnWords) {
   for (const char* state : {"unavailable", "", "something_new"}) {
     UR_EXPECT_TRUE(view({state}).message == "Not available right now");
     UR_EXPECT_TRUE(view({state}).body == ReadBody::Message);
+  }
+}
+
+UR_TEST(ABadgeCountsToNinetyNineAndSaysWhenThereAreMore) {
+  UR_EXPECT_TRUE(BadgeText({"burner", 7}) == std::string("7"));
+  UR_EXPECT_TRUE(BadgeText({"burner", 99}) == std::string("99"));
+  UR_EXPECT_TRUE(BadgeText({"burner", 100}) == std::string("99+"));
+  // the count of what was read so far
+  UR_EXPECT_TRUE(BadgeText({"bot", 40, true}) == std::string("40+"));
+  UR_EXPECT_TRUE(BadgeText({"bot", 0}) == std::string());
+  UR_EXPECT_TRUE(BadgeText({"bot", 0, true}) == std::string());
+}
+
+// The shell is closed until the sdk opens it, with no badge and no bar.
+UR_TEST(AShellStateStartsClosed) {
+  const ShellState state;
+  UR_EXPECT_TRUE(!state.open);
+  UR_EXPECT_TRUE(state.badges.empty() && state.bar.kind == "none");
+}
+
+// Every icon's path reads: one that did not would be a blank space.
+UR_TEST(EveryShellIconReads) {
+  for (const Icon& icon :
+       {icons::kBurner, icons::kBot, icons::kLeaderboard, icons::kComputeBalance, icons::kTeam,
+        icons::kBridge, icons::kConnectedApps, icons::kPlans, icons::kStorage, icons::kRate}) {
+    UR_EXPECT_TRUE(!icon.empty());
+    for (const IconPath& path : icon) {
+      const auto segments = urnw::glyph::ParsePath(path.data);
+      UR_EXPECT_TRUE_MSG(path.data, segments && !segments->empty());
+    }
   }
 }

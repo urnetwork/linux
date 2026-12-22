@@ -1,7 +1,6 @@
 // The words for where the sidecar stands: the state and reason ids the sdk
 // answers, to the catalog line that says each. Android's sidecarStateWords,
-// line for line, with a desktop's two of its own (no `ur` running here, and one
-// that belongs to another sign-in).
+// line for line.
 //
 // Ids to words, nothing more: which state holds, and what may be done in it, is
 // the sdk's to decide. An id the app does not know reads as not available,
@@ -59,10 +58,6 @@ inline constexpr Row kRows[] = {
      {"sidecar_state_keystore_failed", "This device's keys for this network can't be opened"}},
     {"unavailable", "open_failed",
      {"sidecar_state_open_failed", "Couldn't start on this device"}},
-    {"unavailable", "no_daemon",
-     {"sidecar_state_no_daemon", "ur isn't running on this computer"}},
-    {"unavailable", "other_sign_in",
-     {"sidecar_state_other_sign_in", "ur on this computer uses another sign-in"}},
     {"unavailable", "", {"sidecar_state_unavailable", "Not available right now"}},
 };
 
