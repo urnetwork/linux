@@ -184,6 +184,9 @@ class UpgradeSheet : public Gtk::Window {
   // Where the sheet is, as far as a refusal cares.
   CardRefusalStage RefusalStage() const;
   void SetState(State state);
+  // The benefits sentence under the title, for what the server reports of
+  // hosted proxies (SdkHost::CurrentHostedProxies): read at every state.
+  void ApplyBenefits();
   // The refusal for a guest network (PurchaseRefusalFor): no fallback, no
   // error line; the sheet hides and on_guest_sign_in_required runs.
   void RefuseForGuest();
@@ -248,6 +251,7 @@ class UpgradeSheet : public Gtk::Window {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   Gtk::Box* optionsBox_ = nullptr;
+  Gtk::Label* benefits_ = nullptr;  // what UR Pro adds, under the title (ApplyBenefits)
   Gtk::Box* waitingBox_ = nullptr;
   Gtk::Box* successBox_ = nullptr;
   // the account the plan is on, under the thanks; read when the success shows

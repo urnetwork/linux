@@ -625,7 +625,7 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_FALSE(wiring::Contains(body, "CryptoTermNoticeDue"));
   UR_EXPECT_TRUE(wiring::Before(
       body, "plan_alerts::BannerShows(due, PrefInt64(plan_alerts::kProEndingClosedDayKey), today)",
-      "connectPage_->ApplyProEndingNotice(shows, shows ? MediumDateTextOf(*end) : std::string())"));
+      "connectPage_->ApplyProEndingNotice(shows, shows ? LocalMediumDate(*end) : std::string())"));
   UR_EXPECT_TRUE(wiring::Before(body, "plan_alerts::BannerEventDue(shows, windowVisible_, today,",
                                 "host_.events().AddNamed(plan_alerts::kEventProEndingShown, {});"));
   UR_EXPECT_TRUE(wiring::Before(body, "host_.events().AddNamed(plan_alerts::kEventProEndingShown, {});",
@@ -638,7 +638,8 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_TRUE(wiring::Contains(
       window, "prefs::Set(plan_alerts::kProEndingClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));"));
   // the medium date (P16)
-  const std::string date = wiring::FunctionBody(window, "std::string MediumDateTextOf(int64_t unixSeconds) {");
+  const std::string date = wiring::FunctionBody(wiring::ReadCode("Formatters.cpp"),
+                                                "std::string LocalMediumDate(int64_t unixSeconds) {");
   UR_EXPECT_TRUE(wiring::Before(date, "nl_langinfo(D_FMT)", "plan_alerts::MediumDatePattern("));
   UR_EXPECT_FALSE(wiring::Contains(window, "LocalDateTextOf("));
   // the details carry each window's cadence, trial and gift family (P6, P7)

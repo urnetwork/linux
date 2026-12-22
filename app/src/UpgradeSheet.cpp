@@ -177,6 +177,12 @@ void UpgradeSheet::ReleaseCelebration() {
   host_.CryptoInvoice().ReleaseCelebration();
 }
 
+void UpgradeSheet::ApplyBenefits() {
+  const balance_notice::Text benefits =
+      balance_notice::ProBenefits(host_.CurrentHostedProxies().partOfPro);
+  benefits_->set_text(T_(benefits.key, benefits.english));
+}
+
 void UpgradeSheet::BuildUi() {
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   root->set_margin(24);
@@ -193,15 +199,16 @@ void UpgradeSheet::BuildUi() {
 
   // What UR Pro adds, under the title on every opening (owner 2026-12-21: the
   // benefits on every Get Pro sheet, "Longer, with hosted proxies"): the
-  // benefits sentence every Get Pro sheet uses (balance_notice::kProBenefits,
-  // pro_benefits_tooltip); the out-of-data alert keeps its own line.
-  auto* benefits = Gtk::make_managed<Gtk::Label>(
-      T_(balance_notice::kProBenefits.key, balance_notice::kProBenefits.english));
-  benefits->add_css_class("dim-label");
-  benefits->set_xalign(0);
-  benefits->set_wrap(true);
-  benefits->set_margin_top(8);
-  optionsBox_->append(*benefits);
+  // benefits sentence every Get Pro sheet uses (balance_notice::ProBenefits,
+  // pro_benefits_tooltip until hosted proxies are part of Pro); the out-of-data
+  // alert keeps its own line.
+  benefits_ = Gtk::make_managed<Gtk::Label>();
+  benefits_->add_css_class("dim-label");
+  benefits_->set_xalign(0);
+  benefits_->set_wrap(true);
+  benefits_->set_margin_top(8);
+  optionsBox_->append(*benefits_);
+  ApplyBenefits();
 
   // A blocked connect adds to it: upgrading must not read as the only way
   // back, so the sheet says when the free data refreshes and offers to wait
@@ -548,6 +555,7 @@ void UpgradeSheet::SetState(State state) {
     successRefund_->SetCode(paidRefundCode_);
   }
   state_ = state;
+  ApplyBenefits();
   optionsBox_->set_visible(state == State::Options || state == State::Launching);
   invoiceBox_->set_visible(state == State::Invoice);
   waitingBox_->set_visible(state == State::Waiting);

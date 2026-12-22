@@ -47,6 +47,7 @@
 #include "LogUpload.hpp"
 #include "Health.hpp"
 #include "HotspotProxyPresentation.hpp"
+#include "ProFeaturesNotice.hpp"
 #include "ProvideLifecycle.hpp"
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
@@ -2339,6 +2340,14 @@ class SdkHost {
   // sheets and the onboarding start it and show it, the window signs it in and
   // out. Main loop.
   CryptoInvoiceHost& CryptoInvoice() { return *cryptoInvoice_; }
+
+  // What the server reports of hosted proxies (ProFeaturesNotice.hpp), as
+  // MainWindow's controller last read it: every Get Pro sheet's benefits
+  // sentence follows it, the onboarding's too. Main loop only.
+  const pro_features::HostedProxies& CurrentHostedProxies() const { return hostedProxies_; }
+  void SetHostedProxies(const pro_features::HostedProxies& hostedProxies) {
+    hostedProxies_ = hostedProxies;
+  }
   // Where the crypto invoice controller saves the invoice and the last payment
   // method: a directory of the GUI's own per network server, under the SDK's
   // storage root (CryptoInvoiceStorage.hpp). Main loop.
@@ -3409,6 +3418,7 @@ class SdkHost {
   // Advanced Mode standing state (D5): the atomic is the authority between
   // the disk read at startup and any later toggle.
   std::atomic<bool> advancedMode_{false};
+  pro_features::HostedProxies hostedProxies_;  // SetHostedProxies
   bool advancedModeLoaded_ = false;
   std::function<void(bool)> onAdvancedMode_;
   // the Appearance handler (main loop), and the listener on localState_'s

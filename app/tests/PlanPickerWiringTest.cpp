@@ -120,7 +120,8 @@ UR_TEST(PlanPicker_NoSavingBadge) {
 
 // Every Get Pro sheet says what UR Pro adds, under its title, on every
 // opening (owner 2026-12-21), in the benefits sentence every Get Pro sheet
-// uses (pro_benefits_tooltip, "Longer, with hosted proxies"); the out-of-data
+// uses (pro_benefits_tooltip, "Longer, with hosted proxies", until the server
+// reports hosted proxies as part of Pro: ProBenefits); the out-of-data
 // alert keeps its own approved line (out_of_data_free_body).
 UR_TEST(PlanPicker_TheGetProSheetSaysWhatProAdds) {
   const std::string notice = ReadCode("InsufficientBalanceNotice.hpp");
@@ -132,13 +133,14 @@ UR_TEST(PlanPicker_TheGetProSheetSaysWhatProAdds) {
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
   UR_EXPECT_TRUE(!Contains(sheet, "out_of_data_free_body"));
   const std::string build = FunctionBody(sheet, "void UpgradeSheet::BuildUi() {");
-  UR_EXPECT_TRUE(Before(build, "T_(\"get_pro\", \"Get Pro\")",
-                        "balance_notice::kProBenefits.key, balance_notice::kProBenefits.english"));
-  UR_EXPECT_TRUE(Before(build, "balance_notice::kProBenefits.english",
+  UR_EXPECT_TRUE(Before(build, "T_(\"get_pro\", \"Get Pro\")", "ApplyBenefits();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyBenefits() {"),
+                          "balance_notice::ProBenefits("));
+  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits_);",
                         "optionsBox_->append(*freeRefreshBox_);"));
-  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits);", "optionsBox_->append(*plans_);"));
+  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits_);", "optionsBox_->append(*plans_);"));
   // shown on every opening: nothing hides it
-  UR_EXPECT_TRUE(!Contains(sheet, "benefits->set_visible("));
+  UR_EXPECT_TRUE(!Contains(sheet, "benefits_->set_visible("));
 }
 
 // The last onboarding page with no active offer (owner 2026-12-21, "Fix
