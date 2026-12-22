@@ -1,0 +1,393 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/KitControls.hpp"
+
+#include <clocale>
+
+#include <adwaita.h>
+
+#include "I18n.hpp"
+#include "PaneKit.hpp"
+#include "ThemePalette.hpp"
+#include "Ui.hpp"
+
+namespace urnw::sidecar {
+namespace {
+
+namespace shipped = urnw::kit;
+
+constexpr int kTrack = 6;
+constexpr int kSegmentGap = 2;
+constexpr int kSheetWidth = 480;
+constexpr int kSheetMaxHeight = 640;
+
+void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
+  cr->set_source_rgba(color.r, color.g, color.b, color.a);
+}
+
+// A bar with round ends, `width` long from `x`.
+void Pill(const Cairo::RefPtr<Cairo::Context>& cr, double x, double width, double height) {
+  const double r = std::min(width, height) / 2;
+  if (r <= 0) return;
+  cr->begin_new_path();
+  cr->arc(x + r, height / 2, r, G_PI / 2, 3 * G_PI / 2);
+  cr->arc(x + width - r, height / 2, r, -G_PI / 2, G_PI / 2);
+  cr->close_path();
+}
+
+Rgba ToneColor(Tone tone) {
+  switch (tone) {
+    case Tone::Neutral:
+      return kUrTextFaint;
+    case Tone::Info:
+      return kUrElectricBlue;
+    case Tone::Good:
+      return kUrGreen;
+    case Tone::Caution:
+      return kUrAmber;
+    case Tone::Danger:
+      break;
+  }
+  return kUrCoral;
+}
+
+}  // namespace
+
+Gtk::SearchEntry* MakeSearch(const Glib::ustring& name,
+                             std::function<void(const std::string& query)> onQuery) {
+  auto* entry = Gtk::make_managed<Gtk::SearchEntry>();
+  entry->add_css_class("ur-sc-search");
+  entry->set_placeholder_text(name);
+  shipped::SetAccessibleLabel(*entry, name);
+  // every edit at once: the wait before a search is the controller's
+  entry->signal_changed().connect(
+      [entry, onQuery = std::move(onQuery)] { onQuery(entry->get_text().raw()); });
+  return entry;
+}
+
+// ---- a choice of a few -----------------------------------------------------------
+
+Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
+               std::function<void(const std::string&)> onChosen)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0),
+      options_(std::move(options)),
+      onChosen_(std::move(onChosen)) {
+  segments_.add_css_class("linked");
+  segments_.add_css_class("ur-sc-segments");
+  segments_.set_homogeneous(true);
+  for (Gtk::Widget* form : {static_cast<Gtk::Widget*>(&segments_), static_cast<Gtk::Widget*>(&rows_)}) {
+    g_object_set(form->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_RADIO_GROUP, nullptr);
+    shipped::SetAccessibleLabel(*form, name);
+  }
+  for (size_t i = 0; i < options_.size(); ++i) {
+    auto* toggle = Gtk::make_managed<Gtk::ToggleButton>(options_[i].label);
+    g_object_set(toggle->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_RADIO, nullptr);
+    if (i > 0) toggle->set_group(*toggles_.front());
+    toggle->signal_toggled().connect([this, toggle, i] {
+      if (!setting_ && toggle->get_active()) Chosen(i);
+    });
+    toggles_.push_back(toggle);
+    segments_.append(*toggle);
+    auto* row = Gtk::make_managed<Row>(options_[i].label);
+    row->SetChoice(false);
+    row->OnPress([this, i] { Chosen(i); });
+    choices_.push_back(row);
+    rows_.Add(*row);
+  }
+  append(segments_);
+  append(rows_);
+  rows_.set_visible(false);
+}
+
+void Choice::Set(const std::string& id) {
+  setting_ = true;
+  for (size_t i = 0; i < options_.size(); ++i) {
+    const bool chosen = options_[i].id == id;
+    toggles_[i]->set_active(chosen);
+    gtk_accessible_update_state(GTK_ACCESSIBLE(toggles_[i]->gobj()), GTK_ACCESSIBLE_STATE_CHECKED,
+                                chosen ? GTK_ACCESSIBLE_TRISTATE_TRUE : GTK_ACCESSIBLE_TRISTATE_FALSE,
+                                -1);
+    choices_[i]->SetChoice(chosen);
+  }
+  setting_ = false;
+}
+
+void Choice::Chosen(size_t index) {
+  const std::string id = options_[index].id;
+  Set(id);
+  if (onChosen_) onChosen_(id);
+}
+
+void Choice::size_allocate_vfunc(int width, int height, int baseline) {
+  Gtk::Box::size_allocate_vfunc(width, height, baseline);
+  std::vector<double> widths;
+  for (const Gtk::ToggleButton* toggle : toggles_) {
+    int minimum = 0, natural = 0, minimumBaseline = 0, naturalBaseline = 0;
+    toggle->measure(Gtk::Orientation::HORIZONTAL, -1, minimum, natural, minimumBaseline,
+                    naturalBaseline);
+    widths.push_back(natural);
+  }
+  const bool fits = ChoiceFits(widths, width);
+  if (fits == segments_.get_visible() || relayout_.connected()) return;
+  // not from inside an allocation
+  relayout_ = Glib::signal_idle().connect([this, fits] {
+    segments_.set_visible(fits);
+    rows_.set_visible(!fits);
+    return false;
+  });
+}
+
+// ---- progress ----------------------------------------------------------------------
+
+Progress::Progress() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
+  g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_PROGRESS_BAR, nullptr);
+  bar_.set_content_height(kTrack);
+  bar_.set_hexpand(true);
+  bar_.set_draw_func(sigc::mem_fun(*this, &Progress::Draw));
+  shipped::MarkDecorative(bar_);
+  append(bar_);
+  words_.add_css_class("ur-sc-detail");
+  words_.set_xalign(0);
+  words_.set_wrap(true);
+  append(words_);
+  append(doing_);
+}
+
+void Progress::Show(const ProgressBar& bar, const Glib::ustring& words, const Glib::ustring& doing) {
+  shown_ = bar;
+  bar_.queue_draw();
+  shipped::SetTextOrCollapse(words_, words);
+  // the dot keeps its pulse while only the words change
+  auto* status = dynamic_cast<Gtk::Box*>(doing_.get_first_child());
+  auto* said = status ? dynamic_cast<Gtk::Label*>(status->get_last_child()) : nullptr;
+  if (!said && !doing.empty()) {
+    doing_.append(*MakeStatus(Dot::Working, doing));
+  } else if (said) {
+    said->set_text(doing);
+  }
+  doing_.set_visible(!doing.empty());
+
+  GtkAccessible* accessible = GTK_ACCESSIBLE(gobj());
+  if (bar.form == ProgressBar::Form::Indefinite) {
+    gtk_accessible_reset_property(accessible, GTK_ACCESSIBLE_PROPERTY_VALUE_NOW);
+  } else {
+    gtk_accessible_update_property(accessible, GTK_ACCESSIBLE_PROPERTY_VALUE_MIN, 0.0,
+                                   GTK_ACCESSIBLE_PROPERTY_VALUE_MAX, 1.0,
+                                   GTK_ACCESSIBLE_PROPERTY_VALUE_NOW, bar.Share().filled, -1);
+  }
+  gtk_accessible_update_property(accessible, GTK_ACCESSIBLE_PROPERTY_VALUE_TEXT,
+                                 JoinFacts({words.raw(), doing.raw()}).c_str(), -1);
+}
+
+void Progress::Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) const {
+  if (get_direction() == Gtk::TextDirection::RTL) {
+    cr->translate(width, 0);
+    cr->scale(-1, 1);
+  }
+  const Rgba track = Rgba(kUrTextFaint).WithAlpha(0.3);
+  if (shown_.form == ProgressBar::Form::Indefinite) {
+    // work with no end: stripes that never move
+    Pill(cr, 0, width, height);
+    cr->clip();
+    SetSource(cr, track);
+    cr->paint();
+    SetSource(cr, kUrElectricBlue);
+    cr->set_line_width(3);
+    for (int x = -height; x < width + height; x += 10) {
+      cr->move_to(x, height);
+      cr->line_to(x + height, 0);
+    }
+    cr->stroke();
+    return;
+  }
+  const double count = static_cast<double>(shown_.parts.size());
+  const double each = (width - kSegmentGap * (count - 1)) / count;
+  for (size_t i = 0; i < shown_.parts.size(); ++i) {
+    const ProgressPart& part = shown_.parts[i];
+    const double x = static_cast<double>(i) * (each + kSegmentGap);
+    cr->save();
+    Pill(cr, x, each, height);
+    cr->clip();
+    SetSource(cr, track);
+    cr->paint();
+    SetSource(cr, kUrElectricBlue);
+    cr->rectangle(x, 0, each * part.filled, height);
+    cr->fill();
+    // what failed is the last of what is filled
+    SetSource(cr, kUrCoral);
+    cr->rectangle(x + each * (part.filled - part.failed), 0, each * part.failed, height);
+    cr->fill();
+    cr->restore();
+  }
+}
+
+Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts) {
+  std::vector<int64_t> values;
+  for (const auto& [count, tone] : counts) values.push_back(count);
+  auto* strip = Gtk::make_managed<Gtk::DrawingArea>();
+  strip->set_content_height(kTrack);
+  strip->set_hexpand(true);
+  shipped::MarkDecorative(*strip);
+  strip->set_draw_func([strip, counts, shares = StripShares(values)](
+                           const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {
+    if (strip->get_direction() == Gtk::TextDirection::RTL) {
+      cr->translate(width, 0);
+      cr->scale(-1, 1);
+    }
+    Pill(cr, 0, width, height);
+    cr->clip();
+    double x = 0;
+    for (size_t i = 0; i < shares.size(); ++i) {
+      SetSource(cr, ToneColor(counts[i].second));
+      cr->rectangle(x, 0, width * shares[i], height);
+      cr->fill();
+      x += width * shares[i];
+    }
+  });
+  return strip;
+}
+
+// ---- a group that folds ---------------------------------------------------------------
+
+FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, kGapTight), title_(title), name_(title) {
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  title_.add_css_class("ur-sc-detail");
+  title_.set_xalign(0);
+  title_.set_wrap(true);
+  count_.add_css_class("ur-sc-detail");
+  chevron_.set_from_icon_name("pan-end-symbolic");
+  chevron_.add_css_class("ur-sc-chevron");
+  shipped::MarkDecorative(chevron_);
+  line->append(title_);
+  line->append(count_);
+  line->append(chevron_);
+  header_.set_child(*line);
+  header_.add_css_class("ur-sc-button");
+  header_.add_css_class("text");
+  header_.set_margin_start(8);
+  header_.set_halign(Gtk::Align::START);
+  header_.signal_clicked().connect([this] {
+    SetOpen(!open_, true);
+    if (onChosen) onChosen(open_);
+  });
+  append(header_);
+  revealer_.set_transition_type(Gtk::RevealerTransitionType::SLIDE_DOWN);
+  revealer_.set_transition_duration(200);
+  revealer_.set_child(rows);
+  append(revealer_);
+  SetOpen(true, false);
+}
+
+void FoldSection::SetCount(int64_t count) {
+  count_.set_text(std::to_string(count));
+  shipped::SetAccessibleLabel(header_, name_ + ", " + count_.get_text());
+}
+
+void FoldSection::SetOpen(bool open, bool folds) {
+  open_ = open;
+  chevron_.set_visible(folds);
+  chevron_.set_from_icon_name(open ? "pan-down-symbolic" : "pan-end-symbolic");
+  // a name that folds nothing is a heading, and takes no press
+  header_.set_can_target(folds);
+  header_.set_focusable(folds);
+  if (folds) {
+    gtk_accessible_update_state(GTK_ACCESSIBLE(header_.gobj()), GTK_ACCESSIBLE_STATE_EXPANDED,
+                                open ? TRUE : FALSE, -1);
+  } else {
+    gtk_accessible_reset_state(GTK_ACCESSIBLE(header_.gobj()), GTK_ACCESSIBLE_STATE_EXPANDED);
+  }
+  revealer_.set_reveal_child(open);
+}
+
+// ---- sheets and questions ----------------------------------------------------------------
+
+Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
+  add_css_class("ur-sc-sheet");
+  set_title(title);
+  if (auto* window = dynamic_cast<Gtk::Window*>(over.get_root())) set_transient_for(*window);
+  set_modal(true);
+  set_default_size(kSheetWidth, -1);
+  AddEscapeToClose(*this);
+
+  auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  auto* heading = Gtk::make_managed<Gtk::Label>(title);
+  g_object_set(heading->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
+  heading->add_css_class("ur-sc-heading");
+  heading->set_xalign(0);
+  heading->set_wrap(true);
+  heading->set_margin(24);
+  heading->set_margin_bottom(16);
+  root->append(*heading);
+  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller->set_propagate_natural_height(true);
+  scroller->set_max_content_height(kSheetMaxHeight);
+  scroller->set_vexpand(true);
+  column_.set_margin_start(24);
+  column_.set_margin_end(24);
+  column_.set_margin_bottom(24);
+  scroller->set_child(column_);
+  root->append(*scroller);
+  foot_.add_css_class("ur-sc-foot");
+  foot_.set_homogeneous(true);
+  foot_.set_visible(false);
+  root->append(foot_);
+  set_child(*root);
+}
+
+void Sheet::SetFoot(const Action& primary) {
+  while (auto* child = foot_.get_first_child()) foot_.remove(*child);
+  auto* cancel = MakeButton(ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }});
+  primary_ = MakeButton(ButtonKind::Primary, primary);
+  for (Gtk::Button* button : {cancel, primary_}) {
+    button->set_hexpand(true);
+    foot_.append(*button);
+  }
+  foot_.set_visible(true);
+}
+
+void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed) {
+  auto* window = dynamic_cast<Gtk::Window*>(over.get_root());
+  // the app's AdwMessageDialog idiom, its deprecation warnings silenced here only
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(window ? window->gobj() : nullptr,
+                                             question.title.c_str(), question.body.c_str());
+  AdwMessageDialog* message = ADW_MESSAGE_DIALOG(dialog);
+  adw_message_dialog_add_responses(message, "cancel", T_("cancel", "Cancel"), "act",
+                                   question.act.c_str(), nullptr);
+  adw_message_dialog_set_response_appearance(
+      message, "act", question.danger ? ADW_RESPONSE_DESTRUCTIVE : ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(message, "cancel");
+  adw_message_dialog_set_close_response(message, "cancel");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](GtkWidget*, const char* response, gpointer data) {
+        const auto& run = *static_cast<std::function<void()>*>(data);
+        if (g_strcmp0(response, "act") == 0 && run) run();
+      }),
+      new std::function<void()>(std::move(confirmed)),
+      +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
+      GConnectFlags{});
+  gtk_window_present(GTK_WINDOW(dialog));
+}
+
+void CopyText(Gtk::Widget& from, const Glib::ustring& text) {
+  from.get_clipboard()->set_text(text);
+  ShowToast(from, T_("copied", "Copied!"));
+}
+
+std::string MoneyText(int64_t nanoUsd, Money form) {
+  MoneyShape shape;
+  const lconv* locale = std::localeconv();
+  // the C locale writes no money
+  if (locale && *locale->mon_decimal_point) {
+    shape.decimal = locale->mon_decimal_point;
+    shape.group = locale->mon_thousands_sep;
+    shape.symbolFirst = locale->p_cs_precedes == 1;
+    shape.spaced = locale->p_sep_by_space == 1;
+  }
+  return FormatMoney(nanoUsd, form, shape);
+}
+
+}  // namespace urnw::sidecar

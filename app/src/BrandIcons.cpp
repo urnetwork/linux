@@ -375,13 +375,8 @@ void MarkGlyphDecorative(Gtk::Widget& widget) {
 
 }  // namespace
 
-void FillGlyph(const Cairo::RefPtr<Cairo::Context>& cr, MdiGlyph glyph, double x, double y,
-               double size) {
-  const std::vector<glyph::Segment>& segments = GlyphSegments(glyph);
-  if (segments.empty() || size <= 0) return;
-  cr->save();
-  cr->translate(x, y);
-  cr->scale(size / kGlyphBox, size / kGlyphBox);
+void TraceSegments(const Cairo::RefPtr<Cairo::Context>& cr,
+                   const std::vector<glyph::Segment>& segments) {
   cr->begin_new_path();
   for (const glyph::Segment& segment : segments) {
     switch (segment.kind) {
@@ -399,6 +394,16 @@ void FillGlyph(const Cairo::RefPtr<Cairo::Context>& cr, MdiGlyph glyph, double x
         break;
     }
   }
+}
+
+void FillGlyph(const Cairo::RefPtr<Cairo::Context>& cr, MdiGlyph glyph, double x, double y,
+               double size) {
+  const std::vector<glyph::Segment>& segments = GlyphSegments(glyph);
+  if (segments.empty() || size <= 0) return;
+  cr->save();
+  cr->translate(x, y);
+  cr->scale(size / kGlyphBox, size / kGlyphBox);
+  TraceSegments(cr, segments);
   // SVG's default fill rule: the glyphs' holes are drawn the other way round
   cr->set_fill_rule(Cairo::Context::FillRule::WINDING);
   cr->fill();

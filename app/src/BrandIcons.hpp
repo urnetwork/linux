@@ -9,9 +9,11 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include <gtkmm.h>
 
+#include "GlyphPath.hpp"
 #include "MdiGlyphs.hpp"
 
 typedef struct _GskPath GskPath;
@@ -97,6 +99,10 @@ class NavIcon : public Gtk::Widget {
 // never blank where an icon theme lacks a name. Both widgets are decorative
 // (hidden from the accessibility tree): the row or button they sit in names
 // what they show.
+
+// Traces a path read by glyph::ParsePath as the context's current path.
+void TraceSegments(const Cairo::RefPtr<Cairo::Context>& cr,
+                   const std::vector<glyph::Segment>& segments);
 
 // Fills `glyph` in the size x size box at (x, y), in the source colour the
 // caller set. Draws nothing for a glyph whose path does not read

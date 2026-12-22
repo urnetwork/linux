@@ -1,0 +1,250 @@
+// The parts every sidecar screen is made of (sidecar plan/UI-KIT.md), as GTK
+// widgets on the app's palette: buttons, rows on a card, section titles, notes,
+// facts, the one outlined surface, status dots, chips, and the states a read can
+// be in. A screen builds from these, KitControls.hpp and Screen.hpp, and writes
+// no size, radius, duration or colour of its own.
+//
+// Type is in points, so it follows the desktop's text size; colours are the
+// palette's roles, so both themes and high contrast follow; everything is laid
+// out from start to end, so a right-to-left language mirrors it. Each part is
+// one stop for a screen reader and says what it shows.
+//
+// A part holds no rule about the product. It takes plain values from the
+// controller's snapshot and words already translated. Text from other people and
+// machines is always plain text here, never markup.
+//
+// GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <gtkmm.h>
+
+#include "sidecar/Icons.hpp"
+#include "sidecar/KitRules.hpp"
+#include "sidecar/ReadState.hpp"
+
+namespace urnw::sidecar {
+
+// Installs the parts' stylesheet, once. The shell calls it as it opens: an app
+// whose gate stays closed never loads it.
+void EnsureKitCss();
+
+// An icon in the widget's text colour (Icons.hpp), decorative: what it stands on
+// names it.
+Gtk::Widget* MakeIcon(const Icon& icon, int sizePx = 24);
+
+// ---- buttons -------------------------------------------------------------------
+
+struct Action {
+  Glib::ustring label;
+  std::function<void()> run;
+  bool danger = false;
+  bool enabled = true;
+};
+
+enum class ButtonKind {
+  Primary,    // filled; at most one on a page
+  Secondary,  // outlined
+  Text,       // words alone
+};
+
+Gtk::Button* MakeButton(ButtonKind kind, const Action& action);
+
+// Busy keeps the button's size and words and takes no second press.
+void SetButtonBusy(Gtk::Button& button, bool busy);
+
+// An icon alone, named to a screen reader and by its tooltip.
+Gtk::Button* MakeIconButton(const char* iconName, const Glib::ustring& name,
+                            std::function<void()> run);
+
+// Three dots that open the actions as a menu.
+Gtk::MenuButton* MakeMenuButton(const std::vector<Action>& actions);
+
+// A card's actions: the first two in view, outlined and as text, and the rest in
+// a menu.
+Gtk::Widget* MakeActions(const std::vector<Action>& actions);
+
+// ---- status and chips ----------------------------------------------------------
+
+// A state as a mark, told apart by shape as well as colour. Only Working moves.
+enum class Dot {
+  Working,  // something works right now
+  Waiting,  // it isn't finished, and all of it waits
+  Idle,     // nothing to do, or off
+  Offline,  // it can't be reached
+  Good,
+  Caution,
+  Failed,
+};
+
+enum class Tone { Neutral, Info, Good, Caution, Danger };
+
+// The dot and its words, always both.
+Gtk::Widget* MakeStatus(Dot dot, const Glib::ustring& words);
+
+// One or two words that mark a thing. Not a button.
+Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
+
+// ---- rows ----------------------------------------------------------------------
+
+// The start and the end of a line. They stand beside each other while both fit,
+// or while the end is short; a longer end goes whole under the start.
+class SplitBox : public Gtk::Widget {
+ public:
+  SplitBox();
+  ~SplitBox() override;
+  void SetStart(Gtk::Widget& start);
+  void SetEnd(Gtk::Widget* end);  // null for none
+  Gtk::Widget* end() const { return end_; }
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  bool EndUnder(int width) const;
+  Gtk::Widget* start_ = nullptr;
+  Gtk::Widget* end_ = nullptr;
+};
+
+// The one list element: an optional icon, a title, at most one supporting line
+// (JoinFacts), and one thing at its end. It belongs to a Group. The whole row is
+// the target, for the pointer and for Enter.
+class Row : public Gtk::ListBoxRow {
+ public:
+  // A list's rows are made without one and set as they are drawn.
+  explicit Row(const Glib::ustring& title = {});
+
+  void SetTitle(const Glib::ustring& title);
+  void SetNote(const Glib::ustring& note);  // "" for none
+  // decorative: a 24 icon, or an avatar of 40 at most
+  void SetIcon(Gtk::Widget& icon);
+  void SetIcon(const char* iconName);
+
+  // ---- its end: the last one set wins ----
+  // Set again with what it shows already, an end stays as it is. An action and a
+  // menu are made anew each time: set them once, or when they change.
+  // A place to go: a chevron, after a value where there is one.
+  void SetGo(const Glib::ustring& value = {});
+  void SetValue(const Glib::ustring& value);
+  void SetStatus(Dot dot, const Glib::ustring& words);
+  void SetChip(const Glib::ustring& text, Tone tone);
+  // The row is the switch: a press anywhere turns it, and `onToggled` hears the
+  // person's press alone.
+  void SetSwitch(bool on, std::function<void(bool on)> onToggled);
+  // The row is one option of a choice, marked where it is the chosen one.
+  void SetChoice(bool chosen);
+  void SetAction(const Action& action);
+  void SetMenu(const std::vector<Action>& actions);
+  // It works on what was pressed and takes no second press.
+  void SetBusy(bool busy);
+
+  void OnPress(std::function<void()> press);
+  // It cannot be used now; `why` takes the supporting line.
+  void SetOff(const Glib::ustring& why);
+  // Its page shows beside the list.
+  void SetSelected(bool selected);
+
+  void Press();
+
+ private:
+  bool HasEnd(const std::string& end);
+  void SetEnd(Gtk::Widget* end, const Glib::ustring& reading);
+  void SetRole(GtkAccessibleRole role);
+  void SetChecked(bool checked);
+  void Read();
+
+  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 16};
+  Gtk::Box icon_{Gtk::Orientation::HORIZONTAL, 0};
+  SplitBox split_;
+  Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
+  Gtk::Label title_;
+  Gtk::Label note_;
+  Gtk::Image chevron_;
+  Gtk::Spinner spinner_;
+  Gtk::Switch* switch_ = nullptr;
+  Gtk::Image* check_ = nullptr;
+  std::string endId_ = "value ";
+  Glib::ustring endReading_;
+  std::function<void()> press_;
+  std::function<void(bool)> onToggled_;
+};
+
+// Rows on one filled card, with a hairline between them. Never one in another.
+class Group : public Gtk::ListBox {
+ public:
+  Group();
+  void Add(Row& row) { append(row); }
+  // something that is not a row: a sentence, a card's actions
+  void AddBlock(Gtk::Widget& block);
+  void Clear();
+};
+
+// ---- words ---------------------------------------------------------------------
+
+// Four words at most; a heading to a screen reader.
+Gtk::Label* MakeSectionTitle(const Glib::ustring& title);
+// Quiet words under a card, in full.
+Gtk::Label* MakeNote(const Glib::ustring& text);
+// What a page says in sentences: a disclosure, a warning. Never cut; selectable.
+Gtk::Label* MakeParagraph(const Glib::ustring& text);
+// A command, a path or a key, exactly: selectable, wrapped, never cut.
+Gtk::Widget* MakeCode(const Glib::ustring& text);
+// Labels and their values, in one card's rows.
+Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts);
+
+// Something waits on the person: the only outlined surface, at the top of its
+// page. `command` shows exactly and whole.
+struct AttentionParts {
+  Glib::ustring title;
+  Glib::ustring text;
+  Glib::ustring command;
+  std::vector<Action> actions;
+};
+Gtk::Widget* MakeAttention(const AttentionParts& parts);
+
+// ---- what a read shows -----------------------------------------------------------
+
+// Holds the content of a page, or of one part of it, and stands in for it while
+// there is none. It changes in one step and keeps the content's widgets, so
+// coming back to them restores the scroll and the focus.
+class ReadBox : public Gtk::Box {
+ public:
+  explicit ReadBox(Gtk::Widget& content, int skeletonRows = 4);
+
+  // The controller's read, in the screen's words. `empty` may carry the one thing
+  // to do about it.
+  void Show(const ReadView& view, const std::optional<Action>& empty = {});
+  // One sentence of the caller's: where the sidecar stands, with no controller.
+  void ShowMessage(const Glib::ustring& sentence, const std::optional<Action>& action = {});
+  void OnRetry(std::function<void()> retry) { retry_ = std::move(retry); }
+
+ private:
+  void ShowStaleness(const ReadView& view);
+
+  Gtk::Box stale_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Label staleLine_;
+  Gtk::Stack stack_;
+  Gtk::Widget& content_;
+  Gtk::Box message_{Gtk::Orientation::VERTICAL, 8};
+  Gtk::Label sentence_;
+  Gtk::Button* action_ = nullptr;
+  std::function<void()> run_;
+  std::function<void()> retry_;
+};
+
+// Rows on their way: a card of rows the size of a loaded one, with its lines.
+Gtk::Widget* MakeSkeletonRows(int count, int lines = 2);
+
+// Says `text` to a screen reader without moving the focus: a result, a count.
+void Announce(Gtk::Widget& from, const Glib::ustring& text);
+
+}  // namespace urnw::sidecar

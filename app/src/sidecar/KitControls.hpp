@@ -1,0 +1,129 @@
+// The kit's larger parts (sidecar plan/UI-KIT.md): a search field, a choice of a
+// few, progress, a strip of counts, a group that folds, a sheet, a confirmation,
+// and copying. As Kit.hpp's: plain values in, words already translated, no rule
+// about the product. GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include <gtkmm.h>
+
+#include "sidecar/Kit.hpp"
+
+namespace urnw::sidecar {
+
+// At the top of a list, named by what it searches ("Search messages"). Each edit
+// goes to the controller, which waits, filters and pages.
+Gtk::SearchEntry* MakeSearch(const Glib::ustring& name,
+                             std::function<void(const std::string& query)> onQuery);
+
+struct Option {
+  std::string id;
+  Glib::ustring label;
+};
+
+// Two to four options, changed at once: segments while every label fits on one
+// line, else a card of rows with a mark on the chosen one.
+class Choice : public Gtk::Box {
+ public:
+  // `name` says what is chosen, to a screen reader. `onChosen` hears the person's
+  // choice alone.
+  Choice(const Glib::ustring& name, std::vector<Option> options,
+         std::function<void(const std::string& id)> onChosen);
+  void Set(const std::string& id);
+
+ protected:
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  void Chosen(size_t index);
+
+  const std::vector<Option> options_;
+  const std::function<void(const std::string&)> onChosen_;
+  Gtk::Box segments_{Gtk::Orientation::HORIZONTAL, 0};
+  std::vector<Gtk::ToggleButton*> toggles_;
+  Group rows_;
+  std::vector<Row*> choices_;
+  bool setting_ = false;
+  sigc::connection relayout_;
+};
+
+// The bar of a plan or a count, its words, and what works on it right now.
+class Progress : public Gtk::Box {
+ public:
+  Progress();
+  // `words` say what the bar shows; `doing` stands after the busy dot, "" for none.
+  void Show(const ProgressBar& bar, const Glib::ustring& words, const Glib::ustring& doing = {});
+
+ private:
+  void Draw(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) const;
+
+  Gtk::DrawingArea bar_;
+  ProgressBar shown_;
+  Gtk::Label words_;
+  Gtk::Box doing_{Gtk::Orientation::HORIZONTAL, 0};
+};
+
+// A strip of the whole, a piece for each state in proportion to its count. The
+// counts stand beside it as text; the strip itself is decorative.
+Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts);
+
+// A named group of a long list, its count beside it, that folds in a narrow pane.
+class FoldSection : public Gtk::Box {
+ public:
+  FoldSection(const Glib::ustring& title, Gtk::Widget& rows);
+  void SetCount(int64_t count);
+  // From OpenGroups and GroupsFold: whether the rows show, and whether the name
+  // opens and closes them.
+  void SetOpen(bool open, bool folds);
+  std::function<void(bool open)> onChosen;
+
+ private:
+  Gtk::Button header_;
+  Gtk::Label title_;
+  Gtk::Label count_;
+  Gtk::Image chevron_;
+  Gtk::Revealer revealer_;
+  Glib::ustring name_;
+  bool open_ = true;
+};
+
+// One choice, one review or a short form over a page: a heading, a column that
+// scrolls, and a foot that stays in view, so a price or a warning never lies under
+// the button that agrees to it. Enter does not press the primary by itself.
+class Sheet : public Gtk::Window {
+ public:
+  Sheet(Gtk::Widget& over, const Glib::ustring& title);
+  Gtk::Box& column() { return column_; }
+  // Cancel, and the one primary. `run` decides whether the sheet closes.
+  void SetFoot(const Action& primary);
+  Gtk::Button* primary() const { return primary_; }
+
+ private:
+  Gtk::Box column_{Gtk::Orientation::VERTICAL, 16};
+  Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Button* primary_ = nullptr;
+};
+
+// Asks before what can't be undone or costs money. `body` says what goes and what
+// stays, in full; `act` names the act and never says OK. Cancel has the focus, and
+// answers Escape and Enter.
+struct Question {
+  Glib::ustring title;
+  Glib::ustring body;
+  Glib::ustring act;
+  bool danger = false;
+};
+void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
+
+// To the clipboard, and says so.
+void CopyText(Gtk::Widget& from, const Glib::ustring& text);
+
+// USD from billionths of a dollar, as this machine's locale writes money.
+std::string MoneyText(int64_t nanoUsd, Money form);
+
+}  // namespace urnw::sidecar
