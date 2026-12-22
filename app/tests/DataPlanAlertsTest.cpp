@@ -587,8 +587,8 @@ UR_TEST(DataPlanAlertsWiring_LowDataIsTheFreePlansAlert) {
   UR_EXPECT_TRUE(wiring::Contains(page, "if (on_data_low_get_pro) on_data_low_get_pro();"));
   UR_EXPECT_TRUE(wiring::Contains(page, "if (on_data_low_dismiss) on_data_low_dismiss();"));
   // from every balance the store publishes
-  UR_EXPECT_TRUE(wiring::Before(window, "balance_.SetChangedHandler([this] {",
-                                "    ObserveDataPlanAlerts();\n  });"));
+  const std::string changed = wiring::FunctionBody(window, "balance_.SetChangedHandler([this] {");
+  UR_EXPECT_TRUE(wiring::Contains(changed, "ObserveDataPlanAlerts();"));
 }
 
 // The low-data notification states the balance and the refresh, with no Pro
