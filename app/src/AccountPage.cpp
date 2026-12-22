@@ -1111,10 +1111,10 @@ class AccountAddAuthSheet : public Gtk::Window {
                    : std::string());
         } else if (addsignin::IsSso(method)) {
           // a refused sso add: the server's own words (sdk SignInRefusalText),
-          // and this sheet's line only when it sent none
-          g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)"
-                                         : logtext::WithoutAddresses(result.error).c_str());
+          // and this sheet's line only when it sent none. The error itself can be
+          // the provider's text, so it is not logged
+          g_warning("account: add sign-in with a provider failed (%s)",
+                    result.refusalText.empty() ? "no words to show" : "its words are shown");
           providerError_ = sso::RefusalLine(
               result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
