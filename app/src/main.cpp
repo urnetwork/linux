@@ -39,6 +39,7 @@
 #include "RuntimePaths.hpp"
 #include "SdkHost.hpp"
 #include "SingleInstance.hpp"
+#include "SnFleetClaimHost.hpp"
 #include "StartupFailure.hpp"
 #include "StorageBackup.hpp"
 #include "ThemeHost.hpp"
@@ -319,6 +320,10 @@ int main(int argc, char** argv) {
     // the one-tap Bittensor key's reminder: a click opens Earnings on the Key screen
     app->add_action(urnw::BittensorKeyHost::kReminderAction, [&] {
       if (window) window->OpenEarningsKeyScreen();
+    });
+    // the Top 200 claim's: a click opens Earnings on the Top 200 screen
+    app->add_action(urnw::SnFleetClaimHost::kReminderAction, [&] {
+      if (window) window->OpenTop200Claim();
     });
     // the trial reminder: a click opens Account, where the plan and the trial show
     app->add_action(urnw::MainWindow::kTrialReminderAction, [&] {

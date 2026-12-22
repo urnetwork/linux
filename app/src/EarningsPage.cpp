@@ -19,7 +19,9 @@
 #include "ApiFailureText.hpp"
 #include "ClaimNowFailure.hpp"
 #include "WalletDisconnectFlow.hpp"
+#include "BittensorConvertScreen.hpp"
 #include "BittensorKeyScreen.hpp"
+#include "BittensorKeyStore.hpp"
 #include "BittensorKeyText.hpp"
 #include "BittensorWalletChooser.hpp"
 #include "BittensorWalletFlow.hpp"
@@ -31,6 +33,8 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "LeaderboardIndicator.hpp"
+#include "SnFleetClaimScreen.hpp"
+#include "SnFleetClaimWords.hpp"
 #include "Top200SignSheet.hpp"
 #include "UrTheme.hpp"
 #include "WalletBridgeRoute.hpp"
@@ -55,6 +59,7 @@ constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // earnings | history | network
 constexpr int kTwoPaneDip = 900;     // earnings | history
+constexpr int kPaneShownMs = 150;    // a pane that was folded away is laid out by then
 constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
 constexpr int kSheetMinWidth = 480;
@@ -70,7 +75,6 @@ constexpr double kMultiplierHighlight = 2.0;   // a country multiplier goes lime
 // translatable: false, so it is not in the catalog).
 constexpr const char* kAlphaSymbol = "SN25α";
 constexpr const char* kUrXyzUrl = "https://ur.xyz";
-constexpr const char* kTop200Url = "https://ur.io/app/account/top200";
 // The explorer used until the SDK's chain settings carry one.
 constexpr const char* kExplorerTxUrlFallback = "https://evm.taostats.io/tx/";
 // The preview sample's coldkey: base58-shaped (no 0/O/I/l), 48 characters,
@@ -2393,6 +2397,9 @@ EarningsPage::EarningsPage(SdkHost& host)
   // screen, and a consent it got accepted reads everything again
   keys_ = std::make_unique<BittensorKeyHost>();
   keys_->on_changed = [this] { OnKeysChanged(); };
+  // the one-tap Top 200 spot: its mirror draws the tile and the Top 200 screen
+  spot_ = std::make_unique<SnFleetClaimHost>(host_);
+  spot_->on_changed = [this] { OnSpotChanged(); };
   {
     auto alive = alive_;
     keys_->on_linked = [this, alive] {
@@ -2497,6 +2504,9 @@ EarningsPage::~EarningsPage() {
   keys_->on_changed = nullptr;
   keys_->on_linked = nullptr;
   keyScreen_.reset();
+  // ...and so does the claim's: its screen goes before the host it draws
+  spotSignFlow_.timer.disconnect();
+  spot_->on_changed = nullptr;
   sheet_.reset();
 }
 
@@ -2643,6 +2653,13 @@ void EarningsPage::ResetForSignOut() {
   walletDisconnectHoldTimer_.disconnect();
   walletDisconnectHeld_ = false;
   if (auto open = walletDisconnectSheet_.lock()) open->set_visible(false);
+  // the Top 200 claim and its notification end with the session, and its screen,
+  // its wallet step and an open conversion were the departed account's
+  ++spotSignFlow_.generation;
+  spotSignFlow_.timer.disconnect();
+  if (auto open = spotScreen_.lock()) open->set_visible(false);
+  if (auto open = convertScreen_.lock()) open->set_visible(false);
+  spot_->SignedOut();
   // The session's points controller closes with it, and with it the points
   // header's emoji and switch: a switch change or an emoji save still in
   // flight was the departed account's, and the next sign-in opens a
@@ -3092,6 +3109,11 @@ void EarningsPage::BuildEarningsPane() {
     top200Card_ = row.root;
     top200Panel_ = row.content;
     top200Card_->set_visible(false);
+    const auto shown = [this, alive = alive_] {
+      if (*alive) ApplySpotTileShown();
+    };
+    top200Card_->signal_map().connect(shown);
+    top200Card_->signal_unmap().connect(shown);
     content->append(*row.root);
   }
 
@@ -4317,9 +4339,12 @@ void EarningsPage::RebuildTop200() {
   const protocol_board::Tile tile =
       protocol_board::TileFor(protocol_->Mine(), protocol_->SignedIn(), ProtocolBoardWords());
   const bool show = tile.kind != protocol_board::TileKind::Hidden;
-  top200Card_->set_visible(show);
-  if (!show) return;
   const bool claimed = tile.kind == protocol_board::TileKind::Claimed;
+  spotTileOffers_ = show && (claimed || tile.bindingOpen);
+  spotTile_ = SpotTileNow();
+  top200Card_->set_visible(show);
+  ApplySpotTileShown();
+  if (!show) return;
   // Sign fleet binding, once binding is open: bindings renew per epoch window
   // and new devices join the fleet after the spot is bound
   const auto signButton = [this, &tile] {
@@ -4369,6 +4394,12 @@ void EarningsPage::RebuildTop200() {
     }
     card->append(*MakeWrappedNote(tile.boundDetail, "ur-row-note"));
     if (!tile.demotion.empty()) card->append(*MakeWrappedNote(tile.demotion, "ur-danger-text"));
+    auto* open = Gtk::make_managed<Gtk::Button>(T_("top200_claim_open", "See your spot"));
+    open->add_css_class("flat");
+    open->add_css_class("ur-key-link");
+    open->set_halign(Gtk::Align::START);
+    open->signal_clicked().connect([this] { OpenTop200Screen(); });
+    card->append(*open);
     if (tile.showSign) card->append(*signButton());
   } else {
     card->append(*MakeWrappedNote(tile.body, "ur-key"));
@@ -4380,17 +4411,27 @@ void EarningsPage::RebuildTop200() {
       soon->append(*MakeWrappedNote(tile.soonBody, "ur-row-note"));
       card->append(*soon);
     } else {
-      // the claim flow the tile always had, with the prompt's warnings
-      auto* button = MakeGoldButton(tile.claimText);
+      // the one tap: what it does, what it costs and its warning are read above
+      // the button, the claim's own texts. Until the claim offers the tap, the
+      // button opens the Top 200 screen, which says where it stands.
+      for (const std::string* text :
+           {&spotTile_.title, &spotTile_.body, &spotTile_.detail, &spotTile_.warning}) {
+        if (text->empty()) continue;
+        card->append(*MakeWrappedNote(
+            *text, text == &spotTile_.warning ? "ur-protocol-borderline" : "ur-key"));
+      }
+      auto* button = MakeGoldButton(spotTile_.tap ? spotTile_.label : tile.claimText);
       button->set_margin_top(4);
-      button->signal_clicked().connect([this] { OpenLink(kTop200Url); });
+      button->signal_clicked().connect([this] { OnTop200Claim(); });
       top200ClaimButton_ = button;
       card->append(*button);
       if (tile.showSign) card->append(*signButton());
       if (!tile.borderline.empty()) {
         card->append(*MakeWrappedNote(tile.borderline, "ur-protocol-borderline"));
       }
-      if (!tile.warning.empty()) card->append(*MakeWrappedNote(tile.warning, "ur-row-note"));
+      if (!tile.warning.empty() && spotTile_.warning.empty()) {
+        card->append(*MakeWrappedNote(tile.warning, "ur-row-note"));
+      }
     }
   }
   auto* see = Gtk::make_managed<Gtk::Button>(tile.seeBoard);
@@ -4663,8 +4704,8 @@ void EarningsPage::OnConnectWithBridge() {
 }
 
 void EarningsPage::ChooseBittensorWallet(
-    std::function<void(const std::string& walletId)> chosen) {
-  auto* window = dynamic_cast<Gtk::Window*>(get_root());
+    std::function<void(const std::string& walletId)> chosen, Gtk::Window* parent) {
+  auto* window = parent != nullptr ? parent : dynamic_cast<Gtk::Window*>(get_root());
   GtkWidget* dialog = NewBittensorWalletChooser(window ? window->gobj() : nullptr);
   struct Ctx {
     std::function<void(const std::string& walletId)> chosen;
@@ -4842,14 +4883,17 @@ void EarningsPage::StartWalletSignature(const std::string& walletId,
 }
 
 void EarningsPage::NotifyContinueInBrowser(const std::string& walletId) {
+  Notify(ContinueInBrowserText(walletId), kit::Snackbar::Severity::Info);
+}
+
+Glib::ustring EarningsPage::ContinueInBrowserText(const std::string& walletId) {
   // the page in the browser carries the flow now: say where to look
   const bittensor::ContinueText text = bittensor::ContinueTextFor(walletId);
   const std::string key(text.key);
   const std::string english(text.english);
   const char* localized = g_dpgettext2(GETTEXT_PACKAGE, key.c_str(), english.c_str());
-  Notify(text.takesWalletName ? Format(localized, urnet::bittensorWalletDisplayName(walletId))
-                              : std::string(localized),
-         kit::Snackbar::Severity::Info);
+  return text.takesWalletName ? Format(localized, urnet::bittensorWalletDisplayName(walletId))
+                              : std::string(localized);
 }
 
 void EarningsPage::OnWalletSigned(uint32_t generation, const SdkHost::WalletSignature& signature,
@@ -5470,6 +5514,8 @@ void EarningsPage::VisitKeys() {
     keys_->SignedOut();
     return;
   }
+  // a claim that could not be opened at the sign-in is opened here
+  spot_->SignedIn(ownNetworkId_);
   keys_->Visit(host_.api(), ownNetworkId_, KeyGuest());
   // the flow, new or read again, is told the consent and the Top 200 place
   keyConsentFed_.reset();
@@ -5809,6 +5855,9 @@ bool EarningsPage::RebuildConsentKeyPart(const consent::View& view) {
       }
       break;
   }
+  if (card.offers_convert) {
+    link(T_("bittensor_convert_action", "Convert to TAO"), [this] { OpenConvertScreen(); });
+  }
   consentKeyBox_->set_visible(box.get_first_child() != nullptr);
   return drawsAll;
 }
@@ -6020,6 +6069,213 @@ void EarningsPage::ApplyKeyScreen() {
 void EarningsPage::OpenBittensorKeyScreen() {
   if (!CanCallApi()) return;
   keys_->OpenScreen();
+}
+
+// ---- the one-tap Top 200 spot and Convert to TAO --------------------------------------
+// The SDK's controllers decide every state (SnFleetClaimHost, BittensorConvertScreen);
+// the page says when the sign-in starts and ends, when the app is in front, and
+// brings the wallet's signature.
+
+void EarningsPage::SignedIn() {
+  if (!CanCallApi()) return;
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  if (jwt) spot_->SignedIn(jwt->NetworkId.value_or(std::string()));
+}
+
+void EarningsPage::AppInFront() {
+  spot_->CheckNow();
+  if (auto open = convertScreen_.lock()) open->CheckNow();
+}
+
+void EarningsPage::OnSpotChanged() {
+  if (auto open = spotScreen_.lock()) open->Apply();
+  // the tile is drawn again only for what it shows: its button stays under the
+  // pointer while the claim goes on
+  if (!(SpotTileNow() == spotTile_)) RebuildTop200();
+}
+
+EarningsPage::SpotTile EarningsPage::SpotTileNow() const {
+  SpotTile tile;
+  const urnet::SnFleetClaimSnapshot& claim = spot_->Snapshot();
+  // the SDK says when a claim may start from the tile. At every other time the
+  // button only opens the screen, which says what its tap costs.
+  if (!claim.tile_taps) return tile;
+  tile.tap = true;
+  tile.label = FleetClaimLabel(claim.action_label_id);
+  // the button says the title of a claim that can start; the others need theirs
+  if (claim.title_id != claim.action_label_id) tile.title = FleetClaimText(claim.title_id, claim);
+  tile.body = FleetClaimText(claim.body_id, claim);
+  tile.detail = FleetClaimText(claim.detail_id, claim);
+  tile.warning = FleetClaimText(claim.warning_id, claim);
+  return tile;
+}
+
+void EarningsPage::ApplySpotTileShown() {
+  spot_->SetTileShown(spotTileOffers_ && top200Card_ != nullptr && top200Card_->get_mapped());
+}
+
+void EarningsPage::OnTop200Claim() {
+  // the tap is for the texts the tile shows, and its progress is on the screen
+  const bool tap = spotTile_.tap && SpotTileNow() == spotTile_;
+  if (OpenTop200Screen() && tap) spot_->Tap();
+}
+
+bool EarningsPage::OpenTop200Screen() {
+  if (auto open = spotScreen_.lock()) {
+    open->present();
+    return true;
+  }
+  if (!CanCallApi()) {
+    RefuseNoSession();
+    return false;
+  }
+  if (sheet_ || (sheet_open && sheet_open())) {
+    g_message("earnings: the top 200 screen was not opened, a modal is already open");
+    return false;
+  }
+  if (dynamic_cast<Gtk::Window*>(get_root()) == nullptr) {
+    g_warning("earnings: no window root; the top 200 screen was not opened");
+    return false;
+  }
+  auto screen = std::make_shared<SnFleetClaimScreen>(*spot_);
+  // the two that leave the screen do so once its close has run
+  auto alive = alive_;
+  std::weak_ptr<SnFleetClaimScreen> weakScreen = screen;
+  const auto leaveFor = [this, alive, weakScreen](void (EarningsPage::*next)()) {
+    if (auto open = weakScreen.lock()) open->set_visible(false);
+    PostToMain([this, alive, next] {
+      if (*alive) (this->*next)();
+    });
+  };
+  screen->on_set_up_payouts = [leaveFor] { leaveFor(&EarningsPage::ShowPayoutCard); };
+  screen->on_see_board = [leaveFor] { leaveFor(&EarningsPage::ShowProtocolBoard); };
+  screen->on_sign_in_wallet = [this] { OnSpotSignInWallet(); };
+  screen->on_open_link = [this](const std::string& url) { OpenLink(url); };
+  spotScreen_ = screen;
+  PresentSheet(screen);
+  return true;
+}
+
+void EarningsPage::ShowPayoutCard() {
+  if (consentCard_ == nullptr || paneA_.root == nullptr) return;
+  if (paneA_.root->get_visible()) {
+    ScrollPaneATo(*consentCard_);
+    return;
+  }
+  // the card's pane is folded away: the window grows to the width that shows it
+  auto* window = dynamic_cast<Gtk::Window*>(get_root());
+  const int missing = kTwoPaneDip - get_width();
+  if (window == nullptr || missing <= 0) return;
+  window->set_default_size(window->get_width() + missing, window->get_height());
+  auto alive = alive_;
+  Glib::signal_timeout().connect_once(
+      [this, alive] {
+        if (*alive) ScrollPaneATo(*consentCard_);
+      },
+      kPaneShownMs);
+}
+
+// ---- the spot's key approval by a wallet
+
+void EarningsPage::OnSpotSignInWallet() {
+  if (!CanCallApi()) return;
+  const urnet::SnFleetClaimSnapshot& claim = spot_->Snapshot();
+  if (claim.action != urnet::SnFleetClaimActionSignInWallet || claim.wallet_message.empty()) return;
+  const std::string message = claim.wallet_message;
+  const std::string address = claim.wallet_address;
+  const auto screen = spotScreen_.lock();
+  ChooseBittensorWallet(
+      [this, message, address](const std::string& walletId) {
+        StartSpotSignature(walletId, message, address);
+      },
+      screen.get());
+}
+
+void EarningsPage::StartSpotSignature(const std::string& walletId, const std::string& message,
+                                      const std::string& address) {
+  SetSpotNote(ContinueInBrowserText(walletId), /*failed=*/false);
+  // it waits as long as the session does, and holds up no other wallet flow: one
+  // started meanwhile takes the bridge, and this one is answered as superseded
+  const uint32_t generation = BeginFlow(
+      spotSignFlow_, static_cast<int>(bittensor::kFleetBridgeTimeoutMs), [this] {
+        SetSpotNote(T_("bittensor_error_challenge_expired",
+                       "This request expired. Start again to get a new message to sign."),
+                    /*failed=*/true);
+      });
+  // the session's epoch, not this load's: the screen outlives a visit
+  auto epoch = keyedEpoch_;
+  const uint64_t seen = *keyedEpoch_;
+  host_.SignFleetAuthorization(
+      walletId, message, address,
+      [this, epoch, seen, generation](SdkHost::WalletSignature signature) {
+        PostToMain([this, epoch, seen, generation, signature = std::move(signature)] {
+          if (*epoch != seen) return;
+          OnSpotSigned(generation, signature);
+        });
+      });
+}
+
+void EarningsPage::OnSpotSigned(uint32_t generation, const SdkHost::WalletSignature& signature) {
+  if (!SettleFlow(spotSignFlow_, generation, "spot key approval")) return;
+  if (signature.ok) {
+    SetSpotNote({}, /*failed=*/false);
+    spot_->SubmitWalletSignature(signature.signature);
+    return;
+  }
+  if (bridge::IsSuperseded(signature.error)) {
+    // the user started another wallet flow: the button is simply ready again
+    SetSpotNote({}, /*failed=*/false);
+    return;
+  }
+  if (consent::HasCode(signature.error, consent::kChallengeExpired)) {
+    SetSpotNote(T_("bittensor_error_challenge_expired",
+                   "This request expired. Start again to get a new message to sign."),
+                /*failed=*/true);
+    return;
+  }
+  SetSpotNote(signature.error.empty()
+                  ? Glib::ustring(T_("wallet_connect_failed", "Failed to connect the wallet."))
+                  : Glib::ustring(signature.error),
+              /*failed=*/true);
+}
+
+void EarningsPage::SetSpotNote(const Glib::ustring& text, bool failed) {
+  if (auto open = spotScreen_.lock()) open->SetWalletNote(text, failed);
+}
+
+// ---- Convert to TAO
+
+void EarningsPage::OpenConvertScreen() {
+  if (!CanCallApi() || sheet_ || (sheet_open && sheet_open())) return;
+  if (dynamic_cast<Gtk::Window*>(get_root()) == nullptr) return;
+  auto screen = std::make_shared<BittensorConvertScreen>(host_);
+  convertScreen_ = screen;
+  PresentSheet(screen);
+  // the screen draws its loading state until the controller is here
+  std::weak_ptr<BittensorConvertScreen> weakScreen = screen;
+  auto alive = alive_;
+  SdkHost* host = &host_;
+  host_.OpenBittensorConvert(
+      NewBittensorKeyStore(),
+      [this, alive, host, weakScreen](
+          std::shared_ptr<urnet::BittensorConvertViewController> controller) {
+        const auto open = weakScreen.lock();
+        if (!open) {
+          // closed while it was opening
+          if (controller) controller->close();
+          host->KeepClosed(std::move(controller));
+          return;
+        }
+        if (controller) {
+          open->Adopt(std::move(controller));
+          return;
+        }
+        open->set_visible(false);
+        if (*alive) {
+          Notify(T_("something_went_wrong", "Something went wrong."),
+                 kit::Snackbar::Severity::Error);
+        }
+      });
 }
 
 // ---- claims through URnetwork's relay ----------------------------------------------
@@ -6648,6 +6904,8 @@ void EarningsPage::CloseSheet() {
   claimRelaySheet_.reset();
   top200SignSheet_.reset();
   walletDisconnectSheet_.reset();
+  spotScreen_.reset();
+  convertScreen_.reset();
   if (on_sheet_open_changed) on_sheet_open_changed(false);
 }
 
@@ -7139,22 +7397,28 @@ void EarningsPage::OnBoardTabChanged() {
 
 // "Claim on Earnings" (binding open): the Top 200 tile in pane A, scrolled to
 // and its claim button focused. With pane A folded away (a narrow window) the
-// tile cannot show, and its claim link is the same next step.
+// tile cannot show, and the Top 200 screen, with the tile's texts and its button,
+// is the same next step.
 void EarningsPage::OnProtocolClaim() {
   const bool tileShowing = paneA_.root != nullptr && paneA_.root->get_visible() &&
                            top200Card_ != nullptr && top200Card_->get_visible();
   if (!tileShowing || paneA_.scroller == nullptr || paneA_.content == nullptr) {
-    OpenLink(kTop200Url);
+    OpenTop200Screen();
     return;
   }
+  ScrollPaneATo(*top200Card_);
+  if (top200ClaimButton_ != nullptr) top200ClaimButton_->grab_focus();
+}
+
+void EarningsPage::ScrollPaneATo(Gtk::Widget& widget) {
+  if (paneA_.scroller == nullptr || paneA_.content == nullptr) return;
   graphene_rect_t bounds;
-  if (gtk_widget_compute_bounds(GTK_WIDGET(top200Card_->gobj()),
-                                GTK_WIDGET(paneA_.content->gobj()), &bounds)) {
+  if (gtk_widget_compute_bounds(GTK_WIDGET(widget.gobj()), GTK_WIDGET(paneA_.content->gobj()),
+                                &bounds)) {
     auto adjustment = paneA_.scroller->get_vadjustment();
     adjustment->set_value(std::max(adjustment->get_lower(),
                                    static_cast<double>(bounds.origin.y) - 12.0));
   }
-  if (top200ClaimButton_ != nullptr) top200ClaimButton_->grab_focus();
 }
 
 // The tile's "See the Protocol leaderboard": the Leaderboard tab on its

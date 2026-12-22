@@ -279,6 +279,13 @@ executable('urnetwork-gui',
     'src/BittensorKeyText.cpp',
     'src/BittensorKeyHost.cpp',
     'src/BittensorKeyScreen.cpp',
+    # the one-tap Top 200 spot: its key's Secret Service store, the claim's host
+    # and words, and the screens it and Convert to TAO show on
+    'src/SnFleetKeyStore.cpp',
+    'src/SnFleetClaimWords.cpp',
+    'src/SnFleetClaimHost.cpp',
+    'src/SnFleetClaimScreen.cpp',
+    'src/BittensorConvertScreen.cpp',
     'src/ClaimRelay.cpp',
     'src/Top200SignSheet.cpp',
     'src/EmojiTagSheet.cpp',
@@ -746,6 +753,11 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/NetworkConsentTest.cpp',
     'tests/BittensorKeyPlatformTest.cpp',
     'tests/BittensorKeyWiringTest.cpp',
+    'tests/SnFleetKeyRulesTest.cpp',
+    'tests/SnFleetClaimTextTest.cpp',
+    'tests/SnFleetReminderTest.cpp',
+    'tests/BittensorConvertTextTest.cpp',
+    'tests/SnFleetClaimWiringTest.cpp',
     'tests/WalletBridgeRouteTest.cpp',
     'tests/BittensorWalletFlowTest.cpp',
     'tests/ManageSubscriptionTest.cpp',
@@ -1192,6 +1204,10 @@ urnetwork_tests = executable('urnetwork-tests',
               # polkit check, host, Key screen, Earnings, Account and Sessions
               # pages, window, main.cpp, meson.build, po/POTFILES.in, the polkit
               # policy and the Flatpak manifest the same way.
+              # SnFleetClaimWiringTest reads the Top 200 spot's key store, host,
+              # words and screen, the Convert screen, the Earnings page, the
+              # window, SdkHost, main.cpp, meson.build and po/POTFILES.in the
+              # same way.
               # CryptoPayWiringTest reads the payment-method row, the crypto
               # invoice and its host, the upgrade sheet, the onboarding, the
               # Account plan pane, the window, meson.build and the Flatpak

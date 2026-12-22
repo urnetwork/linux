@@ -8,6 +8,8 @@
 
 #include "BittensorKeyStore.hpp"
 #include "I18n.hpp"
+#include "SnFleetKeyStore.hpp"
+#include "SnFleetReminder.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -405,8 +407,11 @@ void BittensorKeyNeedsBackup(const std::string& networkId,
 }
 
 void BittensorKeyForgetNetwork(const std::string& networkId, std::function<void()> done) {
-  // the reminder goes with the account, whatever the store says
-  if (auto app = Gio::Application::get_default()) app->withdraw_notification(kReminderNoticeId);
+  // the reminders go with the account, whatever the stores say
+  if (auto app = Gio::Application::get_default()) {
+    app->withdraw_notification(kReminderNoticeId);
+    app->withdraw_notification(fleet_claim::kReminderNoticeId);
+  }
   if (networkId.empty()) {
     if (done) done();
     return;
@@ -418,6 +423,10 @@ void BittensorKeyForgetNetwork(const std::string& networkId, std::function<void(
         g_warning("bittensor key: the deleted network's key could not be shown gone");
       }
       flow.close();
+    }
+    // the Top 200 spot's key is the network's second item
+    if (!SnFleetKeyForgetNetwork(networkId)) {
+      g_warning("bittensor key: the deleted network's spot key could not be shown gone");
     }
     PostToMain([done] {
       if (done) done();

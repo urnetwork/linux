@@ -1757,6 +1757,8 @@ void MainWindow::ScheduleAppFocusSync() {
     ObserveProFeaturesFront();
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
+    // ...and looks at the Top 200 claim and an open conversion again
+    if (focused && earningsPage_) earningsPage_->AppInFront();
     if (const auto away = appFocusAway_.Read(focused, g_get_monotonic_time() / 1000)) {
       OnAppReturned(*away);
     }
@@ -3361,6 +3363,14 @@ void MainWindow::OpenEarningsKeyScreen() {
   earningsPage_->OpenBittensorKeyScreen();
 }
 
+void MainWindow::OpenTop200Claim() {
+  // signed out: dropped, nothing is kept for later
+  if (!host_.IsLoggedIn() || !shell_ || !earningsPage_) return;
+  present();
+  shell_->Navigate("earnings");
+  earningsPage_->OpenTop200Screen();
+}
+
 void MainWindow::OpenOnboardingIfPending() {
   if (!prefs::Get<bool>(kOnboardingPendingKey, false)) return;
   Glib::signal_timeout().connect_once([this] {
@@ -3501,6 +3511,8 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     if (connectPage_) connectPage_->Resync();
     if (shell_ && shell_->on_navigate) shell_->on_navigate(shell_->CurrentTag());
     OpenOnboardingIfPending();
+    // the network's Top 200 claim runs from here to the sign-out
+    if (earningsPage_) earningsPage_->SignedIn();
   } else {
     // The leaving account's reminders, pending and posted, and its sheets go
     // first, so the readings below record nothing for it (ReengageHost).

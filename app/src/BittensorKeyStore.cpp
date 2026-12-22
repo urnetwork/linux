@@ -198,7 +198,8 @@ urnet::BittensorLocalKeyStore NewBittensorKeyStore(bool mayAskToUnlock) {
     return KeyPhrase(networkId, mayAskToUnlock);
   };
   store.read_note = [](std::string networkId, std::string name) {
-    return bittensor_key::ReadNoteAt(NotesPath(), networkId, name);
+    return bittensor_key::ReadNoteAt(NotesPath(), networkId, name,
+                                     urnet::BittensorLocalKeyStoreUnavailable);
   };
   store.write_note = [](std::string networkId, std::string name, std::string value) {
     // a note that could not be written is read as before; the flow decides

@@ -494,6 +494,11 @@ button.ur-key-link:disabled { opacity: 0.38; }
 .ur-key-dot-amber { color: $amber; font-size: 10px; }
 .ur-key-disclaimer-boxed { background-color: $card; border-radius: 8px; padding: 12px; }
 .ur-key-disclaimer-text { font-family: "PP Neue Montreal"; font-size: 12px; color: $text; }
+/* how many of the picked devices have signed (the Top 200 screen) */
+progressbar.ur-key-progress > trough { min-height: 6px; background-color: $hairline; border-radius: 0; }
+progressbar.ur-key-progress > trough > progress {
+  min-height: 6px; background-color: $blue; background-image: none; border: none; border-radius: 0;
+}
 /* the backup banner that leads Earnings: the card fill, a yellow hairline */
 button.ur-key-banner {
   background-color: $card; background-image: none; box-shadow: none;
