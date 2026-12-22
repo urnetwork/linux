@@ -1688,7 +1688,7 @@ MainWindow::~MainWindow() {
   instantWindowTimer_.disconnect();
   instantSlowTimer_.disconnect();
   slowRefreshTimer_.disconnect();
-  // the out-of-data upsell's waits carry `this` too
+  // Buy data's wait carries `this` too
   buyDataWait_.disconnect();
   UntrackAppFocus();
   host_.SetConnectGate(nullptr);  // the gate reads this window
