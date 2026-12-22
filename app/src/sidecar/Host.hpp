@@ -1,0 +1,114 @@
+// The app's one sidecar, for the shell and every screen: which sign-in it belongs
+// to, whether the shell is open, the attached Sidecar, and the thread its
+// controllers run on. A desktop attaches to `ur daemon` (DESIGN.md §18.4,
+// sidecar plan/SDK-MAP.md section 3): the app holds no key, no token and no state
+// of its own, so it needs no key store, and nothing to do at a wake or a clock
+// change, which the daemon follows itself.
+//
+// One Host for the app's life, on SdkHost's session. A sign-in, a sign-out or
+// another server closes what belonged to the one before it, and everything asked
+// of it answers nobody. Screens never open, close or keep a Sidecar: they take a
+// controller through Screen::Hold.
+//
+// The shell is closed until the sdk says it is this network's to use, and closes
+// again with the sign-in. What decides that, the badges and the migration bar are
+// the sdk's shell controller's (plan/VIEW-CONTROLLERS.md); until it is bound, the
+// host passes on the one answer the sdk has, the network's availability, and shows
+// no badge and no bar.
+//
+// GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+
+#include <sigc++/sigc++.h>
+
+#include "OrderedWorker.hpp"
+#include "sidecar/Connection.hpp"
+#include "sidecar/ControllerHolder.hpp"
+#include "sidecar/ShellState.hpp"
+
+namespace urnet {
+class Api;
+class Sidecar;
+}
+
+namespace urnw {
+class SdkHost;
+}
+
+namespace urnw::sidecar {
+
+// What a controller opens on: the sidecar attached for this sign-in, or none, and
+// the member's Api with it.
+struct Attached {
+  std::shared_ptr<const urnet::Sidecar> sidecar;
+  std::shared_ptr<const urnet::Api> api;
+};
+
+class Host {
+ public:
+  explicit Host(SdkHost& sdk);
+  ~Host();
+
+  Host(const Host&) = delete;
+  Host& operator=(const Host&) = delete;
+
+  // SdkHost's auth epoch while signed in, or nullopt.
+  void SetSignIn(std::optional<uint64_t> epoch);
+  // The window came to the front: what was not there is looked for again.
+  void LookAgain();
+  // Advanced Mode, which adds Developer to Account's list.
+  void SetDeveloperRow(bool on);
+
+  const ShellState& state() const { return state_; }
+  // For a controller's opener, on loops().worker.
+  Attached attached() const;
+  // Where every controller runs, and how it comes back to the main loop.
+  const Loops& loops() const { return loops_; }
+
+  // The state changed.
+  sigc::signal<void()>& signal_state() { return stateChanged_; }
+  // Another sidecar is attached, or none: a controller belongs to the one before.
+  sigc::signal<void()>& signal_sidecar() { return sidecarChanged_; }
+
+#ifdef UR_DEVELOPER_SHELL
+  // A developer's build may open the shell before its network has it (the
+  // Developer page, the preview harness). A released app has no such switch.
+  void SetDeveloperShell(bool on);
+  // Opens the shell on `state` with nobody signed in (Area.hpp AddPreview).
+  void ShowPreview(ShellState state);
+#endif
+
+ private:
+  class Hold;
+
+  void AskAvailability();
+  void ApplyGate();
+  void WatchState();
+  void ReadState();
+  void Publish(ShellState state);
+  std::shared_ptr<Hold> hold() const;
+
+  SdkHost& sdk_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  std::shared_ptr<OrderedWorker> worker_ = std::make_shared<OrderedWorker>();
+  Loops loops_;
+  std::unique_ptr<Connection> connection_;
+  std::optional<uint64_t> signIn_;
+  // the sdk's answer for signIn_; none while it couldn't be read, which is asked
+  // again when the window comes to the front
+  std::optional<bool> available_;
+  bool asking_ = false;
+  bool developerShell_ = false;
+  uint64_t watched_ = 0;  // the connection's generation whose state is read
+  ShellState state_;
+  sigc::signal<void()> stateChanged_;
+  sigc::signal<void()> sidecarChanged_;
+};
+
+}  // namespace urnw::sidecar

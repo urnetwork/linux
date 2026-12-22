@@ -599,6 +599,14 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
+  // The member's Api for the sign-in `epoch`, or none where that is no longer the
+  // signed-in one. Off the main loop.
+  urnet::Api ApiFor(uint64_t epoch);
+  // Whether URnetwork has the sidecar for the signed-in network, asked anew. The
+  // answer comes once, on any thread: none where it couldn't be read, or for an
+  // `epoch` that is no longer the signed-in one.
+  void GetSidecarAvailability(uint64_t epoch,
+                              std::function<void(std::optional<bool> available)> answer);
 
   // Account discovery for the email-first login flow (Api::authLogin with just
   // the user_auth): says whether the auth belongs to a password account, to

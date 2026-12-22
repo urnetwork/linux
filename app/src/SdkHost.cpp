@@ -1297,6 +1297,27 @@ urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
   return owner;
 }
 
+urnet::Api SdkHost::ApiFor(uint64_t epoch) {
+  std::scoped_lock lock(mutex_);
+  if (!AuthEpochCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};
+  return networkSpace_->getApi();
+}
+
+void SdkHost::GetSidecarAvailability(uint64_t epoch,
+                                     std::function<void(std::optional<bool> available)> answer) {
+  const urnet::Api api = ApiFor(epoch);
+  if (!api) {
+    answer(std::nullopt);
+    return;
+  }
+  api.getSidecarAvailability(
+      [this, epoch, answer](std::optional<urnet::SidecarAvailabilityResult> result,
+                            std::optional<std::string> error) {
+        const bool answered = result && !error && AuthEpochCurrent(epoch);
+        answer(answered ? std::optional<bool>(result->available) : std::nullopt);
+      });
+}
+
 bool SdkHost::TrayNetworkMenuAuthCurrent(uint64_t epoch) {
   return trayMenuEpoch_ == epoch && AuthEpochCurrent(epoch) && IsLoggedIn();
 }

@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/Screen.hpp"
+
+#include <adwaita.h>
+
+#include "I18n.hpp"
+#include "PaneKit.hpp"
+#include "sidecar/StateWords.hpp"
+
+namespace urnw::sidecar {
+namespace {
+
+namespace shipped = urnw::kit;
+
+// a line of text stays readable, and a row's end stays near its start
+constexpr int kReadableWidth = 720;
+
+}  // namespace
+
+// ---- the column --------------------------------------------------------------------
+
+Column::Column() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
+  set_margin_start(16);
+  set_margin_end(16);
+  set_margin_top(16);
+  set_margin_bottom(24);
+}
+
+Gtk::Label* Column::AddTitle(const Glib::ustring& title) {
+  auto* label = MakeSectionTitle(title);
+  Add(Block::Title, *label);
+  return label;
+}
+
+Group* Column::AddGroup() {
+  auto* group = Gtk::make_managed<Group>();
+  Add(Block::Card, *group);
+  return group;
+}
+
+Gtk::Label* Column::AddNote(const Glib::ustring& text) {
+  auto* label = MakeNote(text);
+  Add(Block::Note, *label);
+  return label;
+}
+
+void Column::Add(Block block, Gtk::Widget& widget) {
+  blocks_.emplace_back(block, &widget);
+  append(widget);
+  widget.property_visible().signal_changed().connect(sigc::mem_fun(*this, &Column::Space));
+  Space();
+}
+
+void Column::Clear() {
+  blocks_.clear();
+  while (auto* child = get_first_child()) remove(*child);
+}
+
+void Column::Space() {
+  std::optional<Block> previous;
+  for (const auto& [block, widget] : blocks_) {
+    if (!widget->get_visible()) continue;
+    widget->set_margin_top(GapBefore(previous, block));
+    previous = block;
+  }
+}
+
+// ---- the screen --------------------------------------------------------------------
+
+Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0), context_(context), page_(body_) {
+  bar_.add_css_class("ur-sc-bar");
+  back_ = MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] {
+    // its own copy: going back may end this screen
+    const auto back = context_.back;
+    if (back) back();
+  });
+  back_->set_visible(false);
+  bar_.append(*back_);
+  g_object_set(title_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
+  title_.add_css_class("ur-sc-title");
+  title_.set_xalign(0);
+  title_.set_hexpand(true);
+  title_.set_ellipsize(Pango::EllipsizeMode::END);
+  bar_.append(title_);
+  bar_.append(actionSlot_);
+  bar_.append(menuSlot_);
+  append(bar_);
+  SetTitle(title);
+
+  hostLine_.add_css_class("ur-sc-detail");
+  hostLine_.set_xalign(0);
+  hostLine_.set_wrap(true);
+  hostLine_.set_margin_start(16);
+  hostLine_.set_margin_end(16);
+  hostLine_.set_margin_top(12);
+  g_object_set(hostLine_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
+  append(hostLine_);
+
+  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller->set_vexpand(true);
+  auto* clamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(clamp, kReadableWidth);
+  adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
+  adw_clamp_set_child(clamp, column_.Gtk::Widget::gobj());
+  scroller->set_child(*Glib::wrap(GTK_WIDGET(clamp)));
+  body_.set_hhomogeneous(false);
+  body_.set_vhomogeneous(false);
+  body_.set_vexpand(true);
+  body_.add(*scroller);
+  page_.set_vexpand(true);
+  page_.OnRetry([this] { context_.host.LookAgain(); });
+  append(page_);
+
+  foot_.add_css_class("ur-sc-foot");
+  foot_.set_visible(false);
+  append(foot_);
+
+  signal_map().connect([this] {
+    for (const auto& held : held_) held->SetShown(true);
+  });
+  signal_unmap().connect([this] {
+    for (const auto& held : held_) held->SetShown(false);
+  });
+  connections_.push_back(
+      context_.host.signal_state().connect(sigc::mem_fun(*this, &Screen::ShowHostState)));
+  connections_.push_back(context_.host.signal_sidecar().connect([this] {
+    for (const auto& held : held_) held->Attach(context_.host.attached());
+    ShowHostState();
+  }));
+  ShowHostState();
+}
+
+Screen::~Screen() {
+  for (sigc::connection& connection : connections_) connection.disconnect();
+  held_.clear();
+}
+
+void Screen::SetTitle(const Glib::ustring& title) { title_.set_text(title); }
+
+void Screen::SetBarAction(Gtk::Widget* action) {
+  while (auto* child = actionSlot_.get_first_child()) actionSlot_.remove(*child);
+  if (action) actionSlot_.append(*action);
+}
+
+void Screen::SetMenu(const std::vector<Action>& actions) {
+  while (auto* child = menuSlot_.get_first_child()) menuSlot_.remove(*child);
+  if (!actions.empty()) menuSlot_.append(*MakeMenuButton(actions));
+}
+
+void Screen::SetFoot(Gtk::Widget* foot) {
+  while (auto* child = foot_.get_first_child()) foot_.remove(*child);
+  if (foot) foot_.append(*foot);
+  foot_.set_visible(foot != nullptr);
+}
+
+void Screen::SetBody(Gtk::Widget& body) {
+  body.set_vexpand(true);
+  body_.add(body);
+  body_.set_visible_child(body);
+}
+
+void Screen::ShowsWithoutSidecar() {
+  needsSidecar_ = false;
+  ShowHostState();
+}
+
+void Screen::ShowHostState() {
+  const ShellState& state = context_.host.state();
+  const Words words = WordsForState(state.state, state.reason);
+  const Glib::ustring line = T_(words.key, words.english);
+  const bool attached = context_.host.attached().sidecar != nullptr;
+  // Over content only what stands in the way of all of it. A controller says for
+  // its own read when it is old or offline, and nothing is said twice.
+  const bool said = state.state == "online" || state.state == "offline" || state.state == "starting";
+  hostLine_.set_text(line);
+  hostLine_.set_visible(needsSidecar_ && attached && !said);
+  if (!needsSidecar_ || attached) {
+    page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
+  } else if (state.state == "starting") {
+    page_.Show(ReadView{});
+  } else {
+    page_.ShowMessage(line, Action{T_("retry", "Retry"), [this] { context_.host.LookAgain(); }});
+  }
+}
+
+}  // namespace urnw::sidecar
