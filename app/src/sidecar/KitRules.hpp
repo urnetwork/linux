@@ -1,0 +1,260 @@
+// How the kit lays things out, apart from how it draws them: plain functions of a
+// count, a width or a font size. Every app gives the same answers for the same
+// inputs, held to one file of vectors, Android's kit-vectors.json, which
+// tests/SidecarKitTest.cpp runs from its copy in tests/fixtures. What a screen
+// shows and allows is its Go controller's to decide, never a rule here.
+//
+// Free of GTK and the SDK.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace urnw::sidecar {
+
+// What the rules are held to.
+struct KitSettings {
+  // the most a list, a graph or a count shows whole on every window
+  int64_t smallCount = 12;
+  // the most it shows grouped; past it, a summary with filters, search and pages
+  int64_t mediumCount = 100;
+  // the most steps a progress bar draws apart, one segment each
+  size_t segmentCount = 12;
+  // the text scale from which a title may take a second line
+  double largeFontScale = 1.3;
+  // the most of a row's width its end takes before it goes under the title
+  double endShare = 0.4;
+  // the actions in view on a row or a card; the rest go in its menu
+  size_t actionCount = 2;
+};
+
+// ---- size tiers --------------------------------------------------------------
+
+enum class Tier { Empty, Small, Medium, Large };
+
+// The form of a list of `count` things: what the person may see, across pages,
+// before a search or a filter.
+inline Tier TierOf(int64_t count, const KitSettings& settings = {}) {
+  if (count <= 0) return Tier::Empty;
+  if (count <= settings.smallCount) return Tier::Small;
+  if (count <= settings.mediumCount) return Tier::Medium;
+  return Tier::Large;
+}
+
+// What the folding of a list needs to know of one of its groups.
+struct GroupInfo {
+  std::string key;  // stable while the group's rows change
+  int64_t count = 0;
+  bool urgent = false;    // something in it waits on the person or failed
+  bool selected = false;  // it holds the row whose detail is open
+};
+
+// Whether a group's name opens and closes it: only in a narrow pane, and only
+// past the small tier.
+inline bool GroupsFold(Tier tier, bool wide) {
+  return !wide && (tier == Tier::Medium || tier == Tier::Large);
+}
+
+// The keys of the groups whose rows show; the others show their name and count.
+// What the person opened or closed (`chosen`) wins over all but the group with
+// the open row, so a smaller window never hides what the person reads.
+inline std::set<std::string> OpenGroups(const std::vector<GroupInfo>& groups, Tier tier, bool wide,
+                                        const std::map<std::string, bool>& chosen = {}) {
+  const GroupInfo* first = nullptr;
+  for (const GroupInfo& group : groups) {
+    if (group.count <= 0) continue;
+    if (!first || (group.urgent && !first->urgent)) first = &group;
+  }
+  std::set<std::string> open;
+  for (const GroupInfo& group : groups) {
+    if (group.count <= 0) continue;
+    const auto choice = chosen.find(group.key);
+    if (group.selected || !GroupsFold(tier, wide) ||
+        (choice != chosen.end() ? choice->second : group.urgent || &group == first)) {
+      open.insert(group.key);
+    }
+  }
+  return open;
+}
+
+// The share of a strip each count takes, in order, summing to 1. A state with
+// anything in it keeps at least `least`, so one failure among thousands shows.
+inline std::vector<double> StripShares(const std::vector<int64_t>& counts, double least = 0.02) {
+  double total = 0;
+  for (const int64_t count : counts) total += static_cast<double>(std::max<int64_t>(count, 0));
+  std::vector<double> shares(counts.size(), 0);
+  if (total <= 0) return shares;
+  double sum = 0;
+  for (size_t i = 0; i < counts.size(); ++i) {
+    if (counts[i] <= 0) continue;
+    shares[i] = std::max(static_cast<double>(counts[i]) / total, least);
+    sum += shares[i];
+  }
+  for (double& share : shares) share /= sum;
+  return shares;
+}
+
+// ---- a page's column -----------------------------------------------------------
+
+enum class Block { Title, Card, Note, Other };
+
+// The space between two blocks of a page, in pixels.
+inline constexpr int kGapTight = 8;
+inline constexpr int kGapBlock = 16;
+inline constexpr int kGapSection = 24;
+
+// The space above `next`: a section stands apart, its title and a note keep to
+// their card.
+inline int GapBefore(std::optional<Block> previous, Block next) {
+  if (!previous) return 0;
+  if (next == Block::Title) return kGapSection;
+  if (*previous == Block::Title || next == Block::Note) return kGapTight;
+  return kGapBlock;
+}
+
+// Whether a row's end stands beside its start or goes whole under it. Widths in
+// one unit, measured unwrapped.
+inline bool EndGoesUnder(double start, double end, double gap, double width,
+                         const KitSettings& settings = {}) {
+  return start + gap + end > width && end > width * settings.endShare;
+}
+
+inline int TitleLines(double fontScale, const KitSettings& settings = {}) {
+  return settings.largeFontScale <= fontScale ? 2 : 1;
+}
+
+// Whether a choice of options fits one row of equal segments; else it is a list.
+inline bool ChoiceFits(const std::vector<double>& optionWidths, double width) {
+  if (optionWidths.empty()) return false;
+  const double widest = *std::max_element(optionWidths.begin(), optionWidths.end());
+  return widest * static_cast<double>(optionWidths.size()) <= width;
+}
+
+// How many of `count` actions show, in their order; the rest are in a menu.
+inline size_t ActionsShown(size_t count, const KitSettings& settings = {}) {
+  return std::min(count, settings.actionCount);
+}
+
+// ---- progress ------------------------------------------------------------------
+
+// One step's part of a bar: how much is filled, and how much of that failed.
+struct ProgressPart {
+  double filled = 0;
+  double failed = 0;
+};
+
+struct ProgressBar {
+  enum class Form {
+    Segments,    // one for each step of a short plan
+    Filled,      // one bar for a count, or for a plan too long for segments
+    Indefinite,  // open-ended work: still stripes
+  };
+  Form form = Form::Indefinite;
+  std::vector<ProgressPart> parts;  // one for Filled, none for Indefinite
+
+  // the filled and the failed share of the whole bar
+  ProgressPart Share() const {
+    ProgressPart sum;
+    for (const ProgressPart& part : parts) {
+      sum.filled += part.filled;
+      sum.failed += part.failed;
+    }
+    if (!parts.empty()) {
+      sum.filled /= static_cast<double>(parts.size());
+      sum.failed /= static_cast<double>(parts.size());
+    }
+    return sum;
+  }
+};
+
+inline ProgressPart CleanPart(ProgressPart part) {
+  const double filled = std::isfinite(part.filled) ? std::clamp(part.filled, 0.0, 1.0) : 0;
+  const double failed = std::isfinite(part.failed) ? std::clamp(part.failed, 0.0, filled) : 0;
+  return {filled, failed};
+}
+
+// The bar of a plan, each step counting as one.
+inline ProgressBar ProgressOfSteps(std::vector<ProgressPart> parts,
+                                   const KitSettings& settings = {}) {
+  if (parts.empty()) return {};
+  for (ProgressPart& part : parts) part = CleanPart(part);
+  ProgressBar bar{ProgressBar::Form::Segments, std::move(parts)};
+  if (bar.parts.size() <= settings.segmentCount) return bar;
+  return {ProgressBar::Form::Filled, {bar.Share()}};
+}
+
+// The bar of a count: finished work is done and failed. No total is no bar to fill.
+inline ProgressBar ProgressOfCount(int64_t done, int64_t failed, int64_t total) {
+  if (total <= 0) return {};
+  const double all = static_cast<double>(total);
+  return {ProgressBar::Form::Filled,
+          {CleanPart({(static_cast<double>(done) + static_cast<double>(failed)) / all,
+                      static_cast<double>(failed) / all})}};
+}
+
+// ---- words ---------------------------------------------------------------------
+
+// The facts of a row's one supporting line, the blank ones left out:
+// "This device · 9 min. ago". Empty for none.
+inline std::string JoinFacts(const std::vector<std::string>& facts) {
+  std::string line;
+  for (const std::string& fact : facts) {
+    if (fact.find_first_not_of(" \t") == std::string::npos) continue;
+    if (!line.empty()) line += " · ";
+    line += fact;
+  }
+  return line;
+}
+
+// How exact an amount of money is.
+enum class Money {
+  Balance,  // to the cent, and never a small amount as zero: "< $0.01"
+  Price,    // to the cent, to four places under one
+  Exact,    // what an approval or a receipt charges: every digit there is
+};
+
+// How a locale writes an amount of dollars.
+struct MoneyShape {
+  std::string decimal = ".";
+  std::string group = ",";
+  bool symbolFirst = true;
+  bool spaced = false;
+};
+
+// USD from billionths of a dollar, rounded half up.
+inline std::string FormatMoney(int64_t nanoUsd, Money form, const MoneyShape& shape = {}) {
+  constexpr int kDigits = 9;
+  const bool negative = nanoUsd < 0;
+  const uint64_t amount = negative ? 0 - static_cast<uint64_t>(nanoUsd) : static_cast<uint64_t>(nanoUsd);
+  int places = 2;
+  if (form == Money::Price && amount < 10'000'000) places = 4;  // under a cent
+  if (form == Money::Exact) places = kDigits;
+  uint64_t unit = 1;
+  for (int i = places; i < kDigits; ++i) unit *= 10;
+  uint64_t rounded = (amount + unit / 2) / unit;  // in units of the last place
+  const bool tooSmall = amount != 0 && rounded == 0;
+  if (tooSmall) rounded = 1;
+  uint64_t scale = 1;
+  for (int i = 0; i < places; ++i) scale *= 10;
+  std::string fraction = std::to_string(rounded % scale);
+  fraction.insert(0, static_cast<size_t>(places) - fraction.size(), '0');
+  while (fraction.size() > 2 && fraction.back() == '0') fraction.pop_back();
+  std::string whole = std::to_string(rounded / scale);
+  for (size_t at = whole.size(); at > 3;) whole.insert(at -= 3, shape.group);
+  const std::string number = whole + shape.decimal + fraction;
+  const std::string space = shape.spaced ? "\u00a0" : "";
+  const std::string text = (negative ? "-" : "") + (shape.symbolFirst ? "$" + space + number
+                                                                      : number + space + "$");
+  if (!tooSmall) return text;
+  return (negative ? "> " : "< ") + text;
+}
+
+}  // namespace urnw::sidecar
