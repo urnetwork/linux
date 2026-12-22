@@ -1,5 +1,5 @@
 // The one way a sidecar screen shows a read: from the sdk's read state (every
-// controller's Read field: its state, whether what is held is old, and whether a
+// controller's read field: its state, whether what is held is old, and whether a
 // retry helps) to which of the kit's bodies takes the content's place and in
 // which words. The state is the controller's decision. Here it only finds its
 // words, and an unknown one reads as unavailable, never as empty.
@@ -23,9 +23,9 @@ namespace urnw::sidecar {
 struct ReadWords {
   std::string empty;   // "No sessions yet. Start a new one on this device."
   std::string failed;  // "Sessions couldn't be read."
-  std::string unavailable;
-  std::string notAllowed;  // who can: "Only an admin can see this"
-  std::string locked;
+  std::string unavailable{};
+  std::string notAllowed{};  // who can: "Only an admin can see this"
+  std::string locked{};
 };
 
 enum class ReadBody { Loading, Content, Message };
@@ -50,23 +50,23 @@ ReadView ReadViewOf(const Read& read, const ReadWords& words, const std::string&
     return own.empty() ? common : own;
   };
   ReadView view;
-  view.retry = read.CanRetry;
-  view.updatedAtMillis = read.UpdatedAtMillis;
-  if (read.Stale == "offline") view.stale = Staleness::Offline;
-  if (read.Stale == "refresh_failed") view.stale = Staleness::RefreshFailed;
-  if (read.State == "loading") return view;
-  if (read.State == "content") {
+  view.retry = read.can_retry;
+  view.updatedAtMillis = read.updated_at_millis;
+  if (read.stale == "offline") view.stale = Staleness::Offline;
+  if (read.stale == "refresh_failed") view.stale = Staleness::RefreshFailed;
+  if (read.state == "loading") return view;
+  if (read.state == "content") {
     view.body = ReadBody::Content;
     return view;
   }
   view.body = ReadBody::Message;
-  if (read.State == "empty") {
+  if (read.state == "empty") {
     view.message = words.empty;
-  } else if (read.State == "failed") {
+  } else if (read.state == "failed") {
     view.message = words.failed;
-  } else if (read.State == "locked") {
+  } else if (read.state == "locked") {
     view.message = orElse(words.locked, lockedLine);
-  } else if (read.State == "not_allowed") {
+  } else if (read.state == "not_allowed") {
     view.message = orElse(words.notAllowed, unavailableLine);
   } else {
     view.message = orElse(words.unavailable, unavailableLine);

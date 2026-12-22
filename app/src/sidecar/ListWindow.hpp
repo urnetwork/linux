@@ -33,7 +33,7 @@ struct RowSplice {
 };
 
 // The splices of a snapshot's list, in order, over `held` rows: `edits` of
-// {Start, Removed, Added} with `rowCount` rows between them, or every row held
+// {start, removed, added} with `rowCount` rows between them, or every row held
 // replaced on a reset. nullopt for edits that do not fit what is held: another
 // snapshot's, and nothing may be drawn from them.
 template <typename Edits>
@@ -47,9 +47,9 @@ std::optional<std::vector<RowSplice>> RowSplices(size_t held, bool reset, const 
   }
   size_t from = 0;
   for (const auto& edit : edits) {
-    if (edit.Start < 0 || edit.Removed < 0 || edit.Added < 0) return std::nullopt;
-    const RowSplice splice{static_cast<size_t>(edit.Start), static_cast<size_t>(edit.Removed),
-                           from, static_cast<size_t>(edit.Added)};
+    if (edit.start < 0 || edit.removed < 0 || edit.added < 0) return std::nullopt;
+    const RowSplice splice{static_cast<size_t>(edit.start), static_cast<size_t>(edit.removed),
+                           from, static_cast<size_t>(edit.added)};
     if (splice.start + splice.removed > count || splice.added > rowCount - from) {
       return std::nullopt;
     }
@@ -69,7 +69,7 @@ enum class ListEnd {
   Failed,   // the last ask failed: the person asks again
 };
 
-// From the controller's pair for one end: HasOlder and Older, HasNewer and Newer.
+// From the controller's pair for one end: has_older and older, has_newer and newer.
 inline ListEnd ListEndOf(bool has, const std::string& state) {
   if (state == "loading") return ListEnd::Loading;
   if (state == "failed") return ListEnd::Failed;

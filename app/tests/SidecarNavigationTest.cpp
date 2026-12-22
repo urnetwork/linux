@@ -25,16 +25,16 @@ Navigator TwoPanes() {
 }
 
 struct Edit {
-  int64_t Start = 0;
-  int64_t Removed = 0;
-  int64_t Added = 0;
+  int64_t start = 0;
+  int64_t removed = 0;
+  int64_t added = 0;
 };
 
 struct Read {
-  std::string State;
-  std::string Stale = "none";
-  bool CanRetry = false;
-  int64_t UpdatedAtMillis = 0;
+  std::string state;
+  std::string stale = "none";
+  bool can_retry = false;
+  int64_t updated_at_millis = 0;
 };
 
 }  // namespace

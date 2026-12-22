@@ -17,7 +17,7 @@
 //   that is drawn, so nothing is decoded that no frame shows.
 // - One read at a time, each from the version the last one gave, so a long list
 //   and a streamed text cross as what changed in them. Every snapshot read is
-//   delivered, in order, and one whose Version did not move is not.
+//   delivered, in order, and one whose version did not move is not.
 // - SetShown(false) stops the controller while its page is out of sight, which
 //   clears what is secret in it, and SetShown(true) starts it again. What it held
 //   stays drawn, less the secrets.
@@ -189,8 +189,8 @@ class ControllerHolder {
       }
       if (!held->controller) return;
       std::optional<Snapshot> read = held->controller->getSnapshotSince(held->version);
-      if (!read || read->Version <= held->version) return;
-      held->version = read->Version;
+      if (!read || read->version <= held->version) return;
+      held->version = read->version;
       Draw(held, std::make_shared<const Snapshot>(*std::move(read)));
     }
 

@@ -68,7 +68,7 @@ struct Attachment {
 };
 
 struct Snapshot {
-  int64_t Version = 0;
+  int64_t version = 0;
   std::string text;
 };
 
