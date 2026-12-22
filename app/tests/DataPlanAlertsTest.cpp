@@ -176,9 +176,6 @@ UR_TEST(DataPlanAlerts_BannersAndTheDay) {
   UR_EXPECT_TRUE(std::string(alerts::kProEndingEventDayKey) == "pro_ending_event_day");
 }
 
-// One offer-issue wait in every app (parity P2).
-UR_TEST(DataPlanAlerts_IssueWait) { UR_EXPECT_EQ(4000, alerts::kIssueWaitMillis); }
-
 // ---- D4: Pro ending ------------------------------------------------------------
 
 // A window renews by its store's answer; an unknown answer renews for every
@@ -476,6 +473,19 @@ UR_TEST(DataPlanAlertsWiring_OneRoute) {
   UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.IsPro()) {", "ShowOutOfDataProDialog();"));
   UR_EXPECT_TRUE(wiring::Before(route, "== plan_alerts::UpsellRoute::IssueOffer", "IssueOutOfDataOffer();"));
   UR_EXPECT_TRUE(wiring::Contains(route, "FinishOutOfDataUpsell(opening, freeRefresh);"));
+  // the tap opens the plans whatever became of the offer: nothing in the route
+  // waits for the issue (it used to, up to 4 s), and the answer goes on the
+  // plans already open
+  UR_EXPECT_TRUE(wiring::Before(
+      route, "if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) IssueOutOfDataOffer();",
+      "FinishOutOfDataUpsell(opening, freeRefresh);"));
+  UR_EXPECT_FALSE(wiring::Contains(route, "signal_timeout()"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "void MainWindow::OnOutOfDataOfferIssued() {"),
+      "if (upgradeSheet_) upgradeSheet_->OnBalanceChanged();"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(wiring::ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::OnBalanceChanged() {"),
+      "ApplyPrices();"));
   const std::string finish = wiring::FunctionBody(
       window, "void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {");
   UR_EXPECT_TRUE(wiring::Before(finish, "if (OutOfDataOfferEligible()) {", "OpenOutOfDataOffer();"));
@@ -537,7 +547,6 @@ UR_TEST(DataPlanAlertsWiring_BuyDataDisconnectsFirst) {
   // the wait carries `this`: the window's teardown ends it
   const std::string teardown = wiring::FunctionBody(window, "MainWindow::~MainWindow() {");
   UR_EXPECT_TRUE(wiring::Contains(teardown, "buyDataWait_.disconnect();"));
-  UR_EXPECT_TRUE(wiring::Contains(teardown, "upsellIssueWait_.disconnect();"));
 }
 
 // The sdk's 10% / 1 GiB warning stays a paying plan's; a free plan's low data
