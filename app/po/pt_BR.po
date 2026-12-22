@@ -2272,6 +2272,31 @@ msgctxt "build_right_description"
 msgid "Build the internet the right way with URnetwork"
 msgstr "Construir a internet da maneira certa com a URnetwork"
 
+#. A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.
+msgctxt "buy_pro_add_year"
+msgid "Add a year"
+msgstr "Adicionar um ano"
+
+#. A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.
+msgctxt "buy_pro_change_to_yearly"
+msgid "Change to yearly"
+msgstr "Mudar para o plano anual"
+
+#. The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.
+msgctxt "buy_pro_difference_note"
+msgid "You pay only the difference today."
+msgstr "Hoje você paga só a diferença."
+
+#. Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.
+msgctxt "buy_pro_new_plan_note"
+msgid "Your new plan starts when your current time ends."
+msgstr "Seu novo plano começa quando o período atual terminar."
+
+#. The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.
+msgctxt "buy_pro_new_year_note"
+msgid "Your new year starts when your current time ends."
+msgstr "Seu novo ano de Pro começa quando o período atual terminar."
+
 #. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
 msgctxt "by_default_you_get_10_gib_month_here_s_how_you"
 msgid "By default you get 10 GiB/month. Here's how you can earn extra bandwidth:"
@@ -3433,7 +3458,7 @@ msgctxt "crypto_term_ended_notice"
 msgid "Your paid year of Pro has ended. Renew by {} to keep Pro."
 msgstr "Seu ano pago de Pro terminou. Renove até {} para continuar com o Pro."
 
-#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.
+#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).
 msgctxt "crypto_term_renew"
 msgid "Renew"
 msgstr "Renovar"
@@ -6272,6 +6297,11 @@ msgctxt "email_support_at"
 msgid "Email support at"
 msgstr "Envie um e-mail ao suporte em"
 
+#. One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.
+msgctxt "embed_plan_many_proxies"
+msgid "Running many proxies? Ask about the Embed plan: {}"
+msgstr "Usa muitos proxies? Pergunte sobre o plano Embed: {}"
+
 #. Emoji keyboard group: sports, games and activities.
 msgctxt "emoji_group_activities"
 msgid "Activities"
@@ -6777,6 +6807,11 @@ msgctxt "extension_data_limit_disconnect_first"
 msgid "To buy data, press Disconnect first. Payment can't get through until you do."
 msgstr "Para comprar dados, escolha primeiro \"Desconectar\". Até lá, o pagamento não será concluído."
 
+#. What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "extension_grace"
+msgid "The browser extension is moving to Pro. Yours works until {}."
+msgstr "A extensão do navegador vai passar para o Pro. A sua funciona até {}."
+
 #. Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.
 msgctxt "extension_ip_checking"
 msgid "Checking IP…"
@@ -6807,6 +6842,36 @@ msgctxt "extension_out_of_data_held"
 msgid "Pages won't load in this browser until data is available or you disconnect."
 msgstr "As páginas não carregam neste navegador até haver dados disponíveis ou você desconectar."
 
+#. Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.
+msgctxt "extension_payment_not_made"
+msgid "I haven't paid"
+msgstr "Eu não paguei"
+
+#. The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.
+msgctxt "extension_pro_finish_on_site"
+msgid "Complete your purchase on ur.io. Your plan updates here automatically once payment is confirmed."
+msgstr "Conclua sua compra em ur.io. Seu plano será atualizado aqui automaticamente assim que o pagamento for confirmado."
+
+#. The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.
+msgctxt "extension_pro_opens_site"
+msgid "Opens ur.io in a new tab, signed in to {}."
+msgstr "Abre o ur.io em uma nova aba, com login em {}."
+
+#. The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.
+msgctxt "extension_pro_price_on_site"
+msgid "You'll see the price on ur.io before you pay."
+msgstr "Você verá o preço em ur.io antes de pagar."
+
+#. What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "extension_pro_required"
+msgid "The browser extension is part of Pro."
+msgstr "A extensão do navegador faz parte do Pro."
+
+#. The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.
+msgctxt "extension_pro_trial_cancel"
+msgid "Cancel at {} before the trial ends and you won't be charged."
+msgstr "Cancele em {} antes do fim do teste e nada será cobrado."
+
 #. Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.
 msgctxt "extension_proxy_active_network_unreachable"
 msgid "Proxy active but network unreachable."
@@ -6836,6 +6901,11 @@ msgstr "Outra extensão controla o proxy"
 msgctxt "extension_status_proxy_policy"
 msgid "Proxy managed by policy"
 msgstr "Proxy gerenciado por uma política"
+
+#. Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.
+msgctxt "extension_traffic_direct_now"
+msgid "This browser's traffic now goes out directly, without URnetwork."
+msgstr "O tráfego deste navegador agora sai diretamente, sem a URnetwork."
 
 #. Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.
 msgctxt "extension_turn_on_alerts"
@@ -7148,6 +7218,26 @@ msgctxt "guest_mode"
 msgid "Guest Mode"
 msgstr "Modo convidado"
 
+#. Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).
+msgctxt "guest_paid_add_sign_in_body"
+msgid "What you paid for is tied to this device. Add a sign-in method so you don't lose it if you lose the device."
+msgstr "O que você pagou está vinculado a este dispositivo. Adicione um método de login para não perder isso se perder o dispositivo."
+
+#. Button under guest_paid_sign_out_body: signs out although what was paid for is lost.
+msgctxt "guest_paid_sign_out_anyway"
+msgid "Sign out anyway"
+msgstr "Sair mesmo assim"
+
+#. Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.
+msgctxt "guest_paid_sign_out_body"
+msgid "You can't sign back in to this network yet, so you would lose what you paid for. Add a sign-in method first."
+msgstr "Você ainda não pode entrar de novo nesta rede, então perderia o que pagou. Adicione primeiro um método de login."
+
+#. Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.
+msgctxt "guest_paid_sign_out_title"
+msgid "Sign out and lose what you paid for?"
+msgstr "Sair e perder o que você pagou?"
+
 msgctxt "hash_count"
 msgid "#{}"
 msgstr "#{}"
@@ -7197,6 +7287,26 @@ msgid "{} host"
 msgid_plural "{} hosts"
 msgstr[0] "{} host"
 msgstr[1] "{} hosts"
+
+#. Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.
+msgctxt "hosted_proxies"
+msgid "Hosted proxies"
+msgstr "Proxies hospedados"
+
+#. What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "hosted_proxies_grace"
+msgid "Hosted proxies are moving to Pro. Yours works until {}."
+msgstr "Os proxies hospedados vão passar para o Pro. O seu funciona até {}."
+
+#. What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required"
+msgid "Hosted proxies are part of Pro."
+msgstr "Os proxies hospedados fazem parte do Pro."
+
+#. Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required_message"
+msgid "Hosted proxies are part of Pro. Upgrade to use them again."
+msgstr "Os proxies hospedados fazem parte do Pro. Faça upgrade para voltar a usá-los."
 
 #. The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
 msgctxt "hosted_proxy_smtp_warning_message"
@@ -8866,7 +8976,7 @@ msgctxt "none"
 msgid "None"
 msgstr "Nenhum"
 
-#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
+#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).
 msgctxt "not_now"
 msgid "Not now"
 msgstr "Agora não"
@@ -9028,6 +9138,11 @@ msgctxt "opening_wallet_in_browser"
 msgid "Opening your wallet in the browser…"
 msgstr "Abrindo sua carteira no navegador…"
 
+#. Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.
+msgctxt "opens_ur_io_in_browser"
+msgid "Opens ur.io in your browser."
+msgstr "Abre o ur.io no seu navegador."
+
 #. Referring to the two options 'Get started' *or* 'Login with Apple'
 msgctxt "or"
 msgid "or"
@@ -9042,6 +9157,26 @@ msgstr "Outro"
 msgctxt "other_plan_cancel"
 msgid "Cancel the other plan"
 msgstr "Cancelar o outro plano"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_card_renewal_off"
+msgid "Your card payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "Seu pagamento com cartão chegou. Desativamos a renovação do seu outro plano Pro, então ele não será cobrado novamente."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_card_renews_apple"
+msgid "You have two active payments for Pro. Your card payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "Você tem dois pagamentos ativos do Pro. Seu pagamento com cartão chegou, mas seu plano da App Store continua sendo renovado. Cancele-o para não ser cobrado novamente."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_card_renews_gamma"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "Você tem dois pagamentos ativos do Pro. Seu pagamento com cartão chegou, mas seu plano com Gamma continua sendo renovado. Cancele-o para não ser cobrado novamente."
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_card_renews_google"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "Você tem dois pagamentos ativos do Pro. Seu pagamento com cartão chegou, mas seu plano do Google Play continua sendo renovado. Cancele-o para não ser cobrado novamente."
 
 #. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.
 msgctxt "other_plan_renewal_off"
@@ -9368,6 +9503,31 @@ msgctxt "plan_billed_yearly_price_for_country"
 msgid "Billed once a year · price for {}"
 msgstr "Cobrado uma vez por ano · preço para {}"
 
+#. Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.
+msgctxt "plan_change_bank_confirm"
+msgid "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
+msgstr "Seu banco quer confirmar este pagamento. Conclua no navegador e depois volte aqui."
+
+#. The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.
+msgctxt "plan_change_credit"
+msgid "We took off {} for the unused days of your month."
+msgstr "Descontamos {} pelos dias não usados do seu mês."
+
+#. The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.
+msgctxt "plan_change_pay"
+msgid "Pay {}"
+msgstr "Pagar {}"
+
+#. The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).
+msgctxt "plan_change_to_pay_today"
+msgid "To pay today: {}"
+msgstr "A pagar hoje: {}"
+
+#. The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.
+msgctxt "plan_change_year_ends"
+msgid "Your year ends on {0}, then renews at {1} a year."
+msgstr "Seu ano termina em {0} e depois é renovado por {1} ao ano."
+
 #. Plan picker: the subordinate line under the yearly price with the per-month equivalent (ceiling-rounded).
 msgctxt "plan_monthly_equivalent_line"
 msgid "≈ {}/month · billed once a year"
@@ -9546,6 +9706,11 @@ msgctxt "pro_benefits_tooltip"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
 msgstr "O UR Pro adiciona 10 TiB por mês, o nível de qualidade de provedores, perfis WireGuard, OpenVPN e SOCKS, e mais proxies hospedados."
 
+#. The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.
+msgctxt "pro_benefits_with_extension"
+msgid "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN."
+msgstr "O UR Pro adiciona 10 TiB por mês, o nível de qualidade de provedores, a extensão do navegador e proxies hospedados: HTTPS, SOCKS, WireGuard e OpenVPN."
+
 #. Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.
 msgctxt "pro_ending_body"
 msgid "It doesn't renew on its own. Renew to keep Pro."
@@ -9570,6 +9735,11 @@ msgstr "Recursos Pro em uso"
 msgctxt "pro_features_stopped"
 msgid "SOCKS, WireGuard and OpenVPN stopped working"
 msgstr "SOCKS, WireGuard e OpenVPN pararam de funcionar"
+
+#. Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
+msgctxt "pro_features_stopped_grace_message"
+msgid "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until {}. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again."
+msgstr "SOCKS, WireGuard e OpenVPN fazem parte do Pro, então não funcionam mais nos seus proxies. HTTP e HTTPS também vão passar para o Pro: funcionam até {}. Faça upgrade para continuar usando todos. O WireGuard pode levar até 30 minutos para se reconectar, e os dispositivos com OpenVPN precisam se conectar de novo."
 
 #. Body under pro_features_stopped: SOCKS, WireGuard and OpenVPN are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS, WireGuard or OpenVPN connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes, and OpenVPN once its devices connect again (an OpenVPN client stops when it is refused). Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
 msgctxt "pro_features_stopped_message"
@@ -11808,6 +11978,16 @@ msgstr "Extensão detectada e com login efetuado"
 msgctxt "site_connect_ext_unlinked_body"
 msgid "The extension is installed but signed out. Set it up with your network to connect."
 msgstr "A extensão está instalada, mas desconectada. Configure-a com a sua rede para se conectar."
+
+#. Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.
+msgctxt "site_connect_free_app_body"
+msgid "The URnetwork app is free, and it covers this whole device. Install it and sign in to this account to connect."
+msgstr "O app URnetwork é gratuito e cobre este dispositivo inteiro. Instale-o e entre nesta conta para se conectar."
+
+#. Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.
+msgctxt "site_connect_free_app_title"
+msgid "Connect with the free app"
+msgstr "Conecte-se com o app gratuito"
 
 #. Connect: disconnected status line
 msgctxt "site_connect_ready"
