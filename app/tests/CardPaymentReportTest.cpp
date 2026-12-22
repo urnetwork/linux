@@ -162,7 +162,9 @@ UR_TEST(CardPaymentReport_TheDeclinedCardReadsItsOwnLine) {
              "kPurchaseErrorCardDeclined);");
   const std::string refused = FunctionBody(
       sheet, "void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& code,");
-  Has(refused, "ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);");
+  // the person has paid: a refusal without a line of its own is an unknown
+  // outcome, not "nothing was charged"
+  Has(refused, "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine);");
   UR_EXPECT_FALSE(Contains(sheet, "\"incorrect_cvc\"") || Contains(sheet, "\"card_declined\""));
   // the catalog the app reads carries it with that English
   const std::string pot = urnw::testing::wiring::ReadRaw("../po/urnetwork.pot");
@@ -206,7 +208,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
                  "if (action == CardRefusalAction::Ignore) return;", "++*epoch_;",
                  "if (CardRefusalEndsConfirmation(stage)) balance_.StopConfirmationPolling();",
                  "EmitPurchase(\"failed\",",
-                 "ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine)",
+                 "ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine)",
                  "ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal)",
                  "if (action == CardRefusalAction::ShowAtOpen) {", "refusalAtOpen_ = true;",
                  "SetState(State::Options);", "return;", "ShowCardRefusal();"});

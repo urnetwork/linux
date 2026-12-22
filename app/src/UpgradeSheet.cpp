@@ -879,9 +879,9 @@ void UpgradeSheet::RequestPaymentSheet() {
 #endif
 }
 
-// A checkout leg's call failed before any answer: the sheet's line by the
-// sdk's kind (busy for retry_shortly, sign in again for not_sent), never the
-// call's text.
+// A checkout leg's call failed before any answer: the line by the sdk's kind
+// (busy for retry_shortly, sign in again for not_sent, else that the checkout
+// may not have started and nothing was charged), never the call's text.
 void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
   if (!purchaseEmitted_) {
     EmitPurchase("failed", "transport");
@@ -889,7 +889,8 @@ void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
   }
   SetState(State::Options);
   const ServerRefusalText refusal = ServerRefusalTextFor(
-      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(), kUpgradeSheetRefusalLine);
+      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(),
+      kCheckoutStartUnknownLine);
   errorLabel_->set_text(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
   errorLabel_->set_visible(true);
 }
@@ -914,8 +915,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
       purchaseEmitted_ = true;
     }
     SetState(State::Options);
-    errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                             "Something went wrong. Please try again later."));
+    errorLabel_->set_text(T_(kUpgradeSheetRefusalLine.key, kUpgradeSheetRefusalLine.english));
     errorLabel_->set_visible(true);
     return;
   }
@@ -961,8 +961,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             SetState(State::Options);
             errorLabel_->set_text(
                 message.empty()
-                    ? T_("something_went_wrong_please_try_again_later",
-                         "Something went wrong. Please try again later.")
+                    ? T_(kCheckoutStartUnknownLine.key, kCheckoutStartUnknownLine.english)
                     : message);
             errorLabel_->set_visible(true);
           };
@@ -1108,8 +1107,10 @@ void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& cod
   }
   // the code's own line (incorrect_cvc, card_declined), else the sheet's own
   // line with the server's words under it (ServerRefusalText.hpp)
+  // the person has paid: a refusal without a line of its own doesn't say
+  // whether the money comes back
   const ServerRefusalText refusal =
-      ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);
+      ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine);
   refusal_ = ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal);
   if (action == CardRefusalAction::ShowAtOpen) {
     // hidden: the sheet leaves the wait now, and its next open shows the refusal
@@ -1386,12 +1387,12 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
     EmitPurchase("failed", paySheetActive_ ? "payment_sheet" : "checkout");
     purchaseEmitted_ = true;
     SetState(State::Options);
-    // the page's code in this app's words when it knows it, else the page's text
-    const CheckoutFailureText failure = CheckoutFailureTextFor(errorCode, errorMessage);
-    errorLabel_->set_text(failure.key
-                              ? Glib::ustring(g_dpgettext2(GETTEXT_PACKAGE, failure.key,
-                                                           failure.english))
-                              : Glib::ustring(failure.pageText));
+    // the page's code in this app's words when it knows it, else whether money
+    // moved, with the page's text under it
+    const CheckoutFailureText failure =
+        CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect);
+    errorLabel_->set_text(ServerRefusalDisplay(T_(failure.key, failure.english),
+                                               {{failure.key, failure.english}, failure.pageText}));
     errorLabel_->set_visible(true);
   });
 }
@@ -1441,8 +1442,8 @@ void UpgradeSheet::OnWebProcessTerminated() {
           purchaseEmitted_ = true;
         }
         SetState(State::Options);
-        errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                                 "Something went wrong. Please try again later."));
+        // no page rendered in this attempt: nothing was paid
+        errorLabel_->set_text(T_(kUpgradeSheetRefusalLine.key, kUpgradeSheetRefusalLine.english));
         errorLabel_->set_visible(true);
         return;
     }
@@ -1647,15 +1648,14 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
         purchaseEmitted_ = true;
       }
       SetState(State::Options);
-      // rate limited, offer unavailable, start failed, or no answer: the
-      // sheet's own refusal line, with the server's words under it when it
-      // has no line of its own (ServerRefusalText.hpp)
+      // rate limited, offer unavailable or start failed: that nothing was
+      // charged, with the server's words under it when it has no line of its
+      // own (ServerRefusalText.hpp)
       // a start whose call failed carries the sdk's kind as its code (sdk
       // CryptoInvoiceViewController), worded alone: errorMessage is for the
       // log (linux audit LIN-8)
       const ServerRefusalText refusal =
-          ServerRefusalTextFor(invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine,
-                               kCryptoInvoiceUnconfirmedLine);
+          CryptoStartFailureTextFor(invoice.errorCode, invoice.errorMessage);
       errorLabel_->set_text(
           ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
       errorLabel_->set_visible(true);
