@@ -139,6 +139,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
         [&](Row& row, size_t) {
           row.SetTitle(
               T_("team_wait_compare", "I compared the safety number with the other device."));
+          row.ShowWhole();
           row.SetSwitch(detail.compared, [this, version = detail.version](bool on) {
             Act([version, on](const Controller& c) { c.setCompared(version, on); });
           });
@@ -179,6 +180,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
         auto* card = Gtk::make_managed<Group>();
         auto* row =
             Gtk::make_managed<Row>(event.title.empty() ? T_("none", "None") : Name(event.title));
+        row->ShowWhole();
         row->SetNote(ApprovalOperation(event.operation_id));
         card->Add(*row);
         FactsCard::Facts facts;
@@ -206,6 +208,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     workers_.Show(keys, [&workers](Row& row, size_t index) {
       const auto& worker = workers[index];
       row.SetTitle(worker.device_id);
+      row.ShowWhole();
       row.SetNote(JoinFacts({Format(T_("approval_device_added", "Added {}"),
                                     InSentence(AgoText(worker.admitted_at_millis))),
                              worker.changed_at_millis

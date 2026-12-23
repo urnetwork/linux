@@ -89,6 +89,7 @@ class AutoApprovalsScreen : public ListScreen<Controller, Snapshot, Approved> {
           snapshot->changing_to_id.empty() ? snapshot->mode_id : snapshot->changing_to_id;
       row.SetTitle(automatic ? T_("auto", "Auto")
                              : T_("settings_auto_approval_ask", "Ask every time"));
+      row.ShowWhole();
       row.SetNote(!automatic ? T_("auto_approvals_ask_detail", "You decide on every request.")
                   : snapshot->auto_offered
                       ? T_("auto_approvals_auto_detail",

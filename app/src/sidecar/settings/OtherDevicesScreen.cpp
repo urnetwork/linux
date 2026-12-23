@@ -259,6 +259,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     reasons_.Show(choosing_ ? reasons : std::vector<std::string>{}, [&](Row& row, size_t index) {
       row.SetTitle(index == 0 ? T_("other_device_lost", "It’s lost")
                               : T_("other_device_compromise", "Someone may have used it"));
+      row.ShowWhole();
       row.SetNote(index == 0 ? T_("other_device_lost_effect",
                                   "The device will receive nothing new and cannot act for you. It "
                                   "keeps what it already downloaded.")
@@ -274,6 +275,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     held_.Show(choosing_ && used ? std::vector<std::string>{"held"} : std::vector<std::string>{},
                [this](Row& row, size_t) {
                  row.SetTitle(T_("other_device_last_held", "When did you last have this device?"));
+                 row.ShowWhole();
                  row.SetGo(heldAt_ ? TimeText(heldAt_) : std::string());
                  row.OnPress([this] { PickTime(); });
                });
@@ -349,6 +351,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   void DrawLine(Row& row, const Line& line) {
     const std::string kind = KindWords(line.kind_id);
     row.SetTitle(line.name.empty() ? kind : SanitizeExternalDisplayText(line.name));
+    row.ShowWhole();
     row.SetNote(line.name.empty() ? line.id_text : kind);
     if (line.can_choose) {
       row.SetSwitch(line.on, [this, key = line.key](bool on) {

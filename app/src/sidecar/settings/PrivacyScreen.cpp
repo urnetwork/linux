@@ -164,6 +164,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     found_.Show(keys, [this, &rows](Row& row, size_t index) {
       const Found& found = rows[index];
       row.SetTitle(JoinFacts({FoundName(found), Text(found.Tail)}));
+      row.ShowWhole();
       row.SetNote(JoinFacts({Text(found.Place), Text(found.Run), AgoText(found.FirstSeenMs)}));
       if (Asks(found)) {
         row.SetChip(T_("other_device_review", "Review"), Tone::Caution);
@@ -253,6 +254,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     copies_.Show(keys, [&copies](Row& row, size_t i) {
       row.SetTitle(
           JoinFacts({Text(copies[i].Provider), Text(copies[i].Model), Text(copies[i].Label)}));
+      row.ShowWhole();
       row.SetNote(AgoText(copies[i].AtMs));
     });
     const bool rotate = std::any_of(copies.begin(), copies.end(),

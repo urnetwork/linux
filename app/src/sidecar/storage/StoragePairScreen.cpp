@@ -135,6 +135,7 @@ class StoragePairScreen : public ListScreen<Controller, Snapshot, Device> {
   void DrawDevice(Row& row, const Device& device) {
     const std::string name = DeviceName(device.device_name);
     row.SetTitle(name);
+    row.ShowWhole();
     row.SetNote(JoinFacts({StateWords(device), AgoText(device.since_millis)}));
     const std::string key = device.key;
     if (device.action_id == urnet::SidecarPairingActionOffer) {

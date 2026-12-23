@@ -287,6 +287,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     moves_.Show(keys, [this, &moves](Row& row, size_t index) {
       const auto& each = moves[index];
       row.SetTitle(MoveName(each));
+      row.ShowWhole();
       row.SetNote(Size(each.byte_count));
       row.SetChoice(move() && each.key == move()->key);
       row.OnPress([this, key = each.key] { Act([key](const Controller& c) { c.choose(key); }); });
@@ -371,6 +372,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     placesTitle_->set_visible(!keys.empty());
     places_.Show(keys, [this, &places](Row& row, size_t index) {
       row.SetTitle(PlaceName(places[index]));
+      row.ShowWhole();
       row.SetChoice(places[index].key == placeKey_);
       row.set_sensitive(Idle());
       row.OnPress([this, key = places[index].key] {
@@ -387,6 +389,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         clash && move ? ValuesOf(clash->choice_ids) : std::vector<std::string>{};
     choices_.Show(keys, [&](Row& row, size_t index) {
       row.SetTitle(ChoiceTitle(keys[index]));
+      row.ShowWhole();
       row.SetNote(ChoiceMeans(keys[index], *clash, *move));
       row.SetChoice(keys[index] == choice_);
       row.set_sensitive(Idle());

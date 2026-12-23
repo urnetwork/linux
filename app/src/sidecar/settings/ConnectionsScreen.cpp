@@ -182,6 +182,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     page_.Show(url.empty() ? std::vector<std::string>{} : std::vector<std::string>{"page"},
                [this, &url](Row& row, size_t) {
                  row.SetTitle(T_("connections_provider_page", "Manage access at the service"));
+                 row.ShowWhole();
                  row.SetGo();
                  row.OnPress([this, url] { OpenPage(url); });
                });
@@ -349,6 +350,7 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     featuresTitle_->set_visible(!keys.empty());
     features_.Show(keys, [&](Row& row, size_t index) {
       row.SetTitle(FeatureWords(features[index]));
+      row.ShowWhole();
       draw(row, features[index]);
     });
   }
