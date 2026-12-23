@@ -32,8 +32,9 @@ Gtk::Widget* MakeSectionIcon(Section section) {
   return Gtk::make_managed<NavIcon>(NavIcon::Kind::Person, kIcon);
 }
 
-// Text along the window's foot, where five titles share its width, grows as far as
-// this and no further; a screen reader and the tooltip have the whole title.
+// A title along the window's foot, where five share its width, and a count on an
+// icon grow as far as this and no further; a screen reader has both, and the
+// tooltip the title.
 constexpr double kFootTextScale = 1.3;
 
 void LimitTextScale(Gtk::Label& label, double scale, bool limited) {
@@ -124,7 +125,7 @@ void SectionTabs::SetForm(SectionBar form) {
     tab.title.set_hexpand(beside);
     tab.button.set_has_tooltip(!beside);
     LimitTextScale(tab.title, scale, foot);
-    LimitTextScale(tab.badge, scale, foot);
+    LimitTextScale(tab.badge, scale, !beside);
     // at the end of the line, or over the icon's corner, growing away from the icon:
     // it moves no title
     if (tab.badge.get_parent()) tab.badge.unparent();
