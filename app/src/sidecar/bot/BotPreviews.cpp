@@ -675,8 +675,11 @@ void AddBotPreviews(Areas& areas) {
                                  std::function<urnet::SidecarSessionsSnapshot()> make) {
     areas.AddPreview(
         name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 // its argument is what is searched for
+                 ScreenContext all = context;
+                 all.route.argument.clear();
                  auto* screen =
-                     Gtk::make_managed<SessionsScreen>(context, std::make_shared<BotLink>());
+                     Gtk::make_managed<SessionsScreen>(all, std::make_shared<BotLink>());
                  screen->ShowSample(make());
                  return screen;
                }});

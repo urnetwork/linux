@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <utility>
 
+#include <adwaita.h>
+
 #include "DisplayText.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -51,6 +53,8 @@ button.ur-bot-session, button.ur-bot-line {
 }
 button.ur-bot-session { margin-left: -8px; }
 button.ur-bot-session:dir(rtl) { margin-left: 0; margin-right: -8px; }
+/* its words stand in line with the cards around it, and its ground goes past them */
+button.ur-bot-line { margin-left: -8px; margin-right: -8px; }
 button.ur-bot-session:hover, button.ur-bot-line:hover { background-color: $liftHover; }
 button.ur-bot-session:active, button.ur-bot-line:active { background-color: $liftPress; }
 
@@ -69,6 +73,23 @@ button.ur-bot-newest {
 }
 button.ur-bot-newest:hover { background-color: $card; }
 .ur-bot-waiting { padding: 0 16px 12px 16px; }
+
+/* a field of one line is as high as its line: the theme's scroll handle is higher */
+.ur-sc-field scrollbar slider { min-height: 12px; }
+
+calendar.ur-bot-day {
+  background-color: $sheetCard; border: none; border-radius: 12px; padding: 8px; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt;
+}
+calendar.ur-bot-day > header { border: none; }
+calendar.ur-bot-day > grid > label.day-number:checked,
+calendar.ur-bot-day > grid > label.day-number:selected {
+  background-color: $blue; color: $onFill; border-radius: 8px;
+}
+spinbutton.ur-bot-time {
+  background-color: $sheetCard; border-radius: 12px; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt;
+}
 )CSS";
 
 }  // namespace
@@ -368,6 +389,20 @@ void AnswerField::Set(const std::string& text) {
 }
 
 void AnswerField::ShowHint() { hint_.set_visible(text_.get_buffer()->get_char_count() == 0); }
+
+// ---- the column ------------------------------------------------------------------------
+
+Gtk::Widget* InColumn(Gtk::Widget& content) {
+  constexpr int kColumnWidth = 720;
+  constexpr int kColumnEdge = 16;
+  content.set_margin_start(kColumnEdge);
+  content.set_margin_end(kColumnEdge);
+  auto* clamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(clamp, kColumnWidth);
+  adw_clamp_set_tightening_threshold(clamp, kColumnWidth);
+  adw_clamp_set_child(clamp, content.gobj());
+  return Glib::wrap(GTK_WIDGET(clamp));
+}
 
 // ---- how large the page is -------------------------------------------------------------
 

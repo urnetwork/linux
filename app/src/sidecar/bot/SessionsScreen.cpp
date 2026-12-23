@@ -102,15 +102,16 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   };
   SetBody(watched_);
 
+  auto* over = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+  over->set_margin_top(12);
+  over->set_margin_bottom(8);
   for (Gtk::Label* line : {&holder_, &work_}) {
     line->add_css_class("ur-sc-detail");
     line->set_xalign(0);
     line->set_wrap(true);
-    line->set_margin_start(16);
-    line->set_margin_end(16);
-    line->set_margin_bottom(4);
-    joinedPage_.append(*line);
+    over->append(*line);
   }
+  joinedPage_.append(*InColumn(*over));
   joined_.set_vexpand(true);
   joinedPage_.append(joined_);
   joined_.rows().onOlder = [this] { Act([](const Controller& c) { c.loadOlderJoined(); }); };

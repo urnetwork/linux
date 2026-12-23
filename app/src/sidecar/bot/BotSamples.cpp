@@ -127,8 +127,9 @@ urnet::SidecarAgentsFeedSnapshot FeedOf() {
       "point to "
       "the right section.",
       48);
-  row(urnet::SidecarFeedKindLaunch, "limiter-fix",
+  row(urnet::SidecarFeedKindLaunch, "counter-test",
       "Find out why the limiter lets a burst through right after a restart", 92);
+  rows.back().parent_name = "limiter-fix";
   feed.item_count = static_cast<int64_t>(rows.size());
   SampleRows(feed.list, feed.rows, rows);
   feed.recipients.emplace();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/ThreadRow.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <utility>
 #include <vector>
@@ -38,6 +39,8 @@ class RowPart : public Gtk::Box {
 namespace {
 
 constexpr int kFoldedLines = 3;
+constexpr int kToggle = 32;
+constexpr int kLine = 18;
 constexpr int64_t kShownMillis = 1000;  // a quicker call shows no time
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
@@ -231,6 +234,14 @@ std::string OutcomeWords(const std::string& outcome) {
   return T_("bot_run_approval_closed", "No longer waiting");
 }
 
+// Words on one line, whole: what stands beside them gives way.
+void KeepOneLine(Gtk::Widget& part) {
+  if (auto* label = dynamic_cast<Gtk::Label*>(&part)) label->set_wrap(false);
+  for (auto* child = part.get_first_child(); child; child = child->get_next_sibling()) {
+    KeepOneLine(*child);
+  }
+}
+
 // A call's name, what it was called with and how it stands; under that the end of its
 // output, or what an edit changed.
 class ToolPart : public FoldingPart {
@@ -247,7 +258,10 @@ class ToolPart : public FoldingPart {
     summary_.set_wrap(true);
     summary_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
     state_.set_valign(Gtk::Align::START);
+    // one line stands in the middle of the button beside it, and more go on under it
+    const int over = std::max(0, static_cast<int>(kToggle - kLine * TextScale()) / 2);
     for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{&name_, &summary_, &state_}) {
+      part->set_margin_top(over);
       head_.append(*part);
     }
     head_.append(toggle());
@@ -328,6 +342,7 @@ class ToolPart : public FoldingPart {
           : tool_.state == urnet::SidecarThreadToolParked ? T_("bot_wait_parked", "Parked")
                                                           : T_("bot_run_stopped", "Stopped")));
     }
+    KeepOneLine(state_);
   }
 
   // Lines beside each other of one kind are one label, in their colour.

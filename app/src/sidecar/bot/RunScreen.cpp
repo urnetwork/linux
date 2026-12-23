@@ -18,8 +18,6 @@
 namespace urnw::sidecar::bot {
 namespace {
 
-constexpr int kEdge = 16;
-constexpr int kReadableWidth = 720;
 // under this the head, the deadline and the composer leave no room to read
 constexpr int kLowHeight = 480;
 constexpr int kWideWidth = 600;
@@ -28,17 +26,6 @@ constexpr int kFeedFrom = 840;
 constexpr int kFeedWidth = 340;
 // one card's first lines, in the least of windows
 constexpr int kWaitingLeast = 96;
-
-// The page's column for something that does not scroll with the rows.
-Gtk::Widget* InColumn(Gtk::Widget& content) {
-  content.set_margin_start(kEdge);
-  content.set_margin_end(kEdge);
-  auto* clamp = ADW_CLAMP(adw_clamp_new());
-  adw_clamp_set_maximum_size(clamp, kReadableWidth);
-  adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
-  adw_clamp_set_child(clamp, content.gobj());
-  return Glib::wrap(GTK_WIDGET(clamp));
-}
 
 const urnet::SidecarRunCard* CardOf(const urnet::SidecarRunDeadlineSnapshot* snapshot) {
   return snapshot && snapshot->card ? &*snapshot->card : nullptr;

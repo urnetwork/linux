@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 
 namespace urnw::sidecar::bot {
@@ -20,6 +21,8 @@ using Controller = urnet::SidecarAgentsFeedViewController;
 constexpr int64_t kSmallCount = 12;
 // what is longer is whole in its thread or on its agent's page
 constexpr int kFeedLines = 6;
+// an agent's name and state in the strip
+constexpr int kCardWidth = 200;
 // the mentions in view before they scroll
 constexpr int kMentionsHeight = 4 * 48;
 constexpr const char* kAll = "all";
@@ -41,7 +44,10 @@ std::string FeedText(const urnet::SidecarFeedRow& row) {
         JoinFacts({T_("bot_agents_summary_tag", "Summary"), host, UnverifiedWords(row.verified)});
   } else if (row.kind == urnet::SidecarFeedKindLaunch) {
     facts = JoinFacts(
-        {Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(row.parent_name))),
+        {row.parent_name.empty()
+             ? ""
+             : Format(T_("bot_agents_started_by", "Started by {}"),
+                      InSentence(Shown(row.parent_name))),
          host, UnverifiedWords(row.verified)});
   } else {
     facts = ThreadFacts(row);
@@ -138,11 +144,13 @@ AgentStrip::Card AgentStrip::MakeCard(const std::string& key) {
   for (Gtk::Label* label : {card.name, card.state}) {
     label->set_xalign(0);
     label->set_ellipsize(Pango::EllipsizeMode::END);
-    label->set_max_width_chars(28);
     words->append(*label);
   }
   content->append(*card.mark);
-  content->append(*words);
+  // a card is as wide as its words, up to there, and the line scrolls
+  auto* limit = Gtk::make_managed<AtMost>(*words);
+  limit->SetLimit(ScaledDip(kCardWidth, TextScale()));
+  content->append(*limit);
   card.button->set_child(*content);
   card.button->signal_clicked().connect([this, key] {
     if (onAgent) onAgent(key);
@@ -283,6 +291,7 @@ void FeedScreen::MakeHead() {
         Act([all = !(shown_ && shown_->show_all)](const Controller& c) { c.setShowAll(all); });
       });
   showAll_->set_valign(Gtk::Align::CENTER);
+  showAll_->set_hexpand(false);
   agentsHead_.append(*showAll_);
   agentsHead_.set_visible(false);
   head_.AddBlock(agentsHead_);

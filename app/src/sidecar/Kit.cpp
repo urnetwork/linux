@@ -58,7 +58,9 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
 .ur-sc-icon { color: $textMuted; }
 .ur-sc-chevron { color: $textFaint; }
-/* the same card on a sheet, sunk into it in light */
+/* a sheet is raised over the page, and its cards are sunk into it in light */
+.ur-sc-sheet { background-color: $raised; }
+.ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:active { background-color: $sheetCardPress; }

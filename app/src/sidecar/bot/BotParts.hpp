@@ -109,6 +109,9 @@ class AnswerField : public Gtk::Box {
   bool setting_ = false;
 };
 
+// The page's column, for something over its rows that does not scroll with them.
+Gtk::Widget* InColumn(Gtk::Widget& content);
+
 // Holds one widget at its own size, and says how large it is each time that changes.
 class SizeWatch : public Gtk::Widget {
  public:

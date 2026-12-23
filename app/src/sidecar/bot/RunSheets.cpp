@@ -148,7 +148,11 @@ void NoticeText::AddLines(const Glib::ustring& title, const std::vector<std::str
   heading->set_margin_top(8);
   append(*heading);
   auto* group = Gtk::make_managed<Group>();
-  for (const std::string& line : lines) group->AddBlock(*MakeWords(line, "ur-sc-body", true));
+  for (const std::string& line : lines) {
+    auto* words = MakeWords(line, "ur-sc-body", true);
+    words->set_valign(Gtk::Align::CENTER);
+    group->AddBlock(*words);
+  }
   append(*group);
 }
 
@@ -237,6 +241,7 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
   const auto at = Glib::DateTime::create_now_local(std::max(dueMillis / 1000, now));
   calendar_.select_day(at);
   kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
+  calendar_.add_css_class("ur-bot-day");
   column().append(calendar_);
   auto* time = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   time->set_halign(Gtk::Align::CENTER);
@@ -250,6 +255,7 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
           return true;
         },
         false);
+    spin->add_css_class("ur-bot-time");
     spin->set_orientation(Gtk::Orientation::VERTICAL);
     spin->set_wrap(true);
     spin->set_numeric(true);
@@ -259,7 +265,9 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
   hour_.set_value(at.get_hour());
   minute_.set_value(at.get_minute());
   time->append(hour_);
-  time->append(*Gtk::make_managed<Gtk::Label>(":"));
+  auto* colon = Gtk::make_managed<Gtk::Label>(":");
+  colon->add_css_class("ur-sc-body");
+  time->append(*colon);
   time->append(minute_);
   column().append(*time);
   SetFoot({T_("save", "Save"), [this, picked = std::move(picked)] {
