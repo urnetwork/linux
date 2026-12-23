@@ -367,15 +367,15 @@ class RecordsScreen : public Screen {
         MakeButton(ButtonKind::Primary, {" ", [this] {
                                            if (domain_.empty()) {
                                              AskToTurnOn();
+                                           } else if (NeedsSetUp()) {
+                                             SetUp();
                                            } else {
                                              Act([](const RecordsMail& mail) { mail.openFix(); });
                                            }
                                          }});
-    primary_->set_label(domain_.empty() ? T_("burner_records_enable", "Turn on mail")
-                                        : T_("burner_records_fix", "Fix"));
     check_ = MakeButton(ButtonKind::Secondary,
                         {T_("burner_records_check", "Check now"), [this] { Check(); }});
-    for (Gtk::Button* button : {primary_, check_}) {
+    for (Gtk::Button* button : {check_, primary_}) {
       button->set_hexpand(true);
       foot_.append(*button);
     }
@@ -530,14 +530,6 @@ class RecordsScreen : public Screen {
         Gtk::make_managed<Row>(T_("burner_consent_mx", "Include the MX record for incoming mail"));
     delivery_->SetSwitch(false, [this](bool on) { withDelivery_ = on; });
     deliveryCard_->Add(*delivery_);
-    setUpButton_ = MakeButton(ButtonKind::Primary,
-                              {T_("burner_records_setup", "Set up mail"), [this] {
-                                 const bool with = withDelivery_ && deliveryCard_->get_visible();
-                                 Act([domain = domain_, with](const RecordsMail& mail) {
-                                   mail.setUpDomain(domain, with);
-                                 });
-                               }});
-    setUp_->AddBlock(*setUpButton_);
     addCard_ = whole_->AddGroup();
     add_ = Gtk::make_managed<Row>();
     const auto delivery = PurposeText(urnet::SidecarMailRecordDelivery);
@@ -573,9 +565,8 @@ class RecordsScreen : public Screen {
     DrawHost(page->host);
 
     const bool busy = Busy();
-    setUp_->set_visible(page->can_change && page->needs_set_up);
+    setUp_->set_visible(NeedsSetUp());
     deliveryCard_->set_visible(page->can_add_delivery);
-    setUpButton_->set_sensitive(!busy);
     const bool adds = page->can_change && !page->needs_set_up && page->can_add_delivery;
     addCard_->set_visible(adds);
     if (adds && drawnAdd_.Changes(busy)) {
@@ -806,13 +797,26 @@ class RecordsScreen : public Screen {
   }
 
   // ---- the one thing to do, and the sheets ----
+  bool NeedsSetUp() const {
+    return held_.page && held_.page->can_change && held_.page->needs_set_up;
+  }
+  void SetUp() {
+    const bool with = withDelivery_ && held_.page->can_add_delivery;
+    Act([domain = domain_, with](const RecordsMail& mail) { mail.setUpDomain(domain, with); });
+  }
   void DrawFoot() {
     const bool list = domain_.empty();
-    const bool primary = list ? held_.can_turn_on : held_.page && held_.page->can_fix;
+    const bool sets = !list && NeedsSetUp();
+    const bool primary = list ? held_.can_turn_on : sets || (held_.page && held_.page->can_fix);
     primary_->set_visible(primary);
-    SetButtonBusy(*primary_, list && Busy() && held_.act == urnet::SidecarMailRecordsActTurnOn);
+    primary_->set_label(list   ? T_("burner_records_enable", "Turn on mail")
+                        : sets ? T_("burner_records_setup", "Set up mail")
+                               : T_("burner_records_fix", "Fix"));
+    SetButtonBusy(*primary_, Busy() && ((list && held_.act == urnet::SidecarMailRecordsActTurnOn) ||
+                                        (sets && held_.act == urnet::SidecarMailRecordsActSetUp)));
     primary_->set_sensitive(!Busy());
-    check_->set_visible(!primary && held_.can_check);
+    // beside the set-up, whose change is made at the DNS host
+    check_->set_visible((!primary || sets) && held_.can_check);
     SetButtonBusy(*check_, held_.checking);
     check_->set_sensitive(!held_.checking && !Busy());
     ShowFoot(primary || held_.can_check);
@@ -889,7 +893,6 @@ class RecordsScreen : public Screen {
   Column* setUp_ = nullptr;
   Group* deliveryCard_ = nullptr;
   Row* delivery_ = nullptr;
-  Gtk::Button* setUpButton_ = nullptr;
   Group* addCard_ = nullptr;
   Row* add_ = nullptr;
   Column* policy_ = nullptr;

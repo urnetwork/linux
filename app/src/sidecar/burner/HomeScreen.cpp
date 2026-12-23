@@ -188,11 +188,11 @@ class HomeScreen : public Screen {
   // For a preview: nothing it draws needs a sidecar.
   void Alone() { ShowsWithoutSidecar(); }
 
-  void OnDetail(const std::optional<Route>& detail) override {
-    // the first of the screens beside it is the one its row opened
-    if (detail && !IsHomes(*detail)) return;
-    if (chosen_ == detail) return;
-    chosen_ = detail;
+  // The page a row opened stays marked under whatever it led to.
+  void OnOpened(const std::vector<Route>& screens) override {
+    const auto opened = screens.empty() ? std::nullopt : std::optional<Route>(screens.front());
+    if (chosen_ == opened) return;
+    chosen_ = opened;
     DrawTop();
     DrawLists();
   }
@@ -298,14 +298,6 @@ class HomeScreen : public Screen {
     create_->AddBlock(*box);
     createApproved_ = Gtk::make_managed<Row>();
     create_->Add(*createApproved_);
-  }
-
-  static bool IsHomes(const Route& route) {
-    for (const char* own : {place::kAllInboxes, place::kInbox, place::kGroup, place::kCategory,
-                            place::kOutbox, place::kIndexer, place::kSearch, place::kRecords}) {
-      if (route.screen == own) return true;
-    }
-    return false;
   }
 
   void Open(Route route) { context().open(std::move(route)); }

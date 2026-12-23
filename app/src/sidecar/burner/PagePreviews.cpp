@@ -241,15 +241,28 @@ const char* const kRecordRows = R"(
       {"key":"dmarc","version":1,"purpose_id":"policy","state_id":"note","owner":"_dmarc.example.com","type":"TXT","want":"v=DMARC1; p=none","can_copy":true},
       {"key":"tls","version":1,"purpose_id":"tls_reports","state_id":"unreachable","owner":"_smtp._tls.example.com","type":"TXT"})";
 
-std::string DomainPage(const std::string& page, const std::string& more = {}) {
+// Of a domain whose DNS host doesn't point its mail at URnetwork yet.
+const char* const kUnsetRows = R"(
+      {"key":"mx","version":1,"purpose_id":"delivery","state_id":"missing","owner":"example.com","type":"MX","want":"10 mx.lee.ur.xyz","can_copy":true},
+      {"key":"ns","version":1,"purpose_id":"signing","state_id":"missing","owner":"_domainkey.example.com","type":"NS","want":"ns1.ur.xyz\nns2.ur.xyz","can_copy":true},
+      {"key":"sts","version":1,"purpose_id":"secure_delivery","state_id":"missing","owner":"mta-sts.example.com","type":"CNAME","want":"mta-sts.lee.ur.xyz","can_copy":true},
+      {"key":"dmarc","version":1,"purpose_id":"policy","state_id":"note","owner":"_dmarc.example.com","type":"TXT","want":"v=DMARC1; p=none","can_copy":true})";
+
+// The person's own domain has a policy, and its records are set at its DNS host. One of the
+// network's has neither, and Fix sets its records.
+std::string DomainPage(const std::string& page, const std::string& more = {}, bool own = true,
+                       const std::string& rows = kRecordRows, int count = 5) {
   return Records(
-      R"(,"page":{"domain":{"key":"example.com","version":1,"kind":"custom","prompt_id":"fix","fix_count":2,"checked_millis":)" +
-      Ago(125) + R"(},"can_fix":true,"can_change":true,"record_list":)" + List(5) +
-      R"(,"records":[)" + kRecordRows + R"(],"events":[
+      std::string(R"(,"page":{"domain":{"key":"example.com","version":1,"kind":")") +
+      (own ? "custom" : "scope") + R"(","prompt_id":"fix","fix_count":2,"checked_millis":)" +
+      Ago(125) + (own ? R"(},"can_change":true)" : R"(},"can_fix":true)") + R"(,"record_list":)" +
+      List(count) + R"(,"records":[)" + rows + R"(],"events":[
       {"purpose_id":"tls_reports","action_id":"fixed","time_millis":)" +
       Ago(400) +
-      R"(},{"purpose_id":"policy","action_id":"managed","stage":"quarantine","time_millis":)" +
-      Ago(60 * 24 * 9) + "}]" + page + "}" + more);
+      (own ? R"(},{"purpose_id":"policy","action_id":"managed","stage":"quarantine","time_millis":)" +
+                 Ago(60 * 24 * 9)
+           : "") +
+      "}]" + page + "}" + more);
 }
 
 // ---- search ------------------------------------------------------------------------------------
@@ -274,15 +287,20 @@ using Preview = std::function<Screen*(const ScreenContext&, const std::string&)>
 }  // namespace
 
 void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
-  const auto add = [&areas, &home](const std::string& name, Route route, Preview preview,
-                                   const std::string& snapshot) {
-    areas.AddPreview("burner." + name,
-                     {Section::Burner, home,
-                      [route = std::move(route), preview, snapshot](const ScreenContext& context) {
-                        ScreenContext at = context;
-                        at.route = route;
-                        return preview(at, snapshot);
-                      }});
+  const auto add = [&areas, &home](const std::string& name, const Route& route,
+                                   const Preview& preview, const std::string& snapshot) {
+    std::vector<Route> path{route};
+    // a message is opened from its list, and tools from the settings
+    if (route.screen == place::kMessage || route.screen == place::kReply) {
+      path.insert(path.begin(), {place::kAllInboxes});
+    }
+    areas.AddPreview("burner." + name, {Section::Burner,
+                                        home,
+                                        [preview, snapshot](const ScreenContext& context) {
+                                          return preview(context, snapshot);
+                                        },
+                                        {},
+                                        std::move(path)});
   };
 
   const Route all{place::kAllInboxes};
@@ -531,24 +549,37 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
           R"(,"policy":{"managed":true,"stage":"quarantine","hold_id":"unsigned","hold_count":14,"hold_network":"192.0.2.0/24","since_millis":)" +
           Ago(60 * 24 * 9) + R"(},"can_stop_managing":true)"));
   add("domain-setup", domain, PreviewRecords,
+      DomainPage(R"(,"needs_set_up":true,"can_add_delivery":true,"host":{"state":"strict"},
+    "policy":{"managed":false,"stage":"none"})",
+                 {}, true, kUnsetRows, 4));
+  add("domain-host", domain, PreviewRecords,
       DomainPage(
-          R"(,"needs_set_up":true,"can_add_delivery":true,"host":{"state":"review","review_id":"h1","host":"mta-sts.example.com","owner":"_acme-challenge.mta-sts.example.com","disclosure_id":"weak_host"},
-    "policy":{"managed":false,"stage":"none"},"step":{"id":"p1","owner":"_dmarc.example.com","current":"none","next":"quarantine"})"));
+          R"(,"host":{"state":"review","review_id":"h1","host":"mta-sts.example.com","owner":"_acme-challenge.mta-sts.example.com","disclosure_id":"weak_host"},
+    "policy":{"managed":false,"stage":"none"})"));
+  add("domain-step", domain, PreviewRecords,
+      DomainPage(
+          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+    "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine"})"));
+  add("domain-fix", domain, PreviewRecords, DomainPage({}, {}, false));
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(
           {},
           R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"key","key_number":1,"key_count":2,"can_replace":true,
-    "key":{"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}})"));
+    "key":{"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}})",
+          false));
   add("records-fix", domain, PreviewRecords,
       DomainPage(
           {},
           R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"changes","can_apply":true,"changes":[
-      {"key":"spf","version":1,"purpose_id":"sender_checks","state_id":"missing","owner":"example.com","type":"TXT","want":"v=spf1 include:lee.ur.xyz -all","have":"v=spf1 -all"}]})"));
+      {"key":"spf","version":1,"purpose_id":"sender_checks","state_id":"missing","owner":"example.com","type":"TXT","want":"v=spf1 include:lee.ur.xyz -all","have":"v=spf1 -all"}]})",
+          false));
   add("records-copy", domain, PreviewRecords,
       DomainPage(
-          {},
+          R"(,"needs_set_up":true,"can_add_delivery":true,"host":{"state":"strict"},
+    "policy":{"managed":false,"stage":"none"})",
           R"(,"copy":{"act":"set_up","provider":"DNS Example","apply_url":"https://dns.example/apply","apply_host":"dns.example","rows":[
-      {"key":"ns","version":1,"purpose_id":"signing","state_id":"missing","owner":"mail.example.com","type":"NS","want":"ns1.ur.xyz\nns2.ur.xyz","can_copy":true}]})"));
+      {"key":"ns","version":1,"purpose_id":"signing","state_id":"missing","owner":"mail.example.com","type":"NS","want":"ns1.ur.xyz\nns2.ur.xyz","can_copy":true}]})",
+          true, kUnsetRows, 4));
 
   const Route search{place::kSearch};
   add("search", search, PreviewSearch,
