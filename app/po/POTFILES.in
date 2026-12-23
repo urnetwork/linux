@@ -105,3 +105,7 @@ src/sidecar/WindowedList.cpp
 # the sidecar's Support
 # the sidecar's Account
 # the sidecar's Storage
+src/sidecar/storage/StorageMoveScreen.cpp
+src/sidecar/storage/StoragePairScreen.cpp
+src/sidecar/storage/StorageScreen.cpp
+src/sidecar/storage/StorageWords.hpp
