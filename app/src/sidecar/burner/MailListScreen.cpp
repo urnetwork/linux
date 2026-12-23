@@ -80,14 +80,20 @@ class MailListScreen : public Screen {
     list_->onAtNewest = [this](bool at) { Act([at](const Mail& mail) { mail.setAtNewest(at); }); };
     list_->set_vexpand(true);
 
-    read_ = Gtk::make_managed<ReadBox>(*list_, 6);
-    read_->set_vexpand(true);
+    // what stands over the list, or in its place, keeps the page's column: the rows
+    // themselves reach from side to side
+    read_ = Gtk::make_managed<ReadBox>(*Gtk::make_managed<Gtk::Box>(), 6);
+    read_->set_margin_start(16);
+    read_->set_margin_end(16);
     read_->OnRetry([this] { Act([](const Mail& mail) { mail.refresh(); }); });
 
     auto* body = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     gtk_box_append(body->gobj(), Clamped(*head_));
-    body->append(*read_);
+    place_ = Clamped(*read_);
+    gtk_box_append(body->gobj(), place_);
+    body->append(*list_);
     SetBody(*body);
+    ShowRead(ReadView{});
     DrawSearch({});
 
     further_ = Gtk::make_managed<Gtk::Box>();
@@ -156,9 +162,16 @@ class MailListScreen : public Screen {
   }
 #endif
 
+  void ShowRead(const ReadView& view) {
+    const bool rows = view.body == ReadBody::Content;
+    read_->Show(view);
+    list_->set_visible(rows);
+    gtk_widget_set_vexpand(place_, rows ? FALSE : TRUE);
+  }
+
   void Draw(const MailSnapshot* snapshot) {
     if (!snapshot) {
-      read_->Show(ViewOf(std::nullopt, {}));
+      ShowRead(ViewOf(std::nullopt, {}));
       return;
     }
     const urnet::SidecarReadState read = snapshot->read.value_or(urnet::SidecarReadState{});
@@ -173,8 +186,7 @@ class MailListScreen : public Screen {
                snapshot->receiver->mode == urnet::SidecarMailPlaceElsewhere) {
       words.unavailable = ElsewhereText(snapshot->receiver);
     }
-    const ReadView view = ViewOf(snapshot->read, words);
-    read_->Show(view);
+    ShowRead(ViewOf(snapshot->read, words));
 
     manages_ = snapshot->can_manage && IsInbox();
     edits_ = snapshot->can_edit_inbox && IsInbox();
@@ -371,6 +383,7 @@ class MailListScreen : public Screen {
   Gtk::Label* unreadable_ = nullptr;
   WindowedList<urnet::SidecarMailRow>* list_ = nullptr;
   ReadBox* read_ = nullptr;
+  GtkWidget* place_ = nullptr;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box* further_ = nullptr;
   NoticeBar* notice_ = nullptr;
