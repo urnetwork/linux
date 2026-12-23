@@ -945,6 +945,8 @@ SettingsPage::SettingsPage(SdkHost& host)
   BuildGeneralSection(*paneA_.content);
   BuildAppearanceSection(*paneA_.content);
   BuildConnectionsSection(*paneA_.content);
+  sidecarRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+  paneA_.content->append(*sidecarRows_);
   // The second doors at the foot of pane A (SettingsFold.hpp, see
   // ApplyBreakpoint), each in its own group so it never reads as a
   // Connections row: the About pane while About is folded (the version rows,
@@ -2155,6 +2157,22 @@ void SettingsPage::AddLicensesRow(Gtk::Box& host) {
 
 void SettingsPage::ShowSurveyRow(bool shown) {
   for (Gtk::Widget* row : surveyRows_) row->set_visible(shown);
+}
+
+void SettingsPage::ShowSidecarRows(std::vector<sidecar::SettingsGroup> groups) {
+  if (sidecarGroups_ == groups) return;
+  sidecarGroups_ = std::move(groups);
+  while (auto* child = sidecarRows_->get_first_child()) sidecarRows_->remove(*child);
+  for (const sidecar::SettingsGroup& group : sidecarGroups_) {
+    sidecarRows_->append(*kit::MakePaneGroupHeader(group.title).root);
+    for (const sidecar::SettingsRow& row : group.rows) {
+      auto button = kit::MakePaneTwoLineRowButton(row.title, {}, kRowTall);
+      button.root->signal_clicked().connect([this, route = row.route] {
+        if (on_open_sidecar_row) on_open_sidecar_row(route);
+      });
+      sidecarRows_->append(*button.root);
+    }
+  }
 }
 
 // ---- Pane C: Stay in touch (§5.2) -------------------------------------------

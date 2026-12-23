@@ -16,6 +16,7 @@ void AddBot(Areas& areas);
 void AddSupport(Areas& areas);
 void AddAccount(Areas& areas);
 void AddStorage(Areas& areas);
+void AddSettings(Areas& areas);
 
 #ifdef UR_DEVELOPER_SHELL
 // the shell's and the kit's own previews (Previews.cpp)

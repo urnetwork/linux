@@ -109,3 +109,14 @@ src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
 src/sidecar/storage/StorageScreen.cpp
 src/sidecar/storage/StorageWords.hpp
+# the sidecar's Settings
+src/sidecar/settings/ApprovalWords.cpp
+src/sidecar/settings/ApprovalsScreen.cpp
+src/sidecar/settings/AutoApprovalsScreen.cpp
+src/sidecar/settings/ConnectionsScreen.cpp
+src/sidecar/settings/DisclosureView.cpp
+src/sidecar/settings/DisclosuresScreen.cpp
+src/sidecar/settings/MemoryScreen.cpp
+src/sidecar/settings/OtherDevicesScreen.cpp
+src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/SettingsRows.cpp
