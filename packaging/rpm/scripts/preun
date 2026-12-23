@@ -44,6 +44,8 @@ if [ "${1:-0}" -eq 0 ]; then
     else
         systemctl --no-reload disable --now "${UNIT}" >/dev/null 2>&1 || :
     fi
+    # the bus started it, for one question at a time
+    systemctl stop ur-unlock.service >/dev/null 2>&1 || :
     # AN ERASE LIFTS THE KILL SWITCH'S FLOOR (owner decision 2026-12-16,
     # lockdown). With the kill switch on, the daemon's stop and ExecStopPost's
     # --revert-unless-armed keep the armed floor, which an upgrade wants (the

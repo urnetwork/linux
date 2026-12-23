@@ -63,6 +63,7 @@ PKGROOT="$(mktemp -d "${TMP_BASE}/urnetwork-deb-root.XXXXXX")"
 trap 'rm -rf "${PKGROOT}"' EXIT
 
 assemble_daemon_root "${STAGING}" "${PKGROOT}"
+stage_ur_unlock "${PKGROOT}" lib/systemd/system
 check_payload_arch "${PKGROOT}" "${ARCH}"
 
 DEB="${OUT}/urnetwork-daemon_${VERSION}_${ARCH}.deb"

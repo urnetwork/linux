@@ -175,6 +175,12 @@ if [ ! -x "${SYSTEMD_UPDATE_HELPER}" ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload >/dev/null 2>&1 || :
 fi
 
+# The unlock helper's (ur-unlock) policy and name for the system bus: dbus-broker reads them only when told. The bus starts
+# the helper, never this script.
+if [ -d /run/systemd/system ]; then
+    systemctl reload dbus.service >/dev/null 2>&1 || :
+fi
+
 # --- THE ONE DELIBERATE ADDITION: start on first install ---------------------
 # %systemd_post enables (via preset) but never starts, and Fedora's guidelines
 # call starting a service from a scriptlet "generally discouraged". This package

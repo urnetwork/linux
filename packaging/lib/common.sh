@@ -132,6 +132,35 @@ stage_ur() {
     done
 }
 
+# stage_ur_unlock <root> <unit folder>
+# ur-unlock, the helper behind the system's unlock prompt (sidecar DESIGN.md,
+# owner decision 1102): root's, started by the system bus when `ur` asks, and
+# gone after some idle seconds. It has polkit ask for the person's password in
+# a prompt that names a site and an account, and answers yes or no.
+#
+# From UR_BIN_DIR/ur-unlock: the program and the four files that sit beside
+# its source (sidecar/cli/ur-unlock), installed as they are. The deb, rpm and
+# Arch packages carry it. The tarball does not: `ur` then refuses to show a
+# password and the app says that the package is needed.
+stage_ur_unlock() {
+    local root="$1" unit_dir="$2" from="${UR_BIN_DIR:-}/ur-unlock" file
+    # stage_ur has said it, or refused it
+    [ -n "${UR_BIN_DIR:-}" ] || return 0
+    while read -r file; do
+        [ -s "${from}/${file%% *}" ] || die "UR_BIN_DIR has no ur-unlock/${file%% *}: ${from}/${file%% *}"
+        install -d -m 0755 "${root}/$(dirname "${file#* }")"
+        install -m 0644 "${from}/${file%% *}" "${root}/${file#* }"
+    done <<EOF
+ur-unlock usr/lib/urnetwork/ur-unlock
+network.ur.unlock.policy usr/share/polkit-1/actions/network.ur.unlock.policy
+network.ur.Unlock1.conf usr/share/dbus-1/system.d/network.ur.Unlock1.conf
+network.ur.Unlock1.service usr/share/dbus-1/system-services/network.ur.Unlock1.service
+ur-unlock.service ${unit_dir}/ur-unlock.service
+EOF
+    # not setuid: the bus starts it as root through its unit
+    chmod 0755 "${root}/usr/lib/urnetwork/ur-unlock"
+}
+
 # assemble_daemon_root <staging> <root>
 # Builds the daemon package root (shared by .deb and install tarball) per the
 # MIGRATION.md installed-path table. <root> must exist and be empty.

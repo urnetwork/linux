@@ -189,6 +189,7 @@ ${LIB_LEFTOVERS}
 Decide where they belong under /usr (rpm may not own paths through the
 /lib -> /usr/lib symlink) and extend the remap above."
 rm -rf "${PKGROOT:?}/lib"
+stage_ur_unlock "${PKGROOT}" usr/lib/systemd/system
 
 # --- the preset (the ONLY way to be enabled by default on Fedora) -----------
 # See packaging/rpm/85-urnetwork.preset for what this does and does not claim.
@@ -376,7 +377,9 @@ if command -v rpm >/dev/null 2>&1; then
         grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }
     done
     if [ -f "${PKGROOT}/usr/lib/urnetwork/ur" ]; then
-        for want in /usr/lib/urnetwork/ur /usr/lib/urnetwork/ur-engine; do
+        for want in /usr/lib/urnetwork/ur /usr/lib/urnetwork/ur-engine /usr/lib/urnetwork/ur-unlock \
+            /usr/share/polkit-1/actions/network.ur.unlock.policy /usr/share/dbus-1/system.d/network.ur.Unlock1.conf \
+            /usr/share/dbus-1/system-services/network.ur.Unlock1.service /usr/lib/systemd/system/ur-unlock.service; do
             grep -Fxq "${want}" "${_contents}" || { warn "MISSING from the rpm payload: ${want}"; fail=1; }
         done
     fi

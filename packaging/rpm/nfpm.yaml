@@ -118,6 +118,9 @@ recommends:
   # minimal/headless image that excludes weak deps still gets an installable
   # daemon. The daemon itself never touches FUSE.
   - "libfuse.so.2()(64bit)"
+  # What asks for the person's password before `ur` shows one of theirs
+  # (ur-unlock). Without it that is refused, and nothing else changes.
+  - "polkit"
 
 contents:
   # ONE tree, and everything lives under /usr. Two rpm-specific facts drive
