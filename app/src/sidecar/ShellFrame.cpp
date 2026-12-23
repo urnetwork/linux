@@ -26,7 +26,7 @@ std::string RouteName(const Route& route) {
 // "Not available right now": a screen this app does not have.
 class NoScreen : public Screen {
  public:
-  explicit NoScreen(const ScreenContext& context) : Screen(context, {}) {
+  NoScreen(const ScreenContext& context, const Glib::ustring& title) : Screen(context, title) {
     ShowsWithoutSidecar();
     auto* message = MakeNote(T_("sidecar_state_unavailable", "Not available right now"));
     column().AddBlock(*message);
@@ -231,7 +231,10 @@ ScreenContext ShellFrame::ContextFor(const Route& route) {
 Screen* ShellFrame::MakeScreen(const Route& route) {
   const Areas::Factory* make = areas_.Find(route.screen);
   const ScreenContext context = ContextFor(route);
-  return make ? (*make)(context) : Gtk::make_managed<NoScreen>(context);
+  if (make) return (*make)(context);
+  const SectionInfo& info = InfoOf(navigator_.section());
+  return Gtk::make_managed<NoScreen>(
+      context, route.screen == info.first ? T_(info.title.key, info.title.english) : "");
 }
 
 void ShellFrame::ShowIn(Place& place, const Route& route, bool canGoBack) {

@@ -14,6 +14,7 @@ namespace shipped = urnw::kit;
 
 // a line of text stays readable, and a row's end stays near its start
 constexpr int kReadableWidth = 720;
+constexpr int kFootMargin = 16;  // .ur-sc-foot
 
 }  // namespace
 
@@ -123,6 +124,12 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
 
   foot_.add_css_class("ur-sc-foot");
   foot_.set_visible(false);
+  // as wide as the page over it
+  auto* footClamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(footClamp, kReadableWidth - 2 * kFootMargin);
+  adw_clamp_set_tightening_threshold(footClamp, kReadableWidth - 2 * kFootMargin);
+  adw_clamp_set_child(footClamp, footSlot_.Gtk::Widget::gobj());
+  foot_.append(*Glib::wrap(GTK_WIDGET(footClamp)));
   append(foot_);
 
   signal_map().connect([this] {
@@ -158,8 +165,8 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
 }
 
 void Screen::SetFoot(Gtk::Widget* foot) {
-  while (auto* child = foot_.get_first_child()) foot_.remove(*child);
-  if (foot) foot_.append(*foot);
+  while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
+  if (foot) footSlot_.append(*foot);
   foot_.set_visible(foot != nullptr);
 }
 

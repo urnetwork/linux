@@ -161,6 +161,7 @@ class Screen : public Gtk::Box {
   Column column_;
   ReadBox page_;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
   bool needsSidecar_ = true;
   std::vector<std::unique_ptr<HeldBase>> held_;
   std::vector<sigc::connection> connections_;

@@ -26,6 +26,7 @@ constexpr const char* kKitCss = R"CSS(
 .ur-sc-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; color: $text; }
 .ur-sc-detail { font-family: "PP Neue Montreal"; font-size: 9pt; color: $textMuted; }
 .ur-sc-code { font-family: monospace; font-size: 9.75pt; color: $text; }
+.ur-sc-body.ur-skeleton, .ur-sc-detail.ur-skeleton { color: transparent; }
 
 .ur-sc-bar {
   background-color: $raised; border-bottom: 1px solid $hairline;
@@ -129,8 +130,9 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
   min-width: 10px; padding: 1px 4px; margin: -6px -12px 0 0;
 }
 .ur-sc-badge:dir(rtl) { margin: -6px 0 0 -12px; }
+.ur-sc-tabs.beside .ur-sc-badge { margin: 0; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
-.ur-sc-split > .sidebar-pane { background-color: $raised; border-right: 1px solid $hairline; }
+.ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
 .ur-sc-split > .sidebar-pane:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
 
 .ur-sc-list { background: none; }
@@ -147,6 +149,11 @@ void Wrap(Gtk::Label& label) {
   label.set_wrap(true);
   // a long path, key or address breaks where it must rather than be cut
   label.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  // and with no hyphen there, which would read as part of it
+  PangoAttrList* attributes = pango_attr_list_new();
+  pango_attr_list_insert(attributes, pango_attr_insert_hyphens_new(FALSE));
+  gtk_label_set_attributes(label.gobj(), attributes);
+  pango_attr_list_unref(attributes);
 }
 
 double TextScale() {

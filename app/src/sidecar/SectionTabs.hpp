@@ -32,6 +32,7 @@ class SectionTabs : public Gtk::Box {
     Gtk::Box accent;
     Gtk::Label title;
     Gtk::Label badge;
+    Gtk::Overlay marked;  // the icon, with the badge over its corner
   };
   std::array<Tab, kSections.size()> tabs_;
 };

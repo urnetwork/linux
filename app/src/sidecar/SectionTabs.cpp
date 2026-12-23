@@ -73,16 +73,11 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     auto* icon = MakeSectionIcon(info.section);
     shipped::MarkDecorative(*icon);
     icon->set_halign(Gtk::Align::CENTER);
-    // over the icon's corner in every form, so a badge moves no title
-    auto* marked = Gtk::make_managed<Gtk::Overlay>();
-    marked->set_child(*icon);
-    marked->add_overlay(tab.badge);
-    marked->set_clip_overlay(tab.badge, false);
+    tab.marked.set_child(*icon);
+    tab.marked.set_halign(Gtk::Align::CENTER);
     tab.badge.set_halign(Gtk::Align::END);
-    tab.badge.set_valign(Gtk::Align::START);
-    marked->set_halign(Gtk::Align::CENTER);
     tab.line.append(tab.accent);
-    tab.line.append(*marked);
+    tab.line.append(tab.marked);
     tab.line.append(tab.title);
     tab.button.set_child(tab.line);
     shipped::SetAccessibleLabel(tab.button, title);
@@ -108,6 +103,16 @@ void SectionTabs::SetForm(SectionBar form) {
     tab.line.set_halign(beside ? Gtk::Align::FILL : Gtk::Align::CENTER);
     tab.accent.set_visible(beside);
     tab.title.set_xalign(beside ? 0 : 0.5F);
+    tab.title.set_hexpand(beside);
+    // at the end of the line, or over the icon's corner: it moves no title
+    if (tab.badge.get_parent()) tab.badge.unparent();
+    tab.badge.set_valign(beside ? Gtk::Align::CENTER : Gtk::Align::START);
+    if (beside) {
+      tab.line.append(tab.badge);
+    } else {
+      tab.marked.add_overlay(tab.badge);
+      tab.marked.set_clip_overlay(tab.badge, false);
+    }
   }
 }
 

@@ -80,6 +80,11 @@ Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
   }
   for (size_t i = 0; i < options_.size(); ++i) {
     auto* toggle = Gtk::make_managed<Gtk::ToggleButton>(options_[i].label);
+    // it may be given less than its words need, which is when the rows take over;
+    // without this the page could never get that narrow
+    if (auto* words = dynamic_cast<Gtk::Label*>(toggle->get_child())) {
+      words->set_ellipsize(Pango::EllipsizeMode::END);
+    }
     g_object_set(toggle->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_RADIO, nullptr);
     if (i > 0) toggle->set_group(*toggles_.front());
     toggle->signal_toggled().connect([this, toggle, i] {
