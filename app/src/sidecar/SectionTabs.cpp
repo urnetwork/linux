@@ -32,6 +32,20 @@ Gtk::Widget* MakeSectionIcon(Section section) {
   return Gtk::make_managed<NavIcon>(NavIcon::Kind::Person, kIcon);
 }
 
+// Text along the window's foot, where five titles share its width, grows as far as
+// this and no further; a screen reader and the tooltip have the whole title.
+constexpr double kFootTextScale = 1.3;
+
+void LimitTextScale(Gtk::Label& label, bool limited) {
+  const double scale = TextScale();
+  PangoAttrList* attributes = pango_attr_list_new();
+  if (limited && kFootTextScale < scale) {
+    pango_attr_list_insert(attributes, pango_attr_scale_new(kFootTextScale / scale));
+  }
+  gtk_label_set_attributes(label.gobj(), attributes);
+  pango_attr_list_unref(attributes);
+}
+
 // What a section's count is of, to a screen reader.
 std::string SpokenBadge(Section section, int64_t count) {
   switch (section) {
@@ -75,11 +89,11 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     icon->set_halign(Gtk::Align::CENTER);
     tab.marked.set_child(*icon);
     tab.marked.set_halign(Gtk::Align::CENTER);
-    tab.badge.set_halign(Gtk::Align::END);
     tab.line.append(tab.accent);
     tab.line.append(tab.marked);
     tab.line.append(tab.title);
     tab.button.set_child(tab.line);
+    tab.button.set_tooltip_text(title);
     shipped::SetAccessibleLabel(tab.button, title);
     tab.button.signal_clicked().connect(
         [onSelect, section = info.section] { onSelect(section); });
@@ -93,7 +107,7 @@ void SectionTabs::SetForm(SectionBar form) {
   const bool foot = form == SectionBar::Bottom;
   set_orientation(foot ? Gtk::Orientation::HORIZONTAL : Gtk::Orientation::VERTICAL);
   set_homogeneous(foot);
-  set_size_request(foot ? -1 : SectionBarDip(form), -1);
+  set_size_request(foot ? -1 : ScaledDip(SectionBarDip(form), TextScale()), -1);
   set_hexpand(foot);  // of its own, so a title that fills its line widens no rail
   for (const char* form_class : {"side", "foot", "beside"}) remove_css_class(form_class);
   add_css_class(foot ? "foot" : "side");
@@ -105,8 +119,13 @@ void SectionTabs::SetForm(SectionBar form) {
     tab.accent.set_visible(beside);
     tab.title.set_xalign(beside ? 0 : 0.5F);
     tab.title.set_hexpand(beside);
-    // at the end of the line, or over the icon's corner: it moves no title
+    tab.button.set_has_tooltip(!beside);
+    LimitTextScale(tab.title, foot);
+    LimitTextScale(tab.badge, foot);
+    // at the end of the line, or over the icon's corner, growing away from the icon:
+    // it moves no title
     if (tab.badge.get_parent()) tab.badge.unparent();
+    tab.badge.set_halign(beside ? Gtk::Align::END : Gtk::Align::START);
     tab.badge.set_valign(beside ? Gtk::Align::CENTER : Gtk::Align::START);
     if (beside) {
       tab.line.append(tab.badge);

@@ -35,6 +35,9 @@ namespace urnw::sidecar {
 // whose gate stays closed never loads it.
 void EnsureKitCss();
 
+// How much larger than usual the person reads text: 1 for the usual size.
+double TextScale();
+
 // An icon in the widget's text colour (Icons.hpp), decorative: what it stands on
 // names it.
 Gtk::Widget* MakeIcon(const Icon& icon, int sizePx = 24);

@@ -169,12 +169,18 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   mouse->signal_pressed().connect([this](int, double, double) { Back(); });
   content_.add_controller(mouse);
 
+  if (const auto settings = Gtk::Settings::get_default()) {
+    // the window lays itself out again, as for another width
+    textConnection_ = settings->property_gtk_xft_dpi().signal_changed().connect(
+        [this] { onAppPage_(appPage_); });
+  }
   stateConnection_ = host_.signal_state().connect(sigc::mem_fun(*this, &ShellFrame::ShowState));
   ShowState();
 }
 
 ShellFrame::~ShellFrame() {
   stateConnection_.disconnect();
+  textConnection_.disconnect();
   dropping_.disconnect();
   showing_ = true;  // the widgets go one by one, and none of it is the person's
 }
@@ -313,11 +319,11 @@ void ShellFrame::Back() {
 
 void ShellFrame::ApplyBreakpoint(int windowDip) {
   windowDip_ = windowDip;
-  const ShellLayout layout = ShellLayoutFor(windowDip);
+  const ShellLayout layout = ShellLayoutFor(windowDip, TextScale());
   const bool foot = layout.bar == SectionBar::Bottom;
   sideTabs_.set_visible(!foot);
   footTabs_.set_visible(foot);
-  if (!foot) sideTabs_.SetForm(layout.bar);
+  (foot ? footTabs_ : sideTabs_).SetForm(layout.bar);
   layout_ = layout;
   navigator_.SetTwoPanes(layout.twoPanes);
   Show();
@@ -325,7 +331,8 @@ void ShellFrame::ApplyBreakpoint(int windowDip) {
 
 int ShellFrame::AppPageDip() const {
   const Panes panes = navigator_.Current();
-  return PageFoldDip(windowDip_, panes.section == Section::Account && panes.showsFirst);
+  return PageFoldDip(windowDip_, panes.section == Section::Account && panes.showsFirst,
+                     TextScale());
 }
 
 void ShellFrame::Show() {

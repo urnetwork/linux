@@ -184,6 +184,15 @@ UR_TEST(TheShellFoldsWithTheWindow) {
   UR_EXPECT_EQ(PageFoldDip(1120, false), 1120 - 220 + 48);
 }
 
+UR_TEST(LargeTextFoldsTheShellAsANarrowerWindowDoes) {
+  for (int width = 400; width < 2000; width += 50) {
+    UR_EXPECT_TRUE(ShellLayoutFor(2 * width, 2) == ShellLayoutFor(width));
+    UR_EXPECT_TRUE(ShellLayoutFor(width, 0.8) == ShellLayoutFor(width));
+  }
+  UR_EXPECT_EQ(PageFoldDip(1280, true, 2), 1280 - 2 * 88 + 48);
+  UR_EXPECT_EQ(PageFoldDip(1680, true, 2), 1680 - 2 * (88 + 280) + 48);
+}
+
 UR_TEST(ASnapshotsEditsAreSplicesOverTheRowsHeld) {
   using Splices = std::vector<RowSplice>;
   UR_EXPECT_TRUE(RowSplices(0, true, std::vector<Edit>{{0, 0, 3}}, 3) == (Splices{{0, 0, 0, 3}}));

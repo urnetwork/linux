@@ -135,9 +135,9 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-badge {
   background-color: $accent; color: #101010; border-radius: 999px;
   font-family: "PP Neue Montreal"; font-size: 7.5pt; font-weight: 600;
-  min-width: 10px; padding: 1px 4px; margin: -6px -12px 0 0;
+  min-width: 10px; padding: 1px 4px; margin: -6px 0 0 14px;
 }
-.ur-sc-badge:dir(rtl) { margin: -6px 0 0 -12px; }
+.ur-sc-badge:dir(rtl) { margin: -6px 14px 0 0; }
 .ur-sc-tabs.beside .ur-sc-badge { margin: 0; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
 .ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
@@ -162,12 +162,6 @@ void Wrap(Gtk::Label& label) {
   pango_attr_list_insert(attributes, pango_attr_insert_hyphens_new(FALSE));
   gtk_label_set_attributes(label.gobj(), attributes);
   pango_attr_list_unref(attributes);
-}
-
-double TextScale() {
-  const auto settings = Gtk::Settings::get_default();
-  const int dpi = settings ? settings->property_gtk_xft_dpi().get_value() : -1;
-  return dpi > 0 ? dpi / (96.0 * 1024.0) : 1.0;
 }
 
 const char* DotClass(Dot dot) {
@@ -245,6 +239,12 @@ constexpr int kSplitGap = 12;
 constexpr int kUnderGap = 4;
 
 }  // namespace
+
+double TextScale() {
+  const auto settings = Gtk::Settings::get_default();
+  const int dpi = settings ? settings->property_gtk_xft_dpi().get_value() : -1;
+  return dpi > 0 ? dpi / (96.0 * 1024.0) : 1.0;
+}
 
 int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSize, bool natural) {
   int minimum = 0;

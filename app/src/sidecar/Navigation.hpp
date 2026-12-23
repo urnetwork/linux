@@ -223,22 +223,32 @@ inline constexpr int SectionBarDip(SectionBar bar) {
   return bar == SectionBar::Bottom ? 0 : bar == SectionBar::Rail ? kRailDip : kWideRailDip;
 }
 
-inline constexpr ShellLayout ShellLayoutFor(int windowDip) {
+// The sizes above are for text at its usual size and grow with larger text, as
+// libadwaita's list pane does: a window has room for as much as one that much
+// narrower.
+inline constexpr double ScaleOfSizes(double textScale) { return textScale < 1 ? 1 : textScale; }
+
+inline constexpr int ScaledDip(int dip, double textScale) {
+  return static_cast<int>(dip * ScaleOfSizes(textScale));
+}
+
+inline constexpr ShellLayout ShellLayoutFor(int windowDip, double textScale = 1) {
+  const int width = static_cast<int>(windowDip / ScaleOfSizes(textScale));
   ShellLayout layout;
-  layout.bar = windowDip < kRailMinDip       ? SectionBar::Bottom
-               : windowDip < kWideRailMinDip ? SectionBar::Rail
-                                             : SectionBar::WideRail;
-  layout.twoPanes = windowDip - SectionBarDip(layout.bar) >= kTwoPanesMinDip;
+  layout.bar = width < kRailMinDip       ? SectionBar::Bottom
+               : width < kWideRailMinDip ? SectionBar::Rail
+                                         : SectionBar::WideRail;
+  layout.twoPanes = width - SectionBarDip(layout.bar) >= kTwoPanesMinDip;
   return layout;
 }
 
 // Today's pages fold on the window's width and reckon with today's compact rail
 // beside them. The window width at which they have the room this layout leaves.
-inline constexpr int PageFoldDip(int windowDip, bool listShows) {
+inline constexpr int PageFoldDip(int windowDip, bool listShows, double textScale = 1) {
   constexpr int kTodaysRailDip = 48;
-  const ShellLayout layout = ShellLayoutFor(windowDip);
+  const ShellLayout layout = ShellLayoutFor(windowDip, textScale);
   const int list = listShows && layout.twoPanes ? kListDip : 0;
-  return windowDip - SectionBarDip(layout.bar) - list + kTodaysRailDip;
+  return windowDip - ScaledDip(SectionBarDip(layout.bar) + list, textScale) + kTodaysRailDip;
 }
 
 }  // namespace urnw::sidecar

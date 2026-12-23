@@ -109,6 +109,7 @@ class ShellFrame {
   Route appPage_;        // the one in sight
   bool showing_ = false;  // Show is setting the widgets: what they say is its own
   sigc::connection stateConnection_;
+  sigc::connection textConnection_;
   sigc::connection dropping_;
 };
 
