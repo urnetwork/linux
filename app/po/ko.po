@@ -1243,6 +1243,11 @@ msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "멘토 없음"
 
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "‘{}’에 해당하는 기억이 없습니다."
+
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
 msgid "Nothing remembered yet"
@@ -23258,6 +23263,11 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "거기서 옮기거나 삭제할 때까지 {}에만 남습니다"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "여기서 옮기거나 삭제할 때까지 이 기기에만 남습니다"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -23290,8 +23300,8 @@ msgstr "데이터는 {}에 있는 인덱서 엔클레이브의 디스크에 있�
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "옮기지 않으면 이 저장소는 {}에 종료됩니다"
+msgid "This storage ends on {} unless you move it."
+msgstr "옮기지 않으면 이 저장소는 {}에 종료됩니다."
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23433,15 +23443,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{}에서 옮깁니다. 이 화면은 닫아도 됩니다."
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "{}을(를) 이 기기로 옮겼습니다"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "{1}에서 {0} 비우는 중"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "이 기기에서 {} 비우는 중"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "내보낸 폴더"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "이 기기에서 {}(으)로"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23472,6 +23497,11 @@ msgstr "옮길 것이 없습니다"
 msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "이 기기에서는 이 이동을 실행할 수 없습니다"
+
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "이 휴대폰은 아직 저장소를 옮길 수 없습니다. 저장소는 이 휴대폰에 그대로 있습니다."
 
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
@@ -23512,6 +23542,11 @@ msgstr "이동이 중단되었습니다. 잃은 것은 없습니다."
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "저장소 이동"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "{}에서 이 기기로"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

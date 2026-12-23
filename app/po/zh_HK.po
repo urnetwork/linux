@@ -1243,6 +1243,11 @@ msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "不使用導師"
 
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "沒有符合「{}」的記憶內容。"
+
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
 msgid "Nothing remembered yet"
@@ -23258,6 +23263,11 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "在您移動或刪除之前，僅留在 {} 上"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "在您移動或刪除之前，僅留在這部裝置上"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -23290,8 +23300,8 @@ msgstr "你的資料保存在你的索引器安全飛地上，位於 {} 的磁�
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "除非您移走，否則此儲存空間將於 {} 終止"
+msgid "This storage ends on {} unless you move it."
+msgstr "除非您移走，否則此儲存空間將於 {} 終止。"
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23433,15 +23443,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "由 {} 執行移動。您可以關閉此頁。"
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "已將 {} 移至這部裝置"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "正在釋放 {1} 上的 {0}"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "正在釋放這部裝置上的 {}"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "一份匯出"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "從這部裝置到 {}"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23472,6 +23497,11 @@ msgstr "沒有需要移動的內容"
 msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "無法從此裝置執行這次移動"
+
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "此手機暫時無法移動其儲存內容。內容會留在此手機上。"
 
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
@@ -23512,6 +23542,11 @@ msgstr "移動已停止。沒有任何遺失。"
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "移動儲存內容"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "從 {} 到這部裝置"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

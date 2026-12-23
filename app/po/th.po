@@ -1243,6 +1243,11 @@ msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "ไม่มีที่ปรึกษา"
 
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "ไม่มีสิ่งที่จำไว้ที่ตรงกับ “{}”"
+
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
 msgid "Nothing remembered yet"
@@ -23258,6 +23263,11 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "จะอยู่ที่ {} เท่านั้นจนกว่าคุณจะย้ายหรือลบที่นั่น"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "จะอยู่ที่อุปกรณ์นี้เท่านั้นจนกว่าคุณจะย้ายหรือลบที่นี่"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -23290,7 +23300,7 @@ msgstr "ข้อมูลของคุณอยู่บนเอนเคล
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
+msgid "This storage ends on {} unless you move it."
 msgstr "ที่เก็บข้อมูลนี้จะสิ้นสุดวันที่ {} เว้นแต่คุณจะย้าย"
 
 #. Account > Storage, Export: what it does
@@ -23433,15 +23443,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{} เป็นผู้ย้าย คุณปิดหน้านี้ได้"
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "ย้าย {} ไปยังอุปกรณ์นี้แล้ว"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "กำลังคืนพื้นที่ของ {0} บน {1}"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "กำลังคืนพื้นที่ของ {} บนอุปกรณ์นี้"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "ไฟล์ที่ส่งออก"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "จากอุปกรณ์นี้ไปยัง {}"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23472,6 +23497,11 @@ msgstr "ไม่มีอะไรให้ย้าย"
 msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "ย้ายจากอุปกรณ์นี้ไม่ได้"
+
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "โทรศัพท์เครื่องนี้ยังย้ายที่เก็บข้อมูลไม่ได้ ข้อมูลจะอยู่บนโทรศัพท์เครื่องนี้ต่อไป"
 
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
@@ -23512,6 +23542,11 @@ msgstr "การย้ายหยุดลง ไม่มีอะไรส�
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "ย้ายที่เก็บข้อมูล"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "จาก {} ไปยังอุปกรณ์นี้"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

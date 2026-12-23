@@ -1245,6 +1245,11 @@ msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "Mentor yok"
 
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "Hatırlananlar arasında “{}” ile eşleşen bir şey yok."
+
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
 msgid "Nothing remembered yet"
@@ -23338,6 +23343,11 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "Orada taşıyana veya silene kadar yalnızca {} üzerinde kalır"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "Burada taşıyana veya silene kadar yalnızca bu cihazda kalır"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -23370,8 +23380,8 @@ msgstr "Verileriniz dizinleyici enklavınızda, {} üzerindeki diskinde durur. M
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "Taşımazsanız bu depolama {} tarihinde sona erer"
+msgid "This storage ends on {} unless you move it."
+msgstr "Taşımazsanız bu depolama {} tarihinde sona erer."
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23513,15 +23523,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "Taşımayı {} yapıyor. Bunu kapatabilirsiniz."
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "{} bu cihaza taşındı"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "{1} üzerinde {0} boşaltılıyor"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "Bu cihazda {} boşaltılıyor"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "Bir dışa aktarım"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "Bu cihazdan {} konumuna"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23552,6 +23577,11 @@ msgstr "Taşınacak bir şey yok"
 msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "Bu taşıma bu cihazdan yapılamaz"
+
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "Bu telefon depolamasını henüz taşıyamıyor. Depolama bu telefonda kalır."
 
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
@@ -23592,6 +23622,11 @@ msgstr "Taşıma durdu. Hiçbir şey kaybolmadı."
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "Depolamayı taşı"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "{} konumundan bu cihaza"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"

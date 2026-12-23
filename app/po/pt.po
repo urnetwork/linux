@@ -1245,6 +1245,11 @@ msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "Sem mentor"
 
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "Nada do que foi lembrado corresponde a “{}”."
+
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
 msgid "Nothing remembered yet"
@@ -23338,6 +23343,11 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "Fica só em {} até você mover ou apagar lá"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "Fica só neste dispositivo até você mover ou apagar aqui"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -23370,8 +23380,8 @@ msgstr "Os seus dados estão no seu enclave indexador, no disco dele na {}. Est�
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "Este armazenamento termina em {}, a menos que você o mova"
+msgid "This storage ends on {} unless you move it."
+msgstr "Este armazenamento termina em {}, a menos que você o mova."
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23513,15 +23523,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{} faz a mudança. Você pode fechar isto."
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "{} movidos para este dispositivo"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "Liberando {0} em {1}"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "Liberando {} neste dispositivo"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "Uma exportação"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "Deste dispositivo para {}"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23552,6 +23577,11 @@ msgstr "Nada para mover"
 msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "Esta mudança não pode ser feita deste dispositivo"
+
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "Este telemóvel ainda não consegue mudar o seu armazenamento. Fica neste telemóvel."
 
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
@@ -23592,6 +23622,11 @@ msgstr "A mudança parou. Nada se perdeu."
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "Mover armazenamento"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "De {} para este dispositivo"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"
