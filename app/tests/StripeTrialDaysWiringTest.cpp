@@ -51,16 +51,26 @@ UR_TEST(StripeTrialDaysWiring_NoTrialDaysOfTheAppsOwn) {
 UR_TEST(StripeTrialDaysWiring_TheBalanceStoreReadsTheServersTrial) {
   const std::string store = ReadCode("SubscriptionBalance.cpp");
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchStripeTrial() {"),
-          {"if (trialRead_ || trialLoading_) return;", "host_.api().stripePrices(",
-           "if (*epoch != issued) return;", "trialRead_ = true;",
+          {"if (trialRead_ || trialLoading_) return;", "const uint64_t read = ++trialSerial_;",
+           "host_.api().stripePrices(", "if (*epoch != issued || read != trialSerial_) return;",
+           "trialRead_ = true;",
            "const int64_t trialDays = urnet::stripeYearlyTrialDays(result);",
            "tier_.yearlyTrialDays = trialDays;", "Emit();"});
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchSubscriptionBalance() {"),
           {"if (read == 0) return;", "FetchStripeTrial();",
-           "host_.api().subscriptionBalanceForStorefront("});
+           "host_.api().subscriptionBalanceForStorefront(", "ReadTrialAgainAfterAPayment(result->paid_time_end);",
+           "FinishRead(ok);"});
+  // A payment changes the server's answer: a card year bought while time
+  // already paid for runs is charged today. The balance's paid_time_end says
+  // that there was one, and the prices are read again; the app never works the
+  // trial out itself, and an answer from before it is dropped.
+  InOrder(FunctionBody(store, "void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment("),
+          {"const bool changed = paidTimeEnd_ && *paidTimeEnd_ != end;", "paidTimeEnd_ = end;",
+           "if (!changed) return;", "++trialSerial_;", "trialLoading_ = false;", "trialRead_ = false;",
+           "FetchStripeTrial();"});
   for (const char* signature :
        {"void SubscriptionBalanceStore::Start() {", "void SubscriptionBalanceStore::Stop() {"}) {
-    InOrder(FunctionBody(store, signature), {"trialLoading_ = false;", "trialRead_ = false;"});
+    InOrder(FunctionBody(store, signature), {"trialLoading_ = false;", "trialRead_ = false;", "paidTimeEnd_.reset();"});
   }
 }
 

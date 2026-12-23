@@ -57,10 +57,20 @@ UR_TEST(ExternalLaunch_OnlyPlainUris) {
 }
 
 UR_TEST(ExternalLaunch_SystemdRunArgv) {
+  // the description is the link's name (LogText.hpp): systemd writes it to the
+  // journal, and takes the whole command where there is none
   const std::vector<std::string> argv =
-      el::SystemdRunArgv("/usr/bin/systemd-run", {"/usr/bin/xdg-open", "https://ur.io/"});
-  const std::vector<std::string> want = {"/usr/bin/systemd-run", "--user", "--scope", "--quiet",
-                                         "--collect", "--", "/usr/bin/xdg-open", "https://ur.io/"};
+      el::SystemdRunArgv("/usr/bin/systemd-run", "https://ur.io/connect",
+                         {"/usr/bin/xdg-open", "https://ur.io/connect?address=5abc"});
+  const std::vector<std::string> want = {"/usr/bin/systemd-run",
+                                         "--user",
+                                         "--scope",
+                                         "--quiet",
+                                         "--collect",
+                                         "--description=URnetwork: https://ur.io/connect",
+                                         "--",
+                                         "/usr/bin/xdg-open",
+                                         "https://ur.io/connect?address=5abc"};
   UR_EXPECT_TRUE(argv == want);
   UR_EXPECT_TRUE((el::OpenerCommand("/usr/bin/xdg-open", "/usr/bin/gio", "https://ur.io/") ==
                   std::vector<std::string>{"/usr/bin/xdg-open", "https://ur.io/"}));
@@ -346,7 +356,7 @@ UR_TEST(ExternalLaunch_TheLaunchSites) {
       wiring::Contains(glue, "g_signal_override_class_handler(\"activate-link\", GTK_TYPE_LINK_BUTTON"));
   // the glue spawns only systemd-run's argv, and refuses when there is none
   const std::string spawn = wiring::FunctionBody(glue, "bool SpawnInNewScope(");
-  UR_EXPECT_TRUE(wiring::Before(spawn, "SystemdRunArgv(systemdRun, command)", "g_spawn_async("));
+  UR_EXPECT_TRUE(wiring::Before(spawn, "SystemdRunArgv(systemdRun, what, command)", "g_spawn_async("));
   UR_EXPECT_TRUE(wiring::Contains(spawn, "if (systemdRun.empty() || command.empty()) return false;"));
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(glue, "g_spawn_async("));
 }
@@ -399,8 +409,9 @@ UR_TEST(ExternalLaunch_ALaunchedChildIsNotInTheLaunchersCgroup) {
     return;
   }
   std::string command;
-  for (const std::string& arg : el::SystemdRunArgv("systemd-run", {"cat", "/proc/self/cgroup"})) {
-    command += (command.empty() ? "" : " ") + arg;
+  // quoted for the shell: the description has a space
+  for (const std::string& arg : el::SystemdRunArgv("systemd-run", "cat", {"cat", "/proc/self/cgroup"})) {
+    command += (command.empty() ? "'" : " '") + arg + "'";
   }
   const std::string child = UnifiedCgroupOf(Run(command));
   UR_EXPECT_TRUE_MSG("the child reported its cgroup", !child.empty());

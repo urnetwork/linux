@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words; LocalDateTime
 #include "I18n.hpp"
+#include "ProFeaturesText.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -47,10 +48,9 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
   // the network's Pro features in use, by the sdk's prompt values; a list
   // from a daemon on an older sdk carries none, and says nothing
   if (snapshot.ProFeatures) {
-    if (snapshot.ProFeatures->Prompt == urnet::ProFeaturesPromptUpgrade) {
-      plain.proFeatures = pro_features::Prompt::Upgrade;
-    } else if (snapshot.ProFeatures->Prompt == urnet::ProFeaturesPromptStopped) {
-      plain.proFeatures = pro_features::Prompt::Stopped;
+    plain.proFeatures = pro_features::PromptOf(snapshot.ProFeatures->Prompt);
+    if (snapshot.ProFeatures->HostedProxies) {
+      plain.hostedProxiesEndMillis = snapshot.ProFeatures->HostedProxies->EndTime;
     }
   }
   // the same: no warning
@@ -119,6 +119,8 @@ void ManageDevicesSheet::BuildUi() {
   proFeaturesBox_->append(*proFeaturesTitle_);
   proFeaturesBody_ = MakeLine("", "ur-body");
   proFeaturesBox_->append(*proFeaturesBody_);
+  proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
+  proFeaturesBox_->append(*proFeaturesEmbedPlan_);
   proFeaturesGetPro_ = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
   proFeaturesGetPro_->set_halign(Gtk::Align::START);
   proFeaturesGetPro_->signal_clicked().connect([this] {
@@ -277,7 +279,8 @@ void ManageDevicesSheet::Render() {
   const pro_features::Notice proFeatures = pro_features::NoticeFor(snapshot_.proFeatures);
   proFeaturesBox_->set_visible(proFeatures.shows);
   proFeaturesTitle_->set_text(T_(proFeatures.title.key, proFeatures.title.english));
-  proFeaturesBody_->set_text(T_(proFeatures.body.key, proFeatures.body.english));
+  proFeaturesBody_->set_text(pro_features::BodyText(proFeatures, snapshot_.hostedProxiesEndMillis));
+  proFeaturesEmbedPlan_->set_visible(proFeatures.namesEmbedPlan);
   proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));
 
   // the SMTP warning, whatever the list's own state says; dates and times in

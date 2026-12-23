@@ -8,6 +8,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 
 #include <gtkmm.h>
 
@@ -32,8 +33,9 @@ class GuestConversionSheet : public Gtk::Window {
   GuestConversionSheet(Gtk::Window& parent, SdkHost& host, SubscriptionBalanceStore& balance);
   ~GuestConversionSheet() override;
 
-  // Back to the first page and present.
-  void Open();
+  // Back to the first page and present; on the code's page, with a new code
+  // sent, for a `codeUserAuth` added before and never verified.
+  void Open(const std::string& codeUserAuth = std::string());
 
   // The sign-in was added and verified (the window shows the snackbar).
   std::function<void()> on_done;

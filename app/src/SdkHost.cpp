@@ -38,6 +38,7 @@
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
 #include "LocationSelection.hpp"
+#include "LogText.hpp"
 #include "NetworkSpaceConfig.hpp"
 #include "PeerLocation.hpp"
 // The Secret Service backend for the remembered rpc session. GUI-ONLY: this is
@@ -2422,7 +2423,8 @@ std::vector<std::string> SdkHost::IngressPlainDnsServers(const std::string& coun
 void SdkHost::NoteApiError(const std::optional<std::string>& err) {
   // the SDK's one rule for every app (sdk cant_reach.go)
   if (!err || !urnet::isCantReachError(*err)) return;
-  g_message("sdkhost: a call to URnetwork got no answer: %s", err->c_str());
+  g_message("sdkhost: a call to URnetwork got no answer: %s",
+            logtext::WithoutAddresses(*err).c_str());
   if (onApiUnreachable_) onApiUnreachable_(*err);
 }
 
@@ -2934,12 +2936,12 @@ void SdkHost::SetupWalletCallbacks() {
     // sign-in in flight).
     if (!attemptReturn) {
       std::fprintf(stderr, "[sso] ignored a return that is not the attempt in flight's (%s)\n",
-                   verdict.error.c_str());
+                   sso::LogReason(r, verdict).c_str());
       return;
     }
     if (!verdict.ok) {
       std::fprintf(stderr, "[sso] rejected return for %s: %s\n", provider.c_str(),
-                   verdict.error.c_str());
+                   sso::LogReason(r, verdict).c_str());
       // the attempt's own return carried the refusal of the api's callback:
       // its words for the screen, "" for none a person can read, such as a
       // bare code (sdk SignInRefusalText)
@@ -3066,7 +3068,8 @@ void SdkHost::StartBittensorSession(
     const std::string& walletId, const std::string& purpose, const std::string& expectedAddress,
     uint64_t flow, std::function<bool(const std::string& message)> prepare,
     std::function<void(const std::string& error)> fail,
-    std::optional<urnet::SnNetworkConsentChallengeResult> consent) {
+    std::optional<urnet::SnNetworkConsentChallengeResult> consent,
+    std::optional<std::string> fleetMessage) {
   if (!fail) fail = [this](const std::string& error) { FailWalletOperation(error); };
   if (!api_) {
     fail("no api");
@@ -3088,6 +3091,10 @@ void SdkHost::StartBittensorSession(
       // session keeps its message verbatim and binds its coldkey and its
       // expiry, refusing one already past (challenge_expired)
       session->setNetworkConsentChallenge(consent, g_get_real_time() / 1000);
+    } else if (fleetMessage) {
+      // ...and so does a spot's key approval: the claim's own message, bound to
+      // the coldkey that has to sign it
+      session->setFleetAuthorization(*fleetMessage, expectedAddress, g_get_real_time() / 1000);
     } else {
       // blockchain TAO, the purpose, and the typed address when there is one
       args = session->challengeArgs(expectedAddress);
@@ -3110,7 +3117,7 @@ void SdkHost::StartBittensorSession(
     if (prepare && !prepare(message)) return;
     wallet_.SignWithBittensor(session);
   };
-  if (consent) {
+  if (consent || fleetMessage) {
     PostToMain(std::move(open));
     return;
   }
@@ -3263,6 +3270,19 @@ void SdkHost::CancelPendingAddSignIn(const std::string& reason) {
   if (ssoDone) ssoDone({false, reason});
 }
 
+void SdkHost::CancelPendingWalletSign(const std::string& reason) {
+  std::function<void(WalletSignature)> signDone;
+  {
+    std::scoped_lock lock(mutex_);
+    signDone = std::move(walletSignDone_);
+    walletSignDone_ = nullptr;
+  }
+  if (!signDone) return;
+  WalletSignature out;
+  out.error = reason;
+  signDone(std::move(out));
+}
+
 void SdkHost::CancelAddSignIn() {
   bool cancelSession = false;
   {
@@ -3370,9 +3390,11 @@ void SdkHost::FinishApiSignIn(const std::string& provider, const std::string& re
   }
   sso::BrowserFailure failure = sso::BrowserFailure::None;
   if (!refusal.empty()) {
-    failure = sso::BrowserFailureFor(urnet::browserSignInErrorCodeOf(refusal));
-    std::fprintf(stderr, "[sso] the %s return was refused: %s\n", provider.c_str(),
-                 refusal.c_str());
+    // the code alone is logged: the text after it can be the provider's own
+    const std::string code = urnet::browserSignInErrorCodeOf(refusal);
+    failure = sso::BrowserFailureFor(code);
+    std::fprintf(stderr, "[sso] the %s return was refused (%s)\n", provider.c_str(),
+                 code.empty() ? "no code" : code.c_str());
     // a stray or replayed return: the attempt waits on for its own
     if (failure == sso::BrowserFailure::KeepWaiting) return;
   }
@@ -3807,6 +3829,7 @@ void SdkHost::SignBittensorConnect(const std::string& walletId,
                                    const std::string& walletAddress,
                                    std::function<void(WalletSignature)> done) {
   CancelPendingAddSignIn("superseded by a wallet signature request");
+  CancelPendingWalletSign("superseded by a wallet signature request");
   uint64_t flow = 0;
   {
     std::scoped_lock lock(mutex_);
@@ -3824,6 +3847,7 @@ void SdkHost::SignBittensorConsent(const std::string& walletId,
                                    const urnet::SnNetworkConsentChallengeResult& challenge,
                                    std::function<void(WalletSignature)> done) {
   CancelPendingAddSignIn("superseded by a wallet signature request");
+  CancelPendingWalletSign("superseded by a wallet signature request");
   uint64_t flow = 0;
   {
     std::scoped_lock lock(mutex_);
@@ -3834,6 +3858,95 @@ void SdkHost::SignBittensorConsent(const std::string& walletId,
   // bridge pins its address; purpose "consent"
   StartBittensorSession(walletId, std::string(bittensor::kPurposeConsent), challenge.coldkey_ss58,
                         flow, nullptr, nullptr, challenge);
+}
+
+void SdkHost::SignFleetAuthorization(const std::string& walletId, const std::string& message,
+                                     const std::string& coldkeySs58,
+                                     std::function<void(WalletSignature)> done) {
+  CancelPendingAddSignIn("superseded by a wallet signature request");
+  CancelPendingWalletSign("superseded by a wallet signature request");
+  uint64_t flow = 0;
+  {
+    std::scoped_lock lock(mutex_);
+    flow = walletFlows_.Begin();
+    walletSignDone_ = std::move(done);
+  }
+  StartBittensorSession(walletId, std::string(bittensor::kPurposeFleet), coldkeySs58, flow, nullptr,
+                        nullptr, std::nullopt, message);
+}
+
+// ---- the one-tap Top 200 spot and Convert to TAO ----------------------------
+
+std::shared_ptr<urnet::SnFleetClaimViewController> SdkHost::FleetClaim() {
+  std::scoped_lock lock(fleetClaimMutex_);
+  return fleetClaim_;
+}
+
+void SdkHost::OpenFleetClaim(
+    urnet::SnFleetClaimStore store,
+    std::function<void(std::shared_ptr<urnet::SnFleetClaimViewController>)> opened) {
+  const uint64_t authEpoch = signInEpoch_.load();
+  auto made = std::make_shared<std::shared_ptr<urnet::SnFleetClaimViewController>>();
+  const bool queued = RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, authEpoch, store = std::move(store), made] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_ || !AuthEpochCurrent(authEpoch)) return;
+        try {
+          auto claim = std::make_shared<urnet::SnFleetClaimViewController>(
+              urnet::newSnFleetClaimViewControllerForNetworkSpace(*networkSpace_, store));
+          if (!*claim) return;
+          if (device_) claim->setDevice(*device_);
+          {
+            std::scoped_lock claimLock(fleetClaimMutex_);
+            fleetClaim_ = claim;
+          }
+          *made = std::move(claim);
+        } catch (const std::exception& e) {
+          g_warning("sdkhost: the Top 200 claim could not be opened: %s", e.what());
+        }
+      },
+      [made, opened] {
+        if (opened) opened(std::move(*made));
+      });
+  if (!queued && opened) opened(nullptr);
+}
+
+void SdkHost::CloseFleetClaim(const std::shared_ptr<urnet::SnFleetClaimViewController>& claim) {
+  if (!claim) return;
+  {
+    std::scoped_lock lock(fleetClaimMutex_);
+    if (fleetClaim_ == claim) fleetClaim_.reset();
+  }
+  claim->close();
+}
+
+void SdkHost::KeepClosed(std::shared_ptr<void> closed) {
+  if (closed) closed_.push_back(std::move(closed));
+}
+
+void SdkHost::OpenBittensorConvert(
+    urnet::BittensorLocalKeyStore store,
+    std::function<void(std::shared_ptr<urnet::BittensorConvertViewController>)> opened) {
+  const uint64_t authEpoch = signInEpoch_.load();
+  auto made = std::make_shared<std::shared_ptr<urnet::BittensorConvertViewController>>();
+  const bool queued = RunCommand(
+      ConnectCommandQueue::Kind::Device,
+      [this, authEpoch, store = std::move(store), made] {
+        std::scoped_lock lock(mutex_);
+        if (!networkSpace_ || !AuthEpochCurrent(authEpoch)) return;
+        try {
+          auto convert = std::make_shared<urnet::BittensorConvertViewController>(
+              urnet::newBittensorConvertViewControllerForNetworkSpace(*networkSpace_, store));
+          if (*convert) *made = std::move(convert);
+        } catch (const std::exception& e) {
+          g_warning("sdkhost: the conversion could not be opened: %s", e.what());
+        }
+      },
+      [made, opened] {
+        if (opened) opened(std::move(*made));
+      });
+  if (!queued && opened) opened(nullptr);
 }
 
 void SdkHost::FinishCreateNetworkWithWallet(const std::string& signature) {
@@ -4859,6 +4972,8 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     // The device clock, for the Connect page while connected and for the tray
     // while the window sits in the tray (DeviceClock.hpp).
     BindDeviceClockLocked();
+    // The Top 200 claim, for this device's own place in the spot.
+    if (const auto claim = FleetClaim()) claim->setDevice(*device_);
     if (presentationActive_) {
       SubscribeStats();
       SubscribeDrawer();
@@ -9612,6 +9727,10 @@ void SdkHost::TeardownDeviceLocked() {
   // are NOT touched here — stopping the tunnel is an explicit stop_tunnel on
   // the control channel, decided by the caller.
   deviceBound_.store(false);
+  // the Top 200 claim lets go of the device first; a claim step on its way goes on
+  if (device_) {
+    if (const auto claim = FleetClaim()) claim->clearDevice();
+  }
   if (device_) { device_->close(); device_.reset(); }
   provideHasNetworkKey_.store(false);
   // with no device the split screens are the stored rules' again, read anew

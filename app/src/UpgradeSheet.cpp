@@ -31,6 +31,7 @@
 #include "I18n.hpp"
 #include "PricePresentation.hpp"
 #include "ServerRefusalText.hpp"
+#include "SubscriptionState.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -176,6 +177,12 @@ void UpgradeSheet::ReleaseCelebration() {
   host_.CryptoInvoice().ReleaseCelebration();
 }
 
+void UpgradeSheet::ApplyBenefits() {
+  const balance_notice::Text benefits =
+      balance_notice::ProBenefits(host_.CurrentHostedProxies().partOfPro);
+  benefits_->set_text(T_(benefits.key, benefits.english));
+}
+
 void UpgradeSheet::BuildUi() {
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   root->set_margin(24);
@@ -192,15 +199,16 @@ void UpgradeSheet::BuildUi() {
 
   // What UR Pro adds, under the title on every opening (owner 2026-12-21: the
   // benefits on every Get Pro sheet, "Longer, with hosted proxies"): the
-  // benefits sentence every Get Pro sheet uses (balance_notice::kProBenefits,
-  // pro_benefits_tooltip); the out-of-data alert keeps its own line.
-  auto* benefits = Gtk::make_managed<Gtk::Label>(
-      T_(balance_notice::kProBenefits.key, balance_notice::kProBenefits.english));
-  benefits->add_css_class("dim-label");
-  benefits->set_xalign(0);
-  benefits->set_wrap(true);
-  benefits->set_margin_top(8);
-  optionsBox_->append(*benefits);
+  // benefits sentence every Get Pro sheet uses (balance_notice::ProBenefits,
+  // pro_benefits_tooltip until hosted proxies are part of Pro); the out-of-data
+  // alert keeps its own line.
+  benefits_ = Gtk::make_managed<Gtk::Label>();
+  benefits_->add_css_class("dim-label");
+  benefits_->set_xalign(0);
+  benefits_->set_wrap(true);
+  benefits_->set_margin_top(8);
+  optionsBox_->append(*benefits_);
+  ApplyBenefits();
 
   // A blocked connect adds to it: upgrading must not read as the only way
   // back, so the sheet says when the free data refreshes and offers to wait
@@ -240,6 +248,7 @@ void UpgradeSheet::BuildUi() {
     // a coin reads "Pay with {method}" whatever the plan (monthly is greyed
     // for it anyway)
     if (joinLabel_) joinLabel_->set_text(JoinLabel());
+    ApplyPlanNote();
   };
   optionsBox_->append(*plans_);
 
@@ -290,6 +299,16 @@ void UpgradeSheet::BuildUi() {
     }
   });
   optionsBox_->append(*joinBtn_);
+
+  // when the plan starts, for someone with time left that they paid for
+  planNote_ = Gtk::make_managed<Gtk::Label>();
+  planNote_->add_css_class("dim-label");
+  planNote_->add_css_class("caption");
+  planNote_->set_wrap(true);
+  planNote_->set_xalign(0);
+  planNote_->set_margin_top(8);
+  planNote_->set_visible(false);
+  optionsBox_->append(*planNote_);
 
   // a coin's terms under its button: one payment, no renewal, no trial
   finePrint_ = Gtk::make_managed<Gtk::Label>(
@@ -536,6 +555,7 @@ void UpgradeSheet::SetState(State state) {
     successRefund_->SetCode(paidRefundCode_);
   }
   state_ = state;
+  ApplyBenefits();
   optionsBox_->set_visible(state == State::Options || state == State::Launching);
   invoiceBox_->set_visible(state == State::Invoice);
   waitingBox_->set_visible(state == State::Waiting);
@@ -563,6 +583,15 @@ void UpgradeSheet::ApplyPrices() {
     offerLine_->set_visible(offer.active);
     if (offer.active) offerLine_->Update(offer, tier);
   }
+  ApplyPlanNote();  // a payment since moves the start too
+}
+
+void UpgradeSheet::ApplyPlanNote() {
+  if (!planNote_ || !plans_) return;
+  const subscription_state::Copy* note = subscription_state::BuyProNoteCopyFor(
+      balance_.PlanNote(plans_->Yearly(), !crypto_pay::IsCoin(method_)));
+  planNote_->set_text(note ? T_(note->key, note->english) : "");
+  planNote_->set_visible(note != nullptr);
 }
 
 void UpgradeSheet::EmitPurchase(const char* outcome, const std::string& errorClass) {
@@ -674,6 +703,7 @@ void UpgradeSheet::OpenCheckout(bool yearly) {
   SelectMethod(crypto_pay::kMethodCard);
   if (plans_) plans_->Select(yearly);
   if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly, balance_.Tier().yearlyTrialDays));
+  ApplyPlanNote();
   present();
   StartCheckout();
 }
@@ -788,17 +818,20 @@ void UpgradeSheet::StartCheckout() {
   paySheetSubscriptionId_.clear();
   checkoutSessionId_.clear();
   cardPaymentReported_ = false;
+  // read now: a webhook can make the network Pro before the pay page hands back
+  proBeforeAttempt_ = balance_.IsPro();
+  cardCredited_ = false;
   cardReportStoreId_.clear();
   // a card purchase's success shows no refund code
   paidRefundCode_.clear();
   purchaseMethod_ = crypto_pay::kMethodCard;
   purchasePlan_.clear();
   EmitPurchase("started");
-  // A legacy guest network buys nothing. The owners gate their entries
+  // A guest network whose server refuses its payment buys nothing. The owners gate their entries
   // (MainWindow::OpenUpgrade, OnboardingWindow::StartCheckout); this is a
   // guest the balance reported after the sheet opened. As for the server's
   // refusal, the sheet hides and its owner opens the conversion.
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     RefuseForGuest();
     return;
   }
@@ -876,9 +909,9 @@ void UpgradeSheet::RequestPaymentSheet() {
 #endif
 }
 
-// A checkout leg's call failed before any answer: the sheet's line by the
-// sdk's kind (busy for retry_shortly, sign in again for not_sent), never the
-// call's text.
+// A checkout leg's call failed before any answer: the line by the sdk's kind
+// (busy for retry_shortly, sign in again for not_sent, else that the checkout
+// may not have started and nothing was charged), never the call's text.
 void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
   if (!purchaseEmitted_) {
     EmitPurchase("failed", "transport");
@@ -886,7 +919,8 @@ void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
   }
   SetState(State::Options);
   const ServerRefusalText refusal = ServerRefusalTextFor(
-      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(), kUpgradeSheetRefusalLine);
+      kind.empty() ? std::string(api_error::kFailed) : kind, std::string(),
+      kCheckoutStartUnknownLine);
   errorLabel_->set_text(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
   errorLabel_->set_visible(true);
 }
@@ -911,12 +945,11 @@ void UpgradeSheet::RequestSession(bool embedded) {
       purchaseEmitted_ = true;
     }
     SetState(State::Options);
-    errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                             "Something went wrong. Please try again later."));
+    errorLabel_->set_text(T_(kUpgradeSheetRefusalLine.key, kUpgradeSheetRefusalLine.english));
     errorLabel_->set_visible(true);
     return;
   }
-  if (balance_.IsGuest()) {
+  if (balance_.SignsInFirst()) {
     RefuseForGuest();
     return;
   }
@@ -958,8 +991,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             SetState(State::Options);
             errorLabel_->set_text(
                 message.empty()
-                    ? T_("something_went_wrong_please_try_again_later",
-                         "Something went wrong. Please try again later.")
+                    ? T_(kCheckoutStartUnknownLine.key, kCheckoutStartUnknownLine.english)
                     : message);
             errorLabel_->set_visible(true);
           };
@@ -1013,7 +1045,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
                  "Complete your purchase in the browser. Your plan updates here automatically "
                  "once payment is confirmed."));
           ReportCardPayment(/*paySheet=*/false);
-          balance_.StartConfirmationPolling();
+          balance_.StartConfirmationPolling(proBeforeAttempt_);
           SetState(State::Waiting);
         });
       });
@@ -1065,7 +1097,8 @@ void UpgradeSheet::ReportCardPayment(bool paySheet) {
           switch (CardReportOutcomeFor(credited, refused)) {
             case CardReportOutcome::Credited:
               // the server holds the credit: read the balance now, which also
-              // takes a timed-out wait to the success state
+              // takes a timed-out wait to the success state (OnBalanceChanged)
+              if (attempt == attempt_) cardCredited_ = true;
               balance_.FetchNow();
               return;
             case CardReportOutcome::Refused:
@@ -1104,8 +1137,10 @@ void UpgradeSheet::OnCardPaymentRefused(uint64_t attempt, const std::string& cod
   }
   // the code's own line (incorrect_cvc, card_declined), else the sheet's own
   // line with the server's words under it (ServerRefusalText.hpp)
+  // the person has paid: a refusal without a line of its own doesn't say
+  // whether the money comes back
   const ServerRefusalText refusal =
-      ServerRefusalTextFor(code, message, kUpgradeSheetRefusalLine);
+      ServerRefusalTextFor(code, message, kPaymentOutcomeUnknownLine);
   refusal_ = ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal);
   if (action == CardRefusalAction::ShowAtOpen) {
     // hidden: the sheet leaves the wait now, and its next open shows the refusal
@@ -1374,7 +1409,7 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
       if (!sessionId.empty()) checkoutSessionId_ = sessionId;
       ReportCardPayment(/*paySheet=*/!checkoutRedirect);
       waitingLabel_->set_text(T_("processing_payment", "Processing payment"));
-      balance_.StartConfirmationPolling();
+      balance_.StartConfirmationPolling(proBeforeAttempt_);
       SetState(State::Waiting);
       return;
     }
@@ -1382,12 +1417,12 @@ void UpgradeSheet::HandleCheckoutCallback(const std::string& uri) {
     EmitPurchase("failed", paySheetActive_ ? "payment_sheet" : "checkout");
     purchaseEmitted_ = true;
     SetState(State::Options);
-    // the page's code in this app's words when it knows it, else the page's text
-    const CheckoutFailureText failure = CheckoutFailureTextFor(errorCode, errorMessage);
-    errorLabel_->set_text(failure.key
-                              ? Glib::ustring(g_dpgettext2(GETTEXT_PACKAGE, failure.key,
-                                                           failure.english))
-                              : Glib::ustring(failure.pageText));
+    // the page's code in this app's words when it knows it, else whether money
+    // moved, with the page's text under it
+    const CheckoutFailureText failure =
+        CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect);
+    errorLabel_->set_text(ServerRefusalDisplay(T_(failure.key, failure.english),
+                                               {{failure.key, failure.english}, failure.pageText}));
     errorLabel_->set_visible(true);
   });
 }
@@ -1423,7 +1458,7 @@ void UpgradeSheet::OnWebProcessTerminated() {
                "The checkout view closed unexpectedly. If your payment went through, your plan "
                "updates here automatically — there's no need to buy again."));
         ReportCardPayment(/*paySheet=*/paySheetActive_);
-        balance_.StartConfirmationPolling();
+        balance_.StartConfirmationPolling(proBeforeAttempt_);
         SetState(State::Waiting);
         return;
       case CheckoutCrashRoute::RetryCheckout:
@@ -1437,8 +1472,8 @@ void UpgradeSheet::OnWebProcessTerminated() {
           purchaseEmitted_ = true;
         }
         SetState(State::Options);
-        errorLabel_->set_text(T_("something_went_wrong_please_try_again_later",
-                                 "Something went wrong. Please try again later."));
+        // no page rendered in this attempt: nothing was paid
+        errorLabel_->set_text(T_(kUpgradeSheetRefusalLine.key, kUpgradeSheetRefusalLine.english));
         errorLabel_->set_visible(true);
         return;
     }
@@ -1476,14 +1511,17 @@ void UpgradeSheet::OnBalanceChanged() {
   // confirmation deadline gave up (the store falls back to the background
   // poll, and every window re-show fetches) — the purchase did go through,
   // so recover straight to the success state.
-  if (state_ == State::TimedOut && balance_.IsPro()) {
+  // An account that already was Pro waits for its payment's credit: Pro alone
+  // says nothing about it.
+  const bool confirmed =
+      CardPaymentConfirmed(proBeforeAttempt_, cardCredited_, balance_.IsPro());
+  if (confirmed && (state_ == State::Waiting || state_ == State::TimedOut)) {
     SetState(State::Success);
+    // the poll of an account that already was Pro doesn't end on Pro
+    if (proBeforeAttempt_) balance_.StopConfirmationPolling();
     return;
   }
-  if (state_ != State::Waiting) return;
-  if (balance_.IsPro()) {
-    SetState(State::Success);
-  } else if (balance_.PurchaseConfirmationTimedOut()) {
+  if (state_ == State::Waiting && balance_.PurchaseConfirmationTimedOut()) {
     SetState(State::TimedOut);
   }
 }
@@ -1509,6 +1547,7 @@ void UpgradeSheet::ApplyMethod() {
   if (coin && !plans_->Yearly()) plans_->Select(true);
   joinLabel_->set_text(JoinLabel());
   finePrint_->set_visible(coin);
+  ApplyPlanNote();
   if (offerLine_) offerLine_->SetCardTermsShown(!coin);
   // a coin that could not be quoted stays selectable for a retry
   methodRow_->SetUnavailable(coin && method_ == unavailableAsset_);
@@ -1640,15 +1679,14 @@ void UpgradeSheet::OnCryptoStartFailed(const crypto_pay::InvoiceView& invoice) {
         purchaseEmitted_ = true;
       }
       SetState(State::Options);
-      // rate limited, offer unavailable, start failed, or no answer: the
-      // sheet's own refusal line, with the server's words under it when it
-      // has no line of its own (ServerRefusalText.hpp)
+      // rate limited, offer unavailable or start failed: that nothing was
+      // charged, with the server's words under it when it has no line of its
+      // own (ServerRefusalText.hpp)
       // a start whose call failed carries the sdk's kind as its code (sdk
       // CryptoInvoiceViewController), worded alone: errorMessage is for the
       // log (linux audit LIN-8)
       const ServerRefusalText refusal =
-          ServerRefusalTextFor(invoice.errorCode, invoice.errorMessage, kUpgradeSheetRefusalLine,
-                               kCryptoInvoiceUnconfirmedLine);
+          CryptoStartFailureTextFor(invoice.errorCode, invoice.errorMessage);
       errorLabel_->set_text(
           ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
       errorLabel_->set_visible(true);
@@ -1676,6 +1714,9 @@ void UpgradeSheet::OnCryptoPaid() {
     holdsCelebration_ = true;
     host_.CryptoInvoice().HoldCelebration();
   }
+  // the paid invoice is this payment's confirmation: a wait the sheet opens
+  // onto again follows Pro
+  proBeforeAttempt_ = false;
   // What a confirmed card purchase does: the confirmation poll reads the
   // credited Pro (the window's Pro celebration follows the flip), and the
   // sheet shows its success, which reports the purchase completed once.

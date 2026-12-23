@@ -232,7 +232,8 @@ UR_TEST(CryptoPayWiring_PaidAndRefusals) {
   InOrder(failed, {"crypto_pay::StartRefusal::GuestSignIn:", "RefuseForGuest();",
                    "crypto_pay::StartRefusal::Unavailable:", "unavailableAsset_ =",
                    "SetState(State::Options);", "ApplyMethod();", "crypto_pay::StartRefusal::Other:",
-                   "ServerRefusalTextFor(", "kUpgradeSheetRefusalLine", "errorLabel_->set_visible(true);"});
+                   "CryptoStartFailureTextFor(invoice.errorCode, invoice.errorMessage)",
+                   "errorLabel_->set_visible(true);"});
   // Pay another way gives the invoice up and goes back to Card
   const std::string build = FunctionBody(sheet, "void UpgradeSheet::BuildUi() {");
   InOrder(build, {"invoiceView_->on_pay_another_way = [this] {", "host_.CryptoInvoice().Dismiss();",
@@ -508,7 +509,7 @@ UR_TEST(CryptoPayWiring_TheAccountRows) {
                   "T_(\"crypto_payment_in_progress\", \"Payment in progress\")",
                   "on_open_crypto_invoice();"});
   const std::string apply = FunctionBody(page, "void AccountPage::ApplyBalance(const AccountBalance& snapshot) {");
-  InOrder(apply, {"balance_.cryptoTermNotice && !balance_.guest",
+  InOrder(apply, {"balance_.cryptoTermNotice && !balance_.signsInFirst",
                   "T_(\"crypto_term_ended_notice\",", "Renew by {} to keep Pro.",
                   "balance_.cryptoTermRenewBy", "crypto_pay::StoreDoesNotRenew(balance_.subscriptionStoreFamily)"});
   // a crypto store never gets the Stripe portal

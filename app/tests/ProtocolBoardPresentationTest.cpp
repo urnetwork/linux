@@ -923,8 +923,10 @@ UR_TEST(ProtocolBoard_AClaimedTileShowsTheFleetsUidRankAndSelection) {
     UR_EXPECT_TEXT("", tile.fleets[1].selection);
     UR_EXPECT_FALSE(tile.fleets[1].selected);
   }
-  UR_EXPECT_TEXT("Emission is paid to your coldkey directly. Bindings renew per epoch.",
-                 tile.boundDetail);
+  UR_EXPECT_TEXT(
+      "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to "
+      "be renewed.",
+      tile.boundDetail);
   UR_EXPECT_TEXT("", tile.demotion);
   UR_EXPECT_TRUE(tile.showSign);
   UR_EXPECT_FALSE(tile.showClaim);

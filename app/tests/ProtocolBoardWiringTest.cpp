@@ -194,7 +194,8 @@ UR_TEST(ProtocolBoardWiring_TheTop200TileReadsTheOwnPlace) {
   UR_EXPECT_TRUE(Contains(
       tile,
       "protocol_board::TileFor(protocol_->Mine(), protocol_->SignedIn(), ProtocolBoardWords());"));
-  UR_EXPECT_TRUE(Before(tile, "if (!tile.bindingOpen) {", "MakeGoldButton(tile.claimText);"));
+  UR_EXPECT_TRUE(Before(tile, "if (!tile.bindingOpen) {",
+                        "MakeGoldButton(spotTile_.tap ? spotTile_.label : tile.claimText);"));
   // no error state on the tile: a 404 or a failure hides it (TileFor)
   UR_EXPECT_TRUE(Before(tile, "top200Card_->set_visible(show);", "if (!show) return;"));
   UR_EXPECT_FALSE(Contains(tile, "something_went_wrong"));
@@ -206,7 +207,7 @@ UR_TEST(ProtocolBoardWiring_TheTop200TileReadsTheOwnPlace) {
   // "Claim on Earnings": the tile, or its claim link with pane A folded away
   UR_EXPECT_TRUE(Contains(page, "protocol_->on_claim = [this] { OnProtocolClaim(); };"));
   const std::string claim = FunctionBody(page, "void EarningsPage::OnProtocolClaim()");
-  UR_EXPECT_TRUE(Contains(claim, "OpenLink(kTop200Url);"));
+  UR_EXPECT_TRUE(Contains(claim, "OpenTop200Screen();"));
   UR_EXPECT_TRUE(
       Contains(claim, "if (top200ClaimButton_ != nullptr) top200ClaimButton_->grab_focus();"));
 }

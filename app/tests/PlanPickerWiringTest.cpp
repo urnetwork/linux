@@ -120,7 +120,8 @@ UR_TEST(PlanPicker_NoSavingBadge) {
 
 // Every Get Pro sheet says what UR Pro adds, under its title, on every
 // opening (owner 2026-12-21), in the benefits sentence every Get Pro sheet
-// uses (pro_benefits_tooltip, "Longer, with hosted proxies"); the out-of-data
+// uses (pro_benefits_tooltip, "Longer, with hosted proxies", until the server
+// reports hosted proxies as part of Pro: ProBenefits); the out-of-data
 // alert keeps its own approved line (out_of_data_free_body).
 UR_TEST(PlanPicker_TheGetProSheetSaysWhatProAdds) {
   const std::string notice = ReadCode("InsufficientBalanceNotice.hpp");
@@ -132,13 +133,14 @@ UR_TEST(PlanPicker_TheGetProSheetSaysWhatProAdds) {
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
   UR_EXPECT_TRUE(!Contains(sheet, "out_of_data_free_body"));
   const std::string build = FunctionBody(sheet, "void UpgradeSheet::BuildUi() {");
-  UR_EXPECT_TRUE(Before(build, "T_(\"get_pro\", \"Get Pro\")",
-                        "balance_notice::kProBenefits.key, balance_notice::kProBenefits.english"));
-  UR_EXPECT_TRUE(Before(build, "balance_notice::kProBenefits.english",
+  UR_EXPECT_TRUE(Before(build, "T_(\"get_pro\", \"Get Pro\")", "ApplyBenefits();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyBenefits() {"),
+                          "balance_notice::ProBenefits("));
+  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits_);",
                         "optionsBox_->append(*freeRefreshBox_);"));
-  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits);", "optionsBox_->append(*plans_);"));
+  UR_EXPECT_TRUE(Before(build, "optionsBox_->append(*benefits_);", "optionsBox_->append(*plans_);"));
   // shown on every opening: nothing hides it
-  UR_EXPECT_TRUE(!Contains(sheet, "benefits->set_visible("));
+  UR_EXPECT_TRUE(!Contains(sheet, "benefits_->set_visible("));
 }
 
 // The last onboarding page with no active offer (owner 2026-12-21, "Fix
@@ -196,4 +198,21 @@ UR_TEST(OfferPage_NoOfferShowsTheRegularYearlyPlan) {
   for (const char* fallback : {"percentOff = 25", "monthsFree = 3", "firstYear = 30", "regularYear = 40"}) {
     UR_EXPECT_TRUE_MSG(fallback, !Contains(presentation, fallback));
   }
+}
+
+// Under the button that buys a plan: it starts when the time already paid for
+// ends. The sdk decides by the plan and the method (BuyProPlanNoteFor), so the
+// line follows a tap on either, and a payment made since.
+UR_TEST(PlanPicker_TheLineUnderTheButtonFollowsPlanAndMethod) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  const std::string note = FunctionBody(sheet, "void UpgradeSheet::ApplyPlanNote() {");
+  UR_EXPECT_TRUE(Contains(note, "balance_.PlanNote(plans_->Yearly(), !crypto_pay::IsCoin(method_))"));
+  UR_EXPECT_TRUE(Before(note, "BuyProNoteCopyFor(", "planNote_->set_visible(note != nullptr);"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyPrices() {"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::ApplyMethod() {"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void UpgradeSheet::OpenCheckout("), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "plans_->on_select = [this](bool)"), "ApplyPlanNote();"));
+  UR_EXPECT_TRUE(Contains(FunctionBody(ReadCode("SubscriptionBalance.cpp"),
+                                       "std::string SubscriptionBalanceStore::PlanNote("),
+                          "stateTracker_->getPlanNote(yearly, card);"));
 }

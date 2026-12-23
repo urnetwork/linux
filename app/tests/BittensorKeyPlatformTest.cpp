@@ -10,6 +10,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <sys/stat.h>
 
+#include <cerrno>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -177,6 +178,37 @@ UR_TEST(BittensorKeyNotes_PrivateFileAndMalformedReadsAsNone) {
   // and a write over it starts a good object again
   UR_EXPECT_EQ(0, key::WriteNoteAt(dir.File(), kNetworkA, "saved_address", "5Address"));
   UR_EXPECT_TEXT(std::string("5Address"), key::ReadNoteAt(dir.File(), kNetworkA, "saved_address"));
+}
+
+// The note of a conversion that was sent stands between it and a second one: a
+// file that can't answer is never "nothing was sent", and is never written over.
+// Before, every such file read as no notes, and the next write replaced it.
+UR_TEST(BittensorKeyNotes_ASentConversionIsNeverReadAsNone) {
+  NotesDir dir;
+  if (!dir.Ok()) {
+    UR_FAIL("could not make a temporary directory");
+    return;
+  }
+  const std::string note(key::kPendingConvertNote);
+  const std::string away = "unavailable";
+  // no file is an answer: nothing was sent
+  UR_EXPECT_TEXT(std::string(), key::ReadNoteAt(dir.File(), kNetworkA, note, away));
+  UR_EXPECT_EQ(0, key::WriteNoteAt(dir.File(), kNetworkA, note, "{\"hash\":\"0x01\"}"));
+  UR_EXPECT_TEXT(std::string("{\"hash\":\"0x01\"}"),
+                 key::ReadNoteAt(dir.File(), kNetworkA, note, away));
+  UR_EXPECT_TEXT(std::string(), key::ReadNoteAt(dir.File(), kNetworkB, note, away));
+  // a file that holds something else: unknown for this note, none for the others
+  std::ofstream(dir.File(), std::ios::binary | std::ios::trunc) << "not json";
+  UR_EXPECT_TEXT(away, key::ReadNoteAt(dir.File(), kNetworkA, note, away));
+  UR_EXPECT_TEXT(std::string(), key::ReadNoteAt(dir.File(), kNetworkA, "saved_address", away));
+  // a file that is there and can't be read (a directory stands for one, which
+  // even root can't read as a file)
+  UR_EXPECT_TRUE(fs::remove(dir.File()));
+  UR_EXPECT_TRUE(fs::create_directory(dir.File()));
+  UR_EXPECT_TEXT(away, key::ReadNoteAt(dir.File(), kNetworkA, note, away));
+  UR_EXPECT_TEXT(std::string(), key::ReadNoteAt(dir.File(), kNetworkA, "saved_address", away));
+  UR_EXPECT_EQ(EIO, key::WriteNoteAt(dir.File(), kNetworkA, note, "{}"));
+  UR_EXPECT_TRUE(fs::is_directory(dir.File()));
 }
 
 // No network id or no name is no note, and writes nothing.

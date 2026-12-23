@@ -1463,6 +1463,176 @@ msgctxt "bittensor_continue_in_browser"
 msgid "Continue in your browser and approve the request in the {} extension."
 msgstr "ブラウザで続行し、{} 拡張機能でリクエストを承認してください。"
 
+#. Earnings screen, the payout card: link that opens the Convert SN25α to TAO screen.
+msgctxt "bittensor_convert_action"
+msgid "Convert to TAO"
+msgstr "TAO に変換"
+
+#. Convert SN25α to TAO screen, label before the SN25α this key holds.
+msgctxt "bittensor_convert_balance"
+msgid "On this key"
+msgstr "このキーの残高"
+
+#. Convert SN25α to TAO screen, under the title. The TAO stays on the key in this app, which can't send it.
+msgctxt "bittensor_convert_body"
+msgid "The TAO lands on this same key. To send it, use a Bittensor wallet with your recovery phrase."
+msgstr "TAO はこの同じキーに入ります。送金するには、復元フレーズを入れた Bittensor ウォレットを使用してください。"
+
+#. Convert SN25α to TAO screen, the button that sends the conversion.
+msgctxt "bittensor_convert_confirm"
+msgid "Convert"
+msgstr "変換"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_done_title. Both amounts come with their unit, like 5 SN25α and 0.0208 TAO.
+msgctxt "bittensor_convert_done_body"
+msgid "{0} became {1}."
+msgstr "{0} が {1} になりました。"
+
+#. Convert SN25α to TAO screen, title when the conversion is done.
+msgctxt "bittensor_convert_done_title"
+msgid "Converted"
+msgstr "変換しました"
+
+#. Convert SN25α to TAO screen, an error under the amount: what was typed isn't a number.
+msgctxt "bittensor_convert_error_amount"
+msgid "Enter an amount, like 1.5."
+msgstr "1.5 のように数量を入力してください。"
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_high"
+msgid "You can convert up to {}."
+msgstr "最大 {} まで変換できます。"
+
+#. Convert SN25α to TAO screen, an error under the amount. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_error_amount_low"
+msgid "The smallest conversion is about {}."
+msgstr "最小の変換額は約 {} です。"
+
+#. Convert SN25α to TAO screen, an error when Bittensor can't be reached.
+msgctxt "bittensor_convert_error_chain"
+msgid "Couldn't reach Bittensor. Try again in a minute."
+msgstr "Bittensor に接続できませんでした。1 分後にもう一度お試しください。"
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title: the time in which the transaction counts is over.
+msgctxt "bittensor_convert_error_expired"
+msgid "This conversion didn't go through in time, and now it can't. Nothing was charged."
+msgstr "この変換は時間内に完了せず、今後も完了しません。費用はかかっていません。"
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title. Unlike the other errors, the fee is gone.
+msgctxt "bittensor_convert_error_failed"
+msgid "Bittensor couldn't complete this conversion, so nothing was sold. The network fee was still charged."
+msgstr "Bittensor がこの変換を完了できなかったため、何も売却されていません。ただし、ネットワーク手数料はかかりました。"
+
+#. Convert SN25α to TAO screen, an error under the amount: a sale of this size would lower the price too much.
+msgctxt "bittensor_convert_error_impact"
+msgid "That much at once would move the price too far. Convert less at a time."
+msgstr "一度にこれだけ変換すると、価格が動きすぎます。1 回の量を減らしてください。"
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_nothing"
+msgid "There's no SN25α on this key yet."
+msgstr "このキーにはまだ SN25α がありません。"
+
+#. Convert SN25α to TAO screen, an error under the amount.
+msgctxt "bittensor_convert_error_pending"
+msgid "Another transaction from this key is still on its way. Try again in a few minutes."
+msgstr "このキーの別の取引がまだ処理中です。数分後にもう一度お試しください。"
+
+#. Convert SN25α to TAO screen, an error under the amount: the price changed before the conversion was sent.
+msgctxt "bittensor_convert_error_price"
+msgid "The price moved, so nothing was sent. Check the new numbers and try again."
+msgstr "価格が動いたため、何も送信されませんでした。新しい数字を確認して、もう一度お試しください。"
+
+#. Convert SN25α to TAO screen, an error under bittensor_convert_failed_title.
+msgctxt "bittensor_convert_error_refused"
+msgid "Bittensor refused this conversion. Nothing was charged."
+msgstr "Bittensor がこの変換を拒否しました。費用はかかっていません。"
+
+#. Convert SN25α to TAO screen, an error under the amount: even everything on the key is too little.
+msgctxt "bittensor_convert_error_too_little"
+msgid "This key holds too little SN25α to convert. It has to cover the fee and Bittensor's smallest conversion."
+msgstr "このキーの SN25α は少なすぎて変換できません。手数料と Bittensor の最小変換額をまかなえる量が必要です。"
+
+#. Convert SN25α to TAO screen, an error: Bittensor's software changed and this version of the app can't convert.
+msgctxt "bittensor_convert_error_update"
+msgid "Bittensor changed how converting works. The app needs an update before it can convert."
+msgstr "Bittensor の変換の仕組みが変わりました。変換するには、アプリのアップデートが必要です。"
+
+#. Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.
+msgctxt "bittensor_convert_failed_title"
+msgid "Nothing was converted"
+msgstr "何も変換されませんでした"
+
+#. Convert SN25α to TAO screen, label before Bittensor's network fee.
+msgctxt "bittensor_convert_fee"
+msgid "Network fee"
+msgstr "ネットワーク手数料"
+
+#. Convert SN25α to TAO screen, a note under the numbers. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_fee_in_alpha"
+msgid "This key has too little TAO for the fee, so it pays about {} instead."
+msgstr "このキーは手数料に使う TAO が少なすぎるため、代わりに約 {} を支払います。"
+
+#. Convert SN25α to TAO screen, short button in the amount field that fills in the most that can be converted.
+msgctxt "bittensor_convert_max"
+msgid "Max"
+msgstr "最大"
+
+#. Convert SN25α to TAO screen, label before the lowest amount of TAO the sale accepts, before a fee paid in TAO. Below it nothing is sold.
+msgctxt "bittensor_convert_minimum"
+msgid "Sells for at least"
+msgstr "最低売却額"
+
+#. Convert SN25α to TAO screen, label before the TAO that one SN25α is worth now.
+msgctxt "bittensor_convert_price"
+msgid "Price of 1 SN25α"
+msgstr "1 SN25α の価格"
+
+#. Convert SN25α to TAO screen, label before the TAO that should arrive.
+msgctxt "bittensor_convert_receive"
+msgid "You get about"
+msgstr "受け取る額（約）"
+
+#. Convert SN25α to TAO screen, a note under the numbers: what would be left is so small that Bittensor sells it too. The amount comes with its unit, SN25α.
+msgctxt "bittensor_convert_remainder"
+msgid "The other {} converts too, because Bittensor doesn't keep a balance that small."
+msgstr "残りの {} も変換されます。Bittensor はこれほど少ない残高を保持しないためです。"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_sending_title.
+msgctxt "bittensor_convert_sending_body"
+msgid "This usually takes a few seconds."
+msgstr "通常は数秒かかります。"
+
+#. Convert SN25α to TAO screen, title while the conversion is being sent.
+msgctxt "bittensor_convert_sending_title"
+msgid "Sending your conversion"
+msgstr "変換を送信しています"
+
+#. Convert SN25α to TAO screen, title.
+msgctxt "bittensor_convert_title"
+msgid "Convert SN25α to TAO"
+msgstr "SN25α を TAO に変換"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_unknown_title.
+msgctxt "bittensor_convert_unknown_body"
+msgid "We couldn't confirm what this conversion did. Check your balance before you convert again."
+msgstr "この変換の結果を確認できませんでした。もう一度変換する前に、残高を確認してください。"
+
+#. Convert SN25α to TAO screen, title when the app couldn't confirm what a sent conversion did.
+msgctxt "bittensor_convert_unknown_title"
+msgid "Check your balance"
+msgstr "残高を確認してください"
+
+#. Convert SN25α to TAO screen, under bittensor_convert_waiting_title.
+msgctxt "bittensor_convert_waiting_body"
+msgid "Your conversion was sent. It usually takes about a minute. You can close the app and look again later."
+msgstr "変換を送信しました。通常は約 1 分かかります。アプリを閉じて、後で確認できます。"
+
+#. Convert SN25α to TAO screen, title after sending, until Bittensor has confirmed.
+msgctxt "bittensor_convert_waiting_title"
+msgid "Waiting for Bittensor"
+msgstr "Bittensor を待っています"
+
 #. Bittensor wallet error, on the ur.io wallet card and sign-in, and in the apps when the ur.io bridge page returns address_not_in_wallet: the chosen wallet does not offer the account of the address the user typed (Talisman does not hold it or has not connected it to the site; a WalletConnect wallet connected another account), so nothing was signed. The argument is the wallet product name (Talisman or WalletConnect).
 msgctxt "bittensor_error_address_not_in_wallet"
 msgid "Your {} wallet doesn't have the address you entered. Add or connect that account in the wallet, or enter an address it has."
@@ -1948,6 +2118,11 @@ msgctxt "bittensor_manual_choice"
 msgid "Sign manually"
 msgstr "手動で署名"
 
+#. Button that copies a full btcli command: in ur.io's manual signing form, and on the Top 200 screen of the one-tap claim in the apps.
+msgctxt "bittensor_manual_copy_command"
+msgid "Copy btcli command"
+msgstr "btcli コマンドをコピー"
+
 #. First line of the manual signing form, on ur.io and in the apps' sheet. Support inbox 8167: a user waited for a wallet window that never comes on this path.
 msgctxt "bittensor_manual_no_popup"
 msgid "No wallet window opens for this. You sign the message yourself, then paste the signature below."
@@ -2092,6 +2267,31 @@ msgstr "正しい方法で\nインターネットを\n構築する"
 msgctxt "build_right_description"
 msgid "Build the internet the right way with URnetwork"
 msgstr "URnetworkで正しい方法でインターネットを構築する"
+
+#. A small button beside the plan on the Account screen, for someone whose Pro renews by itself: buys one more year of Pro. The line under it is buy_pro_new_year_note.
+msgctxt "buy_pro_add_year"
+msgid "Add a year"
+msgstr "1 年追加"
+
+#. A small button beside the plan on the Account screen, for someone who pays for Pro by card every month: changes the plan to yearly billing. Also the title of the screen it opens. The line under the button is buy_pro_difference_note.
+msgctxt "buy_pro_change_to_yearly"
+msgid "Change to yearly"
+msgstr "年払いに変更"
+
+#. The line under the button buy_pro_change_to_yearly: today's payment is the yearly price less what is left of the month already paid for.
+msgctxt "buy_pro_difference_note"
+msgid "You pay only the difference today."
+msgstr "本日のお支払いは差額のみです。"
+
+#. Under the button that buys the monthly plan by card while paid Pro time is left: charged today, starts later. Beside buy_pro_new_year_note, which is about a year.
+msgctxt "buy_pro_new_plan_note"
+msgid "Your new plan starts when your current time ends."
+msgstr "新しいプランは、現在の期間が終わると始まります。"
+
+#. The line under buy_pro_add_year, and under crypto_term_renew (Renew) for someone whose Pro ends by itself. A year bought now starts when the time already paid for ends, so no paid day is lost. New year = the year of Pro bought now, never the holiday on January 1.
+msgctxt "buy_pro_new_year_note"
+msgid "Your new year starts when your current time ends."
+msgstr "新しい 1 年分の Pro は、現在の期間が終わると始まります。"
 
 #. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
 msgctxt "by_default_you_get_10_gib_month_here_s_how_you"
@@ -2318,7 +2518,7 @@ msgctxt "claim_to_address_linux"
 msgid "To {}"
 msgstr "送り先：{}"
 
-#. Shown when the device cannot send claims (no gas key on this host).
+#. Shown when the device cannot send claims (no gas key on this host). Linux and Windows.
 msgctxt "claim_unavailable_linux"
 msgid "Claiming is not available on this device yet."
 msgstr "このデバイスではまだ受け取りを利用できません。"
@@ -3251,7 +3451,7 @@ msgctxt "crypto_term_ended_notice"
 msgid "Your paid year of Pro has ended. Renew by {} to keep Pro."
 msgstr "お支払い済みの Pro の 1 年間が終了しました。Pro を継続するには、{} までに更新してください。"
 
-#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year.
+#. Button on the notice that a crypto-paid year of Pro has ended: opens the plan picker to pay for another year. Also a small button beside the plan on the Account screen, for someone whose Pro ends by itself (the line under it: buy_pro_new_year_note).
 msgctxt "crypto_term_renew"
 msgid "Renew"
 msgstr "更新する"
@@ -6088,6 +6288,11 @@ msgctxt "email_support_at"
 msgid "Email support at"
 msgstr "サポートへのメール："
 
+#. One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is "ur.io/embed", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.
+msgctxt "embed_plan_many_proxies"
+msgid "Running many proxies? Ask about the Embed plan: {}"
+msgstr "多数のプロキシをお使いですか？Embed プランについてお問い合わせください：{}"
+
 #. Emoji keyboard group: sports, games and activities.
 msgctxt "emoji_group_activities"
 msgid "Activities"
@@ -6593,6 +6798,11 @@ msgctxt "extension_data_limit_disconnect_first"
 msgid "To buy data, press Disconnect first. Payment can't get through until you do."
 msgstr "データを購入するには、先に「切断する」を選択してください。それまでは支払いを完了できません。"
 
+#. What ur.io and the browser extension say to an account without Pro that keeps using the extension for a while: the extension is becoming a Pro feature, and it works for this account until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "extension_grace"
+msgid "The browser extension is moving to Pro. Yours works until {}."
+msgstr "ブラウザ拡張機能は Pro の機能になります。お使いの拡張機能は{}まで使えます。"
+
 #. Browser extension popup, the IP line at its top, while the popup asks which IP address the browser's requests leave from. IP is the IP address.
 msgctxt "extension_ip_checking"
 msgid "Checking IP…"
@@ -6623,6 +6833,36 @@ msgctxt "extension_out_of_data_held"
 msgid "Pages won't load in this browser until data is available or you disconnect."
 msgstr "データが利用可能になるか切断するまで、このブラウザではページが読み込まれません。"
 
+#. Button of the browser extension while it waits for a payment on ur.io: the user says that they did not pay, and the extension offers Pro again. The user speaks.
+msgctxt "extension_payment_not_made"
+msgid "I haven't paid"
+msgstr "まだ支払っていません"
+
+#. The Pro step of the browser extension's sign-in, after it opened ur.io in a tab and while nothing is known of the payment. checkout_opened_in_browser says the same in the apps; the extension is in the browser itself, so this one names ur.io. Continue is the button beside it, the way back to that tab. Keep ur.io as it is.
+msgctxt "extension_pro_finish_on_site"
+msgid "Complete your purchase on ur.io. Your plan updates here automatically once payment is confirmed."
+msgstr "ur.io で購入を完了してください。支払いが確認されると、プランはここで自動的に更新されます。"
+
+#. The Pro step of the browser extension's sign-in, under its button: what the button does. {name} is the name of the account (network) the extension is signed in to; it can be long. Keep ur.io as it is.
+msgctxt "extension_pro_opens_site"
+msgid "Opens ur.io in a new tab, signed in to {}."
+msgstr "{} にサインインした状態で、新しいタブに ur.io を開きます。"
+
+#. The Pro step of the browser extension's sign-in, in place of the terms, when the extension could not read the price: ur.io shows it before anything is paid. Keep ur.io as it is.
+msgctxt "extension_pro_price_on_site"
+msgid "You'll see the price on ur.io before you pay."
+msgstr "お支払いの前に、ur.io で価格を確認できます。"
+
+#. What ur.io and the browser extension say to an account that needs Pro to use the extension. Get Pro, or Start free trial where the account can have one, is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "extension_pro_required"
+msgid "The browser extension is part of Pro."
+msgstr "ブラウザ拡張機能は Pro の機能です。"
+
+#. The Pro step of the browser extension's sign-in, under the terms of a plan that starts with a free trial: where to cancel, and that a trial cancelled before its end costs nothing. {address} is the web address of the subscription page, ur.io/app/subscription, and is a link. No date: the server sends the length of the trial, not its end.
+msgctxt "extension_pro_trial_cancel"
+msgid "Cancel at {} before the trial ends and you won't be charged."
+msgstr "トライアルが終わる前に {} でキャンセルすれば、請求されません。"
+
 #. Browser extension popup, note under the button: the browser is set to the extension's proxy, but the popup's own IP check found three times running that requests do not leave through URnetwork.
 msgctxt "extension_proxy_active_network_unreachable"
 msgid "Proxy active but network unreachable."
@@ -6652,6 +6892,11 @@ msgstr "別の拡張機能がプロキシを制御しています"
 msgctxt "extension_status_proxy_policy"
 msgid "Proxy managed by policy"
 msgstr "プロキシはポリシーで管理されています"
+
+#. Browser extension popup, the screen that says the browser extension is part of Pro, second line: only after the extension took its own proxy off because the server refuses it (the end of the 30 days, or Pro that ended). The browser is online on its own connection again, so sites see its real IP address. Say it plainly: this is the one place that tells the person. Keep URnetwork as it is.
+msgctxt "extension_traffic_direct_now"
+msgid "This browser's traffic now goes out directly, without URnetwork."
+msgstr "このブラウザの通信は現在、URnetwork を介さずに直接行われています。"
 
 #. Browser extension popup: a small button, shown while the browser has not let the extension show notifications, that asks the browser for that permission. With it, the extension shows one browser notification when the account runs out of data; without it, the popup's alert and a ! on the toolbar icon show it. It sits under the settings toggles beside extension_out_of_data_alerts_note, and in the out-of-data alert beside Get Pro and Buy data. Short.
 msgctxt "extension_turn_on_alerts"
@@ -6962,6 +7207,26 @@ msgctxt "guest_mode"
 msgid "Guest Mode"
 msgstr "ゲストモード"
 
+#. Body of the request a guest sees right after paying, and at each start, until a sign-in is added. A guest has no email or other sign-in, so only this device can open the account. Title and button: add_a_sign_in_method; to put it off: not_now. The last 'it' is what was paid for (Pro or data).
+msgctxt "guest_paid_add_sign_in_body"
+msgid "What you paid for is tied to this device. Add a sign-in method so you don't lose it if you lose the device."
+msgstr "お支払いいただいた内容は、このデバイスに紐づいています。デバイスをなくしても失わないように、サインイン方法を追加してください。"
+
+#. Button under guest_paid_sign_out_body: signs out although what was paid for is lost.
+msgctxt "guest_paid_sign_out_anyway"
+msgid "Sign out anyway"
+msgstr "それでもサインアウト"
+
+#. Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.
+msgctxt "guest_paid_sign_out_body"
+msgid "You can't sign back in to this network yet, so you would lose what you paid for. Add a sign-in method first."
+msgstr "このネットワークにはまだサインインし直せないため、お支払いいただいた内容が失われます。先にサインイン方法を追加してください。"
+
+#. Title of the question a guest who has paid sees before signing out (no sign-in method yet, so nobody can get back in). A question; the buttons are the add sign-in method button and Sign out anyway.
+msgctxt "guest_paid_sign_out_title"
+msgid "Sign out and lose what you paid for?"
+msgstr "サインアウトして、お支払いいただいた内容を失いますか？"
+
 msgctxt "hash_count"
 msgid "#{}"
 msgstr "#{}"
@@ -7010,6 +7275,26 @@ msgctxt "host_count"
 msgid "{} host"
 msgid_plural "{} hosts"
 msgstr[0] "{}件のホスト"
+
+#. Title of the notice about hosted proxies on the app's main screen and above the device list, which lists the network's hosted proxies: the body is hosted_proxies_grace or hosted_proxies_pro_required. A hosted proxy is a proxy that runs on URnetwork's servers.
+msgctxt "hosted_proxies"
+msgid "Hosted proxies"
+msgstr "ホスト型プロキシ"
+
+#. What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.
+msgctxt "hosted_proxies_grace"
+msgid "Hosted proxies are moving to Pro. Yours works until {}."
+msgstr "ホスト型プロキシは Pro の機能になります。お使いのプロキシは{}まで使えます。"
+
+#. What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required"
+msgid "Hosted proxies are part of Pro."
+msgstr "ホスト型プロキシは Pro の機能です。"
+
+#. Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.
+msgctxt "hosted_proxies_pro_required_message"
+msgid "Hosted proxies are part of Pro. Upgrade to use them again."
+msgstr "ホスト型プロキシは Pro の機能です。再び使うにはアップグレードしてください。"
 
 #. The device list (Manage devices): the first paragraph of the notice under hosted_proxy_smtp_warning_title. {warn} is the date and time the warning was recorded, and {start} is 24 hours later, both written by the platform's own date formatter in the UI language: from {start}, another block suspends the network (hosted_proxy_smtp_warning_repeat). Keep SMTP, 25, 587 and 465 as they are. Use the app's word for hosted proxies. Word it as the port rule hosted proxies enforce, never as if the network's traffic were watched (owner 2026-12-21).
 msgctxt "hosted_proxy_smtp_warning_message"
@@ -8672,7 +8957,7 @@ msgctxt "none"
 msgid "None"
 msgstr "なし"
 
-#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
+#. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer, and puts off the request to add a sign-in after a payment (guest_paid_add_sign_in_body).
 msgctxt "not_now"
 msgid "Not now"
 msgstr "今はしない"
@@ -8833,6 +9118,11 @@ msgctxt "opening_wallet_in_browser"
 msgid "Opening your wallet in the browser…"
 msgstr "ブラウザでウォレットを開いています…"
 
+#. Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router) once hosted proxies are part of Pro: the row leaves the app for ur.io. It names no plan, since a store app must not send a reader to a purchase outside the store. The first sentence of use_on_tv_console_router_note, which stands before then.
+msgctxt "opens_ur_io_in_browser"
+msgid "Opens ur.io in your browser."
+msgstr "ブラウザで ur.io を開きます。"
+
 #. Referring to the two options 'Get started' *or* 'Login with Apple'
 msgctxt "or"
 msgid "or"
@@ -8847,6 +9137,26 @@ msgstr "その他"
 msgctxt "other_plan_cancel"
 msgid "Cancel the other plan"
 msgstr "もう一方のプランを解約"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Keep Pro as is.
+msgctxt "other_plan_card_renewal_off"
+msgid "Your card payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+msgstr "カードでのお支払いを確認しました。もう一方の Pro プランの自動更新を停止したため、そのプランの料金が再び請求されることはありません。"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.
+msgctxt "other_plan_card_renews_apple"
+msgid "You have two active payments for Pro. Your card payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro のお支払いが 2 件有効になっています。カードでのお支払いは確認しましたが、App Store のプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.
+msgctxt "other_plan_card_renews_gamma"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro のお支払いが 2 件有効になっています。カードでのお支払いは確認しましたが、Gamma 払いのプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+
+#. Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.
+msgctxt "other_plan_card_renews_google"
+msgid "You have two active payments for Pro. Your card payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+msgstr "Pro のお支払いが 2 件有効になっています。カードでのお支払いは確認しましたが、Google Play のプランは引き続き自動更新されます。再び請求されないように、解約してください。"
 
 #. Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.
 msgctxt "other_plan_renewal_off"
@@ -9048,6 +9358,11 @@ msgctxt "payment_confirmation_processing"
 msgid "We're confirming your payment now. Your plan will update automatically — you don't need to do anything."
 msgstr "お支払いを確認しています。プランは自動的に更新されます。何もする必要はありません。"
 
+#. Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.
+msgctxt "payment_failed_not_charged"
+msgid "Your payment didn't go through, and nothing was charged. Try again, or pay another way."
+msgstr "お支払いは完了せず、料金は請求されていません。もう一度お試しいただくか、別の方法でお支払いください。"
+
 #. Button on the payment failed notice (payment_failed_trial_notice): opens the app's crypto payment, to pay with a coin instead of the card. Crypto = cryptocurrency; name no coin.
 msgctxt "payment_failed_pay_with_crypto"
 msgid "Pay with crypto"
@@ -9063,10 +9378,10 @@ msgctxt "payment_failed_trial_notice"
 msgid "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
 msgstr "無料トライアルは終了しましたが、初回のお支払いが完了しませんでした。Pro を継続するには、お支払いを再試行してください。"
 
-#. Shown in the payment-problem dialog when the Stripe payment sheet reports a failure. The sheet's own error detail is appended by the caller.
-msgctxt "payment_not_completed"
-msgid "Your payment could not be completed."
-msgstr "お支払いを完了できませんでした。"
+#. Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.
+msgctxt "payment_outcome_unknown"
+msgid "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again."
+msgstr "お支払いが完了したかどうかを確認できませんでした。もう一度お支払いになる前に、数分後にプランをご確認ください。"
 
 #. In-app notice while the renewal payment of a UR Pro subscription has failed (a declined card, for example) and the store is still retrying it. If no payment goes through before the retries end, the subscription is cancelled. Keep UR Pro and Pro (the plan's name) unchanged. Didn't go through = failed.
 msgctxt "payment_past_due_notice"
@@ -9167,6 +9482,31 @@ msgstr "月ごとに請求 · いつでもキャンセル可"
 msgctxt "plan_billed_yearly_price_for_country"
 msgid "Billed once a year · price for {}"
 msgstr "年1回請求 · {}向け価格"
+
+#. Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.
+msgctxt "plan_change_bank_confirm"
+msgid "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
+msgstr "ご利用の銀行がこのお支払いの確認を求めています。ブラウザーで手続きを完了してから、ここに戻ってください。"
+
+#. The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.
+msgctxt "plan_change_credit"
+msgid "We took off {} for the unused days of your month."
+msgstr "今月分の未使用日数に対して {} を差し引きました。"
+
+#. The button of the screen Change to yearly. {amount} is what the card is charged today, with its currency (for example $36.67), the same as in plan_change_to_pay_today.
+msgctxt "plan_change_pay"
+msgid "Pay {}"
+msgstr "{} を支払う"
+
+#. The first line of the screen Change to yearly (title: buy_pro_change_to_yearly). {amount} is what the card is charged today, with its currency (for example $36.67).
+msgctxt "plan_change_to_pay_today"
+msgid "To pay today: {}"
+msgstr "本日のお支払い額: {}"
+
+#. The third line of the screen Change to yearly. {date} is the day the year being bought ends (for example Dec 22, 2027), and {price} the yearly price charged then, with its currency. Your year = the year of Pro being bought.
+msgctxt "plan_change_year_ends"
+msgid "Your year ends on {0}, then renews at {1} a year."
+msgstr "1 年の期間は {0} に終了し、その後は年額 {1} で更新されます。"
 
 #. Plan picker: the subordinate line under the yearly price with the per-month equivalent (ceiling-rounded).
 msgctxt "plan_monthly_equivalent_line"
@@ -9344,6 +9684,11 @@ msgctxt "pro_benefits_tooltip"
 msgid "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
 msgstr "UR Pro では、毎月 10 TiB、品質ティアのプロバイダー、WireGuard・OpenVPN・SOCKS プロファイル、より多くのホスト型プロキシが追加されます。"
 
+#. The benefits line on every Get Pro sheet once hosted proxies are part of Pro, in place of pro_benefits_tooltip: the free plan then has no hosted proxy and no browser extension, so the line says both are what UR Pro adds. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through. Keep UR Pro, TiB, HTTPS, SOCKS, WireGuard and OpenVPN as they are. No superlatives, no added claims.
+msgctxt "pro_benefits_with_extension"
+msgid "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN."
+msgstr "UR Pro では、毎月 10 TiB、品質ティアのプロバイダー、ブラウザ拡張機能、ホスト型プロキシ（HTTPS・SOCKS・WireGuard・OpenVPN）が追加されます。"
+
 #. Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.
 msgctxt "pro_ending_body"
 msgid "It doesn't renew on its own. Renew to keep Pro."
@@ -9368,6 +9713,11 @@ msgstr "Pro の機能を使用中"
 msgctxt "pro_features_stopped"
 msgid "SOCKS, WireGuard and OpenVPN stopped working"
 msgstr "SOCKS、WireGuard、OpenVPN が使えなくなりました"
+
+#. Body under pro_features_stopped while hosted proxies are becoming a Pro feature: SOCKS, WireGuard and OpenVPN already stopped on the account's hosted proxies, and HTTP and HTTPS, which still work, stop at {date}. Upgrading to Pro turns the first back on and keeps the others. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language. The first and the last sentence are pro_features_stopped_message's. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
+msgctxt "pro_features_stopped_grace_message"
+msgid "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until {}. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again."
+msgstr "SOCKS、WireGuard、OpenVPN は Pro の機能のため、お使いのプロキシでは使えなくなりました。HTTP と HTTPS も Pro の機能になります。使えるのは{}までです。すべてを引き続き使うにはアップグレードしてください。WireGuard の再接続には最大 30 分かかることがあり、OpenVPN のデバイスは接続し直す必要があります。"
 
 #. Body under pro_features_stopped: SOCKS, WireGuard and OpenVPN are Pro features, so the hosted proxies of an account on the free plan no longer accept SOCKS, WireGuard or OpenVPN connections, while their HTTP and HTTPS proxies keep working. Upgrading to Pro turns them back on: SOCKS at once, WireGuard within 30 minutes, and OpenVPN once its devices connect again (an OpenVPN client stops when it is refused). Get Pro is the button beside it. Keep SOCKS, WireGuard, OpenVPN, HTTP, HTTPS and Pro as they are.
 msgctxt "pro_features_stopped_message"
@@ -11596,6 +11946,16 @@ msgctxt "site_connect_ext_unlinked_body"
 msgid "The extension is installed but signed out. Set it up with your network to connect."
 msgstr "拡張機能はインストールされていますが、サインアウトしています。接続するにはご自分のネットワークでセットアップしてください。"
 
+#. Connect card, blocker and onboarding step on ur.io, and the browser extension's Pro step, under site_connect_free_app_title: the URnetwork app is free to use and covers every app on the device, where the extension covers one browser. Keep URnetwork as it is.
+msgctxt "site_connect_free_app_body"
+msgid "The URnetwork app is free, and it covers this whole device. Install it and sign in to this account to connect."
+msgstr "URnetwork アプリは無料で、このデバイス全体をカバーします。インストールしてこのアカウントにサインインすると接続できます。"
+
+#. Connect card and blocker on ur.io, and the browser extension's Pro step: the title when the browser extension needs Pro and the account has none. The URnetwork app connects on the free plan; site_connect_free_app_body is the body.
+msgctxt "site_connect_free_app_title"
+msgid "Connect with the free app"
+msgstr "無料アプリで接続"
+
 #. Connect: disconnected status line
 msgctxt "site_connect_ready"
 msgid "Ready to connect"
@@ -11685,6 +12045,11 @@ msgstr "すでに Pro をご利用中のため、請求は発生していませ�
 msgctxt "site_payment_error_network"
 msgid "Could not connect. Check your internet connection and try again."
 msgstr "接続できません。インターネット接続を確認して、もう一度お試しください。"
+
+#. The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.
+msgctxt "site_payment_error_outcome_unknown"
+msgid "We couldn't confirm checkout started. Nothing was charged, so you can try again."
+msgstr "お支払い手続きが開始されたことを確認できませんでした。料金は請求されていないため、もう一度お試しいただけます。"
 
 #. Checkout (ur.io's payment screens; the plan purchase in the F-Droid and dapp Android builds; the upgrade sheet in the macOS direct download, Windows and Linux): the server cannot sell this Pro plan right now (error.code plan_unavailable: no price or product is configured for it). Nothing was charged.
 msgctxt "site_payment_error_plan_unavailable"
@@ -12822,11 +13187,6 @@ msgctxt "thanks_for_the_feedback"
 msgid "Thanks for the feedback!"
 msgstr "フィードバックありがとうございます！"
 
-#. Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.
-msgctxt "the_purchase_could_not_be_completed"
-msgid "The purchase could not be completed. Please try again."
-msgstr "購入を完了できませんでした。もう一度お試しください。"
-
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "there_was_an_error_logging_in"
 msgid "There was an error logging in"
@@ -12873,13 +13233,370 @@ msgstr "トップ 200"
 
 #. Detail under the bound status.
 msgctxt "top200_bound_detail"
-msgid "Emission is paid to your coldkey directly. Bindings renew per epoch."
-msgstr "エミッションは coldkey に直接支払われます。バインドはエポックごとに更新されます。"
+msgid "Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed."
+msgstr "エミッションは coldkey に直接支払われます。バインドの有効期間は最長 12 エポックで、その後は更新が必要です。"
 
 #. Status row once bound.
 msgctxt "top200_bound_status"
 msgid "UID {0} · rank #{1}"
 msgstr "UID {0} · 順位 #{1}"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_again_title, above the Claim your spot button.
+msgctxt "top200_claim_again_body"
+msgid "Another miner's registration replaced yours. Claiming again pays the registration cost again, and it isn't refunded."
+msgstr "別のマイナーの登録が、あなたの登録に置き換わりました。もう一度確保すると登録費用が再びかかり、返金されません。"
+
+#. Top 200 screen of the one-tap claim, title when another registration replaced the network's.
+msgctxt "top200_claim_again_title"
+msgid "You lost your spot"
+msgstr "枠を失いました"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_choosing_title. An IP prefix is a block of internet addresses; use the term of leaderboard_protocol_explainer. No button.
+msgctxt "top200_claim_choosing_body"
+msgid "This takes about 12 hours after you claim. Your devices check in, then URnetwork picks one for each IP prefix. Open the app again after that to finish."
+msgstr "枠を確保してから約 12 時間かかります。デバイスが応答し、その後 URnetwork が IP プレフィックスごとに 1 台を選びます。完了するには、その後アプリをもう一度開いてください。"
+
+#. Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.
+msgctxt "top200_claim_choosing_title"
+msgid "Choosing your devices"
+msgstr "デバイスを選んでいます"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_convert_all_title. sold is the whole SN25α balance and received the TAO it gives, both with their unit; amount is the TAO to send instead, without unit. The key's address with a copy button follows.
+msgctxt "top200_claim_convert_all_body"
+msgid "Registering needs TAO, and your SN25α balance is too small to convert only part of it. The app would convert all {0} into about {1}. Registering uses part of that, and the rest stays on your key. Or send about {2} TAO to the address below, then open this screen again."
+msgstr "登録には TAO が必要ですが、SN25α の残高が少なすぎて一部だけを変換することができません。アプリは {0} をすべて、約 {1} に変換することになります。登録にその一部を使い、残りはキーに残ります。または、下のアドレスに約 {2} TAO を送ってから、この画面をもう一度開いてください。"
+
+#. Top 200 screen of the one-tap claim, button under top200_claim_convert_all_body: converts the whole SN25α balance and goes on with the claim.
+msgctxt "top200_claim_convert_all_confirm"
+msgid "Convert all and claim"
+msgstr "すべて変換して確保"
+
+#. Top 200 screen of the one-tap claim, title when the key's SN25α balance is so small that only all of it can be converted. A question; the button is top200_claim_convert_all_confirm.
+msgctxt "top200_claim_convert_all_title"
+msgid "Convert all your SN25α?"
+msgstr "SN25α をすべて変換しますか？"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_converting_title. No button.
+msgctxt "top200_claim_converting_body"
+msgid "This pays the registration cost. Any TAO left over stays on your key."
+msgstr "これで登録費用を支払います。残った TAO はキーに残ります。"
+
+#. Top 200 screen of the one-tap claim, title while SN25α is being converted to pay the registration cost.
+msgctxt "top200_claim_converting_title"
+msgid "Converting SN25α to TAO"
+msgstr "SN25α を TAO に変換中"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_cost_title. No button.
+msgctxt "top200_claim_cost_body"
+msgid "Registering costs more than usual right now. It usually drops within hours, and the app goes on by itself while it's open."
+msgstr "現在、登録費用が通常より高くなっています。通常は数時間以内に下がり、アプリを開いている間は自動で先に進みます。"
+
+#. Top 200 screen of the one-tap claim, title while the registration cost is unusually high.
+msgctxt "top200_claim_cost_title"
+msgid "Waiting for lower cost"
+msgstr "費用が下がるのを待っています"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it's in the spot. The pool is the provider pool.
+msgctxt "top200_claim_device_in"
+msgid "This device is in the spot, so it isn't in the pool."
+msgstr "このデバイスは枠に入っているため、プールには入っていません。"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it signed, and joins the spot when the next epoch starts. The date has a time too. Don't promise earnings.
+msgctxt "top200_claim_device_joining"
+msgid "This device joins the spot on {}. Until then it stays in the pool."
+msgstr "このデバイスはこの日時に枠に入ります: {}。それまではプールに残ります。"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left, and is back in the pool from the date.
+msgctxt "top200_claim_device_left"
+msgid "This device left the spot. It's back in the pool from {}."
+msgstr "このデバイスは枠を離れました。この日時にプールへ戻ります: {}。"
+
+#. Top 200 screen of the one-tap claim, the row about this device: it left and is in the pool now.
+msgctxt "top200_claim_device_left_now"
+msgid "This device left the spot. It's in the pool."
+msgstr "このデバイスは枠を離れました。プールに入っています。"
+
+#. Top 200 screen of the one-tap claim, the row about this device: a key it knows changed, so it signs nothing until the user allows it.
+msgctxt "top200_claim_device_stopped"
+msgid "Your network's payout key or spot key changed, so this device stopped signing. If you changed it, let it join again."
+msgstr "ネットワークの支払いキーまたは枠のキーが変わったため、このデバイスは署名を停止しました。ご自身で変更した場合は、もう一度参加させてください。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_devices_title. Two counts: devices that signed, and devices that were picked. Written so that neither count needs a plural form.
+msgctxt "top200_claim_devices_body"
+msgid "Signed: {0} of {1}. Each device signs by itself while it's online."
+msgstr "署名済み: {0} / {1}。各デバイスは、オンラインの間に自動で署名します。"
+
+#. Top 200 screen of the one-tap claim, title while the picked devices sign, each by itself.
+msgctxt "top200_claim_devices_title"
+msgid "Your devices are signing"
+msgstr "デバイスが署名しています"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_title: how many devices are in the spot. The count selects the plural form.
+msgctxt "top200_claim_done_body"
+msgid "{} device is in it."
+msgid_plural "{} devices are in it."
+msgstr[0] "{} 台のデバイスが入っています。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_done_body.
+msgctxt "top200_claim_done_renew"
+msgid "It renews by itself if you open the app on this device at least once a week."
+msgstr "このデバイスで週に 1 回以上アプリを開けば、自動で更新されます。"
+
+#. Top 200 screen of the one-tap claim, title when the spot is claimed.
+msgctxt "top200_claim_done_title"
+msgid "Your spot is claimed"
+msgstr "枠を確保しました"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_elsewhere_title. No button.
+msgctxt "top200_claim_elsewhere_body"
+msgid "The key for this spot is on another device in your network. Open the app there at least once a week to keep the spot renewed."
+msgstr "この枠のキーは、ネットワーク内の別のデバイスにあります。枠の更新を続けるには、そのデバイスで週に 1 回以上アプリを開いてください。"
+
+#. Top 200 screen of the one-tap claim, title when another device of the network holds the spot's key.
+msgctxt "top200_claim_elsewhere_title"
+msgid "Claimed on another device"
+msgstr "別のデバイスで確保済み"
+
+#. Top 200 screen of the one-tap claim, an error: a step on Bittensor failed.
+msgctxt "top200_claim_error_chain"
+msgid "Couldn't finish this step on Bittensor. The app tries again by itself."
+msgstr "Bittensor でのこの手順を完了できませんでした。アプリが自動で再試行します。"
+
+#. Top 200 screen of the one-tap claim, an error: Bittensor takes no registrations now.
+msgctxt "top200_claim_error_closed"
+msgid "Bittensor isn't taking registrations right now, so the registration cost wasn't paid. Try again later."
+msgstr "現在、Bittensor は登録を受け付けていないため、登録費用は支払われていません。しばらくしてからもう一度お試しください。"
+
+#. Top 200 screen of the one-tap claim, an error: the list of picked devices failed the checks on this device.
+msgctxt "top200_claim_error_list"
+msgid "The device list didn't pass this device's checks, so nothing was signed. The app tries again by itself."
+msgstr "デバイスの一覧がこのデバイスの確認に合格しなかったため、何も署名されていません。アプリが自動で再試行します。"
+
+#. Top 200 screen of the one-tap claim, an error: this device can't keep a key safely.
+msgctxt "top200_claim_error_no_store"
+msgid "This device has no secure storage for the spot's key. Claim on another device in your network."
+msgstr "このデバイスには、枠のキーを保存する安全なストレージがありません。ネットワーク内の別のデバイスで確保してください。"
+
+#. Top 200 screen of the one-tap claim, an error after the payout key changed.
+msgctxt "top200_claim_error_old_key"
+msgid "This spot belongs to your earlier payout key, so the new one can't register it. The registration cost wasn't paid."
+msgstr "この枠は以前の支払いキーのものなので、新しいキーでは登録できません。登録費用は支払われていません。"
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork refused the approval that the payout key signed.
+msgctxt "top200_claim_error_refused"
+msgid "URnetwork didn't accept this key's approval. Try again."
+msgstr "URnetwork がこのキーの承認を受け付けませんでした。もう一度お試しください。"
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork wasn't reached, or the sign-in changed.
+msgctxt "top200_claim_error_server"
+msgid "Couldn't finish this step with URnetwork. The app tries again by itself."
+msgstr "URnetwork とのこの手順を完了できませんでした。アプリが自動で再試行します。"
+
+#. Top 200 screen of the one-tap claim, an error: URnetwork doesn't cover the registration cost now.
+msgctxt "top200_claim_error_top_up"
+msgid "URnetwork can't cover the registration cost right now. Try again later."
+msgstr "現在、URnetwork は登録費用を負担できません。しばらくしてからもう一度お試しください。"
+
+#. Top 200 screen of the one-tap claim, title of every error. The text under it says what happened.
+msgctxt "top200_claim_failed_title"
+msgid "Something went wrong"
+msgstr "問題が発生しました"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_funds_title, above the address and its copy button. The amount is a number, like 0.0006. The button is Try again.
+msgctxt "top200_claim_funds_body"
+msgid "Your payout key needs about {} TAO more to register. Send it to the address below, then try again."
+msgstr "登録するには、支払いキーにあと約 {} TAO が必要です。下のアドレスに送ってから、もう一度お試しください。"
+
+#. Top 200 screen of the one-tap claim, title when the payout key can't pay the registration cost.
+msgctxt "top200_claim_funds_title"
+msgid "Not enough TAO"
+msgstr "TAO が足りません"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that takes only this device out of the spot, after a confirmation.
+msgctxt "top200_claim_leave"
+msgid "Take this device out"
+msgstr "このデバイスを外す"
+
+#. Top 200 screen of the one-tap claim, the confirmation before this device leaves the spot. It is this device. The date has a time too.
+msgctxt "top200_claim_leave_body"
+msgid "When the next epoch starts, on {}, it's out of the spot and in the pool. Your other devices stay in the spot."
+msgstr "次のエポックが始まると（{}）、このデバイスは枠を離れてプールに入ります。ほかのデバイスは枠に残ります。"
+
+#. Top 200 screen of the one-tap claim, the confirmation's button. It is this device.
+msgctxt "top200_claim_leave_confirm"
+msgid "Take it out"
+msgstr "外す"
+
+#. Top 200 screen of the one-tap claim, the row about this device: leaving didn't finish.
+msgctxt "top200_claim_leave_failed"
+msgid "Couldn't take this device out yet. It won't sign anything new. Try again."
+msgstr "このデバイスをまだ外せませんでした。新しい署名は行いません。もう一度お試しください。"
+
+#. Top 200 screen of the one-tap claim, title of the confirmation before this device leaves the spot.
+msgctxt "top200_claim_leave_title"
+msgid "Take this device out?"
+msgstr "このデバイスを外しますか？"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when no providing device was seen.
+msgctxt "top200_claim_needs_device_online"
+msgid "None of your devices can join the spot yet. Turn on providing on a device with the latest URnetwork, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "まだどのデバイスも枠に入れません。最新の URnetwork が入ったデバイスで提供をオンにし、オンラインのままにしてください。準備のできたデバイスが見つかるまで、登録費用は支払われません。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the devices stopped signing because the network's payout key or the spot's key changed. Joining again is top200_claim_rejoin.
+msgctxt "top200_claim_needs_device_stopped"
+msgid "Your payout key or spot key changed, so your devices stopped signing. If you changed it, let each device join again, in the app on that device. The registration cost isn't paid until one is ready."
+msgstr "支払いキーまたは枠のキーが変わったため、デバイスは署名を停止しました。ご自身で変更した場合は、各デバイスのアプリで、もう一度参加させてください。準備のできたデバイスが見つかるまで、登録費用は支払われません。"
+
+#. Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.
+msgctxt "top200_claim_needs_device_title"
+msgid "No device ready yet"
+msgstr "準備のできたデバイスがありません"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_needs_device_title when the network's devices run an older version.
+msgctxt "top200_claim_needs_device_update"
+msgid "None of your devices can join the spot yet. Update URnetwork on a device that provides, and keep it online. The registration cost isn't paid until one is ready."
+msgstr "まだどのデバイスも枠に入れません。提供しているデバイスで URnetwork をアップデートし、オンラインのままにしてください。準備のできたデバイスが見つかるまで、登録費用は支払われません。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_new_key_title. The spot goes on paying the key that registered it.
+msgctxt "top200_claim_new_key_body"
+msgid "Your network's payout key changed. One tap lets the new key keep this spot going. Anything the spot earns still goes to the earlier key."
+msgstr "ネットワークの支払いキーが変わりました。1 回のタップで、新しいキーがこの枠を維持できるようになります。枠の収益は、引き続き以前のキーに入ります。"
+
+#. Top 200 screen of the one-tap claim, title when the network's payout key changed while it has a spot. The button is Continue.
+msgctxt "top200_claim_new_key_title"
+msgid "Approve new payout key"
+msgstr "新しい支払いキーを承認"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_no_payout_title. The payout key is the Bittensor key the network is paid to.
+msgctxt "top200_claim_no_payout_body"
+msgid "A spot needs a payout key, and your network doesn't have one yet."
+msgstr "枠には支払いキーが必要ですが、お使いのネットワークにはまだありません。"
+
+#. Top 200 screen of the one-tap claim, title when the network has no payout key. The button is bittensor_key_set_up.
+msgctxt "top200_claim_no_payout_title"
+msgid "Set up payouts first"
+msgstr "先に支払いを設定"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_not_yet_title. The button opens the Protocol leaderboard.
+msgctxt "top200_claim_not_yet_body"
+msgid "You can claim while your network is measured and projected in the top 200. The leaderboard shows where it stands."
+msgstr "ネットワークが測定されていて、トップ 200 に入ると予測されている間は枠を確保できます。リーダーボードで現在の位置を確認できます。"
+
+#. Top 200 screen of the one-tap claim, title when the network isn't measured, or isn't projected in the top 200.
+msgctxt "top200_claim_not_yet_title"
+msgid "Not ready to claim"
+msgstr "まだ確保できません"
+
+#. Earnings Top 200 tile, once a spot is claimed: link that opens the Top 200 screen.
+msgctxt "top200_claim_open"
+msgid "See your spot"
+msgstr "枠を見る"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_owner_title. No button.
+msgctxt "top200_claim_owner_body"
+msgid "Only the network owner can claim a spot. If that's you, sign in as the owner."
+msgstr "枠を確保できるのはネットワークの所有者だけです。ご自身が所有者の場合は、所有者としてサインインしてください。"
+
+#. Top 200 screen of the one-tap claim, title for someone who isn't the network's owner. Four words or fewer in English; keep it short.
+msgctxt "top200_claim_owner_title"
+msgid "Ask the network owner"
+msgstr "ネットワーク所有者に依頼"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_publishing_title. No button.
+msgctxt "top200_claim_publishing_body"
+msgid "The list of picked devices is being recorded on Bittensor. This goes on by itself."
+msgstr "選ばれたデバイスの一覧を Bittensor に記録しています。自動で先に進みます。"
+
+#. Top 200 screen of the one-tap claim, title while the list of picked devices is being recorded.
+msgctxt "top200_claim_publishing_title"
+msgid "Publishing your devices"
+msgstr "デバイスを公開しています"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the Claim your spot button: what the tap does. The pool is the provider pool (sn_ledger_provider_pool). Don't promise earnings.
+msgctxt "top200_claim_ready_body"
+msgid "One tap claims a spot for your whole network. URnetwork picks the devices that add score. They leave the pool when the spot starts, and the rest stay in it. Open the app again a day or more later to finish."
+msgstr "1 回のタップで、ネットワーク全体の枠を確保します。スコアを増やすデバイスは URnetwork が選びます。選ばれたデバイスは枠の開始時にプールを離れ、残りはプールに残ります。完了するには、1 日以上たってからアプリをもう一度開いてください。"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is on this device: what the tap may spend. A small SN25α balance can be converted completely. Keep may: URnetwork doesn't always cover the cost.
+msgctxt "top200_claim_ready_cost"
+msgid "Registering costs a little TAO and isn't refunded. If your key has too little TAO, the app converts some of its SN25α, or URnetwork may cover the cost once. The app asks before it converts all your SN25α."
+msgstr "登録には少額の TAO がかかり、返金されません。キーの TAO が少なすぎる場合は、アプリがそのキーの SN25α の一部を変換するか、URnetwork が 1 回だけ費用を負担することがあります。SN25α をすべて変換する前には、アプリが確認します。"
+
+#. Top 200 screen of the one-tap claim and the Earnings Top 200 tile, above the button, when the payout key is in the user's own wallet. btcli is a command-line tool and keeps its name.
+msgctxt "top200_claim_ready_cost_wallet"
+msgid "Registering costs a little TAO and isn't refunded. You'll sign one message in your wallet, then run one btcli command on a computer."
+msgstr "登録には少額の TAO がかかり、返金されません。ウォレットで 1 件のメッセージに署名し、その後コンピューターで btcli コマンドを 1 つ実行します。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_registering_title. No button.
+msgctxt "top200_claim_registering_body"
+msgid "Bittensor is confirming it. This usually takes about a minute."
+msgstr "Bittensor が確認しています。通常は約 1 分かかります。"
+
+#. Top 200 screen of the one-tap claim, title while the registration is being confirmed.
+msgctxt "top200_claim_registering_title"
+msgid "Registering your spot"
+msgstr "枠を登録しています"
+
+#. Top 200 screen of the one-tap claim, the row about this device: link that lets the device take part in the spot again. It is this device.
+msgctxt "top200_claim_rejoin"
+msgid "Let it join again"
+msgstr "もう一度参加させる"
+
+#. Text of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_body"
+msgid "Open URnetwork on this device for the next step."
+msgstr "次の手順に進むには、このデバイスで URnetwork を開いてください。"
+
+#. Title of the one local notification about a Top 200 claim that waits for this device.
+msgctxt "top200_claim_reminder_title"
+msgid "Continue your Top 200 claim"
+msgstr "トップ 200 の枠の確保を続ける"
+
+#. Top 200 screen of the one-tap claim, a line under any state: devices of the network that can't be picked for the spot. The count selects the plural form.
+msgctxt "top200_claim_still_to_update"
+msgid "{} device can't be picked yet. It may need an update."
+msgid_plural "{} devices can't be picked yet. They may need an update."
+msgstr[0] "{} 台のデバイスはまだ選べません。アップデートが必要な可能性があります。"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_top_up_title. No button.
+msgctxt "top200_claim_top_up_body"
+msgid "URnetwork is covering the registration cost. This can take up to an hour."
+msgstr "URnetwork が登録費用を負担しています。最大 1 時間かかることがあります。"
+
+#. Top 200 screen of the one-tap claim, title while the TAO that URnetwork sent for the registration is on its way.
+msgctxt "top200_claim_top_up_title"
+msgid "Waiting for the TAO"
+msgstr "TAO を待っています"
+
+#. Top 200 screen of the one-tap claim, above the btcli command and its copy button. The amount is a number, like 0.0006.
+msgctxt "top200_claim_wallet_register_body"
+msgid "Run this btcli command on the computer that holds your payout key. It costs about {} TAO, which isn't refunded. The app goes on by itself once it's registered."
+msgstr "支払いキーが入っているコンピューターで、この btcli コマンドを実行してください。約 {} TAO かかり、返金されません。登録が済むと、アプリが自動で先に進みます。"
+
+#. Top 200 screen of the one-tap claim, title when the user has to run a btcli command on a computer.
+msgctxt "top200_claim_wallet_register_title"
+msgid "Register from a computer"
+msgstr "コンピューターから登録"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_wallet_sign_title. The button opens the list of wallets.
+msgctxt "top200_claim_wallet_sign_body"
+msgid "Sign one message with the wallet that holds your payout key. It approves this device's key for the spot and moves no funds."
+msgstr "支払いキーが入っているウォレットで、1 件のメッセージに署名してください。枠に使うこのデバイスのキーを承認するもので、資金は移動しません。"
+
+#. Top 200 screen of the one-tap claim, title when the user's own wallet has to sign one message.
+msgctxt "top200_claim_wallet_sign_title"
+msgid "Approve in your wallet"
+msgstr "ウォレットで承認"
+
+#. Top 200 screen of the one-tap claim, under top200_claim_window_title. The date has a time too, in the user's format.
+msgctxt "top200_claim_window_body"
+msgid "Open the app after {} and it goes on by itself. Registering earlier could lose the spot before it starts. The registration cost isn't paid yet."
+msgstr "この日時を過ぎてからアプリを開くと、自動で先に進みます: {}。それより早く登録すると、開始前に枠を失うことがあります。登録費用はまだ支払われていません。"
+
+#. Top 200 screen of the one-tap claim, title while it's too early in the epoch to register.
+msgctxt "top200_claim_window_title"
+msgid "Registering opens later"
+msgstr "登録は後で開始されます"
 
 #. Warning when the score nears the floor.
 msgctxt "top200_demotion_warning"

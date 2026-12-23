@@ -57,6 +57,7 @@
 #include "SsoButtons.hpp"
 #include "ProCelebration.hpp"
 #include "GuestConversionSheet.hpp"
+#include "PlanChangeSheet.hpp"
 #include "ReengageHost.hpp"
 #include "SubscriptionBalance.hpp"
 #include "SuspendClock.hpp"
@@ -95,6 +96,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   // BittensorKeyHost::kReminderAction, registered in main.cpp). Signed out:
   // nothing.
   void OpenEarningsKeyScreen();
+  // The Top 200 claim's notification (SnFleetClaimHost::kReminderAction): shows
+  // the window on Earnings, with the Top 200 screen open.
+  void OpenTop200Claim();
   // The trial reminder's notification ("app." + kTrialReminderAction,
   // registered in main.cpp): the window, on Account, where the plan and the
   // trial show. Signed out: the window alone.
@@ -294,17 +298,42 @@ class MainWindow : public Gtk::ApplicationWindow {
   // account); "" leaves it empty.
   void NavigateCreate(CreateNetworkPage::Mode mode, const std::string& userAuth, bool fromHome,
                       const std::string& networkName = std::string());
-  // Every create-account and purchase affordance for a legacy guest network
-  // (the Connect page's held alert, Account's plan action, the upgrade sheet)
-  // opens the in-place conversion (GuestConversionSheet):
+  // Every create-account affordance for a legacy guest network, and every
+  // purchase affordance while its server refuses its payment (the Connect
+  // page's held alert, Account's plan action, the upgrade sheet), opens the
+  // in-place conversion (GuestConversionSheet):
   // a sign-in is added to THIS network and verified, so its plan and balance
   // stay. Signing out would abandon the network for good (it has no login).
-  void OpenGuestConversion();
+  // `codeUserAuth`: a sign-in added before whose code was never entered; the
+  // sheet opens on its code.
+  void OpenGuestConversion(const std::string& codeUserAuth = std::string());
   // A guest's purchase entry: the in-place conversion first, then `checkout`
   // once it is done and the network no longer reads as a guest
   // (GuestUpgradeContinuation).
   void DivertGuestToConversion(std::function<void()> checkout);
   void OnOnboardingGuestSignInRequired();
+  // A guest that has paid is asked to add a sign-in (owner, 2026-12-22): right
+  // after the payment and at every start until there is one, put off for this
+  // start however the request closes. The sdk says when
+  // (SubscriptionBalanceStore::AsksGuestSignIn); it waits while anything else
+  // is over the window.
+  void OfferGuestSignIn();
+  void ShowGuestSignIn();
+  void OpenGuestSignIn();
+  // Before a sign-out the user asks for: while it would lose what a guest paid
+  // for (SubscriptionBalanceStore::AsksBeforeSignOut), a question whose first
+  // button adds a sign-in and which signs out only by "Sign out anyway"; closed,
+  // the user stays signed in. `signOut` runs at once for anyone else. An account
+  // that was deleted, or a session another device ended, asks nothing.
+  void AskBeforeSignOut(std::function<void()> signOut);
+  // A sheet, a dialog or the onboarding is over the window (each is a modal
+  // window of its own), or the Pro celebration plays.
+  bool WindowIsCovered();
+  sigc::connection guestSignInRetry_;
+  // Moves on at a sign-out: an answer for the session before it opens nothing.
+  std::shared_ptr<uint64_t> guestSignInSession_ = std::make_shared<uint64_t>(0);
+  GtkWidget* guestSignInDialog_ = nullptr;
+  GtkWidget* guestSignOutDialog_ = nullptr;
   void NavigateVerify(const std::string& userAuth);
   // The sdk reported that the server rejected this app's sign-in
   // (SdkHost::SetAuthInvalidHandler), marshaled here: the normal Logout(), once
@@ -510,6 +539,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   std::unique_ptr<AdvancedSheet> advancedSheet_;
   void OpenAdvanced();
   std::unique_ptr<DataInfoSheet> dataInfoSheet_;  // lazily built
+  // A monthly card plan's change to yearly (lazily built).
+  std::unique_ptr<PlanChangeSheet> planChangeSheet_;
+  void OpenPlanChange();
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
   GuestUpgradeContinuation guestUpgrade_;
   std::unique_ptr<OnboardingWindow> onboarding_;
@@ -637,11 +669,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   enum class UpsellOpening { Tap, BlockedPress, LowData };
   // THE ONE ROUTE every out-of-data upgrade takes. A guest converts first. A
   // Pro plan is offered data (Buy data, Redeem), never Pro. A free plan is
-  // offered the welcome offer's page while it can be redeemed; a network that
-  // never had the offer gets it issued from out_of_data first (a tap waits
-  // for the server up to plan_alerts::kIssueWaitMillis); otherwise the
+  // offered the welcome offer's page while it can be redeemed; otherwise the
   // upgrade sheet's regular trial, which says when the free data refreshes
-  // when `freeRefresh` (only a blocked connect's opening).
+  // when `freeRefresh` (only a blocked connect's opening). A network that
+  // never had the offer has it issued from out_of_data meanwhile, and its
+  // price lands on the open plans: the tap never waits for the server.
   void OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh = false);
   // The free plan's page as the offer stands now, with the out-of-data events.
   void FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh);
@@ -672,9 +704,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   // (a call with no answer is asked again at the next out-of-data surface).
   void IssueOutOfDataOffer();
   void OnOutOfDataOfferIssued();
-  // The tap waiting on the issue goes on: when it answered, or when the wait
-  // is over.
-  void ResumeUpsellAwaitingIssue();
   bool OutOfDataOfferEligible() const;
   plan_alerts::UpsellRoute OutOfDataRouteNow() const;
   // The Connect page's held alert shows or goes (UpdateBalanceNotice): the
@@ -685,12 +714,6 @@ class MainWindow : public Gtk::ApplicationWindow {
   enum class OfferIssue { None, InFlight, Answered };
   OfferIssue outOfDataIssue_ = OfferIssue::None;
   uint64_t outOfDataIssueEpoch_ = 0;  // a sign-in or sign-out drops an answer in flight
-  struct AwaitingUpsell {
-    UpsellOpening opening = UpsellOpening::Tap;
-    bool freeRefresh = false;
-  };
-  std::optional<AwaitingUpsell> upsellAwaitingIssue_;
-  sigc::connection upsellIssueWait_;
   bool upsellShownAwaitsIssue_ = false;  // the alert's shown event waits on the issue
   plan_alerts::UpsellEpisode upsellEpisode_;
 
@@ -748,7 +771,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The payment failed notice's Pay with crypto: the upgrade sheet's crypto
   // payment for the yearly plan (UpgradeSheet::OpenCrypto), with the guest
   // fork of every purchase.
-  void OpenCryptoPayment();
+  void OpenCryptoPayment(std::string entryPoint);
 
   // ---- the device list (ManageDevicesSheet) ---------------------------------
   std::unique_ptr<ManageDevicesSheet> manageDevicesSheet_;
@@ -795,8 +818,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Reads the network's proxies again; `reason` (a literal) names why in the
   // log. Nothing while signed out or with no controller.
   void RefreshProFeatures(const char* reason);
-  // The Connect page's notice from the controller's latest snapshot; none
-  // without a controller.
+  // The Connect page's notice from the controller's latest snapshot, with what
+  // the Settings row that leads to hosted proxies and the Get Pro sheets say;
+  // no notice, and both as before the server reports them, without a
+  // controller.
   void ApplyProFeatures();
   // The notice's close: the sdk withdraws it while its prompt stays the same.
   void DismissProFeaturesNotice();

@@ -176,9 +176,6 @@ UR_TEST(DataPlanAlerts_BannersAndTheDay) {
   UR_EXPECT_TRUE(std::string(alerts::kProEndingEventDayKey) == "pro_ending_event_day");
 }
 
-// One offer-issue wait in every app (parity P2).
-UR_TEST(DataPlanAlerts_IssueWait) { UR_EXPECT_EQ(4000, alerts::kIssueWaitMillis); }
-
 // ---- D4: Pro ending ------------------------------------------------------------
 
 // A window renews by its store's answer; an unknown answer renews for every
@@ -472,10 +469,23 @@ UR_TEST(DataPlanAlertsWiring_OneRoute) {
   UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_upgrade = [this] { OpenOutOfDataUpsell(UpsellOpening::Tap); };"));
   const std::string route = wiring::FunctionBody(
       window, "void MainWindow::OpenOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {");
-  UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.IsGuest()) {", "if (balance_.IsPro()) {"));
+  UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.SignsInFirst()) {", "if (balance_.IsPro()) {"));
   UR_EXPECT_TRUE(wiring::Before(route, "if (balance_.IsPro()) {", "ShowOutOfDataProDialog();"));
   UR_EXPECT_TRUE(wiring::Before(route, "== plan_alerts::UpsellRoute::IssueOffer", "IssueOutOfDataOffer();"));
   UR_EXPECT_TRUE(wiring::Contains(route, "FinishOutOfDataUpsell(opening, freeRefresh);"));
+  // the tap opens the plans whatever became of the offer: nothing in the route
+  // waits for the issue (it used to, up to 4 s), and the answer goes on the
+  // plans already open
+  UR_EXPECT_TRUE(wiring::Before(
+      route, "if (OutOfDataRouteNow() == plan_alerts::UpsellRoute::IssueOffer) IssueOutOfDataOffer();",
+      "FinishOutOfDataUpsell(opening, freeRefresh);"));
+  UR_EXPECT_FALSE(wiring::Contains(route, "signal_timeout()"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "void MainWindow::OnOutOfDataOfferIssued() {"),
+      "if (upgradeSheet_) upgradeSheet_->OnBalanceChanged();"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(wiring::ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::OnBalanceChanged() {"),
+      "ApplyPrices();"));
   const std::string finish = wiring::FunctionBody(
       window, "void MainWindow::FinishOutOfDataUpsell(UpsellOpening opening, bool freeRefresh) {");
   UR_EXPECT_TRUE(wiring::Before(finish, "if (OutOfDataOfferEligible()) {", "OpenOutOfDataOffer();"));
@@ -537,7 +547,6 @@ UR_TEST(DataPlanAlertsWiring_BuyDataDisconnectsFirst) {
   // the wait carries `this`: the window's teardown ends it
   const std::string teardown = wiring::FunctionBody(window, "MainWindow::~MainWindow() {");
   UR_EXPECT_TRUE(wiring::Contains(teardown, "buyDataWait_.disconnect();"));
-  UR_EXPECT_TRUE(wiring::Contains(teardown, "upsellIssueWait_.disconnect();"));
 }
 
 // The sdk's 10% / 1 GiB warning stays a paying plan's; a free plan's low data
@@ -578,8 +587,8 @@ UR_TEST(DataPlanAlertsWiring_LowDataIsTheFreePlansAlert) {
   UR_EXPECT_TRUE(wiring::Contains(page, "if (on_data_low_get_pro) on_data_low_get_pro();"));
   UR_EXPECT_TRUE(wiring::Contains(page, "if (on_data_low_dismiss) on_data_low_dismiss();"));
   // from every balance the store publishes
-  UR_EXPECT_TRUE(wiring::Before(window, "balance_.SetChangedHandler([this] {",
-                                "    ObserveDataPlanAlerts();\n  });"));
+  const std::string changed = wiring::FunctionBody(window, "balance_.SetChangedHandler([this] {");
+  UR_EXPECT_TRUE(wiring::Contains(changed, "ObserveDataPlanAlerts();"));
 }
 
 // The low-data notification states the balance and the refresh, with no Pro
@@ -616,7 +625,7 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_FALSE(wiring::Contains(body, "CryptoTermNoticeDue"));
   UR_EXPECT_TRUE(wiring::Before(
       body, "plan_alerts::BannerShows(due, PrefInt64(plan_alerts::kProEndingClosedDayKey), today)",
-      "connectPage_->ApplyProEndingNotice(shows, shows ? MediumDateTextOf(*end) : std::string())"));
+      "connectPage_->ApplyProEndingNotice(shows, shows ? LocalMediumDate(*end) : std::string())"));
   UR_EXPECT_TRUE(wiring::Before(body, "plan_alerts::BannerEventDue(shows, windowVisible_, today,",
                                 "host_.events().AddNamed(plan_alerts::kEventProEndingShown, {});"));
   UR_EXPECT_TRUE(wiring::Before(body, "host_.events().AddNamed(plan_alerts::kEventProEndingShown, {});",
@@ -629,7 +638,8 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_TRUE(wiring::Contains(
       window, "prefs::Set(plan_alerts::kProEndingClosedDayKey, plan_alerts::UtcDay(WallClockSeconds()));"));
   // the medium date (P16)
-  const std::string date = wiring::FunctionBody(window, "std::string MediumDateTextOf(int64_t unixSeconds) {");
+  const std::string date = wiring::FunctionBody(wiring::ReadCode("Formatters.cpp"),
+                                                "std::string LocalMediumDate(int64_t unixSeconds) {");
   UR_EXPECT_TRUE(wiring::Before(date, "nl_langinfo(D_FMT)", "plan_alerts::MediumDatePattern("));
   UR_EXPECT_FALSE(wiring::Contains(window, "LocalDateTextOf("));
   // the details carry each window's cadence, trial and gift family (P6, P7)
@@ -639,7 +649,7 @@ UR_TEST(DataPlanAlertsWiring_ProEndingTakesTheTermNotice) {
   UR_EXPECT_TRUE(wiring::Contains(balance, "urnet::classifySubscriptionStore(store) == urnet::SubscriptionStoreGift"));
   // the term notice stays Account's
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("AccountPage.cpp"),
-                                  "const bool termNotice = balance_.cryptoTermNotice && !balance_.guest;"));
+                                  "const bool termNotice = balance_.cryptoTermNotice && !balance_.signsInFirst;"));
 }
 
 // The switch off and a sign-in or sign-out withdraw both notifications,

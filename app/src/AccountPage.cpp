@@ -37,6 +37,7 @@
 #include "Formatters.hpp"
 #include "GuestConversionSheet.hpp"
 #include "I18n.hpp"
+#include "LogText.hpp"
 #include "ManageSubscription.hpp"
 #include "PaneKit.hpp"
 #include "PaymentPastDue.hpp"
@@ -71,6 +72,19 @@ static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenews
 static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanMessageRenewsGamma) != nullptr);
 static_assert(std::string_view(subscription_state::kOtherPlanCancel.key) ==
               urnet::OtherPlanActionCancel);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewalOff) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsApple) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsGoogle) != nullptr);
+static_assert(subscription_state::OtherPlanCopyFor(urnet::OtherPlanCardMessageRenewsGamma) != nullptr);
+// ...and of every button the sdk sells more Pro with; Get Pro is Upgrade
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelRenew) != nullptr);
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelAddYear) != nullptr);
+static_assert(subscription_state::BuyProLabelCopyFor(urnet::BuyProLabelChangeToYearly) != nullptr);
+static_assert(urnet::BuyProLabelGetPro == subscription_state::kBuyProLabelGetPro);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewYear) != nullptr);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteDifference) != nullptr);
+static_assert(subscription_state::BuyProNoteCopyFor(urnet::BuyProNoteNewPlan) != nullptr);
+static_assert(urnet::BuyProKindChangeToYearly == subscription_state::kBuyProKindChangeToYearly);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenYearly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageThenMonthly) != nullptr);
 static_assert(subscription_state::TrialStatusCopyFor(urnet::TrialStatusMessageRenews) != nullptr);
@@ -430,7 +444,9 @@ std::vector<std::string> ParseAuthMethods(const urnet::NetworkUser& user) {
 std::string FirstMessage(const std::string& serverMessage,
                          const std::optional<std::string>& err) {
   if (!serverMessage.empty()) return serverMessage;
-  if (err && !err->empty()) g_message("account: a call failed: %s", err->c_str());
+  if (err && !err->empty()) {
+    g_message("account: a call failed: %s", logtext::WithoutAddresses(*err).c_str());
+  }
   return {};
 }
 
@@ -1095,14 +1111,16 @@ class AccountAddAuthSheet : public Gtk::Window {
                    : std::string());
         } else if (addsignin::IsSso(method)) {
           // a refused sso add: the server's own words (sdk SignInRefusalText),
-          // and this sheet's line only when it sent none
-          g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+          // and this sheet's line only when it sent none. The error itself can be
+          // the provider's text, so it is not logged
+          g_warning("account: add sign-in with a provider failed (%s)",
+                    result.refusalText.empty() ? "no words to show" : "its words are shown");
           providerError_ = sso::RefusalLine(
               result.refusalText, std::string(T_("something_went_wrong", "Something went wrong.")));
         } else {
           g_warning("account: add sign-in failed: %s",
-                    result.error.empty() ? "(no error text)" : result.error.c_str());
+                    result.error.empty() ? "(no error text)"
+                                         : logtext::WithoutAddresses(result.error).c_str());
           providerError_ = result.error.empty()
                                ? std::string(T_("something_went_wrong", "Something went wrong."))
                                : result.error;
@@ -2585,7 +2603,8 @@ void AccountPage::Snack(const Glib::ustring& message, bool error) {
     on_snackbar(message, error);
     return;
   }
-  g_warning("account: snackbar unbound; dropping message: %s", message.c_str());
+  g_warning("account: snackbar unbound; dropping message: %s",
+            logtext::WithoutAddresses(message.raw()).c_str());
 }
 
 void AccountPage::CopyFull(const std::string& value, const Glib::ustring& confirmation) {
@@ -2939,10 +2958,28 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
     otherPlanRow_->set_visible(copy != nullptr);
   }
 
+  // The quiet button beside the plan of someone with Pro: one more year, or a
+  // monthly card plan's change to yearly, in the sdk's words with its line
+  // under it. Everyone else has Upgrade below.
+  if (buyMoreProRow_) {
+    const std::optional<urnet::BuyProOffer>& buyPro = balance_.buyPro;
+    const bool shows =
+        buyPro && subscription_state::ShowsBuyMorePro(planView == account_plan::PlanView::Pro,
+                                                      balance_.signsInFirst, buyPro->LabelKey);
+    if (shows) {
+      const subscription_state::Copy& label = *subscription_state::BuyProLabelCopyFor(buyPro->LabelKey);
+      buyMoreProButton_->set_label(T_(label.key, label.english));
+      const subscription_state::Copy* note = subscription_state::BuyProNoteCopyFor(buyPro->NoteKey);
+      if (note != nullptr) buyMoreProNote_->set_text(T_(note->key, note->english));
+      buyMoreProNote_->set_visible(note != nullptr);
+    }
+    buyMoreProRow_->set_visible(shows);
+  }
+
   // A one-time crypto year never renews (mmm/ZCASH-CONTRACT.md §6.2): once its paid term
   // has ended and until its grace does, the notice with Renew; before that,
   // "does not renew". Never a system notification.
-  const bool termNotice = balance_.cryptoTermNotice && !balance_.guest;
+  const bool termNotice = balance_.cryptoTermNotice && !balance_.signsInFirst;
   if (cryptoTermRow_) {
     if (termNotice) {
       cryptoTermLine_->set_text(
@@ -2976,14 +3013,16 @@ void AccountPage::ApplyBalance(const AccountBalance& snapshot) {
   usageBar_->SetData(balance_.usedByteCount, balance_.pendingByteCount,
                      balance_.availableByteCount);
 
-  // 4. the primary action: guests ALWAYS get "Create an account"; a signed-in
-  //    free account gets "Upgrade"; Pro gets nothing to buy.
-  // a plan not known yet gets nothing to buy either (OffersUpgrade)
-  upgradeButton_->set_visible(balance_.guest ||
-                              account_plan::OffersUpgrade(planView, balance_.guest));
-  upgradeButton_->set_label(balance_.guest
+  // 4. the primary action: "Upgrade" for every plan but Pro, one still being
+  //    read or whose read failed too (OffersUpgrade); what Pro can buy is the
+  //    quiet button above. A guest whose payment the server refuses gets
+  //    "Create an account" in its place, and one that can pay beside it.
+  upgradeButton_->set_visible(balance_.signsInFirst ||
+                              account_plan::OffersUpgrade(planView, balance_.signsInFirst));
+  upgradeButton_->set_label(balance_.signsInFirst
                                 ? T_("create_an_account", "Create an account")
                                 : T_("upgrade", "Upgrade"));
+  createAccountButton_->set_visible(balance_.guest && !balance_.signsInFirst);
 
   // 5. the daily figure and the bar's three. AccountBalance::loaded is
   //    HasFetched, and this is where it earns its keep: before any snapshot has
@@ -3085,6 +3124,26 @@ void AccountPage::BuildPlanPane() {
     });
     planValueBox->append(*planRetryButton_);
     row.content->append(*planValueBox);
+    content->append(*row.root);
+  }
+
+  // what someone with Pro can buy (ApplyBalance, OpenBuyMorePro): one quiet
+  // button right under the plan, and its line
+  {
+    auto row = MakePaddedRow(kStatePadY);
+    buyMoreProButton_ = Gtk::make_managed<Gtk::Button>();
+    buyMoreProButton_->add_css_class("ur-pane-action");
+    buyMoreProButton_->add_css_class("ur-text-action");
+    buyMoreProButton_->set_halign(Gtk::Align::START);
+    buyMoreProButton_->signal_clicked().connect([this] { OpenBuyMorePro(); });
+    row.content->append(*buyMoreProButton_);
+    buyMoreProNote_ = Gtk::make_managed<Gtk::Label>();
+    buyMoreProNote_->add_css_class("ur-caption");
+    buyMoreProNote_->set_xalign(0);
+    buyMoreProNote_->set_wrap(true);
+    row.content->append(*buyMoreProNote_);
+    buyMoreProRow_ = row.root;
+    buyMoreProRow_->set_visible(false);
     content->append(*row.root);
   }
 
@@ -3270,14 +3329,24 @@ void AccountPage::BuildPlanPane() {
   upgradeButton_->add_css_class("ur-pane-primary");
   upgradeButton_->signal_clicked().connect([this] {
     if (on_open_upgrade) {
-      // the window forks it: guests into the create-account (guest upgrade)
-      // flow, everyone else into the UpgradeSheet (linux-reuse §2.14)
+      // the window forks it: a guest whose payment the server refuses into the
+      // create-account (guest upgrade) flow, everyone else into the
+      // UpgradeSheet (linux-reuse §2.14)
       on_open_upgrade();
       return;
     }
     g_warning("account: upgrade route unbound; the button opened nothing");
   });
   content->append(*upgradeButton_);
+  // a guest that can pay still finds the account it can create (ApplyBalance)
+  createAccountButton_ =
+      Gtk::make_managed<Gtk::Button>(T_("create_an_account", "Create an account"));
+  createAccountButton_->add_css_class("ur-pane-secondary");
+  createAccountButton_->set_visible(false);
+  createAccountButton_->signal_clicked().connect([this] {
+    if (on_create_account) on_create_account();
+  });
+  content->append(*createAccountButton_);
 
   // 3b. a crypto payment that is not paid yet: opens its invoice (the window
   //     relays the invoice, ApplyCryptoInvoice)
@@ -3499,6 +3568,22 @@ void AccountPage::OpenRetryPayment() {
   // observe the launch verdict, as the portal does (ExternalLaunch.hpp)
   if (!ext_launch::OpenUri(url)) {
     Snack(T_("something_went_wrong", "Something went wrong."), true);
+  }
+}
+
+void AccountPage::OpenBuyMorePro() {
+  // read at the press: the plan can have changed since the button was drawn
+  if (!balance_.buyPro) return;
+  switch (subscription_state::BuyProActionFor(balance_.buyPro->Kind, balance_.buyPro->CryptoOnly)) {
+    case subscription_state::BuyProAction::ChangeToYearly:
+      if (on_change_to_yearly) on_change_to_yearly();
+      return;
+    case subscription_state::BuyProAction::Crypto:
+      if (on_buy_with_crypto) on_buy_with_crypto();
+      return;
+    case subscription_state::BuyProAction::Plans:
+      if (on_open_upgrade) on_open_upgrade();
+      return;
   }
 }
 
@@ -4761,10 +4846,23 @@ void AccountPage::ShowDeleteAccountSheet() {
   });
 }
 
-// Sign out asks nothing, unless the network's one-tap key isn't backed up (3e,
-// 3f): the key stays on this device and comes back with the network's next
-// sign-in, but a device lost before its phrase is saved takes the only copy.
+// Sign out asks nothing, unless something would be lost. First what a guest paid
+// for: nothing signs back in to its network (owner, 2026-12-22).
 void AccountPage::RequestSignOut() {
+  if (!before_sign_out) {
+    SignOutUnlessKeyNeedsBackup();
+    return;
+  }
+  auto alive = alive_;
+  before_sign_out([this, alive] {
+    if (*alive) SignOutUnlessKeyNeedsBackup();
+  });
+}
+
+// Then the network's one-tap key that isn't backed up (3e, 3f): the key stays on
+// this device and comes back with the network's next sign-in, but a device lost
+// before its phrase is saved takes the only copy.
+void AccountPage::SignOutUnlessKeyNeedsBackup() {
   const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
   const std::string networkId = jwt ? jwt->NetworkId.value_or(std::string()) : std::string();
   auto alive = alive_;

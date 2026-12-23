@@ -85,6 +85,7 @@ class ManageDevicesSheet : public Gtk::Window {
   Gtk::Box* proFeaturesBox_ = nullptr;
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
+  Gtk::Label* proFeaturesEmbedPlan_ = nullptr;  // the Embed plan's line under it
   Gtk::Button* proFeaturesGetPro_ = nullptr;
   // the SMTP warning: its title, its words and the repeat's window
   Gtk::Box* smtpWarningBox_ = nullptr;

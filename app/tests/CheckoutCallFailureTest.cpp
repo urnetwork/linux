@@ -28,6 +28,24 @@ UR_TEST(CheckoutCallFailure_AnInvoiceThatMayHaveOpenedSaysSo) {
     UR_EXPECT_TRUE_MSG(kind, std::string(text.line.key) == "crypto_invoice_outcome_unknown");
     UR_EXPECT_TRUE_MSG(kind, text.detail.empty());
   }
+  // the sheet's crypto start: the same line, and one that says nothing was
+  // charged for a start whose answer never came or could not be read
+  for (const char* kind : {"outcome_unknown", "in_progress"}) {
+    const urnw::ServerRefusalText text = urnw::CryptoStartFailureTextFor(kind, "EOF");
+    UR_EXPECT_TRUE_MSG(kind, std::string(text.line.key) == "crypto_invoice_outcome_unknown");
+  }
+  for (const char* kind : {"", "failed"}) {
+    const urnw::ServerRefusalText text =
+        urnw::CryptoStartFailureTextFor(kind, "Post \"https://api.example/pay/crypto/intent\": EOF");
+    UR_EXPECT_TRUE_MSG(kind, std::string(text.line.key) == "site_payment_error_outcome_unknown");
+    UR_EXPECT_TRUE_MSG(kind, text.detail.empty());
+  }
+  UR_EXPECT_TRUE(std::string(urnw::CryptoStartFailureTextFor("retry_shortly", "EOF").line.key) ==
+                 "api_error_busy");
+  const urnw::ServerRefusalText limited =
+      urnw::CryptoStartFailureTextFor("rate_limited", "The server's words.");
+  UR_EXPECT_TRUE(std::string(limited.line.key) == "payment_failed_not_charged");
+  UR_EXPECT_TRUE(limited.detail == "The server's words.");
   // a refusal keeps its code's line
   const urnw::ServerRefusalText refused = urnw::ServerRefusalTextFor(
       "plan_unavailable", "", urnw::kUpgradeSheetRefusalLine, urnw::kCryptoInvoiceUnconfirmedLine);

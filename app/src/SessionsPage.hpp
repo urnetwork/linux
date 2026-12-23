@@ -84,6 +84,10 @@ class SessionsPage : public Gtk::Box {
   // as the account's sign-in needed, which the window then follows with its
   // sign-out as well (MainWindow::OnAccountSignInRequired).
   std::function<void()> on_own_session_sign_out;
+  // The window asks a guest that has paid before this app's own session is
+  // signed out, and calls `signOut` at once for anyone else
+  // (MainWindow::AskBeforeSignOut).
+  std::function<void(std::function<void()> signOut)> before_own_sign_out;
 
  private:
   // One session's row. Its callbacks name the session by ID, never by place.

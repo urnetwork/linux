@@ -8,8 +8,9 @@
 // the plan is unknown, and the value shows its state, never Free: a claim of
 // Free stays Free after a purchase until the network jwt renews, and in
 // December 2025 a balance read that failed under database load showed paying
-// networks Free, with Upgrade (support inbox 4074). Only a plan the server said
-// is Free offers Upgrade; a read that failed offers Try again.
+// networks Free, with Upgrade (support inbox 4074). Every plan but Pro offers
+// Upgrade, one still being read or whose read failed too: buying never waits
+// for a read (owner, 2026-12-22). A read that failed offers Try again beside it.
 //
 // Under the usage bar, which shows the balance's shape and whose legend only
 // colours its parts, rows carry the figures: the daily balance, then Used,
@@ -59,10 +60,13 @@ constexpr PlanView PlanViewFor(std::string_view shownPlan, bool lastReadFailed,
   return lastReadFailed ? PlanView::Failed : PlanView::Loading;
 }
 
-// Upgrade below the plan: a signed-in account the server said is Free (a guest
-// gets "Create an account" there instead). Never while the plan is unknown.
-constexpr bool OffersUpgrade(PlanView planView, bool guest) {
-  return !guest && planView == PlanView::Free;
+// Upgrade below the plan: every plan but Pro, an unknown one too, as long as
+// there is a session to pay with. What someone with Pro can buy is the quiet
+// button (SubscriptionState.hpp ShowsBuyMorePro). `signsInFirst`: a guest whose
+// payment the server refuses (GuestConversion.hpp GuestSignsInFirst) gets
+// "Create an account" there instead.
+constexpr bool OffersUpgrade(PlanView planView, bool signsInFirst) {
+  return !signsInFirst && planView != PlanView::Pro && planView != PlanView::NoSession;
 }
 
 // Try again beside the plan value: a read failed and the server has not

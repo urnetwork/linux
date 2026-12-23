@@ -134,6 +134,15 @@ inline constexpr Text kProBenefits{
     "pro_benefits_tooltip",
     "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS "
     "profiles, and more hosted proxies."};
+// Its sentence once the server reports hosted proxies as part of Pro
+// (pro_features::HostedProxies): hosted proxies and the browser extension.
+inline constexpr Text kProBenefitsWithExtension{
+    "pro_benefits_with_extension",
+    "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted "
+    "proxies: HTTPS, SOCKS, WireGuard and OpenVPN."};
+inline constexpr Text ProBenefits(bool hostedProxiesPartOfPro) {
+  return hostedProxiesPartOfPro ? kProBenefitsWithExtension : kProBenefits;
+}
 
 // The alert's line about what to do next: what UR Pro adds for a free account,
 // in the out-of-data upsell's approved line, a data pack for a paying account

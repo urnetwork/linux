@@ -96,10 +96,15 @@ constexpr Route RouteForCommand(bool systemdRunFound) {
 }
 
 // systemd-run's argv for `command` (command[0] a program name or path). `--`
-// ends systemd-run's own options, so nothing after it is read as one.
+// ends systemd-run's own options, so nothing after it is read as one. `what` is
+// the scope's description: without one systemd takes the whole command, and
+// writes it, with the link, to the journal when the scope starts.
 inline std::vector<std::string> SystemdRunArgv(const std::string& systemdRun,
+                                               const std::string& what,
                                                const std::vector<std::string>& command) {
-  std::vector<std::string> argv = {systemdRun, "--user", "--scope", "--quiet", "--collect", "--"};
+  std::vector<std::string> argv = {systemdRun,  "--user",    "--scope",
+                                   "--quiet",   "--collect", "--description=URnetwork: " + what,
+                                   "--"};
   argv.insert(argv.end(), command.begin(), command.end());
   return argv;
 }

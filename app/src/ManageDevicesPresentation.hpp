@@ -109,6 +109,8 @@ struct Snapshot {
   // (ProFeaturesStatus.Prompt): what the sheet says above the rows
   // (ProFeaturesNotice.hpp)
   pro_features::Prompt proFeatures = pro_features::Prompt::None;
+  // the date that prompt's words name, unix epoch milliseconds; 0 for none
+  int64_t hostedProxiesEndMillis = 0;
   // a hosted proxy of the network tried to send email over SMTP port 25: the
   // sdk shows the warning (SmtpWarning.Show), with its times in unix epoch
   // milliseconds: the warning, from when another try suspends the network,

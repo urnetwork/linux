@@ -1,7 +1,7 @@
 // What the upgrade sheet says when its checkout page fails
 // (CheckoutBridgeError.hpp): the page's codes this app knows read in its own
-// words, any other failure in the page's text, and the sheet uses it for the
-// SDK's hand-back (UpgradeSheet.cpp, read as text: it needs GTK, WebKit and
+// words, any other failure says whether money moved with the page's text under
+// it, and the sheet uses it for the SDK's hand-back (UpgradeSheet.cpp, read as text: it needs GTK, WebKit and
 // the SDK).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
@@ -38,8 +38,8 @@ std::string Key(const urnw::CheckoutFailureText& text) { return text.key ? text.
 }  // namespace
 
 // The page's codes (urnet::CheckoutBridgeError*) this app says in its own
-// words; any other failure reads in the page's text, and one without a text
-// says something went wrong.
+// words; any other failure says whether money moved, with the page's text, when
+// it has one, under it. The page's text alone didn't say it.
 UR_TEST(CheckoutBridgeError_KnownCodesReadInTheAppsWords) {
   const std::string english = "The page's English text.";
   struct Case {
@@ -50,25 +50,36 @@ UR_TEST(CheckoutBridgeError_KnownCodesReadInTheAppsWords) {
            Case{"checkout_unavailable", "checkout_error_unavailable"},
            Case{"stripe_unavailable", "checkout_error_payment_form_unavailable"},
        }) {
-    const urnw::CheckoutFailureText text = urnw::CheckoutFailureTextFor(c.code, english);
+    const urnw::CheckoutFailureText text =
+        urnw::CheckoutFailureTextFor(c.code, english, /*payPage=*/false);
     UR_EXPECT_TRUE_MSG(c.code, Key(text) == c.key);
     UR_EXPECT_TRUE_MSG(c.code, text.pageText.empty());
   }
   // the page's other failures, a code this app does not know, a page before
-  // the codes (-1), and the pay page's failure, which has no code
-  for (const char* code : {"invalid_request", "checkout_error", "checkout_paused", "-1", ""}) {
-    const urnw::CheckoutFailureText text = urnw::CheckoutFailureTextFor(code, english);
-    UR_EXPECT_TRUE_MSG(code, text.key == nullptr);
-    UR_EXPECT_TRUE_MSG(code, text.pageText == english);
+  // the codes (-1) or no code: the checkout page fails only before its form is
+  // up, so nothing was charged
+  for (const std::string& message : {english, std::string()}) {
+    for (const char* code : {"invalid_request", "checkout_error", "checkout_paused", "-1", ""}) {
+      if (std::string(code).empty() && message.empty()) continue;
+      const urnw::CheckoutFailureText text =
+          urnw::CheckoutFailureTextFor(code, message, /*payPage=*/false);
+      UR_EXPECT_TRUE_MSG(code, Key(text) == "payment_failed_not_charged");
+      UR_EXPECT_TRUE_MSG(code, text.pageText == message);
+    }
+    // the pay page's failure, which has no code: its form was up
+    const urnw::CheckoutFailureText text =
+        urnw::CheckoutFailureTextFor("", message, /*payPage=*/true);
+    UR_EXPECT_TRUE(Key(text) == "payment_outcome_unknown");
+    UR_EXPECT_TRUE(text.pageText == message);
   }
-  UR_EXPECT_TRUE(Key(urnw::CheckoutFailureTextFor("checkout_error", "")) ==
-                 "something_went_wrong_please_try_again_later");
-  UR_EXPECT_TRUE(Key(urnw::CheckoutFailureTextFor("", "")) ==
-                 "something_went_wrong_please_try_again_later");
+  // a hand-back that names no failure: this app could not read it, so it
+  // cannot say that nothing was charged
+  UR_EXPECT_TRUE(Key(urnw::CheckoutFailureTextFor("", "", /*payPage=*/false)) ==
+                 "payment_outcome_unknown");
 }
 
 // Every key the sheet can show is in the linux catalog with its English as the
-// msgid; the two new ones are translated in every language the app ships.
+// msgid, and translated in every language the app ships.
 UR_TEST(CheckoutBridgeError_StringsAreTranslated) {
   const std::string pot = ReadFile("../po/urnetwork.pot");
   const std::string linguas = ReadFile("../po/LINGUAS");
@@ -84,15 +95,15 @@ UR_TEST(CheckoutBridgeError_StringsAreTranslated) {
   UR_EXPECT_TRUE(languages.size() >= 28);
   struct Case {
     const char* code;
-    const char* message;
-    bool translatedEverywhere;
+    bool payPage;
   };
   for (const Case& c : {
-           Case{"checkout_unavailable", "x", true},
-           Case{"stripe_unavailable", "x", true},
-           Case{"checkout_error", "", false},
+           Case{"checkout_unavailable", false},
+           Case{"stripe_unavailable", false},
+           Case{"checkout_error", false},
+           Case{"", true},
        }) {
-    const urnw::CheckoutFailureText text = urnw::CheckoutFailureTextFor(c.code, c.message);
+    const urnw::CheckoutFailureText text = urnw::CheckoutFailureTextFor(c.code, "", c.payPage);
     if (text.key == nullptr) {
       UR_FAIL(std::string(c.code) + " has no string");
       continue;
@@ -100,7 +111,6 @@ UR_TEST(CheckoutBridgeError_StringsAreTranslated) {
     const std::string entry = "msgctxt \"" + std::string(text.key) + "\"\nmsgid \"" +
                               std::string(text.english) + "\"\nmsgstr \"";
     UR_EXPECT_TRUE_MSG(std::string(text.key) + " in the pot", pot.find(entry) != std::string::npos);
-    if (!c.translatedEverywhere) continue;
     for (const auto& language : languages) {
       const std::string po = ReadFile("../po/" + language + ".po");
       const size_t at = po.find(entry);
@@ -126,9 +136,9 @@ UR_TEST(CheckoutBridgeError_TheCodeReachesTheSheet) {
   }
   const std::string callback = FunctionBody(sheet, "void UpgradeSheet::HandleCheckoutCallback(");
   for (const char* want : {"errorCode = redirect->ErrorCode;",
-                           "CheckoutFailureTextFor(errorCode, errorMessage)",
-                           "g_dpgettext2(GETTEXT_PACKAGE, failure.key,",
-                           "Glib::ustring(failure.pageText)"}) {
+                           "CheckoutFailureTextFor(errorCode, errorMessage, /*payPage=*/!checkoutRedirect)",
+                           "ServerRefusalDisplay(T_(failure.key, failure.english)",
+                           "failure.pageText"}) {
     UR_EXPECT_TRUE_MSG(want, callback.find(want) != std::string::npos);
   }
 }

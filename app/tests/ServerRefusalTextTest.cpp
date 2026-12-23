@@ -72,8 +72,9 @@ std::string English(const urnw::ServerRefusalText& text) {
 
 // Both screens' own lines.
 const std::vector<urnw::RefusalLine>& ScreenLines() {
-  static const std::vector<urnw::RefusalLine> lines = {urnw::kUpgradeSheetRefusalLine,
-                                                       urnw::kManageSubscriptionRefusalLine};
+  static const std::vector<urnw::RefusalLine> lines = {
+      urnw::kUpgradeSheetRefusalLine, urnw::kCheckoutStartUnknownLine,
+      urnw::kPaymentOutcomeUnknownLine, urnw::kManageSubscriptionRefusalLine};
   return lines;
 }
 
@@ -170,8 +171,12 @@ UR_TEST(ServerRefusalText_OtherRefusalsKeepTheServersWords) {
     UR_EXPECT_TRUE(Key(bare) == screen.key);
     UR_EXPECT_TRUE(bare.detail.empty());
   }
-  UR_EXPECT_TRUE(std::string(urnw::kUpgradeSheetRefusalLine.key) ==
-                 "something_went_wrong_please_try_again_later");
+  // the sheet's lines say whether money moved; "Something went wrong" left the
+  // reader to guess (owner 2026-12-22)
+  UR_EXPECT_TRUE(std::string(urnw::kUpgradeSheetRefusalLine.key) == "payment_failed_not_charged");
+  UR_EXPECT_TRUE(std::string(urnw::kCheckoutStartUnknownLine.key) ==
+                 "site_payment_error_outcome_unknown");
+  UR_EXPECT_TRUE(std::string(urnw::kPaymentOutcomeUnknownLine.key) == "payment_outcome_unknown");
   UR_EXPECT_TRUE(std::string(urnw::kManageSubscriptionRefusalLine.key) == "something_went_wrong");
 }
 
@@ -213,6 +218,11 @@ UR_TEST(ServerRefusalText_StringsAreTranslated) {
                          true});
   }
   for (const urnw::RefusalLine& screen : ScreenLines()) cases.push_back(Case{screen, false});
+  for (const urnw::RefusalLine& line :
+       {urnw::kUpgradeSheetRefusalLine, urnw::kCheckoutStartUnknownLine,
+        urnw::kPaymentOutcomeUnknownLine}) {
+    cases.push_back(Case{line, true});
+  }
   for (const Case& c : cases) {
     const std::string key = c.line.key ? c.line.key : "";
     const std::string entry = "msgctxt \"" + key + "\"\nmsgid \"" +
@@ -280,6 +290,10 @@ UR_TEST(ServerRefusalText_TheUpgradeSheetWordsTheRefusal) {
        }) {
     UR_EXPECT_TRUE_MSG(want, Find(body, want) != std::string::npos);
   }
+  // no failed payment of the sheet reads "Something went wrong"
+  UR_EXPECT_TRUE(sheet.find("\"something_went_wrong") == std::string::npos);
+  UR_EXPECT_TRUE(Find(FunctionBody(sheet, "void UpgradeSheet::FailCheckoutCall("),
+                      "kCheckoutStartUnknownLine") != std::string::npos);
   UR_EXPECT_TRUE(Find(body, "fail(result->error->message)") == std::string::npos);
   // never the call's text, nor the browser's
   UR_EXPECT_TRUE(Find(body, "fail(*err)") == std::string::npos);

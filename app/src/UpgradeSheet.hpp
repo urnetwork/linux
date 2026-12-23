@@ -139,6 +139,9 @@ class UpgradeSheet : public Gtk::Window {
   // What the selected method changes: monthly, the trial line, the button,
   // the fine print, the offer's card terms, "Temporarily unavailable".
   void ApplyMethod();
+  // The line under the button for the chosen plan and method: it starts when
+  // the time already paid for ends.
+  void ApplyPlanNote();
   Glib::ustring JoinLabel() const;
   // POST /pay/crypto/intent through the invoice controller.
   void StartCrypto(const std::string& plan);
@@ -181,6 +184,9 @@ class UpgradeSheet : public Gtk::Window {
   // Where the sheet is, as far as a refusal cares.
   CardRefusalStage RefusalStage() const;
   void SetState(State state);
+  // The benefits sentence under the title, for what the server reports of
+  // hosted proxies (SdkHost::CurrentHostedProxies): read at every state.
+  void ApplyBenefits();
   // The refusal for a guest network (PurchaseRefusalFor): no fallback, no
   // error line; the sheet hides and on_guest_sign_in_required runs.
   void RefuseForGuest();
@@ -219,6 +225,10 @@ class UpgradeSheet : public Gtk::Window {
   std::string paySheetSubscriptionId_;
   std::string checkoutSessionId_;
   bool cardPaymentReported_ = false;  // ReportCardPayment ran for this attempt
+  // The network was Pro as the latest card attempt started, and its report came
+  // back credited: what CardPaymentConfirmed reads.
+  bool proBeforeAttempt_ = false;
+  bool cardCredited_ = false;
   // the Stripe id this attempt's purchase events end with, from its report's
   // answer (urnet::purchaseReportStoreId): the invoice the answer names, which
   // the server's ledgers key the credit on, else the id it was reported by;
@@ -241,6 +251,7 @@ class UpgradeSheet : public Gtk::Window {
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 
   Gtk::Box* optionsBox_ = nullptr;
+  Gtk::Label* benefits_ = nullptr;  // what UR Pro adds, under the title (ApplyBenefits)
   Gtk::Box* waitingBox_ = nullptr;
   Gtk::Box* successBox_ = nullptr;
   // the account the plan is on, under the thanks; read when the success shows
@@ -266,6 +277,7 @@ class UpgradeSheet : public Gtk::Window {
 
   // ---- crypto ----
   PaymentMethodRow* methodRow_ = nullptr;
+  Gtk::Label* planNote_ = nullptr;   // when the plan starts, under the button
   Gtk::Label* finePrint_ = nullptr;  // a coin's fine print under the button
   Gtk::Box* invoiceBox_ = nullptr;   // the Invoice state
   CryptoInvoiceView* invoiceView_ = nullptr;

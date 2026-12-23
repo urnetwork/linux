@@ -31,6 +31,7 @@
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
 #include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
+#include "ProFeaturesText.hpp"
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
 #include "SlowInternetPill.hpp"
@@ -994,7 +995,8 @@ void ConnectPage::BuildPaneA() {
   // 2.4e a network without Pro whose hosted proxies hold SOCKS or WireGuard
   // (ProFeaturesNotice.hpp; owner decision 2026-11-11), while the sdk's
   // controller says so: before enforcement that they are part of Pro, after it
-  // that they stopped. Get Pro is the window's upgrade path, the client limit
+  // that they stopped, and once hosted proxies as a whole are part of Pro until
+  // when they work. Get Pro is the window's upgrade path, the client limit
   // notice's; Manage devices the device list, which lists the proxies; the
   // close withdraws it until its prompt changes (the sdk's). Nothing here
   // disconnects or holds a connect back.
@@ -1028,6 +1030,9 @@ void ConnectPage::BuildPaneA() {
     proFeaturesBody_->set_wrap(true);
     CapNatural(proFeaturesBody_, 20);
     proFeaturesAlert_->append(*proFeaturesBody_);
+    proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
+    CapNatural(proFeaturesEmbedPlan_, 20);
+    proFeaturesAlert_->append(*proFeaturesEmbedPlan_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
@@ -2609,10 +2614,11 @@ void ConnectPage::ApplyClientLimitNotice(const client_limit::Notice& notice) {
   clientLimitManage_->set_visible(!notice.offersUpgrade);
 }
 
-void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice) {
+void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice, int64_t endTimeMillis) {
   proFeaturesAlert_->set_visible(notice.shows);
   proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
-  proFeaturesBody_->set_text(T_(notice.body.key, notice.body.english));
+  proFeaturesBody_->set_text(pro_features::BodyText(notice, endTimeMillis));
+  proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);
 }
 
 void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
