@@ -556,6 +556,15 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       DomainPage(
           R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
     "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine"})"));
+  add("domain-step-loading", domain, PreviewRecords,
+      DomainPage(
+          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+    "step":{"loading":true})"));
+  add("domain-step-copied", domain, PreviewRecords,
+      DomainPage(
+          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+    "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine",
+      "record":"v=DMARC1; p=quarantine; adkim=s; rua=mailto:reports@example.com"})"));
   add("domain-fix", domain, PreviewRecords, DomainPage({}, {}, false));
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(

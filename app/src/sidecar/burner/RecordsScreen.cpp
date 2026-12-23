@@ -706,7 +706,7 @@ class RecordsScreen : public Screen {
     byUs_ = byUs;
     approve_->SetChoice(!byUs);
     manage_->SetChoice(byUs);
-    step_->set_visible(!byUs);
+    step_->set_visible(suggests_ && !byUs);
   }
 
   void DrawPolicy(const urnet::SidecarMailDomainPage& page) {
@@ -742,25 +742,27 @@ class RecordsScreen : public Screen {
             });
   }
 
-  // One step up of the policy: exactly what changes, approved once, and its record.
+  // One step up of the policy, which the controller finds by itself: exactly what changes,
+  // approved once, and its record. Where there is none, nothing is said.
   void DrawStep(const std::optional<urnet::SidecarMailPolicyStep>& step, bool busy) {
     const bool copying = held_.act == urnet::SidecarMailRecordsActStep;
+    if (!step || (!step->id.empty() && step->record.empty() && step->id != approved_)) {
+      approved_.clear();
+    } else if (!step->record.empty() && !approved_.empty()) {
+      // the button approves and copies, and the card says that it did
+      approved_.clear();
+      CopyText(*this, step->record, true);
+    }
     if (!drawnStep_.Changes((step ? StampOf(*step) : std::string("none")) + (busy ? "b" : "") +
                             (copying ? "c" : ""))) {
       return;
     }
     while (auto* child = step_->get_first_child()) step_->remove(*child);
-    if (!step) {
-      auto* open = MakeButton(
-          ButtonKind::Text,
-          {T_("burner_records_approve", "Step up with my approval"),
-           [this] { Act([](const RecordsMail& mail) { mail.openStep(); }); }, false, !busy});
-      Flush(*open);
-      step_->append(*open);
-    } else if (step->loading) {
+    suggests_ = step && (step->loading || !step->record.empty() || !step->id.empty());
+    step_->set_visible(suggests_ && !byUs_);
+    if (!suggests_) return;
+    if (step->loading) {
       step_->append(*MakeSkeletonRows(1));
-    } else if (step->none) {
-      step_->append(*MakeNote(T_("burner_records_reports", "Waiting for enough reports")));
     } else if (!step->record.empty()) {
       AttentionParts parts;
       parts.title = T_("burner_records_guided_done",
@@ -768,7 +770,7 @@ class RecordsScreen : public Screen {
                        "change.");
       parts.command = step->owner + "\n" + step->record;
       parts.actions.push_back(
-          {T_("copy", "Copy"), [this, record = step->record] { CopyText(*this, record); }});
+          {T_("copy", "Copy"), [this, record = step->record] { CopyText(*this, record, true); }});
       step_->append(*MakeAttention(parts));
     } else {
       AttentionParts parts;
@@ -781,11 +783,13 @@ class RecordsScreen : public Screen {
                                                    "Receiving servers may refuse messages that "
                                                    "fail DMARC.");
       parts.command = step->owner;
-      parts.actions.push_back(
-          {T_("burner_records_guided_approve", "Approve and copy TXT value"),
-           [this, id = step->id] { Act([id](const RecordsMail& mail) { mail.copyStep(id); }); },
-           false, !busy && !copying});
-      parts.actions.push_back({T_("cancel", "Cancel"),
+      parts.actions.push_back({T_("burner_records_guided_approve", "Approve and copy TXT value"),
+                               [this, id = step->id] {
+                                 approved_ = id;
+                                 Act([id](const RecordsMail& mail) { mail.copyStep(id); });
+                               },
+                               false, !busy && !copying});
+      parts.actions.push_back({T_("not_now", "Not now"),
                                [this] { Act([](const RecordsMail& mail) { mail.closeStep(); }); }});
       step_->append(*MakeAttention(parts));
     }
@@ -904,6 +908,9 @@ class RecordsScreen : public Screen {
   Drawn<std::string> drawnHost_;
   Drawn<bool> drawnAdd_;
   Drawn<std::string> drawnStep_;
+  bool suggests_ = false;
+  // the step whose record is copied once it comes
+  std::string approved_;
   SheetSlot<RecordSheet> record_;
   SheetSlot<FixSheet> fix_;
   SheetSlot<CopySheet> copy_;
