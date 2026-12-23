@@ -98,7 +98,7 @@ int64_t NowMillis() {
       .count();
 }
 
-std::string TimeText(int64_t millis) { return LocalDateTime(millis / 1000); }
+std::string TimeText(int64_t millis) { return InOwnDigits(LocalDateTime(millis / 1000)); }
 
 // When the person last had the device: a day and a time, never later than now.
 class HeldTimeSheet : public Sheet {
@@ -119,14 +119,28 @@ class HeldTimeSheet : public Sheet {
     const auto two = [](Gtk::SpinButton& spin) {
       spin.signal_output().connect(
           [&spin] {
-            spin.set_text(
-                Glib::ustring::format(std::setfill(L'0'), std::setw(2), spin.get_value_as_int()));
+            const int value = spin.get_value_as_int();
+            spin.set_text(InOwnDigits((value < 10 ? "0" : "") + std::to_string(value)));
+            return true;
+          },
+          false);
+      // typed in any language's digits, which GTK's own reading refuses; what is no hour
+      // or minute leaves the one before
+      spin.signal_input().connect(
+          [&spin](double& value) -> int {
+            const Glib::ustring text = spin.get_text();
+            if (text.empty()) return GTK_INPUT_ERROR;
+            value = 0;
+            for (const gunichar digit : text) {
+              if (!g_unichar_isdigit(digit)) return GTK_INPUT_ERROR;
+              value = value * 10 + g_unichar_digit_value(digit);
+            }
             return true;
           },
           false);
       spin.set_orientation(Gtk::Orientation::VERTICAL);
+      spin.set_update_policy(Gtk::SpinButton::UpdatePolicy::IF_VALID);
       spin.set_wrap(true);
-      spin.set_numeric(true);
     };
     two(hour_);
     two(minute_);
@@ -318,7 +332,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     }
     if (revocation.signature_count > 1) {
       facts.emplace_back(T_("other_device_signatures", "Signatures required"),
-                         std::to_string(revocation.signature_count));
+                         CountText(revocation.signature_count));
     }
     if (revocation.asks_presence) {
       facts.emplace_back(T_("approval_field_confirm", "Confirmation"),
@@ -332,8 +346,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     for (const char* effect : {urnet::SidecarRevokeEffectVoid, urnet::SidecarRevokeEffectPark,
                                urnet::SidecarRevokeEffectReseal, urnet::SidecarRevokeEffectStands,
                                urnet::SidecarRevokeEffectKey}) {
-      effects_[effect] =
-          JoinFacts({EffectWords(effect), std::to_string(CountOf(revocation, effect))});
+      effects_[effect] = JoinFacts({EffectWords(effect), CountText(CountOf(revocation, effect))});
     }
     if (revocation.list) plan_.ShowRows(*revocation.list, revocation.rows);
     if (drawnRevoking_ != revoking_) {

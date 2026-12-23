@@ -19,11 +19,11 @@ std::string AgoText(int64_t atMillis) {
   const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::system_clock::now().time_since_epoch())
                           .count();
-  return RelativeTime(std::max<int64_t>(0, now - atMillis) / 1000);
+  return InOwnDigits(RelativeTime(std::max<int64_t>(0, now - atMillis) / 1000));
 }
 
 std::string DayText(int64_t atMillis) {
-  return atMillis <= 0 ? std::string() : LocalDate(atMillis / 1000);
+  return atMillis <= 0 ? std::string() : InOwnDigits(LocalDate(atMillis / 1000));
 }
 
 std::string UnavailableLine(const ReadWords& words) {

@@ -5,6 +5,7 @@
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "sidecar/Sentence.hpp"
 
 namespace urnw::sidecar::support {
 
@@ -83,7 +84,7 @@ std::string DayWords(int64_t atMillis) {
   g_autoptr(GDateTime) before = g_date_time_add_days(now, -1);
   if (day(at) == day(now)) return T_("burner_today", "Today");
   if (day(at) == day(before)) return T_("burner_yesterday", "Yesterday");
-  return LocalDate(atMillis / 1000);
+  return InOwnDigits(LocalDate(atMillis / 1000));
 }
 
 }  // namespace urnw::sidecar::support

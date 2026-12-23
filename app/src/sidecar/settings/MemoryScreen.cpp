@@ -145,7 +145,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     for (const auto& [kind, count] : counts) {
       if (count == 0) continue;
       held += count;
-      options.push_back({kind, JoinFacts({KindWords(kind), std::to_string(count)})});
+      options.push_back({kind, JoinFacts({KindWords(kind), CountText(count)})});
     }
     const bool many = held >= kSearchFrom;
     search_->set_visible(many);

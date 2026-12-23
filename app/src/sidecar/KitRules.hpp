@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -211,19 +212,73 @@ inline bool& ReadsFromRight() {
   return fromRight;
 }
 
+// The zero of the digits that the person's language writes its numbers with, "" for
+// Latin digits. The shell says so once.
+inline std::string& OwnZero() {
+  static std::string zero;
+  return zero;
+}
+
+// A number the app writes, in those digits, so that a page has one kind. Never an id, an
+// address or a code: a person compares or types those as they are.
+inline std::string InOwnDigits(const std::string& number) {
+  const std::string& zero = OwnZero();
+  if (zero.empty()) return number;
+  std::string own;
+  for (const char digit : number) {
+    if (digit < '0' || '9' < digit) {
+      own += digit;
+    } else {
+      own += zero;
+      own.back() = static_cast<char>(own.back() + (digit - '0'));
+    }
+  }
+  return own;
+}
+
+inline std::string CountText(int64_t count) { return InOwnDigits(std::to_string(count)); }
+
+// Whether the first letter of a text is of a script read from the right.
+inline bool StartsFromRight(const std::string& text) {
+  for (size_t i = 0; i < text.size();) {
+    const unsigned char lead = static_cast<unsigned char>(text[i]);
+    const size_t length = lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;
+    uint32_t letter = length == 1 ? lead : lead & (0x7Fu >> length);
+    for (size_t k = 1; k < length && i + k < text.size(); ++k)
+      letter = letter << 6 | (static_cast<unsigned char>(text[i + k]) & 0x3Fu);
+    i += length;
+    if (letter < 0xC0 ? std::isalpha(static_cast<int>(letter < 0x80 ? letter : 0)) != 0
+                      : letter < 0x2000 || 0x2C00 <= letter) {
+      return (0x590 <= letter && letter < 0x900) || (0xFB1D <= letter && letter < 0xFE00) ||
+             (0xFE70 <= letter && letter < 0xFF00) || (0x10800 <= letter && letter < 0x11000) ||
+             (0x1E800 <= letter && letter < 0x1F000);
+    }
+  }
+  return false;
+}
+
+// The app's own sentence, read in the app's direction whichever letters it begins with.
+// GTK takes the direction from the first letter, even from a name or a size inside
+// InSentence, and would turn the whole sentence around it.
+inline std::string InAppDirection(const std::string& sentence) {
+  if (sentence.empty()) return sentence;
+  if (ReadsFromRight()) return "\u200F" + sentence;
+  return StartsFromRight(sentence) ? "\u200E" + sentence : sentence;
+}
+
 // The facts of a row's one supporting line, the blank ones left out:
-// "This device · 9 min. ago". Empty for none. The line is the app's own sentence, so
-// it reads in the app's direction, whichever letters its first fact begins with. Read
-// from the right, each fact is on its own, or a Latin name takes the time beside it.
+// "This device · 9 min. ago". Empty for none. The line is the app's own sentence. Read
+// from the right, each fact is on its own, or a Latin name takes the time beside it. Beside
+// digits whose zero is a dot itself, a comma stands between them: "1 · 2" read as 102.
 inline std::string JoinFacts(const std::vector<std::string>& facts) {
   const bool fromRight = ReadsFromRight();
   std::string line;
   for (const std::string& fact : facts) {
     if (fact.find_first_not_of(" \t") == std::string::npos) continue;
-    if (!line.empty()) line += " · ";
+    if (!line.empty()) line += OwnZero().empty() ? " · " : "\u060C ";
     line += fromRight ? "\u2068" + fact + "\u2069" : fact;
   }
-  return line.empty() || !fromRight ? line : "\u200F" + line;
+  return InAppDirection(line);
 }
 
 // A value inside a sentence (a name, a size, a code), read in its own direction:

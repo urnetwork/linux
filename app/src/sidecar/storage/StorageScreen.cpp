@@ -74,18 +74,19 @@ std::vector<std::string> About(const Snapshot& storage) {
   const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
   std::vector<std::string> lines;
   if (where.id == urnet::SidecarStorageWhereHosted) {
-    lines.push_back(T_("storage_hosted_line",
-                       "Pro and Team keep a hosted copy of your storage, encrypted so only your "
-                       "devices can read it."));
+    lines.push_back(InAppDirection(T_("storage_hosted_line",
+                                      "Pro and Team keep a hosted copy of your storage, encrypted "
+                                      "so only your devices can read it.")));
   } else if (where.id == urnet::SidecarStorageWhereIsland) {
     lines.push_back(T_("storage_where_devices_only", "Your data lives on your devices."));
   } else if (where.id == urnet::SidecarStorageWhereCloudVm) {
-    lines.push_back(aws ? T_("storage_cloud_vm_memory_aws",
-                             "AWS can read that VM’s memory, as any rented server’s, while what it "
-                             "stores stays sealed.")
-                        : T_("storage_cloud_vm_memory_gcp",
-                             "Google Cloud can read that VM’s memory, as any rented server’s, "
-                             "while what it stores stays sealed."));
+    lines.push_back(InAppDirection(
+        aws ? T_("storage_cloud_vm_memory_aws",
+                 "AWS can read that VM’s memory, as any rented server’s, while what it stores "
+                 "stays sealed.")
+            : T_("storage_cloud_vm_memory_gcp",
+                 "Google Cloud can read that VM’s memory, as any rented server’s, while what it "
+                 "stores stays sealed.")));
   } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
     lines.push_back(Format(T_("storage_enclave_provider",
                               "Your data lives on your indexer enclave, on its disk at {}. It’s "
@@ -276,7 +277,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
       if (keys[index] == "pair") {
         row.SetTitle(T_("storage_pair_title", "Paired devices"));
-        row.SetGo(storage.paired_count ? std::to_string(storage.paired_count) : std::string());
+        row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
         row.OnPress([this] { context().open(Route{"ST18"}); });
       } else if (keys[index] == "indexer") {
         row.SetTitle(T_("storage_indexer", "Store indexer"));

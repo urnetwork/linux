@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/ShellFrame.hpp"
 
+#include <langinfo.h>
+
 #include <algorithm>
 #include <set>
 
@@ -105,7 +107,7 @@ class ShellFrame::MigrationLine : public Gtk::Box {
     }
     if (bar.kind == "countdown") {
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
-                    InSentence(LocalDate(bar.endsAtMillis / 1000)));
+                    InSentence(InOwnDigits(LocalDate(bar.endsAtMillis / 1000))));
     }
     return {};
   }
@@ -137,6 +139,9 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         Show();
       }) {
   ReadsFromRight() = gtk_widget_get_default_direction() == GTK_TEXT_DIR_RTL;
+  // the digits of the person's locale, where they are Arabic or Persian ones
+  const std::string zero = nl_langinfo(_NL_CTYPE_OUTDIGIT0_MB);
+  OwnZero() = ReadsFromRight() && (zero == "\u0660" || zero == "\u06F0") ? zero : "";
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
@@ -452,7 +457,10 @@ void ShellFrame::ShowState() {
 #ifdef UR_DEVELOPER_SHELL
 bool ShellFrame::ShowPreview(const std::string& name) {
   const Areas::Preview* preview = areas_.FindPreview(name);
-  if (!preview) return false;
+  if (!preview) {
+    g_warning("no preview is called sidecar.%s", name.c_str());
+    return false;
+  }
   host_.ShowPreview(preview->state);
   Place& place = PlaceOf(preview->section);
   const SectionInfo& info = InfoOf(preview->section);
