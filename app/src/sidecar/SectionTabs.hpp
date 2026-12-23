@@ -18,6 +18,9 @@
 
 namespace urnw::sidecar {
 
+// A section's icon: today's, for one that today's rail has too.
+Gtk::Widget* MakeSectionIcon(Section section, int sizePx);
+
 class SectionTabs : public Gtk::Box {
  public:
   explicit SectionTabs(std::function<void(Section)> onSelect);

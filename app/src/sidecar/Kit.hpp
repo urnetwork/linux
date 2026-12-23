@@ -124,6 +124,36 @@ class SplitBox : public Gtk::Widget {
   Gtk::Widget* end_ = nullptr;
 };
 
+// A page's list, and what it opens: beside it where there is room for both, in its
+// place where there isn't. With nothing open the list has it all. A width that changes
+// takes neither out of the tree, so what was typed and scrolled to stays.
+class ListAndDetail : public Gtk::Widget {
+ public:
+  ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail);
+  ~ListAndDetail() override;
+  void SetOpen(bool open);
+  // What stands there now, after it changed.
+  enum class Form { List, Beside, Detail };
+  std::function<void(Form form)> onForm;
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  bool Beside(int width) const;
+  int ListWidth() const;
+
+  Gtk::Widget& list_;
+  Gtk::Widget& detail_;
+  Gtk::Widget* line_ = nullptr;
+  bool open_ = false;
+  Form form_ = Form::List;
+  sigc::connection telling_;
+};
+
 // The one list element: an optional icon, a title, at most one supporting line
 // (JoinFacts), and one thing at its end. It belongs to a Group. The whole row is
 // the target, for the pointer and for Enter.

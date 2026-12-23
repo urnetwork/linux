@@ -95,6 +95,7 @@ src/TrayDestination.hpp
 src/sidecar/AccountList.cpp
 src/sidecar/Kit.cpp
 src/sidecar/KitControls.cpp
+src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
 src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp

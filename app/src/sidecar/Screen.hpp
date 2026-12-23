@@ -47,6 +47,8 @@ class Column : public Gtk::Box {
  public:
   Column();
 
+  // The space under its last block. With none in sight there is none.
+  void SetUnder(int margin);
   Gtk::Label* AddTitle(const Glib::ustring& title);
   // a section's name with an action beside it
   void AddTitle(Gtk::Widget& line) { Add(Block::Title, line); }
@@ -57,6 +59,7 @@ class Column : public Gtk::Box {
   void Clear();
 
  private:
+  int under_ = 24;
   void Add(Block block, Gtk::Widget& widget);
   void Space();
 
@@ -80,10 +83,17 @@ class Screen : public Gtk::Box {
 
   // ---- the shell's ----
   // Whether Back leads anywhere: not beside the list it was opened from.
-  void SetCanGoBack(bool can) { back_->set_visible(can); }
+  void SetCanGoBack(bool can);
+  // Back, where a page of the screen's own is open over its first: asks to close it
+  // and answers true. False where Back is the shell's.
+  bool GoBack();
   // On a section's first screen: the screen open beside it or over it, whose row it
   // marks.
   virtual void OnDetail(const std::optional<Route>& detail) { (void)detail; }
+  // The same, by the way there: the page the list opened, then each opened over it.
+  virtual void OnOpened(const std::vector<Route>& screens) {
+    OnDetail(screens.empty() ? std::nullopt : std::optional<Route>(screens.back()));
+  }
 
  protected:
   const ScreenContext& context() const { return context_; }
@@ -99,6 +109,19 @@ class Screen : public Gtk::Box {
   void SetFoot(Gtk::Widget* foot);
   // A body that scrolls itself, a WindowedList, in the column's place.
   void SetBody(Gtk::Widget& body);
+  // A page of the screen's own over its first: a row's detail, which the same
+  // controller holds. `back` asks for its end, and the snapshot that follows calls
+  // CloseInner. The foot is the screen's, for either page. `page` is one that scrolls
+  // itself, a WindowedList; without one it is the column `inner()`.
+  // It stands beside the first where there is room for both, and over it where there
+  // isn't. `key` is of what it shows: another one's page starts at its top. The rows
+  // that open one mark theirs, by openKey(), and OnInner draws them again.
+  Column& inner() { return inner_; }
+  void OpenInner(const std::string& key, const Glib::ustring& title, std::function<void()> back,
+                 Gtk::Widget* page = nullptr);
+  void CloseInner();
+  const std::string& openKey() const { return innerKey_; }
+  virtual void OnInner() {}
   // It reads nothing of the sidecar, so it shows without one.
   void ShowsWithoutSidecar();
 
@@ -150,22 +173,41 @@ class Screen : public Gtk::Box {
     ControllerHolder<Controller, Snapshot> holder;
   };
 
+  static Gtk::ScrolledWindow* MakeScroller(Column& column);
+  void MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title);
+  void MoveParts(Gtk::Box& bar, Gtk::Box& side);
+  void ShowPanes();
+  void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
   void ActOnHost(const std::string& action);
 
   const ScreenContext context_;
+  // the open page has these, and with none open the first
+  Gtk::Box actionSlot_;
+  Gtk::Box menuSlot_;
+  Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
-  Gtk::Box actionSlot_;
-  Gtk::Box menuSlot_;
   Gtk::Label hostLine_;
   Gtk::Stack body_;
   Column column_;
   ReadBox page_;
-  Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box detail_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box innerBar_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Button* innerBack_ = nullptr;
+  Gtk::Label innerTitle_;
+  Gtk::Stack innerBody_;
+  Column inner_;
+  Gtk::ScrolledWindow* innerPage_ = nullptr;  // once one was opened
+  ListAndDetail panes_{list_, detail_};
+  std::function<void()> closeInner_;  // while the inner page is open
+  std::string innerKey_;
+  GtkWidget* openedFrom_ = nullptr;  // what had the focus then, held weakly
+  bool canGoBack_ = false;
   bool needsSidecar_ = true;
   std::vector<std::unique_ptr<HeldBase>> held_;
   std::vector<sigc::connection> connections_;

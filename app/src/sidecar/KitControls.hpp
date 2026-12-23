@@ -132,12 +132,28 @@ class Sheet : public Gtk::Window {
   Gtk::Box& column() { return column_; }
   // Cancel, and the one primary. `run` decides whether the sheet closes.
   void SetFoot(const Action& primary);
+  // Or a foot of the caller's own.
+  void SetFoot(Gtk::Widget& foot);
   Gtk::Button* primary() const { return primary_; }
 
  private:
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 16};
   Gtk::Box foot_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* primary_ = nullptr;
+};
+
+// A sheet that a controller's snapshot opens and closes. Its owner holds it, makes
+// it where the snapshot asks for one, and lets it go where it no longer does. One
+// the person closed is hidden at once, and stays so until it is let go.
+class LiveSheet : public Sheet {
+ public:
+  // `left` hears the person's close alone. It must not let the sheet go itself.
+  LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::function<void()> left);
+  // Hidden as if closed, and nobody is told: what it asked is answered.
+  void Finish();
+
+ private:
+  const std::function<void()> left_;
 };
 
 // Asks before what can't be undone or costs money. `body` says what goes and what
@@ -154,6 +170,9 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
 // To the clipboard, and says so. A secret is marked, so clipboard histories that
 // know the mark leave it out.
 void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
+
+// The size of what is stored (KitRules.hpp), with this machine's decimal mark.
+std::string StoredSize(int64_t byteCount);
 
 // USD from billionths of a dollar, as this machine's locale writes money.
 std::string MoneyText(int64_t nanoUsd, Money form);

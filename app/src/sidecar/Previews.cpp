@@ -1,14 +1,16 @@
 // The kit and the shell with values written here, to look at without an account
-// (URNETWORK_PREVIEW_UI=sidecar.kit, .controls, .reads, .list, .shell; bin/linux-check
+// (URNETWORK_PREVIEW_UI=sidecar.kit, .controls, .reads, .list, .account; bin/linux-check
 // --screens). Compiled into a developer's build alone (the developer_shell option).
 // SPDX-License-Identifier: MPL-2.0
 #include <memory>
 
 #include "PaneKit.hpp"
+#include "sidecar/AccountList.hpp"
 #include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/WindowedList.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -282,6 +284,38 @@ class ListPreview : public Screen {
   sigc::connection loading_;
 };
 
+// Account's list as the sdk orders it: in a team its two pages come after Account (A3).
+urnet::SidecarAccountRowsSnapshot AccountRows(bool team) {
+  urnet::SidecarAccountRowsSnapshot snapshot;
+  snapshot.rows = urnet::SidecarAccountRowList{};
+  const auto add = [&snapshot](const char* group, const char* id, const char* value = "",
+                               int64_t count = 0, bool enabled = true) {
+    urnet::SidecarAccountRow row;
+    row.id = id;
+    row.group_id = group;
+    row.enabled = enabled;
+    row.value_id = value;
+    row.count = count;
+    snapshot.rows->push_back(row);
+  };
+  const auto scores = [&add] {
+    add("account", "leaderboard", urnet::SidecarAccountValueProjected, 173);
+    add("account", "compute_balance");
+  };
+  add("account", "account");
+  if (!team) scores();
+  add("account", "team",
+      team ? urnet::SidecarAccountValueWaiting : urnet::SidecarAccountValueCreateTeam, 2);
+  add("account", "bridge", urnet::SidecarAccountValueDevices, 4);
+  if (team) scores();
+  add("account", "connected_apps", "", 0, team);
+  add("account", "plans");
+  add("account", "storage");
+  for (const char* id : {"network", "earnings", "settings"}) add("app", id);
+  if (team) add("app", "developer");
+  return snapshot;
+}
+
 template <typename Made>
 Areas::Factory Make() {
   return [](const ScreenContext& context) -> Screen* { return Gtk::make_managed<Made>(context); };
@@ -298,8 +332,19 @@ void AddShellPreviews(Areas& areas) {
   state.badges = {{"burner", 7}, {"bot", 40, true}, {"support", 99, true}};
   state.bar = {"waiting", 3, 1'288'490'188, 0, "sam-phone", "nas", {}, 0, "move", "storage_move"};
   areas.AddPreview("burner", {Section::Burner, {}, {}, state});
-  state.bar = {"moving", 3, 1'288'490'188, 429'496'729, "sam-phone", "nas", {}, 0, "open", "storage_move"};
-  areas.AddPreview("account", {Section::Account, {}, {}, state});
+  state.bar = {"moving", 3, 1'288'490'188, 429'496'729,   "sam-phone", "nas",
+               {},       0, "open",        "storage_move"};
+  for (const auto& [group, ids] : std::vector<std::pair<std::string, std::vector<std::string>>>{
+           {"approvals", {"pending_approvals", "automatic_approvals"}},
+           {"privacy", {"privacy", "disclosures"}},
+           {"devices", {"other_devices", "connected_services", "calendars"}},
+           {"agents", {"agents", "models", "model_providers", "memory", "default_mentor"}}}) {
+    for (const std::string& id : ids) state.settingsRows.push_back({id, group, true});
+  }
+  areas.AddPreview("account",
+                   {Section::Account, MakesSample<AccountList>(AccountRows(false)), {}, state});
+  areas.AddPreview("account-team",
+                   {Section::Account, MakesSample<AccountList>(AccountRows(true)), {}, state});
 }
 
 }  // namespace urnw::sidecar

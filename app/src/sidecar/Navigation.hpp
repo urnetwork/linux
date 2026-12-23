@@ -34,16 +34,15 @@ struct SectionInfo {
   Words title;
   const char* first;  // its first screen
   bool listDetail;
-  const char* rest;  // the screen beside the list until one is chosen; "" for none
 };
 
 // in the order the shell shows them
 inline constexpr std::array<SectionInfo, 5> kSections = {{
-    {Section::Connect, "connect", {"connect", "Connect"}, "connect", false, ""},
-    {Section::Burner, "burner", {"tab_burner", "Burner"}, "B1", true, ""},
-    {Section::Bot, "bot", {"tab_bot", "Bot"}, "T1", true, ""},
-    {Section::Support, "support", {"support", "Support"}, "S1", false, ""},
-    {Section::Account, "account", {"account", "Account"}, "A1", true, "account"},
+    {Section::Connect, "connect", {"connect", "Connect"}, "connect", false},
+    {Section::Burner, "burner", {"tab_burner", "Burner"}, "B1", true},
+    {Section::Bot, "bot", {"tab_bot", "Bot"}, "T1", true},
+    {Section::Support, "support", {"support", "Support"}, "S1", false},
+    {Section::Account, "account", {"account", "Account"}, "A1", true},
 }};
 
 inline constexpr const SectionInfo& InfoOf(Section section) {
@@ -177,7 +176,6 @@ class Navigator {
     panes.section = section_;
     if (!screens.empty()) panes.detail = screens.back();
     if (info.listDetail && twoPanes_) {
-      if (!panes.detail && *info.rest != '\0') panes.detail = Route{info.rest};
       // the row beside it is the way back from the first of them
       panes.canGoBack = screens.size() > 1;
       return panes;
@@ -230,6 +228,12 @@ inline constexpr double ScaleOfSizes(double textScale) { return textScale < 1 ? 
 
 inline constexpr int ScaledDip(int dip, double textScale) {
   return static_cast<int>(dip * ScaleOfSizes(textScale));
+}
+
+// Whether a page this wide shows what its list opened beside the list, or in its
+// place (UI-KIT.md, "List beside detail").
+inline constexpr bool DetailGoesBeside(int width, double textScale = 1) {
+  return width >= ScaledDip(kTwoPanesMinDip, textScale);
 }
 
 inline constexpr ShellLayout ShellLayoutFor(int windowDip, double textScale = 1) {

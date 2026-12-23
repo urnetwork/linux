@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -265,6 +266,28 @@ inline std::string FormatMoney(int64_t nanoUsd, Money form, const MoneyShape& sh
                                                                       : number + space + "$");
   if (!tooSmall) return text;
   return (negative ? "> " : "< ") + text;
+}
+
+// The size of what is stored, in the units its caps are set in: 1 GB is a billion
+// bytes. One decimal under a hundred, and none that is zero.
+inline std::string FormatStoredSize(int64_t byteCount, const std::string& decimal = ".") {
+  static constexpr const char* kUnits[] = {"B", "kB", "MB", "GB", "TB"};
+  const int64_t count = byteCount < 0 ? 0 : byteCount;
+  size_t unit = 0;
+  int64_t scale = 1;
+  // what would round to a thousand of a unit is one of the next
+  while (unit + 1 < std::size(kUnits) && count >= scale * 1000 - scale / 2) {
+    scale *= 1000;
+    ++unit;
+  }
+  const std::string name = std::string("\u00a0") + kUnits[unit];
+  const int64_t whole = (count + scale / 2) / scale;
+  if (unit == 0 || count >= scale * 100 - scale / 20) return std::to_string(whole) + name;
+  const int64_t tenth = scale / 10;
+  const int64_t tenths = (count + tenth / 2) / tenth;
+  std::string text = std::to_string(tenths / 10);
+  if (tenths % 10 != 0) text += decimal + std::to_string(tenths % 10);
+  return text + name;
 }
 
 }  // namespace urnw::sidecar
