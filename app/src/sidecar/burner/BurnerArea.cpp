@@ -42,6 +42,11 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kNewCategory, burner::MakeNewCategory);
   areas.AddScreen(place::kGroup, burner::MakeGroup);
   areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
+  areas.AddScreen(place::kMailTools, burner::MakeMailTools);
+  for (const char* senders : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
+    areas.AddScreen(senders, burner::MakeCleanup);
+  }
+  areas.AddScreen(place::kBlocked, burner::MakeBlocked);
 }
 
 }  // namespace urnw::sidecar
