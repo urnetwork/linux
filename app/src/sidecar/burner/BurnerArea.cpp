@@ -22,7 +22,18 @@ void OpenTeam(const ScreenContext& context) { context.follow(Section::Account, {
 
 void AddBurner(Areas& areas) {
   namespace place = burner::place;
+  const auto shared = std::make_shared<burner::Shared>();
   areas.AddScreen("B1", burner::MakeHome);
+  // a list, and a message from it, which knows the ones beside it
+  const auto lists = [shared](const ScreenContext& context) {
+    return burner::MakeMailList(context, shared);
+  };
+  for (const char* list : {place::kAllInboxes, place::kInbox, place::kCategoryInbox}) {
+    areas.AddScreen(list, lists);
+  }
+  areas.AddScreen(place::kMessage, [shared](const ScreenContext& context) {
+    return burner::MakeMessage(context, shared);
+  });
 }
 
 }  // namespace urnw::sidecar
