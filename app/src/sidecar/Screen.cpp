@@ -181,6 +181,7 @@ void Screen::SetTitle(const Glib::ustring& title) { title_.set_text(title); }
 void Screen::SetCanGoBack(bool can) {
   canGoBack_ = can;
   ShowPanes();
+  OnCanGoBack(can);
 }
 
 // Without a sidecar the first page says why, and what was open says nothing.

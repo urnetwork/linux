@@ -33,6 +33,7 @@ class MailListScreen : public Screen {
     EnsureBurnerCss();
     head_ = Gtk::make_managed<Column>();
     head_->set_margin(kEdge);
+    head_->SetUnder(0);  // a day's name brings its own room
     search_ = Gtk::make_managed<Row>();
     search_->SetIcon("system-search-symbolic");
     search_->OnPress([this] { this->context().open({place::kSearch, SearchPlace()}); });
@@ -52,6 +53,11 @@ class MailListScreen : public Screen {
     senders_->Add(*review);
     unreadable_ =
         head_->AddNote(T_("burner_unreadable", "Some mail here can’t be read on this device."));
+    for (Gtk::Label* note : {facts_, unreadable_}) {
+      // at the edge of the rows, which are on no card here
+      note->set_margin_start(0);
+      note->set_margin_end(0);
+    }
     for (Gtk::Widget* part :
          std::initializer_list<Gtk::Widget*>{filters_, facts_, senders_, unreadable_}) {
       part->set_visible(false);
@@ -83,8 +89,7 @@ class MailListScreen : public Screen {
     // what stands over the list, or in its place, keeps the page's column: the rows
     // themselves reach from side to side
     read_ = Gtk::make_managed<ReadBox>(*Gtk::make_managed<Gtk::Box>(), 6);
-    read_->set_margin_start(16);
-    read_->set_margin_end(16);
+    read_->set_margin_end(kEdge);
     read_->OnRetry([this] { Act([](const Mail& mail) { mail.refresh(); }); });
 
     auto* body = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
@@ -154,6 +159,13 @@ class MailListScreen : public Screen {
     };
   }
   void Alone() { ShowsWithoutSidecar(); }
+
+  // Beside Burner's home when there is no way back to it.
+  void OnCanGoBack(bool can) override {
+    besideHome_ = !can;
+    DrawBar(available_);
+  }
+
 #ifdef UR_DEVELOPER_SHELL
   void Edit(const std::string& snapshot) {
     edit_.Open({}, *this, PartOf(route().argument, 0), nullptr);
@@ -165,6 +177,9 @@ class MailListScreen : public Screen {
   void ShowRead(const ReadView& view) {
     const bool rows = view.body == ReadBody::Content;
     read_->Show(view);
+    // over the rows it is one line at most, whose own edge is theirs
+    read_->set_margin_start(rows ? 0 : kEdge);
+    read_->set_margin_top(rows && view.stale == Staleness::None ? 0 : kGapBlock);
     list_->set_visible(rows);
     gtk_widget_set_vexpand(place_, rows ? FALSE : TRUE);
   }
@@ -247,8 +262,11 @@ class MailListScreen : public Screen {
   }
 
   void DrawBar(bool available) {
-    // a message from a category's address is the category's own page's to offer
-    const bool writes = available && route().screen != place::kCategoryInbox;
+    available_ = available;
+    // a message from a category's address is the category's own page's to offer, and beside
+    // Burner's home a message from any address is home's, whose button is in view
+    const bool offered = route().screen == place::kAllInboxes && besideHome_;
+    const bool writes = available && !offered && route().screen != place::kCategoryInbox;
     if (drawnWrites_.Changes(writes)) {
       SetBarAction(writes ? MakeIconButton("document-edit-symbolic",
                                            T_("burner_new_message", "New message"),
@@ -389,6 +407,8 @@ class MailListScreen : public Screen {
   NoticeBar* notice_ = nullptr;
 
   Drawn<bool> drawnFoot_;
+  bool available_ = false;
+  bool besideHome_ = false;
   Drawn<bool> drawnWrites_;
   Drawn<std::pair<bool, bool>> drawnMenu_;
   SheetSlot<EditInboxSheet> edit_;
