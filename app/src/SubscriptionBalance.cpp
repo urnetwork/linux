@@ -122,6 +122,7 @@ void SubscriptionBalanceStore::Start() {
   readDeadline_.disconnect();
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   // the coins and the crypto term belong to the network the fetch answers
   // for, and so do the subscription state and the referral program: a
@@ -174,6 +175,7 @@ void SubscriptionBalanceStore::Stop() {
   readDeadline_.disconnect();
   trialLoading_ = false;
   trialRead_ = false;
+  stripePrices_.reset();
   paidTimeEnd_.reset();
   hasFetched_ = false;
   proTracker_.reset();
@@ -324,7 +326,7 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
   host_.api().stripePrices(
       "", [this, epoch, issued, read](std::optional<urnet::StripePricesResult> result,
                                       std::optional<std::string> err) {
-        PostToMain([this, epoch, issued, read, result = std::move(result), err = std::move(err)] {
+        PostToMain([this, epoch, issued, read, result = std::move(result), err = std::move(err)]() mutable {
           // logged out (or re-logged-in) since, or a payment came after it
           if (*epoch != issued || read != trialSerial_) return;
           trialLoading_ = false;
@@ -334,14 +336,16 @@ void SubscriptionBalanceStore::FetchStripeTrial() {
           }
           trialRead_ = true;
           // the sdk's reading: 0 (no trial words) for refused prices or none
-          const int64_t trialDays = urnet::stripeYearlyTrialDays(result);
-          const std::string trialNoteKey = urnet::stripeTrialNoteKey(result);
-          if (trialDays == tier_.yearlyTrialDays && trialNoteKey == tier_.trialNoteKey) return;
-          tier_.yearlyTrialDays = trialDays;
-          tier_.trialNoteKey = trialNoteKey;
+          tier_.yearlyTrialDays = urnet::stripeYearlyTrialDays(result);
+          tier_.trialNoteKey = urnet::stripeTrialNoteKey(result);
+          stripePrices_ = std::move(result);
           Emit();
         });
       });
+}
+
+std::string SubscriptionBalanceStore::SkipTrialButtonFor(bool yearly, bool card) const {
+  return urnet::stripeSkipTrialButton(stripePrices_, PlanName(yearly), card);
 }
 
 void SubscriptionBalanceStore::ReadTrialAgainAfterAPayment(const std::optional<std::string>& paidTimeEnd) {

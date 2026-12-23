@@ -38,13 +38,18 @@ struct PlanCardTexts {
   bool yearlySecondaryRenews = false;
   std::string yearlyEquivalent;  // "≈ $3.34/month · billed once a year" or ""
   std::string yearlyTrial;       // "Includes 14 day free trial", "" with no trial
-  std::string trialNote;         // "One free trial per account and per card.", "" for none
+  std::string trialNote;         // "The free trial needs a card. ...", "" for none
   std::string monthlyPrice;      // "$5/month"
   std::string monthlyLine;       // "Billed monthly · cancel anytime"
 };
 PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& offer);
 
 // The offer's deadline as the store's sentence, in the user's locale.
+// The terms of a yearly plan by card that is charged today, for the price a page
+// shows (OfferPagePriceFor): with the welcome offer its first year, then the
+// renewal.
+std::string PaidTodayTerms(const OfferPagePrice& price);
+
 std::string OfferDeadlineText(const OfferView& offer);
 // Seconds until the offer expires (0 when unknown or past).
 int64_t OfferExpiresInSeconds(const OfferView& offer);

@@ -50,6 +50,7 @@ static_assert(urnet::TrialQuestionPhaseConfirm == trial_question::kPhaseConfirm)
 static_assert(urnet::TrialQuestionPhaseSubscribed == trial_question::kPhaseSubscribed);
 static_assert(urnet::TrialQuestionPhaseOtherPlan == trial_question::kPhaseOtherPlan);
 static_assert(urnet::TrialQuestionPhaseClosed == trial_question::kPhaseClosed);
+static_assert(urnet::TrialQuestionPhaseCheckout == trial_question::kPhaseCheckout);
 
 namespace {
 
@@ -82,7 +83,9 @@ trial_question::TrialQuestionView TrialQuestionFromSdk(const std::optional<urnet
   view.termsKey = state->terms_key;
   view.amountDue = AmountFromSdk(state->amount_due);
   view.renewPrice = AmountFromSdk(state->renew_price);
+  view.otherWayKey = state->other_way_key;
   view.confirmUrl = state->confirm_url;
+  view.skipTrial = state->skip_trial;
   return view;
 }
 
@@ -289,6 +292,7 @@ void UpgradeSheet::BuildUi() {
     // for it anyway)
     if (joinLabel_) joinLabel_->set_text(JoinLabel());
     ApplyPlanNote();
+    ApplySkipTrial();
   };
   optionsBox_->append(*plans_);
 
@@ -361,6 +365,11 @@ void UpgradeSheet::BuildUi() {
   finePrint_->set_margin_top(8);
   finePrint_->set_visible(false);
   optionsBox_->append(*finePrint_);
+
+  skipTrialButton_ = Gtk::make_managed<SkipTrialButton>();
+  skipTrialButton_->set_margin_top(16);
+  skipTrialButton_->on_click = [this] { StartCheckout(/*skipTrial=*/true); };
+  optionsBox_->append(*skipTrialButton_);
 
   errorLabel_ = Gtk::make_managed<Gtk::Label>();
   errorLabel_->add_css_class("ur-error-text");
@@ -494,6 +503,13 @@ void UpgradeSheet::BuildUi() {
   trialPay_->set_margin_top(8);
   trialPay_->signal_clicked().connect([this] { RunTrialCommand(); });
   trialBox_->append(*trialPay_);
+  // a new purchase by card instead (the sdk's OtherWayKey)
+  trialOtherWay_ = Gtk::make_managed<Gtk::Button>();
+  trialOtherWay_->add_css_class("pill");
+  trialOtherWay_->signal_clicked().connect([this] {
+    if (trialQuestion_ && trial_question::OtherWayFor(trialView_)) trialQuestion_->takeOtherWay();
+  });
+  trialBox_->append(*trialOtherWay_);
   trialNotNow_ = Gtk::make_managed<Gtk::Button>(
       T_(trial_question::kNotNow.key, trial_question::kNotNow.english));
   trialNotNow_->add_css_class("pill");
@@ -649,6 +665,7 @@ void UpgradeSheet::SetState(State state) {
     joinSpinner_->stop();
   }
   joinBtn_->set_sensitive(!launching);
+  skipTrialButton_->SetHeld(launching);
   plans_->set_sensitive(!launching);
   // held, not insensitive: an insensitive row would dim the coins' marks
   methodRow_->SetEnabled(!launching);
@@ -663,6 +680,13 @@ void UpgradeSheet::ApplyPrices() {
     if (offer.active) offerLine_->Update(offer, tier);
   }
   ApplyPlanNote();  // a payment since moves the start too
+  ApplySkipTrial();
+}
+
+void UpgradeSheet::ApplySkipTrial() {
+  if (!skipTrialButton_ || !plans_) return;
+  skipTrialButton_->Update(balance_.SkipTrialButtonFor(plans_->Yearly(), !crypto_pay::IsCoin(method_)),
+                           balance_.Tier(), balance_.Offer());
 }
 
 void UpgradeSheet::ApplyPlanNote() {
@@ -787,7 +811,7 @@ void UpgradeSheet::Open(bool freeRefresh) {
   present();
 }
 
-void UpgradeSheet::OpenCheckout(bool yearly) {
+void UpgradeSheet::OpenCheckout(bool yearly, bool skipTrial) {
   ApplyPrices();
   // the onboarding chose the card
   RefreshMethods();
@@ -795,8 +819,9 @@ void UpgradeSheet::OpenCheckout(bool yearly) {
   if (plans_) plans_->Select(yearly);
   if (joinLabel_) joinLabel_->set_text(PlanPicker::CtaLabel(yearly, balance_.Tier().yearlyTrialDays));
   ApplyPlanNote();
+  ApplySkipTrial();
   present();
-  StartCheckout();
+  StartCheckout(skipTrial);
 }
 
 void UpgradeSheet::OpenCryptoCheckout(const std::string& asset, const std::string& plan) {
@@ -892,7 +917,7 @@ void UpgradeSheet::OpenCrypto() {
   methodPicked_ = true;
 }
 
-void UpgradeSheet::StartCheckout() {
+void UpgradeSheet::StartCheckout(bool skipTrial) {
   // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
   if (state_ == State::Launching || !host_.IsLoggedIn()) return;
   SetState(State::Launching);
@@ -909,7 +934,8 @@ void UpgradeSheet::StartCheckout() {
   paySheetSubscriptionId_.clear();
   checkoutSessionId_.clear();
   cardPaymentReported_ = false;
-  withoutTrial_ = false;
+  skipTrial_ = skipTrial;
+  withoutTrial_ = skipTrial;
   // read now: a webhook can make the network Pro before the pay page hands back
   proBeforeAttempt_ = balance_.IsPro();
   cardCredited_ = false;
@@ -947,6 +973,7 @@ void UpgradeSheet::RequestPaymentSheet() {
 #ifdef UR_HAVE_WEBKIT
   urnet::StripePaymentSheetArgs args;
   args.plan = PlanName(plans_->Yearly());
+  if (skipTrial_) args.skip_trial = true;
   auto epoch = epoch_;
   const uint64_t issued = *epoch;
   host_.api().stripePaymentSheet(
@@ -964,8 +991,8 @@ void UpgradeSheet::RequestPaymentSheet() {
             RefuseForGuest();
             return;
           }
-          // the intent to confirm: the SetupIntent for the yearly plan (the
-          // trial defers the charge), the PaymentIntent for monthly
+          // the intent to confirm: the SetupIntent for the yearly plan's trial
+          // (it defers the charge), the PaymentIntent for a plan charged now
           std::string clientSecret;
           if (!err && result && !result->error) {
             if (result->setup_intent_client_secret && !result->setup_intent_client_secret->empty()) {
@@ -1047,6 +1074,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
   }
   urnet::StripeCreateCheckoutSessionArgs args;
   args.item_id = plans_->Yearly() ? kItemProYearly : kItemProMonthly;
+  if (skipTrial_) args.skip_trial = true;
   const CheckoutSessionMode mode = CheckoutSessionModeFor(embedded);
   args.ui_mode = mode.uiMode;
   if (!mode.redirectOnCompletion.empty()) {
@@ -1332,6 +1360,17 @@ void UpgradeSheet::ApplyTrialQuestion(trial_question::TrialQuestionView view) {
       balance_.FetchNow();
       return;
     }
+    case trial_question::End::Checkout: {
+      // the way to pay is chosen anew: the yearly plan by card, with its trial
+      // or, after a payment that couldn't be charged, at once
+      const bool skipTrial = trialView_.skipTrial;
+      EndTrialQuestion();
+      SetState(State::Options);
+      SelectMethod(crypto_pay::kMethodCard);
+      plans_->Select(true);
+      StartCheckout(skipTrial);
+      return;
+    }
     case trial_question::End::Stay:
       break;
   }
@@ -1369,6 +1408,9 @@ void UpgradeSheet::RenderTrialQuestion() {
   trialPay_->set_sensitive(enabled);
   trialNotNow_->set_sensitive(enabled);
   // Not now is the way out of the question, and Close once it is over
+  const trial_question::Copy* otherWay = trial_question::OtherWayFor(trialView_);
+  if (otherWay) trialOtherWay_->set_label(T_(otherWay->key, otherWay->english));
+  trialOtherWay_->set_visible(otherWay != nullptr);
   const bool open = trial_question::Open(trialView_);
   trialNotNow_->set_visible(open);
   trialClose_->set_visible(!open);
@@ -1810,6 +1852,7 @@ void UpgradeSheet::ApplyMethod() {
   joinLabel_->set_text(JoinLabel());
   finePrint_->set_visible(coin);
   ApplyPlanNote();
+  ApplySkipTrial();
   if (offerLine_) offerLine_->SetCardTermsShown(!coin);
   // a coin that could not be quoted stays selectable for a retry
   methodRow_->SetUnavailable(coin && method_ == unavailableAsset_);

@@ -54,8 +54,7 @@ UR_TEST(StripeTrialDaysWiring_TheBalanceStoreReadsTheServersTrial) {
           {"if (trialRead_ || trialLoading_) return;", "const uint64_t read = ++trialSerial_;",
            "host_.api().stripePrices(", "if (*epoch != issued || read != trialSerial_) return;",
            "trialRead_ = true;",
-           "const int64_t trialDays = urnet::stripeYearlyTrialDays(result);",
-           "tier_.yearlyTrialDays = trialDays;", "Emit();"});
+           "tier_.yearlyTrialDays = urnet::stripeYearlyTrialDays(result);", "Emit();"});
   InOrder(FunctionBody(store, "void SubscriptionBalanceStore::FetchSubscriptionBalance() {"),
           {"if (read == 0) return;", "FetchStripeTrial();",
            "host_.api().subscriptionBalanceForStorefront(", "ReadTrialAgainAfterAPayment(result->paid_time_end);",
@@ -93,7 +92,7 @@ UR_TEST(StripeTrialDaysWiring_TheSurfacesDrawTheTiersTrial) {
           {"const int64_t trialDays = tier.yearlyTrialDays;", "trialDays_ = trialDays;",
            "trialDays - kReminderDaysBeforeCharge", "reminderRow_->set_visible(kReminderDaysBeforeCharge < trialDays);",
            "chargeDay_->set_text(Format(T_(\"offer_timeline_day\", \"Day {}\"), trialDays));",
-           "0 < trialDays", "TN_(\"offer_terms_first_year\"", "T_(\"plan_terms_first_year_billed_today\"",
+           "0 < trialDays", "TN_(\"offer_terms_first_year\"", ": PaidTodayTerms(price));",
            "SetCardTermsShown(cardTermsShown_);"});
 
   const std::string onboarding = ReadCode("Onboarding.cpp");
@@ -125,8 +124,10 @@ UR_TEST(StripeTrialDaysWiring_TheOfferKeepsItsTermsWithoutATrial) {
   const std::string offer = ReadCode("OfferCard.cpp");
   InOrder(FunctionBody(offer, "void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {"),
           {"0 < trialDays", "TN_(\"offer_terms_first_year\"",
-           ": Format(T_(\"plan_terms_first_year_billed_today\",",
-           "\"{0} billed today for your first year, then {1}/year. Cancel anytime.\"),", "first, regular));"});
+           ": PaidTodayTerms(price));"});
+  InOrder(FunctionBody(offer, "std::string PaidTodayTerms(const OfferPagePrice& price) {"),
+          {"if (!price.offer) {", "\"{} billed today, then every year. Cancel anytime.\"),",
+           "\"{0} billed today for your first year, then {1}/year. Cancel anytime.\"),", "price.renewal"});
   InOrder(FunctionBody(offer, "void OfferCard::SetCardTermsShown(bool shown) {"),
           {"const bool visible = cardTermsShown_;",
            "const bool timelineVisible = cardTermsShown_ && 0 < trialDays_;",

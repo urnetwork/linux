@@ -32,8 +32,17 @@ inline constexpr std::string_view kPhaseConfirm = "confirm";
 inline constexpr std::string_view kPhaseSubscribed = "subscribed";
 inline constexpr std::string_view kPhaseOtherPlan = "other_plan";
 inline constexpr std::string_view kPhaseClosed = "closed";
+inline constexpr std::string_view kPhaseCheckout = "checkout";
 
 inline constexpr Copy kNotNow{"not_now", "Not now"};
+
+// The button between the payment's and Not now: a new purchase by card.
+inline constexpr Copy kOtherWayCopies[] = {
+    // for a way to pay that was no card
+    {"trial_start_with_card", "Start the free trial with a card"},
+    // once the saved way to pay couldn't be charged
+    {"crypto_invoice_pay_another_way", "Pay another way"},
+};
 
 inline constexpr Copy kTitleCopies[] = {
     {"trial_used_title", "Free trial already used"},
@@ -65,7 +74,7 @@ inline constexpr Copy kFirstYearTerms{
 
 // The line about the trial on the plan cards (urnet::stripeTrialNoteKey).
 inline constexpr Copy kNoteCopies[] = {
-    {"trial_rule_note", "One free trial per account and per card."},
+    {"trial_rule_note", "The free trial needs a card. One free trial per account and per card."},
     {"trial_used_account_note", "This account already had its free trial."},
 };
 
@@ -88,8 +97,11 @@ struct TrialQuestionView {
   std::optional<Amount> amountDue;
   // what each later year costs
   std::optional<Amount> renewPrice;
+  std::string otherWayKey;
   // the page of the bank's confirmation
   std::string confirmUrl;
+  // of the new purchase (kPhaseCheckout): it is paid at once, without the trial
+  bool skipTrial = false;
 };
 
 // nullptr once the question is over.
@@ -147,6 +159,15 @@ inline Command CommandFor(const TrialQuestionView& view) {
 // Both buttons wait while an answer is on its way, so one click pays once.
 inline bool ButtonsEnabled(const TrialQuestionView& view) { return Open(view) && !Answering(view); }
 
+// nullptr for no button: the state names none, or an answer is on its way.
+inline const Copy* OtherWayFor(const TrialQuestionView& view) {
+  if (view.phase != kPhaseAsking) return nullptr;
+  for (const Copy& copy : kOtherWayCopies) {
+    if (view.otherWayKey == copy.key) return &copy;
+  }
+  return nullptr;
+}
+
 // The sheet closed without a button: no answer is a no. An answer on its way, or
 // a payment at the bank, isn't taken back.
 inline bool ClosingSaysNo(const TrialQuestionView& view) { return view.phase == kPhaseAsking; }
@@ -158,11 +179,14 @@ enum class End {
   Subscribed,
   // another plan pays for the account by now, and nothing was charged
   OtherPlan,
+  // the question was left for a new purchase by card
+  Checkout,
 };
 
 inline End EndFor(const TrialQuestionView& view) {
   if (view.phase == kPhaseSubscribed) return End::Subscribed;
   if (view.phase == kPhaseOtherPlan) return End::OtherPlan;
+  if (view.phase == kPhaseCheckout) return End::Checkout;
   return End::Stay;
 }
 

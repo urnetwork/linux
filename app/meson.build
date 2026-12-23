@@ -344,6 +344,7 @@ executable('urnetwork-gui',
     'src/CryptoInvoiceHost.cpp',
     'src/Onboarding.cpp',
     'src/PlanPicker.cpp',
+    'src/SkipTrialButton.cpp',
     'src/ProCelebration.cpp',
     'src/AuthViews.cpp',
     'src/ReferralCodeBox.cpp',
@@ -744,6 +745,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/CardPaymentReportTest.cpp',
     'tests/UsedBytesWiringTest.cpp',
     'tests/AccountPointsWiringTest.cpp',
+    'tests/SkipTrialWiringTest.cpp',
     'tests/StripeTrialDaysWiringTest.cpp',
     'tests/SolanaBridgeErrorTest.cpp',
     'tests/SnPayoutPresentationTest.cpp',
@@ -1237,6 +1239,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # StripeTrialDaysWiringTest reads the balance store's Stripe trial,
               # the plan picker, the offer card, the onboarding and the upgrade
               # sheet the same way.
+              # SkipTrialWiringTest reads the second button, the balance store, the
+              # onboarding and the upgrade sheet the same way.
               # SlowInternetWiringTest reads the slow-internet feed's host, window,
               # tray, Connect page and Settings call sites, meson.build and the
               # tray art the same way.

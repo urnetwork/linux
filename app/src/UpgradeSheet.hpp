@@ -80,6 +80,7 @@
 #include "OfferCard.hpp"
 #include "SdkHost.hpp"
 #include "SubscriptionBalance.hpp"
+#include "SkipTrialButton.hpp"
 #include "TrialQuestion.hpp"
 
 namespace urnw {
@@ -98,8 +99,9 @@ class UpgradeSheet : public Gtk::Window {
   // (data_info::UpgradeShowsFreeRefresh), so it says when the free data
   // refreshes and offers Wait for refresh.
   void Open(bool freeRefresh = false);
-  // selects the plan and goes straight to the Stripe checkout (the onboarding's Start free trial)
-  void OpenCheckout(bool yearly);
+  // selects the plan and goes straight to the Stripe checkout (the onboarding's
+  // Start free trial, or with `skipTrial` its Skip the trial and pay now)
+  void OpenCheckout(bool yearly, bool skipTrial = false);
   // The onboarding's coin: selects it and the yearly plan and starts the
   // invoice for `plan` (crypto_pay::CoinPlan), or shows the payment already
   // going on.
@@ -137,7 +139,8 @@ class UpgradeSheet : public Gtk::Window {
   enum class State { Options, Launching, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void BuildUi();
-  void StartCheckout();
+  // `skipTrial`: the yearly plan is charged now, without its free trial.
+  void StartCheckout(bool skipTrial = false);
   // ---- crypto ----
   // The row's segments from the balance; true when they changed.
   bool RefreshMethods();
@@ -149,6 +152,8 @@ class UpgradeSheet : public Gtk::Window {
   // The line under the button for the chosen plan and method: it starts when
   // the time already paid for ends.
   void ApplyPlanNote();
+  // The second button, for the chosen plan and method.
+  void ApplySkipTrial();
   Glib::ustring JoinLabel() const;
   // POST /pay/crypto/intent through the invoice controller.
   void StartCrypto(const std::string& plan);
@@ -280,7 +285,8 @@ class UpgradeSheet : public Gtk::Window {
   std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
   trial_question::TrialQuestionView trialView_;
   std::string trialSubscriptionId_;  // the question's, for the purchase event
-  bool withoutTrial_ = false;        // the attempt is a yes: it has no free days
+  bool withoutTrial_ = false;        // the attempt has no free days: it skips them, or is a yes
+  bool skipTrial_ = false;           // what this attempt's checkouts ask of the server
   // Orphans the card payment report's callback when the sheet goes: the sdk
   // can answer a pending hosted checkout about 21 minutes after the report.
   std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
@@ -301,10 +307,12 @@ class UpgradeSheet : public Gtk::Window {
   Gtk::Label* trialTerms_ = nullptr;
   Gtk::Spinner* trialRing_ = nullptr;
   Gtk::Button* trialPay_ = nullptr;
+  Gtk::Button* trialOtherWay_ = nullptr;
   Gtk::Button* trialNotNow_ = nullptr;
   Gtk::Button* trialClose_ = nullptr;
   PlanPicker* plans_ = nullptr;  // the onboarding plan picker, shared
   Gtk::Button* joinBtn_ = nullptr;
+  SkipTrialButton* skipTrialButton_ = nullptr;
   Gtk::Label* joinLabel_ = nullptr;  // follows the selection: trial vs subscribe
   Gtk::Spinner* joinSpinner_ = nullptr;
   Gtk::Label* errorLabel_ = nullptr;

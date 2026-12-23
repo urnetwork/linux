@@ -209,6 +209,10 @@ class SubscriptionBalanceStore {
   // The tier's yearly trial is the Stripe prices' instead (FetchStripeTrial):
   // 0 until they answer.
   const PriceTierView& Tier() const { return tier_; }
+  // Whether a page has the button that pays the yearly plan at once, without
+  // its trial, for the plan and method chosen on it (SkipTrialButton.hpp; the
+  // sdk's urnet::StripeSkipTrialButton*, from those Stripe prices).
+  std::string SkipTrialButtonFor(bool yearly, bool card) const;
   const OfferView& Offer() const { return offer_; }
   bool OfferActive() const { return offer_.active; }
   // the variant for an experiment surface ("" when unassigned)
@@ -351,9 +355,9 @@ class SubscriptionBalanceStore {
   // The yearly plan's free trial from the server's Stripe prices
   // (Api::stripePrices, read by urnet::stripeYearlyTrialDays) into
   // tier_.yearlyTrialDays: asked with each balance read until the server
-  // answers once per session (a failed call is asked again), then emitted
-  // when it changed, with the line about that trial (urnet::stripeTrialNoteKey,
-  // tier_.trialNoteKey). The app keeps no trial number of its own.
+  // answers once per session (a failed call is asked again), then emitted, with
+  // the line about that trial (urnet::stripeTrialNoteKey, tier_.trialNoteKey) and
+  // the answer itself for SkipTrialButtonFor. The app keeps no trial number of its own.
   void FetchStripeTrial();
   // Reads those prices again once the balance's paid_time_end changed: the
   // server gives a card year no trial while time already paid for runs, so a
@@ -400,6 +404,7 @@ class SubscriptionBalanceStore {
   sigc::connection readDeadline_;
   bool trialLoading_ = false;  // FetchStripeTrial in flight
   bool trialRead_ = false;     // the server answered this session's FetchStripeTrial
+  std::optional<urnet::StripePricesResult> stripePrices_;  // its answer; nullopt before it
   uint64_t trialSerial_ = 0;   // moves on with each read, and past one a payment made old
   // the last balance's paid_time_end, "" for none; nullopt before this
   // session's first balance

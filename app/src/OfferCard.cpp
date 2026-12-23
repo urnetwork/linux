@@ -85,6 +85,18 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
   return texts;
 }
 
+std::string PaidTodayTerms(const OfferPagePrice& price) {
+  const std::string first = FormatMoney(price.yearPrice, price.currency);
+  if (!price.offer) {
+    return Format(T_("plan_terms_yearly_billed_today",
+                     "{} billed today, then every year. Cancel anytime."),
+                  first);
+  }
+  return Format(T_("plan_terms_first_year_billed_today",
+                   "{0} billed today for your first year, then {1}/year. Cancel anytime."),
+                first, FormatMoney(price.renewal, price.currency));
+}
+
 std::string OfferDeadlineText(const OfferView& offer) {
   if (offer.expiresAt.empty()) return "";
   auto when = Glib::DateTime::create_from_iso8601(offer.expiresAt);
@@ -172,9 +184,7 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
                          "{0} days free, then {1}/year. Cancel anytime.",
                          static_cast<unsigned long>(trialDays)),
                      trialDays, regular)
-            : Format(T_("plan_terms_yearly_billed_today",
-                        "{} billed today, then every year. Cancel anytime."),
-                     regular));
+            : PaidTodayTerms(price));
     SetCardTermsShown(cardTermsShown_);
     return;
   }
@@ -185,9 +195,7 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
                        "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime.",
                        static_cast<unsigned long>(trialDays)),
                    trialDays, first, regular)
-          : Format(T_("plan_terms_first_year_billed_today",
-                      "{0} billed today for your first year, then {1}/year. Cancel anytime."),
-                   first, regular));
+          : PaidTodayTerms(price));
   // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);
 }

@@ -124,14 +124,40 @@ UR_TEST(TrialQuestion_ButtonsPayOnce) {
 UR_TEST(TrialQuestion_ClosingAndEnding) {
   UR_EXPECT_TRUE(ClosingSaysNo(QuestionAt(kPhaseAsking)));
   for (const std::string_view phase :
-       {kPhaseNone, kPhaseAnswering, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed}) {
+       {kPhaseNone, kPhaseAnswering, kPhaseConfirm, kPhaseSubscribed, kPhaseOtherPlan, kPhaseClosed, kPhaseCheckout}) {
     UR_EXPECT_TRUE_MSG(std::string(phase), !ClosingSaysNo(QuestionAt(phase)));
   }
   UR_EXPECT_TRUE(EndFor(QuestionAt(kPhaseSubscribed)) == End::Subscribed);
   UR_EXPECT_TRUE(EndFor(QuestionAt(kPhaseOtherPlan)) == End::OtherPlan);
+  UR_EXPECT_TRUE(EndFor(QuestionAt(kPhaseCheckout)) == End::Checkout);
   for (const std::string_view phase : {kPhaseNone, kPhaseAsking, kPhaseAnswering, kPhaseConfirm, kPhaseClosed}) {
     UR_EXPECT_TRUE_MSG(std::string(phase), EndFor(QuestionAt(phase)) == End::Stay);
   }
+}
+
+// Someone whose way to pay was no card can still have the trial, with a card, and
+// someone whose saved way to pay couldn't be charged can pay another way: both are a
+// new purchase by card, the yearly plan's. The question had only the same payment
+// again and Not now.
+UR_TEST(TrialQuestion_TheOtherWayIsANewPurchase) {
+  TrialQuestionView view = QuestionAt(kPhaseAsking);
+  UR_EXPECT_TRUE(OtherWayFor(view) == nullptr);
+  view.otherWayKey = "trial_start_with_card";
+  UR_EXPECT_TRUE(Says(OtherWayFor(view), "Start the free trial with a card"));
+  view.otherWayKey = "crypto_invoice_pay_another_way";
+  UR_EXPECT_TRUE(Says(OtherWayFor(view), "Pay another way"));
+  view.phase = kPhaseAnswering;
+  UR_EXPECT_TRUE(OtherWayFor(view) == nullptr);
+  view.phase = kPhaseAsking;
+  view.otherWayKey = "a_later_way";
+  UR_EXPECT_TRUE(OtherWayFor(view) == nullptr);
+
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  QuestionInOrder(sheet, {"trial_question::OtherWayFor(trialView_)) trialQuestion_->takeOtherWay();"});
+  QuestionInOrder(FunctionBody(sheet, "void UpgradeSheet::ApplyTrialQuestion("),
+                  {"case trial_question::End::Checkout:", "const bool skipTrial = trialView_.skipTrial;",
+                   "EndTrialQuestion();", "SetState(State::Options);", "SelectMethod(crypto_pay::kMethodCard);",
+                   "plans_->Select(true);", "StartCheckout(skipTrial);", "return;"});
 }
 
 // The bank's page opens once by itself, not at every state the sdk reports.
@@ -145,11 +171,11 @@ UR_TEST(TrialQuestion_TheBanksPageOpensOnce) {
 
 // The line about the trial on the plan cards.
 UR_TEST(TrialQuestion_TheRuleOnThePlanCards) {
-  UR_EXPECT_TRUE(Says(NoteFor("trial_rule_note"), "One free trial per account and per card."));
+  UR_EXPECT_TRUE(Says(NoteFor("trial_rule_note"), "The free trial needs a card. One free trial per account and per card."));
   UR_EXPECT_TRUE(Says(NoteFor("trial_used_account_note"), "This account already had its free trial."));
   UR_EXPECT_TRUE(NoteFor("") == nullptr && NoteFor("a_later_note") == nullptr);
   QuestionInOrder(FunctionBody(ReadCode("SubscriptionBalance.cpp"), "void SubscriptionBalanceStore::FetchStripeTrial() {"),
-                  {"trialNoteKey = urnet::stripeTrialNoteKey(result);", "tier_.trialNoteKey = trialNoteKey;", "Emit();"});
+                  {"tier_.trialNoteKey = urnet::stripeTrialNoteKey(result);", "Emit();"});
   QuestionInOrder(FunctionBody(ReadCode("OfferCard.cpp"), "PlanCardTexts ComposePlanCardTexts("),
                   {"trial_question::NoteFor(tier.trialNoteKey);", "texts.trialNote = note ? T_(note->key, note->english) : \"\";"});
   // under the yearly plan alone, never beside a coin
@@ -206,5 +232,6 @@ UR_TEST(TrialQuestion_WhatFollows) {
                           "SetState(State::Waiting);", "case trial_question::End::OtherPlan:", "EndTrialQuestion();",
                           "\"already_subscribed\"", "SetState(State::TrialQuestion);", "RenderTrialQuestion();",
                           "if (confirm) OpenTrialConfirmation();"});
-  QuestionInOrder(FunctionBody(ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::StartCheckout() {"), {"withoutTrial_ = false;"});
+  QuestionInOrder(FunctionBody(ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+                  {"skipTrial_ = skipTrial;", "withoutTrial_ = skipTrial;"});
 }

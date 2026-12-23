@@ -9573,6 +9573,11 @@ msgctxt "plan_price_per_year"
 msgid "{}/year"
 msgstr "{}/rok"
 
+#. Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.
+msgctxt "plan_skip_trial_pay_now"
+msgid "Skip the trial and pay now"
+msgstr "Pomiń okres próbny i zapłać teraz"
+
 #. Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.
 msgctxt "plan_terms_first_year_billed_today"
 msgid "{0} billed today for your first year, then {1}/year. Cancel anytime."
@@ -11766,6 +11771,11 @@ msgstr "Zaloguj się przez Microsoft, aby dodać tę metodę logowania."
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "Zaloguj się frazą seed"
+
+#. The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.
+msgctxt "sign_in_with_urnetwork"
+msgid "Sign in with {logo}"
+msgstr "Zaloguj się przez {logo}"
 
 #. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
 msgctxt "sign_in_with_x"
@@ -13994,10 +14004,15 @@ msgctxt "trial_reminder_title"
 msgid "Your free trial ends {}"
 msgstr "Twój bezpłatny okres próbny kończy się {}"
 
-#. Small line under the free trial on the plan screen.
+#. Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.
 msgctxt "trial_rule_note"
-msgid "One free trial per account and per card."
-msgstr "Jeden bezpłatny okres próbny na konto i na kartę."
+msgid "The free trial needs a card. One free trial per account and per card."
+msgstr "Bezpłatny okres próbny wymaga karty. Jeden bezpłatny okres próbny na konto i na kartę."
+
+#. Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.
+msgctxt "trial_start_with_card"
+msgid "Start the free trial with a card"
+msgstr "Rozpocznij bezpłatny okres próbny z kartą"
 
 #. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.
 msgctxt "trial_status_no_renew"
