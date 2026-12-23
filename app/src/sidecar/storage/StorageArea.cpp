@@ -2,10 +2,14 @@
 // Its sources are listed in this directory's meson.build, its tests there too, and
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
-#include "sidecar/Areas.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace urnw::sidecar {
 
-void AddStorage(Areas& areas) { (void)areas; }
+void AddStorage(Areas& areas) {
+  storage::AddStorageHome(areas);
+  storage::AddStorageMove(areas);
+  storage::AddPairedDevices(areas);
+}
 
 }  // namespace urnw::sidecar

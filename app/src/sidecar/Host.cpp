@@ -7,6 +7,7 @@
 
 #include "SdkHost.hpp"
 #include "Ui.hpp"
+#include "sidecar/StateWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
@@ -207,6 +208,10 @@ class Host::Daemon : public std::enable_shared_from_this<Daemon> {
           [changed = Changed()](std::optional<urnet::SidecarEvent>) { changed(); });
     }
     reading.attached = {sidecar_, api_};
+    if (IsUrLost(snapshot->state, snapshot->reason, snapshot->busy)) {
+      reading.state = "unavailable";
+      return;
+    }
     // attached, how the sidecar itself stands is what there is to say
     reading.state = sidecar_->getState();
     reading.reason = sidecar_->getStateReason();

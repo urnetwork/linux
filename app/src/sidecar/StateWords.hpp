@@ -110,6 +110,13 @@ inline Words WordsForState(std::string_view state, std::string_view reason,
   return {"sidecar_state_unavailable", "Not available right now"};
 }
 
+// Whether an attached sidecar's `ur` went away and is not back. The sdk looks for it
+// and starts it by itself, and gives a reason only once that did not help: a short
+// gap has none, and says nothing. The screens stay, with why over them.
+inline bool IsUrLost(std::string_view daemonState, std::string_view reason, std::string_view busy) {
+  return daemonState == "reconnecting" && !reason.empty() && busy.empty();
+}
+
 namespace state_words {
 
 struct IdRow {

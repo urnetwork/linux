@@ -6,6 +6,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
 
 namespace urnw::sidecar {
@@ -91,14 +92,17 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   list_.append(bar_);
   SetTitle(title);
 
-  hostLine_.add_css_class("ur-sc-detail");
-  hostLine_.set_xalign(0);
-  hostLine_.set_wrap(true);
-  hostLine_.set_margin_start(16);
-  hostLine_.set_margin_end(16);
-  hostLine_.set_margin_top(12);
-  g_object_set(hostLine_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
-  list_.append(hostLine_);
+  // as wide as the page under it
+  auto* hostClamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(hostClamp, kReadableWidth - 2 * kFootMargin);
+  adw_clamp_set_tightening_threshold(hostClamp, kReadableWidth - 2 * kFootMargin);
+  hostCard_ = Gtk::make_managed<MessageCard>();
+  hostCard_->set_margin_top(16);
+  adw_clamp_set_child(hostClamp, hostCard_->Gtk::Widget::gobj());
+  auto* hostSlot = Glib::wrap(GTK_WIDGET(hostClamp));
+  hostSlot->set_margin_start(kFootMargin);
+  hostSlot->set_margin_end(kFootMargin);
+  list_.append(*hostSlot);
 
   for (Gtk::Stack* body : {&body_, &innerBody_}) {
     body->set_hhomogeneous(false);
@@ -302,9 +306,14 @@ void Screen::ShowHostState() {
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
-  const bool said = state.state == "online" || state.state == "offline" || state.state == "starting";
-  hostLine_.set_text(line);
-  hostLine_.set_visible(needsSidecar_ && attached && !said);
+  const bool said =
+      state.state == "online" || state.state == "offline" || state.state == "starting";
+  std::optional<Action> action;
+  if (const auto act = WordsForAction(state.action)) {
+    action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+  }
+  const bool over = needsSidecar_ && attached && !said;
+  hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
   } else if (const auto busy = WordsForBusy(state.busy)) {
@@ -315,10 +324,6 @@ void Screen::ShowHostState() {
     Glib::ustring sentence = line;
     if (const auto error = WordsForActionError(state.actionError)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
-    }
-    std::optional<Action> action;
-    if (const auto act = WordsForAction(state.action)) {
-      action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
     }
     page_.ShowMessage(sentence, action);
   }

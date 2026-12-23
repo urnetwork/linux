@@ -316,12 +316,50 @@ urnet::SidecarAccountRowsSnapshot AccountRows(bool team) {
   return snapshot;
 }
 
+std::string TextOf(GtkWidget* widget) {
+  if (GTK_IS_LABEL(widget)) return gtk_label_get_text(GTK_LABEL(widget));
+  if (GTK_IS_TEXT(widget)) return gtk_editable_get_text(GTK_EDITABLE(widget));
+  if (GTK_IS_TEXT_VIEW(widget)) {
+    return Glib::wrap(gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget)), true)->get_text();
+  }
+  return {};
+}
+
+void ReportFontsUnder(GtkWidget* widget, const Glib::ustring& system) {
+  if (!gtk_widget_get_mapped(widget)) return;
+  const std::string text = TextOf(widget);
+  if (!text.empty()) {
+    const char* family = pango_font_description_get_family(
+        pango_context_get_font_description(gtk_widget_get_pango_context(widget)));
+    if (!family || system == family) {
+      const auto classes = Glib::wrap(widget)->get_css_classes();
+      std::string named = G_OBJECT_TYPE_NAME(widget);
+      for (const auto& each : classes) named += "." + each;
+      g_warning("preview: no font of the app's on %s: %s", named.c_str(), text.c_str());
+    }
+  }
+  for (auto* child = gtk_widget_get_first_child(widget); child;
+       child = gtk_widget_get_next_sibling(child)) {
+    ReportFontsUnder(child, system);
+  }
+}
+
 template <typename Made>
 Areas::Factory Make() {
   return [](const ScreenContext& context) -> Screen* { return Gtk::make_managed<Made>(context); };
 }
 
 }  // namespace
+
+void ReportFonts(const std::vector<Gtk::Widget*>& parts) {
+  const Glib::ustring system =
+      Pango::FontDescription(Gtk::Settings::get_default()->property_gtk_font_name().get_value())
+          .get_family();
+  for (Gtk::Widget* part : parts) ReportFontsUnder(part->gobj(), system);
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (window != parts.front()->get_root()) ReportFontsUnder(window->Gtk::Widget::gobj(), system);
+  }
+}
 
 void AddShellPreviews(Areas& areas) {
   areas.AddPreview("kit", {Section::Account, {}, Make<KitPreview>()});
@@ -345,6 +383,16 @@ void AddShellPreviews(Areas& areas) {
                    {Section::Account, MakesSample<AccountList>(AccountRows(false)), {}, state});
   areas.AddPreview("account-team",
                    {Section::Account, MakesSample<AccountList>(AccountRows(true)), {}, state});
+  state.bar = {};
+  // a page of the list, and today's Settings with the sidecar's rows
+  areas.AddPreview(
+      "account-storage",
+      {Section::Account, MakesSample<AccountList>(AccountRows(true)), {}, state, {Route{"ST3"}}});
+  areas.AddPreview("account-settings", {Section::Account,
+                                        MakesSample<AccountList>(AccountRows(true)),
+                                        {},
+                                        state,
+                                        {Route{"settings"}}});
 }
 
 }  // namespace urnw::sidecar

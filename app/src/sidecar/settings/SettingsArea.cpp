@@ -1,0 +1,19 @@
+// The sidecar's pages of Settings. Its sources are listed in this directory's
+// meson.build, its tests there too, and its strings in the block of
+// po/POTFILES.in with its name.
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/settings/Settings.hpp"
+
+namespace urnw::sidecar {
+
+void AddSettings(Areas& areas) {
+  settings::AddApprovals(areas);
+  settings::AddAutoApprovals(areas);
+  settings::AddDisclosures(areas);
+  settings::AddOtherDevices(areas);
+  settings::AddConnections(areas);
+  settings::AddMemory(areas);
+  settings::AddPrivacy(areas);
+}
+
+}  // namespace urnw::sidecar

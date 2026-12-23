@@ -43,7 +43,8 @@ list.ur-sc-group > row:first-child { border-radius: 12px 12px 0 0; }
 list.ur-sc-group > row:last-child { border-radius: 0 0 12px 12px; }
 list.ur-sc-group > row:only-child { border-radius: 12px; }
 list.ur-sc-group > row.activatable { transition: background-color 150ms ease; }
-list.ur-sc-group > row.activatable:hover { background-color: $liftHover; }
+/* over a card, which has the ground of a lift over the page already */
+list.ur-sc-group > row.activatable:hover { background-color: $liftSelect; }
 list.ur-sc-group > row.activatable:active { background-color: $liftPress; }
 list.ur-sc-group > row.selected { background-color: $liftSelect; }
 /* inside the row: outside it the next row would cover the ring */
@@ -82,7 +83,13 @@ button.ur-sc-button.text { background-color: transparent; color: $blueText; bord
 button.ur-sc-button.secondary.danger, button.ur-sc-button.text.danger { color: $danger; }
 button.ur-sc-button.secondary:hover, button.ur-sc-button.text:hover { background-color: alpha($line, .06); }
 button.ur-sc-button.secondary:active, button.ur-sc-button.text:active { background-color: alpha($line, .12); }
-button.ur-sc-button:disabled { opacity: 0.38; }
+/* off: a quiet fill under words that can still be read, in place of the theme's half
+   opacity (ThemePaletteTest holds the contrast) */
+button.ur-sc-button:disabled, button.ur-sc-button.danger:disabled {
+  background-color: alpha($line, .12); color: $textMuted; border-color: transparent; filter: none;
+}
+button.ur-sc-button.text:disabled { background-color: transparent; }
+button.ur-sc-button:disabled label { filter: none; }
 button.ur-sc-iconbutton, .ur-sc-iconbutton > button {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $text;
@@ -158,7 +165,9 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
 .ur-sc-field { background-color: $card; border-radius: 12px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
-.ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
+/* a field of one line is no higher than its line, whatever its scroll bar would like */
+.ur-sc-field scrollbar.vertical slider { min-height: 16px; }
+.ur-sc-tag { background-color: $card; border-radius: 8px; }
 .ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
 .ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
 
@@ -626,6 +635,16 @@ void Row::SetNote(const Glib::ustring& note) {
   line_.remove_css_class("off");
   shipped::SetTextOrCollapse(note_, note);
   Read();
+}
+
+void Row::ShowWhole() {
+  title_.set_lines(-1);
+  title_.set_ellipsize(Pango::EllipsizeMode::NONE);
+}
+
+void Row::SetNoteLines(int lines) {
+  note_.set_lines(lines);
+  note_.set_ellipsize(lines < 0 ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
 }
 
 void Row::SetIcon(Gtk::Widget& icon) {

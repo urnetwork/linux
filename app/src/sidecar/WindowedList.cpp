@@ -9,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/Navigation.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -125,11 +126,12 @@ class WindowedListBase::Holder : public Gtk::Box {
   Gtk::Box* again_ = nullptr;
 };
 
-// Keeps a list that is shorter than its page at the page's end. An alignment would
-// measure it at the width it would like, where a message wraps less.
+// Keeps a list that is shorter than its page at the page's end. A list view and its
+// scroller take no width when they are measured: they answer with the height at the
+// width the rows would like, where a message wraps less. So each row is asked too.
 class AtFoot : public Gtk::Widget {
  public:
-  explicit AtFoot(Gtk::Widget& list) : list_(list) {
+  AtFoot(Gtk::Widget& list, const Gtk::Widget& rows) : list_(list), rows_(rows) {
     set_vexpand(true);
     list.insert_at_end(*this);
   }
@@ -146,12 +148,24 @@ class AtFoot : public Gtk::Widget {
     natural = MeasureOf(list_, orientation, forSize, true);
   }
   void size_allocate_vfunc(int width, int height, int) override {
-    const int whole = std::min(height, MeasureOf(list_, Gtk::Orientation::VERTICAL, width, true));
+    const int least = MeasureOf(list_, Gtk::Orientation::VERTICAL, width, false);
+    const int whole = std::min(height, std::max(least, HeightOfRows(width)));
     list_.size_allocate(Gtk::Allocation(0, height - whole, width, whole), -1);
   }
 
  private:
+  int HeightOfRows(int width) const {
+    constexpr auto kDown = Gtk::Orientation::VERTICAL;
+    const int across = std::min(width, ScaledDip(kReadableWidth, TextScale()));
+    int height = MeasureOf(rows_, kDown, -1, true);
+    for (const auto* row = rows_.get_first_child(); row; row = row->get_next_sibling()) {
+      height += MeasureOf(*row, kDown, across, false) - MeasureOf(*row, kDown, -1, false);
+    }
+    return height;
+  }
+
   Gtk::Widget& list_;
+  const Gtk::Widget& rows_;  // each a child of the list view in it
 };
 
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
@@ -348,8 +362,7 @@ void WindowedListBase::LookInSight() {
 
 void WindowedListBase::StandAtFoot() {
   remove(scroller_);
-  scroller_.set_propagate_natural_height(true);
-  foot_ = std::make_unique<AtFoot>(scroller_);
+  foot_ = std::make_unique<AtFoot>(scroller_, *view_);
   append(*foot_);
 }
 

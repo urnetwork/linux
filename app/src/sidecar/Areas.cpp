@@ -15,6 +15,7 @@ Areas MakeAreas() {
   AddSupport(areas);
   AddAccount(areas);
   AddStorage(areas);
+  AddSettings(areas);
 #ifdef UR_DEVELOPER_SHELL
   AddShellPreviews(areas);
 #endif

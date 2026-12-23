@@ -8,6 +8,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "UrMotion.hpp"
+#include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 
@@ -135,6 +136,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         navigator_.Select(section);
         Show();
       }) {
+  ReadsFromRight() = gtk_widget_get_default_direction() == GTK_TEXT_DIR_RTL;
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
@@ -458,14 +460,24 @@ bool ShellFrame::ShowPreview(const std::string& name) {
     place.first = preview->first(ContextFor({info.first}));
     place.split->SetList(*place.first);
   }
+  if (!preview->detail && !preview->path.empty()) {
+    // the app's own page, opened from the list
+    Follow(preview->section, preview->path);
+    return true;
+  }
   std::vector<Route> routes;
   if (preview->detail) {
-    // under the name of a route that no area has
-    const Route route{"preview", name};
-    place.screens->add(*preview->detail(ContextFor(route)), RouteName(route));
-    routes.push_back(route);
+    routes = preview->path;
+    if (routes.empty()) routes.push_back({"preview", name});
+    place.screens->add(*preview->detail(ContextFor(routes.back())), RouteName(routes.back()));
   }
   Follow(preview->section, std::move(routes));
+  // once the preview has opened its sheets
+  Glib::signal_timeout().connect_once(
+      [this, alive = std::weak_ptr<bool>(alive_)] {
+        if (!alive.expired()) ReportFonts({&sections_, &sideTabs_, &footTabs_});
+      },
+      500);
   return true;
 }
 #endif
