@@ -167,9 +167,9 @@ struct Question {
 };
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
 
-// To the clipboard, and says so. A secret is marked, so clipboard histories that
-// know the mark leave it out.
-void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
+// To the clipboard, and says so once it is there; false where the clipboard refused
+// it. A secret is marked, so clipboard histories that know the mark leave it out.
+bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
 
 // The size of what is stored (KitRules.hpp), with this machine's decimal mark.
 std::string StoredSize(int64_t byteCount);

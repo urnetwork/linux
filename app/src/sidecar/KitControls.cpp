@@ -502,23 +502,23 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
-void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
-  if (secret) {
-    // as SeedphraseSheet's copy
-    GdkContentProvider* parts[2] = {
-        gdk_content_provider_new_typed(G_TYPE_STRING, text.c_str()),
-        nullptr,
-    };
-    GBytes* hint = g_bytes_new_static("secret", 6);
-    parts[1] = gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint);
-    g_bytes_unref(hint);
-    GdkContentProvider* both = gdk_content_provider_new_union(parts, 2);
-    gdk_clipboard_set_content(from.get_clipboard()->gobj(), both);
-    g_object_unref(both);
-  } else {
-    from.get_clipboard()->set_text(text);
-  }
-  ShowToast(from, T_("copied", "Copied!"));
+bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
+  return CopyAndSay(
+      [&] {
+        GdkContentProvider* content = gdk_content_provider_new_typed(G_TYPE_STRING, text.c_str());
+        if (secret) {
+          // as SeedphraseSheet's copy
+          GBytes* hint = g_bytes_new_static("secret", 6);
+          GdkContentProvider* parts[2] = {
+              content, gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint)};
+          g_bytes_unref(hint);
+          content = gdk_content_provider_new_union(parts, 2);
+        }
+        const bool took = gdk_clipboard_set_content(from.get_clipboard()->gobj(), content);
+        g_object_unref(content);
+        return took;
+      },
+      [&](const Words& words) { ShowToast(from, T_(words.key, words.english)); });
 }
 
 std::string StoredSize(int64_t byteCount) {
