@@ -223,8 +223,7 @@ class IndexerScreen : public Screen {
   explicit IndexerScreen(const ScreenContext& context)
       : Screen(context, T_("burner_indexer", "Indexer")) {
     EnsureBurnerCss();
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Refresh(); });
     column().AddBlock(*read_);
@@ -279,8 +278,7 @@ class IndexerScreen : public Screen {
 
   // ---- B10: why an indexer, and the ways to one that this network has ----
   void MakeSetup() {
-    setup_ = Gtk::make_managed<Column>();
-    setup_->set_margin(0);
+    setup_ = MakeInner();
     page_->AddBlock(*setup_);
     setup_->AddNote(T_("burner_indexer_why",
                        "An indexer receives your mail and searches it while your devices are "
@@ -367,8 +365,7 @@ class IndexerScreen : public Screen {
 
   // ---- B11: the indexer that stands ----
   void MakeStanding() {
-    standing_ = Gtk::make_managed<Column>();
-    standing_->set_margin(0);
+    standing_ = MakeInner();
     page_->AddBlock(*standing_);
     auto* card = standing_->AddGroup();
     status_ = Gtk::make_managed<Row>(T_("burner_indexer_standing", "Indexer set up"));

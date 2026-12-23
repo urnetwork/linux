@@ -35,8 +35,7 @@ class CleanupScreen : public Screen {
     EnsureBurnerCss();
     said_ = column().AddNote({});
     said_->set_visible(false);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Act([](const Cleanup& cleanup) { cleanup.refresh(); }); });
     column().AddBlock(*read_);
@@ -133,8 +132,7 @@ class CleanupScreen : public Screen {
 
   // ---- one sender ----
   void MakeCard() {
-    card_ = Gtk::make_managed<Column>();
-    card_->set_margin(0);
+    card_ = MakeInner();
     page_->AddBlock(*card_);
     progress_ = card_->AddNote({});
     question_ = MakeParagraph({});
@@ -151,6 +149,7 @@ class CleanupScreen : public Screen {
       facts->Add(**row);
     }
     subjects_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
+    subjects_->set_valign(Gtk::Align::CENTER);
     facts->AddBlock(*subjects_);
     refusal_ = card_->AddNote(T_("burner_cleanup_refusal",
                                  "Blocked mail will be refused. The sender will know it wasn’t "
@@ -208,8 +207,7 @@ class CleanupScreen : public Screen {
 
   // ---- every choice, before anything is blocked ----
   void MakeSummary() {
-    summary_ = Gtk::make_managed<Column>();
-    summary_->set_margin(0);
+    summary_ = MakeInner();
     page_->AddBlock(*summary_);
     counts_ = MakeParagraph({});
     counts_->set_margin(0);

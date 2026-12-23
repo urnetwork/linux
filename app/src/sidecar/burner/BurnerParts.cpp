@@ -52,6 +52,9 @@ button.ur-bn-code:hover { background-color: alpha($blue, .24); }
 .ur-bn-mail { border-bottom: 1px solid $hairline; }
 .ur-bn-mail.selected { background-color: $liftSelect; }
 .ur-bn-day { padding: 12px 16px 4px 16px; }
+/* the same among a card's rows */
+.ur-bn-days .ur-sc-row { min-height: 0; padding: 12px 16px 4px 16px; }
+.ur-bn-days .ur-sc-body { font-size: 9pt; color: $textMuted; }
 .ur-bn-subject { font-family: "PP Neue Montreal"; font-size: 9.75pt; color: $text; }
 button.ur-bn-mailrow {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 0;
@@ -109,7 +112,8 @@ button.ur-sc-button.text.ur-bn-flush:hover, button.ur-sc-button.text.ur-bn-flush
 
 constexpr int kReadableWidth = 720;  // as Screen's column
 constexpr int kWrapGap = 8;
-constexpr int kFieldWidth = 160;  // room to type an address in
+constexpr int kTitleActionEdge = 8;  // and a text button's own 8 make a title's 16
+constexpr int kFieldWidth = 160;     // room to type an address in
 constexpr int kLinesHeight = 96;
 constexpr int kNoticeMs = 6000;
 constexpr int kSenderFillCount = 8;
@@ -261,6 +265,13 @@ ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWo
                     T_("sidecar_state_locked", "Unlock this device to use this"));
 }
 
+Column* MakeInner() {
+  auto* column = Gtk::make_managed<Column>();
+  column->set_margin(0);
+  column->SetUnder(0);  // set_margin alone leaves the room below a page's last block
+  return column;
+}
+
 void ShowBlock(Gtk::Widget& block, bool shows) {
   if (auto* row = block.get_ancestor(Gtk::ListBoxRow::get_type())) row->set_visible(shows);
 }
@@ -295,20 +306,24 @@ void MessageCard::Say(const Glib::ustring& sentence, const std::optional<Action>
   action_->set_visible(action.has_value());
 }
 
-TitleLine::TitleLine(const Glib::ustring& title) : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
+TitleLine::TitleLine(const Glib::ustring& title) {
   title_ = MakeSectionTitle(title);
-  title_->set_hexpand(true);
+  title_->set_margin_end(0);
   title_->set_valign(Gtk::Align::CENTER);
-  append(*title_);
+  SetStart(*title_);
 }
 
 void TitleLine::SetAction(const std::optional<Action>& action) {
   const std::string label = action ? action->label.raw() : std::string();
   if (label == label_) return;
   label_ = label;
-  if (action_) remove(*action_);
-  action_ = nullptr;
-  if (action) append(*(action_ = MakeButton(ButtonKind::Text, *action)));
+  Gtk::Button* button = action ? MakeButton(ButtonKind::Text, *action) : nullptr;
+  // where it goes under the title, its words start at the title's edge
+  if (button) {
+    button->set_margin_start(kTitleActionEdge);
+    button->set_valign(Gtk::Align::CENTER);
+  }
+  SetEnd(button);
 }
 
 void KeyedRows::Show(const std::vector<Item>& items) {

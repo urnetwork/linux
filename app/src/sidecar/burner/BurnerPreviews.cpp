@@ -77,8 +77,10 @@ void AddPreviews(Areas& areas) {
   std::string offline = FullHome();
   offline.replace(
       offline.find(kContent), std::string(kContent).size(),
-      R"("read":{"state":"content","stale":"offline","can_retry":true,"updated_at_millis":1766000000000},
-    "receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":1766000000000})");
+      R"("read":{"state":"content","stale":"offline","can_retry":true,"updated_at_millis":)" +
+          Ago(60 * 24 * 6) +
+          R"(},"receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":)" +
+          Ago(60 * 24 * 6) + "}");
   AddHome(areas, "home-offline", offline);
   std::string sheet = FullHome();
   sheet.insert(

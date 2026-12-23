@@ -180,8 +180,7 @@ class ComposeScreen : public Screen {
     MakeForm();
     other_ = Gtk::make_managed<Column>();
     other_->set_margin(16);
-    sent_ = Gtk::make_managed<Column>();
-    sent_->set_margin(0);
+    sent_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*sent_, 4);
     read_->OnRetry([this] { Act([](const Compose& compose) { compose.refresh(); }); });
     other_->AddBlock(*read_);
@@ -268,7 +267,7 @@ class ComposeScreen : public Screen {
     form_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* fields = Gtk::make_managed<Column>();
     fields->set_margin(16);
-    fields->set_margin_bottom(0);
+    fields->SetUnder(0);
     auto* card = fields->AddGroup();
     from_ = Gtk::make_managed<Row>(T_("burner_from", "From"));
     card->Add(*from_);
@@ -681,8 +680,7 @@ class ComposeScreen : public Screen {
     row->SetNote(Format(T_("burner_sent_from", "from {}"), AddressText(sent.from)));
     about->Add(*row);
 
-    auto* outcomes = Gtk::make_managed<Column>();
-    outcomes->set_margin(0);
+    auto* outcomes = MakeInner();
     auto* read = Gtk::make_managed<ReadBox>(*outcomes, 2);
     ReadWords words;
     words.empty = words.failed = words.unavailable = T_("burner_outcomes_failed",

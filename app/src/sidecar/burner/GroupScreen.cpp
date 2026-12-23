@@ -73,8 +73,7 @@ class GroupScreen : public Screen {
     EnsureBurnerCss();
     said_ = column().AddNote({});
     said_->set_visible(false);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 5);
     read_->OnRetry([this] { Act([](const Mail& group) { group.refresh(); }); });
     column().AddBlock(*read_);

@@ -5,6 +5,8 @@
 
 #ifdef UR_DEVELOPER_SHELL
 
+#include <cstdint>
+#include <ctime>
 #include <string>
 
 #include "sidecar/Area.hpp"
@@ -20,6 +22,11 @@ inline std::string List(int added, bool older = false) {
          (older ? "true" : "false") +
          R"(,"older":"idle","newer":"idle","edits":[{"start":0,"removed":0,"added":)" + count +
          "}]}";
+}
+
+// So many minutes ago, in milliseconds.
+inline std::string Ago(int64_t minutes) {
+  return std::to_string((static_cast<int64_t>(std::time(nullptr)) - minutes * 60) * 1000);
 }
 
 // The pages that open beside Burner's home, `home` being what stands there.

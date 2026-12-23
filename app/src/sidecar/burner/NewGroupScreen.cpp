@@ -22,8 +22,7 @@ class NewGroupScreen : public Screen {
   explicit NewGroupScreen(const ScreenContext& context)
       : Screen(context, T_("burner_new_group", "New group")) {
     EnsureBurnerCss();
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Act([](const NewGroup& group) { group.refresh(); }); });
     column().AddBlock(*read_);
@@ -38,8 +37,7 @@ class NewGroupScreen : public Screen {
     made_->Add(*madeRow_);
     partial_ = page_->AddNote(T_("burner_group_partial", "Some people couldn’t be added."));
 
-    form_ = Gtk::make_managed<Column>();
-    form_->set_margin(0);
+    form_ = MakeInner();
     page_->AddBlock(*form_);
     address_ = Gtk::make_managed<AddressField>();
     address_->onEdit = [this](const std::string& text) {

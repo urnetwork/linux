@@ -2,7 +2,6 @@
 // Compiled into a developer's build alone (the developer_shell option): no person ever
 // sees these.
 // SPDX-License-Identifier: MPL-2.0
-#include <ctime>
 #include <functional>
 #include <string>
 #include <utility>
@@ -13,11 +12,6 @@
 
 namespace urnw::sidecar::burner {
 namespace {
-
-// So many minutes ago, in milliseconds.
-std::string Ago(int64_t minutes) {
-  return std::to_string((static_cast<int64_t>(std::time(nullptr)) - minutes * 60) * 1000);
-}
 
 std::string With(const std::string& more) {
   return std::string("{\"version\":1,") + kContent + "," + more + "}";
@@ -310,7 +304,9 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("mail-empty", inbox, PreviewMailList,
       R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
           std::string(kEmpty) + "}");
-  add("mail-failed", inbox, PreviewMailList, Only(kFailed));
+  add("mail-failed", inbox, PreviewMailList,
+      R"({"version":1,"place":"inbox","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"folder":"inbox","read":)" +
+          std::string(kFailed) + "}");
   add("mail-offline", all, PreviewMailList,
       MailList(
           R"({"state":"content","stale":"offline","can_retry":true,"updated_at_millis":)" +
@@ -329,7 +325,7 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
                      R"(,"spam_reason":"sender_check","can_not_spam":true)") +
            "," +
            MailRowOf(3, "Shop Example", "The sale ends", "Everything goes by Sunday.", 300,
-                     R"(,"spam_reason":"filter")") +
+                     R"(,"spam_reason":"filter","spam_percent":97)") +
            R"(],"days":[{"day":"today","count":3}])"));
   add("mail-elsewhere", all, PreviewMailList,
       R"({"version":1,"place":"all","read":{"state":"unavailable","stale":"none"},"receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");

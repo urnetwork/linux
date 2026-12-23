@@ -79,8 +79,7 @@ class MessageScreen : public Screen {
   MessageScreen(const ScreenContext& context, SharedPtr shared)
       : Screen(context, ""), shared_(std::move(shared)), id_(context.route.argument) {
     EnsureBurnerCss();
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     column().AddBlock(*read_);
 

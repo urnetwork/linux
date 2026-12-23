@@ -41,16 +41,14 @@ class NewCategoryScreen : public Screen {
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     elsewhere_->set_visible(false);
     column().AddBlock(*elsewhere_);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Act([](const NewCategory& category) { category.refresh(); }); });
     column().AddBlock(*read_);
     vault_ = Gtk::make_managed<MessageCard>();
     page_->AddCard(*vault_);
 
-    made_ = Gtk::make_managed<Column>();
-    made_->set_margin(0);
+    made_ = MakeInner();
     page_->AddBlock(*made_);
     rows_ = Gtk::make_managed<KeyedRows>();
     made_->AddCard(*rows_);
@@ -58,8 +56,7 @@ class NewCategoryScreen : public Screen {
         made_->AddNote(T_("burner_category_partial", "Address created. Retry to save its login."));
     madeSaid_ = made_->AddNote({});
 
-    form_ = Gtk::make_managed<Column>();
-    form_->set_margin(0);
+    form_ = MakeInner();
     page_->AddBlock(*form_);
     site_ = Gtk::make_managed<TextField>(T_("burner_category_site", "Site"));
     site_->onEdit = [this](const std::string& text) {

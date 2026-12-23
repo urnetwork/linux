@@ -108,8 +108,7 @@ class HomeScreen : public Screen {
     column().AddBlock(*recordsHolder_);
     recordsHolder_->set_visible(false);
 
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 6);
     column().AddBlock(*read_);
 
@@ -117,8 +116,7 @@ class HomeScreen : public Screen {
     page_->AddCard(*off_);
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     page_->AddBlock(*elsewhere_);
-    mail_ = Gtk::make_managed<Column>();
-    mail_->set_margin(0);
+    mail_ = MakeInner();
     page_->AddBlock(*mail_);
 
     receiver_ = mail_->AddNote({});
@@ -392,11 +390,15 @@ class HomeScreen : public Screen {
   void DrawIndexer(Row& row, const Route& route) {
     const bool none = held_.indexer == urnet::SidecarMailIndexerNone;
     const bool loading = held_.indexer.empty() || held_.indexer == urnet::SidecarMailIndexerLoading;
-    row.SetTitle(Say_(IndexerWords(loading ? "loading" : held_.indexer)));
-    row.SetNote(
-        none && held_.indexer_ask == urnet::SidecarBurnerAskAdmin
-            ? T_("burner_indexer_ask", "Ask an Owner or Admin of this network to set one up.")
-            : "");
+    const Glib::ustring says = Say_(IndexerWords(loading ? "loading" : held_.indexer));
+    const bool asks = none && held_.indexer_ask == urnet::SidecarBurnerAskAdmin;
+    // that there is none is a sentence, which a row has room for under its title
+    row.SetTitle(none ? Glib::ustring(T_("burner_indexer", "Indexer")) : says);
+    row.SetNote(none ? JoinFacts({says, asks ? T_("burner_indexer_ask",
+                                                  "Ask an Owner or Admin of this network to set "
+                                                  "one up.")
+                                             : ""})
+                     : std::string());
     row.SetGo(none && held_.indexer_ask == urnet::SidecarBurnerAskSetUp
                   ? Glib::ustring(T_("burner_indexer_set_up", "Set up"))
                   : Glib::ustring());

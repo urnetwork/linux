@@ -353,8 +353,7 @@ class RecordsScreen : public Screen {
     EnsureBurnerCss();
     said_ = column().AddNote({});
     said_->set_visible(false);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Refresh(); });
     if (domain_.empty()) {
@@ -512,15 +511,13 @@ class RecordsScreen : public Screen {
     gone_ = Gtk::make_managed<MessageCard>();
     gone_->Say(T_("burner_records_empty", "No mail domains to show yet"));
     page_->AddCard(*gone_);
-    whole_ = Gtk::make_managed<Column>();
-    whole_->set_margin(0);
+    whole_ = MakeInner();
     page_->AddBlock(*whole_);
     prompt_ = whole_->AddNote({});
     host_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     whole_->AddBlock(*host_);
 
-    setUp_ = Gtk::make_managed<Column>();
-    setUp_->set_margin(0);
+    setUp_ = MakeInner();
     whole_->AddBlock(*setUp_);
     setUp_->AddNote(T_("burner_records_delegate",
                        "Your DNS host needs one change. We’ll maintain DKIM, MTA-STS and TLS "
@@ -663,8 +660,7 @@ class RecordsScreen : public Screen {
 
   // ---- how the domain is protected from mail that fakes it ----
   void MakePolicy() {
-    policy_ = Gtk::make_managed<Column>();
-    policy_->set_margin(0);
+    policy_ = MakeInner();
     whole_->AddBlock(*policy_);
     policy_->AddNote(T_("burner_records_policy", "DMARC · protects against forged addresses"));
     managedCard_ = policy_->AddGroup();
@@ -675,8 +671,7 @@ class RecordsScreen : public Screen {
     Flush(*stop_);
     managedCard_->AddBlock(*stop_);
 
-    ways_ = Gtk::make_managed<Column>();
-    ways_->set_margin(0);
+    ways_ = MakeInner();
     policy_->AddBlock(*ways_);
     auto* card = ways_->AddGroup();
     approve_ = Gtk::make_managed<Row>(T_("burner_records_approve", "Step up with my approval"));

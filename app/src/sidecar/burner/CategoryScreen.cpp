@@ -456,8 +456,7 @@ class CategoryScreen : public Screen {
     EnsureBurnerCss();
     said_ = column().AddNote({});
     said_->set_visible(false);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Refresh(); });
     column().AddBlock(*read_);
@@ -671,7 +670,7 @@ class CategoryScreen : public Screen {
       for (const auto& [day, count] : days) {
         if (!day.empty()) {
           rows.push_back({"day\n" + day, "", [day = day](Row& row) {
-                            row.add_css_class("ur-bn-day");
+                            row.add_css_class("ur-bn-days");
                             row.SetTitle(day == urnet::SidecarMailLoginArchived
                                              ? T_("burner_category_burned", "Burned")
                                              : DayText(day));

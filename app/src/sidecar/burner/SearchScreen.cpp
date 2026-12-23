@@ -73,8 +73,7 @@ class SearchScreen : public Screen {
         scope_(std::make_shared<SharedText>(route().argument)),
         typed_(std::make_shared<SharedText>()) {
     EnsureBurnerCss();
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Act([](const Search& search) { search.refresh(); }); });
     column().AddBlock(*read_);
@@ -100,8 +99,7 @@ class SearchScreen : public Screen {
     page_->AddCard(*waiting_);
     categories_ = Gtk::make_managed<KeyedRows>();
     page_->AddCard(*categories_);
-    matches_ = Gtk::make_managed<Column>();
-    matches_->set_margin(0);
+    matches_ = MakeInner();
     page_->AddBlock(*matches_);
     more_ = Gtk::make_managed<MoreRows>(
         [this] { Act([](const Search& search) { search.loadMore(); }); });

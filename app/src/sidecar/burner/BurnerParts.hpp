@@ -97,6 +97,10 @@ std::string MailTime(int64_t millis, const std::string& heading);
 // When anything else was: its time today, else its date.
 std::string WhenText(int64_t millis);
 
+// Blocks that stand together inside a page's column or a ReadBox: spaced as the page's
+// own, with no room of their own around them.
+Column* MakeInner();
+
 // Shows or hides a block of a card (Group::AddBlock) with the row it stands in.
 void ShowBlock(Gtk::Widget& block, bool shows);
 
@@ -115,8 +119,9 @@ class MessageCard : public Group {
   std::function<void()> run_;
 };
 
-// A section's name, with at most one text action on all it names.
-class TitleLine : public Gtk::Box {
+// A section's name, with at most one text action on all it names: at its end, or under it
+// where the two don't fit one line.
+class TitleLine : public SplitBox {
  public:
   explicit TitleLine(const Glib::ustring& title);
   void SetTitle(const Glib::ustring& title) { title_->set_text(title); }
@@ -124,7 +129,6 @@ class TitleLine : public Gtk::Box {
 
  private:
   Gtk::Label* title_ = nullptr;
-  Gtk::Button* action_ = nullptr;
   std::string label_;
 };
 

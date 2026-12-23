@@ -65,8 +65,7 @@ class MailToolsScreen : public Screen {
 
   // ---- which inbox ----
   void MakeInboxes() {
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 5);
     read_->OnRetry([this] { Act([](const Tools& tools) { tools.refresh(); }); });
     column().AddBlock(*read_);
@@ -106,15 +105,13 @@ class MailToolsScreen : public Screen {
 
   // ---- one inbox's ----
   void MakeTools() {
-    checking_ = Gtk::make_managed<Column>();
-    checking_->set_margin(0);
+    checking_ = MakeInner();
     checking_->AddNote(T_("burner_mail_tools_checking_access", "Checking access to mail tools"));
     checking_->AddBlock(*MakeSkeletonRows(3));
     column().AddBlock(*checking_);
     unavailable_ = Gtk::make_managed<MessageCard>();
     column().AddCard(*unavailable_);
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     column().AddBlock(*page_);
 
     senders_ = page_->AddGroup();

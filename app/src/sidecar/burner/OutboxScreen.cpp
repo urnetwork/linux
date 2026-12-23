@@ -19,8 +19,7 @@ class OutboxScreen : public Screen {
  public:
   explicit OutboxScreen(const ScreenContext& context)
       : Screen(context, T_("burner_outbox", "Outbox")) {
-    page_ = Gtk::make_managed<Column>();
-    page_->set_margin(0);
+    page_ = MakeInner();
     read_ = Gtk::make_managed<ReadBox>(*page_, 2);
     column().AddBlock(*read_);
     rows_ = Gtk::make_managed<KeyedRows>();
