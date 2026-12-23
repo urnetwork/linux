@@ -146,7 +146,12 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   appStack_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
   appStack_.set_transition_duration(motion::kBaseMs);
   appStack_.set_vexpand(true);
-  appPages_.append(appStack_);
+  // one of them wider than its room scrolls sideways, rather than hold the window
+  // too wide to close the list
+  auto* room = Gtk::make_managed<Gtk::ScrolledWindow>();
+  room->set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::NEVER);
+  room->set_child(appStack_);
+  appPages_.append(*room);
   PlaceOf(Section::Account).screens->add(appPages_, kAppPages);
 
   // back from a screen opened over another; the split view itself goes back from
