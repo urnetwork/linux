@@ -50,12 +50,14 @@ std::string AttachedStateWords(const Run& run) {
 std::string AttachedFailureWords(const std::string& reason) {
   if (reason.empty()) return {};
   if (reason == "offline") return T_("bot_thr_offline", "You’re offline. Nothing was done.");
-  if (reason == "changed") return T_("bot_thr_changed",
-                                     "It changed since this was shown, and nothing was done. "
-                                     "Read it again.");
-  if (reason == "unsure") return T_("attached_failed",
-                                    "The request couldn’t be confirmed. Check the session "
-                                    "before trying again.");
+  if (reason == "changed")
+    return T_("bot_thr_changed",
+              "It changed since this was shown, and nothing was done. "
+              "Read it again.");
+  if (reason == "unsure")
+    return T_("attached_failed",
+              "The request couldn’t be confirmed. Check the session "
+              "before trying again.");
   return T_("bot_thr_refused", "This couldn’t be done. Read it again.");
 }
 
@@ -75,9 +77,7 @@ void AttachedAsk::Set(const Run& run) {
   const urnet::SidecarAttachedPrompt none;
   const auto& prompt = run.prompt ? *run.prompt : none;
   const auto answer = [this, key = run.key, id = prompt.id](bool allow) {
-    return [this, key, id, allow] {
-      act_([=](const Controller& c) { c.answer(key, id, allow); });
-    };
+    return [this, key, id, allow] { act_([=](const Controller& c) { c.answer(key, id, allow); }); };
   };
   Show(JoinFacts({Shown(run.harness), Shown(prompt.device), Shown(run.session)}), "", prompt.text,
        {{T_("hotspot_proxy_allow", "Allow"), answer(true), false, prompt.can_answer},
@@ -94,9 +94,8 @@ std::string AttachedSendSheet::Title(const Send& send) {
   if (send.step == "disclosure" && send.session) return Shown(send.session->harness);
   // more than are listed: the search finds the others
   if (send.has_more) {
-    return Format(T_("bot_sessions_group_count", "{0} ({1})"), T_("attached_title",
-                                                                  "Attached sessions"),
-                  CountText(send.session_count));
+    return Format(T_("bot_sessions_group_count", "{0} ({1})"),
+                  T_("attached_title", "Attached sessions"), CountText(send.session_count));
   }
   return T_("attached_title", "Attached sessions");
 }
@@ -107,11 +106,12 @@ AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, Attach
       query_(send.query),
       notice_([this] { act_([](const Controller& c) { c.retryDisclosure(); }); }) {
   column().append(failed_);
-  search_ = MakeSearch(T_("bot_sessions_search_action", "Search"), [this](const std::string& query) {
-    if (query == query_) return;
-    query_ = query;
-    act_([query](const Controller& c) { c.searchSessions(query); });
-  });
+  search_ =
+      MakeSearch(T_("bot_sessions_search_action", "Search"), [this](const std::string& query) {
+        if (query == query_) return;
+        query_ = query;
+        act_([query](const Controller& c) { c.searchSessions(query); });
+      });
   column().append(*search_);
   column().append(none_);
   column().append(sessions_);
@@ -120,9 +120,8 @@ AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, Attach
   task_ = MakeOutside({}, "ur-sc-detail");
   column().append(*task_);
   foot_.set_homogeneous(true);
-  FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"), [this] {
-    act_([](const Controller& c) { c.cancelSend(); });
-  });
+  FootButtonOf(foot_, ButtonKind::Secondary, T_("cancel", "Cancel"),
+               [this] { act_([](const Controller& c) { c.cancelSend(); }); });
   go_ = FootButtonOf(foot_, ButtonKind::Primary, T_("bot_run_understand", "I understand"), [this] {
     if (onGo_) onGo_();
   });
@@ -138,8 +137,7 @@ void AttachedSendSheet::Show(const Send& send) {
   search_->set_visible(chooses && send.can_search);
   const std::vector<urnet::SidecarAttachedSession> noSessions;
   const auto& sessions = chooses ? ValuesOf(send.sessions) : noSessions;
-  none_.Show(none                             ? T_("attached_no_session",
-                                                   "No session is open for this model.")
+  none_.Show(none ? T_("attached_no_session", "No session is open for this model.")
              : chooses && sessions.empty() ? T_("bot_agents_no_match", "Nothing here matches.")
                                            : "");
   std::vector<std::string> keys;
@@ -163,7 +161,8 @@ void AttachedSendSheet::Show(const Send& send) {
     });
   });
   const auto harnesses = none ? ValuesOf(send.harnesses) : std::vector<std::string>();
-  harnesses_.Show(harnesses, [&](Row& row, size_t index) { row.SetTitle(Shown(harnesses[index])); });
+  harnesses_.Show(harnesses,
+                  [&](Row& row, size_t index) { row.SetTitle(Shown(harnesses[index])); });
 
   notice_.set_visible(discloses);
   if (discloses) notice_.Show(send.disclosure, send.disclosure_read, get_title());
@@ -172,8 +171,8 @@ void AttachedSendSheet::Show(const Send& send) {
   task_->set_visible(failed);
 
   go_->set_visible(discloses || failed);
-  go_->set_label(discloses ? T_("bot_run_understand", "I understand") : T_("try_again",
-                                                                           "Try again"));
+  go_->set_label(discloses ? T_("bot_run_understand", "I understand")
+                           : T_("try_again", "Try again"));
   go_->set_sensitive(discloses ? send.disclosure.has_value() : send.can_resend);
   onGo_ = [this, discloses, version = send.version] {
     act_([=](const Controller& c) {
@@ -226,7 +225,8 @@ void AttachedCards::Draw() {
   std::vector<const Run*> asking;
   std::vector<const Run*> others;
   if (shown_) {
-    for (const Run& run : ValuesOf(shown_->open)) (AttachedAsks(run) ? asking : others).push_back(&run);
+    for (const Run& run : ValuesOf(shown_->open))
+      (AttachedAsks(run) ? asking : others).push_back(&run);
   }
   // a prompt's card stays the same widget while it waits, and the focus with it; another
   // prompt of the same run is another card
@@ -306,10 +306,11 @@ AttachedTask::AttachedTask(Gtk::Widget& over, const ScreenContext& context, std:
     act_([](const Controller& c) { c.cancelSend(); });
     Finish();
   });
-  field_ = Gtk::make_managed<AnswerField>(T_("bot_run_ask", "What would you like to do?"), [this](const std::string& text) {
-    typed_ = text;
-    Draw();
-  });
+  field_ = Gtk::make_managed<AnswerField>(T_("bot_run_ask", "What would you like to do?"),
+                                          [this](const std::string& text) {
+                                            typed_ = text;
+                                            Draw();
+                                          });
   task_->column().append(*field_);
   task_->SetFoot(foot_);
   const Attached attached = context.host.attached();

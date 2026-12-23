@@ -68,7 +68,8 @@ class Thread {
   static std::string Text(int number) {
     std::string text = "Row " + std::to_string(number) + ".";
     // of different heights, as answers are
-    for (int i = 0; i < (number * 7) % 5; ++i) text += "\nAnother line of what it says, long enough to be read.";
+    for (int i = 0; i < (number * 7) % 5; ++i)
+      text += "\nAnother line of what it says, long enough to be read.";
     return text;
   }
 
@@ -217,7 +218,8 @@ void APieceOfTextTouchesOneRow() {
   const std::string last = "row599";
   // a long answer, of many blocks, before the pieces that are counted
   std::string begun;
-  for (int i = 0; i < 400; ++i) begun += "\nLine " + std::to_string(i) + " of an answer that goes on.";
+  for (int i = 0; i < 400; ++i)
+    begun += "\nLine " + std::to_string(i) + " of an answer that goes on.";
   page.thread.Grow(last, begun);
   Settle(800);
   Gtk::Widget* row = page.WidgetOf(last);
@@ -232,7 +234,8 @@ void APieceOfTextTouchesOneRow() {
     Settle(8);
   }
   Settle();
-  Expect(page.drawn == 0, "60 pieces of text draw no row again (" + std::to_string(page.drawn) + ")");
+  Expect(page.drawn == 0,
+         "60 pieces of text draw no row again (" + std::to_string(page.drawn) + ")");
   Expect(page.grown == std::vector<std::string>(kPieces, last), "each piece goes to its row alone");
   Expect(LabelsSet(*row) - set <= kPieces + 1,
          "each piece sets one label of the row (" + std::to_string(LabelsSet(*row) - set) + ")");
@@ -286,8 +289,8 @@ void OlderRowsLeaveThePageWhereItIs() {
     Settle(800);
     const auto after = page.TopOf(key);
     const double moved = before && after ? std::abs(*after - *before) : -1;
-    Expect(before && after && moved < 1.5, "100 older rows over " + key + " move it by " +
-                                               std::to_string(moved));
+    Expect(before && after && moved < 1.5,
+           "100 older rows over " + key + " move it by " + std::to_string(moved));
   }
   // and what is written far under it
   const std::string key = page.Middle();
@@ -469,7 +472,8 @@ void WhatASendNeedsStandsWhole() {
   sheet.present();
   Settle();
   Gtk::Button* understand = ButtonNamed(sheet, "I understand");
-  Expect(understand && !understand->get_sensitive(), "a disclosure isn't accepted before it is there");
+  Expect(understand && !understand->get_sensitive(),
+         "a disclosure isn't accepted before it is there");
   send.disclosure.emplace();
   send.disclosure->summary = "The task goes to a session of another program.";
   send.disclosure->exposed = urnet::StringList{line};

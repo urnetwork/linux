@@ -90,8 +90,9 @@ urnet::SidecarThreadSnapshot ShortThread() {
              "The window starts empty after a restart, so the first second counts nothing.\n"
              "The stored count is read later, by the first flush.\nThat leaves about a second.\n"
              "I should look at how the window is made, and at who calls the flush first.");
-  thread.Answer("The counter starts at zero after a restart and the stored window is read a second "
-                "later. I'll read it before the first request is counted.");
+  thread.Answer(
+      "The counter starts at zero after a restart and the stored window is read a second "
+      "later. I'll read it before the first request is counted.");
   thread.Tool("read", "services/limiter/internal/window/window.go", urnet::SidecarThreadToolDone,
               "package window\n\nimport (\n\t\"time\"\n)\n\n// A window of requests.\n");
   auto& edit = thread.Tool("edit", "services/limiter/internal/window/window.go",
@@ -100,13 +101,13 @@ urnet::SidecarThreadSnapshot ShortThread() {
   edit.diff.emplace();
   edit.diff->added_count = 3;
   edit.diff->removed_count = 1;
-  edit.diff->lines = urnet::SidecarThreadDiffLineList{
-      {false, false, "func NewWindow(store Store) *Window {"},
-      {false, true, "\treturn &Window{store: store}"},
-      {true, false, "\twindow := &Window{store: store}"},
-      {true, false, "\twindow.restore()"},
-      {true, false, "\treturn window"},
-      {false, false, "}"}};
+  edit.diff->lines =
+      urnet::SidecarThreadDiffLineList{{false, false, "func NewWindow(store Store) *Window {"},
+                                       {false, true, "\treturn &Window{store: store}"},
+                                       {true, false, "\twindow := &Window{store: store}"},
+                                       {true, false, "\twindow.restore()"},
+                                       {true, false, "\treturn window"},
+                                       {false, false, "}"}};
   thread.Tool("bash", "go test ./internal/window/ -run TestRestart -count 200",
               urnet::SidecarThreadToolRunning,
               "=== RUN   TestRestart\n--- PASS: TestRestart (0.02s)\n=== RUN   TestRestartBurst\n"
@@ -119,9 +120,11 @@ urnet::SidecarThreadSnapshot ShortThread() {
 urnet::SidecarThreadSnapshot LongThread() {
   ThreadSample thread;
   for (int turn = 1; turn <= 40; ++turn) {
-    thread.Person("Turn " + std::to_string(turn) + ": look at the next package and say what it does.");
-    thread.Answer("It holds the requests of one client. Two parts of it can be simpler: the lock is "
-                  "taken twice on the way in, and the clock is read for each request.");
+    thread.Person("Turn " + std::to_string(turn) +
+                  ": look at the next package and say what it does.");
+    thread.Answer(
+        "It holds the requests of one client. Two parts of it can be simpler: the lock is "
+        "taken twice on the way in, and the clock is read for each request.");
     thread.Tool("grep", "\"Lock()\" services/limiter", urnet::SidecarThreadToolDone,
                 "window.go:41\nwindow.go:77\nstore.go:12\n");
     thread.Status(2 * kCent, turn * 2 * kCent);
@@ -159,15 +162,16 @@ urnet::SidecarThreadSnapshot LongThread() {
       {"Every request after a restart is counted",
        "Two requests that come before the window is read are let through without being counted.",
        "TestRestartBurst sends 200 and counts 198."}};
-  thread.Answer("I found the two that slipped through: they came in while the window was read. They "
-                "wait for it now.");
+  thread.Answer(
+      "I found the two that slipped through: they came in while the window was read. They "
+      "wait for it now.");
   thread.Status(4 * kCent, 96 * kCent);
   ThreadRowValue& result = thread.Add(urnet::SidecarThreadResult);
   result.result.emplace();
   result.result->check = "passed";
   result.result->check_detail = "go test ./... passed, 214 tests";
-  result.result->attempts = urnet::SidecarThreadAttemptList{{1, "failed", 40 * kCent},
-                                                            {2, "passed", 56 * kCent}};
+  result.result->attempts =
+      urnet::SidecarThreadAttemptList{{1, "failed", 40 * kCent}, {2, "passed", 56 * kCent}};
   result.result->left_open = urnet::SidecarThreadOpenList{
       {"open1", "work", "A branch with the old counter, not merged",
        "It has one commit that nothing else holds.", "", false, false, true}};
@@ -255,8 +259,9 @@ urnet::SidecarRunDeadlineSnapshot DeadlineOf() {
   card.can_change_due = card.can_extend = card.can_stop = true;
   card.intent.emplace();
   auto& intent = *card.intent;
-  intent.goal = "The limiter counts every request right after a restart, for every client, and "
-                "nothing about its interface changes.";
+  intent.goal =
+      "The limiter counts every request right after a restart, for every client, and "
+      "nothing about its interface changes.";
   intent.ask = "The limiter lets a burst through right after a restart. Find out why and fix it.";
   intent.done = "A restart in the middle of a burst lets no more through than the limit.";
   intent.first_pass = urnet::StringList{"Read the stored window before the first request",
@@ -264,20 +269,20 @@ urnet::SidecarRunDeadlineSnapshot DeadlineOf() {
   intent.first_pass_minutes = 40;
   intent.later = urnet::SidecarRunFurtherList{
       {"Take the lock once on the way in", "It is slower than it has to be.", "later"}};
-  intent.unclear = urnet::SidecarRunUnclearList{
-      {"Whether the store may be slow at a start",
-       "It may take a second at most, and requests wait for it.", ""}};
+  intent.unclear =
+      urnet::SidecarRunUnclearList{{"Whether the store may be slow at a start",
+                                    "It may take a second at most, and requests wait for it.", ""}};
   card.movable = urnet::SidecarRunStepList{{"s1", "Take the lock once on the way in", 15},
                                            {"s2", "Write down how a restart works", 10}};
   card.cuts = urnet::SidecarRunCutList{
       {"s3", "Rename the package, with every place in the three services that import it",
        "It changes nothing about the restart.", true}};
-  card.results = urnet::SidecarRunResultList{{urnet::SidecarRunResultFirstPass,
-                                              Now() - 12 * kMinuteMillis, "214 tests passed",
-                                              "No request slips through", ""}};
+  card.results =
+      urnet::SidecarRunResultList{{urnet::SidecarRunResultFirstPass, Now() - 12 * kMinuteMillis,
+                                   "214 tests passed", "No request slips through", ""}};
   card.cpu_percent = 62;
-  card.hosts = urnet::SidecarRunHostList{{"d1", "workstation", 62, 9'000'000'000, 34'000'000'000,
-                                          410'000'000'000, 1'000'000'000'000}};
+  card.hosts = urnet::SidecarRunHostList{
+      {"d1", "workstation", 62, 9'000'000'000, 34'000'000'000, 410'000'000'000, 1'000'000'000'000}};
   return snapshot;
 }
 
@@ -445,10 +450,12 @@ urnet::SidecarSessionsSnapshot JoinedOf() {
     texts.push_back({rows.back().key, false, false, text});
   };
   add(true, "Move the nightly build first, and tell me how long it takes there.");
-  add(false, "The nightly build runs on the new runners now. It took 11 minutes, 4 less than before.");
+  add(false,
+      "The nightly build runs on the new runners now. It took 11 minutes, 4 less than before.");
   add(true, "Good. Now the release build.");
-  add(false, "The release build signs its files, and the new runners don't have the tool for it. I "
-             "can install it, or leave this one build on the old runners until Friday.");
+  add(false,
+      "The release build signs its files, and the new runners don't have the tool for it. I "
+      "can install it, or leave this one build on the old runners until Friday.");
   SampleRows(sessions.join_list, sessions.join_rows, std::move(rows));
   sessions.join_texts = std::move(texts);
   return sessions;
@@ -482,21 +489,29 @@ HarnessesScreen::Sample HarnessesOf(int others) {
   page.key->state = urnet::SidecarHarnessKeyNone;
   using Agents = urnet::SidecarHarnessAgentRowList;
   urnet::SidecarHarnessRowList rows;
-  rows.push_back({"device:d2", 1, urnet::SidecarHarnessDevice, "workstation",
-                  urnet::SidecarHarnessWorking,
-                  Agents{{"a1", "release-notes", "Claude Opus 5.5", urnet::SidecarHarnessAgentWorking},
-                         {"a2", "Move the build to the new runners and keep the old ones until Friday",
-                          "qwen3.5-coder-480b-a35b-instruct-fp8-tee", urnet::SidecarHarnessAgentWaiting}}});
-  rows.push_back({"device:d3", 1, urnet::SidecarHarnessDevice, "",
-                  urnet::SidecarHarnessNotAnswering, {}});
+  rows.push_back(
+      {"device:d2", 1, urnet::SidecarHarnessDevice, "workstation", urnet::SidecarHarnessWorking,
+       Agents{{"a1", "release-notes", "Claude Opus 5.5", urnet::SidecarHarnessAgentWorking},
+              {"a2", "Move the build to the new runners and keep the old ones until Friday",
+               "qwen3.5-coder-480b-a35b-instruct-fp8-tee", urnet::SidecarHarnessAgentWaiting}}});
+  rows.push_back(
+      {"device:d3", 1, urnet::SidecarHarnessDevice, "", urnet::SidecarHarnessNotAnswering, {}});
   rows.push_back({"enclave:e1", 1, urnet::SidecarHarnessEnclave, "night-builds",
                   urnet::SidecarHarnessReady,
                   Agents{{"a3", "nightly", "Gemma 4 E4B", urnet::SidecarHarnessAgentIdle}}});
-  rows.push_back({"enclave:e2", 1, urnet::SidecarHarnessEnclave, "experiments",
-                  urnet::SidecarHarnessStopped, {}});
+  rows.push_back({"enclave:e2",
+                  1,
+                  urnet::SidecarHarnessEnclave,
+                  "experiments",
+                  urnet::SidecarHarnessStopped,
+                  {}});
   for (int i = 4; i < others; ++i) {
-    rows.push_back({"device:more" + std::to_string(i), 1, urnet::SidecarHarnessDevice,
-                    "runner-" + std::to_string(i), urnet::SidecarHarnessReady, {}});
+    rows.push_back({"device:more" + std::to_string(i),
+                    1,
+                    urnet::SidecarHarnessDevice,
+                    "runner-" + std::to_string(i),
+                    urnet::SidecarHarnessReady,
+                    {}});
   }
   page.device_count = static_cast<int64_t>(rows.size()) - 2;
   page.enclave_count = 2;
@@ -556,8 +571,10 @@ urnet::SidecarComputePlansSnapshot TermsOf() {
   auto& notice = launch.disclosure.emplace();
   notice.id = "TEE-1";
   notice.version = 3;
-  notice.asks = "This machine belongs to somebody else. Read what they could do before you start it.";
-  notice.summary = "The chip keeps what runs there from its holder, as far as the chip itself holds.";
+  notice.asks =
+      "This machine belongs to somebody else. Read what they could do before you start it.";
+  notice.summary =
+      "The chip keeps what runs there from its holder, as far as the chip itself holds.";
   notice.exposed_lines = urnet::StringList{
       "What your agents read and write there, if the holder breaks the chip's protection.",
       "How much the machine is used, and when."};
@@ -595,7 +612,8 @@ urnet::SidecarAgentSnapshot AgentOf() {
       {"", Now() - 90 * kMinuteMillis, false, true}};
   agent.summary_count = 2;
   agent.threads = urnet::SidecarAgentThreadList{
-      {"thread1", urnet::StringList{"release-notes", "lead"}, true, 7, false, Now() - 12 * kMinuteMillis},
+      {"thread1", urnet::StringList{"release-notes", "lead"}, true, 7, false,
+       Now() - 12 * kMinuteMillis},
       {"thread2", urnet::StringList{"translations"}, false, 2, true, Now() - 3000 * kMinuteMillis}};
   agent.thread_count = 14;
   urnet::SidecarFeedAgent child;
@@ -608,8 +626,10 @@ urnet::SidecarAgentSnapshot AgentOf() {
   agent.child_count = 1;
   agent.runs_read = SampleRead<urnet::SidecarReadState>("content");
   agent.runs = urnet::SidecarAgentRunList{
-      {"run1", "Qwen 3.5 Coder 480B Instruct", Now() - 200 * kMinuteMillis, Now() - 2 * kMinuteMillis, 118, true},
-      {"run2", "Claude Opus 5.5", Now() - 4000 * kMinuteMillis, Now() - 3900 * kMinuteMillis, 1, false}};
+      {"run1", "Qwen 3.5 Coder 480B Instruct", Now() - 200 * kMinuteMillis,
+       Now() - 2 * kMinuteMillis, 118, true},
+      {"run2", "Claude Opus 5.5", Now() - 4000 * kMinuteMillis, Now() - 3900 * kMinuteMillis, 1,
+       false}};
   agent.run_count = 2;
   agent.can_message = true;
   return agent;
@@ -622,8 +642,9 @@ urnet::SidecarFeedRow ThreadOf() {
   row.at_millis = Now() - 40 * kMinuteMillis;
   row.person = row.verified = true;
   row.to_names = urnet::StringList{"release-notes"};
-  row.text = "Say what changes for a person, not what changed in the code. Leave out whatever nobody "
-             "would notice.";
+  row.text =
+      "Say what changes for a person, not what changed in the code. Leave out whatever nobody "
+      "would notice.";
   row.replies = urnet::SidecarFeedReplyList{
       {"r1", "release-notes", false, "device", true,
        "Six of the 41 change a price or a limit. Do you want them first?", false, false,
@@ -650,39 +671,35 @@ void AddBotPreviews(Areas& areas) {
   };
   const auto sessions = [&areas](const char* name,
                                  std::function<urnet::SidecarSessionsSnapshot()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [make = std::move(make)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<SessionsScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(make());
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 auto* screen =
+                     Gtk::make_managed<SessionsScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
   };
 
-  const auto harnesses = [&areas](const char* name,
-                                  std::function<HarnessesScreen::Sample()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [make = std::move(make)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<HarnessesScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(make());
-                              return screen;
-                            }});
+  const auto harnesses = [&areas](const char* name, std::function<HarnessesScreen::Sample()> make) {
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 auto* screen =
+                     Gtk::make_managed<HarnessesScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
   };
   const auto agent = [&areas](const char* name, const char* part,
                               std::function<urnet::SidecarAgentSnapshot()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [part, make = std::move(make)](ScreenContext context) -> Screen* {
-                              const urnet::SidecarAgentSnapshot sample = make();
-                              context.route = AgentRoute(sample.name);
-                              auto* screen = Gtk::make_managed<AgentScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(sample, part);
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name, {Section::Bot, {}, [part, make = std::move(make)](ScreenContext context) -> Screen* {
+                 const urnet::SidecarAgentSnapshot sample = make();
+                 context.route = AgentRoute(sample.name);
+                 auto* screen =
+                     Gtk::make_managed<AgentScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(sample, part);
+                 return screen;
+               }});
   };
 
   run("bot-run", [] { return Running(ShortThread()); });
@@ -699,10 +716,10 @@ void AddBotPreviews(Areas& areas) {
   run("bot-approval", [] {
     Sample sample = Running(ShortThread());
     sample.run->agents_wait = true;
-    sample.approvals =
-        ApprovalOf("git push --force-with-lease origin limiter-fix:refs/heads/limiter-fix\n"
-                   "in /home/sam/work/api/services/limiter/internal/window/with/a/very/long/folder\n"
-                   "to https://git.example.com/example/limiter.git");
+    sample.approvals = ApprovalOf(
+        "git push --force-with-lease origin limiter-fix:refs/heads/limiter-fix\n"
+        "in /home/sam/work/api/services/limiter/internal/window/with/a/very/long/folder\n"
+        "to https://git.example.com/example/limiter.git");
     return sample;
   });
   run("bot-approval-long", [] {
@@ -896,18 +913,17 @@ void AddBotPreviews(Areas& areas) {
     return sample;
   });
   const auto feed = [&areas](const char* name, std::function<FeedScreen::Sample()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [make = std::move(make)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<FeedScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(make());
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 auto* screen = Gtk::make_managed<FeedScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
   };
   feed("bot-feed", [] {
-    return FeedScreen::Sample{FeedOf(), ApprovalOf("git push origin main\nto https://git.example.com/"
-                                                   "example/limiter.git"),
+    return FeedScreen::Sample{FeedOf(),
+                              ApprovalOf("git push origin main\nto https://git.example.com/"
+                                         "example/limiter.git"),
                               std::nullopt};
   });
   feed("bot-feed-writing", [] {
@@ -929,14 +945,13 @@ void AddBotPreviews(Areas& areas) {
   });
   const auto leftOpen = [&areas](const char* name,
                                  std::function<urnet::SidecarLeftOpenSnapshot()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [make = std::move(make)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<LeftOpenScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(make());
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 auto* screen =
+                     Gtk::make_managed<LeftOpenScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
   };
   leftOpen("bot-left-open", LeftOpenListOf);
   leftOpen("bot-left-open-item", LeftOpenItemSampleOf);
@@ -950,14 +965,13 @@ void AddBotPreviews(Areas& areas) {
   });
   const auto attached = [&areas](const char* name,
                                  std::function<urnet::SidecarAttachedRunsSnapshot()> make) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [make = std::move(make)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<AttachedScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(make());
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name, {Section::Bot, {}, [make = std::move(make)](const ScreenContext& context) -> Screen* {
+                 auto* screen =
+                     Gtk::make_managed<AttachedScreen>(context, std::make_shared<BotLink>());
+                 screen->ShowSample(make());
+                 return screen;
+               }});
   };
   attached("bot-attached", [] { return AttachedOf(); });
   attached("bot-attached-ask", [] { return AttachedOf(1); });
@@ -967,33 +981,28 @@ void AddBotPreviews(Areas& areas) {
   for (const auto& [name, step] :
        {std::pair("bot-attached-choose", "choose"), std::pair("bot-attached-terms", "disclosure"),
         std::pair("bot-attached-failed", "failed"), std::pair("bot-attached-none", "no_session")}) {
-    areas.AddPreview(name, {Section::Bot,
-                            {},
-                            [step = std::string(step)](const ScreenContext& context) -> Screen* {
-                              auto* screen = Gtk::make_managed<AttachedScreen>(
-                                  context, std::make_shared<BotLink>());
-                              screen->ShowSample(AttachedOf());
-                              const auto sheet = std::make_shared<std::unique_ptr<AttachedTask>>();
-                              screen->signal_map().connect([screen, sheet, context, step] {
-                                if (*sheet) return;
-                                *sheet = std::make_unique<AttachedTask>(*screen, context, "offer",
-                                                                        [] {});
-                                (*sheet)->ShowSample(SendOf(step));
-                              });
-                              return screen;
-                            }});
+    areas.AddPreview(
+        name,
+        {Section::Bot, {}, [step = std::string(step)](const ScreenContext& context) -> Screen* {
+           auto* screen = Gtk::make_managed<AttachedScreen>(context, std::make_shared<BotLink>());
+           screen->ShowSample(AttachedOf());
+           const auto sheet = std::make_shared<std::unique_ptr<AttachedTask>>();
+           screen->signal_map().connect([screen, sheet, context, step] {
+             if (*sheet) return;
+             *sheet = std::make_unique<AttachedTask>(*screen, context, "offer", [] {});
+             (*sheet)->ShowSample(SendOf(step));
+           });
+           return screen;
+         }});
   }
-  areas.AddPreview("bot-instructions", {Section::Bot,
-                                        {},
-                                        [](const ScreenContext& context) -> Screen* {
-                                          auto* screen = Gtk::make_managed<InstructionsScreen>(
-                                              context, std::make_shared<BotLink>());
-                                          screen->ShowSample(InstructionsOf());
-                                          return screen;
-                                        }});
-  areas.AddPreview("bot-exits", {Section::Bot,
-                                 {},
-                                 [](const ScreenContext& context) -> Screen* {
+  areas.AddPreview("bot-instructions",
+                   {Section::Bot, {}, [](const ScreenContext& context) -> Screen* {
+                      auto* screen = Gtk::make_managed<InstructionsScreen>(
+                          context, std::make_shared<BotLink>());
+                      screen->ShowSample(InstructionsOf());
+                      return screen;
+                    }});
+  areas.AddPreview("bot-exits", {Section::Bot, {}, [](const ScreenContext& context) -> Screen* {
                                    auto* screen = Gtk::make_managed<ExitsScreen>(
                                        context, std::make_shared<BotLink>());
                                    screen->ShowSample(ExitsOf());

@@ -302,7 +302,8 @@ Gtk::Widget* MakeFinding(const std::string& finding, const std::string& criterio
 
 // ---- a field for an answer -------------------------------------------------------
 
-AnswerField::AnswerField(const Glib::ustring& name, std::function<void(const std::string&)> onChange)
+AnswerField::AnswerField(const Glib::ustring& name,
+                         std::function<void(const std::string&)> onChange)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   text_.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
   text_.set_accepts_tab(false);
@@ -378,8 +379,8 @@ Gtk::SizeRequestMode SizeWatch::get_request_mode_vfunc() const {
   return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
 }
 
-void SizeWatch::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum,
-                              int& natural, int& minimumBaseline, int& naturalBaseline) const {
+void SizeWatch::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                              int& minimumBaseline, int& naturalBaseline) const {
   minimumBaseline = naturalBaseline = -1;
   minimum = MeasureOf(child_, orientation, forSize, false);
   natural = MeasureOf(child_, orientation, forSize, true);

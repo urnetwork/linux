@@ -57,8 +57,9 @@ std::string SenderName(const urnet::SidecarFeedReply& reply) {
 }
 
 std::string MessageText(const std::string& text, bool withheld) {
-  return withheld ? std::string(T_("bot_agents_message_withheld",
-                                   "Withheld: the sender isn’t verified")) : Shown(text);
+  return withheld
+             ? std::string(T_("bot_agents_message_withheld", "Withheld: the sender isn’t verified"))
+             : Shown(text);
 }
 
 std::string ThreadFacts(const urnet::SidecarFeedRow& row) {
@@ -67,11 +68,11 @@ std::string ThreadFacts(const urnet::SidecarFeedRow& row) {
     to = row.person ? T_("bot_agents_all_agents", "All agents") : T_("bot_agents_you", "You");
   }
   return JoinFacts({Format(T_("bot_agents_goes_to", "To: {}"), to),
-                    row.closed ? T_("bot_agents_closed", "Closed") : "", UnverifiedWords(row.verified)});
+                    row.closed ? T_("bot_agents_closed", "Closed") : "",
+                    UnverifiedWords(row.verified)});
 }
 
-ThreadSheet::ThreadSheet(Gtk::Widget& over, std::function<void()> retry,
-                         std::function<void()> left)
+ThreadSheet::ThreadSheet(Gtk::Widget& over, std::function<void()> retry, std::function<void()> left)
     : LiveSheet(over, T_("bot_agent_thread", "Thread"), std::move(left)) {
   read_.OnRetry(std::move(retry));
   column().append(read_);
@@ -98,8 +99,9 @@ void ThreadSheet::Show(const urnet::SidecarFeedRow* thread, const ReadView& view
   // the replies between the first message and these are not read here
   const int64_t more = thread->reply_count - static_cast<int64_t>(replies.size());
   if (more > 0) {
-    thread_.append(*MakeNote(
-        Format(TN_("bot_agents_more_replies", "+{} more reply", "+{} more replies", static_cast<unsigned long>(more)), CountText(more))));
+    thread_.append(*MakeNote(Format(TN_("bot_agents_more_replies", "+{} more reply",
+                                        "+{} more replies", static_cast<unsigned long>(more)),
+                                    CountText(more))));
   }
   for (const auto& reply : replies) {
     AddMessage(SenderName(reply), reply.verified, reply.at_millis,
@@ -110,8 +112,8 @@ void ThreadSheet::Show(const urnet::SidecarFeedRow* thread, const ReadView& view
 void ThreadSheet::AddMessage(const std::string& sender, bool verified, int64_t atMillis,
                              const std::string& text) {
   auto* message = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-  message->append(
-      *MakeWords(JoinFacts({sender, UnverifiedWords(verified), AgoText(atMillis)}), "ur-sc-detail"));
+  message->append(*MakeWords(JoinFacts({sender, UnverifiedWords(verified), AgoText(atMillis)}),
+                             "ur-sc-detail"));
   message->append(*MakeWords(text, "ur-sc-body", true));
   thread_.append(*message);
 }

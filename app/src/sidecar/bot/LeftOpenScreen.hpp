@@ -57,7 +57,7 @@ class LeftOpenScreen final
   const Review* review() const;
 
   const LeftOpenItem asked_;
-  bool opened_ = false;  // the item that was asked for
+  bool opened_ = false;                                  // the item that was asked for
   std::optional<urnet::SidecarLeftOpenSnapshot> shown_;  // without its rows
   std::map<std::string, std::string> groupNames_;
   std::string query_;

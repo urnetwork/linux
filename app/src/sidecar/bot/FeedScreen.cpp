@@ -36,10 +36,12 @@ std::string FeedText(const urnet::SidecarFeedRow& row) {
   if (row.kind == urnet::SidecarFeedKindStatus) {
     facts = JoinFacts({AgentStateWords(row.state), host, UnverifiedWords(row.verified)});
   } else if (row.kind == urnet::SidecarFeedKindSummary) {
-    facts = JoinFacts({T_("bot_agents_summary_tag", "Summary"), host, UnverifiedWords(row.verified)});
+    facts =
+        JoinFacts({T_("bot_agents_summary_tag", "Summary"), host, UnverifiedWords(row.verified)});
   } else if (row.kind == urnet::SidecarFeedKindLaunch) {
-    facts = JoinFacts({Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(row.parent_name))),
-                       host, UnverifiedWords(row.verified)});
+    facts = JoinFacts(
+        {Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(row.parent_name))),
+         host, UnverifiedWords(row.verified)});
   } else {
     facts = ThreadFacts(row);
   }
@@ -57,7 +59,8 @@ std::string FeedText(const urnet::SidecarFeedRow& row) {
   }
   if (row.reply_count > 1) {
     const int64_t more = row.reply_count - 1;
-    add(Format(TN_("bot_agents_more_replies", "+{} more reply", "+{} more replies", Many(more)), CountText(more)));
+    add(Format(TN_("bot_agents_more_replies", "+{} more reply", "+{} more replies", Many(more)),
+               CountText(more)));
   }
   return text;
 }
@@ -72,8 +75,8 @@ std::string RecipientsWords(const Snapshot& snapshot) {
     return Format(T_("bot_agents_goes_to", "To: {}"), T_("bot_agents_all_agents", "All agents"));
   }
   if (kind == "named") return Format(T_("bot_agents_goes_to", "To: {}"), NamesText(names));
-  if (kind == "offline") return JoinFacts({NamesText(names), T_("bot_agent_status_offline",
-                                                                "Offline")});
+  if (kind == "offline")
+    return JoinFacts({NamesText(names), T_("bot_agent_status_offline", "Offline")});
   std::vector<std::string> mentions;
   for (const std::string& name : names) mentions.push_back("@" + name);
   return Format(T_("bot_agents_to_unknown", "No such agent: {}"), NamesText(mentions));
@@ -82,11 +85,12 @@ std::string RecipientsWords(const Snapshot& snapshot) {
 // What came of the last message where it did not simply go.
 std::string OutcomeWords(const Snapshot& snapshot) {
   if (snapshot.send_outcome.empty()) return {};
-  if (snapshot.send_outcome == urnet::SidecarFeedSendUnsure) return T_("bot_agents_send_unsure",
-                                                                       "Your message may have "
-                                                                       "arrived. Look for it "
-                                                                       "here before you send it "
-                                                                       "again.");
+  if (snapshot.send_outcome == urnet::SidecarFeedSendUnsure)
+    return T_("bot_agents_send_unsure",
+              "Your message may have "
+              "arrived. Look for it "
+              "here before you send it "
+              "again.");
   const std::string names = NamesText(ValuesOf(snapshot.send_names));
   return names.empty() ? std::string(T_("bot_agents_not_sent", "Your message wasn’t sent"))
                        : Format(T_("bot_agents_not_sent_to", "Not sent to {}"), names);
@@ -273,9 +277,10 @@ void FeedScreen::MakeHead() {
   active_.set_wrap(true);
   agentsHead_.append(active_);
   // with those that are offline or retired
-  showAll_ = Gtk::make_managed<Filters>(T_("bot_agents_title", "Agents"), [this](const std::string&) {
-    Act([all = !(shown_ && shown_->show_all)](const Controller& c) { c.setShowAll(all); });
-  });
+  showAll_ =
+      Gtk::make_managed<Filters>(T_("bot_agents_title", "Agents"), [this](const std::string&) {
+        Act([all = !(shown_ && shown_->show_all)](const Controller& c) { c.setShowAll(all); });
+      });
   showAll_->set_valign(Gtk::Align::CENTER);
   agentsHead_.append(*showAll_);
   agentsHead_.set_visible(false);
@@ -294,16 +299,18 @@ void FeedScreen::MakeHead() {
   g_object_set(live_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   head_.AddBlock(live_);
 
-  search_ = MakeSearch(T_("bot_agents_search", "Search agents and messages"), [this](const std::string& query) {
-    query_ = query;
-    Act([query](const Controller& c) { c.setQuery(query); });
-  });
+  search_ = MakeSearch(T_("bot_agents_search", "Search agents and messages"),
+                       [this](const std::string& query) {
+                         query_ = query;
+                         Act([query](const Controller& c) { c.setQuery(query); });
+                       });
   search_->set_visible(false);
   head_.AddBlock(*search_);
-  hosts_ = Gtk::make_managed<Filters>(T_("bot_agent_runs_on", "Runs on"), [this](const std::string& id) {
-    const std::string host = shown_ && shown_->host_name == id ? std::string() : id;
-    Act([host](const Controller& c) { c.setHost(host); });
-  });
+  hosts_ =
+      Gtk::make_managed<Filters>(T_("bot_agent_runs_on", "Runs on"), [this](const std::string& id) {
+        const std::string host = shown_ && shown_->host_name == id ? std::string() : id;
+        Act([host](const Controller& c) { c.setHost(host); });
+      });
   hosts_->set_visible(false);
   head_.AddBlock(*hosts_);
   head_.AddCard(none_);
@@ -393,8 +400,7 @@ void FeedScreen::DrawAgents() {
   const bool failed = state == urnet::SidecarReadFailed;
   const bool read = state == urnet::SidecarReadContent || state == urnet::SidecarReadEmpty;
   // where nothing could be read, the feed's one message and its Retry stand for both
-  const bool feedFailed =
-      shown_ && shown_->read && shown_->read->state == urnet::SidecarReadFailed;
+  const bool feedFailed = shown_ && shown_->read && shown_->read->state == urnet::SidecarReadFailed;
   const bool shows = shown_ && !(failed && feedFailed);
   agentsHead_.set_visible(shows);
   strip_.set_visible(shows && read && shown_->agent_list && shown_->agent_list->count > 0);
@@ -404,15 +410,16 @@ void FeedScreen::DrawAgents() {
   }
   std::string active;
   if (read) {
-    active = shown_->active_count == 0
-                 ? std::string(T_("bot_agents_none_active", "No agents are active"))
-                 : Format(TN_("bot_agents_active", "{} active", "{} active", Many(shown_->active_count)),
-                          CountText(shown_->active_count));
+    active =
+        shown_->active_count == 0
+            ? std::string(T_("bot_agents_none_active", "No agents are active"))
+            : Format(TN_("bot_agents_active", "{} active", "{} active", Many(shown_->active_count)),
+                     CountText(shown_->active_count));
   }
   // one that the read did not name is counted
-  SetWords(active_, JoinFacts({active, shown_->unlisted_count > 0
-                                           ? "+" + CountText(shown_->unlisted_count)
-                                           : std::string()}));
+  SetWords(active_,
+           JoinFacts({active, shown_->unlisted_count > 0 ? "+" + CountText(shown_->unlisted_count)
+                                                         : std::string()}));
   showAll_->Show({{kAll, T_("bot_agents_show_all", "Show all")}},
                  shown_->show_all ? std::set<std::string>{kAll} : std::set<std::string>{});
   const std::optional<Action> retry =
@@ -448,9 +455,9 @@ void FeedScreen::DrawHead() {
   const bool narrowed = shown && (!shown->query.empty() || !shown->host_name.empty());
   const bool none = content && narrowed && shown->list && shown->list->count == 0;
   none_.Show(none ? T_("bot_agents_no_match", "Nothing here matches.") : "");
-  read_.Show(ReadViewFor(shown, ReadWords{T_("bot_agents_feed_empty",
-                                             "Nothing from your agents yet"),
-                                          T_("something_went_wrong", "Something went wrong.")}));
+  read_.Show(
+      ReadViewFor(shown, ReadWords{T_("bot_agents_feed_empty", "Nothing from your agents yet"),
+                                   T_("something_went_wrong", "Something went wrong.")}));
 }
 
 // One thing that happened: who, what, and when. A thread opens whole; anything else opens
@@ -483,13 +490,13 @@ void FeedScreen::DrawFoot() {
   outcome_.set_visible(!outcome.empty());
   const std::string recipients = RecipientsWords(*shown_);
   const std::string kind = shown_->recipients ? shown_->recipients->kind : "";
-  const bool refused =
-      shown_->draft_over_byte_count > 0 || kind == "unknown" || kind == "offline";
+  const bool refused = shown_->draft_over_byte_count > 0 || kind == "unknown" || kind == "offline";
   recipients_.remove_css_class(refused ? "ur-sc-detail" : "ur-sc-error");
   recipients_.add_css_class(refused ? "ur-sc-error" : "ur-sc-detail");
   SetWords(recipients_, recipients);
   recipients_.set_visible(!recipients.empty());
-  composer_.Show({T_("bot_agents_compose_hint", "Message all agents, or @mention one"), "", shown_->can_send, shown_->sending});
+  composer_.Show({T_("bot_agents_compose_hint", "Message all agents, or @mention one"), "",
+                  shown_->can_send, shown_->sending});
 }
 
 void FeedScreen::DrawMentions() {
@@ -517,7 +524,8 @@ void FeedScreen::DrawMentions() {
   });
   const bool shows = !keys.empty();
   if (shows && !mentionsRoom_.get_visible()) {
-    Announce(*this, JoinFacts({T_("bot_agents_title", "Agents"), CountText(shown_->mention_count)}));
+    Announce(*this,
+             JoinFacts({T_("bot_agents_title", "Agents"), CountText(shown_->mention_count)}));
   }
   mentionsRoom_.set_visible(shows);
 }

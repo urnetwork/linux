@@ -72,8 +72,8 @@ class PromptPart : public RowPart {
     if (!text_ || person_ != row.person) {
       if (text_) line_.remove(*text_);
       person_ = row.person;
-      text_ = Gtk::make_managed<GrowingText>(std::vector<std::string>{
-          "ur-sc-body", row.person ? "ur-bot-person" : "ur-bot-muted"});
+      text_ = Gtk::make_managed<GrowingText>(
+          std::vector<std::string>{"ur-sc-body", row.person ? "ur-bot-person" : "ur-bot-muted"});
       text_->set_hexpand(true);
       OfferRedactOn(*text_, links_);
       line_.append(*text_);
@@ -225,8 +225,8 @@ class ThinkingPart : public FoldingPart {
 
 std::string OutcomeWords(const std::string& outcome) {
   if (outcome == "ran") return T_("bot_run_approved", "Approved");
-  if (outcome == "changed") return T_("bot_run_approval_changed",
-                                      "What this does changed, so it asks again.");
+  if (outcome == "changed")
+    return T_("bot_run_approval_changed", "What this does changed, so it asks again.");
   if (outcome == "refused" || outcome == "denied") return T_("bot_run_denied", "Denied");
   return T_("bot_run_approval_closed", "No longer waiting");
 }
@@ -272,16 +272,16 @@ class ToolPart : public FoldingPart {
     SetWords(summary_, Shown(tool_.summary));
     summary_.set_tooltip_text(Shown(tool_.summary));
     ShowState();
-    const std::string changed =
-        tool_.diff ? "+" + std::to_string(tool_.diff->added_count) + " \u2212" +
-                         std::to_string(tool_.diff->removed_count)
-                   : "";
+    const std::string changed = tool_.diff
+                                    ? "+" + std::to_string(tool_.diff->added_count) + " \u2212" +
+                                          std::to_string(tool_.diff->removed_count)
+                                    : "";
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
-        *line_, JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error),
-                           parked ? T_("bot_run_carries_on",
-                                       "The agent is carrying on meanwhile.") : "",
-                           tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
+        *line_,
+        JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error),
+                   parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
+                   tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
     ShowSearch();
     Draw();
@@ -318,13 +318,12 @@ class ToolPart : public FoldingPart {
       state_.append(*MakeWords(Format(T_("bot_run_duration", "{} s"), seconds), "ur-sc-detail"));
       g_free(seconds);
     } else if (tool_.state != urnet::SidecarThreadToolDone) {
-      state_.append(*MakeChip(tool_.state == urnet::SidecarThreadToolBackground
-                                  ? T_("bot_run_tool_background", "In the background")
-                              : tool_.state == urnet::SidecarThreadToolQueued
-                                  ? T_("attached_queued", "Queued")
-                              : tool_.state == urnet::SidecarThreadToolParked
-                                  ? T_("bot_wait_parked", "Parked")
-                                  : T_("bot_run_stopped", "Stopped")));
+      state_.append(*MakeChip(
+          tool_.state == urnet::SidecarThreadToolBackground
+              ? T_("bot_run_tool_background", "In the background")
+          : tool_.state == urnet::SidecarThreadToolQueued ? T_("attached_queued", "Queued")
+          : tool_.state == urnet::SidecarThreadToolParked ? T_("bot_wait_parked", "Parked")
+                                                          : T_("bot_run_stopped", "Stopped")));
     }
   }
 
@@ -339,15 +338,16 @@ class ToolPart : public FoldingPart {
       std::string text;
       const auto& first = lines[i];
       size_t next = i;
-      for (; next < count && lines[next].added == first.added &&
-             lines[next].removed == first.removed;
+      for (;
+           next < count && lines[next].added == first.added && lines[next].removed == first.removed;
            ++next) {
         if (next > i) text += '\n';
         text += lines[next].text;
       }
       auto* label = MakeWords(Shown(text), "ur-sc-code", open());
-      label->add_css_class(first.added ? "ur-bot-added" : first.removed ? "ur-bot-removed"
-                                                                        : "ur-bot-muted");
+      label->add_css_class(first.added     ? "ur-bot-added"
+                           : first.removed ? "ur-bot-removed"
+                                           : "ur-bot-muted");
       diff_.append(*label);
       i = next;
     }
@@ -400,8 +400,8 @@ class ToolPart : public FoldingPart {
       Found(*row);
     }
     auto* note = Gtk::make_managed<Gtk::ListBoxRow>();
-    auto* words = MakeNote(
-        JoinFacts({*disclosure, search.nano_usd > 0 ? PriceText(search.nano_usd) : ""}));
+    auto* words =
+        MakeNote(JoinFacts({*disclosure, search.nano_usd > 0 ? PriceText(search.nano_usd) : ""}));
     words->set_margin_top(8);
     words->set_margin_bottom(8);
     note->set_child(*words);
@@ -449,13 +449,14 @@ class ToolPart : public FoldingPart {
 // ---- what the run says of itself ---------------------------------------------------
 
 std::string GoneWords(const std::string& gone) {
-  if (gone == urnet::SidecarThreadGoneErased) return T_("bot_run_gone_erased",
-                                                        "This part was erased.");
-  if (gone == urnet::SidecarThreadGoneExpired) return T_("bot_run_gone_expired",
-                                                         "This part isn’t kept any more.");
-  if (gone == urnet::SidecarThreadGoneAway) return T_("bot_run_gone_away",
-                                                      "This part is on a device that can’t be "
-                                                      "reached now.");
+  if (gone == urnet::SidecarThreadGoneErased)
+    return T_("bot_run_gone_erased", "This part was erased.");
+  if (gone == urnet::SidecarThreadGoneExpired)
+    return T_("bot_run_gone_expired", "This part isn’t kept any more.");
+  if (gone == urnet::SidecarThreadGoneAway)
+    return T_("bot_run_gone_away",
+              "This part is on a device that can’t be "
+              "reached now.");
   return T_("bot_run_gone_invalid", "This part can’t be read.");
 }
 
@@ -468,21 +469,23 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLinePlanCut) {
     return Format(T_("bot_deadline_cut", "Cut {} → later"), InSentence(line.text));
   }
-  if (what == urnet::SidecarThreadLineCompacting) return T_("bot_run_compacting",
-                                                            "Compacting the context…");
+  if (what == urnet::SidecarThreadLineCompacting)
+    return T_("bot_run_compacting", "Compacting the context…");
   if (what == urnet::SidecarThreadLineCompacted) {
-    return Format(T_("bot_run_compacted", "Context compacted from {0} to about {1} tokens"), CountText(line.first), CountText(line.second));
+    return Format(T_("bot_run_compacted", "Context compacted from {0} to about {1} tokens"),
+                  CountText(line.first), CountText(line.second));
   }
-  if (what == urnet::SidecarThreadLineCompactFailed) return T_("bot_run_compact_failed",
-                                                               "The context wasn’t compacted");
+  if (what == urnet::SidecarThreadLineCompactFailed)
+    return T_("bot_run_compact_failed", "The context wasn’t compacted");
   if (what == urnet::SidecarThreadLineAborted) return T_("bot_run_stopped", "Stopped");
-  if (what == urnet::SidecarThreadLineProblem) return T_("bot_run_problem_reported",
-                                                         "Problem reported");
+  if (what == urnet::SidecarThreadLineProblem)
+    return T_("bot_run_problem_reported", "Problem reported");
   if (what == urnet::SidecarThreadLineWaited) {
-    return Format(T_("bot_wait_waited", "Waited {0} on {1}"), WaitText(line.first), InSentence(line.text));
+    return Format(T_("bot_wait_waited", "Waited {0} on {1}"), WaitText(line.first),
+                  InSentence(line.text));
   }
-  if (what == urnet::SidecarThreadLineFailed) return T_("bot_run_run_failed",
-                                                        "The run ended on an error");
+  if (what == urnet::SidecarThreadLineFailed)
+    return T_("bot_run_run_failed", "The run ended on an error");
   if (what == urnet::SidecarThreadLineRetrying) {
     return Format(T_("bot_run_retrying", "Trying again: {0} of {1}"), line.first, line.second);
   }
@@ -495,10 +498,11 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLinePlanLimit) {
     return Format(T_("plan_limit_title", "Your {} plan reached its limit"), InSentence(line.text));
   }
-  if (what == urnet::SidecarThreadLineEnded) return T_("bot_run_ended",
-                                                       "This session ended when the app went to "
-                                                       "the background. A new message starts a "
-                                                       "new one.");
+  if (what == urnet::SidecarThreadLineEnded)
+    return T_("bot_run_ended",
+              "This session ended when the app went to "
+              "the background. A new message starts a "
+              "new one.");
   return {};
 }
 
@@ -517,11 +521,10 @@ class SaidPart : public RowPart {
       ShowApproval(*row.approval);
     } else if (row.request) {
       set_spacing(4);
-      append(*MakeOutside(JoinFacts({row.request->title,
-                                     row.request->closed ? T_("bot_run_request_answered",
-                                                              "Answered")
-                                                         : ""}),
-                          "ur-sc-detail"));
+      append(*MakeOutside(
+          JoinFacts({row.request->title,
+                     row.request->closed ? T_("bot_run_request_answered", "Answered") : ""}),
+          "ur-sc-detail"));
       if (!row.request->message.empty()) Faint(row.request->message, "ur-sc-detail");
     } else if (row.plan) {
       ShowPlan(*row.plan);
@@ -544,10 +547,14 @@ class SaidPart : public RowPart {
     const std::string words = JoinFacts({
         Shown(status.model),
         ModelSeenWords(status.label),
-        status.nano_usd > 0 ? Format(T_("bot_run_cost_answer", "this answer {}"), PriceText(status.nano_usd)) : "",
-        status.run_nano_usd > 0 ? Format(T_("bot_run_cost_run", "this run {}"), PriceText(status.run_nano_usd))
+        status.nano_usd > 0
+            ? Format(T_("bot_run_cost_answer", "this answer {}"), PriceText(status.nano_usd))
+            : "",
+        status.run_nano_usd > 0
+            ? Format(T_("bot_run_cost_run", "this run {}"), PriceText(status.run_nano_usd))
+            : "",
+        status.mentor_count > 0 ? Format(T_("amp_mentor_count", "Mentor × {}"), status.mentor_count)
                                 : "",
-        status.mentor_count > 0 ? Format(T_("amp_mentor_count", "Mentor × {}"), status.mentor_count) : "",
         status.mentor_nano_usd > 0 ? PriceText(status.mentor_nano_usd) : "",
         status.attempt > 1 ? Format(T_("amp_attempt", "Attempt {}"), status.attempt) : "",
     });
@@ -561,23 +568,23 @@ class SaidPart : public RowPart {
   // composer.
   void ShowApproval(const urnet::SidecarThreadApprovalView& approval) {
     set_spacing(4);
-    const std::string outcome = approval.changed             ? T_("bot_run_approval_changed",
-                                                                  "What this does changed, so "
-                                                                  "it asks again.")
-                                : approval.automatic         ? T_("bot_run_approved_auto",
-                                                                  "Approved automatically by "
-                                                                  "this device’s check")
-                                : approval.state == "approved" ? T_("bot_run_approved",
-                                                                    "Approved")
+    const std::string outcome = approval.changed               ? T_("bot_run_approval_changed",
+                                                                    "What this does changed, so "
+                                                                    "it asks again.")
+                                : approval.automatic           ? T_("bot_run_approved_auto",
+                                                                    "Approved automatically by "
+                                                                    "this device’s check")
+                                : approval.state == "approved" ? T_("bot_run_approved", "Approved")
                                 : approval.state == "denied"   ? T_("bot_run_denied", "Denied")
-                                : approval.state.empty()       ? T_("bot_run_approval_title",
-                                                                    "Approval needed")
-                                                               : T_("bot_run_approval_closed",
-                                                                    "No longer waiting");
+                                : approval.state.empty()
+                                    ? T_("bot_run_approval_title", "Approval needed")
+                                    : T_("bot_run_approval_closed", "No longer waiting");
     append(*MakeWords(JoinFacts({outcome, Shown(approval.note)}), "ur-sc-detail"));
-    if (approval.tainted) append(*MakeWords(T_("private_outside",
-                                               "This run read outside content. Check the "
-                                               "destination."), "ur-sc-warned"));
+    if (approval.tainted)
+      append(*MakeWords(T_("private_outside",
+                           "This run read outside content. Check the "
+                           "destination."),
+                        "ur-sc-warned"));
     auto* text = MakeOutside(approval.text, "ur-sc-code");
     text->add_css_class("ur-bot-muted");
     append(*text);
@@ -587,25 +594,27 @@ class SaidPart : public RowPart {
   // What changed in the plan, which opens it.
   void ShowPlan(const urnet::SidecarThreadPlanView& plan) {
     auto* card = Gtk::make_managed<Group>();
-    auto* head = Gtk::make_managed<Row>(plan.new_goal && !plan.goal.empty()
-                                            ? Glib::ustring(Shown(plan.goal))
-                                            : Glib::ustring(T_("bot_work_plan_updated",
-                                                               "Plan updated")));
+    auto* head =
+        Gtk::make_managed<Row>(plan.new_goal && !plan.goal.empty()
+                                   ? Glib::ustring(Shown(plan.goal))
+                                   : Glib::ustring(T_("bot_work_plan_updated", "Plan updated")));
     const auto counted = [](int64_t count, const char* text) {
       return count > 0 ? Format(text, count) : std::string();
     };
     head->SetNote(JoinFacts({
         plan.new_goal ? T_("bot_work_new_goal", "New goal") : "",
         plan.total_step_count > 0 ? OfText(plan.done_count, plan.total_step_count) : "",
-        counted(plan.added_count,
-                TN_("bot_work_added", "{} added", "{} added", static_cast<unsigned long>(plan.added_count))),
-        counted(plan.failed_count,
-                TN_("bot_work_failed", "{} failed", "{} failed", static_cast<unsigned long>(plan.failed_count))),
-        counted(plan.blocked_count,
-                TN_("bot_work_blocked", "{} blocked", "{} blocked", static_cast<unsigned long>(plan.blocked_count))),
-        counted(plan.skipped_count,
-                TN_("bot_work_skipped", "{} skipped", "{} skipped", static_cast<unsigned long>(plan.skipped_count))),
-        plan.together_count > 1 ? Format(T_("plan_simultaneous", "{} running at once"), plan.together_count) : "",
+        counted(plan.added_count, TN_("bot_work_added", "{} added", "{} added",
+                                      static_cast<unsigned long>(plan.added_count))),
+        counted(plan.failed_count, TN_("bot_work_failed", "{} failed", "{} failed",
+                                       static_cast<unsigned long>(plan.failed_count))),
+        counted(plan.blocked_count, TN_("bot_work_blocked", "{} blocked", "{} blocked",
+                                        static_cast<unsigned long>(plan.blocked_count))),
+        counted(plan.skipped_count, TN_("bot_work_skipped", "{} skipped", "{} skipped",
+                                        static_cast<unsigned long>(plan.skipped_count))),
+        plan.together_count > 1
+            ? Format(T_("plan_simultaneous", "{} running at once"), plan.together_count)
+            : "",
     }));
     if (links_.plan) {
       head->SetGo();
@@ -628,12 +637,10 @@ class SaidPart : public RowPart {
   void ShowReview(const urnet::SidecarThreadReviewView& review) {
     set_spacing(8);
     auto* card = Gtk::make_managed<Group>();
-    auto* head = Gtk::make_managed<Row>(review.passed ? T_("delivery_review_passed",
-                                                           "Reviewed before delivery · passed")
-                                                      : T_("delivery_review_failed",
-                                                           "Didn't pass review"));
-    head->SetNote(JoinFacts({Shown(review.model), T_("delivery_review_check",
-                                                     "Reviewer · 1 check"),
+    auto* head = Gtk::make_managed<Row>(
+        review.passed ? T_("delivery_review_passed", "Reviewed before delivery · passed")
+                      : T_("delivery_review_failed", "Didn't pass review"));
+    head->SetNote(JoinFacts({Shown(review.model), T_("delivery_review_check", "Reviewer · 1 check"),
                              PriceText(review.nano_usd)}));
     const std::string severity = SeverityWord(review.severity);
     if (!severity.empty()) {
@@ -645,8 +652,8 @@ class SaidPart : public RowPart {
       card->AddBlock(*MakeFinding(reason.finding, reason.criterion, reason.evidence));
     }
     append(*card);
-    if (!reasons.empty()) append(*MakeNote(T_("delivery_review_reading",
-                                              "The reviewer's reading of the result")));
+    if (!reasons.empty())
+      append(*MakeNote(T_("delivery_review_reading", "The reviewer's reading of the result")));
   }
 
   void ShowLine(const urnet::SidecarThreadLineView& line, bool untrusted) {
@@ -655,11 +662,13 @@ class SaidPart : public RowPart {
     const std::string& what = line.what;
     const bool failed =
         what == urnet::SidecarThreadLineFailed || what == urnet::SidecarThreadLineCompactFailed;
-    const bool warns = what == urnet::SidecarThreadLinePickWarning ||
-                       what == urnet::SidecarThreadLinePlanLimit;
-    append(*MakeWords(JoinFacts({words, untrusted ? T_("bot_run_untrusted_text",
-                                                       "Untrusted text") : ""}),
-                      failed ? "ur-sc-error" : warns ? "ur-sc-warned" : "ur-sc-detail"));
+    const bool warns =
+        what == urnet::SidecarThreadLinePickWarning || what == urnet::SidecarThreadLinePlanLimit;
+    append(*MakeWords(
+        JoinFacts({words, untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : ""}),
+        failed  ? "ur-sc-error"
+        : warns ? "ur-sc-warned"
+                : "ur-sc-detail"));
     const std::string& text = what == urnet::SidecarThreadLineCompactFailed ||
                                       what == urnet::SidecarThreadLineProblem || failed
                                   ? line.text
@@ -685,8 +694,7 @@ class ResultPart : public RowPart {
     auto* card = Gtk::make_managed<Group>();
     head_ = Gtk::make_managed<Row>(result.check == "passed"   ? T_("amp_checked", "Checked")
                                    : result.check == "failed" ? T_("amp_failed", "Check failed")
-                                                              : T_("amp_unchecked",
-                                                                   "Not checked"));
+                                                              : T_("amp_unchecked", "Not checked"));
     head_->SetNote(Shown(result.check_detail));
     card->Add(*head_);
     for (const auto& attempt : ValuesOf(result.attempts)) {
@@ -718,8 +726,9 @@ class ResultPart : public RowPart {
       for (const auto& item : leftOpen) {
         auto* line = Gtk::make_managed<Row>(Shown(item.title));
         line->ShowWhole();
-        line->SetNote(JoinFacts(
-            {item.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "", Shown(item.why)}));
+        line->SetNote(
+            JoinFacts({item.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
+                       Shown(item.why)}));
         if (item.can_preview && links_.leftOpen) {
           line->SetGo();
           line->OnPress([this, id = item.id] { links_.leftOpen(id); });
@@ -729,8 +738,8 @@ class ResultPart : public RowPart {
       append(*items);
     }
     if (result.can_retry && links_.model) {
-      auto* retry = MakeButton(ButtonKind::Secondary, {T_("amp_retry_model",
-                                                          "Retry with another model"), links_.model});
+      auto* retry = MakeButton(ButtonKind::Secondary,
+                               {T_("amp_retry_model", "Retry with another model"), links_.model});
       retry->set_halign(Gtk::Align::START);
       append(*retry);
     }
@@ -760,7 +769,8 @@ std::string PartOf(const Value& row) {
   if (!row.gone.empty()) return "said";
   if (row.tool) return "tool";
   if (row.result) return "result";
-  if (row.status || row.approval || row.request || row.plan || row.review || row.line) return "said";
+  if (row.status || row.approval || row.request || row.plan || row.review || row.line)
+    return "said";
   if (row.kind == urnet::SidecarThreadUser) return "prompt";
   if (row.kind == urnet::SidecarThreadThinking) return "thinking";
   return "answer";

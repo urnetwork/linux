@@ -12,9 +12,8 @@
 
 namespace urnw::sidecar::bot {
 
-class InstructionsScreen final
-    : public BotScreen<urnet::SidecarAgentInstructionsViewController,
-                       urnet::SidecarAgentInstructionsSnapshot> {
+class InstructionsScreen final : public BotScreen<urnet::SidecarAgentInstructionsViewController,
+                                                  urnet::SidecarAgentInstructionsSnapshot> {
  public:
   InstructionsScreen(const ScreenContext& context, BotLinkPtr link);
 

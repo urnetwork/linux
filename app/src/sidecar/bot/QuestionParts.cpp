@@ -71,8 +71,8 @@ void QuestionParts::AddPart(const urnet::SidecarRunQuestionPart& part, size_t in
       auto* row = Gtk::make_managed<Row>(Shown(option.label));
       row->ShowWhole();
       row->SetNoteLines(-1);
-      row->SetNote(JoinFacts(
-          {option.recommended ? T_("plan_recommended", "Recommended") : "", Shown(option.description)}));
+      row->SetNote(JoinFacts({option.recommended ? T_("plan_recommended", "Recommended") : "",
+                              Shown(option.description)}));
       const size_t place = options_.size();
       row->OnPress([this, at, id = option.option, multiple = part.multiple, place] {
         actions_.choose(at, id, !(options_[place].chosen && multiple));

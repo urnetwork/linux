@@ -34,13 +34,10 @@ std::optional<Dot> DotOf(const std::string& activity) {
 }
 
 std::string ActivityWord(const std::string& activity) {
-  if (activity == urnet::SidecarWorkActivityWorking) return T_("program_status_working",
-                                                               "Working");
-  if (activity == urnet::SidecarWorkActivityWaiting) return T_("program_status_waiting",
-                                                               "Waiting");
+  if (activity == urnet::SidecarWorkActivityWorking) return T_("program_status_working", "Working");
+  if (activity == urnet::SidecarWorkActivityWaiting) return T_("program_status_waiting", "Waiting");
   if (activity == urnet::SidecarWorkActivityIdle) return T_("program_status_idle", "Idle");
-  if (activity == urnet::SidecarWorkActivityOffline) return T_("program_status_offline",
-                                                               "Offline");
+  if (activity == urnet::SidecarWorkActivityOffline) return T_("program_status_offline", "Offline");
   return {};
 }
 
@@ -65,55 +62,57 @@ bool Over(const Status& status) { return status.outcome != urnet::SidecarWorkOut
 }  // namespace
 
 std::string WorkProgressWords(const Status& status) {
-  if (status.state == urnet::SidecarWorkLoading) return T_("program_status_loading",
-                                                           "Loading program status");
-  if (status.state == urnet::SidecarWorkNoRuns) return T_("program_status_no_runs",
-                                                          "No runs yet");
-  if (status.state != urnet::SidecarWorkRun) return T_("program_status_unavailable",
-                                                       "Program status unavailable");
+  if (status.state == urnet::SidecarWorkLoading)
+    return T_("program_status_loading", "Loading program status");
+  if (status.state == urnet::SidecarWorkNoRuns) return T_("program_status_no_runs", "No runs yet");
+  if (status.state != urnet::SidecarWorkRun)
+    return T_("program_status_unavailable", "Program status unavailable");
   const std::string outcome = OutcomeWord(status.outcome);
   const std::string failed =
-      status.failed > 0 ? Format(T_("program_status_failed_count", "{} failed"), CountText(status.failed))
-                        : "";
+      status.failed > 0
+          ? Format(T_("program_status_failed_count", "{} failed"), CountText(status.failed))
+          : "";
   if (status.kind == urnet::SidecarWorkKindSteps || status.kind == urnet::SidecarWorkKindCount) {
-    std::string count = Format(T_("program_status_progress_count", "{0} of {1}"), CountText(status.finished),
-                               CountText(status.total));
+    std::string count = Format(T_("program_status_progress_count", "{0} of {1}"),
+                               CountText(status.finished), CountText(status.total));
     if (!status.unit.empty()) {
-      count = Format(T_("program_status_count_with_unit", "{0} {1}"), count, InSentence(status.unit));
+      count =
+          Format(T_("program_status_count_with_unit", "{0} {1}"), count, InSentence(status.unit));
     }
     if (!outcome.empty()) {
       count = status.outcome == urnet::SidecarWorkOutcomeDone
                   ? outcome
                   : Format(T_("program_status_outcome_at_count", "{0} at {1}"), outcome, count);
     }
-    return JoinFacts(
-        {count, failed,
-         status.added > 0 ? Format(TN_("bot_work_added", "{} added", "{} added",
-                                       static_cast<unsigned long>(status.added)),
-                                   status.added)
-                          : "",
-         !Over(status) && status.time_left_seconds > 0
-             ? Format(T_("program_status_time_left", "about {} left"), WaitText(status.time_left_seconds * 1000))
-             : ""});
+    return JoinFacts({count, failed,
+                      status.added > 0 ? Format(TN_("bot_work_added", "{} added", "{} added",
+                                                    static_cast<unsigned long>(status.added)),
+                                                status.added)
+                                       : "",
+                      !Over(status) && status.time_left_seconds > 0
+                          ? Format(T_("program_status_time_left", "about {} left"),
+                                   WaitText(status.time_left_seconds * 1000))
+                          : ""});
   }
   if (!outcome.empty()) return outcome;
   if (status.kind == urnet::SidecarWorkKindOpenEnded) {
     const std::string facts = JoinFacts(
-        {status.has_open ? Format(T_("program_status_open_steps", "{} open"), CountText(status.open)) : "",
+        {status.has_open
+             ? Format(T_("program_status_open_steps", "{} open"), CountText(status.open))
+             : "",
          status.has_done_24h ? Format(T_("program_status_recent_steps", "{0} done in {1} h"),
                                       CountText(status.done_24h), CountText(24))
                              : ""});
     return facts.empty() ? T_("program_status_no_end", "no end set") : facts;
   }
   if (status.kind == urnet::SidecarWorkKindNoGoal) {
-    return JoinFacts({T_("program_status_no_goal", "No goal"),
-                      status.has_agents_running
-                          ? Format(TN_("program_status_agents_running",
-                                       "{} agent running",
-                                       "{} agents running",
-                                       static_cast<unsigned long>(status.agents_running)),
-                                   status.agents_running)
-                          : ""});
+    return JoinFacts(
+        {T_("program_status_no_goal", "No goal"),
+         status.has_agents_running
+             ? Format(TN_("program_status_agents_running", "{} agent running", "{} agents running",
+                          static_cast<unsigned long>(status.agents_running)),
+                      status.agents_running)
+             : ""});
   }
   return T_("program_status_progress_unavailable", "Progress unavailable");
 }
@@ -125,9 +124,11 @@ std::string WorkActivityWords(const Status& status) {
   std::string since;
   if (status.last_active_at_millis > 0) {
     if (status.activity == urnet::SidecarWorkActivityIdle) {
-      since = Format(T_("program_status_active_time", "active {}"), AgoText(status.last_active_at_millis));
+      since = Format(T_("program_status_active_time", "active {}"),
+                     AgoText(status.last_active_at_millis));
     } else if (status.activity == urnet::SidecarWorkActivityOffline) {
-      since = Format(T_("bot_work_seen_ago", "last seen {}"), AgoText(status.last_active_at_millis));
+      since =
+          Format(T_("bot_work_seen_ago", "last seen {}"), AgoText(status.last_active_at_millis));
     }
   }
   return JoinFacts({word, SanitizeExternalDisplayText(status.activity_text), since,

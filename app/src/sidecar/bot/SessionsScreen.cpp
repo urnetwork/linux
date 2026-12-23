@@ -22,8 +22,8 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 
 std::string DeviceName(const std::string& name, bool here) {
   if (!name.empty()) return Shown(name);
-  return here ? T_("bot_run_this_device", "This device") : T_("bot_sessions_another_device",
-                                                              "Another device");
+  return here ? T_("bot_run_this_device", "This device")
+              : T_("bot_sessions_another_device", "Another device");
 }
 
 // When today, yesterday and the past week began on this machine's calendar.
@@ -34,8 +34,8 @@ struct Days {
 };
 Days DaysNow() {
   const auto now = Glib::DateTime::create_now_local();
-  const auto today =
-      Glib::DateTime::create_local(now.get_year(), now.get_month(), now.get_day_of_month(), 0, 0, 0);
+  const auto today = Glib::DateTime::create_local(now.get_year(), now.get_month(),
+                                                  now.get_day_of_month(), 0, 0, 0);
   const auto start = [&today](int daysAgo) { return today.add_days(-daysAgo).to_unix() * 1000; };
   // today and the six days before it
   return {start(0), start(1), start(6)};
@@ -59,13 +59,14 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   told_->agent = link_->agentId();
   told_->query = route().argument;
 
-  search_ = MakeSearch(T_("bot_sessions_search_field", "Search sessions"), [this](const std::string& query) {
-    {
-      std::scoped_lock lock(told_->lock);
-      told_->query = query;
-    }
-    Act([query](const Controller& c) { c.setQuery(query); });
-  });
+  search_ = MakeSearch(T_("bot_sessions_search_field", "Search sessions"),
+                       [this](const std::string& query) {
+                         {
+                           std::scoped_lock lock(told_->lock);
+                           told_->query = query;
+                         }
+                         Act([query](const Controller& c) { c.setQuery(query); });
+                       });
   search_->set_text(route().argument);
   // Enter looks again, at once
   search_->signal_activate().connect([this] { Act([](const Controller& c) { c.search(); }); });
@@ -185,10 +186,9 @@ Glib::ustring SessionsScreen::GroupName(const std::string& period) const {
   if (period == "earlier") name = T_("bot_sessions_earlier", "Earlier");
   if (name.empty()) return {};
   const auto count = groups_.find(period);
-  return count == groups_.end()
-             ? Glib::ustring(name)
-             : Glib::ustring(Format(T_("bot_sessions_group_count", "{0} ({1})"), name,
-                                    CountText(count->second)));
+  return count == groups_.end() ? Glib::ustring(name)
+                                : Glib::ustring(Format(T_("bot_sessions_group_count", "{0} ({1})"),
+                                                       name, CountText(count->second)));
 }
 
 void SessionsScreen::Draw(const Snapshot* snapshot) {
@@ -210,13 +210,12 @@ void SessionsScreen::Draw(const Snapshot* snapshot) {
   const std::string unavailable = SessionErrorWords(
       snapshot && snapshot->read ? snapshot->read->error_id : "",
       T_("bot_sessions_history_unavailable", "Session history is unavailable on this device."));
-  read_.Show(ReadViewFor(snapshot, ReadWords{T_("bot_sessions_empty",
-                                                "No sessions yet. Start a new one on this "
-                                                "device."),
-                                             T_("bot_sessions_list_failed",
-                                                "Sessions couldn’t be read."), unavailable,
-                                             T_("bot_sessions_refused",
-                                                "Session history access was refused.")}));
+  read_.Show(ReadViewFor(
+      snapshot, ReadWords{T_("bot_sessions_empty",
+                             "No sessions yet. Start a new one on this "
+                             "device."),
+                          T_("bot_sessions_list_failed", "Sessions couldn’t be read."), unavailable,
+                          T_("bot_sessions_refused", "Session history access was refused.")}));
   ready_ = snapshot != nullptr;
   DrawJoined(snapshot);
   DrawFoot();
@@ -239,28 +238,32 @@ void SessionsScreen::DrawFilters(const Snapshot& snapshot) {
     options.push_back({device.device_id,
                        JoinFacts({DeviceName(device.name, device.here), CountText(device.count)})});
   }
-  devices_->Show(options, device_.empty() ? std::set<std::string>{} : std::set<std::string>{device_});
+  devices_->Show(options,
+                 device_.empty() ? std::set<std::string>{} : std::set<std::string>{device_});
 }
 
 // What the search came to, where its rows alone don't say it.
 void SessionsScreen::DrawSearch(const Snapshot& snapshot) {
   const bool none = !snapshot.list || snapshot.list->total_count == 0;
   std::string words;
-  if (snapshot.search == urnet::SidecarSessionSearchFailed) words = T_("bot_sessions_failed",
-                                                                       "Could not search "
-                                                                       "session history.");
+  if (snapshot.search == urnet::SidecarSessionSearchFailed)
+    words = T_("bot_sessions_failed",
+               "Could not search "
+               "session history.");
   if (snapshot.search == urnet::SidecarSessionSearchUnavailable) {
-    words = T_("bot_sessions_history_unavailable",
-               "Session history is unavailable on this device.");
+    words =
+        T_("bot_sessions_history_unavailable", "Session history is unavailable on this device.");
   }
-  if (snapshot.search == urnet::SidecarSessionSearchPartial) words = T_("bot_sessions_partial",
-                                                                        "Some session history "
-                                                                        "could not be searched.");
+  if (snapshot.search == urnet::SidecarSessionSearchPartial)
+    words = T_("bot_sessions_partial",
+               "Some session history "
+               "could not be searched.");
   if (snapshot.search == urnet::SidecarSessionSearchComplete && none && !snapshot.query.empty()) {
     words = T_("bot_sessions_no_matches", "No matching sessions on this device.");
   }
   if (snapshot.can_retry_search) {
-    line_.Show(words, Action{T_("retry", "Retry"), [this] { Act([](const Controller& c) { c.search(); }); }});
+    line_.Show(words, Action{T_("retry", "Retry"),
+                             [this] { Act([](const Controller& c) { c.search(); }); }});
   } else {
     line_.Show(words, Action{T_("clear", "Clear"), [this] { search_->set_text(""); }});
   }
@@ -291,9 +294,9 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
        // the current one is in use here
        value.current ? "" : where,
        // how full its context is shows only once it is a reason to compact
-       value.context_near_full
-           ? Format(T_("bot_sessions_context_used", "{} of its context used"), PercentText(value.context_percent))
-           : "",
+       value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
+                                        PercentText(value.context_percent))
+                               : "",
        AgoText(value.last_millis)}));
 
   std::function<void()> press;
@@ -302,8 +305,8 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
     act = T_("bot_run_compact", "Compact");
     press = [this] { OpenRun([](BotLink::Run& run) { run.OpenCompact(); }); };
   } else if (value.action == "join" || value.action == "open" || value.action == "switch") {
-    act = value.action == "join" ? T_("bot_sessions_join", "Join") : T_("bot_sessions_switch",
-                                                                        "Switch");
+    act = value.action == "join" ? T_("bot_sessions_join", "Join")
+                                 : T_("bot_sessions_switch", "Switch");
     press = [this, key = value.key, version = value.version] {
       Act([key, version](const Controller& c) { c.choose(key, version); });
     };
@@ -345,9 +348,8 @@ void SessionsScreen::DrawFoot() {
   const std::string id = live ? "prompt" : join_ ? "joined" : !ready_ ? "" : low_ ? "bar" : "foot";
   if (id == footId_) return;
   footId_ = id;
-  const Action start{T_("bot_run_new_session", "New session"), [this] {
-                       OpenRun([](BotLink::Run& run) { run.NewSession(); });
-                     }};
+  const Action start{T_("bot_run_new_session", "New session"),
+                     [this] { OpenRun([](BotLink::Run& run) { run.NewSession(); }); }};
   SetFoot(nullptr);
   SetBarAction(nullptr);
   if (id == "prompt") SetFoot(&prompt_);
@@ -406,8 +408,9 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
     sent_ = join_->sent_count;
     prompt_.SetText("");
   }
-  OpenInner(join_->key, name, [this] { Act([](const Controller& c) { c.leaveJoined(); }); },
-            &joinedPage_);
+  OpenInner(
+      join_->key, name, [this] { Act([](const Controller& c) { c.leaveJoined(); }); },
+      &joinedPage_);
   DrawPrompt();
 }
 

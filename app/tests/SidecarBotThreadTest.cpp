@@ -39,7 +39,8 @@ UR_TEST(APieceOfAnAnswerChangesItsLastBlockAlone) {
 
 UR_TEST(ABlockIsNoLongerThanItsSizeAndEndsAtALine) {
   TextBlocks blocks;
-  for (int line = 0; line < 500; ++line) blocks.Append("a line of forty bytes, more or less, here\n");
+  for (int line = 0; line < 500; ++line)
+    blocks.Append("a line of forty bytes, more or less, here\n");
   for (size_t i = 0; i + 1 < blocks.count(); ++i) {
     UR_EXPECT_TRUE(blocks.Shown(i).size() <= 2 * kBlockBytes);
     UR_EXPECT_FALSE(blocks.Shown(i).empty());

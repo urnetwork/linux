@@ -34,14 +34,17 @@ CompactSheet::CompactSheet(Gtk::Widget& over, std::function<void(const std::stri
                            std::function<void()> left)
     : LiveSheet(over, T_("bot_run_compact_title", "Compact this session"), std::move(left)) {
   column().append(*(context_ = MakeWords({}, "ur-sc-detail")));
-  field_ = Gtk::make_managed<AnswerField>(T_("bot_run_compact_focus",
-                                             "What to keep in focus (optional)"),
-                                          [this](const std::string& text) { focus_ = text; });
+  field_ = Gtk::make_managed<AnswerField>(
+      T_("bot_run_compact_focus", "What to keep in focus (optional)"),
+      [this](const std::string& text) { focus_ = text; });
   column().append(*field_);
-  column().append(*MakeWords(T_("bot_run_compact_kept", "The full session is kept."), "ur-sc-detail"));
-  column().append(*(offline_ = MakeWords(T_("sidecar_state_offline", "Offline. Reconnecting…"), "ur-sc-warned")));
+  column().append(
+      *MakeWords(T_("bot_run_compact_kept", "The full session is kept."), "ur-sc-detail"));
+  column().append(*(
+      offline_ = MakeWords(T_("sidecar_state_offline", "Offline. Reconnecting…"), "ur-sc-warned")));
   column().append(failed_);
-  SetFoot({T_("bot_run_compact", "Compact"), [this, compact = std::move(compact)] { compact(focus_); }});
+  SetFoot({T_("bot_run_compact", "Compact"),
+           [this, compact = std::move(compact)] { compact(focus_); }});
   act_ = primary();
 }
 
@@ -57,14 +60,15 @@ void CompactSheet::Show(const urnet::SidecarBotRunCompact& compact) {
   } else if (compact.state == urnet::SidecarBotCompactBusy) {
     context = T_("bot_work_working", "Working");
   } else if (compact.context_window > 0) {
-    context = Format(T_("bot_run_compact_context", "Context in use: {0} of {1} tokens"), CountText(compact.context_tokens),
-                     CountText(compact.context_window));
+    context = Format(T_("bot_run_compact_context", "Context in use: {0} of {1} tokens"),
+                     CountText(compact.context_tokens), CountText(compact.context_window));
   }
   SetWords(*context_, context);
   context_->set_visible(!context.empty());
   offline_->set_visible(compact.offline);
   failed_.Show(compact.failed
-                   ? JoinFacts({T_("bot_run_compact_failed", "The context wasn’t compacted"), Shown(compact.failed_text)})
+                   ? JoinFacts({T_("bot_run_compact_failed", "The context wasn’t compacted"),
+                                Shown(compact.failed_text)})
                    : "");
   const bool busy = compact.state == urnet::SidecarBotCompactCompacting;
   field_->set_sensitive(!busy);
@@ -85,7 +89,8 @@ ModelChangeSheet::ModelChangeSheet(Gtk::Widget& over, std::function<void(int64_t
   column().append(*(reading_ = MakeSkeletonRows(1)));
   column().append(*(cost_ = MakeWords({})));
   column().append(failed_);
-  SetFoot({T_("continue_txt", "Continue"), [this, confirm = std::move(confirm)] { confirm(version_); }});
+  SetFoot({T_("continue_txt", "Continue"),
+           [this, confirm = std::move(confirm)] { confirm(version_); }});
   act_ = primary();
 }
 
@@ -100,12 +105,13 @@ void ModelChangeSheet::Show(const urnet::SidecarBotRunModelChange& change) {
   cost_->set_visible(ready || changing);
   if (ready || changing) {
     // each digit of what is charged: the person agrees to it here
-    SetWords(*cost_, Format(T_("compute_tier_switch",
-                               "Switching writes {0} tokens for {1}. Reading the current cache "
-                               "costs {2}. Cached so far · {3}"), CountText(change.context_tokens),
-                            MoneyText(change.write_nano_usd, Money::Exact),
-                            MoneyText(change.read_nano_usd, Money::Exact),
-                            PercentText(change.cached_percent)));
+    SetWords(
+        *cost_,
+        Format(T_("compute_tier_switch",
+                  "Switching writes {0} tokens for {1}. Reading the current cache "
+                  "costs {2}. Cached so far · {3}"),
+               CountText(change.context_tokens), MoneyText(change.write_nano_usd, Money::Exact),
+               MoneyText(change.read_nano_usd, Money::Exact), PercentText(change.cached_percent)));
   }
   failed_.Show(ready || changing || reading
                    ? ""
@@ -153,9 +159,10 @@ void NoticeText::Show(const std::optional<urnet::SidecarDisclosureText>& notice,
                       const std::optional<urnet::SidecarReadState>& read,
                       const Glib::ustring& heading) {
   const bool loading = !notice && read && read->state == urnet::SidecarReadLoading;
-  const std::string digest =
-      notice ? nlohmann::json(*notice).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)
-             : loading ? "loading" : "none";
+  const std::string digest = notice ? nlohmann::json(*notice).dump(
+                                          -1, ' ', false, nlohmann::json::error_handler_t::replace)
+                             : loading ? "loading"
+                                       : "none";
   if (digest == digest_) return;
   digest_ = digest;
   while (auto* child = get_first_child()) remove(*child);
@@ -193,11 +200,13 @@ OutputSheet::OutputSheet(Gtk::Widget& over, std::function<void(int64_t)> read,
     : LiveSheet(over, T_("bot_run_output", "Output"), std::move(left)) {
   column().append(*(loading_ = MakeSkeletonRows(4)));
   column().append(*(text_ = MakeWords({}, "ur-sc-code", true)));
-  column().append(*(gone_ = MakeWords(T_("bot_run_gone_invalid", "This part can’t be read."), "ur-sc-detail")));
+  column().append(
+      *(gone_ = MakeWords(T_("bot_run_gone_invalid", "This part can’t be read."), "ur-sc-detail")));
   foot_.set_homogeneous(true);
   first_ = FootOf(foot_, ButtonKind::Secondary, T_("bot_run_output_start", "From the start"),
                   [read] { read(0); });
-  next_ = FootOf(foot_, ButtonKind::Secondary, T_("next", "Next"), [this, read] { read(nextOffset_); });
+  next_ =
+      FootOf(foot_, ButtonKind::Secondary, T_("next", "Next"), [this, read] { read(nextOffset_); });
   SetFoot(foot_);
 }
 
@@ -218,8 +227,10 @@ void OutputSheet::Show(const urnet::SidecarThreadOutput& output) {
 
 DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int64_t)> picked,
                    std::function<void()> left)
-    : LiveSheet(over, Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
-                std::move(left)),
+    : LiveSheet(
+          over,
+          Format(T_("bot_deadline_datetime", "Date and time ({})"), InSentence(LocalZone().name)),
+          std::move(left)),
       hour_(Gtk::Adjustment::create(0, 0, 23)),
       minute_(Gtk::Adjustment::create(0, 0, 59)) {
   const int64_t now = g_get_real_time() / G_USEC_PER_SEC;
@@ -234,8 +245,8 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
   for (Gtk::SpinButton* spin : {&hour_, &minute_}) {
     spin->signal_output().connect(
         [spin] {
-          spin->set_text(Glib::ustring::format(std::setfill(L'0'), std::setw(2),
-                                               spin->get_value_as_int()));
+          spin->set_text(
+              Glib::ustring::format(std::setfill(L'0'), std::setw(2), spin->get_value_as_int()));
           return true;
         },
         false);
@@ -278,8 +289,7 @@ NextSessionSheet::NextSessionSheet(Gtk::Widget& over, Actions actions, std::func
   fallback_->OnPress([this] { actions_.chooseFallback(); });
   group->Add(*fallback_);
   if (actions_.amplifiers) {
-    auto* amplifiers = Gtk::make_managed<Row>(T_("amp_title",
-                                                 "Amplifiers: get more from your AI"));
+    auto* amplifiers = Gtk::make_managed<Row>(T_("amp_title", "Amplifiers: get more from your AI"));
     amplifiers->SetGo();
     amplifiers->OnPress([this] { actions_.amplifiers(); });
     group->Add(*amplifiers);

@@ -28,17 +28,19 @@ std::vector<std::string> NotesOf(const Run& run) {
   if (run.state == "queued" && run.position > 0) {
     notes.push_back(Format(T_("attached_position", "Position {}"), run.position));
   }
-  if (run.away) notes.push_back(Format(T_("attached_away", "{} is away"), InSentence(Shown(run.device))));
+  if (run.away)
+    notes.push_back(Format(T_("attached_away", "{} is away"), InSentence(Shown(run.device))));
   if (run.after_turn && !ended) notes.push_back(T_("attached_turn", "Goes in after this turn"));
   notes.push_back(Shown(run.reason_text));
   notes.push_back(Shown(run.stop_reason));
   if (run.prompt) {
     const std::string& state = run.prompt->state;
     if (state == "answered") notes.push_back(T_("bot_run_request_answered", "Answered"));
-    if (state == "elsewhere") notes.push_back(T_("bot_run_request_elsewhere",
-                                                 "This can be answered on another device"));
+    if (state == "elsewhere")
+      notes.push_back(T_("bot_run_request_elsewhere", "This can be answered on another device"));
     if (state == "there") {
-      notes.push_back(Format(T_("attached_wait", "Waiting at the prompt on {}"), InSentence(Shown(run.prompt->device))));
+      notes.push_back(Format(T_("attached_wait", "Waiting at the prompt on {}"),
+                             InSentence(Shown(run.prompt->device))));
     }
   }
   notes.push_back(AttachedFailureWords(run.failed_reason));
@@ -60,17 +62,19 @@ AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
       rows_(ListWindow::Newest::Top, T_("attached_title", "Attached sessions")),
       ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }) {
   head_.SetUnder(12);
-  search_ = MakeSearch(T_("bot_sessions_search_action", "Search"), [this](const std::string& query) {
-    if (query == query_) return;
-    query_ = query;
-    Act([filter = filter_, query](const Controller& c) { c.search(filter, query); });
-  });
+  search_ =
+      MakeSearch(T_("bot_sessions_search_action", "Search"), [this](const std::string& query) {
+        if (query == query_) return;
+        query_ = query;
+        Act([filter = filter_, query](const Controller& c) { c.search(filter, query); });
+      });
   search_->set_visible(false);
   head_.AddBlock(*search_);
-  filters_ = Gtk::make_managed<Filters>(T_("attached_title", "Attached sessions"), [this](const std::string& id) {
-    filter_ = id == filter_ ? std::string() : id;
-    Act([filter = filter_, query = query_](const Controller& c) { c.search(filter, query); });
-  });
+  filters_ = Gtk::make_managed<Filters>(
+      T_("attached_title", "Attached sessions"), [this](const std::string& id) {
+        filter_ = id == filter_ ? std::string() : id;
+        Act([filter = filter_, query = query_](const Controller& c) { c.search(filter, query); });
+      });
   filters_->set_visible(false);
   head_.AddBlock(*filters_);
   head_.AddCard(none_);
@@ -79,9 +83,8 @@ AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
 
   rows_.failed = T_("something_went_wrong", "Something went wrong.");
   rows_.MakeCards([this](Row& row, const RunT& run) {
-    DrawAttachedRow(row, run, [this, key = run.key] {
-      Act([key](const Controller& c) { c.openRun(key); });
-    });
+    DrawAttachedRow(row, run,
+                    [this, key = run.key] { Act([key](const Controller& c) { c.openRun(key); }); });
     row.SetSelected(!openKey().empty() && openKey() == run.key);
   });
   rows_.SetHead(head_);
@@ -147,7 +150,8 @@ void AttachedScreen::DrawHead(const Snapshot* snapshot) {
     }
     const auto add = [&options](const char* id, const char* name, int64_t count) {
       if (count > 0) {
-        options.push_back({id, Format(T_("bot_sessions_group_count", "{0} ({1})"), name, CountText(count))});
+        options.push_back(
+            {id, Format(T_("bot_sessions_group_count", "{0} ({1})"), name, CountText(count))});
       }
     };
     add("working", T_("bot_agent_status_working", "Working"), snapshot->working_count);
@@ -156,11 +160,11 @@ void AttachedScreen::DrawHead(const Snapshot* snapshot) {
   }
   filters_->set_visible(!options.empty());
   filters_->Show(options, {filter_});
-  none_.Show(snapshot && snapshot->no_match ? T_("bot_agents_no_match", "Nothing here matches.") : "");
-  read_.Show(
-      ReadViewFor(snapshot, ReadWords{T_("attached_none",
-                                         "Nothing has been sent to an open session yet."), T_("something_went_wrong",
-                                                                                              "Something went wrong.")}));
+  none_.Show(snapshot && snapshot->no_match ? T_("bot_agents_no_match", "Nothing here matches.")
+                                            : "");
+  read_.Show(ReadViewFor(
+      snapshot, ReadWords{T_("attached_none", "Nothing has been sent to an open session yet."),
+                          T_("something_went_wrong", "Something went wrong.")}));
 }
 
 void AttachedScreen::DrawRun() {
@@ -226,8 +230,7 @@ void AttachedScreen::DrawFoot() {
   if (!ended && !run_->switch_to.empty()) {
     buttons.push_back({ButtonKind::Secondary,
                        {run_->switch_to == "queue" ? T_("attached_switch_queue", "Queue instead")
-                                                   : T_("attached_switch_now",
-                                                        "Start now instead"),
+                                                   : T_("attached_switch_now", "Start now instead"),
                         [this, key = run_->key, to = run_->switch_to] {
                           Act([=](const Controller& c) { c.switchTo(key, to); });
                         },
@@ -237,8 +240,8 @@ void AttachedScreen::DrawFoot() {
   if (!ended && (run_->can_stop || run_->sending == "stop")) {
     buttons.push_back(
         {ButtonKind::Secondary,
-         {run_->state == "queued" ? T_("attached_withdraw", "Withdraw") : T_("bot_run_stop",
-                                                                             "Stop"),
+         {run_->state == "queued" ? T_("attached_withdraw", "Withdraw")
+                                  : T_("bot_run_stop", "Stop"),
           [this, key = run_->key] { Act([key](const Controller& c) { c.stopRun(key); }); }, true,
           run_->sending.empty()},
          run_->sending == "stop"});

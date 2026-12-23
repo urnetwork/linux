@@ -23,32 +23,38 @@ std::string SessionName(const std::string& label, const std::string& key) {
 }
 
 std::string SessionErrorWords(const std::string& errorId, const std::string& other) {
-  if (errorId == urnet::SidecarSessionErrorNoHarness) return T_("bot_sessions_no_harness",
-                                                                "Sessions show here once this "
-                                                                "device is ready to run agents.");
-  if (errorId == urnet::SidecarSessionErrorLive) return T_("bot_sessions_switch_live",
-                                                           "Its agent is still at work, so it "
-                                                           "can’t be switched into until it "
-                                                           "stops.");
+  if (errorId == urnet::SidecarSessionErrorNoHarness)
+    return T_("bot_sessions_no_harness",
+              "Sessions show here once this "
+              "device is ready to run agents.");
+  if (errorId == urnet::SidecarSessionErrorLive)
+    return T_("bot_sessions_switch_live",
+              "Its agent is still at work, so it "
+              "can’t be switched into until it "
+              "stops.");
   if (errorId == urnet::SidecarSessionErrorLiveUnknown) {
     return T_("bot_sessions_switch_live_unknown",
               "Whether its agent is still at work couldn’t be read, so it can’t be switched "
               "into now.");
   }
-  if (errorId == urnet::SidecarSessionErrorNotHeld) return T_("bot_sessions_switch_not_held",
-                                                              "The end of this session isn’t on "
-                                                              "this device, so it can’t go on "
-                                                              "here.");
-  if (errorId == urnet::SidecarSessionErrorContext) return T_("bot_sessions_switch_context",
-                                                              "Part of this session can’t be "
-                                                              "carried over, so it can’t go on "
-                                                              "here.");
-  if (errorId == urnet::SidecarSessionErrorNotFound) return T_("bot_sessions_switch_not_found",
-                                                               "This session isn’t on this "
-                                                               "device.");
-  if (errorId == urnet::SidecarSessionErrorHeld) return T_("bot_sessions_switch_held",
-                                                           "Another device is using this "
-                                                           "session now.");
+  if (errorId == urnet::SidecarSessionErrorNotHeld)
+    return T_("bot_sessions_switch_not_held",
+              "The end of this session isn’t on "
+              "this device, so it can’t go on "
+              "here.");
+  if (errorId == urnet::SidecarSessionErrorContext)
+    return T_("bot_sessions_switch_context",
+              "Part of this session can’t be "
+              "carried over, so it can’t go on "
+              "here.");
+  if (errorId == urnet::SidecarSessionErrorNotFound)
+    return T_("bot_sessions_switch_not_found",
+              "This session isn’t on this "
+              "device.");
+  if (errorId == urnet::SidecarSessionErrorHeld)
+    return T_("bot_sessions_switch_held",
+              "Another device is using this "
+              "session now.");
   return other;
 }
 
@@ -60,7 +66,8 @@ SwitchSheet::SwitchSheet(Gtk::Widget& over, const urnet::SidecarSessionSwitch& s
                 std::move(left)),
       actions_(std::move(actions)) {
   column().append(parts_);
-  SetFoot({T_("bot_sessions_switch_action", "Switch this device to it"), [this] { actions_.confirm(plan_); }});
+  SetFoot({T_("bot_sessions_switch_action", "Switch this device to it"),
+           [this] { actions_.confirm(plan_); }});
 }
 
 void SwitchSheet::Show(const urnet::SidecarSessionSwitch& switching) {
@@ -117,19 +124,23 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
           "This device picks it up from its last message, and its history stays as it was."));
   if (!switching.old_model_here) {
     note(Format(T_("bot_sessions_switch_model_elsewhere",
-                   "It used {}, which this device can’t run. Choose a model this device may use."), InSentence(switching.old_model)));
+                   "It used {}, which this device can’t run. Choose a model this device may use."),
+                InSentence(switching.old_model)));
   }
-  if (switching.tainted) note(T_("bot_sessions_switch_tainted",
-                                 "It read outside content, so it goes on marked tainted: what "
-                                 "it sends out asks you first."));
-  if (switching.private_) note(T_("bot_sessions_switch_private",
-                                  "It holds private data, so it goes on marked private."));
-  if (switching.limited_use) note(T_("bot_sessions_switch_limited",
-                                     "It holds data under limited use, so it goes on marked "
-                                     "limited use."));
-  if (switching.cut) note(T_("bot_sessions_switch_cut",
-                             "Part of its history isn’t held on this device, so it goes on "
-                             "without that part."));
+  if (switching.tainted)
+    note(T_("bot_sessions_switch_tainted",
+            "It read outside content, so it goes on marked tainted: what "
+            "it sends out asks you first."));
+  if (switching.private_)
+    note(T_("bot_sessions_switch_private", "It holds private data, so it goes on marked private."));
+  if (switching.limited_use)
+    note(T_("bot_sessions_switch_limited",
+            "It holds data under limited use, so it goes on marked "
+            "limited use."));
+  if (switching.cut)
+    note(T_("bot_sessions_switch_cut",
+            "Part of its history isn’t held on this device, so it goes on "
+            "without that part."));
 }
 
 }  // namespace urnw::sidecar::bot

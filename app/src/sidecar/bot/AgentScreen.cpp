@@ -49,7 +49,8 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
   amplifiers_ = part(T_("amp_title", "Amplifiers: get more from your AI"));
   amplifiers_->SetGo();
   amplifiers_->OnPress([this] {
-    if (shown_ && shown_->facts) this->context().open(AmplifiersRoute(shown_->facts->open_agent_id));
+    if (shown_ && shown_->facts)
+      this->context().open(AmplifiersRoute(shown_->facts->open_agent_id));
   });
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
   column().AddBlock(read_);
@@ -76,9 +77,9 @@ AgentScreen::~AgentScreen() { minute_.disconnect(); }
 
 void AgentScreen::Draw(const Snapshot* snapshot) {
   shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
-  read_.Show(ReadViewFor(snapshot, ReadWords{T_("bot_agent_gone",
-                                                "This agent is no longer available"), T_("something_went_wrong",
-                                                                                         "Something went wrong.")}));
+  read_.Show(
+      ReadViewFor(snapshot, ReadWords{T_("bot_agent_gone", "This agent is no longer available"),
+                                      T_("something_went_wrong", "Something went wrong.")}));
   if (snapshot && snapshot->facts) {
     DrawFacts();
     DrawParts();
@@ -88,18 +89,19 @@ void AgentScreen::Draw(const Snapshot* snapshot) {
   }
   DrawThread();
   ShowButton(snapshot && snapshot->can_message
-                 ? std::optional<Action>(Action{Format(T_("bot_agent_message", "Message {}"), InSentence(Shown(name_))),
-                                                [this] {
-                                                  // the feed beside the run, where it is
-                                                  // there to go back to
-                                                  if (!link_->writeTo) {
-                                                    context().open(FeedRoute(name_));
-                                                    return;
-                                                  }
-                                                  link_->writeTo(name_);
-                                                  const auto follow = context().follow;
-                                                  follow(Section::Bot, {});
-                                                }})
+                 ? std::optional<Action>(Action{
+                       Format(T_("bot_agent_message", "Message {}"), InSentence(Shown(name_))),
+                       [this] {
+                         // the feed beside the run, where it is
+                         // there to go back to
+                         if (!link_->writeTo) {
+                           context().open(FeedRoute(name_));
+                           return;
+                         }
+                         link_->writeTo(name_);
+                         const auto follow = context().follow;
+                         follow(Section::Bot, {});
+                       }})
                  : std::nullopt);
 }
 
@@ -115,11 +117,10 @@ void AgentScreen::DrawFacts() {
   add(T_("bot_agent_runs_on", "Runs on"), Shown(facts.host_name));
   add(T_("bot_agent_model", "Model"), Shown(facts.model));
   add(T_("bot_agent_harness", "Harness"),
-      JoinFacts({Shown(facts.harness), facts.strength == "strong" ? T_("bot_harness_strong",
-                                                                       "Strong harness")
-                                       : facts.strength == "weak" ? T_("bot_harness_weak",
-                                                                       "Weak harness")
-                                                                  : ""}));
+      JoinFacts({Shown(facts.harness),
+                 facts.strength == "strong" ? T_("bot_harness_strong", "Strong harness")
+                 : facts.strength == "weak" ? T_("bot_harness_weak", "Weak harness")
+                                            : ""}));
   facts_.Show(lines);
 }
 
@@ -146,8 +147,9 @@ void AgentScreen::DrawParts() {
   started_->set_visible(!facts.parent_name.empty() || !when.empty());
   if (!facts.parent_name.empty()) {
     const std::string parent = InSentence(Shown(facts.parent_name));
-    started_->SetTitle(when.empty() ? Format(T_("bot_agents_started_by", "Started by {}"), parent)
-                                    : Format(T_("bot_agent_started_by_at", "Started by {0} {1}"), parent, when));
+    started_->SetTitle(
+        when.empty() ? Format(T_("bot_agents_started_by", "Started by {}"), parent)
+                     : Format(T_("bot_agent_started_by_at", "Started by {0} {1}"), parent, when));
     started_->SetGo();
     started_->OnPress([this, name = facts.parent_name] { context().open(AgentRoute(name)); });
   } else {
@@ -163,8 +165,9 @@ void AgentScreen::DrawParts() {
     const auto& latest = summaries.front();
     SetPart(*summary_, kSummaries, 1, "");
     summary_->SetGo();
-    summary_->SetNote(latest.withheld ? std::string(T_("bot_agent_summary_withheld",
-                                                       "Summary withheld")) : Shown(latest.text));
+    summary_->SetNote(latest.withheld
+                          ? std::string(T_("bot_agent_summary_withheld", "Summary withheld"))
+                          : Shown(latest.text));
   }
   SetPart(*threads_, kThreads, shown_->thread_count, T_("bot_agent_no_threads", "No threads yet"));
   SetPart(*children_, kChildren, shown_->child_count, "");
@@ -182,7 +185,8 @@ void AgentScreen::DrawRuns(const std::string& unavailable) {
     if (!runsFailed_) {
       runs_->OnPress({});
       runs_->SetNote(T_("something_went_wrong", "Something went wrong."));
-      runs_->SetAction({T_("retry", "Retry"), [this] { Act([](const Controller& c) { c.retry(); }); }});
+      runs_->SetAction(
+          {T_("retry", "Retry"), [this] { Act([](const Controller& c) { c.retry(); }); }});
     }
     runsFailed_ = true;
     return;
@@ -207,11 +211,12 @@ std::string AgentScreen::PartTitle(const std::string& part) const {
   };
   if (part == kSummaries) return T_("bot_agent_summary", "Latest summary");
   if (part == kThreads) {
-    return counted(T_("bot_agent_threads", "Threads"), shown_->thread_count, ValuesOf(shown_->threads).size());
+    return counted(T_("bot_agent_threads", "Threads"), shown_->thread_count,
+                   ValuesOf(shown_->threads).size());
   }
   if (part == kChildren) {
-    return counted(Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(name_))), shown_->child_count,
-                   ValuesOf(shown_->children).size());
+    return counted(Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(name_))),
+                   shown_->child_count, ValuesOf(shown_->children).size());
   }
   return counted(T_("bot_runs", "Runs"), shown_->run_count, ValuesOf(shown_->runs).size());
 }
@@ -235,8 +240,8 @@ void AgentScreen::DrawInner() {
   summaries_.set_visible(part_ == kSummaries && !summaries.empty());
   if (part_ == kSummaries) {
     // drawn again only as they change, so what is selected in one stays so
-    const std::string digest = nlohmann::json(summaries).dump(
-        -1, ' ', false, nlohmann::json::error_handler_t::replace);
+    const std::string digest =
+        nlohmann::json(summaries).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
     if (digest != summariesDigest_) {
       summariesDigest_ = digest;
       summaries_.Clear();
@@ -261,23 +266,26 @@ void AgentScreen::DrawInner() {
       const std::string names = NamesText(ValuesOf(thread.names));
       const std::string you = thread.person ? T_("bot_agents_you", "You") : "";
       row.SetTitle(you.empty() || names.empty() ? you + names : you + ", " + names);
-      row.SetNote(JoinFacts({Format(TN_("bot_agent_thread_messages", "{} message", "{} messages", Many(thread.message_count)),
+      row.SetNote(JoinFacts({Format(TN_("bot_agent_thread_messages", "{} message", "{} messages",
+                                        Many(thread.message_count)),
                                     CountText(thread.message_count)),
                              thread.closed ? T_("bot_agents_closed", "Closed") : ""}));
       row.SetGo(AgoText(thread.last_millis));
-      row.OnPress([this, key = thread.key] { Act([key](const Controller& c) { c.openThread(key); }); });
+      row.OnPress(
+          [this, key = thread.key] { Act([key](const Controller& c) { c.openThread(key); }); });
     } else if (part_ == kChildren) {
       const auto& child = children[index];
       row.SetTitle(Shown(child.key));
       row.SetNote(JoinFacts({Shown(child.host_name), Shown(child.task)}));
-      row.SetStatus(AgentDot(child.state, child.retired), AgentStateWords(child.state, child.retired));
+      row.SetStatus(AgentDot(child.state, child.retired),
+                    AgentStateWords(child.state, child.retired));
       row.OnPress([this, key = child.key] { context().open(AgentRoute(key)); });
     } else {
       const auto& run = runs[index];
       row.SetTitle(AgoText(run.last_millis));
-      row.SetNote(JoinFacts({Shown(run.model),
-                             Format(TN_("bot_agent_run_entries", "{} step", "{} steps", Many(run.entry_count)),
-                                    CountText(run.entry_count))}));
+      row.SetNote(JoinFacts({Shown(run.model), Format(TN_("bot_agent_run_entries", "{} step",
+                                                          "{} steps", Many(run.entry_count)),
+                                                      CountText(run.entry_count))}));
       if (run.open) {
         row.SetChip(T_("bot_agent_run_open", "In progress"), Tone::Info);
       } else {
@@ -292,8 +300,8 @@ void AgentScreen::AddSummary(const urnet::SidecarAgentSummary& summary) {
   auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   const std::string when = AgoText(summary.at_millis);
   if (!when.empty()) block->append(*MakeWords(when, "ur-sc-detail"));
-  block->append(summary.withheld ? *MakeWords(T_("bot_agent_summary_withheld",
-                                                 "Summary withheld"), "ur-sc-detail")
+  block->append(summary.withheld ? *MakeWords(T_("bot_agent_summary_withheld", "Summary withheld"),
+                                              "ur-sc-detail")
                                  : *MakeOutside(summary.text));
   summaries_.AddBlock(*block);
 }
@@ -310,8 +318,8 @@ void AgentScreen::DrawThread() {
         ReadView view = UnavailableView({});
         if (shown_->thread_read) {
           view = ReadViewOf(*shown_->thread_read,
-                            ReadWords{T_("bot_agent_no_threads", "No threads yet"), T_("something_went_wrong",
-                                                                                       "Something went wrong.")},
+                            ReadWords{T_("bot_agent_no_threads", "No threads yet"),
+                                      T_("something_went_wrong", "Something went wrong.")},
                             UnavailableLine({}), LockedLine());
         }
         sheet.Show(shown_->thread ? &*shown_->thread : nullptr, view);

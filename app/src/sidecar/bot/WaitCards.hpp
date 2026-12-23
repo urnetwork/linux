@@ -33,8 +33,7 @@ class WaitCards : public Gtk::Box {
                   const std::optional<Deliveries>& deliveries);
 
  private:
-  using ApprovalsHolder =
-      ControllerHolder<urnet::SidecarAgentApprovalsViewController, Approvals>;
+  using ApprovalsHolder = ControllerHolder<urnet::SidecarAgentApprovalsViewController, Approvals>;
   using DeliveriesHolder = ControllerHolder<urnet::SidecarDeliveriesViewController, Deliveries>;
 
   void Attach();

@@ -79,7 +79,9 @@ struct RunScreen::Told {
 };
 
 RunScreen::RunScreen(const ScreenContext& context, BotLinkPtr link)
-    : Screen(context, T_("tab_bot", "Bot")), link_(std::move(link)), told_(std::make_shared<Told>()) {
+    : Screen(context, T_("tab_bot", "Bot")),
+      link_(std::move(link)),
+      told_(std::make_shared<Told>()) {
   EnsureBotCss();
   MakeParts();
   HoldAll();
@@ -97,8 +99,8 @@ void RunScreen::MakeParts() {
   const auto open = [this](const char* screen) {
     return [this, screen] { context().open({screen}); };
   };
-  head_ = std::make_unique<RunHead>(HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"),
-                                               open("T7"), open("T35")});
+  head_ = std::make_unique<RunHead>(
+      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35")});
 
   links_->link = [](const std::string& url) {
     // a page of the web alone, in the person's own browser
@@ -566,17 +568,21 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
   const auto& open = *leftOpen_;
   const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
   if (open.open_count == 0) return {T_("bot_thr_zero", "Nothing left behind"), open.amber};
-  const std::string all = Format(TN_("bot_thr_open", "{} open", "{} open", count(open.open_count)), open.open_count);
+  const std::string all =
+      Format(TN_("bot_thr_open", "{} open", "{} open", count(open.open_count)), open.open_count);
   if (!wide_) return {all, open.amber};
   const std::string facts = JoinFacts(
-      {open.question_count > 0
-           ? Format(TN_("bot_thr_questions", "{} question", "{} questions", count(open.question_count)), open.question_count)
-           : "",
+      {open.question_count > 0 ? Format(TN_("bot_thr_questions", "{} question", "{} questions",
+                                            count(open.question_count)),
+                                        open.question_count)
+                               : "",
        open.work_count > 0
-           ? Format(TN_("bot_thr_unmerged", "{} unmerged", "{} unmerged", count(open.work_count)), open.work_count)
+           ? Format(TN_("bot_thr_unmerged", "{} unmerged", "{} unmerged", count(open.work_count)),
+                    open.work_count)
            : "",
        open.problem_count > 0
-           ? Format(TN_("bot_thr_problems", "{} problem", "{} problems", count(open.problem_count)), open.problem_count)
+           ? Format(TN_("bot_thr_problems", "{} problem", "{} problems", count(open.problem_count)),
+                    open.problem_count)
            : ""});
   return {facts.empty() ? all : facts, open.amber};
 }
@@ -604,7 +610,8 @@ void RunScreen::DrawMenu() {
            {T_("bot_run_compact", "Compact"), [this] { OpenCompact(); }},
            programs,
            {T_("burner_details", "Details"), details},
-           {T_("amp_title", "Amplifiers: get more from your AI"), [this] { context().open({"T31", agent_}); }}});
+           {T_("amp_title", "Amplifiers: get more from your AI"),
+            [this] { context().open({"T31", agent_}); }}});
 }
 
 void RunScreen::DrawTranscriptHead() {
@@ -638,8 +645,8 @@ void RunScreen::DrawTranscriptHead() {
     }
     list_->ShowRead(view, [this] { ActThread([](const auto& c) { c.goToNewest(); }); });
   }
-  if (thread_ && thread_->older_unavailable) note = T_("bot_run_trimmed",
-                                                       "Earlier output isn’t kept here");
+  if (thread_ && thread_->older_unavailable)
+    note = T_("bot_run_trimmed", "Earlier output isn’t kept here");
   list_->ShowNote(note);
 }
 
@@ -695,7 +702,8 @@ void RunScreen::DrawCards() {
   }
   const bool came = cards_->End();
   if (asks_->End() || came) {
-    Announce(*this, Format(T_("program_status_needs_you", "Needs you ({})"), CountText(cards_->count() + asks_->count())));
+    Announce(*this, Format(T_("program_status_needs_you", "Needs you ({})"),
+                           CountText(cards_->count() + asks_->count())));
   }
   cards_->set_visible(cards_->count() > 0);
   asks_->set_visible(asks_->count() > 0);
@@ -704,8 +712,7 @@ void RunScreen::DrawCards() {
 
 void RunScreen::ShowWaitingRoom() {
   waitingRoom_.set_visible(cards_->count() + asks_->count() > 0 || attached_->get_visible() ||
-                           secrets_->get_visible() ||
-                           (low_ && due_->get_visible()));
+                           secrets_->get_visible() || (low_ && due_->get_visible()));
 }
 
 // ---- the sheets -----------------------------------------------------------------------
@@ -763,10 +770,12 @@ void RunScreen::DrawSheets() {
         };
         actions.retry = [this] { ActRequests([](const auto& c) { c.retry(); }); };
         const std::string title = notice->disclosure ? notice->disclosure->summary : notice->title;
-        return std::make_unique<NoticeSheet>(*this, title.empty() ? T_("bot_run_notice_asks",
-                                                                       "The run needs you to "
-                                                                       "read a notice before it "
-                                                                       "goes on") : title,
+        return std::make_unique<NoticeSheet>(*this,
+                                             title.empty() ? T_("bot_run_notice_asks",
+                                                                "The run needs you to "
+                                                                "read a notice before it "
+                                                                "goes on")
+                                                           : title,
                                              std::move(actions), [this] {
                                                noticeKey_.clear();
                                                DrawSheetsLater();
@@ -799,8 +808,8 @@ void RunScreen::DrawSheets() {
             *this, changing_->due_millis,
             [this](int64_t millis) {
               if (!changing_) return;
-              ActDue([run = changing_->run_id, revision = changing_->revision, millis](
-                         const auto& c) { c.setDue(run, revision, millis); });
+              ActDue([run = changing_->run_id, revision = changing_->revision,
+                      millis](const auto& c) { c.setDue(run, revision, millis); });
             },
             [this] {
               changing_.reset();
@@ -839,7 +848,8 @@ void RunScreen::DrawSheets() {
           ActRun([single](const auto& c) { c.setSingleAttempt(single); });
         };
         actions.chooseFallback = [this, leave] {
-          link_->takesModel = [this, alive = std::weak_ptr<bool>(alive_)](const std::string& model) {
+          link_->takesModel = [this,
+                               alive = std::weak_ptr<bool>(alive_)](const std::string& model) {
             if (!alive.expired()) SetFallback(model);
           };
           leave(ModelChoiceRoute());
@@ -853,11 +863,11 @@ void RunScreen::DrawSheets() {
   Keep(
       deliverySheet_, !delivery_.empty(),
       [this] {
-        auto sheet = std::make_unique<LiveSheet>(*this, T_("delivery_request",
-                                                           "The whole request"), [this] {
-          delivery_.clear();
-          DrawSheetsLater();
-        });
+        auto sheet =
+            std::make_unique<LiveSheet>(*this, T_("delivery_request", "The whole request"), [this] {
+              delivery_.clear();
+              DrawSheetsLater();
+            });
         sheet->column().append(*MakeExact(delivery_));
         return sheet;
       },

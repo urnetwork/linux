@@ -29,11 +29,11 @@ namespace urnw::sidecar::bot {
 // What a row leads to, and what it needs to know. One without a way there leaves it
 // empty, and the row shows none.
 struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
-  std::function<void(const std::string& url)> link;  // a search result's page
-  std::function<void(const std::string& rowKey)> output;  // the whole output of a tool
+  std::function<void(const std::string& url)> link;          // a search result's page
+  std::function<void(const std::string& rowKey)> output;     // the whole output of a tool
   std::function<void(const std::string& itemKey)> leftOpen;  // T35
-  std::function<void()> plan;   // T25
-  std::function<void()> model;  // another try with a stronger one
+  std::function<void()> plan;                                // T25
+  std::function<void()> model;                               // another try with a stronger one
   // The words of the disclosure a web search names, from the signed policy. None
   // where they aren't read, and then no result shows.
   std::function<std::optional<std::string>(const std::string& id)> disclosure;

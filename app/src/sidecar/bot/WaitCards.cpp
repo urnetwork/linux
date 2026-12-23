@@ -100,7 +100,8 @@ void WaitCards::Draw() {
     for (const auto& delivery : ValuesOf(shownDeliveries_->deliveries)) cards_->Show(delivery);
   }
   if (cards_->End()) {
-    Announce(*this, Format(T_("program_status_needs_you", "Needs you ({})"), CountText(cards_->count())));
+    Announce(*this,
+             Format(T_("program_status_needs_you", "Needs you ({})"), CountText(cards_->count())));
   }
   // the requests couldn't be read, which is not that there are none
   const bool failed = shownApprovals_ && shownApprovals_->read &&
@@ -116,12 +117,13 @@ void WaitCards::Draw() {
 }
 
 void WaitCards::ShowDelivery(const std::string& text) {
-  delivery_ = std::make_unique<LiveSheet>(over_, T_("delivery_request", "The whole request"), [this] {
-    // a sheet can't let itself go
-    Glib::signal_idle().connect_once([this, alive = std::weak_ptr<bool>(alive_)] {
-      if (!alive.expired()) delivery_.reset();
-    });
-  });
+  delivery_ =
+      std::make_unique<LiveSheet>(over_, T_("delivery_request", "The whole request"), [this] {
+        // a sheet can't let itself go
+        Glib::signal_idle().connect_once([this, alive = std::weak_ptr<bool>(alive_)] {
+          if (!alive.expired()) delivery_.reset();
+        });
+      });
   delivery_->column().append(*MakeExact(text));
   delivery_->present();
 }

@@ -21,16 +21,16 @@ InstructionsScreen::InstructionsScreen(const ScreenContext& context, BotLinkPtr 
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
   text_ = Gtk::make_managed<AnswerField>(
-      T_("agent_prefs_instructions", "Instructions"), [this](const std::string& text) {
-        Act([text](const Controller& c) { c.setDraft(text); });
-      });
+      T_("agent_prefs_instructions", "Instructions"),
+      [this](const std::string& text) { Act([text](const Controller& c) { c.setDraft(text); }); });
   content_.append(*text_);
   size_ = MakeNote({});
   content_.append(*size_);
   content_.append(failed_);
   newerNote_ = MakeWords(T_("bot_thr_changed",
                             "It changed since this was shown, and nothing was done. Read it "
-                            "again."), "ur-sc-warned");
+                            "again."),
+                         "ur-sc-warned");
   g_object_set(newerNote_->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   content_.append(*newerNote_);
   newer_ = MakeExact({});
@@ -79,16 +79,17 @@ void InstructionsScreen::Draw(const urnet::SidecarAgentInstructionsSnapshot* sna
     ShowFoot({});
     return;
   }
-  ShowFoot({{ButtonKind::Secondary,
-             {T_("cancel", "Cancel"), [this] { Act([](const Controller& c) { c.discardDraft(); }); },
-              false, !snapshot->is_saving}},
-            {ButtonKind::Primary,
-             {T_("save", "Save"),
-              [this, revision = now->revision] {
-                Act([revision](const Controller& c) { c.save(revision); });
-              },
-              false, now->can_save},
-             snapshot->is_saving}});
+  ShowFoot(
+      {{ButtonKind::Secondary,
+        {T_("cancel", "Cancel"), [this] { Act([](const Controller& c) { c.discardDraft(); }); },
+         false, !snapshot->is_saving}},
+       {ButtonKind::Primary,
+        {T_("save", "Save"),
+         [this, revision = now->revision] {
+           Act([revision](const Controller& c) { c.save(revision); });
+         },
+         false, now->can_save},
+        snapshot->is_saving}});
 }
 
 }  // namespace urnw::sidecar::bot

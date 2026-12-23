@@ -22,8 +22,7 @@ std::string Counted(const std::string& name, int64_t count) {
 
 std::string GroupWords(const urnet::SidecarLeftOpenGroup& group) {
   if (group.kind == urnet::SidecarLeftOpenWaiting) return T_("bot_thr_waiting", "Waiting on you");
-  if (group.kind == urnet::SidecarLeftOpenOthers) return T_("bot_thr_others",
-                                                            "Waiting on others");
+  if (group.kind == urnet::SidecarLeftOpenOthers) return T_("bot_thr_others", "Waiting on others");
   if (group.kind == urnet::SidecarLeftOpenClosed) return T_("bot_thr_closed", "Recently closed");
   if (group.kind == urnet::SidecarLeftOpenDropped) return T_("bot_thr_dropped", "Dropped");
   const std::string repository = Shown(group.repository);
@@ -36,24 +35,27 @@ std::string GroupWords(const urnet::SidecarLeftOpenGroup& group) {
 // What an item is besides open. "" for that.
 std::string StateWords(const std::string& state) {
   if (state == urnet::SidecarLeftOpenStateFinishing) return T_("bot_thr_finishing", "Finishing");
-  if (state == urnet::SidecarLeftOpenStateGone) return T_("bot_thr_lost",
-                                                          "Its branch or folder is gone");
+  if (state == urnet::SidecarLeftOpenStateGone)
+    return T_("bot_thr_lost", "Its branch or folder is gone");
   return {};
 }
 
 // Why a decision wasn't made, by its SidecarLeftOpenOutcome* id.
 std::string FailureWords(const std::string& outcome) {
-  if (outcome == urnet::SidecarLeftOpenOutcomeChanged) return T_("bot_thr_changed",
-                                                                 "It changed since this was "
-                                                                 "shown, and nothing was done. "
-                                                                 "Read it again.");
-  if (outcome == urnet::SidecarLeftOpenOutcomeOffline) return T_("bot_thr_offline",
-                                                                 "You’re offline. Nothing was "
-                                                                 "done.");
-  if (outcome == urnet::SidecarLeftOpenOutcomeUnknown) return T_("bot_thr_unsure",
-                                                                 "No answer came, so this may "
-                                                                 "be done. Look at the list "
-                                                                 "before you try again.");
+  if (outcome == urnet::SidecarLeftOpenOutcomeChanged)
+    return T_("bot_thr_changed",
+              "It changed since this was "
+              "shown, and nothing was done. "
+              "Read it again.");
+  if (outcome == urnet::SidecarLeftOpenOutcomeOffline)
+    return T_("bot_thr_offline",
+              "You’re offline. Nothing was "
+              "done.");
+  if (outcome == urnet::SidecarLeftOpenOutcomeUnknown)
+    return T_("bot_thr_unsure",
+              "No answer came, so this may "
+              "be done. Look at the list "
+              "before you try again.");
   return T_("bot_thr_refused", "This couldn’t be done. Read it again.");
 }
 
@@ -83,23 +85,23 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
   const std::string& blocked = review.blocked_id;
   const bool practice = review.need_id == urnet::SidecarLeftOpenNeedPractice;
   if (blocked.empty()) {
-    return practice && !review.can_set_practice ? T_("bot_thr_one_repository",
-                                                     "Choose a practice in each repository first") : "";
+    return practice && !review.can_set_practice
+               ? T_("bot_thr_one_repository", "Choose a practice in each repository first")
+               : "";
   }
-  if (blocked == "answer") return T_("bot_thr_blocked_answer",
-                                     "Choose or write an answer first.");
-  if (blocked == "no_session") return T_("bot_thr_blocked_session",
-                                         "Its run isn’t open on this device.");
-  if (blocked == "run_busy") return T_("bot_thr_blocked_busy",
-                                       "Its run isn’t open here, or it’s working.");
+  if (blocked == "answer") return T_("bot_thr_blocked_answer", "Choose or write an answer first.");
+  if (blocked == "no_session")
+    return T_("bot_thr_blocked_session", "Its run isn’t open on this device.");
+  if (blocked == "run_busy")
+    return T_("bot_thr_blocked_busy", "Its run isn’t open here, or it’s working.");
   if (blocked == "open_harness") {
-    return Format(T_("bot_thr_blocked_harness", "No harness with sidecar is open on {}."), InSentence(Shown(review.blocked_text)));
+    return Format(T_("bot_thr_blocked_harness", "No harness with sidecar is open on {}."),
+                  InSentence(Shown(review.blocked_text)));
   }
   if (blocked == "practice") {
-    return review.can_set_practice ? T_("bot_thr_blocked_practice",
-                                        "Choose how this repository’s work is finished.")
-                                   : T_("bot_thr_one_repository",
-                                        "Choose a practice in each repository first");
+    return review.can_set_practice
+               ? T_("bot_thr_blocked_practice", "Choose how this repository’s work is finished.")
+               : T_("bot_thr_one_repository", "Choose a practice in each repository first");
   }
   return T_("sidecar_state_unavailable", "Not available right now");
 }
@@ -110,41 +112,52 @@ std::string NoteWords(const urnet::SidecarLeftOpenNote& note) {
   const std::string text = InSentence(Shown(note.text));
   const std::string count = CountText(note.count);
   const std::string& id = note.id;
-  if (id == "continue_run") return Format(T_("bot_thr_note_continue", "The run goes on with: {}"), text);
-  if (id == "default_stands") return Format(T_("bot_thr_note_stands",
-                                               "Already going on with: {}"), text);
-  if (id == "question_dropped") return Format(T_("bot_thr_note_question_dropped",
-                                                 "The question is dropped and its run doesn’t "
-                                                 "go on. You can restore it for {} days."), count);
-  if (id == "fixed") return Format(T_("bot_thr_note_fixed",
-                                      "Marks it fixed. Runs that reported it: {}."), count);
+  if (id == "continue_run")
+    return Format(T_("bot_thr_note_continue", "The run goes on with: {}"), text);
+  if (id == "default_stands")
+    return Format(T_("bot_thr_note_stands", "Already going on with: {}"), text);
+  if (id == "question_dropped")
+    return Format(T_("bot_thr_note_question_dropped",
+                     "The question is dropped and its run doesn’t "
+                     "go on. You can restore it for {} days."),
+                  count);
+  if (id == "fixed")
+    return Format(T_("bot_thr_note_fixed", "Marks it fixed. Runs that reported it: {}."), count);
   if (id == "reopened") return T_("bot_thr_note_reopened", "Opens it again.");
-  if (id == "reopened_pull") return T_("bot_thr_note_reopened_pull",
-                                       "Opens it again. Its pull request stays as it is on its "
-                                       "host.");
+  if (id == "reopened_pull")
+    return T_("bot_thr_note_reopened_pull",
+              "Opens it again. Its pull request stays as it is on its "
+              "host.");
   // of an open jj change too: its branch and files are jj's, and stay
   if (id == "pull_dropped" || id == "change_dropped") {
     return Format(T_("bot_thr_note_pull_dropped",
-                     "Drops only this entry, no branch or file. You can restore it for {} days."), count);
+                     "Drops only this entry, no branch or file. You can restore it for {} days."),
+                  count);
   }
-  if (id == "pull_open") return T_("bot_thr_note_pull_open",
-                                   "The pull request stays open. Close it on its host.");
-  if (id == "pull_left") return Format(T_("bot_thr_note_pull_left",
-                                          "Pull request {} stays open."), text);
-  if (id == "pull_closes") return Format(T_("bot_thr_note_pull_closes",
-                                            "After this you’re asked to close pull request {}. "
-                                            "Restore can’t reopen it."), text);
-  if (id == "drop_waits") return Format(T_("bot_thr_note_waits",
-                                           "{} does this, and asks there first."), text);
-  if (id == "archived") return Format(T_("bot_thr_note_archived",
-                                         "Archived for {0} days, except ignored files. Only {1} "
-                                         "can restore it."), count, text);
-  if (id == "restores") return Format(T_("bot_thr_note_restores",
-                                         "Comes back on {}, over no other work."), text);
+  if (id == "pull_open")
+    return T_("bot_thr_note_pull_open", "The pull request stays open. Close it on its host.");
+  if (id == "pull_left")
+    return Format(T_("bot_thr_note_pull_left", "Pull request {} stays open."), text);
+  if (id == "pull_closes")
+    return Format(T_("bot_thr_note_pull_closes",
+                     "After this you’re asked to close pull request {}. "
+                     "Restore can’t reopen it."),
+                  text);
+  if (id == "drop_waits")
+    return Format(T_("bot_thr_note_waits", "{} does this, and asks there first."), text);
+  if (id == "archived")
+    return Format(T_("bot_thr_note_archived",
+                     "Archived for {0} days, except ignored files. Only {1} "
+                     "can restore it."),
+                  count, text);
+  if (id == "restores")
+    return Format(T_("bot_thr_note_restores", "Comes back on {}, over no other work."), text);
   if (id == "archive_bytes") {
-    return Format(T_("bot_thr_note_archive_bytes", "The archive takes {}."), StoredSize(note.count));
+    return Format(T_("bot_thr_note_archive_bytes", "The archive takes {}."),
+                  StoredSize(note.count));
   }
-  if (id == "standing") return Format(T_("bot_thr_note_standing", "{} finishes without asking."), text);
+  if (id == "standing")
+    return Format(T_("bot_thr_note_standing", "{} finishes without asking."), text);
   std::string words = id;
   for (char& letter : words) {
     if (letter == '_') letter = ' ';
@@ -195,14 +208,16 @@ std::string StepWords(const urnet::SidecarLeftOpenStep& step) {
   } else if (step.remote.empty()) {
     act = Format(T_("bot_thr_step_merge", "Merge {0} into {1}"), branch, target);
   } else {
-    act = Format(T_("bot_thr_step_push", "Merge {0} into {1}, then push to {2}"), branch, target, InSentence(Shown(step.remote)));
+    act = Format(T_("bot_thr_step_push", "Merge {0} into {1}, then push to {2}"), branch, target,
+                 InSentence(Shown(step.remote)));
   }
   return JoinFacts({step.conflict ? T_("bot_thr_step_conflict", "Conflict to resolve") : "", act,
-                    Shown(step.destination), step.update ? T_("bot_thr_step_update",
-                                                              "Brought up to date first") : "",
+                    Shown(step.destination),
+                    step.update ? T_("bot_thr_step_update", "Brought up to date first") : "",
                     step.after_branch.empty()
                         ? std::string()
-                        : Format(T_("bot_thr_step_after", "After {} is merged"), InSentence(Shown(step.after_branch))),
+                        : Format(T_("bot_thr_step_after", "After {} is merged"),
+                                 InSentence(Shown(step.after_branch))),
                     Shown(step.where), Shown(step.session)});
 }
 
@@ -249,16 +264,18 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
   head_.SetUnder(12);
   head_.AddCard(said_);
   head_.AddBlock(waits_);
-  search_ = MakeSearch(T_("bot_thr_search", "Search what’s left open"), [this](const std::string& query) {
-    query_ = query;
-    Act([group = group_, query](const Controller& c) { c.search(group, query); });
-  });
+  search_ =
+      MakeSearch(T_("bot_thr_search", "Search what’s left open"), [this](const std::string& query) {
+        query_ = query;
+        Act([group = group_, query](const Controller& c) { c.search(group, query); });
+      });
   search_->set_visible(false);
   head_.AddBlock(*search_);
-  groups_ = Gtk::make_managed<Filters>(T_("bot_thr_title", "Left open"), [this](const std::string& id) {
-    group_ = id == group_ ? std::string() : id;
-    Act([group = group_, query = query_](const Controller& c) { c.search(group, query); });
-  });
+  groups_ =
+      Gtk::make_managed<Filters>(T_("bot_thr_title", "Left open"), [this](const std::string& id) {
+        group_ = id == group_ ? std::string() : id;
+        Act([group = group_, query = query_](const Controller& c) { c.search(group, query); });
+      });
   groups_->set_visible(false);
   head_.AddBlock(*groups_);
   head_.AddCard(none_);
@@ -287,12 +304,10 @@ LeftOpenScreen::LeftOpenScreen(const ScreenContext& context, BotLinkPtr link)
   footBox_.append(more_);
   footBox_.append(foot_);
 
-  Open(
-      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-        return sidecar.openLeftOpenViewController(api);
-      },
-      // the person looks at the list, not only at how much there is
-      [](const Controller& c) { c.setLooking(true); });
+  Open([](const urnet::Sidecar& sidecar,
+          const urnet::Api& api) { return sidecar.openLeftOpenViewController(api); },
+       // the person looks at the list, not only at how much there is
+       [](const Controller& c) { c.setLooking(true); });
   signal_unmap().connect([this] { Act([](const Controller& c) { c.setLooking(false); }); });
   // the rows' times
   minute_ = Glib::signal_timeout().connect_seconds(
@@ -331,10 +346,9 @@ void LeftOpenScreen::MakeReview() {
   reviewHead_.AddBlock(notes_);
   practice_ = Gtk::make_managed<Choice>(
       T_("bot_thr_blocked_practice", "Choose how this repository’s work is finished."),
-      std::vector<Option>{{urnet::SidecarLeftOpenPracticeMerge, T_("bot_thr_merge",
-                                                                   "Merge and push")},
-                          {urnet::SidecarLeftOpenPracticePull, T_("bot_thr_pull",
-                                                                  "Open a pull request")}},
+      std::vector<Option>{
+          {urnet::SidecarLeftOpenPracticeMerge, T_("bot_thr_merge", "Merge and push")},
+          {urnet::SidecarLeftOpenPracticePull, T_("bot_thr_pull", "Open a pull request")}},
       [this](const std::string& practice) {
         if (!review()) return;
         Act([practice, version = review()->version](const Controller& c) {
@@ -355,17 +369,19 @@ void LeftOpenScreen::MakeReview() {
   always_->ShowWhole();
   changes_.Add(*always_);
   reviewHead_.AddCard(changes_);
-  searchReview_ = MakeSearch(T_("bot_thr_review_search", "Search this review"), [this](const std::string& query) {
-    reviewQuery_ = query;
-    if (!review() || review()->query == query) return;
-    Act([kind = review()->filter, query](const Controller& c) { c.searchReview(kind, query); });
-  });
+  searchReview_ = MakeSearch(
+      T_("bot_thr_review_search", "Search this review"), [this](const std::string& query) {
+        reviewQuery_ = query;
+        if (!review() || review()->query == query) return;
+        Act([kind = review()->filter, query](const Controller& c) { c.searchReview(kind, query); });
+      });
   reviewHead_.AddBlock(*searchReview_);
-  kinds_ = Gtk::make_managed<Filters>(T_("bot_thr_review", "Review"), [this](const std::string& kind) {
-    if (!review()) return;
-    Act([kind = kind == review()->filter ? std::string() : kind,
-         query = reviewQuery_](const Controller& c) { c.searchReview(kind, query); });
-  });
+  kinds_ =
+      Gtk::make_managed<Filters>(T_("bot_thr_review", "Review"), [this](const std::string& kind) {
+        if (!review()) return;
+        Act([kind = kind == review()->filter ? std::string() : kind,
+             query = reviewQuery_](const Controller& c) { c.searchReview(kind, query); });
+      });
   reviewHead_.AddBlock(*kinds_);
 
   effects_.failed = T_("something_went_wrong", "Something went wrong.");
@@ -498,19 +514,20 @@ void LeftOpenScreen::DrawHead() {
                      }});
     }
   });
-  read_.Show(ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"), T_("something_went_wrong",
-                                                                                        "Something went wrong.")}));
+  read_.Show(ReadViewFor(shown, ReadWords{T_("bot_thr_zero", "Nothing left behind"),
+                                          T_("something_went_wrong", "Something went wrong.")}));
 }
 
 // Its words, where it is, and since when it waits.
 void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
   row.SetTitle(Shown(value.title));
-  row.SetNote(JoinFacts(
-      {value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "", StateWords(value.state),
-       value.kind == urnet::SidecarLeftOpenProblem
-           ? Format(T_("bot_thr_reports", "Runs reporting this problem · {}"), CountText(value.run_count))
-           : std::string(),
-       Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
+  row.SetNote(JoinFacts({value.untrusted ? T_("bot_thr_untrusted", "Untrusted content") : "",
+                         StateWords(value.state),
+                         value.kind == urnet::SidecarLeftOpenProblem
+                             ? Format(T_("bot_thr_reports", "Runs reporting this problem · {}"),
+                                      CountText(value.run_count))
+                             : std::string(),
+                         Shown(value.branch), Shown(value.device_name), Shown(value.from_name)}));
   if (value.amber && value.since_millis > 0) {
     row.SetStatus(Dot::Caution, AgoText(value.since_millis));
   } else {
@@ -527,19 +544,18 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
 
 void LeftOpenScreen::DrawItem() {
   const auto* item = shown_->item && shown_->item->row ? &*shown_->item : nullptr;
-  OpenInner(item ? "item " + item->row->key : std::string("item"), T_("bot_thr_title",
-                                                                      "Left open"),
+  OpenInner(item ? "item " + item->row->key : std::string("item"), T_("bot_thr_title", "Left open"),
             [this] { Act([](const Controller& c) { c.back(); }); });
   const bool failed =
       !item && shown_->opening && shown_->read && shown_->read->state == urnet::SidecarReadFailed;
-  gone_.Show(item ? ""
-             : failed ? T_("something_went_wrong", "Something went wrong.")
-             : shown_->opening ? T_("loading", "Loading...")
-                               : T_("bot_thr_gone", "This isn’t open any more."),
-             failed ? std::optional<Action>(Action{T_("retry", "Retry"), [this] {
-                        Act([](const Controller& c) { c.retry(); });
-                      }})
-                    : std::nullopt);
+  gone_.Show(
+      item              ? ""
+      : failed          ? T_("something_went_wrong", "Something went wrong.")
+      : shown_->opening ? T_("loading", "Loading...")
+                        : T_("bot_thr_gone", "This isn’t open any more."),
+      failed ? std::optional<Action>(Action{
+                   T_("retry", "Retry"), [this] { Act([](const Controller& c) { c.retry(); }); }})
+             : std::nullopt);
   untrusted_->set_visible(item && item->row->untrusted);
   Say(*title_, item ? Shown(item->row->title) : "");
   if (!item) {
@@ -559,7 +575,8 @@ void LeftOpenScreen::DrawItem() {
   add(T_("next", "Next"), JoinFacts({StateWords(row.state), Shown(item->next)}));
   add(T_("bot_thr_goes_on", "Going on with"), Shown(item->standing));
   if (row.closed_millis > 0) {
-    add(T_("bot_agents_closed", "Closed"), JoinFacts({Shown(item->closed), AgoText(row.closed_millis)}));
+    add(T_("bot_agents_closed", "Closed"),
+        JoinFacts({Shown(item->closed), AgoText(row.closed_millis)}));
   }
   if (row.can_restore) add(T_("bot_thr_restore", "Restore"), UntilWords(row.restore_until_millis));
   add(T_("programs_repository", "Repository"), Shown(row.repository));
@@ -572,8 +589,9 @@ void LeftOpenScreen::DrawItem() {
 
   const bool acts = row.can_finish || row.can_drop || row.can_restore ||
                     row.page_id == urnet::SidecarLeftOpenPagePrivacy;
-  held_.Show(!acts && row.closed_millis <= 0 ? T_("sidecar_state_unavailable",
-                                                  "Not available right now") : "");
+  held_.Show(!acts && row.closed_millis <= 0
+                 ? T_("sidecar_state_unavailable", "Not available right now")
+                 : "");
 
   const auto show = [](KeyedGroup& group, std::vector<std::string> lines) {
     // one line for each, however often it is named
@@ -589,9 +607,9 @@ void LeftOpenScreen::DrawItem() {
     return !each.empty();
   };
   const bool problem = row.kind == urnet::SidecarLeftOpenProblem;
-  const bool runs =
-      show(runs_, problem ? ValuesOf(item->run_ids) : std::vector<std::string>());
-  runsTitle_->set_text(Format(T_("bot_thr_reports", "Runs reporting this problem · {}"), CountText(row.run_count)));
+  const bool runs = show(runs_, problem ? ValuesOf(item->run_ids) : std::vector<std::string>());
+  runsTitle_->set_text(
+      Format(T_("bot_thr_reports", "Runs reporting this problem · {}"), CountText(row.run_count)));
   runsTitle_->set_visible(runs);
   show(paths_, ValuesOf(item->paths));
 }
@@ -606,15 +624,14 @@ void LeftOpenScreen::DrawReview() {
     reviewQuery_ = now.query;
     searchReview_->set_text(now.query);
   }
-  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); },
-            &effects_);
+  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &effects_);
 
   reviewUntrusted_->set_visible(now.untrusted);
   Say(*reviewTitle_, Shown(now.title));
   const std::string state = now.read ? now.read->state : "";
   const bool content = state == urnet::SidecarReadContent || state == urnet::SidecarReadEmpty;
-  ReadView view = ReadViewFor(&now, ReadWords{"", T_("something_went_wrong",
-                                                     "Something went wrong.")});
+  ReadView view =
+      ReadViewFor(&now, ReadWords{"", T_("something_went_wrong", "Something went wrong.")});
   if (state == urnet::SidecarReadEmpty) view.body = ReadBody::Content;
   reviewRead_.Show(view);
 
@@ -630,7 +647,8 @@ void LeftOpenScreen::DrawReview() {
     add(T_("bot_thr_commits", "Commits"), now.commit_count);
     add(T_("bot_thr_files", "Files"), now.file_count);
     add(T_("bot_thr_stashes", "Stashes"), now.stash_count);
-    add(T_("bot_thr_ignored", "Ignored files, not archived"), now.ignored_count, SizeWords(now.ignored_bytes));
+    add(T_("bot_thr_ignored", "Ignored files, not archived"), now.ignored_count,
+        SizeWords(now.ignored_bytes));
   }
   counts_.Show(facts);
 
@@ -683,10 +701,10 @@ void LeftOpenScreen::DrawReview() {
     kind(urnet::SidecarLeftOpenEffectCommit, T_("bot_thr_commits", "Commits"), now.commit_count);
     kind(urnet::SidecarLeftOpenEffectFile, T_("bot_thr_files", "Files"), now.file_count);
     kind(urnet::SidecarLeftOpenEffectStash, T_("bot_thr_stashes", "Stashes"), now.stash_count);
-    kind(urnet::SidecarLeftOpenEffectIgnoredFile, T_("bot_thr_ignored",
-                                                     "Ignored files, not archived"), now.ignored_count);
-    kinds_->Show(kinds, now.filter.empty() ? std::set<std::string>{}
-                                           : std::set<std::string>{now.filter});
+    kind(urnet::SidecarLeftOpenEffectIgnoredFile,
+         T_("bot_thr_ignored", "Ignored files, not archived"), now.ignored_count);
+    kinds_->Show(kinds,
+                 now.filter.empty() ? std::set<std::string>{} : std::set<std::string>{now.filter});
   }
 }
 
@@ -706,8 +724,8 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
                            UntilWords(loss.restore_until_millis)}));
   } else {
     row.SetTitle(Shown(effect.text));
-    row.SetNote(JoinFacts(
-        {EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
+    row.SetNote(
+        JoinFacts({EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
   }
   const bool quotes = !effect.step && !effect.loss && !effect.preview.empty();
   SetWords(code, quotes ? Shown(effect.preview) : std::string());
@@ -758,8 +776,9 @@ void LeftOpenScreen::DrawFoot() {
       };
     };
     if (row.can_recommend) {
-      more.push_back({ButtonKind::Secondary,
-                      {T_("bot_thr_recommended", "Use recommendation"), ask(&Controller::finishRecommended)}});
+      more.push_back(
+          {ButtonKind::Secondary,
+           {T_("bot_thr_recommended", "Use recommendation"), ask(&Controller::finishRecommended)}});
     }
     if (row.can_drop) {
       buttons.push_back(
@@ -773,11 +792,10 @@ void LeftOpenScreen::DrawFoot() {
       buttons.push_back(
           {ButtonKind::Primary, {T_("bot_thr_restore", "Restore"), ask(&Controller::restore)}});
     } else if (row.can_finish) {
-      buttons.push_back(
-          {ButtonKind::Primary, {FinishWords(row.kind), ask(&Controller::finish)}});
+      buttons.push_back({ButtonKind::Primary, {FinishWords(row.kind), ask(&Controller::finish)}});
     }
-  } else if (shown && shown->finish_count > 1 && shown->query.empty() &&
-             shown->group_key.empty() && !shown->opening && !shown->gone) {
+  } else if (shown && shown->finish_count > 1 && shown->query.empty() && shown->group_key.empty() &&
+             !shown->opening && !shown->gone) {
     buttons.push_back({ButtonKind::Secondary,
                        {Counted(T_("bot_thr_all", "Finish all"), shown->finish_count),
                         [this] { Act([](const Controller& c) { c.finishAll(""); }); }}});

@@ -17,8 +17,8 @@
 
 namespace urnw::sidecar::bot {
 
-class HarnessesScreen final : public BotScreen<urnet::SidecarHarnessesViewController,
-                                               urnet::SidecarHarnessesSnapshot> {
+class HarnessesScreen final
+    : public BotScreen<urnet::SidecarHarnessesViewController, urnet::SidecarHarnessesSnapshot> {
  public:
   HarnessesScreen(const ScreenContext& context, BotLinkPtr link);
 

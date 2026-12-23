@@ -23,8 +23,8 @@
 
 namespace urnw::sidecar::bot {
 
-class SessionsScreen final
-    : public ControllerScreen<urnet::SidecarSessionsViewController, urnet::SidecarSessionsSnapshot> {
+class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewController,
+                                                     urnet::SidecarSessionsSnapshot> {
  public:
   // The route's argument is what /open looks for, "" for all of them.
   SessionsScreen(const ScreenContext& context, BotLinkPtr link);

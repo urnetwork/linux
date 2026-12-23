@@ -49,8 +49,9 @@ Gtk::Widget* MakeVerdict(const urnet::SidecarDeliveryReview& review) {
     for (const auto& act : ValuesOf(review.actions)) AddAct(*box, act);
   }
   if (!review.model.empty()) {
-    box->append(*MakeWords(std::string(T_("programs_reviewer", "Reviewer")) + " " + InSentence(review.model),
-                           "ur-sc-detail"));
+    box->append(*MakeWords(
+        std::string(T_("programs_reviewer", "Reviewer")) + " " + InSentence(review.model),
+        "ur-sc-detail"));
   }
   return box;
 }

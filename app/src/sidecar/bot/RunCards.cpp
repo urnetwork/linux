@@ -52,19 +52,23 @@ class Card : public Gtk::Box {
 // came of the last decision.
 std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decides) {
   const std::string& outcome = approval.outcome_id;
-  if (outcome.empty()) return decides ? "" : T_("bot_run_approval_elsewhere",
-                                                "Decide on another of your devices, with a "
-                                                "presence key, or with ur approve. The run "
-                                                "waits until then.");
-  if (outcome == "changed" || outcome == "unknown") return T_("settings_approvals_changed",
-                                                              "The item changed or could not be "
-                                                              "verified. Review the current "
-                                                              "list.");
-  if (outcome == "presence") return T_("settings_approvals_presence",
-                                       "This request needs a device with a presence key.");
-  if (outcome == "not_here") return T_("bot_run_approval_elsewhere",
-                                       "Decide on another of your devices, with a presence key, "
-                                       "or with ur approve. The run waits until then.");
+  if (outcome.empty())
+    return decides ? ""
+                   : T_("bot_run_approval_elsewhere",
+                        "Decide on another of your devices, with a "
+                        "presence key, or with ur approve. The run "
+                        "waits until then.");
+  if (outcome == "changed" || outcome == "unknown")
+    return T_("settings_approvals_changed",
+              "The item changed or could not be "
+              "verified. Review the current "
+              "list.");
+  if (outcome == "presence")
+    return T_("settings_approvals_presence", "This request needs a device with a presence key.");
+  if (outcome == "not_here")
+    return T_("bot_run_approval_elsewhere",
+              "Decide on another of your devices, with a presence key, "
+              "or with ur approve. The run waits until then.");
   if (outcome == "refused") {
     const std::string why = Shown(approval.outcome_text);
     return why.empty() ? T_("something_went_wrong", "Something went wrong.") : why;
@@ -89,11 +93,15 @@ class ApprovalCard : public Card {
     const auto decide = [this, key = approval.key, version = approval.version](bool approve) {
       return [this, key, version, approve] { actions_.decide(key, version, approve); };
     };
-    if (detail.can_approve) acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled});
-    if (detail.can_deny) acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
+    if (detail.can_approve)
+      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled});
+    if (detail.can_deny)
+      acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
     card_.Show(T_("bot_agents_needs_approval", "Needs your approval"),
-               approval.tainted ? T_("private_outside",
-                                     "This run read outside content. Check the destination.") : "", detail.text, std::move(acts));
+               approval.tainted
+                   ? T_("private_outside", "This run read outside content. Check the destination.")
+                   : "",
+               detail.text, std::move(acts));
     const std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
@@ -109,18 +117,20 @@ class ElsewhereCard : public Card {
  public:
   explicit ElsewhereCard(const CardActions& actions) : Card(actions) { append(card_); }
   void Set(const urnet::SidecarThreadApprovalView& approval) {
-    card_.Show(T_("bot_run_approval_title", "Approval needed"),
-               Paragraphs({approval.tainted ? T_("private_outside",
-                                                 "This run read outside content. Check the "
-                                                 "destination.") : "",
-                           approval.parked ? T_("bot_run_carries_on",
-                                                "The agent is carrying on meanwhile.") : "",
-                           T_("bot_run_approval_elsewhere",
-                              "Decide on another of your devices, with a presence key, or with "
-                              "ur approve. The run waits until then."),
-                           approval.shortened ? T_("bot_run_approval_cut",
-                                                   "This isn’t the whole request.") : ""}),
-               approval.text, {});
+    card_.Show(
+        T_("bot_run_approval_title", "Approval needed"),
+        Paragraphs(
+            {approval.tainted ? T_("private_outside",
+                                   "This run read outside content. Check the "
+                                   "destination.")
+                              : "",
+             approval.parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
+             T_("bot_run_approval_elsewhere",
+                "Decide on another of your devices, with a presence key, or with "
+                "ur approve. The run waits until then."),
+             approval.shortened ? T_("bot_run_approval_cut", "This isn’t the whole request.")
+                                : ""}),
+        approval.text, {});
   }
 
  private:
@@ -131,12 +141,14 @@ class ElsewhereCard : public Card {
 
 std::string DeliveryProblem(const std::string& problem) {
   if (problem.empty()) return {};
-  if (problem == urnet::SidecarDeliveryProblemChanged) return T_("delivery_changed",
-                                                                 "It changed before your answer "
-                                                                 "reached it. Read it again.");
-  if (problem == urnet::SidecarDeliveryProblemOffline) return T_("load_failed",
-                                                                 "Couldn't load. Check your "
-                                                                 "connection and try again.");
+  if (problem == urnet::SidecarDeliveryProblemChanged)
+    return T_("delivery_changed",
+              "It changed before your answer "
+              "reached it. Read it again.");
+  if (problem == urnet::SidecarDeliveryProblemOffline)
+    return T_("load_failed",
+              "Couldn't load. Check your "
+              "connection and try again.");
   return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
 }
 
@@ -165,7 +177,8 @@ class DeliveryCard : public Card {
     if (!acts.empty()) act = JoinFacts({Shown(acts.front().kind), Shown(acts.front().subject)});
     const std::string until =
         delivery.expires_at_millis > 0
-            ? Format(T_("delivery_dropped_at", "Dropped if you don't answer by {}"), ClockText(delivery.expires_at_millis))
+            ? Format(T_("delivery_dropped_at", "Dropped if you don't answer by {}"),
+                     ClockText(delivery.expires_at_millis))
             : "";
     std::vector<Action> actions = {
         {T_("delivery_review_dont_send", "Don't send"),
@@ -185,7 +198,8 @@ class DeliveryCard : public Card {
     }
     actions.push_back({T_("delivery_request", "The whole request"),
                        [this, text = delivery.text] { actions_.showDelivery(text); }});
-    card_.Show(T_("delivery_review_failed", "Didn't pass review"), JoinFacts({act, until}), {}, std::move(actions));
+    card_.Show(T_("delivery_review_failed", "Didn't pass review"), JoinFacts({act, until}), {},
+               std::move(actions));
     problem_.Show(DeliveryProblem(delivery.problem));
   }
 
@@ -203,25 +217,25 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
       request.reset_millis > 0
           ? Format(T_("plan_limit_resets", "It resets at {}"), ClockText(request.reset_millis))
           : T_("plan_limit_resets_unknown", "The company didn't say when it resets");
-  return reset + "\n" + T_("plan_limit_nothing_yet",
-                           "Nothing runs and nothing is charged until you choose.");
+  return reset + "\n" +
+         T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
 // An answer the app has words for; else the program's own.
 std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
-    return Format(T_("plan_limit_paid", "Carry on with {0}: {1} in, {2} out per million tokens"), InSentence(option.model),
-                  PriceText(option.input_nano_usd_per_million),
+    return Format(T_("plan_limit_paid", "Carry on with {0}: {1} in, {2} out per million tokens"),
+                  InSentence(option.model), PriceText(option.input_nano_usd_per_million),
                   PriceText(option.output_nano_usd_per_million));
   }
   if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
-  if (choice == urnet::SidecarRunChoiceWaitForReset) return T_("plan_limit_wait",
-                                                               "Wait until it resets");
+  if (choice == urnet::SidecarRunChoiceWaitForReset)
+    return T_("plan_limit_wait", "Wait until it resets");
   if (choice == urnet::SidecarRunChoiceStop) return T_("bot_run_stop", "Stop");
   if (choice == urnet::SidecarRunChoiceSteer) return T_("plan_steer", "Steer");
-  if (choice == urnet::SidecarRunChoiceSendAnyway) return T_("delivery_review_send_anyway",
-                                                             "Send anyway");
+  if (choice == urnet::SidecarRunChoiceSendAnyway)
+    return T_("delivery_review_send_anyway", "Send anyway");
   return Shown(option.option);
 }
 
@@ -318,11 +332,11 @@ class RequestCard : public Card {
     const std::string& kind = request.kind;
     const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
-    title_ = review                    ? T_("delivery_review_failed", "Didn't pass review")
-             : limit                   ? Format(T_("plan_limit_title",
-                                                   "Your {} plan reached its limit"), InSentence(request.plan))
+    title_ = review  ? T_("delivery_review_failed", "Didn't pass review")
+             : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
+                              InSentence(request.plan))
              : !request.title.empty() ? Shown(request.title)
-                                       : T_("bot_run_request_title", "The agent asks");
+                                      : T_("bot_run_request_title", "The agent asks");
     std::string last;
     if (kind == urnet::SidecarRunRequestDisclosure) {
       last = T_("bot_run_notice_asks", "The run needs you to read a notice before it goes on");
@@ -332,11 +346,11 @@ class RequestCard : public Card {
       // answered elsewhere
       last = T_("bot_run_request_elsewhere", "This can be answered on another device");
     }
-    body_ = review ? std::string(T_("delivery_review_reading",
-                                    "The reviewer's reading of the result"))
-                   : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text",
-                                                        "Untrusted text") : "",
-                                 Shown(request.message), limit ? LimitWords(request) : "", last});
+    body_ =
+        review
+            ? std::string(T_("delivery_review_reading", "The reviewer's reading of the result"))
+            : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
+                          Shown(request.message), limit ? LimitWords(request) : "", last});
     append(*(card_ = Gtk::make_managed<AttentionCard>()));
     if (review) {
       auto* what = Gtk::make_managed<Group>();
@@ -371,9 +385,8 @@ class RequestCard : public Card {
       // an answer is chosen by its words, and a paid model by its price
       row->ShowWhole();
       row->SetGo();
-      row->OnPress([this, key = request.key, answer = option.option] {
-        actions_.choose(key, answer);
-      });
+      row->OnPress(
+          [this, key = request.key, answer = option.option] { actions_.choose(key, answer); });
       group->Add(*row);
       options_.push_back(row);
     }
@@ -423,8 +436,9 @@ class QuestionCard : public Card {
     const bool enabled = question.state != urnet::SidecarRunQuestionSending;
     parts_.Set(question, enabled);
     const std::string note =
-        JoinFacts({question.working ? T_("plan_work_continues",
-                                         "Still working on what this answer won’t change") : "",
+        JoinFacts({question.working
+                       ? T_("plan_work_continues", "Still working on what this answer won’t change")
+                       : "",
                    question.deadline_millis > 0 ? ClockText(question.deadline_millis) : ""});
     SetWords(*note_, note);
     note_->set_visible(!note.empty());

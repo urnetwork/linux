@@ -22,8 +22,7 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 // What was selected, cleared when nobody holds it any more.
 class Secret {
  public:
-  explicit Secret(const Glib::ustring& text)
-      : bytes_(text.raw().begin(), text.raw().end()) {}
+  explicit Secret(const Glib::ustring& text) : bytes_(text.raw().begin(), text.raw().end()) {}
   ~Secret() { explicit_bzero(bytes_.data(), bytes_.size()); }
   Secret(const Secret&) = delete;
   Secret& operator=(const Secret&) = delete;
@@ -75,8 +74,8 @@ std::string FoundName(const Found& found) {
 void AddCopies(std::vector<std::string>& lines,
                const std::optional<urnet::SidecarPrivacyCaveatList>& copies) {
   for (const auto& copy : ValuesOf(copies)) {
-    std::string line = JoinFacts(
-        {Shown(copy.Provider), Shown(copy.Model), Shown(copy.Label), AgoText(copy.AtMs)});
+    std::string line =
+        JoinFacts({Shown(copy.Provider), Shown(copy.Model), Shown(copy.Label), AgoText(copy.AtMs)});
     if (copy.Rotate || copy.Possible) {
       if (!line.empty()) line += "\n";
       line += T_("private_sent", "A recipient may still have a copy. Rotate this secret.");
@@ -100,7 +99,8 @@ Glib::RefPtr<Gio::MenuModel> RedactMenu() {
     auto made = Gio::Menu::create();
     auto item = Gio::MenuItem::create(T_("private_redact", "Redact"), "redact.selected");
     // with nothing selected, or no run to redact it from, it isn't there
-    item->set_attribute_value("hidden-when", Glib::Variant<Glib::ustring>::create("action-disabled"));
+    item->set_attribute_value("hidden-when",
+                              Glib::Variant<Glib::ustring>::create("action-disabled"));
     made->append_item(item);
     return made;
   }();
@@ -127,11 +127,12 @@ void OfferRedact(Gtk::Label& label,
   auto press = Gtk::GestureClick::create();
   press->set_button(0);
   press->set_propagation_phase(Gtk::PropagationPhase::CAPTURE);
-  press->signal_pressed().connect([&label, redact = std::move(redact), action](int, double, double) {
-    int from = 0;
-    int to = 0;
-    action->set_enabled(label.get_selection_bounds(from, to) && redact());
-  });
+  press->signal_pressed().connect(
+      [&label, redact = std::move(redact), action](int, double, double) {
+        int from = 0;
+        int to = 0;
+        action->set_enabled(label.get_selection_bounds(from, to) && redact());
+      });
   label.add_controller(press);
 }
 
@@ -153,9 +154,8 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
   append(questions_);
   local_ = MakeNote(T_("private_local", "Only on this device"));
   append(*local_);
-  page_ = MakeButton(ButtonKind::Text, {T_("private_title", "Privacy"), [this] {
-                                          context_.open(PrivacyRoute());
-                                        }});
+  page_ = MakeButton(ButtonKind::Text,
+                     {T_("private_title", "Privacy"), [this] { context_.open(PrivacyRoute()); }});
   page_->set_halign(Gtk::Align::START);
   append(*page_);
   set_visible(false);
@@ -231,12 +231,13 @@ void RunSecrets::Draw() {
     return;
   }
   const auto count = static_cast<int64_t>(asked.size());
-  title_->SetTitle(name_.empty()
-                       ? Format(T_("private_questions", "Review new secrets ({})"), CountText(count))
-                       : Format(TN_("private_run_questions",
-                                    "{0} new secret in run {1}: redact it from history?",
-                                    "{0} new secrets in run {1}: redact them from history?", static_cast<unsigned long>(count)),
-                                CountText(count), InSentence(Shown(name_))));
+  title_->SetTitle(
+      name_.empty() ? Format(T_("private_questions", "Review new secrets ({})"), CountText(count))
+                    : Format(TN_("private_run_questions",
+                                 "{0} new secret in run {1}: redact it from history?",
+                                 "{0} new secrets in run {1}: redact them from history?",
+                                 static_cast<unsigned long>(count)),
+                             CountText(count), InSentence(Shown(name_))));
   if (open_) {
     title_->SetValue("");
   } else {
@@ -271,27 +272,29 @@ void RunSecrets::Draw() {
 // Only what the sdk offers for a value can be answered, and nothing while an answer is on
 // its way.
 void RunSecrets::DrawQuestion(AttentionCard& card, const Found& found, int64_t index) {
-  std::vector<std::string> lines = {found.Recommended ? T_("private_recommended", "Recommended") : "",
-                                    JoinFacts({Shown(found.Place), AgoText(found.FirstSeenMs)})};
+  std::vector<std::string> lines = {
+      found.Recommended ? T_("private_recommended", "Recommended") : "",
+      JoinFacts({Shown(found.Place), AgoText(found.FirstSeenMs)})};
   AddCopies(lines, found.Caveats);
   std::vector<Action> actions;
   const bool enabled = !reading_->Busy;
   if (found.CanRedact) {
-    actions.push_back({T_("private_redact", "Redact"), [this, index = index] { Decide(index, false, false); },
-                       false, enabled});
+    actions.push_back({T_("private_redact", "Redact"),
+                       [this, index = index] { Decide(index, false, false); }, false, enabled});
   }
   if (found.CanKeep) {
-    actions.push_back({T_("private_keep", "Keep"), [this, index = index] { Decide(index, true, false); },
-                       false, enabled});
+    actions.push_back({T_("private_keep", "Keep"),
+                       [this, index = index] { Decide(index, true, false); }, false, enabled});
   }
   if (found.CanRedactAll) {
     actions.push_back({T_("private_redact_all", "Redact all"),
                        [this, index = index] { Decide(index, false, true); }, false, enabled});
   }
-  card.Show(JoinFacts({FoundName(found),
-                       found.Tail.empty() ? std::string()
-                                          : Format(T_("private_ends", "ends {}"), InSentence(Shown(found.Tail)))}),
-            Lines(lines), found.MaskedContext, std::move(actions));
+  card.Show(
+      JoinFacts({FoundName(found), found.Tail.empty() ? std::string()
+                                                      : Format(T_("private_ends", "ends {}"),
+                                                               InSentence(Shown(found.Tail)))}),
+      Lines(lines), found.MaskedContext, std::move(actions));
 }
 
 // ---- what redacting a selected text reaches (T39) --------------------------------------------
@@ -319,25 +322,26 @@ void RunSecrets::DrawPreview() {
   }
   const bool opens = !preview_;
   if (opens) {
-    preview_ = std::make_unique<LiveSheet>(over_, T_("private_redact", "Redact"), [this] { Answer(false); });
+    preview_ = std::make_unique<LiveSheet>(over_, T_("private_redact", "Redact"),
+                                           [this] { Answer(false); });
     previewWords_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     preview_->column().append(*previewWords_);
     preview_->SetFoot(Action{T_("private_redact", "Redact"), [this] { Answer(true); }});
   }
   const auto& now = *reading_->Preview;
   std::vector<std::string> lines = {
-      Format(T_("private_counts", "{0} matches · {1} runs · {2} exports"), CountText(now.PlaceCount), CountText(now.RunCount),
-             CountText(now.ExportCount)),
+      Format(T_("private_counts", "{0} matches · {1} runs · {2} exports"),
+             CountText(now.PlaceCount), CountText(now.RunCount), CountText(now.ExportCount)),
       // a count that is not whole is never said as one that is
       now.Complete ? "" : T_("private_incomplete", "Only some history could be checked.")};
   for (const std::string& repository : ValuesOf(now.FileRepositories)) {
-    lines.push_back(Format(T_("private_repository",
-                              "Also in a file's name in {}. The name will stay the same."), InSentence(Shown(repository))));
+    lines.push_back(Format(
+        T_("private_repository", "Also in a file's name in {}. The name will stay the same."),
+        InSentence(Shown(repository))));
   }
   AddCopies(lines, now.Caveats);
   if (reading_->DeviceOnly) lines.push_back(T_("private_local", "Only on this device"));
-  lines.push_back(T_("private_copies",
-                     "Earlier copies and exports may still contain this value."));
+  lines.push_back(T_("private_copies", "Earlier copies and exports may still contain this value."));
   // a redaction never rewrites history (UI-115)
   lines.push_back(T_("private_commits",
                      "Commits aren’t changed. If this text is in one, change the password or "

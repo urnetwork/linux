@@ -25,8 +25,8 @@
 
 namespace urnw::sidecar::bot {
 
-using AttachedRunsHolder = ControllerHolder<urnet::SidecarAttachedRunsViewController,
-                                            urnet::SidecarAttachedRunsSnapshot>;
+using AttachedRunsHolder =
+    ControllerHolder<urnet::SidecarAttachedRunsViewController, urnet::SidecarAttachedRunsSnapshot>;
 using AttachedAct =
     std::function<void(std::function<void(const urnet::SidecarAttachedRunsViewController&)>)>;
 

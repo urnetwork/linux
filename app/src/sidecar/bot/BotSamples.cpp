@@ -37,8 +37,9 @@ urnet::SidecarDeliveriesSnapshot DeliveryOf() {
   delivery.key = "delivery1";
   delivery.revision = 2;
   delivery.run_id = kRun;
-  delivery.text = "POST /repos/example/limiter/pulls\ntitle: Count right after a restart\n\nReads the "
-                  "stored window before the first request is counted.";
+  delivery.text =
+      "POST /repos/example/limiter/pulls\ntitle: Count right after a restart\n\nReads the "
+      "stored window before the first request is counted.";
   delivery.expires_at_millis = Now() + 600 * kMinuteMillis;
   delivery.can_send = delivery.can_refuse = true;
   delivery.review.emplace();
@@ -46,15 +47,16 @@ urnet::SidecarDeliveriesSnapshot DeliveryOf() {
   review.severity = urnet::SidecarReviewSeverityMajor;
   review.model = "Gemma 4 E4B";
   review.reasons = urnet::SidecarDeliveryReasonList{
-      {"Every request after a restart is counted, whichever client sends it and however many of them "
+      {"Every request after a restart is counted, whichever client sends it and however many of "
+       "them "
        "come in at once",
        "Two requests that come in while the window is read are let through without being counted.",
        "TestRestartBurst sends 200 and counts 198."}};
   urnet::SidecarDeliveryAction act;
   act.kind = "Pull request";
   act.subject = "Count right after a restart";
-  act.fields = urnet::SidecarDeliveryFieldList{{"Repository", "example/limiter"},
-                                               {"Branch", "limiter-fix"}};
+  act.fields =
+      urnet::SidecarDeliveryFieldList{{"Repository", "example/limiter"}, {"Branch", "limiter-fix"}};
   review.actions = urnet::SidecarDeliveryActionList{act};
   snapshot.deliveries = urnet::SidecarDeliveryList{delivery};
   return snapshot;
@@ -104,9 +106,11 @@ urnet::SidecarAgentsFeedSnapshot FeedOf() {
     rows.push_back(made);
     return rows.back();
   };
-  auto& thread = row(urnet::SidecarFeedKindThread, "limiter-fix",
-                     "The restart test passes 200 times. Does the release need a note about it, or is "
-                     "the changelog enough?", 3);
+  auto& thread =
+      row(urnet::SidecarFeedKindThread, "limiter-fix",
+          "The restart test passes 200 times. Does the release need a note about it, or is "
+          "the changelog enough?",
+          3);
   thread.to_names = urnet::StringList{"release-notes"};
   urnet::SidecarFeedReply reply;
   reply.key = "reply1";
@@ -116,10 +120,13 @@ urnet::SidecarAgentsFeedSnapshot FeedOf() {
   reply.at_millis = Now() - kMinuteMillis;
   thread.replies = urnet::SidecarFeedReplyList{reply};
   thread.reply_count = 4;
-  row(urnet::SidecarFeedKindStatus, "release-notes", "Reads the last 40 changes", 6).state = "working";
+  row(urnet::SidecarFeedKindStatus, "release-notes", "Reads the last 40 changes", 6).state =
+      "working";
   row(urnet::SidecarFeedKindSummary, "docs",
-      "The page about limits says what happens at a restart now. Two links in it were old and point to "
-      "the right section.", 48);
+      "The page about limits says what happens at a restart now. Two links in it were old and "
+      "point to "
+      "the right section.",
+      48);
   row(urnet::SidecarFeedKindLaunch, "limiter-fix",
       "Find out why the limiter lets a burst through right after a restart", 92);
   feed.item_count = static_cast<int64_t>(rows.size());
@@ -142,7 +149,9 @@ urnet::SidecarPrivacySnapshot SecretsOf(const std::string& run) {
   key.Kind = "Example Cloud access key";
   key.KindClass = "vendor";
   key.Tail = "k7Qz";
-  key.MaskedContext = "EXAMPLE_CLOUD_KEY=\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022k7Qz go run ./cmd/deploy --stage staging";
+  key.MaskedContext =
+      "EXAMPLE_CLOUD_KEY=\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022k7Qz go run ./cmd/deploy "
+      "--stage staging";
   key.Run = run;
   key.Place = "The output of a command";
   key.FirstSeenMs = Now() - 4 * kMinuteMillis;
@@ -204,8 +213,9 @@ urnet::SidecarLeftOpenSnapshot LeftOpenListOf() {
     rows.push_back(made);
     return rows.back();
   };
-  auto& question = row("open1", "waiting", urnet::SidecarLeftOpenQuestion,
-                       "Should a request that comes in while the stored window is read wait for it?", 26);
+  auto& question =
+      row("open1", "waiting", urnet::SidecarLeftOpenQuestion,
+          "Should a request that comes in while the stored window is read wait for it?", 26);
   question.amber = question.can_recommend = true;
   question.can_drop = false;
   row("open2", "limiter", urnet::SidecarLeftOpenWork,
@@ -232,7 +242,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenItemSampleOf() {
   urnet::SidecarLeftOpenSnapshot open = LeftOpenListOf();
   open.item.emplace();
   open.item->row = ValuesOf(open.rows)[1];
-  open.item->why = "The run ended before the branch was merged. It holds one commit that nothing else holds.";
+  open.item->why =
+      "The run ended before the branch was merged. It holds one commit that nothing else holds.";
   open.item->next = "Merge it into main, or drop it.";
   open.item->worktree = "/home/sam/work/api/.worktrees/limiter-old-counter";
   open.item->paths = urnet::StringList{"services/limiter/internal/window/window.go",
@@ -251,7 +262,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
   review.item_key = "open2";
   review.title = ValuesOf(open.rows)[1].title;
   urnet::SidecarLeftOpenEffectList effects;
-  const auto effect = [&effects](const char* kind, const char* text) -> urnet::SidecarLeftOpenEffect& {
+  const auto effect = [&effects](const char* kind,
+                                 const char* text) -> urnet::SidecarLeftOpenEffect& {
     urnet::SidecarLeftOpenEffect made;
     made.key = "effect" + std::to_string(effects.size());
     made.version = 1;
@@ -266,11 +278,14 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
     review.commit_count = 2;
     review.ignored_count = 1;
     review.ignored_bytes = 1'240'000;
-    effect(urnet::SidecarLeftOpenEffectCommit, "3f2c9a1 Read the stored window before the first request");
-    auto& change = effect(urnet::SidecarLeftOpenEffectFile, "services/limiter/internal/window/clock.go");
+    effect(urnet::SidecarLeftOpenEffectCommit,
+           "3f2c9a1 Read the stored window before the first request");
+    auto& change =
+        effect(urnet::SidecarLeftOpenEffectFile, "services/limiter/internal/window/clock.go");
     change.change = "untracked";
     change.byte_count = 2'410;
-    effect(urnet::SidecarLeftOpenEffectIgnoredFile, "services/limiter/coverage.out").byte_count = 1'240'000;
+    effect(urnet::SidecarLeftOpenEffectIgnoredFile, "services/limiter/coverage.out").byte_count =
+        1'240'000;
   } else {
     review.commit_file_count = 2;
     review.commit_count = 1;
@@ -285,8 +300,8 @@ urnet::SidecarLeftOpenSnapshot LeftOpenReviewOf(const std::string& verb) {
     step.step->destination = "git.example.com/example/limiter";
     step.step->practice = urnet::SidecarLeftOpenPracticeMerge;
     effect(urnet::SidecarLeftOpenEffectCheck, "go test ./services/limiter/...");
-    effect(urnet::SidecarLeftOpenEffectCommitFile, "services/limiter/internal/window/window.go").change =
-        "staged";
+    effect(urnet::SidecarLeftOpenEffectCommitFile, "services/limiter/internal/window/window.go")
+        .change = "staged";
   }
   review.row_count = static_cast<int64_t>(effects.size());
   review.can_confirm = true;
@@ -326,13 +341,17 @@ urnet::SidecarAttachedRunsSnapshot AttachedOf(size_t open) {
   asks.prompt->state = "answer";
   asks.prompt->can_answer = true;
   asks.prompt->text =
-      "Allow this command?\n\nrsync --archive --delete ./build/ deploy@staging.example.com:/srv/limiter/"
-      "releases/2026-12-23/with/a/very/long/folder/name/\n\nReason: the release checks need the build on "
+      "Allow this command?\n\nrsync --archive --delete ./build/ "
+      "deploy@staging.example.com:/srv/limiter/"
+      "releases/2026-12-23/with/a/very/long/folder/name/\n\nReason: the release checks need the "
+      "build on "
       "the staging machine. It deletes what is there and not in ./build/.";
-  auto& works = run("attached2", "working", "Read the open changes of the last week and list what "
-                                            "each of them needs before it can be merged");
+  auto& works = run("attached2", "working",
+                    "Read the open changes of the last week and list what "
+                    "each of them needs before it can be merged");
   works.tool = "Reads services/limiter";
-  works.last_words = "Two of the nine changes wait for a test. See https://example.com/changes for the rest.";
+  works.last_words =
+      "Two of the nine changes wait for a test. See https://example.com/changes for the rest.";
   works.steer = "after_turn";
   auto& waits = run("attached3", "queued", "Update the page about limits");
   waits.position = 2;
@@ -356,7 +375,8 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
   send.step = step;
   send.task = "Run the release checks and say which fail";
   if (step == "choose") {
-    const auto session = [](const char* key, const char* project, const char* permission, bool busy) {
+    const auto session = [](const char* key, const char* project, const char* permission,
+                            bool busy) {
       urnet::SidecarAttachedSession made;
       made.key = key;
       made.device = "dana-laptop";
@@ -369,8 +389,10 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
       return made;
     };
     send.sessions = urnet::SidecarAttachedSessionList{
-        session("s1", "example/limiter", "asks before each command that writes or uses the network", false),
-        session("s2", "example/docs", "runs every command without asking, outside the sandbox too", true)};
+        session("s1", "example/limiter", "asks before each command that writes or uses the network",
+                false),
+        session("s2", "example/docs", "runs every command without asking, outside the sandbox too",
+                true)};
     send.session_count = 24;
     send.has_more = send.can_search = true;
   } else if (step == "disclosure") {
@@ -380,9 +402,11 @@ urnet::SidecarAttachedSend SendOf(const std::string& step) {
     auto& text = *send.disclosure;
     text.id = "codex";
     text.text_version = 1;
-    text.summary = "The task goes to a session of another program, under that program's own account.";
+    text.summary =
+        "The task goes to a session of another program, under that program's own account.";
     text.exposed = urnet::StringList{
-        "The whole task, and each file that the session reads for it, go to the company behind the program",
+        "The whole task, and each file that the session reads for it, go to the company behind the "
+        "program",
         "The company keeps them as its own terms say, which may include training its models",
         "Everyone who can read the session on dana-laptop reads the task too"};
     text.private_ = urnet::StringList{"Your other sessions and your vault are not read"};
@@ -406,7 +430,9 @@ urnet::SidecarAgentInstructionsSnapshot InstructionsOf() {
   snapshot.instructions.emplace();
   auto& now = *snapshot.instructions;
   now.text = "Write in plain English.\nAsk before you add a dependency.";
-  now.draft = "Write in plain English, in short sentences.\nRun the tests of a package before you say it works.";
+  now.draft =
+      "Write in plain English, in short sentences.\nRun the tests of a package before you say it "
+      "works.";
   now.has_draft = now.has_newer = now.can_edit = now.can_save = true;
   now.revision = "2";
   now.changed_millis = Now() - 3 * 60 * kMinuteMillis;
@@ -428,9 +454,9 @@ urnet::SidecarModelSettingsSnapshot ExitsOf() {
     made.own = own;
     return made;
   };
-  snapshot.exits = urnet::SidecarModelExitList{exit("", "", urnet::SidecarModelExitAuto, false),
-                                               exit("anthropic", "Anthropic",
-                                                    urnet::SidecarModelExitDevice, true)};
+  snapshot.exits = urnet::SidecarModelExitList{
+      exit("", "", urnet::SidecarModelExitAuto, false),
+      exit("anthropic", "Anthropic", urnet::SidecarModelExitDevice, true)};
   snapshot.exits_page.emplace();
   auto& page = *snapshot.exits_page;
   page.read = SampleRead<urnet::SidecarReadState>("content");

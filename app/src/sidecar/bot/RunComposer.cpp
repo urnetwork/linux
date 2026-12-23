@@ -23,25 +23,28 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 std::string NoticeWords(const urnet::SidecarBotRunNotice& notice) {
   const std::string& id = notice.id;
   if (id == urnet::SidecarBotNoticeUnknownCommand) {
-    return Format(T_("bot_run_unknown_command", "{} isn’t a command here"), InSentence(notice.text));
+    return Format(T_("bot_run_unknown_command", "{} isn’t a command here"),
+                  InSentence(notice.text));
   }
   if (id == urnet::SidecarBotNoticeUnknownModel) {
     return Format(T_("bot_run_unknown_model", "No model is named {}"), InSentence(notice.text));
   }
   if (id == urnet::SidecarBotNoticeNextModel) {
-    return Format(T_("bot_run_next_model", "The next session starts on {}"), InSentence(notice.text));
+    return Format(T_("bot_run_next_model", "The next session starts on {}"),
+                  InSentence(notice.text));
   }
-  if (id == urnet::SidecarBotNoticeNoSession) return T_("bot_run_no_session",
-                                                        "Start a session first");
+  if (id == urnet::SidecarBotNoticeNoSession)
+    return T_("bot_run_no_session", "Start a session first");
   if (id == urnet::SidecarBotNoticeSendOffline) {
-    return JoinFacts({T_("bot_run_send_failed", "Your message wasn’t sent"), T_("bot_agent_status_offline",
-                                                                                "Offline")});
+    return JoinFacts({T_("bot_run_send_failed", "Your message wasn’t sent"),
+                      T_("bot_agent_status_offline", "Offline")});
   }
-  if (id == urnet::SidecarBotNoticeSendUnsure) return T_("bot_agents_send_unsure",
-                                                         "Your message may have arrived. Look "
-                                                         "for it here before you send it again.");
-  if (id == urnet::SidecarBotNoticeStopFailed) return T_("something_went_wrong",
-                                                         "Something went wrong.");
+  if (id == urnet::SidecarBotNoticeSendUnsure)
+    return T_("bot_agents_send_unsure",
+              "Your message may have arrived. Look "
+              "for it here before you send it again.");
+  if (id == urnet::SidecarBotNoticeStopFailed)
+    return T_("something_went_wrong", "Something went wrong.");
   return JoinFacts({T_("bot_run_send_failed", "Your message wasn’t sent"), Shown(notice.text)});
 }
 
@@ -54,19 +57,19 @@ bool Failed(const std::string& notice) {
 // Why the chosen model can't be sent to. "" for nothing in the way.
 std::string HoldWords(const std::string& reason) {
   if (reason == urnet::SidecarBotHoldReview) return T_("attached_title", "Attached sessions");
-  if (reason == urnet::SidecarBotHoldTeam) return T_("models_team_tee_floor",
-                                                     "Your team allows models in a TEE or on "
-                                                     "your device");
-  if (reason == urnet::SidecarBotHoldTeeOnly) return T_("models_tee_only_active",
-                                                        "TEE only is on");
+  if (reason == urnet::SidecarBotHoldTeam)
+    return T_("models_team_tee_floor",
+              "Your team allows models in a TEE or on "
+              "your device");
+  if (reason == urnet::SidecarBotHoldTeeOnly) return T_("models_tee_only_active", "TEE only is on");
   if (reason == urnet::SidecarBotHoldRefused) return T_("models_not_allowed", "Not allowed");
   return {};
 }
 
 std::string CommandWords(const std::string& command) {
   if (command == urnet::SidecarBotCommandNew) return T_("bot_run_new_session", "New session");
-  if (command == urnet::SidecarBotCommandCompact) return T_("bot_run_compact_title",
-                                                            "Compact this session");
+  if (command == urnet::SidecarBotCommandCompact)
+    return T_("bot_run_compact_title", "Compact this session");
   if (command == urnet::SidecarBotCommandModel) return T_("bot_run_models_title", "Model");
   if (command == urnet::SidecarBotCommandTemplates) return T_("templates", "Templates");
   return {};
@@ -269,8 +272,8 @@ void RunFoot::Show(const urnet::SidecarBotRunSnapshot& snapshot) {
   // the turn
   composer_.Show({name.empty() ? T_("bot_run_placeholder", "Message the agent")
                                : Format(T_("bot_run_reply_to", "Reply to {}"), InSentence(name)),
-                  snapshot.can_queue ? T_("bot_run_steer", "Send now to steer") : "", snapshot.can_send,
-                  !snapshot.sending_mode.empty()});
+                  snapshot.can_queue ? T_("bot_run_steer", "Send now to steer") : "",
+                  snapshot.can_send, !snapshot.sending_mode.empty()});
   std::vector<Action> more;
   if (snapshot.can_queue) {
     more.push_back({T_("bot_run_queue", "Queue"), actions_.queue, false, snapshot.can_send});
@@ -331,7 +334,8 @@ void RunFoot::ShowThread(const urnet::SidecarThreadSnapshot* thread) {
   while (auto* child = waiting_.get_first_child()) waiting_.remove(*child);
   waiting_.set_visible(!waits.empty());
   for (const std::string& text : waits) {
-    auto* line = MakeWords(Format(T_("bot_run_waiting_to_go", "Waiting to go: {}"), Shown(text)), "ur-sc-detail");
+    auto* line = MakeWords(Format(T_("bot_run_waiting_to_go", "Waiting to go: {}"), Shown(text)),
+                           "ur-sc-detail");
     line->add_css_class("ur-bot-faint");
     line->set_ellipsize(Pango::EllipsizeMode::END);
     line->set_lines(1);

@@ -33,9 +33,10 @@ void RunOpener::Open(const std::string& run, const std::string& label) {
   if (!sessions_) {
     const Attached& attached = context_.host.attached();
     if (!attached.sidecar) return;
-    sessions_ = std::make_unique<Holder>(
-        context_.host.loops(), [this](const auto& snapshot) { Draw(snapshot.get()); });
-    sessions_->Open([attached] { return attached.sidecar->openSessionsViewController(*attached.api); });
+    sessions_ = std::make_unique<Holder>(context_.host.loops(),
+                                         [this](const auto& snapshot) { Draw(snapshot.get()); });
+    sessions_->Open(
+        [attached] { return attached.sidecar->openSessionsViewController(*attached.api); });
   }
   sessions_->Act([run, label](const Controller& c) { c.openRun(run, label); });
 }
@@ -47,7 +48,8 @@ void RunOpener::Draw(const urnet::SidecarSessionsSnapshot* snapshot) {
         SwitchSheet::Actions actions;
         actions.chooseModel = [this] {
           // the picker shows in the page's place, and the switch waits for it
-          link_->takesModel = [this, alive = std::weak_ptr<bool>(alive_)](const std::string& model) {
+          link_->takesModel = [this,
+                               alive = std::weak_ptr<bool>(alive_)](const std::string& model) {
             if (alive.expired() || !sessions_) return;
             sessions_->Act([model](const Controller& c) { c.chooseModel(model); });
           };
@@ -57,9 +59,9 @@ void RunOpener::Draw(const urnet::SidecarSessionsSnapshot* snapshot) {
         actions.confirm = [this](int64_t plan) {
           sessions_->Act([plan](const Controller& c) { c.confirmSwitch(plan); });
         };
-        return std::make_unique<SwitchSheet>(over_, *snapshot->switching, std::move(actions), [this] {
-          sessions_->Act([](const Controller& c) { c.dismissSwitch(); });
-        });
+        return std::make_unique<SwitchSheet>(
+            over_, *snapshot->switching, std::move(actions),
+            [this] { sessions_->Act([](const Controller& c) { c.dismissSwitch(); }); });
       },
       [&](SwitchSheet& sheet) { sheet.Show(*snapshot->switching); });
   if (!snapshot || snapshot->open_agent_id.empty()) return;
