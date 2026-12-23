@@ -209,7 +209,7 @@ endif
 # the five-section shell and its areas: sidecar_sources and sidecar_test_sources
 subdir('src/sidecar')
 if build_gui
-executable('urnetwork-gui',
+gui = executable('urnetwork-gui',
   sources : [
     'src/main.cpp',
     'src/StartupFailure.cpp',
@@ -341,6 +341,19 @@ executable('urnetwork-gui',
   install : true,
   # AppDir layout: usr/bin/urnetwork-gui next to usr/lib/libURnetworkSdk.so
   install_rpath : '$ORIGIN/../lib')
+
+# The Bot's transcript, drawn by the app's own objects on a display; skipped without
+# one. The app's main is among them: the test's own, linked first, is the one that runs.
+sidecar_thread_tests = executable('sidecar-thread-tests',
+  sources : ['tests/SidecarThreadWidgetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--allow-multiple-definition',
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
 else
   message('gtkmm-4.0/libadwaita-1 not found: building the daemon half only ' +
           '(pass -Dgui=enabled to require the GUI)')

@@ -1,0 +1,111 @@
+// What the person writes to an agent: under a run (T1), and under a session joined
+// from another device (T9). Enter sends and Shift+Enter breaks the line; Page Up and
+// Page Down read the transcript over it. Whether a message can go is the controller's
+// to say. GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <string>
+#include <vector>
+
+#include <gtkmm.h>
+
+#include "sidecar/Kit.hpp"
+#include "sidecar/bot/BotParts.hpp"
+
+namespace urnet {
+struct SidecarBotRunSnapshot;
+struct SidecarThreadSnapshot;
+}  // namespace urnet
+
+namespace urnw::sidecar::bot {
+
+class Composer : public Gtk::Box {
+ public:
+  struct State {
+    Glib::ustring placeholder;
+    // what Send does now, where that is more than to send: its tooltip and its name
+    Glib::ustring sendName;
+    bool canSend = false;
+    bool sending = false;
+  };
+
+  Composer();
+
+  std::function<void(const std::string& text)> onDraft;
+  // the cursor went elsewhere in the same text
+  std::function<void()> onCursor;
+  std::function<void()> onSend;
+  std::function<void(bool up)> onPage;
+
+  void Show(const State& state);
+  // In a menu beside Send. Each a run's: it waits for all of the work, or stops it.
+  void SetMenu(const std::vector<Action>& actions);
+  // The field's text, in place of what is typed.
+  void SetText(const std::string& text);
+  std::string text() const;
+  // Where the cursor is, in UTF-16 units, as the sdk counts them.
+  int64_t cursor();
+  void SetCursor(int64_t units);
+  void FocusField() { text_.grab_focus(); }
+
+ private:
+  bool Pressed(guint key, Gdk::ModifierType state);
+
+  Gtk::Overlay field_;
+  Gtk::ScrolledWindow scroller_;
+  Gtk::TextView text_;
+  Gtk::Label hint_;
+  Gtk::Button* send_ = nullptr;
+  Gtk::Spinner sending_;
+  Gtk::Box menu_;
+  std::string menuId_;
+  Glib::RefPtr<Gtk::EventControllerKey> keys_;
+  State state_;
+  bool setting_ = false;
+};
+
+// Over the composer of a run: that it reconnects, what went wrong, why the chosen model
+// can't be sent to, what waits to be taken, and the commands that what is typed can
+// become. Each line only while there is something to say.
+class RunFoot : public Gtk::Box {
+ public:
+  struct Actions {
+    std::function<void()> dismissNotice;
+    std::function<void(const std::string& model)> chooseLocalModel;
+    std::function<void(const std::string& id)> command;
+    std::function<void()> queue;
+    std::function<void()> stop;
+  };
+
+  explicit RunFoot(Actions actions);
+
+  void Show(const urnet::SidecarBotRunSnapshot& snapshot);
+  // The thread beside it, or null where there is no session.
+  void ShowThread(const urnet::SidecarThreadSnapshot* thread);
+  Composer& composer() { return composer_; }
+
+ private:
+  void ShowNotice(const urnet::SidecarBotRunSnapshot& snapshot);
+  void ShowHold(const urnet::SidecarBotRunSnapshot& snapshot);
+  void ShowCommands(const std::vector<std::string>& commands);
+
+  const Actions actions_;
+  Gtk::Label offline_;
+  Gtk::Button notice_;
+  Gtk::Label noticeWords_;
+  std::string noticeId_;
+  Gtk::Label hold_;
+  Group local_;
+  Row* localRow_ = nullptr;
+  std::string localModel_;
+  Gtk::Box waiting_{Gtk::Orientation::VERTICAL, 2};
+  std::vector<std::string> waits_;
+  Group commands_;
+  std::vector<std::string> commandIds_;
+  Gtk::Label tooLong_;
+  Composer composer_;
+};
+
+}  // namespace urnw::sidecar::bot

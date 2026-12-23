@@ -102,6 +102,33 @@ src/sidecar/ShellFrame.cpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 # the sidecar's Bot
+src/sidecar/bot/AgentScreen.cpp
+src/sidecar/bot/AttachedParts.cpp
+src/sidecar/bot/AttachedScreen.cpp
+src/sidecar/bot/BotParts.cpp
+src/sidecar/bot/BotWords.cpp
+src/sidecar/bot/CreateHarness.cpp
+src/sidecar/bot/ExitsScreen.cpp
+src/sidecar/bot/FeedParts.cpp
+src/sidecar/bot/FeedScreen.cpp
+src/sidecar/bot/HarnessesScreen.cpp
+src/sidecar/bot/InstructionsScreen.cpp
+src/sidecar/bot/LeftOpenScreen.cpp
+src/sidecar/bot/QuestionParts.cpp
+src/sidecar/bot/RunCards.cpp
+src/sidecar/bot/RunComposer.cpp
+src/sidecar/bot/RunDeadline.cpp
+src/sidecar/bot/RunHead.cpp
+src/sidecar/bot/RunScreen.cpp
+src/sidecar/bot/RunSecrets.cpp
+src/sidecar/bot/RunSheets.cpp
+src/sidecar/bot/SessionsScreen.cpp
+src/sidecar/bot/SwitchSheet.cpp
+src/sidecar/bot/ThreadRow.cpp
+src/sidecar/bot/Transcript.cpp
+src/sidecar/bot/VerdictView.cpp
+src/sidecar/bot/WaitCards.cpp
+src/sidecar/bot/WorkLine.cpp
 # the sidecar's Support
 # the sidecar's Account
 # the sidecar's Storage

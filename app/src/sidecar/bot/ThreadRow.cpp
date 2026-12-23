@@ -1,0 +1,806 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/bot/ThreadRow.hpp"
+
+#include <cstdio>
+#include <utility>
+#include <vector>
+
+#include "DisplayText.hpp"
+#include "I18n.hpp"
+#include "PaneKit.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/GrowingText.hpp"
+#include "sidecar/bot/RunSecrets.hpp"
+#include "sidecar/bot/ThreadText.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::bot {
+
+using Value = urnet::SidecarThreadRow;
+
+// What a row of one kind draws. It is used again for the next row of that kind.
+class RowPart : public Gtk::Box {
+ public:
+  RowPart() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {}
+  virtual void Show(const Value& row, const std::string& text) = 0;
+  // all of the text, whose end is new
+  virtual void ShowText(const std::string& text) { (void)text; }
+
+ protected:
+  void Clear() {
+    while (auto* child = get_first_child()) remove(*child);
+  }
+};
+
+namespace {
+
+constexpr int kFoldedLines = 3;
+constexpr int64_t kShownMillis = 1000;  // a quicker call shows no time
+
+std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
+
+// Redact, in the menu of each of its labels, while the page can.
+void OfferRedactOn(GrowingText& text, ThreadLinks& links) {
+  if (!links.redact) return;
+  text.onLabel = [weak = links.weak_from_this()](Gtk::Label& label) {
+    OfferRedact(label, [weak] {
+      const auto held = weak.lock();
+      return held && held->redact ? held->redact() : nullptr;
+    });
+  };
+}
+
+// The person's own words stand out by their mark and weight; a program's or another
+// agent's say what they are by standing back.
+class PromptPart : public RowPart {
+ public:
+  explicit PromptPart(ThreadLinks& links) : links_(links) {
+    line_.set_spacing(8);
+    mark_.set_valign(Gtk::Align::START);
+    for (const char* style : {"ur-sc-body", "ur-bot-mark"}) mark_.add_css_class(style);
+    kit::MarkDecorative(mark_);
+    line_.append(mark_);
+    append(line_);
+  }
+  void Show(const Value& row, const std::string& text) override {
+    // the same place for text that goes on, without the mark
+    mark_.set_text("›");
+    mark_.set_opacity(row.continues ? 0 : 1);
+    if (!text_ || person_ != row.person) {
+      if (text_) line_.remove(*text_);
+      person_ = row.person;
+      text_ = Gtk::make_managed<GrowingText>(std::vector<std::string>{
+          "ur-sc-body", row.person ? "ur-bot-person" : "ur-bot-muted"});
+      text_->set_hexpand(true);
+      OfferRedactOn(*text_, links_);
+      line_.append(*text_);
+    }
+    text_->SetWriting(row.writing);
+    text_->Set(text);
+  }
+  void ShowText(const std::string& text) override { text_->Set(text); }
+
+ private:
+  ThreadLinks& links_;
+  Gtk::Box line_;
+  Gtk::Label mark_;
+  GrowingText* text_ = nullptr;
+  bool person_ = false;
+};
+
+class AnswerPart : public RowPart {
+ public:
+  explicit AnswerPart(ThreadLinks& links) {
+    OfferRedactOn(text_, links);
+    append(text_);
+  }
+  void Show(const Value& row, const std::string& text) override {
+    const bool waits = text.empty() && row.writing;
+    if (waits && !working_) {
+      append(*(working_ = MakeStatus(Dot::Working, T_("bot_work_working", "Working"))));
+    }
+    if (working_) working_->set_visible(waits);
+    text_.set_visible(!waits);
+    text_.SetWriting(row.writing);
+    text_.Set(text);
+  }
+  void ShowText(const std::string& text) override {
+    if (working_) working_->set_visible(false);
+    text_.set_visible(true);
+    text_.Set(text);
+  }
+
+ private:
+  GrowingText text_{{"ur-sc-body"}};
+  Gtk::Widget* working_ = nullptr;
+};
+
+// A row that shows a part of itself until it is unfolded: by a press on what it shows
+// or by the button at its head, which says which way it goes.
+class FoldingPart : public RowPart {
+ protected:
+  explicit FoldingPart(ThreadLinks& links) : links_(links) {
+    toggle_ = MakeIconButton("pan-down-symbolic", T_("bot_run_show_more", "Show more"),
+                             [this] { Toggle(); });
+    toggle_->set_valign(Gtk::Align::START);
+  }
+  virtual void Draw() = 0;
+
+  bool open() const { return links_.unfolded.count(key_) > 0; }
+  void SetKey(const std::string& key) { key_ = key; }
+  void SetFolds(bool folds) {
+    folds_ = folds;
+    toggle_->set_visible(folds);
+    toggle_->set_icon_name(open() ? "pan-up-symbolic" : "pan-down-symbolic");
+    const Glib::ustring name =
+        open() ? T_("bot_run_show_less", "Show less") : T_("bot_run_show_more", "Show more");
+    toggle_->set_tooltip_text(name);
+    kit::SetAccessibleLabel(*toggle_, name);
+    gtk_accessible_update_state(GTK_ACCESSIBLE(toggle_->gobj()), GTK_ACCESSIBLE_STATE_EXPANDED,
+                                open() ? TRUE : FALSE, -1);
+  }
+  // what is pressed to unfold it, for the pointer
+  void TogglesFrom(Gtk::Widget& widget) {
+    auto press = Gtk::GestureClick::create();
+    press->signal_released().connect([this](int count, double, double) {
+      if (count == 1 && folds_) Toggle();
+    });
+    widget.add_controller(press);
+  }
+  Gtk::Button& toggle() { return *toggle_; }
+
+  ThreadLinks& links_;
+  std::string key_;
+
+ private:
+  void Toggle() {
+    if (links_.unfolded.erase(key_) == 0) links_.unfolded.insert(key_);
+    Draw();
+  }
+
+  Gtk::Button* toggle_ = nullptr;
+  bool folds_ = false;
+};
+
+// What the model thought: its last lines while it writes, its first ones after, and
+// the rest when it is asked for.
+class ThinkingPart : public FoldingPart {
+ public:
+  explicit ThinkingPart(ThreadLinks& links) : FoldingPart(links) {
+    OfferRedactOn(whole_, links);
+    title_.set_text(T_("bot_run_thinking", "Thinking"));
+    title_.add_css_class("ur-sc-detail");
+    title_.set_xalign(0);
+    title_.set_hexpand(true);
+    head_.append(title_);
+    head_.append(toggle());
+    append(head_);
+    folded_ = MakeWords({}, "ur-sc-detail");
+    folded_->add_css_class("ur-bot-faint");
+    append(*folded_);
+    append(whole_);
+    TogglesFrom(head_);
+    TogglesFrom(*folded_);
+  }
+  void Show(const Value& row, const std::string& text) override {
+    SetKey(row.key);
+    continues_ = row.continues;
+    writing_ = row.writing;
+    whole_.SetWriting(writing_);
+    ShowText(text);
+  }
+  void ShowText(const std::string& text) override {
+    text_ = text;
+    Draw();
+  }
+
+ protected:
+  void Draw() override {
+    const auto folded = FoldLines(text_, kFoldedLines, writing_);
+    SetFolds(folded.has_value());
+    title_.set_opacity(continues_ ? 0 : 1);
+    head_.set_visible(!continues_ || folded);
+    const bool all = open() || !folded;
+    folded_->set_visible(!all);
+    whole_.set_visible(all);
+    if (all) {
+      whole_.Set(text_);
+    } else {
+      SetWords(*folded_, Shown(*folded));
+    }
+  }
+
+ private:
+  Gtk::Box head_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Label title_;
+  Gtk::Label* folded_ = nullptr;
+  GrowingText whole_{{"ur-sc-detail", "ur-bot-faint"}};
+  std::string text_;
+  bool continues_ = false;
+  bool writing_ = false;
+};
+
+std::string OutcomeWords(const std::string& outcome) {
+  if (outcome == "ran") return T_("bot_run_approved", "Approved");
+  if (outcome == "changed") return T_("bot_run_approval_changed",
+                                      "What this does changed, so it asks again.");
+  if (outcome == "refused" || outcome == "denied") return T_("bot_run_denied", "Denied");
+  return T_("bot_run_approval_closed", "No longer waiting");
+}
+
+// A call's name, what it was called with and how it stands; under that the end of its
+// output, or what an edit changed.
+class ToolPart : public FoldingPart {
+ public:
+  explicit ToolPart(ThreadLinks& links) : FoldingPart(links) {
+    OfferRedactOn(whole_, links);
+    name_.add_css_class("ur-sc-code");
+    name_.add_css_class("ur-bot-name");
+    name_.set_valign(Gtk::Align::START);
+    summary_.add_css_class("ur-sc-code");
+    summary_.set_xalign(0);
+    summary_.set_hexpand(true);
+    summary_.set_valign(Gtk::Align::START);
+    summary_.set_wrap(true);
+    summary_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+    state_.set_valign(Gtk::Align::START);
+    for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{&name_, &summary_, &state_}) {
+      head_.append(*part);
+    }
+    head_.append(toggle());
+    line_ = MakeWords({}, "ur-sc-detail");
+    folded_ = MakeWords({}, "ur-sc-code");
+    folded_->add_css_class("ur-bot-muted");
+    for (Gtk::Widget* part :
+         std::initializer_list<Gtk::Widget*>{&head_, line_, &diff_, folded_, &whole_}) {
+      column_.append(*part);
+    }
+    card_.AddBlock(column_);
+    append(card_);
+    TogglesFrom(head_);
+    TogglesFrom(*folded_);
+  }
+
+  void Show(const Value& row, const std::string& text) override {
+    SetKey(row.key);
+    tool_ = *row.tool;
+    text_ = text;
+    SetWords(name_, Shown(tool_.name));
+    SetWords(summary_, Shown(tool_.summary));
+    summary_.set_tooltip_text(Shown(tool_.summary));
+    ShowState();
+    const std::string changed =
+        tool_.diff ? "+" + std::to_string(tool_.diff->added_count) + " \u2212" +
+                         std::to_string(tool_.diff->removed_count)
+                   : "";
+    const bool parked = tool_.state == urnet::SidecarThreadToolParked;
+    kit::SetTextOrCollapse(
+        *line_, JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error),
+                           parked ? T_("bot_run_carries_on",
+                                       "The agent is carrying on meanwhile.") : "",
+                           tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
+    whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
+    ShowSearch();
+    Draw();
+  }
+  void ShowText(const std::string& text) override {
+    text_ = text;
+    ShowOutput();
+  }
+
+ protected:
+  void Draw() override {
+    summary_.set_lines(open() ? -1 : 1);
+    summary_.set_ellipsize(open() ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
+    ShowDiff();
+    ShowOutput();
+    ShowAll();
+  }
+
+ private:
+  void ShowState() {
+    std::string id = tool_.state;
+    const bool timed =
+        tool_.state == urnet::SidecarThreadToolDone && tool_.duration_millis >= kShownMillis;
+    if (timed) id += std::to_string(tool_.duration_millis);
+    if (stateId_ == id) return;  // the dot goes on with its pulse
+    stateId_ = id;
+    while (auto* child = state_.get_first_child()) state_.remove(*child);
+    if (tool_.state == urnet::SidecarThreadToolRunning) {
+      state_.append(*MakeStatus(Dot::Working, T_("bot_run_tool_running", "Running")));
+    } else if (tool_.state == urnet::SidecarThreadToolFailed) {
+      state_.append(*MakeWords(T_("bot_run_tool_failed", "Failed"), "ur-sc-error"));
+    } else if (timed) {
+      gchar* seconds = g_strdup_printf("%.1f", static_cast<double>(tool_.duration_millis) / 1000);
+      state_.append(*MakeWords(Format(T_("bot_run_duration", "{} s"), seconds), "ur-sc-detail"));
+      g_free(seconds);
+    } else if (tool_.state != urnet::SidecarThreadToolDone) {
+      state_.append(*MakeChip(tool_.state == urnet::SidecarThreadToolBackground
+                                  ? T_("bot_run_tool_background", "In the background")
+                              : tool_.state == urnet::SidecarThreadToolQueued
+                                  ? T_("attached_queued", "Queued")
+                              : tool_.state == urnet::SidecarThreadToolParked
+                                  ? T_("bot_wait_parked", "Parked")
+                                  : T_("bot_run_stopped", "Stopped")));
+    }
+  }
+
+  // Lines beside each other of one kind are one label, in their colour.
+  void ShowDiff() {
+    while (auto* child = diff_.get_first_child()) diff_.remove(*child);
+    diff_.set_visible(tool_.diff.has_value());
+    if (!tool_.diff) return;
+    const auto& lines = ValuesOf(tool_.diff->lines);
+    const size_t count = open() ? lines.size() : std::min<size_t>(lines.size(), kFoldedLines);
+    for (size_t i = 0; i < count;) {
+      std::string text;
+      const auto& first = lines[i];
+      size_t next = i;
+      for (; next < count && lines[next].added == first.added &&
+             lines[next].removed == first.removed;
+           ++next) {
+        if (next > i) text += '\n';
+        text += lines[next].text;
+      }
+      auto* label = MakeWords(Shown(text), "ur-sc-code", open());
+      label->add_css_class(first.added ? "ur-bot-added" : first.removed ? "ur-bot-removed"
+                                                                        : "ur-bot-muted");
+      diff_.append(*label);
+      i = next;
+    }
+    if (open() && tool_.diff->omitted_line_count > 0) {
+      auto* more = MakeWords("…", "ur-sc-code");
+      more->add_css_class("ur-bot-faint");
+      diff_.append(*more);
+    }
+    SetFolds(lines.size() > kFoldedLines);
+  }
+
+  void ShowOutput() {
+    const bool shows = !tool_.diff && !tool_.search && !WithoutEnd(text_).empty();
+    const auto folded = shows ? FoldLines(text_, kFoldedLines, true) : std::nullopt;
+    if (!tool_.diff) SetFolds(folded.has_value());
+    const bool all = open() || !folded;
+    folded_->set_visible(shows && !all);
+    whole_.set_visible(shows && all);
+    if (!shows) return;
+    if (all) {
+      whole_.Set(text_);
+    } else {
+      SetWords(*folded_, Shown(*folded));
+    }
+  }
+
+  // A search shows what it found only under the words the person accepted it with.
+  void ShowSearch() {
+    for (Gtk::Widget* row : found_) card_.remove(*row);
+    found_.clear();
+    if (!tool_.search) return;
+    const auto& search = *tool_.search;
+    if (search.disclosure_id.empty()) return;
+    const auto disclosure =
+        links_.disclosure ? links_.disclosure(search.disclosure_id) : std::nullopt;
+    if (!disclosure) {
+      if (links_.readDisclosure) links_.readDisclosure(search.disclosure_id);
+      return;
+    }
+    for (const auto& result : ValuesOf(search.results)) {
+      auto* row = Gtk::make_managed<Row>(Shown(result.title.empty() ? result.url : result.title));
+      std::string note = Shown(result.site);
+      if (!result.excerpt.empty()) note += (note.empty() ? "" : "\n") + Shown(result.excerpt);
+      row->SetNote(note);
+      row->SetNoteLines(3);
+      if (!result.url.empty() && links_.link) {
+        row->SetGo();
+        row->OnPress([this, url = result.url] { links_.link(url); });
+      }
+      Found(*row);
+    }
+    auto* note = Gtk::make_managed<Gtk::ListBoxRow>();
+    auto* words = MakeNote(
+        JoinFacts({*disclosure, search.nano_usd > 0 ? PriceText(search.nano_usd) : ""}));
+    words->set_margin_top(8);
+    words->set_margin_bottom(8);
+    note->set_child(*words);
+    note->set_activatable(false);
+    note->set_focusable(false);
+    Found(*note);
+  }
+  void Found(Gtk::ListBoxRow& row) {
+    card_.append(row);
+    found_.push_back(&row);
+  }
+
+  // The whole of an output that was cut, on a page of its own.
+  void ShowAll() {
+    const bool more =
+        open() && tool_.can_read_output && tool_.omitted_line_count > 0 && links_.output;
+    if (all_ && !more) {
+      card_.remove(*all_);
+      all_ = nullptr;
+    }
+    if (!more || all_) return;
+    all_ = Gtk::make_managed<Row>(T_("bot_agents_show_all", "Show all"));
+    all_->SetGo();
+    all_->OnPress([this] { links_.output(key_); });
+    card_.Add(*all_);
+  }
+
+  Group card_;
+  Gtk::Box column_{Gtk::Orientation::VERTICAL, 4};
+  Gtk::Box head_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Label name_;
+  Gtk::Label summary_;
+  Gtk::Box state_{Gtk::Orientation::HORIZONTAL, 0};
+  std::string stateId_ = "none yet";
+  Gtk::Label* line_ = nullptr;
+  Gtk::Box diff_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Label* folded_ = nullptr;
+  GrowingText whole_{{"ur-sc-code", "ur-bot-muted"}};
+  std::vector<Gtk::ListBoxRow*> found_;
+  Row* all_ = nullptr;
+  urnet::SidecarThreadToolView tool_;
+  std::string text_;
+};
+
+// ---- what the run says of itself ---------------------------------------------------
+
+std::string GoneWords(const std::string& gone) {
+  if (gone == urnet::SidecarThreadGoneErased) return T_("bot_run_gone_erased",
+                                                        "This part was erased.");
+  if (gone == urnet::SidecarThreadGoneExpired) return T_("bot_run_gone_expired",
+                                                         "This part isn’t kept any more.");
+  if (gone == urnet::SidecarThreadGoneAway) return T_("bot_run_gone_away",
+                                                      "This part is on a device that can’t be "
+                                                      "reached now.");
+  return T_("bot_run_gone_invalid", "This part can’t be read.");
+}
+
+// A line this build has no words for shows nothing: a newer sidecar's, whose meaning
+// isn't known here.
+std::string LineWords(const urnet::SidecarThreadLineView& line) {
+  const std::string text = Shown(line.text);
+  const std::string& what = line.what;
+  if (what == urnet::SidecarThreadLinePickWarning) return text;
+  if (what == urnet::SidecarThreadLinePlanCut) {
+    return Format(T_("bot_deadline_cut", "Cut {} → later"), InSentence(line.text));
+  }
+  if (what == urnet::SidecarThreadLineCompacting) return T_("bot_run_compacting",
+                                                            "Compacting the context…");
+  if (what == urnet::SidecarThreadLineCompacted) {
+    return Format(T_("bot_run_compacted", "Context compacted from {0} to about {1} tokens"), CountText(line.first), CountText(line.second));
+  }
+  if (what == urnet::SidecarThreadLineCompactFailed) return T_("bot_run_compact_failed",
+                                                               "The context wasn’t compacted");
+  if (what == urnet::SidecarThreadLineAborted) return T_("bot_run_stopped", "Stopped");
+  if (what == urnet::SidecarThreadLineProblem) return T_("bot_run_problem_reported",
+                                                         "Problem reported");
+  if (what == urnet::SidecarThreadLineWaited) {
+    return Format(T_("bot_wait_waited", "Waited {0} on {1}"), WaitText(line.first), InSentence(line.text));
+  }
+  if (what == urnet::SidecarThreadLineFailed) return T_("bot_run_run_failed",
+                                                        "The run ended on an error");
+  if (what == urnet::SidecarThreadLineRetrying) {
+    return Format(T_("bot_run_retrying", "Trying again: {0} of {1}"), line.first, line.second);
+  }
+  if (what == urnet::SidecarThreadLineSpawned) {
+    return Format(T_("bot_run_spawned", "Started {}"), InSentence(line.text));
+  }
+  if (what == urnet::SidecarThreadLineExited) {
+    return Format(T_("bot_run_exited", "{} finished"), InSentence(line.text));
+  }
+  if (what == urnet::SidecarThreadLinePlanLimit) {
+    return Format(T_("plan_limit_title", "Your {} plan reached its limit"), InSentence(line.text));
+  }
+  if (what == urnet::SidecarThreadLineEnded) return T_("bot_run_ended",
+                                                       "This session ended when the app went to "
+                                                       "the background. A new message starts a "
+                                                       "new one.");
+  return {};
+}
+
+// The rows that don't change once they are there, drawn anew where one does.
+class SaidPart : public RowPart {
+ public:
+  explicit SaidPart(ThreadLinks& links) : links_(links) {}
+
+  void Show(const Value& row, const std::string&) override {
+    Clear();
+    if (!row.gone.empty()) {
+      append(*MakeWords(GoneWords(row.gone), "ur-sc-detail"));
+    } else if (row.status) {
+      ShowStatus(*row.status);
+    } else if (row.approval) {
+      ShowApproval(*row.approval);
+    } else if (row.request) {
+      set_spacing(4);
+      append(*MakeOutside(JoinFacts({row.request->title,
+                                     row.request->closed ? T_("bot_run_request_answered",
+                                                              "Answered")
+                                                         : ""}),
+                          "ur-sc-detail"));
+      if (!row.request->message.empty()) Faint(row.request->message, "ur-sc-detail");
+    } else if (row.plan) {
+      ShowPlan(*row.plan);
+    } else if (row.review) {
+      ShowReview(*row.review);
+    } else if (row.line) {
+      ShowLine(*row.line, row.untrusted);
+    }
+  }
+
+ private:
+  void Faint(const std::string& text, const char* style) {
+    auto* label = MakeOutside(text, style);
+    label->add_css_class("ur-bot-faint");
+    append(*label);
+  }
+
+  // After each answer: how its model was seen, what it cost and what the run did.
+  void ShowStatus(const urnet::SidecarThreadStatusView& status) {
+    const std::string words = JoinFacts({
+        Shown(status.model),
+        ModelSeenWords(status.label),
+        status.nano_usd > 0 ? Format(T_("bot_run_cost_answer", "this answer {}"), PriceText(status.nano_usd)) : "",
+        status.run_nano_usd > 0 ? Format(T_("bot_run_cost_run", "this run {}"), PriceText(status.run_nano_usd))
+                                : "",
+        status.mentor_count > 0 ? Format(T_("amp_mentor_count", "Mentor × {}"), status.mentor_count) : "",
+        status.mentor_nano_usd > 0 ? PriceText(status.mentor_nano_usd) : "",
+        status.attempt > 1 ? Format(T_("amp_attempt", "Attempt {}"), status.attempt) : "",
+    });
+    auto* label = MakeWords(words, "ur-sc-detail");
+    label->add_css_class("ur-bot-faint");
+    label->set_visible(!words.empty());
+    append(*label);
+  }
+
+  // One that was decided, at the place it was asked. The ones that wait stand over the
+  // composer.
+  void ShowApproval(const urnet::SidecarThreadApprovalView& approval) {
+    set_spacing(4);
+    const std::string outcome = approval.changed             ? T_("bot_run_approval_changed",
+                                                                  "What this does changed, so "
+                                                                  "it asks again.")
+                                : approval.automatic         ? T_("bot_run_approved_auto",
+                                                                  "Approved automatically by "
+                                                                  "this device’s check")
+                                : approval.state == "approved" ? T_("bot_run_approved",
+                                                                    "Approved")
+                                : approval.state == "denied"   ? T_("bot_run_denied", "Denied")
+                                : approval.state.empty()       ? T_("bot_run_approval_title",
+                                                                    "Approval needed")
+                                                               : T_("bot_run_approval_closed",
+                                                                    "No longer waiting");
+    append(*MakeWords(JoinFacts({outcome, Shown(approval.note)}), "ur-sc-detail"));
+    if (approval.tainted) append(*MakeWords(T_("private_outside",
+                                               "This run read outside content. Check the "
+                                               "destination."), "ur-sc-warned"));
+    auto* text = MakeOutside(approval.text, "ur-sc-code");
+    text->add_css_class("ur-bot-muted");
+    append(*text);
+    if (approval.shortened) Faint("…", "ur-sc-code");
+  }
+
+  // What changed in the plan, which opens it.
+  void ShowPlan(const urnet::SidecarThreadPlanView& plan) {
+    auto* card = Gtk::make_managed<Group>();
+    auto* head = Gtk::make_managed<Row>(plan.new_goal && !plan.goal.empty()
+                                            ? Glib::ustring(Shown(plan.goal))
+                                            : Glib::ustring(T_("bot_work_plan_updated",
+                                                               "Plan updated")));
+    const auto counted = [](int64_t count, const char* text) {
+      return count > 0 ? Format(text, count) : std::string();
+    };
+    head->SetNote(JoinFacts({
+        plan.new_goal ? T_("bot_work_new_goal", "New goal") : "",
+        plan.total_step_count > 0 ? OfText(plan.done_count, plan.total_step_count) : "",
+        counted(plan.added_count,
+                TN_("bot_work_added", "{} added", "{} added", static_cast<unsigned long>(plan.added_count))),
+        counted(plan.failed_count,
+                TN_("bot_work_failed", "{} failed", "{} failed", static_cast<unsigned long>(plan.failed_count))),
+        counted(plan.blocked_count,
+                TN_("bot_work_blocked", "{} blocked", "{} blocked", static_cast<unsigned long>(plan.blocked_count))),
+        counted(plan.skipped_count,
+                TN_("bot_work_skipped", "{} skipped", "{} skipped", static_cast<unsigned long>(plan.skipped_count))),
+        plan.together_count > 1 ? Format(T_("plan_simultaneous", "{} running at once"), plan.together_count) : "",
+    }));
+    if (links_.plan) {
+      head->SetGo();
+      head->set_tooltip_text(T_("bot_work_open_plan", "Open the plan"));
+      head->OnPress([this] { links_.plan(); });
+    }
+    card->Add(*head);
+    for (const auto& step : ValuesOf(plan.steps)) {
+      auto* row = Gtk::make_managed<Row>(Shown(step.title));
+      row->SetNote(Shown(step.note));
+      row->SetNoteLines(2);
+      row->SetValue(StepWord(step.state));
+      card->Add(*row);
+    }
+    append(*card);
+  }
+
+  // The independent review of a delivery (T69), whole: only the request that waits can
+  // answer it.
+  void ShowReview(const urnet::SidecarThreadReviewView& review) {
+    set_spacing(8);
+    auto* card = Gtk::make_managed<Group>();
+    auto* head = Gtk::make_managed<Row>(review.passed ? T_("delivery_review_passed",
+                                                           "Reviewed before delivery · passed")
+                                                      : T_("delivery_review_failed",
+                                                           "Didn't pass review"));
+    head->SetNote(JoinFacts({Shown(review.model), T_("delivery_review_check",
+                                                     "Reviewer · 1 check"),
+                             PriceText(review.nano_usd)}));
+    const std::string severity = SeverityWord(review.severity);
+    if (!severity.empty()) {
+      head->SetChip(severity, review.passed ? Tone::Neutral : Tone::Danger);
+    }
+    card->Add(*head);
+    const auto& reasons = ValuesOf(review.reasons);
+    for (const auto& reason : reasons) {
+      card->AddBlock(*MakeFinding(reason.finding, reason.criterion, reason.evidence));
+    }
+    append(*card);
+    if (!reasons.empty()) append(*MakeNote(T_("delivery_review_reading",
+                                              "The reviewer's reading of the result")));
+  }
+
+  void ShowLine(const urnet::SidecarThreadLineView& line, bool untrusted) {
+    const std::string words = LineWords(line);
+    if (words.empty()) return;
+    const std::string& what = line.what;
+    const bool failed =
+        what == urnet::SidecarThreadLineFailed || what == urnet::SidecarThreadLineCompactFailed;
+    const bool warns = what == urnet::SidecarThreadLinePickWarning ||
+                       what == urnet::SidecarThreadLinePlanLimit;
+    append(*MakeWords(JoinFacts({words, untrusted ? T_("bot_run_untrusted_text",
+                                                       "Untrusted text") : ""}),
+                      failed ? "ur-sc-error" : warns ? "ur-sc-warned" : "ur-sc-detail"));
+    const std::string& text = what == urnet::SidecarThreadLineCompactFailed ||
+                                      what == urnet::SidecarThreadLineProblem || failed
+                                  ? line.text
+                              : what == urnet::SidecarThreadLinePlanCut ? line.detail
+                                                                        : std::string();
+    if (!text.empty()) append(*MakeOutside(text));
+  }
+
+  ThreadLinks& links_;
+};
+
+// What a run came to: whether it was checked, its tries, what it left open and what it
+// keeps for later runs.
+class ResultPart : public RowPart {
+ public:
+  explicit ResultPart(ThreadLinks& links) : links_(links) { set_spacing(8); }
+
+  void Show(const Value& row, const std::string&) override {
+    Clear();
+    more_.clear();
+    key_ = row.key;
+    const auto& result = *row.result;
+    auto* card = Gtk::make_managed<Group>();
+    head_ = Gtk::make_managed<Row>(result.check == "passed"   ? T_("amp_checked", "Checked")
+                                   : result.check == "failed" ? T_("amp_failed", "Check failed")
+                                                              : T_("amp_unchecked",
+                                                                   "Not checked"));
+    head_->SetNote(Shown(result.check_detail));
+    card->Add(*head_);
+    for (const auto& attempt : ValuesOf(result.attempts)) {
+      auto* line = Gtk::make_managed<Row>(Format(T_("amp_attempt", "Attempt {}"), attempt.index));
+      line->SetNote(Shown(attempt.status));
+      line->SetValue(PriceText(attempt.nano_usd));
+      More(*card, *line);
+    }
+    for (const auto& kept : ValuesOf(result.remembered)) {
+      auto* line = Gtk::make_managed<Row>(Shown(kept.text));
+      line->ShowWhole();
+      line->SetNote(T_("amp_memory", "Memory"));
+      More(*card, *line);
+    }
+    if (!result.check_detail.empty() || !more_.empty()) {
+      head_->OnPress([this] {
+        if (links_.unfolded.erase(key_) == 0) links_.unfolded.insert(key_);
+        Fold();
+      });
+    }
+    append(*card);
+    Fold();
+    const auto& leftOpen = ValuesOf(result.left_open);
+    if (!leftOpen.empty()) {
+      auto* title = MakeSectionTitle(T_("amp_left_open", "Left open"));
+      title->set_margin_top(8);
+      append(*title);
+      auto* items = Gtk::make_managed<Group>();
+      for (const auto& item : leftOpen) {
+        auto* line = Gtk::make_managed<Row>(Shown(item.title));
+        line->ShowWhole();
+        line->SetNote(JoinFacts(
+            {item.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "", Shown(item.why)}));
+        if (item.can_preview && links_.leftOpen) {
+          line->SetGo();
+          line->OnPress([this, id = item.id] { links_.leftOpen(id); });
+        }
+        items->Add(*line);
+      }
+      append(*items);
+    }
+    if (result.can_retry && links_.model) {
+      auto* retry = MakeButton(ButtonKind::Secondary, {T_("amp_retry_model",
+                                                          "Retry with another model"), links_.model});
+      retry->set_halign(Gtk::Align::START);
+      append(*retry);
+    }
+  }
+
+ private:
+  void More(Group& card, Row& row) {
+    card.Add(row);
+    more_.push_back(&row);
+  }
+  void Fold() {
+    const bool open = links_.unfolded.count(key_) > 0;
+    head_->SetNoteLines(open ? -1 : 1);
+    for (Row* row : more_) row->set_visible(open);
+    gtk_accessible_update_state(GTK_ACCESSIBLE(head_->gobj()), GTK_ACCESSIBLE_STATE_EXPANDED,
+                                open ? TRUE : FALSE, -1);
+  }
+
+  ThreadLinks& links_;
+  std::string key_;
+  Row* head_ = nullptr;
+  std::vector<Row*> more_;
+};
+
+// Which part draws a row.
+std::string PartOf(const Value& row) {
+  if (!row.gone.empty()) return "said";
+  if (row.tool) return "tool";
+  if (row.result) return "result";
+  if (row.status || row.approval || row.request || row.plan || row.review || row.line) return "said";
+  if (row.kind == urnet::SidecarThreadUser) return "prompt";
+  if (row.kind == urnet::SidecarThreadThinking) return "thinking";
+  return "answer";
+}
+
+RowPart* MakePart(const std::string& kind, ThreadLinks& links) {
+  if (kind == "said") return Gtk::make_managed<SaidPart>(links);
+  if (kind == "tool") return Gtk::make_managed<ToolPart>(links);
+  if (kind == "result") return Gtk::make_managed<ResultPart>(links);
+  if (kind == "prompt") return Gtk::make_managed<PromptPart>(links);
+  if (kind == "thinking") return Gtk::make_managed<ThinkingPart>(links);
+  return Gtk::make_managed<AnswerPart>(links);
+}
+
+}  // namespace
+
+ThreadRow::ThreadRow(std::shared_ptr<ThreadLinks> links)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0), links_(std::move(links)) {
+  set_margin_start(16);
+  set_margin_end(16);
+}
+
+ThreadRow::~ThreadRow() = default;
+
+void ThreadRow::Show(const Value& row, const std::string& text) {
+  const std::string kind = PartOf(row);
+  if (kind != kind_) {
+    if (part_) remove(*part_);
+    kind_ = kind;
+    part_ = MakePart(kind, *links_);
+    append(*part_);
+  }
+  text_ = text;
+  part_->set_margin_top(GapOver(row.kind, row.continues));
+  part_->Show(row, text_);
+}
+
+void ThreadRow::Grow(const std::string& piece) {
+  text_ += piece;
+  if (part_) part_->ShowText(text_);
+}
+
+}  // namespace urnw::sidecar::bot

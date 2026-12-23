@@ -1,0 +1,64 @@
+// One row of a run's transcript (T1), and of a session joined from another device
+// (T9): the prompt, the answer, a tool's call, and what the run says of itself. All
+// of it is someone else's words, so none of it is markup; what the app says is from
+// the row's kind and states.
+//
+// A list draws one widget for many rows: Show sets all of it, and Grow takes the next
+// piece of a text that is still being written, which lays out the end of that text
+// and nothing else. Whether a row is unfolded is kept by its key, so it stays as it
+// was while the row is out of sight.
+//
+// GTK main loop only.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+
+#include <gtkmm.h>
+
+namespace urnet {
+struct SidecarThreadRow;
+}
+
+namespace urnw::sidecar::bot {
+
+// What a row leads to, and what it needs to know. One without a way there leaves it
+// empty, and the row shows none.
+struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
+  std::function<void(const std::string& url)> link;  // a search result's page
+  std::function<void(const std::string& rowKey)> output;  // the whole output of a tool
+  std::function<void(const std::string& itemKey)> leftOpen;  // T35
+  std::function<void()> plan;   // T25
+  std::function<void()> model;  // another try with a stronger one
+  // The words of the disclosure a web search names, from the signed policy. None
+  // where they aren't read, and then no result shows.
+  std::function<std::optional<std::string>(const std::string& id)> disclosure;
+  std::function<void(const std::string& id)> readDisclosure;  // a row shows that names it
+  // Redacts what is selected in a text of the run (T39), while that can be done: null
+  // then, and without this none of its texts offers it.
+  std::function<std::function<void(const Glib::ustring& selected)>()> redact;
+  std::set<std::string> unfolded;  // the rows shown whole, by key
+};
+
+class RowPart;
+
+class ThreadRow : public Gtk::Box {
+ public:
+  explicit ThreadRow(std::shared_ptr<ThreadLinks> links);
+  ~ThreadRow() override;
+
+  void Show(const urnet::SidecarThreadRow& row, const std::string& text);
+  void Grow(const std::string& piece);
+
+ private:
+  const std::shared_ptr<ThreadLinks> links_;
+  RowPart* part_ = nullptr;
+  std::string kind_;  // of the part
+  std::string text_;
+};
+
+}  // namespace urnw::sidecar::bot
