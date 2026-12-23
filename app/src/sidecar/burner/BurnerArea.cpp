@@ -50,6 +50,9 @@ void AddBurner(Areas& areas) {
     areas.AddScreen(senders, burner::MakeCleanup);
   }
   areas.AddScreen(place::kBlocked, burner::MakeBlocked);
+#ifdef UR_DEVELOPER_SHELL
+  burner::AddPreviews(areas);
+#endif
 }
 
 }  // namespace urnw::sidecar

@@ -1,0 +1,94 @@
+// Burner's screens with values written here, to look at without an account or a
+// network (URNETWORK_PREVIEW_UI=sidecar.burner.<name>; bin/linux-check --screens).
+// Compiled into a developer's build alone (the developer_shell option): no person ever
+// sees these.
+// SPDX-License-Identifier: MPL-2.0
+#include "sidecar/burner/BurnerPreviews.hpp"
+
+#include <string>
+
+#include "sidecar/burner/BurnerParts.hpp"
+#include "sidecar/burner/BurnerScreens.hpp"
+
+namespace urnw::sidecar::burner {
+namespace {
+
+std::string FullHome() {
+  return std::string("{\"version\":1,") + kContent + R"(,"body":"mail","indexer":"standing",
+    "can_add_inbox":true,"can_write":true,"inbox_count":4,"group_count":2,"category_count":4,"burned_count":2,
+    "inbox_list":)" +
+         List(4) + R"(,"inboxes":[
+      {"key":"all","version":1,"kind":"all","receives":true,"unread":{"count":14}},
+      {"key":"sam@lee.ur.xyz","version":1,"kind":"main","address":"sam@lee.ur.xyz","name":"sam@lee.ur.xyz","receives":true,"unread":{"count":9}},
+      {"key":"news@lee.ur.xyz","version":1,"kind":"own","address":"news@lee.ur.xyz","name":"Newsletters","receives":true,"unread":{"count":999,"more":true}},
+      {"key":"admin@lee.ur.xyz","version":1,"kind":"admin","address":"admin@lee.ur.xyz","name":"admin@lee.ur.xyz","receives":true,"unread":{"count":0}}],
+    "group_list":)" +
+         List(2) + R"(,"groups":[
+      {"key":"family@lee.ur.xyz","version":1,"kind":"group","address":"family@lee.ur.xyz","name":"Family","receives":true,"unread":{"count":2},"you":true,"people":["dana","mo"],"others_count":2,"manages":true},
+      {"key":"club@lee.ur.xyz","version":1,"kind":"group","address":"club@lee.ur.xyz","name":"club@lee.ur.xyz","receives":true,"unread":{"count":0},"you":true}],
+    "category_list":)" +
+         List(4) + R"(,"categories":[
+      {"key":"p4k2.lee.ur.xyz","version":1,"address":"shop@p4k2.lee.ur.xyz","sites":["shop.example","market.example"],"more_sites_count":3,"site_count":5,"has_password":true,"has_code":true,"has_notes":true,"unread":{"count":3}},
+      {"key":"t9m1.lee.ur.xyz","version":1,"address":"bank@t9m1.lee.ur.xyz","sites":["bank.example"],"site_count":1,"has_password":true,"has_passkey":true,"unread":{"count":0}},
+      {"key":"w3q8.lee.ur.xyz","version":1,"address":"travel@w3q8.lee.ur.xyz","sites":["trains.example"],"site_count":1,"has_password":true,"paused":true},
+      {"key":"z5r7.lee.ur.xyz","version":1,"address":"z5r7.lee.ur.xyz","site_count":0}],
+    "burned_list":)" +
+         List(0) + R"(,"burned":[],
+    "codes":[{"category_key":"p4k2.lee.ur.xyz","site":"shop.example","code":"418302","code_text":"418 302"}]})";
+}
+
+const char* const kOutbox = R"({"version":1,"count":2,"state":"waiting"})";
+const char* const kRecords = R"({"version":1,"need_count":1,"can_turn_on":false})";
+
+void AddHome(Areas& areas, const std::string& name, const std::string& home,
+             const std::string& outbox = {}, const std::string& records = {}) {
+  areas.AddPreview("burner." + name, {Section::Burner,
+                                      [home, outbox, records](const ScreenContext& context) {
+                                        return PreviewHome(context, home, outbox, records);
+                                      },
+                                      {}});
+}
+
+}  // namespace
+
+void AddPreviews(Areas& areas) {
+  AddHome(areas, "home", FullHome(), kOutbox, kRecords);
+  AddHome(areas, "home-loading", R"({"version":1,"read":{"state":"loading","stale":"none"}})");
+  AddHome(areas, "home-failed",
+          R"({"version":1,"read":{"state":"failed","stale":"none","can_retry":true}})");
+  AddHome(
+      areas, "home-first",
+      std::string("{\"version\":1,") + kContent +
+          R"(,"body":"mail","indexer":"none","indexer_ask":"set_up",
+    "offers_send_when_approved":true,"send_when_approved":false,"inbox_count":1,
+    "create":{"text":"sam","fill_number":1,"suffix":"@lee.ur.xyz","check":"available","can_create":true},
+    "inbox_list":)" +
+          List(1) +
+          R"(,"inboxes":[{"key":"admin@lee.ur.xyz","version":1,"kind":"admin","address":"admin@lee.ur.xyz","name":"admin@lee.ur.xyz","receives":true,"unread":{"count":0}}]})");
+  AddHome(areas, "home-first-taken",
+          std::string("{\"version\":1,") + kContent +
+              R"(,"body":"mail","indexer":"unknown","indexer_ask":"set_up",
+    "create":{"text":"info","fill_number":1,"suffix":"@a-long-network-name-of-a-company.ur.xyz","check":"failed","result":"waiting","can_create":true}})");
+  AddHome(areas, "home-elsewhere",
+          std::string("{\"version\":1,") + kContent + R"(,"body":"elsewhere",
+    "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
+  AddHome(areas, "home-off", std::string("{\"version\":1,") + kContent + R"(,"body":"off"})", {},
+          R"({"version":1,"need_count":0,"can_turn_on":true})");
+  std::string offline = FullHome();
+  offline.replace(
+      offline.find(kContent), std::string(kContent).size(),
+      R"("read":{"state":"content","stale":"offline","can_retry":true,"updated_at_millis":1766000000000},
+    "receiver":{"mode":"paired","name":"sam-laptop","online":false,"offline_since_millis":1766000000000})");
+  AddHome(areas, "home-offline", offline);
+  std::string sheet = FullHome();
+  sheet.insert(
+      sheet.size() - 1,
+      R"(,"offers_send_when_approved":true,"new_inbox":{"form":{"text":"info","fill_number":1,
+    "suffix":"@lee.ur.xyz","check":"taken"},"display_name":"Work","in_all_inboxes":true})");
+  AddHome(areas, "home-new-inbox", sheet);
+  AddPagePreviews(areas, [](const ScreenContext& context) {
+    return PreviewHome(context, FullHome(), kOutbox, kRecords);
+  });
+}
+
+}  // namespace urnw::sidecar::burner

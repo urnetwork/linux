@@ -1,0 +1,30 @@
+// What Burner's previews are written with (BurnerPreviews.cpp, PagePreviews.cpp): a
+// developer's build alone.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#ifdef UR_DEVELOPER_SHELL
+
+#include <string>
+
+#include "sidecar/Area.hpp"
+
+namespace urnw::sidecar::burner {
+
+inline constexpr const char* kContent = R"("read":{"state":"content","stale":"none"})";
+
+// A list of so many rows, each of them new, and more after them where `older` says so.
+inline std::string List(int added, bool older = false) {
+  const std::string count = std::to_string(added);
+  return R"({"count":)" + count + R"(,"total_count":)" + count + R"(,"reset":true,"has_older":)" +
+         (older ? "true" : "false") +
+         R"(,"older":"idle","newer":"idle","edits":[{"start":0,"removed":0,"added":)" + count +
+         "}]}";
+}
+
+// The pages that open beside Burner's home, `home` being what stands there.
+void AddPagePreviews(Areas& areas, const Areas::Factory& home);
+
+}  // namespace urnw::sidecar::burner
+
+#endif
