@@ -35,6 +35,7 @@ a known follow-up, do not silently pretend loopback is private.
 |---|---|---|
 | `/usr/lib/urnetwork/urnetworkd` | daemon pkg | the daemon binary |
 | `/usr/lib/urnetwork/libURnetworkSdk.so` | daemon pkg | rpath `$ORIGIN` |
+| `/usr/lib/urnetwork/ur`, `ur-engine` | daemon pkg | the app's own `ur`, not on PATH: the app starts it as the person signed in (`packaging/lib/common.sh` `stage_ur`; sidecar DESIGN.md 18.4). No unit and no service. The separate `ur` package's files are elsewhere |
 | `/usr/bin/urnetwork` | daemon pkg | **launcher script**, the stable `Exec=` target |
 | `/usr/bin/urnetwork-exclude` | daemon pkg | per-app split tunnel launcher (`urnetwork-exclude <command>`) |
 | `/lib/systemd/system/urnetworkd.service` | daemon pkg | `/lib`, in every release's load path |

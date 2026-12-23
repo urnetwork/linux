@@ -1336,6 +1336,14 @@ test('exclude-launcher',
      find_program('../packaging/urnetwork-exclude.test.sh'),
      protocol : 'exitcode')
 
+# The daemon packages carry the app's own ur and ur-engine, runnable and of the
+# package's arch; install.sh and uninstall.sh place and remove them in both
+# layouts; a build without them is refused where the release requires them.
+# Synthetic staging tree, --prefix installs, nothing on the host touched.
+test('packaging-app-ur',
+     find_program('../packaging/app-ur.test.sh'),
+     protocol : 'exitcode')
+
 # /usr/bin/urnetwork: the autostart entry's --autostart reaches the GUI as
 # URNETWORK_AUTOSTART=1, never as an option a GUI from before it refuses. Fake
 # GUI and flatpak, emptied environment, nothing on the host touched.

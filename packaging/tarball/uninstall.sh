@@ -156,6 +156,8 @@ else
     # is the authority here" -- see kPolkitPolicyPath in ControlProtocol.hpp.
     MANIFEST="${LIB_DIR}/urnetworkd
 ${LIB_DIR}/libURnetworkSdk.so
+${LIB_DIR}/ur
+${LIB_DIR}/ur-engine
 ${BIN_DIR}/urnetwork
 ${BIN_DIR}/urnetwork-exclude
 /lib/systemd/system/urnetworkd.service
