@@ -9,13 +9,13 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
-#include <clocale>
 #include <cmath>
 #include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "DecimalComma.hpp"
 #include "GlyphPath.hpp"
 #include "MdiGlyphs.hpp"
 #include "SsoStack.hpp"
@@ -214,25 +214,26 @@ UR_TEST(GlyphPath_EveryAppGlyphReadsInsideItsBox) {
   }
 }
 
-UR_TEST(GlyphPath_ReadsTheSameWhereADecimalIsWrittenWithAComma) {
-  // Only asserts something where the host has such a locale. The app sets the
-  // person's, and a reader that follows it refuses every path with a point in it:
-  // blank icons in German, French, Spanish and Russian, and none in English.
-  const char* previous = std::setlocale(LC_NUMERIC, nullptr);
-  const std::string saved = previous != nullptr ? previous : "C";
-  if (std::setlocale(LC_NUMERIC, "de_DE.UTF-8") != nullptr ||
-      std::setlocale(LC_NUMERIC, "fr_FR.UTF-8") != nullptr) {
-    const std::vector<Segment> s = Read("M1.5 +2.25l-.5.5");
-    UR_EXPECT_EQ(2u, s.size());
-    if (s.size() == 2) {
-      UR_EXPECT_TRUE(s[0].x == 1.5 && s[0].y == 2.25);
-      UR_EXPECT_TRUE(s[1].x == 1 && s[1].y == 2.75);
-    }
-    for (const urnw::MdiGlyphData& data : urnw::kMdiGlyphs) {
-      UR_EXPECT_TRUE_MSG(std::string(data.mdiName) + " reads", ParsePath(data.path).has_value());
-    }
+// The app sets the person's language, and a reader that follows it refuses every path
+// with a point in it: blank icons in German, French, Spanish and Russian, and none in
+// English.
+UR_TEST(GlyphPath_ReadsTheSameWithADecimalComma) {
+  const urnw::test::DecimalComma comma;
+  if (!comma.here()) UR_SKIP(urnw::test::kNoDecimalComma);
+  const std::vector<Segment> s = Read("M1.5 +2.25l-.5.5");
+  UR_EXPECT_EQ(2u, s.size());
+  if (s.size() == 2) {
+    UR_EXPECT_TRUE(s[0].x == 1.5 && s[0].y == 2.25);
+    UR_EXPECT_TRUE(s[1].x == 1 && s[1].y == 2.75);
   }
-  std::setlocale(LC_NUMERIC, saved.c_str());
+}
+
+UR_TEST(GlyphPath_EveryAppGlyphIsTheSameWithADecimalComma) {
+  if (!urnw::test::DecimalComma().here()) UR_SKIP(urnw::test::kNoDecimalComma);
+  for (const urnw::MdiGlyphData& data : urnw::kMdiGlyphs) {
+    const std::string problem = urnw::test::ProblemWithAComma(data.path);
+    UR_EXPECT_TRUE_MSG(std::string(data.mdiName) + " " + problem, problem.empty());
+  }
 }
 
 // REVOKE-UI-FINAL.md §8 names nine glyphs by their MDI names.

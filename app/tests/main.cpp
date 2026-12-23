@@ -6,6 +6,9 @@
 //   meson test -C build            (registered in meson.build)
 //   or compile tests/*.cpp + src/{GlobeGeometry,WorldTopology,
 //   LocationOverrideState}.cpp directly.
+//
+// With a word it runs the cases whose name has it, and exits 77 (meson: "skipped")
+// where this machine could look at none of them.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -26,16 +29,28 @@ std::vector<std::string>& CurrentFailures() {
   return failures;
 }
 
+std::string& CurrentSkip() {
+  static std::string skip;
+  return skip;
+}
+
 }  // namespace testing
 }  // namespace urnw
 
-int main() {
+int main(int argc, char** argv) {
+  const std::string word = argc > 1 ? argv[1] : "";
   int passed = 0;
   int failed = 0;
+  int skipped = 0;
   for (const auto& test : urnw::testing::Registry()) {
+    if (std::string(test.name).find(word) == std::string::npos) continue;
     urnw::testing::CurrentFailures().clear();
+    urnw::testing::CurrentSkip().clear();
     test.fn();
-    if (urnw::testing::CurrentFailures().empty()) {
+    if (!urnw::testing::CurrentSkip().empty()) {
+      ++skipped;
+      std::printf("SKIP  %s: %s\n", test.name, urnw::testing::CurrentSkip().c_str());
+    } else if (urnw::testing::CurrentFailures().empty()) {
       ++passed;
       std::printf("ok    %s\n", test.name);
     } else {
@@ -46,6 +61,9 @@ int main() {
       }
     }
   }
-  std::printf("\n%d passed, %d failed, %d total\n", passed, failed, passed + failed);
-  return failed == 0 ? 0 : 1;
+  std::printf("\n%d passed, %d failed, %d skipped, %d total\n", passed, failed, skipped,
+              passed + failed + skipped);
+  if (failed > 0) return 1;
+  if (passed > 0) return 0;
+  return skipped > 0 ? 77 : 1;  // no case has the word: a renamed one would pass unseen
 }
