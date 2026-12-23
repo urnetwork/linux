@@ -76,6 +76,22 @@ inline std::string PartOf(const std::string& argument, size_t index) {
 
 // ---- text of others ----------------------------------------------------------------
 
+// Words that somebody wrote, which may read the other way: they move nothing around them.
+inline std::string WrittenText(const std::string& words) {
+  const std::string shown = SanitizeExternalDisplayText(words);
+  return shown.empty() ? shown : "\u2068" + shown + "\u2069";
+}
+
+// Lines in one label, all from the side the app reads from, whichever way each reads.
+inline std::string LinesText(const std::vector<std::string>& lines, bool rightToLeft) {
+  std::string text;
+  for (const std::string& line : lines) {
+    if (line.empty()) continue;
+    text += (text.empty() ? "" : "\n") + std::string(rightToLeft ? "\u200f" : "\u200e") + line;
+  }
+  return text;
+}
+
 // An address, a domain or a code: read left to right in every language, and it
 // moves nothing around it.
 inline std::string AddressText(const std::string& address) {

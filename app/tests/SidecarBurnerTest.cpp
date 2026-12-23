@@ -168,6 +168,16 @@ struct WholeController {
 
 }  // namespace
 
+UR_TEST(BurnerLinesStandOnTheReadingSideWhicheverWayEachReads) {
+  UR_EXPECT_TRUE(WrittenText("") == "");
+  UR_EXPECT_TRUE(WrittenText("Hi") == "\u2068Hi\u2069");
+  UR_EXPECT_TRUE(LinesText({}, true) == "");
+  UR_EXPECT_TRUE(LinesText({"a", "", "b"}, false) == "\u200ea\n\u200eb");
+  UR_EXPECT_TRUE(LinesText({"", "a", "b"}, true) == "\u200fa\n\u200fb");
+  // a line break of a sender's own makes no line of its own
+  UR_EXPECT_TRUE(WrittenText("a\nb").find('\n') == std::string::npos);
+}
+
 UR_TEST(BurnerControllerWithOneWholeSnapshotIsReadOncePerVersion) {
   std::vector<int64_t> drawn;
   const auto now = [](std::function<void()> block) { block(); };

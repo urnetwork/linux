@@ -36,6 +36,14 @@ Gtk::Label* Words(const char* style) {
   return label;
 }
 
+// What the sender wrote starts on the side that it reads from, whatever the app's own is.
+void AlignAsWritten(Gtk::Label& label, const Glib::ustring& text) {
+  const auto written = Pango::find_base_dir(text);
+  const bool rightToLeft = label.get_direction() == Gtk::TextDirection::RTL;
+  const bool other = written == (rightToLeft ? Pango::Direction::LTR : Pango::Direction::RTL);
+  label.set_xalign(other ? 1 : 0);
+}
+
 // Its links in the platform's own form for one, so the keyboard and a screen reader
 // find them; whose each is stands in its tooltip.
 std::string Markup(const std::vector<const Part*>& parts) {
@@ -258,6 +266,7 @@ class MessageScreen : public Screen {
   void DrawFrom(const urnet::SidecarMailMessage& message) {
     const std::string subject = SanitizeExternalDisplayText(message.subject);
     subject_->set_text(subject.empty() ? T_("burner_no_subject", "No subject") : subject);
+    AlignAsWritten(*subject_, subject_->get_text());
     circle_.Show(message.sender_initial, message.sender_color);
     const std::string name = SanitizeExternalDisplayText(message.sender_name);
     const std::string address = AddressText(message.sender_address);
@@ -325,6 +334,7 @@ class MessageScreen : public Screen {
     for (const auto& parts : blocks) {
       auto* label = Words("ur-sc-body");
       label->set_markup(Markup(parts));
+      AlignAsWritten(*label, label->get_text());
       bool links = false;
       for (const Part* part : parts) links = links || !part->url.empty();
       label->set_focusable(links);

@@ -378,15 +378,13 @@ class SearchScreen : public Screen {
               const std::string sender = name.empty() ? AddressText(match.sender_address) : name;
               row.SetTitle(sender.empty() ? std::string(T_("burner_no_sender", "Unknown sender"))
                                           : sender);
-              std::string lines = match.subject.empty()
-                                      ? std::string(T_("burner_no_subject", "No subject"))
-                                      : SanitizeExternalDisplayText(match.subject);
-              if (!match.snippet.empty())
-                lines += "\n" + SanitizeExternalDisplayText(match.snippet);
+              const std::string subject = match.subject.empty()
+                                              ? std::string(T_("burner_no_subject", "No subject"))
+                                              : WrittenText(match.subject);
               const std::string facts = JoinFacts(
                   {StateText(match), grouped ? std::string() : AddressText(match.inbox_name)});
-              if (!facts.empty()) lines += "\n" + facts;
-              row.SetNote(lines);
+              row.SetNote(LinesText({subject, WrittenText(match.snippet), facts},
+                                    row.get_direction() == Gtk::TextDirection::RTL));
               auto* circle = Gtk::make_managed<SenderCircle>();
               circle->Show(match.sender_initial, match.sender_color);
               row.SetIcon(*circle);
