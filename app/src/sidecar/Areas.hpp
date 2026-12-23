@@ -16,6 +16,9 @@ void AddStorage(Areas& areas);
 #ifdef UR_DEVELOPER_SHELL
 // the shell's and the kit's own previews (Previews.cpp)
 void AddShellPreviews(Areas& areas);
+// Warns of each text in sight, in these parts of the shell's window and in every other
+// window, that no style gave a font: it shows in the system's.
+void ReportFonts(const std::vector<Gtk::Widget*>& parts);
 #endif
 
 }  // namespace urnw::sidecar
