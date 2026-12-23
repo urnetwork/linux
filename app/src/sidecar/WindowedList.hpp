@@ -169,7 +169,6 @@ class WindowedListBase : public Gtk::Box {
   const std::shared_ptr<std::vector<Holder*>> holders_ = std::make_shared<std::vector<Holder*>>();
   std::vector<std::string> inSight_;
   sigc::connection looking_;
-  sigc::connection keeping_;
 };
 
 template <typename RowT>

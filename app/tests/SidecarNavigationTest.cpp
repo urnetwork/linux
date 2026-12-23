@@ -258,6 +258,21 @@ UR_TEST(AListFollowsItsNewestRowOnlyWhileThePersonIsAtIt) {
   UR_EXPECT_TRUE(window.follows());
 }
 
+// A touchpad moves a list by a few pixels at a time.
+UR_TEST(ASlowScrollLeavesTheNewestRow) {
+  ListWindow window;
+  window.OnScroll({2000, 3000, 1000});
+  for (double value : {1996.0, 1991.0, 1987.0}) {
+    window.OnScroll({value, 3000, 1000});
+    UR_EXPECT_FALSE(window.follows());
+  }
+  // rows arrive: the person still reads
+  window.OnScroll({1987, 3400, 1000});
+  UR_EXPECT_FALSE(window.follows());
+  window.OnScroll({2385, 3400, 1000});
+  UR_EXPECT_TRUE(window.follows());
+}
+
 UR_TEST(ANewestFirstListTurnsBothEndsAround) {
   ListWindow window(ListWindow::Newest::Top);
   window.SetEnds(ListEnd::More, ListEnd::None);
