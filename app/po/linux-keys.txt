@@ -204,6 +204,7 @@ appearance_dark
 appearance_light
 apple
 apple_sign_in_method_added
+approval_act_mail_unsubscribe
 apps
 apps_listed_bypass_vpn
 are_you_sure_delete_account
@@ -599,7 +600,6 @@ burner_mail_off
 burner_mail_tools
 burner_mail_tools_checking_access
 burner_mail_tools_events
-burner_mail_tools_unsubscribe
 burner_mark_spam
 burner_mark_unread
 burner_maybe_sent

@@ -100,7 +100,7 @@ class MessageScreen : public Screen {
     page_->AddBlock(*statement_);
     unsubscribeLine_ = page_->AddNote({});
     unsubscribe_ = MakeButton(ButtonKind::Secondary,
-                              {T_("burner_mail_tools_unsubscribe", "One-tap unsubscribe"),
+                              {T_("approval_act_mail_unsubscribe", "Unsubscribe from mail"),
                                [this] { Act([](const Mail& mail) { mail.unsubscribe(); }); }});
     Flush(*unsubscribe_);
     page_->AddBlock(*unsubscribe_);

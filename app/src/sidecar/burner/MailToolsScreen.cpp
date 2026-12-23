@@ -125,7 +125,7 @@ class MailToolsScreen : public Screen {
     blocked->OnPress([this] { this->context().open({place::kBlocked}); });
     senders_->Add(*blocked);
     auto* unsubscribe =
-        Gtk::make_managed<Row>(T_("burner_mail_tools_unsubscribe", "One-tap unsubscribe"));
+        Gtk::make_managed<Row>(T_("approval_act_mail_unsubscribe", "Unsubscribe from mail"));
     unsubscribe->SetNote(T_("burner_cleanup_from_list", "Open a list message to unsubscribe"));
     senders_->Add(*unsubscribe);
 
