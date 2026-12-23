@@ -158,6 +158,14 @@ Gtk::ScrolledWindow* Screen::MakeScroller(Column& column) {
   return scroller;
 }
 
+void SetAsPageName(Gtk::Label& title) {
+  g_object_set(title.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
+  title.add_css_class("ur-sc-title");
+  title.set_xalign(0);
+  title.set_hexpand(true);
+  title.set_ellipsize(Pango::EllipsizeMode::END);
+}
+
 // The page's name, after what leads back.
 void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
   bar.add_css_class("ur-sc-bar");
@@ -168,11 +176,7 @@ void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
     if (leave) leave();
   });
   bar.append(*back);
-  g_object_set(title.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
-  title.add_css_class("ur-sc-title");
-  title.set_xalign(0);
-  title.set_hexpand(true);
-  title.set_ellipsize(Pango::EllipsizeMode::END);
+  SetAsPageName(title);
   bar.append(title);
 }
 

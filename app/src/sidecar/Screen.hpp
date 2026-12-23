@@ -71,6 +71,9 @@ struct Zone {
 };
 Zone LocalZone();
 
+// A page's name in its bar.
+void SetAsPageName(Gtk::Label& title);
+
 class Screen : public Gtk::Box {
  public:
   Screen(const ScreenContext& context, const Glib::ustring& title);

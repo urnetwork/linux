@@ -115,6 +115,7 @@ class ShellFrame {
   // Account's place for today's pages, with the way back they do not have
   Gtk::Box appPages_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box appBar_{Gtk::Orientation::HORIZONTAL, 0};
+  Gtk::Label appName_;
   Gtk::Stack appStack_;
   Route appPage_;        // the one in sight
   sigc::connection stateConnection_;
