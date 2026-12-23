@@ -27,7 +27,8 @@
 //   first, so the sdk calls nobody that is being torn down.
 //
 // Free of GTK and the SDK: a controller is any type with addListener,
-// getSnapshotSince, start, stop and close, as the sdk's are.
+// getSnapshotSince, start, stop and close, as the sdk's are. One whose snapshot is
+// always whole has getSnapshot in its place.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -141,6 +142,16 @@ class ControllerHolder {
   }
 
  private:
+  template <typename C>
+  static auto Read(const C& controller, int64_t version, int)
+      -> decltype(controller.getSnapshotSince(version)) {
+    return controller.getSnapshotSince(version);
+  }
+  template <typename C>
+  static auto Read(const C& controller, int64_t, long) -> decltype(controller.getSnapshot()) {
+    return controller.getSnapshot();
+  }
+
   using Subscription = decltype(std::declval<const Controller&>().addListener(
       std::function<void()>{}));
 
@@ -200,7 +211,7 @@ class ControllerHolder {
         if (held->isClosed) return;
       }
       if (!held->controller) return;
-      std::optional<Snapshot> read = held->controller->getSnapshotSince(held->version);
+      std::optional<Snapshot> read = Read(*held->controller, held->version, 0);
       if (!read || read->version <= held->version) return;
       held->version = read->version;
       Draw(held, std::make_shared<const Snapshot>(*std::move(read)));

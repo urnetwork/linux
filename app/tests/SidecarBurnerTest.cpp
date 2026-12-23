@@ -1,0 +1,186 @@
+// What Burner's screens work out for themselves (sidecar/burner/BurnerRules.hpp): a
+// route's parts, the rows of a card between two snapshots, the days of a list of mail,
+// and an id of the sdk's that the app does not know.
+// SPDX-License-Identifier: MPL-2.0
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "TestHarness.hpp"
+#include "sidecar/ControllerHolder.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
+
+using namespace urnw::sidecar;
+using namespace urnw::sidecar::burner;
+
+namespace {
+
+struct Edit {
+  int64_t start = 0;
+  int64_t removed = 0;
+  int64_t added = 0;
+};
+
+struct List {
+  bool reset = false;
+  bool has_older = false;
+  std::string older = "idle";
+  std::optional<std::vector<Edit>> edits;
+};
+
+using Lines = std::vector<std::string>;
+
+// the card after the steps, as KeyedRows makes them
+Lines After(Lines held, const Lines& next) {
+  for (const RowStep& step : RowSteps(held, next)) {
+    const auto at = held.begin() + static_cast<std::ptrdiff_t>(step.at);
+    if (step.kind == RowStep::Kind::Remove) {
+      if (at == held.end() || *at != step.key) return {"wrong row"};
+      held.erase(at);
+    } else {
+      held.insert(at, step.key);
+    }
+  }
+  return held;
+}
+
+bool SameMark(const DayMarks::Edit& edit, const std::string& key, const std::string& text,
+              bool drop) {
+  return edit.key == key && edit.text == text && edit.drop == drop;
+}
+
+}  // namespace
+
+UR_TEST(BurnerRouteArgumentKeepsItsPartsInOrder) {
+  const std::string argument = JoinParts({"family@lee.ur.xyz", "", "repo-1"});
+  UR_EXPECT_TRUE(PartOf(argument, 0) == "family@lee.ur.xyz");
+  UR_EXPECT_TRUE(PartOf(argument, 1).empty());
+  UR_EXPECT_TRUE(PartOf(argument, 2) == "repo-1");
+  UR_EXPECT_TRUE(PartOf(argument, 3).empty());
+  // the same place is the same route, with or without its empty parts
+  UR_EXPECT_TRUE(JoinParts({"sam@lee.ur.xyz", ""}) == JoinParts({"sam@lee.ur.xyz"}));
+  UR_EXPECT_TRUE(PartOf("", 0).empty());
+}
+
+UR_TEST(BurnerCardKeepsTheRowsThatStay) {
+  // a row between two others: they are not touched, so neither loses the focus
+  UR_EXPECT_TRUE(RowSteps({"a", "c"}, {"a", "b", "c"}) ==
+                 (std::vector<RowStep>{{RowStep::Kind::Insert, 1, "b"}}));
+  UR_EXPECT_TRUE(RowSteps({"a", "b", "c"}, {"a", "c"}) ==
+                 (std::vector<RowStep>{{RowStep::Kind::Remove, 1, "b"}}));
+  UR_EXPECT_TRUE(RowSteps({"a", "b"}, {"a", "b"}).empty());
+}
+
+UR_TEST(BurnerCardFollowsEveryOrder) {
+  const std::vector<Lines> lists = {{},         {"a"},           {"a", "b", "c"}, {"c", "a", "b"},
+                                    {"b", "d"}, {"d", "c", "b"}, {"x", "a", "y"}, {"b", "a"}};
+  for (const Lines& held : lists) {
+    for (const Lines& next : lists) UR_EXPECT_TRUE(After(held, next) == next);
+  }
+}
+
+UR_TEST(BurnerListHoldsWhatItsEditsSay) {
+  HeldRows<std::string> rows;
+  rows.Take(std::optional<List>({true, true, "idle", std::vector<Edit>{{0, 0, 3}}}),
+            std::optional<Lines>({"a", "b", "c"}));
+  UR_EXPECT_TRUE(rows.rows() == (Lines{"a", "b", "c"}));
+  UR_EXPECT_TRUE(rows.end() == ListEnd::More);
+  // nothing said of the list leaves it
+  rows.Take(std::optional<List>(), std::optional<Lines>());
+  UR_EXPECT_TRUE(rows.rows().size() == 3);
+  rows.Take(std::optional<List>({false, false, "failed", std::vector<Edit>{{1, 1, 2}}}),
+            std::optional<Lines>({"x", "y"}));
+  UR_EXPECT_TRUE(rows.rows() == (Lines{"a", "x", "y", "c"}));
+  UR_EXPECT_TRUE(rows.end() == ListEnd::Failed);
+  // the edits of another list change nothing
+  rows.Take(std::optional<List>({false, false, "idle", std::vector<Edit>{{9, 1, 0}}}),
+            std::optional<Lines>());
+  UR_EXPECT_TRUE(rows.rows().size() == 4);
+  // a list that starts anew keeps nothing of the one before
+  rows.Take(std::optional<List>({true, false, "idle", std::vector<Edit>{{0, 0, 1}}}),
+            std::optional<Lines>({"z"}));
+  UR_EXPECT_TRUE(rows.rows() == Lines{"z"});
+}
+
+UR_TEST(BurnerDaysMarkOnlyTheRowsThatChanged) {
+  DayMarks marks;
+  auto edits = marks.Take({"a", "b", "c"}, {{"today", 2}, {"yesterday", 1}}, true);
+  UR_EXPECT_TRUE(edits.size() == 3);
+  UR_EXPECT_TRUE(SameMark(edits[0], "a", "1today", false));
+  UR_EXPECT_TRUE(SameMark(edits[1], "b", "0today", false));
+  UR_EXPECT_TRUE(SameMark(edits[2], "c", "1yesterday", false));
+  UR_EXPECT_TRUE(DayMarks::IsFirst(edits[0].text) && !DayMarks::IsFirst(edits[1].text));
+  UR_EXPECT_TRUE(DayMarks::DayOf(edits[2].text) == "yesterday");
+  // a new first row takes the day's name from the row under it, and no other row changes
+  edits = marks.Take({"n", "a", "b", "c"}, {{"today", 3}, {"yesterday", 1}}, false);
+  UR_EXPECT_TRUE(edits.size() == 2);
+  UR_EXPECT_TRUE(SameMark(edits[0], "n", "1today", false));
+  UR_EXPECT_TRUE(SameMark(edits[1], "a", "0today", false));
+  // one that is gone is dropped
+  edits = marks.Take({"n", "a", "b"}, {{"today", 3}}, false);
+  UR_EXPECT_TRUE(edits.size() == 1);
+  UR_EXPECT_TRUE(SameMark(edits[0], "c", "", true));
+  UR_EXPECT_TRUE(marks.Take({"n", "a", "b"}, {{"today", 3}}, false).empty());
+}
+
+UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
+  // it may have gone out: never "Not sent", which would have it sent twice
+  UR_EXPECT_TRUE(std::string(OutboxState("new_state").words.key) == "burner_state_maybe_sent");
+  UR_EXPECT_TRUE(std::string(IndexerWords("new_state").key) == "burner_indexer_unknown");
+  UR_EXPECT_TRUE(std::string(AddressResult("new_state", "").words.key) ==
+                 "burner_create_unreadable");
+  UR_EXPECT_TRUE(std::string(AddressCheck("new_state").words.key) == "burner_check_not_available");
+  UR_EXPECT_TRUE(!LabelWords("new_state"));
+}
+
+UR_TEST(BurnerAddressReadsLeftToRightAndMovesNothing) {
+  UR_EXPECT_TRUE(AddressText("sam@lee.ur.xyz") == "\u2066sam@lee.ur.xyz\u2069");
+  // an override in a name from a stranger does not reach the page
+  UR_EXPECT_TRUE(AddressText("a\u202eb") == "\u2066ab\u2069");
+  UR_EXPECT_TRUE(AddressText("").empty());
+  UR_EXPECT_TRUE(NamesText({"shop.example", "market.example"}, 3) ==
+                 "shop.example, market.example, +3");
+  UR_EXPECT_TRUE(NamesText({}, 3).empty());
+}
+
+namespace {
+
+// The Block Wizard's controller and the indexer's give their whole snapshot each time.
+struct WholeSnapshot {
+  int64_t version = 0;
+};
+struct WholeController {
+  std::shared_ptr<WholeSnapshot> now;
+  std::shared_ptr<std::function<void()>> changed;
+
+  explicit operator bool() const { return true; }
+  int addListener(std::function<void()> heard) const {
+    *changed = std::move(heard);
+    return 0;
+  }
+  std::optional<WholeSnapshot> getSnapshot() const { return *now; }
+  void start() const {}
+  void stop() const {}
+  void close() const {}
+};
+
+}  // namespace
+
+UR_TEST(BurnerControllerWithOneWholeSnapshotIsReadOncePerVersion) {
+  std::vector<int64_t> drawn;
+  const auto now = [](std::function<void()> block) { block(); };
+  ControllerHolder<WholeController, WholeSnapshot> holder(
+      Loops{now, now}, [&drawn](const auto& snapshot) { drawn.push_back(snapshot->version); });
+  const WholeController controller{std::make_shared<WholeSnapshot>(WholeSnapshot{1}),
+                                   std::make_shared<std::function<void()>>()};
+  holder.Open([controller] { return controller; });
+  UR_EXPECT_TRUE(drawn == std::vector<int64_t>{1});
+  // heard, and nothing in it moved
+  (*controller.changed)();
+  UR_EXPECT_TRUE(drawn == std::vector<int64_t>{1});
+  controller.now->version = 2;
+  (*controller.changed)();
+  UR_EXPECT_TRUE((drawn == std::vector<int64_t>{1, 2}));
+}

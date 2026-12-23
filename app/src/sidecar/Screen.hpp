@@ -48,6 +48,8 @@ class Column : public Gtk::Box {
   Column();
 
   Gtk::Label* AddTitle(const Glib::ustring& title);
+  // a section's name with an action beside it
+  void AddTitle(Gtk::Widget& line) { Add(Block::Title, line); }
   Group* AddGroup();
   Gtk::Label* AddNote(const Glib::ustring& text);
   void AddCard(Gtk::Widget& card) { Add(Block::Card, card); }

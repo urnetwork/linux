@@ -100,6 +100,7 @@ src/sidecar/SectionTabs.cpp
 src/sidecar/ShellFrame.cpp
 src/sidecar/WindowedList.cpp
 # the sidecar's Burner
+src/sidecar/burner/BurnerRules.hpp
 # the sidecar's Bot
 # the sidecar's Support
 # the sidecar's Account
