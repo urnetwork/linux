@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -76,9 +77,11 @@ inline std::string PartOf(const std::string& argument, size_t index) {
 
 // ---- text of others ----------------------------------------------------------------
 
-// Words that somebody wrote, which may read the other way: they move nothing around them.
+// Words that somebody wrote, which may read the other way: they move nothing around them,
+// and stay one line.
 inline std::string WrittenText(const std::string& words) {
-  const std::string shown = SanitizeExternalDisplayText(words);
+  std::string shown = SanitizeExternalDisplayText(words);
+  std::replace_if(shown.begin(), shown.end(), [](char c) { return c == '\n' || c == '\r'; }, ' ');
   return shown.empty() ? shown : "\u2068" + shown + "\u2069";
 }
 
