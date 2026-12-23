@@ -86,10 +86,10 @@ class ShellFrame::MigrationLine : public Gtk::Box {
       // a store that names no repo or holder still knows how much
       if (bar.repoCount == 0 || holder.empty() || destination.empty()) {
         return Format(
-            T_("migration_bar_outside", "{} isn't in your network's current store yet"), size);
+            T_("migration_bar_outside", "{} isn’t in your network’s current store yet"), size);
       }
-      return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn't on {3} yet",
-                        "{0} repos, {1} on {2} aren't on {3} yet", bar.repoCount),
+      return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn’t on {3} yet",
+                        "{0} repos, {1} on {2} aren’t on {3} yet", bar.repoCount),
                     bar.repoCount, size, holder, destination);
     }
     if (bar.kind == "moving") {

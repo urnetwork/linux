@@ -225,7 +225,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     ShowRows(snapshot, {T_("storage_move_none", "Nothing to move"),
-                        T_("storage_unread", "Your storage couldn't be read.")});
+                        T_("storage_unread", "Your storage couldn’t be read.")});
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // the rows are the list's
     if (shown_) shown_->rows.reset();

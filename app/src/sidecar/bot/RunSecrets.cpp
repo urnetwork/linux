@@ -337,7 +337,7 @@ void RunSecrets::DrawPreview() {
       now.Complete ? "" : T_("private_incomplete", "Only some history could be checked.")};
   for (const std::string& repository : ValuesOf(now.FileRepositories)) {
     lines.push_back(Format(
-        T_("private_repository", "Also in a file's name in {}. The name will stay the same."),
+        T_("private_repository", "Also in a file’s name in {}. The name will stay the same."),
         InSentence(Shown(repository))));
   }
   AddCopies(lines, now.Caveats);
