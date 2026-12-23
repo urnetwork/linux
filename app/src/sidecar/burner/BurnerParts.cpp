@@ -387,9 +387,14 @@ Gtk::Widget* ScrollingPage(Column& column) {
 WrapBox::WrapBox(Gtk::Widget* last) : last_(last) {
   set_hexpand(true);
   if (last_) last_->insert_at_end(*this);
+  // a managed one is gone for GTK before its destructor, which is too late to let go
+  signal_destroy().connect([this] { Release(); });
 }
 
-WrapBox::~WrapBox() {
+WrapBox::~WrapBox() { Release(); }
+
+void WrapBox::Release() {
+  if (!gobj()) return;
   while (Gtk::Widget* child = get_first_child()) child->unparent();
 }
 

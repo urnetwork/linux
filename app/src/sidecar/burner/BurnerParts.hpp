@@ -187,6 +187,8 @@ class WrapBox : public Gtk::Widget {
 
  private:
   int Wrap(int width, bool place) const;
+  // Its children, once GTK lets go of it.
+  void Release();
 
   std::vector<Gtk::Widget*> chips_;
   Gtk::Widget* last_ = nullptr;
