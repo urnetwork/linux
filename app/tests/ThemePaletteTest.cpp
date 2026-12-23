@@ -290,6 +290,22 @@ UR_TEST(ThemePalette_DarkTextAndMarksKeepTheirFloors) {
   ExpectContrast("the snackbar's words", Hex(Token("snackText", dark)), Hex(Token("snackFill", dark)), 4.5);
 }
 
+// A sidecar button that is off (Kit.cpp, button.ur-sc-button:disabled): muted
+// words on a 12% fill of the ink, or on none, read at 3:1 at least on every
+// surface of both schemes.
+UR_TEST(ThemePalette_ASidecarButtonThatIsOffCanBeRead) {
+  for (const theme::Scheme scheme : {theme::Scheme::Dark, theme::Scheme::Light}) {
+    const std::string named = scheme == theme::Scheme::Light ? " in light" : " in dark";
+    const Rgba words = Hex(Token("textMuted", scheme));
+    const Rgba line = Hex(Token("line", scheme));
+    for (const std::string& surface : LightSurfaces()) {
+      const Rgba under = Hex(Token(surface.c_str(), scheme));
+      ExpectContrast("a button that is off on " + surface + named, words, Over(line, 0.12, under), 3.0);
+      ExpectContrast("a text button that is off on " + surface + named, words, under, 3.0);
+    }
+  }
+}
+
 // The light values the approved map names (design1207 Palette.dc.html, the dim
 // column): the surfaces, the two text colors, the button blue, the pink link,
 // the active tab, and the status dot it keeps.
