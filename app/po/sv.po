@@ -1022,10 +1022,10 @@ msgctxt "agent_prefs_merge"
 msgid "Merge"
 msgstr "Sammanfoga"
 
-#. Android T34, Agents settings for instructions, personal defaults and open work. minutes
-msgctxt "agent_prefs_minutes"
-msgid "minutes"
-msgstr "minuter"
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.
+msgctxt "agent_prefs_moved"
+msgid "This was changed on another device. Here is what it is now."
+msgstr "Detta ändrades på en annan enhet. Så här är det nu."
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.
 msgctxt "agent_prefs_no_folders"
@@ -1042,20 +1042,25 @@ msgctxt "agent_prefs_revoke"
 msgid "Revoke"
 msgstr "Återkalla"
 
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.
+msgctxt "agent_prefs_saved"
+msgid "Change saved"
+msgstr "Ändringen sparades"
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking
 msgctxt "agent_prefs_standing"
 msgid "Finish without asking"
 msgstr "Slutför utan att fråga"
 
-#. Android T34, Agents settings for instructions, personal defaults and open work. Local time (HH:mm)
-msgctxt "agent_prefs_time"
-msgid "Local time (HH:mm)"
-msgstr "Lokal tid (HH:mm)"
-
 #. Android T34, Agents settings for instructions, personal defaults and open work. These settings couldn’t be verified. Reload them before making changes.
 msgctxt "agent_prefs_unavailable"
 msgid "These settings couldn’t be verified. Reload them before making changes."
 msgstr "Inställningarna kunde inte verifieras. Läs in dem igen innan du ändrar något."
+
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.
+msgctxt "agent_prefs_update"
+msgid "Update the app to change this."
+msgstr "Uppdatera appen för att ändra detta."
 
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
@@ -1912,11 +1917,6 @@ msgctxt "attached_failed"
 msgid "The request couldn’t be confirmed. Check the session before trying again."
 msgstr "Begäran kunde inte bekräftas. Kontrollera sessionen innan du försöker igen."
 
-#. A task sent from Bot to an attached session on a device. Left open.
-msgctxt "attached_left_open"
-msgid "Left open"
-msgstr "Fortfarande öppet"
-
 #. A task sent from Bot to an attached session on a device. No session.
 msgctxt "attached_no_session"
 msgid "No session is open for this model."
@@ -1926,6 +1926,11 @@ msgstr "Ingen öppen session för modellen."
 msgctxt "attached_no_stop"
 msgid "Can’t be stopped from here"
 msgstr "Kan inte stoppas härifrån"
+
+#. The runs in harnesses open on the person’s other sessions (T19 to T22 in DESIGN-UI.md).
+msgctxt "attached_none"
+msgid "Nothing has been sent to an open session yet."
+msgstr "Inget har skickats till en öppen session än."
 
 #. A task sent from Bot to an attached session on a device. Position.
 msgctxt "attached_position"
@@ -2979,11 +2984,6 @@ msgctxt "bot_agent_runs_on"
 msgid "Runs on"
 msgstr "Körs på"
 
-#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: when it started; time is relative, such as "5 min. ago".
-msgctxt "bot_agent_started_at"
-msgid "Started {}"
-msgstr "Startad {}"
-
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card: the agent name started it, and when; time is relative, such as "5 min. ago".
 msgctxt "bot_agent_started_by_at"
 msgid "Started by {0} {1}"
@@ -3115,6 +3115,11 @@ msgctxt "bot_agents_needs_approval"
 msgid "Needs your approval"
 msgstr "Behöver ditt godkännande"
 
+#. The agents’ feed (T5, T6).
+msgctxt "bot_agents_no_match"
+msgid "Nothing here matches."
+msgstr "Inget här matchar."
+
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. In place of the row of agents at the top when none is active.
 msgctxt "bot_agents_none_active"
 msgid "No agents are active"
@@ -3129,6 +3134,16 @@ msgstr "Ditt meddelande skickades inte"
 msgctxt "bot_agents_not_sent_to"
 msgid "Not sent to {}"
 msgstr "Skickades inte till {}"
+
+#. The agents’ feed (T5, T6).
+msgctxt "bot_agents_search"
+msgid "Search agents and messages"
+msgstr "Sök agenter och meddelanden"
+
+#. The agents’ feed (T5, T6).
+msgctxt "bot_agents_send_unsure"
+msgid "Your message may have arrived. Look for it here before you send it again."
+msgstr "Ditt meddelande kan ha kommit fram. Leta efter det här innan du skickar det igen."
 
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A filter in the top bar: also show the agents that are offline or retired.
 msgctxt "bot_agents_show_all"
@@ -3234,6 +3249,11 @@ msgstr "RAM {0} / {1}"
 msgctxt "bot_deadline_move_back"
 msgid "Move back"
 msgstr "Flytta tillbaka"
+
+#. Bot T25 and T33. Put a later step of the run's plan before the one above it. A button on the step's row.
+msgctxt "bot_deadline_move_up"
+msgid "Move up"
+msgstr "Flytta upp"
 
 #. The Bot tab shows the run's deadline. A run without a deadline.
 msgctxt "bot_deadline_none"
@@ -3435,11 +3455,6 @@ msgctxt "bot_file_yours"
 msgid "Yours"
 msgstr "Din version"
 
-#. The benchmark measured this model and selected its harness strength.
-msgctxt "bot_harness_measured"
-msgid "Measured"
-msgstr "Uppmätt"
-
 #. Explains why models have different amounts of structure in the Bot run and model picker.
 msgctxt "bot_harness_strength_explanation"
 msgid "More structure for smaller models, less for strong ones."
@@ -3449,11 +3464,6 @@ msgstr "Mer struktur för mindre modeller, mindre för starka."
 msgctxt "bot_harness_strong"
 msgid "Strong harness"
 msgstr "Stark körmiljö"
-
-#. The bench has not yet measured this model, so its harness uses the default strength.
-msgctxt "bot_harness_unmeasured"
-msgid "Not yet measured"
-msgstr "Inte mätt ännu"
 
 #. The Bot run and model picker. A weak harness gives a model less structure.
 msgctxt "bot_harness_weak"
@@ -3472,20 +3482,15 @@ msgctxt "bot_harnesses_create"
 msgid "Create remote harness"
 msgstr "Skapa fjärr-harness"
 
-#. Android Bot Create remote harness (T3 in DESIGN-UI.md), coming: one line on what it will make. A harness is where agents run; keep it as in models_harnesses. An enclave is a secure, attested machine; keep it as in coming_bot_line.
-msgctxt "bot_harnesses_create_line"
-msgid "A harness in an enclave, on the machine and provider you choose, priced by the hour."
-msgstr "En harness i en enklav, på den maskin och hos den leverantör du väljer, med timpris."
-
-#. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. A row that is coming: the harnesses in the person's enclaves.
-msgctxt "bot_harnesses_enclaves"
-msgid "Your enclaves"
-msgstr "Dina enklaver"
-
 #. Android Bot T2. Explicit one-time confirmation for this SSH key.
 msgctxt "bot_harnesses_key_confirm"
 msgid "Register SSH key"
 msgstr "Registrera SSH-nyckel"
+
+#. Harnesses (T2).
+msgctxt "bot_harnesses_key_failed"
+msgid "The SSH key wasn’t registered. Try again."
+msgstr "SSH-nyckeln registrerades inte. Försök igen."
 
 #. Android Bot T2. Label for the SHA-256 fingerprint of the device SSH public key.
 msgctxt "bot_harnesses_key_fingerprint"
@@ -3507,20 +3512,25 @@ msgctxt "bot_harnesses_key_scope"
 msgid "For outgoing connections to remote harnesses. Registration grants no access to other devices."
 msgstr "För utgående anslutningar till fjärrmiljöer. Registrering ger ingen åtkomst till andra enheter."
 
+#. Harnesses (T2).
+msgctxt "bot_harnesses_no_match"
+msgid "No matching harnesses."
+msgstr "Inga matchande harness."
+
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).
 msgctxt "bot_harnesses_not_ready"
 msgid "Not ready"
 msgstr "Inte redo"
 
-#. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under bot_harnesses_enclaves, beside Coming soon: what the row will show.
-msgctxt "bot_harnesses_others_line"
-msgid "Each harness with its state and agents, and switching to it."
-msgstr "Varje harness med dess status och agenter, och att byta till den."
-
 #. Android Bot Harnesses (T2 in DESIGN-UI.md): this device's harness is open and no agent is at work. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses.
 msgctxt "bot_harnesses_ready"
 msgid "Ready"
 msgstr "Redo"
+
+#. Harnesses (T2).
+msgctxt "bot_harnesses_search"
+msgid "Search harnesses and agents"
+msgstr "Sök harness och agenter"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"
@@ -3557,10 +3567,20 @@ msgctxt "bot_run_answer_failed"
 msgid "Your answer wasn’t taken"
 msgstr "Ditt svar registrerades inte"
 
+#. The Bot’s run (T1): over a request that asks again.
+msgctxt "bot_run_approval_changed"
+msgid "What this does changed, so it asks again."
+msgstr "Vad det här gör har ändrats, så det frågar igen."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card that ended without a decision here: it expired or was cancelled.
 msgctxt "bot_run_approval_closed"
 msgid "No longer waiting"
 msgstr "Väntar inte längre"
+
+#. The Bot’s run (T1): over a request that is not shown whole, which can’t be approved.
+msgctxt "bot_run_approval_cut"
+msgid "This isn’t the whole request."
+msgstr "Det här är inte hela förfrågan."
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the approval card when this device may not decide it: where the person can. A presence key is a hardware security key; ur approve is a command typed as written.
 msgctxt "bot_run_approval_elsewhere"
@@ -3587,6 +3607,11 @@ msgctxt "bot_run_approved_auto"
 msgid "Approved automatically by this device’s check"
 msgstr "Godkänt automatiskt av den här enhetens kontroll"
 
+#. The Bot’s run (T1): an empty run.
+msgctxt "bot_run_ask"
+msgid "What would you like to do?"
+msgstr "Vad vill du göra?"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Part of the line under each of the agent's answers, after the AI model's name: the model ran on this device, so nothing left it. Also read aloud for the phone icon on the model pill.
 msgctxt "bot_run_badge_local"
 msgid "on this device"
@@ -3607,17 +3632,17 @@ msgctxt "bot_run_badge_tee"
 msgid "in a TEE"
 msgstr "i en TEE"
 
+#. The Bot’s run (T1).
+msgctxt "bot_run_carries_on"
+msgid "The agent is carrying on meanwhile."
+msgstr "Agenten fortsätter under tiden."
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The button on the compact sheet: compacts the session now.
 msgctxt "bot_run_compact"
 msgid "Compact"
 msgstr "Komprimera"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A faint line on the compact sheet: compacting on its own once the context is that full is not available yet. {percent} is a whole number, such as 90.
-msgctxt "bot_run_compact_auto"
-msgid "Compacting automatically at {}% is coming"
-msgstr "Automatisk komprimering vid {} % kommer snart"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers.
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On the compact sheet: how many tokens (the units an AI model reads) the session's context holds, of how many the model can hold. {used} and {window} are numbers as the language writes them, such as 119,000.
 msgctxt "bot_run_compact_context"
 msgid "Context in use: {0} of {1} tokens"
 msgstr "Kontext som används: {0} av {1} token"
@@ -3631,6 +3656,16 @@ msgstr "Kontexten komprimerades inte"
 msgctxt "bot_run_compact_focus"
 msgid "What to keep in focus (optional)"
 msgstr "Vad fokus ska ligga på (valfritt)"
+
+#. The Bot’s run (T1).
+msgctxt "bot_run_compact_kept"
+msgid "The full session is kept."
+msgstr "Hela sessionen sparas."
+
+#. The Bot’s run (T1).
+msgctxt "bot_run_compact_nothing"
+msgid "Nothing to compact"
+msgstr "Inget att komprimera"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The title of the sheet that compacts the session: the earlier conversation is summarized to free room in the AI model's context window.
 msgctxt "bot_run_compact_title"
@@ -3662,11 +3697,6 @@ msgctxt "bot_run_cost_run"
 msgid "this run {}"
 msgstr "den här körningen {}"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the person's Approve or Deny did not go through; the system's reason shows below it.
-msgctxt "bot_run_decide_failed"
-msgid "Your decision wasn’t taken"
-msgstr "Ditt beslut registrerades inte"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. On an approval card once decided: a person refused it.
 msgctxt "bot_run_denied"
 msgid "Denied"
@@ -3682,11 +3712,6 @@ msgctxt "bot_run_duration"
 msgid "{} s"
 msgstr "{} s"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Shown in the empty run before the person's first message.
-msgctxt "bot_run_empty"
-msgid "Ask for something to be done on this device. The agent’s work shows here as it happens."
-msgstr "Be om att något görs på den här enheten. Agentens arbete visas här medan det pågår."
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line at the end of the run: the app went to the background, which ends the agents on this device, so the session ended there. The person's next message starts a new session.
 msgctxt "bot_run_ended"
 msgid "This session ended when the app went to the background. A new message starts a new one."
@@ -3701,6 +3726,26 @@ msgstr "{} är klar"
 msgctxt "bot_run_exposed"
 msgid "Could be exposed"
 msgstr "Kan exponeras"
+
+#. The Bot’s run (T1): in place of older text.
+msgctxt "bot_run_gone_away"
+msgid "This part is on a device that can’t be reached now."
+msgstr "Den här delen finns på en enhet som inte kan nås nu."
+
+#. The Bot’s run (T1): in place of older text.
+msgctxt "bot_run_gone_erased"
+msgid "This part was erased."
+msgstr "Den här delen har raderats."
+
+#. The Bot’s run (T1): in place of older text.
+msgctxt "bot_run_gone_expired"
+msgid "This part isn’t kept any more."
+msgstr "Den här delen sparas inte längre."
+
+#. The Bot’s run (T1): in place of older text.
+msgctxt "bot_run_gone_invalid"
+msgid "This part can’t be read."
+msgstr "Den här delen kan inte läsas."
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
@@ -3721,6 +3766,11 @@ msgstr "Modell"
 msgctxt "bot_run_new_session"
 msgid "New session"
 msgstr "Ny session"
+
+#. The Bot’s run (T1).
+msgctxt "bot_run_newest"
+msgid "Go to the newest"
+msgstr "Gå till det senaste"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A line above the message field after the person chose a model with no session open: the next session will use it. {model} is the model's name, such as qwen3.8-27b.
 msgctxt "bot_run_next_model"
@@ -3752,10 +3802,15 @@ msgctxt "bot_run_open_failed"
 msgid "This device couldn’t get ready to run agents"
 msgstr "Det gick inte att förbereda enheten för att köra agenter"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. While the screen first opens: the app gets this device ready to run agents.
-msgctxt "bot_run_opening"
-msgid "Getting this device ready…"
-msgstr "Förbereder den här enheten …"
+#. The Bot’s run (T1): the title of a tool’s whole output.
+msgctxt "bot_run_output"
+msgid "Output"
+msgstr "Utdata"
+
+#. The Bot’s run (T1): reads the output from its start.
+msgctxt "bot_run_output_start"
+msgid "From the start"
+msgstr "Från början"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The placeholder of the message field before a session has started.
 msgctxt "bot_run_placeholder"
@@ -3862,6 +3917,16 @@ msgctxt "bot_run_this_device"
 msgid "This device"
 msgstr "Den här enheten"
 
+#. The Bot’s run (T1).
+msgctxt "bot_run_too_long"
+msgid "This message is too long to send."
+msgstr "Meddelandet är för långt för att skickas."
+
+#. The Bot’s run (T1): the state of a tool that runs on while the agent works.
+msgctxt "bot_run_tool_background"
+msgid "In the background"
+msgstr "I bakgrunden"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the cross on a tool call's card: the tool ended on an error.
 msgctxt "bot_run_tool_failed"
 msgid "Failed"
@@ -3907,15 +3972,15 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "Körningar"
 
-#. Android Bot Sessions (T9 in DESIGN-UI.md). Agent detail for a session result. {agent} is the reported agent name or its identifier.
-msgctxt "bot_sessions_agent"
-msgid "Agent {}"
-msgstr "Agent {}"
-
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
 msgid "Another device"
 msgstr "En annan enhet"
+
+#. The Bot tab's Sessions list (T9 in DESIGN-UI.md): the row of the session that is open now, among short facts between middle dots, after "Current". How full the session's context is, as the share of what its model can hold. Shown only once it is nearly full. {share} is a percentage as the language writes it, such as 90%.
+msgctxt "bot_sessions_context_used"
+msgid "{} of its context used"
+msgstr "{} av kontexten används"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md). Marks the run and agent selected in the Bot screen.
 msgctxt "bot_sessions_current"
@@ -3972,15 +4037,15 @@ msgctxt "bot_sessions_last_active"
 msgid "Last active {}"
 msgstr "Senast aktiv: {}"
 
+#. Bot T9. Stop watching a session that runs on another device, which goes on there. A button in the bar over its conversation.
+msgctxt "bot_sessions_leave"
+msgid "Leave"
+msgstr "Lämna"
+
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown when the sessions could not be read, beside Retry.
 msgctxt "bot_sessions_list_failed"
 msgid "Sessions couldn’t be read."
 msgstr "Det gick inte att läsa sessionerna."
-
-#. Android Bot Sessions (T9 in DESIGN-UI.md). Accessibility announcement while a submitted session search is running.
-msgctxt "bot_sessions_loading"
-msgid "Searching sessions"
-msgstr "Söker efter sessioner"
 
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Shown while this device's harness is not open yet (the run screen opens it).
 msgctxt "bot_sessions_no_harness"
@@ -4002,11 +4067,6 @@ msgctxt "bot_sessions_refused"
 msgid "Session history access was refused."
 msgstr "Åtkomst till sessionshistoriken nekades."
 
-#. Android Bot Sessions (T9 in DESIGN-UI.md). The returned session result count, even when the search was incomplete.
-msgctxt "bot_sessions_returned_matches"
-msgid "Returned matches: {}"
-msgstr "Hittade träffar: {}"
-
 #. Android Bot Sessions (T9 in DESIGN-UI.md). First line and accessible identifier for a session result. {id} is its stable run identifier.
 msgctxt "bot_sessions_run_id"
 msgid "Session {}"
@@ -4022,11 +4082,6 @@ msgctxt "bot_sessions_search_field"
 msgid "Search sessions"
 msgstr "Sök sessioner"
 
-#. Android Bot Sessions (T9 in DESIGN-UI.md). Explanation above the search field.
-msgctxt "bot_sessions_search_prompt"
-msgid "Search session history on this device."
-msgstr "Sök i sessionshistoriken på den här enheten."
-
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. The action on a session's row: this device's harness moves into that session.
 msgctxt "bot_sessions_switch"
 msgid "Switch"
@@ -4036,6 +4091,11 @@ msgstr "Byt"
 msgctxt "bot_sessions_switch_action"
 msgid "Switch this device to it"
 msgstr "Byt den här enheten till den"
+
+#. Sessions, and going on with one here (T9, T10).
+msgctxt "bot_sessions_switch_context"
+msgid "Part of this session can’t be carried over, so it can’t go on here."
+msgstr "En del av den här sessionen kan inte föras över, så den kan inte fortsätta här."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Part of the session's history was erased, withheld or dropped, so this device continues without it.
 msgctxt "bot_sessions_switch_cut"
@@ -4051,6 +4111,11 @@ msgstr "Det går inte att byta till den här sessionen här."
 msgctxt "bot_sessions_switch_from"
 msgid "From"
 msgstr "Från"
+
+#. Sessions, and going on with one here (T9, T10).
+msgctxt "bot_sessions_switch_held"
+msgid "Another device is using this session now."
+msgstr "En annan enhet använder den här sessionen just nu."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. What carries over: the session holds data under limited use (data a provider lets agents use only in limited ways), so it keeps that mark.
 msgctxt "bot_sessions_switch_limited"
@@ -4077,10 +4142,15 @@ msgctxt "bot_sessions_switch_model_elsewhere"
 msgid "It used {}, which this device can’t run. Choose a model this device may use."
 msgstr "Den använde {}, som den här enheten inte kan köra. Välj en modell som den här enheten får använda."
 
-#. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown while what a Switch would take is read.
-msgctxt "bot_sessions_switch_planning"
-msgid "Reading the session…"
-msgstr "Läser sessionen …"
+#. Sessions, and going on with one here (T9, T10).
+msgctxt "bot_sessions_switch_not_found"
+msgid "This session isn’t on this device."
+msgstr "Den här sessionen finns inte på den här enheten."
+
+#. Sessions, and going on with one here (T9, T10).
+msgctxt "bot_sessions_switch_not_held"
+msgid "The end of this session isn’t on this device, so it can’t go on here."
+msgstr "Slutet av den här sessionen finns inte på den här enheten, så den kan inte fortsätta här."
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. What carries over: the session holds private data, so it keeps the private mark.
 msgctxt "bot_sessions_switch_private"
@@ -4117,35 +4187,290 @@ msgctxt "bot_thr_always"
 msgid "Always for this repository"
 msgstr "Alltid för det här kodförrådet"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_backlog"
+msgid "Older work in {}"
+msgstr "Äldre arbete i {}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_blocked_answer"
+msgid "Choose or write an answer first."
+msgstr "Välj eller skriv ett svar först."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_blocked_busy"
+msgid "Its run isn’t open here, or it’s working."
+msgstr "Dess körning är inte öppen här, eller så arbetar den."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_blocked_harness"
+msgid "No harness with sidecar is open on {}."
+msgstr "Ingen harness med sidecar är öppen på {}."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_blocked_practice"
+msgid "Choose how this repository’s work is finished."
+msgstr "Välj hur arbetet i det här lagret slutförs."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_blocked_session"
+msgid "Its run isn’t open on this device."
+msgstr "Dess körning är inte öppen på den här enheten."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git branches.
+msgctxt "bot_thr_branches"
+msgid "Branches"
+msgstr "Grenar"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.
+msgctxt "bot_thr_change_deleted"
+msgid "Deleted"
+msgstr "Borttagen"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.
+msgctxt "bot_thr_change_partly"
+msgid "Partly staged"
+msgstr "Delvis köad"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.
+msgctxt "bot_thr_change_staged"
+msgid "Staged"
+msgstr "Köad"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.
+msgctxt "bot_thr_change_unstaged"
+msgid "Not staged"
+msgstr "Inte köad"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a file’s state in git.
+msgctxt "bot_thr_change_untracked"
+msgid "Untracked"
+msgstr "Ospårad"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_changed"
+msgid "It changed since this was shown, and nothing was done. Read it again."
+msgstr "Det har ändrats sedan det visades, och inget gjordes. Läs igen."
+
 #. Bot thread review (T35 through T37). Close the pull request too. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_close_pull"
 msgid "Close the pull request too"
 msgstr "Stäng även pull requesten"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
+msgctxt "bot_thr_closed"
+msgid "Recently closed"
+msgstr "Nyligen stängda"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_commit_files"
+msgid "Files to commit"
+msgstr "Filer att committa"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git commits.
+msgctxt "bot_thr_commits"
+msgid "Commits"
+msgstr "Commits"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_conflicts"
+msgid "Conflicts"
+msgstr "Konflikter"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_done_drop"
+msgid "Dropped: {}"
+msgstr "Kasserat: {}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_done_finish"
+msgid "Finished: {}"
+msgstr "Slutfört: {}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_done_restore"
+msgid "Restored: {}"
+msgstr "Återställt: {}"
 
 #. Bot thread review (T35 through T37). Drop. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_drop"
 msgid "Drop"
 msgstr "Kassera"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
+msgctxt "bot_thr_dropped"
+msgid "Dropped"
+msgstr "Kasserade"
+
 #. Bot thread review (T35 through T37). Open editor. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_editor"
 msgid "Open editor"
 msgstr "Öppna redigeraren"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a check that runs, with its command.
+msgctxt "bot_thr_effect_check"
+msgid "Check"
+msgstr "Kontroll"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a command that runs.
+msgctxt "bot_thr_effect_command"
+msgid "Command"
+msgstr "Kommando"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): one git commit that a drop archives.
+msgctxt "bot_thr_effect_commit"
+msgid "Commit"
+msgstr "Commit"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_effect_commit_file"
+msgid "Will be committed"
+msgstr "Kommer att committas"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_effect_ignored"
+msgid "Ignored, not archived"
+msgstr "Ignorerad, arkiveras inte"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): the person’s own words, which a finish follows.
+msgctxt "bot_thr_effect_other"
+msgid "Your words"
+msgstr "Dina ord"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): one git stash that a drop archives.
+msgctxt "bot_thr_effect_stash"
+msgid "Stash"
+msgstr "Stash"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_files"
+msgid "Files"
+msgstr "Filer"
 
 #. Bot thread review (T35 through T37). Finish. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_finish"
 msgid "Finish"
 msgstr "Slutför"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_finishing"
+msgid "Finishing"
+msgstr "Slutförs"
+
 #. Bot thread review (T35 through T37). Mark a reported problem fixed after review.
 msgctxt "bot_thr_fixed"
 msgid "Fixed"
 msgstr "Åtgärdat"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_folder"
+msgid "Folder"
+msgstr "Mapp"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): the title of what a question’s run goes on with.
+msgctxt "bot_thr_goes_on"
+msgid "Going on with"
+msgstr "Fortsätter med"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_gone"
+msgid "This isn’t open any more."
+msgstr "Det här är inte öppet längre."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_ignored"
+msgid "Ignored files, not archived"
+msgstr "Ignorerade filer, arkiveras inte"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_lost"
+msgid "Its branch or folder is gone"
+msgstr "Dess gren eller mapp finns inte längre"
+
 #. Bot thread review (T35 through T37). Merge and push. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_merge"
 msgid "Merge and push"
 msgstr "Slå samman och skicka"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_archive_bytes"
+msgid "The archive takes {}."
+msgstr "Arkivet tar {}."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_archived"
+msgid "Archived for {0} days, except ignored files. Only {1} can restore it."
+msgstr "Arkiveras i {0} dagar, utom ignorerade filer. Bara {1} kan återställa det."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_continue"
+msgid "The run goes on with: {}"
+msgstr "Körningen fortsätter med: {}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_fixed"
+msgid "Marks it fixed. Runs that reported it: {}."
+msgstr "Markerar det som åtgärdat. Körningar som rapporterade det: {}."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_pull_closes"
+msgid "After this you’re asked to close pull request {}. Restore can’t reopen it."
+msgstr "Efteråt får du frågan om att stänga pull request {}. Återställ kan inte öppna den igen."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_pull_dropped"
+msgid "Drops only this entry, no branch or file. You can restore it for {} days."
+msgstr "Kasserar bara den här posten, ingen gren eller fil. Du kan återställa den i {} dagar."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_pull_left"
+msgid "Pull request {} stays open."
+msgstr "Pull request {} förblir öppen."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_pull_open"
+msgid "The pull request stays open. Close it on its host."
+msgstr "Pull request förblir öppen. Stäng den hos dess värd."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_question_dropped"
+msgid "The question is dropped and its run doesn’t go on. You can restore it for {} days."
+msgstr "Frågan kasseras och dess körning fortsätter inte. Du kan återställa den i {} dagar."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_reopened"
+msgid "Opens it again."
+msgstr "Öppnar det igen."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_reopened_pull"
+msgid "Opens it again. Its pull request stays as it is on its host."
+msgstr "Öppnar det igen. Dess pull request är oförändrad hos sin värd."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_restores"
+msgid "Comes back on {}, over no other work."
+msgstr "Kommer tillbaka på {}, utan att skriva över annat arbete."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_standing"
+msgid "{} finishes without asking."
+msgstr "{} slutförs utan att fråga."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_stands"
+msgid "Already going on with: {}"
+msgstr "Fortsätter redan med: {}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_note_waits"
+msgid "{} does this, and asks there first."
+msgstr "{} gör detta och frågar där först."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_offline"
+msgid "You’re offline. Nothing was done."
+msgstr "Du är offline. Inget gjordes."
 
 #. Bot thread review (T35 through T37). Choose a practice in each repository first. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_one_repository"
@@ -4158,6 +4483,11 @@ msgid "{} open"
 msgid_plural "{} open"
 msgstr[0] "{} öppen"
 msgstr[1] "{} öppna"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
+msgctxt "bot_thr_others"
+msgid "Waiting on others"
+msgstr "Väntar på andra"
 
 #. Bot thread review (T35 through T37). Open Privacy for a redaction decision.
 msgctxt "bot_thr_privacy"
@@ -4188,6 +4518,11 @@ msgctxt "bot_thr_recommended"
 msgid "Use recommendation"
 msgstr "Använd rekommendation"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_refused"
+msgid "This couldn’t be done. Read it again."
+msgstr "Det gick inte att göra. Läs igen."
+
 #. Bot thread review (T35 through T37). Enter the full proposed answer to a question.
 msgctxt "bot_thr_reply"
 msgid "Reply"
@@ -4208,6 +4543,51 @@ msgctxt "bot_thr_review"
 msgid "Review"
 msgstr "Granska"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_review_search"
+msgid "Search this review"
+msgstr "Sök i den här granskningen"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_search"
+msgid "Search what’s left open"
+msgstr "Sök i det som lämnats öppet"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a heading over git stashes.
+msgctxt "bot_thr_stashes"
+msgid "Stashes"
+msgstr "Stashar"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_after"
+msgid "After {} is merged"
+msgstr "När {} har slagits samman"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_conflict"
+msgid "Conflict to resolve"
+msgstr "Konflikt att lösa"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_merge"
+msgid "Merge {0} into {1}"
+msgstr "Slå samman {0} i {1}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_pull"
+msgid "Pull request from {0} to {1}"
+msgstr "Pull request från {0} till {1}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_push"
+msgid "Merge {0} into {1}, then push to {2}"
+msgstr "Slå samman {0} i {1} och pusha sedan till {2}"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_step_update"
+msgid "Brought up to date first"
+msgstr "Uppdateras först"
+
 #. Bot thread review (T35 through T37). Left open. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_title"
 msgid "Left open"
@@ -4225,25 +4605,35 @@ msgid_plural "{} unmerged"
 msgstr[0] "{} ej sammanslagen"
 msgstr[1] "{} ej sammanslagna"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_unsure"
+msgid "No answer came, so this may be done. Look at the list before you try again."
+msgstr "Inget svar kom, så det kan vara gjort. Titta i listan innan du försöker igen."
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37).
+msgctxt "bot_thr_until"
+msgid "Until {}"
+msgstr "Till {}"
+
 #. Bot thread review (T35 through T37). Untrusted content. Open a preview before changing the selected work, answering a question or resolving a reported problem.
 msgctxt "bot_thr_untrusted"
 msgid "Untrusted content"
 msgstr "Ej betrott innehåll"
 
+#. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
+msgctxt "bot_thr_waiting"
+msgid "Waiting on you"
+msgstr "Väntar på dig"
+
+#. What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.
+msgctxt "bot_thr_why"
+msgid "Why it’s open"
+msgstr "Varför det är öppet"
+
 #. Open thread indicator beside the balance. The verified review is empty.
 msgctxt "bot_thr_zero"
 msgid "Nothing left behind"
 msgstr "Inget kvar"
-
-#. The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this agent.
-msgctxt "bot_wait_holds_agent"
-msgid "Agent"
-msgstr "Agent"
-
-#. The Bot tab shows the run's waits on the terminal and plan screens. A wait is holding this tool call.
-msgctxt "bot_wait_holds_call"
-msgid "Call"
-msgstr "Anrop"
 
 #. The Bot tab shows the run's waits on the terminal and plan screens. A wait holds this entire run.
 msgctxt "bot_wait_holds_run"
@@ -4270,34 +4660,12 @@ msgctxt "bot_wait_waited"
 msgid "Waited {0} on {1}"
 msgstr "Väntade {0} på {1}"
 
-#. The Bot tab shows the run's waits on the terminal and plan screens. Count of personal approvals or questions while other work continues.
-msgctxt "bot_wait_waiting_on_you"
-msgid "{} waiting on you"
-msgstr "Väntar på dig ({})"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot of an idle agent: when it last worked. {when} is the phone's own words for how long ago, as "5 minutes ago".
-msgctxt "bot_work_active_ago"
-msgid "active {}"
-msgstr "aktiv {}"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.
 msgctxt "bot_work_added"
 msgid "{} added"
 msgid_plural "{} added"
 msgstr[0] "{} tillagd"
 msgstr[1] "{} tillagda"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words when no goal is reported: how many of the session's agents still run.
-msgctxt "bot_work_agents_running"
-msgid "{} agent running"
-msgid_plural "{} agents running"
-msgstr[0] "{} agent körs"
-msgstr[1] "{} agenter körs"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The step working through a long list, by its title as the agent wrote it ({step}), and how many of the list's items are finished: "Sort mail: 34 of 120".
-msgctxt "bot_work_batch"
-msgid "{0}: {1} of {2}"
-msgstr "{0}: {1} av {2}"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps became blocked (each waits on something) in this change.
 msgctxt "bot_work_blocked"
@@ -4306,25 +4674,6 @@ msgid_plural "{} blocked"
 msgstr[0] "{} blockerad"
 msgstr[1] "{} blockerade"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end: how many steps it finished in the last 24 hours.
-msgctxt "bot_work_done_24h"
-msgid "{} done in 24 h"
-msgid_plural "{} done in 24 h"
-msgstr[0] "{} klar på 24 tim"
-msgstr[1] "{} klara på 24 tim"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title: how many steps this change finished, as "2 done".
-msgctxt "bot_work_done_count"
-msgid "{} done"
-msgid_plural "{} done"
-msgstr[0] "{} klar"
-msgstr[1] "{} klara"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended with steps left open: {done} of its {total} steps finished.
-msgctxt "bot_work_ended_at"
-msgid "Ended at {0} of {1}"
-msgstr "Avslutad vid {0} av {1}"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps (or a step's items) failed: "1 failed", in the bar's words and a plan card's title.
 msgctxt "bot_work_failed"
 msgid "{} failed"
@@ -4332,20 +4681,10 @@ msgid_plural "{} failed"
 msgstr[0] "{} misslyckades"
 msgstr[1] "{} misslyckades"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The run ended on an error with {done} of its {total} steps finished.
-msgctxt "bot_work_failed_at"
-msgid "Failed at {0} of {1}"
-msgstr "Misslyckades vid {0} av {1}"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.
 msgctxt "bot_work_final_unknown"
 msgid "How this run ended isn't known"
 msgstr "Det är inte känt hur den här körningen slutade"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen on a phone, a folded group of steps: their state ({state}, as "Done") and how many ({count}).
-msgctxt "bot_work_group"
-msgid "{0} ({1})"
-msgstr "{0} ({1})"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
 msgctxt "bot_work_hours_left"
@@ -4353,21 +4692,6 @@ msgid "about {} h left"
 msgid_plural "about {} h left"
 msgstr[0] "cirka {} tim kvar"
 msgstr[1] "cirka {} tim kvar"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the agent has nothing to do for now.
-msgctxt "bot_work_idle"
-msgid "Idle"
-msgstr "Inaktiv"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, the bar's words ({progress}, as "12 of 20") when they are the last the app saw, not live.
-msgctxt "bot_work_last_observed"
-msgid "Last seen: {}"
-msgstr "Senast sett: {}"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Spoken while the bar under the session's name loads.
-msgctxt "bot_work_loading"
-msgid "Loading the plan…"
-msgstr "Läser in planen…"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left, rounded, always "about": "about 10 min left".
 msgctxt "bot_work_minutes_left"
@@ -4386,11 +4710,6 @@ msgctxt "bot_work_new_goal"
 msgid "New goal"
 msgstr "Nytt mål"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent reported no goal, so the bar has nothing to measure.
-msgctxt "bot_work_no_goal"
-msgid "No goal"
-msgstr "Inget mål"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The plan screen's heading when the agent reported no goal.
 msgctxt "bot_work_no_goal_reported"
 msgid "No goal reported"
@@ -4401,37 +4720,15 @@ msgctxt "bot_work_of"
 msgid "{0} of {1}"
 msgstr "{0} av {1}"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the device running the agent can't be reached.
-msgctxt "bot_work_offline"
-msgid "Offline"
-msgstr "Offline"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's words for a goal with no end (as "answer support mail as it comes in"): how many of its steps are open.
-msgctxt "bot_work_open"
-msgid "{} open"
-msgid_plural "{} open"
-msgstr[0] "{} öppen"
-msgstr[1] "{} öppna"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. What tapping the bar or a plan card does, read aloud: it opens the plan screen.
 msgctxt "bot_work_open_plan"
 msgid "Open the plan"
 msgstr "Öppna planen"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Joins two parts of the bar or a card: 12 of 20 · 1 failed.
-msgctxt "bot_work_parts"
-msgid "{0} · {1}"
-msgstr "{0} · {1}"
-
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. A plan card's title when a step's title, note, count or place changed, or a step left the plan, and no step changed state.
 msgctxt "bot_work_plan_updated"
 msgid "Plan updated"
 msgstr "Planen uppdaterad"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. On the plan screen, where the plan shows but its progress numbers can't be read.
-msgctxt "bot_work_progress_unavailable"
-msgid "Progress isn't available"
-msgstr "Förloppet är inte tillgängligt"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Under the bar on the plan screen: the plan is the program's own claim, not checked by anyone (DESIGN-UI Q-UI-92: never say verified).
 msgctxt "bot_work_reported"
@@ -4479,11 +4776,6 @@ msgstr "Hoppades över"
 msgctxt "bot_work_step_todo"
 msgid "To do"
 msgstr "Att göra"
-
-#. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The person stopped the run with {done} of its {total} steps finished.
-msgctxt "bot_work_stopped_at"
-msgid "Stopped at {0} of {1}"
-msgstr "Stoppad vid {0} av {1}"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Where the plan can't be read now.
 msgctxt "bot_work_unavailable"
@@ -4575,11 +4867,6 @@ msgctxt "bridge_listed"
 msgid "Listed"
 msgstr "Listad"
 
-#. Heading and filter for a published TCP or UDP listener on a device.
-msgctxt "bridge_listening_port"
-msgid "Listening port"
-msgstr "Lyssnande port"
-
 #. Account Bridge. Review the listeners publishing disclosure for live updates.
 msgctxt "bridge_live_updates"
 msgid "Live updates"
@@ -4640,16 +4927,6 @@ msgctxt "bridge_reachable"
 msgid "Reachable"
 msgstr "Nåbar"
 
-#. Android Account Bridge BR1, the button that reloads the existing listener list.
-msgctxt "bridge_reload_list"
-msgid "Reload list"
-msgstr "Läs in listan igen"
-
-#. Account Bridge endpoint and device controls. Replace both settings
-msgctxt "bridge_replace_label"
-msgid "Replace both settings"
-msgstr "Ersätt båda inställningarna"
-
 #. Account Bridge endpoint and device controls. Access requests for this endpoint are unavailable.
 msgctxt "bridge_request_unavailable"
 msgid "Access requests for this endpoint are unavailable."
@@ -4664,11 +4941,6 @@ msgstr "Lägg till regeln"
 msgctxt "bridge_rule_added"
 msgid "Rule added."
 msgstr "Regeln har lagts till."
-
-#. Account Bridge endpoint and device controls. Adding this rule is coming soon.
-msgctxt "bridge_rule_coming"
-msgid "Adding this rule is coming soon."
-msgstr "Det går snart att lägga till regeln."
 
 #. Bridge, a blocked endpoint (BR4). The core found no single access rule to add.
 msgctxt "bridge_rule_none"
@@ -4730,11 +5002,6 @@ msgctxt "bridge_service_type"
 msgid "DNS-SD service type"
 msgstr "DNS-SD-tjänsttyp"
 
-#. Account Bridge. End live updates for the visible Bridge screen.
-msgctxt "bridge_stop_live_updates"
-msgid "Stop live updates"
-msgstr "Stoppa liveuppdateringar"
-
 #. Android Account Bridge BR1 ownership label for a network device admitted with tags.
 msgctxt "bridge_tagged_device"
 msgid "Tagged device"
@@ -4779,11 +5046,6 @@ msgstr "Medlemmar med en verifierad enhet"
 msgctxt "bridge_visitor_grant"
 msgid "Review and save sign-in to request approval for the new routes."
 msgstr "Granska och spara inloggningen för att begära godkännande av de nya rutterna."
-
-#. Android Bridge BR5. Invited emails, one per line
-msgctxt "bridge_visitor_invitations"
-msgid "Invited emails, one per line"
-msgstr "Inbjudna e-postadresser, en per rad"
 
 #. Android Bridge BR5. Invited accounts
 msgctxt "bridge_visitor_invited"
@@ -4904,11 +5166,6 @@ msgstr "Alla"
 msgctxt "burner_all_inboxes"
 msgid "All inboxes"
 msgstr "Alla inkorgar"
-
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.
-msgctxt "burner_all_inboxes_line"
-msgid "Every inbox and group. Categories keep their own."
-msgstr "Alla inkorgar och grupper. Kategorier har sina egna."
 
 #. Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_creates"
@@ -5054,11 +5311,6 @@ msgctxt "burner_category_created"
 msgid "Category created"
 msgstr "Kategori skapad"
 
-#. Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses
-msgctxt "burner_category_earlier_addresses"
-msgid "Earlier addresses"
-msgstr "Tidigare adresser"
-
 #. Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login
 msgctxt "burner_category_edit_login"
 msgid "Edit login"
@@ -5073,11 +5325,6 @@ msgstr "Redigera anteckningar"
 msgctxt "burner_category_login_unavailable"
 msgid "Login isn’t available."
 msgstr "Inloggningen är inte tillgänglig."
-
-#. Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes
-msgctxt "burner_category_notes"
-msgid "Category notes"
-msgstr "Kategoriens anteckningar"
 
 #. Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Open category
 msgctxt "burner_category_open"
@@ -5228,6 +5475,11 @@ msgstr "{0} tar bara emot meddelanden på upp till {1} från dina enheter, och d
 msgctxt "burner_choose_from"
 msgid "Choose an address"
 msgstr "Välj en adress"
+
+#. Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.
+msgctxt "burner_choose_place"
+msgid "Choose an inbox or a category"
+msgstr "Välj en inkorg eller en kategori"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_approval"
@@ -5459,25 +5711,10 @@ msgctxt "burner_code"
 msgid "Code"
 msgstr "Kod"
 
-#. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.
-msgctxt "burner_coming_category_reply"
-msgid "Replying from a category’s own address."
-msgstr "Svara från en kategoris egen adress."
-
-#. A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.
-msgctxt "burner_coming_indexer_line"
-msgid "What your indexer is doing, and how to set one up."
-msgstr "Vad din indexerare gör och hur du konfigurerar en."
-
 #. A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.
 msgctxt "burner_coming_new_category_line"
 msgid "A fresh address for a site, with a login of its own."
 msgstr "En ny adress för en webbplats, med en egen inloggning."
-
-#. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.
-msgctxt "burner_compose_attachments"
-msgid "Attachments"
-msgstr "Bilagor"
 
 #. Draft Android Burner consent text for email owners. Preserve all placeholders.
 msgctxt "burner_consent_copy"
@@ -5494,20 +5731,10 @@ msgctxt "burner_consent_mx"
 msgid "Include the MX record for incoming mail"
 msgstr "Ta med MX-posten för inkommande e-post"
 
-#. Draft Android Burner consent text for email owners. Preserve all placeholders.
-msgctxt "burner_consent_setup"
-msgid "Set up mail for {}"
-msgstr "Konfigurera e-post för {}"
-
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.
 msgctxt "burner_copy_code"
 msgid "Copy code"
 msgstr "Kopiera kod"
-
-#. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.
-msgctxt "burner_create_admin_line"
-msgid "{} stays, for your network’s own notices."
-msgstr "{} finns kvar för nätverkets egna meddelanden."
 
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The card's button.
 msgctxt "burner_create_button"
@@ -5588,6 +5815,11 @@ msgstr "Markerat som skräppost"
 msgctxt "burner_done_trash"
 msgid "Moved to Trash"
 msgstr "Flyttat till papperskorgen"
+
+#. Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.
+msgctxt "burner_edit_inbox"
+msgid "Edit inbox"
+msgstr "Redigera inkorgen"
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button on an email that waits for approval on another device, which cannot be changed until it is pressed.
 msgctxt "burner_edit_message"
@@ -5689,11 +5921,6 @@ msgctxt "burner_group_create"
 msgid "Create group"
 msgstr "Skapa grupp"
 
-#. Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation
-msgctxt "burner_group_create_invite"
-msgid "Create invitation"
-msgstr "Skapa inbjudan"
-
 #. Owner guidance for a personal network in the Burner group people picker (B15 and B17).
 msgctxt "burner_group_create_team_to_add_people"
 msgid "Create a team to add people"
@@ -5719,20 +5946,10 @@ msgctxt "burner_group_deleted"
 msgid "Group deleted"
 msgstr "Grupp borttagen"
 
-#. Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).
-msgctxt "burner_group_if_personal"
-msgid "If this is a personal network"
-msgstr "Om det här är ett personligt nätverk"
-
 #. Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new
 msgctxt "burner_group_invite"
 msgid "Invite someone new"
 msgstr "Bjud in någon ny"
-
-#. Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code
-msgctxt "burner_group_invite_code"
-msgid "Invitation code"
-msgstr "Inbjudningskod"
 
 #. Burner groups (B17 in DESIGN-UI.md). The label or status reads They join the network first. Then you can add them to this group.
 msgctxt "burner_group_invite_line"
@@ -5793,10 +6010,10 @@ msgctxt "burner_group_remove_line"
 msgid "Removing someone also ends their way in to the group’s mail."
 msgstr "Den som tas bort förlorar också åtkomsten till gruppens post."
 
-#. TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
+#. What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
 msgctxt "burner_group_remove_person_accessibility"
-msgid "Remove %1$s from the group"
-msgstr "Ta bort %1$s från gruppen"
+msgid "Remove {} from the group"
+msgstr "Ta bort {} från gruppen"
 
 #. The Burner group people picker could not verify the team's standing (B15 and B17).
 msgctxt "burner_group_team_status_unavailable"
@@ -5848,6 +6065,21 @@ msgctxt "burner_inbox_agent"
 msgid "One of your agents"
 msgstr "En av dina agenter"
 
+#. Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.
+msgctxt "burner_inbox_delete"
+msgid "Delete address"
+msgstr "Ta bort adressen"
+
+#. Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.
+msgctxt "burner_inbox_delete_line"
+msgid "New mail to {} will be refused. The mail you already have stays."
+msgstr "Ny post till {} avvisas. Posten du redan har blir kvar."
+
+#. Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.
+msgctxt "burner_inbox_delete_only"
+msgid "This is your only address."
+msgstr "Det här är din enda adress."
+
 #. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.
 msgctxt "burner_inbox_in_all"
 msgid "Show in All inboxes"
@@ -5862,11 +6094,6 @@ msgstr "Huvudinkorg"
 msgctxt "burner_inbox_name"
 msgid "Name in Burner"
 msgstr "Namn i Burner"
-
-#. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.
-msgctxt "burner_inbox_notify"
-msgid "Notify me"
-msgstr "Meddela mig"
 
 #. Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.
 msgctxt "burner_inbox_settings_failed"
@@ -6138,30 +6365,20 @@ msgctxt "burner_mail_off"
 msgid "Mail isn’t on for this network yet"
 msgstr "E-post är inte påslagen för det här nätverket än"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.
-msgctxt "burner_mail_off_line"
-msgid "Turning it on from the app is coming soon."
-msgstr "Snart kan du slå på den i appen."
-
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
 msgstr "E-postverktyg"
-
-#. A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.
-msgctxt "burner_mail_tools_auto_report"
-msgid "Automatic spam reporting"
-msgstr "Automatisk rapportering av skräppost"
 
 #. Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).
 msgctxt "burner_mail_tools_checking_access"
 msgid "Checking access to mail tools"
 msgstr "Kontrollerar åtkomsten till e-postverktygen"
 
-#. A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.
+#. Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.
 msgctxt "burner_mail_tools_events"
-msgid "Add events from mail to your calendar automatically or ask first"
-msgstr "Lägg till händelser från mejl i kalendern automatiskt eller fråga först"
+msgid "Add events from mail"
+msgstr "Lägg till händelser från post"
 
 #. A Coming soon row in Burner Mail tools (Android B18) for leaving a mailing list with one tap.
 msgctxt "burner_mail_tools_unsubscribe"
@@ -6217,11 +6434,6 @@ msgstr "Ny grupp"
 msgctxt "burner_new_inbox"
 msgid "New inbox"
 msgstr "Ny inkorg"
-
-#. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.
-msgctxt "burner_new_inbox_line"
-msgid "A second address on your network, for mail you want kept apart."
-msgstr "En andra adress i ditt nätverk, för e-post du vill hålla åtskild."
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A screen's title, and what a screen reader says for the button that opens it: writing an email.
 msgctxt "burner_new_message"
@@ -6303,11 +6515,6 @@ msgctxt "burner_older"
 msgid "Older message"
 msgstr "Äldre meddelande"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.
-msgctxt "burner_other_devices"
-msgid "Read mail from another of your devices"
-msgstr "Läs e-post från en annan av dina enheter"
-
 #. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.
 msgctxt "burner_outbox"
 msgid "Outbox"
@@ -6378,10 +6585,20 @@ msgctxt "burner_password_capitals"
 msgid "Capitals"
 msgstr "Versaler"
 
+#. Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.
+msgctxt "burner_password_length"
+msgid "Length"
+msgstr "Längd"
+
 #. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.
 msgctxt "burner_password_numbers"
 msgid "Numbers"
 msgstr "Siffror"
+
+#. Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.
+msgctxt "burner_password_rules"
+msgid "Change the rules"
+msgstr "Ändra reglerna"
 
 #. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.
 msgctxt "burner_password_symbols"
@@ -6668,6 +6885,11 @@ msgctxt "burner_records_hold"
 msgid "Policy held at {}"
 msgstr "Policyn ligger kvar på {}"
 
+#. Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.
+msgctxt "burner_records_key_step"
+msgid "Key {0} of {1}"
+msgstr "Nyckel {0} av {1}"
+
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_manage"
 msgid "Manage for me"
@@ -6688,11 +6910,6 @@ msgctxt "burner_records_missing"
 msgid "Missing"
 msgstr "Saknas"
 
-#. MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.
-msgctxt "burner_records_mx_action"
-msgid "MX · {}"
-msgstr "MX · {}"
-
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_note"
 msgid "No action needed"
@@ -6703,10 +6920,10 @@ msgctxt "burner_records_on"
 msgid "Mail is on"
 msgstr "E-post är aktiverad"
 
-#. Draft Android Burner records text for email owners. Preserve all placeholders.
+#. Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.
 msgctxt "burner_records_only"
-msgid "Only the records below will change. Tap each for the old and new values."
-msgstr "Endast följande poster ändras. Tryck på var och en för att se gamla och nya värden."
+msgid "Only these records will change."
+msgstr "Bara de här posterna ändras."
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_ours"
@@ -6824,11 +7041,6 @@ msgid "{0} unsigned emails from {1} in the last 30 days"
 msgstr "{0} osignerade mejl från {1} de senaste 30 dagarna"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
-msgctxt "burner_records_uses"
-msgid "Mail addresses, published web names and sign-in routing"
-msgstr "E-postadresser, publicerade webbnamn och inloggningsdirigering"
-
-#. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_wait"
 msgid "A record can take an hour to appear everywhere."
 msgstr "Det kan ta en timme innan en post syns överallt."
@@ -6902,11 +7114,6 @@ msgstr "Ändra din adress på de här webbplatserna"
 msgctxt "burner_search_all"
 msgid "Search all inboxes"
 msgstr "Sök i alla inkorgar"
-
-#. Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.
-msgctxt "burner_search_any_time"
-msgid "Any time"
-msgstr "Alla datum"
 
 #. Burner search (B5 in DESIGN-UI.md). A fuzzy search hit whose words nearly match.
 msgctxt "burner_search_close_match"
@@ -7053,6 +7260,11 @@ msgctxt "burner_search_verified_by"
 msgid "Verified by {}"
 msgstr "Verifierad av {}"
 
+#. Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.
+msgctxt "burner_secrets_in_app"
+msgid "Passwords can’t be shown on ur.io yet. Open this login in the app."
+msgstr "Lösenord kan inte visas på ur.io än. Öppna den här inloggningen i appen."
+
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.
 msgctxt "burner_send"
 msgid "Send"
@@ -7078,6 +7290,11 @@ msgctxt "burner_sent_from"
 msgid "from {}"
 msgstr "från {}"
 
+#. Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.
+msgctxt "burner_settings"
+msgid "Burner settings"
+msgstr "Burner-inställningar"
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.
 msgctxt "burner_sites"
 msgid "{} site"
@@ -7094,16 +7311,6 @@ msgstr "Ditt filter, {} säkert"
 msgctxt "burner_spam_filter_plain"
 msgid "Your filter"
 msgstr "Ditt filter"
-
-#. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.
-msgctxt "burner_spam_model"
-msgid "Spam detection by a model you choose"
-msgstr "Skräppostidentifiering med en modell du väljer"
-
-#. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.
-msgctxt "burner_spam_reports"
-msgid "Spam reports"
-msgstr "Skräppostrapporter"
 
 #. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: a check of whether the sender is who they say they are failed.
 msgctxt "burner_spam_sender"
@@ -7154,11 +7361,6 @@ msgstr "Lagringen är full. Ny e-post väntar hos avsändarna."
 msgctxt "burner_subject"
 msgid "Subject"
 msgstr "Ämne"
-
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.
-msgctxt "burner_sync_status"
-msgid "Sync status"
-msgstr "Synkroniseringsstatus"
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The person pasted more text than one email holds here. None of what they pasted was taken; the text from before it is still there.
 msgctxt "burner_text_full"
@@ -7834,8 +8036,8 @@ msgstr "Cirka {0} i månaden enligt {1}s listpriser, faktureras av {1}. Trafik t
 
 #. Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.
 msgctxt "cloud_price_billed_to"
-msgid "About {0} a month at {1}’s list prices, billed by {1} to {3}. Traffic comes on top."
-msgstr "Cirka {0} i månaden enligt {1}s listpriser, {1} fakturerar {3}. Trafik tillkommer."
+msgid "About {0} a month at {1}’s list prices, billed by {1} to {2}. Traffic comes on top."
+msgstr "Cirka {0} i månaden enligt {1}s listpriser, {1} fakturerar {2}. Trafik tillkommer."
 
 #. Cloud setup, over the Create button: no region is chosen yet, so there is no price.
 msgctxt "cloud_price_needs_region"
@@ -7898,11 +8100,6 @@ msgid "AWS will see this device connect to each region to measure the round trip
 msgstr "AWS ser att den här enheten ansluter till varje region för att mäta svarstiden."
 
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
-msgctxt "cloud_region_disk"
-msgid "Disk (GiB)"
-msgstr "Disk (GiB)"
-
-#. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "cloud_region_holder"
 msgid "AP · AWS. AWS and whoever controls this AWS account could change what the machine boots without your devices detecting it."
 msgstr "AP · AWS. AWS och den som styr det här AWS-kontot kan ändra vad datorn startar utan att dina enheter märker det."
@@ -7956,11 +8153,6 @@ msgstr "I ditt eget moln"
 msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
 msgstr "En indexerare eller en enklav i ditt Google Cloud- eller AWS-konto, fakturerad där."
-
-#. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Under the cloud cards: the wizard's next steps are not in the app yet.
-msgctxt "cloud_setup_next_coming"
-msgid "Signing in and making the machine from this app are coming soon."
-msgstr "Inloggning och att skapa maskinen från den här appen kommer snart."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).
 msgctxt "cloud_setup_not_here"
@@ -8154,76 +8346,6 @@ msgid_plural "{} enclaves would stop if the balance runs out"
 msgstr[0] "{} enklav skulle stoppas om saldot tar slut"
 msgstr[1] "{} enklaver skulle stoppas om saldot tar slut"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch's title: top the balance up automatically when it runs low.
-msgctxt "compute_auto_renew"
-msgid "Auto-renew"
-msgstr "Automatisk påfyllning"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the balance, in US dollars, under which a top-up buys more credit.
-msgctxt "compute_auto_renew_below"
-msgid "Top up when the balance is under"
-msgstr "Fyll på när saldot är under"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the top of the auto-renew sheet: what a top-up charges.
-msgctxt "compute_auto_renew_charges"
-msgid "Each top-up charges the card saved for auto-renew."
-msgstr "Varje påfyllning debiteras kortet som sparats för automatisk påfyllning."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where turning auto-renew on or off, or ending the monthly plan, didn't take.
-msgctxt "compute_auto_renew_failed"
-msgid "Auto-renew didn't change. Try again."
-msgstr "Automatisk påfyllning ändrades inte. Försök igen."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the most, in US dollars, top-ups charge in a calendar month.
-msgctxt "compute_auto_renew_limit"
-msgid "At most in a month"
-msgstr "Högst per månad"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the card's bank asks its owner to confirm the charge.
-msgctxt "compute_auto_renew_off_authentication"
-msgid "Auto-renew stopped: the card's owner needs to confirm the charge."
-msgstr "Automatisk påfyllning stoppades: kortinnehavaren måste bekräfta debiteringen."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because a top-up failed.
-msgctxt "compute_auto_renew_off_failed"
-msgid "Auto-renew stopped: the last top-up failed."
-msgstr "Automatisk påfyllning stoppades: den senaste påfyllningen misslyckades."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: it turned itself off because the member whose card paid left the network.
-msgctxt "compute_auto_renew_off_payer_left"
-msgid "Auto-renew stopped: the person who paid for it left the network."
-msgstr "Automatisk påfyllning stoppades: personen som betalade lämnade nätverket."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A field's label on the auto-renew sheet: the credit, in whole US dollars, each top-up buys.
-msgctxt "compute_auto_renew_pack"
-msgid "Each top-up adds"
-msgstr "Belopp per påfyllning"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a field on the auto-renew sheet: the amounts it takes, from {min} to {max}, each a dollar amount such as "$0.01" or "$10,000.00".
-msgctxt "compute_auto_renew_range"
-msgid "{0} to {1}"
-msgstr "{0} till {1}"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the top-up's field on the auto-renew sheet: it takes whole dollars from {min} to {max}, each a dollar amount such as "$1" or "$500".
-msgctxt "compute_auto_renew_range_whole"
-msgid "Whole dollars, {0} to {1}"
-msgstr "Hela dollar, {0} till {1}"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the auto-renew sheet: the network refused the amounts typed.
-msgctxt "compute_auto_renew_refused_amounts"
-msgid "These amounts weren't taken. Check them and try again."
-msgstr "Beloppen godtogs inte. Kontrollera dem och försök igen."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button: end the monthly plan.
-msgctxt "compute_auto_renew_stop_monthly"
-msgid "End the monthly plan"
-msgstr "Avsluta månadsplanen"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: {pack} is what each top-up buys, {below} the balance that starts one, {limit} the most it charges in a month; each a dollar amount such as "$20.00".
-msgctxt "compute_auto_renew_threshold"
-msgid "Adds {0} when the balance falls under {1}, up to {2} a month"
-msgstr "Lägger till {0} när saldot går under {1}, högst {2} i månaden"
-
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the auto-renew sheet while auto-renew is off: turn it on at these amounts.
 msgctxt "compute_auto_renew_turn_on"
 msgid "Turn on"
@@ -8264,11 +8386,6 @@ msgctxt "compute_by_model"
 msgid "By model"
 msgstr "Per modell"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by service.
-msgctxt "compute_by_service"
-msgid "By service"
-msgstr "Per tjänst"
-
 #. The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.
 msgctxt "compute_charge_asked"
 msgid "{} was asked for"
@@ -8284,26 +8401,6 @@ msgctxt "compute_chart_day"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew could not turn on without a saved card.
-msgctxt "compute_checkout_card_required"
-msgid "To turn auto-renew on, buy credit with it on: the card you pay with is saved for it."
-msgstr "Slå på automatisk påfyllning genom att köpa kredit med den påslagen: kortet du betalar med sparas för den."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet, opened because auto-renew's amounts could not change: only the member whose card it charges may change them.
-msgctxt "compute_checkout_card_required_change"
-msgid "Auto-renew charges another member's card. To change it, buy credit with auto-renew on: your card is then saved for it instead."
-msgstr "Automatisk påfyllning debiterar en annan medlems kort. Om du vill ändra den köper du kredit med automatisk påfyllning på: då sparas ditt kort för den i stället."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when the payment page could not be opened.
-msgctxt "compute_checkout_failed"
-msgid "Checkout didn't open. Try again."
-msgstr "Betalningen öppnades inte. Försök igen."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. At the foot of the Add credit sheet.
-msgctxt "compute_checkout_opens"
-msgid "Checkout opens in your browser. The balance updates here when you come back."
-msgstr "Betalningen öppnas i webbläsaren. Saldot uppdateras här när du kommer tillbaka."
-
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.
 msgctxt "compute_checkout_threshold"
 msgid "Turn on auto-renew with this purchase"
@@ -8318,11 +8415,6 @@ msgstr "Dina enheter kontrollerar allt den startar."
 msgctxt "compute_cloud_partly_checked"
 msgid "Your devices check its chip's report and its firmware. Google vouches for the rest of what it boots."
 msgstr "Dina enheter kontrollerar chippets rapport och den fasta programvaran. Google går i god för resten av det den startar."
-
-#. The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.
-msgctxt "compute_cloud_price_unavailable"
-msgid "Prices for your connected clouds are unavailable."
-msgstr "Priser för dina anslutna molntjänster är inte tillgängliga."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
@@ -8426,10 +8518,25 @@ msgctxt "compute_launch_unread"
 msgid "The sellers' prices couldn't be read."
 msgstr "Säljarnas priser kunde inte läsas."
 
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.
+msgctxt "compute_limit_from"
+msgid "You can add more credit from {}."
+msgstr "Du kan lägga till mer kredit från {}."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.
+msgctxt "compute_limit_up_to"
+msgid "That's over this network's limit. You can add up to {} now."
+msgstr "Det är över det här nätverkets gräns. Du kan lägga till upp till {} nu."
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "compute_local_wait_saving"
 msgid "Saved by waiting on this device"
 msgstr "Sparat genom att vänta på den här enheten"
+
+#. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.
+msgctxt "compute_manage_failed"
+msgid "That page didn't open. Try again."
+msgstr "Sidan öppnades inte. Försök igen."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where the person's role can't buy credit.
 msgctxt "compute_may_not_buy"
@@ -8441,20 +8548,10 @@ msgctxt "compute_monthly_app_store"
 msgid "Billed through the App Store: change or end it there."
 msgstr "Faktureras via App Store: ändra eller avsluta den där."
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: its monthly amount cannot be changed yet.
-msgctxt "compute_monthly_change_coming"
-msgid "Changing the monthly amount isn't available yet."
-msgstr "Det går ännu inte att ändra månadsbeloppet."
-
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.
 msgctxt "compute_monthly_google_play"
 msgid "Billed through Google Play: change or end it there."
 msgstr "Faktureras via Google Play: ändra eller avsluta den där."
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the auto-renew switch: the monthly plan is on; {amount} is a dollar amount such as "$25.00".
-msgctxt "compute_monthly_plan"
-msgid "Monthly plan: {} a month"
-msgstr "Månadsplan: {} i månaden"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.
 msgctxt "compute_monthly_stripe"
@@ -8466,25 +8563,20 @@ msgctxt "compute_next_spent"
 msgid "You've used this month's {0} compute credits. {1} has {2} each month."
 msgstr "Du har använt månadens {0} beräkningskrediter. {1} har {2} varje månad."
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.
-msgctxt "compute_no_charge"
-msgid "Web fetch, calendars and connected services: no charge."
-msgstr "Webbhämtning, kalendrar och anslutna tjänster: utan kostnad."
-
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.
 msgctxt "compute_no_charges"
 msgid "Nothing spent yet."
 msgstr "Inget förbrukat än."
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading on the Add credit sheet over the monthly plans, after the one-time packs.
-msgctxt "compute_packs_monthly"
-msgid "Or every month"
-msgstr "Eller varje månad"
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.
+msgctxt "compute_other_off"
+msgid "{0} won't renew. Its paid days are added to {1}."
+msgstr "{0} förnyas inte. De betalda dagarna läggs till i {1}."
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. On the Add credit sheet when nothing is offered.
-msgctxt "compute_packs_none"
-msgid "Nothing is on sale right now."
-msgstr "Inget säljs just nu."
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.
+msgctxt "compute_other_renews"
+msgid "{0} still renews on {1}"
+msgstr "{0} förnyas fortfarande den {1}"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.
 msgctxt "compute_pay_added"
@@ -8601,6 +8693,11 @@ msgctxt "compute_pay_waiting_store"
 msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
 msgstr "Butiken slutför fortfarande köpet. Det visas här när det är klart, så köp inte igen."
 
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".
+msgctxt "compute_paygo_state"
+msgid "Adding {0} as you use it · {1} of {2} this month"
+msgstr "{0} läggs till när du använder det · {1} av {2} den här månaden"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".
 msgctxt "compute_per_month"
 msgid "{} a month"
@@ -8610,6 +8707,11 @@ msgstr "{} i månaden"
 msgctxt "compute_plan_change_there"
 msgid "Your plan is billed somewhere else, so change it there."
 msgstr "Din plan faktureras någon annanstans, så ändra den där."
+
+#. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.
+msgctxt "compute_plan_includes_pro"
+msgid "{} includes Pro, so you can cancel it there."
+msgstr "{} innehåller Pro, så du kan säga upp det där."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.
 msgctxt "compute_plan_kept"
@@ -8650,6 +8752,11 @@ msgstr "Du har redan den här planen."
 msgctxt "compute_plans_failed"
 msgid "The plans couldn't be read."
 msgstr "Planerna kunde inte läsas."
+
+#. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
+msgctxt "compute_plans_include"
+msgid "Each includes Pro and your mail enclave all month."
+msgstr "Varje abonnemang inkluderar Pro och din e-postenklav hela månaden."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -8900,6 +9007,26 @@ msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "Filerna är skrivskyddade. Kör {} på datorn för att flytta dem till lokala lagringsöar."
 
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_app_store"
+msgid "{0}'s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
+msgstr "Dagarna i {0} till {1} läggs till i den här planen. Avsluta förnyelsen i App Store efter köpet."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_ended"
+msgid "{0}'s days until {1} are added to this plan."
+msgstr "Dagarna i {0} till {1} läggs till i den här planen."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_google_play"
+msgid "{0} in Google Play won't renew, and its days until {1} are added to this plan."
+msgstr "{0} i Google Play förnyas inte, och dagarna till {1} läggs till i den här planen."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_stripe"
+msgid "{0}, billed by card on ur.io, won't renew, and its days until {1} are added to this plan."
+msgstr "{0}, som betalas med kort på ur.io, förnyas inte, och dagarna till {1} läggs till i den här planen."
+
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
 msgid "Ask your admin"
@@ -8914,11 +9041,6 @@ msgstr "Prova Bot gratis på den här enheten med en lokal modell"
 msgctxt "compute_tier_burner"
 msgid "Set up Burner to use your address on your devices"
 msgstr "Ställ in Burner för din adress på dina enheter"
-
-#. Exact reserved storage size in bytes. The count already includes localized digit grouping.
-msgctxt "compute_tier_bytes"
-msgid "{} B"
-msgstr "{} B"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Cached the first value · the second value tokens written to cache
 msgctxt "compute_tier_cache"
@@ -9045,11 +9167,6 @@ msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
 msgstr "Alla abonnemang omfattar IP-routning, TLS-kant, egna domäner, e-post och anslutna miljöer."
 
-#. Compute plans, balance and storage (T7 and T63–T68). Reserved for storage retention · the first value credits
-msgctxt "compute_tier_storage"
-msgid "Reserved for storage retention · {} credits"
-msgstr "Reserverat för lagring · {} krediter"
-
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"
 msgid "Run your mail around the clock and use bigger models"
@@ -9079,11 +9196,6 @@ msgstr "Hela tiden"
 msgctxt "compute_window_days"
 msgid "{0} – {1}, UTC days"
 msgstr "{0} – {1}, UTC-dagar"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The same 7 UTC days' start and end in the phone's time zone: {start} and {end} are a date with a time.
-msgctxt "compute_window_local"
-msgid "{0} to {1} your time"
-msgstr "{0} till {1} i din tid"
 
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.
 msgctxt "compute_window_month"
@@ -9319,11 +9431,6 @@ msgstr "Glöm webbplats"
 msgctxt "connected_apps_forget_effect"
 msgid "Remove the saved sign-in and all data payment authorizations for this site."
 msgstr "Ta bort den sparade inloggningen och alla fullmakter för databetalningar för webbplatsen."
-
-#. Accessibility announcement while Account's Connected apps screen (A5) loads the current person's sites.
-msgctxt "connected_apps_loading"
-msgid "Loading connected apps"
-msgstr "Läser in anslutna appar"
 
 #. Account Connected apps (A5): the paid data this site used in the reported UTC month. {bytes} is a formatted size including its unit, and {month} is a localized month and year.
 msgctxt "connected_apps_month_usage"
@@ -10419,10 +10526,20 @@ msgctxt "delivery_review_check"
 msgid "Reviewer · 1 check"
 msgstr "Granskare · 1 kontroll"
 
+#. T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the criterion the reviewer judged by, which it wrote itself, as a statement or a question, such as "The tests pass".
+msgctxt "delivery_review_criterion"
+msgid "What was checked"
+msgstr "Vad som kontrollerades"
+
 #. Deny one delivery held after a failed independent review.
 msgctxt "delivery_review_dont_send"
 msgid "Don't send"
 msgstr "Skicka inte"
+
+#. T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.
+msgctxt "delivery_review_evidence"
+msgid "What it rests on"
+msgstr "Vad det bygger på"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_failed"
@@ -13947,16 +14064,6 @@ msgctxt "google_plan_credits"
 msgid "AI credits on"
 msgstr "AI-krediter på"
 
-#. Android account plans and the Google AI connection screen. This computer stays signed in. To sign out, use Antigravity on the computer.
-msgctxt "google_plan_disconnect"
-msgid "This computer stays signed in. To sign out, use Antigravity on the computer."
-msgstr "Datorn förblir inloggad. Logga ut i Antigravity på datorn."
-
-#. Android account plans and the Google AI connection screen. This removes the plan’s login from the enclave.
-msgctxt "google_plan_enclave_disconnect"
-msgid "This removes the plan’s login from the enclave."
-msgstr "Tar bort planens inloggning från enklaven."
-
 #. Android account plans and the Google AI connection screen. Google AI runs in Google’s own Antigravity. sidecar never sees your Google login.
 msgctxt "google_plan_footer"
 msgid "Google AI runs in Google’s own Antigravity. sidecar never sees your Google login."
@@ -15477,6 +15584,11 @@ msgctxt "models_cache_longer"
 msgid "Longer cache where it pays"
 msgstr "Längre cachelagring när det lönar sig"
 
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.
+msgctxt "models_cache_share"
+msgid "Read from cache in the last 30 days"
+msgstr "Läst från cachen de senaste 30 dagarna"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
 msgid "The change wasn't saved. Try again."
@@ -15531,11 +15643,6 @@ msgstr "URnetwork i {}"
 msgctxt "models_exits_away"
 msgid "{} is away. Calls never leave another way: choose one."
 msgstr "{} är inte nåbar. Anrop går aldrig ut en annan väg: välj en."
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a Coming soon label in the sheet, with nothing to press yet: the app cannot list the ways the person's network allows, so it offers none to pick.
-msgctxt "models_exits_coming"
-msgid "Choosing a way comes once this app can list the ways your network allows."
-msgstr "Du kan välja när appen kan lista de vägar som ditt nätverk tillåter."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way: the calls leave from this phone itself.
 msgctxt "models_exits_device"
@@ -15622,26 +15729,6 @@ msgctxt "models_holder"
 msgid "anonymous holder"
 msgstr "anonym innehavare"
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: every kind of model.
-msgctxt "models_mode_all"
-msgid "All"
-msgstr "Alla"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models a provider runs outside a TEE.
-msgctxt "models_mode_direct"
-msgid "Direct"
-msgstr "Direkta"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models that run on this phone.
-msgctxt "models_mode_local"
-msgid "Local"
-msgstr "Lokala"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A segment of the list's filter: models in a trusted execution environment.
-msgctxt "models_mode_tee"
-msgid "TEE"
-msgstr "TEE"
-
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model the allowed models or TEE only leave out.
 msgctxt "models_not_allowed"
 msgid "Not allowed"
@@ -15651,6 +15738,11 @@ msgstr "Inte tillåten"
 msgctxt "models_part"
 msgid "Partly downloaded"
 msgstr "Delvis nedladdad"
+
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.
+msgctxt "models_picks_title"
+msgid "For each type of task"
+msgstr "För varje typ av uppgift"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".
 msgctxt "models_price"
@@ -15692,11 +15784,6 @@ msgctxt "models_pull_unavailable"
 msgid "The model's files can't be reached right now."
 msgstr "Modellens filer går inte att nå just nu."
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the local model the sdk recommends for this phone.
-msgctxt "models_recommended"
-msgid "Recommended for this phone"
-msgstr "Rekommenderas för den här telefonen"
-
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.
 msgctxt "models_remove_failed"
 msgid "The model wasn't removed. Try again."
@@ -15728,39 +15815,26 @@ msgid "Only on machines a named company holds"
 msgstr "Endast på maskiner som innehas av ett namngivet företag"
 
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
-msgctxt "models_residency_home"
-msgid "My country"
-msgstr "Mitt land"
-
-#. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_residency_line"
 msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller's own word about where its machines are never counts."
 msgstr "Begränsningar utesluter anonyma innehavare och leverantörer utan TEE. Säljarens egna uppgifter om maskinernas plats räknas aldrig som bevis."
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.
-msgctxt "models_section_direct"
-msgid "Direct · not in a TEE"
-msgstr "Direkta · inte i en TEE"
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.
+msgctxt "models_residency_off_holder"
+msgid "Turns off models from {}: no company is named as holding their machines."
+msgstr "Stänger av modeller från {}: inget företag anges som innehavare av maskinerna."
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over local models.
-msgctxt "models_section_local"
-msgid "Local · on this phone · free"
-msgstr "Lokala · på den här telefonen · gratis"
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.
+msgctxt "models_residency_off_tee"
+msgid "Turns off models from {}: they don't run in a TEE."
+msgstr "Stänger av modeller från {}: de körs inte i en TEE."
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. A section heading over the models of the person's own plan at {name}, ChatGPT or Grok (product names): no price, since the person's plan pays.
-msgctxt "models_section_plan"
-msgid "Your {} plan"
-msgstr "Din {}-plan"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over TEE models.
-msgctxt "models_section_tee"
-msgid "TEE · on the provider's hardware"
-msgstr "TEE · på leverantörens hårdvara"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.
-msgctxt "models_serving_unmeasured"
-msgid "Serving code measured: no"
-msgstr "Serveringskod uppmätt: nej"
+#. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
+msgctxt "models_seller_prices"
+msgid "From {0} in / {1} out per M at {2} verified seller"
+msgid_plural "From {0} in / {1} out per M at {2} verified sellers"
+msgstr[0] "Från {0} in / {1} ut per miljon token hos {2} verifierad säljare"
+msgstr[1] "Från {0} in / {1} ut per miljon token hos {2} verifierade säljare"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Beside a local model's size: about {rate} tokens of text a second, as measured on {device}, a phone's name such as "Pixel 9".
 msgctxt "models_speed"
@@ -15768,6 +15842,11 @@ msgid "About {0} token a second on {1}"
 msgid_plural "About {0} tokens a second on {1}"
 msgstr[0] "Cirka {0} token per sekund på {1}"
 msgstr[1] "Cirka {0} token per sekund på {1}"
+
+#. Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.
+msgctxt "models_team_rule"
+msgid "Your team's rule"
+msgstr "Ditt teams regel"
 
 #. The network's model policy overrides personal preferences. TEE means trusted execution environment.
 msgctxt "models_team_tee_floor"
@@ -15788,11 +15867,6 @@ msgstr "Endast TEE"
 msgctxt "models_tee_only_active"
 msgid "TEE only is on"
 msgstr "Endast TEE är aktiverat"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the TEE only switch.
-msgctxt "models_tee_only_line"
-msgid "Remote models run only in a TEE."
-msgstr "Fjärrmodeller körs bara i en TEE."
 
 #. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.
 msgctxt "models_tee_only_scope"
@@ -15818,11 +15892,6 @@ msgstr "Inställningarna gick inte att läsa, så ingen modell är tillåten."
 msgctxt "models_unsigned"
 msgid "Not vouched for by a signed source"
 msgstr "Inte intygad av någon signerad källa"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a Web search row with nothing to press yet: the sdk does not list it for this app.
-msgctxt "models_web_search_coming"
-msgid "Web search shows here once this app can list it."
-msgstr "Webbsökning visas här när appen kan lista den."
 
 #. Billing period name on the monthly subscription product card in the upgrade flow.
 msgctxt "monthly"
@@ -15969,45 +16038,15 @@ msgctxt "network_create_bonus_message"
 msgid "Someone invited you to join 🥳 \nClaim your bonus by creating a network!"
 msgstr "Någon har bjudit in dig 🥳 \nHämta din bonus genom att skapa ett nätverk!"
 
-#. Android Settings, signed network disclosure review. Network disclosures are unavailable. An owner or admin needs a device that can approve changes.
-msgctxt "network_disclosures_access"
-msgid "Network disclosures are unavailable. An owner or admin needs a device that can approve changes."
-msgstr "Nätverksmeddelanden är inte tillgängliga. Ägaren eller en administratör behöver en enhet som kan godkänna ändringar."
-
 #. Android Settings, signed network disclosure review. Acknowledge for this network
 msgctxt "network_disclosures_ack"
 msgid "Acknowledge for this network"
 msgstr "Bekräfta för det här nätverket"
 
-#. Android Settings, signed network disclosure review. No network disclosures.
-msgctxt "network_disclosures_empty"
-msgid "No network disclosures."
-msgstr "Inga nätverksmeddelanden."
-
-#. Android Settings, signed network disclosure review. Policy {policy} · Revision {revision} · {locale}
-msgctxt "network_disclosures_policy"
-msgid "Policy {0} · Revision {1} · {2}"
-msgstr "Policy {0} · Revision {1} · {2}"
-
-#. Android Settings, signed network disclosure review. Acknowledgment declined. Reload to review the current policy.
-msgctxt "network_disclosures_refused"
-msgid "Acknowledgment declined. Reload to review the current policy."
-msgstr "Bekräftelsen nekades. Läs in på nytt för att granska aktuell policy."
-
-#. Android Settings, signed network disclosure review. Network acknowledgment saved.
-msgctxt "network_disclosures_saved"
-msgid "Network acknowledgment saved."
-msgstr "Nätverkets bekräftelse har sparats."
-
 #. Android Settings, signed network disclosure review. Network disclosures
 msgctxt "network_disclosures_title"
 msgid "Network disclosures"
 msgstr "Nätverksmeddelanden"
-
-#. Android Settings, signed network disclosure review. The acknowledgment may have been saved. Reload to check before trying again.
-msgctxt "network_disclosures_uncertain"
-msgid "The acknowledgment may have been saved. Reload to check before trying again."
-msgstr "Bekräftelsen kan ha sparats. Läs in på nytt och kontrollera innan du försöker igen."
 
 #. Used in Main/Account/AccountRootView.swift.
 msgctxt "network_earnings"
@@ -16502,11 +16541,6 @@ msgctxt "other_device_admin_approval"
 msgid "Another admin must approve. Until then the device would be paused and receive nothing new."
 msgstr "En annan administratör måste godkänna. Tills dess skulle enheten vara pausad och inte få något nytt."
 
-#. Android Settings L18 other-device revocation review. Revoking a device from this screen is coming soon.
-msgctxt "other_device_commit_coming"
-msgid "Revoking a device from this screen is coming soon."
-msgstr "Snart kan du återkalla en enhets åtkomst här."
-
 #. Android Settings L18 other-device revocation review. Someone may have used it
 msgctxt "other_device_compromise"
 msgid "Someone may have used it"
@@ -16536,11 +16570,6 @@ msgstr "Signerat. {} är pausad tills en annan administratör signerar."
 msgctxt "other_device_done"
 msgid "{} no longer has access."
 msgstr "{} har inte längre åtkomst."
-
-#. Android Settings L18 other-device revocation review. Earlier log position (optional)
-msgctxt "other_device_earlier"
-msgid "Earlier log position (optional)"
-msgstr "Tidigare position i loggen (valfritt)"
 
 #. Android Settings L18 other-device revocation review. Inactive
 msgctxt "other_device_inactive"
@@ -16597,11 +16626,6 @@ msgctxt "other_device_no_key_here"
 msgid "This needs a presence check, and this device has no key for it. Use another device."
 msgstr "Din närvaro måste bekräftas, men den här enheten har ingen nyckel för det. Använd en annan."
 
-#. Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.
-msgctxt "other_device_no_presence"
-msgid "No presence check. Registered keys stay in place."
-msgstr "Ingen närvarokontroll. Registrerade nycklar fortsätter att gälla."
-
 #. Android Settings L18 other-device revocation review. Paused until confirmed
 msgctxt "other_device_park"
 msgid "Paused until confirmed"
@@ -16621,11 +16645,6 @@ msgstr "Väntar på en annan administratör"
 msgctxt "other_device_plan_failed"
 msgid "Couldn’t load more."
 msgstr "Det gick inte att läsa in fler."
-
-#. Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.
-msgctxt "other_device_presence"
-msgid "Presence check required. Uncheck any security key you still have."
-msgstr "Din närvaro måste bekräftas. Avmarkera säkerhetsnycklar som du fortfarande har."
 
 #. Android Settings L18. Presence requirement on the read-only selection summary.
 msgctxt "other_device_presence_required"
@@ -16651,11 +16670,6 @@ msgstr "Granska"
 msgctxt "other_device_revoked"
 msgid "Revoked"
 msgstr "Åtkomst återkallad"
-
-#. Android Settings L18. Heading in the final read-only review of selected keys.
-msgctxt "other_device_selection"
-msgid "Keys selected for removal"
-msgstr "Nycklar som valts för borttagning"
 
 #. Settings > Other devices: the revocation is signed and on its way to the network. {name} is the device
 msgctxt "other_device_sending"
@@ -16941,11 +16955,6 @@ msgstr "Senaste 30 dagarna · {0} överskridanden · totalt {1} över"
 msgctxt "overrun_unread"
 msgid "The providers couldn't be read."
 msgstr "Leverantörerna kunde inte läsas."
-
-#. Android Model providers and the charge summary on Compute balance. Your budget
-msgctxt "overrun_yours"
-msgid "Your budget"
-msgstr "Din budget"
 
 #. The one USDC mention: the Solana subscription payment note.
 msgctxt "paid_in_usdc_on_solana"
@@ -17459,11 +17468,6 @@ msgctxt "plan_limit_always_wait"
 msgid "Always wait"
 msgstr "Vänta alltid"
 
-#. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. A choice's button: the run carries on with the local model {model} (a model's name, such as "Gemma 3 4B") on this phone, free.
-msgctxt "plan_limit_local"
-msgid "Carry on with {} on this device"
-msgstr "Fortsätt med {} på den här enheten"
-
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. Under the reset time: nothing happens until the person picks.
 msgctxt "plan_limit_nothing_yet"
 msgid "Nothing runs and nothing is charged until you choose."
@@ -17601,6 +17605,11 @@ msgctxt "plans_connect"
 msgid "Connect"
 msgstr "Anslut"
 
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.
+msgctxt "plans_connect_computer"
+msgid "Connect it on one of your computers. This app can't open its sign-in yet."
+msgstr "Anslut det på en av dina datorer. Den här appen kan inte öppna inloggningen än."
+
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
 msgctxt "plans_continue_to"
 msgid "Continue to {}"
@@ -17626,15 +17635,45 @@ msgctxt "plans_disconnect_title"
 msgid "Disconnect {}?"
 msgstr "Koppla från {}?"
 
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_closed"
+msgid "The {} page was closed before the sign-in finished."
+msgstr "Sidan hos {} stängdes innan inloggningen var klar."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.
+msgctxt "plans_error_code"
+msgid "That isn't a code Google shows. Copy it again."
+msgstr "Det är inte en kod från Google. Kopiera den igen."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_denied"
+msgid "The sign-in was declined at {}."
+msgstr "Inloggningen nekades hos {}."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.
+msgctxt "plans_error_expired"
+msgid "The sign-in expired. Connect again."
+msgstr "Inloggningen har gått ut. Anslut igen."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.
+msgctxt "plans_error_no_copy"
+msgid "Only a device that holds this login can end it."
+msgstr "Bara en enhet som har inloggningen kan avsluta den."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_not_ended"
+msgid "{} still has this login. Disconnect again."
+msgstr "{} har fortfarande den här inloggningen. Koppla från igen."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
+msgctxt "plans_error_stopped"
+msgid "This enclave is stopped."
+msgstr "Den här enklaven är stoppad."
+
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
 msgid "Your plans couldn't be read."
 msgstr "Det gick inte att läsa dina planer."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under that heading when no computer allows another app: off at first, and where to allow one (Plans is this screen's name on the computer).
-msgctxt "plans_gateway_none"
-msgid "No other app may use it. You can allow one in Plans on your computer."
-msgstr "Ingen annan app får använda den. Du kan tillåta en under Planer på din dator."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
 msgctxt "plans_gateway_recorded"
@@ -17655,11 +17694,6 @@ msgstr "Andra appar som får använda den"
 msgctxt "plans_gateway_warning"
 msgid "{} gives this login to one app, and may block your account for using it in another."
 msgstr "{} ger den här inloggningen till en app och kan spärra ditt konto om du använder den i en annan."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Under the rows: each computer keeps its own switch, so this phone shows them and cannot change them.
-msgctxt "plans_gateway_where"
-msgid "Each switch is kept on its own computer. Change it there."
-msgstr "Varje reglage sparas på sin egen dator. Ändra det där."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.
 msgctxt "plans_grok_notice"
@@ -17715,6 +17749,11 @@ msgstr "Logga in här"
 msgctxt "plans_signing_in_browser"
 msgid "Finish signing in on the {} page."
 msgstr "Slutför inloggningen på sidan hos {}."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.
+msgctxt "plans_wait_limit"
+msgid "Wait for the limit to reset"
+msgstr "Vänta tills gränsen återställs"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.
 msgctxt "plans_waiting_for_copy"
@@ -17832,6 +17871,11 @@ msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
 msgstr "Vill du lägga till en nyckel på enheten för att bekräfta godkännanden genom att verifiera din identitet?"
 
+#. Redacting a password, key or other text (T39, Settings > Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.
+msgctxt "private_commits"
+msgid "Commits aren’t changed. If this text is in one, change the password or key."
+msgstr "Commits ändras inte. Om texten finns i en av dem, byt lösenordet eller nyckeln."
+
 #. Settings > Privacy, one secret: the label before the words around it, with the secret masked
 msgctxt "private_context"
 msgid "Context"
@@ -17861,6 +17905,31 @@ msgstr "Öppna nätverksinställningar"
 msgctxt "private_dns_strict_notice"
 msgid "Private DNS is set to {}. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic."
 msgstr "Privat DNS är inställt på {}. Android skickar uppslagningar direkt dit i stället för via URnetwork. Om webbplatser slutar laddas, ställ in Privat DNS på Automatiskt."
+
+#. Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.
+msgctxt "private_ended"
+msgid "Nothing was sent"
+msgstr "Inget skickades"
+
+#. Secrets found in a run and private input for an agent (T38 to T42).
+msgctxt "private_ended_check"
+msgid "The check on this device didn’t pass. Your agent can ask again."
+msgstr "Kontrollen på den här enheten godkändes inte. Din agent kan fråga igen."
+
+#. Secrets found in a run and private input for an agent (T38 to T42).
+msgctxt "private_ended_late"
+msgid "The request ran out of time. Your agent can ask again."
+msgstr "Tiden för begäran gick ut. Din agent kan fråga igen."
+
+#. Secrets found in a run and private input for an agent (T38 to T42).
+msgctxt "private_ended_run"
+msgid "The run ended, or it changed what it asked for."
+msgstr "Körningen avslutades, eller så ändrades det den bad om."
+
+#. Secrets found in a run and private input for an agent (T38 to T42): after a token’s kind: its last characters.
+msgctxt "private_ends"
+msgid "ends {}"
+msgstr "slutar på {}"
 
 #. Settings > Privacy, one secret: the label before its last characters
 msgctxt "private_ends_with"
@@ -17947,6 +18016,11 @@ msgctxt "private_prompt"
 msgid "Your agent requests private input"
 msgstr "Din agent ber om privata uppgifter"
 
+#. Secrets found in a run and private input for an agent (T38 to T42).
+msgctxt "private_prompt_agent"
+msgid "Your agent {0} asks for: {1}"
+msgstr "Din agent {0} ber om: {1}"
+
 #. Android privacy settings and secure prompts. The questions text.
 msgctxt "private_questions"
 msgid "Review new secrets ({})"
@@ -17986,6 +18060,13 @@ msgstr "Finns också i ett filnamn i {}. Namnet ändras inte."
 msgctxt "private_rescan"
 msgid "Checking older history on this device."
 msgstr "Kontrollerar äldre historik på den här enheten."
+
+#. Secrets found in a run and private input for an agent (T38 to T42): one line in the run, which opens to a question for each.
+msgctxt "private_run_questions"
+msgid "{0} new secret in run {1}: redact it from history?"
+msgid_plural "{0} new secrets in run {1}: redact them from history?"
+msgstr[0] "{0} ny hemlighet i körningen {1}: maskera den i historiken?"
+msgstr[1] "{0} nya hemligheter i körningen {1}: maskera dem i historiken?"
 
 #. Android privacy settings and secure prompts. The save text.
 msgctxt "private_save"
@@ -18174,13 +18255,6 @@ msgid_plural "{} agents running"
 msgstr[0] "{} agent körs"
 msgstr[1] "{} agenter körs"
 
-#. Android Programs (T13 in DESIGN-UI.md). Accessible label giving the number of outstanding human requests.
-msgctxt "program_status_attention_requests"
-msgid "Needs you, {} request"
-msgid_plural "Needs you, {} requests"
-msgstr[0] "Behöver din hjälp, {} förfrågan"
-msgstr[1] "Behöver din hjälp, {} förfrågningar"
-
 #. Android Programs (T13 in DESIGN-UI.md). Confirmed completed program run. A status label.
 msgctxt "program_status_completed"
 msgid "Done"
@@ -18263,11 +18337,6 @@ msgctxt "program_status_progress_count"
 msgid "{0} of {1}"
 msgstr "{0} av {1}"
 
-#. Android Programs (T13 in DESIGN-UI.md). Spoken progress introduction. {progress} is the localized progress and its available counts.
-msgctxt "program_status_progress_label"
-msgid "Progress: {}"
-msgstr "Förlopp: {}"
-
 #. Android Programs (T13 in DESIGN-UI.md). Progress is unavailable, though activity or attention may be known.
 msgctxt "program_status_progress_unavailable"
 msgid "Progress unavailable"
@@ -18277,13 +18346,6 @@ msgstr "Förloppet är inte tillgängligt"
 msgctxt "program_status_recent_steps"
 msgid "{0} done in {1} h"
 msgstr "Klara på {1} tim: {0}"
-
-#. Android Programs (T13 in DESIGN-UI.md). Accessible finite step count. {finished} is already localized. {total} selects the plural form of steps.
-msgctxt "program_status_steps_done"
-msgid "{0} of {1} step done"
-msgid_plural "{0} of {1} steps done"
-msgstr[0] "{0} av {1} steg klart"
-msgstr[1] "{0} av {1} steg klara"
 
 #. Android Programs (T13 in DESIGN-UI.md). The person stopped the previous run.
 msgctxt "program_status_stopped"
@@ -18380,10 +18442,10 @@ msgctxt "programs_budget_lowered"
 msgid "lowered from {}"
 msgstr "sänkt från {}"
 
-#. Android Programs, T13 through T18. Catch up after offline time (min)
+#. Android Programs, T13 through T18. Catch up after offline time
 msgctxt "programs_catch"
-msgid "Catch up after offline time (min)"
-msgstr "Ta igen efter avbrott (min)"
+msgid "Catch up after offline time"
+msgstr "Ta igen efter avbrott"
 
 #. Android T18. Wait within the approved deadline. The interval starts at actual run start. Amount is the estimated saving in USD.
 msgctxt "programs_cheapest_by"
@@ -18638,11 +18700,6 @@ msgctxt "programs_inputs"
 msgid "Inputs"
 msgstr "Indata"
 
-#. Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.
-msgctxt "programs_launches"
-msgid "{0} launches {1}"
-msgstr "{0} startar {1}"
-
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.
 msgctxt "programs_left_out"
 msgid "Left out"
@@ -18667,11 +18724,6 @@ msgstr "Endast program och instruktioner"
 msgctxt "programs_merge"
 msgid "Merge and push"
 msgstr "Slå ihop och skicka"
-
-#. Android Programs, T13 through T18. {from} messages {to} {from} is the source agent and {to} the target agent.
-msgctxt "programs_messages"
-msgid "{0} messages {1}"
-msgstr "{0} skickar meddelanden till {1}"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.
 msgctxt "programs_model_on_plan"
@@ -18733,6 +18785,11 @@ msgctxt "programs_none_found"
 msgid "No programs match \"{}\"."
 msgstr "Inga program matchar ”{}”."
 
+#. A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.
+msgctxt "programs_notify_finish"
+msgid "Tell me when it finishes"
+msgstr "Meddela mig när det är klart"
+
 #. Android T18. Use the normal interactive price on a scheduled run.
 msgctxt "programs_on_time"
 msgid "On time"
@@ -18763,10 +18820,10 @@ msgctxt "programs_partial"
 msgid "Some details of your programs couldn't be read."
 msgstr "Vissa uppgifter om dina program gick inte att läsa."
 
-#. Android Programs, T13 through T18. Wait for approval (min)
+#. Android Programs, T13 through T18. Wait for approval
 msgctxt "programs_pause"
-msgid "Wait for approval (min)"
-msgstr "Vänta på godkännande (min)"
+msgid "Wait for approval"
+msgstr "Vänta på godkännande"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: another of the person's devices whose name is not known.
 msgctxt "programs_place_device"
@@ -19010,6 +19067,11 @@ msgctxt "programs_schedule"
 msgid "Schedule"
 msgstr "Schemalägg"
 
+#. A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.
+msgctxt "programs_schedule_app_open_only"
+msgid "This runs only while URnetwork is open."
+msgstr "Det här körs bara medan URnetwork är öppet."
+
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
@@ -19124,11 +19186,6 @@ msgstr "Målgren"
 msgctxt "programs_template"
 msgid "Each pull request needs a tap. No direct push to main."
 msgstr "Varje pull request kräver ett tryck. Ingen direkt push till main."
-
-#. Android T14 template provenance. {template} is the original template name and version.
-msgctxt "programs_template_changed"
-msgid "Changed from {}"
-msgstr "Ändrad från {}"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.
 msgctxt "programs_template_name"
@@ -20983,20 +21040,10 @@ msgctxt "settings_approval_admission"
 msgid "Device admission"
 msgstr "Enhetsanslutning"
 
-#. Account Settings, pending approvals for the enrolled device. Signing channel
-msgctxt "settings_approval_channel"
-msgid "Signing channel"
-msgstr "Signeringskanal"
-
 #. Account Settings, pending approvals for the enrolled device. Approval ID
 msgctxt "settings_approval_id"
 msgid "Approval ID"
 msgstr "Godkännande-ID"
-
-#. Account Settings, pending approvals for the enrolled device. Log position
-msgctxt "settings_approval_position"
-msgid "Log position"
-msgstr "Loggposition"
 
 #. Account Settings, pending approvals for the enrolled device. Proposal ID
 msgctxt "settings_approval_proposal"
@@ -21008,65 +21055,25 @@ msgctxt "settings_approval_uses"
 msgid "Number of uses"
 msgstr "Antal användningar"
 
-#. Pending approvals for the verified member. Authority approvals
-msgctxt "settings_approvals_authority"
-msgid "Authority approvals"
-msgstr "Behörighetsinstansens godkännanden"
-
 #. Account Settings, pending approvals for the enrolled device. The item changed or could not be verified. Review the current list.
 msgctxt "settings_approvals_changed"
 msgid "The item changed or could not be verified. Review the current list."
 msgstr "Posten har ändrats eller kunde inte verifieras. Kontrollera den aktuella listan."
-
-#. Account Settings, pending approvals for the enrolled device. Confirm this decision?
-msgctxt "settings_approvals_confirm"
-msgid "Confirm this decision?"
-msgstr "Bekräfta beslutet?"
-
-#. Pending approvals for the verified member. Review details are unavailable.
-msgctxt "settings_approvals_details_unavailable"
-msgid "Review details are unavailable."
-msgstr "Granskningsuppgifterna är inte tillgängliga."
-
-#. Pending approvals for the verified member. Directory approvals are unavailable.
-msgctxt "settings_approvals_directory_unavailable"
-msgid "Directory approvals are unavailable."
-msgstr "Godkännanden från katalogen är inte tillgängliga."
 
 #. Settings > Pending approvals: nothing waits for the person
 msgctxt "settings_approvals_empty"
 msgid "Nothing waits for your approval."
 msgstr "Inget väntar på ditt godkännande."
 
-#. Pending approvals for the verified member. No active directory in this network.
-msgctxt "settings_approvals_no_directory"
-msgid "No active directory in this network."
-msgstr "Det finns ingen aktiv katalog i nätverket."
-
 #. Account Settings, pending approvals for the enrolled device. This request needs a device with a presence key.
 msgctxt "settings_approvals_presence"
 msgid "This request needs a device with a presence key."
 msgstr "Begäran kräver en enhet med en nyckel för närvarokontroll."
 
-#. Account Settings, pending approvals for the enrolled device. This item can only be viewed here.
-msgctxt "settings_approvals_read_only"
-msgid "This item can only be viewed here."
-msgstr "Här går det bara att visa den här posten."
-
-#. Pending approvals for the verified member. Record approvals are unavailable.
-msgctxt "settings_approvals_record_unavailable"
-msgid "Record approvals are unavailable."
-msgstr "Godkännanden från registret är inte tillgängliga."
-
 #. Account Settings, pending approvals for the enrolled device. Decision recorded
 msgctxt "settings_approvals_recorded"
 msgid "Decision recorded"
 msgstr "Beslutet har registrerats"
-
-#. The local settings snapshot confirms the exact current disclosure version.
-msgctxt "settings_auto_approval_acknowledged"
-msgid "Disclosure version {} acknowledged."
-msgstr "Meddelandet i version {} har bekräftats."
 
 #. Preference mode which asks the person each time.
 msgctxt "settings_auto_approval_ask"
@@ -21077,16 +21084,6 @@ msgstr "Fråga varje gång"
 msgctxt "settings_auto_approval_check_result"
 msgid "Check the current preference to see whether the change was saved."
 msgstr "Kontrollera den aktuella inställningen för att se om ändringen sparades."
-
-#. Heading for the proposed automatic approval preference before a confirmed save.
-msgctxt "settings_auto_approval_new"
-msgid "New preference"
-msgstr "Ny inställning"
-
-#. Label above the mode reported in the current settings snapshot.
-msgctxt "settings_auto_approval_preference"
-msgid "Current preference"
-msgstr "Aktuell inställning"
 
 #. Explains that the Android preference is currently read-only.
 msgctxt "settings_auto_approval_read_only"
@@ -21112,11 +21109,6 @@ msgstr "{0}, revision {1}"
 msgctxt "settings_auto_approval_title"
 msgid "Automatic approvals"
 msgstr "Automatiska godkännanden"
-
-#. The local settings snapshot has no acknowledgment for this exact current disclosure version.
-msgctxt "settings_auto_approval_unacknowledged"
-msgid "Disclosure version {} has not been acknowledged."
-msgstr "Meddelandet i version {} har inte bekräftats."
 
 #. Account Settings, native calendar write approval card. All day
 msgctxt "settings_calendar_all_day"
@@ -21153,11 +21145,6 @@ msgctxt "settings_calendar_end"
 msgid "End"
 msgstr "Slut"
 
-#. Account Settings, native calendar write approval card. Event {index} · {operation} · {title}
-msgctxt "settings_calendar_event"
-msgid "Event {0} · {1} · {2}"
-msgstr "Händelse {0} · {1} · {2}"
-
 #. Account Settings, native calendar write approval card. Event ID
 msgctxt "settings_calendar_event_id"
 msgid "Event ID"
@@ -21188,20 +21175,10 @@ msgctxt "settings_calendar_recurrence"
 msgid "Recurrence"
 msgstr "Upprepning"
 
-#. Account Settings, native calendar write approval card. Requested values
-msgctxt "settings_calendar_requested"
-msgid "Requested values"
-msgstr "Begärda värden"
-
 #. Account Settings, native calendar write approval card. Expected revision
 msgctxt "settings_calendar_revision"
 msgid "Expected revision"
 msgstr "Förväntad revision"
-
-#. Shown before the calendar event switches in Settings while native submission is unavailable.
-msgctxt "settings_calendar_selection_preview"
-msgid "Preview selection. These choices do not approve or change events."
-msgstr "Förhandsvisning av valet. Dina val godkänner eller ändrar inga händelser."
 
 #. Account Settings, native calendar write approval card. Sender read on this device
 msgctxt "settings_calendar_sender"
@@ -21243,11 +21220,6 @@ msgctxt "settings_data_plan_alerts_description"
 msgid "Notify me when today's free data is nearly used, or when a year of Pro is about to end."
 msgstr "Meddela mig när dagens gratisdata nästan är slut, eller när ett år med Pro snart tar slut."
 
-#. Status of the recorded personal acknowledgment and whether it covers current use. Acknowledged version: {version}
-msgctxt "settings_disclosure_acknowledged"
-msgid "Acknowledged version: {}"
-msgstr "Bekräftad version: {}"
-
 #. Account Settings, signed policy disclosures acknowledged by this person. Updated text
 msgctxt "settings_disclosure_changed"
 msgid "Updated text"
@@ -21263,11 +21235,6 @@ msgctxt "settings_disclosure_unacknowledged"
 msgid "Current version needs acknowledgment"
 msgstr "Den aktuella versionen måste bekräftas"
 
-#. Account Settings, signed policy disclosures acknowledged by this person. Some disclosure statuses are unavailable.
-msgctxt "settings_disclosures_partial"
-msgid "Some disclosure statuses are unavailable."
-msgstr "Status för vissa upplysningar är inte tillgänglig."
-
 #. Settings, the sidecar's part: the title over Pending approvals and Automatic approvals
 msgctxt "settings_group_approvals"
 msgid "Approvals"
@@ -21278,10 +21245,25 @@ msgctxt "settings_group_devices"
 msgid "Devices and services"
 msgstr "Enheter och tjänster"
 
-#. Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.
-msgctxt "settings_no_personal_disclosures"
-msgid "No personal disclosures."
-msgstr "Inga personliga upplysningar."
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.
+msgctxt "settings_keep_running"
+msgid "Keep running in the background"
+msgstr "Fortsätt köra i bakgrunden"
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.
+msgctxt "settings_keep_running_indexer"
+msgid "This computer is your network's indexer, so it has to keep running."
+msgstr "Den här datorn är ditt nätverks indexerare och måste därför fortsätta köra."
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.
+msgctxt "settings_keep_running_line"
+msgid "Scheduled programs and new mail don't wait for the app."
+msgstr "Schemalagda program och ny e-post väntar inte på appen."
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.
+msgctxt "settings_keep_running_own_ur"
+msgid "The ur you installed yourself keeps it running."
+msgstr "Den ur du själv har installerat håller det igång."
 
 #. Account Settings, pending approvals for the enrolled device. Pending approvals
 msgctxt "settings_pending_approvals"
@@ -22413,11 +22395,6 @@ msgctxt "skills_talk"
 msgid "Talk"
 msgstr "Chatta"
 
-#. Android personal skill review, terms.
-msgctxt "skills_terms"
-msgid "Review the changed licence"
-msgstr "Granska den ändrade licensen"
-
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
 msgctxt "skills_update_available"
 msgid "Update available"
@@ -23431,6 +23408,11 @@ msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "Flytten kan inte göras från den här enheten"
 
+#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
+msgctxt "storage_move_not_on_phone"
+msgid "This phone can’t move its storage yet. It stays on this phone."
+msgstr "Den här telefonen kan inte flytta sin lagring än. Den stannar på den här telefonen."
+
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
 msgid "Moving {}"
@@ -23611,11 +23593,6 @@ msgctxt "storage_pair_wait"
 msgid "Waiting for the other device"
 msgstr "Väntar på den andra enheten"
 
-#. Account › Storage › Paired devices (ST18). {device} wants to pair with this device.
-msgctxt "storage_pair_wants"
-msgid "{} wants to pair with this device."
-msgstr "{} vill parkoppla med den här enheten."
-
 #. Account > Storage: the row for the copies this device keeps of what another device stores
 msgctxt "storage_part_cache"
 msgid "Copies on this device"
@@ -23665,11 +23642,6 @@ msgstr "{0} lagrat · {1} ledigt på disken"
 msgctxt "storage_store_cap"
 msgid "This device holds {0}, capped at {1}"
 msgstr "Den här enheten lagrar {0}, med taket {1}"
-
-#. Account › Storage (ST3, ST4 in DESIGN-UI.md): this device holds the network's store, {size} (such as 1.2 GB), and has no cap, so it uses what the disk has.
-msgctxt "storage_store_cap_none"
-msgid "This device holds {}, with no cap"
-msgstr "Den här enheten lagrar {}, utan tak"
 
 #. Account > Storage: {holder} is the device that holds the network's storage
 msgctxt "storage_sync_offline"
@@ -24364,11 +24336,6 @@ msgctxt "team_auth_key_end_effect"
 msgid "It adds no more devices. Devices already added stay."
 msgstr "Den lägger inte till fler enheter. Redan tillagda finns kvar."
 
-#. Android Team TM4 unavailable auth key settings
-msgctxt "team_auth_key_options"
-msgid "Key name, role, address range, uses, expiry, tags and ephemeral devices"
-msgstr "Nyckelnamn, roll, adressintervall, antal användningar, giltighetstid, taggar och tillfälliga enheter"
-
 #. Android Account and Team: Auth keys section; status appears on the next line.
 msgctxt "team_auth_keys"
 msgid "Auth keys"
@@ -24408,11 +24375,6 @@ msgstr "Prenumerationen via Google Play innehåller tre platser. Fler platser s�
 msgctxt "team_create_storage"
 msgid "On Community, each device keeps using its own storage until its move to hosted Team storage finishes."
 msgstr "Med Community fortsätter varje enhet att använda sin egen lagring tills flytten till Teams driftade lagring är klar."
-
-#. Account Team (A4): disabled upgrade button until a store-backed Team purchase is available.
-msgctxt "team_create_upgrade"
-msgid "Upgrade to Team"
-msgstr "Uppgradera till Team"
 
 #. Android Team TM1 and TM9 team domain
 msgctxt "team_custom_domain"
@@ -24459,11 +24421,6 @@ msgctxt "team_domain_missing"
 msgid "DNS records not found yet"
 msgstr "DNS-poster har inte hittats än"
 
-#. Android Team TM9 unavailable DNS verification and domain controls
-msgctxt "team_domain_options"
-msgid "Add, verify or remove a domain and view its DNS TXT record"
-msgstr "Lägg till, verifiera eller ta bort en domän och visa dess DNS-TXT-post"
-
 #. Team, domains (TM9). The DNS records this domain needs could not be read.
 msgctxt "team_domain_records_unread"
 msgid "Its DNS records couldn’t be read."
@@ -24493,11 +24450,6 @@ msgstr "Teamet kunde inte läsas."
 msgctxt "team_identity_provider"
 msgid "Identity provider"
 msgstr "Identitetsleverantör"
-
-#. Android Team TM8 unavailable identity and directory settings
-msgctxt "team_idp_options"
-msgid "OIDC sign-in, SCIM tokens, directory changes and group roles"
-msgstr "OIDC-inloggning, SCIM-token, katalogändringar och grupproller"
 
 #. Android Team TM2 email invitation method
 msgctxt "team_invite_email"
@@ -24559,20 +24511,10 @@ msgctxt "team_people_member_id"
 msgid "Member ID"
 msgstr "Medlems-ID"
 
-#. Team People (TM1): empty state after reading a later page of the Team member directory; the Previous button still works.
-msgctxt "team_people_no_more"
-msgid "No more people"
-msgstr "Inga fler personer"
-
 #. Team People (TM1): status for a Team member who is still pending admission.
 msgctxt "team_people_pending"
 msgid "Pending"
 msgstr "Väntar på godkännande"
-
-#. Team People (TM1): button to read the previous page of the Team member directory again.
-msgctxt "team_people_previous"
-msgid "Previous"
-msgstr "Föregående"
 
 #. Team People (TM1): Team directory role: administrator of the Team.
 msgctxt "team_people_role_admin"
@@ -24634,20 +24576,10 @@ msgctxt "team_people_you"
 msgid "You"
 msgstr "Du"
 
-#. Account Team (A4): neutral title for Team plan information when the current network kind is unknown.
-msgctxt "team_plan_info"
-msgid "About the Team plan"
-msgstr "Om Team-abonnemanget"
-
 #. Team overview (TM1): the Owner/Admin link to professional deployment and migration services on ur.io.
 msgctxt "team_plan_services"
 msgid "Plan it with us"
 msgstr "Planera med oss"
-
-#. Android Team TM4 refusal of pre-approved keys
-msgctxt "team_preapproved_keys"
-msgid "Pre-approved keys are unavailable."
-msgstr "Förhandsgodkända nycklar är inte tillgängliga."
 
 #. Team, identity provider (TM8). The button, and the title of its sheet.
 msgctxt "team_provider_connect"
@@ -24844,10 +24776,10 @@ msgctxt "team_wait_gone"
 msgid "This device is no longer waiting."
 msgstr "Den här enheten väntar inte längre."
 
-#. Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.
+#. Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.
 msgctxt "team_wait_leave"
-msgid "Don’t know a device? Leave it here. It gets no access until someone approves it."
-msgstr "Känner du inte igen en enhet? Låt den vara. Den får ingen åtkomst förrän någon godkänner den."
+msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
+msgstr "Det går inte att neka en enhet än. Känner du inte igen den, låt den vara. Den får ingen åtkomst förrän någon godkänner den."
 
 #. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
 msgctxt "team_wait_no_number"
@@ -24863,16 +24795,6 @@ msgstr "Säkerhetsnummer"
 msgctxt "team_wait_other"
 msgid "An Owner, Admin or IT admin has to approve this device."
 msgstr "En ägare, administratör eller IT-administratör måste godkänna enheten."
-
-#. Team waiting for approval (TM3): read the waiting admissions again.
-msgctxt "team_wait_refresh"
-msgid "Refresh"
-msgstr "Uppdatera"
-
-#. Team waiting for approval (TM3): deny this device admission.
-msgctxt "team_wait_refuse"
-msgid "Refuse"
-msgstr "Avvisa"
 
 #. Team, audit log (TM7). The button, and the title of its sheet.
 msgctxt "team_webhook_add"
@@ -24898,16 +24820,6 @@ msgstr "Webhookar"
 msgctxt "templates"
 msgid "Templates"
 msgstr "Mallar"
-
-#. Android Programs private checks and evaluation report. Fixed and merged.
-msgctxt "templates_action_rate"
-msgid "Fixed and merged"
-msgstr "Åtgärdade och sammanfogade"
-
-#. Android Programs gallery and install review. After.
-msgctxt "templates_after"
-msgid "After"
-msgstr "Efter"
 
 #. Android Programs private checks and evaluation report. Draft: how the agents work.
 msgctxt "templates_agents"
@@ -25064,11 +24976,6 @@ msgctxt "templates_languages"
 msgid "Languages"
 msgstr "Språk"
 
-#. Android Programs private checks and evaluation report. Remaining.
-msgctxt "templates_left"
-msgid "Remaining"
-msgstr "Återstår"
-
 #. Android Programs private checks and evaluation report. Planned margin.
 msgctxt "templates_margin"
 msgid "Planned margin"
@@ -25204,16 +25111,6 @@ msgctxt "templates_resume"
 msgid "Resume"
 msgstr "Återuppta"
 
-#. Android Programs private checks and evaluation report. Reserved for two checks per run.
-msgctxt "templates_review_hold"
-msgid "Reserved for two checks per run"
-msgstr "Reserverat för två kontroller per körning"
-
-#. Android Programs gallery and install review. Runner.
-msgctxt "templates_runner"
-msgid "Runner"
-msgstr "Körmiljö"
-
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.
 msgctxt "templates_runner_reviewer"
 msgid "Reviewer {}"
@@ -25224,20 +25121,10 @@ msgctxt "templates_runs"
 msgid "Runs measured"
 msgstr "Uppmätta körningar"
 
-#. Android Programs private checks and evaluation report. The reviewer and worker use the same model family..
-msgctxt "templates_same_family"
-msgid "The reviewer and worker use the same model family."
-msgstr "Granskaren och utföraren använder samma modellfamilj."
-
 #. Android Programs gallery and install review. From URnetwork, signed with this release.
 msgctxt "templates_signed"
 msgid "From URnetwork, signed with this release"
 msgstr "Från URnetwork, signerat med den här versionen"
-
-#. Android Programs private checks and evaluation report. Slowest tests.
-msgctxt "templates_slowest"
-msgid "Slowest tests"
-msgstr "Långsammaste tester"
 
 #. Android Programs private checks and evaluation report. Wording spread.
 msgctxt "templates_spread"
@@ -25253,11 +25140,6 @@ msgstr "Uppgifter"
 msgctxt "templates_unavailable"
 msgid "Unavailable"
 msgstr "Inte tillgänglig"
-
-#. Android Programs private checks and evaluation report. No detectable difference.
-msgctxt "templates_uncertain"
-msgid "No detectable difference"
-msgstr "Ingen påvisbar skillnad"
 
 #. Android Programs gallery and install review. Unsupported.
 msgctxt "templates_unsupported"
