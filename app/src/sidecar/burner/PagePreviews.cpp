@@ -3,6 +3,7 @@
 // sees these.
 // SPDX-License-Identifier: MPL-2.0
 #include <ctime>
+#include <functional>
 #include <string>
 #include <utility>
 
@@ -196,10 +197,11 @@ std::string Blocked(const std::string& more) {
 // ---- the indexer ------------------------------------------------------------------------------
 
 std::string Setup(const std::string& more) {
-  return With(R"("indexer":"none","ask":"set_up","options_read":{"state":"content","stale":"none"},
+  return With(
+      R"("indexer":"none","ask":"set_up","options_read":{"state":"content","stale":"none"},
     "options":[{"id":"computer"},{"id":"cloud"},{"id":"sellers"},{"id":"pair"},{"id":"move"}],
     "store":{"read":{"state":"content","stale":"none"},"sidecar_id":"s1","name":"sam-desktop","free_bytes":412000000000})" +
-              more);
+      more);
 }
 
 std::string Standing(const std::string& more) {
@@ -267,7 +269,7 @@ std::string Found(const std::string& more) {
               Ago(60 * 24 * 40) + "}]" + more);
 }
 
-using Preview = Screen* (*)(const ScreenContext&, const std::string&);
+using Preview = std::function<Screen*(const ScreenContext&, const std::string&)>;
 
 }  // namespace
 
@@ -301,15 +303,51 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       MailList(R"({"state":"content","stale":"none"})",
                R"(,"notice":{"number":1,"change":"archive","state":"done","can_undo":true})"));
   add("mail-spam", all, PreviewMailList,
-      With(R"("place":"all","receives":true,"folder":"spam","list":)" + List(2) + R"(,"rows":[)" +
+      With(R"("place":"all","receives":true,"folder":"spam","list":)" + List(3) + R"(,"rows":[)" +
            MailRowOf(1, "Prize Office", "You have won", "Send us your details today.", 50,
-                     R"(,"spam_reason":"verdict","spam_percent":97)") +
+                     R"(,"spam_reason":"verdict","spam_percent":97,"can_not_spam":true)") +
            "," +
            MailRowOf(2, "Bank Example", "Your account", "Sign in here to keep it.", 90,
-                     R"(,"spam_reason":"sender_check")") +
-           R"(],"days":[{"day":"today","count":2}])"));
+                     R"(,"spam_reason":"sender_check","can_not_spam":true)") +
+           "," +
+           MailRowOf(3, "Shop Example", "The sale ends", "Everything goes by Sunday.", 300,
+                     R"(,"spam_reason":"filter")") +
+           R"(],"days":[{"day":"today","count":3}])"));
   add("mail-elsewhere", all, PreviewMailList,
       R"({"version":1,"place":"all","read":{"state":"unavailable","stale":"none"},"receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
+
+  const Route letters{place::kInbox, "news@lee.ur.xyz"};
+  const std::string news = With(
+      R"("place":"inbox","folder":"inbox","address":"news@lee.ur.xyz","name":"Newsletters","receives":true,
+    "unread":{"count":3},"can_manage":true,"can_edit_inbox":true,"list":)" +
+      List(1) + R"(,"rows":[)" +
+      MailRowOf(1, "The Weekly", "This week", "Five things to read, and one to skip.", 60, {}) +
+      R"(],"days":[{"day":"today","count":1}])");
+  add("mail-inbox", letters, PreviewMailList, news);
+  const auto addEdit = [&](const char* name, std::string edit) {
+    add(
+        name, letters,
+        [edit = std::move(edit)](const ScreenContext& context, const std::string& snapshot) {
+          return PreviewEditInbox(context, snapshot, edit);
+        },
+        news);
+  };
+  addEdit(
+      "inbox-edit",
+      R"({"version":1,"read":{"state":"content","stale":"none"},"address":"news@lee.ur.xyz","kind":"custom","name":"Newsletters",
+    "fill_number":1,"in_all_inboxes":true,"can_edit":true,"can_save":true,"can_delete":true})");
+  addEdit(
+      "inbox-edit-refused",
+      R"({"version":1,"read":{"state":"content","stale":"none"},"address":"news@lee.ur.xyz","kind":"custom","name":"Newsletters",
+    "fill_number":1,"in_all_inboxes":false,"can_edit":true,"can_save":true,"can_delete":true,"only":true,"act":"delete","task":{"state":"refused","error_id":"MAIL_OFFLINE"}})");
+  const Route history{place::kCategoryInbox, "p4k2.lee.ur.xyz"};
+  add("mail-category", history, PreviewMailList,
+      With(
+          R"("place":"category","folder":"inbox","category":"p4k2.lee.ur.xyz","name":"shop.example","receives":true,"unread":{"count":1},
+    "chips":[{"address":"shop@p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz"},{"address":"shop@h7d3.lee.ur.xyz","name":"h7d3.lee.ur.xyz"}],"list":)" +
+          List(1) + R"(,"rows":[)" +
+          MailRowOf(1, "Shop Example", "Your order", "It leaves today.", 60, {}) +
+          R"(],"days":[{"day":"today","count":1}])"));
 
   const Route message{place::kMessage, "m2"};
   add("message", message, PreviewMessage, Message({}));
@@ -380,6 +418,39 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("category-rotate", category, drawCategory,
       Category(
           R"(,"address_rotation":{"can_rotate":true,"previous_address":"shop@p4k2.lee.ur.xyz"})"));
+  std::string many;
+  for (int at = 1; at <= 14; ++at) {
+    many += std::string(at == 1 ? "" : ",") + R"({"key":"l)" + std::to_string(at) +
+            R"(","version":1,"name":"site-)" + std::to_string(at) +
+            R"(.example","username":"sam","has_password":true,"can_rotate":true)" +
+            (at > 12 ? R"(,"group":"archived"})" : "}");
+  }
+  add("category-many", category, drawCategory,
+      With(
+          R"("label":"p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz","state":"live","can_manage":true,"can_edit_logins":true,"can_search_logins":true,
+    "addresses":[{"address":"shop@p4k2.lee.ur.xyz","current":true,"receives":true}],"mail_read":{"state":"empty","stale":"none"},
+    "login_count":14,"login_days":[{"day":"today","count":2},{"day":"week","count":4},{"day":"2025-11","count":6},{"day":"archived","count":2}],"login_list":)" +
+          List(14) + R"(,"logins":[)" + many + "]"));
+  // a sample's password, in the place of the one the controller would draw
+  const auto drawPassword = [](const ScreenContext& context, const std::string& snapshot) {
+    return PreviewCategory(context, snapshot, "sample-Password-4-you!!!");
+  };
+  const auto rotation = [](const std::string& more) {
+    return Category(
+        R"(,"password_rotation":{"entry_id":"e1","name":"Shop","length":24,"capital":true,"digits":true,"symbols":true)" +
+        more + "}");
+  };
+  add("password-rotate", category, drawPassword,
+      rotation(
+          R"(,"drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":1,"can_draw":true,"can_rotate":true)"));
+  add("password-rotated", category, drawPassword,
+      rotation(
+          R"(,"drawn":{"state":"content","stale":"none"},"has_password":true,"draw_number":1,"task":{"state":"done"})"));
+  add("password-unknown", category, drawCategory,
+      rotation(
+          R"(,"drawn":{"state":"content","stale":"none"},"draw_number":1,"can_rotate":true,"task":{"state":"unknown"})"));
+  add("password-unavailable", category, drawCategory,
+      rotation(R"(,"drawn":{"state":"unavailable","stale":"none"})"));
   add("category-loading", category, drawCategory, Only(kReading));
   add("category-failed", category, drawCategory, Only(kFailed));
 
@@ -466,13 +537,12 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(
           {},
-          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"replacements":[
-      {"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}],
-    "changes":[]})"));
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"key","key_number":1,"key_count":2,"can_replace":true,
+    "key":{"key":"dkim","version":1,"purpose_id":"signing","state_id":"unexpected","owner":"sam._domainkey.example.com","type":"TXT","want":"v=DKIM1; k=ed25519; p=c2FtcGxlLWtleS1vbmU="}})"));
   add("records-fix", domain, PreviewRecords,
       DomainPage(
           {},
-          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","can_apply":true,"changes":[
+          R"(,"fix":{"read":{"state":"content","stale":"none"},"id":"x1","step":"changes","can_apply":true,"changes":[
       {"key":"spf","version":1,"purpose_id":"sender_checks","state_id":"missing","owner":"example.com","type":"TXT","want":"v=spf1 include:lee.ur.xyz -all","have":"v=spf1 -all"}]})"));
   add("records-copy", domain, PreviewRecords,
       DomainPage(
