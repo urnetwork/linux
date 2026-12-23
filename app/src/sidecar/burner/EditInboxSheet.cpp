@@ -94,8 +94,8 @@ void EditInboxSheet::Show(const EditSnapshot* snapshot) {
   ShowSaid(*said_,
            TaskText(now.task, {{"burner_group_write_unknown", "Couldn’t confirm the change."},
                                [](const std::string&) {
-                                 return Words{"burner_unavailable",
-                                              "Mail isn’t available right now."};
+                                 return Words{"models_change_failed",
+                                              "The change wasn't saved. Try again."};
                                }}));
   delete_->set_visible(shows && (now.can_delete || (running && deletes)));
   SetButtonBusy(*delete_, running && deletes);
