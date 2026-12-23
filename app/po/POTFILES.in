@@ -109,6 +109,7 @@ src/sidecar/burner/ComposeScreen.cpp
 src/sidecar/burner/ComposeWords.cpp
 src/sidecar/burner/GroupScreen.cpp
 src/sidecar/burner/HomeScreen.cpp
+src/sidecar/burner/IndexerScreen.cpp
 src/sidecar/burner/LinkSheet.hpp
 src/sidecar/burner/MailListScreen.cpp
 src/sidecar/burner/MailRow.cpp
@@ -118,6 +119,7 @@ src/sidecar/burner/NewCategoryScreen.cpp
 src/sidecar/burner/NewGroupScreen.cpp
 src/sidecar/burner/OutboxScreen.cpp
 src/sidecar/burner/PeoplePicker.cpp
+src/sidecar/burner/RecordsScreen.cpp
 src/sidecar/burner/SenderWords.hpp
 # the sidecar's Bot
 # the sidecar's Support

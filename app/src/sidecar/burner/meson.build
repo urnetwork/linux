@@ -8,6 +8,7 @@ sidecar_sources += files(
   'ComposeWords.cpp',
   'GroupScreen.cpp',
   'HomeScreen.cpp',
+  'IndexerScreen.cpp',
   'MailListScreen.cpp',
   'MailRow.cpp',
   'MailToolsScreen.cpp',
@@ -16,6 +17,7 @@ sidecar_sources += files(
   'NewGroupScreen.cpp',
   'OutboxScreen.cpp',
   'PeoplePicker.cpp',
+  'RecordsScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files('../../../tests/SidecarBurnerTest.cpp')

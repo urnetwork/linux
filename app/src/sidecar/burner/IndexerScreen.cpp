@@ -1,0 +1,675 @@
+// The mail indexer: how to have one where none stands (B10), and the one that does, its
+// machine if it is an enclave, and who answers searches (B11).
+// SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "Formatters.hpp"
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/burner/BurnerParts.hpp"
+#include "sidecar/burner/BurnerScreens.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::burner {
+namespace {
+
+using Indexer = urnet::SidecarMailIndexerViewController;
+using IndexerSnapshot = urnet::SidecarMailIndexerSnapshot;
+using Machine = urnet::SidecarMailIndexerMachine;
+using Device = urnet::SidecarMailIndexerSearch;
+
+bool Running(const std::optional<urnet::SidecarMailTask>& task) {
+  return task && task->state == urnet::SidecarMailTaskRunning;
+}
+bool Finished(const std::optional<urnet::SidecarMailTask>& task) {
+  return task && task->state == urnet::SidecarMailTaskDone;
+}
+
+Words ErrorWords(const std::string& errorId) {
+  if (errorId == urnet::SidecarMailErrorIndexerChanged)
+    return {"burner_records_changed", "This changed since you opened it. Check it again."};
+  if (errorId == urnet::SidecarMailErrorIndexerDisclosure)
+    return {"burner_indexer_disclosure",
+            "Read and accept this provider’s disclosure in Settings first."};
+  if (errorId == urnet::SidecarMailErrorIndexerKeeper)
+    return {"burner_indexer_keeper_refused", "That device can’t be the keeper."};
+  if (errorId == urnet::SidecarMailErrorIndexerUnfunded)
+    return {"burner_indexer_unfunded", "The balance doesn’t cover the next 30 days."};
+  if (errorId == urnet::SidecarMailErrorIndexerPending)
+    return {"burner_indexer_pending", "Done here. Another device still has to follow."};
+  return {"burner_unavailable", "Mail isn’t available right now."};
+}
+
+std::string ActText(const std::optional<urnet::SidecarMailTask>& task) {
+  // it was done, and another device is still to follow
+  if (task && task->error_id == urnet::SidecarMailErrorIndexerPending) {
+    return T_("burner_indexer_pending", "Done here. Another device still has to follow.");
+  }
+  return TaskText(task,
+                  {{"burner_group_write_unknown", "Couldn’t confirm the change."}, ErrorWords});
+}
+
+// What the machine does. A state the device could not say is never said to run.
+Words MachineWords(const Machine& machine) {
+  const std::string& state = machine.state;
+  if (state == "requested" || state == "provisioning")
+    return {"sidecar_state_starting", "Starting…"};
+  if (state == "running" && machine.unreachable)
+    return {"burner_indexer_unreachable", "Indexer unreachable"};
+  if (state == "running") return {"burner_indexer_running", "Running"};
+  if (state == "stopping") return {"burner_indexer_stopping", "Stopping…"};
+  if (state == "failed") return {"burner_indexer_lost", "Stopped: its machine was lost"};
+  if (state != "stopped") return {"burner_indexer_unknown", "Couldn’t check for an indexer"};
+  if (machine.stop_cause == "balance")
+    return {"burner_indexer_stopped_balance", "Stopped: the balance ran out"};
+  if (machine.stop_cause == "loss") return {"burner_indexer_lost", "Stopped: its machine was lost"};
+  return {"burner_indexer_stopped", "Stopped"};
+}
+
+std::string MachineName(const Machine& machine) {
+  const std::string name = SanitizeExternalDisplayText(machine.name);
+  return name.empty() ? std::string(T_("burner_indexer", "Indexer")) : name;
+}
+
+void AddNoteTo(Gtk::Box& column, const Glib::ustring& words) {
+  auto* note = MakeNote(words);
+  note->set_margin(0);
+  column.append(*note);
+}
+
+// The computer that would hold the network's storage and receive its mail, and what
+// that means.
+class StoreSheet : public Sheet {
+ public:
+  StoreSheet(Gtk::Widget& over, std::function<void(const std::string& sidecarId)> choose,
+             std::function<void()> again)
+      : Sheet(over, T_("burner_provider_store_title", "Choose a store indexer")) {
+    AddNoteTo(column(), T_("burner_provider_store_explain",
+                           "A computer running ur can keep your network’s mail and files on "
+                           "its disk and receive mail at any hour. Your other devices connect "
+                           "to it with end-to-end encryption."));
+    said_ = MakeNote({});
+    said_->set_margin(0);
+    column().append(*said_);
+    body_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+    auto* card = Gtk::make_managed<Group>();
+    computer_ = Gtk::make_managed<Row>();
+    card->Add(*computer_);
+    body_->append(*card);
+    AddNoteTo(*body_, T_("burner_provider_store_warning",
+                         "This computer will hold the network’s storage. Review each storage "
+                         "move separately. Keep the computer on so other devices can reach it."));
+    read_ = Gtk::make_managed<ReadBox>(*body_, 1);
+    read_->OnRetry(std::move(again));
+    column().append(*read_);
+    // the id it was drawn with, so another computer is never confirmed in its place
+    SetFoot({T_("burner_provider_store_confirm", "Confirm store indexer"),
+             [this, choose = std::move(choose)] { choose(sidecarId_); }});
+  }
+
+  void Show(const urnet::SidecarMailStoreOffer& store) {
+    sidecarId_ = store.sidecar_id;
+    if (Finished(store.task)) {
+      ShowSaid(*said_, T_("burner_provider_store_done",
+                          "Store indexer designated. Review pending moves in Storage."));
+      read_->set_visible(false);
+      if (!std::exchange(done_, true))
+        SetSheetDone(*this, {T_("done", "Done"), [this] { close(); }});
+      return;
+    }
+    ShowSaid(*said_,
+             TaskText(store.task, {{"burner_group_write_unknown", "Couldn’t confirm the change."},
+                                   [](const std::string&) {
+                                     return Words{"burner_provider_store_refused",
+                                                  "The store indexer couldn’t be confirmed. "
+                                                  "Check the computer and your permissions "
+                                                  "before trying again."};
+                                   }}));
+    ReadWords words;
+    words.empty = T_("burner_provider_store_unavailable",
+                     "Burner couldn’t verify an eligible computer. Check that your mail "
+                     "receiver is online and paired with this device.");
+    words.failed = T_("burner_provider_store_unavailable",
+                      "Burner couldn’t verify an eligible computer. Check that your mail "
+                      "receiver is online and paired with this device.");
+    words.unavailable = T_("burner_provider_store_unavailable",
+                           "Burner couldn’t verify an eligible computer. Check that your mail "
+                           "receiver is online and paired with this device.");
+    read_->Show(ViewOf(store.read, words));
+    const std::string name = SanitizeExternalDisplayText(store.name);
+    computer_->SetTitle(name.empty() ? AddressText(store.sidecar_id) : name);
+    computer_->SetNote(Format(T_("burner_provider_store_free", "{} available"),
+                              FormatByteCountCompact(store.free_bytes)));
+    primary()->set_visible(!store.sidecar_id.empty());
+    SetButtonBusy(*primary(), Running(store.task));
+  }
+
+ private:
+  std::string sidecarId_;
+  bool done_ = false;
+  Gtk::Label* said_ = nullptr;
+  Gtk::Box* body_ = nullptr;
+  ReadBox* read_ = nullptr;
+  Row* computer_ = nullptr;
+};
+
+// Which of the person's devices keeps the indexer. The device answers for the one that is
+// chosen.
+class KeeperSheet : public Sheet {
+ public:
+  KeeperSheet(Gtk::Widget& over, const Machine& machine, const std::vector<Device>& devices,
+              std::function<void(const std::string& sidecarId)> choose)
+      : Sheet(over, T_("burner_indexer_keeper", "Keeper")) {
+    AddNoteTo(column(), T_("burner_indexer_keeper_line",
+                           "An always-on device of yours that restarts this indexer if its "
+                           "machine is lost."));
+    auto* card = Gtk::make_managed<Group>();
+    column().append(*card);
+    const auto add = [&](const std::string& name, const std::string& id) {
+      auto* row = Gtk::make_managed<Row>(name);
+      row->SetChoice(id == machine.keeper_id);
+      row->OnPress([choose, id] { choose(id); });
+      card->Add(*row);
+    };
+    add(T_("none", "None"), {});
+    for (const Device& device : devices) {
+      if (device.own) add(SanitizeExternalDisplayText(device.name), device.sidecar_id);
+    }
+  }
+};
+
+// What is to be confirmed, as the device said it, and what became of it.
+class ReviewSheet : public Sheet {
+ public:
+  ReviewSheet(Gtk::Widget& over, const Glib::ustring& title, const Glib::ustring& act, bool danger,
+              std::function<void(int64_t number)> confirm)
+      : Sheet(over, title) {
+    body_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+    column().append(*body_);
+    said_ = MakeNote({});
+    said_->set_margin(0);
+    column().append(*said_);
+    SetFoot({act, [this, confirm = std::move(confirm)] { confirm(number_); }, danger});
+  }
+
+  void Show(const urnet::SidecarMailIndexerReview& review, const std::vector<std::string>& lines) {
+    number_ = review.number;
+    if (drawn_.Changes(lines)) {
+      while (auto* child = body_->get_first_child()) body_->remove(*child);
+      for (const std::string& line : lines) AddNoteTo(*body_, line);
+    }
+    const std::string why =
+        review.error_id.empty() ? std::string() : std::string(Say_(ErrorWords(review.error_id)));
+    const std::string became = ActText(review.task);
+    ShowSaid(*said_, JoinFacts({why, became == why ? std::string() : became}));
+    // the device is still asked what it would do, or does it
+    const bool busy = Running(review.task) || (review.number == 0 && review.error_id.empty());
+    SetButtonBusy(*primary(), busy);
+    primary()->set_sensitive(review.can_confirm && !busy);
+  }
+
+ private:
+  int64_t number_ = 0;
+  Gtk::Box* body_ = nullptr;
+  Gtk::Label* said_ = nullptr;
+  Drawn<std::vector<std::string>> drawn_;
+};
+
+class IndexerScreen : public Screen {
+ public:
+  explicit IndexerScreen(const ScreenContext& context)
+      : Screen(context, T_("burner_indexer", "Indexer")) {
+    EnsureBurnerCss();
+    page_ = Gtk::make_managed<Column>();
+    page_->set_margin(0);
+    read_ = Gtk::make_managed<ReadBox>(*page_, 4);
+    read_->OnRetry([this] { Refresh(); });
+    column().AddBlock(*read_);
+    unknown_ = Gtk::make_managed<MessageCard>();
+    // never offers another: a person could buy a second one
+    unknown_->Say(T_("burner_indexer_unknown", "Couldn’t check for an indexer"),
+                  Action{T_("retry", "Retry"), [this] { Refresh(); }});
+    page_->AddCard(*unknown_);
+    MakeSetup();
+    MakeStanding();
+  }
+
+  void Connect() {
+    indexer_ = &Hold<Indexer, IndexerSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openMailIndexerViewController(api);
+        },
+        [this](const IndexerSnapshot* snapshot) { Draw(snapshot); });
+  }
+  void Alone() { ShowsWithoutSidecar(); }
+
+  void Draw(const IndexerSnapshot* snapshot) {
+    if (!snapshot) {
+      store_.Drop();
+      keeper_.Drop();
+      review_.Drop();
+      read_->Show(ViewOf(std::nullopt, {}));
+      return;
+    }
+    held_ = *snapshot;
+    ReadWords words;
+    words.empty = T_("burner_indexer_unknown", "Couldn’t check for an indexer");
+    words.failed = T_("burner_indexer_unknown", "Couldn’t check for an indexer");
+    read_->Show(ViewOf(snapshot->read, words));
+    const bool none = snapshot->indexer == urnet::SidecarMailIndexerNone;
+    const bool stands = snapshot->indexer == urnet::SidecarMailIndexerStanding;
+    unknown_->set_visible(!none && !stands);
+    setup_->set_visible(none);
+    standing_->set_visible(stands);
+    if (none) DrawSetup();
+    if (stands) DrawStanding();
+    DrawReview();
+  }
+
+ private:
+  void Act(std::function<void(const Indexer&)> act) {
+    if (indexer_) indexer_->Act(std::move(act));
+  }
+  void Refresh() {
+    Act([](const Indexer& indexer) { indexer.refresh(); });
+  }
+
+  // ---- B10: why an indexer, and the ways to one that this network has ----
+  void MakeSetup() {
+    setup_ = Gtk::make_managed<Column>();
+    setup_->set_margin(0);
+    page_->AddBlock(*setup_);
+    setup_->AddNote(T_("burner_indexer_why",
+                       "An indexer receives your mail and searches it while your devices are "
+                       "off."));
+    receiver_ = setup_->AddNote({});
+    ask_ = Gtk::make_managed<MessageCard>();
+    ask_->Say(T_("burner_indexer_ask", "Ask an Owner or Admin of this network to set one up."));
+    setup_->AddCard(*ask_);
+    ways_ = Gtk::make_managed<KeyedRows>();
+    waysRead_ = Gtk::make_managed<ReadBox>(*ways_, 3);
+    waysRead_->OnRetry([this] { Refresh(); });
+    setup_->AddBlock(*waysRead_);
+  }
+
+  void DrawSetup() {
+    receiver_->set_visible(!held_.receiver.empty());
+    receiver_->set_text(
+        Format(T_("burner_provider_elsewhere", "Mail is on {}."), InSentence(held_.receiver)));
+    ask_->set_visible(held_.ask == urnet::SidecarBurnerAskAdmin);
+    waysRead_->Show(ViewOf(held_.options_read, {}));
+    std::vector<KeyedRows::Item> rows;
+    if (held_.options) {
+      for (const auto& option : *held_.options) {
+        if (Known(option.id)) rows.push_back(WayOf(option.id));
+      }
+    }
+    ways_->Show(rows);
+    if (!store_.get()) return;
+    if (held_.store) {
+      store_.get()->Show(*held_.store);
+    } else {
+      store_.Drop();
+    }
+  }
+
+  // a way this app does not know is not offered
+  static bool Known(const std::string& way) {
+    return way == urnet::SidecarMailIndexerComputer || way == urnet::SidecarMailIndexerCloud ||
+           way == urnet::SidecarMailIndexerSellers || way == urnet::SidecarMailIndexerPair ||
+           way == urnet::SidecarMailIndexerMove;
+  }
+
+  KeyedRows::Item WayOf(const std::string& way) {
+    const std::string computer = held_.store ? SanitizeExternalDisplayText(held_.store->name) : "";
+    return {way, computer, [this, way, computer](Row& row) {
+              row.SetGo();
+              if (way == urnet::SidecarMailIndexerComputer) {
+                row.SetTitle(T_("burner_provider_store", "Set up a store indexer"));
+                row.SetNote(computer);
+                row.OnPress([this] { OpenStore(); });
+              } else if (way == urnet::SidecarMailIndexerCloud) {
+                row.SetTitle(T_("cloud_setup_entry", "In your own cloud"));
+                row.SetNote(T_("cloud_setup_entry_line",
+                               "An indexer or an enclave in your Google Cloud or AWS account, "
+                               "billed there."));
+                row.OnPress([this] {
+                  context().follow(Section::Account,
+                                   {Route{"CL1", held_.store ? "store" : "indexer"}});
+                });
+              } else if (way == urnet::SidecarMailIndexerSellers) {
+                row.SetTitle(T_("compute_service_enclaves", "Enclaves"));
+                row.OnPress([this] { context().follow(Section::Bot, {Route{"T67", "indexer"}}); });
+              } else if (way == urnet::SidecarMailIndexerPair) {
+                row.SetTitle(T_("burner_provider_pair", "Pair with the receiver"));
+                row.OnPress([this] { OpenPairing(context()); });
+              } else {
+                row.SetTitle(T_("burner_indexer_move", "Move your mail to another device"));
+                // Storage, whose own steps move the mail
+                row.OnPress([this] { context().follow(Section::Account, {Route{"ST3"}}); });
+              }
+            }};
+  }
+
+  void OpenStore() {
+    if (!held_.store) return;
+    store_.Open(
+        {}, *this,
+        [this](const std::string& id) {
+          Act([id](const Indexer& indexer) { indexer.setUpStore(id); });
+        },
+        [this] { Refresh(); });
+    store_.get()->Show(*held_.store);
+  }
+
+  // ---- B11: the indexer that stands ----
+  void MakeStanding() {
+    standing_ = Gtk::make_managed<Column>();
+    standing_->set_margin(0);
+    page_->AddBlock(*standing_);
+    auto* card = standing_->AddGroup();
+    status_ = Gtk::make_managed<Row>(T_("burner_indexer_standing", "Indexer set up"));
+    card->Add(*status_);
+    full_ = Gtk::make_managed<MessageCard>();
+    full_->Say(T_("burner_storage_full", "Storage is full. New mail waits with its senders."));
+    standing_->AddCard(*full_);
+    problem_ = Gtk::make_managed<MessageCard>();
+    problem_->Say(T_("burner_indexer_problem", "It can’t receive mail right now."));
+    standing_->AddCard(*problem_);
+    machines_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
+    standing_->AddBlock(*machines_);
+    standing_->AddTitle(T_("burner_search_indexers", "Search indexers"));
+    devices_ = Gtk::make_managed<KeyedRows>();
+    searchRead_ = Gtk::make_managed<ReadBox>(*devices_, 2);
+    searchRead_->OnRetry([this] { Refresh(); });
+    standing_->AddBlock(*searchRead_);
+  }
+
+  void DrawStanding() {
+    std::string domains;
+    if (held_.domains) {
+      for (const std::string& domain : *held_.domains) {
+        domains += (domains.empty() ? "" : ", ") + AddressText(domain);
+      }
+    }
+    status_->SetNote(domains.empty()
+                         ? std::string()
+                         : Format(T_("burner_indexer_receives", "Receives mail for {}"), domains));
+    full_->set_visible(held_.storage_full);
+    problem_->set_visible(held_.receiver_problem);
+    DrawMachines();
+
+    const ReadView view = ViewOf(held_.search_read, {});
+    searchRead_->set_visible(held_.search_read.has_value());
+    searchRead_->Show(view);
+    std::vector<KeyedRows::Item> rows;
+    if (held_.search) {
+      const bool works = view.stale == Staleness::None;
+      for (const Device& device : *held_.search) rows.push_back(RowOf(device, works));
+    }
+    devices_->Show(rows);
+  }
+
+  KeyedRows::Item RowOf(const Device& device, bool works) {
+    return {
+        device.sidecar_id, StampOf(device) + (works ? "w" : ""), [this, device, works](Row& row) {
+          const char* state = device.state == "online"
+                                  ? T_("burner_indexer_online", "Indexer online")
+                              : device.state == "busy" ? T_("burner_indexer_busy", "Indexer busy")
+                              : device.state == "unreachable"
+                                  ? T_("burner_indexer_unreachable", "Indexer unreachable")
+                                  : "";
+          row.SetTitle(SanitizeExternalDisplayText(device.name));
+          row.SetNote(
+              JoinFacts({state, SanitizeExternalDisplayText(device.member), ActText(device.task)}));
+          const bool running = Running(device.task);
+          row.SetBusy(running);
+          if (running) return;
+          if (device.own) {
+            row.SetValue("");
+            return;
+          }
+          row.SetSwitch(device.allowed, [this, member = device.member_id](bool allow) {
+            Act([member, allow](const Indexer& indexer) { indexer.allowSearch(member, allow); });
+          });
+          row.set_sensitive(works);
+        }};
+  }
+
+  void DrawMachines() {
+    if (!drawnMachines_.Changes(StampOf(held_.machines) + StampOf(held_.mailbox_task) +
+                                (held_.can_change ? "c" : ""))) {
+      return;
+    }
+    while (auto* child = machines_->get_first_child()) machines_->remove(*child);
+    const bool any = held_.machines && !held_.machines->empty();
+    machines_->set_visible(any);
+    if (!any) return;
+    for (const Machine& machine : *held_.machines) {
+      auto* card = Gtk::make_managed<Group>();
+      machines_->append(*card);
+      AddMachine(*card, machine);
+      if (!machine.disclosure.empty()) {
+        machines_->append(*MakeNote(SanitizeExternalDisplayText(machine.disclosure)));
+      }
+    }
+  }
+
+  void AddMachine(Group& card, const Machine& machine) {
+    const bool busy = Running(machine.task);
+    const auto add = [&card](const Glib::ustring& title, const Glib::ustring& note = {}) {
+      auto* row = Gtk::make_managed<Row>(title);
+      row->SetNote(note);
+      card.Add(*row);
+      return row;
+    };
+    Row* head = add(MachineName(machine), JoinFacts({Say_(MachineWords(machine)),
+                                                     SanitizeExternalDisplayText(machine.shape),
+                                                     SanitizeExternalDisplayText(machine.provider),
+                                                     SanitizeExternalDisplayText(machine.label)}));
+    if (busy) {
+      head->SetBusy(true);
+    } else {
+      head->SetMenu(MachineActions(machine));
+    }
+    const std::string said = ActText(machine.task);
+    if (!said.empty()) {
+      Row* row = add(said);
+      if (machine.task->error_id == urnet::SidecarMailErrorIndexerUnfunded) {
+        row->SetGo(T_("compute_add_credit", "Add credit"));
+        row->OnPress([this] { context().follow(Section::Bot, {Route{"T7"}}); });
+      }
+    }
+    const std::string mailbox = ActText(held_.mailbox_task);
+    if (!mailbox.empty()) add(mailbox);
+    if (machine.month_nano_usd > 0) {
+      add(Format(T_("compute_per_month", "{} a month"),
+                 MoneyText(machine.month_nano_usd, Money::Price)));
+    }
+    const bool works = held_.can_change && !busy;
+    if (machine.reserve_known) {
+      Row* row = add(T_("burner_indexer_reserve", "Reserve each month"),
+                     machine.reserved_until_millis == 0
+                         ? std::string(T_("burner_indexer_reserve_line",
+                                          "Set aside from your balance for this indexer alone. "
+                                          "If it stops early, the rest comes back."))
+                         : Format(T_("burner_indexer_reserved", "Reserved until {}"),
+                                  LocalDate(machine.reserved_until_millis / 1000)));
+      row->SetSwitch(machine.reserve_renews, [this, id = machine.enclave_id](bool on) {
+        Act([id, on](const Indexer& indexer) { indexer.setReserve(id, on); });
+      });
+      row->set_sensitive(works);
+    }
+    Row* keeper =
+        add(T_("burner_indexer_keeper", "Keeper"), T_("burner_indexer_keeper_line",
+                                                      "An always-on device of yours that "
+                                                      "restarts this indexer if its machine is "
+                                                      "lost."));
+    keeper->SetGo(machine.keeper_id.empty() ? std::string(T_("none", "None"))
+                                            : SanitizeExternalDisplayText(machine.keeper_name));
+    keeper->OnPress([this, machine] { ChooseKeeper(machine); });
+    keeper->set_sensitive(works);
+  }
+
+  std::vector<Action> MachineActions(const Machine& machine) {
+    const bool mailbox = held_.can_change && !Running(held_.mailbox_task);
+    const bool stopped =
+        machine.state == "stopped" || machine.state == "stopping" || machine.state == "failed";
+    const auto review = [this](bool on) {
+      return [this, on] { Act([on](const Indexer& indexer) { indexer.reviewMailbox(on); }); };
+    };
+    std::vector<Action> actions{
+        {T_("burner_indexer_mail_allow", "Let it read your mail"), review(true), false, mailbox},
+        {T_("burner_indexer_mail_stop", "Stop it reading your mail"), review(false), false,
+         mailbox},
+    };
+    if (!stopped) {
+      actions.push_back({T_("burner_indexer_stop", "Stop the indexer"),
+                         [this, id = machine.enclave_id] {
+                           Act([id](const Indexer& indexer) { indexer.reviewStop(id); });
+                         },
+                         true, held_.can_change});
+    }
+    actions.push_back({T_("burner_indexer_delete", "Delete the indexer"),
+                       [this, id = machine.enclave_id] {
+                         Act([id](const Indexer& indexer) { indexer.reviewDelete(id); });
+                       },
+                       true, held_.can_change});
+    return actions;
+  }
+
+  void ChooseKeeper(const Machine& machine) {
+    std::vector<Device> devices;
+    if (held_.search) devices.assign(held_.search->begin(), held_.search->end());
+    keeper_.Open(
+        {}, *this, machine, devices,
+        [this, id = machine.enclave_id, now = machine.keeper_id](const std::string& chosen) {
+          keeper_.get()->close();
+          if (chosen == now) return;
+          Act([id, chosen](const Indexer& indexer) { indexer.reviewKeeper(id, chosen); });
+        });
+  }
+
+  // ---- what is asked before it is done ----
+  void DrawReview() {
+    if (!held_.review) {
+      review_.Drop();
+      return;
+    }
+    const auto& review = *held_.review;
+    if (Finished(review.task)) {
+      // its machine shows the change
+      if (review_.get()) {
+        review_.Drop();
+        Act([](const Indexer& indexer) { indexer.closeReview(); });
+      }
+      return;
+    }
+    const bool stop = review.kind == urnet::SidecarMailIndexerStop;
+    const bool remove = review.kind == urnet::SidecarMailIndexerDelete;
+    const bool keeper = review.kind == urnet::SidecarMailIndexerKeeper;
+    const char* title = stop        ? T_("burner_indexer_stop", "Stop the indexer")
+                        : remove    ? T_("burner_indexer_delete", "Delete the indexer")
+                        : keeper    ? T_("burner_indexer_keeper", "Keeper")
+                        : review.on ? T_("burner_indexer_mail_allow", "Let it read your mail")
+                                    : T_("burner_indexer_mail_stop", "Stop it reading your mail");
+    if (!review_.get()) {
+      const char* act = keeper                          ? T_("change", "Change")
+                        : !stop && !remove && review.on ? T_("hotspot_proxy_allow", "Allow")
+                                                        : title;
+      review_.Open([this] { Act([](const Indexer& indexer) { indexer.closeReview(); }); }, *this,
+                   title, act, stop || remove,
+                   [this](int64_t number) {
+                     Act([number](const Indexer& indexer) { indexer.confirm(number); });
+                   });
+    }
+    std::vector<std::string> lines;
+    if (stop)
+      lines.push_back(T_("burner_indexer_stop_line",
+                         "While it’s stopped, it receives no mail and answers no searches."));
+    if (remove)
+      lines.push_back(T_("burner_indexer_delete_line",
+                         "It stops, and its name and settings are deleted. This can’t be "
+                         "undone."));
+    if (keeper) {
+      std::string name = T_("none", "None");
+      if (held_.search) {
+        for (const Device& device : *held_.search) {
+          if (!review.keeper_id.empty() && device.sidecar_id == review.keeper_id) {
+            name = SanitizeExternalDisplayText(device.name);
+          }
+        }
+      }
+      lines.push_back(JoinFacts({name, SanitizeExternalDisplayText(review.terms)}));
+    }
+    if (!stop && !remove && !keeper) {
+      lines.push_back(review.on ? T_("burner_indexer_mail_allow_line",
+                                     "It can then read and search everything in your mailbox, "
+                                     "now and later.")
+                                : T_("burner_indexer_mail_stop_line",
+                                     "It can no longer open or search your mailbox."));
+    }
+    const std::string which = JoinFacts(
+        {SanitizeExternalDisplayText(review.name), SanitizeExternalDisplayText(review.shape),
+         SanitizeExternalDisplayText(review.provider), SanitizeExternalDisplayText(review.label)});
+    if (!which.empty()) lines.push_back(which);
+    if (review.kind == urnet::SidecarMailIndexerMailbox && review.on && held_.machines) {
+      for (const Machine& machine : *held_.machines) {
+        if (machine.provider != review.provider || machine.disclosure.empty()) continue;
+        lines.push_back(SanitizeExternalDisplayText(machine.disclosure));
+        break;
+      }
+    }
+    if (review.commitment_nano_usd > 0) {
+      lines.push_back(Format(T_("burner_indexer_commitment",
+                                "{} is already set aside for it. This doesn’t change that."),
+                             MoneyText(review.commitment_nano_usd, Money::Price)));
+    }
+    review_.get()->Show(review, lines);
+  }
+
+  ControllerHolder<Indexer, IndexerSnapshot>* indexer_ = nullptr;
+  IndexerSnapshot held_;
+  Column* page_ = nullptr;
+  ReadBox* read_ = nullptr;
+  MessageCard* unknown_ = nullptr;
+  Column* setup_ = nullptr;
+  Gtk::Label* receiver_ = nullptr;
+  MessageCard* ask_ = nullptr;
+  ReadBox* waysRead_ = nullptr;
+  KeyedRows* ways_ = nullptr;
+  Column* standing_ = nullptr;
+  Row* status_ = nullptr;
+  MessageCard* full_ = nullptr;
+  MessageCard* problem_ = nullptr;
+  Gtk::Box* machines_ = nullptr;
+  ReadBox* searchRead_ = nullptr;
+  KeyedRows* devices_ = nullptr;
+  Drawn<std::string> drawnMachines_;
+  SheetSlot<StoreSheet> store_;
+  SheetSlot<KeeperSheet> keeper_;
+  SheetSlot<ReviewSheet> review_;
+};
+
+}  // namespace
+
+Screen* MakeIndexer(const ScreenContext& context) {
+  auto* screen = Gtk::make_managed<IndexerScreen>(context);
+  screen->Connect();
+  return screen;
+}
+
+#ifdef UR_DEVELOPER_SHELL
+Screen* PreviewIndexer(const ScreenContext& context, const std::string& indexer) {
+  auto* screen = Gtk::make_managed<IndexerScreen>(context);
+  screen->Alone();
+  const auto drawn = SnapshotOf<IndexerSnapshot>(indexer);
+  screen->Draw(drawn ? &*drawn : nullptr);
+  return screen;
+}
+#endif
+
+}  // namespace urnw::sidecar::burner
