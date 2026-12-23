@@ -8,6 +8,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "UrMotion.hpp"
+#include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 
@@ -425,12 +426,17 @@ bool ShellFrame::ShowPreview(const std::string& name) {
   }
   std::vector<Route> routes;
   if (preview->detail) {
-    // under the name of a route that no area has
-    const Route route{"preview", name};
-    place.screens->add(*preview->detail(ContextFor(route)), RouteName(route));
-    routes.push_back(route);
+    routes = preview->path;
+    if (routes.empty()) routes.push_back({"preview", name});
+    place.screens->add(*preview->detail(ContextFor(routes.back())), RouteName(routes.back()));
   }
   Follow(preview->section, std::move(routes));
+  // once the preview has opened its sheets
+  Glib::signal_timeout().connect_once(
+      [this, alive = std::weak_ptr<bool>(alive_)] {
+        if (!alive.expired()) ReportFonts({&sections_, &sideTabs_, &footTabs_});
+      },
+      500);
   return true;
 }
 #endif

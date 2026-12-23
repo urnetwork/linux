@@ -62,6 +62,9 @@ class Areas {
     Factory first;   // in the list's place; empty for the section's own
     Factory detail;  // open beside it, or over it; empty for none
     ShellState state = {};
+    // What the detail is opened as, after the screens under it: the first screen marks
+    // the row that leads there. Empty for a route that no area has.
+    std::vector<Route> path = {};
   };
   void AddPreview(const std::string& name, Preview preview) {
     previews_[name] = std::move(preview);
