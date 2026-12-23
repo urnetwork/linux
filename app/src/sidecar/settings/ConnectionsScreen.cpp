@@ -3,8 +3,10 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
 
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -189,16 +191,9 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   }
 
   void OpenPage(const std::string& url) {
-    auto launcher = Gtk::UriLauncher::create(url);
-    if (auto* window = dynamic_cast<Gtk::Window*>(get_root())) {
-      launcher->launch(*window, [launcher](const Glib::RefPtr<Gio::AsyncResult>& result) {
-        try {
-          launcher->launch_finish(result);
-        } catch (const Glib::Error&) {
-          // no browser, or closed: the row is still there
-        }
-      });
-    }
+    // outside the app's own scope, or the browser would run outside the tunnel
+    if (!ext_launch::OpenUri(url))
+      ShowToast(*this, T_("something_went_wrong", "Something went wrong."));
   }
 
   // Connecting comes first where there is nothing connected.
