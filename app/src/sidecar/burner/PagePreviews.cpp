@@ -560,11 +560,13 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
       DomainPage(
           R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
     "step":{"loading":true})"));
-  add("domain-step-copied", domain, PreviewRecords,
-      DomainPage(
-          R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
+  const std::string approved = DomainPage(
+      R"(,"host":{"state":"approved","host":"mta-sts.example.com"},"policy":{"managed":false,"stage":"none"},
     "step":{"id":"p1","owner":"_dmarc.example.com.","current":"none","next":"quarantine",
-      "record":"v=DMARC1; p=quarantine; adkim=s; rua=mailto:reports@example.com"})"));
+      "record":"v=DMARC1; p=quarantine; adkim=s; rua=mailto:reports@example.com"})");
+  // the clipboard took the value, and it didn't
+  add("domain-step-copied", domain, PreviewCopiedStep, approved);
+  add("domain-step-not-copied", domain, PreviewRecords, approved);
   add("domain-fix", domain, PreviewRecords, DomainPage({}, {}, false));
   add("records-fix-key", domain, PreviewRecords,
       DomainPage(

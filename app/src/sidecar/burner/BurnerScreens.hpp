@@ -71,6 +71,7 @@ Screen* PreviewNewGroup(const ScreenContext& context, const std::string& group);
 Screen* PreviewMailTools(const ScreenContext& context, const std::string& tools);
 Screen* PreviewIndexer(const ScreenContext& context, const std::string& indexer);
 Screen* PreviewRecords(const ScreenContext& context, const std::string& records);
+Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& records);
 Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
 Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 Screen* PreviewBlocked(const ScreenContext& context, const std::string& blocked);
