@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -25,7 +26,6 @@
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
-#include "sidecar/bot/ThreadText.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -646,41 +646,156 @@ void ALongRequestScrollsOverItsAnswers() {
          "and stops at no words that all stand");
   cards.SetRoom(-1);
   Settle();
-  Expect(first->get_height() > 10 * kRoom, "with room it stands whole again");
+  scrollers.clear();
+  Find(*first, scrollers);
+  const int whole = MeasureOf(*first, Gtk::Orientation::VERTICAL, first->get_width(), true);
+  Expect(whole > 3 * kRoom && first->get_height() == whole && !scrollers.front()->get_focusable(),
+         "with room it stands whole again: " + std::to_string(first->get_height()) + " of " +
+             std::to_string(whole));
 }
 
-// How many widths let a line of the label's text end after the slash that begins a path.
-int WidthsThatCutAPath(Gtk::Label& label) {
-  const std::string text = label.get_text().raw();
-  const auto slashes = bot::RootSlashes(text);
-  PangoLayout* layout = pango_layout_copy(gtk_label_get_layout(label.gobj()));
-  int cut = 0;
-  for (int width = 40; width < 600; ++width) {
-    pango_layout_set_width(layout, width * PANGO_SCALE);
-    bool here = false;
-    for (GSList* at = pango_layout_get_lines_readonly(layout); at; at = at->next) {
-      const auto* line = static_cast<PangoLayoutLine*>(at->data);
-      const auto end = static_cast<size_t>(line->start_index + line->length);
-      here = here || std::find(slashes.begin(), slashes.end(), end - 1) != slashes.end();
-    }
-    cut += here;
+// How many lines of a label begin elsewhere than `starts` says, and how many are too many.
+size_t OtherLines(Gtk::Label& label, const std::vector<size_t>& starts) {
+  size_t other = 0;
+  size_t at = 0;
+  for (GSList* each = pango_layout_get_lines_readonly(gtk_label_get_layout(label.gobj())); each;
+       each = each->next) {
+    const auto* line = static_cast<PangoLayoutLine*>(each->data);
+    other += at >= starts.size() || starts[at] != static_cast<size_t>(line->start_index);
+    ++at;
   }
-  g_object_unref(layout);
-  return cut;
+  return other + (starts.size() - std::min(at, starts.size()));
 }
 
-void NoLineOfACommandEndsAfterALoneSlash() {
-  const std::string command = "rm -rf a /srv/b ~/old-things ../next/to/it host:/srv/c";
-  auto* plain = bot::MakeOutside(command, "ur-sc-code");
-  auto* exact = bot::MakeExact(command);
-  Gtk::Box both(Gtk::Orientation::VERTICAL, 0);
-  both.append(*plain);
-  both.append(*exact);
-  NarrowPage page(both);
-  Expect(WidthsThatCutAPath(*plain) > 0, "a plain text ends lines after a path's first slash");
-  const int cut = WidthsThatCutAPath(*exact);
-  Expect(cut == 0, "a command never does: " + std::to_string(cut) + " widths");
-  Expect(exact->get_text().raw() == command, "and it is copied as it is");
+// A command at every width: the lines of its label are the rule's, each is inside the
+// label, and what is copied is the command.
+void ACommandWrapsByItsRuleAtEveryWidth() {
+  const std::string commands[] = {
+      "rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0",
+      "rm -rf a /srv/b && cp   -r ~/old-things host:/srv/c\n  --to=/b https://a.example/b/c  ",
+      "in /home/sam/work/api/services/limiter/internal/window/with/a/very/long/folder"};
+  for (const std::string& command : commands) {
+    CodeText code(command);
+    Gtk::Box holder(Gtk::Orientation::VERTICAL, 0);
+    holder.append(code);
+    NarrowPage page(holder);
+    Gtk::Label& label = code.label();
+    // each of its characters is as wide as any other
+    PangoRectangle first;
+    pango_layout_index_to_pos(gtk_label_get_layout(label.gobj()), 0, &first);
+    const std::u32string all(command.begin(), command.end());
+    const std::vector<int> widths(all.size(), first.width);
+    size_t other = 0;
+    size_t most = 0;
+    int cut = 0;
+    std::string where;
+    for (int width = MeasureOf(code, Gtk::Orientation::HORIZONTAL, -1, false); width < 1200;
+         width += 3) {
+      const int height = MeasureOf(code, Gtk::Orientation::VERTICAL, width, true);
+      code.size_allocate(Gtk::Allocation(0, 0, width, height), -1);
+      std::vector<size_t> starts = {0};
+      const auto breaks = CodeBreaks(all, widths, width * PANGO_SCALE);
+      auto next = breaks.begin();
+      for (size_t i = 1; i <= all.size(); ++i) {
+        const bool wraps = next != breaks.end() && next->at == i;
+        if (wraps) ++next;
+        if (wraps || all[i - 1] == U'\n') starts.push_back(i);
+      }
+      most = std::max(most, starts.size());
+      const size_t wrong = OtherLines(label, starts);
+      other += wrong;
+      int across = 0;
+      int down = 0;
+      pango_layout_get_pixel_size(gtk_label_get_layout(label.gobj()), &across, &down);
+      const bool isCut = across > width || down > height;
+      cut += isCut;
+      if ((wrong || isCut) && where.empty()) {
+        where = ", first at " + std::to_string(width) + " (a character has " +
+                std::to_string(first.width / double(PANGO_SCALE)) + "): " + std::to_string(across) +
+                " wide, " + std::to_string(down) + " of " + std::to_string(height) + " high";
+      }
+    }
+    Expect(most > 2, "a narrow page wraps a command: " + std::to_string(most) + " lines");
+    Expect(other == 0 && cut == 0, std::to_string(other) + " lines are not the rule's, and " +
+                                       std::to_string(cut) + " widths cut a part" + where);
+    Expect(label.get_text().raw() == command, "and it is copied as it is");
+    Expect(label.get_wrap_mode() == Pango::WrapMode::CHAR, "by its own rule at every width");
+  }
+}
+
+// Letters of other widths, and words without spaces between them: none is cut.
+void ACommandOfOtherLettersStandsWhole() {
+  const std::string command =
+      "cp ~/\u00FCber/die/stra\u00DFe\t/srv/\u53D1\u9001/\u6587\u4EF6\u540D\u5B57 "
+      "/srv/\u0E44\u0E1F\u0E25\u0E4C\u0E17\u0E35\u0E48\u0E22\u0E32\u0E27\u0E21\u0E32\u0E01 /srv/b";
+  CodeText code(command);
+  Gtk::Box holder(Gtk::Orientation::VERTICAL, 0);
+  holder.append(code);
+  NarrowPage page(holder);
+  int cut = 0;
+  int wrong = 0;
+  for (int width = MeasureOf(code, Gtk::Orientation::HORIZONTAL, -1, false); width < 1200;
+       width += 3) {
+    const int height = MeasureOf(code, Gtk::Orientation::VERTICAL, width, true);
+    code.size_allocate(Gtk::Allocation(0, 0, width, height), -1);
+    PangoLayout* layout = gtk_label_get_layout(code.label().gobj());
+    int across = 0;
+    int down = 0;
+    pango_layout_get_pixel_size(layout, &across, &down);
+    cut += across > width || down > height;
+    for (GSList* at = pango_layout_get_lines_readonly(layout); at; at = at->next) {
+      const auto start = static_cast<size_t>(static_cast<PangoLayoutLine*>(at->data)->start_index);
+      const std::string before = command.substr(0, start);
+      const size_t word = before.find_last_of(" \t");
+      const std::string end = before.substr(word == std::string::npos ? 0 : word + 1);
+      wrong += end == "/" || end == "~/";
+    }
+  }
+  Expect(cut == 0 && wrong == 0, std::to_string(cut) + " widths cut a part, and " +
+                                     std::to_string(wrong) + " lines end after a first slash");
+}
+
+// What a review of open work does is confirmed by its words: a row shows them to the end.
+void ARowShowsAnExactTextWhole() {
+  const std::string command = "rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0";
+  const std::string path =
+      "services/limiter/internal/window/a-folder-with-a-long-name/and-another-one-in-it/"
+      "window_after_restart_test.go";
+  Row first;
+  first.SetTitle("What it was before");
+  first.SetExact(command);
+  first.SetNote("Command");
+  Row second;
+  second.SetExact(path);
+  Gtk::ListBox list;
+  list.append(first);
+  list.append(second);
+  NarrowPage page(list);
+  Expect(StandsWhole(list, command) && StandsWhole(list, path),
+         "a row shows a command and a long path to the last letter");
+  first.SetTitle("Words again");
+  Settle();
+  Expect(StandsWhole(list, "Words again") && !StandsWhole(list, command),
+         "and a title of words takes its place again");
+}
+
+// The groups of a number to compare have no letter to say where it begins.
+void ANumberToCompareReadsFromTheLeft() {
+  Gtk::Widget::set_default_direction(Gtk::TextDirection::RTL);
+  {
+    CodeText code("04271 55830 19962 70418");
+    Gtk::Box holder(Gtk::Orientation::VERTICAL, 0);
+    holder.append(code);
+    NarrowPage page(holder);
+    PangoRectangle first;
+    PangoRectangle second;
+    PangoLayout* layout = gtk_label_get_layout(code.label().gobj());
+    pango_layout_index_to_pos(layout, 0, &first);
+    pango_layout_index_to_pos(layout, 6, &second);
+    Expect(first.y == second.y && first.x < second.x,
+           "a number's first group stands first in an app that reads from the right");
+  }
+  Gtk::Widget::set_default_direction(Gtk::TextDirection::LTR);
 }
 
 void AYesOrNoHasNoFirst() {
@@ -809,7 +924,10 @@ extern "C" int __wrap_main(int, char**) {
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
   ALongRequestScrollsOverItsAnswers();
-  NoLineOfACommandEndsAfterALoneSlash();
+  ACommandWrapsByItsRuleAtEveryWidth();
+  ACommandOfOtherLettersStandsWhole();
+  ARowShowsAnExactTextWhole();
+  ANumberToCompareReadsFromTheLeft();
   AYesOrNoHasNoFirst();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();

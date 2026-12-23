@@ -727,6 +727,13 @@ void AddBotPreviews(Areas& areas) {
         "to https://git.example.com/example/limiter.git");
     return sample;
   });
+  // no line of it may end after the slash that begins a path
+  run("bot-approval-path", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("rm -rf /srv/web/releases/2.9.4 /srv/web/releases/3.0.0");
+    return sample;
+  });
   run("bot-approval-long", [] {
     Sample sample = Running(ShortThread());
     std::string text = "deploy the following 40 files to https://staging.example.com:\n";

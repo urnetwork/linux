@@ -712,7 +712,7 @@ void LeftOpenScreen::DrawReview() {
 void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
   auto& row = static_cast<Row&>(*card.get_first_child());
   auto* quoted = static_cast<Gtk::ListBoxRow*>(row.get_next_sibling());
-  auto& code = static_cast<Gtk::Label&>(*quoted->get_child());
+  auto& code = static_cast<CodeText&>(*quoted->get_child());
   if (effect.step) {
     row.SetTitle(Shown(effect.step->repository));
     row.SetNote(StepWords(*effect.step));
@@ -723,12 +723,21 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
                            Shown(loss.device_name), SizeWords(loss.archive_bytes),
                            UntilWords(loss.restore_until_millis)}));
   } else {
-    row.SetTitle(Shown(effect.text));
+    // a command, a check or a path is confirmed as it stands there
+    static const std::set<std::string> kExact = {
+        urnet::SidecarLeftOpenEffectCommand, urnet::SidecarLeftOpenEffectCheck,
+        urnet::SidecarLeftOpenEffectCommitFile, urnet::SidecarLeftOpenEffectFile,
+        urnet::SidecarLeftOpenEffectIgnoredFile};
+    if (kExact.count(effect.kind)) {
+      row.SetExact(Shown(effect.text));
+    } else {
+      row.SetTitle(Shown(effect.text));
+    }
     row.SetNote(
         JoinFacts({EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
   }
   const bool quotes = !effect.step && !effect.loss && !effect.preview.empty();
-  SetExact(code, quotes ? effect.preview : std::string());
+  code.SetText(quotes ? Shown(effect.preview) : std::string());
   quoted->set_visible(quotes);
 }
 

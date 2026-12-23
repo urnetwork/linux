@@ -32,6 +32,8 @@
 
 namespace urnw::sidecar {
 
+class CodeText;
+
 // Installs the parts' stylesheet, once. The shell calls it as it opens: an app
 // whose gate stays closed never loads it.
 void EnsureKitCss();
@@ -167,6 +169,9 @@ class Row : public Gtk::ListBoxRow {
   explicit Row(const Glib::ustring& title = {});
 
   void SetTitle(const Glib::ustring& title);
+  // An exact text in the title's place, such as a command or a path that the person
+  // confirms: whole, and wrapped as CodeText does.
+  void SetExact(const Glib::ustring& text);
   void SetNote(const Glib::ustring& note);  // "" for none
   // Its title is what the person decides by, such as an answer or a price: it wraps
   // to as many lines as it needs, at every text size.
@@ -215,6 +220,7 @@ class Row : public Gtk::ListBoxRow {
   SplitBox split_;
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
   Gtk::Label title_;
+  CodeText* exact_ = nullptr;
   Gtk::Label note_;
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+#include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 
 #include "sidecar/Navigation.hpp"
@@ -67,6 +68,8 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 
 .ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 12px 16px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
+/* the arrows of its lines that go on; the text has its own */
+.ur-sc-codetext { color: $textMuted; }
 .ur-sc-codeblock { background-color: alpha($line, .06); border-radius: 8px; padding: 8px 12px; }
 
 button.ur-sc-button {
@@ -651,6 +654,21 @@ void Row::Read() {
 
 void Row::SetTitle(const Glib::ustring& title) {
   title_.set_text(title);
+  title_.set_visible(true);
+  if (exact_) exact_->set_visible(false);
+  Read();
+}
+
+void Row::SetExact(const Glib::ustring& text) {
+  if (!exact_) {
+    exact_ = Gtk::make_managed<CodeText>();
+    words_.insert_child_after(*exact_, title_);
+  }
+  exact_->SetText(text);
+  exact_->set_visible(true);
+  // for its reading alone
+  title_.set_text(text);
+  title_.set_visible(false);
   Read();
 }
 
@@ -888,13 +906,9 @@ Gtk::Label* MakeParagraph(const Glib::ustring& text) {
 }
 
 Gtk::Widget* MakeCode(const Glib::ustring& text) {
-  auto* label = Gtk::make_managed<Gtk::Label>(text);
-  Style(*label, "ur-sc-code");
-  label->add_css_class("ur-sc-codeblock");
-  Wrap(*label);
-  label->set_wrap_mode(Pango::WrapMode::CHAR);
-  label->set_selectable(true);
-  return label;
+  auto* code = Gtk::make_managed<CodeText>(text);
+  code->add_css_class("ur-sc-codeblock");
+  return code;
 }
 
 Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts) {

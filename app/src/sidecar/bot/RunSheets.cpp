@@ -17,15 +17,6 @@ namespace {
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
-// A button that fills its part of a sheet's foot.
-Gtk::Button* FootOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
-                    std::function<void()> run) {
-  auto* button = MakeButton(kind, {label, std::move(run)});
-  button->set_hexpand(true);
-  foot.append(*button);
-  return button;
-}
-
 }  // namespace
 
 // ---- compacting ------------------------------------------------------------------------
@@ -132,10 +123,11 @@ NoticeSheet::NoticeSheet(Gtk::Widget& over, const Glib::ustring& title, Actions 
   column().append(text_);
   column().append(failed_);
   foot_.set_homogeneous(true);
-  later_ = FootOf(foot_, ButtonKind::Secondary, T_("bot_run_not_now", "Not now"), [this] {
+  later_ = FootButtonOf(foot_, ButtonKind::Secondary, T_("bot_run_not_now", "Not now"), [this] {
     if (onLater_) onLater_();
   });
-  accept_ = FootOf(foot_, ButtonKind::Primary, T_("bot_run_understand", "I understand"), [this] {
+  const Glib::ustring understand = T_("bot_run_understand", "I understand");
+  accept_ = FootButtonOf(foot_, ButtonKind::Primary, understand, [this] {
     if (onAccept_) onAccept_();
   });
   SetFoot(foot_);
@@ -207,10 +199,10 @@ OutputSheet::OutputSheet(Gtk::Widget& over, std::function<void(int64_t)> read,
   column().append(
       *(gone_ = MakeWords(T_("bot_run_gone_invalid", "This part can’t be read."), "ur-sc-detail")));
   foot_.set_homogeneous(true);
-  first_ = FootOf(foot_, ButtonKind::Secondary, T_("bot_run_output_start", "From the start"),
-                  [read] { read(0); });
-  next_ =
-      FootOf(foot_, ButtonKind::Secondary, T_("next", "Next"), [this, read] { read(nextOffset_); });
+  const Glib::ustring start = T_("bot_run_output_start", "From the start");
+  first_ = FootButtonOf(foot_, ButtonKind::Secondary, start, [read] { read(0); });
+  next_ = FootButtonOf(foot_, ButtonKind::Secondary, T_("next", "Next"),
+                       [this, read] { read(nextOffset_); });
   SetFoot(foot_);
 }
 

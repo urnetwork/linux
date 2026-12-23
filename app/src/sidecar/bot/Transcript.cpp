@@ -23,6 +23,9 @@ Transcript::Transcript() {
   });
   head_.AddBlock(read_);
   note_ = head_.AddNote("");
+  // in the column of the rows under it
+  note_->set_margin_start(0);
+  note_->set_margin_end(0);
   note_->set_visible(false);
   head_.SetUnder(12);
 }

@@ -27,14 +27,6 @@ Dot DotOf(const Run& run) {
   return Dot::Idle;
 }
 
-Gtk::Button* FootButtonOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
-                          std::function<void()> run) {
-  auto* button = MakeButton(kind, {label, std::move(run)});
-  button->set_hexpand(true);
-  foot.append(*button);
-  return button;
-}
-
 }  // namespace
 
 std::string AttachedStateWords(const Run& run) {

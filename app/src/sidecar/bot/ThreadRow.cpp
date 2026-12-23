@@ -283,12 +283,12 @@ class ToolPart : public FoldingPart {
     tool_ = *row.tool;
     text_ = text;
     SetWords(name_, Shown(tool_.name));
-    SetExact(summary_, tool_.summary);
+    SetWords(summary_, Shown(tool_.summary));
     summary_.set_tooltip_text(Shown(tool_.summary));
     ShowState();
     const std::string changed = tool_.diff
-                                    ? "+" + std::to_string(tool_.diff->added_count) + " \u2212" +
-                                          std::to_string(tool_.diff->removed_count)
+                                    ? "+" + CountText(tool_.diff->added_count) + " \u2212" +
+                                          CountText(tool_.diff->removed_count)
                                     : "";
     const bool parked = tool_.state == urnet::SidecarThreadToolParked;
     kit::SetTextOrCollapse(
@@ -603,9 +603,11 @@ class SaidPart : public RowPart {
                            "This run read outside content. Check the "
                            "destination."),
                         "ur-sc-warned"));
-    auto* text = MakeOutside({}, "ur-sc-code");
-    SetExact(*text, approval.text);
-    text->add_css_class("ur-bot-muted");
+    // it was decided on, so its lines read as they did then
+    auto* text = Gtk::make_managed<CodeText>(Shown(approval.text));
+    text->label().add_css_class("ur-bot-muted");
+    text->set_margin_start(CodeText::kMargin);
+    text->set_margin_end(CodeText::kMargin);
     append(*text);
     if (approval.shortened) Faint("…", "ur-sc-code");
   }

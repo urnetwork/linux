@@ -10,6 +10,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/CodeText.hpp"
 #include "sidecar/Kit.hpp"
 
 namespace urnw::sidecar::bot {
@@ -25,10 +26,10 @@ Gtk::Label* MakeWords(const Glib::ustring& text, const char* style = "ur-sc-body
 Gtk::Label* MakeOutside(const std::string& text, const char* style = "ur-sc-body");
 
 // A command, a request or an output exactly, on its own ground: every line of it.
-Gtk::Label* MakeExact(const std::string& text);
-// Sets such a text, or a command elsewhere. No line of it ends in a hyphen of ours, or
-// after the slash that begins a path. What is copied is the text itself.
-void SetExact(Gtk::Label& label, const std::string& text);
+CodeText* MakeExact(const std::string& text);
+// A button that fills its part of a sheet's foot. Its words wrap.
+Gtk::Button* FootButtonOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
+                          std::function<void()> run);
 
 // Sets a label that a snapshot draws again, and leaves one that says it already.
 void SetWords(Gtk::Label& label, const Glib::ustring& text);
@@ -125,7 +126,7 @@ class AttentionCard : public Gtk::Box {
   GivingWay said_;
   Gtk::Label title_;
   Gtk::Label* text_ = nullptr;
-  Gtk::Label* command_ = nullptr;
+  CodeText* command_ = nullptr;
   ActionLine actions_;
 };
 

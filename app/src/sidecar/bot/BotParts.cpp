@@ -12,7 +12,6 @@
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
 #include "sidecar/KitRules.hpp"
-#include "sidecar/bot/ThreadText.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -142,28 +141,19 @@ void SetWords(Gtk::Label& label, const Glib::ustring& text) {
   if (label.get_text() != text) label.set_text(text);
 }
 
-void SetExact(Gtk::Label& label, const std::string& text) {
-  const std::string shown = SanitizeExternalDisplayText(text);
-  if (label.get_text().raw() == shown && gtk_label_get_attributes(label.gobj())) return;
-  PangoAttrList* attributes = pango_attr_list_new();
-  pango_attr_list_insert(attributes, pango_attr_insert_hyphens_new(FALSE));
-  for (const size_t slash : RootSlashes(shown)) {
-    // the slash and what follows it
-    PangoAttribute* whole = pango_attr_allow_breaks_new(FALSE);
-    whole->start_index = static_cast<guint>(slash);
-    whole->end_index = static_cast<guint>(g_utf8_next_char(shown.c_str() + slash + 1) - shown.c_str());
-    pango_attr_list_insert(attributes, whole);
-  }
-  label.set_text(shown);
-  gtk_label_set_attributes(label.gobj(), attributes);
-  pango_attr_list_unref(attributes);
+CodeText* MakeExact(const std::string& text) {
+  auto* code = Gtk::make_managed<CodeText>(SanitizeExternalDisplayText(text));
+  code->add_css_class("ur-sc-codeblock");
+  return code;
 }
 
-Gtk::Label* MakeExact(const std::string& text) {
-  auto* label = MakeOutside({}, "ur-sc-code");
-  label->add_css_class("ur-sc-codeblock");
-  SetExact(*label, text);
-  return label;
+Gtk::Button* FootButtonOf(Gtk::Box& foot, ButtonKind kind, const Glib::ustring& label,
+                          std::function<void()> run) {
+  auto* button = MakeButton(kind, {label, std::move(run)});
+  button->set_hexpand(true);
+  WrapButton(*button);
+  foot.append(*button);
+  return button;
 }
 
 // ---- actions ---------------------------------------------------------------------
@@ -197,10 +187,7 @@ void ActionLine::Set(std::vector<Action> actions, bool even) {
       const Action act{actions_[i].label, [this, i] { Run(i); }, actions_[i].danger};
       auto* button = MakeButton(i == 0 || even_ ? lead_ : ButtonKind::Text, act);
       // words longer than the card take another line, and none is cut
-      if (auto* label = dynamic_cast<Gtk::Label*>(button->get_child())) {
-        label->set_wrap(true);
-        label->set_justify(Gtk::Justification::CENTER);
-      }
+      WrapButton(*button);
       button->insert_at_end(*this);
       buttons_.push_back(button);
     }
@@ -424,7 +411,7 @@ void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());
-  SetExact(*command_, command);
+  command_->SetText(SanitizeExternalDisplayText(command));
   command_->set_visible(!command.empty());
   actions_.Set(std::move(actions), even);
 }

@@ -189,6 +189,7 @@ CreateHarnessSheet::CreateHarnessSheet(Gtk::Widget& over, Actions actions,
   foot_.append(*next_);
   leave_ = MakeButton(ButtonKind::Text, {T_("not_now", "Not now"), [this] { close(); }});
   leave_->set_halign(Gtk::Align::CENTER);
+  for (Gtk::Button* button : {next_, leave_}) WrapButton(*button);
   foot_.append(*leave_);
   SetFoot(foot_);
 }
@@ -203,6 +204,7 @@ void CreateHarnessSheet::MakeChoice() {
   label->set_margin_bottom(4);
   naming_.append(*label);
   name_.add_css_class("ur-input");
+  name_.add_css_class("ur-sc-input");
   kit::SetAccessibleLabel(name_, T_("compute_launch_name", "Enclave name"));
   // what is typed stays the field's own until the controller has it
   name_.signal_changed().connect([this] {
@@ -229,6 +231,7 @@ void CreateHarnessSheet::MakeChoice() {
                      {T_("compute_sellers_more", "Show more sellers"),
                       [this] { actions_.act([](const Controller& c) { c.moreSellers(); }); }});
   more_->set_halign(Gtk::Align::START);
+  WrapButton(*more_);
   body_.AddBlock(*more_);
 
   auto* cloud = Gtk::make_managed<Row>(T_("cloud_setup_entry", "In your own cloud"));
@@ -396,7 +399,7 @@ void CreateHarnessSheet::DrawTerms(const urnet::SidecarComputeLaunch& launch) {
     if (launch.disclosure) {
       const auto& notice = *launch.disclosure;
       terms_.AddTitle(Format(T_("support_notice_version", "{0}, version {1}"), Shown(notice.id),
-                             std::to_string(notice.version)));
+                             notice.version));
       const auto paragraph = [this](const std::string& text) {
         if (!text.empty()) terms_.AddBlock(*MakeWords(Shown(text), "ur-sc-body", true));
       };
