@@ -285,6 +285,16 @@ std::function<urnet::Api()> Host::api() const {
   return [&sdk = sdk_] { return sdk.ApiInUse(); };
 }
 
+std::function<std::optional<Host::Member>()> Host::member() const {
+  return [&sdk = sdk_]() -> std::optional<Member> {
+    const auto claims = sdk.ParseByJwt();
+    if (!claims || !claims->NetworkId) return std::nullopt;
+    const auto& member = claims->MemberId ? claims->MemberId : claims->UserId;
+    if (!member) return std::nullopt;
+    return Member{*claims->NetworkId, *member};
+  };
+}
+
 void Host::DeviceChanged() {
   if (!attached_.sidecar) return;
   loops_.worker([&sdk = sdk_, sidecar = attached_.sidecar] {

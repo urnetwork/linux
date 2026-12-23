@@ -178,6 +178,16 @@ void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
 
 void Screen::SetTitle(const Glib::ustring& title) { title_.set_text(title); }
 
+void Screen::SetTitleWidget(Gtk::Widget* widget) {
+  if (titleWidget_ == widget) return;
+  if (titleWidget_) bar_.remove(*titleWidget_);
+  titleWidget_ = widget;
+  title_.set_visible(!widget);
+  if (!widget) return;
+  widget->set_hexpand(true);
+  bar_.insert_child_after(*widget, title_);
+}
+
 void Screen::SetCanGoBack(bool can) {
   canGoBack_ = can;
   ShowPanes();

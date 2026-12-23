@@ -40,7 +40,7 @@ struct SectionInfo {
 inline constexpr std::array<SectionInfo, 5> kSections = {{
     {Section::Connect, "connect", {"connect", "Connect"}, "connect", false},
     {Section::Burner, "burner", {"tab_burner", "Burner"}, "B1", true},
-    {Section::Bot, "bot", {"tab_bot", "Bot"}, "T1", true},
+    {Section::Bot, "bot", {"tab_bot", "Bot"}, "T1", false},
     {Section::Support, "support", {"support", "Support"}, "S1", false},
     {Section::Account, "account", {"account", "Account"}, "A1", true},
 }};

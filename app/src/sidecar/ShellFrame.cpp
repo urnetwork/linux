@@ -419,9 +419,14 @@ bool ShellFrame::ShowPreview(const std::string& name) {
   host_.ShowPreview(preview->state);
   Place& place = PlaceOf(preview->section);
   const SectionInfo& info = InfoOf(preview->section);
-  if (preview->first && place.split) {
-    place.first = preview->first(ContextFor({info.first}));
-    adw_navigation_page_set_child(place.list, place.first->Gtk::Widget::gobj());
+  if (preview->first) {
+    Screen* first = preview->first(ContextFor({info.first}));
+    if (place.split) {
+      place.first = first;
+      adw_navigation_page_set_child(place.list, first->Gtk::Widget::gobj());
+    } else {
+      place.screens->add(*first, RouteName({info.first}));
+    }
   }
   std::vector<Route> routes;
   if (preview->detail) {

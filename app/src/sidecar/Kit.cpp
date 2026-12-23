@@ -641,6 +641,16 @@ void Row::SetNote(const Glib::ustring& note) {
   Read();
 }
 
+void Row::ShowWhole() {
+  title_.set_lines(-1);
+  title_.set_ellipsize(Pango::EllipsizeMode::NONE);
+}
+
+void Row::SetNoteLines(int lines) {
+  note_.set_lines(lines);
+  note_.set_ellipsize(lines < 0 ? Pango::EllipsizeMode::NONE : Pango::EllipsizeMode::END);
+}
+
 void Row::SetIcon(Gtk::Widget& icon) {
   while (auto* child = icon_.get_first_child()) icon_.remove(*child);
   icon_.append(icon);
