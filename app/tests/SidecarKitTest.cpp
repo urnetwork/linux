@@ -169,7 +169,7 @@ UR_TEST(ASupportingLineReadsInTheAppsDirection) {
   const std::string line = JoinFacts({"12.4 GB", "", "nas"});
   const std::string none = JoinFacts({"", " "});
   ReadsFromRight() = false;
-  UR_EXPECT_TRUE(line == "\u200F12.4 GB · nas");
+  UR_EXPECT_TRUE(line == "\u200F\u206812.4 GB\u2069 · \u2068nas\u2069");
   UR_EXPECT_TRUE(none.empty());
 }
 
