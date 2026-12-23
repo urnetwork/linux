@@ -69,9 +69,8 @@ Gtk::SearchEntry* MakeSearch(const Glib::ustring& name,
 
 Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
                std::function<void(const std::string&)> onChosen)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 0),
-      options_(std::move(options)),
-      onChosen_(std::move(onChosen)) {
+    : options_(std::move(options)), onChosen_(std::move(onChosen)) {
+  set_hexpand(true);
   segments_.add_css_class("linked");
   segments_.add_css_class("ur-sc-segments");
   segments_.set_homogeneous(true);
@@ -81,11 +80,6 @@ Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
   }
   for (size_t i = 0; i < options_.size(); ++i) {
     auto* toggle = Gtk::make_managed<Gtk::ToggleButton>(options_[i].label);
-    // it may be given less than its words need, which is when the rows take over;
-    // without this the page could never get that narrow
-    if (auto* words = dynamic_cast<Gtk::Label*>(toggle->get_child())) {
-      words->set_ellipsize(Pango::EllipsizeMode::END);
-    }
     g_object_set(toggle->gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_RADIO, nullptr);
     if (i > 0) toggle->set_group(*toggles_.front());
     toggle->signal_toggled().connect([this, toggle, i] {
@@ -99,9 +93,12 @@ Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
     choices_.push_back(row);
     rows_.Add(*row);
   }
-  append(segments_);
-  append(rows_);
-  rows_.set_visible(false);
+  segments_.insert_at_end(*this);
+  rows_.insert_at_end(*this);
+}
+
+Choice::~Choice() {
+  while (Gtk::Widget* child = get_first_child()) child->unparent();
 }
 
 void Choice::Set(const std::string& id) {
@@ -123,23 +120,39 @@ void Choice::Chosen(size_t index) {
   if (onChosen_) onChosen_(id);
 }
 
-void Choice::size_allocate_vfunc(int width, int height, int baseline) {
-  Gtk::Box::size_allocate_vfunc(width, height, baseline);
+bool Choice::SegmentsFit(int width) const {
   std::vector<double> widths;
   for (const Gtk::ToggleButton* toggle : toggles_) {
-    int minimum = 0, natural = 0, minimumBaseline = 0, naturalBaseline = 0;
-    toggle->measure(Gtk::Orientation::HORIZONTAL, -1, minimum, natural, minimumBaseline,
-                    naturalBaseline);
-    widths.push_back(natural);
+    widths.push_back(MeasureOf(*toggle, Gtk::Orientation::HORIZONTAL, -1, true));
   }
-  const bool fits = ChoiceFits(widths, width);
-  if (fits == segments_.get_visible() || relayout_.connected()) return;
-  // not from inside an allocation
-  relayout_ = Glib::signal_idle().connect([this, fits] {
-    segments_.set_visible(fits);
-    rows_.set_visible(!fits);
-    return false;
-  });
+  return ChoiceFits(widths, width);
+}
+
+Gtk::SizeRequestMode Choice::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void Choice::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                           int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  if (orientation == Gtk::Orientation::HORIZONTAL) {
+    // as narrow as the rows go, where the segments have given way
+    minimum = MeasureOf(rows_, orientation, -1, false);
+    natural = std::max(minimum, MeasureOf(segments_, orientation, -1, true));
+    return;
+  }
+  const Gtk::Widget& form =
+      forSize < 0 || SegmentsFit(forSize) ? static_cast<const Gtk::Widget&>(segments_) : rows_;
+  minimum = natural = MeasureOf(form, orientation, forSize, true);
+}
+
+void Choice::size_allocate_vfunc(int width, int height, int) {
+  const bool fit = SegmentsFit(width);
+  // the other form is not drawn, and takes neither the pointer nor the focus
+  segments_.set_child_visible(fit);
+  rows_.set_child_visible(!fit);
+  Gtk::Widget& form = fit ? static_cast<Gtk::Widget&>(segments_) : rows_;
+  form.size_allocate(Gtk::Allocation(0, 0, width, height), -1);
 }
 
 // ---- filters -----------------------------------------------------------------------
@@ -184,23 +197,21 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
 }
 
 int Filters::Wrap(int width, bool place) const {
-  constexpr int kGap = 8;
   const bool rtl = get_direction() == Gtk::TextDirection::RTL;
   int x = 0, y = 0, line = 0;
   for (Gtk::ToggleButton* chip : chips_) {
-    int minimum = 0, wide = 0, high = 0, none = 0;
-    chip->measure(Gtk::Orientation::HORIZONTAL, -1, minimum, wide, none, none);
-    wide = std::max(minimum, std::min(wide, width));
-    chip->measure(Gtk::Orientation::VERTICAL, wide, minimum, high, none, none);
+    const int wide = std::max(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, false),
+                              std::min(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, true), width));
+    const int high = MeasureOf(*chip, Gtk::Orientation::VERTICAL, wide, true);
     if (x > 0 && x + wide > width) {
       x = 0;
-      y += line + kGap;
+      y += line + kGapTight;
       line = 0;
     }
     if (place) {
       chip->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
     }
-    x += wide + kGap;
+    x += wide + kGapTight;
     line = std::max(line, high);
   }
   return y + line;
@@ -219,12 +230,10 @@ void Filters::measure_vfunc(Gtk::Orientation orientation, int forSize, int& mini
     return;
   }
   for (const Gtk::ToggleButton* chip : chips_) {
-    int least = 0, wide = 0, none = 0;
-    chip->measure(orientation, -1, least, wide, none, none);
-    minimum = std::max(minimum, least);
-    natural += wide + 8;
+    minimum = std::max(minimum, MeasureOf(*chip, orientation, -1, false));
+    natural += MeasureOf(*chip, orientation, -1, true) + kGapTight;
   }
-  natural = std::max(minimum, natural - 8);
+  natural = std::max(minimum, natural - kGapTight);
 }
 
 void Filters::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
@@ -319,6 +328,7 @@ Gtk::Widget* MakeCountStrip(const std::vector<std::pair<int64_t, Tone>>& counts)
   auto* strip = Gtk::make_managed<Gtk::DrawingArea>();
   strip->set_content_height(kTrack);
   strip->set_hexpand(true);
+  strip->set_valign(Gtk::Align::CENTER);
   shipped::MarkDecorative(*strip);
   strip->set_draw_func([strip, counts, shares = StripShares(values)](
                            const Cairo::RefPtr<Cairo::Context>& cr, int width, int height) {

@@ -29,19 +29,24 @@ struct Option {
 
 // Two to four options, changed at once: segments while every label fits on one
 // line, else a card of rows with a mark on the chosen one.
-class Choice : public Gtk::Box {
+class Choice : public Gtk::Widget {
  public:
   // `name` says what is chosen, to a screen reader. `onChosen` hears the person's
   // choice alone.
   Choice(const Glib::ustring& name, std::vector<Option> options,
          std::function<void(const std::string& id)> onChosen);
+  ~Choice() override;
   void Set(const std::string& id);
 
  protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
   void size_allocate_vfunc(int width, int height, int baseline) override;
 
  private:
   void Chosen(size_t index);
+  bool SegmentsFit(int width) const;
 
   const std::vector<Option> options_;
   const std::function<void(const std::string&)> onChosen_;
@@ -50,7 +55,6 @@ class Choice : public Gtk::Box {
   Group rows_;
   std::vector<Row*> choices_;
   bool setting_ = false;
-  sigc::connection relayout_;
 };
 
 // Filters over a list, any number of them on: chips that wrap to the next line.

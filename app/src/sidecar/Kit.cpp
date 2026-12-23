@@ -241,6 +241,11 @@ class DotMark : public Gtk::DrawingArea {
   }
 };
 
+constexpr int kSplitGap = 12;
+constexpr int kUnderGap = 4;
+
+}  // namespace
+
 int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSize, bool natural) {
   int minimum = 0;
   int wanted = 0;
@@ -249,11 +254,6 @@ int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSi
   widget.measure(orientation, forSize, minimum, wanted, minimumBaseline, naturalBaseline);
   return natural ? wanted : minimum;
 }
-
-constexpr int kSplitGap = 12;
-constexpr int kUnderGap = 4;
-
-}  // namespace
 
 void EnsureKitCss() {
   static bool installed = false;

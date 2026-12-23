@@ -96,6 +96,9 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
 
 // ---- rows ----------------------------------------------------------------------
 
+// The least or the natural size of a widget, for a part that lays out its own.
+int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSize, bool natural);
+
 // The start and the end of a line. They stand beside each other while both fit,
 // or while the end is short; a longer end goes whole under the start.
 class SplitBox : public Gtk::Widget {

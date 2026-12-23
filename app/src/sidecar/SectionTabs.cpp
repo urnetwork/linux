@@ -94,6 +94,7 @@ void SectionTabs::SetForm(SectionBar form) {
   set_orientation(foot ? Gtk::Orientation::HORIZONTAL : Gtk::Orientation::VERTICAL);
   set_homogeneous(foot);
   set_size_request(foot ? -1 : SectionBarDip(form), -1);
+  set_hexpand(foot);  // of its own, so a title that fills its line widens no rail
   for (const char* form_class : {"side", "foot", "beside"}) remove_css_class(form_class);
   add_css_class(foot ? "foot" : "side");
   if (beside) add_css_class("beside");
