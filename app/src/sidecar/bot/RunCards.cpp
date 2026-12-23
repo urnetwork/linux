@@ -157,7 +157,7 @@ class DeliveryCard : public Card {
  public:
   explicit DeliveryCard(const CardActions& actions) : Card(actions) {
     said_.words().append(what_);
-    said_.SetName(T_("delivery_review_failed", "Didn't pass review"));
+    said_.SetName(T_("delivery_review_failed", "Didn’t pass review"));
     append(said_);
     append(card_);
     append(problem_);
@@ -179,11 +179,11 @@ class DeliveryCard : public Card {
     if (!acts.empty()) act = JoinFacts({Shown(acts.front().kind), Shown(acts.front().subject)});
     const std::string until =
         delivery.expires_at_millis > 0
-            ? Format(T_("delivery_dropped_at", "Dropped if you don't answer by {}"),
+            ? Format(T_("delivery_dropped_at", "Dropped if you don’t answer by {}"),
                      ClockText(delivery.expires_at_millis))
             : "";
     std::vector<Action> actions = {
-        {T_("delivery_review_dont_send", "Don't send"),
+        {T_("delivery_review_dont_send", "Don’t send"),
          [this, key = delivery.key, revision = delivery.revision] {
            actions_.refuseDelivery(key, revision);
          },
@@ -200,7 +200,7 @@ class DeliveryCard : public Card {
     }
     actions.push_back({T_("delivery_request", "The whole request"),
                        [this, text = delivery.text] { actions_.showDelivery(text); }});
-    card_.Show(T_("delivery_review_failed", "Didn't pass review"), JoinFacts({act, until}), {},
+    card_.Show(T_("delivery_review_failed", "Didn’t pass review"), JoinFacts({act, until}), {},
                std::move(actions));
     problem_.Show(DeliveryProblem(delivery.problem));
   }
@@ -219,7 +219,7 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
   const std::string reset =
       request.reset_millis > 0
           ? Format(T_("plan_limit_resets", "It resets at {}"), ClockText(request.reset_millis))
-          : T_("plan_limit_resets_unknown", "The company didn't say when it resets");
+          : T_("plan_limit_resets_unknown", "The company didn’t say when it resets");
   return reset + "\n" +
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
@@ -338,7 +338,7 @@ class RequestCard : public Card {
     const std::string& kind = request.kind;
     const bool review = request.purpose == urnet::SidecarRunPurposeDeliveryReview;
     const bool limit = request.purpose == urnet::SidecarRunPurposePlanLimit;
-    title_ = review  ? T_("delivery_review_failed", "Didn't pass review")
+    title_ = review  ? T_("delivery_review_failed", "Didn’t pass review")
              : limit ? Format(T_("plan_limit_title", "Your {} plan reached its limit"),
                               InSentence(request.plan))
              : !request.title.empty() ? Shown(request.title)
@@ -354,7 +354,7 @@ class RequestCard : public Card {
     }
     body_ =
         review
-            ? std::string(T_("delivery_review_reading", "The reviewer's reading of the result"))
+            ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
                           Shown(request.message), limit ? LimitWords(request) : "", last});
     append(*(card_ = Gtk::make_managed<AttentionCard>()));

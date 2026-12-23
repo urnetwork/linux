@@ -76,16 +76,16 @@ std::optional<Page> PageOf(const std::string& id) {
 std::string ValueWords(const RowState& row) {
   if (row.value_id == urnet::SidecarAccountValueProjected) {
     // as the Protocol card has it: "#173 projected"
-    return protocol_board::PositionText(row.count) + " " +
+    return InOwnDigits(protocol_board::PositionText(row.count)) + " " +
            T_("leaderboard_protocol_projected", "projected");
   }
   if (row.value_id == urnet::SidecarAccountValueWaiting) {
-    return JoinFacts({T_("network_menu_badge_waiting", "Waiting"), std::to_string(row.count)});
+    return JoinFacts({T_("network_menu_badge_waiting", "Waiting"), CountText(row.count)});
   }
   if (row.value_id == urnet::SidecarAccountValueTeamName) {
     return SanitizeExternalDisplayText(row.name);
   }
-  if (row.value_id == urnet::SidecarAccountValueDevices) return std::to_string(row.count);
+  if (row.value_id == urnet::SidecarAccountValueDevices) return CountText(row.count);
   return {};
 }
 

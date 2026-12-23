@@ -75,7 +75,7 @@ HarnessesScreen::HarnessesScreen(const ScreenContext& context, BotLinkPtr link)
   head_.SetUnder(12);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
 
-  rows_.failed = T_("remote_harnesses_failed", "Couldn't load your other devices.");
+  rows_.failed = T_("remote_harnesses_failed", "Couldn’t load your other devices.");
   rows_.MakeCards([this](Row& row, const RowT& value) { DrawRow(row, value); });
   rows_.SetHead(head_);
   rows_.onOlder = [this] { Act([](const Controller& c) { c.loadOlder(); }); };
@@ -129,14 +129,14 @@ void HarnessesScreen::Draw(const Snapshot* snapshot) {
   const bool refused =
       snapshot && snapshot->read && snapshot->read->error_id == urnet::SidecarHarnessErrorRefused;
   const std::string refusal = T_("remote_harnesses_refused",
-                                 "Your other devices can't be listed for this account right now.");
+                                 "Your other devices can’t be listed for this account right now.");
   read_.Show(ReadViewFor(
       snapshot,
       ReadWords{
           refused ? refusal
                   : T_("remote_harnesses_none", "None of your other devices is running ur."),
-          T_("remote_harnesses_failed", "Couldn't load your other devices."),
-          refused ? refusal : T_("remote_harnesses_failed", "Couldn't load your other devices."),
+          T_("remote_harnesses_failed", "Couldn’t load your other devices."),
+          refused ? refusal : T_("remote_harnesses_failed", "Couldn’t load your other devices."),
           refusal}));
   DrawKey();
   DrawAgents();

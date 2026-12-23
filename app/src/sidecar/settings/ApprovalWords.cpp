@@ -6,6 +6,7 @@
 #include "DisplayText.hpp"
 #include "Formatters.hpp"
 #include "I18n.hpp"
+#include "sidecar/KitRules.hpp"
 
 namespace urnw::sidecar::settings {
 
@@ -125,7 +126,7 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
   if (label == "until") {
     char* end = nullptr;
     const long long millis = std::strtoll(text.c_str(), &end, 10);
-    if (!text.empty() && *end == '\0') return LocalDateTime(millis / 1000);
+    if (!text.empty() && *end == '\0') return InOwnDigits(LocalDateTime(millis / 1000));
   }
   return text.empty() ? T_("none", "None") : SanitizeExternalDisplayText(text);
 }

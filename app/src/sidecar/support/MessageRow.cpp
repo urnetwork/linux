@@ -84,7 +84,7 @@ void MessageRow::Show(const urnet::SidecarSupportRow& message, const std::vector
   sent_.set_text(lines);
   sent_.set_visible(!lines.empty());
   bubble_.set_visible(!text.empty() || !lines.empty());
-  bubble_.set_tooltip_text(message.at_millis ? LocalDateTime(message.at_millis / 1000)
+  bubble_.set_tooltip_text(message.at_millis ? InOwnDigits(LocalDateTime(message.at_millis / 1000))
                                              : std::string());
   ShowFoot(foot);
 }

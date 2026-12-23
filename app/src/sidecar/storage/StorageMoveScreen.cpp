@@ -225,7 +225,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
  protected:
   void Draw(const Snapshot* snapshot) override {
     ShowRows(snapshot, {T_("storage_move_none", "Nothing to move"),
-                        T_("storage_unread", "Your storage couldn't be read.")});
+                        T_("storage_unread", "Your storage couldn’t be read.")});
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     // the rows are the list's
     if (shown_) shown_->rows.reset();
@@ -301,13 +301,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const Move* move = this->move();
     if (const Clash* clash = this->clash(); clash && move) {
       const std::string kind = RepoKind(clash->kind_id);
-      facts = {{T_("storage_clash_choice", "Choice"),
-                Format(T_("program_status_progress_count", "{0} of {1}"),
-                       std::to_string(clash->number), std::to_string(clash->count))},
-               {kind.empty() ? T_("storage_kind_files", "Files") : kind,
-                SanitizeExternalDisplayText(clash->repo_name)},
-               {PlaceName(move->from), Size(clash->byte_count)},
-               {T_("approval_field_reason", "Reason"), ClashReason(clash->reason_id)}};
+      facts = {
+          {T_("storage_clash_choice", "Choice"),
+           Format(T_("program_status_progress_count", "{0} of {1}"), clash->number, clash->count)},
+          {kind.empty() ? T_("storage_kind_files", "Files") : kind,
+           SanitizeExternalDisplayText(clash->repo_name)},
+          {PlaceName(move->from), Size(clash->byte_count)},
+          {T_("approval_field_reason", "Reason"), ClashReason(clash->reason_id)}};
     } else if (move) {
       const std::string moved = JoinFacts(
           {Format(T_("program_status_progress_count", "{0} of {1}"),

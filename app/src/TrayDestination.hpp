@@ -154,7 +154,7 @@ class Page : public std::enable_shared_from_this<Page> {
     Clear();
     session_ = session;
     if (!session_->owner) {
-      Line(T_("storage_unread", "Your storage couldn't be read."));
+      Line(T_("storage_unread", "Your storage couldn’t be read."));
       return;
     }
     if (link_.screen == Screen::Threads) {
@@ -811,7 +811,7 @@ class Page : public std::enable_shared_from_this<Page> {
       const auto state = Json::parse(storage_.state());
       const auto& status = state.at("status");
       if (!status.is_object() || !Available(state, "status")) {
-        Line(T_("storage_unread", "Your storage couldn't be read."));
+        Line(T_("storage_unread", "Your storage couldn’t be read."));
       } else if (link_.screen == Screen::PairedDevices) {
         ShowPairings(state);
       } else {
@@ -819,7 +819,7 @@ class Page : public std::enable_shared_from_this<Page> {
       }
     } catch (const std::exception&) {
       Clear();
-      Line(T_("storage_unread", "Your storage couldn't be read."));
+      Line(T_("storage_unread", "Your storage couldn’t be read."));
     }
     Button(T_("refresh", "Refresh"), [this] {
       if (Current()) {
@@ -855,7 +855,7 @@ class Page : public std::enable_shared_from_this<Page> {
       Line(words_.store(snapshot.syncHolder), "title-2");
       if (snapshot.syncOffline || snapshot.syncWaitingCount > 0) Line(words_.sync(snapshot));
       if (status.contains("cache_cap_byte_count")) {
-        Line(Format(T_("storage_cache_cap", "This device's cache: {0} of {1}"),
+        Line(Format(T_("storage_cache_cap", "This device’s cache: {0} of {1}"),
                     bytes("cache_byte_count"), bytes("cache_cap_byte_count")));
       }
     } else {
@@ -872,12 +872,12 @@ class Page : public std::enable_shared_from_this<Page> {
     const auto title = words_.pairedTitle(status.value("paired_count", 0));
     gtk_window_set_title(window_, title.c_str());
     if (!CanPair(state)) {
-      if (status.value("mode", "") == "island") Line(T_("storage_unread", "Your storage couldn't be read."));
+      if (status.value("mode", "") == "island") Line(T_("storage_unread", "Your storage couldn’t be read."));
       else Line(T_("network_pair_indexer", "A store indexer keeps one storage for all your devices and replaces these pairings."));
       return;
     }
     Line(T_("network_pair_explained", "Paired devices reach each other’s services and agents, and a device paired with the one that receives your mail reads it from there. Each still keeps its own storage."));
-    if (failed_) Line(T_("storage_act_refused", "That change didn't go through."), "error");
+    if (failed_) Line(T_("storage_act_refused", "That change didn’t go through."), "error");
     const bool open = PairingOpen(state);
     if (!open) PairButton(state, words_.lookup(networkmenu::kPairText), {PairAct::Open, {}, {}, {}});
     else Line(words_.lookup(networkmenu::kPairHelp));
@@ -900,7 +900,7 @@ class Page : public std::enable_shared_from_this<Page> {
       } else if (phase == "confirming" && !row.value("confirmed", false) && open) {
         const auto number = row.value("number", "");
         if (!SafetyNumber(number)) {
-          Line(T_("storage_unread", "Your storage couldn't be read."));
+          Line(T_("storage_unread", "Your storage couldn’t be read."));
           continue;
         }
         Line(number, "monospace");

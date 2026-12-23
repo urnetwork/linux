@@ -29,6 +29,7 @@
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Measure.hpp"
 #include "sidecar/ReadState.hpp"
+#include "sidecar/Sentence.hpp"
 
 namespace urnw::sidecar {
 

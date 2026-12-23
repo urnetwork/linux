@@ -658,7 +658,7 @@ class SaidPart : public RowPart {
     auto* card = Gtk::make_managed<Group>();
     auto* head = Gtk::make_managed<Row>(
         review.passed ? T_("delivery_review_passed", "Reviewed before delivery · passed")
-                      : T_("delivery_review_failed", "Didn't pass review"));
+                      : T_("delivery_review_failed", "Didn’t pass review"));
     head->SetNote(JoinFacts({Shown(review.model), T_("delivery_review_check", "Reviewer · 1 check"),
                              PriceText(review.nano_usd)}));
     const std::string severity = SeverityWord(review.severity);
@@ -672,7 +672,7 @@ class SaidPart : public RowPart {
     }
     append(*card);
     if (!reasons.empty())
-      append(*MakeNote(T_("delivery_review_reading", "The reviewer's reading of the result")));
+      append(*MakeNote(T_("delivery_review_reading", "The reviewer’s reading of the result")));
   }
 
   void ShowLine(const urnet::SidecarThreadLineView& line, bool untrusted) {

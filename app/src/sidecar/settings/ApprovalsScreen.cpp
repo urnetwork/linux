@@ -46,8 +46,7 @@ FactsCard::Facts AboutOf(const Detail& detail) {
   if (detail.at_millis)
     facts.emplace_back(T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
   if (detail.template_ || detail.use_count > 1) {
-    facts.emplace_back(T_("settings_approval_uses", "Number of uses"),
-                       std::to_string(detail.use_count));
+    facts.emplace_back(T_("settings_approval_uses", "Number of uses"), CountText(detail.use_count));
   }
   if (detail.asks_presence) {
     facts.emplace_back(T_("approval_field_confirm", "Confirmation"),
