@@ -100,7 +100,9 @@ UR_TEST(ShellLayout_TheWindowSetsTheRailModeOnEveryWidth) {
   const std::string breakpoint =
       ShellBody(window, "void MainWindow::ApplyPageBreakpoint(int widthDip) {");
   UR_EXPECT_TRUE(ShellInOrder(breakpoint, {"shell_->ApplyBreakpoint(widthDip);",
-                                           "connectPage_->ApplyBreakpoint(widthDip);"}));
+                                           "FoldPages(widthDip);"}));
+  UR_EXPECT_TRUE(ShellHas(ShellBody(window, "void MainWindow::FoldPages(int widthDip) {"),
+                          "connectPage_->ApplyBreakpoint(widthDip);"));
   const std::string shell = ReadShellSource("HomeShell.cpp");
   UR_EXPECT_TRUE(ShellHas(ShellBody(shell, "void HomeShell::ApplyBreakpoint(int windowWidthDip) {"),
                           "SetCompactNav(shell::NavRailCompact(windowWidthDip));"));

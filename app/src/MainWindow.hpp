@@ -215,6 +215,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // out to every destination so their pane folds actually fire (each page owns
   // its own thresholds; the window only measures).
   void ApplyPageBreakpoint(int widthDip);
+  void FoldPages(int widthDip);
   // The sidecar's gate opened or closed: the five sections take the rail's place,
   // or give it back (sidecar/ShellFrame.hpp).
   void ApplySections();

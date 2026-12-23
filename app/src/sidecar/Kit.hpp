@@ -27,6 +27,7 @@
 
 #include "sidecar/Icons.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/Measure.hpp"
 #include "sidecar/ReadState.hpp"
 
 namespace urnw::sidecar {
@@ -34,9 +35,6 @@ namespace urnw::sidecar {
 // Installs the parts' stylesheet, once. The shell calls it as it opens: an app
 // whose gate stays closed never loads it.
 void EnsureKitCss();
-
-// How much larger than usual the person reads text: 1 for the usual size.
-double TextScale();
 
 // An icon in the widget's text colour (Icons.hpp), decorative: what it stands on
 // names it.
@@ -99,9 +97,6 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
 
 // ---- rows ----------------------------------------------------------------------
 
-// The least or the natural size of a widget, for a part that lays out its own.
-int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSize, bool natural);
-
 // The start and the end of a line. They stand beside each other while both fit,
 // or while the end is short; a longer end goes whole under the start.
 class SplitBox : public Gtk::Widget {
@@ -124,8 +119,8 @@ class SplitBox : public Gtk::Widget {
   Gtk::Widget* end_ = nullptr;
 };
 
-// A page's list, and what it opens: beside it where there is room for both, in its
-// place where there isn't. With nothing open the list has it all. A width that changes
+// A page's list, and what it opens: beside it where there is room for both and what
+// is open fits its own, in its place where there isn't. With nothing open the list has it all. A width that changes
 // takes neither out of the tree, so what was typed and scrolled to stays.
 class ListAndDetail : public Gtk::Widget {
  public:

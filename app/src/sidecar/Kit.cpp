@@ -156,6 +156,7 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
 .ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
 .ur-sc-split > .sidebar-pane:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
+.ur-sc-split.alone > .sidebar-pane { border: none; }
 
 /* ---- a conversation ---- */
 .ur-sc-bubble { background-color: $card; border-radius: 12px; padding: 8px 12px; }
@@ -263,21 +264,6 @@ constexpr int kSplitGap = 12;
 constexpr int kUnderGap = 4;
 
 }  // namespace
-
-double TextScale() {
-  const auto settings = Gtk::Settings::get_default();
-  const int dpi = settings ? settings->property_gtk_xft_dpi().get_value() : -1;
-  return dpi > 0 ? dpi / (96.0 * 1024.0) : 1.0;
-}
-
-int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSize, bool natural) {
-  int minimum = 0;
-  int wanted = 0;
-  int minimumBaseline = -1;
-  int naturalBaseline = -1;
-  widget.measure(orientation, forSize, minimum, wanted, minimumBaseline, naturalBaseline);
-  return natural ? wanted : minimum;
-}
 
 void EnsureKitCss() {
   static bool installed = false;
@@ -529,12 +515,13 @@ void ListAndDetail::SetOpen(bool open) {
 }
 
 bool ListAndDetail::Beside(int width) const {
-  return open_ && DetailGoesBeside(width, TextScale());
+  return open_ && DetailGoesBeside(width, TextScale()) &&
+         PageFits(width - ListWidth() - 1, LeastWidth(detail_), form_ == Form::Detail,
+                  TextScale());
 }
 
 int ListAndDetail::ListWidth() const {
-  return std::max(ScaledDip(kListDip, TextScale()),
-                  MeasureOf(list_, Gtk::Orientation::HORIZONTAL, -1, false));
+  return std::max(ScaledDip(kListDip, TextScale()), LeastWidth(list_));
 }
 
 Gtk::SizeRequestMode ListAndDetail::get_request_mode_vfunc() const {
