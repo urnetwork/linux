@@ -38,6 +38,8 @@ void AddBurner(Areas& areas) {
     areas.AddScreen(compose, burner::MakeCompose);
   }
   areas.AddScreen(place::kOutbox, burner::MakeOutbox);
+  areas.AddScreen(place::kCategory, burner::MakeCategory);
+  areas.AddScreen(place::kNewCategory, burner::MakeNewCategory);
 }
 
 }  // namespace urnw::sidecar

@@ -1,0 +1,684 @@
+// A category (B6): its address and the ones before it, the login of each site with its
+// password, code and notes, and the latest of its mail. Rotate address (B13), a login's
+// form (B8), who sent to a login's address, pause and burn.
+// SPDX-License-Identifier: MPL-2.0
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "Formatters.hpp"
+#include "I18n.hpp"
+#include "PaneKit.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/burner/BurnerParts.hpp"
+#include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/burner/MailRow.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::burner {
+namespace {
+
+using Category = urnet::SidecarMailCategoryViewController;
+using CategorySnapshot = urnet::SidecarMailCategorySnapshot;
+using Login = urnet::SidecarMailLogin;
+using Send = std::function<void(std::function<void(const Category&)>)>;
+
+Words Unconfirmed() {
+  return {"burner_category_write_unknown",
+          "Couldn’t confirm the change. Check the category before trying again."};
+}
+
+Words Refusal(const std::string&) {
+  return {"burner_unavailable", "Mail isn’t available right now."};
+}
+
+Words LoginRefusal(const std::string& errorId) {
+  if (errorId == urnet::SidecarMailErrorLogin) {
+    return {"burner_category_login_unavailable", "Login isn’t available."};
+  }
+  if (errorId == urnet::SidecarMailErrorNotConsented) {
+    return {"burner_logins_not_consented", "This device can’t read your logins."};
+  }
+  return Refusal(errorId);
+}
+
+bool Running(const std::optional<urnet::SidecarMailTask>& task) {
+  return task && task->state == urnet::SidecarMailTaskRunning;
+}
+
+Gtk::Label* SaidLine() {
+  auto* label = MakeNote({});
+  label->set_margin(0);
+  label->set_visible(false);
+  return label;
+}
+
+// A login's fields (B8). What is typed goes to the controller, and what changed is all
+// that is saved.
+class LoginSheet : public Sheet {
+ public:
+  LoginSheet(Gtk::Widget& over, const urnet::SidecarMailLoginForm& form, Send act, Loops loops)
+      : Sheet(over, form.entry_id.empty() ? T_("burner_category_add_site", "Add site")
+                                          : T_("burner_category_edit_login", "Edit login")),
+        act_(std::move(act)),
+        loops_(std::move(loops)) {
+    if (!form.address.empty()) {
+      auto* address = MakeNote(AddressText(form.address));
+      address->set_margin(0);
+      column().append(*address);
+    }
+    site_.Fill(form.name);
+    site_.onEdit = [this](const std::string& text) {
+      act_([text](const Category& category) { category.editLoginName(text); });
+    };
+    username_.Fill(form.username);
+    username_.onEdit = [this](const std::string& text) {
+      act_([text](const Category& category) { category.editLoginUsername(text); });
+    };
+    password_.onEdit = [this](const std::string& text) {
+      act_([text](const Category& category) { category.editLoginPassword(text); });
+    };
+    notes_.onEdit = [this](const std::string& text) {
+      act_([text](const Category& category) { category.editLoginNotes(text); });
+    };
+    for (Gtk::Widget* field : std::initializer_list<Gtk::Widget*>{&site_, &username_, &password_}) {
+      column().append(*field);
+    }
+    keep_ =
+        MakeNote(T_("burner_category_password_keep", "Leave blank to keep the current password."));
+    keep_->set_margin(0);
+    column().append(*keep_);
+    editNotes_ = MakeButton(ButtonKind::Text,
+                            {T_("burner_category_edit_notes", "Edit notes"), [this] {
+                               act_([](const Category& category) { category.showLoginNotes(); });
+                             }});
+    Flush(*editNotes_);
+    column().append(*editNotes_);
+    notesRead_ = Gtk::make_managed<ReadBox>(notes_, 1);
+    notesRead_->OnRetry(
+        [this] { act_([](const Category& category) { category.showLoginNotes(); }); });
+    column().append(*notesRead_);
+    said_ = SaidLine();
+    column().append(*said_);
+    SetFoot({T_("save", "Save"),
+             [this] { act_([](const Category& category) { category.saveLogin(); }); }});
+  }
+
+  void Show(const urnet::SidecarMailLoginForm& form) {
+    const bool running = Running(form.task);
+    for (Gtk::Widget* field :
+         std::initializer_list<Gtk::Widget*>{&site_, &username_, &password_, &notes_}) {
+      field->set_sensitive(!running);
+    }
+    keep_->set_visible(form.has_password);
+    // they are changed only once the person saw them
+    const bool seen = form.entry_id.empty() || form.notes;
+    editNotes_->set_visible(!seen);
+    notesRead_->set_visible(seen);
+    if (form.entry_id.empty() || (form.notes && form.notes->state == "empty")) {
+      notesRead_->Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
+    } else if (form.notes) {
+      ReadWords words;
+      words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
+      const ReadView view = ViewOf(form.notes, words);
+      notesRead_->Show(view);
+      if (view.body == ReadBody::Content && !filled_) FillNotes();
+    }
+    ShowSaid(*said_, TaskText(form.task, {Unconfirmed(), LoginRefusal}));
+    SetButtonBusy(*primary(), running);
+    primary()->set_sensitive(form.can_save && !running);
+  }
+
+ private:
+  void FillNotes() {
+    filled_ = true;
+    act_([this, main = loops_.main, alive = std::weak_ptr<bool>(alive_)](const Category& category) {
+      const std::string text = category.loginNotes();
+      main([this, alive, text] {
+        if (!alive.expired()) notes_.Fill(text);
+      });
+    });
+  }
+
+  const Send act_;
+  const Loops loops_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  TextField site_{T_("burner_category_site", "Site")};
+  TextField username_{T_("hotspot_proxy_username", "Username")};
+  TextField password_{T_("password_label", "Password"), true};
+  LinesField notes_{T_("burner_notes", "Notes")};
+  Gtk::Label* keep_ = nullptr;
+  Gtk::Button* editNotes_ = nullptr;
+  ReadBox* notesRead_ = nullptr;
+  Gtk::Label* said_ = nullptr;
+  bool filled_ = false;
+};
+
+// Rotate address (B13): what becomes of the old one, and after it which sites are to be
+// told.
+class AddressSheet : public Sheet {
+ public:
+  AddressSheet(Gtk::Widget& over, Send act, std::string label)
+      : Sheet(over, T_("burner_category_rotate_address", "Rotate address")),
+        act_(std::move(act)),
+        label_(std::move(label)) {
+    line_ = MakeNote(T_("burner_rotate_address_line",
+                        "The old address keeps receiving for 30 days. Mail already here stays."));
+    line_->set_margin(0);
+    column().append(*line_);
+    card_ = Gtk::make_managed<Group>();
+    stop_ = Gtk::make_managed<Row>(T_("burner_rotate_stop_now", "Stop the old address now"));
+    card_->Add(*stop_);
+    now_ = Gtk::make_managed<Row>();
+    card_->Add(*now_);
+    before_ = Gtk::make_managed<Row>();
+    card_->Add(*before_);
+    column().append(*card_);
+    said_ = SaidLine();
+    column().append(*said_);
+    SetFoot({T_("burner_category_rotate_address", "Rotate address"), [this] {
+               act_([label = label_](const Category& category) { category.rotateAddress(label); });
+             }});
+  }
+
+  void Show(const urnet::SidecarMailAddressRotation& rotation) {
+    const bool done = !rotation.address.empty();
+    const bool running = Running(rotation.task);
+    line_->set_text(done ? T_("burner_rotate_update_sites", "Change your address at these sites")
+                         : T_("burner_rotate_address_line",
+                              "The old address keeps receiving for 30 days. Mail already here "
+                              "stays."));
+    stop_->set_visible(!done);
+    now_->set_visible(done);
+    before_->set_visible(done);
+    if (done) {
+      now_->SetTitle(AddressText(rotation.address));
+      before_->SetTitle(AddressText(rotation.previous_address));
+      before_->SetNote(rotation.ends_millis == 0
+                           ? std::string(T_("burner_category_burned", "Burned"))
+                           : Format(T_("burner_address_receives_until", "Receives until {}"),
+                                    LocalDate(rotation.ends_millis / 1000)));
+      ShowSaid(*said_, {});
+      if (!done_) SetSheetDone(*this, {T_("done", "Done"), [this] { close(); }});
+      done_ = true;
+      return;
+    }
+    stop_->SetSwitch(rotation.stop_now, [this](bool now) {
+      act_([now](const Category& category) { category.setStopNow(now); });
+    });
+    stop_->set_sensitive(!rotation.mode_locked && !running);
+    ShowSaid(*said_, TaskText(rotation.task, {Unconfirmed(), Refusal}));
+    SetButtonBusy(*primary(), running);
+    primary()->set_sensitive(rotation.can_rotate && !running);
+  }
+
+ private:
+  const Send act_;
+  const std::string label_;
+  Gtk::Label* line_ = nullptr;
+  Group* card_ = nullptr;
+  Row* stop_ = nullptr;
+  Row* now_ = nullptr;
+  Row* before_ = nullptr;
+  Gtk::Label* said_ = nullptr;
+  bool done_ = false;
+};
+
+// Where a login's address got mail from.
+class UsesSheet : public Sheet {
+ public:
+  UsesSheet(Gtk::Widget& over, std::function<void()> retry)
+      : Sheet(over, T_("burner_login_mail_from", "Who has sent mail")) {
+    card_ = Gtk::make_managed<Group>();
+    read_ = Gtk::make_managed<ReadBox>(*card_, 2);
+    read_->OnRetry(std::move(retry));
+    column().append(*read_);
+  }
+
+  void Show(const std::optional<urnet::SidecarReadState>& read,
+            const std::optional<urnet::SidecarMailUseList>& used) {
+    ReadWords words;
+    words.empty = T_("burner_no_mail", "No mail here yet");
+    words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
+    read_->Show(ViewOf(read, words));
+    if (!drawn_.Changes(used ? StampOf(*used) : std::string())) return;
+    card_->Clear();
+    if (!used) return;
+    for (const auto& use : *used) card_->Add(*Gtk::make_managed<Row>(AddressText(use.domain)));
+  }
+
+ private:
+  Group* card_ = nullptr;
+  ReadBox* read_ = nullptr;
+  Drawn<std::string> drawn_;
+};
+
+class CategoryScreen : public Screen {
+ public:
+  explicit CategoryScreen(const ScreenContext& context)
+      : Screen(context, T_("burner_category", "Category")),
+        adds_(PartOf(context.route.argument, 1) == "add") {
+    EnsureBurnerCss();
+    said_ = column().AddNote({});
+    said_->set_visible(false);
+    page_ = Gtk::make_managed<Column>();
+    page_->set_margin(0);
+    read_ = Gtk::make_managed<ReadBox>(*page_, 4);
+    read_->OnRetry([this] { Refresh(); });
+    column().AddBlock(*read_);
+
+    addresses_ = Gtk::make_managed<KeyedRows>();
+    page_->AddCard(*addresses_);
+    paused_ =
+        page_->AddNote(T_("burner_category_pause_line", "Mail to it is refused until you resume."));
+    sites_ = Gtk::make_managed<TitleLine>("");
+    page_->AddTitle(*sites_);
+    vault_ = Gtk::make_managed<MessageCard>();
+    page_->AddCard(*vault_);
+    search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {
+      Act([query](const Category& category) { category.searchLogins(query); });
+    });
+    page_->AddBlock(*search_);
+    logins_ = Gtk::make_managed<KeyedRows>();
+    page_->AddCard(*logins_);
+    more_ = Gtk::make_managed<MoreRows>(
+        [this] { Act([](const Category& category) { category.loadMoreLogins(); }); });
+    page_->AddBlock(*more_);
+    page_->AddTitle(T_("burner_folder_inbox", "Inbox"));
+    mail_ = Gtk::make_managed<MailCard>();
+    mail_->onOpen = [this](const std::string& key) {
+      this->context().open({place::kMessage, key});
+    };
+    page_->AddCard(*mail_);
+    auto* card = page_->AddGroup();
+    all_ = Gtk::make_managed<Row>(T_("burner_category_open_inbox", "All its mail"));
+    all_->OnPress([this] { this->context().open({place::kCategoryInbox, held_.label}); });
+    card->Add(*all_);
+    // what is secret goes with the page's sight, as it does in the controller
+    signal_unmap().connect([this] {
+      secret_.clear();
+      secretNumber_ = 0;
+      if (held_.reveal) {
+        held_.reveal.reset();
+        DrawLogins();
+      }
+    });
+  }
+
+  void Connect() {
+    category_ = &Hold<Category, CategorySnapshot>(
+        [label = PartOf(route().argument, 0)](const urnet::Sidecar& sidecar,
+                                              const urnet::Api& api) {
+          Category category = sidecar.openMailCategoryViewController(api);
+          if (category) category.showCategory(label);
+          return category;
+        },
+        [this](const CategorySnapshot* snapshot) { Draw(snapshot); });
+  }
+  void Alone(const std::string& secret) {
+    ShowsWithoutSidecar();
+    secret_ = secret;
+  }
+
+  void Draw(const CategorySnapshot* snapshot) {
+    if (!snapshot) {
+      read_->Show(ViewOf(std::nullopt, {}));
+      SetMenu({});
+      return;
+    }
+    // every snapshot is taken, for its lists are only what changed
+    held_ = *snapshot;
+    loginRows_.Take(snapshot->login_list, snapshot->logins);
+    mailRows_.Take(snapshot->mail_list, snapshot->mail);
+    if (alone_ && held_.reveal) secretNumber_ = held_.reveal->number;
+
+    ReadWords words;
+    words.empty = T_("burner_category_unavailable", "Category isn’t available.");
+    words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
+    const ReadView view = ViewOf(snapshot->read, words);
+    read_->Show(view);
+    shown_ = view.body == ReadBody::Content;
+    if (!snapshot->name.empty()) SetTitle(InSentence(snapshot->name));
+    ShowSaid(*said_, TaskText(snapshot->task, {Unconfirmed(), Refusal}));
+    DrawMenu();
+    DrawAddresses();
+    ReadSecret();
+    DrawLogins();
+    DrawMail();
+    DrawSheets();
+    // the form of a new login over it, where the person came for one
+    if (adds_ && snapshot->can_add_login) {
+      adds_ = false;
+      Act([](const Category& category) { category.openLoginForm(""); });
+    }
+  }
+
+  bool alone_ = false;
+
+ private:
+  void Act(std::function<void(const Category&)> act) {
+    if (category_) category_->Act(std::move(act));
+  }
+  void Refresh() {
+    Act([](const Category& category) { category.refresh(); });
+  }
+
+  void DrawMenu() {
+    const bool manages =
+        shown_ && held_.can_manage && held_.state != urnet::SidecarMailCategoryBurned;
+    const bool paused = held_.state == urnet::SidecarMailCategoryPaused;
+    if (!drawnMenu_.Changes({manages, paused})) return;
+    if (!manages) {
+      SetMenu({});
+      return;
+    }
+    SetMenu({{T_("burner_category_rotate_address", "Rotate address"),
+              [this] { Act([](const Category& category) { category.openAddressRotation(); }); }},
+             {paused ? T_("burner_category_resume", "Resume address")
+                     : T_("burner_category_pause", "Pause address"),
+              [this, paused] {
+                Act([paused](const Category& category) { category.setPaused(!paused); });
+              }},
+             {T_("burner_category_burn", "Burn address"), [this] { AskBurn(); }, true}});
+  }
+
+  void AskBurn() {
+    // the one the person confirms, whatever its label is by then
+    const std::string label = held_.label;
+    Confirm(
+        *this,
+        {T_("burner_category_burn", "Burn address"),
+         T_("burner_category_burn_line", "Stops it for good. The site cards stay, marked burned."),
+         T_("burner_category_burn", "Burn address"), true},
+        [this, label, alive = std::weak_ptr<bool>(alive_)] {
+          if (!alive.expired()) Act([label](const Category& category) { category.burn(label); });
+        });
+  }
+
+  // The address now, with its Copy, and the ones before it with how long each still
+  // receives.
+  void DrawAddresses() {
+    const bool paused = held_.state == urnet::SidecarMailCategoryPaused;
+    const bool burned = held_.state == urnet::SidecarMailCategoryBurned;
+    paused_->set_visible(paused);
+    std::vector<KeyedRows::Item> rows;
+    if (held_.addresses) {
+      for (const auto& address : *held_.addresses) {
+        std::string state;
+        if (address.current && paused) {
+          state = T_("burner_paused", "Paused");
+        } else if (address.current && !burned) {
+          state.clear();
+        } else if (!address.receives) {
+          state = T_("burner_category_burned", "Burned");
+        } else if (address.ends_millis != 0) {
+          state = Format(T_("burner_address_receives_until", "Receives until {}"),
+                         LocalDate(address.ends_millis / 1000));
+        }
+        rows.push_back({address.address, state, [this, address = address.address, state](Row& row) {
+                          row.SetTitle(AddressText(address));
+                          row.SetNote(state);
+                          row.SetAction(
+                              {T_("copy", "Copy"), [this, address] { CopyText(*this, address); }});
+                        }});
+      }
+    }
+    addresses_->Show(rows);
+  }
+
+  // ---- logins ----
+  void DrawLogins() {
+    const bool vault = held_.vault_error_id.empty();
+    // how many there are is not known where they could not be read
+    sites_->set_visible(vault || held_.can_add_login);
+    sites_->SetTitle(Format(TN_("burner_sites", "{} site", "{} sites", held_.login_count),
+                            CountText(held_.login_count)));
+    sites_->SetAction(
+        held_.can_add_login
+            ? std::optional<Action>(Action{
+                  T_("burner_category_add_site", "Add site"),
+                  [this] { Act([](const Category& category) { category.openLoginForm(""); }); }})
+            : std::nullopt);
+    vault_->set_visible(!vault);
+    if (!vault) {
+      vault_->Say(VaultText(held_.vault_error_id),
+                  Action{T_("retry", "Retry"), [this] { Refresh(); }});
+    }
+    search_->set_visible(vault && held_.can_search_logins);
+    std::vector<KeyedRows::Item> rows;
+    if (vault) {
+      for (const Login& login : loginRows_.rows()) AddLogin(rows, login);
+    }
+    logins_->Show(rows);
+    more_->Show(vault ? loginRows_.end() : ListEnd::None);
+  }
+
+  // One login: its secrets, one shown at a time, and what can be changed of it.
+  void AddLogin(std::vector<KeyedRows::Item>& rows, const Login& login) {
+    const std::string version = std::to_string(login.version);
+    const bool archived = login.group == urnet::SidecarMailLoginArchived;
+    rows.push_back(
+        {login.key, version + (held_.can_edit_logins ? "e" : ""),
+         [this, login, archived](Row& row) {
+           const std::string name = SanitizeExternalDisplayText(login.name);
+           row.SetTitle(name.empty() ? AddressText(login.address) : name);
+           row.SetNote(JoinFacts({AddressText(login.username),
+                                  login.has_passkey ? T_("burner_category_passkey", "Passkey") : "",
+                                  archived ? T_("burner_category_burned", "Burned") : ""}));
+           row.SetMenu(LoginMenu(login));
+         }});
+    if (login.group == urnet::SidecarMailLoginEarlier) {
+      rows.push_back(
+          {login.key + "\nearlier", version, [this, login](Row& row) {
+             row.SetTitle(T_("burner_rotate_update_site", "Change your address at this site"));
+             row.SetNote(AddressText(login.address));
+             row.SetAction({T_("done", "Done"), [this, key = login.key] {
+                              Act([key](const Category& category) { category.moveLogin(key); });
+                            }});
+           }});
+    }
+    if (login.has_password) {
+      AddSecret(rows, login.key, urnet::SidecarMailSecretPassword,
+                T_("password_label", "Password"));
+    }
+    if (login.has_code && !archived) {
+      AddSecret(rows, login.key, urnet::SidecarMailSecretCode, T_("burner_code", "Code"));
+    }
+    if (held_.reveal && held_.reveal->entry_id == login.key &&
+        held_.reveal->secret == urnet::SidecarMailSecretNotes) {
+      AddSecret(rows, login.key, urnet::SidecarMailSecretNotes, T_("burner_notes", "Notes"));
+    }
+  }
+
+  std::vector<Action> LoginMenu(const Login& login) {
+    std::vector<Action> menu;
+    if (login.has_notes) {
+      menu.push_back({T_("burner_notes", "Notes"),
+                      [this, key = login.key] { Toggle(key, urnet::SidecarMailSecretNotes); }});
+    }
+    if (held_.can_edit_logins) {
+      menu.push_back({T_("burner_category_edit_login", "Edit login"), [this, key = login.key] {
+                        Act([key](const Category& category) { category.openLoginForm(key); });
+                      }});
+    }
+    menu.push_back({T_("burner_login_mail_from", "Who has sent mail"), [this, key = login.key] {
+                      Act([key](const Category& category) { category.showUses(key); });
+                    }});
+    return menu;
+  }
+
+  // A secret's row, with Show or Hide, and the text itself under it while it shows. A
+  // device that can't show one says so on the row.
+  void AddSecret(std::vector<KeyedRows::Item>& rows, const std::string& login,
+                 const std::string& secret, const Glib::ustring& name) {
+    const auto& reveal = held_.reveal;
+    const bool shows = reveal && reveal->entry_id == login && reveal->secret == secret;
+    const std::string state = shows && reveal->read ? reveal->read->state
+                              : shows               ? "unavailable"
+                                                    : "";
+    const std::string key = login + "\n" + secret;
+    rows.push_back(
+        {key, state, [this, login, secret, name, state](Row& row) {
+           row.SetTitle(name);
+           row.SetBusy(state == "loading");
+           if (state == "loading") return;
+           const auto toggle = [this, login, secret] { Toggle(login, secret); };
+           if (state.empty()) {
+             row.SetNote("");
+             row.SetAction({T_("burner_category_show", "Show"), toggle});
+           } else if (state == "content") {
+             row.SetNote("");
+             row.SetAction({T_("bittensor_key_hide", "Hide"), toggle});
+           } else if (state == "failed") {
+             row.SetNote(T_("load_failed", "Couldn't load. Check your connection and try again."));
+             row.SetAction({T_("retry", "Retry"), toggle});
+           } else {
+             row.SetOff(state == "empty"
+                            ? T_("burner_category_secret_unavailable", "Nothing to show.")
+                            : T_("sidecar_state_unavailable", "Not available right now"));
+             row.SetValue("");
+           }
+         }});
+    if (state != "content" || secretNumber_ != reveal->number || secret_.empty()) return;
+    const bool lines = secret == urnet::SidecarMailSecretNotes;
+    rows.push_back({key + "\ntext", std::to_string(reveal->number), [this, lines](Row& row) {
+                      row.add_css_class(lines ? "ur-bn-written" : "ur-bn-secret");
+                      // a password's own order, whatever is in it; notes as they were written
+                      row.SetTitle(lines ? secret_ : AddressText(secret_));
+                      row.SetAction(
+                          {T_("copy", "Copy"), [this] { CopyText(*this, secret_, true); }});
+                    }});
+  }
+
+  void Toggle(const std::string& login, const std::string& secret) {
+    // the controller hides the one that shows
+    Act([login, secret](const Category& category) { category.reveal(login, secret); });
+  }
+
+  // The text that shows is asked for once for each reveal, and gone with it.
+  void ReadSecret() {
+    const auto& reveal = held_.reveal;
+    const bool shows = reveal && reveal->read && reveal->read->state == "content";
+    if (!shows) {
+      secretNumber_ = 0;
+      secret_.clear();
+      return;
+    }
+    if (secretNumber_ == reveal->number || !category_) return;
+    const int64_t number = reveal->number;
+    secretNumber_ = number;
+    secret_.clear();
+    const auto main = context().host.loops().main;
+    Act([this, number, main, alive = std::weak_ptr<bool>(alive_)](const Category& category) {
+      const std::string text = category.revealedText(number);
+      main([this, alive, number, text] {
+        if (alive.expired() || secretNumber_ != number) return;
+        secret_ = text;
+        DrawLogins();
+      });
+    });
+  }
+
+  // ---- mail ----
+  void DrawMail() {
+    mail_->Show(mailRows_.rows());
+    const std::string state = held_.mail_read ? held_.mail_read->state : "unavailable";
+    all_->SetNote(state == "empty" ? T_("burner_no_mail", "No mail here yet")
+                  : state == "failed" || state == "unavailable" ? T_("load_failed",
+                                                                     "Couldn't load. Check "
+                                                                     "your connection and try "
+                                                                     "again.")
+                                                                : "");
+    const auto& unread = held_.mail_unread;
+    all_->SetGo(unread && (unread->count > 0 || unread->more) ? UnreadText(*unread)
+                                                              : std::string());
+  }
+
+  // ---- the step open over it: at most one of each ----
+  void DrawSheets() {
+    const Send act = [this](std::function<void(const Category&)> done) { Act(std::move(done)); };
+    if (!held_.form) {
+      form_.Drop();
+    } else {
+      if (!form_.get() || formEntry_ != held_.form->entry_id) {
+        formEntry_ = held_.form->entry_id;
+        form_.Open([this] { Act([](const Category& category) { category.closeLoginForm(); }); },
+                   *this, *held_.form, act, context().host.loops());
+      }
+      form_.get()->Show(*held_.form);
+    }
+    if (!held_.address_rotation) {
+      rotation_.Drop();
+    } else {
+      if (!rotation_.get()) {
+        rotation_.Open(
+            [this] { Act([](const Category& category) { category.closeAddressRotation(); }); },
+            *this, act, held_.label);
+      }
+      rotation_.get()->Show(*held_.address_rotation);
+    }
+    if (!held_.used_read) {
+      uses_.Drop();
+    } else {
+      if (!uses_.get()) {
+        uses_.Open([this] { Act([](const Category& category) { category.hideUses(); }); }, *this,
+                   [this] {
+                     Act([key = held_.used_entry_id](const Category& category) {
+                       category.showUses(key);
+                     });
+                   });
+      }
+      uses_.get()->Show(held_.used_read, held_.used);
+    }
+  }
+
+  ControllerHolder<Category, CategorySnapshot>* category_ = nullptr;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  CategorySnapshot held_;
+  HeldRows<Login> loginRows_;
+  HeldRows<urnet::SidecarMailRow> mailRows_;
+  bool shown_ = false;
+  bool adds_ = false;
+  std::string secret_;
+  int64_t secretNumber_ = 0;
+  std::string formEntry_;
+
+  Gtk::Label* said_ = nullptr;
+  Column* page_ = nullptr;
+  ReadBox* read_ = nullptr;
+  KeyedRows* addresses_ = nullptr;
+  Gtk::Label* paused_ = nullptr;
+  TitleLine* sites_ = nullptr;
+  MessageCard* vault_ = nullptr;
+  Gtk::SearchEntry* search_ = nullptr;
+  KeyedRows* logins_ = nullptr;
+  MoreRows* more_ = nullptr;
+  MailCard* mail_ = nullptr;
+  Row* all_ = nullptr;
+  SheetSlot<LoginSheet> form_;
+  SheetSlot<AddressSheet> rotation_;
+  SheetSlot<UsesSheet> uses_;
+  Drawn<std::pair<bool, bool>> drawnMenu_;
+};
+
+}  // namespace
+
+Screen* MakeCategory(const ScreenContext& context) {
+  auto* screen = Gtk::make_managed<CategoryScreen>(context);
+  screen->Connect();
+  return screen;
+}
+
+#ifdef UR_DEVELOPER_SHELL
+Screen* PreviewCategory(const ScreenContext& context, const std::string& category,
+                        const std::string& secret) {
+  auto* screen = Gtk::make_managed<CategoryScreen>(context);
+  screen->alone_ = true;
+  screen->Alone(secret);
+  const auto drawn = SnapshotOf<CategorySnapshot>(category);
+  screen->Draw(drawn ? &*drawn : nullptr);
+  return screen;
+}
+#endif
+
+}  // namespace urnw::sidecar::burner
