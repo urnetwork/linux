@@ -106,6 +106,16 @@ class TextCard : public Group {
   Glib::ustring shown_;
 };
 
+// What a page warns of, before what it is about. Hidden without any.
+class Warnings : public Gtk::Box {
+ public:
+  Warnings();
+  void Show(const std::vector<std::string>& warnings);
+
+ private:
+  std::vector<std::string> shown_;
+};
+
 // The page's one primary, or a pair with it: the act that is less first.
 struct FootButton {
   ButtonKind kind = ButtonKind::Primary;
