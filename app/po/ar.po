@@ -1035,6 +1035,11 @@ msgctxt "agent_prefs_minutes"
 msgid "minutes"
 msgstr "دقائق"
 
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: after a change that was not kept, because the setting was changed on another device first. The page now shows what it is.
+msgctxt "agent_prefs_moved"
+msgid "This was changed on another device. Here is what it is now."
+msgstr "تغيّر هذا على جهاز آخر. إليك قيمته الآن."
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. No other folders can be verified for this account.
 msgctxt "agent_prefs_no_folders"
 msgid "No other folders can be verified for this account."
@@ -1050,6 +1055,11 @@ msgctxt "agent_prefs_revoke"
 msgid "Revoke"
 msgstr "إلغاء الإذن"
 
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: for a few seconds after a setting was changed, with an Undo button beside it.
+msgctxt "agent_prefs_saved"
+msgid "Change saved"
+msgstr "حُفظ التغيير"
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. Finish without asking
 msgctxt "agent_prefs_standing"
 msgid "Finish without asking"
@@ -1064,6 +1074,11 @@ msgstr "الوقت المحلي (HH:mm)"
 msgctxt "agent_prefs_unavailable"
 msgid "These settings couldn’t be verified. Reload them before making changes."
 msgstr "تعذر التحقق من هذه الإعدادات. أعد تحميلها قبل التغيير."
+
+#. Settings > Agents (T72 in DESIGN-UI.md), where a person sets what the runs of their AI agents do where nothing else says: in place of the choices of a setting that was made with a newer version of the app, which this one doesn't know.
+msgctxt "agent_prefs_update"
+msgid "Update the app to change this."
+msgstr "حدّث التطبيق لتغيير هذا."
 
 msgctxt "all_the_content_in_the_world_from_urnetwork"
 msgid "All the content in the world from URnetwork"
@@ -5087,11 +5102,6 @@ msgctxt "burner_all_inboxes"
 msgid "All inboxes"
 msgstr "كل صناديق الوارد"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The line under All inboxes. Their mail is not in it.
-msgctxt "burner_all_inboxes_line"
-msgid "Every inbox and group. Categories keep their own."
-msgstr "كل صندوق وارد ومجموعة. وتحتفظ الفئات ببريدها."
-
 #. Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.
 msgctxt "burner_approval_creates"
 msgid "Approving creates this address."
@@ -5244,11 +5254,6 @@ msgctxt "burner_category_created"
 msgid "Category created"
 msgstr "تم إنشاء الفئة"
 
-#. Burner categories (B14 in DESIGN-UI.md). The label or status reads Earlier addresses
-msgctxt "burner_category_earlier_addresses"
-msgid "Earlier addresses"
-msgstr "العناوين السابقة"
-
 #. Burner categories (B6 in DESIGN-UI.md). The label or status reads Edit login
 msgctxt "burner_category_edit_login"
 msgid "Edit login"
@@ -5263,11 +5268,6 @@ msgstr "تعديل الملاحظات"
 msgctxt "burner_category_login_unavailable"
 msgid "Login isn’t available."
 msgstr "بيانات الدخول غير متاحة."
-
-#. Burner categories (B6 in DESIGN-UI.md). The label or status reads Category notes
-msgctxt "burner_category_notes"
-msgid "Category notes"
-msgstr "ملاحظات الفئة"
 
 #. Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Open category
 msgctxt "burner_category_open"
@@ -5418,6 +5418,11 @@ msgstr "يقبل {0} من أجهزتك رسائل لا تتجاوز {1}، وحج
 msgctxt "burner_choose_from"
 msgid "Choose an address"
 msgstr "اختر عنوانًا"
+
+#. Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.
+msgctxt "burner_choose_place"
+msgid "Choose an inbox or a category"
+msgstr "اختر صندوق وارد أو فئة"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_approval"
@@ -5649,25 +5654,10 @@ msgctxt "burner_code"
 msgid "Code"
 msgstr "رمز"
 
-#. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. In place of the form, under the words Coming soon, when the person answers an email that came to a category: an address made for one site or purpose (burner_category). One line on what it will do.
-msgctxt "burner_coming_category_reply"
-msgid "Replying from a category’s own address."
-msgstr "الرد من عنوان الفئة نفسه."
-
-#. A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. The indexer is an always-on device that receives the network's mail while the app is closed.
-msgctxt "burner_coming_indexer_line"
-msgid "What your indexer is doing, and how to set one up."
-msgstr "ما يفعله المُفهرِس وكيفية إعداد واحد."
-
 #. A Burner screen that is not built yet, under the words Coming soon: one line on what it will do. A category is one throwaway email address made for one use, with the logins of the sites that use it.
 msgctxt "burner_coming_new_category_line"
 msgid "A fresh address for a site, with a login of its own."
 msgstr "عنوان جديد لموقع، مع بيانات تسجيل دخول خاصة به."
-
-#. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A row for files sent with the email, which are not built yet. Beside it stand the words Coming soon.
-msgctxt "burner_compose_attachments"
-msgid "Attachments"
-msgstr "المرفقات"
 
 #. Draft Android Burner consent text for email owners. Preserve all placeholders.
 msgctxt "burner_consent_copy"
@@ -5684,20 +5674,10 @@ msgctxt "burner_consent_mx"
 msgid "Include the MX record for incoming mail"
 msgstr "تضمين سجل MX للبريد الوارد"
 
-#. Draft Android Burner consent text for email owners. Preserve all placeholders.
-msgctxt "burner_consent_setup"
-msgid "Set up mail for {}"
-msgstr "إعداد البريد للنطاق {}"
-
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What a screen reader says a tap on a one-time code does, and the button beside a code in an open email.
 msgctxt "burner_copy_code"
 msgid "Copy code"
 msgstr "نسخ الرمز"
-
-#. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. After the line about choosing a name, for people who see the network's own address. The placeholder is that address, admin@, which the app gives.
-msgctxt "burner_create_admin_line"
-msgid "{} stays, for your network’s own notices."
-msgstr "يبقى {} لإشعارات شبكتك."
 
 #. The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The card's button.
 msgctxt "burner_create_button"
@@ -5778,6 +5758,11 @@ msgstr "وُضعت علامة غير مرغوب فيه"
 msgctxt "burner_done_trash"
 msgid "Moved to Trash"
 msgstr "نُقلت إلى المهملات"
+
+#. Burner, a product name, is the app's private email and password manager. An inbox is one of the person's email addresses. A menu item over its mail, and the title of the sheet it opens: the inbox's name, whether All inboxes shows its mail, and Delete address.
+msgctxt "burner_edit_inbox"
+msgid "Edit inbox"
+msgstr "تعديل صندوق الوارد"
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button on an email that waits for approval on another device, which cannot be changed until it is pressed.
 msgctxt "burner_edit_message"
@@ -5879,11 +5864,6 @@ msgctxt "burner_group_create"
 msgid "Create group"
 msgstr "إنشاء مجموعة"
 
-#. Burner groups (B17 in DESIGN-UI.md). The label or status reads Create invitation
-msgctxt "burner_group_create_invite"
-msgid "Create invitation"
-msgstr "إنشاء دعوة"
-
 #. Owner guidance for a personal network in the Burner group people picker (B15 and B17).
 msgctxt "burner_group_create_team_to_add_people"
 msgid "Create a team to add people"
@@ -5909,20 +5889,10 @@ msgctxt "burner_group_deleted"
 msgid "Group deleted"
 msgstr "تم حذف المجموعة"
 
-#. Conditional heading for personal-network guidance when the signed-in network type is uncertain (B15 and B17).
-msgctxt "burner_group_if_personal"
-msgid "If this is a personal network"
-msgstr "إذا كانت هذه شبكة شخصية"
-
 #. Burner groups (B17 in DESIGN-UI.md). The label or status reads Invite someone new
 msgctxt "burner_group_invite"
 msgid "Invite someone new"
 msgstr "دعوة شخص جديد"
-
-#. Burner groups (B17 in DESIGN-UI.md). The label or status reads Invitation code
-msgctxt "burner_group_invite_code"
-msgid "Invitation code"
-msgstr "رمز الدعوة"
 
 #. Burner groups (B17 in DESIGN-UI.md). The label or status reads They join the network first. Then you can add them to this group.
 msgctxt "burner_group_invite_line"
@@ -5991,7 +5961,7 @@ msgctxt "burner_group_remove_line"
 msgid "Removing someone also ends their way in to the group’s mail."
 msgstr "إزالة شخص تنهي أيضًا وصوله إلى بريد المجموعة."
 
-#. Screen reader label and question for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
+#. What a screen reader says of the menu of, and the question before, removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
 msgctxt "burner_group_remove_person_accessibility"
 msgid "Remove {} from the group"
 msgstr "إزالة {} من المجموعة"
@@ -6046,6 +6016,21 @@ msgctxt "burner_inbox_agent"
 msgid "One of your agents"
 msgstr "أحد وكلائك"
 
+#. Burner, a product name, is the app's private email and password manager. A button that deletes one of the person's email addresses, and the title and the button of the question before it.
+msgctxt "burner_inbox_delete"
+msgid "Delete address"
+msgstr "حذف العنوان"
+
+#. Burner, a product name, is the app's private email and password manager. The question before one of the person's email addresses is deleted. The placeholder is that address.
+msgctxt "burner_inbox_delete_line"
+msgid "New mail to {} will be refused. The mail you already have stays."
+msgstr "سيُرفض البريد الجديد المرسل إلى {}. يبقى البريد الذي لديك بالفعل."
+
+#. Burner, a product name, is the app's private email and password manager. Part of the question before the person deletes an email address, where they have no other.
+msgctxt "burner_inbox_delete_only"
+msgid "This is your only address."
+msgstr "هذا عنوانك الوحيد."
+
 #. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: whether the inbox's mail is in the All inboxes list.
 msgctxt "burner_inbox_in_all"
 msgid "Show in All inboxes"
@@ -6060,11 +6045,6 @@ msgstr "الرئيسي"
 msgctxt "burner_inbox_name"
 msgid "Name in Burner"
 msgstr "الاسم في Burner"
-
-#. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). A row with Coming soon beside it: notifications for the inbox's new mail.
-msgctxt "burner_inbox_notify"
-msgid "Notify me"
-msgstr "إشعاري"
 
 #. Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.
 msgctxt "burner_inbox_settings_failed"
@@ -6336,30 +6316,20 @@ msgctxt "burner_mail_off"
 msgid "Mail isn’t on for this network yet"
 msgstr "البريد غير مفعّل لهذه الشبكة بعد"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The second line while the network has no mail: the app cannot turn it on yet.
-msgctxt "burner_mail_off_line"
-msgid "Turning it on from the app is coming soon."
-msgstr "سيتوفر تفعيله من التطبيق قريبًا."
-
 #. Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).
 msgctxt "burner_mail_tools"
 msgid "Mail tools"
 msgstr "أدوات البريد"
-
-#. A Coming soon row in Burner Mail tools (Android B18) for automatically reporting detected spam.
-msgctxt "burner_mail_tools_auto_report"
-msgid "Automatic spam reporting"
-msgstr "الإبلاغ التلقائي عن البريد غير المرغوب فيه"
 
 #. Screen-reader status while Burner verifies that the selected inbox can open Mail tools (Android B18).
 msgctxt "burner_mail_tools_checking_access"
 msgid "Checking access to mail tools"
 msgstr "جارٍ التحقق من الوصول إلى أدوات البريد"
 
-#. A Coming soon row in Burner Mail tools (Android B18) for adding events found in email to the linked calendar, automatically or after asking the person.
+#. Burner, a product name, is the app's private email and password manager. A row in the mail tools of an inbox. An agent can add events that it finds in email to the person's calendar; after it stands whether it asks every time or does so automatically.
 msgctxt "burner_mail_tools_events"
-msgid "Add events from mail to your calendar automatically or ask first"
-msgstr "إضافة الأحداث من البريد إلى تقويمك تلقائيًا أو بعد طلب إذنك"
+msgid "Add events from mail"
+msgstr "إضافة أحداث من البريد"
 
 #. A Coming soon row in Burner Mail tools (Android B18) for leaving a mailing list with one tap.
 msgctxt "burner_mail_tools_unsubscribe"
@@ -6415,11 +6385,6 @@ msgstr "مجموعة جديدة"
 msgctxt "burner_new_inbox"
 msgid "New inbox"
 msgstr "صندوق وارد جديد"
-
-#. The Burner tab's sheet for adding another email address (B9 in DESIGN-UI.md). Under the title.
-msgctxt "burner_new_inbox_line"
-msgid "A second address on your network, for mail you want kept apart."
-msgstr "عنوان ثانٍ على شبكتك للبريد الذي تريد فصله."
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A screen's title, and what a screen reader says for the button that opens it: writing an email.
 msgctxt "burner_new_message"
@@ -6501,11 +6466,6 @@ msgctxt "burner_older"
 msgid "Older message"
 msgstr "رسالة أقدم"
 
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: reading the mail that another of the person's devices receives.
-msgctxt "burner_other_devices"
-msgid "Read mail from another of your devices"
-msgstr "قراءة البريد من جهاز آخر لك"
-
 #. The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Its name: a row on Burner's first screen, and the title of its own.
 msgctxt "burner_outbox"
 msgid "Outbox"
@@ -6576,10 +6536,20 @@ msgctxt "burner_password_capitals"
 msgid "Capitals"
 msgstr "أحرف كبيرة"
 
+#. Burner, a product name, is the app's private email and password manager. The title over a choice of how many characters a password that the app draws has: 12, 16, 24 or 32.
+msgctxt "burner_password_length"
+msgid "Length"
+msgstr "الطول"
+
 #. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.
 msgctxt "burner_password_numbers"
 msgid "Numbers"
 msgstr "أرقام"
+
+#. Burner, a product name, is the app's private email and password manager. Under a new password that the app drew for a login. A button that opens what it is made of: its length, and whether it has capitals, numbers and symbols.
+msgctxt "burner_password_rules"
+msgid "Change the rules"
+msgstr "تغيير القواعد"
 
 #. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.
 msgctxt "burner_password_symbols"
@@ -6866,6 +6836,11 @@ msgctxt "burner_records_hold"
 msgid "Policy held at {}"
 msgstr "بقيت السياسة عند {}"
 
+#. Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records, asks about signing keys one at a time, before the other changes. Which key this is, and how many there are.
+msgctxt "burner_records_key_step"
+msgid "Key {0} of {1}"
+msgstr "المفتاح {0} من {1}"
+
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_manage"
 msgid "Manage for me"
@@ -6886,11 +6861,6 @@ msgctxt "burner_records_missing"
 msgid "Missing"
 msgstr "مفقود"
 
-#. MX is the DNS record type. The action is the localized Copy label. Preserve the DNS record name MX in every locale.
-msgctxt "burner_records_mx_action"
-msgid "MX · {}"
-msgstr "MX · {}"
-
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_note"
 msgid "No action needed"
@@ -6901,10 +6871,10 @@ msgctxt "burner_records_on"
 msgid "Mail is on"
 msgstr "البريد مفعّل"
 
-#. Draft Android Burner records text for email owners. Preserve all placeholders.
+#. Burner, a product name, is the app's private email and password manager. Fix, which repairs the network's email records. The line over the records that it is about to change, each shown whole.
 msgctxt "burner_records_only"
-msgid "Only the records below will change. Tap each for the old and new values."
-msgstr "ستتغير السجلات أدناه فقط. اضغط على كل منها لعرض القيم القديمة والجديدة."
+msgid "Only these records will change."
+msgstr "ستتغير هذه السجلات فقط."
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_ours"
@@ -7022,11 +6992,6 @@ msgid "{0} unsigned emails from {1} in the last 30 days"
 msgstr "{0} رسالة غير موقعة من {1} في آخر 30 يومًا"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
-msgctxt "burner_records_uses"
-msgid "Mail addresses, published web names and sign-in routing"
-msgstr "عناوين البريد وأسماء الويب المنشورة وتوجيه تسجيل الدخول"
-
-#. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_wait"
 msgid "A record can take an hour to appear everywhere."
 msgstr "قد يستغرق ظهور السجل في كل مكان ساعة."
@@ -7100,11 +7065,6 @@ msgstr "غيّر عنوانك في هذه المواقع"
 msgctxt "burner_search_all"
 msgid "Search all inboxes"
 msgstr "البحث في كل صناديق الوارد"
-
-#. Burner search (B5 in DESIGN-UI.md). Search dates with no range restriction.
-msgctxt "burner_search_any_time"
-msgid "Any time"
-msgstr "أي وقت"
 
 #. Burner search (B5 in DESIGN-UI.md). A fuzzy search hit whose words nearly match.
 msgctxt "burner_search_close_match"
@@ -7251,6 +7211,11 @@ msgctxt "burner_search_verified_by"
 msgid "Verified by {}"
 msgstr "تحقّق {} من المطابقة"
 
+#. Burner on ur.io (B5 and B6 in DESIGN-UI.md), above a category's logins: a login is a site's user name and password that Burner keeps. The website lists them but never shows a password, a note or a one-time code; the URnetwork app does.
+msgctxt "burner_secrets_in_app"
+msgid "Passwords can’t be shown on ur.io yet. Open this login in the app."
+msgstr "لا يمكن عرض كلمات المرور على ur.io بعد. افتح بيانات الدخول هذه في التطبيق."
+
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The button that sends the email.
 msgctxt "burner_send"
 msgid "Send"
@@ -7276,6 +7241,11 @@ msgctxt "burner_sent_from"
 msgid "from {}"
 msgstr "من {}"
 
+#. Burner, a product name, is the app's private email and password manager. The title of Burner's own settings, and what a screen reader calls the gear that opens them: whether email is on, the indexer, the mail tools, and the email records of each domain. Burner is a name and stays as it is.
+msgctxt "burner_settings"
+msgid "Burner settings"
+msgstr "إعدادات Burner"
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. How many sites use one, on its row.
 msgctxt "burner_sites"
 msgid "{} site"
@@ -7296,16 +7266,6 @@ msgstr "المرشّح لديك، متأكد بنسبة {}"
 msgctxt "burner_spam_filter_plain"
 msgid "Your filter"
 msgstr "المرشّح لديك"
-
-#. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: an AI model the person chooses says what is spam.
-msgctxt "burner_spam_model"
-msgid "Spam detection by a model you choose"
-msgstr "كشف البريد غير المرغوب بنموذج تختاره"
-
-#. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A feature that is not built yet, with Coming soon beside it: telling URnetwork of spam, and seeing what was told.
-msgctxt "burner_spam_reports"
-msgid "Spam reports"
-msgstr "بلاغات البريد غير المرغوب"
 
 #. The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: a check of whether the sender is who they say they are failed.
 msgctxt "burner_spam_sender"
@@ -7356,11 +7316,6 @@ msgstr "مساحة التخزين ممتلئة. ينتظر البريد الجد
 msgctxt "burner_subject"
 msgid "Subject"
 msgstr "الموضوع"
-
-#. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A row with Coming soon beside it: whether changes still wait to reach the network's storage.
-msgctxt "burner_sync_status"
-msgid "Sync status"
-msgstr "حالة المزامنة"
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The person pasted more text than one email holds here. None of what they pasted was taken; the text from before it is still there.
 msgctxt "burner_text_full"
@@ -8040,8 +7995,8 @@ msgstr "حوالي {0} شهريًا بأسعار {1} المعلنة، تُدفع
 
 #. Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.
 msgctxt "cloud_price_billed_to"
-msgid "About {0} a month at {1}’s list prices, billed by {1} to {3}. Traffic comes on top."
-msgstr "حوالي {0} شهريًا بأسعار {1} المعلنة، تُدفع إلى {1} على {3}. تُضاف حركة البيانات فوق ذلك."
+msgid "About {0} a month at {1}’s list prices, billed by {1} to {2}. Traffic comes on top."
+msgstr "حوالي {0} شهريًا بأسعار {1} المعلنة، تُدفع إلى {1} على {2}. تُضاف حركة البيانات فوق ذلك."
 
 #. Cloud setup, over the Create button: no region is chosen yet, so there is no price.
 msgctxt "cloud_price_needs_region"
@@ -8640,10 +8595,25 @@ msgctxt "compute_launch_unread"
 msgid "The sellers' prices couldn't be read."
 msgstr "تعذّرت قراءة أسعار البائعين."
 
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.
+msgctxt "compute_limit_from"
+msgid "You can add more credit from {}."
+msgstr "يمكنك إضافة المزيد من الرصيد اعتبارًا من {}."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.
+msgctxt "compute_limit_up_to"
+msgid "That's over this network's limit. You can add up to {} now."
+msgstr "هذا المبلغ يتجاوز حد هذه الشبكة. يمكنك إضافة ما يصل إلى {} الآن."
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "compute_local_wait_saving"
 msgid "Saved by waiting on this device"
 msgstr "ما وفره الانتظار على هذا الجهاز"
+
+#. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.
+msgctxt "compute_manage_failed"
+msgid "That page didn't open. Try again."
+msgstr "لم تُفتح الصفحة. حاول مرة أخرى."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where the person's role can't buy credit.
 msgctxt "compute_may_not_buy"
@@ -8689,6 +8659,16 @@ msgstr "جلب صفحات الويب والتقويمات والخدمات ال�
 msgctxt "compute_no_charges"
 msgid "Nothing spent yet."
 msgstr "لم يُنفق شيء بعد."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.
+msgctxt "compute_other_off"
+msgid "{0} won't renew. Its paid days are added to {1}."
+msgstr "لن يتجدد {0}. تُضاف أيامه المدفوعة إلى {1}."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.
+msgctxt "compute_other_renews"
+msgid "{0} still renews on {1}"
+msgstr "لا يزال {0} يتجدد في {1}"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading on the Add credit sheet over the monthly plans, after the one-time packs.
 msgctxt "compute_packs_monthly"
@@ -8815,6 +8795,11 @@ msgctxt "compute_pay_waiting_store"
 msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
 msgstr "لا يزال المتجر يُكمل عملية الشراء هذه. ستظهر هنا عند انتهائها، فلا تشترِ مرة أخرى."
 
+#. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".
+msgctxt "compute_paygo_state"
+msgid "Adding {0} as you use it · {1} of {2} this month"
+msgstr "تتم إضافة {0} كلما استخدمت · {1} من {2} هذا الشهر"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".
 msgctxt "compute_per_month"
 msgid "{} a month"
@@ -8824,6 +8809,11 @@ msgstr "{} شهريًا"
 msgctxt "compute_plan_change_there"
 msgid "Your plan is billed somewhere else, so change it there."
 msgstr "تتم فوترة خطتك في مكان آخر، لذا غيّرها هناك."
+
+#. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: under a line that says which store still renews the older Pro subscription and when. {plan} is the compute plan's name, such as Compute Mini. Tapping opens that store's page.
+msgctxt "compute_plan_includes_pro"
+msgid "{} includes Pro, so you can cancel it there."
+msgstr "تتضمن {} ميزات Pro، لذا يمكنك إلغاؤه هناك."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.
 msgctxt "compute_plan_kept"
@@ -8864,6 +8854,11 @@ msgstr "لديك هذه الخطة بالفعل."
 msgctxt "compute_plans_failed"
 msgid "The plans couldn't be read."
 msgstr "تعذّرت قراءة الخطط."
+
+#. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
+msgctxt "compute_plans_include"
+msgid "Each includes Pro and your mail enclave all month."
+msgstr "تشمل كل واحدة Pro وبيئة البريد المعزولة طوال الشهر."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
 msgctxt "compute_plans_title"
@@ -9121,6 +9116,26 @@ msgstr[5] "ستُحذف الملفات المستضافة بعد {} يوم."
 msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "هذه الملفات للقراءة فقط. لنقلها إلى مساحات تخزين محلية معزولة، شغّل {} على جهاز الكمبيوتر."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_app_store"
+msgid "{0}'s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
+msgstr "تُضاف أيام {0} حتى {1} إلى هذه الخطة. بعد الشراء، أوقف تجديده في App Store."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_ended"
+msgid "{0}'s days until {1} are added to this plan."
+msgstr "تُضاف أيام {0} حتى {1} إلى هذه الخطة."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_google_play"
+msgid "{0} in Google Play won't renew, and its days until {1} are added to this plan."
+msgstr "لن يتجدد {0} في Google Play، وتُضاف أيامه حتى {1} إلى هذه الخطة."
+
+#. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
+msgctxt "compute_takes_over_stripe"
+msgid "{0}, billed by card on ur.io, won't renew, and its days until {1} are added to this plan."
+msgstr "لن يتجدد {0} المدفوع بالبطاقة على ur.io، وتُضاف أيامه حتى {1} إلى هذه الخطة."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -15755,6 +15770,11 @@ msgctxt "models_cache_longer"
 msgid "Longer cache where it pays"
 msgstr "احتفظ بذاكرة التخزين المؤقت مدة أطول عند التوفير"
 
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.
+msgctxt "models_cache_share"
+msgid "Read from cache in the last 30 days"
+msgstr "المقروء من الذاكرة المؤقتة في آخر 30 يومًا"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
 msgid "The change wasn't saved. Try again."
@@ -15930,6 +15950,11 @@ msgctxt "models_part"
 msgid "Partly downloaded"
 msgstr "تم تنزيله جزئيًا"
 
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: the title over the types of task, such as Chat and Big builds, each with the model that runs it.
+msgctxt "models_picks_title"
+msgid "For each type of task"
+msgstr "لكل نوع من المهام"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A remote model's price: {input} for the text it reads and {output} for the text it writes, each a dollar amount such as "$0.60".
 msgctxt "models_price"
 msgid "In {0} · Out {1} per million tokens"
@@ -16015,6 +16040,16 @@ msgctxt "models_residency_line"
 msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller's own word about where its machines are never counts."
 msgstr "تستبعد القيود الأجهزة مجهولة الحائز ومقدّمي الخدمة بلا بيئة تنفيذ موثوقة. لا يكفي قول البائع وحده لإثبات موقع أجهزته."
 
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.
+msgctxt "models_residency_off_holder"
+msgid "Turns off models from {}: no company is named as holding their machines."
+msgstr "يوقف نماذج {}: لا تُذكر شركة تحتفظ بأجهزتها."
+
+#. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.
+msgctxt "models_residency_off_tee"
+msgid "Turns off models from {}: they don't run in a TEE."
+msgstr "يوقف نماذج {}: لا تعمل داخل بيئة تنفيذ موثوقة (TEE)."
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A section heading over models a provider runs outside a TEE.
 msgctxt "models_section_direct"
 msgid "Direct · not in a TEE"
@@ -16035,6 +16070,17 @@ msgctxt "models_section_tee"
 msgid "TEE · on the provider's hardware"
 msgstr "TEE · على عتاد المزوّد"
 
+#. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
+msgctxt "models_seller_prices"
+msgid "From {0} in / {1} out per M at {2} verified seller"
+msgid_plural "From {0} in / {1} out per M at {2} verified sellers"
+msgstr[0] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى {2} بائع تم التحقق منه"
+msgstr[1] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى بائع واحد تم التحقق منه"
+msgstr[2] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى بائعين تم التحقق منهما"
+msgstr[3] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى {2} بائعين تم التحقق منهم"
+msgstr[4] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى {2} بائعًا تم التحقق منهم"
+msgstr[5] "من {0} للإدخال / {1} للإخراج لكل مليون رمز لدى {2} بائع تم التحقق منه"
+
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a TEE model: its provider did not publish a measurement of the code that serves it.
 msgctxt "models_serving_unmeasured"
 msgid "Serving code measured: no"
@@ -16050,6 +16096,11 @@ msgstr[2] "نحو رمزين في الثانية على {1}"
 msgstr[3] "نحو {0} رموز في الثانية على {1}"
 msgstr[4] "نحو {0} رمزًا في الثانية على {1}"
 msgstr[5] "نحو {0} رمز في الثانية على {1}"
+
+#. Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.
+msgctxt "models_team_rule"
+msgid "Your team's rule"
+msgstr "قاعدة فريقك"
 
 #. The network's model policy overrides personal preferences. TEE means trusted execution environment.
 msgctxt "models_team_tee_floor"
@@ -17907,6 +17958,11 @@ msgctxt "plans_connect"
 msgid "Connect"
 msgstr "ربط"
 
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.
+msgctxt "plans_connect_computer"
+msgid "Connect it on one of your computers. This app can't open its sign-in yet."
+msgstr "وصّلها من أحد أجهزة الكمبيوتر لديك. لا يستطيع هذا التطبيق فتح صفحة تسجيل الدخول بعد."
+
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
 msgctxt "plans_continue_to"
 msgid "Continue to {}"
@@ -17931,6 +17987,41 @@ msgstr "سيُنهي هذا تسجيل الدخول لدى {} على كل أجه
 msgctxt "plans_disconnect_title"
 msgid "Disconnect {}?"
 msgstr "هل تريد فصل {}؟"
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in whose page was closed before it was done. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_closed"
+msgid "The {} page was closed before the sign-in finished."
+msgstr "أُغلقت صفحة {} قبل اكتمال تسجيل الدخول."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.
+msgctxt "plans_error_code"
+msgid "That isn't a code Google shows. Copy it again."
+msgstr "هذا ليس رمزًا تعرضه Google. انسخه مرة أخرى."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_denied"
+msgid "The sign-in was declined at {}."
+msgstr "رُفض تسجيل الدخول لدى {}."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that took too long.
+msgctxt "plans_error_expired"
+msgid "The sign-in expired. Connect again."
+msgstr "انتهت صلاحية تسجيل الدخول. وصّل مرة أخرى."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect on a device that never had the login itself, so it can't tell the company to end it.
+msgctxt "plans_error_no_copy"
+msgid "Only a device that holds this login can end it."
+msgstr "لا ينهي تسجيل الدخول هذا إلا جهاز يحتفظ به."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.
+msgctxt "plans_error_not_ended"
+msgid "{} still has this login. Disconnect again."
+msgstr "لا يزال تسجيل الدخول هذا لدى {}. افصله مرة أخرى."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: for an enclave (a private server) that is stopped, so nothing can be done on it.
+msgctxt "plans_error_stopped"
+msgid "This enclave is stopped."
+msgstr "هذه الحاوية المعزولة متوقفة."
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
@@ -18021,6 +18112,11 @@ msgstr "تسجيل الدخول هنا"
 msgctxt "plans_signing_in_browser"
 msgid "Finish signing in on the {} page."
 msgstr "أكمل تسجيل الدخول في صفحة {}."
+
+#. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: a switch: when the plan's limit is reached, runs wait until it resets, and the person isn't asked each time.
+msgctxt "plans_wait_limit"
+msgid "Wait for the limit to reset"
+msgstr "انتظار إعادة ضبط الحد"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line on a device still waiting for another of the person's devices to share the login with it.
 msgctxt "plans_waiting_for_copy"
@@ -19360,6 +19456,11 @@ msgstr "تم الحفظ، {}"
 msgctxt "programs_schedule"
 msgid "Schedule"
 msgstr "جدولة"
+
+#. A program is a set of AI agents that work on a goal. Under a schedule the person just gave it, on Windows, Linux and the Mac, while the setting "Keep running in the background" is off. A link to that setting follows.
+msgctxt "programs_schedule_app_open_only"
+msgid "This runs only while URnetwork is open."
+msgstr "لا يعمل هذا إلا أثناء فتح URnetwork."
 
 #. Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.
 msgctxt "programs_schedule_notice"
@@ -21668,6 +21769,26 @@ msgstr "الموافقات"
 msgctxt "settings_group_devices"
 msgid "Devices and services"
 msgstr "الأجهزة والخدمات"
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The switch's label.
+msgctxt "settings_keep_running"
+msgid "Keep running in the background"
+msgstr "الاستمرار في العمل في الخلفية"
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.
+msgctxt "settings_keep_running_indexer"
+msgid "This computer is your network's indexer, so it has to keep running."
+msgstr "هذا الكمبيوتر هو مُفهرِس شبكتك، لذا يجب أن يستمر في العمل."
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.
+msgctxt "settings_keep_running_line"
+msgid "Scheduled programs and new mail don't wait for the app."
+msgstr "لا تنتظر البرامج المجدولة والبريد الجديد فتح التطبيق."
+
+#. Settings on Windows, Linux and the Mac, in the System group under "Launch URnetwork on system startup". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. "ur" is the program's name and stays as it is.
+msgctxt "settings_keep_running_own_ur"
+msgid "The ur you installed yourself keeps it running."
+msgstr "برنامج ur الذي ثبّته بنفسك يبقيه قيد التشغيل."
 
 #. Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.
 msgctxt "settings_no_personal_disclosures"
