@@ -1,14 +1,15 @@
 // The app's one sidecar, for the shell and every screen: which sign-in it belongs
 // to, whether the shell is open, the attached Sidecar, and the thread its
 // controllers run on. A desktop attaches to `ur daemon` (DESIGN.md §18.4,
-// sidecar plan/SDK-MAP.md section 3): the app holds no key, no token and no state
-// of its own, so it needs no key store, and nothing to do at a wake or a clock
-// change, which the daemon follows itself.
+// sidecar plan/DESKTOP-DAEMON.md) through the sdk's SidecarDaemon, which finds,
+// starts and follows it: the app holds no key, no token and no state of its own,
+// so it needs no key store, and nothing to do at a wake or a clock change, which
+// the daemon follows itself.
 //
-// One Host for the app's life, on SdkHost's session. A sign-in, a sign-out or
-// another server closes what belonged to the one before it, and everything asked
-// of it answers nobody. Screens never open, close or keep a Sidecar: they take a
-// controller through Screen::Hold.
+// One Host for the app's life, on SdkHost's session, and one SidecarDaemon for
+// each sign-in. A sign-in, a sign-out or another server closes what belonged to
+// the one before it, and everything asked of it answers nobody. Screens never
+// open, close or keep a Sidecar: they take a controller through Screen::Hold.
 //
 // Whether the shell is open, its badges, the migration bar, Settings' rows and
 // where a link lands are the sdk's shell controller's (DESIGN-UI.md Tabs, UI-86).
@@ -29,7 +30,6 @@
 #include <sigc++/sigc++.h>
 
 #include "OrderedWorker.hpp"
-#include "sidecar/Connection.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/ShellState.hpp"
 
@@ -61,9 +61,15 @@ class Host {
 
   // SdkHost's auth epoch while signed in, or nullopt.
   void SetSignIn(std::optional<uint64_t> epoch);
-  // The window came to the front: the server is asked again whether this network
-  // has the sidecar, and a sidecar that was not there is looked for.
-  void LookAgain();
+  // Looks for what is not there now: Retry, and the window coming to the front. The
+  // server is asked again whether this network has the sidecar.
+  void Retry();
+  // The rest of what may be done where there is no sidecar (ShellState::action).
+  // Each answers in the state.
+  void Restart();
+  void Pair();
+  // The app's own tunnel may have another device, which forwards for the sidecar.
+  void DeviceChanged();
   // Where `link` lands (a notification's name for a place, as "needs_you").
   void Land(const std::string& link, std::function<void(const Landing&)> then);
   // Advanced Mode, which adds Developer to Account's list.
@@ -71,7 +77,7 @@ class Host {
 
   const ShellState& state() const { return state_; }
   // For a controller's opener, on loops().worker.
-  Attached attached() const;
+  const Attached& attached() const { return attached_; }
   // Where every controller runs, and how it comes back to the main loop.
   const Loops& loops() const { return loops_; }
 
@@ -89,28 +95,29 @@ class Host {
 #endif
 
  private:
-  class Hold;
+  class Daemon;
   class Shell;
+  struct Reading;
 
   void ReadShell(bool ask);
   void SetOpen(ShellState state, bool open);
-  void WatchState();
-  void ReadState();
+  void OpenDaemon();
+  void CloseDaemon();
+  void OnRead(Reading reading);
   void Publish(ShellState state);
-  std::shared_ptr<Hold> hold() const;
 
   SdkHost& sdk_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::shared_ptr<OrderedWorker> worker_ = std::make_shared<OrderedWorker>();
   Loops loops_;
   std::shared_ptr<Shell> shell_;
-  std::unique_ptr<Connection> connection_;
   std::optional<uint64_t> signIn_;
   // one read of the shell at a time: what is asked meanwhile is one more
   bool reading_ = false;
   bool readAgain_ = false;
   bool askAgain_ = false;
-  uint64_t watched_ = 0;  // the connection's generation whose state is read
+  std::shared_ptr<Daemon> daemon_;  // while the shell is open
+  Attached attached_;
   ShellState state_;
   sigc::signal<void()> stateChanged_;
   sigc::signal<void()> sidecarChanged_;

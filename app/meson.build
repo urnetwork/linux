@@ -875,7 +875,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ShellLayoutTest.cpp',
     # the sidecar's shell: its connection and controller holder, its navigation
     # and windowed lists, and the kit's rules on the vectors every app shares
-    'tests/SidecarConnectionTest.cpp',
+    'tests/SidecarStateTest.cpp',
     'tests/SidecarNavigationTest.cpp',
     'tests/SidecarKitTest.cpp',
     'tests/StatusStripPresentationTest.cpp',

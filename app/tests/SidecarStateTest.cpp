@@ -1,9 +1,7 @@
-// The app's native hold on the sidecar: the words for its states
-// (sidecar/StateWords.hpp, the cases of Android's SidecarStatePresentationTest),
-// the one session per sign-in (sidecar/Connection.hpp, the cases of Android's
-// SidecarLifecycleTest a desktop shares), over an open the test answers by hand,
-// and the holder of the sdk's view controllers (sidecar/ControllerHolder.hpp)
-// over a fake one. Both loops are turned by hand, so no case waits on a thread.
+// The words for where the sidecar stands (sidecar/StateWords.hpp, the cases of
+// Android's SidecarStatePresentationTest and the ids of plan/DESKTOP-DAEMON.md),
+// and the holder of the sdk's view controllers (sidecar/ControllerHolder.hpp) over
+// a fake one. Both loops are turned by hand, so no case waits on a thread.
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
@@ -13,7 +11,6 @@
 #include <string>
 #include <vector>
 
-#include "sidecar/Connection.hpp"
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/StateWords.hpp"
 
@@ -32,38 +29,6 @@ struct Loop {
       blocks.pop_front();
       block();
     }
-  }
-};
-
-struct FakeSession : Session {
-  std::vector<std::function<void()>> closes;
-  void Close(std::function<void()> closed) override { closes.push_back(std::move(closed)); }
-};
-
-struct Attachment {
-  struct OpenCall {
-    uint64_t signIn;
-    std::function<void(std::shared_ptr<Session>)> answer;
-  };
-  Loop main;
-  std::vector<OpenCall> opens;
-  int changeCount = 0;
-  std::unique_ptr<Connection> connection =
-      std::make_unique<Connection>(Connection::Callbacks{
-          [this](uint64_t signIn, std::function<void(std::shared_ptr<Session>)> answer) {
-            opens.push_back({signIn, std::move(answer)});
-          },
-          main.post(), [this] { ++changeCount; }});
-
-  std::shared_ptr<FakeSession> Answer(size_t open) {
-    auto session = std::make_shared<FakeSession>();
-    opens[open].answer(session);
-    main.Turn();
-    return session;
-  }
-  void AnswerNone(size_t open) {
-    opens[open].answer(nullptr);
-    main.Turn();
   }
 };
 
@@ -170,78 +135,52 @@ UR_TEST(EachSidecarStateHasItsLine) {
   }
 }
 
-UR_TEST(ASignInOpensOneSession) {
-  Attachment a;
-  UR_EXPECT_TRUE(a.opens.empty());
-  a.connection->SetSignIn(1);
-  a.connection->SetSignIn(1);
-  UR_EXPECT_EQ(a.opens.size(), 1u);
-  UR_EXPECT_TRUE(a.connection->opening());
-  auto session = a.Answer(0);
-  UR_EXPECT_TRUE(a.connection->session() == session);
-  UR_EXPECT_FALSE(a.connection->opening());
-  UR_EXPECT_EQ(a.changeCount, 2);
+UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
+  struct Case {
+    const char* reason;
+    const char* action;
+    const char* key;
+    const char* buttonKey;  // "" where the line says what helps
+  };
+  for (const Case& c : std::vector<Case>{
+           {"signed_out", "sign_in", "sidecar_state_not_signed_in", ""},
+           {"no_device", "", "sidecar_state_setting_up", ""},
+           {"unsupported", "", "ur_unsupported", ""},
+           {"not_installed", "install", "ur_not_installed", ""},
+           {"no_daemon", "retry", "ur_not_running", "retry"},
+           {"start_failed", "retry", "ur_start_failed", "retry"},
+           {"other_version", "restart", "ur_restart_needed", "ur_restart"},
+           {"other_version", "update_ur", "ur_older_than_app", ""},
+           {"other_version", "update_app", "ur_newer_than_app", ""},
+           // a newer way out: what is wrong is not known to this app
+           {"other_version", "replace", "sidecar_state_unavailable", ""},
+           {"refused", "retry", "ur_refused", "retry"},
+           {"no_sidecar", "retry", "ur_not_ready", "retry"},
+           {"locked", "unlock", "ur_locked", ""},
+           {"keystore_lost", "", "sidecar_state_keystore_lost", ""},
+           {"not_paired", "pair", "ur_not_set_up", "ur_set_up_computer"},
+           {"other_sign_in", "pair", "ur_other_sign_in", "ur_set_up_computer"},
+           {"revoked", "", "sidecar_state_revoked", ""},
+           {"failed", "retry", "ur_no_answer", "retry"},
+           {"a_newer_reason", "retry", "sidecar_state_unavailable", "retry"},
+       }) {
+    UR_EXPECT_TRUE(WordsForState("unavailable", c.reason, c.action).key == std::string(c.key));
+    const auto button = WordsForAction(c.action);
+    UR_EXPECT_TRUE((button ? std::string(button->key) : "") == c.buttonKey);
+  }
 }
 
-UR_TEST(AnotherSignInWaitsForTheFirstToClose) {
-  Attachment a;
-  a.connection->SetSignIn(1);
-  auto first = a.Answer(0);
-  const uint64_t generation = a.connection->generation();
-  a.connection->SetSignIn(2);
-  UR_EXPECT_TRUE(a.connection->session() == nullptr);
-  UR_EXPECT_TRUE(a.connection->generation() != generation);
-  UR_EXPECT_EQ(a.opens.size(), 1u);
-  UR_EXPECT_EQ(first->closes.size(), 1u);
-  first->closes[0]();
-  a.main.Turn();
-  UR_EXPECT_EQ(a.opens.size(), 2u);
-  UR_EXPECT_EQ(a.opens[1].signIn, 2u);
-}
-
-UR_TEST(ASessionThatOpensAfterItsSignInLeftIsClosedUnseen) {
-  Attachment a;
-  a.connection->SetSignIn(1);
-  a.connection->SetSignIn(std::nullopt);
-  a.connection->SetSignIn(2);
-  // the first look has not answered: nothing opens beside it
-  UR_EXPECT_EQ(a.opens.size(), 1u);
-  auto late = a.Answer(0);
-  UR_EXPECT_TRUE(a.connection->session() == nullptr);
-  UR_EXPECT_EQ(late->closes.size(), 1u);
-  UR_EXPECT_EQ(a.opens.size(), 1u);
-  late->closes[0]();
-  a.main.Turn();
-  UR_EXPECT_EQ(a.opens.size(), 2u);
-}
-
-UR_TEST(ADaemonThatIsNotThereIsLookedForOnlyWhenAsked) {
-  Attachment a;
-  a.connection->SetSignIn(1);
-  a.AnswerNone(0);
-  UR_EXPECT_FALSE(a.connection->opening());
-  UR_EXPECT_EQ(a.changeCount, 2);
-  UR_EXPECT_EQ(a.opens.size(), 1u);
-  a.connection->LookAgain();
-  a.connection->LookAgain();
-  UR_EXPECT_EQ(a.opens.size(), 2u);
-  // what shows stands while it looks, and an answer that changes nothing says nothing
-  UR_EXPECT_FALSE(a.connection->opening());
-  a.AnswerNone(1);
-  UR_EXPECT_EQ(a.changeCount, 2);
-  a.connection->LookAgain();
-  auto session = a.Answer(2);
-  UR_EXPECT_TRUE(a.connection->session() == session);
-  a.connection->LookAgain();
-  UR_EXPECT_EQ(a.opens.size(), 3u);
-}
-
-UR_TEST(ASessionThatOpensAfterTheAppLeftIsClosed) {
-  Attachment a;
-  a.connection->SetSignIn(1);
-  a.connection.reset();
-  auto late = a.Answer(0);
-  UR_EXPECT_EQ(late->closes.size(), 1u);
+UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
+  UR_EXPECT_FALSE(WordsForBusy("").has_value());
+  UR_EXPECT_FALSE(WordsForBusy("a_newer_one").has_value());
+  UR_EXPECT_TRUE(WordsForBusy("start")->key == std::string("ur_starting"));
+  UR_EXPECT_TRUE(WordsForBusy("restart")->key == std::string("ur_restarting"));
+  UR_EXPECT_TRUE(WordsForBusy("pair")->key == std::string("sidecar_state_setting_up"));
+  UR_EXPECT_FALSE(WordsForActionError("").has_value());
+  UR_EXPECT_TRUE(WordsForActionError("pair_limit")->key == std::string("ur_set_up_limit"));
+  // a failure this app has no words for is still a failure
+  UR_EXPECT_TRUE(WordsForActionError("a_newer_error")->key ==
+                 std::string("sidecar_state_unavailable"));
 }
 
 UR_TEST(AHeldControllerDrawsItsFirstSnapshotAndEachNewerOne) {

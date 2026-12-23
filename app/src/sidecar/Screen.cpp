@@ -5,6 +5,7 @@
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/StateWords.hpp"
 
 namespace urnw::sidecar {
@@ -119,7 +120,6 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   body_.set_vexpand(true);
   body_.add(*scroller);
   page_.set_vexpand(true);
-  page_.OnRetry([this] { context_.host.LookAgain(); });
   append(page_);
 
   foot_.add_css_class("ur-sc-foot");
@@ -183,7 +183,7 @@ void Screen::ShowsWithoutSidecar() {
 
 void Screen::ShowHostState() {
   const ShellState& state = context_.host.state();
-  const Words words = WordsForState(state.state, state.reason);
+  const Words words = WordsForState(state.state, state.reason, state.action);
   const Glib::ustring line = T_(words.key, words.english);
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
@@ -193,10 +193,35 @@ void Screen::ShowHostState() {
   hostLine_.set_visible(needsSidecar_ && attached && !said);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
+  } else if (const auto busy = WordsForBusy(state.busy)) {
+    page_.ShowMessage(T_(busy->key, busy->english), std::nullopt);
   } else if (state.state == "starting") {
     page_.Show(ReadView{});
   } else {
-    page_.ShowMessage(line, Action{T_("retry", "Retry"), [this] { context_.host.LookAgain(); }});
+    Glib::ustring sentence = line;
+    if (const auto error = WordsForActionError(state.actionError)) {
+      sentence += Glib::ustring("\n") + T_(error->key, error->english);
+    }
+    std::optional<Action> action;
+    if (const auto act = WordsForAction(state.action)) {
+      action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+    }
+    page_.ShowMessage(sentence, action);
+  }
+}
+
+void Screen::ActOnHost(const std::string& action) {
+  Host& host = context_.host;
+  if (action == "retry") {
+    host.Retry();
+  } else if (action == "pair") {
+    host.Pair();
+  } else if (action == "restart") {
+    Confirm(*this,
+            {T_("ur_restart_title", "Restart ur?"),
+             T_("ur_restart_text", "Whatever ur has open on this computer will end."),
+             T_("ur_restart", "Restart ur")},
+            [&host] { host.Restart(); });
   }
 }
 

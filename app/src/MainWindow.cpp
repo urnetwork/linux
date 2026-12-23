@@ -386,7 +386,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // ...and Settings' preferences, when it shows them
     ObserveSettingsFront();
     // ...and a sidecar that was not there is looked for again
-    if (windowVisible_) sidecar_->LookAgain();
+    if (windowVisible_) sidecar_->Retry();
     // ...records a connection that is up, and a showing signed in asks about
     // the welcome back (once per run), then the product-updates prompt
     // (ReengageHost)
@@ -3726,6 +3726,7 @@ void MainWindow::OnTapSettled(const ConnectReading& reading) {
 void MainWindow::OnCommandsSettled(const ConnectReading& reading) {
   readingApplied_ = false;
   ApplyConnectReading(reading);
+  sidecar_->DeviceChanged();
   // the reads the GTK thread held back while commands were outstanding
   if (connectPage_) connectPage_->OnCommandsSettled();
   // ...the Hotspot proxy sheet's among them, which skips its read then

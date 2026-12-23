@@ -67,6 +67,11 @@ struct ShellState {
   // the sidecar's state and reason ids (StateWords.hpp)
   std::string state = "off";
   std::string reason;
+  // where there is no sidecar: the one thing that helps, what is being done about
+  // it, and why the last try failed, as ids
+  std::string action;
+  std::string busy;
+  std::string actionError;
   std::vector<Badge> badges;
   std::vector<ShellRow> settingsRows;
   MigrationBar bar;
@@ -75,6 +80,7 @@ struct ShellState {
 
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
+           action == other.action && busy == other.busy && actionError == other.actionError &&
            badges == other.badges && settingsRows == other.settingsRows && bar == other.bar &&
            developer == other.developer;
   }

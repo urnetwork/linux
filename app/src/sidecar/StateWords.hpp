@@ -1,6 +1,7 @@
 // The words for where the sidecar stands: the state and reason ids the sdk
 // answers, to the catalog line that says each. Android's sidecarStateWords,
-// line for line.
+// line for line, and a desktop's own: why `ur daemon` can't be reached, and what
+// helps (sidecar plan/DESKTOP-DAEMON.md).
 //
 // Ids to words, nothing more: which state holds, and what may be done in it, is
 // the sdk's to decide. An id the app does not know reads as not available,
@@ -8,6 +9,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -25,6 +28,7 @@ struct Row {
   const char* state;
   const char* reason;  // "" the state's own line, for every reason without one
   Words words;
+  const char* action = "";  // where the line is another for what helps
 };
 
 inline constexpr Row kRows[] = {
@@ -58,20 +62,107 @@ inline constexpr Row kRows[] = {
      {"sidecar_state_keystore_failed", "This device's keys for this network can't be opened"}},
     {"unavailable", "open_failed",
      {"sidecar_state_open_failed", "Couldn't start on this device"}},
+    // no sidecar to ask: the daemon hold's own reasons
+    {"unavailable", "signed_out", {"sidecar_state_not_signed_in", "Sign in to use this"}},
+    {"unavailable", "no_device", {"sidecar_state_setting_up", "Setting up this device…"}},
+    {"unavailable", "unsupported", {"ur_unsupported", "Not available on this computer"}},
+    {"unavailable", "not_installed",
+     {"ur_not_installed", "ur isn't on this computer. Install it to use this."}},
+    {"unavailable", "no_daemon", {"ur_not_running", "ur isn't running on this computer"}},
+    {"unavailable", "start_failed", {"ur_start_failed", "ur didn't start on this computer"}},
+    {"unavailable", "other_version",
+     {"ur_restart_needed", "ur needs a restart to work with this app"}, "restart"},
+    {"unavailable", "other_version",
+     {"ur_older_than_app", "ur on this computer is older than this app. Update ur to use this."},
+     "update_ur"},
+    {"unavailable", "other_version",
+     {"ur_newer_than_app",
+      "This app is older than ur on this computer. Update the app to use this."},
+     "update_app"},
+    {"unavailable", "refused", {"ur_refused", "This app can't open ur on this computer"}},
+    {"unavailable", "no_sidecar",
+     {"ur_not_ready", "ur is running, but it couldn't finish starting"}},
+    {"unavailable", "locked",
+     {"ur_locked", "ur is locked. To unlock it, run ur unlock in a terminal."}},
+    {"unavailable", "keystore_lost",
+     {"sidecar_state_keystore_lost", "This device lost its keys for this network"}},
+    {"unavailable", "not_paired",
+     {"ur_not_set_up", "This computer isn't set up for this network"}},
+    {"unavailable", "other_sign_in",
+     {"ur_other_sign_in", "This computer is set up under another sign-in"}},
+    {"unavailable", "revoked",
+     {"sidecar_state_revoked", "This device was removed from this network"}},
+    {"unavailable", "failed", {"ur_no_answer", "ur didn't answer"}},
     {"unavailable", "", {"sidecar_state_unavailable", "Not available right now"}},
 };
 
 }  // namespace state_words
 
-inline Words WordsForState(std::string_view state, std::string_view reason) {
+inline Words WordsForState(std::string_view state, std::string_view reason,
+                           std::string_view action = {}) {
   const Words* stateLine = nullptr;
   for (const state_words::Row& row : state_words::kRows) {
     if (state != row.state) continue;
-    if (reason == row.reason) return row.words;
+    if (reason == row.reason && (*row.action == '\0' || action == row.action)) return row.words;
     if (*row.reason == '\0') stateLine = &row.words;
   }
   if (stateLine) return *stateLine;
   return {"sidecar_state_unavailable", "Not available right now"};
+}
+
+namespace state_words {
+
+struct IdRow {
+  const char* id;
+  Words words;
+};
+
+template <size_t kCount>
+std::optional<Words> Find(const IdRow (&rows)[kCount], std::string_view id) {
+  for (const IdRow& row : rows) {
+    if (id == row.id) return row.words;
+  }
+  return std::nullopt;
+}
+
+inline constexpr IdRow kActions[] = {
+    {"retry", {"retry", "Retry"}},
+    {"restart", {"ur_restart", "Restart ur"}},
+    {"pair", {"ur_set_up_computer", "Set up this computer"}},
+};
+inline constexpr IdRow kBusy[] = {
+    {"start", {"ur_starting", "Starting ur…"}},
+    {"restart", {"ur_restarting", "Restarting ur…"}},
+    {"pair", {"sidecar_state_setting_up", "Setting up this device…"}},
+};
+inline constexpr IdRow kErrors[] = {
+    {"pair_refused", {"sidecar_state_enroll_refused", "Couldn't set this up on this device"}},
+    {"failed", {"sidecar_state_enroll_refused", "Couldn't set this up on this device"}},
+    {"pair_limit", {"ur_set_up_limit", "This network has as many devices as its plan allows"}},
+    {"pair_unready",
+     {"ur_set_up_unready", "This computer is set up. ur is still starting."}},
+    {"restart_failed", {"ur_restart_failed", "Couldn't restart ur"}},
+    {"daemon_lost", {"ur_ended", "ur stopped before this was done"}},
+};
+
+}  // namespace state_words
+
+// The button for what helps. None where the line says it all: only what the app can
+// do has one.
+inline std::optional<Words> WordsForAction(std::string_view action) {
+  return state_words::Find(state_words::kActions, action);
+}
+
+// What is being done about it now, or none.
+inline std::optional<Words> WordsForBusy(std::string_view busy) {
+  return state_words::Find(state_words::kBusy, busy);
+}
+
+// Why the last action failed, or none.
+inline std::optional<Words> WordsForActionError(std::string_view error) {
+  if (error.empty()) return std::nullopt;
+  if (const auto words = state_words::Find(state_words::kErrors, error)) return words;
+  return Words{"sidecar_state_unavailable", "Not available right now"};
 }
 
 }  // namespace urnw::sidecar

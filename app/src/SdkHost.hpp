@@ -599,6 +599,13 @@ class SdkHost {
   // App page worker only. Opens a distinct handle for the signed-in
   // device. Its owner closes it with the page or the session.
   urnet::Sidecar OpenDesktopSidecar(uint64_t epoch);
+  // The app's one hold on this computer's `ur daemon` for the sign-in `epoch`, or
+  // none where that is no longer the signed-in one. The caller closes it. Off the
+  // main loop.
+  urnet::SidecarDaemon OpenSidecarDaemon(uint64_t epoch);
+  // This app's own device, if it has one, as what forwards for the sidecar. Off the
+  // main loop.
+  void GiveDeviceToSidecar(const urnet::Sidecar& sidecar);
   // The member's Api for the sign-in `epoch`, or none where that is no longer the
   // signed-in one. Off the main loop.
   urnet::Api ApiFor(uint64_t epoch);

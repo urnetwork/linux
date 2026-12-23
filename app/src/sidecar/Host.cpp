@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Host.hpp"
 
+#include <atomic>
 #include <exception>
 #include <utility>
 
@@ -60,12 +61,6 @@ class Host::Shell {
     sidecar_ = std::move(sidecar);
     GiveSidecar();
   }
-  // Before `sidecar` closes; another one may have taken its place.
-  void Detach(const std::shared_ptr<urnet::Sidecar>& sidecar) {
-    if (sidecar_ != sidecar) return;
-    sidecar_.reset();
-    GiveSidecar();
-  }
 
   void Close() {
     changes_ = urnet::Sub();
@@ -113,52 +108,128 @@ class Host::Shell {
   bool developer_ = false;
 };
 
-// One Sidecar handle and the listener on its state. Opened, read and closed on the
-// worker.
-class Host::Hold : public Session {
+// What the daemon and its sidecar say now.
+struct Host::Reading {
+  Attached attached;
+  std::string state = "unavailable";
+  std::string reason;
+  std::string action;
+  std::string busy;
+  std::string actionError;
+};
+
+// One sign-in's hold on `ur daemon`. The main loop keeps it and drops it; all it
+// does runs on the worker, where the controllers on its sidecar run too.
+class Host::Daemon : public std::enable_shared_from_this<Daemon> {
  public:
-  Hold(urnet::Sidecar sidecar, urnet::Api api, std::shared_ptr<Shell> shell,
-       std::shared_ptr<OrderedWorker> worker)
-      : sidecar_(std::make_shared<urnet::Sidecar>(std::move(sidecar))),
-        api_(std::make_shared<urnet::Api>(std::move(api))),
-        shell_(std::move(shell)),
-        worker_(std::move(worker)) {}
+  Daemon(std::shared_ptr<OrderedWorker> worker, std::shared_ptr<Shell> shell)
+      : worker_(std::move(worker)), shell_(std::move(shell)) {}
 
-  const std::shared_ptr<urnet::Sidecar>& sidecar() const { return sidecar_; }
-  const std::shared_ptr<urnet::Api>& api() const { return api_; }
-
-  // Calls `changed` on an sdk thread at each event. On the worker.
-  void Watch(std::function<void()> changed) {
-    if (ended_) return;
-    events_ = sidecar_->addEventListener(
-        [changed = std::move(changed)](std::optional<urnet::SidecarEvent>) { changed(); });
-    shell_->Attach(sidecar_);
+  // `onRead` hears each reading, on the worker.
+  void Open(SdkHost& sdk, uint64_t signIn, std::function<void(Reading)> onRead) {
+    onRead_ = std::move(onRead);
+    worker_->Post([self = shared_from_this(), &sdk, signIn] {
+      try {
+        self->api_ = std::make_shared<const urnet::Api>(sdk.ApiFor(signIn));
+        self->daemon_ = sdk.OpenSidecarDaemon(signIn);
+        if (self->daemon_) self->daemonEvents_ = self->daemon_.addListener(self->Changed());
+      } catch (const std::exception&) {
+      }
+      self->Read();
+    });
   }
 
-  void Close(std::function<void()> closed) override {
-    // after the pages' controllers, whose own closes were posted before this
-    const bool posted = worker_->Post([this, closed] {
-      ended_ = true;
-      events_ = urnet::Sub();
-      shell_->Detach(sidecar_);
+  // Posted after the controllers' own closes.
+  void Close() {
+    worker_->Post([self = shared_from_this()] {
+      self->sidecarEvents_ = urnet::Sub();
+      self->daemonEvents_ = urnet::Sub();
+      self->SetSidecar(nullptr);
+      self->api_ = nullptr;
+      const urnet::SidecarDaemon daemon = std::move(self->daemon_);
       try {
-        sidecar_->closeWithCallback(
-            [closed](std::optional<urnet::SidecarResult>, std::optional<std::string>) { closed(); });
+        if (daemon) daemon.close();
       } catch (const std::exception&) {
-        closed();
       }
     });
-    if (!posted) closed();
+  }
+
+  // `act` on the open daemon, and not where there is none.
+  void Act(std::function<void(const urnet::SidecarDaemon&)> act) {
+    worker_->Post([self = shared_from_this(), act = std::move(act)] {
+      try {
+        if (self->daemon_) act(self->daemon_);
+      } catch (const std::exception&) {
+      }
+    });
   }
 
  private:
-  const std::shared_ptr<urnet::Sidecar> sidecar_;
-  const std::shared_ptr<urnet::Api> api_;
-  const std::shared_ptr<Shell> shell_;
+  // For the sdk's listeners, on any of its threads: one read for the changes that
+  // come before it.
+  std::function<void()> Changed() {
+    return [weak = weak_from_this()] {
+      const auto self = weak.lock();
+      if (!self || self->reading_.exchange(true)) return;
+      self->worker_->Post([self] { self->Read(); });
+    };
+  }
+
+  void Read() {
+    reading_ = false;
+    Reading reading;
+    try {
+      if (daemon_) ReadDaemon(reading);
+    } catch (const std::exception&) {
+      reading = Reading{};
+    }
+    onRead_(std::move(reading));
+  }
+
+  void ReadDaemon(Reading& reading) {
+    const auto snapshot = daemon_.getSnapshot();
+    if (!snapshot) return;
+    reading.state = snapshot->state;
+    reading.reason = snapshot->reason;
+    reading.action = snapshot->action;
+    reading.busy = snapshot->busy;
+    reading.actionError = snapshot->action_error;
+    urnet::Sidecar sidecar = daemon_.getSidecar();
+    if (!sidecar) {
+      sidecarEvents_ = urnet::Sub();
+      SetSidecar(nullptr);
+      return;
+    }
+    if (!sidecar_ || generation_ != snapshot->generation) {
+      generation_ = snapshot->generation;
+      SetSidecar(std::make_shared<const urnet::Sidecar>(std::move(sidecar)));
+      sidecarEvents_ = sidecar_->addEventListener(
+          [changed = Changed()](std::optional<urnet::SidecarEvent>) { changed(); });
+    }
+    reading.attached = {sidecar_, api_};
+    // attached, how the sidecar itself stands is what there is to say
+    reading.state = sidecar_->getState();
+    reading.reason = sidecar_->getStateReason();
+  }
+
+  // The shell reads its badges and its bar from the same one.
+  void SetSidecar(std::shared_ptr<const urnet::Sidecar> sidecar) {
+    if (sidecar_ == sidecar) return;
+    sidecar_ = std::move(sidecar);
+    shell_->Attach(sidecar_);
+  }
+
   const std::shared_ptr<OrderedWorker> worker_;
+  const std::shared_ptr<Shell> shell_;
+  std::function<void(Reading)> onRead_;
+  std::atomic<bool> reading_{false};
   // the worker's
-  urnet::Sub events_;
-  bool ended_ = false;
+  std::shared_ptr<const urnet::Api> api_;
+  urnet::SidecarDaemon daemon_;
+  urnet::Sub daemonEvents_;
+  std::shared_ptr<const urnet::Sidecar> sidecar_;
+  urnet::Sub sidecarEvents_;
+  int64_t generation_ = 0;
 };
 
 Host::Host(SdkHost& sdk) : sdk_(sdk) {
@@ -171,49 +242,15 @@ Host::Host(SdkHost& sdk) : sdk_(sdk) {
                                        if (!alive.expired()) ReadShell(/*ask=*/false);
                                      });
                                    });
-
-  Connection::Callbacks callbacks;
-  callbacks.open = [this, worker = worker_](
-                       uint64_t signIn, std::function<void(std::shared_ptr<Session>)> answer) {
-    const bool posted = worker->Post([this, worker, signIn, answer] {
-      std::shared_ptr<Session> session;
-      try {
-        // nothing where no `ur daemon` here is set up for this sign-in
-        if (auto sidecar = sdk_.OpenDesktopSidecar(signIn)) {
-          session = std::make_shared<Hold>(std::move(sidecar), sdk_.ApiFor(signIn), shell_, worker);
-        }
-      } catch (const std::exception&) {
-      }
-      answer(std::move(session));
-    });
-    if (!posted) answer(nullptr);
-  };
-  callbacks.post = loops_.main;
-  callbacks.onChanged = [this] {
-    WatchState();
-    sidecarChanged_.emit();
-  };
-  connection_ = std::make_unique<Connection>(std::move(callbacks));
 }
 
 Host::~Host() {
   // nobody hears of the end
   stateChanged_.clear();
   sidecarChanged_.clear();
-  // the session's close is posted, then runs as the worker drains
-  connection_->SetSignIn(std::nullopt);
-  connection_.reset();
+  CloseDaemon();
   loops_.worker([shell = shell_] { shell->Close(); });
   worker_->Stop();
-}
-
-std::shared_ptr<Host::Hold> Host::hold() const {
-  return std::static_pointer_cast<Hold>(connection_->session());
-}
-
-Attached Host::attached() const {
-  const auto session = hold();
-  return session ? Attached{session->sidecar(), session->api()} : Attached{};
 }
 
 void Host::SetSignIn(std::optional<uint64_t> epoch) {
@@ -231,9 +268,27 @@ void Host::SetDeveloperRow(bool on) {
   Publish(std::move(state));
 }
 
-void Host::LookAgain() {
+void Host::Retry() {
   if (signIn_) ReadShell(/*ask=*/true);
-  connection_->LookAgain();
+  if (daemon_) daemon_->Act([](const urnet::SidecarDaemon& daemon) { daemon.retry(); });
+}
+
+void Host::Restart() {
+  if (daemon_) daemon_->Act([](const urnet::SidecarDaemon& daemon) { daemon.restart(); });
+}
+
+void Host::Pair() {
+  if (daemon_) daemon_->Act([](const urnet::SidecarDaemon& daemon) { daemon.pair(); });
+}
+
+void Host::DeviceChanged() {
+  if (!attached_.sidecar) return;
+  loops_.worker([&sdk = sdk_, sidecar = attached_.sidecar] {
+    try {
+      sdk.GiveDeviceToSidecar(*sidecar);
+    } catch (const std::exception&) {
+    }
+  });
 }
 
 void Host::Land(const std::string& link, std::function<void(const Landing&)> then) {
@@ -286,65 +341,55 @@ void Host::ReadShell(bool ask) {
 }
 
 void Host::SetOpen(ShellState state, bool open) {
-  connection_->SetSignIn(open ? signIn_ : std::nullopt);
   if (!open) {
     const bool developer = state.developer;
     state = ShellState{};
     state.developer = developer;
+    CloseDaemon();
+  } else if (!daemon_) {
+    state.state = "starting";
+    OpenDaemon();
   }
   state.open = open;
   Publish(std::move(state));
-  WatchState();
 }
 
-void Host::WatchState() {
-  const auto session = hold();
-  if (!session) {
-    ShellState state = state_;
-    if (state.open) {
-      // why there is none is not the opener's to say yet: "Not set up on this
-      // device" holds for every reason it has
-      state.state = connection_->opening() ? "starting" : "unenrolled";
-      state.reason.clear();
-      Publish(std::move(state));
-    }
-    return;
+void Host::OpenDaemon() {
+  daemon_ = std::make_shared<Daemon>(worker_, shell_);
+  daemon_->Open(sdk_, *signIn_,
+                [this, alive = std::weak_ptr<bool>(alive_),
+                 from = std::weak_ptr<Daemon>(daemon_)](Reading reading) {
+                  PostToMain([this, alive, from, reading = std::move(reading)]() mutable {
+                    // an earlier sign-in's daemon says nothing of this one's
+                    if (alive.expired() || !daemon_ || from.lock() != daemon_) return;
+                    OnRead(std::move(reading));
+                  });
+                });
+}
+
+void Host::CloseDaemon() {
+  if (attached_.sidecar) {
+    // the controllers on it close before it does
+    attached_ = {};
+    sidecarChanged_.emit();
   }
-  if (watched_ == connection_->generation()) return;
-  watched_ = connection_->generation();
-  loops_.worker([this, session, alive = std::weak_ptr<bool>(alive_)] {
-    try {
-      session->Watch([this, alive] {
-        PostToMain([this, alive] {
-          if (!alive.expired()) ReadState();
-        });
-      });
-    } catch (const std::exception&) {
-    }
-  });
-  ReadState();
+  if (daemon_) daemon_->Close();
+  daemon_ = nullptr;
 }
 
-void Host::ReadState() {
-  const auto session = hold();
-  if (!session) return;
-  loops_.worker([this, session, generation = connection_->generation(),
-                 alive = std::weak_ptr<bool>(alive_)] {
-    std::string state = "unavailable";
-    std::string reason;
-    try {
-      state = session->sidecar()->getState();
-      reason = session->sidecar()->getStateReason();
-    } catch (const std::exception&) {
-    }
-    PostToMain([this, alive, generation, state, reason] {
-      if (alive.expired() || connection_->generation() != generation) return;
-      ShellState next = state_;
-      next.state = state;
-      next.reason = reason;
-      Publish(std::move(next));
-    });
-  });
+void Host::OnRead(Reading reading) {
+  const bool another = reading.attached.sidecar != attached_.sidecar;
+  attached_ = std::move(reading.attached);
+  ShellState state = state_;
+  state.state = std::move(reading.state);
+  state.reason = std::move(reading.reason);
+  state.action = std::move(reading.action);
+  state.busy = std::move(reading.busy);
+  state.actionError = std::move(reading.actionError);
+  Publish(std::move(state));
+  if (!another) return;
+  sidecarChanged_.emit();
+  DeviceChanged();
 }
 
 void Host::Publish(ShellState state) {

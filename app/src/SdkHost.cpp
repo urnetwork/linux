@@ -1297,6 +1297,25 @@ urnet::Sidecar SdkHost::OpenDesktopSidecar(uint64_t epoch) {
   return owner;
 }
 
+urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
+  urnet::Api api;
+  urnet::LocalState local;
+  {
+    std::scoped_lock lock(mutex_);
+    if (!AuthEpochCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
+    api = networkSpace_->getApi();
+    local = asyncLocalState_->getLocalState();
+  }
+  // no presence signer: on Linux the daemon's own authenticator holds the key
+  return api.openSidecarDaemon(local, {}, urnet::defaultSidecarDaemonSettings());
+}
+
+void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
+  // a connect holds the lock through its rpc, and gives the device as it settles
+  std::unique_lock lock(mutex_, std::try_to_lock);
+  if (lock && device_) sidecar.setForwardingDevice(*device_);
+}
+
 urnet::Api SdkHost::ApiFor(uint64_t epoch) {
   std::scoped_lock lock(mutex_);
   if (!AuthEpochCurrent(epoch) || !IsLoggedIn() || !networkSpace_) return {};

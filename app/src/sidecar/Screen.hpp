@@ -18,7 +18,7 @@
 // Hold ties a controller to the screen: open while there is a sidecar, stopped
 // while the screen is out of sight, opened again for another sidecar, closed with
 // the screen. Where there is no sidecar the screen shows one line in the content's
-// place, why, and Retry; a screen adds none of that.
+// place, why, and a button for what helps; a screen adds none of that.
 //
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -149,6 +149,8 @@ class Screen : public Gtk::Box {
   };
 
   void ShowHostState();
+  // what helps where there is no sidecar, by its id
+  void ActOnHost(const std::string& action);
 
   const ScreenContext context_;
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
