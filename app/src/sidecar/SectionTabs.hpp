@@ -8,6 +8,7 @@
 
 #include <array>
 #include <functional>
+#include <optional>
 #include <vector>
 
 #include <gtkmm.h>
@@ -35,6 +36,8 @@ class SectionTabs : public Gtk::Box {
     Gtk::Overlay marked;  // the icon, with the badge over its corner
   };
   std::array<Tab, kSections.size()> tabs_;
+  std::optional<SectionBar> form_;
+  double textScale_ = 0;
 };
 
 }  // namespace urnw::sidecar

@@ -36,8 +36,7 @@ Gtk::Widget* MakeSectionIcon(Section section) {
 // this and no further; a screen reader and the tooltip have the whole title.
 constexpr double kFootTextScale = 1.3;
 
-void LimitTextScale(Gtk::Label& label, bool limited) {
-  const double scale = TextScale();
+void LimitTextScale(Gtk::Label& label, double scale, bool limited) {
   PangoAttrList* attributes = pango_attr_list_new();
   if (limited && kFootTextScale < scale) {
     pango_attr_list_insert(attributes, pango_attr_scale_new(kFootTextScale / scale));
@@ -103,11 +102,15 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
 }
 
 void SectionTabs::SetForm(SectionBar form) {
+  const double scale = TextScale();
+  if (form_ == form && textScale_ == scale) return;  // asked at every step of a resize
+  form_ = form;
+  textScale_ = scale;
   const bool beside = form == SectionBar::WideRail;
   const bool foot = form == SectionBar::Bottom;
   set_orientation(foot ? Gtk::Orientation::HORIZONTAL : Gtk::Orientation::VERTICAL);
   set_homogeneous(foot);
-  set_size_request(foot ? -1 : ScaledDip(SectionBarDip(form), TextScale()), -1);
+  set_size_request(foot ? -1 : ScaledDip(SectionBarDip(form), scale), -1);
   set_hexpand(foot);  // of its own, so a title that fills its line widens no rail
   for (const char* form_class : {"side", "foot", "beside"}) remove_css_class(form_class);
   add_css_class(foot ? "foot" : "side");
@@ -120,8 +123,8 @@ void SectionTabs::SetForm(SectionBar form) {
     tab.title.set_xalign(beside ? 0 : 0.5F);
     tab.title.set_hexpand(beside);
     tab.button.set_has_tooltip(!beside);
-    LimitTextScale(tab.title, foot);
-    LimitTextScale(tab.badge, foot);
+    LimitTextScale(tab.title, scale, foot);
+    LimitTextScale(tab.badge, scale, foot);
     // at the end of the line, or over the icon's corner, growing away from the icon:
     // it moves no title
     if (tab.badge.get_parent()) tab.badge.unparent();
