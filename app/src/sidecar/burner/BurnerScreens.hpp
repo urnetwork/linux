@@ -57,6 +57,9 @@ void AddPreviews(Areas& areas);
 Screen* PreviewHome(const ScreenContext& context, const std::string& home,
                     const std::string& outbox, const std::string& records);
 Screen* PreviewMailList(const ScreenContext& context, const std::string& mail);
+// Edit inbox over it
+Screen* PreviewEditInbox(const ScreenContext& context, const std::string& mail,
+                         const std::string& edit);
 Screen* PreviewMessage(const ScreenContext& context, const std::string& message);
 Screen* PreviewCompose(const ScreenContext& context, const std::string& compose);
 Screen* PreviewOutbox(const ScreenContext& context, const std::string& outbox);

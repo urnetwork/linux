@@ -118,7 +118,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day,
 
   code_.set_visible(!row.code.empty());
   if (!row.code.empty()) code_.Show(row.code, row.code_text);
-  notSpam_->set_visible(!row.spam_reason.empty());
+  // one they marked themselves is moved back from the message
+  notSpam_->set_visible(row.can_not_spam);
   acts_.set_visible(code_.get_visible() || notSpam_->get_visible());
 
   if (chosen) {

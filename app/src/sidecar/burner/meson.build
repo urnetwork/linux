@@ -6,6 +6,7 @@ sidecar_sources += files(
   'CleanupScreen.cpp',
   'ComposeScreen.cpp',
   'ComposeWords.cpp',
+  'EditInboxSheet.cpp',
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerScreen.cpp',

@@ -2,6 +2,7 @@
 // category's (B14). Its folders, what it can be narrowed to, and what became of the
 // last change with its undo. A press opens a message (B12).
 // SPDX-License-Identifier: MPL-2.0
+#include <memory>
 #include <set>
 #include <string>
 #include <utility>
@@ -13,6 +14,7 @@
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
+#include "sidecar/burner/EditInboxSheet.hpp"
 #include "sidecar/burner/MailRow.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -37,8 +39,11 @@ class MailListScreen : public Screen {
     auto* searches = head_->AddGroup();
     searches->Add(*search_);
     filters_ = Gtk::make_managed<Filters>(FirstTitle(context.route),
-                                          [this](const std::string& id) { Pick(id); });
+                                          [this](const std::string& id) { PickFolder(id); });
     head_->AddBlock(*filters_);
+    addresses_ = Gtk::make_managed<Filters>(T_("burner_all_inboxes", "All inboxes"),
+                                            [this](const std::string& id) { PickAddress(id); });
+    head_->AddBlock(*addresses_);
     facts_ = head_->AddNote({});
     senders_ = head_->AddGroup();
     auto* review = Gtk::make_managed<Row>(T_("burner_cleanup_spam", "Review senders"));
@@ -143,6 +148,13 @@ class MailListScreen : public Screen {
     };
   }
   void Alone() { ShowsWithoutSidecar(); }
+#ifdef UR_DEVELOPER_SHELL
+  void Edit(const std::string& snapshot) {
+    edit_.Open({}, *this, PartOf(route().argument, 0), nullptr);
+    const auto drawn = SnapshotOf<EditInboxSheet::EditSnapshot>(snapshot);
+    edit_.get()->Show(drawn ? &*drawn : nullptr);
+  }
+#endif
 
   void Draw(const MailSnapshot* snapshot) {
     if (!snapshot) {
@@ -165,6 +177,7 @@ class MailListScreen : public Screen {
     read_->Show(view);
 
     manages_ = snapshot->can_manage && IsInbox();
+    edits_ = snapshot->can_edit_inbox && IsInbox();
     folder_ = snapshot->folder;
     chip_ = snapshot->chip;
     if (!snapshot->name.empty() && route().screen != place::kAllInboxes) {
@@ -234,8 +247,9 @@ class MailListScreen : public Screen {
                                            })
                           : nullptr);
     }
-    if (route().screen == place::kAllInboxes || !drawnManages_.Changes(manages_)) return;
+    if (route().screen == place::kAllInboxes || !drawnMenu_.Changes({manages_, edits_})) return;
     std::vector<Action> menu;
+    if (edits_) menu.push_back({T_("burner_edit_inbox", "Edit inbox"), [this] { EditInbox(); }});
     if (manages_) {
       menu.push_back({T_("burner_mail_tools", "Mail tools"),
                       [this] { context().open({place::kMailTools, route().argument}); }});
@@ -245,38 +259,53 @@ class MailListScreen : public Screen {
     SetMenu(menu);
   }
 
-  // The folders of one list, or the addresses that All inboxes can be narrowed to.
+  // The folders of one list, and the addresses that All inboxes or a category can be
+  // narrowed to.
   void DrawPicker(const MailSnapshot& snapshot) {
-    std::vector<Option> options;
-    std::set<std::string> on;
+    std::vector<Option> folders;
     if (route().screen != place::kAllInboxes) {
       for (const char* folder : kFolders) {
         // the trash stands with them while it shows
         if (std::string(folder) == urnet::SidecarMailFolderTrash && folder_ != folder) continue;
-        options.push_back({folder, Say_(FolderWords(folder))});
+        folders.push_back({folder, Say_(FolderWords(folder))});
       }
-      on.insert(folder_);
-    } else if (snapshot.chips && !snapshot.chips->empty()) {
-      options.push_back({"", T_("burner_all", "All")});
-      for (const auto& chip : *snapshot.chips)
-        options.push_back({chip.address, InSentence(chip.name)});
-      on.insert(chip_);
     }
-    filters_->set_visible(!options.empty());
-    filters_->Show(options, on);
+    filters_->set_visible(!folders.empty());
+    filters_->Show(folders, {folder_});
+    std::vector<Option> addresses;
+    if (snapshot.chips && !snapshot.chips->empty()) {
+      addresses.push_back({"", T_("burner_all", "All")});
+      for (const auto& chip : *snapshot.chips)
+        addresses.push_back({chip.address, InSentence(chip.name)});
+    }
+    addresses_->set_visible(!addresses.empty());
+    addresses_->Show(addresses, {chip_});
   }
 
-  void Pick(const std::string& id) {
+  void PickFolder(const std::string& folder) {
     list_->JumpToNewest();
-    if (route().screen == place::kAllInboxes) {
-      const std::string address = id == chip_ ? std::string() : id;
-      Act([address](const Mail& mail) { mail.narrow(address); });
-    } else if (id == folder_) {
+    if (folder == folder_) {
       // the one that shows goes back to its newest mail
       Act([](const Mail& mail) { mail.goToNewest(); });
     } else {
-      ShowFolder(id);
+      ShowFolder(folder);
     }
+  }
+
+  void PickAddress(const std::string& address) {
+    list_->JumpToNewest();
+    Act([to = address == chip_ ? std::string() : address](const Mail& mail) { mail.narrow(to); });
+  }
+
+  void EditInbox() {
+    // the list was the address's: the page goes with it, once the sheet is done
+    const auto deleted = [back = context().back, alive = std::weak_ptr<bool>(alive_)] {
+      Glib::signal_idle().connect_once([back, alive] {
+        if (back && !alive.expired()) back();
+      });
+    };
+    edit_.Open({}, *this, PartOf(route().argument, 0), deleted);
+    edit_.get()->Connect(context().host);
   }
 
   void ShowFolder(const std::string& folder) {
@@ -324,16 +353,19 @@ class MailListScreen : public Screen {
   }
 
   const SharedPtr shared_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   ControllerHolder<Mail, MailSnapshot>* mail_ = nullptr;
   HeldRows<std::string> keys_;
   DayMarks marks_;
   bool manages_ = false;
+  bool edits_ = false;
   std::string folder_ = "inbox";
   std::string chip_;
 
   Column* head_ = nullptr;
   Row* search_ = nullptr;
   Filters* filters_ = nullptr;
+  Filters* addresses_ = nullptr;
   Gtk::Label* facts_ = nullptr;
   Group* senders_ = nullptr;
   Gtk::Label* unreadable_ = nullptr;
@@ -345,7 +377,8 @@ class MailListScreen : public Screen {
 
   Drawn<bool> drawnFoot_;
   Drawn<bool> drawnWrites_;
-  Drawn<bool> drawnManages_;
+  Drawn<std::pair<bool, bool>> drawnMenu_;
+  SheetSlot<EditInboxSheet> edit_;
 };
 
 }  // namespace
@@ -358,10 +391,16 @@ Screen* MakeMailList(const ScreenContext& context, const SharedPtr& shared) {
 
 #ifdef UR_DEVELOPER_SHELL
 Screen* PreviewMailList(const ScreenContext& context, const std::string& mail) {
+  return PreviewEditInbox(context, mail, {});
+}
+
+Screen* PreviewEditInbox(const ScreenContext& context, const std::string& mail,
+                         const std::string& edit) {
   auto* screen = Gtk::make_managed<MailListScreen>(context, nullptr);
   screen->Alone();
   const auto drawn = SnapshotOf<MailSnapshot>(mail);
   screen->Draw(drawn ? &*drawn : nullptr);
+  if (!edit.empty()) screen->Edit(edit);
   return screen;
 }
 #endif

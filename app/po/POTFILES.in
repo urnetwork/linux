@@ -107,6 +107,7 @@ src/sidecar/burner/CategoryScreen.cpp
 src/sidecar/burner/CleanupScreen.cpp
 src/sidecar/burner/ComposeScreen.cpp
 src/sidecar/burner/ComposeWords.cpp
+src/sidecar/burner/EditInboxSheet.cpp
 src/sidecar/burner/GroupScreen.cpp
 src/sidecar/burner/HomeScreen.cpp
 src/sidecar/burner/IndexerScreen.cpp
