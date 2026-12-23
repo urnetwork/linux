@@ -103,6 +103,11 @@ src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 # the sidecar's Bot
 # the sidecar's Support
+src/sidecar/support/MessageRow.cpp
+src/sidecar/support/SupportComposer.cpp
+src/sidecar/support/SupportScreen.cpp
+src/sidecar/support/SupportSheets.cpp
+src/sidecar/support/SupportWords.cpp
 # the sidecar's Account
 # the sidecar's Storage
 src/sidecar/storage/StorageMoveScreen.cpp

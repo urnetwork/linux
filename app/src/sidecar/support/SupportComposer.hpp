@@ -1,0 +1,84 @@
+// Where the person writes to support (S1): support's notice above it, whole and
+// always, then what goes with the message, and the field. Until the notice is
+// acknowledged a press on the field opens it (S3); without it there is no field,
+// only why.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <set>
+#include <string>
+
+#include <gtkmm.h>
+
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::support {
+
+class SupportComposer : public Gtk::Box {
+ public:
+  SupportComposer();
+
+  void Show(const urnet::SidecarSupportSnapshot& snapshot);
+  // Whether the newest message is out of sight.
+  void SetAway(bool away);
+  // The draft in the field is the sdk's again: of another controller, or sent.
+  void SetDraft(const std::string& draft);
+  void Focus();
+
+  std::function<void(const std::string& draft)> onDraft;
+  std::function<void()> onSend;
+  std::function<void()> onNotice;
+  std::function<void()> onAttach;
+  std::function<void()> onNewest;
+  std::function<void()> onRefresh;
+  std::function<void()> onClearReply;
+  std::function<void(const std::string& key)> onRemoveFile;
+  std::function<void()> onRemoveBundle;
+
+ private:
+  // A line with what may be done about it.
+  struct Line {
+    Gtk::Box box{Gtk::Orientation::HORIZONTAL, 8};
+    Gtk::Label text;
+    Gtk::Button* act = nullptr;
+  };
+  void MakeLine(Line& line, const char* cssClass, const Action& action);
+  void ShowFailure(const urnet::SidecarSupportSnapshot& snapshot);
+  void ShowTags(const urnet::SidecarSupportSnapshot& snapshot);
+  void ShowNewest();
+  bool Pressed(guint key, Gdk::ModifierType state);
+  void Changed();
+
+  bool away_ = false;
+  int64_t unread_ = 0;
+  bool setting_ = false;
+  std::string replyTo_;
+  std::string tagsShown_;
+
+  Gtk::Button* newest_ = nullptr;
+  Line banner_;
+  Gtk::Label failure_;
+  Gtk::Label failureMore_;
+  Line noNotice_;
+  Gtk::Label closed_;
+  Gtk::Label noticeChanged_;
+  Line notice_;
+  WrapBox tags_;
+  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Button* attach_ = nullptr;
+  Gtk::Stack stack_;
+  Gtk::Overlay field_;
+  Gtk::ScrolledWindow scroller_;
+  Gtk::TextView text_;
+  Glib::RefPtr<Gtk::EventControllerKey> keys_;
+  Gtk::Label hint_;
+  Gtk::Button first_;
+  Gtk::Label firstWords_;
+  Gtk::Button* send_ = nullptr;
+  Gtk::Spinner sending_;
+};
+
+}  // namespace urnw::sidecar::support
