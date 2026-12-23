@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <clocale>
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -24,6 +25,18 @@ std::string AgoText(int64_t atMillis) {
 
 std::string DayText(int64_t atMillis) {
   return atMillis <= 0 ? std::string() : InOwnDigits(LocalDate(atMillis / 1000));
+}
+
+std::string MonthText(int64_t year, int64_t month) {
+  if (year < 1 || 9999 < year || month < 1 || 12 < month) return {};
+  const auto day =
+      Glib::DateTime::create_utc(static_cast<int>(year), static_cast<int>(month), 1, 0, 0, 0);
+  const char* name = std::setlocale(LC_TIME, nullptr);
+  const std::string locale = name ? name : "";
+  const Glib::ustring text = day.format(MonthPattern(locale));
+  // the C library's name of a month has a capital there, as at a line's start
+  const bool small = locale.compare(0, 2, "ru") == 0 || locale.compare(0, 2, "vi") == 0;
+  return InOwnDigits(small ? text.lowercase() : text);
 }
 
 std::string UnavailableLine(const ReadWords& words) {

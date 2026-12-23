@@ -727,9 +727,11 @@ void Row::SetValue(const Glib::ustring& value) {
   SetEnd(label, value);
 }
 
-void Row::SetGo(const Glib::ustring& value) {
+void Row::SetGo(const Glib::ustring& value, const Glib::ustring& reading) {
   SetValue(value);
   chevron_.set_visible(true);
+  endReading_ = reading.empty() ? value : reading;
+  Read();
 }
 
 void Row::SetStatus(Dot dot, const Glib::ustring& words) {

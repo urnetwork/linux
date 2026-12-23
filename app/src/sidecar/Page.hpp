@@ -36,6 +36,8 @@ namespace urnw::sidecar {
 std::string AgoText(int64_t atMillis);
 // The day a thing ends or began. "" for 0.
 std::string DayText(int64_t atMillis);
+// A month of a year, 1 to 12, inside a sentence: "December 2025". "" for none.
+std::string MonthText(int64_t year, int64_t month);
 
 // The view of a controller's `read`, where the screen needs no words of its own for
 // what it may not do or show. Null is no controller to be had.
@@ -151,6 +153,24 @@ class HeadRead : public Gtk::Box {
 
 // ---- screens -------------------------------------------------------------------
 
+// The pages of a controller's list, by either of the sdk's names for them.
+template <typename Controller>
+auto LoadOlder(const Controller& c, int) -> decltype(c.loadOlder()) {
+  c.loadOlder();
+}
+template <typename Controller>
+auto LoadOlder(const Controller& c, long) -> decltype(c.loadMore()) {
+  c.loadMore();
+}
+template <typename Controller>
+auto LoadNewer(const Controller& c, int) -> decltype(c.loadNewer()) {
+  c.loadNewer();
+}
+template <typename Controller>
+auto LoadNewer(const Controller& c, long) -> decltype(c.loadEarlier()) {
+  c.loadEarlier();
+}
+
 template <typename Controller, typename Snapshot>
 class ControllerScreen : public Screen {
  public:
@@ -217,8 +237,8 @@ class ListScreen : public ControllerScreen<Controller, Snapshot> {
         list_(ListWindow::Newest::Top, title) {
     head_.SetUnder(kGapBlock);
     list_.SetHead(head_);
-    list_.onOlder = [this] { this->Act([](const Controller& c) { c.loadOlder(); }); };
-    list_.onNewer = [this] { this->Act([](const Controller& c) { c.loadNewer(); }); };
+    list_.onOlder = [this] { this->Act([](const Controller& c) { LoadOlder(c, 0); }); };
+    list_.onNewer = [this] { this->Act([](const Controller& c) { LoadNewer(c, 0); }); };
     read_.OnRetry([this] { this->Act([](const Controller& c) { c.refresh(); }); });
     this->SetBody(list_);
   }
