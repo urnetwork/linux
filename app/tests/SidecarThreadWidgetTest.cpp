@@ -8,6 +8,7 @@
 #include <gtkmm.h>
 #include <gtkmm/init.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -18,11 +19,13 @@
 
 #include "sidecar/Kit.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
+#include "sidecar/bot/ThreadText.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -597,6 +600,89 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
 }
 
+// In the lowest window the page has less room than a long request: its words scroll, by
+// the keyboard too, and both answers stay in the card.
+void ALongRequestScrollsOverItsAnswers() {
+  bot::CardActions actions;
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarAgentApproval approval;
+  approval.key = "approval1";
+  approval.detail.emplace();
+  approval.detail->text = LongCommand();
+  approval.detail->can_approve = approval.detail->can_deny = true;
+  cards.Begin();
+  cards.Show(approval);
+  approval.key = "approval2";
+  approval.detail->text = "git push";
+  cards.Show(approval);
+  cards.End();
+  constexpr int kRoom = 240;
+  cards.SetRoom(kRoom);
+  NarrowPage page(cards);
+  Gtk::Widget* first = cards.get_first_child();
+  Gtk::Widget* second = first ? first->get_next_sibling() : nullptr;
+  Expect(first && first->get_height() == kRoom && second && second->get_height() < kRoom,
+         "a long request takes its room, and a short one what it needs");
+  Expect(cards.Least(cards.get_width()) < kRoom, "and it could do with less");
+  std::vector<Gtk::Button*> buttons;
+  Find(*first, buttons);
+  bool stand = buttons.size() == 2;
+  for (Gtk::Button* button : buttons) {
+    graphene_rect_t bounds;
+    stand = stand &&
+            gtk_widget_compute_bounds(GTK_WIDGET(button->gobj()), GTK_WIDGET(first->gobj()),
+                                      &bounds) &&
+            bounds.origin.y >= 0 && bounds.origin.y + bounds.size.height <= first->get_height();
+  }
+  Expect(stand, "both answers stand in its card");
+  Expect(StandsWhole(*first, "and line 39 of it"), "all of the request is there to scroll to");
+  std::vector<Gtk::ScrolledWindow*> scrollers;
+  Find(*first, scrollers);
+  Expect(scrollers.size() == 1 && scrollers.front()->get_focusable(),
+         "the keyboard reaches what is out of sight");
+  scrollers.clear();
+  Find(*second, scrollers);
+  Expect(scrollers.size() == 1 && !scrollers.front()->get_focusable(),
+         "and stops at no words that all stand");
+  cards.SetRoom(-1);
+  Settle();
+  Expect(first->get_height() > 10 * kRoom, "with room it stands whole again");
+}
+
+// How many widths let a line of the label's text end after the slash that begins a path.
+int WidthsThatCutAPath(Gtk::Label& label) {
+  const std::string text = label.get_text().raw();
+  const auto slashes = bot::RootSlashes(text);
+  PangoLayout* layout = pango_layout_copy(gtk_label_get_layout(label.gobj()));
+  int cut = 0;
+  for (int width = 40; width < 600; ++width) {
+    pango_layout_set_width(layout, width * PANGO_SCALE);
+    bool here = false;
+    for (GSList* at = pango_layout_get_lines_readonly(layout); at; at = at->next) {
+      const auto* line = static_cast<PangoLayoutLine*>(at->data);
+      const auto end = static_cast<size_t>(line->start_index + line->length);
+      here = here || std::find(slashes.begin(), slashes.end(), end - 1) != slashes.end();
+    }
+    cut += here;
+  }
+  g_object_unref(layout);
+  return cut;
+}
+
+void NoLineOfACommandEndsAfterALoneSlash() {
+  const std::string command = "rm -rf a /srv/b ~/old-things ../next/to/it host:/srv/c";
+  auto* plain = bot::MakeOutside(command, "ur-sc-code");
+  auto* exact = bot::MakeExact(command);
+  Gtk::Box both(Gtk::Orientation::VERTICAL, 0);
+  both.append(*plain);
+  both.append(*exact);
+  NarrowPage page(both);
+  Expect(WidthsThatCutAPath(*plain) > 0, "a plain text ends lines after a path's first slash");
+  const int cut = WidthsThatCutAPath(*exact);
+  Expect(cut == 0, "a command never does: " + std::to_string(cut) + " widths");
+  Expect(exact->get_text().raw() == command, "and it is copied as it is");
+}
+
 void AYesOrNoHasNoFirst() {
   std::string answered;
   bot::CardActions actions;
@@ -632,7 +718,9 @@ void APromptOfAnotherHarnessStandsWhole() {
   run.prompt->text = LongCommand();
   run.prompt->can_answer = true;
   ask.Set(run);
-  NarrowPage page(ask);
+  bot::CardStack stack;
+  stack.Put(ask, nullptr);
+  NarrowPage page(stack);
   Expect(StandsWhole(ask, "and line 39 of it"), "all of a harness's prompt stands");
   Gtk::Button* allow = ButtonNamed(ask, "Allow");
   Expect(allow && page.window().get_default_widget() != allow && page.window().get_focus() != allow,
@@ -720,6 +808,8 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  ALongRequestScrollsOverItsAnswers();
+  NoLineOfACommandEndsAfterALoneSlash();
   AYesOrNoHasNoFirst();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();

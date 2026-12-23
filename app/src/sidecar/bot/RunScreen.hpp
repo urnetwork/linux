@@ -92,7 +92,9 @@ class RunScreen final : public Screen, private BotLink::Run {
     DrawSheets();
   }
   void DrawRequests();
-  void ShowWaitingRoom();
+  // Where the head and the deadline stand, and how much of the page each part takes.
+  void Place();
+  void Fit();
   void DrawFoot();
   void DrawSheets();
   void DrawSheetsLater();
@@ -148,7 +150,9 @@ class RunScreen final : public Screen, private BotLink::Run {
   std::unique_ptr<RunHead> head_;
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
-  Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};  // under the bar, over the transcript
+  Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
+  Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript
+  Gtk::Widget* overColumn_ = nullptr;
   WorkLine* work_ = nullptr;
   std::unique_ptr<DeadlineCard> due_;
   ThreadList* list_ = nullptr;
@@ -167,7 +171,8 @@ class RunScreen final : public Screen, private BotLink::Run {
 #endif
   bool partsShown_ = false;
   bool footShown_ = false;
-  bool low_ = false;
+  bool low_ = false;    // no room for the head, the deadline and what is typed
+  bool short_ = false;  // none for a card and its actions over the transcript
   bool wide_ = true;
 
   // what the person opened, over the snapshots' own sheets

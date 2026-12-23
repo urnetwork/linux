@@ -158,22 +158,33 @@ WorkLine::WorkLine(std::function<void()> open) {
 }
 
 void WorkLine::Show(const Status* status) {
+  shown_ = status ? std::optional(*status) : std::nullopt;
+  Draw();
+}
+
+void WorkLine::SetLow(bool low) {
+  if (std::exchange(low_, low) != low) Draw();
+}
+
+void WorkLine::Draw() {
+  const Status* status = shown_ ? &*shown_ : nullptr;
   const bool shows = status && status->state == urnet::SidecarWorkRun &&
                      status->kind != urnet::SidecarWorkKindNoGoal;
   set_visible(shows);
   if (!shows) return;
   const std::string words = WorkProgressWords(*status);
-  const auto bar = BarOf(*status);
-  progress_.set_visible(bar.has_value());
-  words_.set_visible(!bar);
-  if (bar) {
-    progress_.Show(*bar, words);
-  } else {
-    SetWords(words_, words);
-  }
   // how it ended, or an activity that isn't known: no dot says either
   const auto dot = DotOf(status->activity);
   const std::string activity = Over(*status) || !dot ? "" : WorkActivityWords(*status);
+  const bool activityAlone = low_ && !activity.empty();
+  const auto bar = BarOf(*status);
+  progress_.set_visible(bar.has_value());
+  words_.set_visible(!bar && !activityAlone);
+  if (bar) {
+    progress_.Show(*bar, activityAlone ? "" : words);
+  } else {
+    SetWords(words_, words);
+  }
   activity_.set_visible(!activity.empty());
   auto* line = dynamic_cast<Gtk::Box*>(activity_.get_first_child());
   auto* said = line ? dynamic_cast<Gtk::Label*>(line->get_last_child()) : nullptr;

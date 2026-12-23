@@ -90,6 +90,24 @@ UR_TEST(AFoldedTextShowsItsEndWhileItIsWritten) {
 
 // ---- the field of a message (T1, T5) ---------------------------------------------------------
 
+UR_TEST(NoLineEndsAfterTheSlashThatBeginsAPath) {
+  const auto slashes = [](const std::string& text) {
+    std::string marked = text;
+    const auto found = RootSlashes(text);
+    for (auto at = found.rbegin(); at != found.rend(); ++at) marked.insert(*at + 1, "^");
+    return marked;
+  };
+  UR_EXPECT_TRUE(slashes("rm -rf a /srv/b") == std::string("rm -rf a /^srv/b"));
+  UR_EXPECT_TRUE(slashes("/srv") == std::string("/^srv"));
+  UR_EXPECT_TRUE(slashes("rm ~/old ../x ./y") == std::string("rm ~/^old ../^x ./^y"));
+  UR_EXPECT_TRUE(slashes("cp a host:/srv --to=/b \"/c d\"") ==
+                 std::string("cp a host:/^srv --to=/^b \"/^c d\""));
+  UR_EXPECT_TRUE(slashes("https://a.example/b") == std::string("https:/^/^a.example/b"));
+  // inside a path a line may end, and a slash that is all of its word stays so
+  UR_EXPECT_TRUE(slashes("a/b/c") == std::string("a/b/c"));
+  UR_EXPECT_TRUE(slashes("ls / \n/\n") == std::string("ls / \n/\n"));
+}
+
 UR_TEST(NoFieldWhereNobodyCanTakeAMessage) {
   for (const char* state : {"failed", "locked", "unavailable", "not_allowed", "", "a later one"}) {
     UR_EXPECT_TRUE(FieldOf(state, false) == Field::None);

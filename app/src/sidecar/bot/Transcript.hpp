@@ -37,6 +37,7 @@ class Transcript : public Gtk::Overlay {
   HeadRead read_;
   Gtk::Label* note_ = nullptr;
   Gtk::Button* newest_ = nullptr;
+  bool away_ = false;
   std::function<void()> retry_;
 };
 

@@ -17,6 +17,8 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/bot/BotParts.hpp"
+
 namespace urnet {
 struct SidecarAgentApproval;
 struct SidecarDelivery;
@@ -52,7 +54,7 @@ struct CardActions {
   std::function<void(const std::string& key)> sendRecommended;
 };
 
-class RunCards : public Gtk::Box {
+class RunCards : public CardStack {
  public:
   explicit RunCards(CardActions actions);
 

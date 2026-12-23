@@ -728,7 +728,7 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
         JoinFacts({EffectWords(effect), Shown(effect.description), SizeWords(effect.byte_count)}));
   }
   const bool quotes = !effect.step && !effect.loss && !effect.preview.empty();
-  SetWords(code, quotes ? Shown(effect.preview) : std::string());
+  SetExact(code, quotes ? effect.preview : std::string());
   quoted->set_visible(quotes);
 }
 

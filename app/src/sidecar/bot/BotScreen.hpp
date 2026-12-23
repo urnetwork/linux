@@ -66,7 +66,7 @@ class BotScreen : public ControllerScreen<Controller, Snapshot> {
         [](const urnet::SidecarBotRunSnapshot*) {});
   }
 
-  // The page's one button: at the foot, and in a window under 480 high, where it would
+  // The page's one button: at the foot, and in a window under 480 high (by the text's size), where it would
   // take a row's place, as words in the bar.
   void ShowButton(const std::optional<Action>& button) {
     button_ = button;
@@ -98,7 +98,7 @@ class BotScreen : public ControllerScreen<Controller, Snapshot> {
     if (looking_.connected()) return;
     looking_ = Glib::signal_idle().connect([this] {
       const int height = this->get_height();
-      const bool low = height > 0 && height < kLowHeight;
+      const bool low = height > 0 && height < kLowHeight * TextScale();
       if (low != low_) {
         low_ = low;
         ShowButton(button_);

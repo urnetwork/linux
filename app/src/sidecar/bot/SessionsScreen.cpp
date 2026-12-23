@@ -95,7 +95,7 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   rows_.onNewer = [this] { Act([](const Controller& c) { c.loadNewer(); }); };
   rows_.onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
   watched_.onSize = [this] {
-    const bool low = get_height() < kLowHeight;
+    const bool low = get_height() < kLowHeight * TextScale();
     if (low == low_) return;
     low_ = low;
     DrawFoot();

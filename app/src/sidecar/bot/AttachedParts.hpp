@@ -80,6 +80,7 @@ class AttachedCards : public Gtk::Box {
  public:
   AttachedCards(Gtk::Widget& over, const ScreenContext& context);
   ~AttachedCards() override;
+  CardStack& asks() { return asks_; }
   void ShowSample(const urnet::SidecarAttachedRunsSnapshot& sample);
 
  private:
@@ -89,7 +90,7 @@ class AttachedCards : public Gtk::Box {
   Gtk::Widget& over_;
   const ScreenContext context_;
   std::optional<urnet::SidecarAttachedRunsSnapshot> shown_;
-  Gtk::Box asks_{Gtk::Orientation::VERTICAL, 12};
+  CardStack asks_;
   std::vector<std::pair<std::string, AttachedAsk*>> cards_;
   KeyedGroup runs_;
   std::unique_ptr<AttachedRunsHolder> holder_;

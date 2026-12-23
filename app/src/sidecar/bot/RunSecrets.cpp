@@ -228,7 +228,7 @@ void RunSecrets::Draw() {
   }
   set_visible(!asked.empty());
   if (asked.empty()) {
-    for (const auto& [key, card] : cards_) questions_.remove(*card);
+    for (const auto& [key, card] : cards_) card->unparent();
     cards_.clear();
     return;
   }
@@ -255,16 +255,15 @@ void RunSecrets::Draw() {
     AttentionCard* card = nullptr;
     if (held == cards_.end()) {
       card = Gtk::make_managed<AttentionCard>();
-      questions_.append(*card);
     } else {
       card = held->second;
       cards_.erase(held);
     }
-    if (!kept.empty()) questions_.reorder_child_after(*card, *kept.back().second);
+    questions_.Put(*card, kept.empty() ? nullptr : kept.back().second);
     DrawQuestion(*card, *found, index);
     kept.emplace_back(found->Key, card);
   }
-  for (const auto& [key, card] : cards_) questions_.remove(*card);
+  for (const auto& [key, card] : cards_) card->unparent();
   cards_ = std::move(kept);
   questions_.set_visible(open_);
   local_->set_visible(open_ && reading_->DeviceOnly);

@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <utility>
 
+#include <adwaita.h>
+
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
@@ -143,6 +145,7 @@ RunHead::RunHead(HeadRoutes routes) {
   scroller_.set_propagate_natural_height(true);
   scroller_.set_hexpand(true);
   scroller_.set_child(pills_);
+  scroller_.add_css_class("ur-bot-pills");
   // as wide as the words need, and the row scrolls
   if (auto* port = dynamic_cast<Gtk::Viewport*>(scroller_.get_child())) {
     port->set_hscroll_policy(Gtk::Scrollable::Policy::NATURAL);
@@ -207,6 +210,15 @@ void RunHead::SetPill(Pill& pill, const Glib::ustring& words, const Glib::ustrin
   }
 }
 
+// It fades where it goes on, and with high contrast its edge cuts it.
+void RunHead::ShowFade() {
+  if (adw_style_manager_get_high_contrast(adw_style_manager_get_default())) {
+    scroller_.remove_css_class("fades");
+  } else {
+    scroller_.add_css_class("fades");
+  }
+}
+
 // Only a name wider than half of the row is cut.
 void RunHead::Narrow() {
   if (narrowing_.connected()) return;
@@ -218,6 +230,7 @@ void RunHead::Narrow() {
           if (half > 0) pill->limit->SetLimit(half);
         }
         ShowOpen();
+        ShowFade();
         return false;
       },
       Glib::PRIORITY_HIGH_IDLE + 15);

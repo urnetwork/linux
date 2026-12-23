@@ -5,11 +5,13 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 
 #include <gtkmm.h>
 
 #include "sidecar/KitControls.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnet {
 struct SidecarWorkStatus;
@@ -28,8 +30,15 @@ class WorkLine : public Gtk::Button {
   explicit WorkLine(std::function<void()> open);
   // Hidden for null, and for a run without a goal, which has no bar.
   void Show(const urnet::SidecarWorkStatus* status);
+  // In a low window one line stands under the bar: what it does now, or else how far it
+  // is. A screen reader hears both.
+  void SetLow(bool low);
 
  private:
+  void Draw();
+
+  std::optional<urnet::SidecarWorkStatus> shown_;
+  bool low_ = false;
   Gtk::Box column_{Gtk::Orientation::VERTICAL, 6};
   Progress progress_;
   Gtk::Label words_;

@@ -99,6 +99,7 @@ class RunHead {
   void SetPill(Pill& pill, const Glib::ustring& words, const Glib::ustring& spoken = {},
                bool warns = false);
   void ShowAgents();
+  void ShowFade();
   void Narrow();
   // The last pill names its parts where every pill then stands whole on the line.
   void ShowOpen();

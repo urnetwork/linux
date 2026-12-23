@@ -26,6 +26,9 @@ Gtk::Label* MakeOutside(const std::string& text, const char* style = "ur-sc-body
 
 // A command, a request or an output exactly, on its own ground: every line of it.
 Gtk::Label* MakeExact(const std::string& text);
+// Sets such a text, or a command elsewhere. No line of it ends in a hyphen of ours, or
+// after the slash that begins a path. What is copied is the text itself.
+void SetExact(Gtk::Label& label, const std::string& text);
 
 // Sets a label that a snapshot draws again, and leaves one that says it already.
 void SetWords(Gtk::Label& label, const Glib::ustring& text);
@@ -62,8 +65,55 @@ class ActionLine : public Gtk::Widget {
   Gtk::MenuButton* menu_ = nullptr;
 };
 
+// So many lines of the body's text, at the size the person reads.
+int LinesHigh(int lines);
+
+// Words over a card's actions. They take the height they need, or what is left of it, two
+// lines at the least, and scroll in that; the arrow keys reach what is out of sight then.
+class GivingWay : public Gtk::Widget {
+ public:
+  GivingWay();
+  ~GivingWay() override;
+  Gtk::Box& words() { return words_; }
+  void SetName(const Glib::ustring& name);  // for a screen reader
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  Gtk::ScrolledWindow scroller_;
+  Gtk::Box words_{Gtk::Orientation::VERTICAL, 8};
+};
+
+// Cards under one another that wait for the person's word. Each takes the height it
+// needs. Where it has less, what gives way in it does, and its buttons always stand.
+class CardStack : public Gtk::Widget {
+ public:
+  CardStack();
+  ~CardStack() override;
+  // After `before`, or first. One that stands there already stays as it is.
+  void Put(Gtk::Widget& card, Gtk::Widget* before);
+  void SetRoom(int height);  // the most that one card takes, -1 for all it needs
+  // What the first card can't do without in `width`, 0 for no card.
+  int Least(int width) const;
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  int High(const Gtk::Widget& card, int width) const;
+
+  int room_ = -1;
+};
+
 // Something waits on the person: the kit's outlined card, whose parts a snapshot sets
-// again. All of what is decided stands over the actions, whole.
+// again. All of what is decided stands over the actions, whole. In a CardStack.
 class AttentionCard : public Gtk::Box {
  public:
   explicit AttentionCard(ButtonKind lead = ButtonKind::Secondary);
@@ -72,6 +122,7 @@ class AttentionCard : public Gtk::Box {
             std::vector<Action> actions, bool even = false);
 
  private:
+  GivingWay said_;
   Gtk::Label title_;
   Gtk::Label* text_ = nullptr;
   Gtk::Label* command_ = nullptr;
@@ -109,6 +160,8 @@ class AnswerField : public Gtk::Box {
   bool setting_ = false;
 };
 
+inline constexpr int kReadableWidth = 720;
+inline constexpr int kColumnEdge = 16;
 // The page's column, for something over its rows that does not scroll with them.
 Gtk::Widget* InColumn(Gtk::Widget& content);
 

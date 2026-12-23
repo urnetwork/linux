@@ -45,9 +45,16 @@ class DeadlineCard : public Gtk::Box {
   // Hidden where there is neither a deadline nor, while the run works, what it
   // understood by its goal.
   void Show(const urnet::SidecarRunDeadlineSnapshot* snapshot, bool running);
+  // One row, whose actions are in its menu, unless it waits for the person. Seen from the
+  // next Show on.
+  void SetFolded(bool folded) { folded_ = folded; }
 
  private:
+  void ShowMenu(std::vector<Action> acts);
+
   const DeadlineActions actions_;
+  bool folded_ = false;
+  std::vector<Action> menu_;  // what the row's menu does, none while it has none
   Group card_;
   Row* line_ = nullptr;
   ActionLine* acts_ = nullptr;

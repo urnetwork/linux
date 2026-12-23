@@ -283,7 +283,7 @@ class ToolPart : public FoldingPart {
     tool_ = *row.tool;
     text_ = text;
     SetWords(name_, Shown(tool_.name));
-    SetWords(summary_, Shown(tool_.summary));
+    SetExact(summary_, tool_.summary);
     summary_.set_tooltip_text(Shown(tool_.summary));
     ShowState();
     const std::string changed = tool_.diff
@@ -603,7 +603,8 @@ class SaidPart : public RowPart {
                            "This run read outside content. Check the "
                            "destination."),
                         "ur-sc-warned"));
-    auto* text = MakeOutside(approval.text, "ur-sc-code");
+    auto* text = MakeOutside({}, "ur-sc-code");
+    SetExact(*text, approval.text);
     text->add_css_class("ur-bot-muted");
     append(*text);
     if (approval.shortened) Faint("…", "ur-sc-code");

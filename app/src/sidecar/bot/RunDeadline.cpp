@@ -79,6 +79,30 @@ DeadlineCard::DeadlineCard(DeadlineActions actions)
   set_visible(false);
 }
 
+// The menu stays the same button, open or not, while what it offers is the same.
+void DeadlineCard::ShowMenu(std::vector<Action> acts) {
+  const bool stays =
+      acts.size() == menu_.size() &&
+      std::equal(acts.begin(), acts.end(), menu_.begin(), [](const Action& one, const Action& two) {
+        return one.label == two.label && one.enabled == two.enabled;
+      });
+  menu_ = std::move(acts);
+  if (menu_.empty()) {
+    line_->SetGo();
+    return;
+  }
+  if (stays) return;
+  std::vector<Action> offered = menu_;
+  for (size_t i = 0; i < offered.size(); ++i) {
+    offered[i].run = [this, i] {
+      // its own copy: what it does may set them anew
+      if (i >= menu_.size()) return;
+      if (const auto run = menu_[i].run) run();
+    };
+  }
+  line_->SetMenu(offered);
+}
+
 void DeadlineCard::Show(const Deadline* snapshot, bool running) {
   const urnet::SidecarRunCard* card = snapshot && snapshot->card ? &*snapshot->card : nullptr;
   const bool due = card && HasDeadline(*card);
@@ -91,6 +115,7 @@ void DeadlineCard::Show(const Deadline* snapshot, bool running) {
     line_->SetNoteLines(2);
     line_->SetNote(Shown(card->intent->goal.empty() ? card->intent->ask : card->intent->goal));
     line_->SetBusy(false);
+    ShowMenu({});
     acts_->Set({});
     failed_.Show({});
     return;
@@ -140,7 +165,9 @@ void DeadlineCard::Show(const Deadline* snapshot, bool running) {
                       [this, run, revision] { actions_.removeDue(run, revision); }, false, idle});
     }
   }
-  acts_->Set(std::move(acts));
+  const bool inMenu = folded_ && !card->can_review;
+  ShowMenu(inMenu ? acts : std::vector<Action>{});
+  acts_->Set(inMenu ? std::vector<Action>{} : std::move(acts));
   failed_.Show(
       snapshot->failed_act.empty()
           ? ""

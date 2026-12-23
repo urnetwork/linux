@@ -18,14 +18,33 @@
 namespace urnw::sidecar::bot {
 namespace {
 
-// under this the head, the deadline and the composer leave no room to read
+// Room counts by the text's size too: at twice the size a page is half as large. Under
+// this one the head, the deadline and the composer leave no room to read,
 constexpr int kLowHeight = 480;
+// and under this one a card and its actions don't.
+constexpr int kShortHeight = 640;
 constexpr int kWideWidth = 600;
+// on less, one line for all of the head leaves the session's name two letters
+constexpr int kOneLineHead = 360;
 // where the agents' feed stands beside the run, and what it takes there
 constexpr int kFeedFrom = 840;
 constexpr int kFeedWidth = 340;
-// one card's first lines, in the least of windows
-constexpr int kWaitingLeast = 96;
+// what waits: its own margins, and of what stands under a card there its edge
+constexpr int kWaitingTop = 4;
+constexpr int kWaitingBottom = 12;
+constexpr int kMoreInView = 20;
+
+// Into another place, and the keyboard's focus stays in it.
+void MoveTo(Gtk::Box& place, Gtk::Widget& part) {
+  auto* before = dynamic_cast<Gtk::Box*>(part.get_parent());
+  if (before == &place) return;
+  auto* root = dynamic_cast<Gtk::Window*>(part.get_root());
+  Gtk::Widget* focus = root ? root->get_focus() : nullptr;
+  if (focus && focus != &part && !focus->is_ancestor(part)) focus = nullptr;
+  if (before) before->remove(part);
+  place.append(part);
+  if (focus) focus->grab_focus();
+}
 
 const urnet::SidecarRunCard* CardOf(const urnet::SidecarRunDeadlineSnapshot* snapshot) {
   return snapshot && snapshot->card ? &*snapshot->card : nullptr;
@@ -163,7 +182,8 @@ void RunScreen::MakeParts() {
   over_.append(*due_);
   over_.set_margin_top(4);
   over_.set_margin_bottom(8);
-  body_.append(*InColumn(over_));
+  overPlace_.append(over_);
+  body_.append(*(overColumn_ = InColumn(overPlace_)));
 
   list_ = Gtk::make_managed<ThreadList>(links_);
   list_->set_vexpand(true);
@@ -238,14 +258,14 @@ void RunScreen::MakeParts() {
   waiting_.append(*cards_);
   secrets_ = std::make_unique<RunSecrets>(*this, context());
   waiting_.append(*secrets_);
-  secrets_->property_visible().signal_changed().connect([this] { ShowWaitingRoom(); });
+  secrets_->property_visible().signal_changed().connect([this] { Place(); });
   attached_ = Gtk::make_managed<AttachedCards>(*this, context());
   waiting_.append(*attached_);
-  attached_->property_visible().signal_changed().connect([this] { ShowWaitingRoom(); });
+  attached_->property_visible().signal_changed().connect([this] { Place(); });
   asks_ = Gtk::make_managed<RunCards>(std::move(act));
   waiting_.append(*asks_);
-  waiting_.set_margin_top(4);
-  waiting_.set_margin_bottom(12);
+  waiting_.set_margin_top(kWaitingTop);
+  waiting_.set_margin_bottom(kWaitingBottom);
   waitingRoom_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
   waitingRoom_.set_propagate_natural_height(true);
   waitingRoom_.set_child(*InColumn(waiting_));
@@ -335,6 +355,7 @@ void RunScreen::HoldAll() {
       context().host.loops(), [this](const PlanHolder::SnapshotPtr& snapshot) {
         plan_ = snapshot ? std::optional(*snapshot) : std::nullopt;
         work_->Show(plan_ && plan_->status ? &*plan_->status : nullptr);
+        Fit();
       });
   const auto show = [this](bool shown) {
     threadHolder_->SetShown(shown);
@@ -662,7 +683,7 @@ void RunScreen::DrawFoot() {
 
 void RunScreen::DrawDeadline() {
   due_->Show(Of(deadline_), thread_ && thread_->running);
-  ShowWaitingRoom();
+  Place();
 }
 
 void RunScreen::DrawCards() {
@@ -712,12 +733,56 @@ void RunScreen::DrawCards() {
   }
   cards_->set_visible(cards_->count() > 0);
   asks_->set_visible(asks_->count() > 0);
-  ShowWaitingRoom();
+  Place();
 }
 
-void RunScreen::ShowWaitingRoom() {
-  waitingRoom_.set_visible(cards_->count() + asks_->count() > 0 || attached_->get_visible() ||
-                           secrets_->get_visible() || (low_ && due_->get_visible()));
+// ---- the room each part has -------------------------------------------------------------
+
+// The deadline heads the run, and in a low window it stands over the message field. Where
+// a decision waits there, that has the room: the head goes under it too, one turn of the
+// wheel or a press of Tab away.
+void RunScreen::Place() {
+  const bool waits = cards_->count() + asks_->count() > 0 || attached_->get_visible() ||
+                     secrets_->get_visible();
+  MoveTo(low_ ? waiting_ : over_, *due_);
+  MoveTo(low_ && waits ? waiting_ : overPlace_, over_);
+  waitingRoom_.set_visible(waits || (low_ && due_->get_visible()));
+  Fit();
+}
+
+// What waits scrolls by itself. Two lines of the transcript stay in view over the field,
+// unless a card had no room for its buttons then.
+void RunScreen::Fit() {
+  const int page = watched_.get_height();
+  const int width = watched_.get_width();
+  if (page <= 0 || width <= 0) return;
+  const CardStack* first = nullptr;
+  bool more = false;  // something stands under the first card
+  const std::vector<std::pair<Gtk::Widget*, CardStack*>> parts = {
+      {cards_, cards_},
+      {secrets_.get(), &secrets_->questions()},
+      {attached_, &attached_->asks()},
+      {asks_, asks_},
+  };
+  int cards = 0;
+  for (const auto& [part, stack] : parts) {
+    if (!part->get_visible()) continue;
+    for (auto* card = stack->get_first_child(); card; card = card->get_next_sibling()) ++cards;
+    if (!first && stack->get_visible() && stack->get_first_child()) first = stack;
+    // the secrets' own head, and the other sessions
+    more = more || part != stack;
+  }
+  more = more || cards > 1 || (low_ && cards > 0);
+  // the column counts by the text's size, as the kit's pages do
+  const int column =
+      std::min(width, ScaledDip(kReadableWidth, TextScale())) - 2 * kColumnEdge;
+  const int over = MeasureOf(*overColumn_, Gtk::Orientation::VERTICAL, width, true);
+  const int left = page - over - LinesHigh(2);
+  const int edges = kWaitingTop + kWaitingBottom + (more ? kMoreInView : 0);
+  const int most = std::max({std::min(low_ && first ? page : page / 2, left),
+                             (first ? first->Least(column) : LinesHigh(2)) + edges});
+  waitingRoom_.set_max_content_height(most);
+  for (const auto& [part, stack] : parts) stack->SetRoom(most - edges);
 }
 
 // ---- the sheets -----------------------------------------------------------------------
@@ -904,35 +969,32 @@ void RunScreen::SetForm() {
   const int height = get_height();
   if (width <= 0 || height <= 0) return;
   ShowFeed();
-  const bool wide = width - (feed_ ? kFeedWidth * TextScale() : 0) >= kWideWidth;
-  const bool low = height < kLowHeight;
-  // what waits scrolls by itself, and the transcript keeps half of the page
-  waitingRoom_.set_max_content_height(std::max(kWaitingLeast, height / 2));
-  list_->ShowNewest(!list_->rows().atNewest());
-  if (wide == wide_ && low == low_) return;
-  const bool words = wide != wide_;
-  wide_ = wide;
-  head_->SetForm(wide, low);
-  if (low != low_) {
-    low_ = low;
-    // the deadline heads the run, and stands first of what waits where the page is too
-    // low for both
-    if (low) {
-      over_.remove(*due_);
-      waiting_.prepend(*due_);
-    } else {
-      waiting_.remove(*due_);
-      over_.append(*due_);
-    }
-    ShowWaitingRoom();
+  const double scale = TextScale();
+  const double across = width / scale - (feed_ ? kFeedWidth : 0);
+  const bool wide = across >= kWideWidth;
+  const bool low = height / scale < kLowHeight;
+  const bool isShort = height / scale < kShortHeight;
+  const bool words = std::exchange(wide_, wide) != wide;
+  head_->SetForm(wide, low && across >= kOneLineHead);
+  low_ = low;
+  work_->SetLow(low);
+  if (std::exchange(short_, isShort) != isShort) {
+    due_->SetFolded(isShort);
+    DrawDeadline();
   }
   if (words) DrawHead();
+  Place();
+  list_->ShowNewest(!list_->rows().atNewest());
 }
 
 // The agents' feed beside the run, where there is room for both. What is typed there
 // stays with the link as it comes and goes.
 void RunScreen::ShowFeed() {
-  bool beside = partsShown_ && get_width() >= kFeedFrom * TextScale();
+  // the run keeps the width it needs, in the language and the text size it is read in
+  const double feedWidth = kFeedWidth * TextScale();
+  bool beside = partsShown_ && get_width() >= kFeedFrom * TextScale() &&
+                get_width() >= LeastWidth(*get_first_child()) +
+                                   (feed_ ? LeastWidth(*feed_) : static_cast<int>(feedWidth));
 #ifdef UR_DEVELOPER_SHELL
   if (sample_ && !feedSample_) beside = false;
 #endif
@@ -946,7 +1008,7 @@ void RunScreen::ShowFeed() {
   context.route = FeedRoute();
   feed_ = Gtk::make_managed<FeedScreen>(context, link_);
   feed_->add_css_class("ur-bot-pane");
-  feed_->set_size_request(static_cast<int>(kFeedWidth * TextScale()), -1);
+  feed_->set_size_request(static_cast<int>(feedWidth), -1);
   feed_->set_hexpand(false);
   // the run, and the feed at its end
   set_orientation(Gtk::Orientation::HORIZONTAL);

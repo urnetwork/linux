@@ -38,6 +38,8 @@ class RunSecrets : public Gtk::Box {
   bool canRedact() const { return reading_ && !run_.empty(); }
   void Preview(const Glib::ustring& selected);
 
+  CardStack& questions() { return questions_; }
+
   void ShowSample(const urnet::SidecarPrivacySnapshot& sample, const std::string& name);
 
  private:
@@ -60,7 +62,7 @@ class RunSecrets : public Gtk::Box {
 
   Group head_;
   Row* title_ = nullptr;
-  Gtk::Box questions_{Gtk::Orientation::VERTICAL, 12};
+  CardStack questions_;
   std::vector<std::pair<std::string, AttentionCard*>> cards_;
   Gtk::Label* local_ = nullptr;
   Gtk::Button* page_ = nullptr;

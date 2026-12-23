@@ -34,7 +34,9 @@ void Transcript::SetRows(WindowedListBase& rows) {
   rows.ReadByRow();
   rows.StandAtFoot();
   rows.SetHead(head_);
-  set_child(rows);
+  auto* watched = Gtk::make_managed<SizeWatch>(rows);
+  watched->onSize = [this] { ShowNewest(away_); };
+  set_child(*watched);
 
   newest_ = MakeIconButton("go-bottom-symbolic", T_("bot_run_newest", "Go to the newest"),
                            [this] { rows_->JumpToNewest(); });
@@ -57,6 +59,7 @@ void Transcript::ShowNote(const Glib::ustring& note) {
 }
 
 void Transcript::ShowNewest(bool away) {
+  away_ = away;
   // where the page leaves less than its height it would stand over the head
   newest_->set_visible(away && get_height() >= kNewestRoom);
 }

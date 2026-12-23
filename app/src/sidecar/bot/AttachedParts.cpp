@@ -241,17 +241,16 @@ void AttachedCards::Draw() {
     if (held == cards_.end()) {
       card = Gtk::make_managed<AttachedAsk>(
           [this](std::function<void(const Controller&)> act) { holder_->Act(std::move(act)); });
-      asks_.append(*card);
       came = true;
     } else {
       card = held->second;
       cards_.erase(held);
     }
-    if (!kept.empty()) asks_.reorder_child_after(*card, *kept.back().second);
+    asks_.Put(*card, kept.empty() ? nullptr : kept.back().second);
     card->Set(*run);
     kept.emplace_back(key, card);
   }
-  for (const auto& [key, card] : cards_) asks_.remove(*card);
+  for (const auto& [key, card] : cards_) card->unparent();
   cards_ = std::move(kept);
   asks_.set_visible(!cards_.empty());
 

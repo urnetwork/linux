@@ -74,7 +74,7 @@ void InstructionsScreen::Draw(const urnet::SidecarAgentInstructionsSnapshot* sna
   failed_.Show(AttachedFailureWords(snapshot->failed_reason));
   newerNote_->set_visible(now->has_newer);
   newer_->set_visible(now->has_newer);
-  SetWords(*newer_, now->has_newer ? now->text : "");
+  SetExact(*newer_, now->has_newer ? now->text : "");
   if (!drafts) {
     ShowFoot({});
     return;

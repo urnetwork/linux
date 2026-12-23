@@ -12,6 +12,7 @@
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/bot/ThreadText.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -34,6 +35,15 @@ constexpr const char* kBotCss = R"CSS(
 .ur-bot-added { color: $green; }
 .ur-bot-removed { color: $danger; }
 .ur-bot-thread listview { padding: 4px 0 12px 0; }
+/* a line of either may be all there is room for */
+.ur-bot-thread scrollbar slider, .ur-bot-gives scrollbar slider { min-height: 12px; }
+.ur-bot-gives:focus-visible { outline: 2px solid $blue; outline-offset: 2px; border-radius: 4px; }
+
+/* the row goes on where it fades */
+.ur-bot-pills.fades undershoot.left { background: linear-gradient(to right, $page, alpha($page, 0) 24px); }
+.ur-bot-pills.fades undershoot.right { background: linear-gradient(to left, $page, alpha($page, 0) 24px); }
+.ur-sc-bar .ur-bot-pills.fades undershoot.left { background: linear-gradient(to right, $raised, alpha($raised, 0) 24px); }
+.ur-sc-bar .ur-bot-pills.fades undershoot.right { background: linear-gradient(to left, $raised, alpha($raised, 0) 24px); }
 
 button.ur-bot-pill {
   background: none; background-image: none; box-shadow: none;
@@ -132,10 +142,27 @@ void SetWords(Gtk::Label& label, const Glib::ustring& text) {
   if (label.get_text() != text) label.set_text(text);
 }
 
+void SetExact(Gtk::Label& label, const std::string& text) {
+  const std::string shown = SanitizeExternalDisplayText(text);
+  if (label.get_text().raw() == shown && gtk_label_get_attributes(label.gobj())) return;
+  PangoAttrList* attributes = pango_attr_list_new();
+  pango_attr_list_insert(attributes, pango_attr_insert_hyphens_new(FALSE));
+  for (const size_t slash : RootSlashes(shown)) {
+    // the slash and what follows it
+    PangoAttribute* whole = pango_attr_allow_breaks_new(FALSE);
+    whole->start_index = static_cast<guint>(slash);
+    whole->end_index = static_cast<guint>(g_utf8_next_char(shown.c_str() + slash + 1) - shown.c_str());
+    pango_attr_list_insert(attributes, whole);
+  }
+  label.set_text(shown);
+  gtk_label_set_attributes(label.gobj(), attributes);
+  pango_attr_list_unref(attributes);
+}
+
 Gtk::Label* MakeExact(const std::string& text) {
-  auto* label = MakeOutside(text, "ur-sc-code");
+  auto* label = MakeOutside({}, "ur-sc-code");
   label->add_css_class("ur-sc-codeblock");
-  label->set_wrap_mode(Pango::WrapMode::CHAR);
+  SetExact(*label, text);
   return label;
 }
 
@@ -261,6 +288,116 @@ void ActionLine::measure_vfunc(Gtk::Orientation orientation, int forSize, int& m
 
 void ActionLine::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 
+// ---- cards that have less room than they need ------------------------------------------
+
+int LinesHigh(int lines) {
+  constexpr int kLine = 18;
+  return static_cast<int>(lines * kLine * TextScale());
+}
+
+GivingWay::GivingWay() {
+  scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller_.add_css_class("ur-bot-gives");
+  scroller_.set_child(words_);
+  scroller_.set_focusable(false);
+  // a stop for the keyboard while words are out of sight, and only then
+  scroller_.get_vadjustment()->signal_changed().connect([this] {
+    const auto place = scroller_.get_vadjustment();
+    scroller_.set_focusable(place->get_upper() > place->get_page_size() + 1);
+  });
+  scroller_.insert_at_end(*this);
+  ReleaseChildrenWith(*this);
+}
+
+GivingWay::~GivingWay() { ReleaseChildren(*this); }
+
+void GivingWay::SetName(const Glib::ustring& name) {
+  kit::SetAccessibleLabel(scroller_, name);
+}
+
+Gtk::SizeRequestMode GivingWay::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void GivingWay::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                              int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  minimum = MeasureOf(words_, orientation, forSize, false);
+  natural = MeasureOf(words_, orientation, forSize, true);
+  if (orientation == Gtk::Orientation::VERTICAL) minimum = std::min(natural, LinesHigh(2));
+}
+
+void GivingWay::size_allocate_vfunc(int width, int height, int) {
+  // a scrolled window wants room for its bar, also where one line is all there is
+  const int least = MeasureOf(scroller_, Gtk::Orientation::VERTICAL, width, false);
+  scroller_.size_allocate(Gtk::Allocation(0, 0, width, std::max(height, least)), -1);
+}
+
+namespace {
+constexpr int kBetweenCards = 12;
+}
+
+CardStack::CardStack() { ReleaseChildrenWith(*this); }
+
+CardStack::~CardStack() { ReleaseChildren(*this); }
+
+void CardStack::Put(Gtk::Widget& card, Gtk::Widget* before) {
+  if (card.get_parent() == this && card.get_prev_sibling() == before) return;
+  if (before) {
+    card.insert_after(*this, *before);
+  } else {
+    card.insert_at_start(*this);
+  }
+}
+
+void CardStack::SetRoom(int height) {
+  if (std::exchange(room_, height) != height) queue_resize();
+}
+
+int CardStack::Least(int width) const {
+  for (const auto* card = get_first_child(); card; card = card->get_next_sibling()) {
+    if (card->get_visible()) return MeasureOf(*card, Gtk::Orientation::VERTICAL, width, false);
+  }
+  return 0;
+}
+
+int CardStack::High(const Gtk::Widget& card, int width) const {
+  const int whole = MeasureOf(card, Gtk::Orientation::VERTICAL, width, true);
+  if (room_ < 0 || whole <= room_) return whole;
+  return std::max(room_, MeasureOf(card, Gtk::Orientation::VERTICAL, width, false));
+}
+
+Gtk::SizeRequestMode CardStack::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void CardStack::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                              int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  minimum = natural = 0;
+  int high = -kBetweenCards;
+  for (const auto* card = get_first_child(); card; card = card->get_next_sibling()) {
+    if (!card->get_visible()) continue;
+    if (orientation == Gtk::Orientation::HORIZONTAL) {
+      minimum = std::max(minimum, MeasureOf(*card, orientation, -1, false));
+      natural = std::max(natural, MeasureOf(*card, orientation, -1, true));
+    } else {
+      high += High(*card, forSize) + kBetweenCards;
+    }
+  }
+  if (orientation == Gtk::Orientation::VERTICAL) minimum = natural = std::max(0, high);
+}
+
+void CardStack::size_allocate_vfunc(int width, int, int) {
+  int y = 0;
+  for (auto* card = get_first_child(); card; card = card->get_next_sibling()) {
+    if (!card->get_visible()) continue;
+    const int high = High(*card, width);
+    card->size_allocate(Gtk::Allocation(0, y, width, high), -1);
+    y += high + kBetweenCards;
+  }
+}
+
 // ---- something that waits on the person ------------------------------------------------
 
 AttentionCard::AttentionCard(ButtonKind lead)
@@ -272,20 +409,22 @@ AttentionCard::AttentionCard(ButtonKind lead)
   title_.set_xalign(0);
   title_.set_wrap(true);
   title_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
-  append(title_);
+  said_.words().append(title_);
   text_ = MakeWords({}, "ur-sc-body", true);
-  append(*text_);
+  said_.words().append(*text_);
   command_ = MakeExact({});
-  append(*command_);
+  said_.words().append(*command_);
+  append(said_);
   append(actions_);
 }
 
 void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
                          const std::string& command, std::vector<Action> actions, bool even) {
+  if (title_.get_text() != title) said_.SetName(title);
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());
-  SetWords(*command_, SanitizeExternalDisplayText(command));
+  SetExact(*command_, command);
   command_->set_visible(!command.empty());
   actions_.Set(std::move(actions), even);
 }
@@ -393,13 +532,11 @@ void AnswerField::ShowHint() { hint_.set_visible(text_.get_buffer()->get_char_co
 // ---- the column ------------------------------------------------------------------------
 
 Gtk::Widget* InColumn(Gtk::Widget& content) {
-  constexpr int kColumnWidth = 720;
-  constexpr int kColumnEdge = 16;
   content.set_margin_start(kColumnEdge);
   content.set_margin_end(kColumnEdge);
   auto* clamp = ADW_CLAMP(adw_clamp_new());
-  adw_clamp_set_maximum_size(clamp, kColumnWidth);
-  adw_clamp_set_tightening_threshold(clamp, kColumnWidth);
+  adw_clamp_set_maximum_size(clamp, kReadableWidth);
+  adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
   adw_clamp_set_child(clamp, content.gobj());
   return Glib::wrap(GTK_WIDGET(clamp));
 }

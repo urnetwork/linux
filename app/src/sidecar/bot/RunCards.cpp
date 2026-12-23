@@ -156,7 +156,9 @@ std::string DeliveryProblem(const std::string& problem) {
 class DeliveryCard : public Card {
  public:
   explicit DeliveryCard(const CardActions& actions) : Card(actions) {
-    append(what_);
+    said_.words().append(what_);
+    said_.SetName(T_("delivery_review_failed", "Didn't pass review"));
+    append(said_);
     append(card_);
     append(problem_);
   }
@@ -204,6 +206,7 @@ class DeliveryCard : public Card {
   }
 
  private:
+  GivingWay said_;
   Group what_;
   AttentionCard card_;
   FailedLine problem_;
@@ -426,9 +429,11 @@ class QuestionCard : public Card {
                   actions_.setOther(key_, part, chosen, text);
                 }}) {
     untrusted_ = MakeWords(T_("bot_run_untrusted_text", "Untrusted text"), "ur-sc-warned");
-    append(*untrusted_);
-    append(parts_);
-    append(*(note_ = MakeNote({})));
+    said_.words().append(*untrusted_);
+    said_.words().append(parts_);
+    said_.words().append(*(note_ = MakeNote({})));
+    said_.SetName(T_("bot_run_request_title", "The agent asks"));
+    append(said_);
     append(failed_);
     append(acts_);
   }
@@ -463,6 +468,7 @@ class QuestionCard : public Card {
 
  private:
   std::string key_;
+  GivingWay said_;
   Gtk::Label* untrusted_ = nullptr;
   QuestionParts parts_;
   Gtk::Label* note_ = nullptr;
@@ -472,8 +478,7 @@ class QuestionCard : public Card {
 
 }  // namespace
 
-RunCards::RunCards(CardActions actions)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 12), actions_(std::move(actions)) {}
+RunCards::RunCards(CardActions actions) : actions_(std::move(actions)) {}
 
 template <typename Made, typename Value>
 void RunCards::Place(const std::string& key, const Value& value) {
@@ -482,22 +487,12 @@ void RunCards::Place(const std::string& key, const Value& value) {
   Made* card = held == cards_.end() ? nullptr : dynamic_cast<Made*>(held->second);
   if (!card) {
     card = Gtk::make_managed<Made>(actions_);
-    append(*card);
     came_ = true;
   } else {
     cards_.erase(held);
   }
   card->Set(value);
-  // where it stands now, moved only where that changed
-  Gtk::Widget* before = kept_.empty() ? nullptr : kept_.back().second;
-  Gtk::Widget* stands = card->get_prev_sibling();
-  if (stands != before) {
-    if (before) {
-      reorder_child_after(*card, *before);
-    } else {
-      reorder_child_at_start(*card);
-    }
-  }
+  Put(*card, kept_.empty() ? nullptr : kept_.back().second);
   kept_.emplace_back(key, card);
 }
 
@@ -523,7 +518,7 @@ void RunCards::Show(const urnet::SidecarRunQuestion& question) {
 }
 
 bool RunCards::End() {
-  for (const auto& [key, card] : cards_) remove(*card);
+  for (const auto& [key, card] : cards_) card->unparent();
   cards_ = std::move(kept_);
   kept_.clear();
   return came_;

@@ -94,6 +94,27 @@ inline std::optional<std::string> FoldLines(std::string_view text, int count, bo
   return std::string(fromEnd ? whole.substr(at + 1) : whole.substr(0, at));
 }
 
+// Where a command's path begins at its root: "/srv/b", "~/old", "../x", and the "/" after
+// "host:" or "=". Each answer is a slash after which no line may end: "rm -rf a /" with
+// "srv/b" on the next line reads as another command, and a person decides by it.
+inline std::vector<size_t> RootSlashes(std::string_view text) {
+  std::vector<size_t> found;
+  bool root = true;  // nothing but the root of a path stands before this in its word
+  for (size_t i = 0; i < text.size(); ++i) {
+    const char at = text[i];
+    if (at == '/') {
+      const bool goesOn = i + 1 < text.size() && text[i + 1] != ' ' && text[i + 1] != '\t' &&
+                          text[i + 1] != '\r' && text[i + 1] != '\n';
+      if (root && goesOn) found.push_back(i);
+    } else if (std::string_view(" \t\r\n\"'`=:,;(){}[]<>|&").find(at) != std::string_view::npos) {
+      root = true;
+    } else if (at != '.' && at != '~') {
+      root = false;
+    }
+  }
+  return found;
+}
+
 // The space over a row. Text that goes on stands at the row it goes on from, and a
 // line about what is over it stands nearer to that than the next thing does.
 inline int GapOver(std::string_view kind, bool continues) {
