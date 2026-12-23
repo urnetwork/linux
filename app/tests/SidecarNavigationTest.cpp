@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "DecimalComma.hpp"
 #include "GlyphPath.hpp"
 #include "sidecar/Icons.hpp"
 #include "sidecar/ListWindow.hpp"
@@ -340,8 +341,9 @@ UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {
   UR_EXPECT_TRUE(!RouteOfScreen("support_conversation") && !RouteOfScreen("bot"));
 }
 
-// Every icon's path reads: one that did not would be a blank space.
-UR_TEST(EveryShellIconReads) {
+// One that did not read would be a blank space.
+UR_TEST(EveryShellIconReadsAndIsTheSameWithADecimalComma) {
+  const bool comma = urnw::test::DecimalComma().here();
   for (const Icon& icon :
        {icons::kBurner, icons::kBot, icons::kLeaderboard, icons::kComputeBalance, icons::kTeam,
         icons::kBridge, icons::kConnectedApps, icons::kPlans, icons::kStorage}) {
@@ -349,6 +351,9 @@ UR_TEST(EveryShellIconReads) {
     for (const IconPath& path : icon) {
       const auto segments = urnw::glyph::ParsePath(path.data);
       UR_EXPECT_TRUE_MSG(path.data, segments && !segments->empty());
+      const std::string problem = comma ? urnw::test::ProblemWithAComma(path.data) : "";
+      UR_EXPECT_TRUE_MSG(std::string(path.data) + " " + problem, problem.empty());
     }
   }
+  if (!comma) UR_SKIP(urnw::test::kNoDecimalComma);
 }
