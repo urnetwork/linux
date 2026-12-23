@@ -135,14 +135,11 @@ class MailToolsScreen : public Screen {
     read_->OnRetry([this] { Act([](const Tools& tools) { tools.refresh(); }); });
     page_->AddBlock(*read_);
     auto* card = page_->AddGroup();
-    auto* events = Gtk::make_managed<Row>(T_("burner_mail_tools_events",
-                                             "Add events from mail to your calendar "
-                                             "automatically or ask first"));
-    events->SetGo();
-    events->OnPress([this] {
+    events_ = Gtk::make_managed<Row>(T_("burner_mail_tools_events", "Add events from mail"));
+    events_->OnPress([this] {
       this->context().follow(Section::Account, {Route{"settings"}, Route{"automatic_approvals"}});
     });
-    card->Add(*events);
+    card->Add(*events_);
     unavailable_->set_visible(false);
     page_->set_visible(false);
   }
@@ -155,6 +152,11 @@ class MailToolsScreen : public Screen {
     const bool unavailable = snapshot.target == urnet::SidecarMailToolsUnavailable;
     page_->set_visible(available);
     unavailable_->set_visible(unavailable);
+    const std::string& mode = snapshot.events_mode_id;
+    events_->SetGo(mode == urnet::SidecarAutoApprovalAsk
+                       ? T_("settings_auto_approval_ask", "Ask every time")
+                   : mode == urnet::SidecarAutoApprovalAuto ? T_("auto", "Auto")
+                                                            : "");
     checking_->set_visible(!available && !unavailable);
     if (unavailable) {
       unavailable_->Say(snapshot.group_repo_id.empty()
@@ -231,6 +233,7 @@ class MailToolsScreen : public Screen {
   MoreRows* more_ = nullptr;
   Column* checking_ = nullptr;
   MessageCard* unavailable_ = nullptr;
+  Row* events_ = nullptr;
   Group* senders_ = nullptr;
   Row* wizard_ = nullptr;
   KeyedRows* calendars_ = nullptr;

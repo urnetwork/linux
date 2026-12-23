@@ -205,6 +205,7 @@ class FixSheet : public Sheet {
     std::function<void()> again;
     std::function<void(const std::string& fixId)> apply;
     std::function<void(const std::string& fixId, const std::string& key)> replace;
+    std::function<void(const std::string& fixId, const std::string& key)> skip;
   };
 
   FixSheet(Gtk::Widget& over, Does does)
@@ -217,81 +218,65 @@ class FixSheet : public Sheet {
     read_ = Gtk::make_managed<ReadBox>(*body_, 2);
     read_->OnRetry([this] { does_.again(); });
     column().append(*read_);
-    later_ = MakeButton(ButtonKind::Text, {T_("not_now", "Not now"), [this] {
-                                             left_.insert(key_);
-                                             Draw();
-                                           }});
+    later_ =
+        MakeButton(ButtonKind::Text, {T_("not_now", "Not now"), [this] { does_.skip(id_, key_); }});
     Flush(*later_);
     column().append(*later_);
     SetFoot({T_("burner_records_fix", "Fix"), [this] {
                if (key_.empty()) {
-                 does_.apply(fix_.id);
+                 does_.apply(id_);
                } else {
-                 does_.replace(fix_.id, key_);
+                 does_.replace(id_, key_);
                }
              }});
   }
 
   void Show(const urnet::SidecarMailFix& fix, const RecordsSnapshot& records) {
-    fix_ = fix;
-    act_ = records.act;
-    running_ = Running(records.task);
+    id_ = fix.id;
+    const bool running = Running(records.task);
     ShowSaid(*said_, ActText(records.task));
-    Draw();
-  }
-
- private:
-  void Draw() {
     ReadWords words;
     words.empty = T_("burner_records_ready", "Your mail records are set");
     words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
-    read_->Show(ViewOf(fix_.read, words));
-    const Record* key = nullptr;
-    if (fix_.replacements) {
-      for (const Record& record : *fix_.replacements) {
-        if (left_.count(record.key)) continue;
-        key = &record;
-        break;
-      }
-    }
+    read_->Show(ViewOf(fix.read, words));
+    // one key at a time, and then the other changes together
+    const Record* key = fix.step == urnet::SidecarMailFixStepKey && fix.key ? &*fix.key : nullptr;
+    const bool changes = fix.step == urnet::SidecarMailFixStepChanges;
     key_ = key ? key->key : std::string();
-    const bool changes = fix_.changes && !fix_.changes->empty();
-    if (drawn_.Changes(key ? StampOf(*key) : StampOf(fix_.changes))) {
+    const std::string count = key && fix.key_count > 1
+                                  ? Format(T_("burner_records_key_step", "Key {0} of {1}"),
+                                           CountText(fix.key_number), CountText(fix.key_count))
+                                  : std::string();
+    if (drawn_.Changes(count + (key ? StampOf(*key) : StampOf(fix.changes)))) {
       while (auto* child = body_->get_first_child()) body_->remove(*child);
       if (key) {
+        if (!count.empty()) AddNoteTo(*body_, count);
         AttentionParts parts;
         parts.title = PurposeText(key->purpose_id).first;
         parts.text = T_("burner_records_replace",
                         "DNS has a different key. Replacing it restores this device’s key.");
         parts.command = key->owner + "\n" + key->want;
         body_->append(*MakeAttention(parts));
-      } else if (changes) {
-        AddNoteTo(*body_, T_("burner_records_only",
-                             "Only the records below will change. Tap each for the old and new "
-                             "values."));
-        for (const Record& record : *fix_.changes) AddRecord(*body_, record);
-      } else {
-        AddNoteTo(*body_, T_("burner_records_ready", "Your mail records are set"));
+      } else if (changes && fix.changes) {
+        AddNoteTo(*body_, T_("burner_records_only", "Only these records will change."));
+        for (const Record& record : *fix.changes) AddRecord(*body_, record);
       }
     }
     later_->set_visible(key != nullptr);
-    later_->set_sensitive(!running_);
-    primary()->set_visible(key || fix_.can_apply);
+    later_->set_sensitive(!running);
+    primary()->set_visible(key || changes);
     primary()->set_label(key ? T_("burner_records_replace_button", "Replace key")
                              : T_("burner_records_fix", "Fix"));
     SetButtonBusy(*primary(),
-                  running_ && act_ == (key ? urnet::SidecarMailRecordsActReplace
-                                           : std::string(urnet::SidecarMailRecordsActFix)));
-    primary()->set_sensitive(!running_);
+                  running && records.act == (key ? urnet::SidecarMailRecordsActReplace
+                                                 : std::string(urnet::SidecarMailRecordsActFix)));
+    primary()->set_sensitive(!running && (key ? fix.can_replace : fix.can_apply));
   }
 
+ private:
   const Does does_;
-  urnet::SidecarMailFix fix_;
-  std::string act_;
+  std::string id_;
   std::string key_;
-  // the keys the person left as they are
-  std::set<std::string> left_;
-  bool running_ = false;
   Gtk::Label* said_ = nullptr;
   Gtk::Box* body_ = nullptr;
   ReadBox* read_ = nullptr;
@@ -848,6 +833,9 @@ class RecordsScreen : public Screen {
         };
         does.replace = [this](const std::string& id, const std::string& key) {
           Act([id, key](const RecordsMail& mail) { mail.replaceKey(id, key); });
+        };
+        does.skip = [this](const std::string& id, const std::string& key) {
+          Act([id, key](const RecordsMail& mail) { mail.skipKey(id, key); });
         };
         fix_.Open([this] { Act([](const RecordsMail& mail) { mail.closeFix(); }); }, *this, does);
       }
