@@ -1,7 +1,9 @@
 // A category (B6): its address and the ones before it, the login of each site with its
-// password, code and notes, and the latest of its mail. Rotate address (B13), a login's
-// form (B8), who sent to a login's address, pause and burn.
+// password, code and notes, and the latest of its mail. Rotate password (B7), Rotate
+// address (B13), a login's form (B8), who sent to a login's address, pause and burn.
 // SPDX-License-Identifier: MPL-2.0
+#include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -94,6 +96,10 @@ class LoginSheet : public Sheet {
                              }});
     Flush(*editNotes_);
     column().append(*editNotes_);
+    notesOff_ = MakeNote(JoinFacts(
+        {T_("burner_notes", "Notes"), T_("sidecar_state_unavailable", "Not available right now")}));
+    notesOff_->set_margin(0);
+    column().append(*notesOff_);
     notesRead_ = Gtk::make_managed<ReadBox>(notes_, 1);
     notesRead_->OnRetry(
         [this] { act_([](const Category& category) { category.showLoginNotes(); }); });
@@ -104,7 +110,8 @@ class LoginSheet : public Sheet {
              [this] { act_([](const Category& category) { category.saveLogin(); }); }});
   }
 
-  void Show(const urnet::SidecarMailLoginForm& form) {
+  // `locked`: its notes can't be read here
+  void Show(const urnet::SidecarMailLoginForm& form, bool locked) {
     const bool running = Running(form.task);
     for (Gtk::Widget* field :
          std::initializer_list<Gtk::Widget*>{&site_, &username_, &password_, &notes_}) {
@@ -113,7 +120,8 @@ class LoginSheet : public Sheet {
     keep_->set_visible(form.has_password);
     // they are changed only once the person saw them
     const bool seen = form.entry_id.empty() || form.notes;
-    editNotes_->set_visible(!seen);
+    editNotes_->set_visible(!seen && !locked);
+    notesOff_->set_visible(!seen && locked);
     notesRead_->set_visible(seen);
     if (form.entry_id.empty() || (form.notes && form.notes->state == "empty")) {
       notesRead_->Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
@@ -149,6 +157,7 @@ class LoginSheet : public Sheet {
   LinesField notes_{T_("burner_notes", "Notes")};
   Gtk::Label* keep_ = nullptr;
   Gtk::Button* editNotes_ = nullptr;
+  Gtk::Label* notesOff_ = nullptr;
   ReadBox* notesRead_ = nullptr;
   Gtk::Label* said_ = nullptr;
   bool filled_ = false;
@@ -222,6 +231,186 @@ class AddressSheet : public Sheet {
   Row* before_ = nullptr;
   Gtk::Label* said_ = nullptr;
   bool done_ = false;
+};
+
+// What sites ask for, from the shortest limit in use to the longest a person would type.
+constexpr int64_t kPasswordLengths[] = {12, 16, 24, 32};
+
+// Rotate password (B7). The new one shows, for the person gives it to the site; the old
+// one never does here.
+class PasswordSheet : public Sheet {
+ public:
+  PasswordSheet(Gtk::Widget& over, Send act, Loops loops)
+      : Sheet(over, T_("burner_category_rotate_password", "Rotate password")),
+        act_(std::move(act)),
+        loops_(std::move(loops)) {
+    card_ = Gtk::make_managed<Group>();
+    card_->Add(*Gtk::make_managed<Row>(T_("password_label", "Password")));
+    password_ = Gtk::make_managed<Row>();
+    password_->add_css_class("ur-bn-secret");
+    password_->SetAction({T_("copy", "Copy"), [this] { CopyText(*this, text_, true); }});
+    password_->set_visible(false);
+    card_->Add(*password_);
+    another_ = Gtk::make_managed<Row>(T_("burner_rotate_another", "Another password"));
+    another_->OnPress(
+        [this] { act_([](const Category& category) { category.redrawPassword(); }); });
+    card_->Add(*another_);
+    read_ = Gtk::make_managed<ReadBox>(*card_, 2);
+    read_->OnRetry([this] { act_([](const Category& category) { category.redrawPassword(); }); });
+    column().append(*read_);
+    MakeRules();
+    line_ = MakeNote({});
+    line_->set_margin(0);
+    column().append(*line_);
+    said_ = SaidLine();
+    column().append(*said_);
+    SetFoot({T_("burner_category_rotate_password", "Rotate password"), [this] {
+               // what the old one stands after in the login's notes
+               const std::string note =
+                   Format(T_("burner_rotate_password_note", "Old password, replaced {}:"),
+                          LocalDate(g_get_real_time() / G_USEC_PER_SEC));
+               act_([note](const Category& category) { category.rotatePassword(note); });
+             }});
+  }
+  // For a preview: no controller answers the password.
+  void Say(const std::string& password) {
+    alone_ = true;
+    text_ = password;
+  }
+
+  void Show(const urnet::SidecarMailPasswordRotation& rotation) {
+    const bool running = Running(rotation.task);
+    const bool done = rotation.task && rotation.task->state == urnet::SidecarMailTaskDone;
+    ReadWords words;
+    words.failed = T_("load_failed", "Couldn't load. Check your connection and try again.");
+    words.unavailable = T_("sidecar_state_unavailable", "Not available right now");
+    const ReadView view = ViewOf(rotation.drawn, words);
+    read_->Show(view);
+    const bool drawn = view.body == ReadBody::Content;
+    // one that was sent keeps its outcome over a sheet that was hidden, and not its
+    // password
+    read_->set_visible(rotation.has_password || !drawn);
+    another_->set_visible(rotation.can_draw);
+    if (alone_ || !drawn || !rotation.has_password) {
+      if (!alone_) Forget();
+      ShowText();
+    } else {
+      ReadText(rotation.draw_number);
+    }
+
+    rules_->set_visible(rotation.can_draw && !open_);
+    choices_->set_visible(rotation.can_draw && open_);
+    length_ = rotation.length;
+    std::vector<Option> lengths;
+    for (const int64_t length : kPasswordLengths) {
+      lengths.push_back({std::to_string(length), CountText(length)});
+    }
+    lengths_->Show(lengths, {std::to_string(length_)});
+    on_.clear();
+    if (rotation.capital) on_.insert("capital");
+    if (rotation.digits) on_.insert("digits");
+    if (rotation.symbols) on_.insert("symbols");
+    kinds_->Show({{"capital", T_("burner_password_capitals", "Capitals")},
+                  {"digits", T_("burner_password_numbers", "Numbers")},
+                  {"symbols", T_("burner_password_symbols", "Symbols")}},
+                 on_);
+
+    const std::string site = InSentence(rotation.name);
+    line_->set_text(
+        done ? Format(T_("burner_rotate_password_update", "Saved. Now change it at {}."), site)
+             : Format(T_("burner_rotate_password_line",
+                         "The old password goes into {}’s notes, with today’s date."),
+                      site));
+    ShowSaid(*said_, done ? Glib::ustring()
+                          : Glib::ustring(TaskText(rotation.task, {Unconfirmed(), LoginRefusal})));
+    if (done) {
+      if (!done_) SetSheetDone(*this, {T_("done", "Done"), [this] { close(); }});
+      done_ = true;
+      return;
+    }
+    SetButtonBusy(*primary(), running);
+    primary()->set_sensitive(rotation.can_rotate && !running);
+  }
+
+ private:
+  // What it is made of, behind a button: most sites take the one drawn first.
+  void MakeRules() {
+    rules_ = MakeButton(ButtonKind::Text, {T_("burner_password_rules", "Change the rules"), [this] {
+                                             open_ = true;
+                                             rules_->set_visible(false);
+                                             choices_->set_visible(true);
+                                           }});
+    Flush(*rules_);
+    column().append(*rules_);
+    choices_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    auto* title = MakeNote(T_("burner_password_length", "Length"));
+    title->set_margin(0);
+    choices_->append(*title);
+    lengths_ = Gtk::make_managed<Filters>(
+        T_("burner_password_length", "Length"),
+        [this](const std::string& id) { SetRules(std::stoll(id), on_); });
+    choices_->append(*lengths_);
+    kinds_ = Gtk::make_managed<Filters>(T_("burner_password_rules", "Change the rules"),
+                                        [this](const std::string& id) {
+                                          std::set<std::string> on = on_;
+                                          if (on.erase(id) == 0) on.insert(id);
+                                          SetRules(length_, on);
+                                        });
+    choices_->append(*kinds_);
+    column().append(*choices_);
+  }
+  void SetRules(int64_t length, const std::set<std::string>& on) {
+    act_([length, capital = on.count("capital") != 0, digits = on.count("digits") != 0,
+          symbols = on.count("symbols") != 0](const Category& category) {
+      category.setPasswordRules(length, capital, digits, symbols);
+    });
+  }
+
+  void ReadText(int64_t number) {
+    if (number_ == number) return;
+    Forget();
+    number_ = number;
+    ShowText();
+    act_([this, number, main = loops_.main,
+          alive = std::weak_ptr<bool>(alive_)](const Category& category) {
+      const std::string text = category.newPassword();
+      main([this, alive, number, text] {
+        if (alive.expired() || number_ != number) return;
+        text_ = text;
+        ShowText();
+      });
+    });
+  }
+  void Forget() {
+    number_ = 0;
+    text_.clear();
+  }
+  void ShowText() {
+    // a password's own order, whatever is in it
+    password_->SetTitle(AddressText(text_));
+    password_->set_visible(!text_.empty());
+  }
+
+  const Send act_;
+  const Loops loops_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
+  Group* card_ = nullptr;
+  Row* password_ = nullptr;
+  Row* another_ = nullptr;
+  ReadBox* read_ = nullptr;
+  Gtk::Button* rules_ = nullptr;
+  Gtk::Box* choices_ = nullptr;
+  Filters* lengths_ = nullptr;
+  Filters* kinds_ = nullptr;
+  Gtk::Label* line_ = nullptr;
+  Gtk::Label* said_ = nullptr;
+  std::string text_;
+  int64_t number_ = 0;
+  int64_t length_ = 0;
+  std::set<std::string> on_;
+  bool open_ = false;
+  bool done_ = false;
+  bool alone_ = false;
 };
 
 // Where a login's address got mail from.
@@ -313,7 +502,11 @@ class CategoryScreen : public Screen {
           if (category) category.showCategory(label);
           return category;
         },
-        [this](const CategorySnapshot* snapshot) { Draw(snapshot); });
+        [this](const CategorySnapshot* snapshot) { Draw(snapshot); },
+        [](const Category& category) {
+          const Zone zone = LocalZone();
+          category.setTimeZone(zone.name, zone.offsetSeconds);
+        });
   }
   void Alone(const std::string& secret) {
     ShowsWithoutSidecar();
@@ -325,6 +518,15 @@ class CategoryScreen : public Screen {
       read_->Show(ViewOf(std::nullopt, {}));
       SetMenu({});
       return;
+    }
+    // `ur` holds the vault here and asks for the unlock itself, at each secret. Asked of
+    // the app, there is no prompt to show: it is not unlocked, and its row says that it
+    // isn't available.
+    if (snapshot->unlock) {
+      locked_.insert({snapshot->unlock->entry_id, snapshot->unlock->secret});
+      Act([number = snapshot->unlock->number](const Category& category) {
+        category.unlocked(number, false);
+      });
     }
     // every snapshot is taken, for its lists are only what changed
     held_ = *snapshot;
@@ -447,7 +649,30 @@ class CategoryScreen : public Screen {
     search_->set_visible(vault && held_.can_search_logins);
     std::vector<KeyedRows::Item> rows;
     if (vault) {
-      for (const Login& login : loginRows_.rows()) AddLogin(rows, login);
+      // from many logins on they stand under when each last changed, the burned ones last
+      std::vector<std::pair<std::string, int64_t>> days;
+      int64_t counted = 0;
+      if (held_.login_days) {
+        for (const auto& day : *held_.login_days) {
+          days.emplace_back(day.day, day.count);
+          counted += day.count;
+        }
+      }
+      const auto& all = loginRows_.rows();
+      if (counted != static_cast<int64_t>(all.size()))
+        days = {{"", static_cast<int64_t>(all.size())}};
+      auto login = all.begin();
+      for (const auto& [day, count] : days) {
+        if (!day.empty()) {
+          rows.push_back({"day\n" + day, "", [day = day](Row& row) {
+                            row.add_css_class("ur-bn-day");
+                            row.SetTitle(day == urnet::SidecarMailLoginArchived
+                                             ? T_("burner_category_burned", "Burned")
+                                             : DayText(day));
+                          }});
+        }
+        for (int64_t i = 0; i < count; ++i) AddLogin(rows, *login++);
+      }
     }
     logins_->Show(rows);
     more_->Show(vault ? loginRows_.end() : ListEnd::None);
@@ -484,15 +709,16 @@ class CategoryScreen : public Screen {
     if (login.has_code && !archived) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretCode, T_("burner_code", "Code"));
     }
-    if (held_.reveal && held_.reveal->entry_id == login.key &&
-        held_.reveal->secret == urnet::SidecarMailSecretNotes) {
+    if (Locked(login.key, urnet::SidecarMailSecretNotes) ||
+        (held_.reveal && held_.reveal->entry_id == login.key &&
+         held_.reveal->secret == urnet::SidecarMailSecretNotes)) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretNotes, T_("burner_notes", "Notes"));
     }
   }
 
   std::vector<Action> LoginMenu(const Login& login) {
     std::vector<Action> menu;
-    if (login.has_notes) {
+    if (login.has_notes && !Locked(login.key, urnet::SidecarMailSecretNotes)) {
       menu.push_back({T_("burner_notes", "Notes"),
                       [this, key = login.key] { Toggle(key, urnet::SidecarMailSecretNotes); }});
     }
@@ -500,6 +726,12 @@ class CategoryScreen : public Screen {
       menu.push_back({T_("burner_category_edit_login", "Edit login"), [this, key = login.key] {
                         Act([key](const Category& category) { category.openLoginForm(key); });
                       }});
+      if (login.can_rotate) {
+        menu.push_back(
+            {T_("burner_category_rotate_password", "Rotate password"), [this, key = login.key] {
+               Act([key](const Category& category) { category.openPasswordRotation(key); });
+             }});
+      }
     }
     menu.push_back({T_("burner_login_mail_from", "Who has sent mail"), [this, key = login.key] {
                       Act([key](const Category& category) { category.showUses(key); });
@@ -513,9 +745,9 @@ class CategoryScreen : public Screen {
                  const std::string& secret, const Glib::ustring& name) {
     const auto& reveal = held_.reveal;
     const bool shows = reveal && reveal->entry_id == login && reveal->secret == secret;
-    const std::string state = shows && reveal->read ? reveal->read->state
-                              : shows               ? "unavailable"
-                                                    : "";
+    const std::string state = shows && reveal->read            ? reveal->read->state
+                              : shows || Locked(login, secret) ? "unavailable"
+                                                               : "";
     const std::string key = login + "\n" + secret;
     rows.push_back(
         {key, state, [this, login, secret, name, state](Row& row) {
@@ -550,6 +782,9 @@ class CategoryScreen : public Screen {
                     }});
   }
 
+  bool Locked(const std::string& login, const std::string& secret) const {
+    return locked_.count({login, secret}) != 0;
+  }
   void Toggle(const std::string& login, const std::string& secret) {
     // the controller hides the one that shows
     Act([login, secret](const Category& category) { category.reveal(login, secret); });
@@ -605,7 +840,7 @@ class CategoryScreen : public Screen {
         form_.Open([this] { Act([](const Category& category) { category.closeLoginForm(); }); },
                    *this, *held_.form, act, context().host.loops());
       }
-      form_.get()->Show(*held_.form);
+      form_.get()->Show(*held_.form, Locked(held_.form->entry_id, urnet::SidecarMailSecretNotes));
     }
     if (!held_.address_rotation) {
       rotation_.Drop();
@@ -616,6 +851,17 @@ class CategoryScreen : public Screen {
             *this, act, held_.label);
       }
       rotation_.get()->Show(*held_.address_rotation);
+    }
+    if (!held_.password_rotation) {
+      password_.Drop();
+    } else {
+      if (!password_.get()) {
+        password_.Open(
+            [this] { Act([](const Category& category) { category.closePasswordRotation(); }); },
+            *this, act, context().host.loops());
+        if (alone_) password_.get()->Say(secret_);
+      }
+      password_.get()->Show(*held_.password_rotation);
     }
     if (!held_.used_read) {
       uses_.Drop();
@@ -641,6 +887,8 @@ class CategoryScreen : public Screen {
   bool adds_ = false;
   std::string secret_;
   int64_t secretNumber_ = 0;
+  // the logins' secrets that nothing here can unlock
+  std::set<std::pair<std::string, std::string>> locked_;
   std::string formEntry_;
 
   Gtk::Label* said_ = nullptr;
@@ -657,6 +905,7 @@ class CategoryScreen : public Screen {
   Row* all_ = nullptr;
   SheetSlot<LoginSheet> form_;
   SheetSlot<AddressSheet> rotation_;
+  SheetSlot<PasswordSheet> password_;
   SheetSlot<UsesSheet> uses_;
   Drawn<std::pair<bool, bool>> drawnMenu_;
 };
