@@ -1303,19 +1303,9 @@ urnet::Api SdkHost::ApiFor(uint64_t epoch) {
   return networkSpace_->getApi();
 }
 
-void SdkHost::GetSidecarAvailability(uint64_t epoch,
-                                     std::function<void(std::optional<bool> available)> answer) {
-  const urnet::Api api = ApiFor(epoch);
-  if (!api) {
-    answer(std::nullopt);
-    return;
-  }
-  api.getSidecarAvailability(
-      [this, epoch, answer](std::optional<urnet::SidecarAvailabilityResult> result,
-                            std::optional<std::string> error) {
-        const bool answered = result && !error && AuthEpochCurrent(epoch);
-        answer(answered ? std::optional<bool>(result->available) : std::nullopt);
-      });
+urnet::Api SdkHost::ApiInUse() {
+  std::scoped_lock lock(mutex_);
+  return networkSpace_ ? networkSpace_->getApi() : urnet::Api();
 }
 
 bool SdkHost::TrayNetworkMenuAuthCurrent(uint64_t epoch) {

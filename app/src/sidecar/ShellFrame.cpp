@@ -40,7 +40,8 @@ class NoScreen : public Screen {
 // can dismiss it.
 class ShellFrame::MigrationLine : public Gtk::Box {
  public:
-  explicit MigrationLine(std::function<void()> open)
+  // `open` gets the sdk's name of the screen to open.
+  explicit MigrationLine(std::function<void(const std::string&)> open)
       : Gtk::Box(Gtk::Orientation::HORIZONTAL, 12) {
     add_css_class("ur-sc-migration");
     words_.add_css_class("ur-sc-detail");
@@ -48,43 +49,64 @@ class ShellFrame::MigrationLine : public Gtk::Box {
     words_.set_wrap(true);
     words_.set_hexpand(true);
     append(words_);
-    act_ = MakeButton(ButtonKind::Text, {{}, std::move(open)});
+    act_ = MakeButton(ButtonKind::Text, {{}, [this, open = std::move(open)] { open(screen_); }});
     act_->set_valign(Gtk::Align::CENTER);
     append(*act_);
     set_visible(false);
   }
 
   void Show(const MigrationBar& bar) {
-    std::string line;
-    const char* act = T_("migration_bar_move", "Move");
-    const std::string size = FormatByteCountCompact(bar.byteCount);
-    if (bar.kind == "waiting") {
-      line = Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn't on {3} yet",
-                        "{0} repos, {1} on {2} aren't on {3} yet", bar.repoCount),
-                    bar.repoCount, size, bar.holderName, bar.destinationName);
-    } else if (bar.kind == "moving") {
-      line = Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), bar.destinationName,
-                    FormatByteCountCompact(bar.movedByteCount), size);
-      act = T_("migration_bar_open", "Open");
-    } else if (bar.kind == "skipped") {
-      line = Format(T_("migration_bar_skipped", "{0} is still only on {1}"), bar.repoName,
-                    bar.holderName);
-      act = T_("migration_bar_review", "Review");
-    } else if (bar.kind == "outside") {
-      line = Format(T_("migration_bar_outside", "{} isn't in your network's current store yet"),
-                    size);
-    }
-    words_.set_text(line);
-    act_->set_label(act);
-    set_visible(!line.empty());
+    words_.set_text(Line(bar));
+    act_->set_label(ActionTitle(bar.action));
+    act_->set_visible(!bar.action.empty());
+    screen_ = bar.screen;
+    set_visible(!words_.get_text().empty());
     // its numbers move many times in a move; only another kind of news is said
-    if (kind_ != bar.kind) Announce(*this, line);
+    if (kind_ != bar.kind) Announce(*this, words_.get_text());
     kind_ = bar.kind;
   }
 
  private:
+  static std::string Line(const MigrationBar& bar) {
+    const std::string size = FormatByteCountCompact(bar.byteCount);
+    if (bar.kind == "waiting") {
+      // a store that names no repo or holder still knows how much
+      if (bar.repoCount == 0 || bar.holderName.empty() || bar.destinationName.empty()) {
+        return Format(
+            T_("migration_bar_outside", "{} isn't in your network's current store yet"), size);
+      }
+      return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn't on {3} yet",
+                        "{0} repos, {1} on {2} aren't on {3} yet", bar.repoCount),
+                    bar.repoCount, size, bar.holderName, bar.destinationName);
+    }
+    if (bar.kind == "moving") {
+      return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), bar.destinationName,
+                    FormatByteCountCompact(bar.movedByteCount), size);
+    }
+    if (bar.kind == "skipped") {
+      std::string names;
+      for (const std::string& name : bar.skippedRepoNames) {
+        names += (names.empty() ? "" : ", ") + name;
+      }
+      return Format(T_("migration_bar_skipped", "{0} is still only on {1}"), names,
+                    bar.holderName);
+    }
+    if (bar.kind == "countdown") {
+      return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), bar.holderName,
+                    LocalDate(bar.endsAtMillis / 1000));
+    }
+    return {};
+  }
+
+  static const char* ActionTitle(const std::string& action) {
+    if (action == "open") return T_("migration_bar_open", "Open");
+    if (action == "review") return T_("migration_bar_review", "Review");
+    return T_("migration_bar_move", "Move");
+  }
+
   Gtk::Label words_;
   Gtk::Button* act_ = nullptr;
+  std::string screen_;
   std::string kind_ = "none";
 };
 
@@ -103,7 +125,9 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
-  migration_ = std::make_unique<MigrationLine>([this] { Follow(Section::Account, {Route{"ST7"}}); });
+  migration_ = std::make_unique<MigrationLine>([this](const std::string& screen) {
+    if (const auto route = RouteOfScreen(screen)) Follow(Section::Account, {*route});
+  });
   content_.append(*migration_);
   sections_.set_hhomogeneous(false);
   sections_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
@@ -265,6 +289,17 @@ void ShellFrame::OpenAppPage(const std::string& tag) {
 void ShellFrame::Follow(Section section, std::vector<Route> routes) {
   navigator_.Follow(section, std::move(routes));
   Show();
+}
+
+void ShellFrame::Land(const std::string& link) {
+  host_.Land(link, [this, alive = std::weak_ptr<bool>(alive_)](const Landing& landing) {
+    if (alive.expired()) return;
+    std::vector<Route> routes;
+    for (const std::string& screen : landing.screens) {
+      if (auto route = RouteOfScreen(screen)) routes.push_back(std::move(*route));
+    }
+    Follow(SectionById(landing.tab).value_or(navigator_.section()), std::move(routes));
+  });
 }
 
 void ShellFrame::Back() {

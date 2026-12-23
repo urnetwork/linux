@@ -10,11 +10,11 @@
 // of it answers nobody. Screens never open, close or keep a Sidecar: they take a
 // controller through Screen::Hold.
 //
-// The shell is closed until the sdk says it is this network's to use, and closes
-// again with the sign-in. What decides that, the badges and the migration bar are
-// the sdk's shell controller's (plan/VIEW-CONTROLLERS.md); until it is bound, the
-// host passes on the one answer the sdk has, the network's availability, and shows
-// no badge and no bar.
+// Whether the shell is open, its badges, the migration bar, Settings' rows and
+// where a link lands are the sdk's shell controller's (DESIGN-UI.md Tabs, UI-86).
+// It opens on the Api, before there is a sidecar, and is told of each sign-in, of
+// the window coming back and of the sidecar attached. The shell shows only to
+// somebody signed in, and only as read since they signed in.
 //
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
@@ -24,6 +24,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 
 #include <sigc++/sigc++.h>
 
@@ -60,8 +61,11 @@ class Host {
 
   // SdkHost's auth epoch while signed in, or nullopt.
   void SetSignIn(std::optional<uint64_t> epoch);
-  // The window came to the front: what was not there is looked for again.
+  // The window came to the front: the server is asked again whether this network
+  // has the sidecar, and a sidecar that was not there is looked for.
   void LookAgain();
+  // Where `link` lands (a notification's name for a place, as "needs_you").
+  void Land(const std::string& link, std::function<void(const Landing&)> then);
   // Advanced Mode, which adds Developer to Account's list.
   void SetDeveloperRow(bool on);
 
@@ -86,9 +90,10 @@ class Host {
 
  private:
   class Hold;
+  class Shell;
 
-  void AskAvailability();
-  void ApplyGate();
+  void ReadShell(bool ask);
+  void SetOpen(ShellState state, bool open);
   void WatchState();
   void ReadState();
   void Publish(ShellState state);
@@ -98,13 +103,13 @@ class Host {
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::shared_ptr<OrderedWorker> worker_ = std::make_shared<OrderedWorker>();
   Loops loops_;
+  std::shared_ptr<Shell> shell_;
   std::unique_ptr<Connection> connection_;
   std::optional<uint64_t> signIn_;
-  // the sdk's answer for signIn_; none while it couldn't be read, which is asked
-  // again when the window comes to the front
-  std::optional<bool> available_;
-  bool asking_ = false;
-  bool developerShell_ = false;
+  // one read of the shell at a time: what is asked meanwhile is one more
+  bool reading_ = false;
+  bool readAgain_ = false;
+  bool askAgain_ = false;
   uint64_t watched_ = 0;  // the connection's generation whose state is read
   ShellState state_;
   sigc::signal<void()> stateChanged_;

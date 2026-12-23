@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,36 @@ struct Read {
   std::string stale = "none";
   bool can_retry = false;
   int64_t updated_at_millis = 0;
+};
+
+// the shell controller's snapshot, with the sdk's field names
+struct SdkTab {
+  std::string id;
+  bool has_badge = false;
+  int64_t badge_count = 0;
+  bool badge_over = false;
+};
+struct SdkRow {
+  std::string id;
+  std::string group_id;
+  bool enabled = false;
+};
+struct SdkBar {
+  std::string kind_id = "none";
+  int64_t repo_count = 0;
+  int64_t byte_count = 0;
+  int64_t moved_byte_count = 0;
+  std::string holder_name;
+  std::string destination_name;
+  std::optional<std::vector<std::string>> skipped_repo_names;
+  int64_t ends_at_millis = 0;
+  std::string action_id;
+  std::string screen_id;
+};
+struct SdkShell {
+  std::optional<std::vector<SdkTab>> tabs;
+  std::optional<std::vector<SdkRow>> settings_rows;
+  std::optional<SdkBar> bar;
 };
 
 }  // namespace
@@ -244,12 +275,9 @@ UR_TEST(EachStateOfAReadHasItsOwnWords) {
   }
 }
 
-UR_TEST(ABadgeCountsToNinetyNineAndSaysWhenThereAreMore) {
+UR_TEST(ABadgeSaysWhenThereAreMoreThanItsCount) {
   UR_EXPECT_TRUE(BadgeText({"burner", 7}) == std::string("7"));
-  UR_EXPECT_TRUE(BadgeText({"burner", 99}) == std::string("99"));
-  UR_EXPECT_TRUE(BadgeText({"burner", 100}) == std::string("99+"));
-  // the count of what was read so far
-  UR_EXPECT_TRUE(BadgeText({"bot", 40, true}) == std::string("40+"));
+  UR_EXPECT_TRUE(BadgeText({"bot", 99, true}) == std::string("99+"));
   UR_EXPECT_TRUE(BadgeText({"bot", 0}) == std::string());
   UR_EXPECT_TRUE(BadgeText({"bot", 0, true}) == std::string());
 }
@@ -259,6 +287,40 @@ UR_TEST(AShellStateStartsClosed) {
   const ShellState state;
   UR_EXPECT_TRUE(!state.open);
   UR_EXPECT_TRUE(state.badges.empty() && state.bar.kind == "none");
+}
+
+UR_TEST(TheShellTakesTheSdksSnapshot) {
+  SdkShell shell;
+  shell.tabs = std::vector<SdkTab>{{"connect"}, {"burner", true, 7}, {"support", true, 99, true}};
+  shell.settings_rows =
+      std::vector<SdkRow>{{"pending_approvals", "approvals", true}, {"survey", "", true}};
+  shell.bar = SdkBar{"skipped", 1, 2048, 0, "sam-phone", "nas",
+                     std::vector<std::string>{"notes", "photos"}, 0, "review", "storage_move"};
+  ShellState state;
+  state.state = "online";
+  state.developer = true;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.badges == (std::vector<Badge>{{"burner", 7}, {"support", 99, true}}));
+  UR_EXPECT_TRUE(state.settingsRows == (std::vector<ShellRow>{
+                                           {"pending_approvals", "approvals", true},
+                                           {"survey", "", true}}));
+  UR_EXPECT_TRUE(state.bar.skippedRepoNames == (std::vector<std::string>{"notes", "photos"}));
+  UR_EXPECT_TRUE(state.bar.action == "review" && state.bar.screen == "storage_move");
+  // what the snapshot has no word on stays
+  UR_EXPECT_TRUE(state.state == "online" && state.developer);
+  // the bar goes when the sdk says none, with all that was in it
+  shell.bar = SdkBar{};
+  shell.tabs.reset();
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty());
+}
+
+UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {
+  UR_EXPECT_TRUE(*RouteOfScreen("storage_move") == Route{"ST7"});
+  UR_EXPECT_TRUE(*RouteOfScreen("survey") == Route{"support"});
+  UR_EXPECT_TRUE(*RouteOfScreen("needs_you") == Route{"needs_you"});
+  // a tab's own first screen is the tab
+  UR_EXPECT_TRUE(!RouteOfScreen("support_conversation") && !RouteOfScreen("bot"));
 }
 
 // Every icon's path reads: one that did not would be a blank space.

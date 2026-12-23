@@ -84,6 +84,21 @@ inline std::string_view AppPageParent(std::string_view tag) {
   return {};
 }
 
+// The route of a screen by the sdk's name for it (SidecarShellScreen*): a page of
+// today's, a DESIGN-UI.md id, or the name itself where the design gives none. None
+// for a section's own first screen.
+inline std::optional<Route> RouteOfScreen(const std::string& id) {
+  for (const char* own : {"connect", "burner", "bot", "support_conversation", ""}) {
+    if (id == own) return std::nullopt;
+  }
+  if (id == "storage") return Route{"ST3"};
+  if (id == "storage_move") return Route{"ST7"};
+  if (id == "survey") return Route{"support"};
+  if (id == "leaderboard") return Route{"earnings", "leaderboard"};
+  if (id == "provider_locations") return Route{"network"};
+  return Route{id};
+}
+
 // What the shell shows now.
 struct Panes {
   Section section = Section::Connect;

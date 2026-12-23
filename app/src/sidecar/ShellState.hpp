@@ -1,7 +1,8 @@
 // What the five-section shell draws, as plain values: whether it is open, where
-// the sidecar stands, the sections' badges, Account's rows and the migration bar
-// (DESIGN-UI.md ST1). All of it is the sdk's shell controller's to decide; this is
-// the form its snapshot takes on the main loop.
+// the sidecar stands, the sections' badges, the rows the sidecar adds to Settings
+// and the migration bar (DESIGN-UI.md Tabs, ST1). The sdk's shell controller
+// decides them (sdk/sidecar_shell_view_controller.go); TakeShell reads its
+// snapshot into this form.
 //
 // Free of GTK and the SDK.
 // SPDX-License-Identifier: MPL-2.0
@@ -24,21 +25,41 @@ struct Badge {
 };
 
 struct MigrationBar {
-  // none, waiting, moving, skipped, outside; a kind this app has no words for
-  // shows nothing
+  // none, waiting, moving, skipped, countdown
   std::string kind = "none";
   int64_t repoCount = 0;
   int64_t byteCount = 0;
   int64_t movedByteCount = 0;
-  std::string repoName;    // of a skipped one
-  std::string holderName;  // the device that has them
+  std::string holderName;  // the device or provider that has them
   std::string destinationName;
+  std::vector<std::string> skippedRepoNames;
+  int64_t endsAtMillis = 0;
+  std::string action;  // move, open, review, or "" for no button
+  std::string screen;  // what the button opens (Navigation.hpp RouteOfScreen)
 
   bool operator==(const MigrationBar& other) const {
     return kind == other.kind && repoCount == other.repoCount && byteCount == other.byteCount &&
-           movedByteCount == other.movedByteCount && repoName == other.repoName && holderName == other.holderName &&
-           destinationName == other.destinationName;
+           movedByteCount == other.movedByteCount && holderName == other.holderName &&
+           destinationName == other.destinationName && skippedRepoNames == other.skippedRepoNames &&
+           endsAtMillis == other.endsAtMillis && action == other.action && screen == other.screen;
   }
+};
+
+// A row the sidecar adds to Settings.
+struct ShellRow {
+  std::string id;
+  std::string group;     // approvals, privacy, devices, agents, or "" where it stands alone
+  bool enabled = false;  // this build has its screen
+
+  bool operator==(const ShellRow& other) const {
+    return id == other.id && group == other.group && enabled == other.enabled;
+  }
+};
+
+// Where a link lands: the tab to show, "" for the one shown, and the screens over it.
+struct Landing {
+  std::string tab;
+  std::vector<std::string> screens;
 };
 
 struct ShellState {
@@ -47,23 +68,48 @@ struct ShellState {
   std::string state = "off";
   std::string reason;
   std::vector<Badge> badges;
+  std::vector<ShellRow> settingsRows;
   MigrationBar bar;
   // Advanced Mode is on: Account's list has Developer
   bool developer = false;
 
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
-           badges == other.badges && bar == other.bar &&
+           badges == other.badges && settingsRows == other.settingsRows && bar == other.bar &&
            developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };
 
-// What a badge shows: "7", "99+", "40+" where there are more, and "" for none.
+// Reads the shell controller's snapshot (any type with its fields) into `state`,
+// all but `open`, which the host has from the controller itself.
+template <typename Snapshot>
+void TakeShell(ShellState& state, const Snapshot& shell) {
+  state.badges.clear();
+  if (shell.tabs) {
+    for (const auto& tab : *shell.tabs) {
+      if (tab.has_badge) state.badges.push_back({tab.id, tab.badge_count, tab.badge_over});
+    }
+  }
+  state.settingsRows.clear();
+  if (shell.settings_rows) {
+    for (const auto& row : *shell.settings_rows) {
+      state.settingsRows.push_back({row.id, row.group_id, row.enabled});
+    }
+  }
+  state.bar = {};
+  if (shell.bar && shell.bar->kind_id != "none") {
+    const auto& bar = *shell.bar;
+    state.bar = {bar.kind_id,          bar.repo_count,  bar.byte_count,
+                 bar.moved_byte_count, bar.holder_name, bar.destination_name,
+                 bar.skipped_repo_names ? *bar.skipped_repo_names : std::vector<std::string>{},
+                 bar.ends_at_millis,   bar.action_id,   bar.screen_id};
+  }
+}
+
+// What a badge shows: "7", "40+" where there are more, and "" for none.
 inline std::string BadgeText(const Badge& badge) {
-  constexpr int64_t kMost = 99;
   if (badge.count <= 0) return "";
-  if (badge.count > kMost) return std::to_string(kMost) + "+";
   return std::to_string(badge.count) + (badge.over ? "+" : "");
 }
 

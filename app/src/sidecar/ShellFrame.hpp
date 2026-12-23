@@ -51,6 +51,9 @@ class ShellFrame {
   // A link: a page of today's app by its tag, or a section with screens over it.
   void OpenAppPage(const std::string& tag);
   void Follow(Section section, std::vector<Route> routes);
+  // A notification's or the tray's name for a place, as "needs_you"; where it lands
+  // is the sdk's to say.
+  void Land(const std::string& link);
 
   void ApplyBreakpoint(int windowDip);
   // The window width a page of today's app should fold by, in the room it has.
@@ -88,6 +91,7 @@ class ShellFrame {
   Host& host_;
   const Areas areas_;
   const std::function<void(const Route&)> onAppPage_;
+  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Navigator navigator_;
   ShellLayout layout_;
   int windowDip_ = 0;
