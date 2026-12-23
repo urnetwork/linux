@@ -103,7 +103,7 @@ std::vector<std::string> About(const Snapshot& storage) {
   }
   const int64_t ends = where.ends_at_millis ? where.ends_at_millis : where.grace_ends_at_millis;
   if (ends)
-    lines.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it"),
+    lines.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
                            InSentence(DayText(ends))));
   if (storage.can_pair)
     lines.push_back(T_("storage_devices_own",

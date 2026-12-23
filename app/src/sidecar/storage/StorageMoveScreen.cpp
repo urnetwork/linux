@@ -32,6 +32,11 @@ std::string PlaceName(const std::optional<Place>& place) {
   return T_("storage_indexer", "Store indexer");
 }
 
+// The device the app runs on, which has no name here.
+bool IsHere(const std::optional<Place>& place) {
+  return place && place->name.empty() && place->store_id == urnet::SidecarStorageStoreIsland;
+}
+
 std::string PlaceInSentence(const std::optional<Place>& place) {
   return InSentence(PlaceName(place));
 }
@@ -93,11 +98,35 @@ std::string ChoiceMeans(const std::string& choice, const Clash& clash, const Mov
     return T_("storage_merge_entries", "Every entry from both, in time order.");
   }
   if (choice == urnet::SidecarMigrationSkip) {
+    if (IsHere(move.from))
+      return T_("storage_clash_skip_means_here",
+                "It stays only on this device until you move or delete it here");
     return Format(
         T_("storage_clash_skip_means", "It stays only on {} until you move or delete it there"),
         PlaceInSentence(move.from));
   }
   return {};
+}
+
+// "nas to this device": the device the app runs on has words of its own in a sentence.
+std::string MoveName(const urnet::SidecarStorageMoveRow& move) {
+  if (!move.to) return PlaceName(move.from);
+  if (IsHere(move.from)) {
+    return Format(T_("storage_move_from_here", "This device to {}"), PlaceInSentence(move.to));
+  }
+  if (IsHere(move.to)) {
+    return Format(T_("storage_move_to_here", "{} to this device"), PlaceInSentence(move.from));
+  }
+  return Format(T_("storage_move_from_to", "{0} to {1}"), PlaceInSentence(move.from),
+                PlaceInSentence(move.to));
+}
+
+std::string MovedWords(const Move& move) {
+  const std::string size = SizeInSentence(move.moved_byte_count);
+  if (IsHere(move.to)) return Format(T_("storage_move_done_here", "Moved {} to this device"), size);
+  return Format(
+      T_("storage_move_done", "Moved {0} to {1}"), size,
+      move.to ? PlaceInSentence(move.to) : InSentence(T_("storage_hosted", "Hosted storage")));
 }
 
 std::string ClashReason(const std::string& reason) {
@@ -153,7 +182,7 @@ std::vector<std::string> NotesOf(const Move& move) {
                        "It runs while the app is open, and goes on when you open it again."));
   }
   if (move.grace_ends_at_millis) {
-    notes.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it"),
+    notes.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
                            InSentence(DayText(move.grace_ends_at_millis))));
   }
   if (move.readmit_count)
@@ -257,9 +286,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     movesTitle_->set_visible(!keys.empty());
     moves_.Show(keys, [this, &moves](Row& row, size_t index) {
       const auto& each = moves[index];
-      row.SetTitle(each.to ? Format(T_("storage_move_from_to", "{0} to {1}"),
-                                    PlaceInSentence(each.from), PlaceInSentence(each.to))
-                           : PlaceName(each.from));
+      row.SetTitle(MoveName(each));
       row.SetNote(Size(each.byte_count));
       row.SetChoice(move() && each.key == move()->key);
       row.OnPress([this, key = each.key] { Act([key](const Controller& c) { c.choose(key); }); });
@@ -297,11 +324,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                       ? T_("storage_move_stopped", "The move stopped. Nothing is lost.")
                       : move->error_text;
       } else if (move->step_id == urnet::SidecarStorageMoveStepDone) {
-        progress_.Show(ProgressOfCount(1, 0, 1),
-                       Format(T_("storage_move_done", "Moved {0} to {1}"),
-                              SizeInSentence(move->moved_byte_count),
-                              InSentence(move->to ? PlaceName(move->to)
-                                                  : T_("storage_hosted", "Hosted storage"))));
+        progress_.Show(ProgressOfCount(1, 0, 1), MovedWords(*move));
       } else {
         progress = false;
         facts = PlanFacts(*move);
@@ -317,6 +340,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       return Format(T_("storage_export_waits", "Waiting for {}"), InSentence(move.done_by_name));
     if (move.now_repo_name.empty()) return {};
     if (move.now_repo_state == urnet::SidecarStorageMoveRepoFreeing) {
+      if (IsHere(move.from))
+        return Format(T_("storage_move_freeing_here", "Freeing {} on this device"),
+                      InSentence(move.now_repo_name));
       return Format(T_("storage_move_freeing", "Freeing {0} on {1}"),
                     InSentence(move.now_repo_name), PlaceInSentence(move.from));
     }
