@@ -21,11 +21,11 @@
 #include <utility>
 #include <vector>
 
-#include <adwaita.h>
 #include <gtkmm.h>
 
 #include "sidecar/Area.hpp"
 #include "sidecar/Host.hpp"
+#include "sidecar/ListBesidePage.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/SectionTabs.hpp"
 
@@ -34,8 +34,10 @@ namespace urnw::sidecar {
 class ShellFrame {
  public:
   // `onAppPage` hears which of today's pages is in sight, or {} for none, so the
-  // ones out of sight stop their reads.
-  ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage);
+  // ones out of sight stop their reads. `foldAppPages` folds them all for a window of
+  // that width, at once.
+  ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage,
+             std::function<void(int)> foldAppPages);
   ~ShellFrame();
 
   ShellFrame(const ShellFrame&) = delete;
@@ -58,8 +60,6 @@ class ShellFrame {
   void Land(const std::string& link);
 
   void ApplyBreakpoint(int windowDip);
-  // The window width a page of today's app should fold by, in the room it has.
-  int AppPageDip() const;
 
 #ifdef UR_DEVELOPER_SHELL
   // Shows a preview (Area.hpp) in place of its section's screens.
@@ -72,18 +72,23 @@ class ShellFrame {
   // One section's part of the content.
   struct Place {
     Section section = Section::Connect;
-    Gtk::Stack* screens = nullptr;           // the open ones, by RouteName
-    AdwNavigationSplitView* split = nullptr;  // where the section has a list
-    AdwNavigationPage* list = nullptr;
-    AdwNavigationPage* detail = nullptr;
-    Screen* first = nullptr;  // the list, once shown
+    Gtk::Stack* screens = nullptr;          // the open ones, by RouteName
+    std::unique_ptr<ListBesidePage> split;  // where the section has a list
+    Screen* first = nullptr;                // the list, once shown
   };
 
   Place& PlaceOf(Section section) { return places_[static_cast<size_t>(section)]; }
   void MakePlace(const SectionInfo& info);
   Screen* MakeScreen(const Route& route);
   ScreenContext ContextFor(const Route& route);
-  void ShowIn(Place& place, const Route& route, bool canGoBack);
+  void ShowIn(Place& place, const Route& route);
+  void SetCanGoBack(Place& place, const Route& route, bool can);
+  // the open page itself, null for one that has none yet
+  Gtk::Widget* PageOf(Place& place, const Route& route);
+  // the room beside the section's list, and without it
+  PageRooms RoomsOf(const Place& place) const;
+  // beside the list or alone, as the page fits
+  PageForm FitIn(Place& place, const Route& route);
   // the open screen of the section on show, null for a page of today's
   Screen* ScreenInSight();
   void DropClosed(Place& place);
@@ -95,6 +100,7 @@ class ShellFrame {
   Host& host_;
   const Areas areas_;
   const std::function<void(const Route&)> onAppPage_;
+  const std::function<void(int)> foldAppPages_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Navigator navigator_;
   ShellLayout layout_;
@@ -111,7 +117,6 @@ class ShellFrame {
   Gtk::Box appBar_{Gtk::Orientation::HORIZONTAL, 0};
   Gtk::Stack appStack_;
   Route appPage_;        // the one in sight
-  bool showing_ = false;  // Show is setting the widgets: what they say is its own
   sigc::connection stateConnection_;
   sigc::connection textConnection_;
   sigc::connection dropping_;

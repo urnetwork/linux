@@ -4,8 +4,9 @@
 //
 // Each section has a first screen and the screens opened over it, and keeps them
 // while another section shows. Burner, Bot and Account are a list with the
-// chosen row's screen beside it where there is room for two readable panes; with
-// less, one of the two shows, and Back returns to the list.
+// chosen row's screen beside it where there is room for two readable panes and
+// the screen fits its own; with less, one of the two shows, and Back returns to
+// the list.
 //
 // The pages of today's app are screens too, by their HomeShell tag. All but
 // Connect open under Account.
@@ -16,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -230,8 +232,8 @@ inline constexpr int ScaledDip(int dip, double textScale) {
   return static_cast<int>(dip * ScaleOfSizes(textScale));
 }
 
-// Whether a page this wide shows what its list opened beside the list, or in its
-// place (UI-KIT.md, "List beside detail").
+// Whether a page this wide has room for what its list opened beside the list
+// (UI-KIT.md, "List beside detail"). Whether that fits there is PageFits.
 inline constexpr bool DetailGoesBeside(int width, double textScale = 1) {
   return width >= ScaledDip(kTwoPanesMinDip, textScale);
 }
@@ -246,13 +248,96 @@ inline constexpr ShellLayout ShellLayoutFor(int windowDip, double textScale = 1)
   return layout;
 }
 
-// Today's pages fold on the window's width and reckon with today's compact rail
-// beside them. The window width at which they have the room this layout leaves.
-inline constexpr int PageFoldDip(int windowDip, bool listShows, double textScale = 1) {
-  constexpr int kTodaysRailDip = 48;
-  const ShellLayout layout = ShellLayoutFor(windowDip, textScale);
-  const int list = listShows && layout.twoPanes ? kListDip : 0;
-  return windowDip - ScaledDip(SectionBarDip(layout.bar) + list, textScale) + kTodaysRailDip;
+// A page goes beside its list only while the least width it asks for, in the
+// language and text size it is read in, fits there too. One that left the list, or
+// folded, needs this much more room to go back, so that nothing flips while the
+// window's edge is dragged.
+inline constexpr int kFitGapDip = 24;
+
+inline constexpr bool PageFits(int room, int need, bool goesBack, double textScale = 1) {
+  return room >= need + (goesBack ? ScaledDip(kFitGapDip, textScale) : 0);
 }
+
+// The width of the window by which a page of today's app folds in `room`: it reckons
+// with today's compact rail beside it. Folded, it is as in the narrowest pane.
+inline constexpr int FoldDip(int room, bool folded = false) {
+  constexpr int kTodaysRailDip = 48;
+  constexpr int kNarrowestDip = kTwoPanesMinDip - kListDip;
+  return (folded && kNarrowestDip < room ? kNarrowestDip : room) + kTodaysRailDip;
+}
+
+// The room for the page open from a list: beside it, 0 where a window that wide
+// shows one at a time, and alone.
+struct PageRooms {
+  int beside = 0;
+  int alone = 0;
+};
+
+// How that page stands.
+struct PageForm {
+  bool beside = true;   // the list; or alone, with the way back to it
+  bool folded = false;  // a page of today's in fewer panes than its room would give it
+
+  bool operator==(const PageForm& other) const {
+    return beside == other.beside && folded == other.folded;
+  }
+};
+
+// Chooses the form for the page on show, and keeps to it while the window is dragged.
+class PageFit {
+ public:
+  // `needAt` is the page's least width where it folds by a width, asked last for the
+  // form chosen; `folds` for a page of today's.
+  template <typename NeedAt>
+  PageForm Choose(const Route& page, const PageRooms& rooms, double textScale, bool folds,
+                  const NeedAt& needAt) {
+    if (page_ != page || textScale_ != textScale) {
+      page_ = page;
+      textScale_ = textScale;
+      now_ = 0;
+      Forget();
+    }
+    int chosen = folds ? 3 : 2;  // wider than the window even so: it scrolls sideways
+    for (int form = rooms.beside > 0 ? 0 : 2; form < 4; ++form) {
+      const PageForm each = FormOf(form);
+      if (each.folded && !folds) continue;
+      const int room = each.beside ? rooms.beside : rooms.alone;
+      const int fold = FoldDip(room, each.folded);
+      std::optional<Refused>& refused = refused_[each.beside ? 0 : 1];
+      const bool goesBack = form < now_;
+      // to ask is to move the page's panes about, so not at every step of a drag
+      if (!each.folded && goesBack && refused && std::abs(refused->fold - fold) < kAskAgainDip &&
+          !PageFits(room, refused->need, goesBack, textScale)) {
+        continue;
+      }
+      const int need = needAt(fold);
+      if (PageFits(room, need, goesBack, textScale)) {
+        chosen = form;
+        break;
+      }
+      if (!each.folded) refused = Refused{fold, need};
+    }
+    now_ = chosen;
+    return FormOf(chosen);
+  }
+
+  // What the page shows changed, and with it what it needs.
+  void Forget() { refused_ = {}; }
+
+ private:
+  struct Refused {
+    int fold;
+    int need;
+  };
+  static constexpr int kAskAgainDip = 64;
+
+  // the one with most in sight first
+  static PageForm FormOf(int form) { return {form < 2, form % 2 == 1}; }
+
+  Route page_;
+  double textScale_ = 1;
+  int now_ = 0;
+  std::array<std::optional<Refused>, 2> refused_;
+};
 
 }  // namespace urnw::sidecar
