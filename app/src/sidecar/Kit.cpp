@@ -110,6 +110,14 @@ entry.ur-sc-search {
   font-family: "PP Neue Montreal"; font-size: 10.5pt; font-weight: 400;
 }
 .ur-sc-segments > button:checked { background-color: $liftSelect; color: $text; }
+button.ur-sc-filter {
+  background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
+  border: 1px solid $controlLine; border-radius: 8px; min-height: 30px; padding: 0 12px;
+  font-family: "PP Neue Montreal"; font-size: 9pt; font-weight: 400;
+}
+button.ur-sc-filter:hover { background-color: $liftHover; }
+button.ur-sc-filter:checked { background-color: $liftSelect; color: $text; }
+
 /* ---- the shell ---- */
 .ur-sc-tabs.side { background-color: $rail; border-right: 1px solid $hairline; padding: 8px 0; }
 .ur-sc-tabs.side:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
@@ -332,9 +340,11 @@ Gtk::MenuButton* MakeMenuButton(const std::vector<Action>& actions) {
   auto group = Gio::SimpleActionGroup::create();
   for (size_t i = 0; i < actions.size(); ++i) {
     const std::string name = "a" + std::to_string(i);
-    auto item = group->add_action(name, [run = actions[i].run] {
+    const auto run = [run = actions[i].run] {
       if (run) run();
-    });
+    };
+    auto item = actions[i].checked ? group->add_action_bool(name, run, *actions[i].checked)
+                                   : group->add_action(name, run);
     item->set_enabled(actions[i].enabled);
     menu->append(actions[i].label, "kit." + name);
   }

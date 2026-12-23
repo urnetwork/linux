@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/KitControls.hpp"
 
+#include <algorithm>
 #include <clocale>
 
 #include <adwaita.h>
@@ -140,6 +141,93 @@ void Choice::size_allocate_vfunc(int width, int height, int baseline) {
     return false;
   });
 }
+
+// ---- filters -----------------------------------------------------------------------
+
+Filters::Filters(const Glib::ustring& name, std::function<void(const std::string&)> onToggle)
+    : onToggle_(std::move(onToggle)) {
+  set_hexpand(true);
+  g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_GROUP, nullptr);
+  shipped::SetAccessibleLabel(*this, name);
+}
+
+Filters::~Filters() { Clear(); }
+
+void Filters::Clear() {
+  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  chips_.clear();
+}
+
+void Filters::Show(const std::vector<Option>& options, const std::set<std::string>& on) {
+  setting_ = true;
+  // the chips stay while their ids do, so a count that changes keeps the focus
+  const bool same = std::equal(options.begin(), options.end(), options_.begin(), options_.end(),
+                               [](const Option& a, const Option& b) { return a.id == b.id; });
+  options_ = options;
+  if (!same) {
+    Clear();
+    for (const Option& option : options_) {
+      auto* chip = Gtk::make_managed<Gtk::ToggleButton>(option.label);
+      chip->add_css_class("ur-sc-filter");
+      chip->signal_toggled().connect([this, id = option.id] {
+        if (!setting_) onToggle_(id);
+      });
+      chip->insert_at_end(*this);
+      chips_.push_back(chip);
+    }
+  }
+  for (size_t i = 0; i < chips_.size(); ++i) {
+    if (chips_[i]->get_label() != options_[i].label) chips_[i]->set_label(options_[i].label);
+    chips_[i]->set_active(on.count(options_[i].id) > 0);
+  }
+  setting_ = false;
+}
+
+int Filters::Wrap(int width, bool place) const {
+  constexpr int kGap = 8;
+  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
+  int x = 0, y = 0, line = 0;
+  for (Gtk::ToggleButton* chip : chips_) {
+    int minimum = 0, wide = 0, high = 0, none = 0;
+    chip->measure(Gtk::Orientation::HORIZONTAL, -1, minimum, wide, none, none);
+    wide = std::max(minimum, std::min(wide, width));
+    chip->measure(Gtk::Orientation::VERTICAL, wide, minimum, high, none, none);
+    if (x > 0 && x + wide > width) {
+      x = 0;
+      y += line + kGap;
+      line = 0;
+    }
+    if (place) {
+      chip->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
+    }
+    x += wide + kGap;
+    line = std::max(line, high);
+  }
+  return y + line;
+}
+
+Gtk::SizeRequestMode Filters::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void Filters::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                            int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  minimum = natural = 0;
+  if (orientation == Gtk::Orientation::VERTICAL) {
+    minimum = natural = Wrap(forSize < 0 ? G_MAXINT / 2 : forSize, false);
+    return;
+  }
+  for (const Gtk::ToggleButton* chip : chips_) {
+    int least = 0, wide = 0, none = 0;
+    chip->measure(orientation, -1, least, wide, none, none);
+    minimum = std::max(minimum, least);
+    natural += wide + 8;
+  }
+  natural = std::max(minimum, natural - 8);
+}
+
+void Filters::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 
 // ---- progress ----------------------------------------------------------------------
 
@@ -377,8 +465,22 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
-void CopyText(Gtk::Widget& from, const Glib::ustring& text) {
-  from.get_clipboard()->set_text(text);
+void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
+  if (secret) {
+    // as SeedphraseSheet's copy
+    GdkContentProvider* parts[2] = {
+        gdk_content_provider_new_typed(G_TYPE_STRING, text.c_str()),
+        nullptr,
+    };
+    GBytes* hint = g_bytes_new_static("secret", 6);
+    parts[1] = gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint);
+    g_bytes_unref(hint);
+    GdkContentProvider* both = gdk_content_provider_new_union(parts, 2);
+    gdk_clipboard_set_content(from.get_clipboard()->gobj(), both);
+    g_object_unref(both);
+  } else {
+    from.get_clipboard()->set_text(text);
+  }
   ShowToast(from, T_("copied", "Copied!"));
 }
 

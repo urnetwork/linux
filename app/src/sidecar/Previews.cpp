@@ -109,13 +109,23 @@ class ControlsPreview : public Screen {
     fold->SetOpen(true, true);
     column().AddCard(*fold);
 
+    auto* filters = Gtk::make_managed<Filters>("Sessions", [this](const std::string& id) {
+      if (filtersOn_.erase(id) == 0) filtersOn_.insert(id);
+    });
+    filters->Show({{"needs", "Needs you 3"}, {"running", "Running 12"}, {"waiting", "Waiting 4"},
+                   {"finished", "Done 81"}, {"failed", "Failed 1"}, {"archived", "Archived on another device 7"}},
+                  filtersOn_);
+    column().AddBlock(*filters);
+
     column().AddTitle("Buttons");
     column().AddBlock(*MakeActions({{"Open", [] {}}, {"Copy", [this] { CopyText(*this, "copied"); }},
-                                    {"Delete", [this] { Ask(); }, true}}));
+                                    {"Delete", [this] { Ask(); }, true},
+                                    {"Send when approved", [] {}, false, true, true}}));
     column().AddBlock(*MakeButton(ButtonKind::Secondary, {"Review the move", [this] { OpenSheet(); }}));
   }
 
  private:
+  std::set<std::string> filtersOn_ = {"running"};
   void Ask() {
     Confirm(*this,
             {"Delete limiter-fix?",

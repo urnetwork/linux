@@ -51,6 +51,9 @@ class WindowedListBase : public Gtk::Box {
   // controller opens at them first.
   void JumpToNewest();
 
+  // What stands over Retry at an end whose rows couldn't be loaded.
+  Glib::ustring failed;
+
  protected:
   // A row, or one of the list's ends.
   class Item : public Glib::Object {

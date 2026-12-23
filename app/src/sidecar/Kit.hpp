@@ -46,6 +46,9 @@ struct Action {
   std::function<void()> run;
   bool danger = false;
   bool enabled = true;
+  // In a menu, and there alone, a setting: on with a check, or off. The snapshot
+  // that `run` leads to draws the menu again.
+  std::optional<bool> checked = {};
 };
 
 enum class ButtonKind {

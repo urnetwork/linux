@@ -47,11 +47,13 @@ class WindowedListBase::Holder : public Gtk::Box {
     const bool failed = !item_->row && item_->end == ListEnd::Failed;
     if (loading && !outline_) append(*(outline_ = MakeSkeletonRows(1)));
     if (failed && !again_) {
-      again_ = MakeButton(ButtonKind::Text, {T_("retry", "Retry"), [this] {
+      again_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+      again_->set_halign(Gtk::Align::CENTER);
+      if (!list_.failed.empty()) again_->append(*MakeNote(list_.failed));
+      again_->append(*MakeButton(ButtonKind::Text, {T_("retry", "Retry"), [this] {
                                                const bool atHead = item_ && item_->key == kAbove;
                                                list_.AskAgain(atHead);
-                                             }});
-      again_->set_halign(Gtk::Align::CENTER);
+                                             }}));
       append(*again_);
     }
     if (outline_) outline_->set_visible(loading);
@@ -63,7 +65,7 @@ class WindowedListBase::Holder : public Gtk::Box {
   sigc::connection changed_;
   Gtk::Widget* row_ = nullptr;
   Gtk::Widget* outline_ = nullptr;
-  Gtk::Button* again_ = nullptr;
+  Gtk::Box* again_ = nullptr;
 };
 
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)

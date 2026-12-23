@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -50,6 +51,32 @@ class Choice : public Gtk::Box {
   std::vector<Row*> choices_;
   bool setting_ = false;
   sigc::connection relayout_;
+};
+
+// Filters over a list, any number of them on: chips that wrap to the next line.
+class Filters : public Gtk::Widget {
+ public:
+  // `name` says what they filter, to a screen reader. `onToggle` hears the person's
+  // press alone.
+  Filters(const Glib::ustring& name, std::function<void(const std::string& id)> onToggle);
+  ~Filters() override;
+  void Show(const std::vector<Option>& options, const std::set<std::string>& on);
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override;
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override;
+  void size_allocate_vfunc(int width, int height, int baseline) override;
+
+ private:
+  void Clear();
+  // the height the chips take in `width`, and their places where `place` is set
+  int Wrap(int width, bool place) const;
+
+  const std::function<void(const std::string&)> onToggle_;
+  std::vector<Option> options_;
+  std::vector<Gtk::ToggleButton*> chips_;
+  bool setting_ = false;
 };
 
 // The bar of a plan or a count, its words, and what works on it right now.
@@ -120,8 +147,9 @@ struct Question {
 };
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
 
-// To the clipboard, and says so.
-void CopyText(Gtk::Widget& from, const Glib::ustring& text);
+// To the clipboard, and says so. A secret is marked, so clipboard histories that
+// know the mark leave it out.
+void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
 
 // USD from billionths of a dollar, as this machine's locale writes money.
 std::string MoneyText(int64_t nanoUsd, Money form);
