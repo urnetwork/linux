@@ -449,6 +449,7 @@ void Sheet::SetFoot(const Action& primary) {
   primary_ = MakeButton(ButtonKind::Primary, primary);
   for (Gtk::Button* button : {cancel, primary_}) {
     button->set_hexpand(true);
+    WrapButton(*button);
     foot_.append(*button);
   }
   foot_.set_visible(true);

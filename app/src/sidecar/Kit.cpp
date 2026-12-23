@@ -165,6 +165,9 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-field { background-color: $card; border-radius: 12px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
 .ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
+/* the shipped line to type in, grown with the person's text size */
+entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 12pt; padding: 0 0 6pt 0; }
+.ur-input-label.ur-sc-input { font-size: 9pt; margin-bottom: 6pt; }
 .ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
 .ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
 
@@ -324,6 +327,13 @@ Gtk::Button* MakeButton(ButtonKind kind, const Action& action) {
     if (run) run();
   });
   return button;
+}
+
+void WrapButton(Gtk::Button& button) {
+  if (auto* words = dynamic_cast<Gtk::Label*>(button.get_child())) {
+    words->set_wrap(true);
+    words->set_justify(Gtk::Justification::CENTER);
+  }
 }
 
 void SetButtonBusy(Gtk::Button& button, bool busy) {
