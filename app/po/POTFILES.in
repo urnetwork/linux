@@ -53,6 +53,7 @@ src/CryptoInvoiceView.cpp
 src/UsageBar.cpp
 src/DataInfoSheet.cpp
 src/PlanChangeSheet.cpp
+src/ProFeaturesText.hpp
 src/EarningsPage.cpp
 src/ProtocolBoard.cpp
 src/StartupFailure.cpp
