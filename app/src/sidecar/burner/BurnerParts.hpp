@@ -91,8 +91,14 @@ std::string TimeText(int64_t millis, const char* format);
 std::string DayText(const std::string& day);
 // "1.0 MB", as the sdk rounded it; "" for none.
 std::string SizeText(const std::optional<urnet::SidecarMailSize>& size);
-// When a message came: the time today, the weekday this week, else its date.
-std::string MailTime(int64_t millis, const std::string& day);
+// When the mail of a row came, under the day it stands under ("" for none): its time, its
+// weekday or its date (MailTimeFormOf).
+std::string MailTime(int64_t millis, const std::string& heading);
+// When anything else was: its time today, else its date.
+std::string WhenText(int64_t millis);
+
+// Shows or hides a block of a card (Group::AddBlock) with the row it stands in.
+void ShowBlock(Gtk::Widget& block, bool shows);
 
 // A read in a screen's own words, for its ReadBox.
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words);

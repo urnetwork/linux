@@ -138,7 +138,8 @@ class CleanupScreen : public Screen {
     page_->AddBlock(*card_);
     progress_ = card_->AddNote({});
     question_ = MakeParagraph({});
-    question_->add_css_class("title-3");
+    question_->remove_css_class("ur-sc-body");
+    question_->add_css_class("ur-sc-heading");
     question_->set_margin(0);
     card_->AddBlock(*question_);
     unsaved_ = Gtk::make_managed<MessageCard>();
@@ -150,9 +151,7 @@ class CleanupScreen : public Screen {
       facts->Add(**row);
     }
     subjects_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-    subjects_->set_margin_start(16);
-    subjects_->set_margin_end(16);
-    card_->AddBlock(*subjects_);
+    facts->AddBlock(*subjects_);
     refusal_ = card_->AddNote(T_("burner_cleanup_refusal",
                                  "Blocked mail will be refused. The sender will know it wasn’t "
                                  "delivered."));
@@ -202,7 +201,7 @@ class CleanupScreen : public Screen {
         subjects_->append(*line);
       }
     }
-    subjects_->set_visible(card.subjects && !card.subjects->empty());
+    ShowBlock(*subjects_, card.subjects && !card.subjects->empty());
     // a screen reader hears whom the next choice is about
     if (!single_ && get_mapped()) Announce(*this, name);
   }

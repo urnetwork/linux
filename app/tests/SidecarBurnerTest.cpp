@@ -1,7 +1,9 @@
 // What Burner's screens work out for themselves (sidecar/burner/BurnerRules.hpp): a
 // route's parts, the rows of a card between two snapshots, the days of a list of mail,
-// and an id of the sdk's that the app does not know.
+// the time on a row of it, and an id of the sdk's that the app does not know.
 // SPDX-License-Identifier: MPL-2.0
+#include <cstdlib>
+#include <ctime>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -193,4 +195,52 @@ UR_TEST(BurnerControllerWithOneWholeSnapshotIsReadOncePerVersion) {
   controller.now->version = 2;
   (*controller.changed)();
   UR_EXPECT_TRUE((drawn == std::vector<int64_t>{1, 2}));
+}
+
+// The table every app has (plan/inventory/burner.md M0.5, "Time on a mail row").
+UR_TEST(BurnerMailSaysItsTimeItsWeekdayOrItsDate) {
+  const char* const was = std::getenv("TZ");
+  const std::optional<std::string> zone = was ? std::optional<std::string>(was) : std::nullopt;
+  // each zone by its rule, so the machine needs no table of them
+  const char* const utc = "UTC0";
+  const char* const tokyo = "JST-9";
+  const char* const newYork = "EST5EDT,M3.2.0,M11.1.0";
+  struct Case {
+    const char* zone;
+    int64_t now;
+    int64_t mail;
+    const char* heading;
+    MailTimeForm says;
+  };
+  constexpr auto kTime = MailTimeForm::Time;
+  constexpr auto kWeekday = MailTimeForm::Weekday;
+  constexpr auto kDate = MailTimeForm::Date;
+  for (const Case& each : std::vector<Case>{
+           {utc, 1798023600000, 1798022460000, "", kTime},
+           {utc, 1798023600000, 1797984000000, "", kTime},
+           {utc, 1798023600000, 1798077600000, "", kTime},
+           {utc, 1798023600000, 1797983940000, "", kWeekday},
+           {utc, 1798023600000, 1797465600000, "", kWeekday},
+           {utc, 1798023600000, 1797465540000, "", kDate},
+           {utc, 1798023600000, 1766486460000, "", kDate},
+           {utc, 1797980400000, 1797949800000, "", kTime},
+           {tokyo, 1797980400000, 1797949800000, "", kWeekday},
+           {newYork, 1772985600000, 1772427600000, "", kWeekday},
+           {newYork, 1772985600000, 1772425800000, "", kDate},
+           {utc, 1798023600000, 1798022460000, "today", kTime},
+           {utc, 1798023600000, 1797930000000, "yesterday", kTime},
+           {utc, 1798023600000, 1797757200000, "week", kWeekday},
+           {utc, 1798023600000, 1796202000000, "2026-12", kDate},
+           {utc, 1798023600000, 1762074000000, "2025-11", kDate},
+       }) {
+    setenv("TZ", each.zone, 1);
+    tzset();
+    UR_EXPECT_TRUE(MailTimeFormOf(each.mail, each.now, each.heading) == each.says);
+  }
+  if (zone) {
+    setenv("TZ", zone->c_str(), 1);
+  } else {
+    unsetenv("TZ");
+  }
+  tzset();
 }

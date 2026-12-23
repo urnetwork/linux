@@ -48,7 +48,7 @@ class DecisionSheet : public Sheet {
       column().append(*note);
     };
     say(JoinFacts({Say_(KindWords(decision.kind)), Say_(StateWords(decision.state)),
-                   decision.time_millis > 0 ? MailTime(decision.time_millis, {}) : std::string()}));
+                   decision.time_millis > 0 ? WhenText(decision.time_millis) : std::string()}));
     if (!decision.failure_id.empty()) say(Say_(FailureWords(decision.failure_id)));
     if (decision.can_unblock && decision.kind == "list")
       say(T_("burner_cleanup_warning",

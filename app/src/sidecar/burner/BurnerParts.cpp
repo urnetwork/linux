@@ -235,14 +235,21 @@ std::string SizeText(const std::optional<urnet::SidecarMailSize>& size) {
   return text;
 }
 
-std::string MailTime(int64_t millis, const std::string& day) {
-  if (day == "today") return TimeText(millis, "%R");
-  if (day == "yesterday" || day == "week") return TimeText(millis, "%a");
-  // one that stands under no day: the hour says enough of today's
-  if (day.empty() && TimeText(millis, "%F") == TimeText(NowMillis(), "%F")) {
-    return TimeText(millis, "%R");
+std::string MailTime(int64_t millis, const std::string& heading) {
+  switch (MailTimeFormOf(millis, NowMillis(), heading)) {
+    case MailTimeForm::Time:
+      return TimeText(millis, "%R");
+    case MailTimeForm::Weekday:
+      return TimeText(millis, "%a");
+    case MailTimeForm::Date:
+      break;
   }
   return LocalDate(millis / 1000);
+}
+
+std::string WhenText(int64_t millis) {
+  return LocalDay(millis) == LocalDay(NowMillis()) ? TimeText(millis, "%R")
+                                                   : LocalDate(millis / 1000);
 }
 
 ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWords& words) {
@@ -252,6 +259,10 @@ ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read, const ReadWo
     return {ReadBody::Message, words.unavailable.empty() ? unavailable : words.unavailable};
   return ReadViewOf(*read, words, unavailable,
                     T_("sidecar_state_locked", "Unlock this device to use this"));
+}
+
+void ShowBlock(Gtk::Widget& block, bool shows) {
+  if (auto* row = block.get_ancestor(Gtk::ListBoxRow::get_type())) row->set_visible(shows);
 }
 
 // ---- cards and rows --------------------------------------------------------------------

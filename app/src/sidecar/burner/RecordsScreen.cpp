@@ -69,7 +69,7 @@ std::string PromptText(const Domain& row) {
 
 std::string CheckedText(const Domain& row) {
   return row.checked_millis > 0
-             ? Format(T_("burner_records_checked", "Checked {}"), MailTime(row.checked_millis, {}))
+             ? Format(T_("burner_records_checked", "Checked {}"), WhenText(row.checked_millis))
              : std::string();
 }
 
@@ -608,7 +608,7 @@ class RecordsScreen : public Screen {
         events.push_back({std::to_string(events.size()), StampOf(event), [event](Row& row) {
                             row.SetTitle(PurposeText(event.purpose_id).first);
                             row.SetNote(EventText(event));
-                            row.SetValue(MailTime(event.time_millis, {}));
+                            row.SetValue(WhenText(event.time_millis));
                           }});
       }
     }
@@ -726,9 +726,9 @@ class RecordsScreen : public Screen {
       managed_->SetTitle(Format(T_("burner_records_managed", "Managed by URnetwork · {}"),
                                 AddressText(policy.stage)));
       managed_->SetNote(
-          JoinFacts({policy.since_millis > 0 ? MailTime(policy.since_millis, {}) : std::string(),
+          JoinFacts({policy.since_millis > 0 ? WhenText(policy.since_millis) : std::string(),
                      HoldText(policy)}));
-      stop_->set_visible(page.can_stop_managing);
+      ShowBlock(*stop_, page.can_stop_managing);
       stop_->set_sensitive(!busy);
       return;
     }

@@ -189,6 +189,30 @@ class HeldRows {
   ListEnd end_ = ListEnd::None;
 };
 
+// ---- the time on a row of mail ---------------------------------------------------------
+
+// The calendar day of a moment in this machine's zone, counted from a fixed one.
+inline int64_t LocalDay(int64_t millis) {
+  const std::time_t seconds = static_cast<std::time_t>(millis / 1000 - (millis % 1000 < 0 ? 1 : 0));
+  std::tm at{};
+  if (!localtime_r(&seconds, &at)) return 0;
+  at.tm_hour = at.tm_min = at.tm_sec = 0;
+  return static_cast<int64_t>(timegm(&at)) / (24 * 60 * 60);
+}
+
+// What a row says of when its mail came. The heading it stands under, "" for none, says
+// the day of today's and yesterday's. A week is today and the six days before it, by the
+// calendar and not by the hour, and a clock ahead reads as today.
+enum class MailTimeForm { Time, Weekday, Date };
+inline MailTimeForm MailTimeFormOf(int64_t millis, int64_t nowMillis, std::string_view heading) {
+  if (heading == "today" || heading == "yesterday") return MailTimeForm::Time;
+  if (heading == "week") return MailTimeForm::Weekday;
+  if (!heading.empty()) return MailTimeForm::Date;
+  const int64_t days = LocalDay(nowMillis) - LocalDay(millis);
+  if (days <= 0) return MailTimeForm::Time;
+  return days < 7 ? MailTimeForm::Weekday : MailTimeForm::Date;
+}
+
 // ---- the days of a list of mail --------------------------------------------------------
 
 // Whose day each row of a list stands under. A row's widget is given its own mark: the

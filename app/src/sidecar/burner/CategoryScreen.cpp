@@ -245,16 +245,13 @@ class PasswordSheet : public Sheet {
         act_(std::move(act)),
         loops_(std::move(loops)) {
     card_ = Gtk::make_managed<Group>();
-    card_->Add(*Gtk::make_managed<Row>(T_("password_label", "Password")));
+    kind_ = Gtk::make_managed<Row>(T_("password_label", "Password"));
+    card_->Add(*kind_);
     password_ = Gtk::make_managed<Row>();
     password_->add_css_class("ur-bn-secret");
     password_->SetAction({T_("copy", "Copy"), [this] { CopyText(*this, text_, true); }});
     password_->set_visible(false);
     card_->Add(*password_);
-    another_ = Gtk::make_managed<Row>(T_("burner_rotate_another", "Another password"));
-    another_->OnPress(
-        [this] { act_([](const Category& category) { category.redrawPassword(); }); });
-    card_->Add(*another_);
     read_ = Gtk::make_managed<ReadBox>(*card_, 2);
     read_->OnRetry([this] { act_([](const Category& category) { category.redrawPassword(); }); });
     column().append(*read_);
@@ -290,7 +287,15 @@ class PasswordSheet : public Sheet {
     // one that was sent keeps its outcome over a sheet that was hidden, and not its
     // password
     read_->set_visible(rotation.has_password || !drawn);
-    another_->set_visible(rotation.can_draw);
+    if (drawnCanDraw_.Changes(rotation.can_draw)) {
+      if (rotation.can_draw) {
+        kind_->SetAction({T_("burner_rotate_another", "Another password"), [this] {
+                            act_([](const Category& category) { category.redrawPassword(); });
+                          }});
+      } else {
+        kind_->SetValue({});
+      }
+    }
     if (alone_ || !drawn || !rotation.has_password) {
       if (!alone_) Forget();
       ShowText();
@@ -396,7 +401,8 @@ class PasswordSheet : public Sheet {
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   Group* card_ = nullptr;
   Row* password_ = nullptr;
-  Row* another_ = nullptr;
+  Row* kind_ = nullptr;
+  Drawn<bool> drawnCanDraw_;
   ReadBox* read_ = nullptr;
   Gtk::Button* rules_ = nullptr;
   Gtk::Box* choices_ = nullptr;
