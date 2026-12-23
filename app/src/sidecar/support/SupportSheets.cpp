@@ -26,17 +26,6 @@ void SetLine(Gtk::Label& label, const std::string& text) {
   label.set_visible(!text.empty());
 }
 
-// Takes the item from sdk 21b89b21 on; before it, none.
-template <typename C>
-auto EraseRecord(const C& controller, const std::string& entry, int)
-    -> decltype(controller.eraseRecord(entry)) {
-  controller.eraseRecord(entry);
-}
-template <typename C>
-void EraseRecord(const C& controller, const std::string&, long) {
-  controller.eraseRecord();
-}
-
 FootButton CloseButton(Gtk::Window& sheet) {
   return {ButtonKind::Secondary, {T_("close", "Close"), [&sheet] { sheet.close(); }}};
 }
@@ -396,7 +385,7 @@ void ErasureSheet::Show(const urnet::SidecarSupportErasure& erasure) {
                {failed ? T_("retry", "Retry") : T_("support_erase", "Erase my record"),
                 // the item this question names, and no other
                 [this, entry = erasure.entry] {
-                  ask_([entry](const Controller& c) { EraseRecord(c, entry, 0); });
+                  ask_([entry](const Controller& c) { c.eraseRecord(entry); });
                 },
                 true}}});
 }
