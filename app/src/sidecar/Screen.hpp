@@ -41,6 +41,8 @@
 
 namespace urnw::sidecar {
 
+class MessageCard;
+
 // A page's blocks from top to bottom. It puts the space between them, by what they
 // are (KitRules.hpp GapBefore), and leaves none for a hidden one.
 class Column : public Gtk::Box {
@@ -190,7 +192,7 @@ class Screen : public Gtk::Box {
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
-  Gtk::Label hostLine_;
+  MessageCard* hostCard_ = nullptr;  // over content, what stands in the way of all of it
   Gtk::Stack body_;
   Column column_;
   ReadBox page_;

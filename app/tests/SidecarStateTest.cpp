@@ -176,6 +176,16 @@ UR_TEST(EachReasonForNoDaemonHasItsLineAndWhatHelps) {
   }
 }
 
+UR_TEST(ALostUrIsSaidOnceItIsNotBack) {
+  // gone, and looked for or started again: a short gap says nothing
+  UR_EXPECT_FALSE(IsUrLost("reconnecting", "", ""));
+  UR_EXPECT_FALSE(IsUrLost("reconnecting", "no_daemon", "start"));
+  UR_EXPECT_TRUE(IsUrLost("reconnecting", "not_installed", ""));
+  UR_EXPECT_TRUE(IsUrLost("reconnecting", "start_failed", ""));
+  // attached, the sidecar's own state is what there is to say
+  UR_EXPECT_FALSE(IsUrLost("ready", "", ""));
+}
+
 UR_TEST(WhatIsBeingDoneAndWhyItFailedAreSaid) {
   UR_EXPECT_FALSE(WordsForBusy("").has_value());
   UR_EXPECT_FALSE(WordsForBusy("a_newer_one").has_value());
