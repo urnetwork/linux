@@ -82,7 +82,13 @@ button.ur-sc-button.text { background-color: transparent; color: $blueText; bord
 button.ur-sc-button.secondary.danger, button.ur-sc-button.text.danger { color: $danger; }
 button.ur-sc-button.secondary:hover, button.ur-sc-button.text:hover { background-color: alpha($line, .06); }
 button.ur-sc-button.secondary:active, button.ur-sc-button.text:active { background-color: alpha($line, .12); }
-button.ur-sc-button:disabled { opacity: 0.38; }
+/* off: a quiet fill under words that can still be read, in place of the theme's half
+   opacity (ThemePaletteTest holds the contrast) */
+button.ur-sc-button:disabled, button.ur-sc-button.danger:disabled {
+  background-color: alpha($line, .12); color: $textMuted; border-color: transparent; filter: none;
+}
+button.ur-sc-button.text:disabled { background-color: transparent; }
+button.ur-sc-button:disabled label { filter: none; }
 button.ur-sc-iconbutton, .ur-sc-iconbutton > button {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $text;
