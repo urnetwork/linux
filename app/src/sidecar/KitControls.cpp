@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <clocale>
+#include <utility>
 
 #include <adwaita.h>
 
@@ -244,6 +245,25 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
     chips_[i]->set_active(on.count(options_[i].id) > 0);
   }
   setting_ = false;
+}
+
+// ---- a field that grows -----------------------------------------------------------
+
+GrowingField::GrowingField(int most) {
+  set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  set_propagate_natural_height(true);
+  set_max_content_height(most);
+  get_vadjustment()->signal_changed().connect(sigc::mem_fun(*this, &GrowingField::Laid));
+}
+
+// A text knows its height once it is laid out at its width, which is after the field
+// got its own. So the field asks again, once for each height.
+void GrowingField::Laid() {
+  const auto place = get_vadjustment();
+  const double height = place->get_upper();
+  const double cut = place->get_page_size() < height ? height : 0;
+  if (cut == std::exchange(asked_, cut) || cut == 0) return;
+  Glib::signal_idle().connect_once(sigc::mem_fun(*this, &GrowingField::AskRoom));
 }
 
 // ---- progress ----------------------------------------------------------------------

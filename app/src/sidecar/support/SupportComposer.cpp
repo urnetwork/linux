@@ -21,7 +21,8 @@ std::string DraftOf(const Gtk::TextView& text) { return text.get_buffer()->get_t
 
 }  // namespace
 
-SupportComposer::SupportComposer() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
+SupportComposer::SupportComposer()
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), scroller_(kFieldMaxHeight) {
   newest_ = MakeButton(ButtonKind::Text, {"", [this] {
                                             if (onNewest) onNewest();
                                           }});
@@ -78,9 +79,6 @@ SupportComposer::SupportComposer() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   keys_->signal_key_pressed().connect(
       [this](guint key, guint, Gdk::ModifierType state) { return Pressed(key, state); }, false);
   text_.add_controller(keys_);
-  scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller_.set_propagate_natural_height(true);
-  scroller_.set_max_content_height(kFieldMaxHeight);
   scroller_.set_child(text_);
   hint_.set_text(T_("support_write", "Write to support"));
   hint_.add_css_class("ur-sc-body");

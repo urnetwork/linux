@@ -71,7 +71,7 @@ class SupportComposer : public Gtk::Box {
   Gtk::Button* attach_ = nullptr;
   Gtk::Stack stack_;
   Gtk::Overlay field_;
-  Gtk::ScrolledWindow scroller_;
+  GrowingField scroller_;
   Gtk::TextView text_;
   Glib::RefPtr<Gtk::EventControllerKey> keys_;
   Gtk::Label hint_;

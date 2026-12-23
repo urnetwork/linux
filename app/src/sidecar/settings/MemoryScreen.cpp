@@ -85,9 +85,6 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     text_.get_buffer()->signal_changed().connect([this] {
       if (!setting_) ShowEntryFoot();
     });
-    editor_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-    editor_.set_propagate_natural_height(true);
-    editor_.set_max_content_height(kFieldMaxHeight);
     editor_.add_css_class("ur-sc-field");
     editor_.set_overflow(Gtk::Overflow::HIDDEN);
     editor_.set_child(text_);
@@ -267,7 +264,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   Filters* kinds_ = nullptr;
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;
-  Gtk::ScrolledWindow editor_;
+  GrowingField editor_{kFieldMaxHeight};
   Gtk::TextView text_;
   TextCard words_;
   TextCard why_;

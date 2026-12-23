@@ -43,7 +43,8 @@ list.ur-sc-group > row:first-child { border-radius: 12px 12px 0 0; }
 list.ur-sc-group > row:last-child { border-radius: 0 0 12px 12px; }
 list.ur-sc-group > row:only-child { border-radius: 12px; }
 list.ur-sc-group > row.activatable { transition: background-color 150ms ease; }
-list.ur-sc-group > row.activatable:hover { background-color: $liftHover; }
+/* over a card, which has the ground of a lift over the page already */
+list.ur-sc-group > row.activatable:hover { background-color: $liftSelect; }
 list.ur-sc-group > row.activatable:active { background-color: $liftPress; }
 list.ur-sc-group > row.selected { background-color: $liftSelect; }
 /* inside the row: outside it the next row would cover the ring */

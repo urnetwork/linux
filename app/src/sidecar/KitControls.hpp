@@ -91,6 +91,18 @@ class Filters : public WrapBox {
   bool setting_ = false;
 };
 
+// A field of several lines: as high as its text up to `most`, and then it scrolls.
+class GrowingField : public Gtk::ScrolledWindow {
+ public:
+  explicit GrowingField(int most);
+
+ private:
+  void Laid();
+  void AskRoom() { queue_resize(); }
+
+  double asked_ = 0;  // the height it last asked room for
+};
+
 // The bar of a plan or a count, its words, and what works on it right now.
 class Progress : public Gtk::Box {
  public:
