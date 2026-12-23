@@ -146,10 +146,7 @@ void Foot::Show(const std::vector<FootButton>& buttons) {
     if (shown.button->get_label() != buttons[i].action.label) {
       shown.button->set_label(buttons[i].action.label);
     }
-    if (auto* words = dynamic_cast<Gtk::Label*>(shown.button->get_child())) {
-      words->set_wrap(true);
-      words->set_justify(Gtk::Justification::CENTER);
-    }
+    WrapButton(*shown.button);
     SetButtonBusy(*shown.button, buttons[i].busy);
     if (!buttons[i].busy) shown.button->set_sensitive(buttons[i].action.enabled);
   }

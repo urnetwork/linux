@@ -63,6 +63,9 @@ Gtk::Button* MakeButton(ButtonKind kind, const Action& action);
 // Busy keeps the button's size and words and takes no second press.
 void SetButtonBusy(Gtk::Button& button, bool busy);
 
+// Lets a button's words take more than one line: for buttons that share a width.
+void WrapButton(Gtk::Button& button);
+
 // An icon alone, named to a screen reader and by its tooltip.
 Gtk::Button* MakeIconButton(const char* iconName, const Glib::ustring& name,
                             std::function<void()> run);
