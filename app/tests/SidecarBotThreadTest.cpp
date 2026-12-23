@@ -4,6 +4,7 @@
 #include <string>
 
 #include "TestHarness.hpp"
+#include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/ThreadText.hpp"
 
 using namespace urnw::sidecar::bot;
@@ -85,4 +86,33 @@ UR_TEST(AFoldedTextShowsItsEndWhileItIsWritten) {
   // nothing to unfold where all of it fits
   UR_EXPECT_FALSE(FoldLines(text, 5, true).has_value());
   UR_EXPECT_FALSE(FoldLines("", 2, true).has_value());
+}
+
+// ---- a prompt on its way to a joined session (T9) ------------------------------------------
+
+UR_TEST(ASentPromptEmptiesTheFieldThatStillHoldsIt) {
+  SentDraft draft;
+  draft.Begin(3);
+  draft.Send("run the tests");
+  UR_EXPECT_FALSE(draft.Empties(3, "run the tests"));  // still on its way
+  UR_EXPECT_TRUE(draft.Empties(4, "run the tests"));
+  UR_EXPECT_FALSE(draft.Empties(4, "run the tests"));  // the same words, typed again
+}
+
+UR_TEST(WhatIsTypedWhileAPromptIsOnItsWayStays) {
+  SentDraft draft;
+  draft.Begin(0);
+  draft.Send("run the tests");
+  UR_EXPECT_FALSE(draft.Empties(1, "run the tests, then the linter"));
+  UR_EXPECT_FALSE(draft.Empties(2, "run the tests"));  // another device's prompt arrived
+  draft.Send("and now the linter");
+  UR_EXPECT_FALSE(draft.Empties(3, ""));
+}
+
+UR_TEST(AnotherSessionTakesNothingOfTheLastOne) {
+  SentDraft draft;
+  draft.Begin(0);
+  draft.Send("run the tests");
+  draft.Begin(7);
+  UR_EXPECT_FALSE(draft.Empties(8, "run the tests"));
 }

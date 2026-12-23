@@ -615,7 +615,8 @@ void WhatASendNeedsStandsWhole() {
 
 }  // namespace
 
-int main() {
+// The program's own main: the app's is linked too, and never called (meson.build).
+extern "C" int __wrap_main(int, char**) {
   gtk_disable_setlocale();
   if (!gtk_init_check()) {
     std::printf("no display: skipped\n");

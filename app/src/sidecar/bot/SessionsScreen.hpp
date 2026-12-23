@@ -17,6 +17,7 @@
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/RunComposer.hpp"
+#include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/SwitchSheet.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
@@ -73,7 +74,7 @@ class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewC
   JoinedList joined_;
   Composer prompt_;
   std::optional<urnet::SidecarSessionJoin> join_;
-  int64_t sent_ = 0;
+  SentDraft sent_;
 
   std::unique_ptr<SwitchSheet> switchSheet_;
   std::vector<sigc::connection> connections_;

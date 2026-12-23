@@ -27,6 +27,8 @@ namespace {
 using ThreadRowValue = urnet::SidecarThreadRow;
 using Sample = RunScreen::Sample;
 
+constexpr char kSearchTool[] = "web_search";
+
 // ---- a transcript ------------------------------------------------------------------
 
 // Rows and their texts, as the thread's controller hands them over the first time.
@@ -140,9 +142,9 @@ urnet::SidecarThreadSnapshot LongThread() {
       {"1", "Read the stored window before the first request", "", "done", true},
       {"2", "Test a restart in the middle of a burst, with two clients and a clock that jumps",
        "The clock of the test goes back once.", "doing", true}};
-  auto& search = thread.Tool("web_search", "sliding window restart", urnet::SidecarThreadToolDone);
+  auto& search = thread.Tool(kSearchTool, "sliding window restart", urnet::SidecarThreadToolDone);
   search.search.emplace();
-  search.search->disclosure_id = "web_search";
+  search.search->disclosure_id = kSearchTool;
   search.search->nano_usd = 4 * kCent / 10;
   search.search->results = urnet::SidecarThreadSearchResultList{
       {"Sliding windows that survive a restart", "https://example.com/windows", "example.com", "",

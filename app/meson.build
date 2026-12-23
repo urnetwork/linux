@@ -343,14 +343,15 @@ gui = executable('urnetwork-gui',
   install_rpath : '$ORIGIN/../lib')
 
 # The Bot's transcript, drawn by the app's own objects on a display; skipped without
-# one. The app's main is among them: the test's own, linked first, is the one that runs.
+# one. The app's main is among them, and the linker gives the program the test's
+# __wrap_main in its place.
 sidecar_thread_tests = executable('sidecar-thread-tests',
   sources : ['tests/SidecarThreadWidgetTest.cpp'],
   objects : gui.extract_all_objects(recursive : false),
   include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,
   cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
-  link_args : '-Wl,--allow-multiple-definition',
+  link_args : '-Wl,--wrap=main',
   build_rpath : sdk_root,
   install : false)
 test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)

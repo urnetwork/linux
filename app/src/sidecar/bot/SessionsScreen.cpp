@@ -121,7 +121,9 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   };
   prompt_.onDraft = [this](const std::string&) { DrawPrompt(); };
   prompt_.onSend = [this] {
-    Act([text = prompt_.text()](const Controller& c) { c.sendToJoined(text); });
+    const std::string text = prompt_.text();
+    sent_.Send(text);
+    Act([text](const Controller& c) { c.sendToJoined(text); });
   };
   prompt_.onPage = [this](bool up) { joined_.rows().ScrollPage(up); };
 
@@ -382,7 +384,7 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
   if (before != join_->key) {
     if (!before.empty()) joined_.Empty();
     prompt_.SetText("");
-    sent_ = join_->sent_count;
+    sent_.Begin(join_->sent_count);
   }
   if (snapshot->join_list) {
     joined_.rows().ShowRows(*snapshot->join_list, snapshot->join_rows);
@@ -411,11 +413,9 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
                                                                       "prompts. If the agent is "
                                                                       "busy, your prompt waits.")
                                                                  : "");
-  // the draft goes once its prompt arrived, and stays where it didn't
-  if (join_->sent_count > sent_) {
-    sent_ = join_->sent_count;
-    prompt_.SetText("");
-  }
+  // the draft goes once its prompt arrived, and stays where it didn't, or where the
+  // person typed on
+  if (sent_.Empties(join_->sent_count, prompt_.text())) prompt_.SetText("");
   OpenInner(
       join_->key, name, [this] { Act([](const Controller& c) { c.leaveJoined(); }); },
       &joinedPage_);
