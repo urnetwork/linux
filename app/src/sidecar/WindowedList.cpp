@@ -9,6 +9,7 @@
 #include "PaneKit.hpp"
 #include "sidecar/Kit.hpp"
 #include "sidecar/KitRules.hpp"
+#include "sidecar/Navigation.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -161,12 +162,12 @@ class WindowedListBase::Holder : public Gtk::Box {
   Gtk::Box* again_ = nullptr;
 };
 
-// Keeps a list that is shorter than its page at the page's end. An alignment and the
-// scroller itself both measure the rows at the width they would like, where a message
-// wraps less, so what is scrolled is asked at the width there is.
+// Keeps a list that is shorter than its page at the page's end. A list view and its
+// scroller take no width when they are measured: they answer with the height at the
+// width the rows would like, where a message wraps less. So each row is asked too.
 class AtFoot : public Gtk::Widget {
  public:
-  AtFoot(Gtk::Widget& list, const Gtk::Widget& scrolled) : list_(list), scrolled_(scrolled) {
+  AtFoot(Gtk::Widget& list, const Gtk::Widget& rows) : list_(list), rows_(rows) {
     set_vexpand(true);
     list.insert_at_end(*this);
   }
@@ -184,14 +185,23 @@ class AtFoot : public Gtk::Widget {
   }
   void size_allocate_vfunc(int width, int height, int) override {
     const int least = MeasureOf(list_, Gtk::Orientation::VERTICAL, width, false);
-    const int wanted = MeasureOf(scrolled_, Gtk::Orientation::VERTICAL, width, true);
-    const int whole = std::min(height, std::max(least, wanted));
+    const int whole = std::min(height, std::max(least, HeightOfRows(width)));
     list_.size_allocate(Gtk::Allocation(0, height - whole, width, whole), -1);
   }
 
  private:
+  int HeightOfRows(int width) const {
+    constexpr auto kDown = Gtk::Orientation::VERTICAL;
+    const int across = std::min(width, ScaledDip(kReadableWidth, TextScale()));
+    int height = MeasureOf(rows_, kDown, -1, true);
+    for (const auto* row = rows_.get_first_child(); row; row = row->get_next_sibling()) {
+      height += MeasureOf(*row, kDown, across, false) - MeasureOf(*row, kDown, -1, false);
+    }
+    return height;
+  }
+
   Gtk::Widget& list_;
-  const Gtk::Widget& scrolled_;
+  const Gtk::Widget& rows_;  // each a child of the list view in it
 };
 
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
@@ -333,6 +343,25 @@ const void* WindowedListBase::HeldRow(const std::string& key) const {
   return held == byKey_.end() ? nullptr : held->second->row.get();
 }
 
+const void* WindowedListBase::HeldRowIf(const std::function<bool(const void*)>& is) const {
+  const guint count = rows_->get_n_items();
+  for (guint i = 0; i < count; ++i) {
+    const guint at = newest_ == ListWindow::Newest::Bottom ? count - 1 - i : i;
+    const void* row = rows_->get_item(at)->row.get();
+    if (is(row)) return row;
+  }
+  return nullptr;
+}
+
+bool WindowedListBase::GoTo(const std::string& key) {
+  const auto held = byKey_.find(key);
+  if (held == byKey_.end()) return false;
+  guint at = headLine_->get_n_items() + above_->get_n_items();
+  for (guint i = 0; rows_->get_item(i) != held->second; ++i) ++at;
+  gtk_widget_activate_action(GTK_WIDGET(view_->gobj()), "list.scroll-to-item", "u", at);
+  return true;
+}
+
 void WindowedListBase::RedrawRows() {
   for (guint i = 0; i < rows_->get_n_items(); ++i) rows_->get_item(i)->changed.emit();
 }
@@ -420,7 +449,7 @@ void WindowedListBase::LookInSight() {
 
 void WindowedListBase::StandAtFoot() {
   remove(scroller_);
-  foot_ = std::make_unique<AtFoot>(scroller_, *scroller_.get_child());
+  foot_ = std::make_unique<AtFoot>(scroller_, *view_);
   append(*foot_);
 }
 

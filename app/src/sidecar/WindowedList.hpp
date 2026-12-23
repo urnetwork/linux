@@ -89,6 +89,9 @@ class WindowedListBase : public Gtk::Box {
   // Before the list shows.
   void ReadByRow() { readByRow_ = true; }
 
+  // Brings the row under `key` into view, or false where the list doesn't hold it.
+  bool GoTo(const std::string& key);
+
   // A page up or down, for a key pressed in the field under the list.
   void ScrollPage(bool up);
 
@@ -118,6 +121,7 @@ class WindowedListBase : public Gtk::Box {
 
   size_t count() const { return rows_->get_n_items(); }
   const void* HeldRow(const std::string& key) const;
+  const void* HeldRowIf(const std::function<bool(const void* row)>& is) const;
   void Apply(bool reset, const std::vector<RowSplice>& splices,
              const std::vector<Glib::RefPtr<Item>>& added, ListEnd older, ListEnd newer);
   void Regroup(const std::function<Glib::ustring(const void* row)>& groupOf);
@@ -210,6 +214,12 @@ class WindowedList : public WindowedListBase {
 
   // The row held under `key`, or null.
   const RowT* Find(const std::string& key) const { return static_cast<const RowT*>(HeldRow(key)); }
+
+  // The newest row held of which `is` is true, or null.
+  const RowT* FindIf(const std::function<bool(const RowT&)>& is) const {
+    return static_cast<const RowT*>(
+        HeldRowIf([&is](const void* row) { return is(*static_cast<const RowT*>(row)); }));
+  }
 
   // A controller's snapshot: its list, rows and texts.
   template <typename Snapshot>
