@@ -22,11 +22,12 @@ constexpr int kGap = 8;
 
 // ---- a width at most --------------------------------------------------------------------
 
-AtMost::AtMost(Gtk::Widget& child) : child_(child) { child.insert_at_end(*this); }
-
-AtMost::~AtMost() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+AtMost::AtMost(Gtk::Widget& child) : child_(child) {
+  child.insert_at_end(*this);
+  ReleaseChildrenWith(*this);
 }
+
+AtMost::~AtMost() { ReleaseChildren(*this); }
 
 void AtMost::SetLimit(int width) {
   if (limit_ == width) return;
@@ -57,11 +58,10 @@ void AtMost::size_allocate_vfunc(int width, int height, int) {
 HeadLine::HeadLine(Gtk::Widget& start) : start_(start) {
   set_hexpand(true);
   start.insert_at_end(*this);
+  ReleaseChildrenWith(*this);
 }
 
-HeadLine::~HeadLine() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
-}
+HeadLine::~HeadLine() { ReleaseChildren(*this); }
 
 void HeadLine::SetRest(Gtk::Widget* rest) {
   if (rest_ == rest) return;

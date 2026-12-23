@@ -88,6 +88,20 @@ UR_TEST(AFoldedTextShowsItsEndWhileItIsWritten) {
   UR_EXPECT_FALSE(FoldLines("", 2, true).has_value());
 }
 
+// ---- the field of a message (T1, T5) ---------------------------------------------------------
+
+UR_TEST(NoFieldWhereNobodyCanTakeAMessage) {
+  for (const char* state : {"failed", "locked", "unavailable", "not_allowed", "", "a later one"}) {
+    UR_EXPECT_TRUE(FieldOf(state, false) == Field::None);
+    // what was typed before stays to be read
+    UR_EXPECT_TRUE(FieldOf(state, true) == Field::Kept);
+  }
+  for (const char* state : {"loading", "content", "empty"}) {
+    UR_EXPECT_TRUE(FieldOf(state, false) == Field::Open);
+    UR_EXPECT_TRUE(FieldOf(state, true) == Field::Open);
+  }
+}
+
 // ---- a prompt on its way to a joined session (T9) ------------------------------------------
 
 UR_TEST(ASentPromptEmptiesTheFieldThatStillHoldsIt) {

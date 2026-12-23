@@ -13,6 +13,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/SentDraft.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -555,9 +556,15 @@ void RunScreen::DrawAll() {
     SetTitleWidget(shows ? &head_->line() : nullptr);
     ShowFeed();
   }
-  const bool answers = bot_ && HasContent(bot_);
-  if (footShown_ != (shows && answers)) {
-    footShown_ = shows && answers;
+  const Field field = !shows || !bot_ || !bot_->read
+                          ? Field::None
+                          : FieldOf(bot_->read->state, !foot_->composer().text().empty());
+  foot_->composer().SetTakes(field == Field::Open);
+  foot_->composer().set_visible(field != Field::None);
+  // what went wrong with a message is said without a field too
+  const bool foot = field != Field::None || (shows && bot_ && bot_->notice);
+  if (footShown_ != foot) {
+    footShown_ = foot;
     SetFoot(footShown_ ? foot_.get() : nullptr);
   }
   DrawMenu();

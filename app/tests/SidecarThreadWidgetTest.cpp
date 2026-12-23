@@ -37,20 +37,70 @@ void Expect(bool holds, const std::string& what) {
   if (!holds) ++failures;
 }
 
-// Until nothing is left to do but wait: layouts, idles, and a frame or two.
-void Settle(int millis = 400) {
-  const auto context = Glib::MainContext::get_default();
-  const gint64 end = g_get_monotonic_time() + millis * 1000;
-  while (g_get_monotonic_time() < end) {
-    if (!context->iteration(false)) g_usleep(2000);
-  }
-}
-
 template <typename Widget>
 void Find(Gtk::Widget& from, std::vector<Widget*>& found) {
   if (auto* is = dynamic_cast<Widget*>(&from)) found.push_back(is);
   for (auto* child = from.get_first_child(); child; child = child->get_next_sibling()) {
     Find(*child, found);
+  }
+}
+
+// Where every list and page of the open windows stands, and how often a row was drawn.
+int drawnEver = 0;
+std::vector<double> Standing(const std::vector<Gtk::Window*>& windows) {
+  std::vector<double> standing{static_cast<double>(drawnEver)};
+  for (Gtk::Window* window : windows) {
+    std::vector<Gtk::ScrolledWindow*> scrollers;
+    Find(static_cast<Gtk::Widget&>(*window), scrollers);
+    for (auto* scroller : scrollers) {
+      const auto place = scroller->get_vadjustment();
+      standing.insert(standing.end(),
+                      {place->get_value(), place->get_upper(), place->get_page_size()});
+    }
+  }
+  return standing;
+}
+
+std::vector<Gtk::Window*> OpenWindows() {
+  std::vector<Gtk::Window*> open;
+  for (Gtk::Window* window : Gtk::Window::list_toplevels()) {
+    if (window->get_mapped()) open.push_back(window);
+  }
+  return open;
+}
+
+// Lets the app draw `frames` frames, however long one takes on a busy machine.
+void Frames(int frames) {
+  const auto context = Glib::MainContext::get_default();
+  const auto open = OpenWindows();
+  if (!open.empty()) {
+    int drawn = 0;
+    const guint ticks = open.front()->add_tick_callback(
+        [&drawn](const Glib::RefPtr<Gdk::FrameClock>&) { return ++drawn > 0; });
+    const gint64 end = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
+    while (drawn < frames && g_get_monotonic_time() < end) {
+      if (!context->iteration(false)) g_usleep(500);
+    }
+    open.front()->remove_tick_callback(ticks);
+  }
+  while (context->iteration(false)) {
+  }
+}
+
+// Until everything stands still: nothing scrolled, measured or drawn for some frames.
+void Settle() {
+  const gint64 end = g_get_monotonic_time() + 20 * G_USEC_PER_SEC;
+  int still = 0;
+  auto stood = Standing(OpenWindows());
+  while (still < 6) {
+    Frames(1);
+    auto stands = Standing(OpenWindows());
+    still = stands == stood ? still + 1 : 0;
+    stood = std::move(stands);
+    if (g_get_monotonic_time() > end) {
+      Expect(false, "the page comes to rest");
+      return;
+    }
   }
 }
 
@@ -136,6 +186,7 @@ struct Page {
     list.rows().draw = [this, draw](Gtk::Widget& widget, const urnet::SidecarThreadRow& row,
                                     const std::string& text) {
       ++drawn;
+      ++drawnEver;
       showing[&widget] = row.key;
       draw(widget, row, text);
     };
@@ -145,13 +196,32 @@ struct Page {
       grow(widget, row, piece);
     };
     list.rows().onAtNewest = [this](bool at) { atNewest = at; };
+    // the page's own head, which stands over the oldest row, says nothing
+    ReadView content;
+    content.body = ReadBody::Content;
+    list.ShowRead(content, {});
     window.set_default_size(width, 640);
     window.set_child(list);
+    window.signal_realize().connect([this] {
+      g_signal_connect(gtk_widget_get_frame_clock(GTK_WIDGET(window.gobj())), "paint",
+                       G_CALLBACK(+[](GdkFrameClock*, gpointer page) {
+                         static_cast<Page*>(page)->Painted();
+                       }),
+                       this);
+    });
     window.present();
   }
 
+  // As a frame is drawn: how far the newest row's end is under the page that follows it.
+  void Painted() {
+    const auto at = place();
+    if (atNewest) {
+      under = std::max(under, at->get_upper() - at->get_page_size() - at->get_value());
+    }
+  }
   void Clear() {
     drawn = 0;
+    under = 0;
     grown.clear();
   }
   Glib::RefPtr<Gtk::Adjustment> place() {
@@ -188,6 +258,7 @@ struct Page {
   Gtk::Window window;
   int made = 0;
   int drawn = 0;
+  double under = 0;
   std::vector<std::string> grown;
   std::map<Gtk::Widget*, std::string> showing;
   bool atNewest = true;
@@ -204,26 +275,28 @@ int LabelsSet(Gtk::Widget& row) {
 void OnlyTheRowsInViewAreMade() {
   Page page;
   page.thread.Reset(0, 5000);
-  Settle(1500);
+  Settle();
   std::printf("      %d widgets for 5000 rows\n", page.made);
   Expect(page.made > 5 && page.made < 400, "of 5000 rows a page and a little around it are made");
   const auto place = page.place();
   Expect(place->get_value() > 0 &&
              std::abs(place->get_value() - (place->get_upper() - place->get_page_size())) < 2,
          "the transcript opens at its newest row");
+  Expect(page.under < 1, "and no frame shows it anywhere else (" + std::to_string(page.under) +
+                             " under its end)");
 }
 
 void APieceOfTextTouchesOneRow() {
   Page page;
   page.thread.Reset(0, 600);
-  Settle(800);
+  Settle();
   const std::string last = "row599";
   // a long answer, of many blocks, before the pieces that are counted
   std::string begun;
   for (int i = 0; i < 400; ++i)
     begun += "\nLine " + std::to_string(i) + " of an answer that goes on.";
   page.thread.Grow(last, begun);
-  Settle(800);
+  Settle();
   Gtk::Widget* row = page.WidgetOf(last);
   Expect(row != nullptr, "the row that is written is in view");
   if (!row) return;
@@ -233,7 +306,7 @@ void APieceOfTextTouchesOneRow() {
   constexpr int kPieces = 60;
   for (int i = 0; i < kPieces; ++i) {
     page.thread.Grow(last, " word" + std::to_string(i));
-    Settle(8);
+    Frames(1);
   }
   Settle();
   Expect(page.drawn == 0,
@@ -245,6 +318,8 @@ void APieceOfTextTouchesOneRow() {
   const auto place = page.place();
   Expect(std::abs(place->get_value() - (place->get_upper() - place->get_page_size())) < 2,
          "the page follows the row that is written");
+  Expect(page.under < 1, "in the frame that the text comes with (" + std::to_string(page.under) +
+                             " under its end)");
   std::vector<Gtk::Label*> labels;
   Find(*row, labels);
   bool found = false;
@@ -255,13 +330,13 @@ void APieceOfTextTouchesOneRow() {
 void TextOfARowOutOfViewWaitsForIt() {
   Page page;
   page.thread.Reset(0, 600);
-  Settle(800);
+  Settle();
   page.Clear();
   page.thread.Grow("row3", " and this came while nobody looked");
   Settle();
   Expect(page.drawn == 0 && page.grown.empty(), "a piece for a row out of view draws nothing");
   page.place()->set_value(0);
-  Settle(800);
+  Settle();
   Gtk::Widget* row = page.WidgetOf("row3");
   Expect(row != nullptr, "the row comes into view");
   if (!row) return;
@@ -279,16 +354,16 @@ void OlderRowsLeaveThePageWhereItIs() {
   int asked = 0;
   page.list.rows().onOlder = [&asked] { ++asked; };
   page.thread.Reset(1000, 200);
-  Settle(800);
+  Settle();
   // where a page of older rows is read: near the top, and not at it
   page.place()->set_value(page.place()->get_upper() * 0.12);
-  Settle(800);
+  Settle();
   Expect(!page.atNewest, "the person left the newest row");
   for (int older = 0; older < 4; ++older) {
     const std::string key = page.Middle();
     const auto before = page.TopOf(key);
     page.thread.Insert(0, 900 - older * 100, 100);
-    Settle(800);
+    Settle();
     const auto after = page.TopOf(key);
     const double moved = before && after ? std::abs(*after - *before) : -1;
     Expect(before && after && moved < 1.5,
@@ -299,7 +374,7 @@ void OlderRowsLeaveThePageWhereItIs() {
   const auto before = page.TopOf(key);
   for (int i = 0; i < 30; ++i) page.thread.Grow("row1199", "\nanother line under what is read");
   page.thread.Insert(page.thread.total(), 1200, 20);
-  Settle(800);
+  Settle();
   const auto after = page.TopOf(key);
   Expect(before && after && std::abs(*after - *before) < 1.5,
          "text and rows at the end don't move what is read");
@@ -308,10 +383,10 @@ void OlderRowsLeaveThePageWhereItIs() {
 void APageGoesToARowThatIsFarAway() {
   Page page;
   page.thread.Reset(0, 600);
-  Settle(800);
+  Settle();
   Expect(!page.TopOf("row12"), "a row far over the page has no widget in it");
   Expect(page.list.rows().GoTo("row12"), "the list holds it");
-  Settle(800);
+  Settle();
   const auto top = page.TopOf("row12");
   Expect(top && *top > -1 && *top < 640, "and it comes into view");
   Expect(!page.atNewest, "the page stays there");
@@ -324,18 +399,18 @@ void ARowTallerThanThePageKeepsItsPlaceAsItGrows() {
   std::string tall;
   for (int i = 0; i < 300; ++i) tall += "\nLine " + std::to_string(i) + " of a long answer.";
   page.thread.Grow("row39", tall);
-  Settle(800);
+  Settle();
   const auto place = page.place();
   const auto top = page.TopOf("row39");
   Expect(top && *top < 0, "the answer is taller than the page");
   place->set_value(place->get_value() - 2000);
-  Settle(800);
+  Settle();
   const auto before = page.TopOf("row39");
   for (int i = 0; i < 40; ++i) {
     page.thread.Grow("row39", "\nand it goes on");
-    Settle(8);
+    Frames(1);
   }
-  Settle(800);
+  Settle();
   const auto after = page.TopOf("row39");
   Expect(before && after && std::abs(*after - *before) < 1.5,
          "its middle stays under the person's eyes while its end grows");
@@ -349,7 +424,7 @@ void AShortConversationStandsWholeAtTheFoot() {
   std::string paragraph;
   for (int i = 0; i < 16; ++i) paragraph += " Words that wrap more in a narrow page.";
   page.thread.Grow("row0", paragraph);
-  Settle(800);
+  Settle();
   const auto place = page.place();
   Gtk::Widget* last = page.WidgetOf("row1");
   const auto first = page.TopOf("row0");
@@ -462,6 +537,14 @@ class NarrowPage {
   Gtk::Window window_;
 };
 
+// As a press does: GTK shows one that a key gave first, and clicks a moment later.
+void Press(Gtk::Button* button, const std::string& done) {
+  if (!button) return;
+  button->activate();
+  const gint64 end = g_get_monotonic_time() + 5 * G_USEC_PER_SEC;
+  while (done.empty() && g_get_monotonic_time() < end) Frames(1);
+}
+
 // The labels of the buttons in the order they are read, which is left to right here.
 std::vector<std::string> NamesOfButtons(Gtk::Widget& from) {
   std::vector<Gtk::Button*> buttons;
@@ -510,8 +593,7 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   Gtk::Button* deny = ButtonNamed(cards, "Deny");
   Expect(deny && approve && deny->has_css_class("secondary") && approve->has_css_class("secondary"),
          "and both are of one weight");
-  if (approve) approve->activate();
-  Settle();
+  Press(approve, decided);
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
 }
 
@@ -532,8 +614,7 @@ void AYesOrNoHasNoFirst() {
   cards.End();
   NarrowPage page(cards);
   Expect(NamesOfButtons(cards) == std::vector<std::string>{"No", "Yes"}, "No stands before Yes");
-  if (Gtk::Button* no = ButtonNamed(cards, "No")) no->activate();
-  Settle();
+  Press(ButtonNamed(cards, "No"), answered);
   Expect(answered == "request1 no", "and each gives its own answer: " + answered);
 }
 

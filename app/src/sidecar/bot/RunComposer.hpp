@@ -42,6 +42,8 @@ class Composer : public Gtk::Box {
   void Show(const State& state);
   // In a menu beside Send. Each a run's: it waits for all of the work, or stops it.
   void SetMenu(const std::vector<Action>& actions);
+  // Whether it takes a message now. Where not, its text can only be read.
+  void SetTakes(bool takes);
   // The field's text, in place of what is typed.
   void SetText(const std::string& text);
   std::string text() const;

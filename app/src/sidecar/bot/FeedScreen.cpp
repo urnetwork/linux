@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "sidecar/bot/SentDraft.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -477,7 +478,11 @@ void FeedScreen::DrawRow(Row& row, const RowT& value) {
 // ---- the message (T6) -----------------------------------------------------------------------
 
 void FeedScreen::DrawFoot() {
-  const bool shows = shown_.has_value();
+  const Field field = shown_ && shown_->read
+                          ? FieldOf(shown_->read->state, !composer_.text().empty())
+                          : Field::None;
+  const bool shows = field != Field::None;
+  composer_.SetTakes(field == Field::Open);
   if (shows != footShown_) {
     footShown_ = shows;
     SetFoot(shows ? &foot_ : nullptr);

@@ -95,6 +95,7 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
   text_.set_left_margin(12);
   text_.set_right_margin(12);
   text_.add_css_class("ur-sc-body");
+  text_.add_css_class("ur-bot-field");
   text_.get_buffer()->signal_changed().connect([this] {
     hint_.set_visible(text_.get_buffer()->get_char_count() == 0);
     if (!setting_ && onDraft) onDraft(text());
@@ -188,13 +189,20 @@ void Composer::Show(const State& state) {
   const Glib::ustring name = state.sendName.empty() ? T_("send", "Send") : state.sendName;
   send_->set_tooltip_text(name);
   kit::SetAccessibleLabel(*send_, name);
-  send_->set_sensitive(state.canSend);
+  send_->set_sensitive(state.canSend && text_.get_sensitive());
   send_->set_visible(!state.sending);
   sending_.set_visible(state.sending);
   sending_.set_spinning(state.sending);
   // what is on its way stays as it was sent
   text_.set_editable(!state.sending);
   state_ = state;
+}
+
+void Composer::SetTakes(bool takes) {
+  if (text_.get_sensitive() == takes) return;
+  text_.set_sensitive(takes);
+  send_->set_sensitive(takes && state_.canSend);
+  menu_.set_sensitive(takes);
 }
 
 void Composer::SetMenu(const std::vector<Action>& actions) {

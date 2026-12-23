@@ -204,6 +204,16 @@ class AtFoot : public Gtk::Widget {
   const Gtk::Widget& rows_;  // each a child of the list view in it
 };
 
+namespace {
+
+void StopKeeping(WindowedListBase& list) {
+  if (auto* clock = gtk_widget_get_frame_clock(GTK_WIDGET(list.gobj()))) {
+    g_signal_handlers_disconnect_by_data(clock, &list);
+  }
+}
+
+}  // namespace
+
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0), newest_(newest), window_(newest) {
   auto parts = Gio::ListStore<Gio::ListModel>::create();
@@ -242,6 +252,18 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   const auto place = scroller_.get_vadjustment();
   place->signal_changed().connect(sigc::mem_fun(*this, &WindowedListBase::Scrolled));
   place->signal_value_changed().connect(sigc::mem_fun(*this, &WindowedListBase::Scrolled));
+
+  // After GTK's own part of a frame's layout, which has measured the rows, and before the
+  // frame is drawn: a page moved here is laid out again in the same frame, so rows that
+  // come or grow are never seen under the end of the page.
+  signal_realize().connect([this] {
+    g_signal_connect_after(gtk_widget_get_frame_clock(GTK_WIDGET(gobj())), "layout",
+                           G_CALLBACK(+[](GdkFrameClock*, gpointer list) {
+                             static_cast<WindowedListBase*>(list)->KeepNewest();
+                           }),
+                           this);
+  });
+  signal_unrealize().connect([this] { StopKeeping(*this); }, false);
 }
 
 void WindowedListBase::SetHead(Gtk::Widget& head) {
@@ -252,7 +274,7 @@ void WindowedListBase::SetHead(Gtk::Widget& head) {
 }
 
 WindowedListBase::~WindowedListBase() {
-  keeping_.disconnect();
+  if (gobj()) StopKeeping(*this);
   looking_.disconnect();
   // the cells go with the view, after this: none may draw through it
   view_->set_factory({});
@@ -293,7 +315,6 @@ void WindowedListBase::Apply(bool reset, const std::vector<RowSplice>& splices,
   window_.SetEnds(older, newer);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? above_ : below_, older);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? below_ : above_, newer);
-  KeepNewest();
 }
 
 void WindowedListBase::Regroup(const std::function<Glib::ustring(const void*)>& groupOf) {
@@ -358,6 +379,7 @@ bool WindowedListBase::GoTo(const std::string& key) {
   if (held == byKey_.end()) return false;
   guint at = headLine_->get_n_items() + above_->get_n_items();
   for (guint i = 0; rows_->get_item(i) != held->second; ++i) ++at;
+  window_.Leave();
   gtk_widget_activate_action(GTK_WIDGET(view_->gobj()), "list.scroll-to-item", "u", at);
   return true;
 }
@@ -416,7 +438,6 @@ void WindowedListBase::Scrolled() {
     atNewest_ = window_.follows();
     if (onAtNewest) onAtNewest(atNewest_);
   }
-  KeepNewest();
   LookInSight();
 }
 
@@ -466,19 +487,10 @@ void WindowedListBase::ScrollPage(bool up) {
 }
 
 void WindowedListBase::KeepNewest() {
-  if (!window_.follows() || keeping_.connected()) return;
+  if (!window_.follows()) return;
   const auto place = scroller_.get_vadjustment();
-  const auto newestAt = [this, place] {
-    return newest_ == ListWindow::Newest::Bottom ? place->get_upper() - place->get_page_size() : 0;
-  };
-  if (place->get_value() == newestAt()) return;
-  // after the layout that measured the new rows, and before the frame is drawn
-  keeping_ = Glib::signal_idle().connect(
-      [this, place, newestAt] {
-        if (window_.follows()) place->set_value(newestAt());
-        return false;
-      },
-      Glib::PRIORITY_HIGH_IDLE + 15);  // under GTK's layout, over its paint
+  place->set_value(
+      newest_ == ListWindow::Newest::Bottom ? place->get_upper() - place->get_page_size() : 0);
 }
 
 void WindowedListBase::JumpToNewest() {

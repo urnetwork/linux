@@ -71,6 +71,7 @@ Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
                std::function<void(const std::string&)> onChosen)
     : options_(std::move(options)), onChosen_(std::move(onChosen)) {
   set_hexpand(true);
+  ReleaseChildrenWith(*this);
   segments_.add_css_class("linked");
   segments_.add_css_class("ur-sc-segments");
   segments_.set_homogeneous(true);
@@ -97,9 +98,7 @@ Choice::Choice(const Glib::ustring& name, std::vector<Option> options,
   rows_.insert_at_end(*this);
 }
 
-Choice::~Choice() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
-}
+Choice::~Choice() { ReleaseChildren(*this); }
 
 void Choice::Set(const std::string& id) {
   setting_ = true;
@@ -160,14 +159,15 @@ void Choice::size_allocate_vfunc(int width, int height, int) {
 Filters::Filters(const Glib::ustring& name, std::function<void(const std::string&)> onToggle)
     : onToggle_(std::move(onToggle)) {
   set_hexpand(true);
+  ReleaseChildrenWith(*this);
   g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_GROUP, nullptr);
   shipped::SetAccessibleLabel(*this, name);
 }
 
-Filters::~Filters() { Clear(); }
+Filters::~Filters() { ReleaseChildren(*this); }
 
 void Filters::Clear() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
   chips_.clear();
 }
 

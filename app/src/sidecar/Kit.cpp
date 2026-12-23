@@ -279,6 +279,16 @@ int MeasureOf(const Gtk::Widget& widget, Gtk::Orientation orientation, int forSi
   return natural ? wanted : minimum;
 }
 
+void ReleaseChildren(Gtk::Widget& container) {
+  if (!container.gobj()) return;
+  while (Gtk::Widget* child = container.get_first_child()) child->unparent();
+}
+
+void ReleaseChildrenWith(Gtk::Widget& container) {
+  container.signal_destroy().connect(
+      sigc::bind(sigc::ptr_fun(&ReleaseChildren), std::ref(container)));
+}
+
 void EnsureKitCss() {
   static bool installed = false;
   if (installed) return;
@@ -420,11 +430,14 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone) {
 
 // ---- rows ----------------------------------------------------------------------
 
-SplitBox::SplitBox() { set_hexpand(true); }
+SplitBox::SplitBox() {
+  set_hexpand(true);
+  ReleaseChildrenWith(*this);
+}
 
 SplitBox::~SplitBox() {
   // what is still in it: a start that was its owner's member may be gone already
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void SplitBox::SetStart(Gtk::Widget& start) {
@@ -513,11 +526,12 @@ ListAndDetail::ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail)
   for (Gtk::Widget* part : {&list_, line_, &detail_}) part->insert_at_end(*this);
   detail_.set_child_visible(false);
   line_->set_child_visible(false);
+  ReleaseChildrenWith(*this);
 }
 
 ListAndDetail::~ListAndDetail() {
   telling_.disconnect();
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void ListAndDetail::SetOpen(bool open) {

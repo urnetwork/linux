@@ -772,6 +772,14 @@ void AddBotPreviews(Areas& areas) {
     sample.run->read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
     return sample;
   });
+  run("bot-failed-kept", [] {
+    Sample sample;
+    sample.run.emplace();
+    sample.run->version = 1;
+    sample.run->read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
+    sample.run->draft = "And run the whole suite once more.";
+    return sample;
+  });
   run("bot-hold", [] {
     Sample sample = Running(ShortThread());
     sample.run->model->hold_reason = urnet::SidecarBotHoldTeeOnly;
@@ -953,6 +961,13 @@ void AddBotPreviews(Areas& areas) {
     sample.feed.mentions = sample.feed.agents;
     sample.feed.mention_count = static_cast<int64_t>(ValuesOf(sample.feed.agents).size());
     sample.feed.mention_all = true;
+    return sample;
+  });
+  feed("bot-feed-failed", [] {
+    FeedScreen::Sample sample;
+    sample.feed.version = 1;
+    sample.feed.agents_read = sample.feed.read =
+        SampleRead<urnet::SidecarReadState>("failed", "none", true);
     return sample;
   });
   feed("bot-feed-empty", [] {

@@ -28,6 +28,7 @@ constexpr const char* kBotCss = R"CSS(
 .ur-bot-person { font-weight: 500; }
 .ur-bot-muted { color: $textMuted; }
 .ur-bot-faint { color: $textFaint; }
+.ur-bot-field:disabled, .ur-bot-field:disabled > text { color: $textMuted; filter: none; opacity: 1; }
 .ur-bot-added { color: $green; }
 .ur-bot-removed { color: $danger; }
 .ur-bot-thread listview { padding: 4px 0 12px 0; }
@@ -121,11 +122,10 @@ Gtk::Label* MakeExact(const std::string& text) {
 
 ActionLine::ActionLine(ButtonKind lead, size_t inView) : lead_(lead), inView_(inView) {
   set_visible(false);
+  ReleaseChildrenWith(*this);
 }
 
-ActionLine::~ActionLine() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
-}
+ActionLine::~ActionLine() { ReleaseChildren(*this); }
 
 void ActionLine::Run(size_t index) {
   if (index >= actions_.size()) return;
@@ -374,11 +374,12 @@ void AnswerField::ShowHint() { hint_.set_visible(text_.get_buffer()->get_char_co
 SizeWatch::SizeWatch(Gtk::Widget& child) : child_(child) {
   set_expand(true);
   child.insert_at_end(*this);
+  ReleaseChildrenWith(*this);
 }
 
 SizeWatch::~SizeWatch() {
   telling_.disconnect();
-  if (child_.get_parent() == this) child_.unparent();
+  ReleaseChildren(*this);
 }
 
 Gtk::SizeRequestMode SizeWatch::get_request_mode_vfunc() const {

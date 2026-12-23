@@ -136,6 +136,8 @@ class ListWindow {
 
   // The person asked for the newest row.
   void Follow() { following_ = true; }
+  // The person asked for another row: the list stays there until they come back.
+  void Leave() { following_ = false; }
 
  private:
   // a row's own padding: within it the last row reads as reached
