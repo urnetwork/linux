@@ -519,14 +519,12 @@ class HomeScreen : public Screen {
       // its place among its category's codes: a key is no place for a code
       for (size_t i = 0; i < own->second.size(); ++i) {
         const urnet::SidecarBurnerCode code = *own->second[i];
-        items.push_back({"code:" + std::to_string(i) + ":" + row.key, code.site + "\n" + code.code,
-                         [this, code](Row& made) {
-                           made.SetTitle(AddressText(code.code_text));
-                           made.SetNote(SanitizeExternalDisplayText(code.site));
-                           made.SetAction(
-                               {T_("burner_copy_code", "Copy code"),
-                                [this, value = code.code] { CopyText(*this, value, true); }});
-                         }});
+        items.push_back(
+            {"code:" + std::to_string(i) + ":" + row.key, code.code, [this, code](Row& made) {
+               made.SetTitle(AddressText(code.code_text));
+               made.SetAction({T_("burner_copy_code", "Copy code"),
+                               [this, value = code.code] { CopyText(*this, value, true); }});
+             }});
       }
     }
     card.Show(items);
