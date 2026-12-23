@@ -280,6 +280,9 @@ class ToolPart : public FoldingPart {
     kit::SetTextOrCollapse(
         *line_,
         JoinFacts({changed, Shown(tool_.job_reason), Shown(tool_.job_error),
+                   // what it waits for, in the core's words: a person's approval, or something
+                   // private that only they can type
+                   parked ? Shown(tool_.parked_on) : "",
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);

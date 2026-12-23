@@ -897,6 +897,22 @@ void AddBotPreviews(Areas& areas) {
     gone.read = SampleRead<urnet::SidecarReadState>("empty");
     return gone;
   });
+  // a call that waits for something private, and one that `ur` refused since it has no
+  // field for that
+  run("bot-private", [] {
+    ThreadSample thread;
+    thread.Person("Push the image to the registry.");
+    auto& waits = thread.Tool("bash", "docker login --username example registry.example.com",
+                              urnet::SidecarThreadToolParked);
+    waits.parked_on = "your private input";
+    thread.Tool("bash", "docker login --username example registry.example.com",
+                urnet::SidecarThreadToolFailed,
+                "human input: use a device with a secure dialog and registered presence key\n");
+    thread.Answer(
+        "I can't sign in to the registry from here: it needs a password that only you may "
+        "type. The image is built and tagged.");
+    return Running(thread.Take());
+  });
   run("bot-run-secrets", [] {
     Sample sample = Running(ShortThread());
     sample.secrets = SecretsOf(kRun);
