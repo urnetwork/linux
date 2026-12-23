@@ -3095,7 +3095,7 @@ void MainWindow::OpenGuestConversion(const std::string& codeUserAuth) {
 // ---- a guest that has paid adds a sign-in (owner, 2026-12-22) ------------------
 
 bool MainWindow::WindowIsCovered() {
-  if (sheetOpen_ || (proCelebration_ && proCelebration_->Active())) return true;
+  if (sheetOpen_ || proFlightClock_.Active()) return true;
   GListModel* toplevels = gtk_window_get_toplevels();
   bool covered = false;
   for (guint i = 0; !covered && i < g_list_model_get_n_items(toplevels); ++i) {

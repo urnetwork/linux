@@ -41,7 +41,7 @@ static_assert(std::string_view(urnet::PaymentFailedMessageNotStarted) ==
 
 std::optional<plan_change::Amount> AmountFromSdk(const std::optional<urnet::SubscriptionPrice>& price) {
   if (!price) return std::nullopt;
-  return plan_change::Amount{.amountMicros = price->amount_micros, .currency = price->currency};
+  return plan_change::Amount{price->amount_micros, price->currency};
 }
 
 PlanChangeView ViewFromSdk(const std::optional<urnet::PlanChangeState>& state) {

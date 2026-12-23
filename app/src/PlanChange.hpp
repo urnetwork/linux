@@ -66,7 +66,9 @@ struct Amount {
   int64_t amountMicros = 0;
   std::string currency;
 
-  bool operator==(const Amount&) const = default;
+  bool operator==(const Amount& other) const {
+    return amountMicros == other.amountMicros && currency == other.currency;
+  }
 };
 
 // urnet::PlanChangeState.
@@ -85,7 +87,11 @@ struct PlanChangeView {
   // what happened to the last try, a store key; "" for nothing to say
   std::string messageKey;
 
-  bool operator==(const PlanChangeView&) const = default;
+  bool operator==(const PlanChangeView& other) const {
+    return phase == other.phase && amountDue == other.amountDue && credit == other.credit &&
+           endTimeMillis == other.endTimeMillis && renewPrice == other.renewPrice &&
+           confirmUrl == other.confirmUrl && messageKey == other.messageKey;
+  }
 };
 
 // One line about the money: its words, with the amount, or with the year's end
