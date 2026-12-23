@@ -1,11 +1,28 @@
-// Burner's screens: B1 to B13 and the mail records (DESIGN-UI.md Burner).
+// Burner's screens: B1 to B26, mail and logins (DESIGN-UI.md Burner).
 // Its sources are listed in this directory's meson.build, its tests there too, and
 // its strings in the block of po/POTFILES.in with its name.
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Areas.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
+#include "sidecar/burner/BurnerScreens.hpp"
 
 namespace urnw::sidecar {
 
-void AddBurner(Areas& areas) { (void)areas; }
+namespace burner {
+
+void OpenPairing(const ScreenContext& context) {
+  context.follow(Section::Account, {Route{"ST3"}, Route{"ST18"}});
+}
+
+void OpenStoreIndexer(const ScreenContext& context) { context.open({place::kIndexer}); }
+
+void OpenTeam(const ScreenContext& context) { context.follow(Section::Account, {Route{"TM1"}}); }
+
+}  // namespace burner
+
+void AddBurner(Areas& areas) {
+  namespace place = burner::place;
+  areas.AddScreen("B1", burner::MakeHome);
+}
 
 }  // namespace urnw::sidecar

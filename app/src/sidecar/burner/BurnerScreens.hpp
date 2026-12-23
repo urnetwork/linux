@@ -1,0 +1,76 @@
+// Burner's screens, as its area adds them (BurnerArea.cpp) and its previews draw
+// them (BurnerPreviews.cpp). A screen's constructor makes what never changes, Connect
+// opens its controller, and Draw shows a snapshot: a preview calls Draw alone.
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+
+#include "sidecar/Screen.hpp"
+
+namespace urnw::sidecar::burner {
+
+// What Burner's screens share while the shell is open: the list of mail that a message
+// was opened from, which knows the messages beside it.
+struct Shared {
+  // Asks for the key of the message beside `key`, "" for none, and answers on the main
+  // loop. Empty while no list is open.
+  std::function<void(const std::string& key, bool older, std::function<void(std::string)>)>
+      neighbor;
+  // the list is another one, or its messages changed
+  sigc::signal<void()> listed;
+  // which list set `neighbor`, so that no other clears it
+  const void* list = nullptr;
+};
+using SharedPtr = std::shared_ptr<Shared>;
+
+// Pairs this device with the one that has the mail (ST18), in Storage's own screens.
+void OpenPairing(const ScreenContext& context);
+// A device that keeps the mail and files (B10).
+void OpenStoreIndexer(const ScreenContext& context);
+// The network's people (TM1), where a group's are asked in.
+void OpenTeam(const ScreenContext& context);
+
+Screen* MakeHome(const ScreenContext& context);
+Screen* MakeMailList(const ScreenContext& context, const SharedPtr& shared);
+Screen* MakeMessage(const ScreenContext& context, const SharedPtr& shared);
+Screen* MakeCompose(const ScreenContext& context);
+Screen* MakeOutbox(const ScreenContext& context);
+Screen* MakeCategory(const ScreenContext& context);
+Screen* MakeNewCategory(const ScreenContext& context);
+Screen* MakeGroup(const ScreenContext& context);
+Screen* MakeNewGroup(const ScreenContext& context);
+Screen* MakeMailTools(const ScreenContext& context);
+Screen* MakeIndexer(const ScreenContext& context);
+Screen* MakeRecords(const ScreenContext& context);
+Screen* MakeSearchScreen(const ScreenContext& context);
+Screen* MakeCleanup(const ScreenContext& context);
+Screen* MakeBlocked(const ScreenContext& context);
+
+#ifdef UR_DEVELOPER_SHELL
+void AddPreviews(Areas& areas);
+
+// Draws a snapshot that a preview wrote, as JSON, without a controller.
+Screen* PreviewHome(const ScreenContext& context, const std::string& home,
+                    const std::string& outbox, const std::string& records);
+Screen* PreviewMailList(const ScreenContext& context, const std::string& mail);
+Screen* PreviewMessage(const ScreenContext& context, const std::string& message);
+Screen* PreviewCompose(const ScreenContext& context, const std::string& compose);
+Screen* PreviewOutbox(const ScreenContext& context, const std::string& outbox);
+Screen* PreviewCategory(const ScreenContext& context, const std::string& category,
+                        const std::string& secret);
+Screen* PreviewNewCategory(const ScreenContext& context, const std::string& category);
+Screen* PreviewGroup(const ScreenContext& context, const std::string& group);
+Screen* PreviewNewGroup(const ScreenContext& context, const std::string& group);
+Screen* PreviewMailTools(const ScreenContext& context, const std::string& tools);
+Screen* PreviewIndexer(const ScreenContext& context, const std::string& indexer);
+Screen* PreviewRecords(const ScreenContext& context, const std::string& records);
+Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
+Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
+Screen* PreviewBlocked(const ScreenContext& context, const std::string& blocked);
+#endif
+
+}  // namespace urnw::sidecar::burner
