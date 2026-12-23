@@ -164,6 +164,13 @@ UR_TEST(ASupportingLineJoinsItsFacts) {
   }
 }
 
+UR_TEST(AValueInASentenceKeepsItsOwnDirection) {
+  UR_EXPECT_TRUE(InSentence("1.20 GiB") == "\u20681.20 GiB\u2069");
+  UR_EXPECT_TRUE(InSentence("") == "");
+  // a name that carries an override of its own can't turn the sentence around
+  UR_EXPECT_TRUE(InSentence("nas\u202Egnp") == "\u2068nasgnp\u2069");
+}
+
 UR_TEST(ASmallAmountIsNeverShownAsNothing) {
   const std::map<std::string, Money> forms = {
       {"balance", Money::Balance}, {"price", Money::Price}, {"exact", Money::Exact}};

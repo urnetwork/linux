@@ -68,32 +68,33 @@ class ShellFrame::MigrationLine : public Gtk::Box {
 
  private:
   static std::string Line(const MigrationBar& bar) {
-    const std::string size = FormatByteCountCompact(bar.byteCount);
+    const std::string size = InSentence(FormatByteCountCompact(bar.byteCount));
+    const std::string holder = InSentence(bar.holderName);
+    const std::string destination = InSentence(bar.destinationName);
     if (bar.kind == "waiting") {
       // a store that names no repo or holder still knows how much
-      if (bar.repoCount == 0 || bar.holderName.empty() || bar.destinationName.empty()) {
+      if (bar.repoCount == 0 || holder.empty() || destination.empty()) {
         return Format(
             T_("migration_bar_outside", "{} isn't in your network's current store yet"), size);
       }
       return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn't on {3} yet",
                         "{0} repos, {1} on {2} aren't on {3} yet", bar.repoCount),
-                    bar.repoCount, size, bar.holderName, bar.destinationName);
+                    bar.repoCount, size, holder, destination);
     }
     if (bar.kind == "moving") {
-      return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), bar.destinationName,
-                    FormatByteCountCompact(bar.movedByteCount), size);
+      return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), destination,
+                    InSentence(FormatByteCountCompact(bar.movedByteCount)), size);
     }
     if (bar.kind == "skipped") {
       std::string names;
       for (const std::string& name : bar.skippedRepoNames) {
-        names += (names.empty() ? "" : ", ") + name;
+        names += (names.empty() ? "" : ", ") + InSentence(name);
       }
-      return Format(T_("migration_bar_skipped", "{0} is still only on {1}"), names,
-                    bar.holderName);
+      return Format(T_("migration_bar_skipped", "{0} is still only on {1}"), names, holder);
     }
     if (bar.kind == "countdown") {
-      return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), bar.holderName,
-                    LocalDate(bar.endsAtMillis / 1000));
+      return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
+                    InSentence(LocalDate(bar.endsAtMillis / 1000)));
     }
     return {};
   }

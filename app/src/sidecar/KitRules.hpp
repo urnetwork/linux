@@ -18,6 +18,8 @@
 #include <string>
 #include <vector>
 
+#include "DisplayText.hpp"
+
 namespace urnw::sidecar {
 
 // What the rules are held to.
@@ -212,6 +214,14 @@ inline std::string JoinFacts(const std::vector<std::string>& facts) {
     line += fact;
   }
   return line;
+}
+
+// A value inside a sentence (a name, a size, a code), read in its own direction:
+// "1.20 GiB" keeps its order in a right-to-left sentence, and a name from another
+// person or machine reorders nothing around it.
+inline std::string InSentence(const std::string& value) {
+  const std::string shown = SanitizeExternalDisplayText(value);
+  return shown.empty() ? shown : "\u2068" + shown + "\u2069";
 }
 
 // How exact an amount of money is.
