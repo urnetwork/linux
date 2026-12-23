@@ -25,7 +25,7 @@ class LinkSheet : public Sheet {
       whose->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
       column().append(*whose);
     }
-    column().append(*MakeCode(AddressText(url)));
+    column().append(*MakeCode(SanitizeExternalDisplayText(url)));
     auto* line = MakeNote(
         T_("burner_link_line", "It opens in your browser. Check that you know who it belongs to."));
     line->set_margin(0);

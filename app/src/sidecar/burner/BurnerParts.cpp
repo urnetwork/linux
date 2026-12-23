@@ -488,9 +488,11 @@ void WrapBox::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 TextField::TextField(const Glib::ustring& label, bool secret)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0), label_(label) {
   label_.add_css_class("ur-input-label");
+  label_.add_css_class("ur-sc-input");
   label_.set_xalign(0);
   append(label_);
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   shipped::SetAccessibleLabel(entry_, label);
   if (secret) {
     entry_.set_visibility(false);
@@ -524,6 +526,7 @@ LinesField::LinesField(const Glib::ustring& label)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 4), label_(label) {
   EnsureBurnerCss();
   label_.add_css_class("ur-input-label");
+  label_.add_css_class("ur-sc-input");
   label_.set_xalign(0);
   append(label_);
   view_.add_css_class("ur-bn-text");
@@ -564,13 +567,16 @@ AddressField::AddressField() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   const char* name = T_("burner_address_label", "Address");
   auto* label = Gtk::make_managed<Gtk::Label>(name);
   label->add_css_class("ur-input-label");
+  label->add_css_class("ur-sc-input");
   label->set_xalign(0);
   label->set_margin_bottom(0);
   append(*label);
 
-  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  // a long domain goes whole under the name
+  auto* line = Gtk::make_managed<SplitBox>();
   line->set_direction(Gtk::TextDirection::LTR);
   entry_.add_css_class("ur-input");
+  entry_.add_css_class("ur-sc-input");
   entry_.set_direction(Gtk::TextDirection::LTR);
   entry_.set_hexpand(true);
   entry_.set_width_chars(8);
@@ -596,12 +602,15 @@ AddressField::AddressField() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   entry_.signal_activate().connect([this] {
     if (canCreate_ && onCreate) onCreate();
   });
-  line->append(entry_);
+  line->SetStart(entry_);
   suffix_.add_css_class("ur-sc-body");
   suffix_.add_css_class("ur-bn-suffix");
-  suffix_.set_ellipsize(Pango::EllipsizeMode::MIDDLE);
+  suffix_.set_direction(Gtk::TextDirection::LTR);
+  suffix_.set_xalign(0);
+  suffix_.set_wrap(true);
+  suffix_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
   suffix_.set_valign(Gtk::Align::START);
-  line->append(suffix_);
+  line->SetEnd(&suffix_);
   append(*line);
 
   // its room is always there, so what is under it stays where it is
@@ -632,8 +641,7 @@ void AddressField::Show(const urnet::SidecarAddressForm& form) {
   }
   canCreate_ = form.can_create;
   entry_.set_sensitive(!form.creating);
-  suffix_.set_text(form.suffix);
-  suffix_.set_tooltip_text(form.suffix);
+  suffix_.set_text(AddressText(form.suffix));
   SetLine(check_, AddressCheck(form.check));
   again_->set_visible(form.check == "failed");
   SetLine(result_, AddressResult(form.result, form.result_error_id));

@@ -483,6 +483,10 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("group", group, PreviewGroup, GroupPage({}));
   add("group-add", group, PreviewGroup,
       GroupPage("," + std::string(kPeople) + "," + PeopleRows() + R"(,"can_add":true)"));
+  std::string longGroup = GroupPage({});
+  longGroup.replace(longGroup.find("family@lee.ur.xyz"), std::string("family@lee.ur.xyz").size(),
+                    std::string(kLongName) + kLongEnding);
+  add("group-long-address", group, PreviewGroup, longGroup);
   add("group-deleted", group, PreviewGroup, With(R"("name":"Family","deleted":true)"));
   add("group-refused", group, PreviewGroup, Only(kRefused));
   const Route newGroup{place::kNewGroup};

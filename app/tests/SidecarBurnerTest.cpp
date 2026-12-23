@@ -138,13 +138,26 @@ UR_TEST(BurnerUnknownIdsNeverReadAsDoneOrAsNothing) {
 }
 
 UR_TEST(BurnerAddressReadsLeftToRightAndMovesNothing) {
-  UR_EXPECT_TRUE(AddressText("sam@lee.ur.xyz") == "\u2066sam@lee.ur.xyz\u2069");
+  UR_EXPECT_TRUE(AddressText("sam@lee") == "\u2066sam@\u200Blee\u2069");
   // an override in a name from a stranger does not reach the page
   UR_EXPECT_TRUE(AddressText("a\u202eb") == "\u2066ab\u2069");
   UR_EXPECT_TRUE(AddressText("").empty());
   UR_EXPECT_TRUE(NamesText({"shop.example", "market.example"}, 3) ==
                  "shop.example, market.example, +3");
   UR_EXPECT_TRUE(NamesText({}, 3).empty());
+}
+
+UR_TEST(BurnerAddressGoesOnAfterItsAtOrBeforeADot) {
+  UR_EXPECT_TRUE(AddressText("a-b@c-d.ur.xyz") ==
+                 "\u2066a-\u2060b@\u200Bc-\u2060d\u200B.ur\u200B.xyz\u2069");
+  UR_EXPECT_TRUE(AddressText("@lee.ur") == "\u2066@lee\u200B.ur\u2069");
+  UR_EXPECT_TRUE(AddressText("postmaster@") == "\u2066postmaster@\u2069");
+  // the marks are the only thing it adds
+  std::string drawn = AddressText("one-two+three@four/five.ur.xyz.");
+  for (const char* mark : {"\u2066", "\u2069", "\u200B", "\u2060"}) {
+    for (size_t at; (at = drawn.find(mark)) != std::string::npos;) drawn.erase(at, 3);
+  }
+  UR_EXPECT_TRUE(drawn == "one-two+three@four/five.ur.xyz.");
 }
 
 namespace {

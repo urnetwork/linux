@@ -96,10 +96,28 @@ inline std::string LinesText(const std::vector<std::string>& lines, bool rightTo
 }
 
 // An address, a domain or a code: read left to right in every language, and it
-// moves nothing around it.
+// moves nothing around it. One longer than its line goes on after the @ or before a
+// dot, never at a hyphen, so that no part looks like all of it. For drawing alone: what
+// is copied is the address itself.
 inline std::string AddressText(const std::string& address) {
   const std::string shown = SanitizeExternalDisplayText(address);
-  return shown.empty() ? shown : "\u2066" + shown + "\u2069";
+  if (shown.empty()) return shown;
+  constexpr const char* kMayBreak = "\u200B";
+  constexpr const char* kNoBreak = "\u2060";
+  std::string text = "\u2066";
+  for (size_t i = 0; i < shown.size(); ++i) {
+    const char letter = shown[i];
+    const bool last = i + 1 == shown.size();
+    if (letter == '.' && i > 0) text += kMayBreak;
+    text += letter;
+    if (last || letter == '.') continue;
+    if (letter == '@' && i > 0) {
+      text += kMayBreak;
+    } else if (letter == '-' || letter == '/' || letter == '+') {
+      text += kNoBreak;
+    }
+  }
+  return text + "\u2069";
 }
 
 // "a, b, +3": the names there is room for and how many more.

@@ -69,6 +69,14 @@ void AddPreviews(Areas& areas) {
           std::string("{\"version\":1,") + kContent +
               R"(,"body":"mail","indexer":"unknown","indexer_ask":"set_up",
     "create":{"text":"info","fill_number":1,"suffix":"@a-long-network-name-of-a-company.ur.xyz","check":"failed","result":"waiting","can_create":true}})");
+  const std::string longName(kLongName);
+  AddHome(areas, "home-long-address",
+          std::string("{\"version\":1,") + kContent + R"(,"body":"mail","create":{"text":")" +
+              longName + R"(","fill_number":1,"suffix":")" + kLongEnding +
+              R"(","check":"available","can_create":true},"inbox_count":1,"inbox_list":)" +
+              List(1) + R"(,"inboxes":[{"key":"l1","version":1,"kind":"own","address":")" +
+              longName + kLongEnding + R"(","name":")" + longName + kLongEnding +
+              R"(","receives":true,"unread":{"count":3}}]})");
   AddHome(areas, "home-elsewhere",
           std::string("{\"version\":1,") + kContent + R"(,"body":"elsewhere",
     "receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");

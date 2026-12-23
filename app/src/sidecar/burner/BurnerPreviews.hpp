@@ -15,6 +15,11 @@ namespace urnw::sidecar::burner {
 
 inline constexpr const char* kContent = R"("read":{"state":"content","stale":"none"})";
 
+// The longest name an address can have, 64 letters, and a long ending.
+inline constexpr const char* kLongName =
+    "the-people-of-the-old-harbour-workshop-and-anybody-who-visits-it";
+inline constexpr const char* kLongEnding = "@a-long-network-name-of-a-company.ur.xyz";
+
 // A list of so many rows, each of them new, and more after them where `older` says so.
 inline std::string List(int added, bool older = false) {
   const std::string count = std::to_string(added);
