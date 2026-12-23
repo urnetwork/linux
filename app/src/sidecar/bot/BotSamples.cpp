@@ -159,6 +159,7 @@ urnet::SidecarPrivacySnapshot SecretsOf(const std::string& run) {
   urnet::SidecarPrivacyCaveat sent;
   sent.Provider = "Example Models";
   sent.Model = "Claude Opus 5.5";
+  sent.Label = "AP";
   sent.AtMs = Now() - 3 * kMinuteMillis;
   sent.Rotate = true;
   key.Caveats = urnet::SidecarPrivacyCaveatList{sent};

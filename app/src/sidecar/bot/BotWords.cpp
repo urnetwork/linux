@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/BotWords.hpp"
 
+#include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "urnetwork_sdk.hpp"
@@ -13,6 +14,11 @@ std::string ModelSeenWords(const std::string& label) {
   if (label == "AP") return T_("bot_run_badge_provider", "provider trusted");
   if (label == "none") return T_("bot_run_badge_none", "not in a TEE: the provider can read this");
   return {};
+}
+
+std::string EvidenceWords(const std::string& label) {
+  const std::string words = ModelSeenWords(label);
+  return words.empty() ? SanitizeExternalDisplayText(label) : words;
 }
 
 std::string ModelPickSeenWords(const std::string& seen) {

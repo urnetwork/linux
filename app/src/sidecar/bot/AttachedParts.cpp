@@ -80,8 +80,9 @@ void AttachedAsk::Set(const Run& run) {
     return [this, key, id, allow] { act_([=](const Controller& c) { c.answer(key, id, allow); }); };
   };
   Show(JoinFacts({Shown(run.harness), Shown(prompt.device), Shown(run.session)}), "", prompt.text,
-       {{T_("hotspot_proxy_allow", "Allow"), answer(true), false, prompt.can_answer},
-        {T_("bot_run_deny", "Deny"), answer(false), false, prompt.can_answer}});
+       {{T_("bot_run_deny", "Deny"), answer(false), false, prompt.can_answer},
+        {T_("hotspot_proxy_allow", "Allow"), answer(true), false, prompt.can_answer}},
+       true);
 }
 
 // ---- what a send needs first (T20, T22) --------------------------------------------------

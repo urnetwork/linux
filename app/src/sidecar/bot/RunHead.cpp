@@ -217,6 +217,7 @@ void RunHead::Narrow() {
         for (Pill* pill : {&harness_, &model_}) {
           if (half > 0) pill->limit->SetLimit(half);
         }
+        ShowOpen();
         return false;
       },
       Glib::PRIORITY_HIGH_IDLE + 15);
@@ -254,7 +255,34 @@ void RunHead::Show(const urnet::SidecarBotRunSnapshot* snapshot, const LeftOpenF
   SetPill(balance_, snapshot && snapshot->has_balance
                         ? MoneyText(snapshot->balance_nano_usd, Money::Balance)
                         : "");
-  SetPill(leftOpen_, leftOpen.words, {}, leftOpen.amber);
+  open_ = leftOpen;
+  ShowOpen();
+}
+
+bool RunHead::PartsFit() const {
+  const int room = static_cast<int>(scroller_.get_hadjustment()->get_page_size());
+  int wide = MeasureOf(pills_, kAcross, -1, true);
+  for (const Pill* pill : {&harness_, &model_}) {
+    // as wide as its whole name
+    wide += MeasureOf(*pill->button, kAcross, -1, true);
+    wide -= MeasureOf(*pill->limit, kAcross, -1, true);
+  }
+  int parts = 0;
+  int high = 0;
+  leftOpen_.words->create_pango_layout(open_.parts)->get_pixel_size(parts, high);
+  wide += parts + 1 - MeasureOf(*leftOpen_.words, kAcross, -1, true);
+  return wide <= room;
+}
+
+void RunHead::ShowOpen() {
+  // a screen reader hears the parts in both
+  const auto set = [this] {
+    SetPill(leftOpen_, partsShown_ ? open_.parts : open_.count, open_.parts, open_.amber);
+  };
+  set();
+  if (open_.parts.empty() || partsShown_ == PartsFit()) return;
+  partsShown_ = !partsShown_;
+  set();
 }
 
 // A number alone says nothing: it has its word where there is room, and the Bot's own
@@ -289,6 +317,7 @@ void RunHead::SetForm(bool wide, bool low) {
       pills_.add_css_class("ur-bot-narrow");
     }
     ShowAgents();
+    ShowOpen();
   }
   if (low_ == low) return;
   low_ = low;

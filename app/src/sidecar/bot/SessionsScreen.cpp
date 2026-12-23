@@ -102,13 +102,15 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   };
   SetBody(watched_);
 
-  holder_.add_css_class("ur-sc-detail");
-  holder_.set_xalign(0);
-  holder_.set_wrap(true);
-  holder_.set_margin_start(16);
-  holder_.set_margin_end(16);
-  holder_.set_margin_bottom(8);
-  joinedPage_.append(holder_);
+  for (Gtk::Label* line : {&holder_, &work_}) {
+    line->add_css_class("ur-sc-detail");
+    line->set_xalign(0);
+    line->set_wrap(true);
+    line->set_margin_start(16);
+    line->set_margin_end(16);
+    line->set_margin_bottom(4);
+    joinedPage_.append(*line);
+  }
   joined_.set_vexpand(true);
   joinedPage_.append(joined_);
   joined_.rows().onOlder = [this] { Act([](const Controller& c) { c.loadOlderJoined(); }); };
@@ -278,21 +280,19 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   while (Gtk::Widget* file = row.get_next_sibling()) group.remove(*file);
 
   row.SetTitle(SessionName(value.label, value.key));
-  std::string where;
-  if (!value.holder_device_id.empty()) {
+  // the current one is in use here, which that word says already
+  std::string where = DeviceName(value.here ? "" : value.device_name, value.here);
+  if (!value.current && !value.holder_device_id.empty()) {
     where = Format(T_("bot_sessions_join_holder", "In use on {}"),
                    InSentence(DeviceName(value.holder_name, false)));
-  } else if (value.in_use_here) {
+  } else if (!value.current && value.in_use_here) {
     where = T_("bot_sessions_in_use_here", "In use on this device");
-  } else {
-    where = DeviceName(value.here ? "" : value.device_name, value.here);
   }
   row.SetNoteLines(-1);
   row.SetNote(JoinFacts(
       {value.current ? T_("bot_sessions_current", "Current") : "",
        value.action == "unavailable" ? T_("remote_harnesses_state_unknown", "Status unknown") : "",
-       // the current one is in use here
-       value.current ? "" : where,
+       where,
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
@@ -390,6 +390,14 @@ void SessionsScreen::DrawJoined(const Snapshot* snapshot) {
   }
   SetWords(holder_, Format(T_("bot_sessions_join_holder", "In use on {}"),
                            InSentence(DeviceName(join_->device_name, false))));
+  // its agent and its plan are on that device, and whether there is one isn't known here
+  const std::string on = InSentence(Shown(join_->device_name));
+  SetWords(work_, on.empty() ? T_("bot_work_on_other_device",
+                                  "Any plan for this session is on another device.")
+                             : Format(T_("bot_work_on_device",
+                                         "Any plan for this session is on {}."),
+                                      on));
+  work_.set_visible(join_->state == urnet::SidecarSessionJoinLive);
   ReadView view;  // on its way
   const std::string ended = T_("bot_agents_live_unavailable", "Live updates stopped");
   if (join_->state == urnet::SidecarSessionJoinLive) view.body = ReadBody::Content;

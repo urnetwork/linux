@@ -470,7 +470,7 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   const std::string& what = line.what;
   if (what == urnet::SidecarThreadLinePickWarning) return text;
   if (what == urnet::SidecarThreadLinePlanCut) {
-    return Format(T_("bot_deadline_cut", "Cut {} → later"), InSentence(line.text));
+    return Format(T_("bot_deadline_cut", "{} moved to later"), InSentence(line.text));
   }
   if (what == urnet::SidecarThreadLineCompacting)
     return T_("bot_run_compacting", "Compacting the context…");
@@ -484,8 +484,8 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
   if (what == urnet::SidecarThreadLineProblem)
     return T_("bot_run_problem_reported", "Problem reported");
   if (what == urnet::SidecarThreadLineWaited) {
-    return Format(T_("bot_wait_waited", "Waited {0} on {1}"), WaitText(line.first),
-                  InSentence(line.text));
+    // for what it waited is in the core's own words, which aren't shown
+    return Format(T_("bot_waited_other", "Waited {}"), WaitText(line.first));
   }
   if (what == urnet::SidecarThreadLineFailed)
     return T_("bot_run_run_failed", "The run ended on an error");
@@ -663,6 +663,10 @@ class SaidPart : public RowPart {
     const std::string words = LineWords(line);
     if (words.empty()) return;
     const std::string& what = line.what;
+    if (what == urnet::SidecarThreadLineWaited) {
+      ShowWaited(words, line.detail);
+      return;
+    }
     const bool failed =
         what == urnet::SidecarThreadLineFailed || what == urnet::SidecarThreadLineCompactFailed;
     const bool warns =
@@ -678,6 +682,25 @@ class SaidPart : public RowPart {
                               : what == urnet::SidecarThreadLinePlanCut ? line.detail
                                                                         : std::string();
     if (!text.empty()) append(*MakeOutside(text));
+  }
+
+  // Leads to the call that it waited for, where that is still in the thread.
+  void ShowWaited(const std::string& words, const std::string& callId) {
+    const auto go = links_.call ? links_.call(callId) : nullptr;
+    auto* said = MakeWords(words, "ur-sc-detail");
+    if (!go) {
+      append(*said);
+      return;
+    }
+    auto* button = Gtk::make_managed<Gtk::Button>();
+    button->add_css_class("ur-bot-line");
+    button->set_halign(Gtk::Align::START);
+    button->set_child(*said);
+    kit::SetAccessibleLabel(*button, words);
+    button->signal_clicked().connect([button, go] {
+      if (!go()) button->set_sensitive(false);
+    });
+    append(*button);
   }
 
   ThreadLinks& links_;

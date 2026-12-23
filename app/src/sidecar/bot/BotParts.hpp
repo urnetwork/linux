@@ -38,7 +38,10 @@ class ActionLine : public Gtk::Widget {
  public:
   explicit ActionLine(ButtonKind lead = ButtonKind::Secondary, size_t inView = 2);
   ~ActionLine() override;
-  void Set(std::vector<Action> actions);
+  // `even`: answers of one weight, such as Deny and Approve, none of which is pushed on
+  // the person. All are outlined, and where they don't fit beside each other they
+  // stand under one another, each as wide as the line.
+  void Set(std::vector<Action> actions, bool even = false);
 
  protected:
   Gtk::SizeRequestMode get_request_mode_vfunc() const override;
@@ -53,6 +56,7 @@ class ActionLine : public Gtk::Widget {
 
   const ButtonKind lead_;
   const size_t inView_;
+  bool even_ = false;
   std::vector<Action> actions_;
   std::vector<Gtk::Button*> buttons_;
   Gtk::MenuButton* menu_ = nullptr;
@@ -65,7 +69,7 @@ class AttentionCard : public Gtk::Box {
   explicit AttentionCard(ButtonKind lead = ButtonKind::Secondary);
   // `text` in sentences, and `command` exactly; "" for none of either.
   void Show(const Glib::ustring& title, const Glib::ustring& text, const std::string& command,
-            std::vector<Action> actions);
+            std::vector<Action> actions, bool even = false);
 
  private:
   Gtk::Label title_;

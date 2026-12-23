@@ -10,6 +10,9 @@ namespace urnw::sidecar::bot {
 
 // How a model's answer was protected, from its attestation's label. "" for not known.
 std::string ModelSeenWords(const std::string& label);
+// The same, of a model that a secret went to (T38): a label this build has no words for
+// stands as it is, since something is known and only its name isn't.
+std::string EvidenceWords(const std::string& label);
 // The same, of a model that is chosen (SidecarBotRunModel.seen).
 std::string ModelPickSeenWords(const std::string& seen);
 // USD of a price, to the cent and to four places under one.

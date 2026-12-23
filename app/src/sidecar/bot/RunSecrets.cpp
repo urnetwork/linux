@@ -10,6 +10,7 @@
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/BotWords.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -75,7 +76,8 @@ void AddCopies(std::vector<std::string>& lines,
                const std::optional<urnet::SidecarPrivacyCaveatList>& copies) {
   for (const auto& copy : ValuesOf(copies)) {
     std::string line =
-        JoinFacts({Shown(copy.Provider), Shown(copy.Model), Shown(copy.Label), AgoText(copy.AtMs)});
+        JoinFacts({Shown(copy.Provider), Shown(copy.Model), EvidenceWords(copy.Label),
+                                  AgoText(copy.AtMs)});
     if (copy.Rotate || copy.Possible) {
       if (!line.empty()) line += "\n";
       line += T_("private_sent", "A recipient may still have a copy. Rotate this secret.");

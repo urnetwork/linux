@@ -133,11 +133,11 @@ void ActionLine::Run(size_t index) {
   if (const auto run = actions_[index].run) run();
 }
 
-void ActionLine::Set(std::vector<Action> actions) {
+void ActionLine::Set(std::vector<Action> actions, bool even) {
   const auto same = [](const Action& one, const Action& other) {
     return one.label == other.label && one.danger == other.danger;
   };
-  const bool stay = actions.size() == actions_.size() &&
+  const bool stay = std::exchange(even_, even) == even && actions.size() == actions_.size() &&
                     std::equal(actions.begin(), actions.end(), actions_.begin(), same);
   const std::vector<Action> before = std::exchange(actions_, std::move(actions));
   set_visible(!actions_.empty());
@@ -147,7 +147,7 @@ void ActionLine::Set(std::vector<Action> actions) {
     buttons_.clear();
     for (size_t i = 0; i < shown; ++i) {
       const Action act{actions_[i].label, [this, i] { Run(i); }, actions_[i].danger};
-      auto* button = MakeButton(i == 0 ? lead_ : ButtonKind::Text, act);
+      auto* button = MakeButton(i == 0 || even_ ? lead_ : ButtonKind::Text, act);
       // words longer than the card take another line, and none is cut
       if (auto* label = dynamic_cast<Gtk::Label*>(button->get_child())) {
         label->set_wrap(true);
@@ -186,10 +186,16 @@ int ActionLine::Wrap(int width, bool place) const {
   const bool rtl = get_direction() == Gtk::TextDirection::RTL;
   const int menuWide = menu_ ? MeasureOf(*menu_, kAcross, -1, true) : 0;
   const int room = std::max(0, width - (menu_ ? menuWide + kGapTight : 0));
+  int beside = -kGapTight;
+  for (const Gtk::Button* button : buttons_) {
+    beside += MeasureOf(*button, kAcross, -1, true) + kGapTight;
+  }
+  const bool stacked = even_ && beside > room;
   int x = 0, y = 0, line = 0;
   for (Gtk::Button* button : buttons_) {
-    const int wide = std::max(MeasureOf(*button, kAcross, -1, false),
-                              std::min(MeasureOf(*button, kAcross, -1, true), room));
+    const int least = MeasureOf(*button, kAcross, -1, false);
+    const int wide =
+        std::max(least, stacked ? room : std::min(MeasureOf(*button, kAcross, -1, true), room));
     const int high = MeasureOf(*button, kDown, wide, true);
     if (x > 0 && x + wide > room) {
       x = 0;
@@ -254,13 +260,13 @@ AttentionCard::AttentionCard(ButtonKind lead)
 }
 
 void AttentionCard::Show(const Glib::ustring& title, const Glib::ustring& text,
-                         const std::string& command, std::vector<Action> actions) {
+                         const std::string& command, std::vector<Action> actions, bool even) {
   SetWords(title_, title);
   SetWords(*text_, text);
   text_->set_visible(!text.empty());
   SetWords(*command_, SanitizeExternalDisplayText(command));
   command_->set_visible(!command.empty());
-  actions_.Set(std::move(actions));
+  actions_.Set(std::move(actions), even);
 }
 
 FailedLine::FailedLine() {

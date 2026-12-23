@@ -118,6 +118,14 @@ void RunScreen::MakeParts() {
   };
   links_->plan = [this] { context().open(PlanRoute(agent_, run_)); };
   links_->model = open("T4");
+  links_->call = [this](const std::string& callId) -> std::function<bool()> {
+    if (callId.empty() || !list_) return {};
+    const auto* row = list_->rows().FindIf([&callId](const urnet::SidecarThreadRow& held) {
+      return held.tool && held.tool->call_id == callId;
+    });
+    if (!row) return {};
+    return [this, key = row->key] { return list_->rows().GoTo(key); };
+  };
   links_->disclosure = [this](const std::string& id) -> std::optional<std::string> {
     const auto* requests = Of(requests_);
     if (!requests) return std::nullopt;
@@ -567,10 +575,13 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
   if (state != urnet::SidecarReadContent && state != urnet::SidecarReadEmpty) return {};
   const auto& open = *leftOpen_;
   const auto count = [](int64_t n) { return static_cast<unsigned long>(n); };
-  if (open.open_count == 0) return {T_("bot_thr_zero", "Nothing left behind"), open.amber};
+  if (open.open_count == 0) {
+    const std::string none = T_("bot_thr_zero", "Nothing left behind");
+    return {none, none, open.amber};
+  }
   const std::string all =
-      Format(TN_("bot_thr_open", "{} open", "{} open", count(open.open_count)), open.open_count);
-  if (!wide_) return {all, open.amber};
+      Format(TN_("bot_thr_open", "{} to check", "{} to check", count(open.open_count)),
+             open.open_count);
   const std::string facts = JoinFacts(
       {open.question_count > 0 ? Format(TN_("bot_thr_questions", "{} question", "{} questions",
                                             count(open.question_count)),
@@ -584,7 +595,7 @@ LeftOpenFact RunScreen::LeftOpenWords() const {
            ? Format(TN_("bot_thr_problems", "{} problem", "{} problems", count(open.problem_count)),
                     open.problem_count)
            : ""});
-  return {facts.empty() ? all : facts, open.amber};
+  return {facts.empty() ? all : facts, all, open.amber};
 }
 
 void RunScreen::DrawHead() { head_->Show(bot_ ? &*bot_ : nullptr, LeftOpenWords()); }

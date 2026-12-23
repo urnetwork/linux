@@ -93,15 +93,15 @@ class ApprovalCard : public Card {
     const auto decide = [this, key = approval.key, version = approval.version](bool approve) {
       return [this, key, version, approve] { actions_.decide(key, version, approve); };
     };
-    if (detail.can_approve)
-      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled});
     if (detail.can_deny)
       acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
+    if (detail.can_approve)
+      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled});
     card_.Show(T_("bot_agents_needs_approval", "Needs your approval"),
                approval.tainted
                    ? T_("private_outside", "This run read outside content. Check the destination.")
                    : "",
-               detail.text, std::move(acts));
+               detail.text, std::move(acts), true);
     const std::string line = ApprovalLine(approval, detail.can_approve || detail.can_deny);
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);
     SetWords(*line_, line);
@@ -269,7 +269,10 @@ class RequestCard : public Card {
       Build(request);
     }
     const bool enabled = request.can_answer && !request.sending;
-    if (card_) card_->Show(title_, body_, {}, CardActs(request, enabled));
+    if (card_) {
+      card_->Show(title_, body_, {}, CardActs(request, enabled),
+                  request.kind == urnet::SidecarRunRequestConfirm);
+    }
     for (Row* row : options_) {
       row->set_sensitive(enabled);
     }
@@ -308,8 +311,8 @@ class RequestCard : public Card {
       const auto answer = [this, key = request.key](bool yes) {
         return [this, key, yes] { actions_.confirm(key, yes); };
       };
-      return {{T_("yes", "Yes"), answer(true), false, enabled},
-              {T_("no", "No"), answer(false), false, enabled}};
+      return {{T_("no", "No"), answer(false), false, enabled},
+              {T_("yes", "Yes"), answer(true), false, enabled}};
     }
     if (kind == urnet::SidecarRunRequestInput) return {};
     if (kind == urnet::SidecarRunRequestDisclosure) {
@@ -439,7 +442,10 @@ class QuestionCard : public Card {
         JoinFacts({question.working
                        ? T_("plan_work_continues", "Still working on what this answer won’t change")
                        : "",
-                   question.deadline_millis > 0 ? ClockText(question.deadline_millis) : ""});
+                   question.deadline_millis > 0
+                       ? Format(T_("bot_question_answer_by", "Answer by {}"),
+                                ClockText(question.deadline_millis))
+                       : ""});
     SetWords(*note_, note);
     note_->set_visible(!note.empty());
     failed_.Show(FailedWords(question.failed_reason));

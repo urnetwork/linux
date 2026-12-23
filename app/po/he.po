@@ -3208,8 +3208,8 @@ msgstr "מעבד {0}% ב־{1} מארחים"
 
 #. The Bot tab shows the run's deadline. A step moved out of the first pass because it did not fit.
 msgctxt "bot_deadline_cut"
-msgid "Cut {} → later"
-msgstr "העברת {} להמשך"
+msgid "{} moved to later"
+msgstr "{} הועבר להמשך"
 
 #. The Bot tab shows the run's deadline. The local date and time in the displayed time zone.
 msgctxt "bot_deadline_datetime"
@@ -3569,6 +3569,11 @@ msgstr "כל תוכנית שהסוכנים שלך מריצים, עם המקור,
 msgctxt "bot_programs_title"
 msgid "Programs"
 msgstr "תוכניות"
+
+#. The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.
+msgctxt "bot_question_answer_by"
+msgid "Answer by {}"
+msgstr "יש לענות עד {}"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.
 msgctxt "bot_run_agents_active"
@@ -4495,14 +4500,14 @@ msgctxt "bot_thr_one_repository"
 msgid "Choose a practice in each repository first"
 msgstr "תחילה יש לבחור שיטה לכל מאגר"
 
-#. Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): the last pill over an AI agent’s run, a count of all that is left for the person to look at: questions, work that isn’t merged and problems the agent reported. It stands where the parts by name (“1 question · 3 unmerged · 1 problem”) don’t fit on one line, so keep it short. {count} is a whole number, never zero.
 msgctxt "bot_thr_open"
-msgid "{} open"
-msgid_plural "{} open"
-msgstr[0] "{} פתוח"
-msgstr[1] "{} פתוחים"
-msgstr[2] "{} פתוחים"
-msgstr[3] "{} פתוחים"
+msgid "{} to check"
+msgid_plural "{} to check"
+msgstr[0] "{} לבדיקה"
+msgstr[1] "{} לבדיקה"
+msgstr[2] "{} לבדיקה"
+msgstr[3] "{} לבדיקה"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37): a group.
 msgctxt "bot_thr_others"
@@ -4686,6 +4691,11 @@ msgctxt "bot_wait_waited"
 msgid "Waited {0} on {1}"
 msgstr "המתין {0} עבור {1}"
 
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits, and this version of the app doesn’t know for what. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_other"
+msgid "Waited {}"
+msgstr "המתין {}"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.
 msgctxt "bot_work_added"
 msgid "{} added"
@@ -4755,6 +4765,16 @@ msgstr "לא דווח יעד"
 msgctxt "bot_work_of"
 msgid "{0} of {1}"
 msgstr "{0} מתוך {1}"
+
+#. The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.
+msgctxt "bot_work_on_device"
+msgid "Any plan for this session is on {}."
+msgstr "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר {}."
+
+#. The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.
+msgctxt "bot_work_on_other_device"
+msgid "Any plan for this session is on another device."
+msgstr "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר אחר."
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. What tapping the bar or a plan card does, read aloud: it opens the plan screen.
 msgctxt "bot_work_open_plan"

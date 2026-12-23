@@ -18,8 +18,10 @@
 
 #include "sidecar/Kit.hpp"
 #include "sidecar/bot/AttachedParts.hpp"
+#include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunCards.hpp"
+#include "sidecar/bot/RunHead.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
@@ -123,7 +125,7 @@ class Thread {
 
 // The transcript in a window, with what draws its rows counted.
 struct Page {
-  Page() : list(std::make_shared<bot::ThreadLinks>()), thread(list) {
+  explicit Page(int width = 520) : list(std::make_shared<bot::ThreadLinks>()), thread(list) {
     const auto draw = list.rows().draw;
     const auto grow = list.rows().grow;
     const auto make = list.rows().make;
@@ -143,7 +145,7 @@ struct Page {
       grow(widget, row, piece);
     };
     list.rows().onAtNewest = [this](bool at) { atNewest = at; };
-    window.set_default_size(520, 640);
+    window.set_default_size(width, 640);
     window.set_child(list);
     window.present();
   }
@@ -303,6 +305,19 @@ void OlderRowsLeaveThePageWhereItIs() {
          "text and rows at the end don't move what is read");
 }
 
+void APageGoesToARowThatIsFarAway() {
+  Page page;
+  page.thread.Reset(0, 600);
+  Settle(800);
+  Expect(!page.TopOf("row12"), "a row far over the page has no widget in it");
+  Expect(page.list.rows().GoTo("row12"), "the list holds it");
+  Settle(800);
+  const auto top = page.TopOf("row12");
+  Expect(top && *top > -1 && *top < 640, "and it comes into view");
+  Expect(!page.atNewest, "the page stays there");
+  Expect(!page.list.rows().GoTo("row9000"), "a row that isn't held is nowhere to go to");
+}
+
 void ARowTallerThanThePageKeepsItsPlaceAsItGrows() {
   Page page;
   page.thread.Reset(0, 40);
@@ -324,6 +339,75 @@ void ARowTallerThanThePageKeepsItsPlaceAsItGrows() {
   const auto after = page.TopOf("row39");
   Expect(before && after && std::abs(*after - *before) < 1.5,
          "its middle stays under the person's eyes while its end grows");
+}
+
+// A short conversation stands at the page's end, and all of it is there: its rows wrap
+// more in a narrow page than at the width they would like.
+void AShortConversationStandsWholeAtTheFoot() {
+  Page page(360);
+  page.thread.Reset(0, 2);
+  std::string paragraph;
+  for (int i = 0; i < 16; ++i) paragraph += " Words that wrap more in a narrow page.";
+  page.thread.Grow("row0", paragraph);
+  Settle(800);
+  const auto place = page.place();
+  Gtk::Widget* last = page.WidgetOf("row1");
+  const auto first = page.TopOf("row0");
+  const auto end = page.TopOf("row1");
+  Expect(last && first && end, "both of its rows are in view");
+  if (!last || !first || !end) return;
+  std::printf("      from %.0f to %.0f in a page of %d\n", *first, *end + last->get_height(),
+              page.list.get_height());
+  Expect(*first > 0 && place->get_upper() <= place->get_page_size() + 0.5,
+         "nothing of a short conversation is cut or scrolled away");
+  Expect(page.list.get_height() - (*end + last->get_height()) < 40, "it stands at the page's end");
+}
+
+// What stands behind a model that a secret went to is said in words, never by its code.
+void EachEvidenceHasItsWords() {
+  const std::pair<const char*, const char*> levels[] = {
+      {"A1", "in a TEE"},
+      {"A2", "in a TEE"},
+      {"AP", "provider trusted"},
+      {"none", "not in a TEE: the provider can read this"},
+      {"local", "on this device"},
+      {"A9", "A9"},  // a later sidecar's: something is known, and only its name isn't
+      {"", ""},
+  };
+  for (const auto& [label, words] : levels) {
+    Expect(bot::EvidenceWords(label) == words,
+           std::string("the evidence ") + label + " reads: " + bot::EvidenceWords(label));
+  }
+}
+
+// What is left open is named in parts where all of the line's pills fit whole with them.
+void ThePillsNameWhatIsLeftOpenWhereItFits() {
+  for (const int width : {1000, 360}) {
+    bot::RunHead head({});
+    Gtk::Window window;
+    window.set_default_size(width, 200);
+    window.set_child(head.under());
+    window.present();
+    urnet::SidecarBotRunSnapshot snapshot;
+    snapshot.model.emplace();
+    snapshot.model->short_name = "Opus 5.5";
+    snapshot.has_agent_count = true;
+    snapshot.agent_count = 3;
+    head.SetForm(width >= 600, false);
+    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false});
+    Settle();
+    std::vector<Gtk::Button*> pills;
+    Find(static_cast<Gtk::Widget&>(head.under()), pills);
+    std::vector<Gtk::Label*> words;
+    if (!pills.empty()) Find(static_cast<Gtk::Widget&>(*pills.back()), words);
+    const std::string said = words.empty() ? "" : words.back()->get_text().raw();
+    const std::string whole = "1 question \u00b7 3 unmerged \u00b7 1 problem";
+    Expect(said == (width == 1000 ? whole : "5 to check"),
+           std::to_string(width) + " wide, the last pill says: " + said);
+    Expect(!pills.empty() && pills.back()->get_tooltip_text().raw() == whole,
+           "and it is called by its parts");
+    window.unset_child();
+  }
 }
 
 // ---- what a person decides by ----------------------------------------------------------
@@ -378,6 +462,19 @@ class NarrowPage {
   Gtk::Window window_;
 };
 
+// The labels of the buttons in the order they are read, which is left to right here.
+std::vector<std::string> NamesOfButtons(Gtk::Widget& from) {
+  std::vector<Gtk::Button*> buttons;
+  Find(from, buttons);
+  std::vector<std::string> names;
+  for (auto* button : buttons) {
+    if (auto* label = dynamic_cast<Gtk::Label*>(button->get_child())) {
+      names.push_back(label->get_text().raw());
+    }
+  }
+  return names;
+}
+
 std::string LongCommand() {
   std::string text = "rsync --archive --delete ./build/ deploy@staging.example.com:/srv/";
   for (int i = 0; i < 12; ++i) text += "a-folder-with-a-long-name/";
@@ -408,9 +505,36 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   Expect(approve && page.window().get_default_widget() != approve && !approve->has_focus() &&
              page.window().get_focus() != approve,
          "Approve has neither the focus nor Enter as it comes");
+  Expect(NamesOfButtons(cards) == std::vector<std::string>{"Deny", "Approve"},
+         "Deny stands before it, for the eyes and for a screen reader");
+  Gtk::Button* deny = ButtonNamed(cards, "Deny");
+  Expect(deny && approve && deny->has_css_class("secondary") && approve->has_css_class("secondary"),
+         "and both are of one weight");
   if (approve) approve->activate();
   Settle();
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
+}
+
+void AYesOrNoHasNoFirst() {
+  std::string answered;
+  bot::CardActions actions;
+  actions.confirm = [&answered](const std::string& key, bool yes) {
+    answered = key + (yes ? " yes" : " no");
+  };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarRunRequest request;
+  request.key = "request1";
+  request.kind = urnet::SidecarRunRequestConfirm;
+  request.message = "Overwrite the folder?";
+  request.can_answer = true;
+  cards.Begin();
+  cards.Show(request);
+  cards.End();
+  NarrowPage page(cards);
+  Expect(NamesOfButtons(cards) == std::vector<std::string>{"No", "Yes"}, "No stands before Yes");
+  if (Gtk::Button* no = ButtonNamed(cards, "No")) no->activate();
+  Settle();
+  Expect(answered == "request1 no", "and each gives its own answer: " + answered);
 }
 
 void APromptOfAnotherHarnessStandsWhole() {
@@ -432,6 +556,8 @@ void APromptOfAnotherHarnessStandsWhole() {
   Gtk::Button* allow = ButtonNamed(ask, "Allow");
   Expect(allow && page.window().get_default_widget() != allow && page.window().get_focus() != allow,
          "Allow has neither the focus nor Enter as it comes");
+  Expect(NamesOfButtons(ask) == std::vector<std::string>{"Deny", "Allow"},
+         "Deny stands before it, for the eyes and for a screen reader");
   run.prompt->can_answer = false;
   ask.Set(run);
   Expect(allow && !allow->get_sensitive(), "and is off where the prompt can't be answered");
@@ -502,12 +628,17 @@ int main() {
   APieceOfTextTouchesOneRow();
   TextOfARowOutOfViewWaitsForIt();
   OlderRowsLeaveThePageWhereItIs();
+  APageGoesToARowThatIsFarAway();
   ARowTallerThanThePageKeepsItsPlaceAsItGrows();
+  AShortConversationStandsWholeAtTheFoot();
+  ThePillsNameWhatIsLeftOpenWhereItFits();
+  EachEvidenceHasItsWords();
 
   // twice the text size, as the desktop's setting gives it
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  AYesOrNoHasNoFirst();
   APromptOfAnotherHarnessStandsWhole();
   WhatASendNeedsStandsWhole();
   std::printf("\n%d failed\n", failures);

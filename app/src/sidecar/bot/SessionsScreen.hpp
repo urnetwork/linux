@@ -69,6 +69,7 @@ class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewC
 
   Gtk::Box joinedPage_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label holder_;
+  Gtk::Label work_;  // where T26 stands in a run of this device
   JoinedList joined_;
   Composer prompt_;
   std::optional<urnet::SidecarSessionJoin> join_;

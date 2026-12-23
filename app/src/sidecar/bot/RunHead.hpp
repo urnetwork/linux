@@ -28,7 +28,8 @@ struct HeadRoutes {
 
 // What's left open, in words: amber once something waited on the person for a week.
 struct LeftOpenFact {
-  std::string words;  // "" for none known
+  std::string parts;  // by name, "" for none known
+  std::string count;  // of all of them, where the parts don't fit
   bool amber = false;
 };
 
@@ -99,6 +100,9 @@ class RunHead {
                bool warns = false);
   void ShowAgents();
   void Narrow();
+  // The last pill names its parts where every pill then stands whole on the line.
+  void ShowOpen();
+  bool PartsFit() const;
 
   Gtk::Button session_;
   Gtk::Box sessionBox_{Gtk::Orientation::HORIZONTAL, 8};
@@ -114,6 +118,8 @@ class RunHead {
   bool counted_ = false;
   int64_t agentCount_ = 0;
   bool agentsWait_ = false;
+  LeftOpenFact open_;
+  bool partsShown_ = false;
   sigc::connection narrowing_;
 };
 
