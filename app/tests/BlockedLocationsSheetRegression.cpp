@@ -280,6 +280,11 @@ class MainWindow : public Gtk::Window {
     void SetPage(const std::string&, Gtk::Widget& page) { content->append(page); }
   };
 
+  // The sidecar's host, which the auth handler tells whose session it is
+  struct Sidecar {
+    void SetSignIn(std::optional<uint64_t>) {}
+  };
+
   void ApplyAuthState(bool loggedIn) { shown.push_back(loggedIn); }
 
   void WireBlockedLocations() {
@@ -295,6 +300,8 @@ class MainWindow : public Gtk::Window {
   SdkHost& host_;
   Shell shellState_;
   Shell* shell_ = &shellState_;
+
+  std::unique_ptr<Sidecar> sidecar_ = std::make_unique<Sidecar>();
 };
 
 // ---- the cases' hands -------------------------------------------------------

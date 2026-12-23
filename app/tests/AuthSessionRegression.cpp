@@ -397,9 +397,15 @@ struct MainWindow {
     std::vector<uint64_t> blockedLocationsAuthEpochs;
     void SetBlockedLocationsAuthEpoch(uint64_t epoch) { blockedLocationsAuthEpochs.push_back(epoch); }
   };
+  // The sidecar's host hears whose session it is, and of the end of one
+  struct Sidecar {
+    std::vector<std::optional<uint64_t>> signIns;
+    void SetSignIn(std::optional<uint64_t> epoch) { signIns.push_back(epoch); }
+  };
   SdkHost& host_;
   std::vector<bool> shown;
   Settings* settingsPage_ = nullptr;
+  std::unique_ptr<Sidecar> sidecar_ = std::make_unique<Sidecar>();
   void ApplyAuthState(bool in) { shown.push_back(in); }
   void InstallAuthHandler();
 };
@@ -620,6 +626,8 @@ int main() {
       Check(std::find(ui.shown.begin(),ui.shown.end(),true)==ui.shown.end(),"queued old auth event cannot switch GTK back to logged in");
       Check(settings.blockedLocationsAuthEpochs == std::vector<uint64_t>{h.signInEpoch_.load()},
             "only the verified replacement epoch reaches the blocked locations sheet");
+      Check(ui.sidecar_->signIns == std::vector<std::optional<uint64_t>>{std::nullopt},
+            "the sidecar's host hears of the sign-out, and never of the retired sign-in");
     }
     for(int newer=0;newer<2;++newer) {
       Fresh(); SdkHost h; bool signedIn=false;
