@@ -281,6 +281,10 @@ void Host::Pair() {
   if (daemon_) daemon_->Act([](const urnet::SidecarDaemon& daemon) { daemon.pair(); });
 }
 
+std::function<urnet::Api()> Host::api() const {
+  return [&sdk = sdk_] { return sdk.ApiInUse(); };
+}
+
 void Host::DeviceChanged() {
   if (!attached_.sidecar) return;
   loops_.worker([&sdk = sdk_, sidecar = attached_.sidecar] {

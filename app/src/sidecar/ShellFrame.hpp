@@ -51,6 +51,8 @@ class ShellFrame {
   // A link: a page of today's app by its tag, or a section with screens over it.
   void OpenAppPage(const std::string& tag);
   void Follow(Section section, std::vector<Route> routes);
+  // Whether the app has the route's page.
+  bool HasScreen(const Route& route) const;
   // A notification's or the tray's name for a place, as "needs_you"; where it lands
   // is the sdk's to say.
   void Land(const std::string& link);
@@ -82,6 +84,8 @@ class ShellFrame {
   Screen* MakeScreen(const Route& route);
   ScreenContext ContextFor(const Route& route);
   void ShowIn(Place& place, const Route& route, bool canGoBack);
+  // the open screen of the section on show, null for a page of today's
+  Screen* ScreenInSight();
   void DropClosed(Place& place);
   void OpenFrom(const Route& from, Route route);
   void Back();

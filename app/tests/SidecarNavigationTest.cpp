@@ -125,11 +125,19 @@ UR_TEST(TwoPanesKeepTheListAndResizingLosesNothing) {
   UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Burner, true, Route{"B9"}, true}));
 }
 
+UR_TEST(ADetailGoesBesideItsListWhereBothHaveRoom) {
+  UR_EXPECT_TRUE(!DetailGoesBeside(kListDip + 399));
+  UR_EXPECT_TRUE(DetailGoesBeside(kListDip + 400));
+  // as text grows, so does the room both need
+  UR_EXPECT_TRUE(!DetailGoesBeside(1300, 2));
+  UR_EXPECT_TRUE(DetailGoesBeside(1360, 2));
+}
+
 UR_TEST(TodaysPagesOpenUnderAccount) {
   Navigator nav = TwoPanes();
   nav.Select(Section::Account);
-  // the account page stands beside the list until a row is chosen
-  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"account"}, false}));
+  // nothing opens by itself beside the list
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, std::nullopt, false}));
   nav.Select(Section::Connect);
   nav.FollowAppPage("sessions");
   UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"sessions"}, true}));

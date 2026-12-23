@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/Kit.hpp"
 
+#include "sidecar/Navigation.hpp"
+
 #include <chrono>
 
 #include "BrandIcons.hpp"
@@ -46,6 +48,12 @@ list.ur-sc-group > row.activatable:active { background-color: $liftPress; }
 list.ur-sc-group > row.selected { background-color: $liftSelect; }
 /* inside the row: outside it the next row would cover the ring */
 list.ur-sc-group > row:focus-visible { outline-offset: -2px; }
+/* a card whose rows are a windowed list's cells, one of them here */
+list.ur-sc-group.segment, list.ur-sc-group.segment > row:only-child { border-radius: 0; }
+list.ur-sc-group.segment:not(.first) { border-top: 1px solid $hairline; }
+list.ur-sc-group.segment.first, list.ur-sc-group.segment.first > row:only-child { border-radius: 12px 12px 0 0; }
+list.ur-sc-group.segment.last, list.ur-sc-group.segment.last > row:only-child { border-radius: 0 0 12px 12px; }
+list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:only-child { border-radius: 12px; }
 .ur-sc-row { min-height: 32px; padding: 8px 16px; }
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
 .ur-sc-icon { color: $textMuted; }
@@ -142,6 +150,16 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
 .ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
 .ur-sc-split > .sidebar-pane:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
+
+/* ---- a conversation ---- */
+.ur-sc-bubble { background-color: $card; border-radius: 12px; padding: 8px 12px; }
+.ur-sc-bubble.mine { background-image: image(alpha($accent, .12)); }
+.ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
+.ur-sc-field { background-color: $card; border-radius: 12px; }
+.ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
+.ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
+.ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
+.ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
 
 .ur-sc-list { background: none; }
 .ur-sc-list > row { padding: 0; background: none; border-radius: 0; }
@@ -482,6 +500,86 @@ void SplitBox::size_allocate_vfunc(int width, int height, int) {
   end_->size_allocate(Gtk::Allocation(rtl ? 0 : width - endWidth, 0, endWidth, height), -1);
 }
 
+ListAndDetail::ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail)
+    : list_(list), detail_(detail), line_(shipped::MakePaneVRule()) {
+  set_hexpand(true);
+  set_vexpand(true);
+  for (Gtk::Widget* part : {&list_, line_, &detail_}) part->insert_at_end(*this);
+  detail_.set_child_visible(false);
+  line_->set_child_visible(false);
+}
+
+ListAndDetail::~ListAndDetail() {
+  telling_.disconnect();
+  while (Gtk::Widget* child = get_first_child()) child->unparent();
+}
+
+void ListAndDetail::SetOpen(bool open) {
+  if (open_ == open) return;
+  open_ = open;
+  // at once: the focus may go back to it before the layout that follows
+  if (!open) list_.set_child_visible(true);
+  queue_resize();
+}
+
+bool ListAndDetail::Beside(int width) const {
+  return open_ && DetailGoesBeside(width, TextScale());
+}
+
+int ListAndDetail::ListWidth() const {
+  return std::max(ScaledDip(kListDip, TextScale()),
+                  MeasureOf(list_, Gtk::Orientation::HORIZONTAL, -1, false));
+}
+
+Gtk::SizeRequestMode ListAndDetail::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void ListAndDetail::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum,
+                                  int& natural, int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  const Gtk::Widget& shown = open_ ? detail_ : list_;
+  if (orientation == Gtk::Orientation::VERTICAL && Beside(forSize)) {
+    const int list = ListWidth();
+    const int rest = forSize - list - 1;
+    minimum = std::max(MeasureOf(list_, orientation, list, false),
+                       MeasureOf(detail_, orientation, rest, false));
+    natural = std::max(MeasureOf(list_, orientation, list, true),
+                       MeasureOf(detail_, orientation, rest, true));
+    return;
+  }
+  minimum = MeasureOf(shown, orientation, forSize, false);
+  natural = MeasureOf(shown, orientation, forSize, true);
+}
+
+void ListAndDetail::size_allocate_vfunc(int width, int height, int) {
+  const bool beside = Beside(width);
+  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
+  const int list = beside ? ListWidth() : width;
+  list_.set_child_visible(!open_ || beside);
+  line_->set_child_visible(beside);
+  detail_.set_child_visible(open_);
+  if (!open_ || beside) {
+    list_.size_allocate(Gtk::Allocation(rtl ? width - list : 0, 0, list, height), -1);
+  }
+  if (beside) {
+    line_->size_allocate(Gtk::Allocation(rtl ? width - list - 1 : list, 0, 1, height), -1);
+  }
+  if (open_) {
+    const int rest = beside ? width - list - 1 : width;
+    detail_.size_allocate(Gtk::Allocation(rtl ? 0 : width - rest, 0, rest, height), -1);
+  }
+  const Form form = !open_ ? Form::List : beside ? Form::Beside : Form::Detail;
+  if (form == form_) return;
+  form_ = form;
+  // what hears it changes widgets, which a layout under way may not
+  telling_.disconnect();
+  telling_ = Glib::signal_idle().connect([this] {
+    if (onForm) onForm(form_);
+    return false;
+  });
+}
+
 Row::Row(const Glib::ustring& title) {
   set_activatable(false);
   line_.add_css_class("ur-sc-row");
@@ -772,6 +870,7 @@ Gtk::Widget* MakeCode(const Glib::ustring& text) {
 
 Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>>& facts) {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  box->set_valign(Gtk::Align::CENTER);  // one alone is lower than its card
   for (const auto& [name, value] : facts) {
     auto* line = Gtk::make_managed<SplitBox>();
     auto* start = Gtk::make_managed<Gtk::Label>(name);
@@ -782,9 +881,13 @@ Gtk::Widget* MakeFacts(const std::vector<std::pair<Glib::ustring, Glib::ustring>
     Wrap(*end);
     end->set_selectable(true);
     end->set_focusable(false);
-    gtk_accessible_update_relation(GTK_ACCESSIBLE(end->gobj()),
-                                   GTK_ACCESSIBLE_RELATION_LABELLED_BY, start->gobj(), end->gobj(),
-                                   nullptr, -1);
+    if (value.find('\n') != Glib::ustring::npos) {
+      // each line of it at the far edge, and the name beside the first
+      end->set_justify(Gtk::Justification::RIGHT);
+      start->set_yalign(0);
+    }
+    gtk_accessible_update_relation(GTK_ACCESSIBLE(end->gobj()), GTK_ACCESSIBLE_RELATION_LABELLED_BY,
+                                   start->gobj(), end->gobj(), nullptr, -1);
     line->SetStart(*start);
     line->SetEnd(end);
     box->append(*line);

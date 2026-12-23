@@ -8,7 +8,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "UrMotion.hpp"
-#include "sidecar/Kit.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar {
@@ -16,7 +16,8 @@ namespace {
 
 namespace shipped = urnw::kit;
 
-constexpr const char* kRest = "rest";      // nothing chosen beside a list
+constexpr int kRestIcon = 48;
+constexpr const char* kRest = "rest";     // nothing chosen beside a list
 constexpr const char* kAppPages = "app";  // today's pages, in Account
 
 std::string RouteName(const Route& route) {
@@ -68,7 +69,7 @@ class ShellFrame::MigrationLine : public Gtk::Box {
 
  private:
   static std::string Line(const MigrationBar& bar) {
-    const std::string size = InSentence(FormatByteCountCompact(bar.byteCount));
+    const std::string size = InSentence(StoredSize(bar.byteCount));
     const std::string holder = InSentence(bar.holderName);
     const std::string destination = InSentence(bar.destinationName);
     if (bar.kind == "waiting") {
@@ -83,7 +84,7 @@ class ShellFrame::MigrationLine : public Gtk::Box {
     }
     if (bar.kind == "moving") {
       return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), destination,
-                    InSentence(FormatByteCountCompact(bar.movedByteCount)), size);
+                    InSentence(StoredSize(bar.movedByteCount)), size);
     }
     if (bar.kind == "skipped") {
       std::string names;
@@ -160,10 +161,10 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   keys->signal_key_pressed().connect(
       [this](guint key, guint, Gdk::ModifierType state) {
         const bool alt = (state & Gdk::ModifierType::ALT_MASK) == Gdk::ModifierType::ALT_MASK;
-        if ((key != GDK_KEY_Escape && !(alt && key == GDK_KEY_Left)) ||
-            !navigator_.Current().canGoBack) {
-          return false;
-        }
+        if (key != GDK_KEY_Escape && !(alt && key == GDK_KEY_Left)) return false;
+        Screen* screen = ScreenInSight();
+        if (screen && screen->GoBack()) return true;
+        if (!navigator_.Current().canGoBack) return false;
         Back();
         return true;
       },
@@ -171,7 +172,10 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   content_.add_controller(keys);
   auto mouse = Gtk::GestureClick::create();
   mouse->set_button(8);  // the mouse's back button
-  mouse->signal_pressed().connect([this](int, double, double) { Back(); });
+  mouse->signal_pressed().connect([this](int, double, double) {
+    Screen* screen = ScreenInSight();
+    if (!screen || !screen->GoBack()) Back();
+  });
   content_.add_controller(mouse);
 
   if (const auto settings = Gtk::Settings::get_default()) {
@@ -203,8 +207,15 @@ void ShellFrame::MakePlace(const SectionInfo& info) {
     sections_.add(*place.screens, info.id);
     return;
   }
+  // nothing is open: the tab's own icon, and no words
   auto* rest = Gtk::make_managed<Gtk::Box>();
-  rest->add_css_class("ur-sc-rest");
+  Gtk::Widget* icon = MakeSectionIcon(info.section, kRestIcon);
+  icon->add_css_class("ur-label-faint");
+  urnw::kit::MarkDecorative(*icon);
+  icon->set_halign(Gtk::Align::CENTER);
+  icon->set_valign(Gtk::Align::CENTER);
+  icon->set_hexpand(true);
+  rest->append(*icon);
   place.screens->add(*rest, kRest);
 
   const char* title = T_(info.title.key, info.title.english);
@@ -267,6 +278,10 @@ void ShellFrame::ShowIn(Place& place, const Route& route, bool canGoBack) {
   place.screens->set_visible_child(name);
 }
 
+Screen* ShellFrame::ScreenInSight() {
+  return dynamic_cast<Screen*>(PlaceOf(navigator_.section()).screens->get_visible_child());
+}
+
 // Ends the screens the person left. The one on show stays: it may still be sliding
 // out.
 void ShellFrame::DropClosed(Place& place) {
@@ -304,6 +319,10 @@ void ShellFrame::OpenAppPage(const std::string& tag) {
 void ShellFrame::Follow(Section section, std::vector<Route> routes) {
   navigator_.Follow(section, std::move(routes));
   Show();
+}
+
+bool ShellFrame::HasScreen(const Route& route) const {
+  return IsAppPage(route.screen) || areas_.Find(route.screen);
 }
 
 void ShellFrame::Land(const std::string& link) {
@@ -355,7 +374,7 @@ void ShellFrame::Show() {
       place.first = MakeScreen({info.first});
       adw_navigation_page_set_child(place.list, place.first->Gtk::Widget::gobj());
     }
-    place.first->OnDetail(panes.detail);
+    place.first->OnOpened(navigator_.screens(panes.section));
     if (panes.detail) {
       ShowIn(place, *panes.detail, panes.canGoBack);
     } else if (layout_.twoPanes) {

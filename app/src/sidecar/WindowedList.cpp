@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/WindowedList.hpp"
 
+#include <algorithm>
+
 #include <adwaita.h>
 
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/KitRules.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -13,6 +16,11 @@ namespace {
 namespace shipped = urnw::kit;
 
 constexpr int kReadableWidth = 720;
+// as Screen.hpp's Column has them
+constexpr int kEdge = 16;
+constexpr int kCardGap = kGapBlock;
+constexpr int kTitleGap = kGapSection - kGapBlock;
+constexpr int kUnderTitle = kGapTight;
 
 }  // namespace
 
@@ -20,8 +28,17 @@ constexpr int kReadableWidth = 720;
 // to one item after another as the list scrolls.
 class WindowedListBase::Holder : public Gtk::Box {
  public:
-  explicit Holder(WindowedListBase& list) : Gtk::Box(Gtk::Orientation::VERTICAL, 0), list_(list) {}
-  ~Holder() override { changed_.disconnect(); }
+  explicit Holder(WindowedListBase& list)
+      : Gtk::Box(Gtk::Orientation::VERTICAL, 0), list_(list), holders_(list.holders_) {
+    holders_->push_back(this);
+  }
+  ~Holder() override {
+    changed_.disconnect();
+    holders_->erase(std::remove(holders_->begin(), holders_->end(), this), holders_->end());
+  }
+
+  // the row it holds, "" for none
+  std::string key() const { return item_ && item_->row ? item_->key : std::string(); }
 
   void Bind(const Glib::RefPtr<Item>& item) {
     item_ = item;
@@ -30,16 +47,54 @@ class WindowedListBase::Holder : public Gtk::Box {
   }
   void Unbind() {
     changed_.disconnect();
+    if (item_ && item_->key == kHead && list_.head_.get_parent() == this) remove(list_.head_);
     item_.reset();
   }
 
  private:
   void Draw() {
     if (!item_) return;
-    if (item_->row && !row_) append(*(row_ = list_.MakeRow()));
+    if (item_->key == kHead && list_.head_.get_parent() != this) {
+      // the cell it was in before may not have been told yet
+      if (auto* before = dynamic_cast<Gtk::Box*>(list_.head_.get_parent()))
+        before->remove(list_.head_);
+      append(list_.head_);
+    }
+    DrawTitle();
+    if (item_->row && !row_) {
+      append(*(row_ = list_.MakeRow()));
+      if (list_.cards_) row_->add_css_class("segment");
+    }
     if (row_) row_->set_visible(item_->row != nullptr);
     if (item_->row) list_.DrawRow(*row_, *item_, list_.TextOf(item_->key));
+    if (item_->row && list_.cards_) {
+      for (const auto& [on, name] : {std::pair{item_->first, "first"}, {item_->last, "last"}}) {
+        if (on) {
+          row_->add_css_class(name);
+        } else {
+          row_->remove_css_class(name);
+        }
+      }
+      row_->set_margin_start(kEdge);
+      row_->set_margin_end(kEdge);
+      row_->set_margin_bottom(item_->last ? kCardGap : 0);
+    }
     DrawEnd();
+  }
+
+  // The group's name, over the first of its rows.
+  void DrawTitle() {
+    const bool shows = list_.groupsShown_ && item_->row && item_->first && !item_->group.empty();
+    if (shows && !title_) {
+      title_ = MakeSectionTitle({});
+      title_->set_margin_start(2 * kEdge);
+      title_->set_margin_end(2 * kEdge);
+      title_->set_margin_top(kTitleGap);
+      title_->set_margin_bottom(kUnderTitle);
+      prepend(*title_);
+    }
+    if (shows) title_->set_text(item_->group);
+    if (title_) title_->set_visible(shows);
   }
 
   void DrawEnd() {
@@ -61,16 +116,48 @@ class WindowedListBase::Holder : public Gtk::Box {
   }
 
   WindowedListBase& list_;
+  const std::shared_ptr<std::vector<Holder*>> holders_;
   Glib::RefPtr<Item> item_;
   sigc::connection changed_;
+  Gtk::Label* title_ = nullptr;
   Gtk::Widget* row_ = nullptr;
   Gtk::Widget* outline_ = nullptr;
   Gtk::Box* again_ = nullptr;
 };
 
+// Keeps a list that is shorter than its page at the page's end. An alignment would
+// measure it at the width it would like, where a message wraps less.
+class AtFoot : public Gtk::Widget {
+ public:
+  explicit AtFoot(Gtk::Widget& list) : list_(list) {
+    set_vexpand(true);
+    list.insert_at_end(*this);
+  }
+  ~AtFoot() override { list_.unparent(); }
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override {
+    return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+  }
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override {
+    minimumBaseline = naturalBaseline = -1;
+    minimum = MeasureOf(list_, orientation, forSize, false);
+    natural = MeasureOf(list_, orientation, forSize, true);
+  }
+  void size_allocate_vfunc(int width, int height, int) override {
+    const int whole = std::min(height, MeasureOf(list_, Gtk::Orientation::VERTICAL, width, true));
+    list_.size_allocate(Gtk::Allocation(0, height - whole, width, whole), -1);
+  }
+
+ private:
+  Gtk::Widget& list_;
+};
+
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0), newest_(newest), window_(newest) {
   auto parts = Gio::ListStore<Gio::ListModel>::create();
+  parts->append(headLine_);
   parts->append(above_);
   parts->append(rows_);
   parts->append(below_);
@@ -107,8 +194,16 @@ WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustrin
   place->signal_value_changed().connect(sigc::mem_fun(*this, &WindowedListBase::Scrolled));
 }
 
+void WindowedListBase::SetHead(Gtk::Widget& head) {
+  head_.append(head);
+  auto item = Item::Make();
+  item->key = kHead;
+  headLine_->append(item);
+}
+
 WindowedListBase::~WindowedListBase() {
   keeping_.disconnect();
+  looking_.disconnect();
   // the cells go with the view, after this: none may draw through it
   view_->set_factory({});
 }
@@ -130,10 +225,26 @@ void WindowedListBase::Apply(bool reset, const std::vector<RowSplice>& splices,
     for (const auto& item : rows) byKey_[item->key] = item;
     rows_->splice(static_cast<guint>(splice.start), static_cast<guint>(splice.removed), rows);
   }
+  if (grouped_) Shape();
   window_.SetEnds(older, newer);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? above_ : below_, older);
   SetEndLine(newest_ == ListWindow::Newest::Bottom ? below_ : above_, newer);
   KeepNewest();
+}
+
+// Which rows begin and end a card, after rows came or went.
+void WindowedListBase::Shape() {
+  const guint count = rows_->get_n_items();
+  for (guint i = 0; i < count; ++i) {
+    const auto item = rows_->get_item(i);
+    if (!cards_ && item->group.empty() && i > 0) item->group = rows_->get_item(i - 1)->group;
+    const bool first = i == 0 || rows_->get_item(i - 1)->group != item->group;
+    const bool last = i + 1 == count || rows_->get_item(i + 1)->group != item->group;
+    if (item->first == first && item->last == last) continue;
+    item->first = first;
+    item->last = last;
+    item->changed.emit();
+  }
 }
 
 const std::string& WindowedListBase::TextOf(const std::string& key) const {
@@ -145,6 +256,15 @@ const std::string& WindowedListBase::TextOf(const std::string& key) const {
 void WindowedListBase::Redraw(const std::string& key) {
   const auto held = byKey_.find(key);
   if (held != byKey_.end()) held->second->changed.emit();
+}
+
+const void* WindowedListBase::HeldRow(const std::string& key) const {
+  const auto held = byKey_.find(key);
+  return held == byKey_.end() ? nullptr : held->second->row.get();
+}
+
+void WindowedListBase::RedrawRows() {
+  for (guint i = 0; i < rows_->get_n_items(); ++i) rows_->get_item(i)->changed.emit();
 }
 
 void WindowedListBase::AppendText(const std::string& key, const std::string& text) {
@@ -196,6 +316,47 @@ void WindowedListBase::Scrolled() {
     if (onAtNewest) onAtNewest(atNewest_);
   }
   KeepNewest();
+  LookInSight();
+}
+
+// After the layout that a scroll or new rows ask for.
+void WindowedListBase::LookInSight() {
+  if (!onInSight || looking_.connected()) return;
+  looking_ = Glib::signal_idle().connect([this] {
+    if (!get_mapped()) return false;
+    std::vector<std::string> keys;
+    for (const Holder* holder : *holders_) {
+      const std::string key = holder->key();
+      graphene_rect_t at;
+      if (key.empty() || !holder->get_mapped() ||
+          !gtk_widget_compute_bounds(const_cast<GtkWidget*>(GTK_WIDGET(holder->gobj())),
+                                     GTK_WIDGET(scroller_.gobj()), &at)) {
+        continue;
+      }
+      if (at.origin.y + at.size.height > 0 && at.origin.y < scroller_.get_height()) {
+        keys.push_back(key);
+      }
+    }
+    std::sort(keys.begin(), keys.end());
+    if (keys != inSight_) {
+      inSight_ = keys;
+      onInSight(keys);
+    }
+    return false;
+  });
+}
+
+void WindowedListBase::StandAtFoot() {
+  remove(scroller_);
+  scroller_.set_propagate_natural_height(true);
+  foot_ = std::make_unique<AtFoot>(scroller_);
+  append(*foot_);
+}
+
+void WindowedListBase::ShowGroups(bool shown) {
+  if (groupsShown_ == shown) return;
+  groupsShown_ = shown;
+  RedrawRows();
 }
 
 void WindowedListBase::KeepNewest() {

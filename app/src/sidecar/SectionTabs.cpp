@@ -15,23 +15,6 @@ namespace shipped = urnw::kit;
 
 constexpr int kIcon = 20;
 
-// today's icon for a section today's rail has too
-Gtk::Widget* MakeSectionIcon(Section section) {
-  switch (section) {
-    case Section::Connect:
-      return Gtk::make_managed<NavIcon>(NavIcon::Kind::Home, kIcon);
-    case Section::Burner:
-      return MakeIcon(icons::kBurner, kIcon);
-    case Section::Bot:
-      return MakeIcon(icons::kBot, kIcon);
-    case Section::Support:
-      return Gtk::make_managed<NavIcon>(NavIcon::Kind::Help, kIcon);
-    case Section::Account:
-      break;
-  }
-  return Gtk::make_managed<NavIcon>(NavIcon::Kind::Person, kIcon);
-}
-
 // A title along the window's foot, where five share its width, and a count on an
 // icon grow as far as this and no further; a screen reader has both, and the
 // tooltip the title.
@@ -65,6 +48,22 @@ std::string SpokenBadge(Section section, int64_t count) {
 
 }  // namespace
 
+Gtk::Widget* MakeSectionIcon(Section section, int sizePx) {
+  switch (section) {
+    case Section::Connect:
+      return Gtk::make_managed<NavIcon>(NavIcon::Kind::Home, sizePx);
+    case Section::Burner:
+      return MakeIcon(icons::kBurner, sizePx);
+    case Section::Bot:
+      return MakeIcon(icons::kBot, sizePx);
+    case Section::Support:
+      return Gtk::make_managed<NavIcon>(NavIcon::Kind::Help, sizePx);
+    case Section::Account:
+      break;
+  }
+  return Gtk::make_managed<NavIcon>(NavIcon::Kind::Person, sizePx);
+}
+
 SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 2) {
   EnsureKitCss();
@@ -84,7 +83,7 @@ SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
     tab.badge.add_css_class("ur-sc-badge");
     tab.badge.set_visible(false);
     shipped::MarkDecorative(tab.badge);
-    auto* icon = MakeSectionIcon(info.section);
+    auto* icon = MakeSectionIcon(info.section, kIcon);
     shipped::MarkDecorative(*icon);
     icon->set_halign(Gtk::Align::CENTER);
     tab.marked.set_child(*icon);

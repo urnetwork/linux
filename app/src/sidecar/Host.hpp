@@ -36,7 +36,7 @@
 namespace urnet {
 class Api;
 class Sidecar;
-}
+}  // namespace urnet
 
 namespace urnw {
 class SdkHost;
@@ -78,6 +78,9 @@ class Host {
   const ShellState& state() const { return state_; }
   // For a controller's opener, on loops().worker.
   const Attached& attached() const { return attached_; }
+  // The Api in use, or none: for a controller that opens before there is a sidecar,
+  // on loops().worker.
+  std::function<urnet::Api()> api() const;
   // Where every controller runs, and how it comes back to the main loop.
   const Loops& loops() const { return loops_; }
 

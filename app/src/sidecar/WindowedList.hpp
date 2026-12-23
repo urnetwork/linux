@@ -18,6 +18,10 @@
 // one before. A row's widget is used again for other rows, so `draw` sets all of
 // it. The list scrolls itself: give it to Screen::SetBody, never to a column.
 //
+// `SetHead` puts a page's own parts over the first row, scrolling with the rows.
+// `MakeCards` draws the kit's Rows as a Group does, a card to a group of rows, with
+// `group`'s words over each.
+//
 // GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -33,6 +37,7 @@
 
 #include <gtkmm.h>
 
+#include "sidecar/Kit.hpp"
 #include "sidecar/ListWindow.hpp"
 
 namespace urnw::sidecar {
@@ -54,6 +59,25 @@ class WindowedListBase : public Gtk::Box {
   // What stands over Retry at an end whose rows couldn't be loaded.
   Glib::ustring failed;
 
+  // Draws the rows in view again: something they show that is not their own values
+  // changed, such as which of them is acted on.
+  void RedrawRows();
+
+  // Stands over the rows and scrolls with them: a search, filters, what the read
+  // shows. Set once.
+  void SetHead(Gtk::Widget& head);
+
+  // Rows that stand where the person can see them, each time that changes: what
+  // is made ready past the edge is not among them. For read marks.
+  std::function<void(const std::vector<std::string>& keys)> onInSight;
+
+  // A list shorter than its place stands at the foot of it, by the field it is
+  // answered in.
+  void StandAtFoot();
+
+  // Whether the groups' names show, where the rows come in groups.
+  void ShowGroups(bool shown);
+
  protected:
   // A row, or one of the list's ends.
   class Item : public Glib::Object {
@@ -61,6 +85,10 @@ class WindowedListBase : public Gtk::Box {
     std::string key;
     std::shared_ptr<const void> row;
     ListEnd end = ListEnd::None;
+    Glib::ustring group;  // the name over the rows it is one of, "" for none
+    // of its card
+    bool first = false;
+    bool last = false;
     sigc::signal<void()> changed;
 
     static Glib::RefPtr<Item> Make() { return Glib::make_refptr_for_instance(new Item()); }
@@ -72,6 +100,7 @@ class WindowedListBase : public Gtk::Box {
   virtual void DrawRow(Gtk::Widget& widget, const Item& item, const std::string& text) = 0;
 
   size_t count() const { return rows_->get_n_items(); }
+  const void* HeldRow(const std::string& key) const;
   void Apply(bool reset, const std::vector<RowSplice>& splices,
              const std::vector<Glib::RefPtr<Item>>& added, ListEnd older, ListEnd newer);
   // the streamed text of the row `key`: its next piece, all of it, or none any more
@@ -79,30 +108,44 @@ class WindowedListBase : public Gtk::Box {
   void SetText(const std::string& key, const std::string& text);
   void DropText(const std::string& key);
 
+  bool cards_ = false;
+  bool grouped_ = false;
+
  private:
   class Holder;
 
   // the keys of the lines at the list's head and foot
   static constexpr const char* kAbove = "above";
   static constexpr const char* kBelow = "below";
+  static constexpr const char* kHead = "head";
 
   const std::string& TextOf(const std::string& key) const;
   void Redraw(const std::string& key);
   void SetEndLine(const Glib::RefPtr<Gio::ListStore<Item>>& line, ListEnd end);
+  void Shape();
   void AskAgain(bool above);
   void Scrolled();
   void KeepNewest();
+  void LookInSight();
 
   const ListWindow::Newest newest_;
   ListWindow window_;
   Gtk::ScrolledWindow scroller_;
+  std::unique_ptr<Gtk::Widget> foot_;  // what keeps a short list at the end
   Gtk::ListView* view_ = nullptr;
+  Gtk::Box head_{Gtk::Orientation::VERTICAL, 0};
+  Glib::RefPtr<Gio::ListStore<Item>> headLine_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> above_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> rows_ = Gio::ListStore<Item>::create();
   Glib::RefPtr<Gio::ListStore<Item>> below_ = Gio::ListStore<Item>::create();
   std::map<std::string, Glib::RefPtr<Item>> byKey_;
   std::map<std::string, std::string> texts_;
   bool atNewest_ = true;
+  bool groupsShown_ = true;
+  // those in the view, held by each too: one may go after the list
+  const std::shared_ptr<std::vector<Holder*>> holders_ = std::make_shared<std::vector<Holder*>>();
+  std::vector<std::string> inSight_;
+  sigc::connection looking_;
   sigc::connection keeping_;
 };
 
@@ -115,12 +158,37 @@ class WindowedList : public WindowedListBase {
   std::function<Gtk::Widget*()> make;
   std::function<void(Gtk::Widget&, const RowT&, const std::string& text)> draw;
 
+  // Its rows are the kit's, drawn on cards by `drawRow`. `groupOf` names the group
+  // a row is in, for a list that has any.
+  void MakeCards(std::function<void(Row&, const RowT&)> drawRow,
+                 std::function<Glib::ustring(const RowT&)> groupOf = {}) {
+    cards_ = grouped_ = true;
+    groupOf_ = std::move(groupOf);
+    make = [] {
+      auto* card = Gtk::make_managed<Group>();
+      card->Add(*Gtk::make_managed<Row>());
+      return card;
+    };
+    draw = [drawRow = std::move(drawRow)](Gtk::Widget& card, const RowT& row, const std::string&) {
+      drawRow(static_cast<Row&>(*card.get_first_child()), row);
+    };
+  }
+
+  // Names over rows that are on no card, such as a conversation's days. A row whose
+  // group is "" stands with the row before it.
+  void MakeGroups(std::function<Glib::ustring(const RowT&)> groupOf) {
+    grouped_ = true;
+    groupOf_ = std::move(groupOf);
+  }
+
+  // The row held under `key`, or null.
+  const RowT* Find(const std::string& key) const { return static_cast<const RowT*>(HeldRow(key)); }
+
   // A controller's snapshot: its list, rows and texts.
   template <typename Snapshot>
   void Show(const Snapshot& snapshot) {
     if (!snapshot.list) return;
-    const auto& list = *snapshot.list;
-    Show(list, snapshot.rows);
+    ShowRows(*snapshot.list, snapshot.rows);
     if constexpr (HasTexts<Snapshot>::value) {
       if (!snapshot.texts) return;
       for (const auto& text : *snapshot.texts) {
@@ -133,6 +201,32 @@ class WindowedList : public WindowedListBase {
         }
       }
     }
+  }
+
+  // A list a snapshot has beside another, and its rows.
+  template <typename List, typename Rows>
+  void ShowRows(const List& list, const std::optional<Rows>& rows) {
+    std::vector<Glib::RefPtr<Item>> added;
+    if (rows) {
+      added.reserve(rows->size());
+      for (const RowT& row : *rows) {
+        auto item = Item::Make();
+        item->key = row.key;
+        item->row = std::make_shared<const RowT>(row);
+        if (groupOf_) item->group = groupOf_(row);
+        added.push_back(std::move(item));
+      }
+    }
+    using Edits = std::decay_t<decltype(*list.edits)>;
+    const auto splices =
+        RowSplices(count(), list.reset, list.edits ? *list.edits : Edits{}, added.size());
+    if (!splices) {
+      // a snapshot was drawn twice, or never reached the list
+      g_critical("a windowed list was given edits that do not fit its rows");
+      return;
+    }
+    Apply(list.reset, *splices, added, ListEndOf(list.has_older, list.older),
+          ListEndOf(list.has_newer, list.newer));
   }
 
  protected:
@@ -148,29 +242,7 @@ class WindowedList : public WindowedListBase {
   struct HasTexts<Snapshot, std::void_t<decltype(std::declval<const Snapshot&>().texts)>>
       : std::true_type {};
 
-  template <typename List, typename Rows>
-  void Show(const List& list, const std::optional<Rows>& rows) {
-    std::vector<Glib::RefPtr<Item>> added;
-    if (rows) {
-      added.reserve(rows->size());
-      for (const RowT& row : *rows) {
-        auto item = Item::Make();
-        item->key = row.key;
-        item->row = std::make_shared<const RowT>(row);
-        added.push_back(std::move(item));
-      }
-    }
-    using Edits = std::decay_t<decltype(*list.edits)>;
-    const auto splices =
-        RowSplices(count(), list.reset, list.edits ? *list.edits : Edits{}, added.size());
-    if (!splices) {
-      // a snapshot was drawn twice, or never reached the list
-      g_critical("a windowed list was given edits that do not fit its rows");
-      return;
-    }
-    Apply(list.reset, *splices, added, ListEndOf(list.has_older, list.older),
-          ListEndOf(list.has_newer, list.newer));
-  }
+  std::function<Glib::ustring(const RowT&)> groupOf_;
 };
 
 }  // namespace urnw::sidecar

@@ -33,7 +33,11 @@ Column::Column() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   set_margin_start(16);
   set_margin_end(16);
   set_margin_top(16);
-  set_margin_bottom(24);
+}
+
+void Column::SetUnder(int margin) {
+  under_ = margin;
+  Space();
 }
 
 Gtk::Label* Column::AddTitle(const Glib::ustring& title) {
@@ -73,29 +77,18 @@ void Column::Space() {
     widget->set_margin_top(GapBefore(previous, block));
     previous = block;
   }
+  set_margin_bottom(previous ? under_ : 0);
 }
 
 // ---- the screen --------------------------------------------------------------------
 
 Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 0), context_(context), page_(body_) {
-  bar_.add_css_class("ur-sc-bar");
-  back_ = MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] {
-    // its own copy: going back may end this screen
-    const auto back = context_.back;
-    if (back) back();
-  });
+  MakeBar(bar_, back_, title_);
   back_->set_visible(false);
-  bar_.append(*back_);
-  g_object_set(title_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
-  title_.add_css_class("ur-sc-title");
-  title_.set_xalign(0);
-  title_.set_hexpand(true);
-  title_.set_ellipsize(Pango::EllipsizeMode::END);
-  bar_.append(title_);
   bar_.append(actionSlot_);
   bar_.append(menuSlot_);
-  append(bar_);
+  list_.append(bar_);
   SetTitle(title);
 
   hostLine_.add_css_class("ur-sc-detail");
@@ -105,22 +98,16 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   hostLine_.set_margin_end(16);
   hostLine_.set_margin_top(12);
   g_object_set(hostLine_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
-  append(hostLine_);
+  list_.append(hostLine_);
 
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_vexpand(true);
-  auto* clamp = ADW_CLAMP(adw_clamp_new());
-  adw_clamp_set_maximum_size(clamp, kReadableWidth);
-  adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
-  adw_clamp_set_child(clamp, column_.Gtk::Widget::gobj());
-  scroller->set_child(*Glib::wrap(GTK_WIDGET(clamp)));
-  body_.set_hhomogeneous(false);
-  body_.set_vhomogeneous(false);
-  body_.set_vexpand(true);
-  body_.add(*scroller);
+  for (Gtk::Stack* body : {&body_, &innerBody_}) {
+    body->set_hhomogeneous(false);
+    body->set_vhomogeneous(false);
+    body->set_vexpand(true);
+  }
+  body_.add(*MakeScroller(column_));
   page_.set_vexpand(true);
-  append(page_);
+  list_.append(page_);
 
   foot_.add_css_class("ur-sc-foot");
   foot_.set_visible(false);
@@ -130,7 +117,13 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(footClamp, kReadableWidth - 2 * kFootMargin);
   adw_clamp_set_child(footClamp, footSlot_.Gtk::Widget::gobj());
   foot_.append(*Glib::wrap(GTK_WIDGET(footClamp)));
-  append(foot_);
+  list_.append(foot_);
+
+  MakeBar(innerBar_, innerBack_, innerTitle_);
+  detail_.append(innerBar_);
+  detail_.append(innerBody_);
+  panes_.onForm = [this](ListAndDetail::Form form) { OnForm(form); };
+  append(panes_);
 
   signal_map().connect([this] {
     for (const auto& held : held_) held->SetShown(true);
@@ -148,11 +141,127 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
 }
 
 Screen::~Screen() {
+  g_clear_weak_pointer(&openedFrom_);
   for (sigc::connection& connection : connections_) connection.disconnect();
   held_.clear();
 }
 
+Gtk::ScrolledWindow* Screen::MakeScroller(Column& column) {
+  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller->set_vexpand(true);
+  auto* clamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(clamp, kReadableWidth);
+  adw_clamp_set_tightening_threshold(clamp, kReadableWidth);
+  adw_clamp_set_child(clamp, column.Gtk::Widget::gobj());
+  scroller->set_child(*Glib::wrap(GTK_WIDGET(clamp)));
+  return scroller;
+}
+
+// The page's name, after what leads back.
+void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
+  bar.add_css_class("ur-sc-bar");
+  back = MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] {
+    if (GoBack()) return;
+    // its own copy: going back may end this screen
+    const auto leave = context_.back;
+    if (leave) leave();
+  });
+  bar.append(*back);
+  g_object_set(title.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
+  title.add_css_class("ur-sc-title");
+  title.set_xalign(0);
+  title.set_hexpand(true);
+  title.set_ellipsize(Pango::EllipsizeMode::END);
+  bar.append(title);
+}
+
 void Screen::SetTitle(const Glib::ustring& title) { title_.set_text(title); }
+
+void Screen::SetCanGoBack(bool can) {
+  canGoBack_ = can;
+  ShowPanes();
+}
+
+// Without a sidecar the first page says why, and what was open says nothing.
+void Screen::ShowPanes() {
+  const bool open = static_cast<bool>(closeInner_);
+  panes_.SetOpen(open && (!needsSidecar_ || context_.host.attached().sidecar));
+  back_->set_visible(canGoBack_ || open);
+}
+
+void Screen::OnForm(ListAndDetail::Form form) {
+  // beside the list, the list's own Back is the one
+  innerBack_->set_visible(form != ListAndDetail::Form::Beside);
+  if (form != ListAndDetail::Form::Detail) return;
+  // the keyboard was in the list, which is out of sight now
+  GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
+  GtkWidget* focus = root ? gtk_root_get_focus(root) : nullptr;
+  if (focus ? gtk_widget_is_ancestor(focus, GTK_WIDGET(list_.gobj())) : openedFrom_ != nullptr) {
+    detail_.child_focus(Gtk::DirectionType::TAB_FORWARD);
+  }
+}
+
+bool Screen::GoBack() {
+  if (!closeInner_) return false;
+  // its own copy: what it asks may close the page at once
+  const auto back = closeInner_;
+  back();
+  return true;
+}
+
+void Screen::MoveParts(Gtk::Box& bar, Gtk::Box& side) {
+  const auto move = [](Gtk::Widget& part, Gtk::Box& to) {
+    if (auto* from = dynamic_cast<Gtk::Box*>(part.get_parent())) from->remove(part);
+    to.append(part);
+  };
+  move(actionSlot_, bar);
+  move(menuSlot_, bar);
+  move(foot_, side);
+}
+
+void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
+                       std::function<void()> back, Gtk::Widget* page) {
+  const bool opens = !closeInner_;
+  const bool another = opens || innerKey_ != key;
+  innerKey_ = key;
+  innerTitle_.set_text(title);
+  closeInner_ = std::move(back);
+  if (!page) {
+    if (!innerPage_) innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+    if (another) innerPage_->get_vadjustment()->set_value(0);
+    page = innerPage_;
+  } else if (page->get_parent() != &innerBody_) {
+    page->set_vexpand(true);
+    innerBody_.add(*page);
+  }
+  innerBody_.set_visible_child(*page);
+  if (opens) {
+    GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
+    g_set_weak_pointer(&openedFrom_, root ? gtk_root_get_focus(root) : nullptr);
+    MoveParts(innerBar_, detail_);
+    ShowPanes();
+  }
+  if (!another) return;
+  OnInner();
+  Announce(*this, title);
+}
+
+void Screen::CloseInner() {
+  if (!closeInner_) return;
+  GtkRoot* root = gtk_widget_get_root(GTK_WIDGET(gobj()));
+  GtkWidget* focus = root ? gtk_root_get_focus(root) : nullptr;
+  const bool inside = focus && gtk_widget_is_ancestor(focus, GTK_WIDGET(detail_.gobj()));
+  closeInner_ = nullptr;
+  innerKey_.clear();
+  MoveParts(bar_, list_);
+  ShowPanes();
+  OnInner();
+  // the row it was opened from, where it is still there
+  if (inside && openedFrom_ && gtk_widget_is_ancestor(openedFrom_, GTK_WIDGET(list_.gobj()))) {
+    gtk_widget_grab_focus(openedFrom_);
+  }
+}
 
 void Screen::SetBarAction(Gtk::Widget* action) {
   while (auto* child = actionSlot_.get_first_child()) actionSlot_.remove(*child);
@@ -182,6 +291,7 @@ void Screen::ShowsWithoutSidecar() {
 }
 
 void Screen::ShowHostState() {
+  ShowPanes();
   const ShellState& state = context_.host.state();
   const Words words = WordsForState(state.state, state.reason, state.action);
   const Glib::ustring line = T_(words.key, words.english);

@@ -411,6 +411,10 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   set_modal(true);
   set_default_size(kSheetWidth, -1);
   AddEscapeToClose(*this);
+  // the heading says the title; the bar over it has the button that closes
+  auto* bar = Gtk::make_managed<Gtk::HeaderBar>();
+  bar->set_title_widget(*Gtk::make_managed<Gtk::Box>());
+  set_titlebar(*bar);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   auto* heading = Gtk::make_managed<Gtk::Label>(title);
@@ -418,7 +422,8 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   heading->add_css_class("ur-sc-heading");
   heading->set_xalign(0);
   heading->set_wrap(true);
-  heading->set_margin(24);
+  heading->set_margin_start(24);
+  heading->set_margin_end(24);
   heading->set_margin_bottom(16);
   root->append(*heading);
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
@@ -448,6 +453,28 @@ void Sheet::SetFoot(const Action& primary) {
   }
   foot_.set_visible(true);
 }
+
+void Sheet::SetFoot(Gtk::Widget& foot) {
+  while (auto* child = foot_.get_first_child()) foot_.remove(*child);
+  primary_ = nullptr;
+  foot.set_hexpand(true);
+  foot_.append(foot);
+  foot_.set_visible(true);
+}
+
+LiveSheet::LiveSheet(Gtk::Widget& over, const Glib::ustring& title, std::function<void()> left)
+    : Sheet(over, title), left_(std::move(left)) {
+  signal_close_request().connect(
+      [this] {
+        if (!get_visible()) return true;
+        set_visible(false);
+        if (left_) left_();
+        return true;
+      },
+      false);
+}
+
+void LiveSheet::Finish() { set_visible(false); }
 
 void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed) {
   auto* window = dynamic_cast<Gtk::Window*>(over.get_root());
@@ -492,6 +519,12 @@ void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
     from.get_clipboard()->set_text(text);
   }
   ShowToast(from, T_("copied", "Copied!"));
+}
+
+std::string StoredSize(int64_t byteCount) {
+  const lconv* locale = std::localeconv();
+  return FormatStoredSize(byteCount,
+                          locale && *locale->decimal_point ? locale->decimal_point : ".");
 }
 
 std::string MoneyText(int64_t nanoUsd, Money form) {
