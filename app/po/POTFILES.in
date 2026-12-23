@@ -103,7 +103,6 @@ src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 src/sidecar/burner/BlockedScreen.cpp
 src/sidecar/burner/BurnerParts.cpp
-src/sidecar/burner/BurnerRules.hpp
 src/sidecar/burner/CategoryScreen.cpp
 src/sidecar/burner/CleanupScreen.cpp
 src/sidecar/burner/ComposeScreen.cpp
@@ -123,7 +122,6 @@ src/sidecar/burner/OutboxScreen.cpp
 src/sidecar/burner/PeoplePicker.cpp
 src/sidecar/burner/RecordsScreen.cpp
 src/sidecar/burner/SearchScreen.cpp
-src/sidecar/burner/SenderWords.hpp
 # the sidecar's Bot
 # the sidecar's Support
 # the sidecar's Account
