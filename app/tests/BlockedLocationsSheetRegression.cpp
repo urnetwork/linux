@@ -109,6 +109,13 @@ void urnet_sub_close(uint64_t sub) {
   }
 }
 
+// Nothing here calls a listener that is closed, or closes one while it runs, so what
+// it captured may go at once.
+void urnet_sub_close_then(uint64_t sub, void (*done)(void* user_data), void* user_data) {
+  urnet_sub_close(sub);
+  done(user_data);
+}
+
 uint64_t urnet_blocked_locations_view_controller_add_blocked_locations_listener(
     uint64_t self, urnet_blocked_locations_cb cb, void* user) {
   urnw::FakeController* controller = urnw::Sdk().Find(self);
