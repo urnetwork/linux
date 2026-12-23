@@ -41,7 +41,7 @@ class DecisionSheet : public Sheet {
   };
 
   DecisionSheet(Gtk::Widget& over, const Decision& decision, bool canChange, const Does& does)
-      : Sheet(over, SanitizeExternalDisplayText(decision.name)) {
+      : Sheet(over, TheirText(decision.name)) {
     const auto say = [this](const std::string& words) {
       auto* note = MakeNote(words);
       note->set_margin(0);
@@ -163,7 +163,7 @@ class BlockedScreen : public Screen {
     for (const Decision& decision : decisions) {
       rows.push_back({decision.key, std::to_string(decision.version) + (canChange_ ? "c" : ""),
                       [this, decision](Row& row) {
-                        row.SetTitle(SanitizeExternalDisplayText(decision.name));
+                        row.SetTitle(TheirText(decision.name));
                         row.SetNote(
                             JoinFacts({Say_(StateWords(decision.state)),
                                        decision.failure_id.empty()

@@ -447,7 +447,8 @@ class ComposeScreen : public Screen {
         *this));
   }
 
-  // The words above what is answered, in the person's language and for good.
+  // The words above what is answered, in the person's language and for good. They go out with
+  // the message, so they hold none of the marks for drawing.
   void Quote(const urnet::SidecarMailQuote& quote) {
     if (!quoted_.Changes(StampOf(quote))) return;
     const std::string sender = SanitizeExternalDisplayText(
@@ -624,8 +625,7 @@ class ComposeScreen : public Screen {
     auto* label = Gtk::make_managed<Gtk::Label>(said.first);
     label->add_css_class("ur-sc-detail");
     label->set_xalign(0);
-    label->set_wrap(true);
-    label->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+    WrapWhole(*label);
     SetTone(*label, said.second);
     return label;
   }
@@ -674,7 +674,7 @@ class ComposeScreen : public Screen {
     if (!drawnSent_.Changes(StampOf(sent))) return;
     sent_->Clear();
     auto* about = sent_->AddGroup();
-    const std::string subject = SanitizeExternalDisplayText(sent.subject);
+    const std::string subject = TheirText(sent.subject);
     auto* row =
         Gtk::make_managed<Row>(subject.empty() ? T_("burner_no_subject", "No subject") : subject);
     row->SetNote(Format(T_("burner_sent_from", "from {}"), AddressText(sent.from)));

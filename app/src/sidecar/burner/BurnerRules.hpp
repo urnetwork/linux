@@ -77,6 +77,95 @@ inline std::string PartOf(const std::string& argument, size_t index) {
 
 // ---- text of others ----------------------------------------------------------------
 
+// Which way the letters of a text read. A code or a phone number has none, and in an app
+// or a mail read from the right its groups would change places: "418 302" as "302 418".
+struct Letters {
+  bool left = false;
+  bool right = false;   // or digits of a script that writes them from the right
+  bool digits = false;  // 0 to 9
+};
+inline Letters LettersOf(const std::string& text) {
+  Letters found;
+  for (size_t i = 0; i < text.size();) {
+    const auto lead = static_cast<unsigned char>(text[i]);
+    const size_t length = lead < 0xC0 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;
+    char32_t letter = length == 1 ? lead : lead & (0x7Fu >> length);
+    for (size_t k = 1; k < length && i + k < text.size(); ++k) {
+      letter = letter << 6 | (static_cast<unsigned char>(text[i + k]) & 0x3Fu);
+    }
+    i += length;
+    const auto within = [letter](char32_t first, char32_t last) {
+      return first <= letter && letter <= last;
+    };
+    if (letter < 0x80) {
+      found.digits = found.digits || within('0', '9');
+      found.left = found.left || within('a', 'z') || within('A', 'Z');
+    } else if (within(0x590, 0x8FF) || within(0xFB1D, 0xFDFF) || within(0xFE70, 0xFEFE) ||
+               within(0x10800, 0x10FFF) || within(0x1E800, 0x1EFFF)) {
+      found.right = true;
+    } else if (letter < 0xC0 || letter == 0xD7 || letter == 0xF7 || within(0x300, 0x36F) ||
+               within(0x2000, 0x2BFF) || within(0x3000, 0x3020) || within(0xFE00, 0xFE0F) ||
+               within(0x1F000, 0x1FAFF)) {
+      // marks, spaces, currencies and pictures say nothing of a side
+    } else {
+      found.left = true;
+    }
+  }
+  return found;
+}
+inline bool OnlyDigits(const std::string& text) {
+  const Letters letters = LettersOf(text);
+  return letters.digits && !letters.left && !letters.right;
+}
+
+// What somebody wrote, for a label of its own that nobody can select from: digits alone
+// read from the left there too.
+inline std::string TheirText(const std::string& words) {
+  const std::string shown = SanitizeExternalDisplayText(words);
+  return OnlyDigits(shown) ? "\u2066" + shown + "\u2069" : shown;
+}
+
+// The lines of a text that is written in parts, in labels one under the other: those of
+// digits alone apart from the rest, since a label reads from one side.
+struct TextRun {
+  bool digits = false;
+  std::vector<std::pair<size_t, std::string>> pieces;  // of which part, and its words
+};
+inline std::vector<TextRun> RunsOf(const std::vector<std::string>& parts) {
+  std::vector<TextRun> lines(1);
+  for (size_t part = 0; part < parts.size(); ++part) {
+    for (size_t from = 0;;) {
+      const size_t end = parts[part].find('\n', from);
+      const std::string words = parts[part].substr(from, end - from);
+      if (!words.empty()) lines.back().pieces.push_back({part, words});
+      if (end == std::string::npos) break;
+      lines.emplace_back();
+      from = end + 1;
+    }
+  }
+  std::vector<TextRun> runs;
+  for (TextRun& line : lines) {
+    std::string words;
+    for (const auto& piece : line.pieces) words += piece.second;
+    const Letters letters = LettersOf(words);
+    line.digits = letters.digits && !letters.left && !letters.right;
+    const bool says = letters.digits || letters.left || letters.right;
+    // a blank line stays with what is over it
+    if (runs.empty() || (says && line.digits != runs.back().digits)) {
+      runs.push_back(std::move(line));
+      continue;
+    }
+    TextRun& run = runs.back();
+    if (run.pieces.empty()) {
+      run.pieces.push_back({0, "\n"});
+    } else {
+      run.pieces.back().second += "\n";
+    }
+    run.pieces.insert(run.pieces.end(), line.pieces.begin(), line.pieces.end());
+  }
+  return runs;
+}
+
 // Words that somebody wrote, which may read the other way: they move nothing around them,
 // and stay one line.
 inline std::string WrittenText(const std::string& words) {
@@ -118,6 +207,11 @@ inline std::string AddressText(const std::string& address) {
     }
   }
   return text + "\u2069";
+}
+
+// What an inbox is called: the name it was given, or its address.
+inline std::string CalledText(const std::string& name) {
+  return name.find('@') == std::string::npos ? InSentence(name) : AddressText(name);
 }
 
 // "a, b, +3": the names there is room for and how many more.

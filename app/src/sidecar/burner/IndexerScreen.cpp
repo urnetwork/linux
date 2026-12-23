@@ -70,7 +70,7 @@ Words MachineWords(const Machine& machine) {
 }
 
 std::string MachineName(const Machine& machine) {
-  const std::string name = SanitizeExternalDisplayText(machine.name);
+  const std::string name = TheirText(machine.name);
   return name.empty() ? std::string(T_("burner_indexer", "Indexer")) : name;
 }
 
@@ -139,7 +139,7 @@ class StoreSheet : public Sheet {
                            "Burner couldn’t verify an eligible computer. Check that your mail "
                            "receiver is online and paired with this device.");
     read_->Show(ViewOf(store.read, words));
-    const std::string name = SanitizeExternalDisplayText(store.name);
+    const std::string name = TheirText(store.name);
     computer_->SetTitle(name.empty() ? AddressText(store.sidecar_id) : name);
     computer_->SetNote(Format(T_("burner_provider_store_free", "{} available"),
                               FormatByteCountCompact(store.free_bytes)));
@@ -176,7 +176,7 @@ class KeeperSheet : public Sheet {
     };
     add(T_("none", "None"), {});
     for (const Device& device : devices) {
-      if (device.own) add(SanitizeExternalDisplayText(device.name), device.sidecar_id);
+      if (device.own) add(TheirText(device.name), device.sidecar_id);
     }
   }
 };
@@ -322,7 +322,7 @@ class IndexerScreen : public Screen {
   }
 
   KeyedRows::Item WayOf(const std::string& way) {
-    const std::string computer = held_.store ? SanitizeExternalDisplayText(held_.store->name) : "";
+    const std::string computer = held_.store ? TheirText(held_.store->name) : "";
     return {way, computer, [this, way, computer](Row& row) {
               row.SetGo();
               if (way == urnet::SidecarMailIndexerComputer) {
@@ -419,9 +419,8 @@ class IndexerScreen : public Screen {
                               : device.state == "unreachable"
                                   ? T_("burner_indexer_unreachable", "Indexer unreachable")
                                   : "";
-          row.SetTitle(SanitizeExternalDisplayText(device.name));
-          row.SetNote(
-              JoinFacts({state, SanitizeExternalDisplayText(device.member), ActText(device.task)}));
+          row.SetTitle(TheirText(device.name));
+          row.SetNote(JoinFacts({state, TheirText(device.member), ActText(device.task)}));
           const bool running = Running(device.task);
           row.SetBusy(running);
           if (running) return;
@@ -450,7 +449,7 @@ class IndexerScreen : public Screen {
       machines_->append(*card);
       AddMachine(*card, machine);
       if (!machine.disclosure.empty()) {
-        machines_->append(*MakeNote(SanitizeExternalDisplayText(machine.disclosure)));
+        machines_->append(*MakeNote(TheirText(machine.disclosure)));
       }
     }
   }
@@ -463,10 +462,9 @@ class IndexerScreen : public Screen {
       card.Add(*row);
       return row;
     };
-    Row* head = add(MachineName(machine), JoinFacts({Say_(MachineWords(machine)),
-                                                     SanitizeExternalDisplayText(machine.shape),
-                                                     SanitizeExternalDisplayText(machine.provider),
-                                                     SanitizeExternalDisplayText(machine.label)}));
+    Row* head = add(MachineName(machine),
+                    JoinFacts({Say_(MachineWords(machine)), TheirText(machine.shape),
+                               TheirText(machine.provider), TheirText(machine.label)}));
     if (busy) {
       head->SetBusy(true);
     } else {
@@ -506,7 +504,7 @@ class IndexerScreen : public Screen {
                                                       "restarts this indexer if its machine is "
                                                       "lost."));
     keeper->SetGo(machine.keeper_id.empty() ? std::string(T_("none", "None"))
-                                            : SanitizeExternalDisplayText(machine.keeper_name));
+                                            : TheirText(machine.keeper_name));
     keeper->OnPress([this, machine] { ChooseKeeper(machine); });
     keeper->set_sensitive(works);
   }
@@ -596,11 +594,11 @@ class IndexerScreen : public Screen {
       if (held_.search) {
         for (const Device& device : *held_.search) {
           if (!review.keeper_id.empty() && device.sidecar_id == review.keeper_id) {
-            name = SanitizeExternalDisplayText(device.name);
+            name = TheirText(device.name);
           }
         }
       }
-      lines.push_back(JoinFacts({name, SanitizeExternalDisplayText(review.terms)}));
+      lines.push_back(JoinFacts({name, TheirText(review.terms)}));
     }
     if (!stop && !remove && !keeper) {
       lines.push_back(review.on ? T_("burner_indexer_mail_allow_line",
@@ -609,14 +607,13 @@ class IndexerScreen : public Screen {
                                 : T_("burner_indexer_mail_stop_line",
                                      "It can no longer open or search your mailbox."));
     }
-    const std::string which = JoinFacts(
-        {SanitizeExternalDisplayText(review.name), SanitizeExternalDisplayText(review.shape),
-         SanitizeExternalDisplayText(review.provider), SanitizeExternalDisplayText(review.label)});
+    const std::string which = JoinFacts({TheirText(review.name), TheirText(review.shape),
+                                         TheirText(review.provider), TheirText(review.label)});
     if (!which.empty()) lines.push_back(which);
     if (review.kind == urnet::SidecarMailIndexerMailbox && review.on && held_.machines) {
       for (const Machine& machine : *held_.machines) {
         if (machine.provider != review.provider || machine.disclosure.empty()) continue;
-        lines.push_back(SanitizeExternalDisplayText(machine.disclosure));
+        lines.push_back(TheirText(machine.disclosure));
         break;
       }
     }

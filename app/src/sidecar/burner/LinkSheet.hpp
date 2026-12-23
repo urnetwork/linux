@@ -21,8 +21,7 @@ class LinkSheet : public Sheet {
       whose->add_css_class("ur-sc-body");
       whose->add_css_class("ur-bn-strong");
       whose->set_xalign(0);
-      whose->set_wrap(true);
-      whose->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+      WrapWhole(*whose);
       column().append(*whose);
     }
     column().append(*MakeCode(SanitizeExternalDisplayText(url)));

@@ -527,7 +527,7 @@ class HomeScreen : public Screen {
   static void DrawCategory(Row& made, const CategoryRow& row) {
     std::vector<std::string> sites;
     if (row.sites) {
-      for (const std::string& site : *row.sites) sites.push_back(SanitizeExternalDisplayText(site));
+      for (const std::string& site : *row.sites) sites.push_back(TheirText(site));
     }
     const std::string names = NamesText(sites, row.more_sites_count);
     std::vector<std::string> holds;
@@ -559,7 +559,7 @@ class HomeScreen : public Screen {
 
   static std::string InboxTitle(const InboxRow& row) {
     if (row.kind == urnet::SidecarMailInboxAll) return T_("burner_all_inboxes", "All inboxes");
-    if (!row.name.empty() && row.name != row.address) return SanitizeExternalDisplayText(row.name);
+    if (!row.name.empty() && row.name != row.address) return TheirText(row.name);
     return AddressText(row.address);
   }
 

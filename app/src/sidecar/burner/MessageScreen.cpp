@@ -28,28 +28,43 @@ Gtk::Label* Words(const char* style) {
   auto* label = Gtk::make_managed<Gtk::Label>();
   label->add_css_class(style);
   label->set_xalign(0);
-  label->set_wrap(true);
-  label->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  WrapWhole(*label);
   label->set_selectable(true);
   // text to read: Tab goes past it to what can be pressed
   label->set_focusable(false);
   return label;
 }
 
+void StandAt(Gtk::Label& label, bool right) {
+  const bool rightToLeft = label.get_direction() == Gtk::TextDirection::RTL;
+  label.set_xalign(right == rightToLeft ? 0 : 1);
+  label.set_justify(right == rightToLeft ? Gtk::Justification::LEFT : Gtk::Justification::RIGHT);
+}
+
 // What the sender wrote starts on the side that it reads from, whatever the app's own is.
-void AlignAsWritten(Gtk::Label& label) {
-  const bool written =
+// The answer is whether that is the right.
+bool AlignAsWritten(Gtk::Label& label) {
+  const bool right =
       pango_layout_get_direction(label.get_layout()->gobj(), 0) == PANGO_DIRECTION_RTL;
   const bool rightToLeft = label.get_direction() == Gtk::TextDirection::RTL;
-  label.set_xalign(written == rightToLeft ? 0 : 1);
+  label.set_xalign(right == rightToLeft ? 0 : 1);
+  return right;
 }
+
+// Digits alone read from the left, by the label's own side, since what is selected from it
+// has no marks in it, and stand at the side of the words about them.
+void ShowDigits(Gtk::Label& label, bool digits) {
+  label.set_direction(digits ? Gtk::TextDirection::LTR : Gtk::TextDirection::NONE);
+}
+bool AppFromRight() { return Gtk::Widget::get_default_direction() == Gtk::TextDirection::RTL; }
 
 // Its links in the platform's own form for one, so the keyboard and a screen reader
 // find them; whose each is stands in its tooltip.
-std::string Markup(const std::vector<const Part*>& parts) {
+std::string Markup(const std::vector<const Part*>& parts, const TextRun& run) {
   std::string markup;
-  for (const Part* part : parts) {
-    const std::string text = Glib::Markup::escape_text(SanitizeExternalDisplayText(part->text));
+  for (const auto& [at, words] : run.pieces) {
+    const Part* part = parts[at];
+    const std::string text = Glib::Markup::escape_text(words);
     if (part->url.empty()) {
       markup += text;
     } else {
@@ -229,6 +244,7 @@ class MessageScreen : public Screen {
     sender_->add_css_class("ur-bn-strong");
     address_ = Words("ur-sc-detail");
     landed_ = Words("ur-sc-detail");
+    for (Gtk::Label* label : {address_, landed_}) label->set_selectable(false);
     for (Gtk::Label* label : {sender_, address_, landed_}) words->append(*label);
     category_ =
         MakeButton(ButtonKind::Text, {{}, [this] {
@@ -264,11 +280,23 @@ class MessageScreen : public Screen {
 
   void DrawFrom(const urnet::SidecarMailMessage& message) {
     const std::string subject = SanitizeExternalDisplayText(message.subject);
+    const bool digits = OnlyDigits(subject);
+    ShowDigits(*subject_, digits);
     subject_->set_text(subject.empty() ? T_("burner_no_subject", "No subject") : subject);
-    AlignAsWritten(*subject_);
+    if (digits) {
+      StandAt(*subject_, AppFromRight());
+    } else {
+      AlignAsWritten(*subject_);
+    }
     circle_.Show(message.sender_initial, message.sender_color);
     const std::string name = SanitizeExternalDisplayText(message.sender_name);
     const std::string address = AddressText(message.sender_address);
+    ShowDigits(*sender_, OnlyDigits(name));
+    StandAt(*sender_, AppFromRight());
+    // an address is drawn with the marks where it may go on in the next line, which must not
+    // get into a copy: it can be selected in the details
+    sender_->set_selectable(!name.empty());
+    sender_->set_focusable(false);
     sender_->set_text(!name.empty()      ? name
                       : !address.empty() ? address
                                          : T_("burner_no_sender", "Unknown sender"));
@@ -277,9 +305,8 @@ class MessageScreen : public Screen {
     landed_->set_text(JoinFacts({Format(T_("burner_to", "To {}"), AddressText(message.address)),
                                  LocalDateTime(message.time_millis / 1000)}));
     category_->set_visible(!message.category.empty());
-    category_->set_label(message.category_name.empty()
-                             ? AddressText(message.category)
-                             : SanitizeExternalDisplayText(message.category_name));
+    category_->set_label(message.category_name.empty() ? AddressText(message.category)
+                                                       : TheirText(message.category_name));
   }
 
   // Where it is when that is not its inbox, and what the receiver checked, in the
@@ -330,21 +357,39 @@ class MessageScreen : public Screen {
       none->set_text(T_("burner_no_text", "This message has no text to show."));
       text_->append(*none);
     }
+    std::optional<bool> right;         // the side of the words last drawn
+    std::vector<Gtk::Label*> waiting;  // digits that no words came before
     for (const auto& parts : blocks) {
-      auto* label = Words("ur-sc-body");
-      label->set_markup(Markup(parts));
-      AlignAsWritten(*label);
-      bool links = false;
-      for (const Part* part : parts) links = links || !part->url.empty();
-      label->set_focusable(links);
-      label->signal_activate_link().connect(
-          [this](const Glib::ustring& url) {
-            AskLink(url);
-            return true;
-          },
-          false);
-      text_->append(*label);
+      std::vector<std::string> words;
+      for (const Part* part : parts) words.push_back(SanitizeExternalDisplayText(part->text));
+      auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
+      for (const TextRun& run : RunsOf(words)) {
+        auto* label = Words("ur-sc-body");
+        ShowDigits(*label, run.digits);
+        label->set_markup(Markup(parts, run));
+        if (!run.digits) {
+          right = AlignAsWritten(*label);
+          for (Gtk::Label* digits : waiting) StandAt(*digits, *right);
+          waiting.clear();
+        } else if (right) {
+          StandAt(*label, *right);
+        } else {
+          waiting.push_back(label);
+        }
+        bool links = false;
+        for (const auto& piece : run.pieces) links = links || !parts[piece.first]->url.empty();
+        label->set_focusable(links);
+        label->signal_activate_link().connect(
+            [this](const Glib::ustring& url) {
+              AskLink(url);
+              return true;
+            },
+            false);
+        lines->append(*label);
+      }
+      text_->append(*lines);
     }
+    for (Gtk::Label* digits : waiting) StandAt(*digits, AppFromRight());
     if (content_->headers && !content_->headers->empty()) {
       // a field's own name, which no language changes
       std::string lines;
@@ -389,7 +434,7 @@ class MessageScreen : public Screen {
     std::vector<KeyedRows::Item> rows;
     for (const urnet::SidecarMailFile& file : files_.rows()) {
       rows.push_back({file.key, std::to_string(file.version), [file](Row& row) {
-                        const std::string name = SanitizeExternalDisplayText(file.name);
+                        const std::string name = TheirText(file.name);
                         row.SetTitle(name.empty() ? T_("burner_attachment", "Attachment") : name);
                         row.SetIcon("mail-attachment-symbolic");
                         row.SetValue(FormatByteCountCompact(file.byte_count));

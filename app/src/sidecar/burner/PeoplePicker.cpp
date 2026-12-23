@@ -18,7 +18,7 @@ std::string RoleText(const std::string& role) {
 
 std::string PersonName(const urnet::SidecarMailPerson& person) {
   if (person.me) return T_("route_you", "You");
-  const std::string name = SanitizeExternalDisplayText(person.name);
+  const std::string name = TheirText(person.name);
   if (!name.empty()) return name;
   return person.address.empty() ? RoleText(person.role) : AddressText(person.address);
 }

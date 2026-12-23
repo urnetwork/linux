@@ -382,6 +382,10 @@ class SheetSlot {
 // A button of words alone, at the edge of the text over it.
 void Flush(Gtk::Button& button);
 
+// Text goes on in the next line, and a word longer than its line breaks where it must with
+// no hyphen there: in an address or a host that would read as a part of it.
+void WrapWhole(Gtk::Label& label);
+
 // The foot of a sheet whose work is done: one button, and nothing left to cancel.
 void SetSheetDone(Sheet& sheet, const Action& done);
 

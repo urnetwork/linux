@@ -127,8 +127,7 @@ int64_t NowMillis() {
 Gtk::Label* Detail(Gtk::Label& label) {
   label.add_css_class("ur-sc-detail");
   label.set_xalign(0);
-  label.set_wrap(true);
-  label.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  WrapWhole(label);
   label.set_visible(false);
   return &label;
 }
@@ -282,7 +281,7 @@ MessageCard::MessageCard() {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   sentence_.add_css_class("ur-sc-detail");
   sentence_.set_xalign(0);
-  sentence_.set_wrap(true);
+  WrapWhole(sentence_);
   box->append(sentence_);
   action_ = MakeButton(ButtonKind::Text, {{}, [this] {
                                             // its own copy: it may show another by then
@@ -607,8 +606,7 @@ AddressField::AddressField() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   suffix_.add_css_class("ur-bn-suffix");
   suffix_.set_direction(Gtk::TextDirection::LTR);
   suffix_.set_xalign(0);
-  suffix_.set_wrap(true);
-  suffix_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  WrapWhole(suffix_);
   suffix_.set_valign(Gtk::Align::START);
   line->SetEnd(&suffix_);
   append(*line);
@@ -676,8 +674,7 @@ std::string GroupPeople(const urnet::SidecarBurnerInboxRow& row) {
   std::vector<std::string> named;
   if (row.you) named.push_back(T_("burner_group_you", "you"));
   if (row.people) {
-    for (const std::string& person : *row.people)
-      named.push_back(SanitizeExternalDisplayText(person));
+    for (const std::string& person : *row.people) named.push_back(TheirText(person));
   }
   if (named.empty() && row.others_count == 0) return T_("burner_group_nobody", "No people yet");
   if (named.empty()) {
@@ -780,7 +777,7 @@ NoticeBar::NoticeBar() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
   for (auto [label, style] : {std::pair{&words_, "ur-sc-body"}, {&more_, "ur-sc-detail"}}) {
     label->add_css_class(style);
     label->set_xalign(0);
-    label->set_wrap(true);
+    WrapWhole(*label);
     lines->append(*label);
   }
   more_.set_text(T_("burner_not_learned", "Your filter couldn’t learn from it."));
@@ -890,6 +887,15 @@ std::string VaultText(const std::string& errorId) {
 void Flush(Gtk::Button& button) {
   button.set_halign(Gtk::Align::START);
   button.add_css_class("ur-bn-flush");
+}
+
+void WrapWhole(Gtk::Label& label) {
+  label.set_wrap(true);
+  label.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  Pango::AttrList attributes;
+  auto none = Pango::Attribute::create_attr_insert_hyphens(false);
+  attributes.insert(none);
+  label.set_attributes(attributes);
 }
 
 void SetSheetDone(Sheet& sheet, const Action& done) {

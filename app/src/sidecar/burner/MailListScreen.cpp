@@ -258,7 +258,7 @@ class MailListScreen : public Screen {
     search_->SetTitle(
         route().screen == place::kAllInboxes || shown.empty()
             ? Glib::ustring(T_("burner_search_all", "Search all inboxes"))
-            : Glib::ustring(Format(T_("burner_search_one", "Search {}"), InSentence(shown))));
+            : Glib::ustring(Format(T_("burner_search_one", "Search {}"), CalledText(shown))));
   }
 
   void DrawBar(bool available) {
@@ -306,7 +306,7 @@ class MailListScreen : public Screen {
     if (snapshot.chips && !snapshot.chips->empty()) {
       addresses.push_back({"", T_("burner_all", "All")});
       for (const auto& chip : *snapshot.chips)
-        addresses.push_back({chip.address, InSentence(chip.name)});
+        addresses.push_back({chip.address, CalledText(chip.name)});
     }
     addresses_->set_visible(!addresses.empty());
     addresses_->Show(addresses, {chip_});

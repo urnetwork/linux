@@ -68,16 +68,25 @@ std::string MailList(const std::string& read, const std::string& more = {}) {
          more + "}";
 }
 
-std::string Message(const std::string& more) {
-  return With(
-      R"("id":"m2","message":{"id":"m2","sender_name":"Dana Lee","sender_address":"dana@example.com",
-    "sender_initial":"D","sender_color":3,"subject":"Saturday, and the tickets for the early train","time_millis":)" +
-      Ago(38) + R"(,"address":"sam@lee.ur.xyz","unread":false,"flagged":true,"label":"validated")" +
-      more + R"(},
-    "content":{"parts":[
+const char* const kLetter = R"(
       {"block":0,"text":"Shall we take the early train? I can bring the tickets."},
       {"block":1,"text":"The times are on "},{"block":1,"text":"the station's page","url":"https://trains.example/times?day=saturday","host":"trains.example"},{"block":1,"text":", and the café opens at seven."},
-      {"block":2,"text":"Dana"}],
+      {"block":2,"text":"Dana"})";
+// a code on a line of its own, among words that read from the right and then from the left
+const char* const kDigitLetter = R"(
+      {"block":0,"text":"رمز تسجيل الدخول:\n418 302\nصالح لمدة عشر دقائق."},
+      {"block":1,"text":"Your code:\n418 302\nor call\n+1 555 010 99 88\nIt works for ten minutes."})";
+
+std::string Message(const std::string& more, const std::string& letter = kLetter,
+                    const std::string& subject = "Saturday, and the tickets for the early train") {
+  return With(
+      R"("id":"m2","message":{"id":"m2","sender_name":"Dana Lee","sender_address":"dana@example.com",
+    "sender_initial":"D","sender_color":3,"subject":")" +
+      subject + R"(","time_millis":)" + Ago(38) +
+      R"(,"address":"sam@lee.ur.xyz","unread":false,"flagged":true,"label":"validated")" + more +
+      R"(},
+    "content":{"parts":[)" +
+      letter + R"(],
       "headers":[{"name":"From","value":"Dana Lee <dana@example.com>"},{"name":"To","value":"sam@lee.ur.xyz"},{"name":"Message-ID","value":"<4f2a@example.com>"}]},
     "file_count":2,"file_byte_count":1240000,"file_list":)" +
       List(2) + R"(,"files":[
@@ -327,6 +336,17 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
            MailRowOf(3, "Shop Example", "The sale ends", "Everything goes by Sunday.", 300,
                      R"(,"spam_reason":"filter","spam_percent":97)") +
            R"(],"days":[{"day":"today","count":3}])"));
+  // digits alone, and mail that came to the longest address
+  add("mail-digits", all, PreviewMailList,
+      With(R"("place":"all","receives":true,"folder":"inbox","list":)" + List(2) + R"(,"rows":[)" +
+           MailRowOf(
+               1, "418 302", "418 302", "418 302", 4,
+               R"(,"attachment_count":2,"code":"418302","code_text":"418 302","inbox_name":")" +
+                   std::string(kLongName) + kLongEnding + R"(")") +
+           "," +
+           MailRowOf(2, "Shop Example", "418 302 is your code", "418 302 is your code", 9,
+                     R"(,"inbox_name":"sam@lee.ur.xyz")") +
+           R"(],"days":[{"day":"today","count":2}])"));
   add("mail-elsewhere", all, PreviewMailList,
       R"({"version":1,"place":"all","read":{"state":"unavailable","stale":"none"},"receiver":{"mode":"elsewhere","name":"sam-laptop","can_pair":true,"can_store_indexer":true}})");
 
@@ -368,6 +388,8 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("message-code", message, PreviewMessage,
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)"));
+  add("message-digits", message, PreviewMessage,
+      Message(R"(,"code":"418302","code_text":"418 302")", kDigitLetter, "418 302"));
   add("message-spam", message, PreviewMessage,
       Message(
           R"(,"in_spam":true,"spam_reason":"verdict","spam_percent":97,"can_block_sender":true)"));

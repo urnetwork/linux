@@ -256,11 +256,11 @@ class SearchScreen : public Screen {
     AttentionParts parts;
     parts.title = T_("burner_search_older", "Search older mail");
     if (notice.can_allow) {
-      parts.text = Format(T_("burner_search_notice",
-                             "Search more asks {0} ({1}) to search {2} for you. The device "
-                             "sees only the words you search for in that shared inbox."),
-                          SanitizeExternalDisplayText(notice.device),
-                          SanitizeExternalDisplayText(notice.member), AddressText(notice.inbox));
+      parts.text =
+          Format(T_("burner_search_notice",
+                    "Search more asks {0} ({1}) to search {2} for you. The device "
+                    "sees only the words you search for in that shared inbox."),
+                 TheirText(notice.device), TheirText(notice.member), AddressText(notice.inbox));
       parts.actions.push_back({T_("burner_search_title", "Search"), answer(true), false, !running});
     } else {
       parts.text = T_("burner_search_notice_unavailable",
@@ -330,7 +330,7 @@ class SearchScreen : public Screen {
       for (const Scope& category : *held_.categories) {
         found.push_back(
             {category.key, category.name + "\n" + category.category, [this, category](Row& row) {
-               row.SetTitle(SanitizeExternalDisplayText(category.name));
+               row.SetTitle(TheirText(category.name));
                row.SetGo();
                row.OnPress([this, label = category.category] {
                  context().open({place::kCategory, label});
@@ -354,7 +354,7 @@ class SearchScreen : public Screen {
         cards_.push_back(section);
       }
       const Section& section = cards_[used++];
-      const std::string name = held_.grouped ? AddressText(rows[start].inbox_name) : std::string();
+      const std::string name = held_.grouped ? CalledText(rows[start].inbox_name) : std::string();
       section.title->set_visible(!name.empty());
       section.title->set_text(name);
       std::vector<KeyedRows::Item> items;
@@ -372,7 +372,7 @@ class SearchScreen : public Screen {
   KeyedRows::Item ItemOf(const Match& match) {
     return {match.key, std::to_string(match.version) + (held_.grouped ? "g" : ""),
             [this, match, grouped = held_.grouped](Row& row) {
-              const std::string name = SanitizeExternalDisplayText(match.sender_name);
+              const std::string name = TheirText(match.sender_name);
               const std::string sender = name.empty() ? AddressText(match.sender_address) : name;
               row.SetTitle(sender.empty() ? std::string(T_("burner_no_sender", "Unknown sender"))
                                           : sender);
@@ -380,7 +380,7 @@ class SearchScreen : public Screen {
                                               ? std::string(T_("burner_no_subject", "No subject"))
                                               : WrittenText(match.subject);
               const std::string facts = JoinFacts(
-                  {StateText(match), grouped ? std::string() : AddressText(match.inbox_name)});
+                  {StateText(match), grouped ? std::string() : CalledText(match.inbox_name)});
               row.SetNote(LinesText({subject, WrittenText(match.snippet), facts},
                                     row.get_direction() == Gtk::TextDirection::RTL));
               auto* circle = Gtk::make_managed<SenderCircle>();
@@ -393,13 +393,13 @@ class SearchScreen : public Screen {
 
   static std::string StateText(const Match& match) {
     if (match.state == urnet::SidecarSearchHitNear) {
-      return JoinFacts({T_("burner_search_close_match", "Close match"),
-                        SanitizeExternalDisplayText(match.correction)});
+      return JoinFacts(
+          {T_("burner_search_close_match", "Close match"), TheirText(match.correction)});
     }
     if (match.state == urnet::SidecarSearchHitVerified) {
-      return match.by.empty() ? std::string()
-                              : Format(T_("burner_search_verified_by", "Verified by {}"),
-                                       SanitizeExternalDisplayText(match.by));
+      return match.by.empty()
+                 ? std::string()
+                 : Format(T_("burner_search_verified_by", "Verified by {}"), TheirText(match.by));
     }
     if (match.state == urnet::SidecarSearchHitConfirmed) return {};
     return T_("burner_search_possible_match", "Possible match");
@@ -413,12 +413,12 @@ class SearchScreen : public Screen {
       notes.push_back(held_.indexer_offline_name.empty()
                           ? std::string(T_("burner_search_indexer_offline", "Indexer is offline"))
                           : Format(T_("burner_search_device_offline", "{} is offline"),
-                                   SanitizeExternalDisplayText(held_.indexer_offline_name)));
+                                   TheirText(held_.indexer_offline_name)));
     }
     if (held_.unmatched_by) {
       for (const std::string& name : *held_.unmatched_by) {
-        notes.push_back(Format(T_("burner_search_unmatched_by", "No match found by {}"),
-                               SanitizeExternalDisplayText(name)));
+        notes.push_back(
+            Format(T_("burner_search_unmatched_by", "No match found by {}"), TheirText(name)));
       }
     }
     if (held_.limited && !held_.group_unavailable) {

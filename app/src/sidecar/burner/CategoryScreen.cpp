@@ -690,7 +690,7 @@ class CategoryScreen : public Screen {
     rows.push_back(
         {login.key, version + (held_.can_edit_logins ? "e" : ""),
          [this, login, archived](Row& row) {
-           const std::string name = SanitizeExternalDisplayText(login.name);
+           const std::string name = TheirText(login.name);
            row.SetTitle(name.empty() ? AddressText(login.address) : name);
            row.SetNote(JoinFacts({AddressText(login.username),
                                   login.has_passkey ? T_("burner_category_passkey", "Passkey") : "",

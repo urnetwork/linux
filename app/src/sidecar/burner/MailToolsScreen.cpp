@@ -90,7 +90,7 @@ class MailToolsScreen : public Screen {
     std::vector<KeyedRows::Item> rows;
     for (const auto& inbox : held_.rows()) {
       rows.push_back({inbox.key, std::to_string(inbox.version), [this, inbox](Row& row) {
-                        const std::string name = SanitizeExternalDisplayText(inbox.name);
+                        const std::string name = TheirText(inbox.name);
                         row.SetTitle(name.empty() ? AddressText(inbox.address) : name);
                         row.SetNote(name.empty() ? std::string() : AddressText(inbox.address));
                         row.SetGo();
@@ -176,8 +176,8 @@ class MailToolsScreen : public Screen {
       for (const auto& calendar : *snapshot.calendars) {
         rows.push_back(
             {calendar.repo_id, StampOf(calendar), [calendar](Row& row) {
-               const std::string label = SanitizeExternalDisplayText(calendar.label);
-               const std::string own = SanitizeExternalDisplayText(calendar.calendar);
+               const std::string label = TheirText(calendar.label);
+               const std::string own = TheirText(calendar.calendar);
                row.SetTitle(label.empty() ? own : label);
                row.SetNote(JoinFacts(
                    {label.empty() ? std::string() : own, AddressText(calendar.host),

@@ -55,7 +55,7 @@ class OutboxScreen : public Screen {
       rows.push_back(
           {message.key, std::to_string(message.version), [this, message](Row& row) {
              row.SetTitle(TitleOf(message));
-             const std::string subject = SanitizeExternalDisplayText(message.subject);
+             const std::string subject = TheirText(message.subject);
              row.SetNote(subject.empty() ? T_("burner_no_subject", "No subject") : subject);
              const Line state = OutboxState(message.state);
              row.SetChip(Say_(state.words), ToneOf(state.say));

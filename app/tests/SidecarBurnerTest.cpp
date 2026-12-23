@@ -152,6 +152,10 @@ UR_TEST(BurnerAddressGoesOnAfterItsAtOrBeforeADot) {
                  "\u2066a-\u2060b@\u200Bc-\u2060d\u200B.ur\u200B.xyz\u2069");
   UR_EXPECT_TRUE(AddressText("@lee.ur") == "\u2066@lee\u200B.ur\u2069");
   UR_EXPECT_TRUE(AddressText("postmaster@") == "\u2066postmaster@\u2069");
+  // so does an inbox that is called by it, and a name breaks between its words
+  UR_EXPECT_TRUE(CalledText("a-b@c.xyz") == AddressText("a-b@c.xyz"));
+  UR_EXPECT_TRUE(CalledText("Old-time mail") == "\u2068Old-time mail\u2069");
+  UR_EXPECT_TRUE(CalledText("").empty());
   // the marks are the only thing it adds
   std::string drawn = AddressText("one-two+three@four/five.ur.xyz.");
   for (const char* mark : {"\u2066", "\u2069", "\u200B", "\u2060"}) {
@@ -182,6 +186,40 @@ struct WholeController {
 };
 
 }  // namespace
+
+UR_TEST(BurnerDigitsAloneReadFromTheLeft) {
+  // in an app or a mail read from the right these would stand as "302 418"
+  for (const char* digits :
+       {"418 302", "418-302", "+1 555 010", "12\u20ac 50", "9\u00d7 3 \U0001f600"}) {
+    UR_EXPECT_TRUE(OnlyDigits(digits));
+    UR_EXPECT_TRUE(TheirText(digits) == "\u2066" + std::string(digits) + "\u2069");
+  }
+  // one letter gives a text its side, and digits written from the right keep theirs
+  for (const char* words : {"418 302 is your code", "Dana", "\u0631\u0645\u0632 418", "caf\u00e9 7",
+                            "\u0664\u0661\u0668 \u0663\u0660\u0662", "7 \u65e5", "", "\u2026"}) {
+    UR_EXPECT_FALSE(OnlyDigits(words));
+    UR_EXPECT_TRUE(TheirText(words) == words);
+  }
+}
+
+UR_TEST(BurnerLinesOfDigitsAreDrawnApartFromTheWords) {
+  using Pieces = std::vector<std::pair<size_t, std::string>>;
+  // of two parts, the second a link; every line and break is still there, once
+  const auto runs = RunsOf({"Code:\n\n418 302\n+1 555\n\nor ", "this page", "\nBye"});
+  UR_EXPECT_EQ(runs.size(), size_t{3});
+  UR_EXPECT_FALSE(runs[0].digits);
+  UR_EXPECT_TRUE(runs[0].pieces == (Pieces{{0, "Code:\n"}}));
+  UR_EXPECT_TRUE(runs[1].digits);
+  UR_EXPECT_TRUE(runs[1].pieces == (Pieces{{0, "418 302\n"}, {0, "+1 555\n"}}));
+  UR_EXPECT_FALSE(runs[2].digits);
+  UR_EXPECT_TRUE(runs[2].pieces == (Pieces{{0, "or "}, {1, "this page\n"}, {2, "Bye"}}));
+  // digits with words on their line are words
+  UR_EXPECT_EQ(RunsOf({"call ", "+1 555"}).size(), size_t{1});
+  UR_EXPECT_FALSE(RunsOf({"call ", "+1 555"})[0].digits);
+  UR_EXPECT_EQ(RunsOf({""}).size(), size_t{1});
+  // blank lines at the start stay
+  UR_EXPECT_TRUE(RunsOf({"\nHello"})[0].pieces == (Pieces{{0, "\n"}, {0, "Hello"}}));
+}
 
 UR_TEST(BurnerLinesStandOnTheReadingSideWhicheverWayEachReads) {
   UR_EXPECT_TRUE(WrittenText("") == "");

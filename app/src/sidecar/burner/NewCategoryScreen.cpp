@@ -185,7 +185,7 @@ class NewCategoryScreen : public Screen {
     std::vector<KeyedRows::Item> rows;
     for (const auto& choice : rowsHeld_.rows()) {
       rows.push_back({choice.key, std::to_string(choice.version), [this, choice](Row& row) {
-                        row.SetTitle(SanitizeExternalDisplayText(choice.name));
+                        row.SetTitle(TheirText(choice.name));
                         row.SetNote(AddressText(choice.address));
                         row.SetGo();
                         // its form for a new login opens over it

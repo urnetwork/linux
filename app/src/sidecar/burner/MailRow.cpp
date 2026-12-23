@@ -60,7 +60,7 @@ MailRow::MailRow() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   words->append(snippet_);
   facts_.add_css_class("ur-sc-detail");
   facts_.set_xalign(0);
-  facts_.set_wrap(true);
+  WrapWhole(facts_);
   words->append(facts_);
   line->append(*words);
 
@@ -89,7 +89,7 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day,
   shipped::SetTextOrCollapse(heading_, heading);
   circle_.Show(row.sender_initial, row.sender_color);
 
-  std::string from = SanitizeExternalDisplayText(row.sender_name);
+  std::string from = TheirText(row.sender_name);
   if (from.empty()) from = AddressText(row.sender_address);
   if (from.empty()) from = T_("burner_no_sender", "Unknown sender");
   sender_.set_text(from);
@@ -98,16 +98,16 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day,
   const std::string time = MailTime(row.time_millis, day);
   time_.set_text(time);
   dot_.set_visible(row.unread);
-  std::string subject = SanitizeExternalDisplayText(row.subject);
+  std::string subject = TheirText(row.subject);
   if (subject.empty()) subject = T_("burner_no_subject", "No subject");
   subject_.set_text(subject);
   Bold(subject_, row.unread);
-  const std::string snippet = SanitizeExternalDisplayText(row.snippet);
+  const std::string snippet = TheirText(row.snippet);
   shipped::SetTextOrCollapse(snippet_, snippet);
 
   const Line label = LabelWords(row.label);
   const std::string facts =
-      JoinFacts({SpamText(row.spam_reason, row.spam_percent), InSentence(row.inbox_name),
+      JoinFacts({SpamText(row.spam_reason, row.spam_percent), CalledText(row.inbox_name),
                  Say_(label.words).raw(),
                  row.attachment_count > 0 ? Format(TN_("burner_attachments", "{} attachment",
                                                        "{} attachments", row.attachment_count),

@@ -157,7 +157,7 @@ class CleanupScreen : public Screen {
   }
 
   void DrawCard(const Card& card) {
-    const std::string name = SanitizeExternalDisplayText(card.name);
+    const std::string name = TheirText(card.name);
     const int64_t count = held_.cards ? static_cast<int64_t>(held_.cards->size()) : 0;
     progress_->set_visible(!single_);
     progress_->set_text(
@@ -190,11 +190,10 @@ class CleanupScreen : public Screen {
     while (auto* child = subjects_->get_first_child()) subjects_->remove(*child);
     if (card.subjects) {
       for (const std::string& subject : *card.subjects) {
-        auto* line = Gtk::make_managed<Gtk::Label>(SanitizeExternalDisplayText(subject));
+        auto* line = Gtk::make_managed<Gtk::Label>(TheirText(subject));
         line->add_css_class("ur-sc-body");
         line->set_xalign(0);
-        line->set_wrap(true);
-        line->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+        WrapWhole(*line);
         line->set_lines(2);
         line->set_ellipsize(Pango::EllipsizeMode::END);
         subjects_->append(*line);
@@ -232,7 +231,7 @@ class CleanupScreen : public Screen {
     if (held_.cards) {
       for (const Card& card : *held_.cards) {
         rows.push_back({card.key, card.name + "\n" + card.choice, [this, card](Row& row) {
-                          row.SetTitle(SanitizeExternalDisplayText(card.name));
+                          row.SetTitle(TheirText(card.name));
                           row.SetGo(Say_(ChoiceWords(card.choice)));
                           row.OnPress([this, key = card.key] {
                             Act([key](const Cleanup& cleanup) { cleanup.editCard(key); });
