@@ -763,6 +763,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // post-login handlers still connect on a fresh sign-in — that is a user
     // action with an obvious intent, not a launch.
     if (prefs::Get<bool>(prefs::kConnectOnLaunchKey, false)) StartTunnelUi("connect on launch");
+    // the sign-in the app starts with; the auth-state handler says each later one
+    sidecar_->SetSignIn(host_.AuthEpoch());
     ApplyAuthState(true);
   } else {
     ApplyAuthState(false);

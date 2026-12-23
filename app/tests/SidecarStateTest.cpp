@@ -6,13 +6,19 @@
 #include "TestHarness.hpp"
 
 #include <deque>
+#include <fstream>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/StateWords.hpp"
+
+#ifndef UR_SRC_DIR
+#define UR_SRC_DIR ""
+#endif
 
 namespace {
 
@@ -313,4 +319,21 @@ UR_TEST(DrawingMayCloseThePage) {
   p.Turn();
   UR_EXPECT_TRUE(p.drawn == Calls{"closing"});
   UR_EXPECT_TRUE(p.sdk->calls.back() == "close");
+}
+
+// ---- the sign-in a launch starts with ----------------------------------------------
+
+// The window needs GTK, so this reads its source. The auth-state handler hears the
+// changes alone: an app started signed in says so itself, or its shell stays closed
+// until the person signs in again.
+UR_TEST(sidecarHearsTheSignInTheAppStartsWith) {
+  std::ifstream in(std::string(UR_SRC_DIR) + "/MainWindow.cpp", std::ios::binary);
+  std::stringstream buffer;
+  buffer << in.rdbuf();
+  const std::string source = buffer.str();
+  const size_t launch = source.find("StartTunnelUi(\"connect on launch\")");
+  UR_EXPECT_TRUE(launch != std::string::npos);
+  const size_t shown = source.find("ApplyAuthState(true);", launch);
+  const size_t said = source.find("sidecar_->SetSignIn(host_.AuthEpoch());", launch);
+  UR_EXPECT_TRUE(said != std::string::npos && said < shown);
 }

@@ -1413,6 +1413,8 @@ class SdkHost {
   // (SetNetworkMenuSessionHandler) before the handler hears it.
   void SetAuthStateHandler(AuthStateHandler h);
   bool AuthEpochCurrent(uint64_t epoch) const { return signInEpoch_.load() == epoch; }
+  // The session the window shows now: a launch is in one before any change is reported.
+  uint64_t AuthEpoch() const { return signInEpoch_.load(); }
   void SetAuthInvalidHandler(AuthInvalidHandler h) { onAuthInvalid_ = std::move(h); }
   // The window sets it once it can show the notice, and a notice the sdk kept
   // from before a restart is reported to it then (ReportKeptAccountSignInNotice).
