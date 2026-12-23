@@ -644,7 +644,7 @@ class RecordsScreen : public Screen {
                          : T_("burner_unavailable", "Mail isn’t available right now.");
       parts.command = host->host + "\n" + host->owner;
       if (known) {
-        parts.actions.push_back({T_("burner_records_policy_allow", "Allow weak mode for this host"),
+        parts.actions.push_back({T_("hotspot_proxy_allow", "Allow"),
                                  [this, id = host->review_id] {
                                    Act([id](const RecordsMail& mail) { mail.allowHost(id); });
                                  },

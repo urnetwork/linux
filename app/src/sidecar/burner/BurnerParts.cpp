@@ -84,13 +84,13 @@ button.ur-bn-chip {
 }
 button.ur-bn-chip:hover { background-color: alpha($textMuted, .24); }
 button.ur-bn-chip.bad { color: $danger; }
-button.ur-bn-chip:disabled { color: $textMuted; }
+button.ur-bn-chip:disabled { color: $textMuted; filter: none; }
 /* a field on a card, which is its own frame */
 entry.ur-bn-field, entry.ur-bn-field:focus {
   background: none; border: none; box-shadow: none; outline: none; padding: 0; min-height: 28px;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; color: $text; caret-color: $text;
 }
-entry.ur-bn-field:disabled { color: $textMuted; }
+entry.ur-bn-field:disabled { color: $textMuted; filter: none; }
 
 .ur-bn-lines { background-color: $card; border-radius: 12px; }
 .ur-sc-sheet .ur-bn-lines { background-color: $sheetCard; }
