@@ -59,7 +59,9 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-row.off .ur-sc-body { color: $textMuted; }
 .ur-sc-icon { color: $textMuted; }
 .ur-sc-chevron { color: $textFaint; }
-/* the same card on a sheet, sunk into it in light */
+/* a sheet is raised over the page, and its cards are sunk into it in light */
+.ur-sc-sheet { background-color: $raised; }
+.ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:active { background-color: $sheetCardPress; }
@@ -167,7 +169,10 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
 /* a field of one line is no higher than its line, whatever its scroll bar would like */
 .ur-sc-field scrollbar.vertical slider { min-height: 16px; }
-.ur-sc-tag { background-color: $card; border-radius: 8px; }
+.ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
+/* the shipped line to type in, grown with the person's text size */
+entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 12pt; padding: 0 0 6pt 0; }
+.ur-input-label.ur-sc-input { font-size: 9pt; margin-bottom: 6pt; }
 .ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
 .ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
 
@@ -268,6 +273,16 @@ constexpr int kUnderGap = 4;
 
 }  // namespace
 
+void ReleaseChildren(Gtk::Widget& container) {
+  if (!container.gobj()) return;
+  while (Gtk::Widget* child = container.get_first_child()) child->unparent();
+}
+
+void ReleaseChildrenWith(Gtk::Widget& container) {
+  container.signal_destroy().connect(
+      sigc::bind(sigc::ptr_fun(&ReleaseChildren), std::ref(container)));
+}
+
 void EnsureKitCss() {
   static bool installed = false;
   if (installed) return;
@@ -327,6 +342,13 @@ Gtk::Button* MakeButton(ButtonKind kind, const Action& action) {
     if (run) run();
   });
   return button;
+}
+
+void WrapButton(Gtk::Button& button) {
+  if (auto* words = dynamic_cast<Gtk::Label*>(button.get_child())) {
+    words->set_wrap(true);
+    words->set_justify(Gtk::Justification::CENTER);
+  }
 }
 
 void SetButtonBusy(Gtk::Button& button, bool busy) {
@@ -409,11 +431,14 @@ Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone) {
 
 // ---- rows ----------------------------------------------------------------------
 
-SplitBox::SplitBox() { set_hexpand(true); }
+SplitBox::SplitBox() {
+  set_hexpand(true);
+  ReleaseChildrenWith(*this);
+}
 
 SplitBox::~SplitBox() {
   // what is still in it: a start that was its owner's member may be gone already
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void SplitBox::SetStart(Gtk::Widget& start) {
@@ -502,11 +527,12 @@ ListAndDetail::ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail)
   for (Gtk::Widget* part : {&list_, line_, &detail_}) part->insert_at_end(*this);
   detail_.set_child_visible(false);
   line_->set_child_visible(false);
+  ReleaseChildrenWith(*this);
 }
 
 ListAndDetail::~ListAndDetail() {
   telling_.disconnect();
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  ReleaseChildren(*this);
 }
 
 void ListAndDetail::SetOpen(bool open) {

@@ -52,6 +52,8 @@ class Column : public Gtk::Box {
   // The space under its last block. With none in sight there is none.
   void SetUnder(int margin);
   Gtk::Label* AddTitle(const Glib::ustring& title);
+  // a section's name with an action beside it
+  void AddTitle(Gtk::Widget& line) { Add(Block::Title, line); }
   Group* AddGroup();
   Gtk::Label* AddNote(const Glib::ustring& text);
   void AddCard(Gtk::Widget& card) { Add(Block::Card, card); }
@@ -105,6 +107,9 @@ class Screen : public Gtk::Box {
   // ---- its parts ----
   Column& column() { return column_; }
   void SetTitle(const Glib::ustring& title);
+  // What stands in the title's place, where the page's name is a control. Null for the
+  // title, which names the page for a screen reader either way.
+  void SetTitleWidget(Gtk::Widget* widget);
   // null for none
   void SetBarAction(Gtk::Widget* action);
   void SetMenu(const std::vector<Action>& actions);
@@ -196,6 +201,7 @@ class Screen : public Gtk::Box {
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
   MessageCard* hostCard_ = nullptr;  // over content, what stands in the way of all of it
+  Gtk::Widget* titleWidget_ = nullptr;
   Gtk::Stack body_;
   Column column_;
   ReadBox page_;

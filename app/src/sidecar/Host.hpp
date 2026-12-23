@@ -81,6 +81,13 @@ class Host {
   // The Api in use, or none: for a controller that opens before there is a sidecar,
   // on loops().worker.
   std::function<urnet::Api()> api() const;
+  // Who is signed in, for a controller that has to be told (its SetMember): the network,
+  // and the member of it, or its own user. On loops().worker, as api().
+  struct Member {
+    std::string networkId;
+    std::string memberId;
+  };
+  std::function<std::optional<Member>()> member() const;
   // Where every controller runs, and how it comes back to the main loop.
   const Loops& loops() const { return loops_; }
 

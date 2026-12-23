@@ -456,9 +456,14 @@ bool ShellFrame::ShowPreview(const std::string& name) {
   host_.ShowPreview(preview->state);
   Place& place = PlaceOf(preview->section);
   const SectionInfo& info = InfoOf(preview->section);
-  if (preview->first && place.split) {
-    place.first = preview->first(ContextFor({info.first}));
-    place.split->SetList(*place.first);
+  if (preview->first) {
+    Screen* first = preview->first(ContextFor({info.first}));
+    if (place.split) {
+      place.first = first;
+      place.split->SetList(*first);
+    } else {
+      place.screens->add(*first, RouteName({info.first}));
+    }
   }
   if (!preview->detail && !preview->path.empty()) {
     // the app's own page, opened from the list

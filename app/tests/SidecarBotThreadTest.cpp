@@ -1,0 +1,150 @@
+// The text of a transcript's row, in blocks: what a piece of a streamed answer lays
+// out again, however long the answer is (sidecar/bot/ThreadText.hpp).
+// SPDX-License-Identifier: MPL-2.0
+#include <string>
+
+#include "TestHarness.hpp"
+#include "sidecar/bot/SentDraft.hpp"
+#include "sidecar/bot/ThreadText.hpp"
+
+using namespace urnw::sidecar::bot;
+
+namespace {
+
+std::string Joined(const TextBlocks& blocks) {
+  std::string text;
+  for (size_t i = 0; i < blocks.count(); ++i) {
+    text += blocks.Shown(i);
+    if (i + 1 < blocks.count()) text += '\n';
+  }
+  return text;
+}
+
+}  // namespace
+
+UR_TEST(APieceOfAnAnswerChangesItsLastBlockAlone) {
+  TextBlocks blocks;
+  std::string whole;
+  for (int line = 0; line < 4000; ++line) {
+    const std::string piece = "line " + std::to_string(line) + " of a long answer\n";
+    const size_t before = blocks.count();
+    const size_t changed = blocks.Append(piece);
+    whole += piece;
+    // the last one, or the one it began
+    UR_EXPECT_TRUE(before == 0 ? changed == 0 : changed + 1 >= before);
+    UR_EXPECT_TRUE(blocks.count() - changed <= 2);
+  }
+  UR_EXPECT_TRUE(blocks.count() > 20);
+  UR_EXPECT_TRUE(blocks.byteCount() == whole.size());
+}
+
+UR_TEST(ABlockIsNoLongerThanItsSizeAndEndsAtALine) {
+  TextBlocks blocks;
+  for (int line = 0; line < 500; ++line)
+    blocks.Append("a line of forty bytes, more or less, here\n");
+  for (size_t i = 0; i + 1 < blocks.count(); ++i) {
+    UR_EXPECT_TRUE(blocks.Shown(i).size() <= 2 * kBlockBytes);
+    UR_EXPECT_FALSE(blocks.Shown(i).empty());
+    // the line break between two blocks is the space between their labels
+    UR_EXPECT_TRUE(blocks.Shown(i).back() != '\n');
+  }
+}
+
+UR_TEST(APieceMayEndAnywhereInsideALine) {
+  std::string text;
+  for (int i = 0; i < 100; ++i) {
+    text += "first line\nsecond line, with “quotes” and an é\n\n\tindented\n";
+  }
+  text += "the end without a break";
+  TextBlocks whole;
+  whole.Append(text);
+  TextBlocks bytes;
+  for (const char c : text) bytes.Append(std::string(1, c));
+  UR_EXPECT_TRUE(whole.count() > 1);
+  UR_EXPECT_TRUE(bytes.count() == whole.count());
+  UR_EXPECT_TRUE(Joined(bytes) == text);
+  UR_EXPECT_TRUE(Joined(whole) == text);
+  UR_EXPECT_TRUE(bytes.byteCount() == text.size());
+}
+
+UR_TEST(ATextThatGoesOnIsToldFromAnotherOne) {
+  TextBlocks blocks;
+  blocks.Append("The counter starts at zero");
+  UR_EXPECT_TRUE(blocks.Begins("The counter starts at zero after a restart"));
+  UR_EXPECT_TRUE(blocks.Begins("The counter starts at zero"));
+  UR_EXPECT_FALSE(blocks.Begins("The counter starts"));
+  UR_EXPECT_FALSE(blocks.Begins("A counter starts at zero after a restart"));
+  blocks.Clear();
+  UR_EXPECT_TRUE(blocks.count() == 0);
+  UR_EXPECT_TRUE(blocks.Begins("anything"));
+}
+
+UR_TEST(AFoldedTextShowsItsEndWhileItIsWritten) {
+  const std::string text = "one\ntwo\nthree\nfour\nfive\n";
+  UR_EXPECT_TRUE(FoldLines(text, 2, true).value_or("") == std::string("four\nfive"));
+  UR_EXPECT_TRUE(FoldLines(text, 2, false).value_or("") == std::string("one\ntwo"));
+  // nothing to unfold where all of it fits
+  UR_EXPECT_FALSE(FoldLines(text, 5, true).has_value());
+  UR_EXPECT_FALSE(FoldLines("", 2, true).has_value());
+}
+
+// ---- the field of a message (T1, T5) ---------------------------------------------------------
+
+UR_TEST(NoLineEndsAfterTheSlashThatBeginsAPath) {
+  const auto slashes = [](const std::string& text) {
+    std::string marked = text;
+    const auto found = RootSlashes(text);
+    for (auto at = found.rbegin(); at != found.rend(); ++at) marked.insert(*at + 1, "^");
+    return marked;
+  };
+  UR_EXPECT_TRUE(slashes("rm -rf a /srv/b") == std::string("rm -rf a /^srv/b"));
+  UR_EXPECT_TRUE(slashes("/srv") == std::string("/^srv"));
+  UR_EXPECT_TRUE(slashes("rm ~/old ../x ./y") == std::string("rm ~/^old ../^x ./^y"));
+  UR_EXPECT_TRUE(slashes("cp a host:/srv --to=/b \"/c d\"") ==
+                 std::string("cp a host:/^srv --to=/^b \"/^c d\""));
+  UR_EXPECT_TRUE(slashes("https://a.example/b") == std::string("https:/^/^a.example/b"));
+  // inside a path a line may end, and a slash that is all of its word stays so
+  UR_EXPECT_TRUE(slashes("a/b/c") == std::string("a/b/c"));
+  UR_EXPECT_TRUE(slashes("ls / \n/\n") == std::string("ls / \n/\n"));
+}
+
+UR_TEST(NoFieldWhereNobodyCanTakeAMessage) {
+  for (const char* state : {"failed", "locked", "unavailable", "not_allowed", "", "a later one"}) {
+    UR_EXPECT_TRUE(FieldOf(state, false) == Field::None);
+    // what was typed before stays to be read
+    UR_EXPECT_TRUE(FieldOf(state, true) == Field::Kept);
+  }
+  for (const char* state : {"loading", "content", "empty"}) {
+    UR_EXPECT_TRUE(FieldOf(state, false) == Field::Open);
+    UR_EXPECT_TRUE(FieldOf(state, true) == Field::Open);
+  }
+}
+
+// ---- a prompt on its way to a joined session (T9) ------------------------------------------
+
+UR_TEST(ASentPromptEmptiesTheFieldThatStillHoldsIt) {
+  SentDraft draft;
+  draft.Begin(3);
+  draft.Send("run the tests");
+  UR_EXPECT_FALSE(draft.Empties(3, "run the tests"));  // still on its way
+  UR_EXPECT_TRUE(draft.Empties(4, "run the tests"));
+  UR_EXPECT_FALSE(draft.Empties(4, "run the tests"));  // the same words, typed again
+}
+
+UR_TEST(WhatIsTypedWhileAPromptIsOnItsWayStays) {
+  SentDraft draft;
+  draft.Begin(0);
+  draft.Send("run the tests");
+  UR_EXPECT_FALSE(draft.Empties(1, "run the tests, then the linter"));
+  UR_EXPECT_FALSE(draft.Empties(2, "run the tests"));  // another device's prompt arrived
+  draft.Send("and now the linter");
+  UR_EXPECT_FALSE(draft.Empties(3, ""));
+}
+
+UR_TEST(AnotherSessionTakesNothingOfTheLastOne) {
+  SentDraft draft;
+  draft.Begin(0);
+  draft.Send("run the tests");
+  draft.Begin(7);
+  UR_EXPECT_FALSE(draft.Empties(8, "run the tests"));
+}

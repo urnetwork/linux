@@ -63,6 +63,9 @@ Gtk::Button* MakeButton(ButtonKind kind, const Action& action);
 // Busy keeps the button's size and words and takes no second press.
 void SetButtonBusy(Gtk::Button& button, bool busy);
 
+// Lets a button's words take more than one line: for buttons that share a width.
+void WrapButton(Gtk::Button& button);
+
 // An icon alone, named to a screen reader and by its tooltip.
 Gtk::Button* MakeIconButton(const char* iconName, const Glib::ustring& name,
                             std::function<void()> run);
@@ -96,6 +99,12 @@ Gtk::Widget* MakeStatus(Dot dot, const Glib::ustring& words);
 Gtk::Label* MakeChip(const Glib::ustring& text, Tone tone = Tone::Neutral);
 
 // ---- rows ----------------------------------------------------------------------
+
+// For a part that lays out its own, in its constructor: its children go as GTK lets go of
+// it. A managed one is gone for GTK before its destructor, which can't do it by then.
+void ReleaseChildrenWith(Gtk::Widget& container);
+// The same in its destructor, for one that is a member or on the stack.
+void ReleaseChildren(Gtk::Widget& container);
 
 // The start and the end of a line. They stand beside each other while both fit,
 // or while the end is short; a longer end goes whole under the start.

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace urnw::sidecar {
@@ -109,15 +110,18 @@ class ListWindow {
     // measured change the length with it, and end no following.
     const bool byPerson = scroll.value != last_.value && scroll.upper == last_.upper &&
                           scroll.page == last_.page;
-    last_ = scroll;
+    const Scroll before = std::exchange(last_, scroll);
     const double above = scroll.value;
     const double below = std::max(0.0, scroll.upper - scroll.page - scroll.value);
     const double toNewest = newest_ == Newest::Bottom ? below : above;
+    const bool towards =
+        newest_ == Newest::Bottom ? scroll.value > before.value : scroll.value < before.value;
     const double toOldest = newest_ == Newest::Bottom ? above : below;
-    if (toNewest <= kAtEndPx) {
+    if (toNewest < 1) {
       following_ = true;
     } else if (byPerson) {
-      following_ = false;
+      // away from it by the smallest step is away: a slow scroll is many of them
+      following_ = towards && toNewest <= kAtEndPx;
     }
     Ask ask;
     // a page ahead, so a steady scroll meets rows and not an end
@@ -136,6 +140,8 @@ class ListWindow {
 
   // The person asked for the newest row.
   void Follow() { following_ = true; }
+  // The person asked for another row: the list stays there until they come back.
+  void Leave() { following_ = false; }
 
  private:
   // a row's own padding: within it the last row reads as reached
