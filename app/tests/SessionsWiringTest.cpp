@@ -137,7 +137,8 @@ UR_TEST(SessionsWiring_EverySignOutIsConfirmedFirst) {
   UR_EXPECT_TRUE(Contains(confirm, "confirmDialog_->set_modal(true);"));
   UR_EXPECT_TRUE(Contains(confirm, "AddEscapeToClose(*confirmDialog_);"));
   UR_EXPECT_TRUE(Before(confirm, "const std::optional<sessions::Target> target = flow_.Confirm();",
-                        "if (target) binding_.Revoke(*target);"));
+                        "if (!target) return;"));
+  UR_EXPECT_TRUE(Before(confirm, "if (!target) return;", "binding_.Revoke(target);"));
   // closed any other way: nothing sent, the gate closed, the focus restored
   UR_EXPECT_TRUE(Contains(confirm, "flow_.Cancel();\n        EndSheet();\n        RestoreFocus(target);"));
   // the row names its action for a screen reader

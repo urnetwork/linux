@@ -150,7 +150,7 @@ UR_TEST(guestThatHasPaidIsAskedForASignIn) {
                                      "OfferGuestSignIn();", "balance_.SetReferralCelebrationHandler("});
   }
   inOrder(FunctionBody(window, "bool MainWindow::WindowIsCovered()"),
-          {"sheetOpen_", "proCelebration_->Active()", "gtk_window_get_toplevels();",
+          {"sheetOpen_", "proFlightClock_.Active()", "gtk_window_get_toplevels();",
            "gtk_window_get_modal(window)", "gtk_widget_get_visible(GTK_WIDGET(window))"});
   inOrder(FunctionBody(window, "void MainWindow::OfferGuestSignIn()"),
           {"guestSignInRetry_.disconnect();",
