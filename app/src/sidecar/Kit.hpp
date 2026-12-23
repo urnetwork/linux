@@ -164,6 +164,11 @@ class Row : public Gtk::ListBoxRow {
 
   void SetTitle(const Glib::ustring& title);
   void SetNote(const Glib::ustring& note);  // "" for none
+  // Its title is what the person decides by, such as an answer or a price: it wraps
+  // to as many lines as it needs, at every text size.
+  void ShowWhole();
+  // The most lines its supporting text takes, such as a page's excerpt; -1 for all.
+  void SetNoteLines(int lines);
   // decorative: a 24 icon, or an avatar of 40 at most
   void SetIcon(Gtk::Widget& icon);
   void SetIcon(const char* iconName);

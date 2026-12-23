@@ -157,6 +157,60 @@ void Choice::size_allocate_vfunc(int width, int height, int) {
   form.size_allocate(Gtk::Allocation(0, 0, width, height), -1);
 }
 
+// ---- a line that wraps --------------------------------------------------------------
+
+WrapBox::~WrapBox() { Clear(); }
+
+void WrapBox::Append(Gtk::Widget& child) { child.insert_at_end(*this); }
+
+void WrapBox::Clear() {
+  while (Gtk::Widget* child = get_first_child()) child->unparent();
+}
+
+int WrapBox::Wrap(int width, bool place) const {
+  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
+  int x = 0, y = 0, line = 0;
+  for (Gtk::Widget* child = const_cast<WrapBox*>(this)->get_first_child(); child;
+       child = child->get_next_sibling()) {
+    const int wide =
+        std::max(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, false),
+                 std::min(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, true), width));
+    const int high = MeasureOf(*child, Gtk::Orientation::VERTICAL, wide, true);
+    if (x > 0 && x + wide > width) {
+      x = 0;
+      y += line + kGapTight;
+      line = 0;
+    }
+    if (place) {
+      child->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
+    }
+    x += wide + kGapTight;
+    line = std::max(line, high);
+  }
+  return y + line;
+}
+
+Gtk::SizeRequestMode WrapBox::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void WrapBox::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                            int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  minimum = natural = 0;
+  if (orientation == Gtk::Orientation::VERTICAL) {
+    minimum = natural = Wrap(forSize < 0 ? G_MAXINT / 2 : forSize, false);
+    return;
+  }
+  for (const Gtk::Widget* child = get_first_child(); child; child = child->get_next_sibling()) {
+    minimum = std::max(minimum, MeasureOf(*child, orientation, -1, false));
+    natural += MeasureOf(*child, orientation, -1, true) + kGapTight;
+  }
+  natural = std::max(minimum, natural - kGapTight);
+}
+
+void WrapBox::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
+
 // ---- filters -----------------------------------------------------------------------
 
 Filters::Filters(const Glib::ustring& name, std::function<void(const std::string&)> onToggle)
@@ -164,13 +218,6 @@ Filters::Filters(const Glib::ustring& name, std::function<void(const std::string
   set_hexpand(true);
   g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_GROUP, nullptr);
   shipped::SetAccessibleLabel(*this, name);
-}
-
-Filters::~Filters() { Clear(); }
-
-void Filters::Clear() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
-  chips_.clear();
 }
 
 void Filters::Show(const std::vector<Option>& options, const std::set<std::string>& on) {
@@ -181,13 +228,14 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
   options_ = options;
   if (!same) {
     Clear();
+    chips_.clear();
     for (const Option& option : options_) {
       auto* chip = Gtk::make_managed<Gtk::ToggleButton>(option.label);
       chip->add_css_class("ur-sc-filter");
       chip->signal_toggled().connect([this, id = option.id] {
         if (!setting_) onToggle_(id);
       });
-      chip->insert_at_end(*this);
+      Append(*chip);
       chips_.push_back(chip);
     }
   }
@@ -197,48 +245,6 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
   }
   setting_ = false;
 }
-
-int Filters::Wrap(int width, bool place) const {
-  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
-  int x = 0, y = 0, line = 0;
-  for (Gtk::ToggleButton* chip : chips_) {
-    const int wide = std::max(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, false),
-                              std::min(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, true), width));
-    const int high = MeasureOf(*chip, Gtk::Orientation::VERTICAL, wide, true);
-    if (x > 0 && x + wide > width) {
-      x = 0;
-      y += line + kGapTight;
-      line = 0;
-    }
-    if (place) {
-      chip->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
-    }
-    x += wide + kGapTight;
-    line = std::max(line, high);
-  }
-  return y + line;
-}
-
-Gtk::SizeRequestMode Filters::get_request_mode_vfunc() const {
-  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
-}
-
-void Filters::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
-                            int& minimumBaseline, int& naturalBaseline) const {
-  minimumBaseline = naturalBaseline = -1;
-  minimum = natural = 0;
-  if (orientation == Gtk::Orientation::VERTICAL) {
-    minimum = natural = Wrap(forSize < 0 ? G_MAXINT / 2 : forSize, false);
-    return;
-  }
-  for (const Gtk::ToggleButton* chip : chips_) {
-    minimum = std::max(minimum, MeasureOf(*chip, orientation, -1, false));
-    natural += MeasureOf(*chip, orientation, -1, true) + kGapTight;
-  }
-  natural = std::max(minimum, natural - kGapTight);
-}
-
-void Filters::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 
 // ---- progress ----------------------------------------------------------------------
 
