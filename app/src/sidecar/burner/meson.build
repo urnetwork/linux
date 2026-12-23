@@ -18,6 +18,7 @@ sidecar_sources += files(
   'OutboxScreen.cpp',
   'PeoplePicker.cpp',
   'RecordsScreen.cpp',
+  'SearchScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files('../../../tests/SidecarBurnerTest.cpp')

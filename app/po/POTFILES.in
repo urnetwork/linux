@@ -120,6 +120,7 @@ src/sidecar/burner/NewGroupScreen.cpp
 src/sidecar/burner/OutboxScreen.cpp
 src/sidecar/burner/PeoplePicker.cpp
 src/sidecar/burner/RecordsScreen.cpp
+src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SenderWords.hpp
 # the sidecar's Bot
 # the sidecar's Support
