@@ -125,11 +125,12 @@ class WindowedListBase::Holder : public Gtk::Box {
   Gtk::Box* again_ = nullptr;
 };
 
-// Keeps a list that is shorter than its page at the page's end. An alignment would
-// measure it at the width it would like, where a message wraps less.
+// Keeps a list that is shorter than its page at the page's end. An alignment and the
+// scroller itself both measure the rows at the width they would like, where a message
+// wraps less, so what is scrolled is asked at the width there is.
 class AtFoot : public Gtk::Widget {
  public:
-  explicit AtFoot(Gtk::Widget& list) : list_(list) {
+  AtFoot(Gtk::Widget& list, const Gtk::Widget& scrolled) : list_(list), scrolled_(scrolled) {
     set_vexpand(true);
     list.insert_at_end(*this);
   }
@@ -146,12 +147,15 @@ class AtFoot : public Gtk::Widget {
     natural = MeasureOf(list_, orientation, forSize, true);
   }
   void size_allocate_vfunc(int width, int height, int) override {
-    const int whole = std::min(height, MeasureOf(list_, Gtk::Orientation::VERTICAL, width, true));
+    const int least = MeasureOf(list_, Gtk::Orientation::VERTICAL, width, false);
+    const int wanted = MeasureOf(scrolled_, Gtk::Orientation::VERTICAL, width, true);
+    const int whole = std::min(height, std::max(least, wanted));
     list_.size_allocate(Gtk::Allocation(0, height - whole, width, whole), -1);
   }
 
  private:
   Gtk::Widget& list_;
+  const Gtk::Widget& scrolled_;
 };
 
 WindowedListBase::WindowedListBase(ListWindow::Newest newest, const Glib::ustring& name)
@@ -348,8 +352,7 @@ void WindowedListBase::LookInSight() {
 
 void WindowedListBase::StandAtFoot() {
   remove(scroller_);
-  scroller_.set_propagate_natural_height(true);
-  foot_ = std::make_unique<AtFoot>(scroller_);
+  foot_ = std::make_unique<AtFoot>(scroller_, *scroller_.get_child());
   append(*foot_);
 }
 

@@ -125,6 +125,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         navigator_.Select(section);
         Show();
       }) {
+  ReadsFromRight() = gtk_widget_get_default_direction() == GTK_TEXT_DIR_RTL;
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
@@ -423,6 +424,11 @@ bool ShellFrame::ShowPreview(const std::string& name) {
   if (preview->first && place.split) {
     place.first = preview->first(ContextFor({info.first}));
     adw_navigation_page_set_child(place.list, place.first->Gtk::Widget::gobj());
+  }
+  if (!preview->detail && !preview->path.empty()) {
+    // the app's own page, opened from the list
+    Follow(preview->section, preview->path);
+    return true;
   }
   std::vector<Route> routes;
   if (preview->detail) {

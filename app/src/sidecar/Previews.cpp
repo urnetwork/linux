@@ -383,6 +383,16 @@ void AddShellPreviews(Areas& areas) {
                    {Section::Account, MakesSample<AccountList>(AccountRows(false)), {}, state});
   areas.AddPreview("account-team",
                    {Section::Account, MakesSample<AccountList>(AccountRows(true)), {}, state});
+  state.bar = {};
+  // a page of the list, and today's Settings with the sidecar's rows
+  areas.AddPreview(
+      "account-storage",
+      {Section::Account, MakesSample<AccountList>(AccountRows(true)), {}, state, {Route{"ST3"}}});
+  areas.AddPreview("account-settings", {Section::Account,
+                                        MakesSample<AccountList>(AccountRows(true)),
+                                        {},
+                                        state,
+                                        {Route{"settings"}}});
 }
 
 }  // namespace urnw::sidecar

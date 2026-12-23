@@ -20,6 +20,8 @@ constexpr int kTrack = 6;
 constexpr int kSegmentGap = 2;
 constexpr int kSheetWidth = 480;
 constexpr int kSheetMaxHeight = 640;
+// the foot's own 16 and this make the 24 of what stands over it
+constexpr int kFootInset = 8;
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
   cr->set_source_rgba(color.r, color.g, color.b, color.a);
@@ -451,6 +453,8 @@ void Sheet::SetFoot(const Action& primary) {
     button->set_hexpand(true);
     foot_.append(*button);
   }
+  cancel->set_margin_start(kFootInset);
+  primary_->set_margin_end(kFootInset);
   foot_.set_visible(true);
 }
 
@@ -458,6 +462,8 @@ void Sheet::SetFoot(Gtk::Widget& foot) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
   primary_ = nullptr;
   foot.set_hexpand(true);
+  foot.set_margin_start(kFootInset);
+  foot.set_margin_end(kFootInset);
   foot_.append(foot);
   foot_.set_visible(true);
 }

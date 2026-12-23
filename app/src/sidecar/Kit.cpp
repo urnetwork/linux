@@ -157,7 +157,9 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
 .ur-sc-field { background-color: $card; border-radius: 12px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
-.ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
+/* a field of one line is no higher than its line, whatever its scroll bar would like */
+.ur-sc-field scrollbar.vertical slider { min-height: 16px; }
+.ur-sc-tag { background-color: $card; border-radius: 8px; }
 .ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
 .ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
 
