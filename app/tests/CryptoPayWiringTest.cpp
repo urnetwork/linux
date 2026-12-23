@@ -377,12 +377,18 @@ UR_TEST(CryptoPayWiring_BitcoinsConfirmationGrace) {
   }
 }
 
-// No AdwToggleGroup (the AppImage's libadwaita 1.5 lacks it): linked toggle
-// buttons in one group, named "Pay with".
-UR_TEST(CryptoPayWiring_TheRowIsLinkedToggleButtons) {
+// Plain tabs with no box around them (owner, 2026-12-23), going on on the next
+// line where they do not fit one, so no way to pay is cut: toggle buttons in
+// one group, named "Pay with". No AdwToggleGroup (the AppImage's libadwaita 1.5
+// lacks it).
+UR_TEST(CryptoPayWiring_TheRowIsPlainTabs) {
   const std::string row = ReadCode("PaymentMethodRow.cpp");
-  Has(row, "toggles_->add_css_class(\"linked\");");
-  Has(row, "kit::SetAccessibleLabel(*toggles_, T_(\"pay_method_label\", \"Pay with\"));");
+  UR_EXPECT_FALSE(Contains(row, "\"linked\""));
+  Has(row, "toggles_ = kit::MakeChoiceFlow(T_(\"pay_method_label\", \"Pay with\"));");
+  Has(row, "toggle->add_css_class(\"ur-tab\");");
+  Has(row, "kit::AppendChoice(*toggles_, *toggle);");
+  // the sheet has the onboarding's width, which most languages' tabs fit
+  Has(ReadCode("UpgradeSheet.cpp"), "set_default_size(560, -1);");
   Has(row, "auto* toggle = Gtk::make_managed<Gtk::ToggleButton>();");
   Has(row, "toggle->set_child(content);");
   Has(row, "toggle->set_group(*group);");
@@ -552,8 +558,8 @@ UR_TEST(CryptoPayWiring_TheBuildListsTheSources) {
                   "install_dir : get_option('datadir') / 'urnetwork/coins')"});
 }
 
-// More coins (mmm/BTCPAY.md §17.6): the tab shows its coins' marks, each its
-// own with space between them, names the coins for a screen reader, and opens
+// More coins (mmm/BTCPAY.md §17.6): the tab is its words alone (the marks cost
+// the longer languages a line), names the coins for a screen reader, and opens
 // a list titled with its name, each coin with its mark and its network line; a
 // coin or tab that cannot be paid with now greys its label without going
 // insensitive; the selection's tab is the SDK's tab id; the labels are the
@@ -566,14 +572,13 @@ UR_TEST(CryptoPayWiring_MoreCoins) {
                     "PaymentMethodName(crypto_pay::kMethodCard)",
                     "for (const crypto_pay::PaymentTabView& tab : tabs_) {",
                     "LabelText(tab.labelKey, tab.label)",
-                    "auto* marks = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);",
-                    "for (const std::string& iconKey : tab.iconKeys) {",
-                    "Gtk::make_managed<CoinMark>(iconKey, kTabMarkPx);",
                     "T_(\"pay_method_more_coins_a11y\", \"More coins: {}\")",
+                    "Gtk::make_managed<CoinMark>(coin.iconKey, kCoinMarkPx);",
                     "const crypto_pay::CoinLine& network = coin.networkLine;",
                     "description = LabelText(network.key, network.english);", "radio->set_child(*line);",
                     "coinChoices_.push_back(CoinChoice{coin.asset, radio, nameLabel, coin.available});",
                     "ApplyChoosable();"});
+  UR_EXPECT_FALSE(Contains(rebuild, "tab.iconKeys"));
   // a tap on a tab takes the SDK's coin for it, asked with the coin chosen
   // last in that tab (kept per tab: a choice in another tab never replaces
   // it) and the remembered method

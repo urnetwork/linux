@@ -787,13 +787,16 @@ class AccountAddAuthSheet : public Gtk::Window {
     heading->set_xalign(0);
     box->append(*heading);
 
-    auto* methods = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-    methods->add_css_class("linked");
-    kit::SetAccessibleLabel(*methods, T_("method", "Method"));
-    Gtk::ToggleButton* group = nullptr;
+    // two columns of radios, as Windows: six names are too wide for one row
+    Gtk::FlowBox* methods = kit::MakeChoiceFlow(T_("method", "Method"));
+    methods->set_homogeneous(true);
+    methods->set_min_children_per_line(2);
+    methods->set_max_children_per_line(2);
+    methods->set_row_spacing(4);
+    methods->set_column_spacing(12);
+    Gtk::CheckButton* group = nullptr;
     for (const addsignin::Method method : addsignin::Methods()) {
-      auto* toggle = Gtk::make_managed<Gtk::ToggleButton>(Tr(addsignin::MethodLabel(method)));
-      toggle->set_hexpand(true);
+      auto* toggle = Gtk::make_managed<Gtk::CheckButton>(Tr(addsignin::MethodLabel(method)));
       if (group) toggle->set_group(*group);
       else group = toggle;
       toggle->signal_toggled().connect([this, toggle, method] {
@@ -802,7 +805,7 @@ class AccountAddAuthSheet : public Gtk::Window {
         providerError_.clear();
         Render();
       });
-      methods->append(*toggle);
+      kit::AppendChoice(*methods, *toggle);
       methodButtons_.emplace_back(method, toggle);
     }
     box->append(*methods);
@@ -1066,7 +1069,7 @@ class AccountAddAuthSheet : public Gtk::Window {
       const std::optional<sso::Provider> provider =
           sso::ProviderFromId(std::string(addsignin::SsoProvider(method)));
       const bool shown = provider.has_value() && sso::StackShows(stack, *provider);
-      entry.second->set_visible(shown);
+      entry.second->get_parent()->set_visible(shown);  // its place in the flow
       if (!shown && method_ == method && !providerBusy_) {
         SelectMethod(addsignin::kDefaultMethod);
       }
@@ -1247,7 +1250,7 @@ class AccountAddAuthSheet : public Gtk::Window {
   Gtk::Stack stack_;
   // the sign-in page's method (AddSignInFlow.hpp) and its pages
   addsignin::Method method_ = addsignin::kDefaultMethod;
-  std::vector<std::pair<addsignin::Method, Gtk::ToggleButton*>> methodButtons_;
+  std::vector<std::pair<addsignin::Method, Gtk::CheckButton*>> methodButtons_;
   Gtk::Stack methodStack_;
   std::vector<Gtk::Button*> providerButtons_;
   // a single sign-on or wallet add in flight (the browser or the wallet has it)

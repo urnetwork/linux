@@ -545,6 +545,31 @@ button.ur-key-destructive-outline:disabled, button.ur-key-outline:disabled { opa
 .ur-sheet button.ur-key-cover:hover { background-color: $sheetCardHover; }
 .ur-sheet .ur-card-tappable:active { background-color: $sheetCardPress; }
 
+/* ---- tabs (the payment-method row): the words over a thin line, the
+   choice's thicker and in the action blue, with no box around them. The ring
+   sits inside, where no neighbour covers it. */
+button.ur-tab {
+  padding: 8px 12px; border-radius: 0; background: none;
+  box-shadow: inset 0 -1px $hairlineHover;
+}
+button.ur-tab:hover { background-color: $hover; }
+button.ur-tab:active { background-color: $press; }
+button.ur-tab:checked { background: none; box-shadow: inset 0 -3px $blue; }
+button.ur-tab:checked:hover { background-color: $hover; }
+button.ur-tab:focus-visible { outline-offset: -4px; }
+
+/* kit::MakeChoiceFlow: its wrappers add nothing around a choice */
+flowbox.ur-choice-flow, flowbox.ur-choice-flow > flowboxchild { padding: 0; min-width: 0; min-height: 0; }
+
+/* ---- segments (a row of linked toggles): the choice is a fill of the action
+   blue. libadwaita's own is one grey on another, 2.1:1 in dark and 1.5:1 in
+   light. The ring sits inside, in the ink on the fill. */
+.linked > button:checked { background-color: $blue; color: $onFill; }
+.linked > button:checked:hover { background-color: $blueHover; }
+.linked > button:checked:active { background-color: $bluePress; }
+.linked > button:focus-visible { outline-offset: -4px; }
+.linked > button:checked:focus-visible { outline-color: $onFill; }
+
 /* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
    focus blue in light and the light blue in dark, wherever the keyboard's
    focus shows (the underlined fields keep their underline) */
