@@ -2153,11 +2153,24 @@ void SettingsPage::AddLicensesRow(Gtk::Box& host) {
   host.append(*row.root);
 }
 
+void SettingsPage::ShowSurveyRow(bool shown) {
+  for (Gtk::Widget* row : surveyRows_) row->set_visible(shown);
+}
+
 // ---- Pane C: Stay in touch (§5.2) -------------------------------------------
 
 void SettingsPage::BuildStayInTouchSection(Gtk::Box& host) {
-  // Built for pane C and for pane A's About copy, so it keeps no state.
+  // Built for pane C and for pane A's About copy.
   host.append(*kit::MakePaneGroupHeader(T_("stay_in_touch", "Stay in touch")).root);
+
+  auto survey =
+      kit::MakePaneTwoLineRowButton(T_("settings_rate_urnetwork", "Rate URnetwork"), {}, kRowTall);
+  survey.root->signal_clicked().connect([this] {
+    if (on_open_survey) on_open_survey();
+  });
+  survey.root->set_visible(false);
+  surveyRows_.push_back(survey.root);
+  host.append(*survey.root);
 
   // The store's own markdown sentence, rendered with the link INLINE and
   // clickable (never a label beside a button): the sentence IS the affordance.

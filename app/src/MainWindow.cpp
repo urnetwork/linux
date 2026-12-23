@@ -1644,6 +1644,7 @@ void MainWindow::ApplySections() {
   if (!open) {
     shell_->CloseSections();
     sections_.reset();
+    if (settingsPage_) settingsPage_->ShowSurveyRow(false);
     ApplyPageBreakpoint(pageWidthDip_);
     return;
   }
@@ -1666,6 +1667,8 @@ void MainWindow::ApplySections() {
   };
   sections.open = [this](const std::string& page) { sections_->OpenAppPage(page); };
   shell_->OpenSections(std::move(sections));
+  // Support's tab is the conversation, so the survey is Settings' (Q-UI-16)
+  if (settingsPage_) settingsPage_->ShowSurveyRow(true);
   ApplyPageBreakpoint(pageWidthDip_);
   sections_->OpenAppPage(tag);
 }
@@ -2743,6 +2746,7 @@ void MainWindow::BuildHome() {
   settingsPage_->on_reminders_changed = [this](bool on) { reengage_.RemindersChanged(on); };
   // Settings > Device: the account's device list
   settingsPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
+  settingsPage_->on_open_survey = [this] { shell_->Navigate("support"); };
   settingsPage_->sheet_open = [this] { return sheetOpen_; };
   settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   shell_->SetPage("settings", *settingsPage_);

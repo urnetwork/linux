@@ -101,10 +101,17 @@ UR_TEST(TodaysPagesOpenUnderAccount) {
   UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"account"}, false}));
   nav.Select(Section::Connect);
   nav.FollowAppPage("sessions");
-  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"sessions"}, false}));
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"sessions"}, true}));
+  // from the page that leads to it
+  nav.Back();
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"account"}, false}));
+  nav.FollowAppPage("earnings");
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"earnings"}, false}));
   // the survey, not the Support section's conversation
   nav.FollowAppPage("support");
-  UR_EXPECT_TRUE(nav.section() == Section::Account);
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"support"}, true}));
+  nav.Back();
+  UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Account, true, Route{"settings"}, false}));
   nav.FollowAppPage("connect");
   UR_EXPECT_TRUE(nav.Current() == (Panes{Section::Connect, true, {}, false}));
   UR_EXPECT_TRUE(IsAppPage("api_keys"));
@@ -258,7 +265,7 @@ UR_TEST(AShellStateStartsClosed) {
 UR_TEST(EveryShellIconReads) {
   for (const Icon& icon :
        {icons::kBurner, icons::kBot, icons::kLeaderboard, icons::kComputeBalance, icons::kTeam,
-        icons::kBridge, icons::kConnectedApps, icons::kPlans, icons::kStorage, icons::kRate}) {
+        icons::kBridge, icons::kConnectedApps, icons::kPlans, icons::kStorage}) {
     UR_EXPECT_TRUE(!icon.empty());
     for (const IconPath& path : icon) {
       const auto segments = urnw::glyph::ParsePath(path.data);

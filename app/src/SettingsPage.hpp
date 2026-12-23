@@ -56,6 +56,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <vector>
 #include <memory>
 #include <optional>
 #include <string>
@@ -213,6 +214,10 @@ class SettingsPage : public Gtk::Box {
   // Device > Manage devices: the window's device list (ManageDevicesSheet),
   // where a removal frees a slot of the network's concurrent client limit.
   std::function<void()> on_open_manage_devices;
+  // Stay in touch > Rate URnetwork: the feedback page. The row shows while the
+  // sidecar's shell has Support's place for the conversation (ShowSurveyRow).
+  std::function<void()> on_open_survey;
+  void ShowSurveyRow(bool shown);
 
  private:
   // ---- construction --------------------------------------------------------
@@ -227,6 +232,7 @@ class SettingsPage : public Gtk::Box {
   // The version rows and Stay in touch, each built twice like Licenses.
   void BuildVersionSection(Gtk::Box& host);
   void BuildStayInTouchSection(Gtk::Box& host);
+  std::vector<Gtk::Widget*> surveyRows_;
   // The "Licenses" row (built twice: in About, and in pane A's fold copy).
   void AddLicensesRow(Gtk::Box& host);
 

@@ -38,8 +38,6 @@ AccountList::AccountList(const ScreenContext& context)
   AddRow(app, {"settings"}, T_("settings", "Settings"), drawn(NavIcon::Kind::Gear));
   developer_ = &AddRow(app, {"developer"}, T_("developer", "Developer"),
                        drawn(NavIcon::Kind::DevTools));
-  AddRow(app, {"support"}, T_("settings_rate_urnetwork", "Rate URnetwork"),
-         *MakeIcon(icons::kRate));
 
   Host& host = context.host;
   stateConnection_ = host.signal_state().connect(
@@ -61,11 +59,11 @@ Row& AccountList::AddRow(Group& group, const Route& route, const Glib::ustring& 
 }
 
 void AccountList::OnDetail(const std::optional<Route>& detail) {
-  // today's pages opened from Account's own keep its row
-  std::string open = detail ? RowName(*detail) : "";
-  for (const char* tag : {"referrals", "sessions", "api_keys"}) {
-    if (detail && detail->screen == tag) open = RowName({"account"});
-  }
+  // a page that another of today's leads to keeps that one's row
+  const std::string parent(detail ? AppPageParent(detail->screen) : "");
+  const std::string open = !parent.empty() ? RowName(Route{parent})
+                           : detail        ? RowName(*detail)
+                                           : "";
   for (const auto& [name, row] : rows_) row->SetSelected(name == open);
 }
 

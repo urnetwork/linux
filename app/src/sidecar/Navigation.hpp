@@ -76,6 +76,14 @@ inline bool IsAppPage(std::string_view screen) {
   return std::find(kTags.begin(), kTags.end(), screen) != kTags.end();
 }
 
+// The page of today's app that leads to `tag`, or none for one on Account's list.
+// Back from it goes there.
+inline std::string_view AppPageParent(std::string_view tag) {
+  if (tag == "referrals" || tag == "sessions" || tag == "api_keys") return "account";
+  if (tag == "support") return "settings";
+  return {};
+}
+
 // What the shell shows now.
 struct Panes {
   Section section = Section::Connect;
@@ -128,9 +136,13 @@ class Navigator {
   void FollowAppPage(const std::string& tag) {
     if (tag == "connect") {
       Follow(Section::Connect, {});
-    } else {
-      Follow(Section::Account, {Route{tag}});
+      return;
     }
+    std::vector<Route> routes;
+    const std::string parent(AppPageParent(tag));
+    if (!parent.empty()) routes.push_back(Route{parent});
+    routes.push_back(Route{tag});
+    Follow(Section::Account, std::move(routes));
   }
 
   void Back() {
