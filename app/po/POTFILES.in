@@ -102,12 +102,14 @@ src/sidecar/WindowedList.cpp
 # the sidecar's Burner
 src/sidecar/burner/BurnerParts.cpp
 src/sidecar/burner/BurnerRules.hpp
+src/sidecar/burner/ComposeScreen.cpp
 src/sidecar/burner/ComposeWords.cpp
 src/sidecar/burner/HomeScreen.cpp
 src/sidecar/burner/LinkSheet.hpp
 src/sidecar/burner/MailListScreen.cpp
 src/sidecar/burner/MailRow.cpp
 src/sidecar/burner/MessageScreen.cpp
+src/sidecar/burner/OutboxScreen.cpp
 # the sidecar's Bot
 # the sidecar's Support
 # the sidecar's Account

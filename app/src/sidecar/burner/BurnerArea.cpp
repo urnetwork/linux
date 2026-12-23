@@ -34,6 +34,10 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kMessage, [shared](const ScreenContext& context) {
     return burner::MakeMessage(context, shared);
   });
+  for (const char* compose : {place::kCompose, place::kReply, place::kForward, place::kKept}) {
+    areas.AddScreen(compose, burner::MakeCompose);
+  }
+  areas.AddScreen(place::kOutbox, burner::MakeOutbox);
 }
 
 }  // namespace urnw::sidecar
