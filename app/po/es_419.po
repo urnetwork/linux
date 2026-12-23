@@ -3990,10 +3990,25 @@ msgctxt "bot_work_working"
 msgid "Working"
 msgstr "Trabajando"
 
+#. Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.
+msgctxt "bridge_address_uncertain"
+msgid "This address may belong to another device."
+msgstr "Esta dirección puede ser de otro dispositivo."
+
 #. Account Bridge endpoint and device controls. All endpoints on this device
 msgctxt "bridge_all_endpoints"
 msgid "All endpoints on this device"
 msgstr "Todos los puntos de conexión de este dispositivo"
+
+#. Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.
+msgctxt "bridge_confirm"
+msgid "Confirm ports"
+msgstr "Confirmar puertos"
+
+#. Bridge (BR2), this device. Title over its ports before the person confirmed them.
+msgctxt "bridge_confirm_ports"
+msgid "Other devices don’t see these ports until you confirm them."
+msgstr "Los demás dispositivos no ven estos puertos hasta que los confirmes."
 
 #. Account Bridge endpoint and device controls. Destination
 msgctxt "bridge_destination"
@@ -4009,6 +4024,21 @@ msgstr "Dispositivo suspendido"
 msgctxt "bridge_endpoints"
 msgid "Endpoints"
 msgstr "Puntos de conexión"
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.
+msgctxt "bridge_field_full"
+msgid "This list is full."
+msgstr "Esta lista está llena."
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.
+msgctxt "bridge_field_held"
+msgid "Already in the list."
+msgstr "Ya está en la lista."
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address: what was typed is neither.
+msgctxt "bridge_field_invalid"
+msgid "Check what you typed."
+msgstr "Revisa lo que escribiste."
 
 #. Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.
 msgctxt "bridge_forward"
@@ -4075,6 +4105,11 @@ msgctxt "bridge_own_device"
 msgid "Your other device"
 msgstr "Otro dispositivo tuyo"
 
+#. Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.
+msgctxt "bridge_own_only"
+msgid "Only your own devices are listed here."
+msgstr "Aquí solo aparecen tus propios dispositivos."
+
 #. Account Bridge endpoint and device controls. Port label
 msgctxt "bridge_port_label"
 msgid "Port label"
@@ -4110,10 +4145,75 @@ msgctxt "bridge_request_unavailable"
 msgid "Access requests for this endpoint are unavailable."
 msgstr "Las solicitudes de acceso a este punto de conexión no están disponibles."
 
+#. Bridge, a blocked endpoint (BR4). The button that adds the access rule shown over it, for someone who may edit the rules.
+msgctxt "bridge_rule_add"
+msgid "Add this rule"
+msgstr "Añadir esta regla"
+
+#. Bridge, a blocked endpoint (BR4). After the rule was added.
+msgctxt "bridge_rule_added"
+msgid "Rule added."
+msgstr "Regla añadida."
+
 #. Account Bridge endpoint and device controls. Adding this rule is coming soon.
 msgctxt "bridge_rule_coming"
 msgid "Adding this rule is coming soon."
 msgstr "Pronto podrás añadir esta regla."
+
+#. Bridge, a blocked endpoint (BR4). The core found no single access rule to add.
+msgctxt "bridge_rule_none"
+msgid "No single rule would open this."
+msgstr "Ninguna regla por sí sola lo abriría."
+
+#. Bridge, a blocked endpoint (BR4). Title over the one access rule that would let this device in, and whom else it would let in.
+msgctxt "bridge_rule_title"
+msgid "What would open it"
+msgstr "Qué lo abriría"
+
+#. Bridge, a blocked endpoint (BR4). The rule could not be worked out; Retry stands beside it.
+msgctxt "bridge_rule_unread"
+msgid "The access rules couldn’t be read."
+msgstr "No se pudieron leer las reglas de acceso."
+
+#. Bridge, a public name's sign-in (BR5). Under the question whether to save.
+msgctxt "bridge_save_effect"
+msgid "Visitors get the new rules at once."
+msgstr "Las reglas nuevas se aplican de inmediato a los visitantes."
+
+#. Bridge (BR1). The words in the empty search field over the devices.
+msgctxt "bridge_search_devices"
+msgid "Search devices"
+msgstr "Buscar dispositivos"
+
+#. Bridge (BR2, BR3). The words in the empty search field over the endpoints.
+msgctxt "bridge_search_endpoints"
+msgid "Search names, ports and addresses"
+msgstr "Buscar nombres, puertos y direcciones"
+
+#. Bridge (BR2, BR3). The group of ports a device forwards to somewhere else.
+msgctxt "bridge_section_forwards"
+msgid "Forwards"
+msgstr "Reenvíos"
+
+#. Bridge (BR2, BR3). The group of names reachable from the internet.
+msgctxt "bridge_section_public"
+msgid "Public names"
+msgstr "Nombres públicos"
+
+#. Bridge (BR2, BR3). The group of subnets a device routes, and the devices of its local network.
+msgctxt "bridge_section_routes"
+msgid "Subnets and local devices"
+msgstr "Subredes y dispositivos locales"
+
+#. Bridge (BR2, BR3). The group of ports a device listens on.
+msgctxt "bridge_section_services"
+msgid "Services"
+msgstr "Servicios"
+
+#. Bridge (BR2), one endpoint. Label of what it is, such as a port map and the program's own words.
+msgctxt "bridge_service"
+msgid "Service"
+msgstr "Servicio"
 
 #. Account Bridge endpoint and device controls. DNS-SD service type
 msgctxt "bridge_service_type"
@@ -4134,6 +4234,11 @@ msgstr "Dispositivo etiquetado"
 msgctxt "bridge_visibility_scope"
 msgid "This changes which endpoints other devices can see."
 msgstr "Esto cambia los puntos de conexión que pueden ver otros dispositivos."
+
+#. Bridge (BR2), this device. The switch of the device or of one port.
+msgctxt "bridge_visible"
+msgid "Visible to other devices"
+msgstr "Visible para otros dispositivos"
 
 #. Android Bridge BR5. Anyone with a URnetwork account
 msgctxt "bridge_visitor_accounts"
@@ -4189,6 +4294,11 @@ msgstr "Miembros de la red"
 msgctxt "bridge_visitor_optional"
 msgid "Optional"
 msgstr "Opcional"
+
+#. Bridge, a public name's sign-in (BR5). Label of the field that adds a path of the site, such as /admin.
+msgctxt "bridge_visitor_path"
+msgid "Path, such as /admin"
+msgstr "Ruta, como /admin"
 
 #. Android Bridge BR5. Visitors pay for data
 msgctxt "bridge_visitor_pays"
@@ -4269,6 +4379,11 @@ msgstr "Añadir bandeja"
 msgctxt "burner_address_label"
 msgid "Address"
 msgstr "Dirección"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under an old address of it that was replaced: mail still arrives there until the date.
+msgctxt "burner_address_receives_until"
+msgid "Receives until {}"
+msgstr "Recibe hasta el {}"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The first of a row of chips under All inboxes: mail of every inbox, not of one. The other chips are addresses.
 msgctxt "burner_all"
@@ -4458,6 +4573,11 @@ msgstr "Notas de la categoría"
 msgctxt "burner_category_open"
 msgid "Open category"
 msgstr "Abrir categoría"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The row that opens all the mail of the category or of a shared group address.
+msgctxt "burner_category_open_inbox"
+msgid "All its mail"
+msgstr "Todo su correo"
 
 #. Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Address created. Retry to save its login.
 msgctxt "burner_category_partial"
@@ -4984,6 +5104,11 @@ msgctxt "burner_fill_passwords_unsupported"
 msgid "Not available on this phone"
 msgstr "No disponible en este teléfono"
 
+#. Burner, a product name, is the app's private email and password manager. The field over a long list on Burner's home (B1 in DESIGN-UI.md): it shows only the inboxes, groups and categories whose name, address or site matches. It does not search messages.
+msgctxt "burner_filter_home"
+msgid "Find an inbox or category"
+msgstr "Buscar una bandeja o categoría"
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: put a flag on the email, to find it again. A verb.
 msgctxt "burner_flag"
 msgid "Flag"
@@ -5153,6 +5278,11 @@ msgctxt "burner_group_private"
 msgid "Private group"
 msgstr "Grupo privado"
 
+#. Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.
+msgctxt "burner_group_remove_line"
+msgid "Removing someone also ends their way in to the group’s mail."
+msgstr "Al quitar a alguien, también pierde el acceso al correo del grupo."
+
 #. TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
 msgctxt "burner_group_remove_person_accessibility"
 msgid "Remove %1$s from the group"
@@ -5228,6 +5358,11 @@ msgctxt "burner_inbox_notify"
 msgid "Notify me"
 msgstr "Avisarme"
 
+#. Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.
+msgctxt "burner_inbox_settings_failed"
+msgid "Inbox created. Its settings weren’t saved."
+msgstr "Bandeja de entrada creada. No se guardó su configuración."
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the person's email inboxes.
 msgctxt "burner_inboxes"
 msgid "Inboxes"
@@ -5248,6 +5383,71 @@ msgctxt "burner_indexer_busy"
 msgid "Indexer busy"
 msgstr "Indexador ocupado"
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Before the person changes its keeper: the amount of money already set aside for it stays as it is.
+msgctxt "burner_indexer_commitment"
+msgid "{} is already set aside for it. This doesn’t change that."
+msgstr "Ya hay {} apartados para él. Esto no lo cambia."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.
+msgctxt "burner_indexer_delete"
+msgid "Delete the indexer"
+msgstr "Eliminar el indexador"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.
+msgctxt "burner_indexer_delete_line"
+msgid "It stops, and its name and settings are deleted. This can’t be undone."
+msgstr "Se detiene, y se eliminan su nombre y su configuración. No se puede deshacer."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.
+msgctxt "burner_indexer_disclosure"
+msgid "Read and accept this provider’s disclosure in Settings first."
+msgstr "Primero lee y acepta en Configuración el aviso de este proveedor."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.
+msgctxt "burner_indexer_keeper"
+msgid "Keeper"
+msgstr "Guardián"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.
+msgctxt "burner_indexer_keeper_line"
+msgid "An always-on device of yours that restarts this indexer if its machine is lost."
+msgstr "Un dispositivo tuyo siempre encendido que reinicia este indexador si se pierde su máquina."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.
+msgctxt "burner_indexer_keeper_refused"
+msgid "That device can’t be the keeper."
+msgstr "Ese dispositivo no puede ser el guardián."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.
+msgctxt "burner_indexer_lost"
+msgid "Stopped: its machine was lost"
+msgstr "Detenido: se perdió su máquina"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that gives it this member's mailbox, and the title of the question before it.
+msgctxt "burner_indexer_mail_allow"
+msgid "Let it read your mail"
+msgstr "Permitirle leer tu correo"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.
+msgctxt "burner_indexer_mail_allow_line"
+msgid "It can then read and search everything in your mailbox, now and later."
+msgstr "Podrá leer y buscar en todo tu buzón, ahora y más adelante."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.
+msgctxt "burner_indexer_mail_stop"
+msgid "Stop it reading your mail"
+msgstr "Impedir que lea tu correo"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is taken away from it: what it can no longer do.
+msgctxt "burner_indexer_mail_stop_line"
+msgid "It can no longer open or search your mailbox."
+msgstr "Ya no podrá abrir tu buzón ni buscar en él."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.
+msgctxt "burner_indexer_move"
+msgid "Move your mail to another device"
+msgstr "Mover tu correo a otro dispositivo"
+
 #. A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.
 msgctxt "burner_indexer_not_set_up"
 msgid "No mail indexer is set up"
@@ -5257,6 +5457,41 @@ msgstr "No hay ningún indexador de correo configurado"
 msgctxt "burner_indexer_online"
 msgid "Indexer online"
 msgstr "Indexador en línea"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.
+msgctxt "burner_indexer_pending"
+msgid "Done here. Another device still has to follow."
+msgstr "Listo aquí. Falta que otro dispositivo lo siga."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.
+msgctxt "burner_indexer_problem"
+msgid "It can’t receive mail right now."
+msgstr "En este momento no puede recibir correo."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.
+msgctxt "burner_indexer_receives"
+msgid "Receives mail for {}"
+msgstr "Recibe correo para {}"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.
+msgctxt "burner_indexer_reserve"
+msgid "Reserve each month"
+msgstr "Reservar cada mes"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.
+msgctxt "burner_indexer_reserve_line"
+msgid "Set aside from your balance for this indexer alone. If it stops early, the rest comes back."
+msgstr "Se aparta de tu saldo solo para este indexador. Si se detiene antes, el resto vuelve."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.
+msgctxt "burner_indexer_reserved"
+msgid "Reserved until {}"
+msgstr "Reservado hasta el {}"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.
+msgctxt "burner_indexer_running"
+msgid "Running"
+msgstr "En funcionamiento"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.
 msgctxt "burner_indexer_set_up"
@@ -5268,6 +5503,36 @@ msgctxt "burner_indexer_standing"
 msgid "Indexer set up"
 msgstr "Indexador configurado"
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that stops it, the title of the question before it, and its button.
+msgctxt "burner_indexer_stop"
+msgid "Stop the indexer"
+msgstr "Detener el indexador"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is stopped: what stops with it.
+msgctxt "burner_indexer_stop_line"
+msgid "While it’s stopped, it receives no mail and answers no searches."
+msgstr "Mientras esté detenido, no recibe correo ni responde a búsquedas."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: a person stopped it.
+msgctxt "burner_indexer_stopped"
+msgid "Stopped"
+msgstr "Detenido"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the network's prepaid balance, which pays for it, was used up.
+msgctxt "burner_indexer_stopped_balance"
+msgid "Stopped: the balance ran out"
+msgstr "Detenido: se agotó el saldo"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.
+msgctxt "burner_indexer_stopping"
+msgid "Stopping…"
+msgstr "Deteniéndose…"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.
+msgctxt "burner_indexer_unfunded"
+msgid "The balance doesn’t cover the next 30 days."
+msgstr "El saldo no cubre los próximos 30 días."
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.
 msgctxt "burner_indexer_unknown"
 msgid "Couldn’t check for an indexer"
@@ -5277,6 +5542,11 @@ msgstr "No se pudo comprobar si hay un indexador"
 msgctxt "burner_indexer_unreachable"
 msgid "Indexer unreachable"
 msgstr "No se puede contactar con el indexador"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On the page that sets one up: the one sentence that says why.
+msgctxt "burner_indexer_why"
+msgid "An indexer receives your mail and searches it while your devices are off."
+msgstr "Un indexador recibe tu correo y busca en él mientras tus dispositivos están apagados."
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Beside the addresses of people in the person's own network, whose mail never leaves it.
 msgctxt "burner_inside"
@@ -5327,6 +5597,16 @@ msgstr "Abrir enlace"
 msgctxt "burner_link_title"
 msgid "Open this link?"
 msgstr "¿Abrir este enlace?"
+
+#. Burner, a product name, is the app's private email and password manager. The quiet line over the person's mail (B1 in DESIGN-UI.md) when this device reads it now, live, from the computer that receives it. The placeholder is that computer's name.
+msgctxt "burner_live_from"
+msgid "Live from {}"
+msgstr "En vivo desde {}"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.
+msgctxt "burner_login_mail_from"
+msgid "Who has sent mail"
+msgstr "Quién envió correo"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.
 msgctxt "burner_logins_failed"
@@ -5583,6 +5863,21 @@ msgctxt "burner_outcomes_failed"
 msgid "What became of it can’t be read right now."
 msgstr "Ahora mismo no se puede saber qué fue de él."
 
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.
+msgctxt "burner_password_capitals"
+msgid "Capitals"
+msgstr "Mayúsculas"
+
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.
+msgctxt "burner_password_numbers"
+msgid "Numbers"
+msgstr "Números"
+
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.
+msgctxt "burner_password_symbols"
+msgid "Symbols"
+msgstr "Símbolos"
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one whose address is paused, so it receives nothing for now.
 msgctxt "burner_paused"
 msgid "Paused"
@@ -5732,6 +6027,11 @@ msgstr "El propietario o un administrador puede solucionarlo"
 msgctxt "burner_records_approve"
 msgid "Step up with my approval"
 msgstr "Reforzar con mi aprobación"
+
+#. Burner, a product name, is the app's private email and password manager. After the person confirmed a change that they had been shown, such as a mail setting or a stop: what it would change is no longer what they saw, so nothing was done and they look at it again.
+msgctxt "burner_records_changed"
+msgid "This changed since you opened it. Check it again."
+msgstr "Esto cambió desde que lo abriste. Revísalo de nuevo."
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_check"
@@ -6043,6 +6343,51 @@ msgctxt "burner_reply"
 msgid "Reply"
 msgstr "Responder"
 
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.
+msgctxt "burner_reply_from_category"
+msgid "You can’t reply from a category’s address yet. A reply from another address would show it to the sender."
+msgstr "Aún no puedes responder desde la dirección de una categoría. Si respondes desde otra dirección, el remitente la verá."
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.
+msgctxt "burner_rotate_address_line"
+msgid "The old address keeps receiving for 30 days. Mail already here stays."
+msgstr "La dirección anterior seguirá recibiendo durante 30 días. El correo que ya está aquí se queda."
+
+#. Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.
+msgctxt "burner_rotate_another"
+msgid "Another password"
+msgstr "Otra contraseña"
+
+#. Burner, a product name, is the app's private email and password manager. Before the person replaces a login's password: the old one is written into the login's own notes. The placeholder is the login's name.
+msgctxt "burner_rotate_password_line"
+msgid "The old password goes into {}’s notes, with today’s date."
+msgstr "La contraseña anterior se guarda en las notas de {} con la fecha de hoy."
+
+#. Burner, a product name, is the app's private email and password manager. Written into a login's notes, on a line of its own just before the password that was replaced on that date.
+msgctxt "burner_rotate_password_note"
+msgid "Old password, replaced {}:"
+msgstr "Contraseña anterior, cambiada el {}:"
+
+#. Burner, a product name, is the app's private email and password manager. After a login's new password was saved here: the site itself still has the old one, so the person changes it there. The placeholder is the login's name.
+msgctxt "burner_rotate_password_update"
+msgid "Saved. Now change it at {}."
+msgstr "Guardada. Ahora cámbiala en {}."
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. A switch, off at first, while the person replaces a category's address: the old address stops receiving at once.
+msgctxt "burner_rotate_stop_now"
+msgid "Stop the old address now"
+msgstr "Desactivar ya la dirección anterior"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. On a login whose category has a new address: the site still has the old one.
+msgctxt "burner_rotate_update_site"
+msgid "Change your address at this site"
+msgstr "Cambia tu dirección en este sitio"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.
+msgctxt "burner_rotate_update_sites"
+msgid "Change your address at these sites"
+msgstr "Cambia tu dirección en estos sitios"
+
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
 msgid "Search all inboxes"
@@ -6208,6 +6553,16 @@ msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "Enviar de nuevo"
 
+#. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
+msgctxt "burner_send_when_approved"
+msgid "Send when approved"
+msgstr "Enviar al aprobarse"
+
+#. Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.
+msgctxt "burner_send_when_approved_address"
+msgid "This also creates an address as soon as you approve it."
+msgstr "También crea una dirección en cuanto la apruebas."
+
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.
 msgctxt "burner_sent_from"
 msgid "from {}"
@@ -6371,6 +6726,11 @@ msgstr "Parte del correo no se puede leer en este dispositivo."
 msgctxt "burner_waiting"
 msgid "Waiting for approval on another device"
 msgstr "A la espera de aprobación en otro dispositivo"
+
+#. Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.
+msgctxt "burner_waiting_address_line"
+msgid "The address isn’t created yet. After you approve it there, try again."
+msgstr "La dirección aún no se creó. Cuando la apruebes allí, inténtalo de nuevo."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. Under the words Waiting for approval on another device (burner_waiting): the email has not gone, and it goes only when the person presses the button again after they approved it there.
 msgctxt "burner_waiting_line"
@@ -6912,6 +7272,11 @@ msgctxt "companion"
 msgid "Companion"
 msgstr "Compañero"
 
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_activity_unread"
+msgid "The charges couldn't be read."
+msgstr "No se pudieron leer los cargos."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.
 msgctxt "compute_add_credit"
 msgid "Add credit"
@@ -6999,6 +7364,16 @@ msgctxt "compute_auto_renew_turn_on"
 msgid "Turn on"
 msgstr "Activar"
 
+#. The compute balance page (T7 in DESIGN-UI.md): over figures kept from an earlier read, because there is no connection. {time} is the date and time they were read.
+msgctxt "compute_balance_as_of"
+msgid "Balance as of {}"
+msgstr "Saldo al {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_balance_unread"
+msgid "The balance couldn't be read."
+msgstr "No se pudo leer el saldo."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
 msgctxt "compute_breakdown_empty"
 msgid "Nothing to show."
@@ -7028,6 +7403,16 @@ msgstr "Por modelo"
 msgctxt "compute_by_service"
 msgid "By service"
 msgstr "Por servicio"
+
+#. The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.
+msgctxt "compute_charge_asked"
+msgid "{} was asked for"
+msgstr "Se pidió {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): beside a charge that came to more than was reserved for it. {amount} is money, such as $0.0021.
+msgctxt "compute_charge_overrun"
+msgid "{} over the reservation"
+msgstr "{} por encima de la reserva"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").
 msgctxt "compute_chart_day"
@@ -7059,10 +7444,25 @@ msgctxt "compute_checkout_threshold"
 msgid "Turn on auto-renew with this purchase"
 msgstr "Activar la recarga automática con esta compra"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.
+msgctxt "compute_cloud_checked"
+msgid "Your devices check everything it boots."
+msgstr "Tus dispositivos comprueban todo lo que arranca."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.
+msgctxt "compute_cloud_partly_checked"
+msgid "Your devices check its chip's report and its firmware. Google vouches for the rest of what it boots."
+msgstr "Tus dispositivos comprueban el informe de su chip y su firmware. Google responde del resto de lo que arranca."
+
 #. The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.
 msgctxt "compute_cloud_price_unavailable"
 msgid "Prices for your connected clouds are unavailable."
 msgstr "Los precios de tus nubes conectadas no están disponibles."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
+msgctxt "compute_credits_lowered"
+msgid "This coin pays for at most {} at a time."
+msgstr "Con esta moneda puedes pagar como máximo {} cada vez."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.
 msgctxt "compute_held"
@@ -7096,6 +7496,71 @@ msgid_plural "Local models free · {} remote models"
 msgstr[0] "Modelos locales gratis · {} modelo remoto"
 msgstr[1] "Modelos locales gratis · {} modelos remotos"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.
+msgctxt "compute_launch_changed"
+msgid "The seller's terms changed. Check them, then continue."
+msgstr "Las condiciones del vendedor cambiaron. Revísalas y continúa."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
+msgctxt "compute_launch_failed"
+msgid "That didn't go through. Check your enclaves, then try again."
+msgstr "No se completó. Revisa tus enclaves e inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
+msgctxt "compute_launch_machine"
+msgid "Machine"
+msgstr "Máquina"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
+msgctxt "compute_launch_name"
+msgid "Enclave name"
+msgstr "Nombre del enclave"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
+msgctxt "compute_launch_name_needed"
+msgid "Name the enclave first."
+msgstr "Primero ponle nombre al enclave."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
+msgctxt "compute_launch_no_sellers"
+msgid "No seller offers this machine right now."
+msgstr "Ningún vendedor ofrece esta máquina ahora."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.
+msgctxt "compute_launch_price"
+msgid "Price"
+msgstr "Precio"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.
+msgctxt "compute_launch_read_first"
+msgid "Read the text above first."
+msgstr "Lee primero el texto de arriba."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.
+msgctxt "compute_launch_reserve"
+msgid "Reserve this month"
+msgstr "Reservar este mes"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: no seller is chosen yet.
+msgctxt "compute_launch_seller"
+msgid "Choose a seller first."
+msgstr "Elige primero un vendedor."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.
+msgctxt "compute_launch_sellers"
+msgid "Seller"
+msgstr "Vendedor"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.
+msgctxt "compute_launch_started"
+msgid "{} is starting."
+msgstr "{} se está iniciando."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.
+msgctxt "compute_launch_unread"
+msgid "The sellers' prices couldn't be read."
+msgstr "No se pudieron leer los precios de los vendedores."
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "compute_local_wait_saving"
 msgid "Saved by waiting on this device"
@@ -7126,6 +7591,16 @@ msgctxt "compute_monthly_plan"
 msgid "Monthly plan: {} a month"
 msgstr "Plan mensual: {} al mes"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.
+msgctxt "compute_monthly_stripe"
+msgid "Billed by card on ur.io: change or end it there."
+msgstr "Se cobra con tarjeta en ur.io: cámbialo o cancélalo allí."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.
+msgctxt "compute_next_spent"
+msgid "You've used this month's {0} compute credits. {1} has {2} each month."
+msgstr "Usaste los {0} créditos de cómputo de este mes. {1} tiene {2} al mes."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.
 msgctxt "compute_no_charge"
 msgid "Web fetch, calendars and connected services: no charge."
@@ -7146,10 +7621,175 @@ msgctxt "compute_packs_none"
 msgid "Nothing is on sale right now."
 msgstr "No hay nada a la venta ahora."
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.
+msgctxt "compute_pay_added"
+msgid "Paid. {} of credit was added."
+msgstr "Pagado. Se agregaron {} de crédito."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.
+msgctxt "compute_pay_adding"
+msgid "Paid. Adding it can take a few minutes."
+msgstr "Pagado. Puede tardar unos minutos en agregarse."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
+msgctxt "compute_pay_daily_limit"
+msgid "This network can't add more credit today. Try again tomorrow."
+msgstr "Esta red no puede agregar más crédito hoy. Inténtalo de nuevo mañana."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.
+msgctxt "compute_pay_failed"
+msgid "The payment service didn't answer. Try again."
+msgstr "El servicio de pago no respondió. Inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.
+msgctxt "compute_pay_guest"
+msgid "Add a sign-in so you can get back to what you buy."
+msgstr "Agrega un inicio de sesión para poder volver a lo que compras."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.
+msgctxt "compute_pay_guest_unknown"
+msgid "We couldn't check how you sign in. Try again."
+msgstr "No pudimos comprobar cómo inicias sesión. Inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.
+msgctxt "compute_pay_in_browser"
+msgid "Finish paying in your browser. This updates when you come back."
+msgstr "Termina el pago en tu navegador. Esto se actualiza cuando vuelvas."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.
+msgctxt "compute_pay_no_browser"
+msgid "No browser opened. Copy the link and pay on any device."
+msgstr "No se abrió ningún navegador. Copia el enlace y paga en cualquier dispositivo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.
+msgctxt "compute_pay_not_charged"
+msgid "Nothing was charged."
+msgstr "No se cobró nada."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.
+msgctxt "compute_pay_offer_changed"
+msgid "The price or the plan changed. Check it, then continue."
+msgstr "El precio o el plan cambió. Revísalo y continúa."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
+msgctxt "compute_pay_offline"
+msgid "You're offline. Connect, then try again."
+msgstr "No tienes conexión. Conéctate e inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.
+msgctxt "compute_pay_on"
+msgid "{} is on."
+msgstr "{} está activo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that opens the payment page in the browser again.
+msgctxt "compute_pay_open_page"
+msgid "Open the payment page"
+msgstr "Abrir la página de pago"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
+msgctxt "compute_pay_paid_not_accepted"
+msgid "Paid, but the store's receipt wasn't accepted. Contact support to sort it out."
+msgstr "Pagado, pero no se aceptó el recibo de la tienda. Comunícate con soporte para resolverlo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.
+msgctxt "compute_pay_paid_other_network"
+msgid "Paid. This purchase belongs to another network, which gets it."
+msgstr "Pagado. Esta compra pertenece a otra red, que la recibe."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.
+msgctxt "compute_pay_store_busy"
+msgid "The store is still finishing an earlier purchase. Try again when it's done."
+msgstr "La tienda aún está terminando una compra anterior. Inténtalo de nuevo cuando acabe."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.
+msgctxt "compute_pay_store_failed"
+msgid "The store didn't answer. Try again."
+msgstr "La tienda no respondió. Inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
+msgctxt "compute_pay_store_missing"
+msgid "The store doesn't offer this plan to your account."
+msgstr "La tienda no ofrece este plan a tu cuenta."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
+msgctxt "compute_pay_store_other_account"
+msgid "Your plan was bought with another store account. Switch to that account in the store to change it."
+msgstr "Tu plan se compró con otra cuenta de la tienda. Cambia a esa cuenta en la tienda para modificarlo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
+msgctxt "compute_pay_store_other_network"
+msgid "This store account already pays for another network's plan. Switch store accounts, or end that plan first."
+msgstr "Esta cuenta de la tienda ya paga el plan de otra red. Cambia de cuenta o cancela antes ese plan."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
+msgctxt "compute_pay_store_two"
+msgid "This store account pays for two plans of this network. End one in the store, then continue."
+msgstr "Esta cuenta de la tienda paga dos planes de esta red. Cancela uno en la tienda y continúa."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
+msgctxt "compute_pay_unknown"
+msgid "We can't tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
+msgstr "Aún no sabemos si se te cobró. Si es así, aparecerá aquí solo, así que espera antes de volver a pagar."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.
+msgctxt "compute_pay_waiting_store"
+msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
+msgstr "La tienda aún está terminando esta compra. Aparecerá aquí cuando acabe, así que no la repitas."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".
 msgctxt "compute_per_month"
 msgid "{} a month"
 msgstr "{} al mes"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.
+msgctxt "compute_plan_change_there"
+msgid "Your plan is billed somewhere else, so change it there."
+msgstr "Tu plan se cobra en otro sitio, así que cámbialo allí."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.
+msgctxt "compute_plan_kept"
+msgid "Set aside to keep it"
+msgstr "Reservado para conservarlo"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.
+msgctxt "compute_plan_larger_only"
+msgid "Only a larger plan can start now."
+msgstr "Ahora solo puede empezar un plan mayor."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.
+msgctxt "compute_plan_month"
+msgid "Cost each month"
+msgstr "Costo al mes"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
+msgctxt "compute_plan_not_here"
+msgid "This plan isn't sold on this device."
+msgstr "Este plan no se vende en este dispositivo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
+msgctxt "compute_plan_test_build"
+msgid "This test build can't sell plans."
+msgstr "Esta versión de prueba no puede vender planes."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
+msgctxt "compute_plan_yours"
+msgid "Your plan"
+msgstr "Tu plan"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.
+msgctxt "compute_plan_yours_already"
+msgid "You already have this plan."
+msgstr "Ya tienes este plan."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
+msgctxt "compute_plans_failed"
+msgid "The plans couldn't be read."
+msgstr "No se pudieron leer los planes."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
+msgctxt "compute_plans_title"
+msgid "Compute plans"
+msgstr "Planes de cómputo"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.
 msgctxt "compute_promo"
@@ -7221,6 +7861,51 @@ msgctxt "compute_refunded"
 msgid "after {} refunded"
 msgstr "tras reembolsar {}"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
+msgctxt "compute_request_body"
+msgid "Your network's Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
+msgstr "Los propietarios y administradores de facturación de tu red deciden sobre el cómputo. Ven tu nombre, qué lo necesita y el plan."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
+msgctxt "compute_request_failed"
+msgid "The request wasn't sent. Try again."
+msgstr "No se envió la solicitud. Inténtalo de nuevo."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.
+msgctxt "compute_request_from"
+msgid "{0} asks for {1}"
+msgstr "{0} pide {1}"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests, from a member whose name isn't known. {plan} is a plan's name, such as Compute Mini.
+msgctxt "compute_request_from_member"
+msgid "A member asks for {}"
+msgstr "Un miembro pide {}"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.
+msgctxt "compute_request_send"
+msgid "Send request"
+msgstr "Enviar solicitud"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
+msgctxt "compute_request_sent"
+msgid "Sent to your network's Owners and Billing admins."
+msgstr "Enviada a los propietarios y administradores de facturación de tu red."
+
+#. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
+msgctxt "compute_reserve_failed"
+msgid "The change wasn't saved. Try again."
+msgstr "El cambio no se guardó. Inténtalo de nuevo."
+
+#. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
+msgctxt "compute_reserve_needs"
+msgid "{} more is needed for the next 30 days."
+msgstr "Faltan {} para los próximos 30 días."
+
+#. The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.
+msgctxt "compute_reserved"
+msgid "Set aside"
+msgstr "Apartado"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.
 msgctxt "compute_sales_closed"
 msgid "Credit isn't on sale right now."
@@ -7268,6 +7953,16 @@ msgid_plural "{} searches"
 msgstr[0] "{} búsqueda"
 msgstr[1] "{} búsquedas"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button under a long list of sellers of machines.
+msgctxt "compute_sellers_more"
+msgid "Show more sellers"
+msgstr "Mostrar más vendedores"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of a search field over the sellers of machines.
+msgctxt "compute_sellers_search"
+msgid "Search sellers"
+msgstr "Buscar vendedores"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.
 msgctxt "compute_service_adjustments"
 msgid "Adjustments"
@@ -7297,6 +7992,11 @@ msgstr "Búsqueda web"
 msgctxt "compute_since"
 msgid "Since {}"
 msgstr "Desde el {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_spend_unread"
+msgid "The spending couldn't be read."
+msgstr "No se pudo leer el gasto."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The spend card's headline: {amount} (as "$40.15") spent in the chosen window.
 msgctxt "compute_spent"
@@ -7765,6 +8465,11 @@ msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{0} de datos pagados en {1}"
 
+#. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
+msgctxt "connected_apps_paying"
+msgid "Paid from your data balance"
+msgstr "Pagado con tu saldo de datos"
+
 #. Android Connected apps A5. Revoke data payment
 msgctxt "connected_apps_revoke"
 msgid "Revoke data payment"
@@ -7774,6 +8479,16 @@ msgstr "Revocar el pago de datos"
 msgctxt "connected_apps_revoke_effect"
 msgid "Stop this payment authorization and keep the saved sign-in for this site."
 msgstr "Cancela esta autorización de pago y conserva el inicio de sesión guardado para este sitio."
+
+#. Connected apps (A5). The words in the empty search field.
+msgctxt "connected_apps_search"
+msgid "Search sites"
+msgstr "Buscar sitios"
+
+#. Connected apps (A5). The group of sites the person signed in to that charge nothing.
+msgctxt "connected_apps_sign_in_only"
+msgid "Sign-in only"
+msgstr "Solo inicio de sesión"
 
 #. Android Connected apps A5. Couldn’t confirm the change
 msgctxt "connected_apps_unconfirmed"
@@ -10440,6 +11155,11 @@ msgstr "URnetwork está actualizado."
 msgctxt "disable_ignore_battery_settings_hint"
 msgid "To turn this off, tap the switch to open Android's battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”."
 msgstr "Para desactivarlo, toca el interruptor para abrir la lista de optimización de batería de Android, cambia el filtro a \"Todas las apps\" y luego elige URnetwork y \"Optimizar\"."
+
+#. Settings: the page of what each service can see, for the person and for their network
+msgctxt "disclosures_title"
+msgid "Disclosures"
+msgstr "Avisos"
 
 #. Disconnect VPN button text
 msgctxt "disconnect"
@@ -13421,6 +14141,11 @@ msgctxt "microsoft_sign_in_unavailable"
 msgid "Sign in with Microsoft isn't available yet. Try another way to sign in."
 msgstr "Iniciar sesión con Microsoft aún no está disponible. Prueba otra forma de iniciar sesión."
 
+#. The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.
+msgctxt "migration_bar_countdown"
+msgid "Storage on {0} ends {1}"
+msgstr "El almacenamiento en {0} termina {1}"
+
 #. The migration bar's button (ST1 in DESIGN-UI.md): opens the wizard that moves the content into the network's current store.
 msgctxt "migration_bar_move"
 msgid "Move"
@@ -13641,6 +14366,11 @@ msgstr "Caché más duradera cuando compense"
 msgctxt "models_change_failed"
 msgid "The change wasn't saved. Try again."
 msgstr "No se guardó el cambio. Inténtalo de nuevo."
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.
+msgctxt "models_changed"
+msgid "This model changed. Check it and choose again."
+msgstr "Este modelo cambió. Revísalo y elige de nuevo."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the model new agent runs use.
 msgctxt "models_default"
@@ -13958,6 +14688,11 @@ msgstr "Solo los modelos en tus dispositivos y en hardware verificado leen tu tr
 msgctxt "models_title"
 msgid "Models"
 msgstr "Modelos"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.
+msgctxt "models_unread"
+msgid "The models couldn't be read."
+msgstr "No se pudieron leer los modelos."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A warning at the top: the saved settings could not be read, and the sdk then refuses every model.
 msgctxt "models_unreadable"
@@ -14842,6 +15577,16 @@ msgctxt "overrun_asked"
 msgid "Your network’s admins were asked whether to keep using {}."
 msgstr "Se preguntó a los administradores de tu red si quieren seguir usando {}."
 
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.
+msgctxt "overrun_calls_none"
+msgid "No call went past a budget in the last 30 days."
+msgstr "Ninguna llamada superó un presupuesto en los últimos 30 días."
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
+msgctxt "overrun_calls_unread"
+msgid "The calls couldn't be read."
+msgstr "No se pudieron leer las llamadas."
+
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
 msgctxt "overrun_ceiling"
 msgid "Device ceiling"
@@ -14877,6 +15622,11 @@ msgctxt "overrun_keep"
 msgid "Keep using"
 msgstr "Seguir usando"
 
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
+msgctxt "overrun_keep_effect"
+msgid "Your network's calls can go to {}. If one charges past a budget again, you're told."
+msgstr "Las llamadas de tu red pueden ir a {}. Si alguna vuelve a superar un presupuesto, se te avisa."
+
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
 msgid "Kept after an overrun"
@@ -14896,6 +15646,11 @@ msgstr "{0} pasa a {1}"
 msgctxt "overrun_never"
 msgid "Never charged past a budget"
 msgstr "Nunca cobró más del presupuesto"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.
+msgctxt "overrun_none"
+msgid "No stopped or paused providers."
+msgstr "No hay proveedores detenidos ni en pausa."
 
 #. Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.
 msgctxt "overrun_notice"
@@ -14932,6 +15687,11 @@ msgctxt "overrun_resume"
 msgid "Use again"
 msgstr "Volver a usar"
 
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.
+msgctxt "overrun_resume_ask"
+msgid "Use {} again?"
+msgstr "¿Volver a usar {}?"
+
 #. Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.
 msgctxt "overrun_served"
 msgid "Served {0} · Declared {1}"
@@ -14946,6 +15706,16 @@ msgstr "{0} · {1} excesos desde la respuesta"
 msgctxt "overrun_stop"
 msgid "Stop using"
 msgstr "Dejar de usar"
+
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network stops using it; {provider} is its name.
+msgctxt "overrun_stop_ask"
+msgid "Stop using {}?"
+msgstr "¿Dejar de usar {}?"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.
+msgctxt "overrun_stop_unknown"
+msgid "It can't be stopped from here now: this device can't tell what a stop would change."
+msgstr "Ahora no se puede detener desde aquí: este dispositivo no puede saber qué cambiaría."
 
 #. Android Model providers and the charge summary on Compute balance. {model} stops {model} is a served model.
 msgctxt "overrun_stops"
@@ -14976,6 +15746,11 @@ msgstr "{} superó tu presupuesto"
 msgctxt "overrun_total"
 msgid "Last 30 days · {0} over budget · {1} total excess"
 msgstr "Últimos 30 días · {0} excesos · {1} de exceso total"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
+msgctxt "overrun_unread"
+msgid "The providers couldn't be read."
+msgstr "No se pudieron leer los proveedores."
 
 #. Android Model providers and the charge summary on Compute balance. Your budget
 msgctxt "overrun_yours"
@@ -15207,6 +15982,11 @@ msgctxt "phantom"
 msgid "Phantom"
 msgstr "Phantom"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.
+msgctxt "picker_alternates"
+msgid "Other models"
+msgstr "Otros modelos"
+
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_build"
 msgid "Big builds"
@@ -15216,6 +15996,11 @@ msgstr "Proyectos grandes"
 msgctxt "picker_build_example"
 msgid "Build a large software project"
 msgstr "Compilar un proyecto de software grande"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.
+msgctxt "picker_cant"
+msgid "Can't do this"
+msgstr "No puede hacerlo"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_chat"
@@ -15247,6 +16032,31 @@ msgctxt "picker_free"
 msgid "Local · free"
 msgstr "Local · gratis"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on the person's own device.
+msgctxt "picker_group_device"
+msgid "On this device"
+msgstr "En este dispositivo"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.
+msgctxt "picker_group_gone"
+msgid "No longer offered"
+msgstr "Ya no se ofrece"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.
+msgctxt "picker_group_plans"
+msgid "On your plans"
+msgstr "En tus planes"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.
+msgctxt "picker_group_providers"
+msgid "From providers"
+msgstr "De proveedores"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).
+msgctxt "picker_group_tee"
+msgid "In verified hardware"
+msgstr "En hardware verificado"
+
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_hard_bug"
 msgid "Hard bugs"
@@ -15262,10 +16072,32 @@ msgctxt "picker_harness_note"
 msgid "Smaller models get more structure. Stronger models get less."
 msgstr "Los modelos pequeños reciben más orientación y los más potentes, menos."
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.
+msgctxt "picker_hidden"
+msgid "{} more model"
+msgid_plural "{} more models"
+msgstr[0] "{} modelo más"
+msgstr[1] "{} modelos más"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in a model file's line: how much memory the device needs to run it. {size} is a size, such as 6 GB.
+msgctxt "picker_memory"
+msgid "Needs {} of memory"
+msgstr "Necesita {} de memoria"
+
 #. The Bot model picker, T4, T47 to T49. Action opening the explanation of a task score (T47).
 msgctxt "picker_method"
 msgid "How tags are made"
 msgstr "Cómo se calculan las etiquetas"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a model's row that has no comparison number yet, where others show one such as 20×.
+msgctxt "picker_no_tag"
+msgid "No tag yet"
+msgstr "Aún sin valoración"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list, when a search or a filter matches no model.
+msgctxt "picker_none"
+msgid "No matching models."
+msgstr "No hay modelos que coincidan."
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_ops"
@@ -15322,6 +16154,11 @@ msgctxt "picker_rounds"
 msgid "Measured {} · 8 tasks, 3 rounds each"
 msgstr "Medición del {} · 8 tareas, 3 rondas cada una"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.
+msgctxt "picker_sources"
+msgid "Sources"
+msgstr "Fuentes"
+
 #. The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.
 msgctxt "picker_strong"
 msgid "Strong harness"
@@ -15336,6 +16173,21 @@ msgstr "Usar para {}"
 msgctxt "picker_weak"
 msgid "Weak harness"
 msgstr "Modo para modelos débiles"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.
+msgctxt "picker_why_best"
+msgid "Most work for your money and time"
+msgstr "Más trabajo por tu dinero y tu tiempo"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.
+msgctxt "picker_why_device"
+msgid "Stays on this device"
+msgstr "Se queda en este dispositivo"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.
+msgctxt "picker_why_plans"
+msgid "Paid by a plan you have"
+msgstr "Lo paga un plan que tienes"
 
 #. Android app string: pin app.
 msgctxt "pin_app"
@@ -18658,6 +19510,16 @@ msgctxt "settings_disclosures_partial"
 msgid "Some disclosure statuses are unavailable."
 msgstr "El estado de algunos avisos no está disponible."
 
+#. Settings, the sidecar's part: the title over Pending approvals and Automatic approvals
+msgctxt "settings_group_approvals"
+msgid "Approvals"
+msgstr "Aprobaciones"
+
+#. Settings, the sidecar's part: the title over Other devices, Connected services and calendars
+msgctxt "settings_group_devices"
+msgid "Devices and services"
+msgstr "Dispositivos y servicios"
+
 #. Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.
 msgctxt "settings_no_personal_disclosures"
 msgid "No personal disclosures."
@@ -21029,6 +21891,11 @@ msgctxt "tap_to_refetch"
 msgid "Tap to try and fetch location."
 msgstr "Toque para intentar obtener la ubicación."
 
+#. Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.
+msgctxt "team_access"
+msgid "Access"
+msgstr "Acceso"
+
 #. Android Team TM2 title and primary Team action
 msgctxt "team_add"
 msgid "Add to the team"
@@ -21039,6 +21906,16 @@ msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "Registro de auditoría"
 
+#. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
+msgctxt "team_auth_client_secret"
+msgid "Client secret"
+msgstr "Secreto del cliente"
+
+#. Team. Under the question whether to revoke an auth key.
+msgctxt "team_auth_key_end_effect"
+msgid "It adds no more devices. Devices already added stay."
+msgstr "No añade más dispositivos. Los ya añadidos se quedan."
+
 #. Android Team TM4 unavailable auth key settings
 msgctxt "team_auth_key_options"
 msgid "Key name, role, address range, uses, expiry, tags and ephemeral devices"
@@ -21048,6 +21925,16 @@ msgstr "Nombre de la clave, rol, intervalo de direcciones, usos, vencimiento, et
 msgctxt "team_auth_keys"
 msgid "Auth keys"
 msgstr "Claves de autenticación"
+
+#. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a signed token (private_key_jwt), so no secret is kept.
+msgctxt "team_auth_private_key"
+msgid "Private key"
+msgstr "Clave privada"
+
+#. Team (TM1). The row for the team's seats and bill.
+msgctxt "team_billing"
+msgid "Billing"
+msgstr "Facturación"
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -21104,10 +21991,55 @@ msgctxt "team_delete_key_warning"
 msgid "Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it."
 msgstr "Al eliminar el equipo se borrará de este dispositivo su clave de Bittensor sin respaldar. URnetwork no puede recuperarla."
 
+#. Team, domains (TM9). The button, and the title of its sheet.
+msgctxt "team_domain_add"
+msgid "Add a domain"
+msgstr "Añadir un dominio"
+
+#. Team, domains (TM9). In the sheet that adds one: what comes next.
+msgctxt "team_domain_add_note"
+msgid "Next you add its DNS records where you bought the domain."
+msgstr "Después añade sus registros DNS donde compraste el dominio."
+
+#. Team, domains (TM9). A verified domain whose DNS records are gone; it is dropped at {time}.
+msgctxt "team_domain_failing"
+msgid "DNS records missing. Dropped {}."
+msgstr "Faltan registros DNS. Se quitará: {}."
+
+#. Team, domains (TM9). The domain's DNS records were not found yet.
+msgctxt "team_domain_missing"
+msgid "DNS records not found yet"
+msgstr "Aún no se encuentran los registros DNS"
+
 #. Android Team TM9 unavailable DNS verification and domain controls
 msgctxt "team_domain_options"
 msgid "Add, verify or remove a domain and view its DNS TXT record"
 msgstr "Agregar, verificar o eliminar un dominio y ver su registro DNS TXT"
+
+#. Team, domains (TM9). The DNS records this domain needs could not be read.
+msgctxt "team_domain_records_unread"
+msgid "Its DNS records couldn’t be read."
+msgstr "No se pudieron leer sus registros DNS."
+
+#. Team, domains (TM9). Under the question whether to remove a domain.
+msgctxt "team_domain_remove_effect"
+msgid "The team stops using this domain, and its sites and mail stop working."
+msgstr "El equipo deja de usar este dominio, y sus sitios y su correo dejan de funcionar."
+
+#. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
+msgctxt "team_domains_verified_only"
+msgid "Only verified domains are shown here."
+msgstr "Aquí solo se muestran los dominios verificados."
+
+#. Team. What the person confirmed was no longer true, so nothing was done.
+msgctxt "team_error_changed"
+msgid "Something changed, so nothing was done. Check it again."
+msgstr "Algo cambió y no se hizo nada. Revísalo de nuevo."
+
+#. Team. A page of the team could not be read; Retry stands beside it.
+msgctxt "team_failed"
+msgid "The team couldn’t be read."
+msgstr "No se pudo leer el equipo."
 
 #. Android Team TM2 and TM8 identity provider
 msgctxt "team_identity_provider"
@@ -21124,6 +22056,26 @@ msgctxt "team_invite_email"
 msgid "Invite by email"
 msgstr "Invitar por correo electrónico"
 
+#. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
+msgctxt "team_key_ephemeral"
+msgid "Temporary devices"
+msgstr "Dispositivos temporales"
+
+#. Team, auth keys. Under the switch Temporary devices.
+msgctxt "team_key_ephemeral_note"
+msgid "They leave the team when they go offline."
+msgstr "Salen del equipo cuando se desconectan."
+
+#. Team, a new auth key. A device added with the key is not trusted by itself.
+msgctxt "team_key_still_waits"
+msgid "A device added with this key still waits for approval."
+msgstr "Un dispositivo añadido con esta clave aún espera aprobación."
+
+#. Team, auth keys. How many devices a key has added, of how many it may.
+msgctxt "team_key_used"
+msgid "Used {0} of {1}"
+msgstr "Usada {0} de {1}"
+
 #. Android Team TM2 managed device enrollment
 msgctxt "team_mdm_profile"
 msgid "MDM profile"
@@ -21133,6 +22085,11 @@ msgstr "Perfil MDM"
 msgctxt "team_network_switch"
 msgid "Switch network"
 msgstr "Cambiar de red"
+
+#. Team. Under the question whether to revoke an OAuth client.
+msgctxt "team_oauth_client_end_effect"
+msgid "Programs that use it stop working with this team."
+msgstr "Los programas que lo usan dejan de funcionar con este equipo."
 
 #. Android Account and Team: OAuth clients section; status appears on the next line.
 msgctxt "team_oauth_clients"
@@ -21214,6 +22171,11 @@ msgctxt "team_people_role_unavailable"
 msgid "Role unavailable"
 msgstr "Rol no disponible"
 
+#. Team, People. The words in the empty search field.
+msgctxt "team_people_search"
+msgid "Search people"
+msgstr "Buscar personas"
+
 #. Team People (TM1): label indicating that the member role displayed on this Team directory row comes from the verified signed network configuration.
 msgctxt "team_people_signed_role"
 msgid "Signed role"
@@ -21239,35 +22201,220 @@ msgctxt "team_preapproved_keys"
 msgid "Pre-approved keys are unavailable."
 msgstr "Las claves preaprobadas no están disponibles."
 
+#. Team, identity provider (TM8). The button, and the title of its sheet.
+msgctxt "team_provider_connect"
+msgid "Connect a provider"
+msgstr "Conectar un proveedor"
+
+#. Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).
+msgctxt "team_provider_issuer"
+msgid "Issuer URL"
+msgstr "URL del emisor"
+
+#. Team, identity provider (TM8). None is connected.
+msgctxt "team_provider_none"
+msgid "No provider connected"
+msgstr "Ningún proveedor conectado"
+
+#. Team, identity provider (TM8). What the company's sign-in does not do.
+msgctxt "team_provider_note"
+msgid "People sign in with your provider. A new device still waits for approval."
+msgstr "Las personas inician sesión con tu proveedor. Un dispositivo nuevo aún espera aprobación."
+
+#. Team, identity provider (TM8). The team has turned every other way to sign in off.
+msgctxt "team_provider_required"
+msgid "Required to sign in"
+msgstr "Obligatorio para iniciar sesión"
+
 #. Android Team TM2 device QR enrollment
 msgctxt "team_qr_code"
 msgid "QR code"
 msgstr "Código QR"
+
+#. Team. Under a thing the person's role in the team does not allow.
+msgctxt "team_reason_role"
+msgid "Your role doesn’t include this."
+msgstr "Tu rol no incluye esto."
+
+#. Team. Under a change that must be signed by a device that can approve changes; this one cannot yet.
+msgctxt "team_reason_unsigned"
+msgid "Needs a device that can approve changes."
+msgstr "Hace falta un dispositivo que pueda aprobar cambios."
+
+#. Team, domains (TM9). What a DNS record is for: the certificate of its sites.
+msgctxt "team_record_certificate"
+msgid "Certificate"
+msgstr "Certificado"
+
+#. Team, domains (TM9). What a DNS record is for: the domain's mail.
+msgctxt "team_record_mail"
+msgid "Mail"
+msgstr "Correo"
+
+#. Team, domains (TM9). What a DNS record is for: proving the team owns the domain.
+msgctxt "team_record_ownership"
+msgid "Proves you own it"
+msgstr "Demuestra que es tuyo"
+
+#. Team. A person was removed at the server, and an admin's signature is still owed before their devices lose access.
+msgctxt "team_removal_owed"
+msgid "Removed at the server. Their devices keep access until an admin signs it."
+msgstr "Eliminado en el servidor. Sus dispositivos conservan el acceso hasta que un administrador lo firme."
+
+#. Team (TM1). Title over the people whose removal waits for this admin's signature.
+msgctxt "team_removals_owed"
+msgid "Removals to sign"
+msgstr "Eliminaciones por firmar"
+
+#. Team, one person's page. The row that removes them.
+msgctxt "team_remove"
+msgid "Remove from the team"
+msgstr "Quitar del equipo"
+
+#. Team, removing a person. Label of a count of the agents that keep working in the team.
+msgctxt "team_remove_agents"
+msgid "Agents that stay with the team"
+msgstr "Agentes que se quedan en el equipo"
+
+#. Team, removing a person. Label of a count.
+msgctxt "team_remove_devices"
+msgid "Devices that lose access"
+msgstr "Dispositivos que pierden el acceso"
+
+#. Team. Under the question whether to remove a person: what they lose and keep.
+msgctxt "team_remove_effect"
+msgid "They lose access to this team on all their devices. They keep their own account."
+msgstr "Pierde el acceso a este equipo en todos sus dispositivos. Conserva su propia cuenta."
+
+#. Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.
+msgctxt "team_remove_key_admits"
+msgid "A copy of an auth key can still add a device until the key expires."
+msgstr "Una copia de una clave de autenticación aún puede añadir un dispositivo hasta que caduque."
+
+#. Team. The removal was signed while this device was offline.
+msgctxt "team_remove_pending"
+msgid "Signed on this device. It takes effect once you’re online."
+msgstr "Firmado en este dispositivo. Tendrá efecto cuando tengas conexión."
+
+#. Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.
+msgctxt "team_remove_projects"
+msgid "Projects that get a new key"
+msgstr "Proyectos que reciben una clave nueva"
+
+#. Team. After a person was removed.
+msgctxt "team_removed"
+msgid "Removed. Their access has ended."
+msgstr "Eliminado. Su acceso ha terminado."
 
 #. Android Account and Team: Roles and access rules section; status appears on the next line.
 msgctxt "team_roles_rules"
 msgid "Roles and access rules"
 msgstr "Roles y reglas de acceso"
 
-#. Team waiting for approval (TM3): approve the displayed, individually compared admissions.
-msgctxt "team_wait_all"
-msgid "Approve all"
-msgstr "Aprobar todo"
+#. Team, a new OAuth client. What it may change: everything the team's admin API has.
+msgctxt "team_scope_all"
+msgid "Everything"
+msgstr "Todo"
+
+#. Team, a new OAuth client. What it may change: the team's access rules.
+msgctxt "team_scope_policy"
+msgid "Access rules"
+msgstr "Reglas de acceso"
+
+#. Team, inviting someone (TM2). Shown when no paid seat is free.
+msgctxt "team_seats_full"
+msgid "Every seat is taken. The invitation works once a seat is free."
+msgstr "Todas las plazas están ocupadas. La invitación servirá cuando quede una libre."
+
+#. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
+msgctxt "team_seats_used"
+msgid "{0} of {1} seats used"
+msgstr "{0} de {1} plazas usadas"
+
+#. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
+msgctxt "team_secret_once"
+msgid "Copy it now. It’s shown only once."
+msgstr "Cópialo ahora. Solo se muestra una vez."
+
+#. Team (TM1). The network became a team after this device signed in, so its sign-in names no member.
+msgctxt "team_standing"
+msgid "This network is a team now. Sign in again to see its people and settings."
+msgstr "Esta red ahora es un equipo. Vuelve a iniciar sesión para ver sus personas y ajustes."
+
+#. Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).
+msgctxt "team_sync"
+msgid "Directory sync"
+msgstr "Sincronización de directorio"
+
+#. Team, directory sync (TM8). The row that makes the token the company's directory signs in with.
+msgctxt "team_sync_new_token"
+msgid "Make a new token"
+msgstr "Crear un token nuevo"
+
+#. Team, directory sync (TM8). Under the question whether to make a new token while one is in use.
+msgctxt "team_sync_new_token_effect"
+msgid "The current token stops working. You’ll see the new one once."
+msgstr "El token actual deja de funcionar. Verás el nuevo una sola vez."
+
+#. Team, directory sync (TM8). The row that ends it.
+msgctxt "team_sync_turn_off"
+msgid "Turn off sync"
+msgstr "Desactivar la sincronización"
+
+#. Team, directory sync (TM8). Under the question whether to end it.
+msgctxt "team_sync_turn_off_effect"
+msgid "Your directory no longer adds or removes people. Nobody is removed now."
+msgstr "Tu directorio ya no añade ni quita personas. Ahora no se quita a nadie."
 
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "Comparé el número de seguridad con el del otro dispositivo."
 
+#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
+msgctxt "team_wait_compare_own"
+msgid "Look for this number on your new device. Approve only if it’s the same."
+msgstr "Busca este número en tu nuevo dispositivo. Aprueba solo si es el mismo."
+
+#. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
+msgctxt "team_wait_compare_person"
+msgid "Ask this person which number their new device shows. Approve only if it’s the same."
+msgstr "Pregunta a esta persona qué número muestra su nuevo dispositivo. Aprueba solo si es el mismo."
+
+#. Team, waiting devices (TM3). After an admin approved a colleague's device.
+msgctxt "team_wait_confirm_own"
+msgid "Each person confirms the new device on one of their own before it can read their personal projects."
+msgstr "Cada persona confirma el dispositivo nuevo en uno suyo antes de que pueda leer sus proyectos personales."
+
 #. TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.
 msgctxt "team_wait_empty"
 msgid "No device admissions were verified for this sign-in."
 msgstr "No se verificó ninguna solicitud de admisión de dispositivos para este inicio de sesión."
 
+#. Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.
+msgctxt "team_wait_gone"
+msgid "This device is no longer waiting."
+msgstr "Este dispositivo ya no está esperando."
+
+#. Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.
+msgctxt "team_wait_leave"
+msgid "Don’t know a device? Leave it here. It gets no access until someone approves it."
+msgstr "¿No conoces un dispositivo? Déjalo aquí. No tendrá acceso hasta que alguien lo apruebe."
+
+#. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
+msgctxt "team_wait_no_number"
+msgid "No safety number yet, so there’s nothing to compare."
+msgstr "Aún no hay número de seguridad, así que no hay nada que comparar."
+
 #. Team waiting for approval (TM3): the 60-digit safety number on the device admission.
 msgctxt "team_wait_number"
 msgid "Safety number"
 msgstr "Número de seguridad"
+
+#. Team, waiting devices (TM3). Who can approve a device that this person can't.
+msgctxt "team_wait_other"
+msgid "An Owner, Admin or IT admin has to approve this device."
+msgstr "Un propietario, administrador o administrador de TI tiene que aprobar este dispositivo."
 
 #. Team waiting for approval (TM3): read the waiting admissions again.
 msgctxt "team_wait_refresh"
@@ -21278,6 +22425,26 @@ msgstr "Actualizar"
 msgctxt "team_wait_refuse"
 msgid "Refuse"
 msgstr "Rechazar"
+
+#. Team, audit log (TM7). The button, and the title of its sheet.
+msgctxt "team_webhook_add"
+msgid "Add a webhook"
+msgstr "Añadir un webhook"
+
+#. Team, audit log (TM7). Nothing could be delivered to this webhook since {time}.
+msgctxt "team_webhook_failing"
+msgid "Failing since {}"
+msgstr "Falla desde: {}"
+
+#. Team, audit log (TM7). Under the question whether to remove a webhook.
+msgctxt "team_webhook_remove_effect"
+msgid "The audit log is no longer sent there."
+msgstr "El registro de auditoría deja de enviarse ahí."
+
+#. Team, audit log (TM7). The web addresses the log is sent to. Webhook is the technical term.
+msgctxt "team_webhooks"
+msgid "Webhooks"
+msgstr "Webhooks"
 
 #. Android Programs gallery and install review. Templates.
 msgctxt "templates"

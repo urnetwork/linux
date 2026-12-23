@@ -3967,10 +3967,25 @@ msgctxt "bot_work_working"
 msgid "Working"
 msgstr "Đang làm việc"
 
+#. Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.
+msgctxt "bridge_address_uncertain"
+msgid "This address may belong to another device."
+msgstr "Địa chỉ này có thể thuộc về thiết bị khác."
+
 #. Account Bridge endpoint and device controls. All endpoints on this device
 msgctxt "bridge_all_endpoints"
 msgid "All endpoints on this device"
 msgstr "Mọi điểm cuối trên thiết bị này"
+
+#. Bridge (BR2), this device. The button that confirms the ports shown, so the device starts telling others about them.
+msgctxt "bridge_confirm"
+msgid "Confirm ports"
+msgstr "Xác nhận cổng"
+
+#. Bridge (BR2), this device. Title over its ports before the person confirmed them.
+msgctxt "bridge_confirm_ports"
+msgid "Other devices don’t see these ports until you confirm them."
+msgstr "Thiết bị khác không thấy các cổng này cho đến khi bạn xác nhận."
 
 #. Account Bridge endpoint and device controls. Destination
 msgctxt "bridge_destination"
@@ -3986,6 +4001,21 @@ msgstr "Thiết bị đã bị tạm ngưng"
 msgctxt "bridge_endpoints"
 msgid "Endpoints"
 msgstr "Điểm cuối"
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.
+msgctxt "bridge_field_full"
+msgid "This list is full."
+msgstr "Danh sách này đã đầy."
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address.
+msgctxt "bridge_field_held"
+msgid "Already in the list."
+msgstr "Đã có trong danh sách."
+
+#. Bridge, a public name's sign-in (BR5). Under the field that adds a path or an invited address: what was typed is neither.
+msgctxt "bridge_field_invalid"
+msgid "Check what you typed."
+msgstr "Hãy kiểm tra nội dung đã nhập."
 
 #. Android Account Bridge BR1, a noun labeling an endpoint that forwards a port.
 msgctxt "bridge_forward"
@@ -4052,6 +4082,11 @@ msgctxt "bridge_own_device"
 msgid "Your other device"
 msgstr "Thiết bị khác của bạn"
 
+#. Bridge (BR1). This device holds the lists of the person's own devices, not those of the whole team.
+msgctxt "bridge_own_only"
+msgid "Only your own devices are listed here."
+msgstr "Ở đây chỉ có thiết bị của bạn."
+
 #. Account Bridge endpoint and device controls. Port label
 msgctxt "bridge_port_label"
 msgid "Port label"
@@ -4087,10 +4122,75 @@ msgctxt "bridge_request_unavailable"
 msgid "Access requests for this endpoint are unavailable."
 msgstr "Không thể yêu cầu quyền truy cập điểm cuối này."
 
+#. Bridge, a blocked endpoint (BR4). The button that adds the access rule shown over it, for someone who may edit the rules.
+msgctxt "bridge_rule_add"
+msgid "Add this rule"
+msgstr "Thêm quy tắc này"
+
+#. Bridge, a blocked endpoint (BR4). After the rule was added.
+msgctxt "bridge_rule_added"
+msgid "Rule added."
+msgstr "Đã thêm quy tắc."
+
 #. Account Bridge endpoint and device controls. Adding this rule is coming soon.
 msgctxt "bridge_rule_coming"
 msgid "Adding this rule is coming soon."
 msgstr "Sắp có thể thêm quy tắc này."
+
+#. Bridge, a blocked endpoint (BR4). The core found no single access rule to add.
+msgctxt "bridge_rule_none"
+msgid "No single rule would open this."
+msgstr "Không có quy tắc đơn lẻ nào mở được."
+
+#. Bridge, a blocked endpoint (BR4). Title over the one access rule that would let this device in, and whom else it would let in.
+msgctxt "bridge_rule_title"
+msgid "What would open it"
+msgstr "Điều gì sẽ mở quyền truy cập"
+
+#. Bridge, a blocked endpoint (BR4). The rule could not be worked out; Retry stands beside it.
+msgctxt "bridge_rule_unread"
+msgid "The access rules couldn’t be read."
+msgstr "Không đọc được quy tắc truy cập."
+
+#. Bridge, a public name's sign-in (BR5). Under the question whether to save.
+msgctxt "bridge_save_effect"
+msgid "Visitors get the new rules at once."
+msgstr "Quy tắc mới áp dụng ngay cho khách truy cập."
+
+#. Bridge (BR1). The words in the empty search field over the devices.
+msgctxt "bridge_search_devices"
+msgid "Search devices"
+msgstr "Tìm thiết bị"
+
+#. Bridge (BR2, BR3). The words in the empty search field over the endpoints.
+msgctxt "bridge_search_endpoints"
+msgid "Search names, ports and addresses"
+msgstr "Tìm tên, cổng và địa chỉ"
+
+#. Bridge (BR2, BR3). The group of ports a device forwards to somewhere else.
+msgctxt "bridge_section_forwards"
+msgid "Forwards"
+msgstr "Chuyển tiếp"
+
+#. Bridge (BR2, BR3). The group of names reachable from the internet.
+msgctxt "bridge_section_public"
+msgid "Public names"
+msgstr "Tên công khai"
+
+#. Bridge (BR2, BR3). The group of subnets a device routes, and the devices of its local network.
+msgctxt "bridge_section_routes"
+msgid "Subnets and local devices"
+msgstr "Mạng con và thiết bị cục bộ"
+
+#. Bridge (BR2, BR3). The group of ports a device listens on.
+msgctxt "bridge_section_services"
+msgid "Services"
+msgstr "Dịch vụ"
+
+#. Bridge (BR2), one endpoint. Label of what it is, such as a port map and the program's own words.
+msgctxt "bridge_service"
+msgid "Service"
+msgstr "Dịch vụ"
 
 #. Account Bridge endpoint and device controls. DNS-SD service type
 msgctxt "bridge_service_type"
@@ -4111,6 +4211,11 @@ msgstr "Thiết bị được gắn thẻ"
 msgctxt "bridge_visibility_scope"
 msgid "This changes which endpoints other devices can see."
 msgstr "Thao tác này thay đổi những điểm cuối mà thiết bị khác có thể thấy."
+
+#. Bridge (BR2), this device. The switch of the device or of one port.
+msgctxt "bridge_visible"
+msgid "Visible to other devices"
+msgstr "Hiển thị với thiết bị khác"
 
 #. Android Bridge BR5. Anyone with a URnetwork account
 msgctxt "bridge_visitor_accounts"
@@ -4166,6 +4271,11 @@ msgstr "Thành viên mạng"
 msgctxt "bridge_visitor_optional"
 msgid "Optional"
 msgstr "Không bắt buộc"
+
+#. Bridge, a public name's sign-in (BR5). Label of the field that adds a path of the site, such as /admin.
+msgctxt "bridge_visitor_path"
+msgid "Path, such as /admin"
+msgstr "Đường dẫn, ví dụ /admin"
 
 #. Android Bridge BR5. Visitors pay for data
 msgctxt "bridge_visitor_pays"
@@ -4246,6 +4356,11 @@ msgstr "Thêm hộp thư"
 msgctxt "burner_address_label"
 msgid "Address"
 msgstr "Địa chỉ"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under an old address of it that was replaced: mail still arrives there until the date.
+msgctxt "burner_address_receives_until"
+msgid "Receives until {}"
+msgstr "Nhận đến {}"
 
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The first of a row of chips under All inboxes: mail of every inbox, not of one. The other chips are addresses.
 msgctxt "burner_all"
@@ -4433,6 +4548,11 @@ msgstr "Ghi chú danh mục"
 msgctxt "burner_category_open"
 msgid "Open category"
 msgstr "Mở danh mục"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The row that opens all the mail of the category or of a shared group address.
+msgctxt "burner_category_open_inbox"
+msgid "All its mail"
+msgstr "Tất cả thư"
 
 #. Burner categories (B6 and B8 in DESIGN-UI.md). The label or status reads Address created. Retry to save its login.
 msgctxt "burner_category_partial"
@@ -4959,6 +5079,11 @@ msgctxt "burner_fill_passwords_unsupported"
 msgid "Not available on this phone"
 msgstr "Không khả dụng trên điện thoại này"
 
+#. Burner, a product name, is the app's private email and password manager. The field over a long list on Burner's home (B1 in DESIGN-UI.md): it shows only the inboxes, groups and categories whose name, address or site matches. It does not search messages.
+msgctxt "burner_filter_home"
+msgid "Find an inbox or category"
+msgstr "Tìm hộp thư hoặc danh mục"
+
 #. One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. In a menu: put a flag on the email, to find it again. A verb.
 msgctxt "burner_flag"
 msgid "Flag"
@@ -5126,6 +5251,11 @@ msgctxt "burner_group_private"
 msgid "Private group"
 msgstr "Nhóm riêng tư"
 
+#. Burner group (B16 in DESIGN-UI.md). The one line under the question whether to remove a person from a mail group: after it they can no longer read the group's shared inbox.
+msgctxt "burner_group_remove_line"
+msgid "Removing someone also ends their way in to the group’s mail."
+msgstr "Người bị xóa cũng không còn truy cập được thư của nhóm."
+
 #. TalkBack label for removing the named member from a Burner group (B16 in DESIGN-UI.md). The placeholder is the member's name, address, or ID.
 msgctxt "burner_group_remove_person_accessibility"
 msgid "Remove %1$s from the group"
@@ -5201,6 +5331,11 @@ msgctxt "burner_inbox_notify"
 msgid "Notify me"
 msgstr "Thông báo cho tôi"
 
+#. Burner, a product name, is the app's private email and password manager. New inbox (B9 in DESIGN-UI.md): the new email address was made, but the name the person gave it and whether All inboxes shows it could not be saved. A Retry button under it saves those alone.
+msgctxt "burner_inbox_settings_failed"
+msgid "Inbox created. Its settings weren’t saved."
+msgstr "Đã tạo hộp thư đến. Cài đặt của hộp thư chưa được lưu."
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The heading over the person's email inboxes.
 msgctxt "burner_inboxes"
 msgid "Inboxes"
@@ -5221,6 +5356,71 @@ msgctxt "burner_indexer_busy"
 msgid "Indexer busy"
 msgstr "Trình lập chỉ mục đang bận"
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Before the person changes its keeper: the amount of money already set aside for it stays as it is.
+msgctxt "burner_indexer_commitment"
+msgid "{} is already set aside for it. This doesn’t change that."
+msgstr "Đã trích {} cho nó. Việc này không thay đổi khoản đó."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that deletes it, the title of the question before it, and its button.
+msgctxt "burner_indexer_delete"
+msgid "Delete the indexer"
+msgstr "Xóa trình lập chỉ mục"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is deleted.
+msgctxt "burner_indexer_delete_line"
+msgid "It stops, and its name and settings are deleted. This can’t be undone."
+msgstr "Nó sẽ dừng, tên và cài đặt của nó bị xóa. Không thể hoàn tác."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Why it cannot be given this member's mailbox yet: the company that rents the machine has a notice about what it could see, which the person reads and accepts first, in Settings.
+msgctxt "burner_indexer_disclosure"
+msgid "Read and accept this provider’s disclosure in Settings first."
+msgstr "Trước tiên hãy đọc và chấp nhận thông tin công bố của nhà cung cấp này trong Cài đặt."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The name of the setting for its keeper: the person's own always-on device that starts it again after its machine is lost. Shown beside that device's name, and as the title of the choice.
+msgctxt "burner_indexer_keeper"
+msgid "Keeper"
+msgstr "Người trông giữ"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Explains the keeper, the person's own device that starts it again.
+msgctxt "burner_indexer_keeper_line"
+msgid "An always-on device of yours that restarts this indexer if its machine is lost."
+msgstr "Một thiết bị luôn bật của bạn, sẽ khởi động lại trình lập chỉ mục này nếu máy của nó bị mất."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person chose a keeper: that device may not be one.
+msgctxt "burner_indexer_keeper_refused"
+msgid "That device can’t be the keeper."
+msgstr "Thiết bị đó không thể làm người trông giữ."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.
+msgctxt "burner_indexer_lost"
+msgid "Stopped: its machine was lost"
+msgstr "Đã dừng: máy của nó đã mất"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that gives it this member's mailbox, and the title of the question before it.
+msgctxt "burner_indexer_mail_allow"
+msgid "Let it read your mail"
+msgstr "Cho phép đọc thư của bạn"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.
+msgctxt "burner_indexer_mail_allow_line"
+msgid "It can then read and search everything in your mailbox, now and later."
+msgstr "Khi đó nó có thể đọc và tìm kiếm mọi thứ trong hộp thư của bạn, bây giờ và sau này."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.
+msgctxt "burner_indexer_mail_stop"
+msgid "Stop it reading your mail"
+msgstr "Không cho đọc thư của bạn nữa"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is taken away from it: what it can no longer do.
+msgctxt "burner_indexer_mail_stop_line"
+msgid "It can no longer open or search your mailbox."
+msgstr "Nó không thể mở hoặc tìm kiếm hộp thư của bạn nữa."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. The row that starts moving the network's mail from the device that has it to another one the person picks.
+msgctxt "burner_indexer_move"
+msgid "Move your mail to another device"
+msgstr "Chuyển thư của bạn sang thiết bị khác"
+
 #. A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.
 msgctxt "burner_indexer_not_set_up"
 msgid "No mail indexer is set up"
@@ -5230,6 +5430,41 @@ msgstr "Chưa thiết lập trình lập chỉ mục thư"
 msgctxt "burner_indexer_online"
 msgid "Indexer online"
 msgstr "Trình lập chỉ mục đang trực tuyến"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.
+msgctxt "burner_indexer_pending"
+msgid "Done here. Another device still has to follow."
+msgstr "Đã xong ở đây. Một thiết bị khác vẫn cần thực hiện tiếp."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. A warning on its page: the device that should receive mail cannot.
+msgctxt "burner_indexer_problem"
+msgid "It can’t receive mail right now."
+msgstr "Hiện không nhận được thư."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.
+msgctxt "burner_indexer_receives"
+msgid "Receives mail for {}"
+msgstr "Nhận thư cho {}"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.
+msgctxt "burner_indexer_reserve"
+msgid "Reserve each month"
+msgstr "Dự trữ mỗi tháng"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Under the switch that sets its cost for a month aside from the balance.
+msgctxt "burner_indexer_reserve_line"
+msgid "Set aside from your balance for this indexer alone. If it stops early, the rest comes back."
+msgstr "Được trích từ số dư của bạn chỉ cho trình lập chỉ mục này. Nếu dừng sớm, phần còn lại được trả về."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The month that was set aside for it from the network's balance ends on this date.
+msgctxt "burner_indexer_reserved"
+msgid "Reserved until {}"
+msgstr "Đã dự trữ đến {}"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.
+msgctxt "burner_indexer_running"
+msgid "Running"
+msgstr "Đang chạy"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.
 msgctxt "burner_indexer_set_up"
@@ -5241,6 +5476,36 @@ msgctxt "burner_indexer_standing"
 msgid "Indexer set up"
 msgstr "Đã thiết lập trình lập chỉ mục"
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that stops it, the title of the question before it, and its button.
+msgctxt "burner_indexer_stop"
+msgid "Stop the indexer"
+msgstr "Dừng trình lập chỉ mục"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before it is stopped: what stops with it.
+msgctxt "burner_indexer_stop_line"
+msgid "While it’s stopped, it receives no mail and answers no searches."
+msgstr "Khi đã dừng, nó không nhận thư và không trả lời tìm kiếm."
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: a person stopped it.
+msgctxt "burner_indexer_stopped"
+msgid "Stopped"
+msgstr "Đã dừng"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the network's prepaid balance, which pays for it, was used up.
+msgctxt "burner_indexer_stopped_balance"
+msgid "Stopped: the balance ran out"
+msgstr "Đã dừng: số dư đã hết"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is being stopped.
+msgctxt "burner_indexer_stopping"
+msgid "Stopping…"
+msgstr "Đang dừng…"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.
+msgctxt "burner_indexer_unfunded"
+msgid "The balance doesn’t cover the next 30 days."
+msgstr "Số dư không đủ cho 30 ngày tới."
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.
 msgctxt "burner_indexer_unknown"
 msgid "Couldn’t check for an indexer"
@@ -5250,6 +5515,11 @@ msgstr "Không kiểm tra được có trình lập chỉ mục hay không"
 msgctxt "burner_indexer_unreachable"
 msgid "Indexer unreachable"
 msgstr "Không kết nối được trình lập chỉ mục"
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On the page that sets one up: the one sentence that says why.
+msgctxt "burner_indexer_why"
+msgid "An indexer receives your mail and searches it while your devices are off."
+msgstr "Trình lập chỉ mục nhận và tìm kiếm thư của bạn khi các thiết bị của bạn đang tắt."
 
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Beside the addresses of people in the person's own network, whose mail never leaves it.
 msgctxt "burner_inside"
@@ -5300,6 +5570,16 @@ msgstr "Mở liên kết"
 msgctxt "burner_link_title"
 msgid "Open this link?"
 msgstr "Mở liên kết này?"
+
+#. Burner, a product name, is the app's private email and password manager. The quiet line over the person's mail (B1 in DESIGN-UI.md) when this device reads it now, live, from the computer that receives it. The placeholder is that computer's name.
+msgctxt "burner_live_from"
+msgid "Live from {}"
+msgstr "Trực tiếp từ {}"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. The menu action of a login, and the title of the sheet it opens, which lists who has sent mail to that login's address.
+msgctxt "burner_login_mail_from"
+msgid "Who has sent mail"
+msgstr "Ai đã gửi thư"
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A line over the categories: the saved logins could not be read.
 msgctxt "burner_logins_failed"
@@ -5556,6 +5836,21 @@ msgctxt "burner_outcomes_failed"
 msgid "What became of it can’t be read right now."
 msgstr "Hiện chưa xem được điều gì đã xảy ra với thư."
 
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Capital letters.
+msgctxt "burner_password_capitals"
+msgid "Capitals"
+msgstr "Chữ hoa"
+
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Digits.
+msgctxt "burner_password_numbers"
+msgid "Numbers"
+msgstr "Chữ số"
+
+#. Burner, a product name, is the app's private email and password manager. Beside a new random password, a switch for the kind of characters it is made of, along with small letters. Punctuation and signs.
+msgctxt "burner_password_symbols"
+msgid "Symbols"
+msgstr "Ký hiệu"
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. A tag on one whose address is paused, so it receives nothing for now.
 msgctxt "burner_paused"
 msgid "Paused"
@@ -5705,6 +6000,11 @@ msgstr "Chủ sở hữu hoặc quản trị viên có thể sửa"
 msgctxt "burner_records_approve"
 msgid "Step up with my approval"
 msgstr "Tăng cường khi tôi phê duyệt"
+
+#. Burner, a product name, is the app's private email and password manager. After the person confirmed a change that they had been shown, such as a mail setting or a stop: what it would change is no longer what they saw, so nothing was done and they look at it again.
+msgctxt "burner_records_changed"
+msgid "This changed since you opened it. Check it again."
+msgstr "Nội dung này đã thay đổi từ khi bạn mở. Hãy kiểm tra lại."
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_check"
@@ -6016,6 +6316,51 @@ msgctxt "burner_reply"
 msgid "Reply"
 msgstr "Trả lời"
 
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form for a message that arrived at a category's address: the app cannot send from there yet, and an answer from another address would give that address to the sender.
+msgctxt "burner_reply_from_category"
+msgid "You can’t reply from a category’s address yet. A reply from another address would show it to the sender."
+msgstr "Bạn chưa thể trả lời từ địa chỉ của danh mục. Trả lời từ địa chỉ khác sẽ để lộ địa chỉ đó cho người gửi."
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.
+msgctxt "burner_rotate_address_line"
+msgid "The old address keeps receiving for 30 days. Mail already here stays."
+msgstr "Địa chỉ cũ vẫn nhận thư trong 30 ngày. Thư đã có ở đây được giữ lại."
+
+#. Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.
+msgctxt "burner_rotate_another"
+msgid "Another password"
+msgstr "Mật khẩu khác"
+
+#. Burner, a product name, is the app's private email and password manager. Before the person replaces a login's password: the old one is written into the login's own notes. The placeholder is the login's name.
+msgctxt "burner_rotate_password_line"
+msgid "The old password goes into {}’s notes, with today’s date."
+msgstr "Mật khẩu cũ được lưu vào ghi chú của {} kèm ngày hôm nay."
+
+#. Burner, a product name, is the app's private email and password manager. Written into a login's notes, on a line of its own just before the password that was replaced on that date.
+msgctxt "burner_rotate_password_note"
+msgid "Old password, replaced {}:"
+msgstr "Mật khẩu cũ, đã thay ngày {}:"
+
+#. Burner, a product name, is the app's private email and password manager. After a login's new password was saved here: the site itself still has the old one, so the person changes it there. The placeholder is the login's name.
+msgctxt "burner_rotate_password_update"
+msgid "Saved. Now change it at {}."
+msgstr "Đã lưu. Bây giờ hãy đổi ở {}."
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. A switch, off at first, while the person replaces a category's address: the old address stops receiving at once.
+msgctxt "burner_rotate_stop_now"
+msgid "Stop the old address now"
+msgstr "Dừng địa chỉ cũ ngay"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. On a login whose category has a new address: the site still has the old one.
+msgctxt "burner_rotate_update_site"
+msgid "Change your address at this site"
+msgstr "Đổi địa chỉ của bạn ở trang này"
+
+#. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. After a category's address was replaced, over the list of the sites that still have the old one.
+msgctxt "burner_rotate_update_sites"
+msgid "Change your address at these sites"
+msgstr "Đổi địa chỉ của bạn ở các trang này"
+
 #. A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The search row over All inboxes. A tap opens search.
 msgctxt "burner_search_all"
 msgid "Search all inboxes"
@@ -6181,6 +6526,16 @@ msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "Gửi lại"
 
+#. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
+msgctxt "burner_send_when_approved"
+msgid "Send when approved"
+msgstr "Gửi khi được phê duyệt"
+
+#. Burner, a product name, is the app's private email and password manager. Beside the button that makes an email address (B2 and B9 in DESIGN-UI.md), under the switch Send when approved (burner_send_when_approved): what the same switch does for a new address. With it on, the person's yes on another device makes the address at once.
+msgctxt "burner_send_when_approved_address"
+msgid "This also creates an address as soon as you approve it."
+msgstr "Tùy chọn này cũng tạo địa chỉ ngay khi bạn phê duyệt."
+
 #. What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the email's subject. The placeholder is the person's own address it went out from.
 msgctxt "burner_sent_from"
 msgid "from {}"
@@ -6342,6 +6697,11 @@ msgstr "Một số thư không đọc được trên thiết bị này."
 msgctxt "burner_waiting"
 msgid "Waiting for approval on another device"
 msgstr "Đang chờ phê duyệt trên thiết bị khác"
+
+#. Burner, a product name, is the app's private email and password manager. Making a personal email address (B2 and B9 in DESIGN-UI.md). Under the words Waiting for approval on another device (burner_waiting): the address was not made, and it is made only when the person presses the button again after they approved it there.
+msgctxt "burner_waiting_address_line"
+msgid "The address isn’t created yet. After you approve it there, try again."
+msgstr "Địa chỉ chưa được tạo. Sau khi bạn phê duyệt ở đó, hãy thử lại."
 
 #. Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. Under the words Waiting for approval on another device (burner_waiting): the email has not gone, and it goes only when the person presses the button again after they approved it there.
 msgctxt "burner_waiting_line"
@@ -6883,6 +7243,11 @@ msgctxt "companion"
 msgid "Companion"
 msgstr "Đối tác"
 
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_activity_unread"
+msgid "The charges couldn't be read."
+msgstr "Không đọc được các khoản phí."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.
 msgctxt "compute_add_credit"
 msgid "Add credit"
@@ -6969,6 +7334,16 @@ msgctxt "compute_auto_renew_turn_on"
 msgid "Turn on"
 msgstr "Bật"
 
+#. The compute balance page (T7 in DESIGN-UI.md): over figures kept from an earlier read, because there is no connection. {time} is the date and time they were read.
+msgctxt "compute_balance_as_of"
+msgid "Balance as of {}"
+msgstr "Số dư tính đến {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_balance_unread"
+msgid "The balance couldn't be read."
+msgstr "Không đọc được số dư."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
 msgctxt "compute_breakdown_empty"
 msgid "Nothing to show."
@@ -6998,6 +7373,16 @@ msgstr "Theo mô hình"
 msgctxt "compute_by_service"
 msgid "By service"
 msgstr "Theo dịch vụ"
+
+#. The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.
+msgctxt "compute_charge_asked"
+msgid "{} was asked for"
+msgstr "Mô hình được yêu cầu là {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): beside a charge that came to more than was reserved for it. {amount} is money, such as $0.0021.
+msgctxt "compute_charge_overrun"
+msgid "{} over the reservation"
+msgstr "Vượt khoản giữ chỗ {}"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Read aloud for one bar of the daily spend chart: the day ({day}, as the locale writes a date: "Dec 8, 2026" in English) and its amount ({amount}, as "$4.10").
 msgctxt "compute_chart_day"
@@ -7029,10 +7414,25 @@ msgctxt "compute_checkout_threshold"
 msgid "Turn on auto-renew with this purchase"
 msgstr "Bật tự động nạp với lần mua này"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.
+msgctxt "compute_cloud_checked"
+msgid "Your devices check everything it boots."
+msgstr "Thiết bị của bạn kiểm tra mọi thứ mà nó khởi động."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.
+msgctxt "compute_cloud_partly_checked"
+msgid "Your devices check its chip's report and its firmware. Google vouches for the rest of what it boots."
+msgstr "Thiết bị của bạn kiểm tra báo cáo của chip và firmware. Google bảo đảm cho phần còn lại mà nó khởi động."
+
 #. The verified prices for a person's connected cloud accounts cannot be displayed. This does not block opening the cloud setup wizard.
 msgctxt "compute_cloud_price_unavailable"
 msgid "Prices for your connected clouds are unavailable."
 msgstr "Không có giá cho các dịch vụ đám mây đã kết nối của bạn."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
+msgctxt "compute_credits_lowered"
+msgid "This coin pays for at most {} at a time."
+msgstr "Mỗi lần đồng tiền này chỉ thanh toán được tối đa {}."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.
 msgctxt "compute_held"
@@ -7065,6 +7465,71 @@ msgid "Local models free · {} remote model"
 msgid_plural "Local models free · {} remote models"
 msgstr[0] "Mô hình cục bộ miễn phí · {} mô hình từ xa"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.
+msgctxt "compute_launch_changed"
+msgid "The seller's terms changed. Check them, then continue."
+msgstr "Điều khoản của người bán đã thay đổi. Hãy kiểm tra rồi tiếp tục."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
+msgctxt "compute_launch_failed"
+msgid "That didn't go through. Check your enclaves, then try again."
+msgstr "Chưa hoàn tất. Hãy kiểm tra các enclave của bạn rồi thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
+msgctxt "compute_launch_machine"
+msgid "Machine"
+msgstr "Máy"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the field with an enclave's (a private server's) name.
+msgctxt "compute_launch_name"
+msgid "Enclave name"
+msgstr "Tên enclave"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: the new enclave has no name yet.
+msgctxt "compute_launch_name_needed"
+msgid "Name the enclave first."
+msgstr "Hãy đặt tên cho enclave trước."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.
+msgctxt "compute_launch_no_sellers"
+msgid "No seller offers this machine right now."
+msgstr "Hiện không có người bán nào cung cấp máy này."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's price an hour.
+msgctxt "compute_launch_price"
+msgid "Price"
+msgstr "Giá"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.
+msgctxt "compute_launch_read_first"
+msgid "Read the text above first."
+msgstr "Hãy đọc nội dung ở trên trước."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.
+msgctxt "compute_launch_reserve"
+msgid "Reserve this month"
+msgstr "Đặt trước tháng này"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why Continue is off: no seller is chosen yet.
+msgctxt "compute_launch_seller"
+msgid "Choose a seller first."
+msgstr "Hãy chọn người bán trước."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title over the sellers of machines to choose from, and the label of the chosen seller.
+msgctxt "compute_launch_sellers"
+msgid "Seller"
+msgstr "Người bán"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.
+msgctxt "compute_launch_started"
+msgid "{} is starting."
+msgstr "{} đang khởi động."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.
+msgctxt "compute_launch_unread"
+msgid "The sellers' prices couldn't be read."
+msgstr "Không đọc được giá của người bán."
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "compute_local_wait_saving"
 msgid "Saved by waiting on this device"
@@ -7095,6 +7560,16 @@ msgctxt "compute_monthly_plan"
 msgid "Monthly plan: {} a month"
 msgstr "Gói hằng tháng: {} mỗi tháng"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan was bought by card on the website ur.io, and is changed or ended there.
+msgctxt "compute_monthly_stripe"
+msgid "Billed by card on ur.io: change or end it there."
+msgstr "Tính phí qua thẻ trên ur.io: thay đổi hoặc kết thúc tại đó."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.
+msgctxt "compute_next_spent"
+msgid "You've used this month's {0} compute credits. {1} has {2} each month."
+msgstr "Bạn đã dùng hết {0} tín dụng điện toán của tháng này. {1} có {2} mỗi tháng."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the services: what agents do that costs nothing.
 msgctxt "compute_no_charge"
 msgid "Web fetch, calendars and connected services: no charge."
@@ -7115,10 +7590,175 @@ msgctxt "compute_packs_none"
 msgid "Nothing is on sale right now."
 msgstr "Hiện không có gì được bán."
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.
+msgctxt "compute_pay_added"
+msgid "Paid. {} of credit was added."
+msgstr "Đã thanh toán. Đã nạp {} tín dụng."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.
+msgctxt "compute_pay_adding"
+msgid "Paid. Adding it can take a few minutes."
+msgstr "Đã thanh toán. Có thể mất vài phút để cộng vào."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
+msgctxt "compute_pay_daily_limit"
+msgid "This network can't add more credit today. Try again tomorrow."
+msgstr "Hôm nay mạng này không thể nạp thêm tín dụng. Hãy thử lại vào ngày mai."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.
+msgctxt "compute_pay_failed"
+msgid "The payment service didn't answer. Try again."
+msgstr "Dịch vụ thanh toán không phản hồi. Hãy thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.
+msgctxt "compute_pay_guest"
+msgid "Add a sign-in so you can get back to what you buy."
+msgstr "Hãy thêm một cách đăng nhập để bạn có thể quay lại những gì mình mua."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.
+msgctxt "compute_pay_guest_unknown"
+msgid "We couldn't check how you sign in. Try again."
+msgstr "Không kiểm tra được cách bạn đăng nhập. Hãy thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.
+msgctxt "compute_pay_in_browser"
+msgid "Finish paying in your browser. This updates when you come back."
+msgstr "Hãy hoàn tất thanh toán trong trình duyệt. Nội dung này cập nhật khi bạn quay lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.
+msgctxt "compute_pay_no_browser"
+msgid "No browser opened. Copy the link and pay on any device."
+msgstr "Không mở được trình duyệt. Hãy sao chép liên kết và thanh toán trên bất kỳ thiết bị nào."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.
+msgctxt "compute_pay_not_charged"
+msgid "Nothing was charged."
+msgstr "Chưa có khoản nào bị tính phí."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.
+msgctxt "compute_pay_offer_changed"
+msgid "The price or the plan changed. Check it, then continue."
+msgstr "Giá hoặc gói đã thay đổi. Hãy kiểm tra rồi tiếp tục."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
+msgctxt "compute_pay_offline"
+msgid "You're offline. Connect, then try again."
+msgstr "Bạn đang ngoại tuyến. Hãy kết nối rồi thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.
+msgctxt "compute_pay_on"
+msgid "{} is on."
+msgstr "{} đang hoạt động."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that opens the payment page in the browser again.
+msgctxt "compute_pay_open_page"
+msgid "Open the payment page"
+msgstr "Mở trang thanh toán"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
+msgctxt "compute_pay_paid_not_accepted"
+msgid "Paid, but the store's receipt wasn't accepted. Contact support to sort it out."
+msgstr "Đã thanh toán, nhưng biên nhận của cửa hàng không được chấp nhận. Hãy liên hệ bộ phận hỗ trợ để giải quyết."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.
+msgctxt "compute_pay_paid_other_network"
+msgid "Paid. This purchase belongs to another network, which gets it."
+msgstr "Đã thanh toán. Giao dịch mua này thuộc về một mạng khác và mạng đó sẽ nhận."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.
+msgctxt "compute_pay_store_busy"
+msgid "The store is still finishing an earlier purchase. Try again when it's done."
+msgstr "Cửa hàng vẫn đang hoàn tất một giao dịch mua trước đó. Hãy thử lại khi xong."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.
+msgctxt "compute_pay_store_failed"
+msgid "The store didn't answer. Try again."
+msgstr "Cửa hàng không phản hồi. Hãy thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
+msgctxt "compute_pay_store_missing"
+msgid "The store doesn't offer this plan to your account."
+msgstr "Cửa hàng không cung cấp gói này cho tài khoản của bạn."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
+msgctxt "compute_pay_store_other_account"
+msgid "Your plan was bought with another store account. Switch to that account in the store to change it."
+msgstr "Gói của bạn được mua bằng một tài khoản cửa hàng khác. Hãy chuyển sang tài khoản đó trong cửa hàng để thay đổi."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
+msgctxt "compute_pay_store_other_network"
+msgid "This store account already pays for another network's plan. Switch store accounts, or end that plan first."
+msgstr "Tài khoản cửa hàng này đang trả tiền cho gói của một mạng khác. Hãy đổi tài khoản hoặc kết thúc gói đó trước."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
+msgctxt "compute_pay_store_two"
+msgid "This store account pays for two plans of this network. End one in the store, then continue."
+msgstr "Tài khoản cửa hàng này đang trả tiền cho hai gói của mạng này. Hãy kết thúc một gói trong cửa hàng rồi tiếp tục."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
+msgctxt "compute_pay_unknown"
+msgid "We can't tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
+msgstr "Chưa thể biết bạn đã bị tính phí hay chưa. Nếu có, thông tin sẽ tự hiện ở đây, nên hãy chờ trước khi thanh toán lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.
+msgctxt "compute_pay_waiting_store"
+msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
+msgstr "Cửa hàng vẫn đang hoàn tất giao dịch mua này. Nó sẽ hiện ở đây khi xong, nên đừng mua lại."
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as "$25.00".
 msgctxt "compute_per_month"
 msgid "{} a month"
 msgstr "{} mỗi tháng"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan is billed by another store than this device buys in.
+msgctxt "compute_plan_change_there"
+msgid "Your plan is billed somewhere else, so change it there."
+msgstr "Gói của bạn được tính phí ở nơi khác, nên hãy thay đổi tại đó."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of the credits set aside to keep stored files for 30 days.
+msgctxt "compute_plan_kept"
+msgid "Set aside to keep it"
+msgstr "Để riêng cho việc lưu giữ"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a smaller plan than the one in force can't be started now.
+msgctxt "compute_plan_larger_only"
+msgid "Only a larger plan can start now."
+msgstr "Hiện chỉ có thể bắt đầu gói lớn hơn."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of what storing files costs a month.
+msgctxt "compute_plan_month"
+msgid "Cost each month"
+msgstr "Chi phí mỗi tháng"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
+msgctxt "compute_plan_not_here"
+msgid "This plan isn't sold on this device."
+msgstr "Gói này không được bán trên thiết bị này."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
+msgctxt "compute_plan_test_build"
+msgid "This test build can't sell plans."
+msgstr "Bản thử nghiệm này không thể bán gói."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
+msgctxt "compute_plan_yours"
+msgid "Your plan"
+msgstr "Gói của bạn"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the chosen plan is in force.
+msgctxt "compute_plan_yours_already"
+msgid "You already have this plan."
+msgstr "Bạn đã có gói này."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
+msgctxt "compute_plans_failed"
+msgid "The plans couldn't be read."
+msgstr "Không đọc được các gói."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the title of the sheet with the compute plans.
+msgctxt "compute_plans_title"
+msgid "Compute plans"
+msgstr "Gói điện toán"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.
 msgctxt "compute_promo"
@@ -7190,6 +7830,51 @@ msgctxt "compute_refunded"
 msgid "after {} refunded"
 msgstr "sau khi hoàn {}"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
+msgctxt "compute_request_body"
+msgid "Your network's Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
+msgstr "Chủ sở hữu và Quản trị viên thanh toán của mạng quyết định về điện toán. Họ thấy tên bạn, việc cần dùng và gói."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
+msgctxt "compute_request_failed"
+msgid "The request wasn't sent. Try again."
+msgstr "Yêu cầu chưa được gửi. Hãy thử lại."
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.
+msgctxt "compute_request_from"
+msgid "{0} asks for {1}"
+msgstr "{0} đề nghị {1}"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests, from a member whose name isn't known. {plan} is a plan's name, such as Compute Mini.
+msgctxt "compute_request_from_member"
+msgid "A member asks for {}"
+msgstr "Một thành viên đề nghị {}"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button that asks the network's admins for a plan.
+msgctxt "compute_request_send"
+msgid "Send request"
+msgstr "Gửi yêu cầu"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
+msgctxt "compute_request_sent"
+msgid "Sent to your network's Owners and Billing admins."
+msgstr "Đã gửi đến Chủ sở hữu và Quản trị viên thanh toán của mạng."
+
+#. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
+msgctxt "compute_reserve_failed"
+msgid "The change wasn't saved. Try again."
+msgstr "Chưa lưu được thay đổi. Hãy thử lại."
+
+#. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
+msgctxt "compute_reserve_needs"
+msgid "{} more is needed for the next 30 days."
+msgstr "Cần thêm {} cho 30 ngày tới."
+
+#. The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.
+msgctxt "compute_reserved"
+msgid "Set aside"
+msgstr "Đã để riêng"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.
 msgctxt "compute_sales_closed"
 msgid "Credit isn't on sale right now."
@@ -7236,6 +7921,16 @@ msgid "{} search"
 msgid_plural "{} searches"
 msgstr[0] "{} lượt tìm kiếm"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a button under a long list of sellers of machines.
+msgctxt "compute_sellers_more"
+msgid "Show more sellers"
+msgstr "Hiện thêm người bán"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of a search field over the sellers of machines.
+msgctxt "compute_sellers_search"
+msgid "Search sellers"
+msgstr "Tìm người bán"
+
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A service: corrections support made to the balance.
 msgctxt "compute_service_adjustments"
 msgid "Adjustments"
@@ -7265,6 +7960,11 @@ msgstr "Tìm kiếm web"
 msgctxt "compute_since"
 msgid "Since {}"
 msgstr "Từ {}"
+
+#. The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.
+msgctxt "compute_spend_unread"
+msgid "The spending couldn't be read."
+msgstr "Không đọc được chi tiêu."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The spend card's headline: {amount} (as "$40.15") spent in the chosen window.
 msgctxt "compute_spent"
@@ -7732,6 +8432,11 @@ msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{0} dữ liệu đã trả phí trong {1}"
 
+#. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
+msgctxt "connected_apps_paying"
+msgid "Paid from your data balance"
+msgstr "Trả từ số dư dữ liệu của bạn"
+
 #. Android Connected apps A5. Revoke data payment
 msgctxt "connected_apps_revoke"
 msgid "Revoke data payment"
@@ -7741,6 +8446,16 @@ msgstr "Thu hồi thanh toán dữ liệu"
 msgctxt "connected_apps_revoke_effect"
 msgid "Stop this payment authorization and keep the saved sign-in for this site."
 msgstr "Dừng quyền thanh toán này và giữ thông tin đăng nhập đã lưu cho trang web này."
+
+#. Connected apps (A5). The words in the empty search field.
+msgctxt "connected_apps_search"
+msgid "Search sites"
+msgstr "Tìm trang web"
+
+#. Connected apps (A5). The group of sites the person signed in to that charge nothing.
+msgctxt "connected_apps_sign_in_only"
+msgid "Sign-in only"
+msgstr "Chỉ đăng nhập"
 
 #. Android Connected apps A5. Couldn’t confirm the change
 msgctxt "connected_apps_unconfirmed"
@@ -10404,6 +11119,11 @@ msgstr "URnetwork đã là bản mới nhất."
 msgctxt "disable_ignore_battery_settings_hint"
 msgid "To turn this off, tap the switch to open Android's battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”."
 msgstr "Để tắt, hãy nhấn vào nút gạt để mở danh sách tối ưu hóa pin của Android, chuyển bộ lọc sang \"Tất cả ứng dụng\", sau đó chọn URnetwork và \"Tối ưu hóa\"."
+
+#. Settings: the page of what each service can see, for the person and for their network
+msgctxt "disclosures_title"
+msgid "Disclosures"
+msgstr "Thông báo"
 
 #. Disconnect VPN button text
 msgctxt "disconnect"
@@ -13377,6 +14097,11 @@ msgctxt "microsoft_sign_in_unavailable"
 msgid "Sign in with Microsoft isn't available yet. Try another way to sign in."
 msgstr "Đăng nhập bằng Microsoft chưa khả dụng. Hãy thử cách đăng nhập khác."
 
+#. The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as "in 6 days", or on Linux the date, "Jan 3, 2027". The bar's button, Move, opens the migration wizard.
+msgctxt "migration_bar_countdown"
+msgid "Storage on {0} ends {1}"
+msgstr "Bộ nhớ trên {0} sẽ kết thúc {1}"
+
 #. The migration bar's button (ST1 in DESIGN-UI.md): opens the wizard that moves the content into the network's current store.
 msgctxt "migration_bar_move"
 msgid "Move"
@@ -13594,6 +14319,11 @@ msgstr "Giữ bộ nhớ đệm lâu hơn khi có lợi"
 msgctxt "models_change_failed"
 msgid "The change wasn't saved. Try again."
 msgstr "Chưa lưu được thay đổi. Hãy thử lại."
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.
+msgctxt "models_changed"
+msgid "This model changed. Check it and choose again."
+msgstr "Mô hình này đã thay đổi. Hãy kiểm tra và chọn lại."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A small label on the model new agent runs use.
 msgctxt "models_default"
@@ -13910,6 +14640,11 @@ msgstr "Chỉ các mô hình trên thiết bị của bạn và trong phần c�
 msgctxt "models_title"
 msgid "Models"
 msgstr "Mô hình"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.
+msgctxt "models_unread"
+msgid "The models couldn't be read."
+msgstr "Không đọc được các mô hình."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A warning at the top: the saved settings could not be read, and the sdk then refuses every model.
 msgctxt "models_unreadable"
@@ -14790,6 +15525,16 @@ msgctxt "overrun_asked"
 msgid "Your network’s admins were asked whether to keep using {}."
 msgstr "Đã hỏi quản trị viên mạng xem có tiếp tục dùng {} không."
 
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.
+msgctxt "overrun_calls_none"
+msgid "No call went past a budget in the last 30 days."
+msgstr "Không có lượt gọi nào vượt ngân sách trong 30 ngày qua."
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
+msgctxt "overrun_calls_unread"
+msgid "The calls couldn't be read."
+msgstr "Không đọc được các lượt gọi."
+
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
 msgctxt "overrun_ceiling"
 msgid "Device ceiling"
@@ -14825,6 +15570,11 @@ msgctxt "overrun_keep"
 msgid "Keep using"
 msgstr "Tiếp tục dùng"
 
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
+msgctxt "overrun_keep_effect"
+msgid "Your network's calls can go to {}. If one charges past a budget again, you're told."
+msgstr "Các lượt gọi của mạng bạn có thể đến {}. Nếu có lượt lại vượt ngân sách, bạn sẽ được báo."
+
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
 msgctxt "overrun_kept"
 msgid "Kept after an overrun"
@@ -14844,6 +15594,11 @@ msgstr "{0} chuyển sang {1}"
 msgctxt "overrun_never"
 msgid "Never charged past a budget"
 msgstr "Chưa từng tính phí vượt ngân sách"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: over the list of providers when none of them is stopped or paused.
+msgctxt "overrun_none"
+msgid "No stopped or paused providers."
+msgstr "Không có nhà cung cấp nào bị dừng hoặc tạm dừng."
 
 #. Android Model providers and the charge summary on Compute balance. {amount} for a call · {budget} had {left} left. {amount} is a USD amount already formatted. {budget} is a budget description. {left} is the reserved USD amount.
 msgctxt "overrun_notice"
@@ -14880,6 +15635,11 @@ msgctxt "overrun_resume"
 msgid "Use again"
 msgstr "Dùng lại"
 
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network uses a stopped one again; {provider} is its name.
+msgctxt "overrun_resume_ask"
+msgid "Use {} again?"
+msgstr "Dùng lại {}?"
+
 #. Android Model providers and the charge summary on Compute balance. Served {model} · Declared {declared} {model} is a served model. {declared} is the declared model.
 msgctxt "overrun_served"
 msgid "Served {0} · Declared {1}"
@@ -14894,6 +15654,16 @@ msgstr "{0} · {1} lần vượt từ khi trả lời"
 msgctxt "overrun_stop"
 msgid "Stop using"
 msgstr "Ngừng dùng"
+
+#. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): the title of the question before the network stops using it; {provider} is its name.
+msgctxt "overrun_stop_ask"
+msgid "Stop using {}?"
+msgstr "Ngừng dùng {}?"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.
+msgctxt "overrun_stop_unknown"
+msgid "It can't be stopped from here now: this device can't tell what a stop would change."
+msgstr "Hiện không thể dừng từ đây: thiết bị này không biết việc dừng sẽ thay đổi điều gì."
 
 #. Android Model providers and the charge summary on Compute balance. {model} stops {model} is a served model.
 msgctxt "overrun_stops"
@@ -14924,6 +15694,11 @@ msgstr "{} tính phí vượt ngân sách của bạn"
 msgctxt "overrun_total"
 msgid "Last 30 days · {0} over budget · {1} total excess"
 msgstr "30 ngày qua · {0} lần vượt · tổng vượt {1}"
+
+#. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
+msgctxt "overrun_unread"
+msgid "The providers couldn't be read."
+msgstr "Không đọc được các nhà cung cấp."
 
 #. Android Model providers and the charge summary on Compute balance. Your budget
 msgctxt "overrun_yours"
@@ -15155,6 +15930,11 @@ msgctxt "phantom"
 msgid "Phantom"
 msgstr "Phantom"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.
+msgctxt "picker_alternates"
+msgid "Other models"
+msgstr "Mô hình khác"
+
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_build"
 msgid "Big builds"
@@ -15164,6 +15944,11 @@ msgstr "Dự án lớn"
 msgctxt "picker_build_example"
 msgid "Build a large software project"
 msgstr "Biên dịch dự án phần mềm lớn"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.
+msgctxt "picker_cant"
+msgid "Can't do this"
+msgstr "Không làm được"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_chat"
@@ -15195,6 +15980,31 @@ msgctxt "picker_free"
 msgid "Local · free"
 msgstr "Cục bộ · miễn phí"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on the person's own device.
+msgctxt "picker_group_device"
+msgid "On this device"
+msgstr "Trên thiết bị này"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over models that can't be chosen any more.
+msgctxt "picker_group_gone"
+msgid "No longer offered"
+msgstr "Không còn được cung cấp"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models of the person's own subscriptions with other companies.
+msgctxt "picker_group_plans"
+msgid "On your plans"
+msgstr "Trong các gói của bạn"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the models that run on their makers' own servers.
+msgctxt "picker_group_providers"
+msgid "From providers"
+msgstr "Từ nhà cung cấp"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over, and the reason for, models that run in verified secure hardware (a trusted execution environment).
+msgctxt "picker_group_tee"
+msgid "In verified hardware"
+msgstr "Trên phần cứng đã xác minh"
+
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_hard_bug"
 msgid "Hard bugs"
@@ -15210,10 +16020,31 @@ msgctxt "picker_harness_note"
 msgid "Smaller models get more structure. Stronger models get less."
 msgstr "Mô hình nhỏ nhận được nhiều chỉ dẫn hơn, mô hình mạnh nhận ít hơn."
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the row at the end of the list that shows the rest of the models. {count} is how many.
+msgctxt "picker_hidden"
+msgid "{} more model"
+msgid_plural "{} more models"
+msgstr[0] "{} mô hình khác"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in a model file's line: how much memory the device needs to run it. {size} is a size, such as 6 GB.
+msgctxt "picker_memory"
+msgid "Needs {} of memory"
+msgstr "Cần {} bộ nhớ"
+
 #. The Bot model picker, T4, T47 to T49. Action opening the explanation of a task score (T47).
 msgctxt "picker_method"
 msgid "How tags are made"
 msgstr "Cách tính điểm"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a model's row that has no comparison number yet, where others show one such as 20×.
+msgctxt "picker_no_tag"
+msgid "No tag yet"
+msgstr "Chưa có điểm"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list, when a search or a filter matches no model.
+msgctxt "picker_none"
+msgid "No matching models."
+msgstr "Không có mô hình phù hợp."
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_ops"
@@ -15270,6 +16101,11 @@ msgctxt "picker_rounds"
 msgid "Measured {} · 8 tasks, 3 rounds each"
 msgstr "Đo ngày {} · 8 tác vụ, mỗi tác vụ 3 vòng"
 
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.
+msgctxt "picker_sources"
+msgid "Sources"
+msgstr "Nguồn"
+
 #. The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.
 msgctxt "picker_strong"
 msgid "Strong harness"
@@ -15284,6 +16120,21 @@ msgstr "Dùng cho {}"
 msgctxt "picker_weak"
 msgid "Weak harness"
 msgstr "Chế độ mô hình yếu"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: the most finished work for the money and the time.
+msgctxt "picker_why_best"
+msgid "Most work for your money and time"
+msgstr "Nhiều việc nhất so với tiền và thời gian của bạn"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: it runs on the device and nothing is sent anywhere.
+msgctxt "picker_why_device"
+msgid "Stays on this device"
+msgstr "Ở lại trên thiết bị này"
+
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the reason a model is recommended: a subscription the person already has with another company pays for it.
+msgctxt "picker_why_plans"
+msgid "Paid by a plan you have"
+msgstr "Được trả bằng gói bạn đang có"
 
 #. Android app string: pin app.
 msgctxt "pin_app"
@@ -18589,6 +19440,16 @@ msgctxt "settings_disclosures_partial"
 msgid "Some disclosure statuses are unavailable."
 msgstr "Không thể xem trạng thái của một số thông báo."
 
+#. Settings, the sidecar's part: the title over Pending approvals and Automatic approvals
+msgctxt "settings_group_approvals"
+msgid "Approvals"
+msgstr "Phê duyệt"
+
+#. Settings, the sidecar's part: the title over Other devices, Connected services and calendars
+msgctxt "settings_group_devices"
+msgid "Devices and services"
+msgstr "Thiết bị và dịch vụ"
+
 #. Account Settings, signed policy disclosures acknowledged by this person. No personal disclosures.
 msgctxt "settings_no_personal_disclosures"
 msgid "No personal disclosures."
@@ -20952,6 +21813,11 @@ msgctxt "tap_to_refetch"
 msgid "Tap to try and fetch location."
 msgstr "Chạm để thử lấy vị trí."
 
+#. Team (TM1 in DESIGN-UI.md). The heading over auth keys, OAuth clients and roles.
+msgctxt "team_access"
+msgid "Access"
+msgstr "Quyền truy cập"
+
 #. Android Team TM2 title and primary Team action
 msgctxt "team_add"
 msgid "Add to the team"
@@ -20962,6 +21828,16 @@ msgctxt "team_audit_log"
 msgid "Audit log"
 msgstr "Nhật ký kiểm toán"
 
+#. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a client secret. Also the label of the field for it.
+msgctxt "team_auth_client_secret"
+msgid "Client secret"
+msgstr "Khóa bí mật của máy khách"
+
+#. Team. Under the question whether to revoke an auth key.
+msgctxt "team_auth_key_end_effect"
+msgid "It adds no more devices. Devices already added stay."
+msgstr "Khóa này không thêm được thiết bị nữa. Thiết bị đã thêm vẫn giữ nguyên."
+
 #. Android Team TM4 unavailable auth key settings
 msgctxt "team_auth_key_options"
 msgid "Key name, role, address range, uses, expiry, tags and ephemeral devices"
@@ -20971,6 +21847,16 @@ msgstr "Tên khóa, vai trò, dải địa chỉ, số lần dùng, thời hạn
 msgctxt "team_auth_keys"
 msgid "Auth keys"
 msgstr "Khóa xác thực"
+
+#. Team, identity provider (TM8). How the team's sign-in proves itself to the provider: a signed token (private_key_jwt), so no secret is kept.
+msgctxt "team_auth_private_key"
+msgid "Private key"
+msgstr "Khóa riêng tư"
+
+#. Team (TM1). The row for the team's seats and bill.
+msgctxt "team_billing"
+msgid "Billing"
+msgstr "Thanh toán"
 
 #. Account Team (A4): the effect on the personal network and the first Owner.
 msgctxt "team_create_continuity"
@@ -21027,10 +21913,55 @@ msgctxt "team_delete_key_warning"
 msgid "Deleting this Team removes its unsaved Bittensor key from this device. URnetwork can’t recover it."
 msgstr "Xóa nhóm này sẽ xóa khóa Bittensor chưa sao lưu của nhóm khỏi thiết bị. URnetwork không thể khôi phục khóa đó."
 
+#. Team, domains (TM9). The button, and the title of its sheet.
+msgctxt "team_domain_add"
+msgid "Add a domain"
+msgstr "Thêm tên miền"
+
+#. Team, domains (TM9). In the sheet that adds one: what comes next.
+msgctxt "team_domain_add_note"
+msgid "Next you add its DNS records where you bought the domain."
+msgstr "Sau đó, bạn thêm bản ghi DNS tại nơi đã mua tên miền."
+
+#. Team, domains (TM9). A verified domain whose DNS records are gone; it is dropped at {time}.
+msgctxt "team_domain_failing"
+msgid "DNS records missing. Dropped {}."
+msgstr "Thiếu bản ghi DNS. Sẽ bị gỡ: {}."
+
+#. Team, domains (TM9). The domain's DNS records were not found yet.
+msgctxt "team_domain_missing"
+msgid "DNS records not found yet"
+msgstr "Chưa tìm thấy bản ghi DNS"
+
 #. Android Team TM9 unavailable DNS verification and domain controls
 msgctxt "team_domain_options"
 msgid "Add, verify or remove a domain and view its DNS TXT record"
 msgstr "Thêm, xác minh hoặc xóa tên miền và xem bản ghi DNS TXT của tên miền"
+
+#. Team, domains (TM9). The DNS records this domain needs could not be read.
+msgctxt "team_domain_records_unread"
+msgid "Its DNS records couldn’t be read."
+msgstr "Không đọc được bản ghi DNS của tên miền này."
+
+#. Team, domains (TM9). Under the question whether to remove a domain.
+msgctxt "team_domain_remove_effect"
+msgid "The team stops using this domain, and its sites and mail stop working."
+msgstr "Nhóm ngừng dùng tên miền này; trang web và thư của nó ngừng hoạt động."
+
+#. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
+msgctxt "team_domains_verified_only"
+msgid "Only verified domains are shown here."
+msgstr "Ở đây chỉ hiện các tên miền đã xác minh."
+
+#. Team. What the person confirmed was no longer true, so nothing was done.
+msgctxt "team_error_changed"
+msgid "Something changed, so nothing was done. Check it again."
+msgstr "Có thay đổi nên chưa thực hiện gì. Hãy kiểm tra lại."
+
+#. Team. A page of the team could not be read; Retry stands beside it.
+msgctxt "team_failed"
+msgid "The team couldn’t be read."
+msgstr "Không đọc được thông tin nhóm."
 
 #. Android Team TM2 and TM8 identity provider
 msgctxt "team_identity_provider"
@@ -21047,6 +21978,26 @@ msgctxt "team_invite_email"
 msgid "Invite by email"
 msgstr "Mời qua email"
 
+#. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
+msgctxt "team_key_ephemeral"
+msgid "Temporary devices"
+msgstr "Thiết bị tạm thời"
+
+#. Team, auth keys. Under the switch Temporary devices.
+msgctxt "team_key_ephemeral_note"
+msgid "They leave the team when they go offline."
+msgstr "Chúng rời nhóm khi ngoại tuyến."
+
+#. Team, a new auth key. A device added with the key is not trusted by itself.
+msgctxt "team_key_still_waits"
+msgid "A device added with this key still waits for approval."
+msgstr "Thiết bị thêm bằng khóa này vẫn phải chờ phê duyệt."
+
+#. Team, auth keys. How many devices a key has added, of how many it may.
+msgctxt "team_key_used"
+msgid "Used {0} of {1}"
+msgstr "Đã dùng {0}/{1}"
+
 #. Android Team TM2 managed device enrollment
 msgctxt "team_mdm_profile"
 msgid "MDM profile"
@@ -21056,6 +22007,11 @@ msgstr "Hồ sơ MDM"
 msgctxt "team_network_switch"
 msgid "Switch network"
 msgstr "Chuyển mạng"
+
+#. Team. Under the question whether to revoke an OAuth client.
+msgctxt "team_oauth_client_end_effect"
+msgid "Programs that use it stop working with this team."
+msgstr "Các chương trình dùng ứng dụng này sẽ ngừng hoạt động với nhóm."
 
 #. Android Account and Team: OAuth clients section; status appears on the next line.
 msgctxt "team_oauth_clients"
@@ -21137,6 +22093,11 @@ msgctxt "team_people_role_unavailable"
 msgid "Role unavailable"
 msgstr "Không có thông tin về vai trò"
 
+#. Team, People. The words in the empty search field.
+msgctxt "team_people_search"
+msgid "Search people"
+msgstr "Tìm người"
+
 #. Team People (TM1): label indicating that the member role displayed on this Team directory row comes from the verified signed network configuration.
 msgctxt "team_people_signed_role"
 msgid "Signed role"
@@ -21162,35 +22123,220 @@ msgctxt "team_preapproved_keys"
 msgid "Pre-approved keys are unavailable."
 msgstr "Khóa được phê duyệt trước hiện không khả dụng."
 
+#. Team, identity provider (TM8). The button, and the title of its sheet.
+msgctxt "team_provider_connect"
+msgid "Connect a provider"
+msgstr "Kết nối nhà cung cấp"
+
+#. Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).
+msgctxt "team_provider_issuer"
+msgid "Issuer URL"
+msgstr "URL của bên phát hành"
+
+#. Team, identity provider (TM8). None is connected.
+msgctxt "team_provider_none"
+msgid "No provider connected"
+msgstr "Chưa kết nối nhà cung cấp nào"
+
+#. Team, identity provider (TM8). What the company's sign-in does not do.
+msgctxt "team_provider_note"
+msgid "People sign in with your provider. A new device still waits for approval."
+msgstr "Mọi người đăng nhập bằng nhà cung cấp của bạn. Thiết bị mới vẫn phải chờ phê duyệt."
+
+#. Team, identity provider (TM8). The team has turned every other way to sign in off.
+msgctxt "team_provider_required"
+msgid "Required to sign in"
+msgstr "Bắt buộc để đăng nhập"
+
 #. Android Team TM2 device QR enrollment
 msgctxt "team_qr_code"
 msgid "QR code"
 msgstr "Mã QR"
+
+#. Team. Under a thing the person's role in the team does not allow.
+msgctxt "team_reason_role"
+msgid "Your role doesn’t include this."
+msgstr "Vai trò của bạn không bao gồm việc này."
+
+#. Team. Under a change that must be signed by a device that can approve changes; this one cannot yet.
+msgctxt "team_reason_unsigned"
+msgid "Needs a device that can approve changes."
+msgstr "Cần một thiết bị có thể phê duyệt thay đổi."
+
+#. Team, domains (TM9). What a DNS record is for: the certificate of its sites.
+msgctxt "team_record_certificate"
+msgid "Certificate"
+msgstr "Chứng chỉ"
+
+#. Team, domains (TM9). What a DNS record is for: the domain's mail.
+msgctxt "team_record_mail"
+msgid "Mail"
+msgstr "Thư"
+
+#. Team, domains (TM9). What a DNS record is for: proving the team owns the domain.
+msgctxt "team_record_ownership"
+msgid "Proves you own it"
+msgstr "Chứng minh bạn là chủ sở hữu"
+
+#. Team. A person was removed at the server, and an admin's signature is still owed before their devices lose access.
+msgctxt "team_removal_owed"
+msgid "Removed at the server. Their devices keep access until an admin signs it."
+msgstr "Đã xóa trên máy chủ. Thiết bị vẫn có quyền truy cập cho đến khi quản trị viên ký."
+
+#. Team (TM1). Title over the people whose removal waits for this admin's signature.
+msgctxt "team_removals_owed"
+msgid "Removals to sign"
+msgstr "Lượt xóa chờ ký"
+
+#. Team, one person's page. The row that removes them.
+msgctxt "team_remove"
+msgid "Remove from the team"
+msgstr "Xóa khỏi nhóm"
+
+#. Team, removing a person. Label of a count of the agents that keep working in the team.
+msgctxt "team_remove_agents"
+msgid "Agents that stay with the team"
+msgstr "Tác nhân ở lại với nhóm"
+
+#. Team, removing a person. Label of a count.
+msgctxt "team_remove_devices"
+msgid "Devices that lose access"
+msgstr "Thiết bị mất quyền truy cập"
+
+#. Team. Under the question whether to remove a person: what they lose and keep.
+msgctxt "team_remove_effect"
+msgid "They lose access to this team on all their devices. They keep their own account."
+msgstr "Người này mất quyền truy cập nhóm trên mọi thiết bị. Tài khoản riêng vẫn còn."
+
+#. Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.
+msgctxt "team_remove_key_admits"
+msgid "A copy of an auth key can still add a device until the key expires."
+msgstr "Bản sao của khóa xác thực vẫn có thể thêm thiết bị cho đến khi khóa hết hạn."
+
+#. Team. The removal was signed while this device was offline.
+msgctxt "team_remove_pending"
+msgid "Signed on this device. It takes effect once you’re online."
+msgstr "Đã ký trên thiết bị này. Có hiệu lực khi bạn trực tuyến."
+
+#. Team, removing a person. Label of a count of projects whose key is replaced before anyone writes to them again.
+msgctxt "team_remove_projects"
+msgid "Projects that get a new key"
+msgstr "Dự án nhận khóa mới"
+
+#. Team. After a person was removed.
+msgctxt "team_removed"
+msgid "Removed. Their access has ended."
+msgstr "Đã xóa. Quyền truy cập đã chấm dứt."
 
 #. Android Account and Team: Roles and access rules section; status appears on the next line.
 msgctxt "team_roles_rules"
 msgid "Roles and access rules"
 msgstr "Vai trò và quy tắc truy cập"
 
-#. Team waiting for approval (TM3): approve the displayed, individually compared admissions.
-msgctxt "team_wait_all"
-msgid "Approve all"
-msgstr "Phê duyệt tất cả"
+#. Team, a new OAuth client. What it may change: everything the team's admin API has.
+msgctxt "team_scope_all"
+msgid "Everything"
+msgstr "Mọi thứ"
+
+#. Team, a new OAuth client. What it may change: the team's access rules.
+msgctxt "team_scope_policy"
+msgid "Access rules"
+msgstr "Quy tắc truy cập"
+
+#. Team, inviting someone (TM2). Shown when no paid seat is free.
+msgctxt "team_seats_full"
+msgid "Every seat is taken. The invitation works once a seat is free."
+msgstr "Tất cả chỗ đã đầy. Lời mời sẽ dùng được khi có chỗ trống."
+
+#. Team (TM1). How many of the team's paid seats are taken, beside the role and the plan.
+msgctxt "team_seats_used"
+msgid "{0} of {1} seats used"
+msgstr "Đã dùng {0} trên {1} chỗ"
+
+#. Team. Beside a new key, client secret, token or webhook secret with a Copy button.
+msgctxt "team_secret_once"
+msgid "Copy it now. It’s shown only once."
+msgstr "Hãy sao chép ngay. Chỉ hiển thị một lần."
+
+#. Team (TM1). The network became a team after this device signed in, so its sign-in names no member.
+msgctxt "team_standing"
+msgid "This network is a team now. Sign in again to see its people and settings."
+msgstr "Mạng này giờ là một nhóm. Hãy đăng nhập lại để xem thành viên và cài đặt."
+
+#. Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).
+msgctxt "team_sync"
+msgid "Directory sync"
+msgstr "Đồng bộ danh bạ"
+
+#. Team, directory sync (TM8). The row that makes the token the company's directory signs in with.
+msgctxt "team_sync_new_token"
+msgid "Make a new token"
+msgstr "Tạo mã thông báo mới"
+
+#. Team, directory sync (TM8). Under the question whether to make a new token while one is in use.
+msgctxt "team_sync_new_token_effect"
+msgid "The current token stops working. You’ll see the new one once."
+msgstr "Mã hiện tại sẽ ngừng hoạt động. Bạn chỉ thấy mã mới một lần."
+
+#. Team, directory sync (TM8). The row that ends it.
+msgctxt "team_sync_turn_off"
+msgid "Turn off sync"
+msgstr "Tắt đồng bộ"
+
+#. Team, directory sync (TM8). Under the question whether to end it.
+msgctxt "team_sync_turn_off_effect"
+msgid "Your directory no longer adds or removes people. Nobody is removed now."
+msgstr "Danh bạ của bạn không còn thêm hay xóa người. Hiện không ai bị xóa."
 
 #. Team waiting for approval (TM3): checkbox before approving the specific device.
 msgctxt "team_wait_compare"
 msgid "I compared the safety number with the other device."
 msgstr "Tôi đã đối chiếu số an toàn với số trên thiết bị kia."
 
+#. Team waiting for approval (TM3), the person's own waiting device, under its safety number.
+msgctxt "team_wait_compare_own"
+msgid "Look for this number on your new device. Approve only if it’s the same."
+msgstr "Tìm số này trên thiết bị mới của bạn. Chỉ phê duyệt nếu số đó giống nhau."
+
+#. Team waiting for approval (TM3), a colleague's waiting device, under that person's name and the device's safety number. The person must reach the colleague some other way: the server's word for whose device it is isn't trusted.
+msgctxt "team_wait_compare_person"
+msgid "Ask this person which number their new device shows. Approve only if it’s the same."
+msgstr "Hãy hỏi người này xem thiết bị mới của họ hiện số nào. Chỉ phê duyệt nếu số đó giống nhau."
+
+#. Team, waiting devices (TM3). After an admin approved a colleague's device.
+msgctxt "team_wait_confirm_own"
+msgid "Each person confirms the new device on one of their own before it can read their personal projects."
+msgstr "Mỗi người xác nhận thiết bị mới trên một thiết bị của mình trước khi nó đọc được dự án cá nhân."
+
 #. TM3: the SDK returned its queue, but no device admission supplied a matching member and affirmative consent. This makes no claim about other requests.
 msgctxt "team_wait_empty"
 msgid "No device admissions were verified for this sign-in."
 msgstr "Không có yêu cầu tiếp nhận thiết bị nào được xác minh cho phiên đăng nhập này."
 
+#. Team waiting for approval (TM3): the device whose request is open no longer waits. Someone may have approved it elsewhere.
+msgctxt "team_wait_gone"
+msgid "This device is no longer waiting."
+msgstr "Thiết bị này không còn chờ nữa."
+
+#. Team, waiting devices (TM3). Over the list: what to do with a device the person doesn't know. There is no way to refuse one.
+msgctxt "team_wait_leave"
+msgid "Don’t know a device? Leave it here. It gets no access until someone approves it."
+msgstr "Không nhận ra thiết bị? Cứ để đó. Thiết bị không có quyền truy cập cho đến khi có người phê duyệt."
+
+#. Team, waiting devices (TM3). A device whose safety number is not known here cannot be approved.
+msgctxt "team_wait_no_number"
+msgid "No safety number yet, so there’s nothing to compare."
+msgstr "Chưa có số an toàn nên chưa có gì để so sánh."
+
 #. Team waiting for approval (TM3): the 60-digit safety number on the device admission.
 msgctxt "team_wait_number"
 msgid "Safety number"
 msgstr "Số an toàn"
+
+#. Team, waiting devices (TM3). Who can approve a device that this person can't.
+msgctxt "team_wait_other"
+msgid "An Owner, Admin or IT admin has to approve this device."
+msgstr "Chủ sở hữu, quản trị viên hoặc quản trị viên CNTT phải phê duyệt thiết bị này."
 
 #. Team waiting for approval (TM3): read the waiting admissions again.
 msgctxt "team_wait_refresh"
@@ -21201,6 +22347,26 @@ msgstr "Làm mới"
 msgctxt "team_wait_refuse"
 msgid "Refuse"
 msgstr "Từ chối"
+
+#. Team, audit log (TM7). The button, and the title of its sheet.
+msgctxt "team_webhook_add"
+msgid "Add a webhook"
+msgstr "Thêm webhook"
+
+#. Team, audit log (TM7). Nothing could be delivered to this webhook since {time}.
+msgctxt "team_webhook_failing"
+msgid "Failing since {}"
+msgstr "Lỗi từ: {}"
+
+#. Team, audit log (TM7). Under the question whether to remove a webhook.
+msgctxt "team_webhook_remove_effect"
+msgid "The audit log is no longer sent there."
+msgstr "Nhật ký kiểm toán không còn được gửi đến đó."
+
+#. Team, audit log (TM7). The web addresses the log is sent to. Webhook is the technical term.
+msgctxt "team_webhooks"
+msgid "Webhooks"
+msgstr "Webhook"
 
 #. Android Programs gallery and install review. Templates.
 msgctxt "templates"
