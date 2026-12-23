@@ -2572,7 +2572,7 @@ void EarningsPage::Notify(const Glib::ustring& message, kit::Snackbar::Severity 
     return;
   }
   g_warning("earnings: no visible snackbar surface; dropping message: %s",
-            logtext::WithoutAddresses(message).c_str());
+            logtext::WithoutAddresses(message.raw()).c_str());
 }
 
 void EarningsPage::SetStatValue(Gtk::Label* value, const Glib::ustring& key,
