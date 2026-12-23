@@ -70,7 +70,7 @@ std::string SignedInNetworkId(SdkHost& host) {
 
 std::optional<trial_question::Amount> AmountFromSdk(const std::optional<urnet::SubscriptionPrice>& price) {
   if (!price) return std::nullopt;
-  return trial_question::Amount{.amountMicros = price->amount_micros, .currency = price->currency};
+  return trial_question::Amount{price->amount_micros, price->currency};
 }
 
 trial_question::TrialQuestionView TrialQuestionFromSdk(const std::optional<urnet::TrialQuestionState>& state) {

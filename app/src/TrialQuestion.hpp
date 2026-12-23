@@ -90,8 +90,6 @@ struct TrialQuestionView {
   std::optional<Amount> renewPrice;
   // the page of the bank's confirmation
   std::string confirmUrl;
-
-  bool operator==(const TrialQuestionView&) const = default;
 };
 
 // nullptr once the question is over.
