@@ -21,10 +21,12 @@
 #include "SignUpRetryPolicy.hpp"
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
+#include "LogText.hpp"
 #include "SessionLimitNotice.hpp"
 
 namespace region = urnw::region;
 namespace client_limit = urnw::client_limit;
+namespace logtext = urnw::logtext;
 namespace session_limit = urnw::session_limit;
 
 using Task = std::function<void()>;
