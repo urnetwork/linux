@@ -123,6 +123,12 @@ else
 fi
 ! build required UR_REQUIRE_UR=true || fail "a package without ur passed where one is required"
 
+mkdir "$run_dir/filled"
+cp "$ur_bin/ur" "$ur_bin/ur-engine" "$run_dir/filled/"
+printf '.ur-app-world' >>"$run_dir/filled/ur"
+! build world UR_BIN_DIR="$run_dir/filled" || fail "a package with the filled ur of the apps' tests passed"
+grep -q 'never shipped' "$run_dir/world.log" || fail "the filled ur was refused for something else: $(tail -3 "$run_dir/world.log")"
+
 mkdir "$run_dir/no-engine"
 cp "$ur_bin/ur" "$run_dir/no-engine/ur"
 ! build half UR_BIN_DIR="$run_dir/no-engine" || fail "a package without ur-engine passed"

@@ -128,6 +128,10 @@ stage_ur() {
     fi
     for name in ur ur-engine; do
         [ -s "${UR_BIN_DIR}/${name}" ] || die "UR_BIN_DIR has no ${name}: ${UR_BIN_DIR}/${name}"
+        # sidecar's filled ur (cli/app_world_test.go) shows made-up mail, logins and sessions to the apps' developers
+        if grep -aqF '.ur-app-world' "${UR_BIN_DIR}/${name}"; then
+            die "UR_BIN_DIR/${name} is the filled ur of the apps' tests, which is never shipped"
+        fi
         cp "${UR_BIN_DIR}/${name}" "${root}/usr/lib/urnetwork/${name}"
     done
 }
