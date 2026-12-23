@@ -1294,6 +1294,21 @@ if build_gui
   endforeach
 endif
 
+# A section's list and its page as GTK lays them out (src/sidecar/ListBesidePage.cpp),
+# with the widths today's Account page asks for in three languages. GUI builds only; a
+# runner with no display skips it (exit 77).
+if build_gui
+  sidecar_list_beside_page = executable('sidecar-list-beside-page-tests',
+    sources : [
+      'tests/SidecarListBesidePageTest.cpp',
+      'src/sidecar/ListBesidePage.cpp',
+    ],
+    include_directories : include_directories('src', 'tests'),
+    dependencies : [gtkmm, adwaita],
+    install : false)
+  test('sidecar-list-beside-page', sidecar_list_beside_page, protocol : 'exitcode', timeout : 120)
+endif
+
 # Drive the real tray (src/Tray.cpp) over D-Bus the way a desktop's tray host
 # does: its StatusNotifierItem registers with a watcher, and its network menu
 # opens, lists the devices in order, copies a shown row and closes, on a bus the

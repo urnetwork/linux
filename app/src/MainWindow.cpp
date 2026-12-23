@@ -1626,9 +1626,13 @@ void MainWindow::ApplyPageBreakpoint(int widthDip) {
   // the shell first: its rail takes its width out of the room the pages get
   if (shell_) shell_->ApplyBreakpoint(widthDip);
   if (sections_) {
-    sections_->ApplyBreakpoint(widthDip);
-    widthDip = sections_->AppPageDip();
+    sections_->ApplyBreakpoint(widthDip);  // it folds the pages in the room it leaves
+  } else {
+    FoldPages(widthDip);
   }
+}
+
+void MainWindow::FoldPages(int widthDip) {
   if (connectPage_) connectPage_->ApplyBreakpoint(widthDip);
   if (networkPage_) networkPage_->ApplyBreakpoint(widthDip);
   if (settingsPage_) settingsPage_->ApplyBreakpoint(widthDip);
@@ -1655,9 +1659,8 @@ void MainWindow::ApplySections() {
           earningsPage_->ShowLedgerTab(/*leaderboard=*/route.argument == "leaderboard");
         }
         shell_->ShowPage(route.screen);
-        // a page beside Account's list has less room than Connect
-        ApplyPageBreakpoint(pageWidthDip_);
-      });
+      },
+      [this](int widthDip) { FoldPages(widthDip); });
   HomeShell::Sections sections;
   sections.side = &sections_->side();
   sections.content = &sections_->content();

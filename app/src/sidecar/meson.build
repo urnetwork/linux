@@ -6,6 +6,7 @@ sidecar_sources = files(
   'Host.cpp',
   'Kit.cpp',
   'KitControls.cpp',
+  'ListBesidePage.cpp',
   'Page.cpp',
   'Screen.cpp',
   'SectionTabs.cpp',

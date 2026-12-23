@@ -112,10 +112,12 @@ class ShellFrame::MigrationLine : public Gtk::Box {
   std::string kind_ = "none";
 };
 
-ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage)
+ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage,
+                       std::function<void(int)> foldAppPages)
     : host_(host),
       areas_(std::move(areas)),
       onAppPage_(std::move(onAppPage)),
+      foldAppPages_(std::move(foldAppPages)),
       sideTabs_([this](Section section) {
         navigator_.Select(section);
         Show();
@@ -147,8 +149,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   appStack_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
   appStack_.set_transition_duration(motion::kBaseMs);
   appStack_.set_vexpand(true);
-  // one of them wider than its room scrolls sideways, rather than hold the window
-  // too wide to close the list
+  // one of them wider than the window scrolls sideways, rather than hold it that wide
   auto* room = Gtk::make_managed<Gtk::ScrolledWindow>();
   room->set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::NEVER);
   room->set_child(appStack_);
@@ -181,7 +182,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   if (const auto settings = Gtk::Settings::get_default()) {
     // the window lays itself out again, as for another width
     textConnection_ = settings->property_gtk_xft_dpi().signal_changed().connect(
-        [this] { onAppPage_(appPage_); });
+        [this] { ApplyBreakpoint(windowDip_); });
   }
   stateConnection_ = host_.signal_state().connect(sigc::mem_fun(*this, &ShellFrame::ShowState));
   ShowState();
@@ -191,7 +192,10 @@ ShellFrame::~ShellFrame() {
   stateConnection_.disconnect();
   textConnection_.disconnect();
   dropping_.disconnect();
-  showing_ = true;  // the widgets go one by one, and none of it is the person's
+  // the widgets go one by one, and none of it is the person's
+  for (Place& place : places_) {
+    if (place.split) place.split->onBack = place.split->onRefit = {};
+  }
 }
 
 void ShellFrame::MakePlace(const SectionInfo& info) {
@@ -218,25 +222,14 @@ void ShellFrame::MakePlace(const SectionInfo& info) {
   rest->append(*icon);
   place.screens->add(*rest, kRest);
 
-  const char* title = T_(info.title.key, info.title.english);
-  place.list = adw_navigation_page_new(gtk_box_new(GTK_ORIENTATION_VERTICAL, 0), title);
-  place.detail = adw_navigation_page_new(place.screens->Gtk::Widget::gobj(), title);
-  place.split = ADW_NAVIGATION_SPLIT_VIEW(adw_navigation_split_view_new());
-  adw_navigation_split_view_set_sidebar(place.split, place.list);
-  adw_navigation_split_view_set_content(place.split, place.detail);
-  adw_navigation_split_view_set_min_sidebar_width(place.split, kListDip);
-  adw_navigation_split_view_set_max_sidebar_width(place.split, kListDip);
-  gtk_widget_add_css_class(GTK_WIDGET(place.split), "ur-sc-split");
-  g_signal_connect(place.split, "notify::show-content",
-                   G_CALLBACK(+[](AdwNavigationSplitView* split, GParamSpec*, gpointer data) {
-                     auto& frame = *static_cast<ShellFrame*>(data);
-                     // the view's own back: its gesture, its keys
-                     if (!frame.showing_ && !adw_navigation_split_view_get_show_content(split)) {
-                       frame.Back();
-                     }
-                   }),
-                   this);
-  sections_.add(*Glib::wrap(GTK_WIDGET(place.split)), info.id);
+  place.split = std::make_unique<ListBesidePage>(T_(info.title.key, info.title.english),
+                                                 *place.screens);
+  place.split->onBack = [this] { Back(); };
+  // one in another section is fitted when that shows
+  place.split->onRefit = [this, section = info.section] {
+    if (navigator_.section() == section) Show();
+  };
+  sections_.add(place.split->widget(), info.id);
 }
 
 Gtk::Stack& ShellFrame::PlaceForAppPage(const std::string& tag) {
@@ -260,9 +253,8 @@ Screen* ShellFrame::MakeScreen(const Route& route) {
       context, route.screen == info.first ? T_(info.title.key, info.title.english) : "");
 }
 
-void ShellFrame::ShowIn(Place& place, const Route& route, bool canGoBack) {
+void ShellFrame::ShowIn(Place& place, const Route& route) {
   if (IsAppPage(route.screen) && place.section == Section::Account) {
-    appBar_.set_visible(canGoBack);
     if (appStack_.get_child_by_name(route.screen)) appStack_.set_visible_child(route.screen);
     place.screens->set_visible_child(kAppPages);
     return;
@@ -272,14 +264,42 @@ void ShellFrame::ShowIn(Place& place, const Route& route, bool canGoBack) {
     if (IsAppPage(route.screen)) return;  // connect, before its page was taken
     place.screens->add(*MakeScreen(route), name);
   }
-  if (auto* screen = dynamic_cast<Screen*>(place.screens->get_child_by_name(name))) {
-    screen->SetCanGoBack(canGoBack);
-  }
   place.screens->set_visible_child(name);
+}
+
+void ShellFrame::SetCanGoBack(Place& place, const Route& route, bool can) {
+  if (IsAppPage(route.screen) && place.section == Section::Account) {
+    appBar_.set_visible(can);
+  } else if (auto* screen = dynamic_cast<Screen*>(PageOf(place, route))) {
+    screen->SetCanGoBack(can);
+  }
 }
 
 Screen* ShellFrame::ScreenInSight() {
   return dynamic_cast<Screen*>(PlaceOf(navigator_.section()).screens->get_visible_child());
+}
+
+Gtk::Widget* ShellFrame::PageOf(Place& place, const Route& route) {
+  return IsAppPage(route.screen) && place.section == Section::Account
+             ? appStack_.get_child_by_name(route.screen)
+             : place.screens->get_child_by_name(RouteName(route));
+}
+
+PageRooms ShellFrame::RoomsOf(const Place& place) const {
+  const int bar = layout_.bar == SectionBar::Bottom
+                      ? 0
+                      : MeasureOf(sideTabs_, Gtk::Orientation::HORIZONTAL, -1, true);
+  PageRooms rooms;
+  rooms.alone = windowDip_ - bar;
+  if (place.split && layout_.twoPanes) rooms.beside = rooms.alone - place.split->ListWidth();
+  return rooms;
+}
+
+PageForm ShellFrame::FitIn(Place& place, const Route& route) {
+  Gtk::Widget* page = PageOf(place, route);
+  if (!page) return {layout_.twoPanes, false};
+  return place.split->Fit(route, *page, RoomsOf(place),
+                          IsAppPage(route.screen) ? foldAppPages_ : std::function<void(int)>());
 }
 
 // Ends the screens the person left. The one on show stays: it may still be sliding
@@ -349,45 +369,46 @@ void ShellFrame::ApplyBreakpoint(int windowDip) {
   footTabs_.set_visible(foot);
   (foot ? footTabs_ : sideTabs_).SetForm(layout.bar);
   layout_ = layout;
-  navigator_.SetTwoPanes(layout.twoPanes);
   Show();
 }
 
-int ShellFrame::AppPageDip() const {
-  const Panes panes = navigator_.Current();
-  return PageFoldDip(windowDip_, panes.section == Section::Account && panes.showsFirst,
-                     TextScale());
-}
-
 void ShellFrame::Show() {
-  const Panes panes = navigator_.Current();
+  navigator_.SetTwoPanes(layout_.twoPanes);
+  Panes panes = navigator_.Current();
   const SectionInfo& info = InfoOf(panes.section);
   Place& place = PlaceOf(panes.section);
   sideTabs_.Select(panes.section);
   footTabs_.Select(panes.section);
 
-  showing_ = true;
   if (!place.split) {
-    ShowIn(place, panes.detail.value_or(Route{info.first}), panes.canGoBack);
+    foldAppPages_(FoldDip(RoomsOf(place).alone));
+    const Route shown = panes.detail.value_or(Route{info.first});
+    ShowIn(place, shown);
+    SetCanGoBack(place, shown, panes.canGoBack);
   } else {
     if (!place.first) {
       place.first = MakeScreen({info.first});
-      adw_navigation_page_set_child(place.list, place.first->Gtk::Widget::gobj());
+      place.split->SetList(*place.first);
     }
     place.first->OnOpened(navigator_.screens(panes.section));
+    ListBesidePage::Form form =
+        layout_.twoPanes ? ListBesidePage::Form::Beside : ListBesidePage::Form::OneAtATime;
     if (panes.detail) {
-      ShowIn(place, *panes.detail, panes.canGoBack);
+      ShowIn(place, *panes.detail);
+      const PageForm fits = FitIn(place, *panes.detail);
+      if (!fits.beside && layout_.twoPanes) {
+        navigator_.SetTwoPanes(false);
+        panes = navigator_.Current();
+        form = ListBesidePage::Form::PageAlone;
+      }
+      SetCanGoBack(place, *panes.detail, panes.canGoBack);
     } else if (layout_.twoPanes) {
       place.screens->set_visible_child(kRest);
     }
-    adw_navigation_split_view_set_collapsed(place.split, layout_.twoPanes ? FALSE : TRUE);
-    adw_navigation_split_view_set_show_content(place.split, panes.showsFirst ? FALSE : TRUE);
-    // deeper, back is to the screen before, which only Navigator knows
-    adw_navigation_page_set_can_pop(place.detail,
-                                    navigator_.screens(panes.section).size() <= 1 ? TRUE : FALSE);
+    place.split->Show(form, panes.detail.has_value(),
+                      navigator_.screens(panes.section).size() <= 1);
   }
   sections_.set_visible_child(info.id);
-  showing_ = false;
 
   // once the crossfade or the slide is over
   dropping_.disconnect();
@@ -423,7 +444,7 @@ bool ShellFrame::ShowPreview(const std::string& name) {
     Screen* first = preview->first(ContextFor({info.first}));
     if (place.split) {
       place.first = first;
-      adw_navigation_page_set_child(place.list, first->Gtk::Widget::gobj());
+      place.split->SetList(*first);
     } else {
       place.screens->add(*first, RouteName({info.first}));
     }

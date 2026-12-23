@@ -181,15 +181,12 @@ UR_TEST(TheShellFoldsWithTheWindow) {
                                          {1920, SectionBar::WideRail, true}}) {
     UR_EXPECT_TRUE(ShellLayoutFor(c.width) == (ShellLayout{c.bar, c.twoPanes}));
   }
-  // two panes never close as the window widens, and a page keeps its 400
+  // two panes never close as the window widens
   bool twoPanes = false;
   for (int width = 400; width < 2000; ++width) {
     UR_EXPECT_TRUE(ShellLayoutFor(width).twoPanes || !twoPanes);
     twoPanes = ShellLayoutFor(width).twoPanes;
-    UR_EXPECT_TRUE(PageFoldDip(width, true) >= 400);
   }
-  UR_EXPECT_EQ(PageFoldDip(1120, true), 1120 - 220 - 280 + 48);
-  UR_EXPECT_EQ(PageFoldDip(1120, false), 1120 - 220 + 48);
 }
 
 UR_TEST(LargeTextFoldsTheShellAsANarrowerWindowDoes) {
@@ -197,8 +194,107 @@ UR_TEST(LargeTextFoldsTheShellAsANarrowerWindowDoes) {
     UR_EXPECT_TRUE(ShellLayoutFor(2 * width, 2) == ShellLayoutFor(width));
     UR_EXPECT_TRUE(ShellLayoutFor(width, 0.8) == ShellLayoutFor(width));
   }
-  UR_EXPECT_EQ(PageFoldDip(1280, true, 2), 1280 - 2 * 88 + 48);
-  UR_EXPECT_EQ(PageFoldDip(1680, true, 2), 1680 - 2 * (88 + 280) + 48);
+}
+
+// Today's Account page in a language: its least width, and the plan beside it from a
+// fold of 900 (AccountPage::ApplyBreakpoint), as measured in the app.
+struct AccountIn {
+  int need;
+  mutable std::vector<int> asked = {};
+
+  int operator()(int fold) const {
+    asked.push_back(fold);
+    return need + (fold >= 900 ? 361 : 0);
+  }
+};
+constexpr int kEnglish = 477;
+constexpr int kGerman = 541;
+constexpr int kRussian = 674;
+
+PageRooms RoomsAt(int windowDip) {
+  const ShellLayout layout = ShellLayoutFor(windowDip);
+  const int alone = windowDip - SectionBarDip(layout.bar);
+  return {layout.twoPanes ? alone - kListDip : 0, alone};
+}
+
+UR_TEST(APageStandsBesideItsListOnlyWhereItsWordsFit) {
+  const Route account{"account"};
+  // a window of 900 has 532 beside the list
+  UR_EXPECT_TRUE(PageFit().Choose(account, RoomsAt(900), 1, true, AccountIn{kEnglish}).beside);
+  UR_EXPECT_FALSE(PageFit().Choose(account, RoomsAt(900), 1, true, AccountIn{kGerman}).beside);
+  UR_EXPECT_FALSE(PageFit().Choose(account, RoomsAt(900), 1, true, AccountIn{kRussian}).beside);
+  UR_EXPECT_TRUE(PageFit().Choose(account, RoomsAt(1200), 1, true, AccountIn{kRussian}).beside);
+  // one at a time there, whatever fits
+  UR_EXPECT_FALSE(PageFit().Choose(account, RoomsAt(700), 1, true, AccountIn{200}).beside);
+  // a screen of the sidecar's is asked the same, and folds nothing
+  const PageForm screen = PageFit().Choose({"B5", "m1"}, RoomsAt(900), 1, false, AccountIn{533});
+  UR_EXPECT_TRUE(screen == (PageForm{false, false}));
+}
+
+UR_TEST(OtherWordsInAnOpenPageMoveIt) {
+  PageFit fit;
+  const Route account{"account"};
+  UR_EXPECT_TRUE(fit.Choose(account, RoomsAt(900), 1, true, AccountIn{kEnglish}).beside);
+  fit.Forget();
+  UR_EXPECT_FALSE(fit.Choose(account, RoomsAt(900), 1, true, AccountIn{kRussian}).beside);
+  fit.Forget();
+  UR_EXPECT_TRUE(fit.Choose(account, RoomsAt(900), 1, true, AccountIn{kEnglish}).beside);
+}
+
+UR_TEST(APageDoesNotFlipWhileTheWindowIsDragged) {
+  PageFit fit;
+  const Route account{"account"};
+  const auto beside = [&](int width) {
+    return fit.Choose(account, RoomsAt(width), 1, true, AccountIn{kGerman}).beside;
+  };
+  // it leaves the list where it no longer fits, at 909, and goes back 24 later
+  UR_EXPECT_TRUE(beside(909));
+  UR_EXPECT_FALSE(beside(908));
+  UR_EXPECT_FALSE(beside(909));
+  UR_EXPECT_FALSE(beside(932));
+  UR_EXPECT_TRUE(beside(933));
+  UR_EXPECT_TRUE(beside(909));
+  // a page opened new goes where it fits
+  UR_EXPECT_FALSE(beside(908));
+  UR_EXPECT_TRUE(fit.Choose({"settings"}, RoomsAt(909), 1, true, AccountIn{kGerman}).beside);
+}
+
+UR_TEST(APageTooWideInMorePanesKeepsTheListAndFolds) {
+  const Route account{"account"};
+  // from a window of 1352 the page folds in two, and in German both do not fit at first
+  PageFit fit;
+  const auto at = [&](int width, const AccountIn& words) {
+    return fit.Choose(account, RoomsAt(width), 1, true, words);
+  };
+  UR_EXPECT_TRUE(at(1351, {kGerman}) == (PageForm{true, false}));
+  UR_EXPECT_TRUE(at(1352, {kGerman}) == (PageForm{true, true}));
+  UR_EXPECT_TRUE(at(1425, {kGerman}) == (PageForm{true, true}));
+  UR_EXPECT_TRUE(at(1426, {kGerman}) == (PageForm{true, false}));
+  UR_EXPECT_TRUE(at(1402, {kGerman}) == (PageForm{true, false}));
+  // English has the room at once
+  UR_EXPECT_TRUE(PageFit().Choose(account, RoomsAt(1352), 1, true, AccountIn{kEnglish}) ==
+                 (PageForm{true, false}));
+
+  // while it is dragged the page is not asked for more panes at every step
+  const AccountIn words{kGerman};
+  PageFit dragged;
+  for (int width = 1352; width < 1392; ++width) {
+    UR_EXPECT_TRUE(dragged.Choose(account, RoomsAt(width), 1, true, words) ==
+                   (PageForm{true, true}));
+  }
+  int more = 0;
+  for (const int fold : words.asked) more += fold >= 900 ? 1 : 0;
+  UR_EXPECT_EQ(more, 1);
+  // and the fold asked last is the one it stands in
+  UR_EXPECT_EQ(words.asked.back(), FoldDip(400));
+}
+
+UR_TEST(APageWiderThanTheWindowStandsAloneAndFolded) {
+  UR_EXPECT_TRUE(PageFit().Choose({"account"}, RoomsAt(480), 1, true, AccountIn{kRussian}) ==
+                 (PageForm{false, true}));
+  UR_EXPECT_EQ(FoldDip(620), 668);
+  UR_EXPECT_EQ(FoldDip(620, true), 448);
+  UR_EXPECT_EQ(FoldDip(380, true), 428);
 }
 
 UR_TEST(ASnapshotsEditsAreSplicesOverTheRowsHeld) {
