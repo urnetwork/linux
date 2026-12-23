@@ -27,6 +27,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -59,6 +60,13 @@ class Column : public Gtk::Box {
 
   std::vector<std::pair<Block, Gtk::Widget*>> blocks_;
 };
+
+// The person's time zone, for a controller that groups by day.
+struct Zone {
+  std::string name;
+  int offsetSeconds = 0;
+};
+Zone LocalZone();
 
 class Screen : public Gtk::Box {
  public:
@@ -95,13 +103,15 @@ class Screen : public Gtk::Box {
   // ---- its data ----
   // `open` gets the sidecar and the signed-in member's Api. `draw` gets each
   // snapshot, or null where there is no controller to be had. The sdk's types are
-  // complete in the screen's own source (urnetwork_sdk.hpp).
+  // complete in the screen's own source (urnetwork_sdk.hpp). `beforeStart` runs on
+  // the worker each time the screen comes into sight, as for LocalZone().
   template <typename Controller, typename Snapshot>
   ControllerHolder<Controller, Snapshot>& Hold(
       std::function<Controller(const urnet::Sidecar&, const urnet::Api&)> open,
-      std::function<void(const Snapshot*)> draw) {
-    auto held = std::make_unique<Held<Controller, Snapshot>>(context_.host.loops(),
-                                                             std::move(open), std::move(draw));
+      std::function<void(const Snapshot*)> draw,
+      std::function<void(const Controller&)> beforeStart = {}) {
+    auto held = std::make_unique<Held<Controller, Snapshot>>(
+        context_.host.loops(), std::move(open), std::move(draw), std::move(beforeStart));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
     held->SetShown(get_mapped());
     held->Attach(context_.host.attached());
@@ -119,12 +129,12 @@ class Screen : public Gtk::Box {
   struct Held : HeldBase {
     using Opener = std::function<Controller(const urnet::Sidecar&, const urnet::Api&)>;
 
-    Held(const Loops& loops, Opener opener,
-         std::function<void(const Snapshot*)> draw)
+    Held(const Loops& loops, Opener opener, std::function<void(const Snapshot*)> draw,
+         std::function<void(const Controller&)> beforeStart)
         : open(std::move(opener)),
           holder(loops, [draw = std::move(draw)](const std::shared_ptr<const Snapshot>& snapshot) {
             draw(snapshot.get());
-          }) {}
+          }, std::move(beforeStart)) {}
     void Attach(const Attached& attached) override {
       if (attached.sidecar) {
         holder.Open([attached, open = open] { return open(*attached.sidecar, *attached.api); });

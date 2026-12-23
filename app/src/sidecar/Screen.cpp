@@ -19,6 +19,14 @@ constexpr int kReadableWidth = 720;
 
 // ---- the column --------------------------------------------------------------------
 
+Zone LocalZone() {
+  GDateTime* now = g_date_time_new_now_local();
+  const Zone zone{g_time_zone_get_identifier(g_date_time_get_timezone(now)),
+                  static_cast<int>(g_date_time_get_utc_offset(now) / G_TIME_SPAN_SECOND)};
+  g_date_time_unref(now);
+  return zone;
+}
+
 Column::Column() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   set_margin_start(16);
   set_margin_end(16);

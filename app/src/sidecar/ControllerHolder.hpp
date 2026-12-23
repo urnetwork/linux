@@ -51,8 +51,13 @@ class ControllerHolder {
  public:
   using SnapshotPtr = std::shared_ptr<const Snapshot>;
 
-  ControllerHolder(Loops loops, std::function<void(const SnapshotPtr&)> onSnapshot)
-      : loops_(std::move(loops)), onSnapshot_(std::move(onSnapshot)) {}
+  // `beforeStart` runs on the worker ahead of each start: what a controller is
+  // told anew when it is shown again, such as the person's time zone.
+  ControllerHolder(Loops loops, std::function<void(const SnapshotPtr&)> onSnapshot,
+                   std::function<void(const Controller&)> beforeStart = {})
+      : loops_(std::move(loops)),
+        onSnapshot_(std::move(onSnapshot)),
+        beforeStart_(std::move(beforeStart)) {}
   ~ControllerHolder() { Close(); }
 
   ControllerHolder(const ControllerHolder&) = delete;
@@ -69,6 +74,7 @@ class ControllerHolder {
     Close();
     auto held = std::make_shared<Held>();
     held->loops = loops_;
+    held->beforeStart = beforeStart_;
     // its own copy of the callback: drawing may close the page, and this with it
     held->deliver = [this, draw = onSnapshot_](const SnapshotPtr& snapshot) {
       snapshot_ = snapshot;
@@ -83,7 +89,7 @@ class ControllerHolder {
           held->controller.emplace(std::move(controller));
           held->subscription = std::make_unique<Subscription>(held->controller->addListener(
               [weak = std::weak_ptr<Held>(held)](auto&&...) { Held::Heard(weak); }));
-          if (shown) held->controller->start();
+          if (shown) held->Start();
           Held::ReadNow(held);
           return;
         }
@@ -111,7 +117,7 @@ class ControllerHolder {
     loops_.worker([held = held_, shown] {
       if (!held->controller || held->closed()) return;
       if (shown) {
-        held->controller->start();
+        held->Start();
       } else {
         held->controller->stop();
       }
@@ -143,6 +149,7 @@ class ControllerHolder {
   struct Held {
     Loops loops;
     std::function<void(const SnapshotPtr&)> deliver;
+    std::function<void(const Controller&)> beforeStart;
     std::optional<Controller> controller;
     std::unique_ptr<Subscription> subscription;
 
@@ -161,6 +168,11 @@ class ControllerHolder {
     void Shut() {
       std::scoped_lock lock(stateLock);
       isClosed = true;
+    }
+
+    void Start() {
+      if (beforeStart) beforeStart(*controller);
+      controller->start();
     }
 
     // The controller changed: on whatever thread the sdk calls from.
@@ -217,6 +229,7 @@ class ControllerHolder {
 
   const Loops loops_;
   const std::function<void(const SnapshotPtr&)> onSnapshot_;
+  const std::function<void(const Controller&)> beforeStart_;
   std::shared_ptr<Held> held_;
   SnapshotPtr snapshot_;
   bool shown_ = true;

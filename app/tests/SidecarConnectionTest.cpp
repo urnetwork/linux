@@ -337,6 +337,19 @@ UR_TEST(APageOutOfSightStopsItsControllerAndReadsItOnTheWayBack) {
   UR_EXPECT_TRUE(p.drawn == (Calls{"first", "cleared", "while away"}));
 }
 
+UR_TEST(AControllerIsToldTheZoneAheadOfEachStart) {
+  Page p;
+  p.holder = std::make_unique<Page::Holder>(
+      Loops{p.worker.post(), p.main.post()}, [](const auto&) {},
+      [](const FakeController& controller) { controller.state->calls.push_back("zone"); });
+  p.Open();
+  p.Turn();
+  p.holder->SetShown(false);
+  p.holder->SetShown(true);
+  p.Turn();
+  UR_EXPECT_TRUE(p.sdk->calls == (Calls{"zone", "start", "stop", "zone", "start"}));
+}
+
 UR_TEST(ActionsRunInOrderOffTheMainLoop) {
   Page p;
   p.Open();
