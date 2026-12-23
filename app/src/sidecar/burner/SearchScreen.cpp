@@ -280,10 +280,10 @@ class SearchScreen : public Screen {
   void AskDownload(const urnet::SidecarMailSearchDownload& download) {
     AttentionParts parts;
     parts.title = T_("burner_search_older", "Search older mail");
-    parts.text = JoinFacts({T_("burner_search_metered",
-                               "Searching older mail needs a download over this metered "
-                               "connection."),
-                            FormatByteCountCompact(download.byte_count)});
+    parts.text = std::string(T_("burner_search_metered",
+                                "Searching older mail needs a download over this metered "
+                                "connection.")) +
+                 "\n" + FormatByteCountCompact(download.byte_count);
     parts.actions.push_back(
         {T_("burner_search_download", "Download and search"),
          [this, number = download.number, bytes = download.byte_count] {
