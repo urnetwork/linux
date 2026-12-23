@@ -1113,6 +1113,16 @@ msgctxt "amp_add"
 msgid "Add a mentor"
 msgstr "Thêm cố vấn"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. On the model page (Mentor): the mentor is asked for every hard step, not only when the agent asks. The value of a setting.
+msgctxt "amp_always"
+msgid "Always on"
+msgstr "Luôn bật"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.
+msgctxt "amp_ambiguous"
+msgid "Several edits were made before the check passed, so which one fixed it isn't known."
+msgstr "Có nhiều chỉnh sửa trước khi kiểm tra đạt, nên không rõ chỉnh sửa nào đã khắc phục lỗi."
+
 #. Bot amplifier controls and checked run results. Attempt.
 msgctxt "amp_attempt"
 msgid "Attempt {}"
@@ -1142,6 +1152,16 @@ msgstr "Xóa"
 msgctxt "amp_erase_all"
 msgid "Erase all"
 msgstr "Xóa tất cả"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
+msgctxt "amp_erase_all_body"
+msgid "Your agents start without it. This can't be undone."
+msgstr "Các tác nhân của bạn sẽ bắt đầu mà không có bộ nhớ này. Không thể hoàn tác thao tác này."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
+msgctxt "amp_erase_all_title"
+msgid "Erase everything remembered?"
+msgstr "Xóa mọi điều đã ghi nhớ?"
 
 #. Bot amplifier controls and checked run results. Failed.
 msgctxt "amp_failed"
@@ -1178,10 +1198,20 @@ msgctxt "amp_memory"
 msgid "Memory"
 msgstr "Bộ nhớ"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory: the note changed on another device while the member was editing it. The text below is the new one.
+msgctxt "amp_memory_changed"
+msgid "It changed since you opened it. This is how it is now."
+msgstr "Nội dung đã thay đổi kể từ khi bạn mở. Đây là nội dung hiện tại."
+
 #. The Bot shows how these amplifiers affect a run. Memory line.
 msgctxt "amp_memory_line"
 msgid "Remembers what worked in your checked runs, so the next one starts ahead."
 msgstr "Ghi nhớ cách hiệu quả từ những lần chạy đã kiểm tra để dùng cho lần sau."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The model page's section, and Settings' row, for the mentor: a stronger model that an agent may ask for advice on a hard step.
+msgctxt "amp_mentor"
+msgid "Mentor"
+msgstr "Cố vấn"
 
 #. The Bot terminal displays cumulative mentor consultations on the usage meter. Mentor count.
 msgctxt "amp_mentor_count"
@@ -1192,6 +1222,16 @@ msgstr "Cố vấn × {}"
 msgctxt "amp_mentor_line"
 msgid "Pair a more powerful model with this one. It steps in when the agent gets stuck and checks the work before it’s delivered: a great way to get more from a smaller model at a small cost."
 msgstr "Ghép với mô hình mạnh hơn. Với chi phí nhỏ, mô hình này giúp khi tác nhân gặp khó và kiểm tra công việc trước khi bàn giao."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.
+msgctxt "amp_no_mentor"
+msgid "No mentor"
+msgstr "Không có cố vấn"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
+msgctxt "amp_nothing_remembered"
+msgid "Nothing remembered yet"
+msgstr "Chưa ghi nhớ điều gì"
 
 #. Bot amplifier controls and checked run results. Parallel.
 msgctxt "amp_parallel"
@@ -1208,6 +1248,11 @@ msgctxt "amp_preference"
 msgid "Preference"
 msgstr "Tùy chọn"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A price or a count that is an estimate for the whole month, for example "$12.40, projected".
+msgctxt "amp_projected"
+msgid "{}, projected"
+msgstr "{}, dự kiến"
+
 #. Bot amplifier controls and checked run results. Repair.
 msgctxt "amp_repair"
 msgid "What went wrong and how it was fixed"
@@ -1223,6 +1268,16 @@ msgctxt "amp_retry_model"
 msgid "Retry with another model"
 msgstr "Thử lại với mô hình khác"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The hint in the field that searches the bot's memory notes.
+msgctxt "amp_search"
+msgid "Search memory"
+msgstr "Tìm trong bộ nhớ"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Under a memory note's field: the text can't be saved because it is over the size limit or has nothing in it.
+msgctxt "amp_text_invalid"
+msgid "Too long, or empty."
+msgstr "Quá dài hoặc trống."
+
 #. Bot amplifier controls and checked run results. Title.
 msgctxt "amp_title"
 msgid "Amplifiers: get more from your AI"
@@ -1237,6 +1292,11 @@ msgstr "URnetwork đã điều chỉnh chỉ dẫn cho mô hình này trong quá
 msgctxt "amp_unchecked"
 msgid "Not checked"
 msgstr "Chưa kiểm tra"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The page's heading over the notes the bot keeps about the member between sessions.
+msgctxt "amp_what_it_remembers"
+msgid "What it remembers"
+msgstr "Những điều được ghi nhớ"
 
 #. Bot amplifier controls and checked run results. Worked.
 msgctxt "amp_worked"
@@ -1482,6 +1542,321 @@ msgctxt "apple_sign_in_method_added"
 msgid "Apple sign-in method added"
 msgstr "Đã thêm phương thức đăng nhập Apple"
 
+#. A person or agent asks for access to something of this network
+msgctxt "approval_act_access_request"
+msgid "Access request"
+msgstr "Yêu cầu truy cập"
+
+#. What an agent asks to do: delete an agent's settings
+msgctxt "approval_act_agent_config_delete"
+msgid "Delete agent settings"
+msgstr "Xóa cài đặt tác nhân"
+
+#. What an agent asks to do: change an agent's settings
+msgctxt "approval_act_agent_config_write"
+msgid "Change agent settings"
+msgstr "Thay đổi cài đặt tác nhân"
+
+#. What an agent asks to do: create an email address
+msgctxt "approval_act_alias_create"
+msgid "Create an email address"
+msgstr "Tạo địa chỉ email"
+
+#. What an agent asks to do: delete an email address
+msgctxt "approval_act_alias_delete"
+msgid "Delete an email address"
+msgstr "Xóa địa chỉ email"
+
+#. What an agent asks to do: change a calendar
+msgctxt "approval_act_calendar_write"
+msgid "Change a calendar"
+msgstr "Thay đổi lịch"
+
+#. What an agent asks to do: raise the limit on what compute may cost
+msgctxt "approval_act_compute_budget_raise"
+msgid "Raise a compute budget"
+msgstr "Tăng ngân sách điện toán"
+
+#. What an agent asks to do: deliver its work although the automatic review did not pass it
+msgctxt "approval_act_delivery_review"
+msgid "Send after a failed review"
+msgstr "Gửi dù không qua kiểm tra"
+
+#. What an agent asks to do: delete a DNS record
+msgctxt "approval_act_dns_delete"
+msgid "Delete a DNS record"
+msgstr "Xóa bản ghi DNS"
+
+#. What an agent asks to do: set a DNS record
+msgctxt "approval_act_dns_set"
+msgid "Change a DNS record"
+msgstr "Thay đổi bản ghi DNS"
+
+#. What an agent asks to do: change how something may reach the internet
+msgctxt "approval_act_egress_change"
+msgid "Change internet access"
+msgstr "Thay đổi quyền truy cập internet"
+
+#. What an agent asks to do: create an enclave, a protected computer that runs work
+msgctxt "approval_act_enclave_create"
+msgid "Create an enclave"
+msgstr "Tạo vùng bảo mật"
+
+#. What an agent asks to do: delete an enclave
+msgctxt "approval_act_enclave_delete"
+msgid "Delete an enclave"
+msgstr "Xóa vùng bảo mật"
+
+#. What an agent asks to do: let an enclave reach the internet directly, not through URnetwork
+msgctxt "approval_act_enclave_egress_direct"
+msgid "Direct internet for an enclave"
+msgstr "Internet trực tiếp cho vùng bảo mật"
+
+#. What an agent asks to do: let others reach a service that runs on a device
+msgctxt "approval_act_expose"
+msgid "Expose a service"
+msgstr "Cho phép truy cập dịch vụ"
+
+#. What an agent asks to do: open a web address that nobody gave it
+msgctxt "approval_act_fetch_unlisted_url"
+msgid "Open a web address"
+msgstr "Mở địa chỉ web"
+
+#. What an agent asks to do: forward a network port
+msgctxt "approval_act_forward"
+msgid "Forward a port"
+msgstr "Chuyển tiếp cổng"
+
+#. What an agent asks to do: invite a person to the network
+msgctxt "approval_act_invite"
+msgid "Invite a person"
+msgstr "Mời một người"
+
+#. What an agent asks to do: listen on a network port
+msgctxt "approval_act_listen"
+msgid "Open a port"
+msgstr "Mở cổng"
+
+#. What an agent asks to do: send an email
+msgctxt "approval_act_mail_send"
+msgid "Send an email"
+msgstr "Gửi email"
+
+#. What an agent asks to do: send mail to a server whose identity could not be verified
+msgctxt "approval_act_mail_tls_unauthenticated"
+msgid "Send mail to an unverified server"
+msgstr "Gửi thư đến máy chủ chưa xác minh"
+
+#. What an agent asks to do: unsubscribe from a sender's mail
+msgctxt "approval_act_mail_unsubscribe"
+msgid "Unsubscribe from mail"
+msgstr "Hủy đăng ký nhận thư"
+
+#. What an agent asks to do: make a payment
+msgctxt "approval_act_payment"
+msgid "Make a payment"
+msgstr "Thực hiện thanh toán"
+
+#. What an agent asks to do: set when a program runs by itself
+msgctxt "approval_act_program_schedule"
+msgid "Schedule a program"
+msgstr "Lên lịch chương trình"
+
+#. What an agent asks to do: share a program with others
+msgctxt "approval_act_program_share"
+msgid "Share a program"
+msgstr "Chia sẻ chương trình"
+
+#. What an agent asks to do (approval title): publish a site to the internet
+msgctxt "approval_act_publish"
+msgid "Publish a site"
+msgstr "Xuất bản trang web"
+
+#. What an agent asks to do: restore files from an earlier version
+msgctxt "approval_act_restore"
+msgid "Restore files"
+msgstr "Khôi phục tệp"
+
+#. What an agent asks to do: change something in a connected service
+msgctxt "approval_act_service_write"
+msgid "Change something in a connected service"
+msgstr "Thay đổi trong dịch vụ đã kết nối"
+
+#. What an agent asks to do: share access to something
+msgctxt "approval_act_share"
+msgid "Share access"
+msgstr "Chia sẻ quyền truy cập"
+
+#. What an agent asks to do: send a message to URnetwork support
+msgctxt "approval_act_support_send"
+msgid "Send to support"
+msgstr "Gửi đến bộ phận hỗ trợ"
+
+#. What an agent asks to do: send something out after it read content from outside, which may have misled it
+msgctxt "approval_act_tainted_send"
+msgid "Send after reading outside content"
+msgstr "Gửi sau khi đọc nội dung bên ngoài"
+
+#. What an agent asks to do: mark conversations as finished
+msgctxt "approval_act_threads_finish"
+msgid "Finish threads"
+msgstr "Kết thúc cuộc trò chuyện"
+
+#. Pending approvals, an old device: when it was added. {time} is a localized time
+msgctxt "approval_device_added"
+msgid "Added {}"
+msgstr "Đã thêm: {}"
+
+#. Pending approvals, a calendar change: the line under an event that is added
+msgctxt "approval_event_add"
+msgid "Add"
+msgstr "Thêm"
+
+#. Pending approvals, a calendar change: the line under an event that is changed
+msgctxt "approval_event_change"
+msgid "Change"
+msgstr "Thay đổi"
+
+#. Pending approvals, a calendar change: the line under an event that is removed
+msgctxt "approval_event_remove"
+msgid "Remove"
+msgstr "Xóa"
+
+#. Pending approvals, one item: the access that is asked for
+msgctxt "approval_field_access"
+msgid "Access"
+msgstr "Quyền truy cập"
+
+#. Pending approvals, one item: the name of an act this version of the app has no words for
+msgctxt "approval_field_act"
+msgid "Action"
+msgstr "Hành động"
+
+#. Pending approvals and Other devices: the label before the check of the person's presence that is needed
+msgctxt "approval_field_confirm"
+msgid "Confirmation"
+msgstr "Xác nhận"
+
+#. Pending approvals, one item: the id of the device, for support
+msgctxt "approval_field_device_id"
+msgid "Device ID"
+msgstr "ID thiết bị"
+
+#. Pending approvals, one item: who asked
+msgctxt "approval_field_filed_by"
+msgid "Requested by"
+msgstr "Người yêu cầu"
+
+#. Pending approvals, one item: the person or agent that the access is for
+msgctxt "approval_field_for"
+msgid "Who it’s for"
+msgstr "Dành cho ai"
+
+#. Pending approvals, one item: the network ports that are asked for
+msgctxt "approval_field_ports"
+msgid "Ports"
+msgstr "Cổng"
+
+#. Pending approvals, one item: when it was asked for
+msgctxt "approval_field_raised"
+msgid "Requested"
+msgstr "Thời điểm yêu cầu"
+
+#. Pending approvals and Other devices: why it is asked for, or why a device is taken away
+msgctxt "approval_field_reason"
+msgid "Reason"
+msgstr "Lý do"
+
+#. Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No
+msgctxt "approval_field_tainted"
+msgid "Read outside content"
+msgstr "Đã đọc nội dung bên ngoài"
+
+#. Pending approvals, one item: what the act is on, such as an address or a host
+msgctxt "approval_field_target"
+msgid "Target"
+msgstr "Đích"
+
+#. Pending approvals, one item: when the access ends, or the recovery can last be refused
+msgctxt "approval_field_until"
+msgid "Until"
+msgstr "Cho đến"
+
+#. Pending approvals, one item: the title over the ids that a person gives to support
+msgctxt "approval_for_support"
+msgid "For support"
+msgstr "Dành cho bộ phận hỗ trợ"
+
+#. Pending approvals: a device joined this person's network without asking this device. The person may revoke it
+msgctxt "approval_kind_admission_alarm"
+msgid "A device was added"
+msgstr "Một thiết bị đã được thêm"
+
+#. Pending approvals: the network holds nearly as many browser devices as it may, so old ones should go
+msgctxt "approval_kind_admissions_near_cap"
+msgid "Old browser devices to remove"
+msgstr "Thiết bị trình duyệt cũ cần gỡ"
+
+#. Pending approvals: the sign-in that can recover this account was changed
+msgctxt "approval_kind_recovery_rebind"
+msgid "Recovery sign-in changed"
+msgstr "Đăng nhập khôi phục đã thay đổi"
+
+#. Pending approvals: a device was added by account recovery while this person was away
+msgctxt "approval_kind_recovery_unseen"
+msgid "Device added by recovery"
+msgstr "Thiết bị được thêm qua khôi phục"
+
+#. Pending approvals: someone started account recovery, and there is time to refuse it
+msgctxt "approval_kind_recovery_window"
+msgid "Recovery started"
+msgstr "Đã bắt đầu khôi phục"
+
+#. Pending approvals: another admin asks for this person's signature to take a device away
+msgctxt "approval_kind_revocation_proposal"
+msgid "Device removal needs your signature"
+msgstr "Việc gỡ thiết bị cần chữ ký của bạn"
+
+#. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
+msgctxt "approval_old_devices"
+msgid "Devices to remove"
+msgstr "Thiết bị cần gỡ"
+
+#. Pending approvals: the decision is signed here, and another admin has to sign too
+msgctxt "approval_outcome_cosign"
+msgid "Signed. Another admin must sign too."
+msgstr "Đã ký. Một quản trị viên khác cũng phải ký."
+
+#. Pending approvals: this device cannot record the decision, another can
+msgctxt "approval_outcome_not_here"
+msgid "This device can’t record the decision. Use another device."
+msgstr "Thiết bị này không thể ghi lại quyết định. Hãy dùng thiết bị khác."
+
+#. Pending approvals: the network refused the decision and gave no words for it
+msgctxt "approval_outcome_refused"
+msgid "The network didn’t record the decision."
+msgstr "Mạng không ghi lại quyết định."
+
+#. Pending approvals: the answer to a decision was lost, so it may stand. The person must look before trying again
+msgctxt "approval_outcome_unknown"
+msgid "The decision may have been recorded. Check the list before you try again."
+msgstr "Quyết định có thể đã được ghi lại. Hãy kiểm tra danh sách trước khi thử lại."
+
+#. Pending approvals: a row this device may not approve; another device can
+msgctxt "approval_refused_here"
+msgid "This device can’t approve this"
+msgstr "Thiết bị này không thể phê duyệt mục này"
+
+#. Pending approvals: asks before the device that was just added is revoked
+msgctxt "approval_revoke_title"
+msgid "Revoke this device?"
+msgstr "Thu hồi quyền truy cập của thiết bị này?"
+
+#. Settings > Pending approvals: the list could not be read
+msgctxt "approvals_failed"
+msgid "Couldn’t load approvals."
+msgstr "Không tải được phê duyệt."
+
 #. transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings > Exclude apps from the VPN.
 msgctxt "apps"
 msgid "Apps"
@@ -1677,6 +2052,66 @@ msgstr "Nhập mã xác thực một lần của bạn"
 msgctxt "auto"
 msgid "Auto"
 msgstr "Tự động"
+
+#. Settings > Automatic approvals: under "Ask every time"
+msgctxt "auto_approvals_ask_detail"
+msgid "You decide on every request."
+msgstr "Bạn quyết định từng yêu cầu."
+
+#. Settings > Automatic approvals: under "Auto". A check by a model on this device answers requests for the person
+msgctxt "auto_approvals_auto_detail"
+msgid "A check on this device approves routine requests for you."
+msgstr "Một bước kiểm tra trên thiết bị này phê duyệt thay bạn các yêu cầu thông thường."
+
+#. Settings > Automatic approvals: the setting could not be read
+msgctxt "auto_approvals_failed"
+msgid "Couldn’t load automatic approvals."
+msgstr "Không tải được phê duyệt tự động."
+
+#. Settings > Automatic approvals: the title over what the check approved
+msgctxt "auto_approvals_history"
+msgid "Approved automatically"
+msgstr "Đã tự động phê duyệt"
+
+#. Settings > Automatic approvals: what the check approved could not be read
+msgctxt "auto_approvals_history_failed"
+msgid "Couldn’t load the history."
+msgstr "Không tải được lịch sử."
+
+#. Settings > Automatic approvals: this device has not read all of the record, so the list may miss some
+msgctxt "auto_approvals_history_partial"
+msgid "This device hasn’t read all of the record, so there may be more."
+msgstr "Thiết bị này chưa đọc hết bản ghi nên có thể còn nữa."
+
+#. Settings > Automatic approvals: the network's admins let the check decide nothing, whatever this person chose
+msgctxt "auto_approvals_network_refuses"
+msgid "Your network doesn’t allow automatic approvals. You are always asked."
+msgstr "Mạng của bạn không cho phép phê duyệt tự động. Bạn sẽ luôn được hỏi."
+
+#. Settings > Automatic approvals: the check approved nothing yet
+msgctxt "auto_approvals_none"
+msgid "Nothing was approved automatically."
+msgstr "Chưa có gì được tự động phê duyệt."
+
+#. Settings > Automatic approvals: under "Auto" where the network's policy does not have it
+msgctxt "auto_approvals_not_offered"
+msgid "Not offered in this network."
+msgstr "Không có trong mạng này."
+
+#. Settings > Automatic approvals: before it can be turned on, over the disclosure it needs
+msgctxt "auto_approvals_read_first"
+msgid "Read and acknowledge this under Disclosures first."
+msgstr "Trước tiên hãy đọc và xác nhận mục này trong Thông báo."
+
+#. Settings > Automatic approvals: how many the check approved today. {count} is the number
+msgctxt "auto_approvals_today"
+msgid "Today: {}"
+msgstr "Hôm nay: {}"
+
+#. Settings > Automatic approvals: the title of the page that turns them on
+msgctxt "auto_approvals_turn_on"
+msgid "Turn on automatic approvals"
+msgstr "Bật phê duyệt tự động"
 
 #. The name being typed is free to take: a network's name in the Create Network form, and on the Burner tab the name of a new email address.
 msgctxt "available"
@@ -2847,6 +3282,16 @@ msgctxt "bot_file_cant_edit"
 msgid "Can’t be edited here yet"
 msgstr "Chưa thể chỉnh sửa tại đây"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".
+msgctxt "bot_file_changed"
+msgid "Changed {}"
+msgstr "Thay đổi {}"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".
+msgctxt "bot_file_changed_by"
+msgid "Changed {0} by {1}"
+msgstr "{1} thay đổi {0}"
+
 #. Bot file editor (T43–T46). Changed while you edited
 msgctxt "bot_file_conflict"
 msgid "Changed while you edited"
@@ -2857,20 +3302,55 @@ msgctxt "bot_file_copy"
 msgid "Save mine as a copy"
 msgstr "Lưu bản của tôi dưới dạng bản sao"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.
+msgctxt "bot_file_copy_line"
+msgid "Yours goes in a new file beside it. Theirs stays."
+msgstr "Bản của bạn được lưu vào một tệp mới bên cạnh. Bản kia vẫn giữ nguyên."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.
+msgctxt "bot_file_discard_body"
+msgid "Your unsaved changes to this file are deleted."
+msgstr "Các thay đổi chưa lưu của bạn trong tệp này sẽ bị xóa."
+
 #. Bot file editor (T43–T46). You have unsaved changes
 msgctxt "bot_file_draft"
 msgid "You have unsaved changes"
 msgstr "Bạn có thay đổi chưa lưu"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading of one of several drafts of a file the member saved, by number.
+msgctxt "bot_file_draft_number"
+msgid "Your draft {}"
+msgstr "Bản nháp {} của bạn"
 
 #. Bot file editor (T43–T46). Export
 msgctxt "bot_file_export"
 msgid "Export"
 msgstr "Xuất"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.
+msgctxt "bot_file_export_failed"
+msgid "The copy wasn't made."
+msgstr "Chưa tạo được bản sao."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.
+msgctxt "bot_file_find"
+msgid "Find in this file ({})"
+msgstr "Tìm trong tệp này ({})"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.
+msgctxt "bot_file_find_offline"
+msgid "That device can't be reached."
+msgstr "Không thể kết nối với thiết bị đó."
+
 #. Bot file editor (T43–T46). Keep mine
 msgctxt "bot_file_keep"
 msgid "Keep mine"
 msgstr "Giữ bản của tôi"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep mine" when a file was changed while the member edited it: the member's text overwrites the other one.
+msgctxt "bot_file_keep_line"
+msgid "Replaces theirs with yours."
+msgstr "Thay bản kia bằng bản của bạn."
 
 #. Bot file editor (T43–T46). Changes merged
 msgctxt "bot_file_merged"
@@ -2887,15 +3367,40 @@ msgctxt "bot_file_resolve"
 msgid "Resolve here"
 msgstr "Giải quyết tại đây"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed. The edits are still in the editor and nothing is lost.
+msgctxt "bot_file_save_failed"
+msgid "Not saved. Your changes are kept here."
+msgstr "Chưa lưu. Các thay đổi của bạn được giữ tại đây."
+
 #. Bot file editor (T43–T46). Save now
 msgctxt "bot_file_save_now"
 msgid "Save now"
 msgstr "Lưu ngay"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.
+msgctxt "bot_file_save_offline"
+msgid "Not saved: that device can't be reached. Your changes are kept here."
+msgstr "Chưa lưu: không thể kết nối với thiết bị đó. Các thay đổi của bạn được giữ tại đây."
+
 #. Bot file editor (T43–T46). Take theirs
 msgctxt "bot_file_take"
 msgid "Take theirs"
 msgstr "Dùng bản kia"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Take theirs" when a file was changed while the member edited it: the member's edits are lost.
+msgctxt "bot_file_take_line"
+msgid "Your changes are deleted."
+msgstr "Các thay đổi của bạn sẽ bị xóa."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the version of a file that an agent or another device wrote, beside "Yours".
+msgctxt "bot_file_theirs"
+msgid "Theirs"
+msgstr "Bản kia"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.
+msgctxt "bot_file_unseen"
+msgid "They differ only in characters you can't see."
+msgstr "Hai bản chỉ khác nhau ở những ký tự bạn không nhìn thấy."
 
 #. Bot file editor (T43–T46). Waiting to save
 msgctxt "bot_file_waiting"
@@ -2916,6 +3421,11 @@ msgstr "Các tệp đã xuất sẽ không còn được sidecar bảo vệ."
 msgctxt "bot_file_which"
 msgid "Which file?"
 msgstr "Tệp nào?"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".
+msgctxt "bot_file_yours"
+msgid "Yours"
+msgstr "Bản của bạn"
 
 #. The benchmark measured this model and selected its harness strength.
 msgctxt "bot_harness_measured"
@@ -7078,10 +7588,105 @@ msgctxt "cloud_aws_sign_in_console"
 msgid "You sign in to AWS in its own console, never in this app."
 msgstr "Bạn đăng nhập AWS trong bảng điều khiển của chính AWS, không bao giờ trong ứng dụng này."
 
+#. Cloud setup, where and how big: the region row's value before a region is chosen.
+msgctxt "cloud_choose"
+msgid "Choose"
+msgstr "Chọn"
+
+#. A cloud machine's facts: the name beside its estimated cost.
+msgctxt "cloud_cost"
+msgid "Cost"
+msgstr "Chi phí"
+
+#. A cloud machine's estimated cost. price is a formatted amount of money.
+msgctxt "cloud_cost_month"
+msgid "About {} a month"
+msgstr "Khoảng {} mỗi tháng"
+
+#. The title of the confirm before a cloud machine is deleted.
+msgctxt "cloud_delete_ask"
+msgid "Delete this machine?"
+msgstr "Xóa máy này?"
+
+#. After a cloud setup step failed: the button that deletes the machine, disk and network it had made.
+msgctxt "cloud_delete_made"
+msgid "Delete what was made"
+msgstr "Xóa những gì đã tạo"
+
+#. The body of the confirm before a cloud machine is deleted.
+msgctxt "cloud_delete_means"
+msgid "This deletes the machine and its disk in your cloud. It can’t be undone."
+msgstr "Thao tác này xóa máy và ổ đĩa của máy trong đám mây của bạn. Không thể hoàn tác."
+
+#. A switch in the confirm before a cloud machine that holds the network's storage is deleted.
+msgctxt "cloud_delete_store_too"
+msgid "Delete the store too"
+msgstr "Xóa cả kho lưu trữ"
+
+#. Cloud setup and a cloud machine: the row for the size of its disk.
+msgctxt "cloud_disk"
+msgid "Disk"
+msgstr "Ổ đĩa"
+
+#. A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.
+msgctxt "cloud_error_access_removed"
+msgid "This device’s access was removed in {}. Sign in here to manage it again."
+msgstr "Quyền truy cập của thiết bị này đã bị xóa trong {}. Hãy đăng nhập tại đây để quản lý lại."
+
+#. Cloud setup stopped: the device that joined did not match the machine that was made.
+msgctxt "cloud_error_console"
+msgid "The device that joined isn’t the machine you made, so it wasn’t approved."
+msgstr "Thiết bị vừa tham gia không phải máy bạn đã tạo, nên không được phê duyệt."
+
+#. Cloud setup stopped: the person denied the new machine.
+msgctxt "cloud_error_denied"
+msgid "You denied this machine."
+msgstr "Bạn đã từ chối máy này."
+
+#. Cloud setup stopped: the new machine did not join the network before its invite ran out.
+msgctxt "cloud_error_enroll"
+msgid "The machine didn’t join your network in time."
+msgstr "Máy không tham gia mạng của bạn kịp thời."
+
+#. Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.
+msgctxt "cloud_error_evidence"
+msgid "The machine didn’t pass this device’s check of what it runs. It won’t be approved."
+msgstr "Máy không vượt qua bước kiểm tra của thiết bị này về những gì nó chạy. Máy sẽ không được phê duyệt."
+
+#. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
+msgctxt "cloud_error_holds_store"
+msgid "Your network’s storage is on it. Move or export the storage first."
+msgstr "Bộ nhớ của mạng bạn nằm trên máy này. Hãy di chuyển hoặc xuất bộ nhớ trước."
+
+#. Cloud setup needs a browser to sign in with, and this device has none.
+msgctxt "cloud_error_no_browser"
+msgid "Signing in needs a browser, and this device has none."
+msgstr "Cần có trình duyệt để đăng nhập, nhưng thiết bị này không có."
+
+#. Cloud setup was refused: this kind of machine is not offered to this network there.
+msgctxt "cloud_error_not_offered"
+msgid "This isn’t offered there for your network."
+msgstr "Mục này không được cung cấp ở đó cho mạng của bạn."
+
+#. Deleting a cloud machine was refused: its device must be revoked first.
+msgctxt "cloud_error_revoke_first"
+msgid "Revoke this device in Devices before you delete it."
+msgstr "Hãy thu hồi thiết bị này trong Thiết bị trước khi xóa."
+
+#. A cloud machine this device holds no key for: shown over the button Sign in here.
+msgctxt "cloud_error_sign_in"
+msgid "This device isn’t signed in to manage it."
+msgstr "Thiết bị này chưa đăng nhập để quản lý máy."
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.
 msgctxt "cloud_google"
 msgid "Google Cloud"
 msgstr "Google Cloud"
+
+#. Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.
+msgctxt "cloud_google_asks"
+msgid "Google will ask to let this app manage your Google Cloud. It uses that only on this device, only until setup ends, and keeps none of it. Afterwards the app holds only a narrow key to start, stop, resize or delete what it set up."
+msgstr "Google sẽ hỏi có cho phép ứng dụng này quản lý Google Cloud của bạn không. Ứng dụng chỉ dùng quyền đó trên thiết bị này, chỉ đến khi thiết lập xong, và không giữ lại gì. Sau đó ứng dụng chỉ giữ một khóa hạn chế để khởi động, dừng, đổi kích thước hoặc xóa những gì đã thiết lập."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.
 msgctxt "cloud_google_bills"
@@ -7092,6 +7697,11 @@ msgstr "Google Cloud tính phí trực tiếp cho bạn, theo giá của họ. K
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "Thông tin đăng nhập Google của bạn ở lại trên thiết bị này. URnetwork không bao giờ thấy nó."
+
+#. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
+msgctxt "cloud_key_keeps"
+msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine. It stays in this device’s keychain."
+msgstr "Một khóa có thể khởi động, dừng, đổi kích thước và xóa những gì ứng dụng này tạo, đọc thông báo khởi động của máy, và thêm hoặc gỡ quyền truy cập của các thiết bị của bạn vào máy, ngoài ra không làm được gì khác, kể cả tạo máy mới. Khóa nằm trong chuỗi khóa của thiết bị này."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
@@ -7107,6 +7717,146 @@ msgstr "Một trình lập chỉ mục"
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network's indexer enclave"
 msgstr "Enclave lập chỉ mục của mạng"
+
+#. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
+msgctxt "cloud_label_sev_google"
+msgid "AP · Google Cloud. Your devices check its chip’s report and its firmware; Google vouches for the rest of what it boots."
+msgstr "AP · Google Cloud. Các thiết bị của bạn kiểm tra báo cáo của chip và firmware; Google bảo đảm cho phần còn lại mà máy khởi động."
+
+#. An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.
+msgctxt "cloud_label_tdx"
+msgid "A1 · Google Cloud. Your devices check everything it boots."
+msgstr "A1 · Google Cloud. Các thiết bị của bạn kiểm tra mọi thứ máy khởi động."
+
+#. The cloud machines page with none.
+msgctxt "cloud_machines_none"
+msgid "This device manages no cloud machines."
+msgstr "Thiết bị này không quản lý máy đám mây nào."
+
+#. The title of the page with the machines in the person's own cloud.
+msgctxt "cloud_machines_title"
+msgid "Cloud machines"
+msgstr "Máy đám mây"
+
+#. The cloud machines page, or one machine's, when it could not be read.
+msgctxt "cloud_machines_unread"
+msgid "Your cloud machines couldn’t be read."
+msgstr "Không thể đọc các máy đám mây của bạn."
+
+#. A step of making a cloud machine: the person approves it as a device.
+msgctxt "cloud_make_admit"
+msgid "Your approval"
+msgstr "Phê duyệt của bạn"
+
+#. A step of making a cloud machine: URnetwork's published image starts on it.
+msgctxt "cloud_make_boot"
+msgid "Start URnetwork’s image"
+msgstr "Khởi động ảnh máy của URnetwork"
+
+#. A step of making a cloud machine: the machine, its disk and its network are made in the person's account.
+msgctxt "cloud_make_create"
+msgid "Machine, disk and network"
+msgstr "Máy, ổ đĩa và mạng"
+
+#. A step of making a cloud machine: it is given what it was made for.
+msgctxt "cloud_make_designate"
+msgid "Put it to use"
+msgstr "Đưa vào sử dụng"
+
+#. A step of making a cloud machine: it joins the person's network.
+msgctxt "cloud_make_enroll"
+msgid "Join your network"
+msgstr "Tham gia mạng của bạn"
+
+#. A step of making a cloud enclave: this device checks the chip's evidence of what it runs.
+msgctxt "cloud_make_evidence"
+msgid "Check what it runs"
+msgstr "Kiểm tra những gì máy chạy"
+
+#. A step of making a cloud machine: a one-time invite is written for it.
+msgctxt "cloud_make_invite"
+msgid "One-time invite"
+msgstr "Lời mời dùng một lần"
+
+#. Under the steps while a cloud machine is made.
+msgctxt "cloud_making_goes_on"
+msgid "You can leave this page. Setup goes on."
+msgstr "Bạn có thể rời trang này. Quá trình thiết lập vẫn tiếp tục."
+
+#. After a cloud machine, or what a failed setup had made, is deleted.
+msgctxt "cloud_notice_deleted"
+msgid "Deleted."
+msgstr "Đã xóa."
+
+#. After a cloud machine's size or disk is changed.
+msgctxt "cloud_notice_resized"
+msgid "The machine was resized."
+msgstr "Đã đổi kích thước máy."
+
+#. After this device signs in to manage a cloud machine made on another device.
+msgctxt "cloud_notice_signed_in"
+msgid "This device can manage it now."
+msgstr "Thiết bị này hiện có thể quản lý máy."
+
+#. Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.
+msgctxt "cloud_price_about"
+msgid "About {0} a month at {1}’s list prices, billed by {1}. Traffic comes on top."
+msgstr "Khoảng {0} mỗi tháng theo giá niêm yết của {1}, do {1} tính phí. Lưu lượng tính thêm."
+
+#. Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.
+msgctxt "cloud_price_billed_to"
+msgid "About {0} a month at {1}’s list prices, billed by {1} to {3}. Traffic comes on top."
+msgstr "Khoảng {0} mỗi tháng theo giá niêm yết của {1}, do {1} tính vào {3}. Lưu lượng tính thêm."
+
+#. Cloud setup, over the Create button: no region is chosen yet, so there is no price.
+msgctxt "cloud_price_needs_region"
+msgid "Choose a region to see the price."
+msgstr "Chọn một khu vực để xem giá."
+
+#. Cloud setup and a machine's resize: the cloud's price is being read.
+msgctxt "cloud_price_reading"
+msgid "Reading the price…"
+msgstr "Đang đọc giá…"
+
+#. Cloud setup and a machine's resize: the cloud's price could not be read, so nothing can be agreed to.
+msgctxt "cloud_price_unread"
+msgid "The price couldn’t be read."
+msgstr "Không thể đọc giá."
+
+#. Cloud setup and a cloud machine: the Google Cloud project it is in.
+msgctxt "cloud_project"
+msgid "Project"
+msgstr "Dự án"
+
+#. A Google Cloud project that can't be chosen, since no billing account pays for it.
+msgctxt "cloud_project_no_billing"
+msgid "No billing account"
+msgstr "Không có tài khoản thanh toán"
+
+#. The search field over a long list of Google Cloud projects.
+msgctxt "cloud_project_search"
+msgid "Search projects"
+msgstr "Tìm dự án"
+
+#. Under a list of Google Cloud projects that shows only the first of them.
+msgctxt "cloud_projects_more"
+msgid "There are more projects. Search to find yours."
+msgstr "Còn nhiều dự án khác. Hãy tìm dự án của bạn."
+
+#. A search of Google Cloud projects with no result.
+msgctxt "cloud_projects_no_match"
+msgid "No projects match."
+msgstr "Không có dự án nào khớp."
+
+#. The person's Google Cloud account has no project to make the machine in.
+msgctxt "cloud_projects_none"
+msgid "This account has no Google Cloud projects. Create one in Google Cloud, then sign in again."
+msgstr "Tài khoản này không có dự án Google Cloud. Hãy tạo một dự án trong Google Cloud rồi đăng nhập lại."
+
+#. Cloud setup and a cloud machine: the cloud region it runs in.
+msgctxt "cloud_region"
+msgid "Region"
+msgstr "Khu vực"
 
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "cloud_region_compare"
@@ -7128,10 +7878,40 @@ msgctxt "cloud_region_holder"
 msgid "AP · AWS. AWS and whoever controls this AWS account could change what the machine boots without your devices detecting it."
 msgstr "AP · AWS. AWS và người kiểm soát tài khoản AWS này có thể thay đổi nội dung máy khởi động mà thiết bị của bạn không phát hiện được."
 
+#. A cloud region's list price for the machine. price is a formatted amount of money.
+msgctxt "cloud_region_hour"
+msgid "{} an hour"
+msgstr "{} mỗi giờ"
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "cloud_region_unavailable"
 msgid "Regional prices and times are unavailable on this device."
 msgstr "Giá và thời gian phản hồi của từng khu vực không có trên thiết bị này."
+
+#. A cloud machine: the row and the button that change its size or disk.
+msgctxt "cloud_resize"
+msgid "Resize"
+msgstr "Đổi kích thước"
+
+#. The title of the confirm before a cloud machine is resized.
+msgctxt "cloud_resize_ask"
+msgid "Resize this machine?"
+msgstr "Đổi kích thước máy này?"
+
+#. The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.
+msgctxt "cloud_resize_means"
+msgid "The machine restarts. It will cost about {0} a month, billed by {1}."
+msgstr "Máy sẽ khởi động lại. Chi phí khoảng {0} mỗi tháng, do {1} tính phí."
+
+#. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
+msgctxt "cloud_sees_enclave"
+msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
+msgstr "Một máy ảo bảo mật. Bộ nhớ của máy được mã hóa và các thiết bị của bạn kiểm tra bằng chứng của chip trước khi cho máy vào. Ổ đĩa chỉ chứa dữ liệu đã niêm phong."
+
+#. Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.
+msgctxt "cloud_sees_vm"
+msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
+msgstr "Một máy ảo tiêu chuẩn. Giống mọi máy chủ bạn thuê, {} có thể đọc bộ nhớ của máy, nơi chứa khóa cho thư và tìm kiếm của bạn. Ổ đĩa chỉ chứa dữ liệu đã niêm phong."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
 msgctxt "cloud_setup_empty"
@@ -7167,6 +7947,91 @@ msgstr "Chọn đám mây"
 msgctxt "cloud_setup_unavailable"
 msgid "The clouds couldn't be read."
 msgstr "Không đọc được các đám mây."
+
+#. A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.
+msgctxt "cloud_sign_in_here"
+msgid "Sign in here"
+msgstr "Đăng nhập tại đây"
+
+#. A cloud machine's size by its number of virtual processors.
+msgctxt "cloud_size_cpus"
+msgid "{} vCPU"
+msgstr "{} vCPU"
+
+#. A cloud machine that is being made: its state, and the setup's title meanwhile.
+msgctxt "cloud_state_creating"
+msgid "Creating"
+msgstr "Đang tạo"
+
+#. A cloud machine that is gone from the cloud.
+msgctxt "cloud_state_deleted"
+msgid "Deleted"
+msgstr "Đã xóa"
+
+#. A cloud machine that is starting.
+msgctxt "cloud_state_starting"
+msgid "Starting"
+msgstr "Đang khởi động"
+
+#. A cloud machine that is stopping.
+msgctxt "cloud_state_stopping"
+msgid "Stopping"
+msgstr "Đang dừng"
+
+#. Cloud setup: the title of the step, and its button, that signs in to Google Cloud.
+msgctxt "cloud_step_account"
+msgid "Sign in to Google Cloud"
+msgstr "Đăng nhập vào Google Cloud"
+
+#. Cloud setup: the title of the step that chooses the kind of machine.
+msgctxt "cloud_step_kind"
+msgid "What to make"
+msgstr "Tạo gì"
+
+#. Cloud setup: the title of the step that chooses the region, size and disk.
+msgctxt "cloud_step_place"
+msgid "Where and how big"
+msgstr "Ở đâu và lớn đến mức nào"
+
+#. The title of the confirm before a cloud machine is stopped.
+msgctxt "cloud_stop_ask"
+msgid "Stop this machine?"
+msgstr "Dừng máy này?"
+
+#. The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.
+msgctxt "cloud_stop_means"
+msgid "It stops serving your network until you start it again. {} still bills for its disk."
+msgstr "Máy ngừng phục vụ mạng của bạn cho đến khi bạn khởi động lại. {} vẫn tính phí ổ đĩa."
+
+#. A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.
+msgctxt "cloud_stopped_by"
+msgid "{0} stopped it: {1}"
+msgstr "{0} đã dừng máy: {1}"
+
+#. Cloud setup, what to make: what the switch that puts the network's storage on the machine means.
+msgctxt "cloud_store_line"
+msgid "The storage moves there from this device."
+msgstr "Bộ nhớ được chuyển từ thiết bị này sang đó."
+
+#. Cloud setup, what to make: a switch that makes the machine hold the network's storage.
+msgctxt "cloud_store_switch"
+msgid "Hold your network’s storage"
+msgstr "Giữ bộ nhớ của mạng bạn"
+
+#. Cloud setup: the machine joined and waits for the person to approve it.
+msgctxt "cloud_waits_approval"
+msgid "The machine is waiting for your approval."
+msgstr "Máy đang chờ bạn phê duyệt."
+
+#. Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.
+msgctxt "cloud_waits_console"
+msgid "Waiting for your stack"
+msgstr "Đang chờ stack của bạn"
+
+#. Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.
+msgctxt "cloud_waits_console_line"
+msgid "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
+msgstr "Hãy phê duyệt trong bảng điều khiển AWS. Khi hoàn tất, mở Return to the app trong phần đầu ra."
 
 #. Used in Main/Account/TransferBalanceCodes/TransferBalanceCodesView.swift.
 msgctxt "code"
@@ -8533,6 +9398,171 @@ msgctxt "connections"
 msgid "Connections"
 msgstr "Kết nối"
 
+#. Settings > Connected services: ending a connection also removes these calendars. {names} is a list
+msgctxt "connections_calendars_go"
+msgid "These calendars go with it: {}."
+msgstr "Các lịch này cũng bị gỡ theo: {}."
+
+#. Settings > Connected services: the connection changed after the person confirmed, so nothing was done
+msgctxt "connections_changed"
+msgid "This connection changed. Review it again."
+msgstr "Kết nối này đã thay đổi. Hãy xem lại."
+
+#. Settings > Connected services: the answer to an act was lost, so it may have been done
+msgctxt "connections_check"
+msgid "It may have been done. Check the list before you try again."
+msgstr "Có thể đã thực hiện xong. Hãy kiểm tra danh sách trước khi thử lại."
+
+#. Settings > Connected services: the title over the services that can be connected
+msgctxt "connections_connect_title"
+msgid "Connect a service"
+msgstr "Kết nối dịch vụ"
+
+#. Settings > Connected services: a service was connected. {name} is its label
+msgctxt "connections_connected"
+msgid "{} is connected."
+msgstr "Đã kết nối {}."
+
+#. Settings > Connected services, one connection: the service sees the person's own network address, since this traffic does not go through URnetwork
+msgctxt "connections_direct"
+msgid "Direct, from your own IP address"
+msgstr "Trực tiếp, từ địa chỉ IP của bạn"
+
+#. Settings > Connected services: what ending a connection does
+msgctxt "connections_disconnect_body"
+msgid "Your agents can’t use it on any device after this. Your account at the service stays as it is."
+msgstr "Tác nhân của bạn sẽ không dùng được trên thiết bị nào nữa. Tài khoản của bạn tại dịch vụ vẫn giữ nguyên."
+
+#. Settings > Connected services: asks before a connection is ended. {name} is its label
+msgctxt "connections_disconnect_title"
+msgid "Disconnect {}?"
+msgstr "Ngắt kết nối {}?"
+
+#. Settings > Connected services: a connection was ended. {name} is its label
+msgctxt "connections_disconnected"
+msgid "{} is disconnected."
+msgstr "Đã ngắt kết nối {}."
+
+#. Settings > Connected services: the chip on a connection made on another device, which does not work here yet
+msgctxt "connections_elsewhere"
+msgid "On another device"
+msgstr "Trên thiết bị khác"
+
+#. Settings > Connected services, one connection: it was made on another device
+msgctxt "connections_elsewhere_detail"
+msgid "Connected on another device. Sign in here to use it on this device too."
+msgstr "Đã kết nối trên thiết bị khác. Đăng nhập tại đây để dùng cả trên thiết bị này."
+
+#. Settings > Connected services: what goes with the connection could not be read, so it cannot be ended now
+msgctxt "connections_ending_failed"
+msgid "Couldn’t check what goes with it. Try again."
+msgstr "Không kiểm tra được những gì bị gỡ theo. Hãy thử lại."
+
+#. Settings > Connected services: the sign-in took too long
+msgctxt "connections_expired"
+msgid "The sign-in expired. Try again."
+msgstr "Phiên đăng nhập đã hết hạn. Hãy thử lại."
+
+#. Settings > Connected services: they could not be read
+msgctxt "connections_failed"
+msgid "Couldn’t load connected services."
+msgstr "Không tải được dịch vụ đã kết nối."
+
+#. Settings > Connected services: the title over what an agent may do with a connection
+msgctxt "connections_features"
+msgid "What agents may do"
+msgstr "Những gì tác nhân có thể làm"
+
+#. Settings > Connected services: connected, but the service did not allow every feature the person chose. {name} is its label
+msgctxt "connections_features_off"
+msgid "{} is connected, but the service didn’t allow everything you chose."
+msgstr "Đã kết nối {}, nhưng dịch vụ không cho phép tất cả những gì bạn chọn."
+
+#. Settings > Connected services: the person has as many connections as they may
+msgctxt "connections_max"
+msgid "You have the most services you can connect. Disconnect one first."
+msgstr "Bạn đã kết nối tối đa số dịch vụ. Hãy ngắt kết nối một dịch vụ trước."
+
+#. Settings > Connected services: this app cannot open the sign-in of a service
+msgctxt "connections_no_browser"
+msgid "This app can’t open a service’s sign-in. Connect it from another device."
+msgstr "Ứng dụng này không mở được trang đăng nhập của dịch vụ. Hãy kết nối từ thiết bị khác."
+
+#. Settings > Connected services: the network's policy lists no service
+msgctxt "connections_no_services"
+msgid "Your network offers no services to connect."
+msgstr "Mạng của bạn không có dịch vụ nào để kết nối."
+
+#. Settings > Connected services: nothing is connected
+msgctxt "connections_none"
+msgid "No connected services."
+msgstr "Chưa có dịch vụ nào được kết nối."
+
+#. Settings > Connected services: the agents no longer use the connection, but the service did not confirm that it ended its token. The person can still delete what is kept here
+msgctxt "connections_not_revoked"
+msgid "It is off, but the service didn’t confirm that its access ended. You can still remove it here, then remove the access at the service."
+msgstr "Kết nối đã tắt, nhưng dịch vụ không xác nhận quyền truy cập đã chấm dứt. Bạn vẫn có thể gỡ tại đây, rồi gỡ quyền truy cập tại dịch vụ."
+
+#. Settings > Connected services: opens the service's own page, where the person removes what it keeps of the connection
+msgctxt "connections_provider_page"
+msgid "Manage access at the service"
+msgstr "Quản lý quyền truy cập tại dịch vụ"
+
+#. Settings > Connected services: the title of the question before a sign-in whose disclosure the person has not read
+msgctxt "connections_read_first"
+msgid "Read first what the service sees"
+msgstr "Trước tiên hãy đọc những gì dịch vụ thấy"
+
+#. Settings > Connected services: what the person does before the sign-in goes on
+msgctxt "connections_read_first_body"
+msgid "Acknowledge this service’s disclosure, then continue to the sign-in."
+msgstr "Xác nhận thông báo của dịch vụ này, rồi tiếp tục đăng nhập."
+
+#. Settings > Connected services: the act was refused and nothing says why
+msgctxt "connections_refused"
+msgid "That didn’t go through."
+msgstr "Không thực hiện được."
+
+#. Settings > Connected services: the chip on a connection the service ended
+msgctxt "connections_rejected"
+msgid "Ended"
+msgstr "Đã kết thúc"
+
+#. Settings > Connected services, one connection: the service ended it
+msgctxt "connections_rejected_detail"
+msgid "The service ended this connection. Reconnect so your agents can use it again."
+msgstr "Dịch vụ đã kết thúc kết nối này. Hãy kết nối lại để tác nhân của bạn dùng được."
+
+#. Settings > Connected services: deletes the connection here although the service did not confirm that its access ended
+msgctxt "connections_remove_anyway"
+msgid "Remove anyway"
+msgstr "Vẫn gỡ"
+
+#. Settings > Connected services, one connection: the label before the service's name
+msgctxt "connections_service"
+msgid "Service"
+msgstr "Dịch vụ"
+
+#. Settings > Connected services: what can be connected could not be read
+msgctxt "connections_services_failed"
+msgid "Couldn’t load the available services."
+msgstr "Không tải được các dịch vụ hiện có."
+
+#. Settings > Connected services: the chip on a connection whose service refuses URnetwork's app
+msgctxt "connections_suspended"
+msgid "Suspended"
+msgstr "Bị tạm ngưng"
+
+#. Settings > Connected services, one connection: the service refuses URnetwork's app, and the person can do nothing about it
+msgctxt "connections_suspended_detail"
+msgid "The service has stopped accepting URnetwork. There is nothing you need to do."
+msgstr "Dịch vụ đã ngừng chấp nhận URnetwork. Bạn không cần làm gì."
+
+#. Settings > Connected services, one connection made on another device: signs in to use it on this one
+msgctxt "connections_use_here"
+msgid "Use on this device"
+msgstr "Dùng trên thiết bị này"
+
 #. Settings
 msgctxt "connectivity_label"
 msgid "Connectivity"
@@ -9328,6 +10358,21 @@ msgstr "Đang kiểm tra các gói đăng ký của bạn…"
 msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "Nhập {} để xác nhận."
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
+msgctxt "delivery_changed"
+msgid "It changed before your answer reached it. Read it again."
+msgstr "Nội dung đã thay đổi trước khi câu trả lời của bạn đến nơi. Hãy đọc lại."
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.
+msgctxt "delivery_dropped_at"
+msgid "Dropped if you don't answer by {}"
+msgstr "Sẽ bị bỏ nếu bạn không trả lời trước {}"
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.
+msgctxt "delivery_request"
+msgid "The whole request"
+msgstr "Toàn bộ yêu cầu"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_blocker"
@@ -11120,10 +12165,80 @@ msgctxt "disable_ignore_battery_settings_hint"
 msgid "To turn this off, tap the switch to open Android's battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”."
 msgstr "Để tắt, hãy nhấn vào nút gạt để mở danh sách tối ưu hóa pin của Android, chuyển bộ lọc sang \"Tất cả ứng dụng\", sau đó chọn URnetwork và \"Tối ưu hóa\"."
 
+#. Settings > Disclosures: the current text is acknowledged
+msgctxt "disclosures_acknowledged"
+msgid "Acknowledged"
+msgstr "Đã xác nhận"
+
+#. Settings > Disclosures, one of them: the label before when it was acknowledged
+msgctxt "disclosures_acknowledged_at"
+msgid "Acknowledged"
+msgstr "Thời điểm xác nhận"
+
+#. Settings > Disclosures: the text changed while the person read it, so nothing was acknowledged
+msgctxt "disclosures_changed"
+msgid "The text changed. Read it again before you acknowledge it."
+msgstr "Nội dung đã thay đổi. Hãy đọc lại trước khi xác nhận."
+
+#. Settings > Disclosures: the answer to an acknowledgment was lost, so it may have been saved
+msgctxt "disclosures_check"
+msgid "The acknowledgment may have been saved. Check its status before you try again."
+msgstr "Xác nhận có thể đã được lưu. Hãy kiểm tra trạng thái trước khi thử lại."
+
+#. Settings > Disclosures: the network's policy has none
+msgctxt "disclosures_empty"
+msgid "No disclosures."
+msgstr "Không có thông báo."
+
+#. Settings > Disclosures: they could not be read
+msgctxt "disclosures_failed"
+msgid "Couldn’t load disclosures."
+msgstr "Không tải được thông báo."
+
+#. Settings > Disclosures: asks an admin before the acknowledgment for the whole network is signed
+msgctxt "disclosures_network_confirm"
+msgid "Acknowledge for the whole network?"
+msgstr "Xác nhận thay cho cả mạng?"
+
+#. Settings > Disclosures: what the acknowledgment for the network does
+msgctxt "disclosures_network_effect"
+msgid "It is recorded under your name in the network’s log and stands for everyone in it."
+msgstr "Xác nhận được ghi dưới tên bạn trong nhật ký của mạng và áp dụng cho mọi người."
+
+#. Settings > Disclosures: the person's are shown, those of the network could not be read
+msgctxt "disclosures_network_failed"
+msgid "Couldn’t load the network’s disclosures."
+msgstr "Không tải được thông báo của mạng."
+
+#. Settings > Disclosures: this device or person may not give the acknowledgment
+msgctxt "disclosures_refused"
+msgid "The acknowledgment wasn’t accepted from this device."
+msgstr "Xác nhận từ thiết bị này không được chấp nhận."
+
+#. Settings > Disclosures, one of them: the label before whether it is acknowledged
+msgctxt "disclosures_standing"
+msgid "Status"
+msgstr "Trạng thái"
+
+#. Settings > Disclosures: this device could not read whether it is acknowledged
+msgctxt "disclosures_standing_unknown"
+msgid "Couldn’t check"
+msgstr "Không kiểm tra được"
+
 #. Settings: the page of what each service can see, for the person and for their network
 msgctxt "disclosures_title"
 msgid "Disclosures"
 msgstr "Thông báo"
+
+#. Settings > Disclosures: the chip on one whose current text the person has not acknowledged
+msgctxt "disclosures_to_read"
+msgid "To read"
+msgstr "Cần đọc"
+
+#. Settings > Disclosures: the title over those that the person acknowledges for themself
+msgctxt "disclosures_yours"
+msgid "For you"
+msgstr "Dành cho bạn"
 
 #. Disconnect VPN button text
 msgctxt "disconnect"
@@ -15345,6 +16460,31 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "Có thể ai đó đã dùng thiết bị"
 
+#. Settings > Other devices: under the reason "Someone may have used it"
+msgctxt "other_device_compromise_effect"
+msgid "What the device did since you last had it is undone too."
+msgstr "Những gì thiết bị đã làm kể từ lần cuối bạn giữ nó cũng bị hủy."
+
+#. Settings > Other devices: asks before a device is revoked. {name} is the device
+msgctxt "other_device_confirm"
+msgid "Revoke {}?"
+msgstr "Thu hồi quyền truy cập của {}?"
+
+#. Settings > Other devices: what revoking a device means
+msgctxt "other_device_confirm_body"
+msgid "This can’t be undone. To use the device again, it has to be added anew."
+msgstr "Không thể hoàn tác. Để dùng lại thiết bị, bạn phải thêm lại từ đầu."
+
+#. Settings > Other devices: the revocation is signed here and another admin must sign it. {name} is the device
+msgctxt "other_device_cosign"
+msgid "Signed. {} is paused until another admin signs."
+msgstr "Đã ký. {} bị tạm dừng cho đến khi một quản trị viên khác ký."
+
+#. Settings > Other devices: the device was revoked. {name} is the device
+msgctxt "other_device_done"
+msgid "{} no longer has access."
+msgstr "{} không còn quyền truy cập."
+
 #. Android Settings L18 other-device revocation review. Earlier log position (optional)
 msgctxt "other_device_earlier"
 msgid "Earlier log position (optional)"
@@ -15359,6 +16499,26 @@ msgstr "Không hoạt động"
 msgctxt "other_device_key"
 msgid "Registered key"
 msgstr "Khóa đã đăng ký"
+
+#. Settings > Other devices, the plan: the title over the security keys that go with the device. Each has a switch
+msgctxt "other_device_keys_removed"
+msgid "Keys removed with it"
+msgstr "Khóa bị gỡ cùng"
+
+#. Settings > Other devices, the plan: a line for permission the device had given to another
+msgctxt "other_device_kind_delegation"
+msgid "Permission it gave"
+msgstr "Quyền đã cấp"
+
+#. Settings > Other devices, the plan: a line for the sign-in that can recover the account
+msgctxt "other_device_kind_recovery"
+msgid "Recovery sign-in"
+msgstr "Đăng nhập khôi phục"
+
+#. Settings > Other devices, the plan: a line for access to a folder that the device had shared
+msgctxt "other_device_kind_share"
+msgid "Shared folder"
+msgstr "Thư mục được chia sẻ"
 
 #. Android Settings L18 other-device revocation review. When did you last have this device?
 msgctxt "other_device_last_held"
@@ -15380,6 +16540,11 @@ msgctxt "other_device_lost_effect"
 msgid "The device will receive nothing new and cannot act for you. It keeps what it already downloaded."
 msgstr "Thiết bị sẽ không nhận dữ liệu mới và không thể hành động thay bạn. Dữ liệu đã tải xuống vẫn còn trên thiết bị."
 
+#. Settings > Other devices: the revocation asks for a check of presence, and this device has no key for it
+msgctxt "other_device_no_key_here"
+msgid "This needs a presence check, and this device has no key for it. Use another device."
+msgstr "Cần xác minh sự hiện diện, nhưng thiết bị này không có khóa cho việc đó. Hãy dùng thiết bị khác."
+
 #. Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.
 msgctxt "other_device_no_presence"
 msgid "No presence check. Registered keys stay in place."
@@ -15399,6 +16564,11 @@ msgstr "Thiết bị này cũng sẽ bị tạm dừng. Hãy chọn thời đi�
 msgctxt "other_device_pending"
 msgid "Waiting for another admin"
 msgstr "Đang chờ quản trị viên khác"
+
+#. Settings > Other devices: more of what the revocation does could not be read
+msgctxt "other_device_plan_failed"
+msgid "Couldn’t load more."
+msgstr "Không tải thêm được."
 
 #. Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.
 msgctxt "other_device_presence"
@@ -15435,6 +16605,11 @@ msgctxt "other_device_selection"
 msgid "Keys selected for removal"
 msgstr "Các khóa đã chọn để xóa"
 
+#. Settings > Other devices: the revocation is signed and on its way to the network. {name} is the device
+msgctxt "other_device_sending"
+msgid "Signed. The revocation of {} is still being sent."
+msgstr "Đã ký. Việc thu hồi {} vẫn đang được gửi."
+
 #. Android Settings L18 other-device revocation review. Signatures required
 msgctxt "other_device_signatures"
 msgid "Signatures required"
@@ -15455,6 +16630,16 @@ msgctxt "other_device_title"
 msgid "Other devices"
 msgstr "Các thiết bị khác"
 
+#. Settings > Other devices, the plan: the label before the time from which the device's acts are undone
+msgctxt "other_device_undone_from"
+msgid "Undone from"
+msgstr "Hủy kể từ"
+
+#. Settings > Other devices: no answer came to the revocation, so it may stand
+msgctxt "other_device_unknown"
+msgid "No answer came. Check the list before you try again."
+msgstr "Không có phản hồi. Hãy kiểm tra danh sách trước khi thử lại."
+
 #. Android Settings L18 device review guidance. Cannot reach the network to check the plan.
 msgctxt "other_device_unreachable"
 msgid "Cannot reach the network to check the plan."
@@ -15464,6 +16649,11 @@ msgstr "Không thể kết nối với mạng để kiểm tra kế hoạch."
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "Sẽ ngừng hoạt động"
+
+#. Settings > Other devices: there is none but this one
+msgctxt "other_devices_none"
+msgid "No other devices."
+msgstr "Không có thiết bị nào khác."
 
 #. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
 msgctxt "out_of_data_buy_data"
@@ -16587,6 +17777,11 @@ msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
 msgstr "Thêm khóa trên thiết bị này để xác nhận phê duyệt bằng cách xác minh danh tính của bạn?"
 
+#. Settings > Privacy, one secret: the label before the words around it, with the secret masked
+msgctxt "private_context"
+msgid "Context"
+msgstr "Ngữ cảnh"
+
 #. Android privacy settings and secure prompts. The copies text.
 msgctxt "private_copies"
 msgid "Earlier copies and exports may still contain this value."
@@ -16597,6 +17792,11 @@ msgctxt "private_counts"
 msgid "{0} matches · {1} runs · {2} exports"
 msgstr "{0} kết quả · {1} lượt chạy · {2} lần xuất"
 
+#. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
+msgctxt "private_decision"
+msgid "Decision"
+msgstr "Quyết định"
+
 #. Button under the strict Private DNS notice that opens the Android wireless/network settings screen (there is no public Private DNS intent).
 msgctxt "private_dns_open_settings"
 msgid "Open network settings"
@@ -16606,6 +17806,11 @@ msgstr "Mở cài đặt mạng"
 msgctxt "private_dns_strict_notice"
 msgid "Private DNS is set to {}. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic."
 msgstr "DNS riêng tư được đặt thành {}. Android gửi truy vấn trực tiếp đến đó thay vì qua URnetwork. Nếu các trang web ngừng tải, hãy đặt DNS riêng tư thành Tự động."
+
+#. Settings > Privacy, one secret: the label before its last characters
+msgctxt "private_ends_with"
+msgid "Ends with"
+msgstr "Kết thúc bằng"
 
 #. Android privacy settings and secure prompts. The erase text.
 msgctxt "private_erase"
@@ -16637,6 +17842,16 @@ msgctxt "private_extender_secret"
 msgid "Secret"
 msgstr "Khóa bí mật"
 
+#. Settings > Privacy, one secret: the label before when it was found
+msgctxt "private_found_at"
+msgid "Found"
+msgstr "Thời điểm tìm thấy"
+
+#. Settings > Privacy, one secret: the label before where it was found
+msgctxt "private_found_in"
+msgid "Found in"
+msgstr "Tìm thấy trong"
+
 #. Android privacy settings and secure prompts. The incomplete text.
 msgctxt "private_incomplete"
 msgid "Only some history could be checked."
@@ -16662,6 +17877,11 @@ msgctxt "private_network"
 msgid "Private Network"
 msgstr "Mạng riêng tư"
 
+#. Settings > Privacy (T40): the list of secrets found in runs and what was decided on each is empty
+msgctxt "private_none"
+msgid "No saved decisions."
+msgstr "Không có quyết định nào được lưu."
+
 #. Android privacy settings and secure prompts. The outside text.
 msgctxt "private_outside"
 msgid "This run read outside content. Check the destination."
@@ -16676,6 +17896,11 @@ msgstr "Tác nhân yêu cầu bạn nhập thông tin riêng tư"
 msgctxt "private_questions"
 msgid "Review new secrets ({})"
 msgstr "Xem xét thông tin bí mật mới ({})"
+
+#. Settings > Privacy, one secret: the title over the services that were sent it
+msgctxt "private_recipients"
+msgid "Sent to"
+msgstr "Đã gửi đến"
 
 #. Android privacy settings and secure prompts. The recommended text.
 msgctxt "private_recommended"
@@ -16726,6 +17951,16 @@ msgstr "Đã lưu lúc {}"
 msgctxt "private_saved_check"
 msgid "Use this saved secret for this run?"
 msgstr "Dùng thông tin bí mật đã lưu cho lượt chạy này?"
+
+#. Settings > Privacy (T41): the list of secrets the person saved is empty
+msgctxt "private_saved_none"
+msgid "No saved secrets."
+msgstr "Không có thông tin bí mật nào được lưu."
+
+#. Settings > Privacy: the name of a secret found in a run, where what kind it is is not known
+msgctxt "private_secret"
+msgid "Secret"
+msgstr "Thông tin bí mật"
 
 #. Android privacy settings and secure prompts. The sent text.
 msgctxt "private_sent"
@@ -17016,6 +18251,11 @@ msgctxt "program_status_working"
 msgid "Working"
 msgstr "Đang làm việc"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's description, version and publisher.
+msgctxt "programs_about"
+msgid "About"
+msgstr "Giới thiệu"
+
 #. Android Programs, T13 through T18. Accept
 msgctxt "programs_accept"
 msgid "Accept"
@@ -17025,6 +18265,11 @@ msgstr "Chấp nhận"
 msgctxt "programs_add"
 msgid "Add to programs"
 msgstr "Thêm vào chương trình"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that adds one more git branch a schedule may push to.
+msgctxt "programs_add_branch"
+msgid "Add a branch"
+msgstr "Thêm nhánh"
 
 #. Android Programs T18, standing thread approval. Allow this program to finish only the branches listed here
 msgctxt "programs_allow_finish"
@@ -17036,10 +18281,45 @@ msgctxt "programs_allow_history"
 msgid "Let the editor read history"
 msgstr "Cho phép trình chỉnh sửa đọc lịch sử"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a scheduled run may do without asking, such as sending email or opening pull requests, and its spending limits.
+msgctxt "programs_allowed"
+msgid "What a run may do"
+msgstr "Những việc lần chạy được phép làm"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the exact text the member approves by accepting.
+msgctxt "programs_approval_says"
+msgid "What you approve"
+msgstr "Nội dung bạn phê duyệt"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.
+msgctxt "programs_audience"
+msgid "Who can open it"
+msgstr "Ai có thể mở"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.
+msgctxt "programs_bad_branch"
+msgid "Name one repository, and branches without patterns."
+msgstr "Nêu tên một kho mã và các nhánh, không dùng ký tự đại diện."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
+msgctxt "programs_bad_name"
+msgid "That isn't a full name. Patterns aren't allowed."
+msgstr "Đó không phải là tên đầy đủ. Không được dùng ký tự đại diện."
+
 #. Android Programs T18, standing thread approval. Source branch
 msgctxt "programs_branch"
 msgid "Source branch"
 msgstr "Nhánh nguồn"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A limit in money for one run. The label of a field and of a row.
+msgctxt "programs_budget"
+msgid "Budget"
+msgstr "Ngân sách"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".
+msgctxt "programs_budget_lowered"
+msgid "lowered from {}"
+msgstr "giảm từ {}"
 
 #. Android Programs, T13 through T18. Catch up after offline time (min)
 msgctxt "programs_catch"
@@ -17051,10 +18331,30 @@ msgctxt "programs_cheapest_by"
 msgid "Cheapest by the deadline · {0} from start · about {1} less per run"
 msgstr "Rẻ nhất trước hạn · {0} từ khi bắt đầu · giảm khoảng {1} mỗi lần chạy"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.
+msgctxt "programs_choose_model"
+msgid "Choose"
+msgstr "Chọn"
+
 #. Android Programs. Consent to use a specific plan model for an agent in a derived program.
 msgctxt "programs_choose_plan_model"
 msgid "Use {0} for {1} in {2} with my plan"
 msgstr "Dùng {0} cho {1} trong {2} với gói của tôi"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.
+msgctxt "programs_daily"
+msgid "Daily"
+msgstr "Hằng ngày"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Daily at 09:00".
+msgctxt "programs_daily_at"
+msgid "Daily at {}"
+msgstr "Hằng ngày lúc {}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the day a program starts.
+msgctxt "programs_date"
+msgid "Date"
+msgstr "Ngày"
 
 #. Android Programs, T13 through T18. Day
 msgctxt "programs_day"
@@ -17066,20 +18366,92 @@ msgctxt "programs_deadline"
 msgid "Deadline"
 msgstr "Thời hạn"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's time limit that applies to every item it works through, for example "2 hours for each item".
+msgctxt "programs_deadline_item"
+msgid "{} for each item"
+msgstr "{} cho mỗi mục"
+
 #. Android Programs, T13 through T18. From another program
 msgctxt "programs_derived"
 msgid "From another program"
 msgstr "Từ chương trình khác"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a program's name in the list: how many of the devices that can run it are offline now.
+msgctxt "programs_devices_offline"
+msgid "{} device offline"
+msgid_plural "{} devices offline"
+msgstr[0] "{} thiết bị ngoại tuyến"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that is in the new text only.
+msgctxt "programs_diff_added"
+msgid "Added"
+msgstr "Đã thêm"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that was in the old text only.
+msgctxt "programs_diff_removed"
+msgid "Removed"
+msgstr "Đã xóa"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a before and after view of a text: a folded stretch of lines that are the same in both. Tapping it shows them.
+msgctxt "programs_diff_same"
+msgid "{} line the same"
+msgid_plural "{} lines the same"
+msgstr[0] "{} dòng giống nhau"
 
 #. Android Programs, T13 through T18. Discard
 msgctxt "programs_discard"
 msgid "Discard"
 msgstr "Bỏ"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a model's proposed change to a program is thrown away.
+msgctxt "programs_discard_body"
+msgid "What the model wrote is lost. Your program stays as it is."
+msgstr "Nội dung mô hình đã viết sẽ bị mất. Chương trình của bạn vẫn giữ nguyên."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a model's proposed change to a program is thrown away.
+msgctxt "programs_discard_title"
+msgid "Discard this proposal?"
+msgstr "Bỏ đề xuất này?"
+
 #. Android Programs, T13 through T18. Mail domains
 msgctxt "programs_domains"
 msgid "Mail domains"
 msgstr "Tên miền email"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.
+msgctxt "programs_dropped_tools"
+msgid "Tools it doesn't get"
+msgstr "Công cụ sẽ không được cấp"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.
+msgctxt "programs_due"
+msgid "Has a time it is due"
+msgstr "Có thời hạn"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule's time limit in a line, for example "Due 2 hours after it starts".
+msgctxt "programs_due_after"
+msgid "Due {} after it starts"
+msgstr "Thời hạn: {} sau khi bắt đầu"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time a single run must be finished by.
+msgctxt "programs_due_by"
+msgid "Due by"
+msgstr "Thời hạn"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.
+msgctxt "programs_due_own"
+msgid "The program's own"
+msgstr "Thời hạn của chương trình"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.
+msgctxt "programs_due_passed"
+msgid "That time has passed."
+msgstr "Thời điểm đó đã qua."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the choice of how long after its start a run must be finished.
+msgctxt "programs_due_within"
+msgid "Due after it starts"
+msgstr "Thời hạn sau khi bắt đầu"
 
 #. Android Programs, T13 through T18. Edit
 msgctxt "programs_edit"
@@ -17090,6 +18462,12 @@ msgstr "Chỉnh sửa"
 msgctxt "programs_empty"
 msgid "No programs yet"
 msgstr "Chưa có chương trình nào"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line: it starts every so many hours. One hour reads "Every hour".
+msgctxt "programs_every_hours"
+msgid "Every hour"
+msgid_plural "Every {} hours"
+msgstr[0] "Mỗi {} giờ"
 
 #. Android Programs, T13 through T18. Export
 msgctxt "programs_export"
@@ -17111,20 +18489,66 @@ msgctxt "programs_favorite"
 msgid "Favorite"
 msgstr "Yêu thích"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label beside a file's SHA-256 checksum. Keep "SHA-256".
+msgctxt "programs_file_digest"
+msgid "SHA-256"
+msgstr "SHA-256"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row's value: the program uses the model the member set as the default for everything.
+msgctxt "programs_follows_default"
+msgid "Follows your default"
+msgstr "Theo mặc định của bạn"
+
 #. Android Programs, T13 through T18. Goal
 msgctxt "programs_goal"
 msgid "Goal"
 msgstr "Mục tiêu"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.
+msgctxt "programs_group_needs_you"
+msgid "Needs you"
+msgstr "Cần bạn xử lý"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that have no run now.
+msgctxt "programs_group_not_running"
+msgid "Not running"
+msgstr "Không chạy"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.
+msgctxt "programs_hidden_characters"
+msgid "{} character you can't see"
+msgid_plural "{} characters you can't see"
+msgstr[0] "{} ký tự bạn không nhìn thấy"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once an hour.
+msgctxt "programs_hourly"
+msgid "Hourly"
+msgstr "Hằng giờ"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's agents, tools and limits.
+msgctxt "programs_how"
+msgid "How it runs"
+msgstr "Cách chương trình chạy"
 
 #. Android Programs, T13 through T18. Import
 msgctxt "programs_import"
 msgid "Import"
 msgstr "Nhập"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens a program file someone sent, to read it before it is added.
+msgctxt "programs_import_file"
+msgid "Import from a file"
+msgstr "Nhập từ tệp"
+
 #. Android Programs, T13 through T18. Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts.
 msgctxt "programs_import_notice"
 msgid "Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts."
 msgstr "Chỉ nhập hướng dẫn. Lịch sử vẫn ở trong tệp. Tin cậy và lịch chạy vẫn tắt. Không có gì bắt đầu."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.
+msgctxt "programs_import_unreadable"
+msgid "This file isn't a program this version can read."
+msgstr "Tệp này không phải là chương trình mà phiên bản này đọc được."
 
 #. Android Programs, T13 through T18. Imported
 msgctxt "programs_imported"
@@ -17136,10 +18560,30 @@ msgctxt "programs_include_history"
 msgid "Include history in the file"
 msgstr "Đưa lịch sử vào tệp"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date field of a program's inputs: the form the date must have. Keep the example.
+msgctxt "programs_input_date"
+msgid "Enter a date as 2026-12-31."
+msgstr "Nhập ngày theo dạng 2026-12-31."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.
+msgctxt "programs_input_unfit"
+msgid "This can't be used."
+msgstr "Không thể dùng nội dung này."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.
+msgctxt "programs_inputs"
+msgid "Inputs"
+msgstr "Đầu vào"
+
 #. Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.
 msgctxt "programs_launches"
 msgid "{0} launches {1}"
 msgstr "{0} khởi chạy {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.
+msgctxt "programs_left_out"
+msgid "Left out"
+msgstr "Không được đưa vào"
 
 #. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
 msgctxt "programs_link_warning"
@@ -17166,6 +18610,16 @@ msgctxt "programs_messages"
 msgid "{0} messages {1}"
 msgstr "{0} nhắn tin cho {1}"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.
+msgctxt "programs_model_on_plan"
+msgid "{} would run on a personal plan"
+msgstr "{} sẽ chạy bằng gói cá nhân"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
+msgctxt "programs_model_refused"
+msgid "{} isn't allowed here"
+msgstr "{} không được phép ở đây"
+
 #. Android Programs, T13 through T18. Month
 msgctxt "programs_month"
 msgid "Month"
@@ -17176,15 +18630,65 @@ msgctxt "programs_month_budget"
 msgid "USD per month"
 msgstr "USD mỗi tháng"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under the monthly budget of a schedule: it is smaller than the budget of one run, so the program could never start.
+msgctxt "programs_month_under_run"
+msgid "A month must allow at least one run"
+msgstr "Ngân sách tháng phải đủ cho ít nhất một lần chạy"
+
 #. Android Programs, T13 through T18. This reduces the existing approval.
 msgctxt "programs_narrows"
 msgid "This reduces the existing approval."
 msgstr "Thao tác này thu hẹp phê duyệt hiện tại."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens the list of ready made programs to start from.
+msgctxt "programs_new_template"
+msgid "New from template"
+msgstr "Tạo mới từ mẫu"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program or a scheduled run has no device that could do its work.
+msgctxt "programs_no_runner"
+msgid "None of your devices can run it"
+msgstr "Không thiết bị nào của bạn chạy được chương trình này"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The list of ready made programs is empty in this version of the app.
+msgctxt "programs_no_templates"
+msgid "No templates in this release"
+msgstr "Không có mẫu nào trong bản phát hành này"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent starts another one. The name of the other agent.
+msgctxt "programs_node_launches"
+msgid "launches {}"
+msgstr "khởi chạy {}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent sends messages to another one. The name of the other agent.
+msgctxt "programs_node_messages"
+msgid "messages {}"
+msgstr "nhắn tin cho {}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.
+msgctxt "programs_none_found"
+msgid "No programs match \"{}\"."
+msgstr "Không có chương trình nào khớp với “{}”."
+
 #. Android T18. Use the normal interactive price on a scheduled run.
 msgctxt "programs_on_time"
 msgid "On time"
 msgstr "Đúng giờ"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: a single time.
+msgctxt "programs_once"
+msgid "Once"
+msgstr "Một lần"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Once, Dec 31 at 09:00".
+msgctxt "programs_once_at"
+msgid "Once, {0} at {1}"
+msgstr "Một lần, {0} lúc {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button on a run's report: goes to the page of the program that made it.
+msgctxt "programs_open"
+msgid "Open the program"
+msgstr "Mở chương trình"
 
 #. A program run reports a broken task or environment. Label for Open problems.
 msgctxt "programs_open_problems"
@@ -17216,6 +18720,61 @@ msgctxt "programs_place_this_device"
 msgid "This device"
 msgstr "Thiết bị này"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's steps, and the name of the page that shows how far they are. A plan of work, not a paid subscription.
+msgctxt "programs_plan"
+msgid "Plan"
+msgstr "Kế hoạch"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A list of work items has only numbers and no names, because the names are on the device that runs the program.
+msgctxt "programs_plan_elsewhere"
+msgid "Another device runs this and holds the names of the items."
+msgstr "Một thiết bị khác đang chạy chương trình này và giữ tên của các mục."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that start next.
+msgctxt "programs_plan_next"
+msgid "Next"
+msgstr "Tiếp theo"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A step of a plan that goes through a list, and the list is empty.
+msgctxt "programs_plan_no_items"
+msgid "No items"
+msgstr "Không có mục nào"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that are running at this moment.
+msgctxt "programs_plan_now"
+msgid "Now"
+msgstr "Bây giờ"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.
+msgctxt "programs_plan_omitted"
+msgid "The report was cut to size. Some steps aren't here."
+msgstr "Báo cáo đã bị cắt bớt vì kích thước. Một số bước không có ở đây."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.
+msgctxt "programs_plan_search"
+msgid "Search items"
+msgstr "Tìm mục"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. On a step of a plan: it was written by the program's author, and not added by a model while it ran.
+msgctxt "programs_plan_skeleton"
+msgid "Part of the skeleton"
+msgstr "Thuộc khung cơ bản"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader for one step of a plan: its name, then its state. Only the order and the stop between them may differ by language.
+msgctxt "programs_plan_step"
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan.
+msgctxt "programs_plan_steps"
+msgid "Steps"
+msgstr "Các bước"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review: these tools come from the kind of agent the program uses, and not from the program itself.
+msgctxt "programs_profile_tools"
+msgid "From its profile"
+msgstr "Từ hồ sơ của tác nhân"
+
 #. Android Programs, T13 through T18. From a prompt
 msgctxt "programs_prompt"
 msgid "From a prompt"
@@ -17230,6 +18789,11 @@ msgstr "Đề xuất thay đổi"
 msgctxt "programs_pull_request"
 msgid "Update the pull request"
 msgstr "Cập nhật yêu cầu kéo"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
+msgctxt "programs_reach_unread"
+msgid "What this schedule may use and spend now couldn't be read. What you don't enter again is no longer allowed."
+msgstr "Không đọc được những gì lịch này hiện được phép dùng và chi tiêu. Những gì bạn không nhập lại sẽ không còn được phép."
 
 #. Android Programs, T13 through T18. Recipients
 msgctxt "programs_recipients"
@@ -17256,6 +18820,11 @@ msgctxt "programs_refine_off"
 msgid "Turn off refined runs?"
 msgstr "Tắt cải thiện lượt chạy?"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After an improvement of a program is turned off: the runs that follow use the program as it was written.
+msgctxt "programs_refine_plain"
+msgid "Its next runs are plain ones."
+msgstr "Các lần chạy tiếp theo là lần chạy thông thường."
+
 #. Program refinement, T14. Previous plain run
 msgctxt "programs_refine_previous_plain"
 msgid "Previous plain run"
@@ -17270,6 +18839,11 @@ msgstr "Cải thiện lượt chạy"
 msgctxt "programs_refine_scheduled"
 msgid "A scheduled run waits for your approval."
 msgstr "Lần chạy theo lịch sẽ chờ bạn phê duyệt."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a git remote: the address of the repository a run may push to.
+msgctxt "programs_remote"
+msgid "Remote"
+msgstr "Kho từ xa"
 
 #. Android Programs, T13 through T18. Secrets removed
 msgctxt "programs_removed"
@@ -17291,10 +18865,25 @@ msgctxt "programs_review_same_family"
 msgid "Same family as the worker: no other is allowed here"
 msgstr "Cùng họ với mô hình thực thi. Không được dùng họ khác ở đây."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A model that checks what agents are about to send out. The label of a row, and the name of the page.
+msgctxt "programs_reviewer"
+msgid "Reviewer"
+msgstr "Người đánh giá"
+
 #. Android Programs, T13 through T18. Revoke link
 msgctxt "programs_revoke"
 msgid "Revoke link"
 msgstr "Thu hồi liên kết"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before the link to a shared program stops working. The name of the device that answers the link.
+msgctxt "programs_revoke_body"
+msgid "{} stops serving it. Copies already imported stay."
+msgstr "{} sẽ ngừng cung cấp chương trình này. Các bản sao đã nhập vẫn còn."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.
+msgctxt "programs_revoke_title"
+msgid "Revoke this link?"
+msgstr "Thu hồi liên kết này?"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.
 msgctxt "programs_row_agents"
@@ -17317,10 +18906,40 @@ msgctxt "programs_row_spend_today"
 msgid "{} today"
 msgstr "{} hôm nay"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts a program now.
+msgctxt "programs_run"
+msgid "Run"
+msgstr "Chạy"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts the program of a finished run once more.
+msgctxt "programs_run_again"
+msgid "Run again"
+msgstr "Chạy lại"
+
 #. Android Programs, T13 through T18. USD per run
 msgctxt "programs_run_budget"
 msgid "USD per run"
 msgstr "USD mỗi lượt chạy"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.
+msgctxt "programs_run_untrusted"
+msgid "You haven't trusted it yet, so every outward action asks first."
+msgstr "Bạn chưa tin cậy chương trình này, nên mỗi hành động bên ngoài đều xin phép trước."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.
+msgctxt "programs_runner_temporary"
+msgid "Gone after its work"
+msgstr "Bị xóa sau khi xong việc"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.
+msgctxt "programs_runner_this"
+msgid "Doesn't run while its app is away"
+msgstr "Không chạy khi ứng dụng trên thiết bị không mở"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.
+msgctxt "programs_saved_file"
+msgid "Saved, {}"
+msgstr "Đã lưu, {}"
 
 #. Android Programs, T13 through T18. Schedule
 msgctxt "programs_schedule"
@@ -17331,6 +18950,11 @@ msgstr "Lên lịch"
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
 msgstr "Hành động ngoài phê duyệt hoặc sau dữ liệu không tin cậy sẽ tạm dừng lượt chạy và thông báo cho bạn."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.
+msgctxt "programs_search"
+msgid "Search programs"
+msgstr "Tìm chương trình"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs the person starred.
 msgctxt "programs_section_favorites"
@@ -17357,15 +18981,75 @@ msgctxt "programs_section_scheduled"
 msgid "Scheduled"
 msgstr "Đã lên lịch"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.
+msgctxt "programs_served_by"
+msgid "Served by"
+msgstr "Thiết bị cung cấp"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.
+msgctxt "programs_share_anyone"
+msgid "Anyone with the link"
+msgstr "Bất kỳ ai có liên kết"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
+msgctxt "programs_share_none"
+msgid "No device can serve the link now, so it doesn't answer yet."
+msgstr "Hiện không có thiết bị nào cung cấp được liên kết, nên liên kết chưa phản hồi."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.
+msgctxt "programs_share_not_always"
+msgid "The link answers only while one of these devices is online."
+msgstr "Liên kết chỉ phản hồi khi một trong các thiết bị này trực tuyến."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.
+msgctxt "programs_share_unproved"
+msgid "The name of the device that serves the link isn't proved yet."
+msgstr "Tên của thiết bị cung cấp liên kết chưa được chứng minh."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.
+msgctxt "programs_share_until_indexer"
+msgid "Once a public index has a copy, the link works without your devices."
+msgstr "Khi một chỉ mục công khai đã có bản sao, liên kết hoạt động mà không cần thiết bị của bạn."
+
 #. Android Programs, T13 through T18. Sites
 msgctxt "programs_sites"
 msgid "Sites"
 msgstr "Trang web"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program file's size. The label of a row.
+msgctxt "programs_size"
+msgid "Size"
+msgstr "Kích thước"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The name of a function that makes a short version of a big program for one goal the member writes.
+msgctxt "programs_smaller"
+msgid "A smaller program for a goal"
+msgstr "Chương trình nhỏ hơn cho một mục tiêu"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Explains the function "A smaller program for a goal" before the member uses it.
+msgctxt "programs_smaller_line"
+msgid "A model picks the agents and the instructions the goal needs. You review it first."
+msgstr "Một mô hình chọn các tác nhân và hướng dẫn mà mục tiêu cần. Bạn xem lại trước."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: this text is kept in its file and is not used by any agent.
+msgctxt "programs_stays_in_file"
+msgid "Stays in the file"
+msgstr "Giữ lại trong tệp"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Why a program can't start yet: what is still missing, for example "Still needed: GitHub, a repository".
+msgctxt "programs_still_needs"
+msgid "Still needed: {}"
+msgstr "Vẫn cần: {}"
+
 #. Android Programs, T13 through T18. Stop only the agents running on this device.
 msgctxt "programs_stop_local"
 msgid "Stop only the agents running on this device."
 msgstr "Chỉ dừng tác nhân chạy trên thiết bị này."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.
+msgctxt "programs_stop_title"
+msgid "Stop {}?"
+msgstr "Dừng {}?"
 
 #. Android Programs T18, standing thread approval. Target branch
 msgctxt "programs_target"
@@ -17382,6 +19066,21 @@ msgctxt "programs_template_changed"
 msgid "Changed from {}"
 msgstr "Đã sửa từ {}"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.
+msgctxt "programs_template_name"
+msgid "Template"
+msgstr "Mẫu"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time of day a program starts.
+msgctxt "programs_time"
+msgid "Time"
+msgstr "Giờ"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule has a start time that this form can't show, because it was made elsewhere. The choices above it replace it.
+msgctxt "programs_time_other"
+msgid "Another time, set elsewhere. Pick one above to replace it."
+msgstr "Một thời điểm khác, được đặt ở nơi khác. Chọn một mục ở trên để thay thế."
+
 #. Android Programs, T13 through T18. Tools
 msgctxt "programs_tools"
 msgid "Tools"
@@ -17397,10 +19096,50 @@ msgctxt "programs_trust_warning"
 msgid "Read all instructions. Trusted runs can act with your permissions."
 msgstr "Đọc tất cả hướng dẫn. Lượt chạy tin cậy có thể dùng quyền của bạn."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: files, such as pictures or archives, that the safety check can't look into.
+msgctxt "programs_unread_files"
+msgid "Files no scan can read"
+msgstr "Tệp không lượt quét nào đọc được"
+
 #. Android Programs, T13 through T18. Remove schedule
 msgctxt "programs_unschedule"
 msgid "Remove schedule"
 msgstr "Xóa lịch"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.
+msgctxt "programs_unschedule_body"
+msgid "It won't start by itself any more. Its runs and its files stay."
+msgstr "Chương trình sẽ không còn tự bắt đầu. Các lần chạy và tệp của chương trình vẫn còn."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
+msgctxt "programs_unschedule_title"
+msgid "Remove the schedule of {}?"
+msgstr "Xóa lịch của {}?"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.
+msgctxt "programs_weekly"
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's weekly schedule in a line, for example "Monday at 09:00". The first is the name of a week day.
+msgctxt "programs_weekly_at"
+msgid "{0} at {1}"
+msgstr "{0} lúc {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the choice of when a program starts.
+msgctxt "programs_when"
+msgid "When"
+msgstr "Khi nào"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row that opens a program's complete text.
+msgctxt "programs_whole"
+msgid "The whole program"
+msgstr "Toàn bộ chương trình"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a new version of a program may do that the old one could not.
+msgctxt "programs_widens"
+msgid "New permissions"
+msgstr "Quyền mới"
 
 #. VPN providers list option for promoted providers
 msgctxt "promoted"
@@ -18499,10 +20238,25 @@ msgctxt "retry"
 msgid "Retry"
 msgstr "Thử lại"
 
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The member read a review of a change and accepted it too late. Nothing was done.
+msgctxt "review_expired"
+msgid "This review is too old to act on. Review it again."
+msgstr "Bản xem xét này đã quá cũ để thực hiện theo. Hãy xem xét lại."
+
 #. Call to action
 msgctxt "review_our_app"
 msgid "Would you like to review our app?"
 msgstr "Bạn có muốn đánh giá ứng dụng của chúng tôi?"
+
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.
+msgctxt "review_refused"
+msgid "This can't be done as it is. Check what you entered."
+msgstr "Không thể thực hiện như hiện tại. Hãy kiểm tra những gì bạn đã nhập."
+
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.
+msgctxt "review_text_unread"
+msgid "Couldn't load this text. It can't be accepted before you've read it."
+msgstr "Không thể tải văn bản này. Không thể chấp nhận văn bản trước khi bạn đọc."
 
 #. Used in Main/Account/AccountRootView.swift.
 msgctxt "review_urnetwork"
@@ -19205,10 +20959,10 @@ msgctxt "settings_approvals_directory_unavailable"
 msgid "Directory approvals are unavailable."
 msgstr "Không thể xem phê duyệt từ thư mục."
 
-#. Pending approvals for the verified member. No pending authority approvals.
+#. Settings > Pending approvals: nothing waits for the person
 msgctxt "settings_approvals_empty"
-msgid "No pending authority approvals."
-msgstr "Không có phê duyệt nào đang chờ cơ quan có thẩm quyền."
+msgid "Nothing waits for your approval."
+msgstr "Không có gì chờ bạn phê duyệt."
 
 #. Pending approvals for the verified member. No active directory in this network.
 msgctxt "settings_approvals_no_directory"
@@ -20264,30 +22018,95 @@ msgctxt "site_winback_sheet_line"
 msgid "Welcome back: {0}% off your first month, until {1}"
 msgstr "Chào mừng bạn quay lại: giảm {0}% cho tháng đầu tiên, đến {1}"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".
+msgctxt "skills_an_hour"
+msgid "{} an hour"
+msgstr "{} mỗi giờ"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Beside a new price or value: what it was before, for example "was $5".
+msgctxt "skills_before"
+msgid "was {}"
+msgstr "trước đây {}"
+
 #. Android personal skill review, binary.
 msgctxt "skills_binary"
 msgid "Binary file"
 msgstr "Tệp nhị phân"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row of git branch names.
+msgctxt "skills_branches"
+msgid "Branches"
+msgstr "Nhánh"
 
 #. Android personal skill review, cached.
 msgctxt "skills_cached"
 msgid "Cached input per million tokens"
 msgstr "Đầu vào đã lưu đệm trên mỗi triệu token"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: working with documents, tables and data.
+msgctxt "skills_category_data"
+msgid "Documents and data"
+msgstr "Tài liệu và dữ liệu"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: software engineering.
+msgctxt "skills_category_engineering"
+msgid "Engineering"
+msgstr "Kỹ thuật phần mềm"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: making apps, pictures, sound and video.
+msgctxt "skills_category_media"
+msgid "Apps and media"
+msgstr "Ứng dụng và đa phương tiện"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: servers, networks and computer security.
+msgctxt "skills_category_security"
+msgid "Infrastructure and security"
+msgstr "Hạ tầng và bảo mật"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.
+msgctxt "skills_category_writing"
+msgid "Business and writing"
+msgstr "Kinh doanh và viết"
+
 #. Android personal skill review, claude.
 msgctxt "skills_claude"
 msgid "Anthropic does not support this model in Claude Code. Sidecar tests it each release."
 msgstr "Anthropic không hỗ trợ mô hình này trong Claude Code. Sidecar kiểm thử mỗi bản phát hành."
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: commands an agent can be given. A heading.
+msgctxt "skills_commands"
+msgid "Commands"
+msgstr "Lệnh"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a skill's version, which is a git commit's short name.
+msgctxt "skills_commit"
+msgid "Version"
+msgstr "Phiên bản"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of the row with the old and the new git commit of an update.
+msgctxt "skills_commits"
+msgid "Commits"
+msgstr "Commit"
 
 #. Android personal skill review, copy.
 msgctxt "skills_copy"
 msgid "This creates a separate copy without Featured status or curated setup. Choose a new name and review every permission. The original stays unchanged."
 msgstr "Tạo bản sao riêng không có trạng thái nổi bật hay thiết lập tuyển chọn. Chọn tên mới và xem từng quyền. Bản gốc không đổi."
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the web sites a skill's agent may connect to.
+msgctxt "skills_egress"
+msgid "Sites it may use"
+msgstr "Trang web được phép dùng"
+
 #. Android personal skill review, featured.
 msgctxt "skills_featured"
 msgid "Featured skills"
 msgstr "Kỹ năng nổi bật"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.
+msgctxt "skills_field_unfit"
+msgid "This value can't be used."
+msgstr "Không thể dùng giá trị này."
 
 #. Android personal skill review, folder.
 msgctxt "skills_folder"
@@ -20298,6 +22117,16 @@ msgstr "Được chọn cho bản phát hành này và cố định ở phiên b
 msgctxt "skills_get"
 msgid "Get"
 msgstr "Nhận"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: which AI agent program (Claude Code, Codex and others) a skill is installed into.
+msgctxt "skills_harness"
+msgid "Agent program"
+msgstr "Chương trình tác nhân"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: parts that are not installed because the safety check did not allow them.
+msgctxt "skills_held_back"
+msgid "Held back"
+msgstr "Bị giữ lại"
 
 #. Android personal skill review, hour.
 msgctxt "skills_hour"
@@ -20314,15 +22143,55 @@ msgctxt "skills_import"
 msgid "Import"
 msgstr "Nhập"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.
+msgctxt "skills_imports_failed"
+msgid "Couldn't load your imports."
+msgstr "Không thể tải các mục bạn đã nhập."
+
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
 msgstr "Kỹ năng có sẵn cho tác nhân của bạn. Chỉ cần chạm để thiết lập từng kỹ năng trong vùng biệt lập riêng."
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
+msgctxt "skills_items_off"
+msgid "Turned off"
+msgstr "Đã tắt"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched on.
+msgctxt "skills_items_on"
+msgid "Turned on"
+msgstr "Đã bật"
+
 #. Android personal skill review, keep.
 msgctxt "skills_keep"
 msgid "Keep"
 msgstr "Giữ lại"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: hooks, small commands that run by themselves at certain moments. A heading. Usually left in English.
+msgctxt "skills_kind_hooks"
+msgid "Hooks"
+msgstr "Hooks"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: plugins of an agent program. A heading.
+msgctxt "skills_kind_plugins"
+msgid "Plugins"
+msgstr "Plugin"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: tool servers (MCP servers) an agent can use. A heading.
+msgctxt "skills_kind_servers"
+msgid "Servers"
+msgstr "Máy chủ"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: the commands that prepare the machine once. A heading.
+msgctxt "skills_kind_setup"
+msgid "Setup"
+msgstr "Thiết lập"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package, and the name of the gallery: skills, instructions that teach an agent how to do a kind of work. A heading.
+msgctxt "skills_kind_skills"
+msgid "Skills"
+msgstr "Kỹ năng"
 
 #. Android personal skill review, licence.
 msgctxt "skills_licence"
@@ -20334,20 +22203,80 @@ msgctxt "skills_limit"
 msgid "Monthly limit"
 msgstr "Giới hạn hằng tháng"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under the field that raises the monthly spending limit: the number must be higher than the limit now.
+msgctxt "skills_limit_unfit"
+msgid "Enter more than the limit now."
+msgstr "Nhập số cao hơn giới hạn hiện tại."
+
 #. Android personal skill review, link.
 msgctxt "skills_link"
 msgid "Import from a link"
 msgstr "Nhập từ liên kết"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A row that opens the output of the commands that prepared the machine for a skill.
+msgctxt "skills_log"
+msgid "Setup log"
+msgstr "Nhật ký thiết lập"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the skills the member has imported.
+msgctxt "skills_mine"
+msgid "Your imports"
+msgstr "Các mục bạn đã nhập"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A model's price: the amount for a million tokens sent to it, then for a million it writes, for example "$3 in, $15 out per million tokens".
+msgctxt "skills_model_price"
+msgid "{0} in, {1} out per million tokens"
+msgstr "Vào {0}, ra {1} mỗi triệu token"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.
+msgctxt "skills_none"
+msgid "No featured skills in this release"
+msgstr "Không có kỹ năng nổi bật nào trong bản phát hành này"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.
+msgctxt "skills_open"
+msgid "Open the import"
+msgstr "Mở mục đã nhập"
 
 #. Android personal skill review, paste.
 msgctxt "skills_paste"
 msgid "Paste a repo, a link or an archive"
 msgstr "Dán kho mã, liên kết hoặc tệp lưu trữ"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: its files are read and checked.
+msgctxt "skills_phase_fetch"
+msgid "Reading its files"
+msgstr "Đang đọc các tệp"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the machine is prepared for it.
+msgctxt "skills_phase_setup"
+msgid "Setting up"
+msgstr "Đang thiết lập"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the prepared machine's state is saved, so later runs start fast.
+msgctxt "skills_phase_snapshot"
+msgid "Keeping its setup"
+msgstr "Đang lưu thiết lập"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being stopped.
+msgctxt "skills_phase_stopping"
+msgid "Stopping"
+msgstr "Đang dừng"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being started.
+msgctxt "skills_phase_waking"
+msgid "Starting"
+msgstr "Đang khởi động"
+
 #. Android personal skill review, pull.
 msgctxt "skills_pull"
 msgid "Open pull request"
 msgstr "Mở yêu cầu hợp nhất"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.
+msgctxt "skills_raise"
+msgid "Raise this month's limit"
+msgstr "Tăng giới hạn tháng này"
 
 #. Android personal skill review, reach.
 msgctxt "skills_reach"
@@ -20369,6 +22298,16 @@ msgctxt "skills_runtime"
 msgid "Sites used while running"
 msgstr "Trang dùng khi chạy"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The hint in the field that searches the gallery of skills.
+msgctxt "skills_search"
+msgid "Search skills"
+msgstr "Tìm kỹ năng"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: how much data the member's enclaves have sent out this month.
+msgctxt "skills_sent"
+msgid "Sent this month"
+msgstr "Đã gửi tháng này"
+
 #. Android personal skill review, setup.
 msgctxt "skills_setup"
 msgid "Setup download sites"
@@ -20389,6 +22328,11 @@ msgctxt "skills_spent"
 msgid "Spent this month"
 msgstr "Chi tiêu tháng này"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: the member has another skill of the same name, and this one replaces it.
+msgctxt "skills_swaps"
+msgid "Takes the place of another with this name"
+msgstr "Thay thế một kỹ năng khác có tên này"
+
 #. Android personal skill review, talk.
 msgctxt "skills_talk"
 msgid "Talk"
@@ -20398,6 +22342,26 @@ msgstr "Trò chuyện"
 msgctxt "skills_terms"
 msgid "Review the changed licence"
 msgstr "Xem lại giấy phép đã thay đổi"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
+msgctxt "skills_update_available"
+msgid "Update available"
+msgstr "Có bản cập nhật"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. After a skill's update was installed.
+msgctxt "skills_updated"
+msgid "It runs the new version."
+msgstr "Đang chạy phiên bản mới."
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the named values (environment variables) a skill asks for.
+msgctxt "skills_variables"
+msgid "Variables"
+msgstr "Biến"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over a skill's description.
+msgctxt "skills_what"
+msgid "What it does"
+msgstr "Kỹ năng này làm gì"
 
 #. Android personal skill review, withdrawn.
 msgctxt "skills_withdrawn"
@@ -21053,6 +23017,11 @@ msgctxt "still_working"
 msgid "Still working…"
 msgstr "Vẫn đang xử lý…"
 
+#. Account > Storage: a change was sent and no answer came; what is shown is read again
+msgctxt "storage_act_check"
+msgid "No answer came for that change. Check what’s shown here."
+msgstr "Không có phản hồi cho thay đổi đó. Hãy kiểm tra nội dung hiển thị ở đây."
+
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
 msgctxt "storage_act_refused"
 msgid "That change didn't go through."
@@ -21062,6 +23031,11 @@ msgstr "Thay đổi đó chưa được áp dụng."
 msgctxt "storage_backup_line"
 msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone's backup carries them."
 msgstr "Bản sao lưu với Google chỉ giữ các bản sao đã niêm phong, và khóa chỉ đi kèm nếu bản sao lưu của điện thoại bạn chứa chúng."
+
+#. Account > Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet
+msgctxt "storage_backup_not_yet"
+msgid "Not in this phone’s backup yet"
+msgstr "Chưa có trong bản sao lưu của điện thoại này"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.
 msgctxt "storage_backup_switch"
@@ -21078,6 +23052,91 @@ msgctxt "storage_cache_cap_none"
 msgid "This device's cache: {}, with no cap"
 msgstr "Bộ nhớ đệm của thiết bị này: {}, không giới hạn"
 
+#. Account > Storage: the title of the page that sets the most this device may hold
+msgctxt "storage_cap"
+msgid "Storage cap"
+msgstr "Giới hạn lưu trữ"
+
+#. Account > Storage, storage cap of a device that only keeps copies: what the cap does
+msgctxt "storage_cap_cache_note"
+msgid "Copies used longest ago leave first. What waits to sync or is kept offline never does."
+msgstr "Bản sao lâu không dùng nhất bị xóa trước. Mục đang chờ đồng bộ hoặc được giữ ngoại tuyến không bao giờ bị xóa."
+
+#. Account > Storage: opens the page that sets the storage cap
+msgctxt "storage_cap_change"
+msgid "Change cap"
+msgstr "Đổi giới hạn"
+
+#. Account > Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used
+msgctxt "storage_cap_lets_go"
+msgid "That’s less than is used now, so copies used longest ago leave this device. What waits to sync or is kept offline stays."
+msgstr "Mức này ít hơn mức đang dùng, nên các bản sao lâu không dùng nhất sẽ bị xóa khỏi thiết bị này. Mục đang chờ đồng bộ hoặc được giữ ngoại tuyến vẫn còn."
+
+#. Account > Storage: this device's storage has no cap
+msgctxt "storage_cap_none"
+msgid "No cap"
+msgstr "Không giới hạn"
+
+#. Account > Storage: the cap this device's storage has, as "Cap 120 GB"
+msgctxt "storage_cap_of"
+msgid "Cap {}"
+msgstr "Giới hạn {}"
+
+#. Account > Storage, storage cap of the device that holds the storage: the chosen cap is below what is used
+msgctxt "storage_cap_refuses"
+msgid "That’s less than is used now. New files, mail and history aren’t saved until there’s room. Nothing is deleted."
+msgstr "Mức này ít hơn mức đang dùng. Tệp, thư và lịch sử mới không được lưu cho đến khi có chỗ. Không có gì bị xóa."
+
+#. Account > Storage, storage cap of the device that holds the storage: what the cap does
+msgctxt "storage_cap_store_note"
+msgid "At the cap, new files, mail and history aren’t saved until there’s room. Reading and deleting still work."
+msgstr "Khi đạt giới hạn, tệp, thư và lịch sử mới không được lưu cho đến khi có chỗ. Vẫn đọc và xóa được."
+
+#. Moving storage, a clash: the same repo has changed on both sides
+msgctxt "storage_clash_changed"
+msgid "It changed in both places"
+msgstr "Đã thay đổi ở cả hai nơi"
+
+#. Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time
+msgctxt "storage_clash_choice"
+msgid "Choice"
+msgstr "Lựa chọn"
+
+#. Moving storage, a clash: keeps both repos
+msgctxt "storage_clash_keep_both"
+msgid "Keep both"
+msgstr "Giữ cả hai"
+
+#. Moving storage, under "Keep both": {name} is the name the moved repo gets
+msgctxt "storage_clash_keep_both_as"
+msgid "It comes over as {}"
+msgstr "Chuyển sang với tên {}"
+
+#. Moving storage, a clash: what arrived is not what was sent, so nothing was freed
+msgctxt "storage_clash_mismatch"
+msgid "What arrived isn’t what was sent"
+msgstr "Nội dung đến nơi không giống nội dung đã gửi"
+
+#. Moving storage, a clash: a repo of this name is at the destination already
+msgctxt "storage_clash_name"
+msgid "The name is taken where it goes"
+msgstr "Tên này đã có ở nơi đến"
+
+#. Moving storage, a clash: this device may not move the repo
+msgctxt "storage_clash_no_admin"
+msgid "This device may not move it"
+msgstr "Thiết bị này không được phép chuyển"
+
+#. Moving storage, a clash: a network has only one of this repo, such as its settings
+msgctxt "storage_clash_singleton"
+msgid "Your network keeps only one of these"
+msgstr "Mạng của bạn chỉ giữ một mục loại này"
+
+#. Moving storage, under "Skip": {place} is the device or storage it stays on
+msgctxt "storage_clash_skip_means"
+msgid "It stays only on {} until you move or delete it there"
+msgstr "Chỉ ở lại trên {} cho đến khi bạn chuyển hoặc xóa ở đó"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -21087,6 +23146,11 @@ msgstr "AWS có thể đọc bộ nhớ của VM đó, như mọi máy chủ thu
 msgctxt "storage_cloud_vm_memory_gcp"
 msgid "Google Cloud can read that VM's memory, as any rented server's, while what it stores stays sealed."
 msgstr "Google Cloud có thể đọc bộ nhớ của VM đó, như mọi máy chủ thuê, còn dữ liệu nó lưu vẫn được niêm phong."
+
+#. Account > Storage, when the person's devices each keep their own storage and can be paired
+msgctxt "storage_devices_own"
+msgid "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
+msgstr "Mỗi thiết bị giữ bộ nhớ riêng. Ghép đôi để truy cập thiết bị này từ thiết bị kia, hoặc thiết lập bộ lập chỉ mục để dùng chung một bộ nhớ."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
@@ -21103,15 +23167,240 @@ msgctxt "storage_enclave_provider"
 msgid "Your data lives on your indexer enclave, on its disk at {}. It's sealed: {} sees its sizes and timing, never what's in it."
 msgstr "Dữ liệu của bạn nằm trên enclave lập chỉ mục của bạn, trên đĩa của nó tại {}. Dữ liệu được niêm phong: {} chỉ thấy kích thước và thời điểm, không bao giờ thấy nội dung."
 
+#. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
+msgctxt "storage_ends_on"
+msgid "This storage ends on {} unless you move it"
+msgstr "Bộ nhớ này kết thúc vào {} trừ khi bạn chuyển đi"
+
+#. Account > Storage, Export: what it does
+msgctxt "storage_export_about"
+msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it."
+msgstr "Bản sao được niêm phong của toàn bộ bộ nhớ mạng trong thư mục bạn chọn. Bản sao vẫn được mã hóa, chỉ khóa của mạng bạn mở được."
+
+#. Account > Storage, Export: opens the system's folder picker, and starts the export into it
+msgctxt "storage_export_choose"
+msgid "Choose a folder"
+msgstr "Chọn thư mục"
+
+#. Account > Storage, Export: it runs
+msgctxt "storage_export_copying"
+msgid "Copying"
+msgstr "Đang sao chép"
+
+#. Account > Storage, Export: it is done; {size} is how much was written
+msgctxt "storage_export_done"
+msgid "Exported · {}"
+msgstr "Đã xuất · {}"
+
+#. An export or a move that this phone runs itself: it goes on only while the app is open
+msgctxt "storage_export_open_app"
+msgid "It runs while the app is open, and goes on when you open it again."
+msgstr "Chạy khi ứng dụng đang mở và tiếp tục khi bạn mở lại."
+
+#. Account > Storage, Export: it stopped before its end and can go on
+msgctxt "storage_export_stopped"
+msgid "The export stopped"
+msgstr "Quá trình xuất đã dừng"
+
+#. Account > Storage: {device} holds the network's storage and is offline, so an export or a move waits for it
+msgctxt "storage_export_waits"
+msgid "Waiting for {}"
+msgstr "Đang chờ {}"
+
+#. Account > Storage, the Export row while it runs; {size} is how much was written so far
+msgctxt "storage_exporting"
+msgid "Copying · {}"
+msgstr "Đang sao chép · {}"
+
+#. Account > Storage, under "Storage full on nas": what still works
+msgctxt "storage_full_body"
+msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
+msgstr "Tệp, thư và lịch sử mới không được lưu ở đó cho đến khi có chỗ. Vẫn đọc và xóa được, thư đến chờ ở phía người gửi."
+
 #. Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.
 msgctxt "storage_full_on_holder"
 msgid "Storage full on {}"
 msgstr "Bộ nhớ trên {} đã đầy"
 
+#. Account > Storage: the storage a compute plan or Team keeps for the network
+msgctxt "storage_hosted"
+msgid "Hosted storage"
+msgstr "Bộ nhớ được lưu trữ hộ"
+
 #. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
 msgctxt "storage_hosted_line"
 msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
 msgstr "Pro và Team giữ một bản sao được lưu trữ của bộ nhớ của bạn, được mã hóa để chỉ thiết bị của bạn đọc được."
+
+#. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
+msgctxt "storage_indexer"
+msgid "Store indexer"
+msgstr "Bộ lập chỉ mục lưu trữ"
+
+#. Account > Storage, on a phone restored from its backup without its keys
+msgctxt "storage_keys_missing"
+msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "Bộ nhớ của điện thoại này đã trở lại từ bản sao lưu, nhưng khóa thì chưa. Quá trình khôi phục sẽ mang khóa trở lại. Nếu không có, không thể đọc bộ nhớ này."
+
+#. Moving storage: a repo that holds the team's list of people and devices
+msgctxt "storage_kind_directory"
+msgid "Team directory"
+msgstr "Danh bạ nhóm"
+
+#. Moving storage: a repo of the person's files
+msgctxt "storage_kind_files"
+msgid "Files"
+msgstr "Tệp"
+
+#. Moving storage: a repo that holds the services the network's devices share
+msgctxt "storage_kind_listeners"
+msgid "Services"
+msgstr "Dịch vụ"
+
+#. Moving storage: a repo that holds a mailbox
+msgctxt "storage_kind_mail"
+msgid "Mail"
+msgstr "Thư"
+
+#. Moving storage: a repo that holds the history of what the network's devices and agents did
+msgctxt "storage_kind_record"
+msgid "History"
+msgstr "Lịch sử"
+
+#. Moving storage: a repo that holds a secret the person saved
+msgctxt "storage_kind_secret"
+msgid "Saved secret"
+msgstr "Bí mật đã lưu"
+
+#. Moving storage, under "Merge" for the network's mail addresses
+msgctxt "storage_merge_addresses"
+msgid "Addresses from both. One that’s on both keeps the destination’s settings."
+msgstr "Địa chỉ từ cả hai. Địa chỉ có ở cả hai giữ cài đặt của nơi đến."
+
+#. Moving storage, under "Merge" for a history or a list
+msgctxt "storage_merge_entries"
+msgid "Every entry from both, in time order."
+msgstr "Mọi mục từ cả hai, theo thứ tự thời gian."
+
+#. Moving storage, under "Merge" for files
+msgctxt "storage_merge_files"
+msgid "Everything from both. Where both changed the same thing, both versions are kept."
+msgstr "Mọi thứ từ cả hai. Nơi cả hai cùng đổi một thứ, cả hai phiên bản được giữ."
+
+#. Moving storage, under "Merge" for the network's shared services
+msgctxt "storage_merge_lists"
+msgid "Both lists, together."
+msgstr "Cả hai danh sách gộp lại."
+
+#. Moving storage, under "Merge" for a mailbox
+msgctxt "storage_merge_mail"
+msgid "Every message and saved login from both, once."
+msgstr "Mọi thư và thông tin đăng nhập đã lưu từ cả hai, một lần."
+
+#. Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it
+msgctxt "storage_merge_settings"
+msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
+msgstr "Tên thiết bị, thẻ và quy tắc truy cập được xem xét trước. Chỉ những gì được duyệt mới được thêm."
+
+#. Moving storage, done: {size} is how much moved, {place} is where it is now
+msgctxt "storage_move_done"
+msgid "Moved {0} to {1}"
+msgstr "Đã chuyển {0} sang {1}"
+
+#. Moving storage: {device} is another device of the person's that does the moving
+msgctxt "storage_move_done_by"
+msgid "{} does the moving. You can close this."
+msgstr "{} thực hiện việc chuyển. Bạn có thể đóng trang này."
+
+#. Moving storage: {name} was checked at its destination and is now being removed from {place}
+msgctxt "storage_move_freeing"
+msgid "Freeing {0} on {1}"
+msgstr "Đang giải phóng {0} trên {1}"
+
+#. Moving storage: where it comes from, a folder that Export wrote before
+msgctxt "storage_move_from_export"
+msgid "An export"
+msgstr "Bản xuất"
+
+#. Moving storage: one of several moves; {from} and {to} are devices or storages
+msgctxt "storage_move_from_to"
+msgid "{0} to {1}"
+msgstr "Từ {0} đến {1}"
+
+#. Moving storage, before the person agrees
+msgctxt "storage_move_kept_until"
+msgid "Everything stays where it is until it’s checked where it goes."
+msgstr "Mọi thứ vẫn ở nguyên chỗ cho đến khi được kiểm tra ở nơi đến."
+
+#. Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look
+msgctxt "storage_move_listed_first"
+msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
+msgstr "Những gì sẽ chuyển được liệt kê trước. Nếu có mục cần xem, bạn sẽ được hỏi trước khi chuyển."
+
+#. Moving storage: the destination has less room than what moves
+msgctxt "storage_move_no_room"
+msgid "There isn’t enough room where it goes"
+msgstr "Nơi đến không đủ chỗ"
+
+#. Moving storage: there is nothing outside the network's storage
+msgctxt "storage_move_none"
+msgid "Nothing to move"
+msgstr "Không có gì để chuyển"
+
+#. Moving storage: this device may not run the move
+msgctxt "storage_move_not_here"
+msgid "This move can’t be run from this device"
+msgstr "Không thể thực hiện việc chuyển này từ thiết bị này"
+
+#. Moving storage: {name} is what is being copied now
+msgctxt "storage_move_now"
+msgid "Moving {}"
+msgstr "Đang chuyển {}"
+
+#. Moving storage: pauses it, to go on later
+msgctxt "storage_move_pause"
+msgid "Pause"
+msgstr "Tạm dừng"
+
+#. Moving storage, done: agents and servers that only the old storage let in
+msgctxt "storage_move_readmit"
+msgid "Agents and servers that only the old storage let in need to be admitted again."
+msgstr "Các tác nhân và máy chủ chỉ được bộ nhớ cũ cho phép cần được cho phép lại."
+
+#. Moving storage: the label before how much room the destination has
+msgctxt "storage_move_room"
+msgid "Room there"
+msgstr "Chỗ trống ở đó"
+
+#. Moving storage: the network's settings wait for someone who may change them
+msgctxt "storage_move_settings"
+msgid "The network’s settings wait for someone who may change them. The rest moves without them."
+msgstr "Cài đặt mạng đang chờ người có quyền thay đổi. Phần còn lại được chuyển trước."
+
+#. Moving storage: the label before how much moves
+msgctxt "storage_move_size"
+msgid "Size"
+msgstr "Kích thước"
+
+#. Moving storage: it stopped and can go on
+msgctxt "storage_move_stopped"
+msgid "The move stopped. Nothing is lost."
+msgstr "Việc chuyển đã dừng. Không mất gì cả."
+
+#. The page that moves storage from one device or plan to another: its title
+msgctxt "storage_move_title"
+msgid "Move storage"
+msgstr "Chuyển bộ nhớ"
+
+#. Moving storage: the title over the places it can go to
+msgctxt "storage_move_where"
+msgid "Where to"
+msgstr "Đến đâu"
+
+#. Moving storage: the title over several moves, one of which is shown
+msgctxt "storage_move_which"
+msgid "Which move"
+msgstr "Lần chuyển nào"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -21123,6 +23412,11 @@ msgctxt "storage_on_cloud_vm_gcp"
 msgid "On {0}, your VM in Google Cloud project {1}"
 msgstr "Trên {0}, VM của bạn trong dự án Google Cloud {1}"
 
+#. Account > Storage: where it is, a sealed cloud machine that keeps it
+msgctxt "storage_on_enclave"
+msgid "On your storage enclave"
+msgstr "Trên vùng bảo mật lưu trữ của bạn"
+
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
 msgid "On {}, your store indexer"
@@ -21132,6 +23426,16 @@ msgstr "Trên {}, trình lập chỉ mục lưu trữ của bạn"
 msgctxt "storage_on_this_device"
 msgid "On this device"
 msgstr "Trên thiết bị này"
+
+#. Paired devices: asks a device to pair, or accepts that it asked
+msgctxt "storage_pair_act"
+msgid "Pair"
+msgstr "Ghép đôi"
+
+#. Paired devices: under the name of a device that asked to pair
+msgctxt "storage_pair_asks"
+msgid "Wants to pair"
+msgstr "Muốn ghép đôi"
 
 #. Account › Storage › Paired devices (ST18). Check that {device} shows the same number.
 msgctxt "storage_pair_check"
@@ -21143,6 +23447,11 @@ msgctxt "storage_pair_choose"
 msgid "Choose a store indexer"
 msgstr "Chọn trình lập chỉ mục lưu trữ"
 
+#. Paired devices: opens the number that both devices show, to compare; also that page's title
+msgctxt "storage_pair_compare"
+msgid "Compare"
+msgstr "So sánh"
+
 #. Account › Storage › Paired devices (ST18). Pairing ended
 msgctxt "storage_pair_ended"
 msgid "Pairing ended"
@@ -21153,6 +23462,11 @@ msgctxt "storage_pair_intro"
 msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
 msgstr "Các thiết bị đã ghép đôi có thể truy cập dịch vụ và tác nhân của nhau và đọc thư từ thiết bị nhận thư. Mỗi thiết bị giữ bộ nhớ riêng. Hãy mở ứng dụng trên cả hai thiết bị."
 
+#. Paired devices: under the name of the device that receives the network's mail
+msgctxt "storage_pair_mail"
+msgid "Receives your mail"
+msgstr "Nhận thư của bạn"
+
 #. Account › Storage › Paired devices (ST18). Numbers match
 msgctxt "storage_pair_match"
 msgid "Numbers match"
@@ -21162,6 +23476,16 @@ msgstr "Các số trùng khớp"
 msgctxt "storage_pair_mismatch"
 msgid "Doesn’t match"
 msgstr "Không khớp"
+
+#. Paired devices: the title over devices that can be paired with now
+msgctxt "storage_pair_nearby"
+msgid "Ready to pair"
+msgstr "Sẵn sàng ghép đôi"
+
+#. Paired devices: there are none yet
+msgctxt "storage_pair_none"
+msgid "No paired devices yet"
+msgstr "Chưa có thiết bị ghép đôi"
 
 #. Account › Storage › Paired devices (ST18). Pairing is open. Choose a device or wait for an offer.
 msgctxt "storage_pair_open"
@@ -21193,6 +23517,16 @@ msgctxt "storage_pair_unpair"
 msgid "Unpair"
 msgstr "Hủy ghép đôi"
 
+#. Paired devices: what follows from unpairing, before the person confirms
+msgctxt "storage_pair_unpair_body"
+msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
+msgstr "Sau đó, hai thiết bị không truy cập được dịch vụ, tác nhân hay thư của nhau. Mỗi thiết bị giữ bộ nhớ riêng."
+
+#. Paired devices: asks before unpairing {device}
+msgctxt "storage_pair_unpair_title"
+msgid "Unpair {}?"
+msgstr "Hủy ghép đôi {}?"
+
 #. Account › Storage › Paired devices (ST18). Waiting for the other device
 msgctxt "storage_pair_wait"
 msgid "Waiting for the other device"
@@ -21203,10 +23537,45 @@ msgctxt "storage_pair_wants"
 msgid "{} wants to pair with this device."
 msgstr "{} muốn ghép đôi với thiết bị này."
 
+#. Account > Storage: the row for the copies this device keeps of what another device stores
+msgctxt "storage_part_cache"
+msgid "Copies on this device"
+msgstr "Bản sao trên thiết bị này"
+
+#. Account > Storage: the row for the storage this device holds
+msgctxt "storage_part_store"
+msgid "Stored on this device"
+msgstr "Lưu trên thiết bị này"
+
 #. Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.
 msgctxt "storage_part_unread"
 msgid "Part of your storage couldn't be read."
 msgstr "Không thể đọc một phần bộ nhớ của bạn."
+
+#. Moving storage: this item is at its destination, and its old copy is being removed
+msgctxt "storage_repo_checked"
+msgid "Checked"
+msgstr "Đã kiểm tra"
+
+#. Moving storage: this device may not move this item, another one can
+msgctxt "storage_repo_elsewhere"
+msgid "From another device"
+msgstr "Từ thiết bị khác"
+
+#. Moving storage: this item has moved
+msgctxt "storage_repo_moved"
+msgid "Moved"
+msgstr "Đã chuyển"
+
+#. Moving storage: this item is being copied now
+msgctxt "storage_repo_moving"
+msgid "Moving"
+msgstr "Đang chuyển"
+
+#. Moving storage: this item stays where it is, as the person chose
+msgctxt "storage_repo_stays"
+msgid "Stays there"
+msgstr "Ở lại đó"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
 msgctxt "storage_size_and_room"
@@ -21222,6 +23591,11 @@ msgstr "Thiết bị này giữ {0}, giới hạn {1}"
 msgctxt "storage_store_cap_none"
 msgid "This device holds {}, with no cap"
 msgstr "Thiết bị này giữ {}, không giới hạn"
+
+#. Account > Storage: {holder} is the device that holds the network's storage
+msgctxt "storage_sync_offline"
+msgid "{} is offline"
+msgstr "{} đang ngoại tuyến"
 
 #. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
 msgctxt "storage_sync_offline_waiting"
@@ -21240,10 +23614,20 @@ msgctxt "storage_unread"
 msgid "Your storage couldn't be read."
 msgstr "Không thể đọc bộ nhớ của bạn."
 
+#. Account > Storage, storage cap: how much this device's storage uses now
+msgctxt "storage_used_now"
+msgid "{} used now"
+msgstr "Đang dùng {}"
+
 #. Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.
 msgctxt "storage_where_devices"
 msgid "Your data lives on your devices, and in your phone's encrypted backup with Apple or Google if backup is on."
 msgstr "Dữ liệu của bạn nằm trên các thiết bị của bạn và trong bản sao lưu đã mã hóa của điện thoại với Apple hoặc Google nếu bật sao lưu."
+
+#. Account > Storage, where the data lives when no backup holds it: each device keeps its own
+msgctxt "storage_where_devices_only"
+msgid "Your data lives on your devices."
+msgstr "Dữ liệu của bạn nằm trên các thiết bị của bạn."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"
@@ -21325,6 +23709,11 @@ msgctxt "support_agents_logs"
 msgid "Can attach the support bundle"
 msgstr "Có thể đính kèm gói hỗ trợ"
 
+#. The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.
+msgctxt "support_agents_policy"
+msgid "Your network’s policy keeps this off."
+msgstr "Chính sách mạng của bạn giữ mục này ở trạng thái tắt."
+
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents may send messages to support.
 msgctxt "support_agents_write"
 msgid "Can write to support"
@@ -21345,11 +23734,6 @@ msgstr "Gói hỗ trợ"
 msgctxt "support_attach_bundle_line"
 msgid "What the app did lately: codes, counts and times, never content"
 msgstr "Những gì ứng dụng đã làm gần đây: mã, số lượng và thời gian, không bao giờ có nội dung"
-
-#. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row while the message replies on an item: why it cannot be added there.
-msgctxt "support_attach_bundle_reply"
-msgid "Goes only with a new message: a reply’s bundle can’t be previewed yet"
-msgstr "Chỉ kèm tin nhắn mới: chưa thể xem trước gói của một câu trả lời"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own diagnostic logs, which is not built yet: Coming soon is beneath it.
 msgctxt "support_attach_device_logs"
@@ -21398,10 +23782,55 @@ msgctxt "support_delete_title"
 msgid "Delete #{}?"
 msgstr "Xóa #{}?"
 
+#. The Support tab (S1). An error line: a message that was never sent could not be taken off this device.
+msgctxt "support_discard_failed"
+msgid "Couldn’t discard the message"
+msgstr "Không thể bỏ tin nhắn"
+
+#. The Support tab (S1 in DESIGN-UI.md). The dialog that asks before a message that was never sent is taken off this device. Its title is "Discard this message?".
+msgctxt "support_discard_text"
+msgid "It wasn’t sent. Its text and files are removed from this device."
+msgstr "Tin nhắn chưa được gửi. Nội dung và tệp của nó sẽ bị xóa khỏi thiết bị này."
+
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.
 msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "Hỏi bất cứ điều gì, báo lỗi hoặc đính kèm nhật ký. Phản hồi sẽ hiện ở đây."
+
+#. The Support tab (S1). The button that erases the person's own record of a deleted item.
+msgctxt "support_erase"
+msgid "Erase my record"
+msgstr "Xóa bản ghi của tôi"
+
+#. The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.
+msgctxt "support_erase_done"
+msgid "Your record of #{} is erased."
+msgstr "Đã xóa bản ghi #{} của bạn."
+
+#. The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.
+msgctxt "support_erase_failed"
+msgid "Your record of #{} couldn’t be erased."
+msgstr "Không thể xóa bản ghi #{} của bạn."
+
+#. The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.
+msgctxt "support_erase_runs"
+msgid "Erasing your record of #{}…"
+msgstr "Đang xóa bản ghi #{} của bạn…"
+
+#. The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.
+msgctxt "support_erase_team"
+msgid "Your team’s record keeps a line about it until an admin erases it."
+msgstr "Bản ghi của nhóm bạn giữ một dòng về việc này cho đến khi quản trị viên xóa."
+
+#. The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.
+msgctxt "support_erase_text"
+msgid "Support deleted its copy of #{}. Your vault still holds your own record of it. Erasing can’t be undone."
+msgstr "Bộ phận hỗ trợ đã xóa bản sao #{} của họ. Két của bạn vẫn giữ bản ghi riêng của bạn. Không thể hoàn tác việc xóa."
+
+#. The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.
+msgctxt "support_erase_title"
+msgid "Erase your record too?"
+msgstr "Xóa cả bản ghi của bạn?"
 
 #. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what others could come to read.
 msgctxt "support_exposed"
@@ -21429,10 +23858,10 @@ msgctxt "support_item_actions"
 msgid "Actions for #{}"
 msgstr "Thao tác cho #{}"
 
-#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's button that goes back to the message, which is not sent.
-msgctxt "support_keep_editing"
-msgid "Keep editing"
-msgstr "Tiếp tục chỉnh sửa"
+#. The Support tab (S1): the search or the filter over the conversation finds nothing.
+msgctxt "support_no_matches"
+msgid "No messages match."
+msgstr "Không có tin nhắn nào khớp."
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The service is not switched on for this app yet. Shown in place of the conversation, above the app's own message and a button to the feedback form.
 msgctxt "support_not_open"
@@ -21473,11 +23902,6 @@ msgstr "Hỗ trợ URnetwork đã trả lời #{}"
 msgctxt "support_notify_update"
 msgid "URnetwork support updated #{}"
 msgstr "Hỗ trợ URnetwork đã cập nhật #{}"
-
-#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Stands for a message that is still on this device and whose words the app no longer has, beside its status.
-msgctxt "support_outbox_message"
-msgid "A message on this device"
-msgstr "Một tin nhắn trên thiết bị này"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The button that shows the support bundle whole, and what a screen reader says for a chosen screenshot, which opens whole.
 msgctxt "support_preview"
@@ -21539,11 +23963,26 @@ msgctxt "support_reply_on"
 msgid "Reply on #{}"
 msgstr "Trả lời #{}"
 
+#. The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.
+msgctxt "support_retry_at"
+msgid "You can send again at {}."
+msgstr "Bạn có thể gửi lại lúc {}."
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. How many screenshots go with the message, under the Screenshot row and above the message field. {count} is the number.
 msgctxt "support_screenshots"
 msgid "{} screenshot"
 msgid_plural "{} screenshots"
 msgstr[0] "{} ảnh chụp màn hình"
+
+#. The Support tab (S1), where a conversation has more than 100 messages: the empty search field, and its name to a screen reader. It searches the messages with support.
+msgctxt "support_search"
+msgid "Search messages"
+msgstr "Tìm tin nhắn"
+
+#. The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.
+msgctxt "support_secret_file"
+msgid "In {}"
+msgstr "Trong {}"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's text. What was found and where is beneath it.
 msgctxt "support_secret_text"
@@ -22388,6 +24827,11 @@ msgctxt "templates_agents"
 msgid "Draft: how the agents work"
 msgstr "Bản nháp: cách các tác nhân làm việc"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.
+msgctxt "templates_all_instructions"
+msgid "Read all instructions"
+msgstr "Đọc tất cả hướng dẫn"
+
 #. Android Programs gallery and install review. Baseline.
 msgctxt "templates_baseline"
 msgid "Baseline"
@@ -22402,6 +24846,16 @@ msgstr "Đề xuất riêng"
 msgctxt "templates_branch"
 msgid "Branch"
 msgstr "Nhánh"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in an update of a ready made program.
+msgctxt "templates_changed"
+msgid "What the update changes"
+msgstr "Những gì bản cập nhật thay đổi"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in a draft of a ready made program.
+msgctxt "templates_changed_rule"
+msgid "What the draft changes"
+msgstr "Những gì bản nháp thay đổi"
 
 #. Android Programs private checks and evaluation report. Changes checks.
 msgctxt "templates_check_changes"
@@ -22418,6 +24872,11 @@ msgctxt "templates_costs"
 msgid "Costs more without a benefit"
 msgstr "Tốn hơn mà không có lợi"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.
+msgctxt "templates_create_enclave"
+msgid "Creating the enclave"
+msgstr "Đang tạo enclave"
+
 #. Android Programs private checks and evaluation report. Extra cost per run.
 msgctxt "templates_draft_cost"
 msgid "Extra cost per run"
@@ -22427,6 +24886,11 @@ msgstr "Chi phí bổ sung mỗi lần chạy"
 msgctxt "templates_draft_hint"
 msgid "Choose a frontier model to draft changes to your rules."
 msgstr "Chọn mô hình tiên tiến để soạn đề xuất thay đổi quy tắc của bạn."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.
+msgctxt "templates_draft_pull"
+msgid "A draft pull request is open for it"
+msgstr "Có một yêu cầu kéo nháp đang mở cho vấn đề này"
 
 #. Programs T14. A change to eval drafts cannot install files, trigger a run or alter the schedule.
 msgctxt "templates_draft_settings"
@@ -22448,15 +24912,40 @@ msgctxt "templates_evaluation"
 msgid "Evaluation report"
 msgstr "Báo cáo đánh giá"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside the time the fast tests of a program take: the most time they may take.
+msgctxt "templates_fast_budget"
+msgid "Allowed {}"
+msgstr "Cho phép {}"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the time a program's quick tests take.
+msgctxt "templates_fast_tests"
+msgid "Fast tests"
+msgstr "Kiểm thử nhanh"
+
 #. Android Programs private checks and evaluation report. Findings.
 msgctxt "templates_findings"
 msgid "Findings"
 msgstr "Phát hiện"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A run's result: how many problems were fixed and how many are left. Two numbers.
+msgctxt "templates_fixed_left"
+msgid "{0} fixed, {1} left"
+msgstr "Đã sửa {0}, còn lại {1}"
+
 #. Android Programs private checks and evaluation report. Helps.
 msgctxt "templates_helps"
 msgid "Helps"
 msgstr "Hữu ích"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: it stops a git branch from being merged.
+msgctxt "templates_holds"
+msgid "Holds a branch back"
+msgstr "Ngăn việc hợp nhất một nhánh"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens an explanation of how a program's results were measured.
+msgctxt "templates_how_measured"
+msgid "How it was measured"
+msgstr "Cách đo"
 
 #. Android Programs private checks and evaluation report. Hurts.
 msgctxt "templates_hurts"
@@ -22468,6 +24957,11 @@ msgctxt "templates_install"
 msgid "Install"
 msgstr "Cài đặt"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. On an update of a ready made program: it is installed.
+msgctxt "templates_installed"
+msgid "Installed"
+msgstr "Đã cài đặt"
+
 #. Android Programs private checks and evaluation report. 95% interval.
 msgctxt "templates_interval"
 msgid "95% interval"
@@ -22477,6 +24971,11 @@ msgstr "Khoảng 95%"
 msgctxt "templates_kept"
 msgid "Kept as is"
 msgstr "Giữ nguyên"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.
+msgctxt "templates_languages"
+msgid "Languages"
+msgstr "Ngôn ngữ"
 
 #. Android Programs private checks and evaluation report. Remaining.
 msgctxt "templates_left"
@@ -22513,10 +25012,60 @@ msgctxt "templates_new"
 msgid "New file"
 msgstr "Tệp mới"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the files a new version adds. Files on a computer.
+msgctxt "templates_new_files"
+msgid "Files"
+msgstr "Tệp"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.
+msgctxt "templates_nine_in_ten"
+msgid "9 in 10 runs take up to {}"
+msgstr "9 trên 10 lần chạy mất tối đa {}"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.
+msgctxt "templates_no_checks"
+msgid "None of its checks fits this repository."
+msgstr "Không có kiểm tra nào của chương trình phù hợp với kho mã này."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
+msgctxt "templates_no_checks_yet"
+msgid "Its checks haven't run yet"
+msgstr "Các kiểm tra chưa được chạy"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.
+msgctxt "templates_no_model"
+msgid "No model is allowed for this work."
+msgstr "Không có mô hình nào được phép dùng cho công việc này."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. There is no measurement yet of whether this rule helps.
+msgctxt "templates_no_report"
+msgid "No evaluation of this rule yet"
+msgstr "Chưa có đánh giá nào về quy tắc này"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.
+msgctxt "templates_no_runner"
+msgid "You have no enclave to run it on yet."
+msgstr "Bạn chưa có enclave để chạy chương trình này."
+
 #. Android Programs private checks and evaluation report. Not useful.
 msgctxt "templates_not_useful"
 msgid "Not useful"
 msgstr "Không hữu ích"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.
+msgctxt "templates_over"
+msgid "Over the limit"
+msgstr "Vượt giới hạn"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A fix a program made is not merged by itself, because something changed while it worked. The member has to read it.
+msgctxt "templates_parked"
+msgid "Its branch waits to be read: the program or a file changed meanwhile."
+msgstr "Nhánh đang chờ được đọc: chương trình hoặc một tệp đã thay đổi trong lúc đó."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A result of an evaluation: the share of test tasks in which every repeated run succeeded, for example "every run passes in 80% of tasks".
+msgctxt "templates_pass_all"
+msgid "every run passes in {} of tasks"
+msgstr "mọi lần chạy đều đạt ở {} tác vụ"
 
 #. Android Programs private checks and evaluation report. Pass rate.
 msgctxt "templates_pass_rate"
@@ -22543,6 +25092,21 @@ msgctxt "templates_proposal"
 msgid "Review only"
 msgstr "Chỉ để xem xét"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.
+msgctxt "templates_proposal_only"
+msgid "The program was changed since, so this update is a proposal to read. It can't be installed."
+msgstr "Chương trình đã thay đổi kể từ đó, nên bản cập nhật này là đề xuất để đọc. Không thể cài đặt."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.
+msgctxt "templates_record"
+msgid "{0} of the last {1} fixed and merged, {2} not useful"
+msgstr "{0} trên {1} mục gần nhất đã sửa và hợp nhất, {2} không hữu ích"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.
+msgctxt "templates_removes_rule"
+msgid "Removes the rule"
+msgstr "Loại bỏ quy tắc"
+
 #. Android Programs private checks and evaluation report. Draft: what this repository needs.
 msgctxt "templates_repo_draft"
 msgid "Draft: what this repository needs"
@@ -22562,6 +25126,16 @@ msgstr "Khoản giữ cho hai lần kiểm tra mỗi lượt chạy"
 msgctxt "templates_runner"
 msgid "Runner"
 msgstr "Môi trường chạy"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.
+msgctxt "templates_runner_reviewer"
+msgid "Reviewer {}"
+msgstr "Người đánh giá {}"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.
+msgctxt "templates_runs"
+msgid "Runs measured"
+msgstr "Số lần chạy đã đo"
 
 #. Android Programs private checks and evaluation report. The reviewer and worker use the same model family..
 msgctxt "templates_same_family"
@@ -22602,6 +25176,31 @@ msgstr "Không phát hiện khác biệt"
 msgctxt "templates_unsupported"
 msgid "Unsupported"
 msgstr "Không hỗ trợ"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: the measurement can't tell whether it helps. The number is the largest effect that can't be ruled out, in percentage points.
+msgctxt "templates_verdict_none"
+msgid "No detectable difference: it may help or hurt by up to {} points"
+msgstr "Không phát hiện khác biệt: có thể có ích hoặc gây hại tới {} điểm phần trăm"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".
+msgctxt "templates_verdict_points"
+msgid "{0}: {1} points"
+msgstr "{0}: {1} điểm phần trăm"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.
+msgctxt "templates_within"
+msgid "Within the limit"
+msgstr "Trong giới hạn"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.
+msgctxt "templates_without_rule"
+msgid "Without the rule"
+msgstr "Khi không có quy tắc"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The name of the page, or row, that compares the instructions with the rule and without it.
+msgctxt "templates_wordings"
+msgid "With and without the rule"
+msgstr "Có và không có quy tắc"
 
 #. Label for the terms and conditions acceptance checkbox.
 #. It should read like "I agree to URnetwork's <link>Terms and Services</link> and <link>Privacy Policy</link>"
@@ -23037,6 +25636,16 @@ msgstr "Không thể khởi động kết nối"
 msgctxt "tunnel_stopped_unexpectedly"
 msgid "The connection stopped."
 msgstr "Kết nối đã dừng."
+
+#. A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it off.
+msgctxt "turn_off"
+msgid "Turn off"
+msgstr "Tắt"
+
+#. A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it on.
+msgctxt "turn_on"
+msgid "Turn on"
+msgstr "Bật"
 
 #. Label of the unclaimed alpha tile.
 msgctxt "unclaimed"

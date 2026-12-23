@@ -1113,6 +1113,16 @@ msgctxt "amp_add"
 msgid "Add a mentor"
 msgstr "멘토 추가"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. On the model page (Mentor): the mentor is asked for every hard step, not only when the agent asks. The value of a setting.
+msgctxt "amp_always"
+msgid "Always on"
+msgstr "항상 켜짐"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.
+msgctxt "amp_ambiguous"
+msgid "Several edits were made before the check passed, so which one fixed it isn't known."
+msgstr "검사를 통과하기 전에 여러 번 편집하여 어떤 편집으로 해결되었는지 알 수 없습니다."
+
 #. Bot amplifier controls and checked run results. Attempt.
 msgctxt "amp_attempt"
 msgid "Attempt {}"
@@ -1142,6 +1152,16 @@ msgstr "지우기"
 msgctxt "amp_erase_all"
 msgid "Erase all"
 msgstr "모두 지우기"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
+msgctxt "amp_erase_all_body"
+msgid "Your agents start without it. This can't be undone."
+msgstr "에이전트가 이 메모리 없이 시작합니다. 되돌릴 수 없습니다."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
+msgctxt "amp_erase_all_title"
+msgid "Erase everything remembered?"
+msgstr "기억한 내용을 모두 지울까요?"
 
 #. Bot amplifier controls and checked run results. Failed.
 msgctxt "amp_failed"
@@ -1178,10 +1198,20 @@ msgctxt "amp_memory"
 msgid "Memory"
 msgstr "메모리"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory: the note changed on another device while the member was editing it. The text below is the new one.
+msgctxt "amp_memory_changed"
+msgid "It changed since you opened it. This is how it is now."
+msgstr "연 이후에 내용이 변경되었습니다. 현재 내용은 다음과 같습니다."
+
 #. The Bot shows how these amplifiers affect a run. Memory line.
 msgctxt "amp_memory_line"
 msgid "Remembers what worked in your checked runs, so the next one starts ahead."
 msgstr "검사한 실행에서 효과가 있었던 방법을 기억해 다음에 사용합니다."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The model page's section, and Settings' row, for the mentor: a stronger model that an agent may ask for advice on a hard step.
+msgctxt "amp_mentor"
+msgid "Mentor"
+msgstr "멘토"
 
 #. The Bot terminal displays cumulative mentor consultations on the usage meter. Mentor count.
 msgctxt "amp_mentor_count"
@@ -1192,6 +1222,16 @@ msgstr "멘토 × {}"
 msgctxt "amp_mentor_line"
 msgid "Pair a more powerful model with this one. It steps in when the agent gets stuck and checks the work before it’s delivered: a great way to get more from a smaller model at a small cost."
 msgstr "더 강력한 모델과 연결하세요. 적은 비용으로 에이전트가 막힐 때 돕고 전달 전에 작업을 검사합니다."
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A choice: no mentor model is used.
+msgctxt "amp_no_mentor"
+msgid "No mentor"
+msgstr "멘토 없음"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
+msgctxt "amp_nothing_remembered"
+msgid "Nothing remembered yet"
+msgstr "아직 기억한 내용 없음"
 
 #. Bot amplifier controls and checked run results. Parallel.
 msgctxt "amp_parallel"
@@ -1208,6 +1248,11 @@ msgctxt "amp_preference"
 msgid "Preference"
 msgstr "환경설정"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. A price or a count that is an estimate for the whole month, for example "$12.40, projected".
+msgctxt "amp_projected"
+msgid "{}, projected"
+msgstr "{}, 예상"
+
 #. Bot amplifier controls and checked run results. Repair.
 msgctxt "amp_repair"
 msgid "What went wrong and how it was fixed"
@@ -1223,6 +1268,16 @@ msgctxt "amp_retry_model"
 msgid "Retry with another model"
 msgstr "다른 모델로 다시 시도"
 
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The hint in the field that searches the bot's memory notes.
+msgctxt "amp_search"
+msgid "Search memory"
+msgstr "메모리 검색"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Under a memory note's field: the text can't be saved because it is over the size limit or has nothing in it.
+msgctxt "amp_text_invalid"
+msgid "Too long, or empty."
+msgstr "너무 길거나 비어 있습니다."
+
 #. Bot amplifier controls and checked run results. Title.
 msgctxt "amp_title"
 msgid "Amplifiers: get more from your AI"
@@ -1237,6 +1292,11 @@ msgstr "URnetwork가 테스트를 통해 이 모델의 지침을 조정했습니
 msgctxt "amp_unchecked"
 msgid "Not checked"
 msgstr "검사 안 함"
+
+#. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The page's heading over the notes the bot keeps about the member between sessions.
+msgctxt "amp_what_it_remembers"
+msgid "What it remembers"
+msgstr "기억하는 내용"
 
 #. Bot amplifier controls and checked run results. Worked.
 msgctxt "amp_worked"
@@ -1482,6 +1542,321 @@ msgctxt "apple_sign_in_method_added"
 msgid "Apple sign-in method added"
 msgstr "Apple 로그인 방법이 추가되었습니다"
 
+#. A person or agent asks for access to something of this network
+msgctxt "approval_act_access_request"
+msgid "Access request"
+msgstr "접근 요청"
+
+#. What an agent asks to do: delete an agent's settings
+msgctxt "approval_act_agent_config_delete"
+msgid "Delete agent settings"
+msgstr "에이전트 설정 삭제"
+
+#. What an agent asks to do: change an agent's settings
+msgctxt "approval_act_agent_config_write"
+msgid "Change agent settings"
+msgstr "에이전트 설정 변경"
+
+#. What an agent asks to do: create an email address
+msgctxt "approval_act_alias_create"
+msgid "Create an email address"
+msgstr "이메일 주소 만들기"
+
+#. What an agent asks to do: delete an email address
+msgctxt "approval_act_alias_delete"
+msgid "Delete an email address"
+msgstr "이메일 주소 삭제"
+
+#. What an agent asks to do: change a calendar
+msgctxt "approval_act_calendar_write"
+msgid "Change a calendar"
+msgstr "캘린더 변경"
+
+#. What an agent asks to do: raise the limit on what compute may cost
+msgctxt "approval_act_compute_budget_raise"
+msgid "Raise a compute budget"
+msgstr "컴퓨팅 예산 늘리기"
+
+#. What an agent asks to do: deliver its work although the automatic review did not pass it
+msgctxt "approval_act_delivery_review"
+msgid "Send after a failed review"
+msgstr "검토에 실패한 뒤 보내기"
+
+#. What an agent asks to do: delete a DNS record
+msgctxt "approval_act_dns_delete"
+msgid "Delete a DNS record"
+msgstr "DNS 레코드 삭제"
+
+#. What an agent asks to do: set a DNS record
+msgctxt "approval_act_dns_set"
+msgid "Change a DNS record"
+msgstr "DNS 레코드 변경"
+
+#. What an agent asks to do: change how something may reach the internet
+msgctxt "approval_act_egress_change"
+msgid "Change internet access"
+msgstr "인터넷 접근 변경"
+
+#. What an agent asks to do: create an enclave, a protected computer that runs work
+msgctxt "approval_act_enclave_create"
+msgid "Create an enclave"
+msgstr "엔클레이브 만들기"
+
+#. What an agent asks to do: delete an enclave
+msgctxt "approval_act_enclave_delete"
+msgid "Delete an enclave"
+msgstr "엔클레이브 삭제"
+
+#. What an agent asks to do: let an enclave reach the internet directly, not through URnetwork
+msgctxt "approval_act_enclave_egress_direct"
+msgid "Direct internet for an enclave"
+msgstr "엔클레이브에 직접 인터넷 연결"
+
+#. What an agent asks to do: let others reach a service that runs on a device
+msgctxt "approval_act_expose"
+msgid "Expose a service"
+msgstr "서비스 공개"
+
+#. What an agent asks to do: open a web address that nobody gave it
+msgctxt "approval_act_fetch_unlisted_url"
+msgid "Open a web address"
+msgstr "웹 주소 열기"
+
+#. What an agent asks to do: forward a network port
+msgctxt "approval_act_forward"
+msgid "Forward a port"
+msgstr "포트 전달"
+
+#. What an agent asks to do: invite a person to the network
+msgctxt "approval_act_invite"
+msgid "Invite a person"
+msgstr "사람 초대"
+
+#. What an agent asks to do: listen on a network port
+msgctxt "approval_act_listen"
+msgid "Open a port"
+msgstr "포트 열기"
+
+#. What an agent asks to do: send an email
+msgctxt "approval_act_mail_send"
+msgid "Send an email"
+msgstr "이메일 보내기"
+
+#. What an agent asks to do: send mail to a server whose identity could not be verified
+msgctxt "approval_act_mail_tls_unauthenticated"
+msgid "Send mail to an unverified server"
+msgstr "확인되지 않은 서버로 메일 보내기"
+
+#. What an agent asks to do: unsubscribe from a sender's mail
+msgctxt "approval_act_mail_unsubscribe"
+msgid "Unsubscribe from mail"
+msgstr "메일 수신 거부"
+
+#. What an agent asks to do: make a payment
+msgctxt "approval_act_payment"
+msgid "Make a payment"
+msgstr "결제하기"
+
+#. What an agent asks to do: set when a program runs by itself
+msgctxt "approval_act_program_schedule"
+msgid "Schedule a program"
+msgstr "프로그램 예약"
+
+#. What an agent asks to do: share a program with others
+msgctxt "approval_act_program_share"
+msgid "Share a program"
+msgstr "프로그램 공유"
+
+#. What an agent asks to do (approval title): publish a site to the internet
+msgctxt "approval_act_publish"
+msgid "Publish a site"
+msgstr "사이트 게시"
+
+#. What an agent asks to do: restore files from an earlier version
+msgctxt "approval_act_restore"
+msgid "Restore files"
+msgstr "파일 복원"
+
+#. What an agent asks to do: change something in a connected service
+msgctxt "approval_act_service_write"
+msgid "Change something in a connected service"
+msgstr "연결된 서비스 변경"
+
+#. What an agent asks to do: share access to something
+msgctxt "approval_act_share"
+msgid "Share access"
+msgstr "접근 공유"
+
+#. What an agent asks to do: send a message to URnetwork support
+msgctxt "approval_act_support_send"
+msgid "Send to support"
+msgstr "지원팀에 보내기"
+
+#. What an agent asks to do: send something out after it read content from outside, which may have misled it
+msgctxt "approval_act_tainted_send"
+msgid "Send after reading outside content"
+msgstr "외부 콘텐츠를 읽은 뒤 보내기"
+
+#. What an agent asks to do: mark conversations as finished
+msgctxt "approval_act_threads_finish"
+msgid "Finish threads"
+msgstr "대화 마치기"
+
+#. Pending approvals, an old device: when it was added. {time} is a localized time
+msgctxt "approval_device_added"
+msgid "Added {}"
+msgstr "추가: {}"
+
+#. Pending approvals, a calendar change: the line under an event that is added
+msgctxt "approval_event_add"
+msgid "Add"
+msgstr "추가"
+
+#. Pending approvals, a calendar change: the line under an event that is changed
+msgctxt "approval_event_change"
+msgid "Change"
+msgstr "변경"
+
+#. Pending approvals, a calendar change: the line under an event that is removed
+msgctxt "approval_event_remove"
+msgid "Remove"
+msgstr "삭제"
+
+#. Pending approvals, one item: the access that is asked for
+msgctxt "approval_field_access"
+msgid "Access"
+msgstr "접근"
+
+#. Pending approvals, one item: the name of an act this version of the app has no words for
+msgctxt "approval_field_act"
+msgid "Action"
+msgstr "작업"
+
+#. Pending approvals and Other devices: the label before the check of the person's presence that is needed
+msgctxt "approval_field_confirm"
+msgid "Confirmation"
+msgstr "확인"
+
+#. Pending approvals, one item: the id of the device, for support
+msgctxt "approval_field_device_id"
+msgid "Device ID"
+msgstr "기기 ID"
+
+#. Pending approvals, one item: who asked
+msgctxt "approval_field_filed_by"
+msgid "Requested by"
+msgstr "요청한 사람"
+
+#. Pending approvals, one item: the person or agent that the access is for
+msgctxt "approval_field_for"
+msgid "Who it’s for"
+msgstr "받는 사람"
+
+#. Pending approvals, one item: the network ports that are asked for
+msgctxt "approval_field_ports"
+msgid "Ports"
+msgstr "포트"
+
+#. Pending approvals, one item: when it was asked for
+msgctxt "approval_field_raised"
+msgid "Requested"
+msgstr "요청 시각"
+
+#. Pending approvals and Other devices: why it is asked for, or why a device is taken away
+msgctxt "approval_field_reason"
+msgid "Reason"
+msgstr "이유"
+
+#. Pending approvals, one item: whether the agent read content from outside, which may have misled it. The value is Yes or No
+msgctxt "approval_field_tainted"
+msgid "Read outside content"
+msgstr "외부 콘텐츠 읽음"
+
+#. Pending approvals, one item: what the act is on, such as an address or a host
+msgctxt "approval_field_target"
+msgid "Target"
+msgstr "대상"
+
+#. Pending approvals, one item: when the access ends, or the recovery can last be refused
+msgctxt "approval_field_until"
+msgid "Until"
+msgstr "기한"
+
+#. Pending approvals, one item: the title over the ids that a person gives to support
+msgctxt "approval_for_support"
+msgid "For support"
+msgstr "지원 문의용"
+
+#. Pending approvals: a device joined this person's network without asking this device. The person may revoke it
+msgctxt "approval_kind_admission_alarm"
+msgid "A device was added"
+msgstr "기기가 추가되었습니다"
+
+#. Pending approvals: the network holds nearly as many browser devices as it may, so old ones should go
+msgctxt "approval_kind_admissions_near_cap"
+msgid "Old browser devices to remove"
+msgstr "제거할 오래된 브라우저 기기"
+
+#. Pending approvals: the sign-in that can recover this account was changed
+msgctxt "approval_kind_recovery_rebind"
+msgid "Recovery sign-in changed"
+msgstr "복구 로그인이 변경되었습니다"
+
+#. Pending approvals: a device was added by account recovery while this person was away
+msgctxt "approval_kind_recovery_unseen"
+msgid "Device added by recovery"
+msgstr "복구로 기기가 추가되었습니다"
+
+#. Pending approvals: someone started account recovery, and there is time to refuse it
+msgctxt "approval_kind_recovery_window"
+msgid "Recovery started"
+msgstr "복구가 시작되었습니다"
+
+#. Pending approvals: another admin asks for this person's signature to take a device away
+msgctxt "approval_kind_revocation_proposal"
+msgid "Device removal needs your signature"
+msgstr "기기 제거에 서명이 필요합니다"
+
+#. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
+msgctxt "approval_old_devices"
+msgid "Devices to remove"
+msgstr "제거할 기기"
+
+#. Pending approvals: the decision is signed here, and another admin has to sign too
+msgctxt "approval_outcome_cosign"
+msgid "Signed. Another admin must sign too."
+msgstr "서명했습니다. 다른 관리자의 서명도 필요합니다."
+
+#. Pending approvals: this device cannot record the decision, another can
+msgctxt "approval_outcome_not_here"
+msgid "This device can’t record the decision. Use another device."
+msgstr "이 기기에서는 결정을 기록할 수 없습니다. 다른 기기를 사용하세요."
+
+#. Pending approvals: the network refused the decision and gave no words for it
+msgctxt "approval_outcome_refused"
+msgid "The network didn’t record the decision."
+msgstr "네트워크가 결정을 기록하지 않았습니다."
+
+#. Pending approvals: the answer to a decision was lost, so it may stand. The person must look before trying again
+msgctxt "approval_outcome_unknown"
+msgid "The decision may have been recorded. Check the list before you try again."
+msgstr "결정이 기록되었을 수 있습니다. 다시 시도하기 전에 목록을 확인하세요."
+
+#. Pending approvals: a row this device may not approve; another device can
+msgctxt "approval_refused_here"
+msgid "This device can’t approve this"
+msgstr "이 기기에서는 승인할 수 없습니다"
+
+#. Pending approvals: asks before the device that was just added is revoked
+msgctxt "approval_revoke_title"
+msgid "Revoke this device?"
+msgstr "이 기기의 접근 권한을 취소할까요?"
+
+#. Settings > Pending approvals: the list could not be read
+msgctxt "approvals_failed"
+msgid "Couldn’t load approvals."
+msgstr "승인을 불러올 수 없습니다."
+
 #. transfer stats and split rules; Linux: the header over the apps not yet excluded in Settings > Exclude apps from the VPN.
 msgctxt "apps"
 msgid "Apps"
@@ -1677,6 +2052,66 @@ msgstr "일회용 인증 코드를 입력하세요"
 msgctxt "auto"
 msgid "Auto"
 msgstr "자동"
+
+#. Settings > Automatic approvals: under "Ask every time"
+msgctxt "auto_approvals_ask_detail"
+msgid "You decide on every request."
+msgstr "요청마다 직접 결정합니다."
+
+#. Settings > Automatic approvals: under "Auto". A check by a model on this device answers requests for the person
+msgctxt "auto_approvals_auto_detail"
+msgid "A check on this device approves routine requests for you."
+msgstr "이 기기의 검사가 일반적인 요청을 대신 승인합니다."
+
+#. Settings > Automatic approvals: the setting could not be read
+msgctxt "auto_approvals_failed"
+msgid "Couldn’t load automatic approvals."
+msgstr "자동 승인을 불러올 수 없습니다."
+
+#. Settings > Automatic approvals: the title over what the check approved
+msgctxt "auto_approvals_history"
+msgid "Approved automatically"
+msgstr "자동으로 승인됨"
+
+#. Settings > Automatic approvals: what the check approved could not be read
+msgctxt "auto_approvals_history_failed"
+msgid "Couldn’t load the history."
+msgstr "기록을 불러올 수 없습니다."
+
+#. Settings > Automatic approvals: this device has not read all of the record, so the list may miss some
+msgctxt "auto_approvals_history_partial"
+msgid "This device hasn’t read all of the record, so there may be more."
+msgstr "이 기기가 아직 전체 기록을 읽지 않아 더 있을 수 있습니다."
+
+#. Settings > Automatic approvals: the network's admins let the check decide nothing, whatever this person chose
+msgctxt "auto_approvals_network_refuses"
+msgid "Your network doesn’t allow automatic approvals. You are always asked."
+msgstr "네트워크에서 자동 승인을 허용하지 않습니다. 항상 직접 확인합니다."
+
+#. Settings > Automatic approvals: the check approved nothing yet
+msgctxt "auto_approvals_none"
+msgid "Nothing was approved automatically."
+msgstr "자동으로 승인된 항목이 없습니다."
+
+#. Settings > Automatic approvals: under "Auto" where the network's policy does not have it
+msgctxt "auto_approvals_not_offered"
+msgid "Not offered in this network."
+msgstr "이 네트워크에서는 제공되지 않습니다."
+
+#. Settings > Automatic approvals: before it can be turned on, over the disclosure it needs
+msgctxt "auto_approvals_read_first"
+msgid "Read and acknowledge this under Disclosures first."
+msgstr "먼저 안내문에서 이 내용을 읽고 확인하세요."
+
+#. Settings > Automatic approvals: how many the check approved today. {count} is the number
+msgctxt "auto_approvals_today"
+msgid "Today: {}"
+msgstr "오늘: {}"
+
+#. Settings > Automatic approvals: the title of the page that turns them on
+msgctxt "auto_approvals_turn_on"
+msgid "Turn on automatic approvals"
+msgstr "자동 승인 켜기"
 
 #. The name being typed is free to take: a network's name in the Create Network form, and on the Burner tab the name of a new email address.
 msgctxt "available"
@@ -2847,6 +3282,16 @@ msgctxt "bot_file_cant_edit"
 msgid "Can’t be edited here yet"
 msgstr "아직 여기에서 편집할 수 없음"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed, for example "Changed 5 minutes ago" or "Changed Dec 3".
+msgctxt "bot_file_changed"
+msgid "Changed {}"
+msgstr "{} 변경됨"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. In a file's details: when it was last changed and which agent changed it, for example "Changed 5 minutes ago by Reviewer".
+msgctxt "bot_file_changed_by"
+msgid "Changed {0} by {1}"
+msgstr "{0} {1}이(가) 변경함"
+
 #. Bot file editor (T43–T46). Changed while you edited
 msgctxt "bot_file_conflict"
 msgid "Changed while you edited"
@@ -2857,20 +3302,55 @@ msgctxt "bot_file_copy"
 msgid "Save mine as a copy"
 msgstr "내 버전을 사본으로 저장"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep both" when a file was changed by an agent while the member edited it: the member's text is saved as a second file. "Theirs" is the other version.
+msgctxt "bot_file_copy_line"
+msgid "Yours goes in a new file beside it. Theirs stays."
+msgstr "내 버전은 옆에 새 파일로 저장됩니다. 다른 버전은 그대로 남습니다."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The body of the question before the member's unsaved edits of a file are thrown away.
+msgctxt "bot_file_discard_body"
+msgid "Your unsaved changes to this file are deleted."
+msgstr "이 파일에서 저장하지 않은 내 변경 사항이 삭제됩니다."
+
 #. Bot file editor (T43–T46). You have unsaved changes
 msgctxt "bot_file_draft"
 msgid "You have unsaved changes"
 msgstr "저장하지 않은 변경 사항이 있습니다"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading of one of several drafts of a file the member saved, by number.
+msgctxt "bot_file_draft_number"
+msgid "Your draft {}"
+msgstr "내 초안 {}"
 
 #. Bot file editor (T43–T46). Export
 msgctxt "bot_file_export"
 msgid "Export"
 msgstr "내보내기"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.
+msgctxt "bot_file_export_failed"
+msgid "The copy wasn't made."
+msgstr "사본이 만들어지지 않았습니다."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.
+msgctxt "bot_file_find"
+msgid "Find in this file ({})"
+msgstr "이 파일에서 찾기({})"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.
+msgctxt "bot_file_find_offline"
+msgid "That device can't be reached."
+msgstr "해당 기기에 연결할 수 없습니다."
+
 #. Bot file editor (T43–T46). Keep mine
 msgctxt "bot_file_keep"
 msgid "Keep mine"
 msgstr "내 버전 유지"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Keep mine" when a file was changed while the member edited it: the member's text overwrites the other one.
+msgctxt "bot_file_keep_line"
+msgid "Replaces theirs with yours."
+msgstr "다른 버전을 내 버전으로 바꿉니다."
 
 #. Bot file editor (T43–T46). Changes merged
 msgctxt "bot_file_merged"
@@ -2887,15 +3367,40 @@ msgctxt "bot_file_resolve"
 msgid "Resolve here"
 msgstr "여기에서 해결"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed. The edits are still in the editor and nothing is lost.
+msgctxt "bot_file_save_failed"
+msgid "Not saved. Your changes are kept here."
+msgstr "저장되지 않았습니다. 변경 사항은 여기에 그대로 있습니다."
+
 #. Bot file editor (T43–T46). Save now
 msgctxt "bot_file_save_now"
 msgid "Save now"
 msgstr "지금 저장"
 
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.
+msgctxt "bot_file_save_offline"
+msgid "Not saved: that device can't be reached. Your changes are kept here."
+msgstr "저장되지 않음: 해당 기기에 연결할 수 없습니다. 변경 사항은 여기에 그대로 있습니다."
+
 #. Bot file editor (T43–T46). Take theirs
 msgctxt "bot_file_take"
 msgid "Take theirs"
 msgstr "다른 버전 사용"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Under the choice "Take theirs" when a file was changed while the member edited it: the member's edits are lost.
+msgctxt "bot_file_take_line"
+msgid "Your changes are deleted."
+msgstr "내 변경 사항이 삭제됩니다."
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the version of a file that an agent or another device wrote, beside "Yours".
+msgctxt "bot_file_theirs"
+msgid "Theirs"
+msgstr "다른 버전"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.
+msgctxt "bot_file_unseen"
+msgid "They differ only in characters you can't see."
+msgstr "보이지 않는 문자만 서로 다릅니다."
 
 #. Bot file editor (T43–T46). Waiting to save
 msgctxt "bot_file_waiting"
@@ -2916,6 +3421,11 @@ msgstr "내보낸 파일은 더 이상 sidecar의 보호를 받지 않습니다.
 msgctxt "bot_file_which"
 msgid "Which file?"
 msgstr "어떤 파일인가요?"
+
+#. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The heading over the member's own version of a file, beside "Theirs".
+msgctxt "bot_file_yours"
+msgid "Yours"
+msgstr "내 버전"
 
 #. The benchmark measured this model and selected its harness strength.
 msgctxt "bot_harness_measured"
@@ -7078,10 +7588,105 @@ msgctxt "cloud_aws_sign_in_console"
 msgid "You sign in to AWS in its own console, never in this app."
 msgstr "AWS 로그인은 AWS 자체 콘솔에서 하며, 이 앱에서는 하지 않습니다."
 
+#. Cloud setup, where and how big: the region row's value before a region is chosen.
+msgctxt "cloud_choose"
+msgid "Choose"
+msgstr "선택"
+
+#. A cloud machine's facts: the name beside its estimated cost.
+msgctxt "cloud_cost"
+msgid "Cost"
+msgstr "비용"
+
+#. A cloud machine's estimated cost. price is a formatted amount of money.
+msgctxt "cloud_cost_month"
+msgid "About {} a month"
+msgstr "월 약 {}"
+
+#. The title of the confirm before a cloud machine is deleted.
+msgctxt "cloud_delete_ask"
+msgid "Delete this machine?"
+msgstr "이 머신을 삭제할까요?"
+
+#. After a cloud setup step failed: the button that deletes the machine, disk and network it had made.
+msgctxt "cloud_delete_made"
+msgid "Delete what was made"
+msgstr "만든 항목 삭제"
+
+#. The body of the confirm before a cloud machine is deleted.
+msgctxt "cloud_delete_means"
+msgid "This deletes the machine and its disk in your cloud. It can’t be undone."
+msgstr "클라우드에 있는 머신과 디스크를 삭제합니다. 되돌릴 수 없습니다."
+
+#. A switch in the confirm before a cloud machine that holds the network's storage is deleted.
+msgctxt "cloud_delete_store_too"
+msgid "Delete the store too"
+msgstr "저장소도 삭제"
+
+#. Cloud setup and a cloud machine: the row for the size of its disk.
+msgctxt "cloud_disk"
+msgid "Disk"
+msgstr "디스크"
+
+#. A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.
+msgctxt "cloud_error_access_removed"
+msgid "This device’s access was removed in {}. Sign in here to manage it again."
+msgstr "{}에서 이 기기의 액세스 권한이 제거되었습니다. 다시 관리하려면 여기에서 로그인하세요."
+
+#. Cloud setup stopped: the device that joined did not match the machine that was made.
+msgctxt "cloud_error_console"
+msgid "The device that joined isn’t the machine you made, so it wasn’t approved."
+msgstr "참여한 기기가 만든 머신이 아니어서 승인되지 않았습니다."
+
+#. Cloud setup stopped: the person denied the new machine.
+msgctxt "cloud_error_denied"
+msgid "You denied this machine."
+msgstr "이 머신을 거부했습니다."
+
+#. Cloud setup stopped: the new machine did not join the network before its invite ran out.
+msgctxt "cloud_error_enroll"
+msgid "The machine didn’t join your network in time."
+msgstr "머신이 제시간에 네트워크에 참여하지 못했습니다."
+
+#. Cloud setup stopped: an enclave's evidence of what it runs did not pass this device's check.
+msgctxt "cloud_error_evidence"
+msgid "The machine didn’t pass this device’s check of what it runs. It won’t be approved."
+msgstr "실행 내용에 대한 이 기기의 검사를 통과하지 못했습니다. 이 머신은 승인되지 않습니다."
+
+#. The confirm before a cloud machine is deleted, and a refusal: the network's storage is on it.
+msgctxt "cloud_error_holds_store"
+msgid "Your network’s storage is on it. Move or export the storage first."
+msgstr "네트워크 저장 공간이 여기에 있습니다. 먼저 옮기거나 내보내세요."
+
+#. Cloud setup needs a browser to sign in with, and this device has none.
+msgctxt "cloud_error_no_browser"
+msgid "Signing in needs a browser, and this device has none."
+msgstr "로그인하려면 브라우저가 필요하지만 이 기기에는 없습니다."
+
+#. Cloud setup was refused: this kind of machine is not offered to this network there.
+msgctxt "cloud_error_not_offered"
+msgid "This isn’t offered there for your network."
+msgstr "그곳에서는 이 네트워크에 제공되지 않습니다."
+
+#. Deleting a cloud machine was refused: its device must be revoked first.
+msgctxt "cloud_error_revoke_first"
+msgid "Revoke this device in Devices before you delete it."
+msgstr "삭제하기 전에 기기에서 이 기기를 해지하세요."
+
+#. A cloud machine this device holds no key for: shown over the button Sign in here.
+msgctxt "cloud_error_sign_in"
+msgid "This device isn’t signed in to manage it."
+msgstr "이 기기는 관리하기 위한 로그인이 되어 있지 않습니다."
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.
 msgctxt "cloud_google"
 msgid "Google Cloud"
 msgstr "Google Cloud"
+
+#. Cloud setup, before Google's own sign-in opens: what Google will ask, and what the app does with it. A disclosure: keep every part.
+msgctxt "cloud_google_asks"
+msgid "Google will ask to let this app manage your Google Cloud. It uses that only on this device, only until setup ends, and keeps none of it. Afterwards the app holds only a narrow key to start, stop, resize or delete what it set up."
+msgstr "Google에서 이 앱이 Google Cloud를 관리하도록 허용할지 묻습니다. 앱은 이 권한을 이 기기에서만, 설정이 끝날 때까지만 사용하며 아무것도 보관하지 않습니다. 이후 앱은 설정한 항목을 시작, 중지, 크기 변경 또는 삭제하는 제한된 키만 보유합니다."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. On Google Cloud's card, word for word from the design: who bills the person.
 msgctxt "cloud_google_bills"
@@ -7092,6 +7697,11 @@ msgstr "Google Cloud가 자체 요금으로 직접 청구합니다. URnetwork를
 msgctxt "cloud_google_sign_in_stays"
 msgid "Your Google sign-in stays on this device. URnetwork never sees it."
 msgstr "Google 로그인은 이 기기에만 남습니다. URnetwork는 이를 볼 수 없습니다."
+
+#. Cloud setup: what the app keeps on this device afterwards. A disclosure: keep every part.
+msgctxt "cloud_key_keeps"
+msgid "A key that can start, stop, resize and delete what this app makes, read the machine’s startup messages, and add or remove your devices’ access to it, and nothing else, not even make a new machine. It stays in this device’s keychain."
+msgstr "이 앱이 만드는 것을 시작, 중지, 크기 변경, 삭제하고, 머신의 시작 메시지를 읽고, 내 기기의 액세스를 추가하거나 제거할 수 있는 키입니다. 새 머신을 만드는 것을 포함해 그 밖의 일은 할 수 없습니다. 이 기기의 키체인에 보관됩니다."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
@@ -7107,6 +7717,146 @@ msgstr "인덱서"
 msgctxt "cloud_kind_indexer_enclave"
 msgid "The network's indexer enclave"
 msgstr "네트워크의 인덱서 엔클레이브"
+
+#. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
+msgctxt "cloud_label_sev_google"
+msgid "AP · Google Cloud. Your devices check its chip’s report and its firmware; Google vouches for the rest of what it boots."
+msgstr "AP · Google Cloud. 칩 보고서와 펌웨어는 내 기기가 확인하고, 부팅되는 나머지는 Google이 보증합니다."
+
+#. An enclave on Google Cloud with Intel TDX: its label, its holder and what the label means. A1 is the label. A disclosure: keep every part.
+msgctxt "cloud_label_tdx"
+msgid "A1 · Google Cloud. Your devices check everything it boots."
+msgstr "A1 · Google Cloud. 부팅되는 모든 것을 내 기기가 확인합니다."
+
+#. The cloud machines page with none.
+msgctxt "cloud_machines_none"
+msgid "This device manages no cloud machines."
+msgstr "이 기기가 관리하는 클라우드 머신이 없습니다."
+
+#. The title of the page with the machines in the person's own cloud.
+msgctxt "cloud_machines_title"
+msgid "Cloud machines"
+msgstr "클라우드 머신"
+
+#. The cloud machines page, or one machine's, when it could not be read.
+msgctxt "cloud_machines_unread"
+msgid "Your cloud machines couldn’t be read."
+msgstr "클라우드 머신을 읽을 수 없습니다."
+
+#. A step of making a cloud machine: the person approves it as a device.
+msgctxt "cloud_make_admit"
+msgid "Your approval"
+msgstr "내 승인"
+
+#. A step of making a cloud machine: URnetwork's published image starts on it.
+msgctxt "cloud_make_boot"
+msgid "Start URnetwork’s image"
+msgstr "URnetwork 이미지 시작"
+
+#. A step of making a cloud machine: the machine, its disk and its network are made in the person's account.
+msgctxt "cloud_make_create"
+msgid "Machine, disk and network"
+msgstr "머신, 디스크, 네트워크"
+
+#. A step of making a cloud machine: it is given what it was made for.
+msgctxt "cloud_make_designate"
+msgid "Put it to use"
+msgstr "사용 시작"
+
+#. A step of making a cloud machine: it joins the person's network.
+msgctxt "cloud_make_enroll"
+msgid "Join your network"
+msgstr "네트워크 참여"
+
+#. A step of making a cloud enclave: this device checks the chip's evidence of what it runs.
+msgctxt "cloud_make_evidence"
+msgid "Check what it runs"
+msgstr "실행 내용 확인"
+
+#. A step of making a cloud machine: a one-time invite is written for it.
+msgctxt "cloud_make_invite"
+msgid "One-time invite"
+msgstr "일회용 초대"
+
+#. Under the steps while a cloud machine is made.
+msgctxt "cloud_making_goes_on"
+msgid "You can leave this page. Setup goes on."
+msgstr "이 페이지를 나가도 설정은 계속됩니다."
+
+#. After a cloud machine, or what a failed setup had made, is deleted.
+msgctxt "cloud_notice_deleted"
+msgid "Deleted."
+msgstr "삭제되었습니다."
+
+#. After a cloud machine's size or disk is changed.
+msgctxt "cloud_notice_resized"
+msgid "The machine was resized."
+msgstr "머신의 크기를 변경했습니다."
+
+#. After this device signs in to manage a cloud machine made on another device.
+msgctxt "cloud_notice_signed_in"
+msgid "This device can manage it now."
+msgstr "이제 이 기기에서 관리할 수 있습니다."
+
+#. Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.
+msgctxt "cloud_price_about"
+msgid "About {0} a month at {1}’s list prices, billed by {1}. Traffic comes on top."
+msgstr "{1} 정가 기준 월 약 {0}, {1}에서 청구합니다. 트래픽은 별도입니다."
+
+#. Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.
+msgctxt "cloud_price_billed_to"
+msgid "About {0} a month at {1}’s list prices, billed by {1} to {3}. Traffic comes on top."
+msgstr "{1} 정가 기준 월 약 {0}, {1}에서 {3}에 청구합니다. 트래픽은 별도입니다."
+
+#. Cloud setup, over the Create button: no region is chosen yet, so there is no price.
+msgctxt "cloud_price_needs_region"
+msgid "Choose a region to see the price."
+msgstr "가격을 보려면 리전을 선택하세요."
+
+#. Cloud setup and a machine's resize: the cloud's price is being read.
+msgctxt "cloud_price_reading"
+msgid "Reading the price…"
+msgstr "가격을 읽는 중…"
+
+#. Cloud setup and a machine's resize: the cloud's price could not be read, so nothing can be agreed to.
+msgctxt "cloud_price_unread"
+msgid "The price couldn’t be read."
+msgstr "가격을 읽을 수 없습니다."
+
+#. Cloud setup and a cloud machine: the Google Cloud project it is in.
+msgctxt "cloud_project"
+msgid "Project"
+msgstr "프로젝트"
+
+#. A Google Cloud project that can't be chosen, since no billing account pays for it.
+msgctxt "cloud_project_no_billing"
+msgid "No billing account"
+msgstr "결제 계정 없음"
+
+#. The search field over a long list of Google Cloud projects.
+msgctxt "cloud_project_search"
+msgid "Search projects"
+msgstr "프로젝트 검색"
+
+#. Under a list of Google Cloud projects that shows only the first of them.
+msgctxt "cloud_projects_more"
+msgid "There are more projects. Search to find yours."
+msgstr "프로젝트가 더 있습니다. 검색해서 찾으세요."
+
+#. A search of Google Cloud projects with no result.
+msgctxt "cloud_projects_no_match"
+msgid "No projects match."
+msgstr "일치하는 프로젝트가 없습니다."
+
+#. The person's Google Cloud account has no project to make the machine in.
+msgctxt "cloud_projects_none"
+msgid "This account has no Google Cloud projects. Create one in Google Cloud, then sign in again."
+msgstr "이 계정에 Google Cloud 프로젝트가 없습니다. Google Cloud에서 만든 다음 다시 로그인하세요."
+
+#. Cloud setup and a cloud machine: the cloud region it runs in.
+msgctxt "cloud_region"
+msgid "Region"
+msgstr "리전"
 
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "cloud_region_compare"
@@ -7128,10 +7878,40 @@ msgctxt "cloud_region_holder"
 msgid "AP · AWS. AWS and whoever controls this AWS account could change what the machine boots without your devices detecting it."
 msgstr "AP · AWS. AWS와 이 AWS 계정을 관리하는 사람은 기기에서 감지할 수 없게 머신의 부팅 항목을 바꿀 수 있습니다."
 
+#. A cloud region's list price for the machine. price is a formatted amount of money.
+msgctxt "cloud_region_hour"
+msgid "{} an hour"
+msgstr "시간당 {}"
+
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
 msgctxt "cloud_region_unavailable"
 msgid "Regional prices and times are unavailable on this device."
 msgstr "이 기기에서는 리전별 요금과 응답 시간을 확인할 수 없습니다."
+
+#. A cloud machine: the row and the button that change its size or disk.
+msgctxt "cloud_resize"
+msgid "Resize"
+msgstr "크기 변경"
+
+#. The title of the confirm before a cloud machine is resized.
+msgctxt "cloud_resize_ask"
+msgid "Resize this machine?"
+msgstr "이 머신의 크기를 변경할까요?"
+
+#. The body of the confirm before a cloud machine is resized. price is the new monthly estimate, cloud the cloud's name.
+msgctxt "cloud_resize_means"
+msgid "The machine restarts. It will cost about {0} a month, billed by {1}."
+msgstr "머신이 다시 시작됩니다. 비용은 월 약 {0}이며 {1}에서 청구합니다."
+
+#. Cloud setup, what to make: what the cloud can see of a confidential machine. A disclosure: keep every part.
+msgctxt "cloud_sees_enclave"
+msgid "A confidential VM. Its memory is encrypted, and your devices check its chip’s evidence before they let it in. Its disk holds only sealed data."
+msgstr "기밀 VM입니다. 메모리가 암호화되며, 내 기기가 칩의 증거를 확인한 뒤에야 참여를 허용합니다. 디스크에는 봉인된 데이터만 있습니다."
+
+#. Cloud setup, what to make: what the cloud can see of a standard machine. A disclosure: keep every part. cloud is the cloud's name.
+msgctxt "cloud_sees_vm"
+msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
+msgstr "표준 VM입니다. 임대한 서버와 마찬가지로 {}가 메모리를 읽을 수 있으며, 그 메모리에 메일과 검색용 키가 있습니다. 디스크에는 봉인된 데이터만 있습니다."
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
 msgctxt "cloud_setup_empty"
@@ -7167,6 +7947,91 @@ msgstr "클라우드 선택"
 msgctxt "cloud_setup_unavailable"
 msgid "The clouds couldn't be read."
 msgstr "클라우드를 읽을 수 없습니다."
+
+#. A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.
+msgctxt "cloud_sign_in_here"
+msgid "Sign in here"
+msgstr "여기에서 로그인"
+
+#. A cloud machine's size by its number of virtual processors.
+msgctxt "cloud_size_cpus"
+msgid "{} vCPU"
+msgstr "vCPU {}개"
+
+#. A cloud machine that is being made: its state, and the setup's title meanwhile.
+msgctxt "cloud_state_creating"
+msgid "Creating"
+msgstr "만드는 중"
+
+#. A cloud machine that is gone from the cloud.
+msgctxt "cloud_state_deleted"
+msgid "Deleted"
+msgstr "삭제됨"
+
+#. A cloud machine that is starting.
+msgctxt "cloud_state_starting"
+msgid "Starting"
+msgstr "시작 중"
+
+#. A cloud machine that is stopping.
+msgctxt "cloud_state_stopping"
+msgid "Stopping"
+msgstr "중지 중"
+
+#. Cloud setup: the title of the step, and its button, that signs in to Google Cloud.
+msgctxt "cloud_step_account"
+msgid "Sign in to Google Cloud"
+msgstr "Google Cloud에 로그인"
+
+#. Cloud setup: the title of the step that chooses the kind of machine.
+msgctxt "cloud_step_kind"
+msgid "What to make"
+msgstr "만들 항목"
+
+#. Cloud setup: the title of the step that chooses the region, size and disk.
+msgctxt "cloud_step_place"
+msgid "Where and how big"
+msgstr "위치와 크기"
+
+#. The title of the confirm before a cloud machine is stopped.
+msgctxt "cloud_stop_ask"
+msgid "Stop this machine?"
+msgstr "이 머신을 중지할까요?"
+
+#. The body of the confirm before a cloud machine is stopped. cloud is the cloud's name.
+msgctxt "cloud_stop_means"
+msgid "It stops serving your network until you start it again. {} still bills for its disk."
+msgstr "다시 시작할 때까지 네트워크에서 작동하지 않습니다. {}는 디스크 요금을 계속 청구합니다."
+
+#. A cloud machine the cloud itself stopped, for the reason the cloud gives. cloud is the cloud's name, reason its words.
+msgctxt "cloud_stopped_by"
+msgid "{0} stopped it: {1}"
+msgstr "{0}에서 중지함: {1}"
+
+#. Cloud setup, what to make: what the switch that puts the network's storage on the machine means.
+msgctxt "cloud_store_line"
+msgid "The storage moves there from this device."
+msgstr "저장 공간이 이 기기에서 그곳으로 옮겨집니다."
+
+#. Cloud setup, what to make: a switch that makes the machine hold the network's storage.
+msgctxt "cloud_store_switch"
+msgid "Hold your network’s storage"
+msgstr "네트워크 저장 공간 보관"
+
+#. Cloud setup: the machine joined and waits for the person to approve it.
+msgctxt "cloud_waits_approval"
+msgid "The machine is waiting for your approval."
+msgstr "머신이 승인을 기다리고 있습니다."
+
+#. Cloud setup on AWS: the app waits for the stack the person approves in the AWS console.
+msgctxt "cloud_waits_console"
+msgid "Waiting for your stack"
+msgstr "스택을 기다리는 중"
+
+#. Cloud setup on AWS, under Waiting for your stack: what to do there. Return to the app is the name of a stack output.
+msgctxt "cloud_waits_console_line"
+msgid "Approve it in the AWS console. When it finishes, open Return to the app in its outputs."
+msgstr "AWS 콘솔에서 승인하세요. 완료되면 출력에서 Return to the app을 여세요."
 
 #. Used in Main/Account/TransferBalanceCodes/TransferBalanceCodesView.swift.
 msgctxt "code"
@@ -8533,6 +9398,171 @@ msgctxt "connections"
 msgid "Connections"
 msgstr "연결"
 
+#. Settings > Connected services: ending a connection also removes these calendars. {names} is a list
+msgctxt "connections_calendars_go"
+msgid "These calendars go with it: {}."
+msgstr "다음 캘린더도 함께 제거됩니다: {}"
+
+#. Settings > Connected services: the connection changed after the person confirmed, so nothing was done
+msgctxt "connections_changed"
+msgid "This connection changed. Review it again."
+msgstr "이 연결이 변경되었습니다. 다시 확인하세요."
+
+#. Settings > Connected services: the answer to an act was lost, so it may have been done
+msgctxt "connections_check"
+msgid "It may have been done. Check the list before you try again."
+msgstr "이미 처리되었을 수 있습니다. 다시 시도하기 전에 목록을 확인하세요."
+
+#. Settings > Connected services: the title over the services that can be connected
+msgctxt "connections_connect_title"
+msgid "Connect a service"
+msgstr "서비스 연결"
+
+#. Settings > Connected services: a service was connected. {name} is its label
+msgctxt "connections_connected"
+msgid "{} is connected."
+msgstr "{}이(가) 연결되었습니다."
+
+#. Settings > Connected services, one connection: the service sees the person's own network address, since this traffic does not go through URnetwork
+msgctxt "connections_direct"
+msgid "Direct, from your own IP address"
+msgstr "직접 연결, 내 IP 주소 사용"
+
+#. Settings > Connected services: what ending a connection does
+msgctxt "connections_disconnect_body"
+msgid "Your agents can’t use it on any device after this. Your account at the service stays as it is."
+msgstr "에이전트가 모든 기기에서 더 이상 사용할 수 없습니다. 서비스의 계정은 그대로 유지됩니다."
+
+#. Settings > Connected services: asks before a connection is ended. {name} is its label
+msgctxt "connections_disconnect_title"
+msgid "Disconnect {}?"
+msgstr "{} 연결을 해제할까요?"
+
+#. Settings > Connected services: a connection was ended. {name} is its label
+msgctxt "connections_disconnected"
+msgid "{} is disconnected."
+msgstr "{} 연결이 해제되었습니다."
+
+#. Settings > Connected services: the chip on a connection made on another device, which does not work here yet
+msgctxt "connections_elsewhere"
+msgid "On another device"
+msgstr "다른 기기"
+
+#. Settings > Connected services, one connection: it was made on another device
+msgctxt "connections_elsewhere_detail"
+msgid "Connected on another device. Sign in here to use it on this device too."
+msgstr "다른 기기에서 연결되었습니다. 이 기기에서도 사용하려면 여기에서 로그인하세요."
+
+#. Settings > Connected services: what goes with the connection could not be read, so it cannot be ended now
+msgctxt "connections_ending_failed"
+msgid "Couldn’t check what goes with it. Try again."
+msgstr "함께 제거되는 항목을 확인할 수 없습니다. 다시 시도하세요."
+
+#. Settings > Connected services: the sign-in took too long
+msgctxt "connections_expired"
+msgid "The sign-in expired. Try again."
+msgstr "로그인이 만료되었습니다. 다시 시도하세요."
+
+#. Settings > Connected services: they could not be read
+msgctxt "connections_failed"
+msgid "Couldn’t load connected services."
+msgstr "연결된 서비스를 불러올 수 없습니다."
+
+#. Settings > Connected services: the title over what an agent may do with a connection
+msgctxt "connections_features"
+msgid "What agents may do"
+msgstr "에이전트가 할 수 있는 일"
+
+#. Settings > Connected services: connected, but the service did not allow every feature the person chose. {name} is its label
+msgctxt "connections_features_off"
+msgid "{} is connected, but the service didn’t allow everything you chose."
+msgstr "{}이(가) 연결되었지만 선택한 항목 중 일부는 서비스에서 허용하지 않았습니다."
+
+#. Settings > Connected services: the person has as many connections as they may
+msgctxt "connections_max"
+msgid "You have the most services you can connect. Disconnect one first."
+msgstr "연결할 수 있는 서비스 수가 최대입니다. 먼저 하나를 해제하세요."
+
+#. Settings > Connected services: this app cannot open the sign-in of a service
+msgctxt "connections_no_browser"
+msgid "This app can’t open a service’s sign-in. Connect it from another device."
+msgstr "이 앱에서는 서비스 로그인을 열 수 없습니다. 다른 기기에서 연결하세요."
+
+#. Settings > Connected services: the network's policy lists no service
+msgctxt "connections_no_services"
+msgid "Your network offers no services to connect."
+msgstr "네트워크에서 연결할 수 있는 서비스가 없습니다."
+
+#. Settings > Connected services: nothing is connected
+msgctxt "connections_none"
+msgid "No connected services."
+msgstr "연결된 서비스가 없습니다."
+
+#. Settings > Connected services: the agents no longer use the connection, but the service did not confirm that it ended its token. The person can still delete what is kept here
+msgctxt "connections_not_revoked"
+msgid "It is off, but the service didn’t confirm that its access ended. You can still remove it here, then remove the access at the service."
+msgstr "꺼졌지만 서비스에서 접근 종료를 확인하지 않았습니다. 그래도 여기에서 제거한 뒤 서비스에서 접근 권한을 제거할 수 있습니다."
+
+#. Settings > Connected services: opens the service's own page, where the person removes what it keeps of the connection
+msgctxt "connections_provider_page"
+msgid "Manage access at the service"
+msgstr "서비스에서 접근 관리"
+
+#. Settings > Connected services: the title of the question before a sign-in whose disclosure the person has not read
+msgctxt "connections_read_first"
+msgid "Read first what the service sees"
+msgstr "서비스가 보는 내용을 먼저 읽으세요"
+
+#. Settings > Connected services: what the person does before the sign-in goes on
+msgctxt "connections_read_first_body"
+msgid "Acknowledge this service’s disclosure, then continue to the sign-in."
+msgstr "이 서비스의 안내문을 확인한 다음 로그인을 계속하세요."
+
+#. Settings > Connected services: the act was refused and nothing says why
+msgctxt "connections_refused"
+msgid "That didn’t go through."
+msgstr "완료하지 못했습니다."
+
+#. Settings > Connected services: the chip on a connection the service ended
+msgctxt "connections_rejected"
+msgid "Ended"
+msgstr "종료됨"
+
+#. Settings > Connected services, one connection: the service ended it
+msgctxt "connections_rejected_detail"
+msgid "The service ended this connection. Reconnect so your agents can use it again."
+msgstr "서비스가 이 연결을 종료했습니다. 에이전트가 다시 사용하려면 재연결하세요."
+
+#. Settings > Connected services: deletes the connection here although the service did not confirm that its access ended
+msgctxt "connections_remove_anyway"
+msgid "Remove anyway"
+msgstr "그래도 제거"
+
+#. Settings > Connected services, one connection: the label before the service's name
+msgctxt "connections_service"
+msgid "Service"
+msgstr "서비스"
+
+#. Settings > Connected services: what can be connected could not be read
+msgctxt "connections_services_failed"
+msgid "Couldn’t load the available services."
+msgstr "사용할 수 있는 서비스를 불러올 수 없습니다."
+
+#. Settings > Connected services: the chip on a connection whose service refuses URnetwork's app
+msgctxt "connections_suspended"
+msgid "Suspended"
+msgstr "정지됨"
+
+#. Settings > Connected services, one connection: the service refuses URnetwork's app, and the person can do nothing about it
+msgctxt "connections_suspended_detail"
+msgid "The service has stopped accepting URnetwork. There is nothing you need to do."
+msgstr "서비스가 URnetwork를 더 이상 허용하지 않습니다. 따로 하실 일은 없습니다."
+
+#. Settings > Connected services, one connection made on another device: signs in to use it on this one
+msgctxt "connections_use_here"
+msgid "Use on this device"
+msgstr "이 기기에서 사용"
+
 #. Settings
 msgctxt "connectivity_label"
 msgid "Connectivity"
@@ -9328,6 +10358,21 @@ msgstr "구독을 확인하는 중…"
 msgctxt "delete_account_type_network_name"
 msgid "Type {} to confirm."
 msgstr "확인하려면 {}을(를) 입력하세요."
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A message or pull request the member was approving changed before the answer arrived, so nothing was sent. The new text is shown.
+msgctxt "delivery_changed"
+msgid "It changed before your answer reached it. Read it again."
+msgstr "답변이 도착하기 전에 내용이 변경되었습니다. 다시 읽어 보세요."
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.
+msgctxt "delivery_dropped_at"
+msgid "Dropped if you don't answer by {}"
+msgstr "{}까지 답하지 않으면 버려집니다"
+
+#. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.
+msgctxt "delivery_request"
+msgid "The whole request"
+msgstr "전체 요청"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_blocker"
@@ -11120,10 +12165,80 @@ msgctxt "disable_ignore_battery_settings_hint"
 msgid "To turn this off, tap the switch to open Android's battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”."
 msgstr "끄려면 스위치를 탭하여 Android의 배터리 최적화 목록을 열고 필터를 '모든 앱'으로 바꾼 다음 URnetwork를 선택하고 '최적화'를 선택하세요."
 
+#. Settings > Disclosures: the current text is acknowledged
+msgctxt "disclosures_acknowledged"
+msgid "Acknowledged"
+msgstr "확인함"
+
+#. Settings > Disclosures, one of them: the label before when it was acknowledged
+msgctxt "disclosures_acknowledged_at"
+msgid "Acknowledged"
+msgstr "확인 시각"
+
+#. Settings > Disclosures: the text changed while the person read it, so nothing was acknowledged
+msgctxt "disclosures_changed"
+msgid "The text changed. Read it again before you acknowledge it."
+msgstr "내용이 변경되었습니다. 확인하기 전에 다시 읽어 주세요."
+
+#. Settings > Disclosures: the answer to an acknowledgment was lost, so it may have been saved
+msgctxt "disclosures_check"
+msgid "The acknowledgment may have been saved. Check its status before you try again."
+msgstr "확인이 저장되었을 수 있습니다. 다시 시도하기 전에 상태를 확인하세요."
+
+#. Settings > Disclosures: the network's policy has none
+msgctxt "disclosures_empty"
+msgid "No disclosures."
+msgstr "안내문이 없습니다."
+
+#. Settings > Disclosures: they could not be read
+msgctxt "disclosures_failed"
+msgid "Couldn’t load disclosures."
+msgstr "안내문을 불러올 수 없습니다."
+
+#. Settings > Disclosures: asks an admin before the acknowledgment for the whole network is signed
+msgctxt "disclosures_network_confirm"
+msgid "Acknowledge for the whole network?"
+msgstr "네트워크 전체를 대신해 확인할까요?"
+
+#. Settings > Disclosures: what the acknowledgment for the network does
+msgctxt "disclosures_network_effect"
+msgid "It is recorded under your name in the network’s log and stands for everyone in it."
+msgstr "네트워크 기록에 내 이름으로 남으며 모든 구성원에게 적용됩니다."
+
+#. Settings > Disclosures: the person's are shown, those of the network could not be read
+msgctxt "disclosures_network_failed"
+msgid "Couldn’t load the network’s disclosures."
+msgstr "네트워크의 안내문을 불러올 수 없습니다."
+
+#. Settings > Disclosures: this device or person may not give the acknowledgment
+msgctxt "disclosures_refused"
+msgid "The acknowledgment wasn’t accepted from this device."
+msgstr "이 기기에서 보낸 확인이 수락되지 않았습니다."
+
+#. Settings > Disclosures, one of them: the label before whether it is acknowledged
+msgctxt "disclosures_standing"
+msgid "Status"
+msgstr "상태"
+
+#. Settings > Disclosures: this device could not read whether it is acknowledged
+msgctxt "disclosures_standing_unknown"
+msgid "Couldn’t check"
+msgstr "확인할 수 없음"
+
 #. Settings: the page of what each service can see, for the person and for their network
 msgctxt "disclosures_title"
 msgid "Disclosures"
 msgstr "안내문"
+
+#. Settings > Disclosures: the chip on one whose current text the person has not acknowledged
+msgctxt "disclosures_to_read"
+msgid "To read"
+msgstr "읽을 내용"
+
+#. Settings > Disclosures: the title over those that the person acknowledges for themself
+msgctxt "disclosures_yours"
+msgid "For you"
+msgstr "나에게 해당"
 
 #. Disconnect VPN button text
 msgctxt "disconnect"
@@ -15345,6 +16460,31 @@ msgctxt "other_device_compromise"
 msgid "Someone may have used it"
 msgstr "다른 사람이 사용했을 수 있어요"
 
+#. Settings > Other devices: under the reason "Someone may have used it"
+msgctxt "other_device_compromise_effect"
+msgid "What the device did since you last had it is undone too."
+msgstr "마지막으로 가지고 있던 때 이후 기기가 한 일도 취소됩니다."
+
+#. Settings > Other devices: asks before a device is revoked. {name} is the device
+msgctxt "other_device_confirm"
+msgid "Revoke {}?"
+msgstr "{}의 접근 권한을 취소할까요?"
+
+#. Settings > Other devices: what revoking a device means
+msgctxt "other_device_confirm_body"
+msgid "This can’t be undone. To use the device again, it has to be added anew."
+msgstr "취소할 수 없습니다. 기기를 다시 사용하려면 새로 추가해야 합니다."
+
+#. Settings > Other devices: the revocation is signed here and another admin must sign it. {name} is the device
+msgctxt "other_device_cosign"
+msgid "Signed. {} is paused until another admin signs."
+msgstr "서명했습니다. 다른 관리자가 서명할 때까지 {}은(는) 일시 중지됩니다."
+
+#. Settings > Other devices: the device was revoked. {name} is the device
+msgctxt "other_device_done"
+msgid "{} no longer has access."
+msgstr "{}에는 더 이상 접근 권한이 없습니다."
+
 #. Android Settings L18 other-device revocation review. Earlier log position (optional)
 msgctxt "other_device_earlier"
 msgid "Earlier log position (optional)"
@@ -15359,6 +16499,26 @@ msgstr "비활성"
 msgctxt "other_device_key"
 msgid "Registered key"
 msgstr "등록된 키"
+
+#. Settings > Other devices, the plan: the title over the security keys that go with the device. Each has a switch
+msgctxt "other_device_keys_removed"
+msgid "Keys removed with it"
+msgstr "함께 제거되는 키"
+
+#. Settings > Other devices, the plan: a line for permission the device had given to another
+msgctxt "other_device_kind_delegation"
+msgid "Permission it gave"
+msgstr "부여한 권한"
+
+#. Settings > Other devices, the plan: a line for the sign-in that can recover the account
+msgctxt "other_device_kind_recovery"
+msgid "Recovery sign-in"
+msgstr "복구 로그인"
+
+#. Settings > Other devices, the plan: a line for access to a folder that the device had shared
+msgctxt "other_device_kind_share"
+msgid "Shared folder"
+msgstr "공유 폴더"
 
 #. Android Settings L18 other-device revocation review. When did you last have this device?
 msgctxt "other_device_last_held"
@@ -15380,6 +16540,11 @@ msgctxt "other_device_lost_effect"
 msgid "The device will receive nothing new and cannot act for you. It keeps what it already downloaded."
 msgstr "이 기기는 새 데이터를 받거나 사용자를 대신해 작업할 수 없습니다. 이미 내려받은 데이터는 그대로 남습니다."
 
+#. Settings > Other devices: the revocation asks for a check of presence, and this device has no key for it
+msgctxt "other_device_no_key_here"
+msgid "This needs a presence check, and this device has no key for it. Use another device."
+msgstr "사용자 확인이 필요하지만 이 기기에는 키가 없습니다. 다른 기기를 사용하세요."
+
 #. Android Settings L18 other-device revocation review. No presence check. Registered keys stay in place.
 msgctxt "other_device_no_presence"
 msgid "No presence check. Registered keys stay in place."
@@ -15399,6 +16564,11 @@ msgstr "이 기기도 일시 중지됩니다. 다른 기기를 더 늦게까지 
 msgctxt "other_device_pending"
 msgid "Waiting for another admin"
 msgstr "다른 관리자 승인 대기 중"
+
+#. Settings > Other devices: more of what the revocation does could not be read
+msgctxt "other_device_plan_failed"
+msgid "Couldn’t load more."
+msgstr "더 불러올 수 없습니다."
 
 #. Android Settings L18 other-device revocation review. Presence check required. Uncheck any security key you still have.
 msgctxt "other_device_presence"
@@ -15435,6 +16605,11 @@ msgctxt "other_device_selection"
 msgid "Keys selected for removal"
 msgstr "삭제하도록 선택한 키"
 
+#. Settings > Other devices: the revocation is signed and on its way to the network. {name} is the device
+msgctxt "other_device_sending"
+msgid "Signed. The revocation of {} is still being sent."
+msgstr "서명했습니다. {}의 취소를 보내는 중입니다."
+
 #. Android Settings L18 other-device revocation review. Signatures required
 msgctxt "other_device_signatures"
 msgid "Signatures required"
@@ -15455,6 +16630,16 @@ msgctxt "other_device_title"
 msgid "Other devices"
 msgstr "다른 기기"
 
+#. Settings > Other devices, the plan: the label before the time from which the device's acts are undone
+msgctxt "other_device_undone_from"
+msgid "Undone from"
+msgstr "취소 시작 시점"
+
+#. Settings > Other devices: no answer came to the revocation, so it may stand
+msgctxt "other_device_unknown"
+msgid "No answer came. Check the list before you try again."
+msgstr "응답이 없습니다. 다시 시도하기 전에 목록을 확인하세요."
+
 #. Android Settings L18 device review guidance. Cannot reach the network to check the plan.
 msgctxt "other_device_unreachable"
 msgid "Cannot reach the network to check the plan."
@@ -15464,6 +16649,11 @@ msgstr "네트워크에 연결할 수 없어 계획을 확인할 수 없습니�
 msgctxt "other_device_void"
 msgid "Stops working"
 msgstr "작동 중지"
+
+#. Settings > Other devices: there is none but this one
+msgctxt "other_devices_none"
+msgid "No other devices."
+msgstr "다른 기기가 없습니다."
 
 #. Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.
 msgctxt "out_of_data_buy_data"
@@ -16587,6 +17777,11 @@ msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
 msgstr "본인 확인을 거쳐 승인을 확정할 수 있도록 이 기기에 키를 추가할까요?"
 
+#. Settings > Privacy, one secret: the label before the words around it, with the secret masked
+msgctxt "private_context"
+msgid "Context"
+msgstr "문맥"
+
 #. Android privacy settings and secure prompts. The copies text.
 msgctxt "private_copies"
 msgid "Earlier copies and exports may still contain this value."
@@ -16597,6 +17792,11 @@ msgctxt "private_counts"
 msgid "{0} matches · {1} runs · {2} exports"
 msgstr "일치 {0}곳 · 실행 {1}회 · 내보내기 {2}회"
 
+#. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
+msgctxt "private_decision"
+msgid "Decision"
+msgstr "결정"
+
 #. Button under the strict Private DNS notice that opens the Android wireless/network settings screen (there is no public Private DNS intent).
 msgctxt "private_dns_open_settings"
 msgid "Open network settings"
@@ -16606,6 +17806,11 @@ msgstr "네트워크 설정 열기"
 msgctxt "private_dns_strict_notice"
 msgid "Private DNS is set to {}. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic."
 msgstr "비공개 DNS가 {}(으)로 설정되어 있습니다. Android는 URnetwork를 거치지 않고 그곳으로 직접 조회를 보냅니다. 사이트가 로드되지 않으면 비공개 DNS를 자동으로 설정하세요."
+
+#. Settings > Privacy, one secret: the label before its last characters
+msgctxt "private_ends_with"
+msgid "Ends with"
+msgstr "끝자리"
 
 #. Android privacy settings and secure prompts. The erase text.
 msgctxt "private_erase"
@@ -16637,6 +17842,16 @@ msgctxt "private_extender_secret"
 msgid "Secret"
 msgstr "비밀 키"
 
+#. Settings > Privacy, one secret: the label before when it was found
+msgctxt "private_found_at"
+msgid "Found"
+msgstr "발견 시각"
+
+#. Settings > Privacy, one secret: the label before where it was found
+msgctxt "private_found_in"
+msgid "Found in"
+msgstr "발견 위치"
+
 #. Android privacy settings and secure prompts. The incomplete text.
 msgctxt "private_incomplete"
 msgid "Only some history could be checked."
@@ -16662,6 +17877,11 @@ msgctxt "private_network"
 msgid "Private Network"
 msgstr "프라이빗 네트워크"
 
+#. Settings > Privacy (T40): the list of secrets found in runs and what was decided on each is empty
+msgctxt "private_none"
+msgid "No saved decisions."
+msgstr "저장된 결정이 없습니다."
+
 #. Android privacy settings and secure prompts. The outside text.
 msgctxt "private_outside"
 msgid "This run read outside content. Check the destination."
@@ -16676,6 +17896,11 @@ msgstr "에이전트가 비공개 입력을 요청합니다"
 msgctxt "private_questions"
 msgid "Review new secrets ({})"
 msgstr "새 비밀 정보 검토({})"
+
+#. Settings > Privacy, one secret: the title over the services that were sent it
+msgctxt "private_recipients"
+msgid "Sent to"
+msgstr "보낸 곳"
 
 #. Android privacy settings and secure prompts. The recommended text.
 msgctxt "private_recommended"
@@ -16726,6 +17951,16 @@ msgstr "저장 시간 {}"
 msgctxt "private_saved_check"
 msgid "Use this saved secret for this run?"
 msgstr "이번 실행에 저장된 비밀 정보를 사용할까요?"
+
+#. Settings > Privacy (T41): the list of secrets the person saved is empty
+msgctxt "private_saved_none"
+msgid "No saved secrets."
+msgstr "저장된 비밀 정보가 없습니다."
+
+#. Settings > Privacy: the name of a secret found in a run, where what kind it is is not known
+msgctxt "private_secret"
+msgid "Secret"
+msgstr "비밀 정보"
 
 #. Android privacy settings and secure prompts. The sent text.
 msgctxt "private_sent"
@@ -17016,6 +18251,11 @@ msgctxt "program_status_working"
 msgid "Working"
 msgstr "작업 중"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's description, version and publisher.
+msgctxt "programs_about"
+msgid "About"
+msgstr "정보"
+
 #. Android Programs, T13 through T18. Accept
 msgctxt "programs_accept"
 msgid "Accept"
@@ -17025,6 +18265,11 @@ msgstr "수락"
 msgctxt "programs_add"
 msgid "Add to programs"
 msgstr "프로그램에 추가"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that adds one more git branch a schedule may push to.
+msgctxt "programs_add_branch"
+msgid "Add a branch"
+msgstr "브랜치 추가"
 
 #. Android Programs T18, standing thread approval. Allow this program to finish only the branches listed here
 msgctxt "programs_allow_finish"
@@ -17036,10 +18281,45 @@ msgctxt "programs_allow_history"
 msgid "Let the editor read history"
 msgstr "편집기가 기록을 읽도록 허용"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a scheduled run may do without asking, such as sending email or opening pull requests, and its spending limits.
+msgctxt "programs_allowed"
+msgid "What a run may do"
+msgstr "실행에 허용되는 작업"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the exact text the member approves by accepting.
+msgctxt "programs_approval_says"
+msgid "What you approve"
+msgstr "승인하는 내용"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the choice between the member's own network and anyone with the link.
+msgctxt "programs_audience"
+msgid "Who can open it"
+msgstr "열 수 있는 사람"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: it needs exactly one code repository and full branch names, with no * patterns.
+msgctxt "programs_bad_branch"
+msgid "Name one repository, and branches without patterns."
+msgstr "저장소 하나와 패턴이 없는 브랜치 이름을 입력하세요."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
+msgctxt "programs_bad_name"
+msgid "That isn't a full name. Patterns aren't allowed."
+msgstr "전체 이름이 아닙니다. 패턴은 허용되지 않습니다."
+
 #. Android Programs T18, standing thread approval. Source branch
 msgctxt "programs_branch"
 msgid "Source branch"
 msgstr "소스 브랜치"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A limit in money for one run. The label of a field and of a row.
+msgctxt "programs_budget"
+msgid "Budget"
+msgstr "예산"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Beside a run's budget, when the most it may spend was made smaller than it was, for example "lowered from $5".
+msgctxt "programs_budget_lowered"
+msgid "lowered from {}"
+msgstr "{}에서 낮아짐"
 
 #. Android Programs, T13 through T18. Catch up after offline time (min)
 msgctxt "programs_catch"
@@ -17051,10 +18331,30 @@ msgctxt "programs_cheapest_by"
 msgid "Cheapest by the deadline · {0} from start · about {1} less per run"
 msgstr "기한 내 최저가 · 시작 후 {0} · 실행당 약 {1} 절약"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The value of a row where no model is picked yet. Tapping it opens the list of models.
+msgctxt "programs_choose_model"
+msgid "Choose"
+msgstr "선택"
+
 #. Android Programs. Consent to use a specific plan model for an agent in a derived program.
 msgctxt "programs_choose_plan_model"
 msgid "Use {0} for {1} in {2} with my plan"
 msgstr "내 요금제로 {2}의 {1}에 {0} 사용"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.
+msgctxt "programs_daily"
+msgid "Daily"
+msgstr "매일"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Daily at 09:00".
+msgctxt "programs_daily_at"
+msgid "Daily at {}"
+msgstr "매일 {}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the day a program starts.
+msgctxt "programs_date"
+msgid "Date"
+msgstr "날짜"
 
 #. Android Programs, T13 through T18. Day
 msgctxt "programs_day"
@@ -17066,20 +18366,92 @@ msgctxt "programs_deadline"
 msgid "Deadline"
 msgstr "마감 시간"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's time limit that applies to every item it works through, for example "2 hours for each item".
+msgctxt "programs_deadline_item"
+msgid "{} for each item"
+msgstr "항목당 {}"
+
 #. Android Programs, T13 through T18. From another program
 msgctxt "programs_derived"
 msgid "From another program"
 msgstr "다른 프로그램에서"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a program's name in the list: how many of the devices that can run it are offline now.
+msgctxt "programs_devices_offline"
+msgid "{} device offline"
+msgid_plural "{} devices offline"
+msgstr[0] "기기 {}대 오프라인"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that is in the new text only.
+msgctxt "programs_diff_added"
+msgid "Added"
+msgstr "추가됨"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader before a line that was in the old text only.
+msgctxt "programs_diff_removed"
+msgid "Removed"
+msgstr "삭제됨"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a before and after view of a text: a folded stretch of lines that are the same in both. Tapping it shows them.
+msgctxt "programs_diff_same"
+msgid "{} line the same"
+msgid_plural "{} lines the same"
+msgstr[0] "동일한 줄 {}개"
 
 #. Android Programs, T13 through T18. Discard
 msgctxt "programs_discard"
 msgid "Discard"
 msgstr "버리기"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a model's proposed change to a program is thrown away.
+msgctxt "programs_discard_body"
+msgid "What the model wrote is lost. Your program stays as it is."
+msgstr "모델이 작성한 내용이 사라집니다. 프로그램은 그대로 유지됩니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a model's proposed change to a program is thrown away.
+msgctxt "programs_discard_title"
+msgid "Discard this proposal?"
+msgstr "이 제안을 버릴까요?"
+
 #. Android Programs, T13 through T18. Mail domains
 msgctxt "programs_domains"
 msgid "Mail domains"
 msgstr "메일 도메인"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.
+msgctxt "programs_dropped_tools"
+msgid "Tools it doesn't get"
+msgstr "받지 못하는 도구"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.
+msgctxt "programs_due"
+msgid "Has a time it is due"
+msgstr "마감 시간 있음"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule's time limit in a line, for example "Due 2 hours after it starts".
+msgctxt "programs_due_after"
+msgid "Due {} after it starts"
+msgstr "시작하고 {} 후 마감"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time a single run must be finished by.
+msgctxt "programs_due_by"
+msgid "Due by"
+msgstr "마감 시간"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.
+msgctxt "programs_due_own"
+msgid "The program's own"
+msgstr "프로그램 자체 마감 시간"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.
+msgctxt "programs_due_passed"
+msgid "That time has passed."
+msgstr "이미 지난 시간입니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the choice of how long after its start a run must be finished.
+msgctxt "programs_due_within"
+msgid "Due after it starts"
+msgstr "시작 후 마감"
 
 #. Android Programs, T13 through T18. Edit
 msgctxt "programs_edit"
@@ -17090,6 +18462,12 @@ msgstr "편집"
 msgctxt "programs_empty"
 msgid "No programs yet"
 msgstr "아직 프로그램이 없습니다"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line: it starts every so many hours. One hour reads "Every hour".
+msgctxt "programs_every_hours"
+msgid "Every hour"
+msgid_plural "Every {} hours"
+msgstr[0] "{}시간마다"
 
 #. Android Programs, T13 through T18. Export
 msgctxt "programs_export"
@@ -17111,20 +18489,66 @@ msgctxt "programs_favorite"
 msgid "Favorite"
 msgstr "즐겨찾기"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label beside a file's SHA-256 checksum. Keep "SHA-256".
+msgctxt "programs_file_digest"
+msgid "SHA-256"
+msgstr "SHA-256"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row's value: the program uses the model the member set as the default for everything.
+msgctxt "programs_follows_default"
+msgid "Follows your default"
+msgstr "내 기본값을 따름"
+
 #. Android Programs, T13 through T18. Goal
 msgctxt "programs_goal"
 msgid "Goal"
 msgstr "목표"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.
+msgctxt "programs_group_needs_you"
+msgid "Needs you"
+msgstr "확인이 필요합니다"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that have no run now.
+msgctxt "programs_group_not_running"
+msgid "Not running"
+msgstr "실행 중 아님"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.
+msgctxt "programs_hidden_characters"
+msgid "{} character you can't see"
+msgid_plural "{} characters you can't see"
+msgstr[0] "보이지 않는 문자 {}개"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once an hour.
+msgctxt "programs_hourly"
+msgid "Hourly"
+msgstr "매시간"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's agents, tools and limits.
+msgctxt "programs_how"
+msgid "How it runs"
+msgstr "실행 방식"
 
 #. Android Programs, T13 through T18. Import
 msgctxt "programs_import"
 msgid "Import"
 msgstr "가져오기"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens a program file someone sent, to read it before it is added.
+msgctxt "programs_import_file"
+msgid "Import from a file"
+msgstr "파일에서 가져오기"
+
 #. Android Programs, T13 through T18. Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts.
 msgctxt "programs_import_notice"
 msgid "Import instructions only. History stays in the file. Trust and schedules stay off. Nothing starts."
 msgstr "지침만 가져옵니다. 기록은 파일에 남습니다. 신뢰와 예약은 꺼진 상태이며 아무것도 시작되지 않습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.
+msgctxt "programs_import_unreadable"
+msgid "This file isn't a program this version can read."
+msgstr "이 파일은 이 버전에서 읽을 수 있는 프로그램이 아닙니다."
 
 #. Android Programs, T13 through T18. Imported
 msgctxt "programs_imported"
@@ -17136,10 +18560,30 @@ msgctxt "programs_include_history"
 msgid "Include history in the file"
 msgstr "파일에 기록 포함"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date field of a program's inputs: the form the date must have. Keep the example.
+msgctxt "programs_input_date"
+msgid "Enter a date as 2026-12-31."
+msgstr "날짜를 2026-12-31 형식으로 입력하세요."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.
+msgctxt "programs_input_unfit"
+msgid "This can't be used."
+msgstr "사용할 수 없습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.
+msgctxt "programs_inputs"
+msgid "Inputs"
+msgstr "입력값"
+
 #. Android Programs, T13 through T18. {from} launches {to} {from} is the source agent and {to} the target agent.
 msgctxt "programs_launches"
 msgid "{0} launches {1}"
 msgstr "{0}에서 {1} 실행"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.
+msgctxt "programs_left_out"
+msgid "Left out"
+msgstr "제외된 항목"
 
 #. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
 msgctxt "programs_link_warning"
@@ -17166,6 +18610,16 @@ msgctxt "programs_messages"
 msgid "{0} messages {1}"
 msgstr "{0}에서 {1}에게 메시지 전송"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's warning: this model would use the member's own subscription with an AI provider instead of the network's price. The name of the model.
+msgctxt "programs_model_on_plan"
+msgid "{} would run on a personal plan"
+msgstr "{}이(가) 개인 요금제로 실행됩니다"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
+msgctxt "programs_model_refused"
+msgid "{} isn't allowed here"
+msgstr "여기서는 {}이(가) 허용되지 않습니다"
+
 #. Android Programs, T13 through T18. Month
 msgctxt "programs_month"
 msgid "Month"
@@ -17176,15 +18630,65 @@ msgctxt "programs_month_budget"
 msgid "USD per month"
 msgstr "월별 USD"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under the monthly budget of a schedule: it is smaller than the budget of one run, so the program could never start.
+msgctxt "programs_month_under_run"
+msgid "A month must allow at least one run"
+msgstr "월 예산은 최소 한 번 실행할 수 있는 금액이어야 합니다"
+
 #. Android Programs, T13 through T18. This reduces the existing approval.
 msgctxt "programs_narrows"
 msgid "This reduces the existing approval."
 msgstr "기존 승인 범위가 줄어듭니다."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that opens the list of ready made programs to start from.
+msgctxt "programs_new_template"
+msgid "New from template"
+msgstr "템플릿으로 새로 만들기"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program or a scheduled run has no device that could do its work.
+msgctxt "programs_no_runner"
+msgid "None of your devices can run it"
+msgstr "내 기기 중 실행할 수 있는 기기가 없습니다"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The list of ready made programs is empty in this version of the app.
+msgctxt "programs_no_templates"
+msgid "No templates in this release"
+msgstr "이 릴리스에는 템플릿이 없습니다"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent starts another one. The name of the other agent.
+msgctxt "programs_node_launches"
+msgid "launches {}"
+msgstr "{} 실행"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row of a program's plan before it runs: this agent sends messages to another one. The name of the other agent.
+msgctxt "programs_node_messages"
+msgid "messages {}"
+msgstr "{}에게 메시지 전송"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.
+msgctxt "programs_none_found"
+msgid "No programs match \"{}\"."
+msgstr "‘{}’에 해당하는 프로그램이 없습니다."
+
 #. Android T18. Use the normal interactive price on a scheduled run.
 msgctxt "programs_on_time"
 msgid "On time"
 msgstr "정시"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: a single time.
+msgctxt "programs_once"
+msgid "Once"
+msgstr "한 번"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's schedule in a line, for example "Once, Dec 31 at 09:00".
+msgctxt "programs_once_at"
+msgid "Once, {0} at {1}"
+msgstr "한 번, {0} {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button on a run's report: goes to the page of the program that made it.
+msgctxt "programs_open"
+msgid "Open the program"
+msgstr "프로그램 열기"
 
 #. A program run reports a broken task or environment. Label for Open problems.
 msgctxt "programs_open_problems"
@@ -17216,6 +18720,61 @@ msgctxt "programs_place_this_device"
 msgid "This device"
 msgstr "이 기기"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over a program's steps, and the name of the page that shows how far they are. A plan of work, not a paid subscription.
+msgctxt "programs_plan"
+msgid "Plan"
+msgstr "계획"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A list of work items has only numbers and no names, because the names are on the device that runs the program.
+msgctxt "programs_plan_elsewhere"
+msgid "Another device runs this and holds the names of the items."
+msgstr "다른 기기에서 실행하며 항목 이름도 그 기기에 있습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that start next.
+msgctxt "programs_plan_next"
+msgid "Next"
+msgstr "다음"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A step of a plan that goes through a list, and the list is empty.
+msgctxt "programs_plan_no_items"
+msgid "No items"
+msgstr "항목 없음"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan that are running at this moment.
+msgctxt "programs_plan_now"
+msgid "Now"
+msgstr "지금"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.
+msgctxt "programs_plan_omitted"
+msgid "The report was cut to size. Some steps aren't here."
+msgstr "크기 때문에 보고서가 잘렸습니다. 일부 단계가 여기에 없습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.
+msgctxt "programs_plan_search"
+msgid "Search items"
+msgstr "항목 검색"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. On a step of a plan: it was written by the program's author, and not added by a model while it ran.
+msgctxt "programs_plan_skeleton"
+msgid "Part of the skeleton"
+msgstr "기본 구조의 일부"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Read by a screen reader for one step of a plan: its name, then its state. Only the order and the stop between them may differ by language.
+msgctxt "programs_plan_step"
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the steps of a plan.
+msgctxt "programs_plan_steps"
+msgid "Steps"
+msgstr "단계"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review: these tools come from the kind of agent the program uses, and not from the program itself.
+msgctxt "programs_profile_tools"
+msgid "From its profile"
+msgstr "에이전트 프로필에서 가져옴"
+
 #. Android Programs, T13 through T18. From a prompt
 msgctxt "programs_prompt"
 msgid "From a prompt"
@@ -17230,6 +18789,11 @@ msgstr "변경 제안"
 msgctxt "programs_pull_request"
 msgid "Update the pull request"
 msgstr "풀 리퀘스트 업데이트"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
+msgctxt "programs_reach_unread"
+msgid "What this schedule may use and spend now couldn't be read. What you don't enter again is no longer allowed."
+msgstr "이 예약이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다."
 
 #. Android Programs, T13 through T18. Recipients
 msgctxt "programs_recipients"
@@ -17256,6 +18820,11 @@ msgctxt "programs_refine_off"
 msgid "Turn off refined runs?"
 msgstr "실행 개선을 끌까요?"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After an improvement of a program is turned off: the runs that follow use the program as it was written.
+msgctxt "programs_refine_plain"
+msgid "Its next runs are plain ones."
+msgstr "다음 실행부터는 일반 실행입니다."
+
 #. Program refinement, T14. Previous plain run
 msgctxt "programs_refine_previous_plain"
 msgid "Previous plain run"
@@ -17270,6 +18839,11 @@ msgstr "실행 개선"
 msgctxt "programs_refine_scheduled"
 msgid "A scheduled run waits for your approval."
 msgstr "예약된 실행은 승인을 기다립니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a git remote: the address of the repository a run may push to.
+msgctxt "programs_remote"
+msgid "Remote"
+msgstr "원격 저장소"
 
 #. Android Programs, T13 through T18. Secrets removed
 msgctxt "programs_removed"
@@ -17291,10 +18865,25 @@ msgctxt "programs_review_same_family"
 msgid "Same family as the worker: no other is allowed here"
 msgstr "작업 모델과 같은 계열입니다. 다른 계열은 허용되지 않습니다."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A model that checks what agents are about to send out. The label of a row, and the name of the page.
+msgctxt "programs_reviewer"
+msgid "Reviewer"
+msgstr "검토자"
+
 #. Android Programs, T13 through T18. Revoke link
 msgctxt "programs_revoke"
 msgid "Revoke link"
 msgstr "링크 취소"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before the link to a shared program stops working. The name of the device that answers the link.
+msgctxt "programs_revoke_body"
+msgid "{} stops serving it. Copies already imported stay."
+msgstr "{}에서 더 이상 제공하지 않습니다. 이미 가져온 사본은 남습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before the link to a shared program stops working.
+msgctxt "programs_revoke_title"
+msgid "Revoke this link?"
+msgstr "이 링크를 취소할까요?"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On each program's row: how many of its agents run now ({running}) out of its agents in all ({total}); the plural follows {total}.
 msgctxt "programs_row_agents"
@@ -17317,10 +18906,40 @@ msgctxt "programs_row_spend_today"
 msgid "{} today"
 msgstr "오늘 {}"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts a program now.
+msgctxt "programs_run"
+msgid "Run"
+msgstr "실행"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A button that starts the program of a finished run once more.
+msgctxt "programs_run_again"
+msgid "Run again"
+msgstr "다시 실행"
+
 #. Android Programs, T13 through T18. USD per run
 msgctxt "programs_run_budget"
 msgid "USD per run"
 msgstr "실행당 USD"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.
+msgctxt "programs_run_untrusted"
+msgid "You haven't trusted it yet, so every outward action asks first."
+msgstr "아직 신뢰하지 않았으므로 모든 외부 작업은 먼저 승인을 요청합니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.
+msgctxt "programs_runner_temporary"
+msgid "Gone after its work"
+msgstr "작업이 끝나면 삭제됨"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.
+msgctxt "programs_runner_this"
+msgid "Doesn't run while its app is away"
+msgstr "앱이 열려 있지 않은 동안에는 실행되지 않음"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.
+msgctxt "programs_saved_file"
+msgid "Saved, {}"
+msgstr "저장됨, {}"
 
 #. Android Programs, T13 through T18. Schedule
 msgctxt "programs_schedule"
@@ -17331,6 +18950,11 @@ msgstr "예약"
 msgctxt "programs_schedule_notice"
 msgid "Actions beyond this approval or after untrusted input pause the run and notify you."
 msgstr "승인 범위 밖의 작업이나 신뢰할 수 없는 입력 이후의 작업은 실행을 일시 중지하고 알림을 보냅니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the member's programs.
+msgctxt "programs_search"
+msgid "Search programs"
+msgstr "프로그램 검색"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. The heading over the programs the person starred.
 msgctxt "programs_section_favorites"
@@ -17357,15 +18981,75 @@ msgctxt "programs_section_scheduled"
 msgid "Scheduled"
 msgstr "예약됨"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the heading over the member's devices that answer the link.
+msgctxt "programs_served_by"
+msgid "Served by"
+msgstr "제공 기기"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.
+msgctxt "programs_share_anyone"
+msgid "Anyone with the link"
+msgstr "링크가 있는 모든 사람"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
+msgctxt "programs_share_none"
+msgid "No device can serve the link now, so it doesn't answer yet."
+msgstr "지금 링크를 제공할 수 있는 기기가 없어 아직 응답하지 않습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.
+msgctxt "programs_share_not_always"
+msgid "The link answers only while one of these devices is online."
+msgstr "이 기기 중 하나가 온라인인 동안에만 링크가 응답합니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.
+msgctxt "programs_share_unproved"
+msgid "The name of the device that serves the link isn't proved yet."
+msgstr "링크를 제공하는 기기의 이름이 아직 증명되지 않았습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.
+msgctxt "programs_share_until_indexer"
+msgid "Once a public index has a copy, the link works without your devices."
+msgstr "공개 색인에 사본이 생기면 내 기기 없이도 링크가 작동합니다."
+
 #. Android Programs, T13 through T18. Sites
 msgctxt "programs_sites"
 msgid "Sites"
 msgstr "사이트"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program file's size. The label of a row.
+msgctxt "programs_size"
+msgid "Size"
+msgstr "크기"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The name of a function that makes a short version of a big program for one goal the member writes.
+msgctxt "programs_smaller"
+msgid "A smaller program for a goal"
+msgstr "목표에 맞춘 더 작은 프로그램"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Explains the function "A smaller program for a goal" before the member uses it.
+msgctxt "programs_smaller_line"
+msgid "A model picks the agents and the instructions the goal needs. You review it first."
+msgstr "모델이 목표에 필요한 에이전트와 지침을 고릅니다. 먼저 직접 검토하게 됩니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: this text is kept in its file and is not used by any agent.
+msgctxt "programs_stays_in_file"
+msgid "Stays in the file"
+msgstr "파일에 그대로 남음"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Why a program can't start yet: what is still missing, for example "Still needed: GitHub, a repository".
+msgctxt "programs_still_needs"
+msgid "Still needed: {}"
+msgstr "아직 필요함: {}"
+
 #. Android Programs, T13 through T18. Stop only the agents running on this device.
 msgctxt "programs_stop_local"
 msgid "Stop only the agents running on this device."
 msgstr "이 기기에서 실행 중인 에이전트만 중지합니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a running program is stopped. The name of the program.
+msgctxt "programs_stop_title"
+msgid "Stop {}?"
+msgstr "{}을(를) 중지할까요?"
 
 #. Android Programs T18, standing thread approval. Target branch
 msgctxt "programs_target"
@@ -17382,6 +19066,21 @@ msgctxt "programs_template_changed"
 msgid "Changed from {}"
 msgstr "{}에서 변경됨"
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of a row: the ready made program this one was made from.
+msgctxt "programs_template_name"
+msgid "Template"
+msgstr "템플릿"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time of day a program starts.
+msgctxt "programs_time"
+msgid "Time"
+msgstr "시간"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A schedule has a start time that this form can't show, because it was made elsewhere. The choices above it replace it.
+msgctxt "programs_time_other"
+msgid "Another time, set elsewhere. Pick one above to replace it."
+msgstr "다른 곳에서 설정한 시간입니다. 바꾸려면 위에서 하나를 선택하세요."
+
 #. Android Programs, T13 through T18. Tools
 msgctxt "programs_tools"
 msgid "Tools"
@@ -17397,10 +19096,50 @@ msgctxt "programs_trust_warning"
 msgid "Read all instructions. Trusted runs can act with your permissions."
 msgstr "모든 지침을 읽으세요. 신뢰한 실행은 내 권한을 사용할 수 있습니다."
 
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. In a review of an imported program: files, such as pictures or archives, that the safety check can't look into.
+msgctxt "programs_unread_files"
+msgid "Files no scan can read"
+msgstr "어떤 검사로도 읽을 수 없는 파일"
+
 #. Android Programs, T13 through T18. Remove schedule
 msgctxt "programs_unschedule"
 msgid "Remove schedule"
 msgstr "예약 삭제"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.
+msgctxt "programs_unschedule_body"
+msgid "It won't start by itself any more. Its runs and its files stay."
+msgstr "더 이상 자동으로 시작되지 않습니다. 실행 기록과 파일은 남습니다."
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
+msgctxt "programs_unschedule_title"
+msgid "Remove the schedule of {}?"
+msgstr "{}의 예약을 삭제할까요?"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a week.
+msgctxt "programs_weekly"
+msgid "Weekly"
+msgstr "매주"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A program's weekly schedule in a line, for example "Monday at 09:00". The first is the name of a week day.
+msgctxt "programs_weekly_at"
+msgid "{0} at {1}"
+msgstr "매주 {0} {1}"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the choice of when a program starts.
+msgctxt "programs_when"
+msgid "When"
+msgstr "실행 시점"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A row that opens a program's complete text.
+msgctxt "programs_whole"
+msgid "The whole program"
+msgstr "프로그램 전체"
+
+#. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what a new version of a program may do that the old one could not.
+msgctxt "programs_widens"
+msgid "New permissions"
+msgstr "새 권한"
 
 #. VPN providers list option for promoted providers
 msgctxt "promoted"
@@ -18499,10 +20238,25 @@ msgctxt "retry"
 msgid "Retry"
 msgstr "다시 시도"
 
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The member read a review of a change and accepted it too late. Nothing was done.
+msgctxt "review_expired"
+msgid "This review is too old to act on. Review it again."
+msgstr "이 검토는 너무 오래되어 처리할 수 없습니다. 다시 검토하세요."
+
 #. Call to action
 msgctxt "review_our_app"
 msgid "Would you like to review our app?"
 msgstr "저희 앱을 리뷰하시겠어요?"
+
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.
+msgctxt "review_refused"
+msgid "This can't be done as it is. Check what you entered."
+msgstr "이대로는 처리할 수 없습니다. 입력한 내용을 확인하세요."
+
+#. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.
+msgctxt "review_text_unread"
+msgid "Couldn't load this text. It can't be accepted before you've read it."
+msgstr "이 텍스트를 불러올 수 없습니다. 읽기 전에는 수락할 수 없습니다."
 
 #. Used in Main/Account/AccountRootView.swift.
 msgctxt "review_urnetwork"
@@ -19205,10 +20959,10 @@ msgctxt "settings_approvals_directory_unavailable"
 msgid "Directory approvals are unavailable."
 msgstr "디렉터리의 승인을 확인할 수 없습니다."
 
-#. Pending approvals for the verified member. No pending authority approvals.
+#. Settings > Pending approvals: nothing waits for the person
 msgctxt "settings_approvals_empty"
-msgid "No pending authority approvals."
-msgstr "권한 기관에 대기 중인 승인이 없습니다."
+msgid "Nothing waits for your approval."
+msgstr "승인을 기다리는 항목이 없습니다."
 
 #. Pending approvals for the verified member. No active directory in this network.
 msgctxt "settings_approvals_no_directory"
@@ -20264,30 +22018,95 @@ msgctxt "site_winback_sheet_line"
 msgid "Welcome back: {0}% off your first month, until {1}"
 msgstr "다시 오신 것을 환영합니다: 첫 달 {0}% 할인, {1}까지"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".
+msgctxt "skills_an_hour"
+msgid "{} an hour"
+msgstr "시간당 {}"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Beside a new price or value: what it was before, for example "was $5".
+msgctxt "skills_before"
+msgid "was {}"
+msgstr "이전 {}"
+
 #. Android personal skill review, binary.
 msgctxt "skills_binary"
 msgid "Binary file"
 msgstr "바이너리 파일"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row of git branch names.
+msgctxt "skills_branches"
+msgid "Branches"
+msgstr "브랜치"
 
 #. Android personal skill review, cached.
 msgctxt "skills_cached"
 msgid "Cached input per million tokens"
 msgstr "토큰 100만 개당 캐시된 입력"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: working with documents, tables and data.
+msgctxt "skills_category_data"
+msgid "Documents and data"
+msgstr "문서 및 데이터"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: software engineering.
+msgctxt "skills_category_engineering"
+msgid "Engineering"
+msgstr "엔지니어링"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: making apps, pictures, sound and video.
+msgctxt "skills_category_media"
+msgid "Apps and media"
+msgstr "앱 및 미디어"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: servers, networks and computer security.
+msgctxt "skills_category_security"
+msgid "Infrastructure and security"
+msgstr "인프라 및 보안"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A category in the gallery of skills: business work and writing texts.
+msgctxt "skills_category_writing"
+msgid "Business and writing"
+msgstr "비즈니스 및 글쓰기"
+
 #. Android personal skill review, claude.
 msgctxt "skills_claude"
 msgid "Anthropic does not support this model in Claude Code. Sidecar tests it each release."
 msgstr "Anthropic은 Claude Code에서 이 모델을 지원하지 않습니다. Sidecar는 버전마다 테스트합니다."
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: commands an agent can be given. A heading.
+msgctxt "skills_commands"
+msgid "Commands"
+msgstr "명령어"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a skill's version, which is a git commit's short name.
+msgctxt "skills_commit"
+msgid "Version"
+msgstr "버전"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of the row with the old and the new git commit of an update.
+msgctxt "skills_commits"
+msgid "Commits"
+msgstr "커밋"
 
 #. Android personal skill review, copy.
 msgctxt "skills_copy"
 msgid "This creates a separate copy without Featured status or curated setup. Choose a new name and review every permission. The original stays unchanged."
 msgstr "추천 상태나 사전 선별된 설정 없이 별도의 복사본을 만듭니다. 새 이름을 선택하고 각 권한을 검토하세요. 원본은 그대로 유지됩니다."
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the web sites a skill's agent may connect to.
+msgctxt "skills_egress"
+msgid "Sites it may use"
+msgstr "사용할 수 있는 사이트"
+
 #. Android personal skill review, featured.
 msgctxt "skills_featured"
 msgid "Featured skills"
 msgstr "추천 스킬"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.
+msgctxt "skills_field_unfit"
+msgid "This value can't be used."
+msgstr "이 값은 사용할 수 없습니다."
 
 #. Android personal skill review, folder.
 msgctxt "skills_folder"
@@ -20298,6 +22117,16 @@ msgstr "이번 릴리스에 맞게 선정하고 검토한 버전으로 고정했
 msgctxt "skills_get"
 msgid "Get"
 msgstr "받기"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: which AI agent program (Claude Code, Codex and others) a skill is installed into.
+msgctxt "skills_harness"
+msgid "Agent program"
+msgstr "에이전트 프로그램"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: parts that are not installed because the safety check did not allow them.
+msgctxt "skills_held_back"
+msgid "Held back"
+msgstr "설치 보류됨"
 
 #. Android personal skill review, hour.
 msgctxt "skills_hour"
@@ -20314,15 +22143,55 @@ msgctxt "skills_import"
 msgid "Import"
 msgstr "가져오기"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.
+msgctxt "skills_imports_failed"
+msgid "Couldn't load your imports."
+msgstr "가져온 항목을 불러올 수 없습니다."
+
 #. Android personal skill review, intro.
 msgctxt "skills_intro"
 msgid "Ready-made skills for your agents, each set up in its own enclave in one tap"
 msgstr "에이전트용 스킬을 한 번의 탭으로 각각 전용 엔클레이브에 설정하세요."
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched off.
+msgctxt "skills_items_off"
+msgid "Turned off"
+msgstr "꺼짐"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over parts of an imported skill that are switched on.
+msgctxt "skills_items_on"
+msgid "Turned on"
+msgstr "켜짐"
+
 #. Android personal skill review, keep.
 msgctxt "skills_keep"
 msgid "Keep"
 msgstr "유지"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: hooks, small commands that run by themselves at certain moments. A heading. Usually left in English.
+msgctxt "skills_kind_hooks"
+msgid "Hooks"
+msgstr "훅"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: plugins of an agent program. A heading.
+msgctxt "skills_kind_plugins"
+msgid "Plugins"
+msgstr "플러그인"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: tool servers (MCP servers) an agent can use. A heading.
+msgctxt "skills_kind_servers"
+msgid "Servers"
+msgstr "서버"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package: the commands that prepare the machine once. A heading.
+msgctxt "skills_kind_setup"
+msgid "Setup"
+msgstr "설정"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A kind of thing inside a skill package, and the name of the gallery: skills, instructions that teach an agent how to do a kind of work. A heading.
+msgctxt "skills_kind_skills"
+msgid "Skills"
+msgstr "스킬"
 
 #. Android personal skill review, licence.
 msgctxt "skills_licence"
@@ -20334,20 +22203,80 @@ msgctxt "skills_limit"
 msgid "Monthly limit"
 msgstr "월 한도"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under the field that raises the monthly spending limit: the number must be higher than the limit now.
+msgctxt "skills_limit_unfit"
+msgid "Enter more than the limit now."
+msgstr "현재 한도보다 큰 값을 입력하세요."
+
 #. Android personal skill review, link.
 msgctxt "skills_link"
 msgid "Import from a link"
 msgstr "링크에서 가져오기"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A row that opens the output of the commands that prepared the machine for a skill.
+msgctxt "skills_log"
+msgid "Setup log"
+msgstr "설정 로그"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the skills the member has imported.
+msgctxt "skills_mine"
+msgid "Your imports"
+msgstr "내가 가져온 항목"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A model's price: the amount for a million tokens sent to it, then for a million it writes, for example "$3 in, $15 out per million tokens".
+msgctxt "skills_model_price"
+msgid "{0} in, {1} out per million tokens"
+msgstr "입력 {0}, 출력 {1}(100만 토큰당)"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The gallery of skills has no recommended entries in this version of the app.
+msgctxt "skills_none"
+msgid "No featured skills in this release"
+msgstr "이 릴리스에는 추천 스킬이 없습니다"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.
+msgctxt "skills_open"
+msgid "Open the import"
+msgstr "가져온 항목 열기"
 
 #. Android personal skill review, paste.
 msgctxt "skills_paste"
 msgid "Paste a repo, a link or an archive"
 msgstr "저장소, 링크 또는 압축 파일 붙여넣기"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: its files are read and checked.
+msgctxt "skills_phase_fetch"
+msgid "Reading its files"
+msgstr "파일을 읽는 중"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the machine is prepared for it.
+msgctxt "skills_phase_setup"
+msgid "Setting up"
+msgstr "설정하는 중"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A step while a skill is being imported: the prepared machine's state is saved, so later runs start fast.
+msgctxt "skills_phase_snapshot"
+msgid "Keeping its setup"
+msgstr "설정을 저장하는 중"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being stopped.
+msgctxt "skills_phase_stopping"
+msgid "Stopping"
+msgstr "중지하는 중"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The state of an enclave (a private cloud machine): it is being started.
+msgctxt "skills_phase_waking"
+msgid "Starting"
+msgstr "시작하는 중"
+
 #. Android personal skill review, pull.
 msgctxt "skills_pull"
 msgid "Open pull request"
 msgstr "풀 리퀘스트 열기"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.
+msgctxt "skills_raise"
+msgid "Raise this month's limit"
+msgstr "이번 달 한도 올리기"
 
 #. Android personal skill review, reach.
 msgctxt "skills_reach"
@@ -20369,6 +22298,16 @@ msgctxt "skills_runtime"
 msgid "Sites used while running"
 msgstr "실행 중 사용하는 사이트"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The hint in the field that searches the gallery of skills.
+msgctxt "skills_search"
+msgid "Search skills"
+msgstr "스킬 검색"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The label of a row: how much data the member's enclaves have sent out this month.
+msgctxt "skills_sent"
+msgid "Sent this month"
+msgstr "이번 달 전송량"
+
 #. Android personal skill review, setup.
 msgctxt "skills_setup"
 msgid "Setup download sites"
@@ -20389,6 +22328,11 @@ msgctxt "skills_spent"
 msgid "Spent this month"
 msgstr "이번 달 지출"
 
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. In a review of a skill: the member has another skill of the same name, and this one replaces it.
+msgctxt "skills_swaps"
+msgid "Takes the place of another with this name"
+msgstr "이름이 같은 다른 스킬을 대체함"
+
 #. Android personal skill review, talk.
 msgctxt "skills_talk"
 msgid "Talk"
@@ -20398,6 +22342,26 @@ msgstr "대화"
 msgctxt "skills_terms"
 msgid "Review the changed licence"
 msgstr "변경된 라이선스 검토"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A badge on an imported skill: a newer version can be read and installed.
+msgctxt "skills_update_available"
+msgid "Update available"
+msgstr "업데이트 사용 가능"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. After a skill's update was installed.
+msgctxt "skills_updated"
+msgid "It runs the new version."
+msgstr "새 버전으로 실행됩니다."
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over the named values (environment variables) a skill asks for.
+msgctxt "skills_variables"
+msgid "Variables"
+msgstr "변수"
+
+#. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The heading over a skill's description.
+msgctxt "skills_what"
+msgid "What it does"
+msgstr "하는 일"
 
 #. Android personal skill review, withdrawn.
 msgctxt "skills_withdrawn"
@@ -21053,6 +23017,11 @@ msgctxt "still_working"
 msgid "Still working…"
 msgstr "아직 처리 중…"
 
+#. Account > Storage: a change was sent and no answer came; what is shown is read again
+msgctxt "storage_act_check"
+msgid "No answer came for that change. Check what’s shown here."
+msgstr "변경에 대한 응답이 없습니다. 여기 표시된 내용을 확인하세요."
+
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
 msgctxt "storage_act_refused"
 msgid "That change didn't go through."
@@ -21062,6 +23031,11 @@ msgstr "변경 사항이 적용되지 않았습니다."
 msgctxt "storage_backup_line"
 msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone's backup carries them."
 msgstr "Google 백업에는 봉인된 사본만 들어 있으며, 키는 휴대전화 백업에 포함된 경우에만 함께 저장됩니다."
+
+#. Account > Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet
+msgctxt "storage_backup_not_yet"
+msgid "Not in this phone’s backup yet"
+msgstr "아직 이 휴대폰의 백업에 포함되지 않았습니다"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.
 msgctxt "storage_backup_switch"
@@ -21078,6 +23052,91 @@ msgctxt "storage_cache_cap_none"
 msgid "This device's cache: {}, with no cap"
 msgstr "이 기기의 캐시: {}(한도 없음)"
 
+#. Account > Storage: the title of the page that sets the most this device may hold
+msgctxt "storage_cap"
+msgid "Storage cap"
+msgstr "저장 용량 한도"
+
+#. Account > Storage, storage cap of a device that only keeps copies: what the cap does
+msgctxt "storage_cap_cache_note"
+msgid "Copies used longest ago leave first. What waits to sync or is kept offline never does."
+msgstr "가장 오래전에 사용한 사본부터 지워집니다. 동기화를 기다리거나 오프라인으로 보관한 항목은 지워지지 않습니다."
+
+#. Account > Storage: opens the page that sets the storage cap
+msgctxt "storage_cap_change"
+msgid "Change cap"
+msgstr "한도 변경"
+
+#. Account > Storage, storage cap of a device that only keeps copies: the chosen cap is below what is used
+msgctxt "storage_cap_lets_go"
+msgid "That’s less than is used now, so copies used longest ago leave this device. What waits to sync or is kept offline stays."
+msgstr "현재 사용량보다 적으므로 가장 오래전에 사용한 사본이 이 기기에서 지워집니다. 동기화를 기다리거나 오프라인으로 보관한 항목은 남습니다."
+
+#. Account > Storage: this device's storage has no cap
+msgctxt "storage_cap_none"
+msgid "No cap"
+msgstr "한도 없음"
+
+#. Account > Storage: the cap this device's storage has, as "Cap 120 GB"
+msgctxt "storage_cap_of"
+msgid "Cap {}"
+msgstr "한도 {}"
+
+#. Account > Storage, storage cap of the device that holds the storage: the chosen cap is below what is used
+msgctxt "storage_cap_refuses"
+msgid "That’s less than is used now. New files, mail and history aren’t saved until there’s room. Nothing is deleted."
+msgstr "현재 사용량보다 적습니다. 공간이 생길 때까지 새 파일, 메일, 기록이 저장되지 않습니다. 삭제되는 것은 없습니다."
+
+#. Account > Storage, storage cap of the device that holds the storage: what the cap does
+msgctxt "storage_cap_store_note"
+msgid "At the cap, new files, mail and history aren’t saved until there’s room. Reading and deleting still work."
+msgstr "한도에 이르면 공간이 생길 때까지 새 파일, 메일, 기록이 저장되지 않습니다. 읽기와 삭제는 계속됩니다."
+
+#. Moving storage, a clash: the same repo has changed on both sides
+msgctxt "storage_clash_changed"
+msgid "It changed in both places"
+msgstr "양쪽에서 변경되었습니다"
+
+#. Moving storage, a clash: the label before "2 of 5", the clashes the person decides one at a time
+msgctxt "storage_clash_choice"
+msgid "Choice"
+msgstr "선택"
+
+#. Moving storage, a clash: keeps both repos
+msgctxt "storage_clash_keep_both"
+msgid "Keep both"
+msgstr "둘 다 유지"
+
+#. Moving storage, under "Keep both": {name} is the name the moved repo gets
+msgctxt "storage_clash_keep_both_as"
+msgid "It comes over as {}"
+msgstr "{}(이)라는 이름으로 옮겨집니다"
+
+#. Moving storage, a clash: what arrived is not what was sent, so nothing was freed
+msgctxt "storage_clash_mismatch"
+msgid "What arrived isn’t what was sent"
+msgstr "도착한 내용이 보낸 내용과 다릅니다"
+
+#. Moving storage, a clash: a repo of this name is at the destination already
+msgctxt "storage_clash_name"
+msgid "The name is taken where it goes"
+msgstr "대상에 같은 이름이 있습니다"
+
+#. Moving storage, a clash: this device may not move the repo
+msgctxt "storage_clash_no_admin"
+msgid "This device may not move it"
+msgstr "이 기기는 옮길 수 없습니다"
+
+#. Moving storage, a clash: a network has only one of this repo, such as its settings
+msgctxt "storage_clash_singleton"
+msgid "Your network keeps only one of these"
+msgstr "네트워크에는 하나만 둘 수 있습니다"
+
+#. Moving storage, under "Skip": {place} is the device or storage it stays on
+msgctxt "storage_clash_skip_means"
+msgid "It stays only on {} until you move or delete it there"
+msgstr "거기서 옮기거나 삭제할 때까지 {}에만 남습니다"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
 msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
@@ -21087,6 +23146,11 @@ msgstr "AWS는 다른 임대 서버처럼 그 VM의 메모리를 읽을 수 있�
 msgctxt "storage_cloud_vm_memory_gcp"
 msgid "Google Cloud can read that VM's memory, as any rented server's, while what it stores stays sealed."
 msgstr "Google Cloud는 다른 임대 서버처럼 그 VM의 메모리를 읽을 수 있지만, 저장된 내용은 봉인된 상태로 유지됩니다."
+
+#. Account > Storage, when the person's devices each keep their own storage and can be paired
+msgctxt "storage_devices_own"
+msgid "Each of your devices keeps its own. Pair them to reach one from another, or set up a store indexer to keep one storage for them all."
+msgstr "기기마다 자체 저장소를 둡니다. 페어링하면 서로 접근할 수 있고, 스토어 인덱서를 설정하면 하나의 저장소를 함께 씁니다."
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
@@ -21103,15 +23167,240 @@ msgctxt "storage_enclave_provider"
 msgid "Your data lives on your indexer enclave, on its disk at {}. It's sealed: {} sees its sizes and timing, never what's in it."
 msgstr "데이터는 {}에 있는 인덱서 엔클레이브의 디스크에 있습니다. 봉인되어 있어 {}는 크기와 시점만 볼 수 있고 내용은 볼 수 없습니다."
 
+#. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
+msgctxt "storage_ends_on"
+msgid "This storage ends on {} unless you move it"
+msgstr "옮기지 않으면 이 저장소는 {}에 종료됩니다"
+
+#. Account > Storage, Export: what it does
+msgctxt "storage_export_about"
+msgid "A sealed copy of all your network’s storage in a folder you choose. It stays encrypted, so only your network’s keys open it."
+msgstr "선택한 폴더에 네트워크 저장소 전체의 봉인된 사본을 만듭니다. 암호화된 상태로 남아 네트워크의 키로만 열 수 있습니다."
+
+#. Account > Storage, Export: opens the system's folder picker, and starts the export into it
+msgctxt "storage_export_choose"
+msgid "Choose a folder"
+msgstr "폴더 선택"
+
+#. Account > Storage, Export: it runs
+msgctxt "storage_export_copying"
+msgid "Copying"
+msgstr "복사 중"
+
+#. Account > Storage, Export: it is done; {size} is how much was written
+msgctxt "storage_export_done"
+msgid "Exported · {}"
+msgstr "내보냄 · {}"
+
+#. An export or a move that this phone runs itself: it goes on only while the app is open
+msgctxt "storage_export_open_app"
+msgid "It runs while the app is open, and goes on when you open it again."
+msgstr "앱이 열려 있는 동안 진행되고, 다시 열면 이어집니다."
+
+#. Account > Storage, Export: it stopped before its end and can go on
+msgctxt "storage_export_stopped"
+msgid "The export stopped"
+msgstr "내보내기가 중단되었습니다"
+
+#. Account > Storage: {device} holds the network's storage and is offline, so an export or a move waits for it
+msgctxt "storage_export_waits"
+msgid "Waiting for {}"
+msgstr "{} 기다리는 중"
+
+#. Account > Storage, the Export row while it runs; {size} is how much was written so far
+msgctxt "storage_exporting"
+msgid "Copying · {}"
+msgstr "복사 중 · {}"
+
+#. Account > Storage, under "Storage full on nas": what still works
+msgctxt "storage_full_body"
+msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
+msgstr "공간이 생길 때까지 새 파일, 메일, 기록이 그곳에 저장되지 않습니다. 읽기와 삭제는 계속되고, 들어오는 메일은 보낸 쪽에서 기다립니다."
+
 #. Storage's notice (ST2 in DESIGN-UI.md): the device {holder} that holds the network's data has reached its storage cap, so new files, mail and history are not saved until there is room.
 msgctxt "storage_full_on_holder"
 msgid "Storage full on {}"
 msgstr "{}의 저장 공간이 가득 찼습니다"
 
+#. Account > Storage: the storage a compute plan or Team keeps for the network
+msgctxt "storage_hosted"
+msgid "Hosted storage"
+msgstr "호스팅 저장소"
+
 #. Account › Storage (ST3 in DESIGN-UI.md) on the paid plans: what hosted storage is. Pro and Team are plan names.
 msgctxt "storage_hosted_line"
 msgid "Pro and Team keep a hosted copy of your storage, encrypted so only your devices can read it."
 msgstr "Pro와 Team은 내 기기만 읽을 수 있도록 암호화한 저장 공간 사본을 호스팅합니다."
+
+#. Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name
+msgctxt "storage_indexer"
+msgid "Store indexer"
+msgstr "스토어 인덱서"
+
+#. Account > Storage, on a phone restored from its backup without its keys
+msgctxt "storage_keys_missing"
+msgid "This phone’s storage came back from its backup, but its keys didn’t. Your recovery brings them back; without it, this storage can’t be read."
+msgstr "이 휴대폰의 저장소는 백업에서 돌아왔지만 키는 돌아오지 않았습니다. 복구하면 키가 돌아옵니다. 복구하지 않으면 이 저장소를 읽을 수 없습니다."
+
+#. Moving storage: a repo that holds the team's list of people and devices
+msgctxt "storage_kind_directory"
+msgid "Team directory"
+msgstr "팀 명부"
+
+#. Moving storage: a repo of the person's files
+msgctxt "storage_kind_files"
+msgid "Files"
+msgstr "파일"
+
+#. Moving storage: a repo that holds the services the network's devices share
+msgctxt "storage_kind_listeners"
+msgid "Services"
+msgstr "서비스"
+
+#. Moving storage: a repo that holds a mailbox
+msgctxt "storage_kind_mail"
+msgid "Mail"
+msgstr "메일"
+
+#. Moving storage: a repo that holds the history of what the network's devices and agents did
+msgctxt "storage_kind_record"
+msgid "History"
+msgstr "기록"
+
+#. Moving storage: a repo that holds a secret the person saved
+msgctxt "storage_kind_secret"
+msgid "Saved secret"
+msgstr "저장된 비밀"
+
+#. Moving storage, under "Merge" for the network's mail addresses
+msgctxt "storage_merge_addresses"
+msgid "Addresses from both. One that’s on both keeps the destination’s settings."
+msgstr "양쪽의 주소. 양쪽에 있는 주소는 대상의 설정을 유지합니다."
+
+#. Moving storage, under "Merge" for a history or a list
+msgctxt "storage_merge_entries"
+msgid "Every entry from both, in time order."
+msgstr "양쪽의 모든 항목을 시간순으로."
+
+#. Moving storage, under "Merge" for files
+msgctxt "storage_merge_files"
+msgid "Everything from both. Where both changed the same thing, both versions are kept."
+msgstr "양쪽의 모든 것. 같은 것을 양쪽에서 바꾼 경우 두 버전을 모두 유지합니다."
+
+#. Moving storage, under "Merge" for the network's shared services
+msgctxt "storage_merge_lists"
+msgid "Both lists, together."
+msgstr "두 목록을 합칩니다."
+
+#. Moving storage, under "Merge" for a mailbox
+msgctxt "storage_merge_mail"
+msgid "Every message and saved login from both, once."
+msgstr "양쪽의 모든 메시지와 저장된 로그인을 한 번씩."
+
+#. Moving storage, under "Merge" for the network's settings: nothing is changed before a person approves it
+msgctxt "storage_merge_settings"
+msgid "Device names, tags and access rules are reviewed first. Only what’s approved is added."
+msgstr "기기 이름, 태그, 접근 규칙을 먼저 검토합니다. 승인된 것만 추가됩니다."
+
+#. Moving storage, done: {size} is how much moved, {place} is where it is now
+msgctxt "storage_move_done"
+msgid "Moved {0} to {1}"
+msgstr "{0}을(를) {1}(으)로 옮겼습니다"
+
+#. Moving storage: {device} is another device of the person's that does the moving
+msgctxt "storage_move_done_by"
+msgid "{} does the moving. You can close this."
+msgstr "{}에서 옮깁니다. 이 화면은 닫아도 됩니다."
+
+#. Moving storage: {name} was checked at its destination and is now being removed from {place}
+msgctxt "storage_move_freeing"
+msgid "Freeing {0} on {1}"
+msgstr "{1}에서 {0} 비우는 중"
+
+#. Moving storage: where it comes from, a folder that Export wrote before
+msgctxt "storage_move_from_export"
+msgid "An export"
+msgstr "내보낸 폴더"
+
+#. Moving storage: one of several moves; {from} and {to} are devices or storages
+msgctxt "storage_move_from_to"
+msgid "{0} to {1}"
+msgstr "{0}에서 {1}(으)로"
+
+#. Moving storage, before the person agrees
+msgctxt "storage_move_kept_until"
+msgid "Everything stays where it is until it’s checked where it goes."
+msgstr "대상에서 확인될 때까지 모두 그대로 있습니다."
+
+#. Moving storage, before anything is listed: Move starts it, and it asks again only when something needs a look
+msgctxt "storage_move_listed_first"
+msgid "What moves is listed first. If something needs a look, you’re asked before anything moves."
+msgstr "먼저 옮길 항목을 나열합니다. 확인할 것이 있으면 옮기기 전에 묻습니다."
+
+#. Moving storage: the destination has less room than what moves
+msgctxt "storage_move_no_room"
+msgid "There isn’t enough room where it goes"
+msgstr "대상에 공간이 충분하지 않습니다"
+
+#. Moving storage: there is nothing outside the network's storage
+msgctxt "storage_move_none"
+msgid "Nothing to move"
+msgstr "옮길 것이 없습니다"
+
+#. Moving storage: this device may not run the move
+msgctxt "storage_move_not_here"
+msgid "This move can’t be run from this device"
+msgstr "이 기기에서는 이 이동을 실행할 수 없습니다"
+
+#. Moving storage: {name} is what is being copied now
+msgctxt "storage_move_now"
+msgid "Moving {}"
+msgstr "{} 옮기는 중"
+
+#. Moving storage: pauses it, to go on later
+msgctxt "storage_move_pause"
+msgid "Pause"
+msgstr "일시중지"
+
+#. Moving storage, done: agents and servers that only the old storage let in
+msgctxt "storage_move_readmit"
+msgid "Agents and servers that only the old storage let in need to be admitted again."
+msgstr "이전 저장소만 허용했던 에이전트와 서버는 다시 허용해야 합니다."
+
+#. Moving storage: the label before how much room the destination has
+msgctxt "storage_move_room"
+msgid "Room there"
+msgstr "대상의 여유 공간"
+
+#. Moving storage: the network's settings wait for someone who may change them
+msgctxt "storage_move_settings"
+msgid "The network’s settings wait for someone who may change them. The rest moves without them."
+msgstr "네트워크 설정은 변경할 수 있는 사람을 기다립니다. 나머지는 먼저 옮겨집니다."
+
+#. Moving storage: the label before how much moves
+msgctxt "storage_move_size"
+msgid "Size"
+msgstr "크기"
+
+#. Moving storage: it stopped and can go on
+msgctxt "storage_move_stopped"
+msgid "The move stopped. Nothing is lost."
+msgstr "이동이 중단되었습니다. 잃은 것은 없습니다."
+
+#. The page that moves storage from one device or plan to another: its title
+msgctxt "storage_move_title"
+msgid "Move storage"
+msgstr "저장소 이동"
+
+#. Moving storage: the title over the places it can go to
+msgctxt "storage_move_where"
+msgid "Where to"
+msgstr "옮길 곳"
+
+#. Moving storage: the title over several moves, one of which is shown
+msgctxt "storage_move_which"
+msgid "Which move"
+msgstr "어느 이동"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.
 msgctxt "storage_on_cloud_vm_aws"
@@ -21123,6 +23412,11 @@ msgctxt "storage_on_cloud_vm_gcp"
 msgid "On {0}, your VM in Google Cloud project {1}"
 msgstr "{0}(Google Cloud 프로젝트 {1}의 VM)에"
 
+#. Account > Storage: where it is, a sealed cloud machine that keeps it
+msgctxt "storage_on_enclave"
+msgid "On your storage enclave"
+msgstr "내 저장소 엔클레이브"
+
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, an always-on device of the person's that they chose as the store indexer.
 msgctxt "storage_on_indexer"
 msgid "On {}, your store indexer"
@@ -21132,6 +23426,16 @@ msgstr "{}(저장소 인덱서)에"
 msgctxt "storage_on_this_device"
 msgid "On this device"
 msgstr "이 기기에"
+
+#. Paired devices: asks a device to pair, or accepts that it asked
+msgctxt "storage_pair_act"
+msgid "Pair"
+msgstr "페어링"
+
+#. Paired devices: under the name of a device that asked to pair
+msgctxt "storage_pair_asks"
+msgid "Wants to pair"
+msgstr "페어링을 요청함"
 
 #. Account › Storage › Paired devices (ST18). Check that {device} shows the same number.
 msgctxt "storage_pair_check"
@@ -21143,6 +23447,11 @@ msgctxt "storage_pair_choose"
 msgid "Choose a store indexer"
 msgstr "저장소 인덱서 선택"
 
+#. Paired devices: opens the number that both devices show, to compare; also that page's title
+msgctxt "storage_pair_compare"
+msgid "Compare"
+msgstr "비교"
+
 #. Account › Storage › Paired devices (ST18). Pairing ended
 msgctxt "storage_pair_ended"
 msgid "Pairing ended"
@@ -21153,6 +23462,11 @@ msgctxt "storage_pair_intro"
 msgid "Paired devices can reach each other’s services and agents and read mail from the receiving device. Each keeps its own storage. Keep the app open on both devices."
 msgstr "페어링된 기기는 서로의 서비스와 에이전트에 접근하고 메일을 받은 기기에서 메일을 읽을 수 있습니다. 저장 공간은 각각 유지됩니다. 두 기기 모두에서 앱을 열어 두세요."
 
+#. Paired devices: under the name of the device that receives the network's mail
+msgctxt "storage_pair_mail"
+msgid "Receives your mail"
+msgstr "메일을 받음"
+
 #. Account › Storage › Paired devices (ST18). Numbers match
 msgctxt "storage_pair_match"
 msgid "Numbers match"
@@ -21162,6 +23476,16 @@ msgstr "번호가 일치함"
 msgctxt "storage_pair_mismatch"
 msgid "Doesn’t match"
 msgstr "일치하지 않음"
+
+#. Paired devices: the title over devices that can be paired with now
+msgctxt "storage_pair_nearby"
+msgid "Ready to pair"
+msgstr "페어링 가능"
+
+#. Paired devices: there are none yet
+msgctxt "storage_pair_none"
+msgid "No paired devices yet"
+msgstr "페어링된 기기가 아직 없습니다"
 
 #. Account › Storage › Paired devices (ST18). Pairing is open. Choose a device or wait for an offer.
 msgctxt "storage_pair_open"
@@ -21193,6 +23517,16 @@ msgctxt "storage_pair_unpair"
 msgid "Unpair"
 msgstr "페어링 해제"
 
+#. Paired devices: what follows from unpairing, before the person confirms
+msgctxt "storage_pair_unpair_body"
+msgid "After that, neither device reaches the other’s services, agents or mail. Each keeps its own storage."
+msgstr "해제하면 두 기기는 서로의 서비스, 에이전트, 메일에 접근할 수 없습니다. 각자의 저장소는 그대로 있습니다."
+
+#. Paired devices: asks before unpairing {device}
+msgctxt "storage_pair_unpair_title"
+msgid "Unpair {}?"
+msgstr "{} 페어링을 해제할까요?"
+
 #. Account › Storage › Paired devices (ST18). Waiting for the other device
 msgctxt "storage_pair_wait"
 msgid "Waiting for the other device"
@@ -21203,10 +23537,45 @@ msgctxt "storage_pair_wants"
 msgid "{} wants to pair with this device."
 msgstr "{} 기기가 이 기기와 페어링을 요청합니다."
 
+#. Account > Storage: the row for the copies this device keeps of what another device stores
+msgctxt "storage_part_cache"
+msgid "Copies on this device"
+msgstr "이 기기의 사본"
+
+#. Account > Storage: the row for the storage this device holds
+msgctxt "storage_part_store"
+msgid "Stored on this device"
+msgstr "이 기기에 저장됨"
+
 #. Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.
 msgctxt "storage_part_unread"
 msgid "Part of your storage couldn't be read."
 msgstr "저장 공간의 일부를 읽을 수 없습니다."
+
+#. Moving storage: this item is at its destination, and its old copy is being removed
+msgctxt "storage_repo_checked"
+msgid "Checked"
+msgstr "확인됨"
+
+#. Moving storage: this device may not move this item, another one can
+msgctxt "storage_repo_elsewhere"
+msgid "From another device"
+msgstr "다른 기기에서"
+
+#. Moving storage: this item has moved
+msgctxt "storage_repo_moved"
+msgid "Moved"
+msgstr "옮겨짐"
+
+#. Moving storage: this item is being copied now
+msgctxt "storage_repo_moving"
+msgid "Moving"
+msgstr "옮기는 중"
+
+#. Moving storage: this item stays where it is, as the person chose
+msgctxt "storage_repo_stays"
+msgid "Stays there"
+msgstr "그대로 둠"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the size of the network's store ({size}, such as 1.2 GB) and the free room left ({free}) on the disk of the device that holds it.
 msgctxt "storage_size_and_room"
@@ -21222,6 +23591,11 @@ msgstr "이 기기가 {0}를 보관합니다(한도 {1})"
 msgctxt "storage_store_cap_none"
 msgid "This device holds {}, with no cap"
 msgstr "이 기기가 {}를 보관합니다(한도 없음)"
+
+#. Account > Storage: {holder} is the device that holds the network's storage
+msgctxt "storage_sync_offline"
+msgid "{} is offline"
+msgstr "{} 오프라인"
 
 #. Android Storage sync status (ST2 in DESIGN-UI.md). The named storage holder is offline and {count} changes are waiting.
 msgctxt "storage_sync_offline_waiting"
@@ -21240,10 +23614,20 @@ msgctxt "storage_unread"
 msgid "Your storage couldn't be read."
 msgstr "저장 공간을 읽을 수 없습니다."
 
+#. Account > Storage, storage cap: how much this device's storage uses now
+msgctxt "storage_used_now"
+msgid "{} used now"
+msgstr "현재 {} 사용 중"
+
 #. Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.
 msgctxt "storage_where_devices"
 msgid "Your data lives on your devices, and in your phone's encrypted backup with Apple or Google if backup is on."
 msgstr "데이터는 내 기기에 있으며, 백업이 켜져 있으면 Apple 또는 Google에 있는 휴대전화의 암호화된 백업에도 있습니다."
+
+#. Account > Storage, where the data lives when no backup holds it: each device keeps its own
+msgctxt "storage_where_devices_only"
+msgid "Your data lives on your devices."
+msgstr "데이터는 내 기기에 있습니다."
 
 #. Google Play build, for an account Google Play bills in Russia: the primary button. It opens ur.io's Get Pro page with coins only (Bitcoin, Ethereum, Solana, USDC on Solana, Monero, Zcash, Bittensor), signed in. No card: Russian cards don't work.
 msgctxt "store_paywall_pay_crypto"
@@ -21325,6 +23709,11 @@ msgctxt "support_agents_logs"
 msgid "Can attach the support bundle"
 msgstr "지원 번들을 첨부할 수 있음"
 
+#. The Support tab (S1), under a switch that lets the person's agents write to support: the network's own policy, which its admin set, keeps it off.
+msgctxt "support_agents_policy"
+msgid "Your network’s policy keeps this off."
+msgstr "네트워크 정책에 따라 꺼져 있습니다."
+
 #. The Support tab's settings for the person's AI agents, which may write to support under their own names. A switch: whether the agents may send messages to support.
 msgctxt "support_agents_write"
 msgid "Can write to support"
@@ -21345,11 +23734,6 @@ msgstr "지원 번들"
 msgctxt "support_attach_bundle_line"
 msgid "What the app did lately: codes, counts and times, never content"
 msgstr "최근 앱이 한 일: 코드, 횟수, 시간만 담고 내용은 담지 않습니다"
-
-#. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. Beneath the support bundle's row while the message replies on an item: why it cannot be added there.
-msgctxt "support_attach_bundle_reply"
-msgid "Goes only with a new message: a reply’s bundle can’t be previewed yet"
-msgstr "새 메시지에만 추가할 수 있습니다. 답장의 번들은 아직 미리 볼 수 없습니다"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own diagnostic logs, which is not built yet: Coming soon is beneath it.
 msgctxt "support_attach_device_logs"
@@ -21398,10 +23782,55 @@ msgctxt "support_delete_title"
 msgid "Delete #{}?"
 msgstr "#{}을(를) 삭제할까요?"
 
+#. The Support tab (S1). An error line: a message that was never sent could not be taken off this device.
+msgctxt "support_discard_failed"
+msgid "Couldn’t discard the message"
+msgstr "메시지를 삭제하지 못했습니다"
+
+#. The Support tab (S1 in DESIGN-UI.md). The dialog that asks before a message that was never sent is taken off this device. Its title is "Discard this message?".
+msgctxt "support_discard_text"
+msgid "It wasn’t sent. Its text and files are removed from this device."
+msgstr "전송되지 않았습니다. 텍스트와 파일이 이 기기에서 제거됩니다."
+
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Shown while the person has written nothing yet. Logs as in the app's diagnostic logs.
 msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "무엇이든 물어보거나, 문제를 알리거나, 로그를 첨부하세요. 답장은 여기에 표시됩니다."
+
+#. The Support tab (S1). The button that erases the person's own record of a deleted item.
+msgctxt "support_erase"
+msgid "Erase my record"
+msgstr "내 기록 지우기"
+
+#. The Support tab (S1). The person's own record of a deleted item is gone. {entry} is the item's number.
+msgctxt "support_erase_done"
+msgid "Your record of #{} is erased."
+msgstr "#{}에 대한 내 기록을 지웠습니다."
+
+#. The Support tab (S1). The person's own record of a deleted item could not be erased. {entry} is the item's number.
+msgctxt "support_erase_failed"
+msgid "Your record of #{} couldn’t be erased."
+msgstr "#{}에 대한 내 기록을 지우지 못했습니다."
+
+#. The Support tab (S1). The person's own record of a deleted item is being erased from their devices. {entry} is the item's number.
+msgctxt "support_erase_runs"
+msgid "Erasing your record of #{}…"
+msgstr "#{}에 대한 내 기록을 지우는 중…"
+
+#. The Support tab (S1). A note under the erasure of a person's own record: their team's record keeps one line that the item existed, until an admin of the team erases it.
+msgctxt "support_erase_team"
+msgid "Your team’s record keeps a line about it until an admin erases it."
+msgstr "팀 기록에는 관리자가 지울 때까지 이에 관한 한 줄이 남습니다."
+
+#. The Support tab (S1). Under "Erase your record too?". {entry} is the item's number, such as 100171.
+msgctxt "support_erase_text"
+msgid "Support deleted its copy of #{}. Your vault still holds your own record of it. Erasing can’t be undone."
+msgstr "고객 지원이 #{} 사본을 삭제했습니다. 내 보관함에는 내 기록이 아직 있습니다. 지우면 되돌릴 수 없습니다."
+
+#. The Support tab (S1). A sheet after an item was deleted at support: it asks whether to erase the person's own record of it too. The record is the copy their own devices keep in their vault.
+msgctxt "support_erase_title"
+msgid "Erase your record too?"
+msgstr "내 기록도 지울까요?"
 
 #. The Support tab's notice of who reads what is sent to support (S3 in DESIGN-UI.md), shown whole before the first message and whenever its facts change. The notice's own text comes from a signed policy, not from here. The heading over the notice's list of what others could come to read.
 msgctxt "support_exposed"
@@ -21429,10 +23858,10 @@ msgctxt "support_item_actions"
 msgid "Actions for #{}"
 msgstr "#{} 작업"
 
-#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's button that goes back to the message, which is not sent.
-msgctxt "support_keep_editing"
-msgid "Keep editing"
-msgstr "계속 수정"
+#. The Support tab (S1): the search or the filter over the conversation finds nothing.
+msgctxt "support_no_matches"
+msgid "No messages match."
+msgstr "일치하는 메시지가 없습니다."
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The service is not switched on for this app yet. Shown in place of the conversation, above the app's own message and a button to the feedback form.
 msgctxt "support_not_open"
@@ -21473,11 +23902,6 @@ msgstr "URnetwork 고객 지원이 #{}에 답장했습니다"
 msgctxt "support_notify_update"
 msgid "URnetwork support updated #{}"
 msgstr "URnetwork 고객 지원이 #{}을(를) 업데이트했습니다"
-
-#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. Stands for a message that is still on this device and whose words the app no longer has, beside its status.
-msgctxt "support_outbox_message"
-msgid "A message on this device"
-msgstr "이 기기에 있는 메시지"
 
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The button that shows the support bundle whole, and what a screen reader says for a chosen screenshot, which opens whole.
 msgctxt "support_preview"
@@ -21539,11 +23963,26 @@ msgctxt "support_reply_on"
 msgid "Reply on #{}"
 msgstr "#{}에 답장"
 
+#. The Support tab (S1), under "You’ve sent a lot of messages. Try again later.". {time} is a time of day in the person's own form, such as 3:20 PM.
+msgctxt "support_retry_at"
+msgid "You can send again at {}."
+msgstr "{}에 다시 보낼 수 있습니다."
+
 #. The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. How many screenshots go with the message, under the Screenshot row and above the message field. {count} is the number.
 msgctxt "support_screenshots"
 msgid "{} screenshot"
 msgid_plural "{} screenshots"
 msgstr[0] "스크린샷 {}장"
+
+#. The Support tab (S1), where a conversation has more than 100 messages: the empty search field, and its name to a screen reader. It searches the messages with support.
+msgctxt "support_search"
+msgid "Search messages"
+msgstr "메시지 검색"
+
+#. The Support tab (S1), in the dialog "This may hold a secret": the scan found it in an attached file. {name} is the file's name.
+msgctxt "support_secret_file"
+msgid "In {}"
+msgstr "{}에 있음"
 
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A check on the device found something that looks like a secret in the person's message, and asks before it is sent. The dialog's text. What was found and where is beneath it.
 msgctxt "support_secret_text"
@@ -22388,6 +24827,11 @@ msgctxt "templates_agents"
 msgid "Draft: how the agents work"
 msgstr "초안: 에이전트의 작업 방식"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens the complete instructions of a program's agents.
+msgctxt "templates_all_instructions"
+msgid "Read all instructions"
+msgstr "모든 지침 읽기"
+
 #. Android Programs gallery and install review. Baseline.
 msgctxt "templates_baseline"
 msgid "Baseline"
@@ -22402,6 +24846,16 @@ msgstr "별도 제안"
 msgctxt "templates_branch"
 msgid "Branch"
 msgstr "브랜치"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in an update of a ready made program.
+msgctxt "templates_changed"
+msgid "What the update changes"
+msgstr "업데이트로 바뀌는 내용"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the changes in a draft of a ready made program.
+msgctxt "templates_changed_rule"
+msgid "What the draft changes"
+msgstr "초안으로 바뀌는 내용"
 
 #. Android Programs private checks and evaluation report. Changes checks.
 msgctxt "templates_check_changes"
@@ -22418,6 +24872,11 @@ msgctxt "templates_costs"
 msgid "Costs more without a benefit"
 msgstr "혜택 없이 비용 증가"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A state on a template's start page: a private cloud machine is being made for it.
+msgctxt "templates_create_enclave"
+msgid "Creating the enclave"
+msgstr "엔클레이브를 만드는 중"
+
 #. Android Programs private checks and evaluation report. Extra cost per run.
 msgctxt "templates_draft_cost"
 msgid "Extra cost per run"
@@ -22427,6 +24886,11 @@ msgstr "실행당 추가 비용"
 msgctxt "templates_draft_hint"
 msgid "Choose a frontier model to draft changes to your rules."
 msgstr "규칙 변경 초안을 작성할 최첨단 모델을 선택하세요."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: a draft pull request with the fix is open on the code host.
+msgctxt "templates_draft_pull"
+msgid "A draft pull request is open for it"
+msgstr "이 문제에 대한 초안 풀 리퀘스트가 열려 있음"
 
 #. Programs T14. A change to eval drafts cannot install files, trigger a run or alter the schedule.
 msgctxt "templates_draft_settings"
@@ -22448,15 +24912,40 @@ msgctxt "templates_evaluation"
 msgid "Evaluation report"
 msgstr "평가 보고서"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside the time the fast tests of a program take: the most time they may take.
+msgctxt "templates_fast_budget"
+msgid "Allowed {}"
+msgstr "허용 {}"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the time a program's quick tests take.
+msgctxt "templates_fast_tests"
+msgid "Fast tests"
+msgstr "빠른 테스트"
+
 #. Android Programs private checks and evaluation report. Findings.
 msgctxt "templates_findings"
 msgid "Findings"
 msgstr "발견 사항"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A run's result: how many problems were fixed and how many are left. Two numbers.
+msgctxt "templates_fixed_left"
+msgid "{0} fixed, {1} left"
+msgstr "{0}건 수정됨, {1}건 남음"
+
 #. Android Programs private checks and evaluation report. Helps.
 msgctxt "templates_helps"
 msgid "Helps"
 msgstr "도움이 됨"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a problem a program found: it stops a git branch from being merged.
+msgctxt "templates_holds"
+msgid "Holds a branch back"
+msgstr "브랜치 병합을 막음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A row that opens an explanation of how a program's results were measured.
+msgctxt "templates_how_measured"
+msgid "How it was measured"
+msgstr "측정 방법"
 
 #. Android Programs private checks and evaluation report. Hurts.
 msgctxt "templates_hurts"
@@ -22468,6 +24957,11 @@ msgctxt "templates_install"
 msgid "Install"
 msgstr "설치"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. On an update of a ready made program: it is installed.
+msgctxt "templates_installed"
+msgid "Installed"
+msgstr "설치됨"
+
 #. Android Programs private checks and evaluation report. 95% interval.
 msgctxt "templates_interval"
 msgid "95% interval"
@@ -22477,6 +24971,11 @@ msgstr "95% 구간"
 msgctxt "templates_kept"
 msgid "Kept as is"
 msgstr "변경 없음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: the programming languages a ready made program works with.
+msgctxt "templates_languages"
+msgid "Languages"
+msgstr "언어"
 
 #. Android Programs private checks and evaluation report. Remaining.
 msgctxt "templates_left"
@@ -22513,10 +25012,60 @@ msgctxt "templates_new"
 msgid "New file"
 msgstr "새 파일"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the files a new version adds. Files on a computer.
+msgctxt "templates_new_files"
+msgid "Files"
+msgstr "파일"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Under the time a program takes: nine of ten runs take this long or less.
+msgctxt "templates_nine_in_ten"
+msgid "9 in 10 runs take up to {}"
+msgstr "실행 10번 중 9번은 최대 {} 걸림"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A ready made program can't check this code repository, because none of its checks is made for its languages.
+msgctxt "templates_no_checks"
+msgid "None of its checks fits this repository."
+msgstr "이 저장소에 맞는 검사가 없습니다."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
+msgctxt "templates_no_checks_yet"
+msgid "Its checks haven't run yet"
+msgstr "아직 검사가 실행되지 않음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.
+msgctxt "templates_no_model"
+msgid "No model is allowed for this work."
+msgstr "이 작업에 허용된 모델이 없습니다."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. There is no measurement yet of whether this rule helps.
+msgctxt "templates_no_report"
+msgid "No evaluation of this rule yet"
+msgstr "이 규칙에 대한 평가가 아직 없음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The program needs an enclave (a private cloud machine), and the member has none.
+msgctxt "templates_no_runner"
+msgid "You have no enclave to run it on yet."
+msgstr "아직 이것을 실행할 엔클레이브가 없습니다."
+
 #. Android Programs private checks and evaluation report. Not useful.
 msgctxt "templates_not_useful"
 msgid "Not useful"
 msgstr "도움이 되지 않음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is longer than the limit.
+msgctxt "templates_over"
+msgid "Over the limit"
+msgstr "한도 초과"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A fix a program made is not merged by itself, because something changed while it worked. The member has to read it.
+msgctxt "templates_parked"
+msgid "Its branch waits to be read: the program or a file changed meanwhile."
+msgstr "브랜치가 읽히기를 기다리고 있습니다. 그동안 프로그램이나 파일이 변경되었습니다."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A result of an evaluation: the share of test tasks in which every repeated run succeeded, for example "every run passes in 80% of tasks".
+msgctxt "templates_pass_all"
+msgid "every run passes in {} of tasks"
+msgstr "작업의 {}에서 모든 실행이 통과"
 
 #. Android Programs private checks and evaluation report. Pass rate.
 msgctxt "templates_pass_rate"
@@ -22543,6 +25092,21 @@ msgctxt "templates_proposal"
 msgid "Review only"
 msgstr "검토 전용"
 
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.
+msgctxt "templates_proposal_only"
+msgid "The program was changed since, so this update is a proposal to read. It can't be installed."
+msgstr "그 이후 프로그램이 변경되어 이 업데이트는 읽기용 제안입니다. 설치할 수 없습니다."
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.
+msgctxt "templates_record"
+msgid "{0} of the last {1} fixed and merged, {2} not useful"
+msgstr "최근 {1}건 중 {0}건 수정 및 병합됨, {2}건은 도움이 되지 않음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About an update of a ready made program: it takes one of its rules away.
+msgctxt "templates_removes_rule"
+msgid "Removes the rule"
+msgstr "규칙을 삭제함"
+
 #. Android Programs private checks and evaluation report. Draft: what this repository needs.
 msgctxt "templates_repo_draft"
 msgid "Draft: what this repository needs"
@@ -22562,6 +25126,16 @@ msgstr "실행마다 검토 2회에 예약된 금액"
 msgctxt "templates_runner"
 msgid "Runner"
 msgstr "실행 환경"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading of one of several AI reviewers, by number.
+msgctxt "templates_runner_reviewer"
+msgid "Reviewer {}"
+msgstr "검토자 {}"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The label of a row: how many runs a measurement is based on.
+msgctxt "templates_runs"
+msgid "Runs measured"
+msgstr "측정한 실행 수"
 
 #. Android Programs private checks and evaluation report. The reviewer and worker use the same model family..
 msgctxt "templates_same_family"
@@ -22602,6 +25176,31 @@ msgstr "감지 가능한 차이 없음"
 msgctxt "templates_unsupported"
 msgid "Unsupported"
 msgstr "지원되지 않음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: the measurement can't tell whether it helps. The number is the largest effect that can't be ruled out, in percentage points.
+msgctxt "templates_verdict_none"
+msgid "No detectable difference: it may help or hurt by up to {} points"
+msgstr "감지 가능한 차이 없음: 최대 {}퍼센트포인트까지 도움이 되거나 해로울 수 있음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The result of an evaluation of a rule: what was measured, then the change in percentage points, for example "Fixed: +4 points".
+msgctxt "templates_verdict_points"
+msgid "{0}: {1} points"
+msgstr "{0}: {1}퍼센트포인트"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. Beside a measured time: it is shorter than the limit.
+msgctxt "templates_within"
+msgid "Within the limit"
+msgstr "한도 이내"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The heading over the results of the runs that did not have the rule.
+msgctxt "templates_without_rule"
+msgid "Without the rule"
+msgstr "규칙 없음"
+
+#. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The name of the page, or row, that compares the instructions with the rule and without it.
+msgctxt "templates_wordings"
+msgid "With and without the rule"
+msgstr "규칙 있을 때와 없을 때"
 
 #. Label for the terms and conditions acceptance checkbox.
 #. It should read like "I agree to URnetwork's <link>Terms and Services</link> and <link>Privacy Policy</link>"
@@ -23037,6 +25636,16 @@ msgstr "연결을 시작할 수 없습니다"
 msgctxt "tunnel_stopped_unexpectedly"
 msgid "The connection stopped."
 msgstr "연결이 중단되었습니다."
+
+#. A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it off.
+msgctxt "turn_off"
+msgid "Turn off"
+msgstr "끄기"
+
+#. A button in the Bot tab (DESIGN-UI.md). A button that switches the thing above it on.
+msgctxt "turn_on"
+msgid "Turn on"
+msgstr "켜기"
 
 #. Label of the unclaimed alpha tile.
 msgctxt "unclaimed"
