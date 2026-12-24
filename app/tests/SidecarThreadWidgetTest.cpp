@@ -477,7 +477,7 @@ void ThePillsNameWhatIsLeftOpenWhereItFits() {
     snapshot.has_agent_count = true;
     snapshot.agent_count = 3;
     head.SetForm(width >= 600, false);
-    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false});
+    head.Show(&snapshot, {"1 question \u00b7 3 unmerged \u00b7 1 problem", "5 to check", false, ""});
     Settle();
     std::vector<Gtk::Button*> pills;
     Find(static_cast<Gtk::Widget&>(head.under()), pills);
