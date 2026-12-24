@@ -816,7 +816,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
 };
 
 #ifdef UR_DEVELOPER_SHELL
-Device SampleDevice(const char* key, const char* name, const char* whose, const char* address,
+Device SampleDevice(const char* key, const char* name, const char* address, const char* whose,
                     int64_t ports, const char* status = urnet::SidecarBridgeStatusOk) {
   Device device;
   device.key = key;
@@ -843,10 +843,10 @@ Snapshot Sample(const char* live = urnet::SidecarBridgeLiveOn) {
   SampleRows(
       snapshot.devices, snapshot.device_rows,
       std::vector<Device>{
-          SampleDevice("1", "", kThisDevice, "100.64.12.4", 3),
-          SampleDevice("2", "build-01", "own", "100.64.12.9", 9),
-          SampleDevice("3", "a-colleague-with-a-long-machine-name", "member", "100.64.12.31", 2),
-          SampleDevice("4", "nas", "own", "100.64.12.12", 0, urnet::SidecarBridgeStatusOffline)});
+          SampleDevice("1", "", "100.64.12.4", kThisDevice, 3),
+          SampleDevice("2", "build-01", "100.64.12.9", "own", 9),
+          SampleDevice("3", "a-colleague-with-a-long-machine-name", "100.64.12.31", "member", 2),
+          SampleDevice("4", "nas", "100.64.12.12", "own", 0, urnet::SidecarBridgeStatusOffline)});
   return snapshot;
 }
 
