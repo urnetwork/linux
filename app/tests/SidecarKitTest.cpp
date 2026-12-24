@@ -213,6 +213,15 @@ UR_TEST(APageWritesItsNumbersInOneKindOfDigits) {
   UR_EXPECT_TRUE(JoinFacts({"Mail", CountText(1)}) == "Mail · 1");
 }
 
+UR_TEST(AMonthAndItsYearStandInTheLanguagesOrder) {
+  const auto written = [](const char* locale) { return std::string(MonthPattern(locale)); };
+  UR_EXPECT_TRUE(written("en_US.UTF-8") == "%OB %Y");
+  UR_EXPECT_TRUE(written("C") == "%OB %Y");
+  UR_EXPECT_TRUE(written("") == "%OB %Y");
+  UR_EXPECT_TRUE(written("ja_JP.UTF-8") == "%Y年%-m月");
+  UR_EXPECT_TRUE(written("es_MX.UTF-8") == "%OB de %Y");
+}
+
 UR_TEST(ASmallAmountIsNeverShownAsNothing) {
   const std::map<std::string, Money> forms = {
       {"balance", Money::Balance}, {"price", Money::Price}, {"exact", Money::Exact}};

@@ -236,6 +236,19 @@ inline std::string InOwnDigits(const std::string& number) {
   return own;
 }
 
+// How a month and its year are written, for g_date_time_format, by the locale the
+// month's name comes from. The C library has no form for the two.
+inline const char* MonthPattern(const std::string& locale) {
+  const std::string language = locale.substr(0, 2);
+  if (language == "es" || language == "pt") return "%OB de %Y";
+  if (language == "ja" || language == "zh") return "%Y年%-m月";
+  if (language == "ko") return "%Y년 %-m월";
+  if (language == "ru") return "%OB %Y г.";
+  if (language == "uk") return "%OB %Y р.";
+  if (language == "vi") return "%OB năm %Y";
+  return "%OB %Y";
+}
+
 inline std::string CountText(int64_t count) { return InOwnDigits(std::to_string(count)); }
 
 // Whether the first letter of a text is of a script read from the right.

@@ -121,6 +121,14 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(footClamp, kReadableWidth - 2 * kFootMargin);
   adw_clamp_set_child(footClamp, footSlot_.Gtk::Widget::gobj());
   foot_.append(*Glib::wrap(GTK_WIDGET(footClamp)));
+  footWarning_.add_css_class("ur-sc-warned");
+  footWarning_.set_xalign(0);
+  footWarning_.set_wrap(true);
+  footWarning_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  footWarning_.set_lines(3);
+  footWarning_.set_ellipsize(Pango::EllipsizeMode::END);
+  footWarning_.set_margin_bottom(kFootMargin / 2);
+  footWarning_.set_visible(false);
   list_.append(foot_);
 
   MakeBar(innerBar_, innerBack_, innerTitle_);
@@ -246,7 +254,13 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
   innerTitle_.set_text(title);
   closeInner_ = std::move(back);
   if (!page) {
-    if (!innerPage_) innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+    if (!innerPage_) {
+      innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+      // told while the page is laid out, when nothing may change its size
+      innerPage_->get_vadjustment()->signal_changed().connect([this] {
+        Glib::signal_idle().connect_once(sigc::mem_fun(*this, &Screen::ShowFootWarning));
+      });
+    }
     if (another) innerPage_->get_vadjustment()->set_value(0);
     page = innerPage_;
   } else if (page->get_parent() != &innerBody_) {
@@ -293,8 +307,25 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
 
 void Screen::SetFoot(Gtk::Widget* foot) {
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
-  if (foot) footSlot_.append(*foot);
+  if (foot) {
+    footSlot_.append(footWarning_);
+    footSlot_.append(*foot);
+  }
   foot_.set_visible(foot != nullptr);
+}
+
+void Screen::SetFootWarning(const Glib::ustring& text) {
+  footWarning_.set_text(text);
+  ShowFootWarning();
+}
+
+void Screen::ShowFootWarning() {
+  bool scrolls = false;
+  if (closeInner_ && innerPage_ && innerBody_.get_visible_child() == innerPage_) {
+    const auto place = innerPage_->get_vadjustment();
+    scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
+  }
+  footWarning_.set_visible(scrolls && !footWarning_.get_text().empty());
 }
 
 void Screen::SetBody(Gtk::Widget& body) {
