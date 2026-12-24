@@ -129,6 +129,8 @@ class Screen : public Gtk::Box {
   virtual void OnRequestSeen() {}
   // A body that scrolls itself, a WindowedList, in the column's place.
   void SetBody(Gtk::Widget& body);
+  // The column or such a body, on a screen that has both. Null for the column.
+  void ShowBody(Gtk::Widget* body);
   // A page of the screen's own over its first: a row's detail, which the same
   // controller holds. `back` asks for its end, and the snapshot that follows calls
   // CloseInner. The foot is the screen's, for either page. `page` is one that scrolls

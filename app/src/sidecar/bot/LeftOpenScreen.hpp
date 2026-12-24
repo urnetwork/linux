@@ -55,6 +55,9 @@ class LeftOpenScreen final
   void DrawEffect(Gtk::Widget& card, const Effect& effect);
   void DrawFoot();
   Glib::ustring GroupName(const std::string& key) const;
+  // The draft that shows, in the editor: none but for one that this device has.
+  std::optional<Route> DraftRoute() const;
+  void ReadDevice();
   // the review that shows, or null
   const Review* review() const;
 
@@ -65,6 +68,8 @@ class LeftOpenScreen final
   std::string query_;
   std::string group_;
   int64_t outcome_ = 0;
+  std::string device_;  // this one, without its dashes; "" until it is read
+  bool deviceAsked_ = false;
 
   // the list
   WindowedList<RowT> rows_;

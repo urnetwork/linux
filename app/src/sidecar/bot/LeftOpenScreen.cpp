@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/LeftOpenScreen.hpp"
 
+#include <algorithm>
 #include <set>
 #include <utility>
 #include <vector>
@@ -238,6 +239,11 @@ Gtk::Label* MakeHeading() {
 void Say(Gtk::Label& label, const std::string& text) {
   SetWords(label, text);
   label.set_visible(!text.empty());
+}
+
+std::string Undashed(std::string id) {
+  id.erase(std::remove(id.begin(), id.end(), '-'), id.end());
+  return id;
 }
 
 }  // namespace
@@ -558,6 +564,7 @@ void LeftOpenScreen::DrawRow(Row& row, const RowT& value) {
 // ---- an item ----------------------------------------------------------------------------
 
 void LeftOpenScreen::DrawItem() {
+  ReadDevice();
   const auto* item = shown_->item && shown_->item->row ? &*shown_->item : nullptr;
   OpenInner(item ? "item " + item->row->key : std::string("item"), T_("bot_thr_title", "Left open"),
             [this] { Act([](const Controller& c) { c.back(); }); });
@@ -603,7 +610,7 @@ void LeftOpenScreen::DrawItem() {
   facts_.Show(facts);
 
   const bool acts = row.can_finish || row.can_drop || row.can_restore ||
-                    row.page_id == urnet::SidecarLeftOpenPagePrivacy;
+                    row.page_id == urnet::SidecarLeftOpenPagePrivacy || DraftRoute();
   held_.Show(!acts && row.closed_millis <= 0
                  ? T_("sidecar_state_unavailable", "Not available right now")
                  : "");
@@ -756,6 +763,38 @@ void LeftOpenScreen::DrawEffect(Gtk::Widget& card, const Effect& effect) {
   quoted->set_visible(quotes);
 }
 
+std::optional<Route> LeftOpenScreen::DraftRoute() const {
+  if (!shown_ || !shown_->item || !shown_->item->row) return std::nullopt;
+  const RowT& row = *shown_->item->row;
+  const auto& paths = ValuesOf(shown_->item->paths);
+  if (row.page_id != urnet::SidecarLeftOpenPageEditor || row.untrusted || paths.size() != 1 ||
+      device_.empty() || device_ != Undashed(row.device_id)) {
+    return std::nullopt;
+  }
+  // a link names its place itself, and any other path is in the agent's folder
+  const bool link = paths.front().rfind("ur://", 0) == 0;
+  const std::string agent = link || !row.agent_id.empty() ? row.agent_id : link_->agentId();
+  if (paths.front().empty() || (!link && agent.empty())) return std::nullopt;
+  return FileDraftRoute(link ? "" : agent, row.key, paths.front());
+}
+
+// Which device this is, once: the draft of another one is only there.
+void LeftOpenScreen::ReadDevice() {
+  const Attached attached = context().host.attached();
+  if (deviceAsked_ || !attached.sidecar) return;
+  deviceAsked_ = true;
+  const Loops& loops = context().host.loops();
+  loops.worker([this, sidecar = attached.sidecar, main = loops.main, alive = alive()] {
+    main([this, id = Undashed(sidecar->getSidecarId()), alive] {
+      if (alive.expired()) return;
+      device_ = id;
+      if (!shown_ || !shown_->item || shown_->review) return;
+      DrawItem();
+      DrawFoot();
+    });
+  });
+}
+
 // ---- the one thing that can be done now ---------------------------------------------------
 
 void LeftOpenScreen::DrawFoot() {
@@ -811,6 +850,11 @@ void LeftOpenScreen::DrawFoot() {
     if (row.page_id == urnet::SidecarLeftOpenPagePrivacy) {
       buttons.push_back({ButtonKind::Primary, {T_("bot_thr_privacy", "Privacy"), [this] {
                                                  context().open(PrivacyRoute());
+                                               }}});
+    } else if (DraftRoute()) {
+      buttons.push_back({ButtonKind::Primary, {T_("bot_thr_editor", "Open editor"), [this] {
+                                                 if (const auto draft = DraftRoute())
+                                                   context().open(*draft);
                                                }}});
     } else if (row.can_restore) {
       buttons.push_back(

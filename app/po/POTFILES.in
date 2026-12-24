@@ -107,6 +107,7 @@ src/sidecar/bot/AttachedParts.cpp
 src/sidecar/bot/AttachedScreen.cpp
 src/sidecar/bot/BotParts.cpp
 src/sidecar/bot/BotWords.cpp
+src/sidecar/bot/DiffLines.cpp
 src/sidecar/bot/ExitsScreen.cpp
 src/sidecar/bot/FeedParts.cpp
 src/sidecar/bot/FeedScreen.cpp
@@ -145,6 +146,8 @@ src/sidecar/bot/compute/PlanWords.cpp
 src/sidecar/bot/compute/ProviderParts.cpp
 src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp
+src/sidecar/bot/files/FileCard.cpp
+src/sidecar/bot/files/FileScreen.cpp
 # the sidecar's Support
 src/sidecar/support/MessageRow.cpp
 src/sidecar/support/SupportComposer.cpp

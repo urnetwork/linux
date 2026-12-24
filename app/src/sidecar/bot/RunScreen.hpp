@@ -25,6 +25,7 @@
 #include "sidecar/bot/RunSecrets.hpp"
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/ThreadRow.hpp"
+#include "sidecar/bot/files/AnswerFiles.hpp"
 #include "sidecar/bot/Transcript.hpp"
 #include "sidecar/bot/WorkLine.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
@@ -128,6 +129,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   const std::shared_ptr<Told> told_;  // what a controller is told anew as it starts
   const std::shared_ptr<ThreadLinks> links_ = std::make_shared<ThreadLinks>();
+  AnswerFiles files_;
 
   // the session that shows, "" for none
   std::string agent_;

@@ -88,6 +88,15 @@ inline Route ModelChoiceRoute() { return {"T4", "choice"}; }
 inline Route FileRoute(const std::string& agent, const std::string& path) {
   return {"T43", agent + "/" + path};
 }
+// The person's draft of a file there (T44).
+inline Route FileDraftRoute(const std::string& agent, const std::string& draft,
+                            const std::string& path) {
+  return {"T44", agent + "/" + draft + "/" + path};
+}
+// The files that the person's own words may mean (T46).
+inline Route FilesRoute(const std::string& agent, const std::string& words) {
+  return {"T46", agent + "/" + words};
+}
 // The plans' own pages (T63 to T66), by the SidecarComputeSheet* that asks for one, and
 // the setup of a cloud account of the person's own (CL1).
 inline Route PlansRoute(const std::string& sheet) { return {"T63", sheet}; }

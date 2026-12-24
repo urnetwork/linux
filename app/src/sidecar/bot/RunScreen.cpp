@@ -96,7 +96,8 @@ struct RunScreen::Told {
 RunScreen::RunScreen(const ScreenContext& context, BotLinkPtr link)
     : Screen(context, T_("tab_bot", "Bot")),
       link_(std::move(link)),
-      told_(std::make_shared<Told>()) {
+      told_(std::make_shared<Told>()),
+      files_(context.host.loops()) {
   EnsureBotCss();
   MakeParts();
   HoldAll();
@@ -133,6 +134,10 @@ void RunScreen::MakeParts() {
   };
   links_->plan = [this] { context().open(PlanRoute(agent_, run_)); };
   links_->model = open("T4");
+  links_->files = [this](const std::string& text, std::function<void()> came) {
+    return files_.Of(text, agent_, std::move(came));
+  };
+  links_->openFile = [this](const std::string& path) { context().open(FileRoute(agent_, path)); };
   links_->call = [this](const std::string& callId) -> std::function<bool()> {
     if (callId.empty() || !list_) return {};
     const auto* row = list_->rows().FindIf([&callId](const urnet::SidecarThreadRow& held) {
@@ -361,6 +366,12 @@ void RunScreen::HoldAll() {
         DrawHead();
       });
 
+  files_.SetHolder(&Hold<FileNames, FileNames::Snapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return FileNames(sidecar.openFileEditorViewController(api));
+      },
+      [this](const FileNames::Snapshot*) { files_.Clear(); }));
+
   threadHolder_ = std::make_unique<ThreadHolder>(
       context().host.loops(),
       [this](const ThreadHolder::SnapshotPtr& snapshot) { DrawThread(snapshot.get()); });
@@ -425,6 +436,7 @@ void RunScreen::SetSession(const std::string& agent, const std::string& run) {
     threadKnown_ = false;
     threadDigest_.clear();
     links_->unfolded.clear();
+    files_.Clear();
     list_->Empty();
     detailsOpen_ = false;
     noticeKey_.clear();

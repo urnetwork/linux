@@ -403,6 +403,16 @@ void Screen::SetBody(Gtk::Widget& body) {
   body_.set_visible_child(body);
 }
 
+void Screen::ShowBody(Gtk::Widget* body) {
+  if (!body) {
+    body_.set_visible_child(*body_.get_first_child());
+  } else if (body->get_parent()) {
+    body_.set_visible_child(*body);
+  } else {
+    SetBody(*body);
+  }
+}
+
 void Screen::ShowsWithoutSidecar() {
   needsSidecar_ = false;
   ShowHostState();
