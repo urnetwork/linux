@@ -610,6 +610,31 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
 }
 
+// The quiet choice under the cards of a device that was away: it is there where the
+// thread offers it, and it answers no card.
+void StopAskingStandsWhereItIsOffered() {
+  int stopped = 0;
+  bot::StopAskingRow row([&stopped] { ++stopped; });
+  row.Show("");
+  Expect(!row.get_visible(), "no such choice where the thread has none");
+  row.Show(urnet::SidecarThreadStopAskingOffered);
+  NarrowPage page(row);
+  Gtk::Button* stop = ButtonNamed(row, "Stop asking in this session");
+  Expect(row.get_visible() && stop && stop->get_sensitive(), "offered, it can be pressed");
+  if (!stop) return;
+  Expect(!StandsWhole(row, "Something went wrong."), "and nothing went wrong yet");
+  g_signal_emit_by_name(stop->gobj(), "clicked");
+  Expect(stopped == 1, "a press asks for it once");
+  row.Show(urnet::SidecarThreadStopAskingAsking);
+  Expect(row.get_visible() && !stop->get_sensitive(), "it takes no second press on its way");
+  row.Show(urnet::SidecarThreadStopAskingFailed);
+  Frames(3);
+  Expect(StandsWhole(row, "Something went wrong.") && stop->get_sensitive(),
+         "one that failed says so and can be pressed again");
+  row.Show(urnet::SidecarThreadStopAskingStopped);
+  Expect(!row.get_visible(), "and once it stopped, the choice goes");
+}
+
 // In the lowest window the page has less room than a long request: its words scroll, by
 // the keyboard too, and both answers stay in the card.
 void ALongRequestScrollsOverItsAnswers() {
@@ -1556,6 +1581,7 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  StopAskingStandsWhereItIsOffered();
   ALongRequestScrollsOverItsAnswers();
   InALowWindowARequestScrollsWithTheTranscript();
   ACommandWrapsByItsRuleAtEveryWidth();

@@ -735,4 +735,23 @@ bool RunCards::End() {
   return came_;
 }
 
+StopAskingRow::StopAskingRow(std::function<void()> stop)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 4) {
+  append(failed_);
+  stop_ = MakeButton(
+      ButtonKind::Text,
+      {T_("bot_run_stop_asking_away", "Stop asking in this session"), std::move(stop)});
+  WrapButton(*stop_);
+  stop_->set_halign(Gtk::Align::START);
+  append(*stop_);
+  set_visible(false);
+}
+void StopAskingRow::Show(const std::string& stopAskingId) {
+  failed_.Show(stopAskingId == urnet::SidecarThreadStopAskingFailed
+                   ? T_("something_went_wrong", "Something went wrong.")
+                   : "");
+  SetButtonBusy(*stop_, stopAskingId == urnet::SidecarThreadStopAskingAsking);
+  set_visible(!stopAskingId.empty() && stopAskingId != urnet::SidecarThreadStopAskingStopped);
+}
+
 }  // namespace urnw::sidecar::bot

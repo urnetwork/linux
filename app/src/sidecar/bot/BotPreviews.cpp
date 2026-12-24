@@ -861,6 +861,26 @@ void AddBotPreviews(Areas& areas) {
     WordedMail(detail);
     return sample;
   });
+  // a device that was offline when the person went on here may have done it already
+  run("bot-approval-away", [] {
+    Sample sample = Running(ShortThread());
+    sample.run->agents_wait = true;
+    sample.approvals = ApprovalOf("the core's own text, which isn't drawn beside the parts");
+    auto& detail = *sample.approvals->approvals->front().detail;
+    detail.kind_id = "request";
+    detail.action_id = "mail_send";
+    WordedMail(detail);
+    urnet::SidecarApprovalNoteValue device;
+    device.id = "device";
+    device.kind_id = urnet::SidecarApprovalValueDevice;
+    device.text = "workstation in the back office";
+    urnet::SidecarApprovalNote away;
+    away.id = urnet::SidecarApprovalNoteActOffline;
+    away.values = urnet::SidecarApprovalNoteValueList{device};
+    detail.warnings->push_back(away);
+    sample.thread->stop_asking_id = urnet::SidecarThreadStopAskingFailed;
+    return sample;
+  });
   // this device may not decide it: where it can be, and never that one of them is on
   run("bot-approval-elsewhere", [] {
     Sample sample = Running(ShortThread());

@@ -168,6 +168,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box waiting_{Gtk::Orientation::VERTICAL, 12};
   // what the run waits for before it goes on, then what it only tells, then what it asks
   RunCards* cards_ = nullptr;
+  StopAskingRow* stopAsking_ = nullptr;
   AttachedCards* attached_ = nullptr;
   std::unique_ptr<RunSecrets> secrets_;
   RunCards* asks_ = nullptr;
