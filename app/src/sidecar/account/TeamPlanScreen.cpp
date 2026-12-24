@@ -717,7 +717,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     }
     say(price.empty()
             ? std::string(T_("team_seats_no_charge", "Nothing is charged now."))
-            : Format(T_("team_seats_charge_now", "Charged now, tax included: {}"), price));
+            : Format(T_("team_seats_charge_now", "Charged now: {}"), price));
     say(Format(T_("team_seats_renewal", "From {} on, they’re billed with the plan."), day));
   }
 

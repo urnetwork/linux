@@ -8,6 +8,8 @@
 
 #include "DisplayText.hpp"
 #include "I18n.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/MoreBelow.hpp"
 #include "sidecar/bot/EffectCard.hpp"
 
 namespace urnw::sidecar::bot {
@@ -425,6 +427,39 @@ void LeftOpenScreen::MakeReview() {
   effects_.onAtNewest = [this](bool at) {
     Act([at](const Controller& c) { c.setAtNewestOfReview(at); });
   };
+  effects_.set_vexpand(true);
+  reviewCover_.set_child(effects_);
+  reviewMore_ = MakeMoreBelow([this] { effects_.JumpToFoot(); });
+  reviewMore_->add_css_class("on-page");
+  reviewMore_->set_visible(false);
+  reviewCover_.add_overlay(*reviewMore_);
+  reviewCover_.signal_get_child_position().connect(
+      [this](Gtk::Widget* child, Gdk::Rectangle& at) {
+        if (child != reviewMore_) return false;
+        const int wide = reviewCover_.get_width(), high = reviewCover_.get_height();
+        const int line = MeasureOf(*reviewMore_, Gtk::Orientation::VERTICAL, wide, true);
+        // no line over it is cut in part
+        const int from = std::max(
+            static_cast<int>(WholeLinesTo(effects_, reviewCover_, std::max(high - line, 0))), 0);
+        at = Gdk::Rectangle(0, from, wide, high - from);
+        return true;
+      },
+      false);
+  effects_.onPlace = [this](double viewEnd, double height, bool isThrough) {
+    if (!reviewIsWhole_) return;
+    const bool waited = seen_.isWaiting();
+    seen_.LaidOut(viewEnd, height, isThrough);
+    ShowMoreOfReview();
+    if (reviewMore_->get_visible()) reviewCover_.queue_allocate();
+    if (seen_.isWaiting() != waited) DrawFoot();
+  };
+}
+
+void LeftOpenScreen::ShowMoreOfReview() {
+  const bool isMore = reviewIsWhole_ && seen_.isMore();
+  // the arrow keys go on from where it was
+  if (!isMore && reviewMore_->has_focus()) effects_.child_focus(Gtk::DirectionType::TAB_FORWARD);
+  reviewMore_->set_visible(isMore);
 }
 
 const LeftOpenScreen::Review* LeftOpenScreen::review() const {
@@ -643,7 +678,7 @@ void LeftOpenScreen::DrawReview() {
     reviewQuery_ = now.query;
     searchReview_->set_text(now.query);
   }
-  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &effects_);
+  OpenInner(key, VerbWords(now), [this] { Act([](const Controller& c) { c.back(); }); }, &reviewCover_);
 
   reviewUntrusted_->set_visible(now.untrusted);
   Say(*reviewTitle_, Shown(now.title));
@@ -653,6 +688,11 @@ void LeftOpenScreen::DrawReview() {
       ReadViewFor(&now, ReadWords{"", T_("something_went_wrong", "Something went wrong.")});
   if (state == urnet::SidecarReadEmpty) view.body = ReadBody::Content;
   reviewRead_.Show(view);
+  // what is loading asks for nothing yet, and what changed is read again
+  seen_.Show(content ? key + " " + std::to_string(now.version) : std::string());
+  reviewIsWhole_ = content && now.query.empty() && now.filter.empty();
+  ShowMoreOfReview();
+  effects_.Measure();
 
   // how much it takes: the conflicts first, then what is committed, or what is lost
   FactsCard::Facts facts;
@@ -820,10 +860,10 @@ void LeftOpenScreen::DrawFoot() {
     } else {
       act = {VerbWords(*now),
              [this] {
-               if (!review()) return;
+               if (!review() || !seen_.isSeen()) return;
                Act([version = review()->version](const Controller& c) { c.confirm(version); });
              },
-             false, now->can_confirm};
+             false, now->can_confirm && !seen_.isWaiting()};
     }
     buttons.push_back({ButtonKind::Primary, std::move(act), now->confirming});
   } else if (shown && shown->item && shown->item->row) {

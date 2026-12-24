@@ -1,6 +1,7 @@
-// Pages of sidecar/account/ as their previews draw them, on a display and by the app's own
-// objects: a device's first set-up with its 12 words, one that waits to be let in, and the
-// Team's plan with its seats. Without a display it is skipped (exit 77).
+// Pages where a person agrees to something for good, as their previews draw them, on a
+// display and by the app's own objects: a device's first set-up with its 12 words, one that
+// waits to be let in, the Team's plan with its seats, and what is left open. Without a
+// display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
 #include <gtkmm.h>
@@ -17,6 +18,7 @@
 #include "sidecar/Notices.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/bot/BotPreviews.hpp"
 
 namespace {
 
@@ -90,6 +92,7 @@ struct Shell {
     account::AddSetUp(areas);
     account::AddWaiting(areas);
     account::AddTeamPlan(areas);
+    bot::AddBotPreviews(areas);
   }
   urnw::SdkHost sdk;
   Host host{sdk};
@@ -213,8 +216,20 @@ void SeatsAreAskedForBeforeTheyCost(Shell& shell) {
   press("−");
   Expect(Works(*seats.page, "Remove seats"), "and one fewer");
   Shown more(shell, "team-seats-more", 800);
-  Expect(AnyWindowSays("Charged now, tax included: \u2068$21.45\u2069"),
+  Expect(AnyWindowSays("Charged now: \u2068$21.45\u2069"),
          "a change says what it costs at once");
+}
+
+void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
+  Shown review(shell, "bot-left-open-finish", 420);
+  Expect(!Works(*review.page, "Finish"), "a command below the edge keeps Finish waiting");
+  auto* more = ButtonOf(*review.page, "More below");
+  Expect(more != nullptr, "and it is said that more follows");
+  if (more) g_signal_emit_by_name(more->gobj(), "clicked");
+  Settle();
+  Expect(Works(*review.page, "Finish"), "at the end of the rows it can be pressed");
+  Shown whole(shell, "bot-left-open-drop", 1400);
+  Expect(Works(*whole.page, "Drop"), "what fits never waits");
 }
 
 }  // namespace
@@ -233,7 +248,7 @@ extern "C" int __wrap_main(int, char**) {
        {TheWordsAreTakenAsWrittenOnceAllOfThemWereInView, TheWordsGoWhenThePageIsOutOfSight,
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
-        SeatsAreAskedForBeforeTheyCost})
+        SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

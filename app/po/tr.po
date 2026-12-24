@@ -28241,8 +28241,8 @@ msgstr "Koltuklar veya fiyatları değişti. Kontrol edip devam et."
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
 msgctxt "team_seats_charge_now"
-msgid "Charged now, tax included: {}"
-msgstr "Şimdi alınacak, vergi dahil: {}"
+msgid "Charged now: {}"
+msgstr "Şimdi alınacak: {}"
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
 msgctxt "team_seats_for_waiting"

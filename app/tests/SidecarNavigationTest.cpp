@@ -385,6 +385,21 @@ UR_TEST(ANewestFirstListTurnsBothEndsAround) {
 
 // The kit's "shown" cases (Android's kit-vectors.json), from the state on: which
 // state a read is in is decided and tested in the sdk.
+UR_TEST(AListIsGoneThroughAtItsFootOrHundredsOfRowsOn) {
+  ListWindow window(ListWindow::Newest::Top);
+  window.SetEnds(ListEnd::None, ListEnd::None);
+  UR_EXPECT(!window.isThrough(false));
+  UR_EXPECT(window.isThrough(true));
+  // more rows are still to come under the last one
+  for (const ListEnd below : {ListEnd::More, ListEnd::Loading, ListEnd::Failed}) {
+    window.SetEnds(below, ListEnd::None);
+    UR_EXPECT(!window.isThrough(true));
+  }
+  // so far on that its first rows are no longer held
+  window.SetEnds(ListEnd::More, ListEnd::More);
+  UR_EXPECT(window.isThrough(false));
+}
+
 UR_TEST(EachStateOfAReadHasItsOwnWords) {
   const ReadWords words{"No sessions yet", "Sessions couldn't be read", "", "Only an admin can see this", ""};
   const auto view = [&words](const Read& read) {

@@ -30110,8 +30110,8 @@ msgstr "席位或价格已变更。请确认后继续。"
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
 msgctxt "team_seats_charge_now"
-msgid "Charged now, tax included: {}"
-msgstr "现在收取（含税）：{}"
+msgid "Charged now: {}"
+msgstr "现在收取：{}"
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
 msgctxt "team_seats_for_waiting"

@@ -134,6 +134,15 @@ class ListWindow {
     return ask;
   }
 
+  // For what is decided by all of the rows, in a list that begins at its top: whether they
+  // were gone through, with its foot in view or not. Hundreds of rows on, where it no longer
+  // holds its first ones, the counts over them speak for the rest.
+  bool isThrough(bool atFoot) const {
+    const ListEnd above = newest_ == Newest::Top ? newer_ : older_;
+    const ListEnd below = newest_ == Newest::Top ? older_ : newer_;
+    return above != ListEnd::None || (atFoot && below == ListEnd::None);
+  }
+
   // Whether to keep the newest row in view as rows arrive: at the newest end of
   // the whole list, not of a window with newer rows past it.
   bool follows() const { return following_ && newer_ == ListEnd::None; }

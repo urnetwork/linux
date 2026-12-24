@@ -28154,8 +28154,8 @@ msgstr "좌석이나 가격이 바뀌었습니다. 확인한 후 계속하세요
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): before the person agrees to more seats. {amount} is money, such as $6.45.
 msgctxt "team_seats_charge_now"
-msgid "Charged now, tax included: {}"
-msgstr "지금 청구되는 금액(세금 포함): {}"
+msgid "Charged now: {}"
+msgstr "지금 청구되는 금액: {}"
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what a seat for each person who waits costs.
 msgctxt "team_seats_for_waiting"
