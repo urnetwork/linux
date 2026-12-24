@@ -234,6 +234,17 @@ void WhatIsLeftOpenIsFinishedOnceAllOfItWasInView(Shell& shell) {
   Expect(Works(*whole.page, "Drop"), "what fits never waits");
 }
 
+// A second try can cost a second time, which is said with the question and not beside it.
+void ASecondTrySaysThatItMayCostAgain(Shell& shell) {
+  Shown run(shell, "bot-charged", 1100);
+  Expect(Says(*run.page, "The first try may have been charged. Trying again may cost you a second "
+                         "time."),
+         "a call that may have been paid for says so");
+  Expect(Says(*run.page, "Retry") && Says(*run.page, "Stop"), "over its answers");
+  Shown limit(shell, "bot-limit", 1100);
+  Expect(!Says(*limit.page, "The first try may have been charged"), "and no other question does");
+}
+
 // ---- a sign-out --------------------------------------------------------------------------
 
 // The sheet that asks, over any window.
@@ -309,8 +320,8 @@ extern "C" int __wrap_main(int, char**) {
         AStoreOfItsOwnSaysWhatIsLostBeforeItIsMade, ADeviceThatWaitsShowsItsWholeNumber,
         ACodeIsAskedForWhereOnlyItHelps, ATeamIsBoughtOnceWhatItMeansWasInView,
         SeatsAreAskedForBeforeTheyCost, WhatIsLeftOpenIsFinishedOnceAllOfItWasInView,
-        NobodyIsSignedOutWhileNothingAnswers, AStorageGoesOnlyWithItsOwnYes,
-        WhatIsOnItsWayCantBeLeft})
+        ASecondTrySaysThatItMayCostAgain, NobodyIsSignedOutWhileNothingAnswers,
+        AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

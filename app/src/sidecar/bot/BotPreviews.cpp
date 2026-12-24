@@ -340,6 +340,27 @@ urnet::SidecarRunRequest LimitRequest() {
   return request;
 }
 
+// A call to the model whose answer was lost: it may have been paid for already.
+urnet::SidecarRunRequest ChargedRequest() {
+  urnet::SidecarRunRequest request;
+  request.key = "charged";
+  request.version = 1;
+  request.kind = urnet::SidecarRunRequestSelect;
+  request.purpose = urnet::SidecarRunPurposeModelFailure;
+  request.title = "Claude Opus 5.5 didn't answer";
+  request.message = "The connection to the provider broke off.";
+  request.maybe_charged = true;
+  request.can_answer = request.can_cancel = true;
+  urnet::SidecarRunRequestOption retry;
+  retry.option = "retry";
+  retry.choice = urnet::SidecarRunChoiceRetry;
+  urnet::SidecarRunRequestOption stop;
+  stop.option = "stop";
+  stop.choice = urnet::SidecarRunChoiceStop;
+  request.options = urnet::SidecarRunRequestOptionList{retry, stop};
+  return request;
+}
+
 urnet::SidecarRunRequest NoticeRequest() {
   urnet::SidecarRunRequest request;
   request.key = "notice";
@@ -805,6 +826,11 @@ void AddBotPreviews(Areas& areas) {
     row.approval->answer_devices =
         urnet::StringList{"Sam's phone", "workstation in the back office", "home-server"};
     sample.thread->waiting = urnet::SidecarThreadRowList{row};
+    return sample;
+  });
+  run("bot-charged", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({ChargedRequest()});
     return sample;
   });
   run("bot-limit", [] {

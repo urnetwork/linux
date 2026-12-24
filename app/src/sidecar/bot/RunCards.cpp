@@ -406,7 +406,14 @@ class RequestCard : public Card {
         review
             ? std::string(T_("delivery_review_reading", "The reviewer’s reading of the result"))
             : Paragraphs({request.untrusted ? T_("bot_run_untrusted_text", "Untrusted text") : "",
-                          Shown(request.message), limit ? LimitWords(request) : "", last});
+                          Shown(request.message), limit ? LimitWords(request) : "",
+                          // the answer was lost on the way, and nobody knows whether it was paid
+                          request.maybe_charged
+                              ? T_("bot_run_maybe_charged",
+                                   "The first try may have been charged. Trying again may cost "
+                                   "you a second time.")
+                              : "",
+                          last});
     if (kind == urnet::SidecarRunRequestSelect || review) {
       AddChoice(request, review);
     } else {
