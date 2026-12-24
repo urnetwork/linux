@@ -78,7 +78,11 @@ UR_TEST(SidecarProviderKeys_TheKeyIsInItsFieldAlone) {
   UR_EXPECT_FALSE(wiring::Contains(sheet, "g_message(") || wiring::Contains(sheet, "g_warning(") ||
                   wiring::Contains(sheet, "g_debug("));
   // an input method neither learns it nor corrects it, and another step empties the field
-  UR_EXPECT_TRUE(wiring::Contains(sheet, "GTK_INPUT_HINT_PRIVATE | GTK_INPUT_HINT_NO_SPELLCHECK"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "key_ = account::MakeSecretEntry(TitleOf(step));"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(wiring::ReadCode("sidecar/account/AccountParts.cpp"),
+                           "Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name) {"),
+      "GTK_INPUT_HINT_PRIVATE | GTK_INPUT_HINT_NO_SPELLCHECK"));
   const std::string make =
       wiring::FunctionBody(sheet, "void ProviderKeySheet::Make(const Step& step) {");
   UR_EXPECT_TRUE(wiring::Contains(

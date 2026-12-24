@@ -19,6 +19,7 @@
 #include "sidecar/bot/compute/ComputePreviews.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/files/FileArea.hpp"
+#include "sidecar/bot/git/GitArea.hpp"
 #include "sidecar/bot/goapps/GoAppsArea.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
 
@@ -55,6 +56,7 @@ void AddBot(Areas& areas) {
     return Gtk::make_managed<bot::PlanRequests>(over, context, link);
   });
   bot::AddFiles(areas);
+  bot::AddGit(areas, link);
   bot::AddPrograms(areas, link);
   bot::AddGoApps(areas, link);
 #ifdef UR_DEVELOPER_SHELL
@@ -64,6 +66,7 @@ void AddBot(Areas& areas) {
   bot::AddCloudPreviews(areas);
   bot::AddOwnPlanPreviews(areas);
   bot::AddProviderKeyPreviews(areas);
+  bot::AddGitPreviews(areas);
 #endif
 }
 

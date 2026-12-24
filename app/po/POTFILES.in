@@ -178,6 +178,12 @@ src/sidecar/bot/compute/ProvidersScreen.cpp
 src/sidecar/bot/compute/WaysView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+# the Bot's git and other sign-ins
+src/sidecar/bot/git/GitScreen.cpp
+src/sidecar/bot/git/GitSheet.cpp
+src/sidecar/bot/git/GitWords.cpp
+src/sidecar/bot/git/KeyForm.cpp
+src/sidecar/bot/git/PersonWait.hpp
 # the Bot's Go apps
 src/sidecar/bot/goapps/GoAppAsks.cpp
 src/sidecar/bot/goapps/GoAppBuildScreen.cpp

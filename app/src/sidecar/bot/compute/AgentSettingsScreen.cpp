@@ -112,6 +112,11 @@ void AgentSettingsScreen::MakeDefaults() {
   instructions_->SetGo();
   instructions_->OnPress([this] { context().open(InstructionsRoute()); });
   first->Add(*instructions_);
+  auto* git = Gtk::make_managed<Row>(T_("git_title", "Git and sign-ins"));
+  git->SetNote(T_("git_row", "SSH keys, hosts and repositories"));
+  git->SetGo();
+  git->OnPress([this] { context().open(GitRoute()); });
+  first->Add(*git);
 
   defaults_.AddTitle(T_("agent_prefs_hedge", "Hedge slow first tokens"));
   hedge_ = Gtk::make_managed<Choice>(

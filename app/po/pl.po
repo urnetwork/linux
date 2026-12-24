@@ -1651,6 +1651,16 @@ msgctxt "approval_act_forward"
 msgid "Forward a port"
 msgstr "Przekierować port"
 
+#. What an agent asks to do: push commits to a repository on a git host outside URnetwork
+msgctxt "approval_act_git_push"
+msgid "Push to a git host"
+msgstr "Wykonać push na serwer Git"
+
+#. What an agent asks to do: use a repository on a git host outside URnetwork
+msgctxt "approval_act_git_repository_use"
+msgid "Use a git repository"
+msgstr "Użyć repozytorium Git"
+
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
 msgid "Invite a person"
@@ -1810,6 +1820,16 @@ msgstr "Budżet teraz"
 msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "Budżet jest na"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.
+msgctxt "approval_field_commit_after"
+msgid "Commit after the push"
+msgstr "Commit po pushu"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host now, before the push.
+msgctxt "approval_field_commit_now"
+msgid "Commit there now"
+msgstr "Commit tam teraz"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
 msgctxt "approval_field_commits"
@@ -2680,6 +2700,11 @@ msgstr "Może czytać Twoje repozytoria i historię. Pyta, zanim odczyta Twoją 
 msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "Będzie czytać pocztę przychodzącą każdego członka i każdą skrzynkę, do której członek da jej dostęp."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
+msgctxt "approval_note_instead_git_list"
+msgid "Another device can approve this, or add the repository yourself in Settings."
+msgstr "Może to zatwierdzić inne urządzenie albo dodaj repozytorium samodzielnie w Ustawieniach."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
@@ -5715,6 +5740,11 @@ msgstr "To już nie jest otwarte."
 msgctxt "bot_thr_ignored"
 msgid "Ignored files, not archived"
 msgstr "Ignorowane pliki, bez archiwizacji"
+
+#. Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.
+msgctxt "bot_thr_kept_unread"
+msgid "Couldn’t check for unsaved work"
+msgstr "Nie udało się sprawdzić, czy jest niezapisana praca"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_lost"
@@ -15839,6 +15869,509 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "Tego przecenionego podarunku nie można zrealizować na koncie, które otrzymało już ofertę powitalną. Przekaż go komuś innemu."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {name} is a repository or a host.
+msgctxt "git_added"
+msgid "Added {}"
+msgstr "Dodano: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before a time: when a key or a repository was added.
+msgctxt "git_added_at"
+msgid "Added"
+msgstr "Dodano"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a repository's address such as git@git.example:owner/name.
+msgctxt "git_address"
+msgid "SSH address"
+msgstr "Adres SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. After saving.
+msgctxt "git_address_not_made"
+msgid "The name is saved, but the address couldn’t be made. Make it in Burner."
+msgstr "Nazwa jest zapisana, ale nie udało się utworzyć adresu. Utwórz go w Burner."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the form.
+msgctxt "git_address_not_ready"
+msgid "This address can’t receive mail yet."
+msgstr "Ten adres nie może jeszcze odbierać poczty."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Nobody knows whether the last change was made.
+msgctxt "git_check"
+msgid "The answer was lost. Look at the list before you try again."
+msgstr "Odpowiedź zaginęła. Zajrzyj na listę, zanim spróbujesz ponownie."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label: the short form of a key that a person can compare.
+msgctxt "git_fingerprint"
+msgid "Fingerprint"
+msgstr "Odcisk"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a git host's name.
+msgctxt "git_host"
+msgid "Host"
+msgstr "Serwer"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_add"
+msgid "Add a host"
+msgstr "Dodaj serwer"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {when} is a time as in "9 min. ago" or a date: when the person confirmed the host's key.
+msgctxt "git_host_confirmed"
+msgid "Confirmed {}"
+msgstr "Potwierdzono: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_key_ask"
+msgid "Compare the host’s key"
+msgstr "Porównaj klucz serwera"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_key_note"
+msgid "{} shows this key for the first time. Compare it with the one on the host’s own page, or ask who runs the host."
+msgstr "Serwer {} pokazuje ten klucz pierwszy raz. Porównaj go z kluczem na własnej stronie serwera albo zapytaj osobę, która go prowadzi."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the fingerprint; {type} is a kind of key such as Ed25519.
+msgctxt "git_host_key_of"
+msgid "{} fingerprint"
+msgstr "Odcisk {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its button: the person compared the two.
+msgctxt "git_host_key_yes"
+msgid "It matches"
+msgstr "Zgadza się"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host whose keys the app has already.
+msgctxt "git_host_known"
+msgid "Comes with URnetwork"
+msgstr "Wbudowany w URnetwork"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_host_remove_ask"
+msgid "Remove this host?"
+msgstr "Usunąć ten serwer?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_remove_note"
+msgid "You compare its key again when you add it back."
+msgstr "Gdy dodasz go z powrotem, znowu porównasz jego klucz."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section: git hosts.
+msgctxt "git_hosts"
+msgid "Hosts"
+msgstr "Serwery"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it.
+msgctxt "git_hosts_note"
+msgid "You compare a host’s key once. After that, a host that shows another key is refused."
+msgstr "Klucz serwera porównujesz raz. Potem serwer, który pokaże inny klucz, zostanie odrzucony."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_is_there"
+msgid "{} is already on the list"
+msgstr "{} jest już na liście"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A key that has no name, and the label of the key a repository opens with.
+msgctxt "git_key"
+msgid "SSH key"
+msgstr "Klucz SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_key_add"
+msgid "Add an SSH key"
+msgstr "Dodaj klucz SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.
+msgctxt "git_key_bring"
+msgid "Use my key"
+msgstr "Użyj mojego klucza"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_bring_note"
+msgid "A private key of your own, as a file or copied text."
+msgstr "Twój własny klucz prywatny jako plik lub skopiowany tekst."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a key the person already had.
+msgctxt "git_key_brought"
+msgid "You brought this key, so it may be in use elsewhere too."
+msgstr "Ten klucz pochodzi od Ciebie, więc może być używany także gdzie indziej."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, and a line under a repository for which several keys could be used.
+msgctxt "git_key_choose"
+msgid "Choose a key"
+msgstr "Wybierz klucz"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The key that was picked; {name} is a file's name or git_key_pasted.
+msgctxt "git_key_chosen"
+msgid "Ready: {}"
+msgstr "Gotowe: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, while a repository is added and there is no key yet.
+msgctxt "git_key_first"
+msgid "First, an SSH key"
+msgstr "Najpierw klucz SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.
+msgctxt "git_key_first_note"
+msgid "{} opens with an SSH key, and you have none yet."
+msgstr "{} otwiera się kluczem SSH, a nie masz jeszcze żadnego."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
+msgctxt "git_key_former"
+msgid "{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host."
+msgstr "Urządzenie {} miało ten klucz i nie jest już Twoje. Zastąp klucz, a potem usuń stary na każdym serwerze."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same where the device's name isn't known.
+msgctxt "git_key_former_unnamed"
+msgid "A device that isn’t yours any more had this key. Replace the key, then remove the old one at each host."
+msgstr "Urządzenie, które nie jest już Twoje, miało ten klucz. Zastąp klucz, a potem usuń stary na każdym serwerze."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A choice and a button: the device makes a new key.
+msgctxt "git_key_make"
+msgid "Make a key"
+msgstr "Utwórz klucz"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_make_note"
+msgid "This device makes a new key. You then add its public half at the host."
+msgstr "To urządzenie utworzy nowy klucz. Potem dodasz jego część publiczną na serwerze."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field.
+msgctxt "git_key_name"
+msgid "Name for this key"
+msgstr "Nazwa tego klucza"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Stands for a key's name where it was pasted and not a file.
+msgctxt "git_key_pasted"
+msgid "Copied text"
+msgstr "Skopiowany tekst"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_key_remove_ask"
+msgid "Remove this SSH key?"
+msgstr "Usunąć ten klucz SSH?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_key_remove_note"
+msgid "It goes from all your devices. Its public half stays at each host until you remove it there."
+msgstr "Zniknie ze wszystkich Twoich urządzeń. Jego część publiczna zostanie na każdym serwerze, dopóki jej tam nie usuniesz."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Afterwards.
+msgctxt "git_key_removed"
+msgid "Key removed. Remove its public half at each host too."
+msgstr "Klucz usunięty. Usuń też jego część publiczną na każdym serwerze."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A button and a sheet's title.
+msgctxt "git_key_replace"
+msgid "Replace key"
+msgstr "Zastąp klucz"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 1.
+msgctxt "git_key_step_copy"
+msgid "1. Copy the public key. It’s no secret."
+msgstr "1. Skopiuj klucz publiczny. Nie jest tajny."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 4, after a key was replaced.
+msgctxt "git_key_step_old"
+msgid "4. Remove the old key there. It works until you do."
+msgstr "4. Usuń tam stary klucz. Do tego czasu działa."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2.
+msgctxt "git_key_step_open"
+msgid "2. Open the SSH keys page of your account at the host."
+msgstr "2. Otwórz stronę kluczy SSH swojego konta na serwerze."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2 where the host is known; {host} is its name.
+msgctxt "git_key_step_open_at"
+msgid "2. Open the SSH keys page of your account at {}."
+msgstr "2. Otwórz stronę kluczy SSH swojego konta na serwerze {}."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 3.
+msgctxt "git_key_step_paste"
+msgid "3. Add a new key there, paste this one, and save."
+msgstr "3. Dodaj tam nowy klucz, wklej ten i zapisz."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of the steps that follow: how the public key gets to a git host such as a code hosting site.
+msgctxt "git_key_steps"
+msgid "Add to a host"
+msgstr "Dodaj na serwerze"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_keys"
+msgid "SSH keys"
+msgstr "Klucze SSH"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.
+msgctxt "git_keys_note"
+msgid "One key works on all your devices. Agents never see it."
+msgstr "Jeden klucz działa na wszystkich Twoich urządzeniach. Agenci nigdy go nie widzą."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch in the form. Burner is the app's mail, a product name, not translated.
+msgctxt "git_make_address"
+msgid "Make this address in Burner"
+msgstr "Utwórz ten adres w Burner"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before the names of the repositories that a key opens.
+msgctxt "git_opens"
+msgid "Opens"
+msgstr "Otwiera"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_own_ask"
+msgid "Connect directly?"
+msgstr "Połączyć bezpośrednio?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text: the device would connect to the host without URnetwork in between.
+msgctxt "git_own_note"
+msgid "Only this device’s own connection reaches git at {}. The host may then see this device’s own internet address."
+msgstr "Tylko własne połączenie tego urządzenia dociera do Git na serwerze {}. Serwer może wtedy zobaczyć własny adres internetowy tego urządzenia."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host for which the person said yes to that.
+msgctxt "git_own_used"
+msgid "Reached by this device’s own connection."
+msgstr "Dostęp przez własne połączenie tego urządzenia."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: the secret words that protect a key's file.
+msgctxt "git_passphrase"
+msgid "Passphrase"
+msgstr "Hasło klucza"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that field.
+msgctxt "git_passphrase_note"
+msgid "Only if your key has one. It isn’t kept."
+msgstr "Tylko jeśli Twój klucz je ma. Nie jest przechowywane."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The name and mail address that the person's git commits carry.
+msgctxt "git_person"
+msgid "Name and address"
+msgstr "Nazwa i adres e-mail"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's button: opens the form.
+msgctxt "git_person_choose"
+msgid "Choose"
+msgstr "Wybierz"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the mail address field.
+msgctxt "git_person_mail"
+msgid "Git hosts send a check to this address, so it must receive mail."
+msgstr "Serwery Git wysyłają na ten adres wiadomość sprawdzającą, więc musi on odbierać pocztę."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A small mark on that row: a commit needs it.
+msgctxt "git_person_needed"
+msgid "Needed"
+msgstr "Potrzebne"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.
+msgctxt "git_person_none"
+msgid "Not set"
+msgstr "Nie ustawiono"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
+msgctxt "git_person_note"
+msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
+msgstr "Commity Twoich agentów mają tę nazwę i ten adres. Widzi je każdy, kto może czytać repozytorium."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
+msgctxt "git_person_wait"
+msgid "Name for commits"
+msgstr "Nazwa w commitach"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.
+msgctxt "git_person_wait_note"
+msgid "An agent wants to commit. Choose the name and address that your commits carry."
+msgstr "Agent chce zrobić commit. Wybierz nazwę i adres, które będą miały Twoje commity."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
+msgctxt "git_provider_keys"
+msgid "Provider keys"
+msgstr "Klucze dostawców"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep git@host:owner/name as it is in every language.
+msgctxt "git_refused_address"
+msgid "That isn’t a git address. Write it as git@host:owner/name."
+msgstr "To nie jest adres Git. Zapisz go jako git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_refused_address_not_ssh"
+msgid "Git hosts are reached by SSH only. Write the address as git@host:owner/name."
+msgstr "Z serwerami Git można się łączyć tylko przez SSH. Zapisz adres jako git@host:owner/name."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr "Ta wersja nie może odczytać tego, co jest tu zapisane. Zaktualizuj URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_device"
+msgid "SSH keys can be changed only in the app on one of your own devices."
+msgstr "Klucze SSH można zmieniać tylko w aplikacji na jednym z Twoich własnych urządzeń."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.
+msgctxt "git_refused_host_changed"
+msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
+msgstr "Serwer {} pokazuje inny klucz niż ten potwierdzony przez Ciebie. Zapytaj osobę, która go prowadzi, zanim usuniesz stary."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_host_unknown"
+msgid "Confirm this host’s key first."
+msgstr "Najpierw potwierdź klucz tego serwera."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_not_private"
+msgid "That isn’t a private SSH key."
+msgstr "To nie jest prywatny klucz SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_passphrase"
+msgid "This key needs its passphrase."
+msgstr "Ten klucz wymaga swojego hasła."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep .pub.
+msgctxt "git_refused_key_public"
+msgid "That is the public half of a key. The private one is the file without .pub."
+msgstr "To jest publiczna część klucza. Klucz prywatny to plik bez .pub."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_waiting"
+msgid "This device doesn’t have the key yet. Another of your devices gives it one while both are on."
+msgstr "To urządzenie nie ma jeszcze klucza. Przekaże mu go inne z Twoich urządzeń, gdy oba będą włączone."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_weak"
+msgid "This kind of key is too weak. Make a new one."
+msgstr "Ten rodzaj klucza jest za słaby. Utwórz nowy."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_max_count"
+msgid "There is no room for another one. Remove one first."
+msgstr "Nie ma miejsca na kolejny wpis. Najpierw usuń jakiś."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_name"
+msgid "Write a name and an email address, each on one line."
+msgstr "Wpisz nazwę i adres e-mail, każde w jednym wierszu."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Network: the person's URnetwork account.
+msgctxt "git_refused_network"
+msgid "This network can’t keep SSH keys yet."
+msgstr "Ta sieć nie może jeszcze przechowywać kluczy SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_no_key"
+msgid "There is no SSH key yet."
+msgstr "Nie ma jeszcze klucza SSH."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_enrolled"
+msgid "This device isn’t set up in the network yet."
+msgstr "To urządzenie nie jest jeszcze skonfigurowane w sieci."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_found"
+msgid "This is no longer here."
+msgstr "Tego już tu nie ma."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_off"
+msgid "Your team has turned off git hosts outside URnetwork."
+msgstr "Twój zespół wyłączył serwery Git poza URnetwork."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_own_connection"
+msgid "Only this device’s own connection reaches this host. Add the host again to allow it."
+msgstr "Tylko własne połączenie tego urządzenia dociera do tego serwera. Dodaj serwer ponownie, aby na to zezwolić."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.
+msgctxt "git_refused_own_off"
+msgid "Your team sends git through its own exit, which can’t reach this host."
+msgstr "Twój zespół kieruje Git przez własne wyjście, które nie dociera do tego serwera."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_policy_unread"
+msgid "This device hasn’t read the network’s settings yet. Try again in a moment."
+msgstr "To urządzenie nie odczytało jeszcze ustawień sieci. Spróbuj ponownie za chwilę."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unavailable"
+msgid "Git hosts outside URnetwork can’t be used on this device."
+msgstr "Serwerów Git poza URnetwork nie można używać na tym urządzeniu."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unreachable"
+msgid "The host can’t be reached."
+msgstr "Serwer jest nieosiągalny."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_wrong_passphrase"
+msgid "That isn’t the key’s passphrase."
+msgstr "To nie jest hasło tego klucza."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_removed"
+msgid "Removed {}"
+msgstr "Usunięto: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_repositories"
+msgid "Repositories"
+msgstr "Repozytoria"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.
+msgctxt "git_repositories_none"
+msgid "No repository yet. An agent asks you before it uses one."
+msgstr "Nie ma jeszcze repozytoriów. Agent zapyta Cię, zanim jakiegoś użyje."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.
+msgctxt "git_repositories_note"
+msgid "Your agents can read a repository on this list without asking. Each push still asks you."
+msgstr "Twoi agenci mogą czytać repozytorium z tej listy bez pytania. O każdy push nadal zapytamy."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_repository_add"
+msgid "Add a repository"
+msgstr "Dodaj repozytorium"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title: takes it off the person's list, deletes nothing at the host.
+msgctxt "git_repository_remove_ask"
+msgid "Remove this repository?"
+msgstr "Usunąć to repozytorium?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the question before a repository goes off the list: what an agent already took into its session.
+msgctxt "git_repository_remove_copies"
+msgid "A copy in an open session stays there until you close or delete the session."
+msgstr "Kopia w otwartej sesji zostanie tam, dopóki nie zamkniesz lub nie usuniesz tej sesji."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_repository_remove_note"
+msgid "It stays at its host. An agent asks you again before it uses it."
+msgstr "Zostanie na swoim serwerze. Agent zapyta Cię ponownie, zanim go użyje."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that row: what the page has.
+msgctxt "git_row"
+msgid "SSH keys, hosts and repositories"
+msgstr "Klucze SSH, serwery i repozytoria"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section with links to other pages.
+msgctxt "git_sign_ins"
+msgid "Other sign-ins"
+msgstr "Inne logowania"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Before a list of repositories that can no longer be opened after a removal.
+msgctxt "git_stops_opening"
+msgid "This stops opening:"
+msgstr "To przestanie się otwierać:"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The page's title, and the row that opens it: git outside URnetwork, and links to the other sign-ins that agents' tools use.
+msgctxt "git_title"
+msgid "Git and sign-ins"
+msgstr "Git i logowania"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the lists: entries a newer version wrote, {count} of them.
+msgctxt "git_unread_count"
+msgid "This version can’t read {} entry. Update URnetwork."
+msgid_plural "This version can’t read {} entries. Update URnetwork."
+msgstr[0] "Ta wersja nie może odczytać {} wpisu. Zaktualizuj URnetwork."
+msgstr[1] "Ta wersja nie może odczytać {} wpisów. Zaktualizuj URnetwork."
+msgstr[2] "Ta wersja nie może odczytać {} wpisów. Zaktualizuj URnetwork."
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
 msgctxt "go_app_add_module"
 msgid "Add module"
@@ -17245,6 +17778,152 @@ msgstr "Dołącz do ruchu"
 msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "Dołącz do URnetwork"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
+msgctxt "kept_busy"
+msgid "In use now"
+msgstr "Teraz w użyciu"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: commits that are only here.
+msgctxt "kept_commits"
+msgid "{} commit"
+msgid_plural "{} commits"
+msgstr[0] "{} commit"
+msgstr[1] "{} commity"
+msgstr[2] "{} commitów"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A question's title.
+msgctxt "kept_delete_ask"
+msgid "Delete this folder?"
+msgstr "Usunąć ten folder?"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Its text, before a list.
+msgctxt "kept_delete_note"
+msgid "Everything in it is deleted and can’t be brought back. This is saved nowhere else:"
+msgstr "Wszystko w nim zostanie usunięte i nie da się tego odzyskać. To nie jest zapisane nigdzie indziej:"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a session's name.
+msgctxt "kept_deleted"
+msgid "Deleted {}"
+msgstr "Usunięto: {}"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Over the folders, where the disk is nearly full.
+msgctxt "kept_disk_low"
+msgid "This device has little room left. Delete a folder you no longer need."
+msgstr "Na tym urządzeniu zostało mało miejsca. Usuń folder, którego już nie potrzebujesz."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. In place of the folders, once there is none.
+msgctxt "kept_empty"
+msgid "Everything is saved."
+msgstr "Wszystko jest zapisane."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: files that are changed and not committed.
+msgctxt "kept_files"
+msgid "{} changed file"
+msgid_plural "{} changed files"
+msgstr[0] "{} zmieniony plik"
+msgstr[1] "{} zmienione pliki"
+msgstr[2] "{} zmienionych plików"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: it is from a network the device was in before.
+msgctxt "kept_former"
+msgid "From a network this device has left"
+msgstr "Z sieci, którą to urządzenie opuściło"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A second line after a push.
+msgctxt "kept_gone"
+msgid "The folder is gone too, as everything in it is saved."
+msgstr "Folderu też już nie ma, bo wszystko, co w nim było, jest zapisane."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. After Push, where nothing was left to send; {name} is a repository.
+msgctxt "kept_is_there"
+msgid "The host already has every commit of {}."
+msgstr "Serwer ma już wszystkie commity z {}."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository that has no name since an agent made it there.
+msgctxt "kept_made_here"
+msgid "Made in this session"
+msgstr "Utworzono w tej sesji"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under the title, over the folders.
+msgctxt "kept_note"
+msgid "This work is on this device only. It stays here until it’s saved, or until you delete it."
+msgstr "Ta praca jest tylko na tym urządzeniu. Zostanie tu, dopóki nie zostanie zapisana lub dopóki jej nie usuniesz."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: shows what a push would change at the host.
+msgctxt "kept_push_review"
+msgid "Review the push"
+msgstr "Sprawdź push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: sends the commits to the host.
+msgctxt "kept_push_send"
+msgid "Push"
+msgstr "Wykonaj push"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a repository.
+msgctxt "kept_pushed"
+msgid "Pushed {}"
+msgstr "Wykonano push: {}"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository on an outside git host: the person can push its commits.
+msgctxt "kept_pushes"
+msgid "Ready to push"
+msgstr "Gotowe do pusha"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_busy"
+msgid "This is in use right now. Try again in a moment."
+msgstr "To jest teraz w użyciu. Spróbuj ponownie za chwilę."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_changed"
+msgid "The host has changed since you looked. Look at the push again."
+msgstr "Od Twojego ostatniego sprawdzenia na serwerze coś się zmieniło. Obejrzyj push jeszcze raz."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Git and sign-ins is the page git_title.
+msgctxt "kept_refused_not_listed"
+msgid "This repository isn’t on your list. Add it in Git and sign-ins first."
+msgstr "Tego repozytorium nie ma na Twojej liście. Najpierw dodaj je w „Git i logowania”."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_nothing"
+msgid "There is no commit here to push."
+msgstr "Nie ma tu commita do pusha."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_refused"
+msgid "The host refused the push."
+msgstr "Serwer odrzucił push."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_uncertain"
+msgid "The connection ended before the host answered. Look at the push again to see whether it arrived."
+msgstr "Połączenie zakończyło się, zanim serwer odpowiedział. Obejrzyj push jeszcze raz, aby sprawdzić, czy dotarł."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository in such a folder: the device saves it without the person.
+msgctxt "kept_saves"
+msgid "Saves by itself soon"
+msgstr "Wkrótce zapisze się samo"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of files that nothing saves.
+msgctxt "kept_stays"
+msgid "Only in this folder"
+msgstr "Tylko w tym folderze"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
+msgctxt "kept_title"
+msgid "Unsaved work"
+msgstr "Niezapisana praca"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
+msgctxt "kept_unnamed"
+msgid "Session without a name"
+msgstr "Sesja bez nazwy"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder, and in the question before it is deleted.
+msgctxt "kept_unread"
+msgid "Part of this can’t be read, so there may be more."
+msgstr "Części nie można odczytać, więc może być tego więcej."
 
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"

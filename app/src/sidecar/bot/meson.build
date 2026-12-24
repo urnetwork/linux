@@ -38,5 +38,6 @@ sidecar_sources += files(
 sidecar_test_sources += files('../../../tests/SidecarBotThreadTest.cpp')
 subdir('compute')
 subdir('files')
+subdir('git')
 subdir('goapps')
 subdir('programs')

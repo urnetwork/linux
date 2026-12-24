@@ -1647,6 +1647,16 @@ msgctxt "approval_act_forward"
 msgid "Forward a port"
 msgstr "포트 전달"
 
+#. What an agent asks to do: push commits to a repository on a git host outside URnetwork
+msgctxt "approval_act_git_push"
+msgid "Push to a git host"
+msgstr "Git 호스트에 푸시"
+
+#. What an agent asks to do: use a repository on a git host outside URnetwork
+msgctxt "approval_act_git_repository_use"
+msgid "Use a git repository"
+msgstr "Git 저장소 사용"
+
 #. What an agent asks to do: invite a person to the network
 msgctxt "approval_act_invite"
 msgid "Invite a person"
@@ -1806,6 +1816,16 @@ msgstr "현재 예산"
 msgctxt "approval_field_budget_period"
 msgid "The budget is for"
 msgstr "예산 기간"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host once the push is made.
+msgctxt "approval_field_commit_after"
+msgid "Commit after the push"
+msgstr "푸시 후 커밋"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a commit's id: where the branch or the tag stands on the git host now, before the push.
+msgctxt "approval_field_commit_now"
+msgid "Commit there now"
+msgstr "현재 호스트의 커밋"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the first line of each of the newest commits a push sends.
 msgctxt "approval_field_commits"
@@ -2676,6 +2696,11 @@ msgstr "회원님의 저장소와 기록을 읽을 수 있습니다. 메일, 캘
 msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr "모든 구성원의 수신 메일과, 구성원이 접근을 허용한 모든 사서함을 읽습니다."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.
+msgctxt "approval_note_instead_git_list"
+msgid "Another device can approve this, or add the repository yourself in Settings."
+msgstr "다른 기기에서 승인하거나 설정에서 저장소를 직접 추가하세요."
 
 #. Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. The link’s host is not a valid internet name, so it may pass for another. The link stands on a line of its own on the page.
 msgctxt "approval_note_link_host"
@@ -5697,6 +5722,11 @@ msgstr "이 항목은 더 이상 남아 있지 않습니다."
 msgctxt "bot_thr_ignored"
 msgid "Ignored files, not archived"
 msgstr "무시된 파일, 보관 안 함"
+
+#. Open thread indicator beside the balance (T1 in DESIGN-UI.md), in the place of “Nothing left behind” or beside the counts: the app could not find out whether this device still keeps folders of agents' sessions with work that isn't saved anywhere else (kept_title). It must not read as if there were none, since the person may wipe the device on it. Keep it short.
+msgctxt "bot_thr_kept_unread"
+msgid "Couldn’t check for unsaved work"
+msgstr "저장되지 않은 작업이 있는지 확인할 수 없음"
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_lost"
@@ -15767,6 +15797,507 @@ msgctxt "gift_redeem_error_welcome_offer"
 msgid "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else."
 msgstr "이 할인 선물은 이미 웰컴 오퍼를 받은 계정에서 사용할 수 없습니다. 다른 사람에게 선물하세요."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {name} is a repository or a host.
+msgctxt "git_added"
+msgid "Added {}"
+msgstr "{} 추가됨"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before a time: when a key or a repository was added.
+msgctxt "git_added_at"
+msgid "Added"
+msgstr "추가됨"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a repository's address such as git@git.example:owner/name.
+msgctxt "git_address"
+msgid "SSH address"
+msgstr "SSH 주소"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. After saving.
+msgctxt "git_address_not_made"
+msgid "The name is saved, but the address couldn’t be made. Make it in Burner."
+msgstr "이름은 저장되었지만 주소를 만들지 못했습니다. Burner에서 만드세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the form.
+msgctxt "git_address_not_ready"
+msgid "This address can’t receive mail yet."
+msgstr "이 주소는 아직 메일을 받을 수 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Nobody knows whether the last change was made.
+msgctxt "git_check"
+msgid "The answer was lost. Look at the list before you try again."
+msgstr "응답이 유실되었습니다. 다시 시도하기 전에 목록을 확인하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label: the short form of a key that a person can compare.
+msgctxt "git_fingerprint"
+msgid "Fingerprint"
+msgstr "지문"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: a git host's name.
+msgctxt "git_host"
+msgid "Host"
+msgstr "호스트"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_add"
+msgid "Add a host"
+msgstr "호스트 추가"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {when} is a time as in "9 min. ago" or a date: when the person confirmed the host's key.
+msgctxt "git_host_confirmed"
+msgid "Confirmed {}"
+msgstr "확인함: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_host_key_ask"
+msgid "Compare the host’s key"
+msgstr "호스트의 키 비교"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_key_note"
+msgid "{} shows this key for the first time. Compare it with the one on the host’s own page, or ask who runs the host."
+msgstr "{}에서 이 키를 처음 보여 줍니다. 호스트의 자체 페이지에 있는 키와 비교하거나, 호스트를 운영하는 사람에게 물어보세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the fingerprint; {type} is a kind of key such as Ed25519.
+msgctxt "git_host_key_of"
+msgid "{} fingerprint"
+msgstr "{} 지문"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its button: the person compared the two.
+msgctxt "git_host_key_yes"
+msgid "It matches"
+msgstr "일치함"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host whose keys the app has already.
+msgctxt "git_host_known"
+msgid "Comes with URnetwork"
+msgstr "URnetwork에 포함됨"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_host_remove_ask"
+msgid "Remove this host?"
+msgstr "이 호스트를 목록에서 제거할까요?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_host_remove_note"
+msgid "You compare its key again when you add it back."
+msgstr "다시 추가할 때 키를 다시 비교합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section: git hosts.
+msgctxt "git_hosts"
+msgid "Hosts"
+msgstr "호스트"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it.
+msgctxt "git_hosts_note"
+msgid "You compare a host’s key once. After that, a host that shows another key is refused."
+msgstr "호스트의 키는 한 번 비교합니다. 그 후 다른 키를 보여 주는 호스트는 거부됩니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_is_there"
+msgid "{} is already on the list"
+msgstr "{}은(는) 이미 목록에 있습니다"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A key that has no name, and the label of the key a repository opens with.
+msgctxt "git_key"
+msgid "SSH key"
+msgstr "SSH 키"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_key_add"
+msgid "Add an SSH key"
+msgstr "SSH 키 추가"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The other choice: a key the person already has.
+msgctxt "git_key_bring"
+msgid "Use my key"
+msgstr "내 키 사용"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_bring_note"
+msgid "A private key of your own, as a file or copied text."
+msgstr "내가 가진 개인 키를 파일이나 복사한 텍스트로 넣습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a key the person already had.
+msgctxt "git_key_brought"
+msgid "You brought this key, so it may be in use elsewhere too."
+msgstr "직접 가져온 키이므로 다른 곳에서도 사용 중일 수 있습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, and a line under a repository for which several keys could be used.
+msgctxt "git_key_choose"
+msgid "Choose a key"
+msgstr "키 선택"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The key that was picked; {name} is a file's name or git_key_pasted.
+msgctxt "git_key_chosen"
+msgid "Ready: {}"
+msgstr "준비됨: {}"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title, while a repository is added and there is no key yet.
+msgctxt "git_key_first"
+msgid "First, an SSH key"
+msgstr "먼저, SSH 키"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text; {repository} is a repository's name.
+msgctxt "git_key_first_note"
+msgid "{} opens with an SSH key, and you have none yet."
+msgstr "{} 저장소는 SSH 키로 열리는데, 아직 키가 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. {device} is a device's name.
+msgctxt "git_key_former"
+msgid "{} had this key and isn’t yours any more. Replace the key, then remove the old one at each host."
+msgstr "더 이상 내 기기가 아닌 {}에 이 키가 있었습니다. 키를 교체한 다음 각 호스트에서 이전 키를 제거하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same where the device's name isn't known.
+msgctxt "git_key_former_unnamed"
+msgid "A device that isn’t yours any more had this key. Replace the key, then remove the old one at each host."
+msgstr "더 이상 내 것이 아닌 기기에 이 키가 있었습니다. 키를 교체한 다음 각 호스트에서 이전 키를 제거하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A choice and a button: the device makes a new key.
+msgctxt "git_key_make"
+msgid "Make a key"
+msgstr "키 만들기"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that choice.
+msgctxt "git_key_make_note"
+msgid "This device makes a new key. You then add its public half at the host."
+msgstr "이 기기가 새 키를 만듭니다. 그런 다음 공개 키를 호스트에 직접 추가하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field.
+msgctxt "git_key_name"
+msgid "Name for this key"
+msgstr "이 키의 이름"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Stands for a key's name where it was pasted and not a file.
+msgctxt "git_key_pasted"
+msgid "Copied text"
+msgstr "복사한 텍스트"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_key_remove_ask"
+msgid "Remove this SSH key?"
+msgstr "이 SSH 키를 제거할까요?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_key_remove_note"
+msgid "It goes from all your devices. Its public half stays at each host until you remove it there."
+msgstr "내 모든 기기에서 제거됩니다. 공개 키는 각 호스트에서 제거할 때까지 그곳에 남습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Afterwards.
+msgctxt "git_key_removed"
+msgid "Key removed. Remove its public half at each host too."
+msgstr "키를 제거했습니다. 각 호스트에서 공개 키도 제거하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A button and a sheet's title.
+msgctxt "git_key_replace"
+msgid "Replace key"
+msgstr "키 교체"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 1.
+msgctxt "git_key_step_copy"
+msgid "1. Copy the public key. It’s no secret."
+msgstr "1. 공개 키를 복사하세요. 비밀이 아닙니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 4, after a key was replaced.
+msgctxt "git_key_step_old"
+msgid "4. Remove the old key there. It works until you do."
+msgstr "4. 거기에서 이전 키를 제거하세요. 제거할 때까지 계속 작동합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2.
+msgctxt "git_key_step_open"
+msgid "2. Open the SSH keys page of your account at the host."
+msgstr "2. 호스트의 내 계정에서 SSH 키 페이지를 여세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 2 where the host is known; {host} is its name.
+msgctxt "git_key_step_open_at"
+msgid "2. Open the SSH keys page of your account at {}."
+msgstr "2. {}의 내 계정에서 SSH 키 페이지를 여세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Step 3.
+msgctxt "git_key_step_paste"
+msgid "3. Add a new key there, paste this one, and save."
+msgstr "3. 거기에 새 키를 추가하고, 이 키를 붙여넣은 뒤 저장하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of the steps that follow: how the public key gets to a git host such as a code hosting site.
+msgctxt "git_key_steps"
+msgid "Add to a host"
+msgstr "호스트에 추가"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_keys"
+msgid "SSH keys"
+msgstr "SSH 키"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that section.
+msgctxt "git_keys_note"
+msgid "One key works on all your devices. Agents never see it."
+msgstr "키 하나를 내 모든 기기에서 쓸 수 있습니다. 에이전트는 키를 절대 보지 못합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch in the form. Burner is the app's mail, a product name, not translated.
+msgctxt "git_make_address"
+msgid "Make this address in Burner"
+msgstr "Burner에서 이 주소 만들기"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A label before the names of the repositories that a key opens.
+msgctxt "git_opens"
+msgid "Opens"
+msgstr "여는 저장소"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title.
+msgctxt "git_own_ask"
+msgid "Connect directly?"
+msgstr "직접 연결할까요?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text: the device would connect to the host without URnetwork in between.
+msgctxt "git_own_note"
+msgid "Only this device’s own connection reaches git at {}. The host may then see this device’s own internet address."
+msgstr "이 기기의 자체 연결로만 {}의 Git에 연결할 수 있습니다. 그러면 호스트가 이 기기의 자체 인터넷 주소를 볼 수도 있습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Of a host for which the person said yes to that.
+msgctxt "git_own_used"
+msgid "Reached by this device’s own connection."
+msgstr "이 기기의 자체 연결로 연결합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A field: the secret words that protect a key's file.
+msgctxt "git_passphrase"
+msgid "Passphrase"
+msgstr "암호 문구"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that field.
+msgctxt "git_passphrase_note"
+msgid "Only if your key has one. It isn’t kept."
+msgstr "키에 암호 문구가 있을 때만 입력하세요. 보관되지 않습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The name and mail address that the person's git commits carry.
+msgctxt "git_person"
+msgid "Name and address"
+msgstr "이름과 이메일 주소"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's button: opens the form.
+msgctxt "git_person_choose"
+msgid "Choose"
+msgstr "선택"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the mail address field.
+msgctxt "git_person_mail"
+msgid "Git hosts send a check to this address, so it must receive mail."
+msgstr "Git 호스트가 이 주소로 확인 메일을 보내므로, 메일을 받을 수 있는 주소여야 합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A small mark on that row: a commit needs it.
+msgctxt "git_person_needed"
+msgid "Needed"
+msgstr "필요"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it, while there is none.
+msgctxt "git_person_none"
+msgid "Not set"
+msgstr "설정 안 됨"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Over the form.
+msgctxt "git_person_note"
+msgid "Your agents’ commits carry this name and address. Everyone who can read a repository sees them."
+msgstr "에이전트의 커밋에는 이 이름과 주소가 들어갑니다. 저장소를 읽을 수 있는 사람은 모두 볼 수 있습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The title of a card in Bot: an agent's commit waits for the name.
+msgctxt "git_person_wait"
+msgid "Name for commits"
+msgstr "커밋에 쓸 이름"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That card's text.
+msgctxt "git_person_wait_note"
+msgid "An agent wants to commit. Choose the name and address that your commits carry."
+msgstr "에이전트가 커밋하려고 합니다. 커밋에 들어갈 이름과 이메일 주소를 선택하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. One of the links: the person's own keys for AI model providers.
+msgctxt "git_provider_keys"
+msgid "Provider keys"
+msgstr "모델 제공업체 키"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep git@host:owner/name as it is in every language.
+msgctxt "git_refused_address"
+msgid "That isn’t a git address. Write it as git@host:owner/name."
+msgstr "Git 주소가 아닙니다. git@host:owner/name 형식으로 쓰세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_refused_address_not_ssh"
+msgid "Git hosts are reached by SSH only. Write the address as git@host:owner/name."
+msgstr "Git 호스트에는 SSH로만 연결할 수 있습니다. 주소를 git@host:owner/name 형식으로 쓰세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_cant_read"
+msgid "This version can’t read what is stored here. Update URnetwork."
+msgstr "이 버전에서는 여기에 저장된 내용을 읽을 수 없습니다. URnetwork를 업데이트하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_device"
+msgid "SSH keys can be changed only in the app on one of your own devices."
+msgstr "SSH 키는 내 기기의 앱에서만 변경할 수 있습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A warning: somebody may be pretending to be the host.
+msgctxt "git_refused_host_changed"
+msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
+msgstr "{}에서 내가 확인한 키와 다른 키를 보여 줍니다. 이전 키를 제거하기 전에 호스트를 운영하는 사람에게 물어보세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_host_unknown"
+msgid "Confirm this host’s key first."
+msgstr "먼저 이 호스트의 키를 확인하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_not_private"
+msgid "That isn’t a private SSH key."
+msgstr "SSH 개인 키가 아닙니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_passphrase"
+msgid "This key needs its passphrase."
+msgstr "이 키에는 암호 문구가 필요합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Keep .pub.
+msgctxt "git_refused_key_public"
+msgid "That is the public half of a key. The private one is the file without .pub."
+msgstr "이것은 공개 키입니다. 개인 키는 .pub이 붙지 않은 파일입니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_waiting"
+msgid "This device doesn’t have the key yet. Another of your devices gives it one while both are on."
+msgstr "이 기기에는 아직 키가 없습니다. 두 기기가 모두 켜져 있을 때 내 다른 기기가 키를 전달합니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_key_weak"
+msgid "This kind of key is too weak. Make a new one."
+msgstr "이 종류의 키는 너무 약합니다. 새로 만드세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_max_count"
+msgid "There is no room for another one. Remove one first."
+msgstr "더 추가할 자리가 없습니다. 먼저 하나를 제거하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_name"
+msgid "Write a name and an email address, each on one line."
+msgstr "이름과 이메일 주소를 각각 한 줄로 쓰세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Network: the person's URnetwork account.
+msgctxt "git_refused_network"
+msgid "This network can’t keep SSH keys yet."
+msgstr "이 네트워크는 아직 SSH 키를 보관할 수 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_no_key"
+msgid "There is no SSH key yet."
+msgstr "아직 SSH 키가 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_enrolled"
+msgid "This device isn’t set up in the network yet."
+msgstr "이 기기는 아직 네트워크에 설정되지 않았습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_not_found"
+msgid "This is no longer here."
+msgstr "더 이상 여기에 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_off"
+msgid "Your team has turned off git hosts outside URnetwork."
+msgstr "팀에서 URnetwork 외부의 Git 호스트를 껐습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_own_connection"
+msgid "Only this device’s own connection reaches this host. Add the host again to allow it."
+msgstr "이 기기의 자체 연결로만 이 호스트에 연결할 수 있습니다. 허용하려면 호스트를 다시 추가하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Exit: where a network's traffic leaves to the internet.
+msgctxt "git_refused_own_off"
+msgid "Your team sends git through its own exit, which can’t reach this host."
+msgstr "팀에서 Git을 팀 자체 출구로 보내는데, 이 출구에서는 이 호스트에 연결할 수 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_policy_unread"
+msgid "This device hasn’t read the network’s settings yet. Try again in a moment."
+msgstr "이 기기가 아직 네트워크 설정을 읽지 않았습니다. 잠시 후 다시 시도하세요."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unavailable"
+msgid "Git hosts outside URnetwork can’t be used on this device."
+msgstr "이 기기에서는 URnetwork 외부의 Git 호스트를 사용할 수 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_unreachable"
+msgid "The host can’t be reached."
+msgstr "호스트에 연결할 수 없습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
+msgctxt "git_refused_wrong_passphrase"
+msgid "That isn’t the key’s passphrase."
+msgstr "이 키의 암호 문구가 아닙니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The same.
+msgctxt "git_removed"
+msgid "Removed {}"
+msgstr "{} 제거됨"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section.
+msgctxt "git_repositories"
+msgid "Repositories"
+msgstr "저장소"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. That section while empty.
+msgctxt "git_repositories_none"
+msgid "No repository yet. An agent asks you before it uses one."
+msgstr "아직 저장소가 없습니다. 에이전트는 저장소를 사용하기 전에 먼저 묻습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under it. A push sends commits to the host.
+msgctxt "git_repositories_note"
+msgid "Your agents can read a repository on this list without asking. Each push still asks you."
+msgstr "에이전트는 이 목록의 저장소를 묻지 않고 읽을 수 있습니다. 푸시할 때마다 계속 묻습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A sheet's title.
+msgctxt "git_repository_add"
+msgid "Add a repository"
+msgstr "저장소 추가"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title: takes it off the person's list, deletes nothing at the host.
+msgctxt "git_repository_remove_ask"
+msgid "Remove this repository?"
+msgstr "이 저장소를 목록에서 제거할까요?"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. In the question before a repository goes off the list: what an agent already took into its session.
+msgctxt "git_repository_remove_copies"
+msgid "A copy in an open session stays there until you close or delete the session."
+msgstr "열려 있는 세션의 사본은 그 세션을 닫거나 삭제할 때까지 그대로 남습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Its text.
+msgctxt "git_repository_remove_note"
+msgid "It stays at its host. An agent asks you again before it uses it."
+msgstr "호스트에는 그대로 남습니다. 에이전트는 이 저장소를 사용하기 전에 다시 묻습니다."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under that row: what the page has.
+msgctxt "git_row"
+msgid "SSH keys, hosts and repositories"
+msgstr "SSH 키, 호스트, 저장소"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A section with links to other pages.
+msgctxt "git_sign_ins"
+msgid "Other sign-ins"
+msgstr "다른 로그인"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Before a list of repositories that can no longer be opened after a removal.
+msgctxt "git_stops_opening"
+msgid "This stops opening:"
+msgstr "더 이상 열리지 않는 저장소:"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. The page's title, and the row that opens it: git outside URnetwork, and links to the other sign-ins that agents' tools use.
+msgctxt "git_title"
+msgid "Git and sign-ins"
+msgstr "Git 및 로그인"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the lists: entries a newer version wrote, {count} of them.
+msgctxt "git_unread_count"
+msgid "This version can’t read {} entry. Update URnetwork."
+msgid_plural "This version can’t read {} entries. Update URnetwork."
+msgstr[0] "이 버전에서는 항목 {}개를 읽을 수 없습니다. URnetwork를 업데이트하세요."
+
 #. Android Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language, "ur" the name of a command; keep both. The button at an error: the source uses a library that go.mod does not name yet. It adds that and builds again.
 msgctxt "go_app_add_module"
 msgid "Add module"
@@ -17157,6 +17688,148 @@ msgstr "운동에 동참하세요"
 msgctxt "join_urnetwork"
 msgid "Join URnetwork"
 msgstr "가입하기 URnetwork"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.
+msgctxt "kept_busy"
+msgid "In use now"
+msgstr "지금 사용 중"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: commits that are only here.
+msgctxt "kept_commits"
+msgid "{} commit"
+msgid_plural "{} commits"
+msgstr[0] "커밋 {}개"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A question's title.
+msgctxt "kept_delete_ask"
+msgid "Delete this folder?"
+msgstr "이 폴더를 삭제할까요?"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Its text, before a list.
+msgctxt "kept_delete_note"
+msgid "Everything in it is deleted and can’t be brought back. This is saved nowhere else:"
+msgstr "폴더 안의 모든 내용이 삭제되며 되돌릴 수 없습니다. 다음 내용은 다른 어디에도 저장되어 있지 않습니다:"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a session's name.
+msgctxt "kept_deleted"
+msgid "Deleted {}"
+msgstr "{} 삭제됨"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Over the folders, where the disk is nearly full.
+msgctxt "kept_disk_low"
+msgid "This device has little room left. Delete a folder you no longer need."
+msgstr "이 기기의 남은 공간이 적습니다. 더 이상 필요 없는 폴더를 삭제하세요."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. In place of the folders, once there is none.
+msgctxt "kept_empty"
+msgid "Everything is saved."
+msgstr "모두 저장되었습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Beside a repository: files that are changed and not committed.
+msgctxt "kept_files"
+msgid "{} changed file"
+msgid_plural "{} changed files"
+msgstr[0] "변경된 파일 {}개"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: it is from a network the device was in before.
+msgctxt "kept_former"
+msgid "From a network this device has left"
+msgstr "이 기기가 떠난 네트워크의 작업"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A second line after a push.
+msgctxt "kept_gone"
+msgid "The folder is gone too, as everything in it is saved."
+msgstr "안의 내용이 모두 저장되어 폴더도 없어졌습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. After Push, where nothing was left to send; {name} is a repository.
+msgctxt "kept_is_there"
+msgid "The host already has every commit of {}."
+msgstr "{}의 모든 커밋이 이미 호스트에 있습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository that has no name since an agent made it there.
+msgctxt "kept_made_here"
+msgid "Made in this session"
+msgstr "이 세션에서 만듦"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under the title, over the folders.
+msgctxt "kept_note"
+msgid "This work is on this device only. It stays here until it’s saved, or until you delete it."
+msgstr "이 작업은 이 기기에만 있습니다. 저장되거나 직접 삭제할 때까지 여기에 남아 있습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: shows what a push would change at the host.
+msgctxt "kept_push_review"
+msgid "Review the push"
+msgstr "푸시 검토"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A button: sends the commits to the host.
+msgctxt "kept_push_send"
+msgid "Push"
+msgstr "푸시"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. {name} is a repository.
+msgctxt "kept_pushed"
+msgid "Pushed {}"
+msgstr "{} 푸시됨"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository on an outside git host: the person can push its commits.
+msgctxt "kept_pushes"
+msgid "Ready to push"
+msgstr "푸시 준비됨"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_busy"
+msgid "This is in use right now. Try again in a moment."
+msgstr "지금 사용 중입니다. 잠시 후 다시 시도하세요."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_changed"
+msgid "The host has changed since you looked. Look at the push again."
+msgstr "확인한 뒤에 호스트의 내용이 바뀌었습니다. 푸시를 다시 검토하세요."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Git and sign-ins is the page git_title.
+msgctxt "kept_refused_not_listed"
+msgid "This repository isn’t on your list. Add it in Git and sign-ins first."
+msgstr "이 저장소는 목록에 없습니다. 먼저 ‘Git 및 로그인’에서 추가하세요."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_nothing"
+msgid "There is no commit here to push."
+msgstr "여기에는 푸시할 커밋이 없습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_refused"
+msgid "The host refused the push."
+msgstr "호스트가 푸시를 거부했습니다."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Why a push or the deletion of a folder was not done.
+msgctxt "kept_refused_uncertain"
+msgid "The connection ended before the host answered. Look at the push again to see whether it arrived."
+msgstr "호스트가 응답하기 전에 연결이 끊겼습니다. 푸시를 다시 검토해 도착했는지 확인하세요."
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of a repository in such a folder: the device saves it without the person.
+msgctxt "kept_saves"
+msgid "Saves by itself soon"
+msgstr "곧 자동으로 저장됨"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Of files that nothing saves.
+msgctxt "kept_stays"
+msgid "Only in this folder"
+msgstr "이 폴더에만 있음"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. A page's title, and the row that opens it: folders of agents' sessions with work that isn't saved anywhere else.
+msgctxt "kept_title"
+msgid "Unsaved work"
+msgstr "저장되지 않은 작업"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. The title of a folder whose session has no name.
+msgctxt "kept_unnamed"
+msgid "Session without a name"
+msgstr "이름 없는 세션"
+
+#. Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder, and in the question before it is deleted.
+msgctxt "kept_unread"
+msgid "Part of this can’t be read, so there may be more."
+msgstr "일부를 읽을 수 없어 더 있을 수 있습니다."
 
 #. Used in Main/Account/Wallets/NetworkReliability/NetworkReliabilityView.swift.
 msgctxt "key"

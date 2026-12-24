@@ -1,0 +1,139 @@
+// Git and the other sign-ins (T78 to T84): what the page decides by itself, and that a
+// private key the person brings is in one place, is overwritten and is never drawn.
+// SPDX-License-Identifier: MPL-2.0
+#include "TestHarness.hpp"
+#include "WiringSource.hpp"
+
+#include <cstring>
+#include <string>
+
+#include "sidecar/bot/git/GitRules.hpp"
+#include "sidecar/bot/git/KeyBytes.hpp"
+
+namespace {
+
+namespace wiring = urnw::testing::wiring;
+using namespace urnw::sidecar::bot;
+
+constexpr const char* kSheet = "sidecar/bot/git/GitSheet.cpp";
+constexpr const char* kForm = "sidecar/bot/git/KeyForm.cpp";
+
+}  // namespace
+
+// A question comes before all else, and what was opened is there again only after both.
+UR_TEST(SidecarBotGit_AQuestionStandsOverWhatWasOpened) {
+  const GitShown opened{GitPage::AddRepository, {}};
+  const std::string connection = "own_connection";
+  const std::string host = "host_key";
+  const std::string first = "no_key";
+  const std::string which = "key";
+  const std::string newer = "something_newer";
+  UR_EXPECT_TRUE(GitShownNow(opened, nullptr, false) == opened);
+  UR_EXPECT_TRUE(GitShownNow(opened, nullptr, true).page == GitPage::KeySteps);
+  UR_EXPECT_TRUE(GitShownNow(opened, &connection, true).page == GitPage::OwnConnection);
+  UR_EXPECT_TRUE(GitShownNow(opened, &host, false).page == GitPage::HostKey);
+  UR_EXPECT_TRUE(GitShownNow(opened, &first, false).page == GitPage::FirstKey);
+  UR_EXPECT_TRUE(GitShownNow(opened, &which, false).page == GitPage::WhichKey);
+  // one that this version doesn't know can only be left
+  UR_EXPECT_TRUE(GitShownNow(opened, &newer, false).page == GitPage::UnknownQuestion);
+  UR_EXPECT_TRUE(GitShownNow({}, nullptr, false).page == GitPage::None);
+  for (const GitPage page : {GitPage::OwnConnection, GitPage::HostKey, GitPage::FirstKey,
+                             GitPage::WhichKey, GitPage::UnknownQuestion}) {
+    UR_EXPECT_TRUE(IsGitQuestion(page));
+  }
+  for (const GitPage page : {GitPage::None, GitPage::KeySteps, GitPage::Person,
+                             GitPage::RepositoryKey, GitPage::RemoveHost}) {
+    UR_EXPECT_FALSE(IsGitQuestion(page));
+  }
+}
+
+UR_TEST(SidecarBotGit_AFormClosesOnSuccessOnly) {
+  for (const char* done : {"person_saved", "person_no_address", "key_saved", "key_replaced",
+                           "repository_added", "host_is_there", "something_newer"}) {
+    UR_EXPECT_TRUE_MSG(done, GitNoticeIsDone(done));
+  }
+  for (const char* open : {"", "refused", "check"}) {
+    UR_EXPECT_FALSE(GitNoticeIsDone(open));
+  }
+}
+
+UR_TEST(SidecarBotGit_WhatIsKnownIsOfTheOfferedAddress) {
+  UR_EXPECT_TRUE(IsOfferedAddress("git@dana.example", "git@dana.example"));
+  UR_EXPECT_TRUE(IsOfferedAddress("  Git@Dana.example ", "git@dana.example"));
+  UR_EXPECT_FALSE(IsOfferedAddress("dana@dana.example", "git@dana.example"));
+  UR_EXPECT_FALSE(IsOfferedAddress("git@dana.example.org", "git@dana.example"));
+  UR_EXPECT_FALSE(IsOfferedAddress("", ""));
+}
+
+// Zeros stand for a key.
+UR_TEST(SidecarBotGit_AFileIsTakenWholeOrNotAtAll) {
+  const std::shared_ptr<KeyBytes> room = KeyBytes::Room();
+  UR_EXPECT_EQ(KeyBytes::kMost + 1, room->room());
+  UR_EXPECT_FALSE(room->Took(0));
+  UR_EXPECT_TRUE(room->Took(1));
+  UR_EXPECT_TRUE(room->Took(KeyBytes::kMost));
+  UR_EXPECT_EQ(static_cast<int32_t>(KeyBytes::kMost), room->size());
+  // one byte more says that the file goes on
+  UR_EXPECT_FALSE(room->Took(KeyBytes::kMost + 1));
+  UR_EXPECT_EQ(int32_t{0}, room->size());
+
+  UR_EXPECT_EQ(int32_t{0}, KeyBytes::Of(nullptr)->size());
+  UR_EXPECT_EQ(int32_t{4}, KeyBytes::Of("0000")->size());
+  UR_EXPECT_TRUE(KeyBytes::Of(std::string(KeyBytes::kMost, '0').c_str()) != nullptr);
+  UR_EXPECT_TRUE(KeyBytes::Of(std::string(KeyBytes::kMost + 1, '0').c_str()) == nullptr);
+}
+
+// The controller clears what it is given, and another try needs the key.
+UR_TEST(SidecarBotGit_TheControllerGetsACopy) {
+  const std::shared_ptr<KeyBytes> key = KeyBytes::Of("0000");
+  const std::shared_ptr<KeyBytes> copy = key->Copy();
+  UR_EXPECT_EQ(int32_t{4}, copy->size());
+  memset(copy->data(), 'x', 4);
+  UR_EXPECT_EQ(0, memcmp(key->data(), "0000", 4));
+
+  const std::string form = wiring::ReadCode(kForm);
+  const std::string send = wiring::FunctionBody(
+      form, "void KeyForm::Send(const std::string& replaces, const GitAct& act) {");
+  UR_EXPECT_TRUE(wiring::Contains(send, "key = brought_->Copy()"));
+  UR_EXPECT_FALSE(wiring::Contains(send, "brought_->data()"));
+}
+
+// Its bytes have no way into a label, a log or a text, and go with the form.
+UR_TEST(SidecarBotGit_AKeyIsNeverDrawn) {
+  const std::string holder = wiring::ReadCode("sidecar/bot/git/KeyBytes.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(holder, "~KeyBytes() {"),
+      "explicit_bzero(bytes_.data(), bytes_.size());"));
+  UR_EXPECT_FALSE(wiring::Contains(holder, "std::string"));
+  const std::string form = wiring::ReadCode(kForm);
+  const std::string take = wiring::FunctionBody(
+      form,
+      "void KeyForm::Take(const std::shared_ptr<KeyBytes>& key, const std::string& name) {");
+  UR_EXPECT_FALSE(wiring::Contains(take, "data()"));
+  const std::string paste = wiring::FunctionBody(form, "void KeyForm::Paste() {");
+  UR_EXPECT_TRUE(wiring::Before(paste, "KeyBytes::Of(text)", "explicit_bzero(text, strlen(text));"));
+  UR_EXPECT_TRUE(wiring::Before(paste, "explicit_bzero(text, strlen(text));", "g_free(text);"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(form, "void KeyForm::SetBrings(bool brings) {"),
+                                  "if (!brings) Forget();"));
+  for (const char* source : {kForm, kSheet, "sidecar/bot/git/GitScreen.cpp"}) {
+    const std::string code = wiring::ReadCode(source);
+    for (const char* log : {"g_message(", "g_warning(", "g_debug(", "g_print", "std::cerr"}) {
+      UR_EXPECT_FALSE(wiring::Contains(code, log));
+    }
+    // and nobody looks for a key by themselves
+    UR_EXPECT_FALSE(wiring::Contains(code, ".ssh"));
+  }
+}
+
+// Each yes that can't be taken back waits for the end of what is said, and names what was
+// on screen.
+UR_TEST(SidecarBotGit_AYesIsToWhatWasRead) {
+  const std::string foot =
+      wiring::FunctionBody(wiring::ReadCode(kSheet), "void GitSheet::ShowFoot() {");
+  UR_EXPECT_TRUE(wiring::Contains(foot, "if (isRead()) run();"));
+  UR_EXPECT_TRUE(wiring::Before(foot, "agrees([this, shown = fingerprint_] {", "c.confirmHost(shown);"));
+  UR_EXPECT_TRUE(wiring::Before(foot, "agrees([this, host = host_] {", "c.allowOwnConnection(host);"));
+  UR_EXPECT_TRUE(wiring::Before(foot, "agrees([this, page = shown_.page, about = shown_.about] {",
+                                "c.removeKey(about);"));
+  UR_EXPECT_TRUE(wiring::Contains(foot, "SetAccept(*foot_.primary(), said_, !busy_);"));
+}

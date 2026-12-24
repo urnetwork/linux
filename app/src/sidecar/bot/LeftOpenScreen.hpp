@@ -20,6 +20,7 @@
 #include "sidecar/bot/WaitCards.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/compute/ProviderParts.hpp"
+#include "sidecar/bot/git/PersonWait.hpp"
 
 namespace urnw::sidecar::bot {
 
@@ -79,6 +80,7 @@ class LeftOpenScreen final
   PlanRequests requests_;
   WaitCards waits_;
   ProviderCards* providers_ = nullptr;
+  PersonWait person_{[this] { context().open(GitRoute(true)); }};
   MessageCard said_;
   Gtk::SearchEntry* search_ = nullptr;
   Filters* groups_ = nullptr;

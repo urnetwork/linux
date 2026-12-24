@@ -206,6 +206,13 @@ inline Route PersonalPlansRoute(const std::string& plan = {}) { return {"A6", pl
 inline Route ProviderKeyRoute(const std::string& key) {
   return key.empty() ? PersonalPlansRoute() : Route{"A8", key};
 }
+// The keys' section there, where Git and sign-ins leads for them.
+constexpr const char* kKeysSection = "keys";
+inline Route ProviderKeysRoute() { return PersonalPlansRoute(kKeysSection); }
+// Git and the other sign-ins (T78), at the name on the person's commits (T79) where it is
+// what is asked for.
+constexpr const char* kGitPerson = "person";
+inline Route GitRoute(bool person = false) { return {"T78", person ? kGitPerson : ""}; }
 // The picker for a version of a program: "program/<id>/<version>/<task>/<pick>", where the
 // pick is the model it has now, whose name may have a slash.
 struct ProgramModel {

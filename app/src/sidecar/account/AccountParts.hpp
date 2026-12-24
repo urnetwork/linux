@@ -49,6 +49,10 @@ class LineField : public Gtk::Box {
   bool filling_ = false;
 };
 
+// A secret to type in, dots until the person looks: in GTK's own password buffer, which
+// overwrites what it drops, written left to right, and nothing for an input method to learn.
+Gtk::PasswordEntry* MakeSecretEntry(const Glib::ustring& name);
+
 // Dark on light for a camera, in either look. Hidden where the text is too long for a code.
 class CodePicture : public Gtk::DrawingArea {
  public:

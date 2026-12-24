@@ -8,7 +8,6 @@
 #include "DisplayText.hpp"
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
-#include "PaneKit.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/ProviderKeyRules.hpp"
@@ -257,20 +256,7 @@ void ProviderKeySheet::MakeKey(const Step& step) {
   label->set_xalign(0);
   label->set_wrap(true);
   lines->append(*label);
-  key_ = Gtk::make_managed<Gtk::PasswordEntry>();
-  key_->set_show_peek_icon(true);
-  key_->add_css_class("ur-input");
-  key_->add_css_class("ur-sc-input");
-  key_->set_direction(Gtk::TextDirection::LTR);
-  kit::SetAccessibleLabel(*key_, TitleOf(step));
-  // an input method learns nothing from it, shown or hidden
-  if (GtkEditable* inside = gtk_editable_get_delegate(GTK_EDITABLE(key_->gobj()));
-      GTK_IS_TEXT(inside)) {
-    gtk_text_set_input_hints(
-        GTK_TEXT(inside),
-        static_cast<GtkInputHints>(GTK_INPUT_HINT_PRIVATE | GTK_INPUT_HINT_NO_SPELLCHECK |
-                                   GTK_INPUT_HINT_NO_EMOJI));
-  }
+  key_ = account::MakeSecretEntry(TitleOf(step));
   key_->property_text().signal_changed().connect([this] { ShowFoot(); });
   // gtkmm has no signal for it before 4.18
   g_signal_connect(key_->gobj(), "activate",
