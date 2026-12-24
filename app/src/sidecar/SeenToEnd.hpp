@@ -18,15 +18,18 @@ class SeenToEnd {
     isLaidOut_ = isSeen_ = isMore_ = false;
   }
   // It was laid out: where the view of it ends, and how high it is.
-  void LaidOut(double viewEnd, double height) {
+  void LaidOut(double viewEnd, double height) { LaidOut(viewEnd, height, viewEnd + 1 >= height); }
+  // `hasEnd`: whether the last of what is decided on is in view, where more follows it.
+  void LaidOut(double viewEnd, double height, bool hasEnd) {
     isLaidOut_ = true;
-    Scrolled(viewEnd, height);
+    Scrolled(viewEnd, height, hasEnd);
   }
   // The view moved. What was measured of another request before says nothing of this one.
-  void Scrolled(double viewEnd, double height) {
+  void Scrolled(double viewEnd, double height) { Scrolled(viewEnd, height, viewEnd + 1 >= height); }
+  void Scrolled(double viewEnd, double height, bool hasEnd) {
     if (!isLaidOut_) return;
     isMore_ = viewEnd + 1 < height;
-    if (!isMore_) isSeen_ = true;
+    if (hasEnd) isSeen_ = true;
   }
 
   // Whether it may be approved: an Approve that is pressed asks this.

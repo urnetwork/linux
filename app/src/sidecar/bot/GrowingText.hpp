@@ -39,6 +39,7 @@ class GrowingText : public Gtk::Box {
   void Draw(size_t from);
 
   const std::vector<std::string> styles_;
+  const bool isCode_;
   TextBlocks blocks_;
   std::vector<Gtk::Label*> labels_;
   bool writing_ = false;
