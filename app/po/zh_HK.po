@@ -3086,7 +3086,7 @@ msgctxt "couldn_t_load_subscription_options"
 msgid "Couldn't load subscription options. Check your connection and retry."
 msgstr "無法載入訂閱選項。請檢查網絡連線後再試。"
 
-#. Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).
+#. Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).
 msgctxt "couldn_t_restore_purchases"
 msgid "Couldn't restore purchases. Please try again."
 msgstr "無法恢復購買。請再試一次。"
@@ -9694,7 +9694,7 @@ msgctxt "pro_ending_body"
 msgid "It doesn't renew on its own. Renew to keep Pro."
 msgstr "它不會自動續訂。續訂即可保留 Pro。"
 
-#. The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play). Same words as crypto_term_renew in every language.
+#. The action on the Pro-ending banner (pro_ending_title, pro_ending_body) in builds where the crypto Renew key (crypto_term_renew) is not available (Google Play), and the Account screen's button that sells another year of Pro. Same words as crypto_term_renew in every language.
 msgctxt "pro_ending_renew"
 msgid "Renew"
 msgstr "續訂"
@@ -10841,7 +10841,7 @@ msgctxt "restore_default_transports"
 msgid "Restore default transports"
 msgstr "還原預設傳輸方式"
 
-#. Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).
+#. Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).
 msgctxt "restore_purchases"
 msgid "Restore purchases"
 msgstr "恢復購買"
@@ -11690,6 +11690,11 @@ msgstr "使用 Microsoft 登入，將其添加為登入方式。"
 msgctxt "sign_in_with_seedphrase"
 msgid "Sign in with Seedphrase"
 msgstr "使用助記詞登入"
+
+#. The official Sign in with URnetwork button on the browser extension's sign-in screen. {logo} is where the button draws the URnetwork logo; a screen reader hears URnetwork there. Keep {logo} exactly once and never write the name in letters. The words are those of sign_in_with_google.
+msgctxt "sign_in_with_urnetwork"
+msgid "Sign in with {logo}"
+msgstr "使用 {logo} 登入"
 
 #. Sign-in screen and the add sign-in method sheet: the Sign in with X button.
 msgctxt "sign_in_with_x"
@@ -13597,6 +13602,11 @@ msgstr "請在此時間之後開啟應用程式，它會自動繼續：{}。提�
 msgctxt "top200_claim_window_title"
 msgid "Registering opens later"
 msgstr "註冊稍後開放"
+
+#. Top 200 claim: button under the payout key's address that copies it to the clipboard. The claim is in every Android build, and the Google Play one may not use the crypto invoice's texts (crypto_invoice_copy_address). Same words as crypto_invoice_copy_address in every language.
+msgctxt "top200_copy_address"
+msgid "Copy address"
+msgstr "複製地址"
 
 #. Warning when the score nears the floor.
 msgctxt "top200_demotion_warning"
