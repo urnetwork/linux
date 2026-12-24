@@ -85,7 +85,10 @@
 >   libsecret's file backend under the secret portal). No Secret Service on the bus is the SDK's
 >   `BittensorLocalKeyStoreAbsent`: the flow makes no key there and the card is the wallet card, as
 >   for a guest; the phrase never goes to a plain file. A locked keyring or a dismissed prompt is
->   `BittensorLocalKeyStoreUnavailable`, and a read on the GTK loop never asks to unlock. The
+>   `BittensorLocalKeyStoreUnavailable`, and a read on the GTK loop never asks to unlock. In the
+>   Flatpak the first read itself has the portal fetch the key, which asks when the keyring is
+>   locked: until the person presses one of the card's acts, the card and the sign-out question
+>   go by the address last read (owner decision 1233). The
 >   store's notes (the saved and deleted addresses, the reminder's time) are a 0600 file beside
 >   `app_prefs.json`.
 > - **Device authentication:** polkit's `com.bringyour.network.bittensor-key` (`auth_self`: the
