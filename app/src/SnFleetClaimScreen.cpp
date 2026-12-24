@@ -8,6 +8,7 @@
 #include "BittensorKeyText.hpp"
 #include "I18n.hpp"
 #include "SnFleetClaimWords.hpp"
+#include "Ui.hpp"
 
 namespace urnw {
 namespace {
@@ -272,6 +273,7 @@ void SnFleetClaimScreen::ConfirmLeave() {
       }),
       new Ctx{&host_, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

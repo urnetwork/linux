@@ -195,7 +195,12 @@ DnsSheet::DnsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_modal(true);
   set_default_size(520, 680);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  Dismissal dismissal;
+  dismissal.close = [this] {
+    dismissed_ = true;
+    set_visible(false);
+  };
+  CloseOnDismiss(*this, std::move(dismissal));
   // keep every draft list engaged so the field handlers can never dereference
   // an empty optional, even before the first Open
   Normalize(draft_);
@@ -232,7 +237,11 @@ bool DnsSheet::Open() {
   auto settings = host_.GetDnsResolverSettings();
   if (!settings) return false;  // the card shows "DNS settings unavailable"
   RefreshConnectionRegion();
-  Seed(*settings, Edits::Drop);
+  // the edits a dismissed sheet held stay, while the settings are still those
+  // they were made to
+  Normalize(*settings);
+  const bool keep = std::exchange(dismissed_, false) && SettingsEqual(*settings, original_);
+  Seed(*settings, keep ? Edits::Keep : Edits::Drop);
   present();
   return true;
 }

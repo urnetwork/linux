@@ -135,7 +135,7 @@ UR_TEST(SessionsWiring_EverySignOutIsConfirmedFirst) {
   UR_EXPECT_TRUE(Contains(confirm, "cancel->set_receives_default(true);"));
   UR_EXPECT_TRUE(Contains(confirm, "confirmDialog_->set_default_widget(*cancel);"));
   UR_EXPECT_TRUE(Contains(confirm, "confirmDialog_->set_modal(true);"));
-  UR_EXPECT_TRUE(Contains(confirm, "AddEscapeToClose(*confirmDialog_);"));
+  UR_EXPECT_TRUE(Contains(confirm, "CloseOnDismiss(*confirmDialog_);"));
   UR_EXPECT_TRUE(Before(confirm, "const std::optional<sessions::Target> target = flow_.Confirm();",
                         "if (!target) return;"));
   UR_EXPECT_TRUE(Before(confirm, "if (!target) return;", "binding_.Revoke(target);"));

@@ -919,7 +919,7 @@ void SessionsPage::ShowConfirmation(const sessions::Confirmation& confirmation,
   // hide-on-close, not destroy: a unique_ptr owns this window
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   // Closed without Sign out (Cancel, Escape, the window manager): nothing is
   // sent. The focus goes back to the control that asked.
   {

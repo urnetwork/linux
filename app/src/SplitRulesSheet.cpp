@@ -153,7 +153,7 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   set_modal(true);
   set_default_size(480, 540);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -197,6 +197,7 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
                                          "example.com, *.example.com, 10.0.0.0/8"));
   hostEntry_.signal_changed().connect([this] { CheckTypedHost(); });
   hostEntry_.signal_activate().connect([this] { AddTypedHost(); });
+  KeepDraft(*this, "split-rule", hostEntry_);
   entryRow->append(hostEntry_);
   addHost_.set_label(T_("create", "Create"));
   addHost_.add_css_class("suggested-action");
@@ -234,6 +235,7 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   kit::SetAccessibleLabel(activitySearch_,
                           T_("adv_search_activity_placeholder", "Search activity"));
   activitySearch_.signal_search_changed().connect([this] { RebuildActivity(); });
+  DismissOnStopSearch(activitySearch_);
   content->append(activitySearch_);
   content->append(activityBox_);
 }
@@ -636,7 +638,7 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
   editor_->set_modal(true);
   editor_->set_default_size(400, 380);
   editor_->set_hide_on_close(true);
-  AddEscapeToClose(*editor_);
+  CloseOnDismiss(*editor_);
 
   auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   content->set_margin(16);

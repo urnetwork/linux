@@ -5420,6 +5420,7 @@ void EarningsPage::AskConsentColdkey(const std::string& walletId) {
       }),
       new Ctx{this, field, walletId, epoch_, *epoch_},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -5940,6 +5941,7 @@ void EarningsPage::ShowReplaceWarning(KeyAction action) {
       }),
       new Ctx{this, action, epoch_, *epoch_},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -6874,7 +6876,7 @@ void EarningsPage::PresentSheet(const std::shared_ptr<Gtk::Window>& sheet) {
   }
   sheet->set_modal(true);
   sheet->add_css_class("ur-sheet");
-  AddEscapeToClose(*sheet);
+  CloseOnDismiss(*sheet);
   sheet_ = sheet;
   if (on_sheet_open_changed) on_sheet_open_changed(true);
   auto alive = alive_;

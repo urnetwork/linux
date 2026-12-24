@@ -504,6 +504,7 @@ void ReengageHost::MaybeOfferAutoConnect() {
                    }),
                    this);
   autoConnectOffer_ = dialog;
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   reengage->autoConnectOfferShown(urnet::ReengageAutoConnectLaunchAtStartup);
   g_message("reengage: connecting automatically is offered");
@@ -632,6 +633,7 @@ void ReengageHost::ShowProductUpdatesPrompt(const urnet::AccountPreferencesGetRe
                    }),
                    this);
   productUpdatesPrompt_ = dialog;
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   // it never shows again, whatever the answer
   reengage->productUpdatesPromptShown();

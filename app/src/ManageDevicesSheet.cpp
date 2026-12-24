@@ -84,7 +84,7 @@ ManageDevicesSheet::ManageDevicesSheet(Gtk::Window& parent, SdkHost& host) : hos
   set_modal(true);
   set_default_size(440, -1);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   BuildUi();
   // however it hides, the list closes with it
   property_visible().signal_changed().connect([this] {

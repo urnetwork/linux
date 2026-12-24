@@ -59,7 +59,7 @@ VlessSheet::VlessSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_default_size(kSheetWidth, kSheetHeight);
   set_hide_on_close(true);
   add_css_class("ur-sheet");  // sheets sit ABOVE the page: #151515
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();

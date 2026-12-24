@@ -211,7 +211,7 @@ HotspotProxySheet::HotspotProxySheet(Gtk::Window& parent, SdkHost& host) : host_
   set_default_size(kSheetWidth, kSheetHeight);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   // AdwToastOverlay (C API) hosts the copied-to-clipboard toasts
   AdwToastOverlay* overlay = ADW_TOAST_OVERLAY(adw_toast_overlay_new());
@@ -699,6 +699,7 @@ void HotspotProxySheet::OpenDeviceDialog(const std::string& deviceId) {
       }),
       new Ctx{this, alive_, field}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -742,6 +743,7 @@ void HotspotProxySheet::OpenDisconnectConfirm() {
       }),
       new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

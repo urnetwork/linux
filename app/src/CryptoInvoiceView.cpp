@@ -429,6 +429,7 @@ void RefundCodeView::SetCode(const std::string& code) {
   const std::string trimmed = crypto_pay::TrimmedRefundCode(code);
   if (trimmed != code_) {
     code_ = trimmed;
+    taken_ = false;
     // the countdown re-renders every second: an unchanged code (and its
     // selection) is left alone
     value_->set_text(code_);
@@ -440,6 +441,7 @@ void RefundCodeView::SetCode(const std::string& code) {
 void RefundCodeView::Copy() {
   if (code_.empty()) return;
   copy_->get_clipboard()->set_text(code_);
+  taken_ = true;
   copy_->set_label(T_("crypto_invoice_copied", "Copied"));
   reset_.disconnect();
   reset_ = Glib::signal_timeout().connect(
@@ -491,6 +493,7 @@ void RefundCodeView::Save() {
         g_object_unref(target);
         if (!*owned->alive) return;  // the view went meanwhile
         owned->view->saveFailed_->set_visible(!ok);
+        if (ok) owned->view->taken_ = true;
       },
       payload);
   g_object_unref(dialog);

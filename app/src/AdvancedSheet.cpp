@@ -90,7 +90,7 @@ AdvancedSheet::AdvancedSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_modal(true);
   set_default_size(480, 680);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   BuildUi();
 }
 

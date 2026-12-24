@@ -771,7 +771,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");  // sheets sit ABOVE the page: #151515
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     // ---- page 1: the sign-in to add ----
     // The same options as every app (AddSignInFlow.hpp): Google, Apple,
@@ -892,6 +892,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     auth_->add_css_class("ur-input");
     kit::SetAccessibleLabel(*auth_, T_("your_email", "Your email"));
     auth_->signal_changed().connect([this] { Render(); });
+    KeepDraft(*this, "add-sign-in", *auth_);
     emailPage->append(*auth_);
 
     auto* passwordLabel = Gtk::make_managed<Gtk::Label>(T_("password_label", "Password"));
@@ -1284,7 +1285,7 @@ class AccountAuthCodeSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
@@ -1498,7 +1499,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     // ---- page 1: the new address ----
     auto* addressPage = MakePage();
@@ -1516,6 +1517,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
       Render();
     });
     newEmail_->signal_activate().connect([this] { SendCodes(); });
+    KeepDraft(*this, "email-change", *newEmail_);
     addressPage->append(*newEmail_);
     addressError_ = MakeErrorLine();
     addressPage->append(*addressError_);
@@ -2103,7 +2105,7 @@ class AccountDeleteSheet : public Gtk::Window {
     set_resizable(false);
     set_hide_on_close(true);
     add_css_class("ur-sheet");
-    AddEscapeToClose(*this);
+    CloseOnDismiss(*this);
 
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
     box->set_margin(24);
@@ -2690,6 +2692,7 @@ void AccountPage::ConfirmShowRecoveryPhrase() {
       }),
       new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -4464,7 +4467,7 @@ void AccountPage::ConfirmRemoveAuth(const std::string& authType, const Glib::ust
   // window-manager close that DESTROYED it would leave that pointer dangling
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   WireSheet(*confirmDialog_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -4775,7 +4778,7 @@ void AccountPage::ConfirmResetExtenders() {
   confirmDialog_->set_resizable(false);
   confirmDialog_->set_hide_on_close(true);
   confirmDialog_->add_css_class("ur-sheet");
-  AddEscapeToClose(*confirmDialog_);
+  CloseOnDismiss(*confirmDialog_);
   WireSheet(*confirmDialog_);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
@@ -4918,6 +4921,7 @@ void AccountPage::ShowKeySignOutWarning() {
       }),
       new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

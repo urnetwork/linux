@@ -107,7 +107,7 @@ ConnectionRegionSheet::ConnectionRegionSheet(Gtk::Window& parent, SdkHost& host)
   set_default_size(kSheetWidth, -1);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 12);
   box->set_margin(24);
