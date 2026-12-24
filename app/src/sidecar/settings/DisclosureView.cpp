@@ -37,9 +37,9 @@ void DisclosureView::Set(Parts parts) {
     lines(shown_.kept);
   }
   AddNote(JoinFacts({Format(T_("support_notice_version", "{0}, version {1}"), InSentence(shown_.id),
-                            std::to_string(shown_.textVersion)),
+                            shown_.textVersion),
                      Format(T_("settings_auto_approval_revision", "{0}, revision {1}"),
-                            InSentence(shown_.locale), std::to_string(shown_.textRevision))}));
+                            InSentence(shown_.locale), shown_.textRevision)}));
 }
 
 }  // namespace urnw::sidecar

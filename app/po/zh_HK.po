@@ -1837,6 +1837,11 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "移除裝置需要你的簽署"
 
+#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
+msgctxt "approval_more_below"
+msgid "More below"
+msgstr "下方還有內容"
+
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
 msgid "Devices to remove"
@@ -8434,11 +8439,6 @@ msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "你的算力餘額，以及過去 30 天和全部時間裡花在了哪裡。"
 
-#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
-msgctxt "coming_connected_apps_line"
-msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
-msgstr "你用 URnetwork 登入過的網站，以及逐一撤銷存取權限的方式。"
-
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
@@ -8806,10 +8806,15 @@ msgctxt "compute_pay_check_failed"
 msgid "That couldn’t be checked just now. Try again in a moment."
 msgstr "暫時無法檢查，請稍後再試。"
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a payment went through, when the person had opened a second payment page before the first payment was heard of. That page can still take money, and the app can’t close it.
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
 msgctxt "compute_pay_close_page"
-msgid "If a payment page is still open in your browser, close it. Paying there charges you again."
-msgstr "如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會再次扣款。"
+msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
+msgstr "如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會另行扣款。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
+msgctxt "compute_pay_credit_came"
+msgid "Credit was added to the balance."
+msgstr "餘額已增值。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
@@ -9682,6 +9687,11 @@ msgstr "移除此網站已儲存的登入資料和所有數據付款授權。"
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{1}的已付費流量為 {0}"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "沒有相符的網站。"
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -14495,7 +14505,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "熱點代理"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "允許"
@@ -16591,6 +16601,11 @@ msgctxt "none"
 msgid "None"
 msgstr "無"
 
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "此功能尚未推出。"
+
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
 msgid "Not now"
@@ -18119,6 +18134,11 @@ msgctxt "private_address_unreadable"
 msgid "This address can’t be read. Make sure you know where it goes."
 msgstr "無法讀取此地址。請確認你知道它通往哪裡。"
 
+#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
+msgctxt "private_already_sent"
+msgid "Already sent to {}"
+msgstr "已傳送至：{}"
+
 #. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
 msgctxt "private_call_length"
 msgid "Characters: {}"
@@ -18986,10 +19006,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "沒有包括的內容"
 
-#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
+#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
-msgstr "任何擁有連結的人都可以閱讀說明。已驗證的裝置提供連結服務時，登入用戶可以匯入。"
+msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
+msgstr "任何擁有連結的人都能看到程式的名稱、說明和你的網絡名稱。只有已登入的你的網絡成員才能查看其智能體並匯入，且需有已驗證的裝置提供連結服務。"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -21869,6 +21889,26 @@ msgctxt "sign_out"
 msgid "Sign out"
 msgstr "登出"
 
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "此瀏覽器的資料已刪除。未能通知你的網絡，因此在你從其他裝置移除之前，此瀏覽器仍會留在你的裝置清單中。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "同時移除此瀏覽器"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "刪除它為你保存的電郵、對話和檔案。尚未存到其他裝置的內容將會遺失。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "目前無法移除此瀏覽器。"
+
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
 msgid "Sign with Wallet"
@@ -22118,6 +22158,46 @@ msgstr "複製助記詞"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "您本週期的 Pro 數據已用完。您每天 00:00 UTC 仍會獲得免費的每日數據，Pro 數據將在您下一個訂閱週期開始時更新，購買數據包可立即增加。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "{} 應用程式會將整部電腦連接至 URnetwork。網頁版只連接此瀏覽器。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "{} 應用程式會將整部電腦連接至 URnetwork。網頁版無法連接此瀏覽器，但你可以在其中管理帳戶。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "取得 {} 應用程式"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "適用於 Ubuntu 24.04 或以上版本。另有 Debian、Fedora、RHEL 和 Arch 套件，以及適用於其他系統的安裝指令碼。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "記住我的選擇"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "網頁版或 {} 應用程式"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "{} 版 URnetwork"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "使用網頁版"
 
 #. Extension status: setup in flight
 msgctxt "site_ext_setting_up"
@@ -24173,6 +24253,11 @@ msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "可以提問、回報問題或附上日誌。回覆會顯示在這裡。"
 
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "可以提問或回報問題。回覆會顯示在這裡。"
+
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
 msgid "Erase my record"
@@ -24812,6 +24897,11 @@ msgstr "邀請是發給電郵地址的，而此登入方式沒有電郵。請先
 msgctxt "team_join_open"
 msgid "Open the team"
 msgstr "開啟團隊"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "請使用收到邀請的電郵地址登入。"
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -26022,6 +26112,11 @@ msgstr "在要求您解鎖期間，此登入資料已變更，因此沒有顯示
 msgctxt "unlock_failed"
 msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
 msgstr "系統的解鎖提示發生錯誤，因此沒有顯示任何內容。請再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "「{}」在此電腦上遺失了密鑰，因此無法顯示密碼。請先開啟該網絡或重新開始使用它。"
 
 #. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
 msgctxt "unlock_keys_lost_other"

@@ -645,7 +645,7 @@ class RecordsScreen : public Screen {
       parts.title = T_("burner_records_policy_allow", "Allow weak mode for this host");
       // words this app doesn't have are never agreed to
       parts.text = known ? T_("burner_records_policy_disclosure",
-                              "Weak mode points this host into URnetwork's zone by CNAME. CAA "
+                              "Weak mode points this host into URnetwork’s zone by CNAME. CAA "
                               "discovery follows the CNAME, so URnetwork could publish a CAA "
                               "record there admitting its own certificate authority account and "
                               "obtain certificates for this host.")

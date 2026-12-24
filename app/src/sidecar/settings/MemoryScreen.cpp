@@ -93,7 +93,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     inner().AddCard(why_);
     ambiguous_ = inner().AddNote(
         T_("amp_ambiguous",
-           "Several edits were made before the check passed, so which one fixed it isn't known."));
+           "Several edits were made before the check passed, so which one fixed it isn’t known."));
     inner().AddNote(T_("bot_run_untrusted_text", "Untrusted text"));
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openMemoryViewController(api);
@@ -145,7 +145,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     for (const auto& [kind, count] : counts) {
       if (count == 0) continue;
       held += count;
-      options.push_back({kind, JoinFacts({KindWords(kind), std::to_string(count)})});
+      options.push_back({kind, JoinFacts({KindWords(kind), CountText(count)})});
     }
     const bool many = held >= kSearchFrom;
     search_->set_visible(many);
@@ -154,7 +154,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
     kinds_->Show(options, kind_.empty() ? std::set<std::string>{} : std::set<std::string>{kind_});
     none_->set_visible(snapshot && snapshot->no_match);
     if (snapshot)
-      none_->set_text(Format(T_("programs_none_found", "No programs match \"{}\"."),
+      none_->set_text(Format(T_("programs_none_found", "No programs match “{}”."),
                              InSentence(snapshot->query)));
 
     revision_ = canAct_ && held ? snapshot->revision : "";
@@ -179,7 +179,7 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
   void AskEraseAll(const std::string& revision) {
     Confirm(*this,
             {T_("amp_erase_all_title", "Erase everything remembered?"),
-             T_("amp_erase_all_body", "Your agents start without it. This can't be undone."),
+             T_("amp_erase_all_body", "Your agents start without it. This can’t be undone."),
              T_("amp_erase_all", "Erase all"), true},
             [this, revision] { Act([revision](const Controller& c) { c.eraseAll(revision); }); });
   }

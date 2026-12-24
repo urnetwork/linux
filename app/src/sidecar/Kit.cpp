@@ -727,9 +727,11 @@ void Row::SetValue(const Glib::ustring& value) {
   SetEnd(label, value);
 }
 
-void Row::SetGo(const Glib::ustring& value) {
+void Row::SetGo(const Glib::ustring& value, const Glib::ustring& reading) {
   SetValue(value);
   chevron_.set_visible(true);
+  endReading_ = reading.empty() ? value : reading;
+  Read();
 }
 
 void Row::SetStatus(Dot dot, const Glib::ustring& words) {
@@ -894,6 +896,9 @@ Gtk::Widget* MakeCode(const Glib::ustring& text) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
   Style(*label, "ur-sc-code");
   label->add_css_class("ur-sc-codeblock");
+  // from the left in every language: the groups of a number to compare have no letter to
+  // say so, and stood in reverse order in Arabic
+  label->set_direction(Gtk::TextDirection::LTR);
   Wrap(*label);
   label->set_wrap_mode(Pango::WrapMode::CHAR);
   label->set_selectable(true);
@@ -1032,8 +1037,9 @@ void ReadBox::ShowStaleness(const ReadView& view) {
       const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                               std::chrono::system_clock::now().time_since_epoch())
                               .count();
-      updated = Format(T_("widget_updated_ago", "Updated {}"),
-                       RelativeTime(std::max<int64_t>(0, now - view.updatedAtMillis) / 1000));
+      updated = Format(
+          T_("widget_updated_ago", "Updated {}"),
+          InOwnDigits(RelativeTime(std::max<int64_t>(0, now - view.updatedAtMillis) / 1000)));
     }
     line = JoinFacts({view.stale == Staleness::Offline ? T_("network_menu_offline", "Offline") : "",
                       updated});

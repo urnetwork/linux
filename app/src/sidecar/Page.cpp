@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <clocale>
 
 #include "Formatters.hpp"
 #include "I18n.hpp"
@@ -19,11 +20,23 @@ std::string AgoText(int64_t atMillis) {
   const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::system_clock::now().time_since_epoch())
                           .count();
-  return RelativeTime(std::max<int64_t>(0, now - atMillis) / 1000);
+  return InOwnDigits(RelativeTime(std::max<int64_t>(0, now - atMillis) / 1000));
 }
 
 std::string DayText(int64_t atMillis) {
-  return atMillis <= 0 ? std::string() : LocalDate(atMillis / 1000);
+  return atMillis <= 0 ? std::string() : InOwnDigits(LocalDate(atMillis / 1000));
+}
+
+std::string MonthText(int64_t year, int64_t month) {
+  if (year < 1 || 9999 < year || month < 1 || 12 < month) return {};
+  const auto day =
+      Glib::DateTime::create_utc(static_cast<int>(year), static_cast<int>(month), 1, 0, 0, 0);
+  const char* name = std::setlocale(LC_TIME, nullptr);
+  const std::string locale = name ? name : "";
+  const Glib::ustring text = day.format(MonthPattern(locale));
+  // the C library's name of a month has a capital there, as at a line's start
+  const bool small = locale.compare(0, 2, "ru") == 0 || locale.compare(0, 2, "vi") == 0;
+  return InOwnDigits(small ? text.lowercase() : text);
 }
 
 std::string UnavailableLine(const ReadWords& words) {
@@ -110,6 +123,21 @@ void TextCard::Show(const Glib::ustring& text) {
     if (!text.empty()) AddBlock(code_ ? *MakeCode(text) : *MakeParagraph(text));
   }
   set_visible(!text.empty());
+}
+
+Warnings::Warnings() : Gtk::Box(Gtk::Orientation::VERTICAL, kGapTight) { set_visible(false); }
+
+void Warnings::Show(const std::vector<std::string>& warnings) {
+  if (warnings != shown_) {
+    shown_ = warnings;
+    while (auto* child = get_first_child()) remove(*child);
+    for (const std::string& warning : warnings) {
+      auto* line = MakeParagraph(warning);
+      line->add_css_class("ur-sc-warned");
+      append(*line);
+    }
+  }
+  set_visible(!warnings.empty());
 }
 
 Foot::Foot() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) { set_homogeneous(true); }

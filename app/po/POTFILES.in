@@ -157,6 +157,7 @@ src/sidecar/support/SupportScreen.cpp
 src/sidecar/support/SupportSheets.cpp
 src/sidecar/support/SupportWords.cpp
 # the sidecar's Account
+src/sidecar/account/ConnectedAppsScreen.cpp
 # the sidecar's Storage
 src/sidecar/storage/StorageMoveScreen.cpp
 src/sidecar/storage/StoragePairScreen.cpp
