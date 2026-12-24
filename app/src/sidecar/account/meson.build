@@ -4,6 +4,7 @@ sidecar_sources += files(
   'BridgeScreen.cpp',
   'BridgeSignInScreen.cpp',
   'ConnectedAppsScreen.cpp',
+  'LostKeysScreen.cpp',
   'SetUpScreen.cpp',
   'TeamAccessScreen.cpp',
   'TeamAuditScreen.cpp',
@@ -17,4 +18,4 @@ sidecar_sources += files(
   'WaitingScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
-sidecar_test_sources += files()
+sidecar_test_sources += files('../../../tests/SidecarLostKeysTest.cpp')

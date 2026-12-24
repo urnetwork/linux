@@ -17656,6 +17656,116 @@ msgctxt "longest_streak"
 msgid "Longest streak"
 msgstr "Racha más larga"
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. An admin of the person's team.
+msgctxt "lost_keys_admit_admin"
+msgid "An admin must let this device in."
+msgstr "Un administrador debe aprobar este dispositivo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: both are needed, an admin's approval and the person's recovery code.
+msgctxt "lost_keys_admit_admin_and_code"
+msgid "An admin must let this device in, and you need your recovery code too."
+msgstr "Un administrador debe aprobar este dispositivo, y también necesitas tu código de recuperación."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: the person's recovery code alone approves this device as a new one, at once.
+msgctxt "lost_keys_admit_code"
+msgid "Your recovery code lets this device in."
+msgstr "Tu código de recuperación aprueba este dispositivo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_code_later"
+msgid "Your recovery code lets this device in. That takes 72 hours after you enter it. You’ll need the code again then."
+msgstr "Tu código de recuperación aprueba este dispositivo. Eso tarda 72 horas desde que lo introduces. Entonces necesitarás el código otra vez."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. Burner is a product's name.
+msgctxt "lost_keys_admit_device"
+msgid "Another of your devices must let this one in. It has to be one where Burner still opens."
+msgstr "Otro de tus dispositivos debe aprobar este. Tiene que ser uno en el que Burner todavía se abra."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. In place of the button Start new. The rest of the app is the VPN, earnings and payments.
+msgctxt "lost_keys_admit_nobody"
+msgid "Nobody can let this device back in: no other device is signed in, and there is no recovery code. The rest of the app works as before."
+msgstr "Nadie puede volver a aprobar este dispositivo: no hay otro dispositivo con la sesión iniciada ni un código de recuperación. El resto de la aplicación funciona como antes."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. After the line that says who must let this device in: the recovery code does it too, at once.
+msgctxt "lost_keys_admit_or_code"
+msgid "Or use your recovery code."
+msgstr "O usa tu código de recuperación."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. As lost_keys_admit_or_code, with the wait that the network's rules set for a recovery code. The person enters the same code a second time when the wait is over.
+msgctxt "lost_keys_admit_or_code_later"
+msgid "Or use your recovery code. It lets this device in 72 hours after you enter it. You’ll need the code again then."
+msgstr "O usa tu código de recuperación. Aprueba este dispositivo 72 horas después de introducirlo. Entonces necesitarás el código otra vez."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new, when the server's record of the network isn't complete enough to tell. Burner and Bot are products' names.
+msgctxt "lost_keys_admit_unknown"
+msgid "We can’t tell who can let this device in. If it’s your only device and you have no recovery code, you may not get back into Burner and Bot."
+msgstr "No podemos saber quién puede aprobar este dispositivo. Si es tu único dispositivo y no tienes un código de recuperación, quizá no puedas volver a entrar en Burner y Bot."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code. "12 words" is the number of the code's words, written down when it was made; "all of it" is what this device kept.
+msgctxt "lost_keys_code_help"
+msgid "Your 12 words open all of it again."
+msgstr "Tus 12 palabras vuelven a abrirlo todo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Above the button Start new, which is off: the device is offline or the server can't be reached. It goes away by itself.
+msgctxt "lost_keys_no_connection"
+msgid "No connection."
+msgstr "Sin conexión."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button under the field for the recovery code: opens what this device kept, with the code.
+msgctxt "lost_keys_open"
+msgid "Open"
+msgstr "Abrir"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: opening failed for a reason that isn't the code.
+msgctxt "lost_keys_open_failed"
+msgid "That didn’t work. Try again."
+msgstr "No funcionó. Vuelve a intentarlo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The button that starts new on this device: it gives up what the device kept and sets it up as a new one. Also the button of the question that comes first.
+msgctxt "lost_keys_start"
+msgid "Start new"
+msgstr "Empezar de nuevo"
+
+#. Asked before a device that lost its keys starts as a new one, under the title "Start new on this device?". Shown where the person's recovery code could still bring the old device back. "Lets this one in" is to approve the device, not to open a door.
+msgctxt "lost_keys_start_back"
+msgid "You can go back to the old device with your recovery code until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Puedes volver al dispositivo anterior con tu código de recuperación hasta que otro dispositivo apruebe este. Después, se pierde lo que guardaba aquí. El dispositivo anterior sigue en tu lista hasta que lo revoques."
+
+#. The same as lost_keys_start_back, on a computer where the person had set a passphrase for the keys. The old passphrase is the one that opened the old device's keys.
+msgctxt "lost_keys_start_back_pass"
+msgid "You can go back to the old device with your old passphrase until another device lets this one in. After that, what it kept here is gone. The old device stays in your list until you revoke it."
+msgstr "Puedes volver al dispositivo anterior con tu frase de contraseña anterior hasta que otro dispositivo apruebe este. Después, se pierde lo que guardaba aquí. El dispositivo anterior sigue en tu lista hasta que lo revoques."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question's text. "Revoke" is the button on the old device's page in the device list (agent_prefs_revoke): use the same verb.
+msgctxt "lost_keys_start_body"
+msgid "What it kept for this network is lost. If this is your only device, so is everything only it could open. The old device stays in your list until you revoke it."
+msgstr "Lo que guardaba para esta red se pierde. Si es tu único dispositivo, también se pierde todo lo que solo él podía abrir. El dispositivo anterior sigue en tu lista hasta que lo revoques."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Starting new was stopped before anything changed, because the server's answer is another one than the page showed. The new answer stands above this line.
+msgctxt "lost_keys_start_changed"
+msgid "Who can let this device in has changed. Check above, then try again."
+msgstr "Ha cambiado quién puede aprobar este dispositivo. Revísalo arriba y vuelve a intentarlo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Starting new did not work, and nothing was given up.
+msgctxt "lost_keys_start_failed"
+msgid "Nothing was changed. Try again."
+msgstr "No se cambió nada. Vuelve a intentarlo."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.
+msgctxt "lost_keys_start_title"
+msgid "Start new on this device?"
+msgstr "¿Empezar de nuevo en este dispositivo?"
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The first line on that page. "It" is the device; what it kept is mail, passwords and sessions.
+msgctxt "lost_keys_text"
+msgid "This device lost its keys for this network. Without them it can’t open what it kept here."
+msgstr "Este dispositivo perdió sus claves de esta red. Sin ellas no puede abrir lo que guardaba aquí."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The title of that page.
+msgctxt "lost_keys_title"
+msgid "Lost keys"
+msgstr "Claves perdidas"
+
 #. Body of the low-data warning (title: "Running low on data") when the available data falls to a fixed amount (1 GiB). {amount} is the available data as a size, e.g. 980 MB. Shown once per balance period in an in-app alert and a local notification.
 msgctxt "low_data_warning_byte_count"
 msgid "Only {} of data is left."
@@ -18883,6 +18993,11 @@ msgstr "Hoy"
 msgctxt "offer_timeline_trial_starts"
 msgid "Free trial starts"
 msgstr "Empieza la prueba gratuita"
+
+#. The label of a password field on the page "Go back to the old device": the passphrase that the person had set for the old device's keys on this computer.
+msgctxt "old_passphrase"
+msgid "Old passphrase"
+msgstr "Frase de contraseña anterior"
 
 #. A label for a DNS setting that is enabled.
 msgctxt "on"
@@ -22540,6 +22655,11 @@ msgctxt "recovery_code_three_days"
 msgid "A second device gets you back in at once. With the words alone it takes three days."
 msgstr "Con un segundo dispositivo vuelves a entrar al instante. Solo con las palabras tardas tres días."
 
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code, after too many wrong codes: when the next one is taken. {time} is a localized time of day, such as 4:20 PM.
+msgctxt "recovery_code_too_many"
+msgid "Too many tries. Try again at {}."
+msgstr "Demasiados intentos. Vuelve a intentarlo a las {}."
+
 #. The page of a signed-in device that is not in its network yet: another device has to let it in, which is to approve it and not to open a door. The recovery code is 12 words the person wrote down. A button that opens the field for the code.
 msgctxt "recovery_code_use"
 msgid "Use your recovery code"
@@ -22549,6 +22669,11 @@ msgstr "Usar tu código de recuperación"
 msgctxt "recovery_code_word"
 msgid "Word {} isn’t on the list. Check its spelling."
 msgstr "La palabra {} no está en la lista. Revisa cómo está escrita."
+
+#. The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. Under the field for the recovery code: a real code, but not the one that opens what this device kept.
+msgctxt "recovery_code_wrong"
+msgid "This isn’t the recovery code for this device’s keys."
+msgstr "Este no es el código de recuperación de las claves de este dispositivo."
 
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeem"
@@ -27313,6 +27438,11 @@ msgstr "Bot"
 msgctxt "tab_burner"
 msgid "Burner"
 msgstr "Burner"
+
+#. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
+msgctxt "take_back_wrong_pass"
+msgid "That isn’t the passphrase the old device had."
+msgstr "Esa no es la frase de contraseña que tenía el dispositivo anterior."
 
 #. A TAO amount with its unit (the gas key balance).
 msgctxt "tao_amount_linux"

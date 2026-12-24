@@ -40,6 +40,7 @@ std::string BridgeAudience(const std::string& id);
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddWaiting(Areas& areas);
+void AddLostKeys(Areas& areas);
 void AddTeam(Areas& areas);
 void AddTeamPeople(Areas& areas);
 void AddTeamWaiting(Areas& areas);
