@@ -68,7 +68,6 @@ inline constexpr Text kBridgeText{"account_bridge", "Bridge"};
 inline constexpr Text kOfflineText{"network_menu_offline", "Offline"};
 inline constexpr Text kListenersText{"network_menu_listeners", "Listeners"};
 inline constexpr Text kThreadTitle{"bot_thr_title", "Left open"};
-inline constexpr Text kThreadZero{"bot_thr_zero", "Nothing left behind"};
 inline constexpr Text kThreadUnavailable{"bot_thr_unavailable", "Unavailable"};
 inline constexpr Text kProgramsText{"bot_programs_title", "Programs"};
 inline constexpr Text kNoProgramsText{"network_menu_programs_empty", "No programs running"};
@@ -373,7 +372,9 @@ inline std::string ThreadIndicator(const Snapshot& s, const Words& words) {
   if (s.threadQuestions) add(words.questions(s.threadQuestions));
   if (s.threadWork) add(words.unmerged(s.threadWork));
   if (s.threadProblems) add(words.problems(s.threadProblems));
-  if (label.empty()) return words.lookup(kThreadZero);
+  // Three counts of zero don't say that nothing is left behind: this computer may keep folders
+  // with unsaved work, and somebody may wipe it on that word. The page knows.
+  if (label.empty()) return words.lookup(kThreadTitle);
   // dbusmenu hosts render plain labels and may disable menu icons.
   return s.threadAmber ? "🟠 " + label : label;
 }
