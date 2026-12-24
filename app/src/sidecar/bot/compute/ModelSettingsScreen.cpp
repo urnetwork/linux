@@ -289,11 +289,10 @@ void ModelSettingsScreen::DrawList(const Snapshot* snapshot) {
   const bool content = view.body == ReadBody::Content;
   const bool unreadable = snapshot && snapshot->unreadable;
   // rules that can't be read allow no model
-  unreadable_.Show(unreadable ? JoinFacts({T_("models_unreadable",
-                                              "These settings couldn’t be read, so no model is "
-                                              "allowed."),
-                                           Shown(snapshot->unreadable_reason)})
-                              : std::string());
+  unreadable_.Show(unreadable ? T_("models_unreadable",
+                                   "These settings couldn’t be read, so no model is "
+                                   "allowed.")
+                              : "");
   failed_.Show(
       snapshot ? ModelErrorWords(snapshot->error_act, snapshot->error_id) : "",
       Action{T_("got_it", "Got it"), [this] { Act([](const Controller& c) { c.clearError(); }); }});

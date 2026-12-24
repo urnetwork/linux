@@ -19,6 +19,12 @@ inline LinkFor LinkForOf(const std::string& audience) {
   return LinkFor::Unsaid;
 }
 
+// Whether what was reviewed may leave: a file may, and a link only once the page has said
+// whom it is for.
+inline bool MayLeave(bool shares, LinkFor audience) {
+  return !shares || audience != LinkFor::Unsaid;
+}
+
 enum class ArchiveStep { Choices, Editor, Proposal, Contents };
 
 struct ArchiveState {

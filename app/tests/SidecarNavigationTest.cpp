@@ -14,6 +14,7 @@
 #include "sidecar/ListWindow.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/ReadState.hpp"
+#include "sidecar/SectionPictures.hpp"
 #include "sidecar/ShellState.hpp"
 
 using namespace urnw::sidecar;
@@ -463,19 +464,33 @@ UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {
   UR_EXPECT_TRUE(!RouteOfScreen("support_conversation") && !RouteOfScreen("bot"));
 }
 
+// Sizes and screens of the design (DESIGN-ICON.md section 1).
+UR_TEST(AFewPixelsTakeTheTinyPicture) {
+  UR_EXPECT_TRUE(icons::DrawsTiny(20, 1) && icons::DrawsTiny(20, 1.25));
+  UR_EXPECT_TRUE(!icons::DrawsTiny(20, 1.5) && !icons::DrawsTiny(20, 2));
+  UR_EXPECT_TRUE(icons::DrawsTiny(16, 1.75) && !icons::DrawsTiny(16, 2));
+  UR_EXPECT_TRUE(!icons::DrawsTiny(48, 1));
+}
+
 // One that did not read would be a blank space.
 UR_TEST(EveryShellIconReadsAndIsTheSameWithADecimalComma) {
   const bool comma = urnw::test::DecimalComma().here();
-  for (const Icon& icon :
-       {icons::kBurner, icons::kBot, icons::kLeaderboard, icons::kComputeBalance, icons::kTeam,
-        icons::kBridge, icons::kConnectedApps, icons::kPlans, icons::kStorage}) {
+  std::vector<const char*> paths;
+  for (const Icon& icon : {icons::kLeaderboard, icons::kComputeBalance, icons::kTeam, icons::kBridge,
+                           icons::kConnectedApps, icons::kPlans, icons::kStorage}) {
     UR_EXPECT_TRUE(!icon.empty());
-    for (const IconPath& path : icon) {
-      const auto segments = urnw::glyph::ParsePath(path.data);
-      UR_EXPECT_TRUE_MSG(path.data, segments && !segments->empty());
-      const std::string problem = comma ? urnw::test::ProblemWithAComma(path.data) : "";
-      UR_EXPECT_TRUE_MSG(std::string(path.data) + " " + problem, problem.empty());
-    }
+    for (const IconPath& path : icon) paths.push_back(path.data);
+  }
+  for (const icons::SectionPicture& picture :
+       {icons::kBot, icons::kBotTiny, icons::kBurner, icons::kBurnerTiny}) {
+    UR_EXPECT_TRUE(!picture.empty());
+    for (const icons::SectionPath& path : picture) paths.push_back(path.data);
+  }
+  for (const char* path : paths) {
+    const auto segments = urnw::glyph::ParsePath(path);
+    UR_EXPECT_TRUE_MSG(path, segments && !segments->empty());
+    const std::string problem = comma ? urnw::test::ProblemWithAComma(path) : "";
+    UR_EXPECT_TRUE_MSG(std::string(path) + " " + problem, problem.empty());
   }
   if (!comma) UR_SKIP(urnw::test::kNoDecimalComma);
 }

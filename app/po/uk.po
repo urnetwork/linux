@@ -10294,22 +10294,22 @@ msgstr "Зарезервовано на зберігання даних"
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
 msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
-msgstr "Дні {0} до {1} додадуться до цього тарифу. Після покупки вимкніть його поновлення в App Store."
+msgstr "Дні {0} до {1} додадуться до цього плану. Після покупки вимкніть його поновлення в App Store."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
 msgid "{0}’s days until {1} are added to this plan."
-msgstr "Дні {0} до {1} додадуться до цього тарифу."
+msgstr "Дні {0} до {1} додадуться до цього плану."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
 msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} у Google Play не поновиться, а його дні до {1} додадуться до цього тарифу."
+msgstr "{0} у Google Play не поновиться, а його дні до {1} додадуться до цього плану."
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
 msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
-msgstr "{0} з оплатою карткою на ur.io не поновиться, а його дні до {1} додадуться до цього тарифу."
+msgstr "{0} з оплатою карткою на ur.io не поновиться, а його дні до {1} додадуться до цього плану."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
 msgctxt "compute_tier_ask"
@@ -10344,7 +10344,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Порівняйте тарифи та дізнайтеся, на що вистачить кредитів"
+msgstr "Порівняйте плани та дізнайтеся, на що вистачить кредитів"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
@@ -10409,7 +10409,7 @@ msgstr "{}/год"
 #. Compute plans, balance and storage (T7 and T63–T68). See plans
 msgctxt "compute_tier_plans"
 msgid "See plans"
-msgstr "Переглянути тарифи"
+msgstr "Переглянути плани"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value more per month, prorated
 msgctxt "compute_tier_prorated"
@@ -10449,7 +10449,7 @@ msgstr "Резерв доступний лише цьому анклаву. У �
 #. Compute plans, balance and storage (T7 and T63–T68). All plans include IP routing, TLS edge, custom domains, mail and connected harnesses.
 msgctxt "compute_tier_shared"
 msgid "All plans include IP routing, TLS edge, custom domains, mail and connected harnesses."
-msgstr "Усі тарифи включають IP-маршрутизацію, TLS на межі мережі, власні домени, пошту й підключені середовища."
+msgstr "Усі плани включають IP-маршрутизацію, TLS на межі мережі, власні домени, пошту й підключені середовища."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Run your mail around the clock and use bigger models
 msgctxt "compute_tier_suggest"

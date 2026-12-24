@@ -495,9 +495,7 @@ void ProgramPage::DrawAmplifiers() {
       row.OnPress([this] { OpenModels(); });
     } else if (key == "memory") {
       // nothing remembered yet is a read too; without one nobody knows whether it is on
-      const bool read = memory_ && memory_->read &&
-                        (memory_->read->state == urnet::SidecarReadContent ||
-                         memory_->read->state == urnet::SidecarReadEmpty);
+      const bool read = memory_ && memory_->read && WasRead(*memory_->read);
       row.SetTitle(T_("amp_memory", "Memory"));
       row.SetNote(
           JoinLines({T_("amp_memory_line",

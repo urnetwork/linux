@@ -10315,12 +10315,12 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Linganisha mipango na uone matumizi ya salio"
+msgstr "Linganisha mipango na uone matumizi ya vitengo"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"
 msgid "{} credits"
-msgstr "Salio la vitengo {}"
+msgstr "Vitengo {} vya ukokotoaji"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Credits last a year from the last time you add any.
 msgctxt "compute_tier_expiry"

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <string>
+
 #include "sidecar/Areas.hpp"
 
 namespace urnw::sidecar::settings {
@@ -13,5 +15,8 @@ void AddOtherDevices(Areas& areas);
 void AddConnections(Areas& areas);
 void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);
+
+// Why a change of what is remembered was not made (SidecarMemory*), "" for no reason.
+std::string MemoryProblemWords(const std::string& reason);
 
 }  // namespace urnw::sidecar::settings

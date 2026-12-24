@@ -11,7 +11,15 @@
 
 #include "sidecar/Screen.hpp"
 
+namespace urnw::sidecar::bot {
+class FirstSuggestion;
+}
+
 namespace urnw::sidecar::burner {
+
+// Makes the first suggestion of an AI plan (T68): bot::BurnerSuggestion.
+using MakesSuggestion =
+    std::function<bot::FirstSuggestion*(const ScreenContext& context, std::function<void()> start)>;
 
 // What Burner's screens share while the shell is open: the list of mail that a message
 // was opened from, which knows the messages beside it.
@@ -34,7 +42,7 @@ void OpenStoreIndexer(const ScreenContext& context);
 // The network's people (TM1), where a group's are asked in.
 void OpenTeam(const ScreenContext& context);
 
-Screen* MakeHome(const ScreenContext& context);
+Screen* MakeHome(const ScreenContext& context, const MakesSuggestion& suggests);
 Screen* MakeMailList(const ScreenContext& context, const SharedPtr& shared);
 Screen* MakeMessage(const ScreenContext& context, const SharedPtr& shared);
 Screen* MakeCompose(const ScreenContext& context);
@@ -55,7 +63,8 @@ void AddPreviews(Areas& areas);
 
 // Draws a snapshot that a preview wrote, as JSON, without a controller.
 Screen* PreviewHome(const ScreenContext& context, const std::string& home,
-                    const std::string& outbox, const std::string& records);
+                    const std::string& outbox, const std::string& records,
+                    const MakesSuggestion& suggests = {});
 Screen* PreviewMailList(const ScreenContext& context, const std::string& mail);
 // Edit inbox over it
 Screen* PreviewEditInbox(const ScreenContext& context, const std::string& mail,

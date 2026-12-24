@@ -32,7 +32,7 @@ std::string NoticeWords(const urnet::SidecarCloudMachinesSnapshot& snapshot,
               "No answer came for that "
               "change. Check what’s shown "
               "here.");
-  return CloudErrorWords(snapshot.notice_error_id, snapshot.notice_text, cloud);
+  return CloudErrorWords(snapshot.notice_error_id, cloud);
 }
 
 // One that isn't made, or whose making failed, goes on in the setup.

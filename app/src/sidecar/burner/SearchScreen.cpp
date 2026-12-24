@@ -5,7 +5,6 @@
 #include <utility>
 #include <vector>
 
-#include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
@@ -284,7 +283,7 @@ class SearchScreen : public Screen {
     parts.text = std::string(T_("burner_search_metered",
                                 "Searching older mail needs a download over this metered "
                                 "connection.")) +
-                 "\n" + FormatByteCountCompact(download.byte_count);
+                 "\n" + StoredSize(download.byte_count);
     parts.actions.push_back(
         {T_("burner_search_download", "Download and search"),
          [this, number = download.number, bytes = download.byte_count] {

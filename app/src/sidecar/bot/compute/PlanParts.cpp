@@ -74,10 +74,7 @@ void PlanRequests::Show(const Plans::Snapshot* snapshot) {
 
 FirstSuggestion::FirstSuggestion(const ScreenContext& context, const BotLinkPtr& link,
                                  const char* own, std::function<void()> start)
-    : follow_(context.follow),
-      plans_(PlansFor(link, context)),
-      own_(own),
-      start_(std::move(start)) {
+    : context_(context), plans_(PlansFor(link, context)), own_(own), start_(std::move(start)) {
   row_.ShowWhole();
   row_.OnPress([this] { Go(); });
   row_.SetAction({T_("dismiss", "Dismiss"), [this] {
@@ -118,12 +115,22 @@ void FirstSuggestion::Show(const std::string& suggestion) {
 // It is used by what comes of it, not by the press: a page that didn't open loses no offer.
 void FirstSuggestion::Go() {
   if (shown_ == urnet::SidecarComputeSuggestionCompute) {
+    // a first screen stays while another section's is used
+    plans_.Use(context_);
     plans_.Open(urnet::SidecarComputeSheetPlans);
   } else if (shown_ == own_) {
     start_();
-  } else if (follow_) {
-    follow_(shown_ == urnet::SidecarComputeSuggestionBurner ? Section::Burner : Section::Bot, {});
+  } else if (context_.follow) {
+    context_.follow(
+        shown_ == urnet::SidecarComputeSuggestionBurner ? Section::Burner : Section::Bot, {});
   }
+}
+
+MakesSuggestion BurnerSuggestion(const Areas& areas) {
+  return [link = areas.bot](const ScreenContext& context, std::function<void()> start) {
+    return Gtk::make_managed<FirstSuggestion>(context, link, urnet::SidecarComputeSuggestionBurner,
+                                              std::move(start));
+  };
 }
 
 }  // namespace urnw::sidecar::bot

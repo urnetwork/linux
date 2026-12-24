@@ -152,6 +152,7 @@ src/sidecar/bot/VerdictView.cpp
 src/sidecar/bot/WaitCards.cpp
 src/sidecar/bot/WorkLine.cpp
 src/sidecar/bot/compute/AgentSettingsScreen.cpp
+src/sidecar/bot/compute/AmplifiersScreen.cpp
 src/sidecar/bot/compute/CloudMachinesScreen.cpp
 src/sidecar/bot/compute/CloudSetupScreen.cpp
 src/sidecar/bot/compute/CloudWords.cpp

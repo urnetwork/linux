@@ -10315,7 +10315,7 @@ msgstr "Community · Pro"
 #. Compute plans, balance and storage (T7 and T63–T68). Compare plans and see what credits buy
 msgctxt "compute_tier_compare"
 msgid "Compare plans and see what credits buy"
-msgstr "Vergelijk abonnementen en bekijk wat je met tegoed kunt doen"
+msgstr "Vergelijk abonnementen en bekijk wat je met credits kunt doen"
 
 #. Compute plans, balance and storage (T7 and T63–T68). the first value credits
 msgctxt "compute_tier_credits"

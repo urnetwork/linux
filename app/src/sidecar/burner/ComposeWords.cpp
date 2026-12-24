@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/burner/ComposeWords.hpp"
 
-#include "Formatters.hpp"
 #include "I18n.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 
@@ -17,9 +16,8 @@ std::string DelayText(int64_t hours, int64_t minutes) {
 
 // the time today, else with its date
 std::string RetryText(int64_t millis) {
-  return TimeText(millis, "%F") == TimeText(g_get_real_time() / 1000, "%F")
-             ? TimeText(millis, "%R")
-             : InOwnDigits(LocalDateTime(millis / 1000));
+  return TimeText(millis, "%F") == TimeText(g_get_real_time() / 1000, "%F") ? TimeText(millis, "%R")
+                                                                            : DateTimeText(millis);
 }
 
 }  // namespace

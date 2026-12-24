@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/SectionIcon.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -53,9 +54,9 @@ Gtk::Widget* MakeSectionIcon(Section section, int sizePx) {
     case Section::Connect:
       return Gtk::make_managed<NavIcon>(NavIcon::Kind::Home, sizePx);
     case Section::Burner:
-      return MakeIcon(icons::kBurner, sizePx);
+      return Gtk::make_managed<SectionIcon>(SectionIcon::Kind::Burner, sizePx);
     case Section::Bot:
-      return MakeIcon(icons::kBot, sizePx);
+      return Gtk::make_managed<SectionIcon>(SectionIcon::Kind::Bot, sizePx);
     case Section::Support:
       return Gtk::make_managed<NavIcon>(NavIcon::Kind::Help, sizePx);
     case Section::Account:

@@ -72,6 +72,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   Choice* every_ = nullptr;
   WhenRows* when_ = nullptr;
   KeyedGroup zone_;
+  Group* drafting_ = nullptr;
   Row* drafts_ = nullptr;
   Gtk::Label* draftsOnly_ = nullptr;
   std::string formOf_;  // the template whose choices are in the fields

@@ -454,6 +454,14 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("category-unlock-never", category, drawCategory,
       Category(
           R"(,"reveal":{"number":1,"entry_id":"e1","secret":"code","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_NO_AGENT"}})"));
+  add(
+      "category-keys-lost", category,
+      [](const ScreenContext& context, const std::string& snapshot) {
+        LostNetwork::Preview("Lee");
+        return PreviewCategory(context, snapshot, {});
+      },
+      Category(
+          R"(,"reveal":{"number":1,"entry_id":"e1","secret":"password","read":{"state":"failed","stale":"none","can_retry":true,"error_id":"UNLOCK_KEYS_LOST"}})"));
   add("category-locked", category, drawCategory,
       With(
           R"("label":"p4k2.lee.ur.xyz","name":"p4k2.lee.ur.xyz","state":"paused","can_manage":true,"vault_error_id":"vault_locked",
@@ -573,6 +581,14 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("indexer-review", indexer, PreviewIndexer,
       Standing(
           R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","commitment_known":true,"commitment_nano_usd":4320000000,"can_confirm":true})"));
+  // the provider's notice is longer than the sheet: Allow waits for the end of it
+  std::string longNotice = Standing(
+      R"(,"review":{"number":4,"kind":"mailbox","on":true,"enclave_id":"n1","name":"mail-indexer","provider":"Cathedral","label":"US East","shape":"cpu-1","can_confirm":true})");
+  const std::string notice = "It can see when it runs and how much it stores.";
+  std::string longer;
+  for (int at = 0; at < 24; ++at) longer += notice + " ";
+  longNotice.replace(longNotice.find(notice), notice.size(), longer + "This is the end of it.");
+  add("indexer-review-long", indexer, PreviewIndexer, longNotice);
   add("indexer-unknown", indexer, PreviewIndexer, With(R"("indexer":"unknown")"));
 
   const Route records{place::kRecords};
