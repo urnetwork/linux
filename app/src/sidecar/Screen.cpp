@@ -6,6 +6,8 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/MoreBelow.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
 
@@ -110,7 +112,8 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
     body->set_vhomogeneous(false);
     body->set_vexpand(true);
   }
-  body_.add(*MakeScroller(column_));
+  MakePage(first_);
+  body_.add(*first_.cover);
   page_.set_vexpand(true);
   list_.append(page_);
 
@@ -130,21 +133,6 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   footWarning_.set_ellipsize(Pango::EllipsizeMode::END);
   footWarning_.set_margin_bottom(kFootMargin / 2);
   footWarning_.set_visible(false);
-  more_ =
-      MakeButton(ButtonKind::Text, {T_("approval_more_below", "More below"), [this] {
-                                      const bool focused = more_->has_focus();
-                                      const auto place = innerPage_->get_vadjustment();
-                                      place->set_value(RequestEnd() + kPageEnd -
-                                                       place->get_page_size());
-                                      // to what stands last, for a screen reader
-                                      if (focused) {
-                                        innerPage_->child_focus(Gtk::DirectionType::TAB_BACKWARD);
-                                      }
-                                    }});
-  more_->set_halign(Gtk::Align::CENTER);
-  more_->set_margin_bottom(kFootMargin / 2);
-  more_->set_visible(false);
-  moreSlot_.append(*more_);
   list_.append(foot_);
 
   MakeBar(innerBar_, innerBack_, innerTitle_);
@@ -163,7 +151,6 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
 }
 
 Screen::~Screen() {
-  StopWaitingForLayout();
   g_clear_weak_pointer(&openedFrom_);
   for (sigc::connection& connection : connections_) connection.disconnect();
   held_.clear();
@@ -270,6 +257,45 @@ void Screen::MoveParts(Gtk::Box& bar, Gtk::Box& side) {
   move(foot_, side);
 }
 
+// Where what the page asks for is cut, "More below" lies over the last lines in view, on
+// the page's own ground, and takes no height.
+void Screen::MakePage(ReadPage& page) {
+  page.scroller = MakeScroller(page.words);
+  page.cover = Gtk::make_managed<Gtk::Overlay>();
+  page.cover->set_child(*page.scroller);
+  page.cover->set_vexpand(true);
+  const auto place = page.scroller->get_vadjustment();
+  page.more = MakeMoreBelow([this, &page, place] {
+    place->set_value(RequestEnd(page) + kPageEnd - place->get_page_size());
+  });
+  page.more->add_css_class("on-page");
+  page.more->set_visible(false);
+  page.cover->add_overlay(*page.more);
+  connections_.push_back(page.cover->signal_get_child_position().connect(
+      [&page](Gtk::Widget* child, Gdk::Rectangle& at) {
+        double left = 0, top = 0;
+        if (child != page.more || !page.words.translate_coordinates(*page.cover, 0, 0, left, top))
+          return false;
+        const int wide = page.words.get_width();
+        const int high = page.cover->get_height();
+        const int line = MeasureOf(*page.more, Gtk::Orientation::VERTICAL, wide, true);
+        // no line over it is cut in part
+        const int from = std::max(
+            static_cast<int>(WholeLinesTo(page.words, *page.cover, std::max(high - line, 0))), 0);
+        at = Gdk::Rectangle(static_cast<int>(left), from, wide, high - from);
+        return true;
+      },
+      false));
+  connections_.push_back(
+      place->signal_changed().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout)));
+  connections_.push_back(place->signal_value_changed().connect([this, &page] {
+    if (page.more->get_visible()) page.cover->queue_allocate();
+    MeasureAfterLayout();
+  }));
+  connections_.push_back(
+      page.scroller->signal_map().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout)));
+}
+
 void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
                        std::function<void()> back, Gtk::Widget* page) {
   const bool opens = !closeInner_;
@@ -278,15 +304,12 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
   innerTitle_.set_text(title);
   closeInner_ = std::move(back);
   if (!page) {
-    if (!innerPage_) {
-      innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
-      const auto place = innerPage_->get_vadjustment();
-      place->signal_changed().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
-      place->signal_value_changed().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
-      innerPage_->signal_map().connect(sigc::mem_fun(*this, &Screen::MeasureAfterLayout));
+    if (!open_.cover) {
+      MakePage(open_);
+      innerBody_.add(*open_.cover);
     }
-    if (another) innerPage_->get_vadjustment()->set_value(0);
-    page = innerPage_;
+    if (another) open_.scroller->get_vadjustment()->set_value(0);
+    page = open_.cover;
   } else if (page->get_parent() != &innerBody_) {
     page->set_vexpand(true);
     innerBody_.add(*page);
@@ -332,7 +355,6 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
 void Screen::SetFoot(Gtk::Widget* foot) {
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
   if (foot) {
-    footSlot_.append(moreSlot_);
     footSlot_.append(footWarning_);
     footSlot_.append(*foot);
   }
@@ -350,56 +372,45 @@ void Screen::SetFootRequest(const std::string& request) {
   if (request == asked_) return;
   asked_ = request;
   request_.Show(request);
-  // measured without it, or a short one would be a little too high beside it
-  more_->set_visible(false);
+  for (ReadPage* page : {&first_, &open_}) {
+    if (page->more) page->more->set_visible(false);
+  }
   MeasureAfterLayout();
 }
 
 // The page is measured once this frame has laid it out and drawn it. Before that its
 // size is of what it said before, and while it is laid out nothing may change a size.
 void Screen::MeasureAfterLayout() {
-  if (!innerPage_ || !innerPage_->get_mapped()) return;  // its map asks again
-  const auto clock = innerPage_->get_frame_clock();
-  if (!clock) return;
-  StopWaitingForLayout();
-  measuredBy_ = clock;
-  afterPaint_ =
-      g_signal_connect(clock->gobj(), "after-paint", G_CALLBACK(+[](GdkFrameClock*, gpointer self) {
-                         static_cast<Screen*>(self)->StopWaitingForLayout();
-                         static_cast<Screen*>(self)->MeasureInner();
-                       }),
-                       this);
-  innerPage_->queue_draw();
-}
-
-void Screen::StopWaitingForLayout() {
-  if (afterPaint_) g_signal_handler_disconnect(measuredBy_->gobj(), afterPaint_);
-  afterPaint_ = 0;
-  measuredBy_.reset();
+  const ReadPage& page = Shown();
+  if (page.scroller) measuring_.Once(*page.scroller, [this] { Measure(); });
 }
 
 // How far down the last line of the request ends, not the space under it.
-double Screen::RequestEnd() const {
-  const auto place = innerPage_->get_vadjustment();
+double Screen::RequestEnd(const ReadPage& page) const {
+  const auto place = page.scroller->get_vadjustment();
   graphene_rect_t bounds;
   if (afterRequest_ && afterRequest_->get_mapped() &&
-      gtk_widget_compute_bounds(afterRequest_->gobj(), GTK_WIDGET(innerPage_->gobj()), &bounds)) {
+      gtk_widget_compute_bounds(afterRequest_->gobj(), GTK_WIDGET(page.scroller->gobj()),
+                                &bounds)) {
     return place->get_value() + bounds.origin.y - kGapSection;
   }
   return place->get_upper() - kPageEnd;
 }
 
-void Screen::MeasureInner() {
-  if (!innerPage_ || !innerPage_->get_mapped()) return;
-  const auto place = innerPage_->get_vadjustment();
+void Screen::Measure() {
+  // another page may have opened since
+  const ReadPage& page = Shown();
+  if (!page.scroller || !page.scroller->get_mapped()) return;
+  if (!closeInner_ && asked_.empty()) return;  // a first page mostly asks nothing
+  const auto place = page.scroller->get_vadjustment();
   const bool scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
   const bool wasSeen = request_.isSeen(), waited = request_.isWaiting();
-  request_.LaidOut(place->get_value() + place->get_page_size(), RequestEnd());
+  request_.LaidOut(place->get_value() + place->get_page_size(), RequestEnd(page));
   footWarning_.set_visible(scrolls && !footWarning_.get_text().empty());
-  // it keeps its place while the page scrolls, or the page would jump at its end
-  more_->set_visible(scrolls && !asked_.empty());
-  more_->set_opacity(request_.isMore() ? 1 : 0);
-  more_->set_sensitive(request_.isMore());
+  const bool isMore = !asked_.empty() && request_.isMore();
+  // the arrow keys go on from where it was
+  if (!isMore && page.more->has_focus()) page.scroller->grab_focus();
+  page.more->set_visible(isMore);
   if (request_.isSeen() != wasSeen || request_.isWaiting() != waited) OnRequestSeen();
 }
 

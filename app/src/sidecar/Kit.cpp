@@ -70,6 +70,9 @@ button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, 
 .ur-sc-sheet button.ur-sc-button.text.ur-sc-more, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:hover, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:active {
   background-color: $raised;
 }
+button.ur-sc-button.text.ur-sc-more.on-page, button.ur-sc-button.text.ur-sc-more.on-page:hover, button.ur-sc-button.text.ur-sc-more.on-page:active {
+  background-color: $page;
+}
 button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet headerbar { background: none; box-shadow: none; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
