@@ -44,7 +44,8 @@ list.ur-sc-group > row:first-child { border-radius: 12px 12px 0 0; }
 list.ur-sc-group > row:last-child { border-radius: 0 0 12px 12px; }
 list.ur-sc-group > row:only-child { border-radius: 12px; }
 list.ur-sc-group > row.activatable { transition: background-color 150ms ease; }
-list.ur-sc-group > row.activatable:hover { background-color: $liftHover; }
+/* over a card, which has the ground of a lift over the page already */
+list.ur-sc-group > row.activatable:hover { background-color: $liftSelect; }
 list.ur-sc-group > row.activatable:active { background-color: $liftPress; }
 list.ur-sc-group > row.selected { background-color: $liftSelect; }
 /* inside the row: outside it the next row would cover the ring */
@@ -169,6 +170,8 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
 .ur-sc-field { background-color: $card; border-radius: 12px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
+/* a field of one line is no higher than its line, whatever its scroll bar would like */
+.ur-sc-field scrollbar.vertical slider { min-height: 16px; }
 .ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
 /* the shipped line to type in, grown with the person's text size */
 entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 12pt; padding: 0 0 6pt 0; }
@@ -742,9 +745,11 @@ void Row::SetValue(const Glib::ustring& value) {
   SetEnd(label, value);
 }
 
-void Row::SetGo(const Glib::ustring& value) {
+void Row::SetGo(const Glib::ustring& value, const Glib::ustring& reading) {
   SetValue(value);
   chevron_.set_visible(true);
+  endReading_ = reading.empty() ? value : reading;
+  Read();
 }
 
 void Row::SetStatus(Dot dot, const Glib::ustring& words) {
@@ -1043,8 +1048,9 @@ void ReadBox::ShowStaleness(const ReadView& view) {
       const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                               std::chrono::system_clock::now().time_since_epoch())
                               .count();
-      updated = Format(T_("widget_updated_ago", "Updated {}"),
-                       RelativeTime(std::max<int64_t>(0, now - view.updatedAtMillis) / 1000));
+      updated = Format(
+          T_("widget_updated_ago", "Updated {}"),
+          InOwnDigits(RelativeTime(std::max<int64_t>(0, now - view.updatedAtMillis) / 1000)));
     }
     line = JoinFacts({view.stale == Staleness::Offline ? T_("network_menu_offline", "Offline") : "",
                       updated});

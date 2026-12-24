@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <clocale>
+#include <utility>
 
 #include <adwaita.h>
 
@@ -20,6 +21,8 @@ constexpr int kTrack = 6;
 constexpr int kSegmentGap = 2;
 constexpr int kSheetWidth = 480;
 constexpr int kSheetMaxHeight = 640;
+// the foot's own 16 and this make the 24 of what stands over it
+constexpr int kFootInset = 8;
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
   cr->set_source_rgba(color.r, color.g, color.b, color.a);
@@ -154,6 +157,62 @@ void Choice::size_allocate_vfunc(int width, int height, int) {
   form.size_allocate(Gtk::Allocation(0, 0, width, height), -1);
 }
 
+// ---- a line that wraps --------------------------------------------------------------
+
+WrapBox::WrapBox() { ReleaseChildrenWith(*this); }
+
+WrapBox::~WrapBox() { ReleaseChildren(*this); }
+
+void WrapBox::Append(Gtk::Widget& child) { child.insert_at_end(*this); }
+
+void WrapBox::Clear() {
+  while (Gtk::Widget* child = get_first_child()) child->unparent();
+}
+
+int WrapBox::Wrap(int width, bool place) const {
+  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
+  int x = 0, y = 0, line = 0;
+  for (Gtk::Widget* child = const_cast<WrapBox*>(this)->get_first_child(); child;
+       child = child->get_next_sibling()) {
+    const int wide =
+        std::max(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, false),
+                 std::min(MeasureOf(*child, Gtk::Orientation::HORIZONTAL, -1, true), width));
+    const int high = MeasureOf(*child, Gtk::Orientation::VERTICAL, wide, true);
+    if (x > 0 && x + wide > width) {
+      x = 0;
+      y += line + kGapTight;
+      line = 0;
+    }
+    if (place) {
+      child->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
+    }
+    x += wide + kGapTight;
+    line = std::max(line, high);
+  }
+  return y + line;
+}
+
+Gtk::SizeRequestMode WrapBox::get_request_mode_vfunc() const {
+  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+}
+
+void WrapBox::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                            int& minimumBaseline, int& naturalBaseline) const {
+  minimumBaseline = naturalBaseline = -1;
+  minimum = natural = 0;
+  if (orientation == Gtk::Orientation::VERTICAL) {
+    minimum = natural = Wrap(forSize < 0 ? G_MAXINT / 2 : forSize, false);
+    return;
+  }
+  for (const Gtk::Widget* child = get_first_child(); child; child = child->get_next_sibling()) {
+    minimum = std::max(minimum, MeasureOf(*child, orientation, -1, false));
+    natural += MeasureOf(*child, orientation, -1, true) + kGapTight;
+  }
+  natural = std::max(minimum, natural - kGapTight);
+}
+
+void WrapBox::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
+
 // ---- filters -----------------------------------------------------------------------
 
 Filters::Filters(const Glib::ustring& name, std::function<void(const std::string&)> onToggle)
@@ -164,13 +223,6 @@ Filters::Filters(const Glib::ustring& name, std::function<void(const std::string
   shipped::SetAccessibleLabel(*this, name);
 }
 
-Filters::~Filters() { ReleaseChildren(*this); }
-
-void Filters::Clear() {
-  ReleaseChildren(*this);
-  chips_.clear();
-}
-
 void Filters::Show(const std::vector<Option>& options, const std::set<std::string>& on) {
   setting_ = true;
   // the chips stay while their ids do, so a count that changes keeps the focus
@@ -179,13 +231,14 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
   options_ = options;
   if (!same) {
     Clear();
+    chips_.clear();
     for (const Option& option : options_) {
       auto* chip = Gtk::make_managed<Gtk::ToggleButton>(option.label);
       chip->add_css_class("ur-sc-filter");
       chip->signal_toggled().connect([this, id = option.id] {
         if (!setting_) onToggle_(id);
       });
-      chip->insert_at_end(*this);
+      Append(*chip);
       chips_.push_back(chip);
     }
   }
@@ -196,47 +249,24 @@ void Filters::Show(const std::vector<Option>& options, const std::set<std::strin
   setting_ = false;
 }
 
-int Filters::Wrap(int width, bool place) const {
-  const bool rtl = get_direction() == Gtk::TextDirection::RTL;
-  int x = 0, y = 0, line = 0;
-  for (Gtk::ToggleButton* chip : chips_) {
-    const int wide = std::max(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, false),
-                              std::min(MeasureOf(*chip, Gtk::Orientation::HORIZONTAL, -1, true), width));
-    const int high = MeasureOf(*chip, Gtk::Orientation::VERTICAL, wide, true);
-    if (x > 0 && x + wide > width) {
-      x = 0;
-      y += line + kGapTight;
-      line = 0;
-    }
-    if (place) {
-      chip->size_allocate(Gtk::Allocation(rtl ? width - x - wide : x, y, wide, high), -1);
-    }
-    x += wide + kGapTight;
-    line = std::max(line, high);
-  }
-  return y + line;
+// ---- a field that grows -----------------------------------------------------------
+
+GrowingField::GrowingField(int most) {
+  set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  set_propagate_natural_height(true);
+  set_max_content_height(most);
+  get_vadjustment()->signal_changed().connect(sigc::mem_fun(*this, &GrowingField::Laid));
 }
 
-Gtk::SizeRequestMode Filters::get_request_mode_vfunc() const {
-  return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+// A text knows its height once it is laid out at its width, which is after the field
+// got its own. So the field asks again, once for each height.
+void GrowingField::Laid() {
+  const auto place = get_vadjustment();
+  const double height = place->get_upper();
+  const double cut = place->get_page_size() < height ? height : 0;
+  if (cut == std::exchange(asked_, cut) || cut == 0) return;
+  Glib::signal_idle().connect_once(sigc::mem_fun(*this, &GrowingField::AskRoom));
 }
-
-void Filters::measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
-                            int& minimumBaseline, int& naturalBaseline) const {
-  minimumBaseline = naturalBaseline = -1;
-  minimum = natural = 0;
-  if (orientation == Gtk::Orientation::VERTICAL) {
-    minimum = natural = Wrap(forSize < 0 ? G_MAXINT / 2 : forSize, false);
-    return;
-  }
-  for (const Gtk::ToggleButton* chip : chips_) {
-    minimum = std::max(minimum, MeasureOf(*chip, orientation, -1, false));
-    natural += MeasureOf(*chip, orientation, -1, true) + kGapTight;
-  }
-  natural = std::max(minimum, natural - kGapTight);
-}
-
-void Filters::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 
 // ---- progress ----------------------------------------------------------------------
 
@@ -382,7 +412,7 @@ FoldSection::FoldSection(const Glib::ustring& title, Gtk::Widget& rows)
 }
 
 void FoldSection::SetCount(int64_t count) {
-  count_.set_text(std::to_string(count));
+  count_.set_text(CountText(count));
   shipped::SetAccessibleLabel(header_, name_ + ", " + count_.get_text());
 }
 
@@ -452,6 +482,8 @@ void Sheet::SetFoot(const Action& primary) {
     WrapButton(*button);
     foot_.append(*button);
   }
+  cancel->set_margin_start(kFootInset);
+  primary_->set_margin_end(kFootInset);
   foot_.set_visible(true);
 }
 
@@ -459,6 +491,8 @@ void Sheet::SetFoot(Gtk::Widget& foot) {
   while (auto* child = foot_.get_first_child()) foot_.remove(*child);
   primary_ = nullptr;
   foot.set_hexpand(true);
+  foot.set_margin_start(kFootInset);
+  foot.set_margin_end(kFootInset);
   foot_.append(foot);
   foot_.set_visible(true);
 }
@@ -524,8 +558,10 @@ void CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
 
 std::string StoredSize(int64_t byteCount) {
   const lconv* locale = std::localeconv();
-  return FormatStoredSize(byteCount,
-                          locale && *locale->decimal_point ? locale->decimal_point : ".");
+  std::string decimal = locale && *locale->decimal_point ? locale->decimal_point : ".";
+  // glibc gives these digits a dot, which they don't have
+  if (!OwnZero().empty()) decimal = "\u066B";
+  return InOwnDigits(FormatStoredSize(byteCount, decimal));
 }
 
 std::string MoneyText(int64_t nanoUsd, Money form) {
@@ -538,7 +574,7 @@ std::string MoneyText(int64_t nanoUsd, Money form) {
     shape.symbolFirst = locale->p_cs_precedes == 1;
     shape.spaced = locale->p_sep_by_space == 1;
   }
-  return FormatMoney(nanoUsd, form, shape);
+  return InOwnDigits(FormatMoney(nanoUsd, form, shape));
 }
 
 }  // namespace urnw::sidecar

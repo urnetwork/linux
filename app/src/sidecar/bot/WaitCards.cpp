@@ -34,7 +34,7 @@ WaitCards::WaitCards(Gtk::Widget& over, const ScreenContext& context, BotLinkPtr
   };
   act.showDelivery = [this](const std::string& text) { ShowDelivery(text); };
   act.openRun = [this](const std::string& run) {
-    opener_.Open(run, T_("delivery_review_failed", "Didn't pass review"));
+    opener_.Open(run, T_("delivery_review_failed", "Didn’t pass review"));
   };
   cards_ = Gtk::make_managed<RunCards>(std::move(act));
   append(*cards_);

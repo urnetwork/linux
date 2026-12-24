@@ -1,0 +1,15 @@
+sidecar_sources += files(
+  'ApprovalWords.cpp',
+  'ApprovalsScreen.cpp',
+  'AutoApprovalsScreen.cpp',
+  'ConnectionsScreen.cpp',
+  'DisclosureView.cpp',
+  'DisclosuresScreen.cpp',
+  'MemoryScreen.cpp',
+  'OtherDevicesScreen.cpp',
+  'PrivacyScreen.cpp',
+  'SettingsArea.cpp',
+  'SettingsRows.cpp',
+)
+# tests/, one line each: GTK-free, in the unit binary
+sidecar_test_sources += files()

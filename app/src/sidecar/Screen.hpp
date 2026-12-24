@@ -41,6 +41,8 @@
 
 namespace urnw::sidecar {
 
+class MessageCard;
+
 // A page's blocks from top to bottom. It puts the space between them, by what they
 // are (KitRules.hpp GapBefore), and leaves none for a hidden one.
 class Column : public Gtk::Box {
@@ -72,6 +74,9 @@ struct Zone {
   int offsetSeconds = 0;
 };
 Zone LocalZone();
+
+// A page's name in its bar.
+void SetAsPageName(Gtk::Label& title);
 
 class Screen : public Gtk::Box {
  public:
@@ -110,6 +115,10 @@ class Screen : public Gtk::Box {
   void SetMenu(const std::vector<Action>& actions);
   // the page's one primary, or a pair with it
   void SetFoot(Gtk::Widget* foot);
+  // What the page that OpenInner opened warns of. While some of that page is out of
+  // sight it also stands over the foot, in three lines at most, so nobody presses the
+  // primary without a sign of it. "" for none.
+  void SetFootWarning(const Glib::ustring& text);
   // A body that scrolls itself, a WindowedList, in the column's place.
   void SetBody(Gtk::Widget& body);
   // A page of the screen's own over its first: a row's detail, which the same
@@ -180,6 +189,7 @@ class Screen : public Gtk::Box {
   void MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title);
   void MoveParts(Gtk::Box& bar, Gtk::Box& side);
   void ShowPanes();
+  void ShowFootWarning();
   void OnForm(ListAndDetail::Form form);
   void ShowHostState();
   // what helps where there is no sidecar, by its id
@@ -191,12 +201,13 @@ class Screen : public Gtk::Box {
   Gtk::Box menuSlot_;
   Gtk::Box foot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box footSlot_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Label footWarning_;
   Gtk::Box list_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box bar_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Button* back_ = nullptr;
   Gtk::Label title_;
+  MessageCard* hostCard_ = nullptr;  // over content, what stands in the way of all of it
   Gtk::Widget* titleWidget_ = nullptr;
-  Gtk::Label hostLine_;
   Gtk::Stack body_;
   Column column_;
   ReadBox page_;

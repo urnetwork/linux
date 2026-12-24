@@ -955,10 +955,20 @@ msgctxt "agent_prefs_digest"
 msgid "Weekly digest of what’s left open"
 msgstr "每週未完成工作摘要"
 
+#. Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.
+msgctxt "agent_prefs_digest_day"
+msgid "Day"
+msgstr "日"
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.
 msgctxt "agent_prefs_digest_help"
 msgid "Only changes since the last digest are included."
 msgstr "只包括上次摘要以來的變更。"
+
+#. Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.
+msgctxt "agent_prefs_digest_time"
+msgid "Time"
+msgstr "時間"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.
 msgctxt "agent_prefs_explanation"
@@ -1125,7 +1135,7 @@ msgstr "一直開啟"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.
 msgctxt "amp_ambiguous"
-msgid "Several edits were made before the check passed, so which one fixed it isn't known."
+msgid "Several edits were made before the check passed, so which one fixed it isn’t known."
 msgstr "檢查通過前曾作出多次修改，因此無法得知是哪一次解決了問題。"
 
 #. Bot amplifier controls and checked run results. Attempt.
@@ -1160,7 +1170,7 @@ msgstr "全部清除"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_body"
-msgid "Your agents start without it. This can't be undone."
+msgid "Your agents start without it. This can’t be undone."
 msgstr "你的智能體啟動時將不再有這些記憶。此操作無法復原。"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
@@ -1232,6 +1242,11 @@ msgstr "配搭更強大的模型。它會在代理程式遇到困難時提供協
 msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "不使用導師"
+
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "沒有符合「{}」的記憶內容。"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
@@ -1821,6 +1836,11 @@ msgstr "復原已開始"
 msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "移除裝置需要你的簽署"
+
+#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
+msgctxt "approval_more_below"
+msgid "More below"
+msgstr "下方還有內容"
 
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
@@ -3349,7 +3369,7 @@ msgstr "匯出"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.
 msgctxt "bot_file_export_failed"
-msgid "The copy wasn't made."
+msgid "The copy wasn’t made."
 msgstr "未能建立副本。"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.
@@ -3359,7 +3379,7 @@ msgstr "在此檔案中尋找（{}）"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.
 msgctxt "bot_file_find_offline"
-msgid "That device can't be reached."
+msgid "That device can’t be reached."
 msgstr "無法連接該裝置。"
 
 #. Bot file editor (T43–T46). Keep mine
@@ -3399,7 +3419,7 @@ msgstr "立即儲存"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.
 msgctxt "bot_file_save_offline"
-msgid "Not saved: that device can't be reached. Your changes are kept here."
+msgid "Not saved: that device can’t be reached. Your changes are kept here."
 msgstr "未儲存：無法連接該裝置。你的更改保留在這裡。"
 
 #. Bot file editor (T43–T46). Take theirs
@@ -3419,7 +3439,7 @@ msgstr "對方的版本"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.
 msgctxt "bot_file_unseen"
-msgid "They differ only in characters you can't see."
+msgid "They differ only in characters you can’t see."
 msgstr "兩者的分別只在於你看不見的字元。"
 
 #. Bot file editor (T43–T46). Waiting to save
@@ -3563,6 +3583,26 @@ msgctxt "bot_run_answer_failed"
 msgid "Your answer wasn’t taken"
 msgstr "你的回答未被接納"
 
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.
+msgctxt "bot_run_answer_on_more"
+msgid "Answer on {0}, {1} or another of your devices"
+msgstr "請在 {0}、{1} 或你的其他裝置上回答"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.
+msgctxt "bot_run_answer_on_one"
+msgid "Answer on {}"
+msgstr "請在 {} 上回答"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.
+msgctxt "bot_run_answer_on_three"
+msgid "Answer on {0}, {1} or {2}"
+msgstr "請在 {0}、{1} 或 {2} 上回答"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.
+msgctxt "bot_run_answer_on_two"
+msgid "Answer on {0} or {1}"
+msgstr "請在 {0} 或 {1} 上回答"
+
 #. The Bot’s run (T1): over a request that asks again.
 msgctxt "bot_run_approval_changed"
 msgid "What this does changed, so it asks again."
@@ -3627,6 +3667,11 @@ msgstr "受信任的供應商"
 msgctxt "bot_run_badge_tee"
 msgid "in a TEE"
 msgstr "在 TEE 中"
+
+#. What protects a secret where it goes or went (T42 and the page of a redacted value under Settings, Privacy, in DESIGN-UI.md), one of the facts in a line such as “Example provider · in a TEE, holder known”. Like bot_run_badge_tee, and also known: which organization physically holds the machine (holder as in models_holder, its opposite). TEE stays as written. Lower case where the language allows it, no full stop.
+msgctxt "bot_run_badge_tee_holder"
+msgid "in a TEE, holder known"
+msgstr "在 TEE 中，持有者已知"
 
 #. The Bot’s run (T1).
 msgctxt "bot_run_carries_on"
@@ -3743,6 +3788,11 @@ msgctxt "bot_run_gone_invalid"
 msgid "This part can’t be read."
 msgstr "無法讀取這部分。"
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.
+msgctxt "bot_run_incomplete"
+msgid "Earlier messages aren’t here yet"
+msgstr "較早的訊息尚未到達這裡"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
 msgid "The model didn’t change"
@@ -3757,6 +3807,46 @@ msgstr "目前無法選擇任何模型"
 msgctxt "bot_run_models_title"
 msgid "Model"
 msgstr "模型"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.
+msgctxt "bot_run_needs_approval"
+msgid "Waits for your approval."
+msgstr "正在等待你的批准。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.
+msgctxt "bot_run_needs_confirmation"
+msgid "Waits for your confirmation."
+msgstr "正在等待你的確認。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.
+msgctxt "bot_run_needs_connection"
+msgid "Waits until you connect a service."
+msgstr "正在等待你連接一項服務。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.
+msgctxt "bot_run_needs_disclosure"
+msgid "Waits until you have read a disclosure."
+msgstr "正在等待你閱讀一份披露說明。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.
+msgctxt "bot_run_needs_file"
+msgid "Waits until you finish editing {}."
+msgstr "正在等待你完成編輯 {}。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).
+msgctxt "bot_run_needs_private_input"
+msgid "Waits until you enter something private."
+msgstr "正在等待你輸入私密資料。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).
+msgctxt "bot_run_needs_private_input_not_here"
+msgid "The agent needed something private from you, and the device it runs on can’t ask for it safely."
+msgstr "智能體需要你提供私密資料，但它所運行的裝置無法安全地向你索取。"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.
+msgctxt "bot_run_needs_private_input_on"
+msgid "Waits until you enter something private on {}."
+msgstr "正在等待你在 {} 上輸入私密資料。"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The session pill before the person's first message: the next message starts a new session with an agent.
 msgctxt "bot_run_new_session"
@@ -3968,6 +4058,16 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "執行"
 
+#. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
+msgctxt "bot_session_files_elsewhere"
+msgid "The files of this session are on {}. Open them there."
+msgstr "此工作階段的檔案在 {} 上。請在該裝置上開啟。"
+
+#. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.
+msgctxt "bot_session_files_elsewhere_unnamed"
+msgid "The files of this session are on the other device. Open them there."
+msgstr "此工作階段的檔案在另一部裝置上。請在該裝置上開啟。"
+
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
 msgid "Another device"
@@ -4127,6 +4227,11 @@ msgstr "此裝置會從最後一則訊息繼續，記錄保持不變。"
 msgctxt "bot_sessions_switch_live"
 msgid "Its agent is still at work, so it can’t be switched into until it stops."
 msgstr "它的智能體仍在工作，因此在其停止前無法切換至它。"
+
+#. The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.
+msgctxt "bot_sessions_switch_live_on"
+msgid "Working on {}. You can switch once it’s idle."
+msgstr "正在 {} 上工作。閒置後即可切換。"
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.
 msgctxt "bot_sessions_switch_live_unknown"
@@ -4647,15 +4752,60 @@ msgctxt "bot_wait_parked"
 msgid "Parked"
 msgstr "已暫停"
 
-#. The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.
-msgctxt "bot_wait_waited"
-msgid "Waited {0} on {1}"
-msgstr "等候{1}用了{0}"
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_agent"
+msgid "Waited {} for another agent"
+msgstr "等候其他代理程式用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for somebody’s approval of an action. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_approval"
+msgid "Waited {} for an approval"
+msgstr "等候批准用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for one of the person’s devices. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_device"
+msgid "Waited {} for a device"
+msgstr "等候裝置用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_host"
+msgid "Waited {} for a busy computer"
+msgstr "等候繁忙的電腦用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for a command or a check to end. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_job"
+msgid "Waited {} for a command"
+msgstr "等候指令用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because other work changes the same thing. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_key"
+msgid "Waited {} for other work"
+msgstr "等候其他工作用了{}"
 
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits, and this version of the app doesn’t know for what. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_other"
 msgid "Waited {}"
 msgstr "等候了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the person who reads this: an answer, a choice or a sign-in. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_person"
+msgid "Waited {} for you"
+msgstr "等候你用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for an AI model or an online service. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_provider"
+msgid "Waited {} for a model or service"
+msgstr "等候模型或服務用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another session of an AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_session"
+msgid "Waited {} for another session"
+msgstr "等候其他工作階段用了{}"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the place where the network’s files are kept. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_store"
+msgid "Waited {} for storage"
+msgstr "等候儲存空間用了{}"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.
 msgctxt "bot_work_added"
@@ -4677,7 +4827,7 @@ msgstr[0] "{} 個失敗"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.
 msgctxt "bot_work_final_unknown"
-msgid "How this run ended isn't known"
+msgid "How this run ended isn’t known"
 msgstr "不清楚這次運行是如何結束的"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
@@ -4780,7 +4930,7 @@ msgstr "待辦"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Where the plan can't be read now.
 msgctxt "bot_work_unavailable"
-msgid "The plan isn't available right now"
+msgid "The plan isn’t available right now"
 msgstr "計劃暫時無法使用"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the run isn't finished, but it waits (on an approval, a retry, the person).
@@ -4907,6 +5057,11 @@ msgstr "你的其他裝置"
 msgctxt "bridge_own_only"
 msgid "Only your own devices are listed here."
 msgstr "此處僅列出你自己的裝置。"
+
+#. Bridge, a site’s sign-in (BR5): beside a part of a save, such as its routes, that is not saved. The other parts say Saved.
+msgctxt "bridge_part_unsaved"
+msgid "Not saved"
+msgstr "未儲存"
 
 #. Account Bridge endpoint and device controls. Port label
 msgctxt "bridge_port_label"
@@ -5474,11 +5629,6 @@ msgstr "{0} 只接受來自你裝置、不超過 {1} 的郵件，而這封為 {2
 msgctxt "burner_choose_from"
 msgid "Choose an address"
 msgstr "選擇地址"
-
-#. Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.
-msgctxt "burner_choose_place"
-msgid "Choose an inbox or a category"
-msgstr "選擇收件匣或類別"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_approval"
@@ -6944,7 +7094,7 @@ msgstr "已批准此主機使用弱模式"
 
 #. Android mail setup for a verified domain. Weak mode lets URnetwork authorize its own CA account for this host.
 msgctxt "burner_records_policy_disclosure"
-msgid "Weak mode points this host into URnetwork's zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host."
+msgid "Weak mode points this host into URnetwork’s zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host."
 msgstr "弱模式會透過 CNAME 將此主機指向 URnetwork 的區域。CAA 查詢會跟隨 CNAME，因此 URnetwork 可以在該處發佈一項 CAA 記錄，授權其本身在憑證授權機構的帳戶，並取得此主機的憑證。"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
@@ -7271,6 +7421,11 @@ msgstr "傳送"
 msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "再次傳送"
+
+#. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
+msgctxt "burner_send_busy"
+msgid "Not sent yet. Try again in a moment."
+msgstr "尚未傳送。請稍後再試。"
 
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
@@ -7931,7 +8086,7 @@ msgstr "一個金鑰，可以啟動、停止、調整大小和刪除此應用程
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
-msgid "An agents' enclave for you"
+msgid "An agents’ enclave for you"
 msgstr "供你使用的智能體飛地"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
@@ -7941,7 +8096,7 @@ msgstr "索引器"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
-msgid "The network's indexer enclave"
+msgid "The network’s indexer enclave"
 msgstr "網絡的索引器飛地"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
@@ -8149,9 +8304,14 @@ msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
 msgstr "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或飛地，費用由其直接收取。"
 
+#. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
+msgctxt "cloud_setup_in_app"
+msgid "Set up your own cloud in the URnetwork app on your phone or computer."
+msgstr "請在手機或電腦上的 URnetwork 應用程式中設定你自己的雲端。"
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).
 msgctxt "cloud_setup_not_here"
-msgid "Setting up your own cloud isn't available on this device right now."
+msgid "Setting up your own cloud isn’t available on this device right now."
 msgstr "目前無法在此裝置上設定你自己的雲端。"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The screen's title.
@@ -8161,7 +8321,7 @@ msgstr "選擇雲端平台"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown when the app could not read which clouds it can set up, with Try again.
 msgctxt "cloud_setup_unavailable"
-msgid "The clouds couldn't be read."
+msgid "The clouds couldn’t be read."
 msgstr "無法讀取雲端平台。"
 
 #. A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.
@@ -8279,11 +8439,6 @@ msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "你的算力餘額，以及過去 30 天和全部時間裡花在了哪裡。"
 
-#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
-msgctxt "coming_connected_apps_line"
-msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
-msgstr "你用 URnetwork 登入過的網站，以及逐一撤銷存取權限的方式。"
-
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
@@ -8326,7 +8481,7 @@ msgstr "對端"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_activity_unread"
-msgid "The charges couldn't be read."
+msgid "The charges couldn’t be read."
 msgstr "無法讀取扣費紀錄。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.
@@ -8352,7 +8507,7 @@ msgstr "截至 {} 的餘額"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_balance_unread"
-msgid "The balance couldn't be read."
+msgid "The balance couldn’t be read."
 msgstr "無法讀取餘額。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
@@ -8407,13 +8562,38 @@ msgstr "你的裝置會檢查它啟動的一切。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.
 msgctxt "compute_cloud_partly_checked"
-msgid "Your devices check its chip's report and its firmware. Google vouches for the rest of what it boots."
+msgid "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 msgstr "你的裝置會檢查其晶片的報告和韌體。它啟動的其餘部分由 Google 擔保。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
 msgid "This coin pays for at most {} at a time."
 msgstr "使用此幣種每次最多可支付 {}。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
+msgctxt "compute_for_enclaves"
+msgid "For enclaves"
+msgstr "用於隔離區"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
+msgctxt "compute_for_models"
+msgid "For models"
+msgstr "用於模型"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.
+msgctxt "compute_for_named"
+msgid "For {}"
+msgstr "用於 {}"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.
+msgctxt "compute_for_storage"
+msgid "For storage"
+msgstr "用於儲存"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.
+msgctxt "compute_for_web_search"
+msgid "For web search"
+msgstr "用於網頁搜尋"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.
 msgctxt "compute_held"
@@ -8446,14 +8626,19 @@ msgid "Local models free · {} remote model"
 msgid_plural "Local models free · {} remote models"
 msgstr[0] "本地模型免費 · {} 個遠端模型"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.
+msgctxt "compute_launch_already_running"
+msgid "Already running"
+msgstr "已在執行"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.
 msgctxt "compute_launch_changed"
-msgid "The seller's terms changed. Check them, then continue."
+msgid "The seller’s terms changed. Check them, then continue."
 msgstr "賣家的條款已變更。請確認後繼續。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
-msgid "That didn't go through. Check your enclaves, then try again."
+msgid "That didn’t go through. Check your enclaves, then try again."
 msgstr "未能完成。請先查看你的飛地，再重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
@@ -8501,6 +8686,21 @@ msgctxt "compute_launch_sellers"
 msgid "Seller"
 msgstr "賣家"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.
+msgctxt "compute_launch_start"
+msgid "Start"
+msgstr "啟動"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.
+msgctxt "compute_launch_start_again"
+msgid "Start a stopped one"
+msgstr "啟動已停止的"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.
+msgctxt "compute_launch_start_reserve"
+msgid "Start and set aside {}"
+msgstr "啟動並預留 {}"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.
 msgctxt "compute_launch_started"
 msgid "{} is starting."
@@ -8508,7 +8708,7 @@ msgstr "{} 正在啟動。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.
 msgctxt "compute_launch_unread"
-msgid "The sellers' prices couldn't be read."
+msgid "The sellers’ prices couldn’t be read."
 msgstr "無法讀取賣家的價格。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.
@@ -8518,7 +8718,7 @@ msgstr "由 {} 起可以再增值。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.
 msgctxt "compute_limit_up_to"
-msgid "That's over this network's limit. You can add up to {} now."
+msgid "That’s over this network’s limit. You can add up to {} now."
 msgstr "這超出了此網絡的上限。現在最多可以增值 {}。"
 
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
@@ -8528,7 +8728,7 @@ msgstr "在此裝置上等候節省的金額"
 
 #. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.
 msgctxt "compute_manage_failed"
-msgid "That page didn't open. Try again."
+msgid "That page didn’t open. Try again."
 msgstr "頁面沒有開啟，請再試一次。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where the person's role can't buy credit.
@@ -8553,7 +8753,7 @@ msgstr "透過 ur.io 以信用卡或扣賬卡計費：請在該處更改或終�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.
 msgctxt "compute_next_spent"
-msgid "You've used this month's {0} compute credits. {1} has {2} each month."
+msgid "You’ve used this month’s {0} compute credits. {1} has {2} each month."
 msgstr "你已用完本月的 {0} 個運算點數。{1} 每月有 {2} 個。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.
@@ -8563,7 +8763,7 @@ msgstr "尚未有花費。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.
 msgctxt "compute_other_off"
-msgid "{0} won't renew. Its paid days are added to {1}."
+msgid "{0} won’t renew. Its paid days are added to {1}."
 msgstr "{0} 不會續訂。已付費的日數會加到 {1} 中。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.
@@ -8581,14 +8781,49 @@ msgctxt "compute_pay_adding"
 msgid "Paid. Adding it can take a few minutes."
 msgstr "已付款。入賬可能需要幾分鐘。"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.
+msgctxt "compute_pay_again"
+msgid "Pay again"
+msgstr "再次付款"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.
+msgctxt "compute_pay_again_from"
+msgid "You can pay again from {}."
+msgstr "{} 起可以再次付款。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.
+msgctxt "compute_pay_again_note"
+msgid "This is a second payment. It doesn’t undo the first one."
+msgstr "這是第二次付款，不會撤銷第一次。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.
+msgctxt "compute_pay_check"
+msgid "Check again"
+msgstr "再次檢查"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.
+msgctxt "compute_pay_check_failed"
+msgid "That couldn’t be checked just now. Try again in a moment."
+msgstr "暫時無法檢查，請稍後再試。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
+msgctxt "compute_pay_close_page"
+msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
+msgstr "如果瀏覽器中仍開着付款頁面，請將其關閉。在那裏付款會另行扣款。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
+msgctxt "compute_pay_credit_came"
+msgid "Credit was added to the balance."
+msgstr "餘額已增值。"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
-msgid "This network can't add more credit today. Try again tomorrow."
+msgid "This network can’t add more credit today. Try again tomorrow."
 msgstr "此網絡今天無法再增值。請明天再試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.
 msgctxt "compute_pay_failed"
-msgid "The payment service didn't answer. Try again."
+msgid "The payment service didn’t answer. Try again."
 msgstr "付款服務沒有回應。請重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.
@@ -8598,7 +8833,7 @@ msgstr "請加入登入方式，方便你日後取回購買的內容。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.
 msgctxt "compute_pay_guest_unknown"
-msgid "We couldn't check how you sign in. Try again."
+msgid "We couldn’t check how you sign in. Try again."
 msgstr "無法確認你的登入方式。請重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.
@@ -8610,6 +8845,11 @@ msgstr "請在瀏覽器中完成付款。你回來後這裏會更新。"
 msgctxt "compute_pay_no_browser"
 msgid "No browser opened. Copy the link and pay on any device."
 msgstr "沒有開啟瀏覽器。請複製連結，在任何裝置上付款。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.
+msgctxt "compute_pay_no_second_charge"
+msgid "You won’t be charged again."
+msgstr "不會再次扣款。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.
 msgctxt "compute_pay_not_charged"
@@ -8623,7 +8863,7 @@ msgstr "價格或計劃已變更。請確認後繼續。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
 msgctxt "compute_pay_offline"
-msgid "You're offline. Connect, then try again."
+msgid "You’re offline. Connect, then try again."
 msgstr "你已離線。請連接網絡後重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.
@@ -8638,7 +8878,7 @@ msgstr "開啟付款頁面"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
-msgid "Paid, but the store's receipt wasn't accepted. Contact support to sort it out."
+msgid "Paid, but the store’s receipt wasn’t accepted. Contact support to sort it out."
 msgstr "已付款，但商店的收據未獲接受。請聯絡支援人員處理。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.
@@ -8648,17 +8888,17 @@ msgstr "已付款。這宗購買屬於另一個網絡，會計入該網絡。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.
 msgctxt "compute_pay_store_busy"
-msgid "The store is still finishing an earlier purchase. Try again when it's done."
+msgid "The store is still finishing an earlier purchase. Try again when it’s done."
 msgstr "商店仍在處理之前的購買。請在完成後重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.
 msgctxt "compute_pay_store_failed"
-msgid "The store didn't answer. Try again."
+msgid "The store didn’t answer. Try again."
 msgstr "商店沒有回應。請重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
 msgctxt "compute_pay_store_missing"
-msgid "The store doesn't offer this plan to your account."
+msgid "The store doesn’t offer this plan to your account."
 msgstr "商店沒有向你的帳戶提供此計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
@@ -8668,7 +8908,7 @@ msgstr "你的計劃是用另一個商店帳戶購買的。請在商店中切換
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
 msgctxt "compute_pay_store_other_network"
-msgid "This store account already pays for another network's plan. Switch store accounts, or end that plan first."
+msgid "This store account already pays for another network’s plan. Switch store accounts, or end that plan first."
 msgstr "此商店帳戶已為另一個網絡的計劃付款。請切換商店帳戶，或先終止該計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
@@ -8678,12 +8918,17 @@ msgstr "此商店帳戶正為此網絡的兩個計劃付款。請在商店中終
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
 msgctxt "compute_pay_unknown"
-msgid "We can't tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
+msgid "We can’t tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
 msgstr "目前仍無法確定有沒有扣款。如已扣款，這裏會自動顯示，請先等候，不要再次付款。"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.
+msgctxt "compute_pay_unknown_still"
+msgid "We still can’t tell whether you were charged. Check with your store or bank before you pay again."
+msgstr "仍然無法確定有沒有扣款。再次付款前，請先在應用程式商店或銀行查看。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.
 msgctxt "compute_pay_waiting_store"
-msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
+msgid "The store is still finishing this purchase. It shows here once it’s done, so don’t buy it again."
 msgstr "商店仍在處理這宗購買。完成後會在這裏顯示，請勿重複購買。"
 
 #. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".
@@ -8721,14 +8966,19 @@ msgctxt "compute_plan_month"
 msgid "Cost each month"
 msgstr "每月費用"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.
+msgctxt "compute_plan_no_price"
+msgid "Price not available right now"
+msgstr "目前無法顯示價格"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
 msgctxt "compute_plan_not_here"
-msgid "This plan isn't sold on this device."
+msgid "This plan isn’t sold on this device."
 msgstr "此裝置上不出售該計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
 msgctxt "compute_plan_test_build"
-msgid "This test build can't sell plans."
+msgid "This test build can’t sell plans."
 msgstr "此測試版本不能出售計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
@@ -8743,7 +8993,7 @@ msgstr "你已擁有此計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
-msgid "The plans couldn't be read."
+msgid "The plans couldn’t be read."
 msgstr "無法讀取計劃。"
 
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
@@ -8756,10 +9006,10 @@ msgctxt "compute_plans_title"
 msgid "Compute plans"
 msgstr "運算計劃"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.
-msgctxt "compute_promo"
-msgid "Promotional credit (not for web search)"
-msgstr "推廣額度（不可用於網頁搜尋）"
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.
+msgctxt "compute_promo_part"
+msgid "Includes {} of promotional credit, not for web search."
+msgstr "其中 {} 為推廣額度，不可用於網頁搜尋。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: the balance is at the most it may hold.
 msgctxt "compute_redeem_balance_cap"
@@ -8773,7 +9023,7 @@ msgstr "使用兌換碼"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: its promotion ended.
 msgctxt "compute_redeem_code_ended"
-msgid "That code's offer has ended."
+msgid "That code’s offer has ended."
 msgstr "此兌換碼的優惠已結束。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: it was used already.
@@ -8783,7 +9033,7 @@ msgstr "此兌換碼已被使用。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: no such code.
 msgctxt "compute_redeem_code_unknown"
-msgid "That code isn't known."
+msgid "That code isn’t known."
 msgstr "此兌換碼無效。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: too many were used today.
@@ -8793,7 +9043,7 @@ msgstr "今日兌換次數過多。請明天再試。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was not redeemed for another reason.
 msgctxt "compute_redeem_failed"
-msgid "The code wasn't redeemed. Try again."
+msgid "The code wasn’t redeemed. Try again."
 msgstr "兌換碼未能使用。請再試一次。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The label of the field where the person types a promotion code.
@@ -8828,12 +9078,12 @@ msgstr "已扣除退款 {}"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
-msgid "Your network's Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
+msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
 msgstr "運算資源由你網絡的擁有者和帳單管理員決定。他們會看到你的名稱、用途和計劃。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
-msgid "The request wasn't sent. Try again."
+msgid "The request wasn’t sent. Try again."
 msgstr "請求未傳送。請重試。"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.
@@ -8853,12 +9103,12 @@ msgstr "傳送請求"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
 msgctxt "compute_request_sent"
-msgid "Sent to your network's Owners and Billing admins."
+msgid "Sent to your network’s Owners and Billing admins."
 msgstr "已傳送給你網絡的擁有者和帳單管理員。"
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
 msgctxt "compute_reserve_failed"
-msgid "The change wasn't saved. Try again."
+msgid "The change wasn’t saved. Try again."
 msgstr "變更未儲存。請再試一次。"
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
@@ -8873,7 +9123,7 @@ msgstr "已預留"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.
 msgctxt "compute_sales_closed"
-msgid "Credit isn't on sale right now."
+msgid "Credit isn’t on sale right now."
 msgstr "目前不出售額度。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button under the clause's whole text: accept it for the network.
@@ -8883,7 +9133,7 @@ msgstr "接受條款"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where accepting the web search terms didn't take.
 msgctxt "compute_search_accept_failed"
-msgid "The terms weren't accepted. Try again."
+msgid "The terms weren’t accepted. Try again."
 msgstr "未能接受條款。請再試一次。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the clause: the network accepted it on {date} (the phone's words for a date).
@@ -8959,7 +9209,7 @@ msgstr "自 {} 起"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_spend_unread"
-msgid "The spending couldn't be read."
+msgid "The spending couldn’t be read."
 msgstr "無法讀取支出。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The spend card's headline: {amount} (as "$40.15") spent in the chosen window.
@@ -8969,7 +9219,7 @@ msgstr "已花費 {}"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.
 msgctxt "compute_state_closed"
-msgid "This network's compute account is closed."
+msgid "This network’s compute account is closed."
 msgstr "此網絡的運算帳戶已關閉。"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
@@ -8998,24 +9248,29 @@ msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "這些檔案僅供讀取。如要將檔案移至本機獨立儲存空間，請在電腦上執行 {}。"
 
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
+msgctxt "compute_storage_reserve"
+msgid "Reserved for storage retention"
+msgstr "為保留儲存資料而預留"
+
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
-msgid "{0}'s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
+msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
 msgstr "{0} 截至 {1} 的剩餘日數會加到此計劃中。購買後，請在 App Store 停止其續訂。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
-msgid "{0}'s days until {1} are added to this plan."
+msgid "{0}’s days until {1} are added to this plan."
 msgstr "{0} 截至 {1} 的剩餘日數會加到此計劃中。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
-msgid "{0} in Google Play won't renew, and its days until {1} are added to this plan."
+msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
 msgstr "Google Play 中的 {0} 不會續訂，截至 {1} 的剩餘日數會加到此計劃中。"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
-msgid "{0}, billed by card on ur.io, won't renew, and its days until {1} are added to this plan."
+msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
 msgstr "在 ur.io 以信用卡付費的 {0} 不會續訂，截至 {1} 的剩餘日數會加到此計劃中。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
@@ -9143,10 +9398,10 @@ msgctxt "compute_tier_reserved"
 msgid "Reserved until {0} · {1}"
 msgstr "預留至 {0} · {1}"
 
-#. Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
-msgid "The reserve keeps stored files available for 30 days."
-msgstr "預留費用可讓檔案在 30 日內保持可用。"
+msgid "Stored files can stay for up to 30 days after you delete them or your balance runs out. That cost is set aside now, and comes back as you store less."
+msgstr "已儲存的檔案在你刪除後或餘額用完後，最多可能保留 30 天。這筆費用會預先留出，並隨儲存量減少而退回。"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
@@ -9197,6 +9452,11 @@ msgstr "過去 30 日"
 msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "過去 7 日"
+
+#. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
+msgctxt "confirm_with_passkey"
+msgid "Confirm with your passkey"
+msgstr "使用你的通行密鑰確認"
 
 #. Windows Connect page status when the connection is down and the kill switch is deliberately blocking this computer's traffic.
 msgctxt "conn_blocked_kill_switch"
@@ -9427,6 +9687,11 @@ msgstr "移除此網站已儲存的登入資料和所有數據付款授權。"
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{1}的已付費流量為 {0}"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "沒有相符的網站。"
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -10497,7 +10762,7 @@ msgstr "你的回覆送達前，內容已有更改。請再閱讀一次。"
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.
 msgctxt "delivery_dropped_at"
-msgid "Dropped if you don't answer by {}"
+msgid "Dropped if you don’t answer by {}"
 msgstr "如你在 {} 前沒有回覆，便會被捨棄"
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.
@@ -10522,7 +10787,7 @@ msgstr "檢查的內容"
 
 #. Deny one delivery held after a failed independent review.
 msgctxt "delivery_review_dont_send"
-msgid "Don't send"
+msgid "Don’t send"
 msgstr "不發送"
 
 #. T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.
@@ -10532,7 +10797,7 @@ msgstr "依據"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_failed"
-msgid "Didn't pass review"
+msgid "Didn’t pass review"
 msgstr "未通過審核"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
@@ -10557,7 +10822,7 @@ msgstr "已於交付前審核 · 通過"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_reading"
-msgid "The reviewer's reading of the result"
+msgid "The reviewer’s reading of the result"
 msgstr "審核者對結果的解讀"
 
 #. Models settings for the default independent review of unattended deliveries. The reviewer and mentor are different AI models.
@@ -14240,7 +14505,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "熱點代理"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "允許"
@@ -15365,7 +15630,7 @@ msgstr "打開"
 
 #. The migration bar (ST1 in DESIGN-UI.md) when the app knows only how much content ({size}, such as 1.2 GB) is outside the network's current store, not yet which repos. The bar's button, Move, opens the migration wizard.
 msgctxt "migration_bar_outside"
-msgid "{} isn't in your network's current store yet"
+msgid "{} isn’t in your network’s current store yet"
 msgstr "{} 尚未在你網絡目前的儲存空間中"
 
 #. The migration bar's button for a skipped repo (ST1 in DESIGN-UI.md): opens what was skipped, to move or delete it.
@@ -15380,8 +15645,8 @@ msgstr "{0} 仍然只在 {1} 上"
 
 #. The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.
 msgctxt "migration_bar_waiting"
-msgid "{0} repo, {1} on {2} isn't on {3} yet"
-msgid_plural "{0} repos, {1} on {2} aren't on {3} yet"
+msgid "{0} repo, {1} on {2} isn’t on {3} yet"
+msgid_plural "{0} repos, {1} on {2} aren’t on {3} yet"
 msgstr[0] "{0} 個倉庫（{2} 上的 {1}）尚未在 {3} 上"
 
 #. Compact relative-time label with an abbreviated minutes unit ("7m ago"), shown by the windows and linux stats formatters for events 1-59 minutes old. The argument is the elapsed minutes. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.
@@ -15568,7 +15833,7 @@ msgstr "過去 30 天從快取讀取"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
-msgid "The change wasn't saved. Try again."
+msgid "The change wasn’t saved. Try again."
 msgstr "未能儲存更改。請再試一次。"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.
@@ -15638,7 +15903,7 @@ msgstr "{}（你網絡中的出口）"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under the way in force: the person has not chosen one, so the default holds.
 msgctxt "models_exits_not_chosen"
-msgid "The default, since you haven't chosen"
+msgid "The default, since you haven’t chosen"
 msgstr "預設設定，因為你尚未選擇"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork when it cannot be picked: the network's settings offer no automatic exit.
@@ -15653,7 +15918,7 @@ msgstr "ur.io 上不可用：網頁不會自行開啟連線"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a way that cannot be picked: the Team's compute policy does not allow it.
 msgctxt "models_exits_refused_policy"
-msgid "Your Team's policy doesn't allow this"
+msgid "Your Team’s policy doesn’t allow this"
 msgstr "你的團隊政策不允許"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The row's title: where calls to remote models leave from.
@@ -15663,22 +15928,22 @@ msgstr "發出位置"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.
 msgctxt "models_exits_sees_device"
-msgid "The company sees this device's address, through your VPN while it is on"
+msgid "The company sees this device’s address, through your VPN while it is on"
 msgstr "對方公司會看到此裝置的地址（VPN 開啟時經由你的 VPN）"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
-msgid "The company sees your enclave's address"
+msgid "The company sees your enclave’s address"
 msgstr "對方公司會看到你的安全飛地的地址"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
-msgid "The company sees an exit's address, not this device's"
+msgid "The company sees an exit’s address, not this device’s"
 msgstr "對方公司看到的是出口的地址，而不是此裝置的"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.
 msgctxt "models_exits_tee"
-msgid "The provider never sees your address: URnetwork's broker calls it"
+msgid "The provider never sees your address: URnetwork’s broker calls it"
 msgstr "提供者永遠看不到你的地址：由 URnetwork 的中介呼叫它"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The sheet's title.
@@ -15688,7 +15953,7 @@ msgstr "呼叫從哪裡發出"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way saved by a newer version that this app cannot name.
 msgctxt "models_exits_unknown"
-msgid "A way this app can't show yet"
+msgid "A way this app can’t show yet"
 msgstr "此應用程式尚無法顯示的方式"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.
@@ -15743,12 +16008,12 @@ msgstr "下載已停止。請再試一次。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.
 msgctxt "models_pull_no_space"
-msgid "There isn't enough space on this phone."
+msgid "There isn’t enough space on this phone."
 msgstr "此手機儲存空間不足。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
-msgid "This model can't run on this phone."
+msgid "This model can’t run on this phone."
 msgstr "此模型無法在此手機上運行。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
@@ -15758,12 +16023,12 @@ msgstr "繼續下載"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because the model's files could not be reached.
 msgctxt "models_pull_unavailable"
-msgid "The model's files can't be reached right now."
+msgid "The model’s files can’t be reached right now."
 msgstr "目前無法存取此模型的檔案。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.
 msgctxt "models_remove_failed"
-msgid "The model wasn't removed. Try again."
+msgid "The model wasn’t removed. Try again."
 msgstr "未能移除模型。請再試一次。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.
@@ -15793,7 +16058,7 @@ msgstr "僅限由具名公司持有的機器"
 
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_residency_line"
-msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller's own word about where its machines are never counts."
+msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller’s own word about where its machines are never counts."
 msgstr "限制會排除匿名持有者及沒有 TEE 的供應商。賣家自行聲稱的機器位置一律不能作為證據。"
 
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.
@@ -15803,7 +16068,7 @@ msgstr "關閉 {} 的模型：沒有指明哪間公司持有其機器。"
 
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.
 msgctxt "models_residency_off_tee"
-msgid "Turns off models from {}: they don't run in a TEE."
+msgid "Turns off models from {}: they don’t run in a TEE."
 msgstr "關閉 {} 的模型：它們不在 TEE 中執行。"
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
@@ -15830,7 +16095,7 @@ msgstr "團隊允許使用在 TEE 或你的裝置上執行的模型"
 
 #. The Team has excluded this harness provider. {name} is the name of a supported product such as Codex.
 msgctxt "models_team_unsupported_harness"
-msgid "Your team doesn't allow {}"
+msgid "Your team doesn’t allow {}"
 msgstr "你的團隊不允許使用 {}"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.
@@ -15845,7 +16110,7 @@ msgstr "「僅限 TEE」已開啟"
 
 #. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.
 msgctxt "models_tee_only_scope"
-msgid "Only models on your devices and in verified hardware read your work through sidecar. Your plans aren't used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
+msgid "Only models on your devices and in verified hardware read your work through sidecar. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
 msgstr "只有你裝置和已驗證硬件上的模型能透過 sidecar 讀取你的工作內容。系統不會使用你的訂閱，也不會向你自己的編程工具傳送任務。只有透過 ur 呼叫模型時，這些工具才能透過 ur 取得你的檔案和郵件。代理程式在聯絡支援團隊之前會先徵求你的同意。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
@@ -15855,12 +16120,12 @@ msgstr "模型"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.
 msgctxt "models_unread"
-msgid "The models couldn't be read."
+msgid "The models couldn’t be read."
 msgstr "無法讀取模型。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A warning at the top: the saved settings could not be read, and the sdk then refuses every model.
 msgctxt "models_unreadable"
-msgid "These settings couldn't be read, so no model is allowed."
+msgid "These settings couldn’t be read, so no model is allowed."
 msgstr "無法讀取這些設定，因此不允許任何模型。"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model no signed catalog source vouches for.
@@ -16336,6 +16601,11 @@ msgctxt "none"
 msgid "None"
 msgstr "無"
 
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "此功能尚未推出。"
+
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
 msgid "Not now"
@@ -16759,7 +17029,7 @@ msgstr "過去 30 天沒有呼叫超出預算。"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
-msgid "The calls couldn't be read."
+msgid "The calls couldn’t be read."
 msgstr "無法讀取呼叫紀錄。"
 
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
@@ -16799,7 +17069,7 @@ msgstr "繼續使用"
 
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
-msgid "Your network's calls can go to {}. If one charges past a budget again, you're told."
+msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
 msgstr "您網絡的呼叫可以傳送到 {}。如果再次超出預算，您會收到通知。"
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
@@ -16889,7 +17159,7 @@ msgstr "停止使用 {}？"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.
 msgctxt "overrun_stop_unknown"
-msgid "It can't be stopped from here now: this device can't tell what a stop would change."
+msgid "It can’t be stopped from here now: this device can’t tell what a stop would change."
 msgstr "現在無法從這裡停止：此裝置無法判斷停止會改變甚麼。"
 
 #. Android Model providers and the charge summary on Compute balance. {model} stops {model} is a served model.
@@ -16924,7 +17194,7 @@ msgstr "近 30 天 · 超支 {0} 次 · 共超支 {1}"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
 msgctxt "overrun_unread"
-msgid "The providers couldn't be read."
+msgid "The providers couldn’t be read."
 msgstr "無法讀取供應商。"
 
 #. The one USDC mention: the Solana subscription payment note.
@@ -17152,10 +17422,10 @@ msgctxt "phantom"
 msgid "Phantom"
 msgstr "Phantom"
 
-#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.
 msgctxt "picker_alternates"
-msgid "Other models"
-msgstr "其他模型"
+msgid "Other providers of this model"
+msgstr "此模型的其他供應商"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_build"
@@ -17169,7 +17439,7 @@ msgstr "建置大型軟件專案"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.
 msgctxt "picker_cant"
-msgid "Can't do this"
+msgid "Can’t do this"
 msgstr "無法勝任"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
@@ -17455,7 +17725,7 @@ msgstr "重設時間：{}"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. In place of the reset time, when ChatGPT or Grok gave none.
 msgctxt "plan_limit_resets_unknown"
-msgid "The company didn't say when it resets"
+msgid "The company didn’t say when it resets"
 msgstr "對方公司未說明何時重設"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.
@@ -17576,7 +17846,7 @@ msgstr "連接"
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.
 msgctxt "plans_connect_computer"
-msgid "Connect it on one of your computers. This app can't open its sign-in yet."
+msgid "Connect it on one of your computers. This app can’t open its sign-in yet."
 msgstr "請在你的一部電腦上連接。此應用程式尚未能開啟其登入頁面。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
@@ -17611,7 +17881,7 @@ msgstr "登入完成前，{} 的頁面已關閉。"
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.
 msgctxt "plans_error_code"
-msgid "That isn't a code Google shows. Copy it again."
+msgid "That isn’t a code Google shows. Copy it again."
 msgstr "這不是 Google 顯示的代碼。請重新複製。"
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
@@ -17641,7 +17911,7 @@ msgstr "此安全區已停止。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
-msgid "Your plans couldn't be read."
+msgid "Your plans couldn’t be read."
 msgstr "無法讀取你的計劃。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
@@ -17666,7 +17936,7 @@ msgstr "{} 只把此登入提供給一個應用程式，若在其他應用程式
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.
 msgctxt "plans_grok_notice"
-msgid "xAI's page will say Grok Build, not URnetwork. xAI hasn't approved URnetwork, and may block this or suspend your Grok account."
+msgid "xAI’s page will say Grok Build, not URnetwork. xAI hasn’t approved URnetwork, and may block this or suspend your Grok account."
 msgstr "xAI 的頁面會顯示 Grok Build，而不是 URnetwork。xAI 尚未批准 URnetwork，可能會阻止此操作或暫停你的 Grok 帳戶。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
@@ -17681,12 +17951,12 @@ msgstr "已達到上限。重設時間：{}"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
 msgctxt "plans_off"
-msgid "Your network's policy turned this plan off."
+msgid "Your network’s policy turned this plan off."
 msgstr "你網絡的政策已關閉此計劃。"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
 msgctxt "plans_refused"
-msgid "{}: that didn't work"
+msgid "{}: that didn’t work"
 msgstr "{}：操作未成功"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.
@@ -17839,6 +18109,46 @@ msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
 msgstr "要在此裝置新增金鑰，透過驗證身份確認審批嗎？"
 
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.
+msgctxt "private_address_http"
+msgid "This address isn’t encrypted. What you type could be read on the way."
+msgstr "此地址未加密。你輸入的內容可能在途中被他人讀取。"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.
+msgctxt "private_address_letters"
+msgid "This address has letters that can pass for others. Check it letter by letter."
+msgstr "此地址含有可能與其他字母相似的字母。請逐個字母核對。"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).
+msgctxt "private_address_lookalike"
+msgid "This address looks like a well-known name, but it’s spelled differently."
+msgstr "此地址看似一個知名名稱，但拼寫不同。"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.
+msgctxt "private_address_number"
+msgid "This address is a number, not a name. Make sure you know where it goes."
+msgstr "此地址是數字，不是名稱。請確認你知道它通往哪裡。"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.
+msgctxt "private_address_unreadable"
+msgid "This address can’t be read. Make sure you know where it goes."
+msgstr "無法讀取此地址。請確認你知道它通往哪裡。"
+
+#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
+msgctxt "private_already_sent"
+msgid "Already sent to {}"
+msgstr "已傳送至：{}"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
+msgctxt "private_call_length"
+msgid "Characters: {}"
+msgstr "字元數：{}"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.
+msgctxt "private_cannot_answer"
+msgid "This device can’t check that it’s you, so it can’t answer."
+msgstr "此裝置無法確認是你本人，因此無法回答。"
+
 #. Redacting a password, key or other text (T39, Settings > Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.
 msgctxt "private_commits"
 msgid "Commits aren’t changed. If this text is in one, change the password or key."
@@ -17856,7 +18166,7 @@ msgstr "之前的副本和匯出內容可能仍包含此值。"
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
+msgid "Matches {0} · Runs {1} · Exports {2}"
 msgstr "符合 {0} 處 · 執行 {1} 次 · 匯出 {2} 次"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
@@ -17873,6 +18183,21 @@ msgstr "打開網絡設定"
 msgctxt "private_dns_strict_notice"
 msgid "Private DNS is set to {}. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic."
 msgstr "私人 DNS 已設定為 {}。Android 會直接向其傳送查詢，而不經過 URnetwork。如果網站無法載入，請將私人 DNS 設定為「自動」。"
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet directly”. The machine reaches the internet directly, without URnetwork, so the sites it talks to see the machine’s own address. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_direct"
+msgid "reaches the internet directly"
+msgstr "直接連接互聯網"
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet through URnetwork”. The machine reaches the internet through URnetwork. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_network"
+msgid "reaches the internet through URnetwork"
+msgstr "透過 URnetwork 連接互聯網"
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · no internet access”. The machine can’t reach the internet at all, only the person’s own devices. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_none"
+msgid "no internet access"
+msgstr "無法存取互聯網"
 
 #. Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.
 msgctxt "private_ended"
@@ -17964,10 +18289,20 @@ msgctxt "private_local"
 msgid "Only on this device"
 msgstr "只限此裝置"
 
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.
+msgctxt "private_more_waiting"
+msgid "{} more waiting"
+msgstr "還有 {} 個在等待"
+
 #. Network name when privacy is enabled
 msgctxt "private_network"
 msgid "Private Network"
 msgstr "私人網絡"
+
+#. Settings > Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.
+msgctxt "private_no_matches"
+msgid "Nothing matches."
+msgstr "沒有符合的項目。"
 
 #. Settings > Privacy (T40): the list of secrets found in runs and what was decided on each is empty
 msgctxt "private_none"
@@ -18021,7 +18356,7 @@ msgstr "已遮蓋"
 
 #. A redaction also affects a file name. The repository URL is safe to show. Omit the file name.
 msgctxt "private_repository"
-msgid "Also in a file's name in {}. The name will stay the same."
+msgid "Also in a file’s name in {}. The name will stay the same."
 msgstr "亦出現在 {} 的檔案名稱中。檔案名稱將維持不變。"
 
 #. An older detector requires a scan of already held entries.
@@ -18389,7 +18724,7 @@ msgstr "請指明一個儲存庫，以及不含萬用字元的分支名稱。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
 msgctxt "programs_bad_name"
-msgid "That isn't a full name. Patterns aren't allowed."
+msgid "That isn’t a full name. Patterns aren’t allowed."
 msgstr "這不是完整名稱。不可使用萬用字元。"
 
 #. Android Programs T18, standing thread approval. Source branch
@@ -18506,7 +18841,7 @@ msgstr "電郵網域"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.
 msgctxt "programs_dropped_tools"
-msgid "Tools it doesn't get"
+msgid "Tools it doesn’t get"
 msgstr "不會獲得的工具"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.
@@ -18526,7 +18861,7 @@ msgstr "截止時間"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.
 msgctxt "programs_due_own"
-msgid "The program's own"
+msgid "The program’s own"
 msgstr "程式本身的時限"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.
@@ -18590,6 +18925,11 @@ msgctxt "programs_goal"
 msgid "Goal"
 msgstr "目標"
 
+#. A program's page on a phone. The button beside "Agents": opens a drawing of the program's agents, a box each, with a line for who starts whom and who sends whom messages.
+msgctxt "programs_graph"
+msgid "Show graph"
+msgstr "顯示關係圖"
+
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.
 msgctxt "programs_group_needs_you"
 msgid "Needs you"
@@ -18602,8 +18942,8 @@ msgstr "沒有在執行"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.
 msgctxt "programs_hidden_characters"
-msgid "{} character you can't see"
-msgid_plural "{} characters you can't see"
+msgid "{} character you can’t see"
+msgid_plural "{} characters you can’t see"
 msgstr[0] "{} 個你看不見的字元"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once an hour.
@@ -18633,7 +18973,7 @@ msgstr "只匯入指令。記錄保留在檔案中。信任和排程維持關閉
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.
 msgctxt "programs_import_unreadable"
-msgid "This file isn't a program this version can read."
+msgid "This file isn’t a program this version can read."
 msgstr "此檔案不是這個版本能讀取的程式。"
 
 #. Android Programs, T13 through T18. Imported
@@ -18653,7 +18993,7 @@ msgstr "請以 2026-12-31 的格式輸入日期。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.
 msgctxt "programs_input_unfit"
-msgid "This can't be used."
+msgid "This can’t be used."
 msgstr "此內容無法使用。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.
@@ -18666,10 +19006,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "沒有包括的內容"
 
-#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
+#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
-msgstr "任何擁有連結的人都可以閱讀說明。已驗證的裝置提供連結服務時，登入用戶可以匯入。"
+msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
+msgstr "任何擁有連結的人都能看到程式的名稱、說明和你的網絡名稱。只有已登入的你的網絡成員才能查看其智能體並匯入，且需有已驗證的裝置提供連結服務。"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -18693,7 +19033,7 @@ msgstr "{} 將使用個人計劃執行"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
 msgctxt "programs_model_refused"
-msgid "{} isn't allowed here"
+msgid "{} isn’t allowed here"
 msgstr "這裡不容許使用 {}"
 
 #. Android Programs, T13 through T18. Month
@@ -18743,7 +19083,7 @@ msgstr "向 {} 傳送訊息"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.
 msgctxt "programs_none_found"
-msgid "No programs match \"{}\"."
+msgid "No programs match “{}”."
 msgstr "沒有符合「{}」的程式。"
 
 #. A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.
@@ -18828,7 +19168,7 @@ msgstr "現在"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.
 msgctxt "programs_plan_omitted"
-msgid "The report was cut to size. Some steps aren't here."
+msgid "The report was cut to size. Some steps aren’t here."
 msgstr "報告因大小所限而被截短。部分步驟不在這裡。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.
@@ -18873,7 +19213,7 @@ msgstr "更新提取要求"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
 msgctxt "programs_reach_unread"
-msgid "What this schedule may use and spend now couldn't be read. What you don't enter again is no longer allowed."
+msgid "What this schedule may use and spend now couldn’t be read. What you don’t enter again is no longer allowed."
 msgstr "無法讀取此排程現時可使用的項目和可花費的金額。你沒有重新輸入的項目將不再獲准。"
 
 #. Android Programs, T13 through T18. Recipients
@@ -19004,7 +19344,7 @@ msgstr "每次執行（美元）"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.
 msgctxt "programs_run_untrusted"
-msgid "You haven't trusted it yet, so every outward action asks first."
+msgid "You haven’t trusted it yet, so every outward action asks first."
 msgstr "你尚未信任它，因此每次外部操作都會先要求批准。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.
@@ -19014,7 +19354,7 @@ msgstr "完成工作後便會刪除"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.
 msgctxt "programs_runner_this"
-msgid "Doesn't run while its app is away"
+msgid "Doesn’t run while its app is away"
 msgstr "應用程式沒有開啟時不會執行"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.
@@ -19079,7 +19419,7 @@ msgstr "任何擁有連結的人"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
 msgctxt "programs_share_none"
-msgid "No device can serve the link now, so it doesn't answer yet."
+msgid "No device can serve the link now, so it doesn’t answer yet."
 msgstr "現時沒有裝置能提供此連結，因此連結暫時沒有回應。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.
@@ -19089,7 +19429,7 @@ msgstr "只有當其中一部裝置在線時，連結才有回應。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.
 msgctxt "programs_share_unproved"
-msgid "The name of the device that serves the link isn't proved yet."
+msgid "The name of the device that serves the link isn’t proved yet."
 msgstr "提供此連結的裝置名稱尚未得到證實。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.
@@ -19189,7 +19529,7 @@ msgstr "移除排程"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.
 msgctxt "programs_unschedule_body"
-msgid "It won't start by itself any more. Its runs and its files stay."
+msgid "It won’t start by itself any more. Its runs and its files stay."
 msgstr "它不會再自動啟動。它的執行記錄和檔案會保留。"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
@@ -20191,7 +20531,7 @@ msgstr "你的其他裝置"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown with Retry when the list of the person's other devices couldn't be read.
 msgctxt "remote_harnesses_failed"
-msgid "Couldn't load your other devices."
+msgid "Couldn’t load your other devices."
 msgstr "無法載入你的其他裝置。"
 
 #. Android Bot T9 and T2. Direct the person to Sessions to watch a held session.
@@ -20206,7 +20546,7 @@ msgstr "你的其他裝置都沒有運行 ur。"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown with Retry in place of the other devices when this device's verified account doesn't match the signed-in one, or changed while reading.
 msgctxt "remote_harnesses_refused"
-msgid "Your other devices can't be listed for this account right now."
+msgid "Your other devices can’t be listed for this account right now."
 msgstr "目前無法為此帳戶列出你的其他裝置。"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under another device's name: it didn't answer when checked.
@@ -20331,12 +20671,12 @@ msgstr "您願意評價我們的應用程式嗎？"
 
 #. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.
 msgctxt "review_refused"
-msgid "This can't be done as it is. Check what you entered."
+msgid "This can’t be done as it is. Check what you entered."
 msgstr "無法按現時的內容進行。請檢查你輸入的內容。"
 
 #. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.
 msgctxt "review_text_unread"
-msgid "Couldn't load this text. It can't be accepted before you've read it."
+msgid "Couldn’t load this text. It can’t be accepted before you’ve read it."
 msgstr "無法載入這段文字。你閱讀之前，無法接受。"
 
 #. Used in Main/Account/AccountRootView.swift.
@@ -20408,6 +20748,11 @@ msgstr "搜尋應用程式"
 msgctxt "search_exit_locations_placeholder"
 msgid "Search countries, regions and cities"
 msgstr "搜尋國家、地區和城市"
+
+#. A search in one of the app's lists found nothing: the member's files, the skills an AI agent can use, or the items of a step of its plan. The words that were searched.
+msgctxt "search_none_found"
+msgid "Nothing matches “{}”."
+msgstr "沒有符合「{}」的內容。"
 
 #. Locations List
 msgctxt "search_placeholder"
@@ -21328,12 +21673,12 @@ msgstr "顯示 URnetwork"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.
 msgctxt "sidecar_state_enroll_refused"
-msgid "Couldn't set this up on this device"
+msgid "Couldn’t set this up on this device"
 msgstr "無法在此裝置上完成設定"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device is unlocked but its secure storage would not open the sidecar's keys for the network.
 msgctxt "sidecar_state_keystore_failed"
-msgid "This device's keys for this network can't be opened"
+msgid "This device’s keys for this network can’t be opened"
 msgstr "無法開啟此裝置用於該網絡的密鑰"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The keys this device kept for the network are gone (the device's secure storage lost them), so what it stored for the network cannot be opened.
@@ -21373,7 +21718,7 @@ msgstr "在線"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.
 msgctxt "sidecar_state_open_failed"
-msgid "Couldn't start on this device"
+msgid "Couldn’t start on this device"
 msgstr "無法在此裝置上啟動"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The app is in the background, where the sidecar does not run; it starts again when the app is opened.
@@ -21408,7 +21753,7 @@ msgstr "正在啟動…"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.
 msgctxt "sidecar_state_store_failed"
-msgid "Some of what this device saved can't be read. Trying again…"
+msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "此裝置儲存的部分資料無法讀取。正在重試…"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
@@ -21420,6 +21765,36 @@ msgstr "暫時無法使用"
 msgctxt "sidecar_state_unenrolled"
 msgid "Not set up on this device"
 msgstr "尚未在此裝置上設定"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_denied"
+msgid "This device may not open sessions on {}."
+msgstr "此裝置無權開啟 {} 上的工作階段。"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_ended"
+msgid "This session has ended on {}."
+msgstr "此工作階段已在 {} 上結束。"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_not_answering"
+msgid "{} isn’t answering."
+msgstr "{} 沒有回應。"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_older"
+msgid "Update URnetwork on {} to open this session here."
+msgstr "請更新 {} 上的 URnetwork，以便在此開啟這個工作階段。"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_stopped"
+msgid "{} is stopped."
+msgstr "{} 已停止。"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_stopped_credit"
+msgid "{} is stopped until credit is added."
+msgstr "在增值之前，{} 會維持停止。"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "sign_in"
@@ -21513,6 +21888,26 @@ msgstr "使用您的 Apple ID 登入，將其添加為登入方式。"
 msgctxt "sign_out"
 msgid "Sign out"
 msgstr "登出"
+
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "此瀏覽器的資料已刪除。未能通知你的網絡，因此在你從其他裝置移除之前，此瀏覽器仍會留在你的裝置清單中。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "同時移除此瀏覽器"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "刪除它為你保存的電郵、對話和檔案。尚未存到其他裝置的內容將會遺失。"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "目前無法移除此瀏覽器。"
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
@@ -21763,6 +22158,46 @@ msgstr "複製助記詞"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "您本週期的 Pro 數據已用完。您每天 00:00 UTC 仍會獲得免費的每日數據，Pro 數據將在您下一個訂閱週期開始時更新，購買數據包可立即增加。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "{} 應用程式會將整部電腦連接至 URnetwork。網頁版只連接此瀏覽器。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "{} 應用程式會將整部電腦連接至 URnetwork。網頁版無法連接此瀏覽器，但你可以在其中管理帳戶。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "取得 {} 應用程式"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "適用於 Ubuntu 24.04 或以上版本。另有 Debian、Fedora、RHEL 和 Arch 套件，以及適用於其他系統的安裝指令碼。"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "記住我的選擇"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "網頁版或 {} 應用程式"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "{} 版 URnetwork"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "使用網頁版"
 
 #. Extension status: setup in flight
 msgctxt "site_ext_setting_up"
@@ -22111,7 +22546,7 @@ msgstr "精選技能"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.
 msgctxt "skills_field_unfit"
-msgid "This value can't be used."
+msgid "This value can’t be used."
 msgstr "無法使用此數值。"
 
 #. Android personal skill review, folder.
@@ -22151,7 +22586,7 @@ msgstr "匯入"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.
 msgctxt "skills_imports_failed"
-msgid "Couldn't load your imports."
+msgid "Couldn’t load your imports."
 msgstr "無法載入你匯入的項目。"
 
 #. Android personal skill review, intro.
@@ -22281,7 +22716,7 @@ msgstr "開啟提取要求"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.
 msgctxt "skills_raise"
-msgid "Raise this month's limit"
+msgid "Raise this month’s limit"
 msgstr "提高本月限額"
 
 #. Android personal skill review, reach.
@@ -23025,12 +23460,12 @@ msgstr "該更改沒有收到回覆。請查看此處顯示的內容。"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
 msgctxt "storage_act_refused"
-msgid "That change didn't go through."
+msgid "That change didn’t go through."
 msgstr "該更改未能生效。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.
 msgctxt "storage_backup_line"
-msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone's backup carries them."
+msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them."
 msgstr "Google 上的備份只保存密封的副本；只有當你手機的備份包含金鑰時，金鑰才會一同備份。"
 
 #. Account > Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet
@@ -23040,17 +23475,17 @@ msgstr "尚未包含在此手機的備份中"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.
 msgctxt "storage_backup_switch"
-msgid "Include in this phone's backup"
+msgid "Include in this phone’s backup"
 msgstr "包含在此手機的備份中"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
 msgctxt "storage_cache_cap"
-msgid "This device's cache: {0} of {1}"
+msgid "This device’s cache: {0} of {1}"
 msgstr "此裝置的快取：{0} / {1}"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.
 msgctxt "storage_cache_cap_none"
-msgid "This device's cache: {}, with no cap"
+msgid "This device’s cache: {}, with no cap"
 msgstr "此裝置的快取：{}，無上限"
 
 #. Account > Storage: the title of the page that sets the most this device may hold
@@ -23138,14 +23573,19 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "在您移動或刪除之前，僅留在 {} 上"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "在您移動或刪除之前，僅留在這部裝置上"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
-msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
+msgid "AWS can read that VM’s memory, as any rented server’s, while what it stores stays sealed."
 msgstr "與任何租用的伺服器一樣，AWS 可以讀取該虛擬機的記憶體，而它儲存的內容仍保持密封。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.
 msgctxt "storage_cloud_vm_memory_gcp"
-msgid "Google Cloud can read that VM's memory, as any rented server's, while what it stores stays sealed."
+msgid "Google Cloud can read that VM’s memory, as any rented server’s, while what it stores stays sealed."
 msgstr "與任何租用的伺服器一樣，Google Cloud 可以讀取該虛擬機的記憶體，而它儲存的內容仍保持密封。"
 
 #. Account > Storage, when the person's devices each keep their own storage and can be paired
@@ -23155,23 +23595,23 @@ msgstr "您的每台裝置各自保存資料。配對後可從一台存取另一
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
-msgid "Your data lives on your confidential VM in AWS account {}. It's sealed: Amazon sees its sizes and timing, never what's in it."
+msgid "Your data lives on your confidential VM in AWS account {}. It’s sealed: Amazon sees its sizes and timing, never what’s in it."
 msgstr "你的資料保存在你在 AWS 帳戶 {} 中的機密虛擬機上。它是密封的：Amazon 只能看到大小和時間，看不到內容。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.
 msgctxt "storage_enclave_cloud_gcp"
-msgid "Your data lives on your confidential VM in Google Cloud project {}. It's sealed: Google sees its sizes and timing, never what's in it."
+msgid "Your data lives on your confidential VM in Google Cloud project {}. It’s sealed: Google sees its sizes and timing, never what’s in it."
 msgstr "你的資料保存在你在 Google Cloud 項目 {} 中的機密虛擬機上。它是密封的：Google 只能看到大小和時間，看不到內容。"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It's sealed: {} sees its sizes and timing, never what's in it."
+msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
 msgstr "你的資料保存在你的索引器安全飛地上，位於 {} 的磁碟中。它是密封的：{} 只能看到大小和時間，看不到內容。"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "除非您移走，否則此儲存空間將於 {} 終止"
+msgid "This storage ends on {} unless you move it."
+msgstr "除非您移走，否則此儲存空間將於 {} 終止。"
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23313,15 +23753,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "由 {} 執行移動。您可以關閉此頁。"
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "已將 {} 移至這部裝置"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "正在釋放 {1} 上的 {0}"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "正在釋放這部裝置上的 {}"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "一份匯出"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "從這部裝置到 {}"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23397,6 +23852,11 @@ msgstr "移動已停止。沒有任何遺失。"
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "移動儲存內容"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "從 {} 到這部裝置"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"
@@ -23550,7 +24010,7 @@ msgstr "儲存在此裝置上"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.
 msgctxt "storage_part_unread"
-msgid "Part of your storage couldn't be read."
+msgid "Part of your storage couldn’t be read."
 msgstr "無法讀取你的部分儲存空間。"
 
 #. Moving storage: this item is at its destination, and its old copy is being removed
@@ -23607,7 +24067,7 @@ msgstr[0] "{0} 項變更正在等待同步到 {1}"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
 msgctxt "storage_unread"
-msgid "Your storage couldn't be read."
+msgid "Your storage couldn’t be read."
 msgstr "無法讀取你的儲存空間。"
 
 #. Account > Storage, storage cap: how much this device's storage uses now
@@ -23617,7 +24077,7 @@ msgstr "目前已用 {}"
 
 #. Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.
 msgctxt "storage_where_devices"
-msgid "Your data lives on your devices, and in your phone's encrypted backup with Apple or Google if backup is on."
+msgid "Your data lives on your devices, and in your phone’s encrypted backup with Apple or Google if backup is on."
 msgstr "你的資料保存在你的裝置上；如果開啟了備份，也保存在你手機在 Apple 或 Google 的加密備份中。"
 
 #. Account > Storage, where the data lives when no backup holds it: each device keeps its own
@@ -23792,6 +24252,11 @@ msgstr "這則訊息未傳送。其文字和檔案會從此裝置移除。"
 msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "可以提問、回報問題或附上日誌。回覆會顯示在這裡。"
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "可以提問或回報問題。回覆會顯示在這裡。"
 
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
@@ -24388,10 +24853,55 @@ msgctxt "team_identity_provider"
 msgid "Identity provider"
 msgstr "身分提供者"
 
-#. Android Team TM2 email invitation method
+#. Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.
 msgctxt "team_invite_email"
-msgid "Invite by email"
-msgstr "透過電郵邀請"
+msgid "Invite a person"
+msgstr "邀請一個人"
+
+#. Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.
+msgctxt "team_invite_send"
+msgid "You send the invitation yourself. Their first device waits for approval."
+msgstr "邀請由你自己傳送。對方的第一部裝置需要等候批准。"
+
+#. Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.
+msgctxt "team_join"
+msgid "Join a Team"
+msgstr "加入團隊"
+
+#. Join a team (TM2): over the email address the person is signed in with, which the invitation has to be for.
+msgctxt "team_join_as"
+msgid "You join as"
+msgstr "你將以此身分加入"
+
+#. Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.
+msgctxt "team_join_done"
+msgid "You’re in the team. This device gets access once someone there approves it."
+msgstr "你已加入團隊。團隊中有人批准後，此裝置即可存取。"
+
+#. Join a team (TM2): under the field, for text that holds no invitation.
+msgctxt "team_join_invalid"
+msgid "This isn’t an invitation to a team."
+msgstr "這不是團隊邀請。"
+
+#. Join a team (TM2): the field for the invitation a person was sent, its link or its text.
+msgctxt "team_join_invitation"
+msgid "Invitation"
+msgstr "邀請"
+
+#. Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.
+msgctxt "team_join_no_address"
+msgid "An invitation is for an email address, and this sign-in has none. Add one to your account first."
+msgstr "邀請是發給電郵地址的，而此登入方式沒有電郵。請先在帳戶中加入一個。"
+
+#. Join a team (TM2): goes to the team the person joined, which signs this device in to it.
+msgctxt "team_join_open"
+msgid "Open the team"
+msgstr "開啟團隊"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "請使用收到邀請的電郵地址登入。"
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -24657,6 +25167,11 @@ msgstr "請立即複製，僅顯示一次。"
 msgctxt "team_standing"
 msgid "This network is a team now. Sign in again to see its people and settings."
 msgstr "此網絡現已成為團隊。請重新登入以查看其成員和設定。"
+
+#. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
+msgctxt "team_switch_effect"
+msgid "This signs you out of {} on this device. You can switch back."
+msgstr "這會在此裝置上登出 {}。你可以再切換回來。"
 
 #. Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).
 msgctxt "team_sync"
@@ -24960,7 +25475,7 @@ msgstr "它的檢查全部都不適用於此儲存庫。"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
 msgctxt "templates_no_checks_yet"
-msgid "Its checks haven't run yet"
+msgid "Its checks haven’t run yet"
 msgstr "它的檢查尚未執行"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.
@@ -25025,7 +25540,7 @@ msgstr "僅供審核"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.
 msgctxt "templates_proposal_only"
-msgid "The program was changed since, so this update is a proposal to read. It can't be installed."
+msgid "The program was changed since, so this update is a proposal to read. It can’t be installed."
 msgstr "程式在此之後已被更改，因此這項更新只是供你閱讀的建議，無法安裝。"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.
@@ -25587,6 +26102,71 @@ msgstr "解除推薦網絡連結後，您將無法再從該網絡賺取積分"
 msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "取消連結推薦網絡"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
+msgctxt "unlock_changed"
+msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
+msgstr "在要求您解鎖期間，此登入資料已變更，因此沒有顯示任何內容。請再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
+msgctxt "unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
+msgstr "系統的解鎖提示發生錯誤，因此沒有顯示任何內容。請再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "「{}」在此電腦上遺失了密鑰，因此無法顯示密碼。請先開啟該網絡或重新開始使用它。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
+msgctxt "unlock_keys_lost_other"
+msgid "Passwords can't be shown while another network on this computer has lost its keys. Open or start it new first."
+msgstr "此電腦上的另一個網絡遺失了密鑰，因此無法顯示密碼。請先開啟該網絡或重新開始使用它。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
+msgctxt "unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
+msgstr "此電腦設定為無需詢問您即可允許此操作，因此沒有顯示任何內容。其管理員可以變更此設定。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
+msgctxt "unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
+msgstr "此桌面上沒有可以詢問您密碼的程式。請在終端機中執行 ur burner password，並附上登入資料的名稱。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
+msgctxt "unlock_no_display"
+msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+msgstr "這裡沒有可用來要求您解鎖的螢幕。請直接在該電腦上登入，然後再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
+msgctxt "unlock_not_installed"
+msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
+msgstr "要顯示此內容，需要適用於您系統的 URnetwork 套件。它會安裝用來詢問您密碼的部分。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
+msgctxt "unlock_not_set_up"
+msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
+msgstr "您在此電腦上的帳戶沒有可用來解鎖的密碼。請在系統設定中設定密碼，然後再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
+msgctxt "unlock_other_asked"
+msgid "Another program on this computer asked for a saved login at the same moment, so nothing was shown. Try again."
+msgstr "此電腦上的另一個程式在同一時刻要求了已儲存的登入資料，因此沒有顯示任何內容。請再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).
+msgctxt "unlock_still_open"
+msgid "An earlier unlock prompt is still on the screen. Close it, then try again."
+msgstr "畫面上仍有之前的解鎖提示。請將其關閉，然後再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).
+msgctxt "unlock_too_many"
+msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+msgstr "短時間內的解鎖提示過多。請等待幾分鐘，然後再試一次。"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+msgctxt "unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+msgstr "URnetwork 無法在此電腦上要求解鎖，因此無法在此處顯示。"
 
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"

@@ -29,6 +29,7 @@
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Measure.hpp"
 #include "sidecar/ReadState.hpp"
+#include "sidecar/Sentence.hpp"
 
 namespace urnw::sidecar {
 
@@ -131,8 +132,8 @@ class SplitBox : public Gtk::Widget {
 };
 
 // A page's list, and what it opens: beside it where there is room for both and what
-// is open fits its own, in its place where there isn't. With nothing open the list has it all. A width that changes
-// takes neither out of the tree, so what was typed and scrolled to stays.
+// is open fits its own, in its place where there isn't. With nothing open the list has it all. A
+// width that changes takes neither out of the tree, so what was typed and scrolled to stays.
 class ListAndDetail : public Gtk::Widget {
  public:
   ListAndDetail(Gtk::Widget& list, Gtk::Widget& detail);
@@ -185,8 +186,9 @@ class Row : public Gtk::ListBoxRow {
   // ---- its end: the last one set wins ----
   // Set again with what it shows already, an end stays as it is. An action and a
   // menu are made anew each time: set them once, or when they change.
-  // A place to go: a chevron, after a value where there is one.
-  void SetGo(const Glib::ustring& value = {});
+  // A place to go: a chevron, after a value where there is one. A screen reader hears
+  // `reading` in its place, for a value that is short.
+  void SetGo(const Glib::ustring& value = {}, const Glib::ustring& reading = {});
   void SetValue(const Glib::ustring& value);
   void SetStatus(Dot dot, const Glib::ustring& words);
   void SetChip(const Glib::ustring& text, Tone tone);

@@ -234,6 +234,7 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
   calendar_.select_day(at);
   kit::SetAccessibleLabel(calendar_, T_("programs_date", "Date"));
   calendar_.add_css_class("ur-bot-day");
+  if (TextScale() > 1.5) calendar_.add_css_class(TextScale() > 2 ? "larger" : "large");
   column().append(calendar_);
   auto* time = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   time->set_halign(Gtk::Align::CENTER);
@@ -250,6 +251,8 @@ DueSheet::DueSheet(Gtk::Widget& over, int64_t dueMillis, std::function<void(int6
     spin->add_css_class("ur-bot-time");
     spin->set_orientation(Gtk::Orientation::VERTICAL);
     spin->set_wrap(true);
+    // digits of one width are wider than GTK counts them
+    spin->set_width_chars(3);
     spin->set_numeric(true);
     spin->get_adjustment()->set_step_increment(1);
     kit::SetAccessibleLabel(*spin, T_("programs_time", "Time"));

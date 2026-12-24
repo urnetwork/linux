@@ -1,0 +1,564 @@
+// ST3 with ST2, ST4 and ST5: where the network's data lives, this device's part of
+// it and its cap, and a sealed copy in a folder of the person's.
+// SPDX-License-Identifier: MPL-2.0
+#include <algorithm>
+
+#include "I18n.hpp"
+#include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
+#include "sidecar/storage/CapChoices.hpp"
+#include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageWords.hpp"
+#include "urnetwork_sdk.hpp"
+
+namespace urnw::sidecar::storage {
+namespace {
+
+using Controller = urnet::SidecarStorageViewController;
+using Snapshot = urnet::SidecarStorageSnapshot;
+
+bool IsStore(const urnet::SidecarStoragePart& part) {
+  return part.id == urnet::SidecarStoragePartStore;
+}
+
+std::string CapWords(int64_t byteCount) {
+  return byteCount == 0 ? T_("storage_cap_none", "No cap")
+                        : Format(T_("storage_cap_of", "Cap {}"), SizeInSentence(byteCount));
+}
+
+std::string WhereTitle(const urnet::SidecarStorageWhere& where) {
+  if (where.id == urnet::SidecarStorageWhereHosted) return T_("storage_hosted", "Hosted storage");
+  if (where.id == urnet::SidecarStorageWhereIsland)
+    return T_("storage_on_this_device", "On this device");
+  if (where.id == urnet::SidecarStorageWhereIndexer) {
+    return Format(T_("storage_on_indexer", "On {}, your store indexer"),
+                  InSentence(where.holder_name));
+  }
+  if (where.id == urnet::SidecarStorageWhereCloudVm) {
+    return SanitizeExternalDisplayText(where.holder_name);
+  }
+  return T_("storage_on_enclave", "On your storage enclave");
+}
+
+// ST2: "12 changes waiting for nas", or that nas is away.
+std::string SyncLine(const urnet::SidecarStorageSync& sync) {
+  const std::string holder = InSentence(sync.holder_name);
+  if (sync.state_id != urnet::SidecarStorageSyncOffline) {
+    return Format(TN_("storage_sync_waiting_for_holder", "{0} change waiting for {1}",
+                      "{0} changes waiting for {1}", sync.queued_count),
+                  sync.queued_count, holder);
+  }
+  if (sync.queued_count == 0) return Format(T_("storage_sync_offline", "{} is offline"), holder);
+  return Format(TN_("storage_sync_offline_waiting", "{0} is offline · {1} change waiting",
+                    "{0} is offline · {1} changes waiting", sync.queued_count),
+                holder, sync.queued_count);
+}
+
+std::string WhereNote(const Snapshot& storage) {
+  const auto& where = *storage.where;
+  std::string machine;
+  if (where.id == urnet::SidecarStorageWhereCloudVm) {
+    machine =
+        Format(where.cloud_id == urnet::SidecarStorageCloudAws
+                   ? T_("storage_on_cloud_vm_aws", "On {0}, your VM in AWS account {1}")
+                   : T_("storage_on_cloud_vm_gcp", "On {0}, your VM in Google Cloud project {1}"),
+               InSentence(where.holder_name), InSentence(where.account_name));
+  }
+  return JoinFacts({machine, storage.sync ? SyncLine(*storage.sync) : std::string()});
+}
+
+// What the place means for the person's data: who else sees what of it, and until
+// when it is there.
+std::vector<std::string> About(const Snapshot& storage) {
+  const auto& where = *storage.where;
+  const bool aws = where.cloud_id == urnet::SidecarStorageCloudAws;
+  std::vector<std::string> lines;
+  if (where.id == urnet::SidecarStorageWhereHosted) {
+    lines.push_back(InAppDirection(T_("storage_hosted_line",
+                                      "Pro and Team keep a hosted copy of your storage, encrypted "
+                                      "so only your devices can read it.")));
+  } else if (where.id == urnet::SidecarStorageWhereIsland) {
+    lines.push_back(T_("storage_where_devices_only", "Your data lives on your devices."));
+  } else if (where.id == urnet::SidecarStorageWhereCloudVm) {
+    lines.push_back(InAppDirection(
+        aws ? T_("storage_cloud_vm_memory_aws",
+                 "AWS can read that VM’s memory, as any rented server’s, while what it stores "
+                 "stays sealed.")
+            : T_("storage_cloud_vm_memory_gcp",
+                 "Google Cloud can read that VM’s memory, as any rented server’s, while what it "
+                 "stores stays sealed.")));
+  } else if (where.id == urnet::SidecarStorageWhereProviderEnclave) {
+    lines.push_back(Format(T_("storage_enclave_provider",
+                              "Your data lives on your indexer enclave, on its disk at {}. It’s "
+                              "sealed: {} sees its sizes and timing, never what’s in it."),
+                           InSentence(where.provider_name)));
+  } else if (where.id == urnet::SidecarStorageWhereCloudEnclave) {
+    lines.push_back(
+        Format(aws ? T_("storage_enclave_cloud_aws",
+                        "Your data lives on your confidential VM in AWS account {}. It’s sealed: "
+                        "Amazon sees its sizes and timing, never what’s in it.")
+                   : T_("storage_enclave_cloud_gcp",
+                        "Your data lives on your confidential VM in Google Cloud project {}. It’s "
+                        "sealed: Google sees its sizes and timing, never what’s in it."),
+               InSentence(where.account_name)));
+  }
+  const int64_t ends = where.ends_at_millis ? where.ends_at_millis : where.grace_ends_at_millis;
+  if (ends)
+    lines.push_back(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
+                           InSentence(DayText(ends))));
+  if (storage.can_pair)
+    lines.push_back(T_("storage_devices_own",
+                       "Each of your devices keeps its own. Pair them to reach one from another, "
+                       "or set up a store indexer to keep one storage for them all."));
+  return lines;
+}
+
+class StorageScreen : public ControllerScreen<Controller, Snapshot> {
+ public:
+  explicit StorageScreen(const ScreenContext& context)
+      : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
+    column().AddCard(notice_);
+    column().AddBlock(read_);
+    read_.OnRetry([this] { Refresh(); });
+
+    content_.set_margin(0);
+    content_.AddCard(attention_);
+    content_.AddCard(partsUnread_);
+    content_.AddCard(where_);
+    content_.AddCard(whereUnread_);
+    content_.AddBlock(about_);
+    partTitle_ = content_.AddTitle(T_("manage_devices_this_device", "This device"));
+    content_.AddCard(part_);
+    content_.AddCard(more_);
+
+    inner().AddCard(innerNotice_);
+    capUsed_ = inner().AddNote({});
+    inner().AddCard(sizes_);
+    capEffect_ = inner().AddNote({});
+    exportAbout_ =
+        inner().AddNote(T_("storage_export_about",
+                           "A sealed copy of all your network’s storage in a folder you choose. It "
+                           "stays encrypted, so only your network’s keys open it."));
+    exportWaits_ = inner().AddNote({});
+    exportProgress_.set_margin_top(8);
+    exportProgress_.set_margin_bottom(4);
+    exportCard_.AddBlock(exportProgress_);
+    inner().AddCard(exportCard_);
+    inner().AddCard(exportStopped_);
+    exportOpen_ =
+        inner().AddNote(T_("storage_export_open_app",
+                           "It runs while the app is open, and goes on when you open it again."));
+
+    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+      return sidecar.openStorageViewController(api);
+    });
+  }
+
+#ifdef UR_DEVELOPER_SHELL
+  void OpenSample(bool cap) {
+    page_ = cap ? Page::Cap : Page::Export;
+    ShowPage();
+  }
+#endif
+
+ protected:
+  void Draw(const Snapshot* snapshot) override {
+    const ReadWords words{T_("storage_unread", "Your storage couldn’t be read."),
+                          T_("storage_unread", "Your storage couldn’t be read.")};
+    shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
+    read_.Show(ReadViewFor(snapshot, words));
+    const std::string notice =
+        snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "";
+    const Action dismiss{T_("dismiss", "Dismiss"),
+                         [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
+    notice_.Show(notice, dismiss);
+    innerNotice_.Show(notice, dismiss);
+    if (snapshot) {
+      DrawAttention(*snapshot);
+      DrawWhere(*snapshot);
+      DrawPart(*snapshot);
+      DrawMore(*snapshot);
+    }
+    // what the open page was of is no longer there
+    if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
+    if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
+    ShowPage();
+  }
+
+  void OnInner() override {
+    if (!shown_) return;
+    DrawPart(*shown_);
+    DrawMore(*shown_);
+  }
+
+ private:
+  enum class Page { Home, Cap, Export };
+
+  void Refresh() {
+    Act([](const Controller& c) { c.refresh(); });
+  }
+
+  void Go(Page page) {
+    page_ = page;
+    if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
+    ShowPage();
+  }
+
+  void DrawAttention(const Snapshot& storage) {
+    AttentionParts parts;
+    if (storage.keys_missing) {
+      parts.title = T_("sidecar_state_keystore_lost", "This device lost its keys for this network");
+    } else if (!storage.full_holder_name.empty()) {
+      parts.title = Format(T_("storage_full_on_holder", "Storage full on {}"),
+                           InSentence(storage.full_holder_name));
+      parts.text = T_("storage_full_body",
+                      "New files, mail and history aren’t saved there until there’s room. Reading "
+                      "and deleting still work, and incoming mail waits with its senders.");
+      if (storage.part && IsStore(*storage.part)) {
+        parts.actions.push_back(
+            {T_("storage_cap_change", "Change cap"), [this] { Go(Page::Cap); }});
+      }
+    }
+    attention_.set_visible(!parts.title.empty());
+    if (attentionTitle_ == parts.title) return;
+    attentionTitle_ = parts.title;
+    while (auto* child = attention_.get_first_child()) attention_.remove(*child);
+    if (!parts.title.empty()) attention_.append(*MakeAttention(parts));
+  }
+
+  void DrawWhere(const Snapshot& storage) {
+    const Action retry{T_("retry", "Retry"), [this] { Refresh(); }};
+    const bool unread = !ValuesOf(storage.unread_part_ids).empty();
+    partsUnread_.Show(
+        unread ? T_("storage_part_unread", "Part of your storage couldn’t be read.") : "", retry);
+    whereUnread_.Show(storage.where ? "" : T_("storage_unread", "Your storage couldn’t be read."),
+                      retry);
+    where_.Show(storage.where ? std::vector<std::string>{"where"} : std::vector<std::string>{},
+                [&storage](Row& row, size_t) {
+                  row.SetTitle(WhereTitle(*storage.where));
+                  row.SetNote(WhereNote(storage));
+                });
+    const std::vector<std::string> about =
+        storage.where ? About(storage) : std::vector<std::string>{};
+    if (about != aboutShown_) {
+      aboutShown_ = about;
+      while (auto* child = about_.get_first_child()) about_.remove(*child);
+      for (const std::string& line : about) about_.append(*MakeNote(line));
+    }
+    about_.set_visible(!about.empty());
+  }
+
+  void DrawPart(const Snapshot& storage) {
+    std::vector<std::string> keys;
+    if (storage.part) keys.push_back(storage.part->id);
+    partTitle_->set_visible(!keys.empty());
+    part_.Show(keys, [this, &storage](Row& row, size_t) {
+      const auto& part = *storage.part;
+      const bool store = IsStore(part);
+      row.SetTitle(store ? T_("storage_part_store", "Stored on this device")
+                         : T_("storage_part_cache", "Copies on this device"));
+      row.SetNote(store && part.disk_byte_count != 0
+                      ? Format(T_("storage_size_and_room", "{0} stored · {1} free on its disk"),
+                               SizeInSentence(part.used_byte_count),
+                               SizeInSentence(part.disk_free_byte_count))
+                      : Size(part.used_byte_count));
+      row.SetGo(CapWords(part.cap_byte_count));
+      row.SetSelected(openKey() == "cap");
+      row.OnPress([this] { Go(Page::Cap); });
+      row.SetBusy(storage.act_id == urnet::SidecarStorageActCap);
+    });
+  }
+
+  void DrawMore(const Snapshot& storage) {
+    std::vector<std::string> keys;
+    if (storage.can_pair) keys.push_back("pair");
+    if (storage.can_choose_indexer) keys.push_back("indexer");
+    if (storage.can_export) keys.push_back("export");
+    more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
+      if (keys[index] == "pair") {
+        row.SetTitle(T_("storage_pair_title", "Paired devices"));
+        row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
+        row.OnPress([this] { context().open(Route{"ST18"}); });
+      } else if (keys[index] == "indexer") {
+        row.SetTitle(T_("storage_indexer", "Store indexer"));
+        const std::string holder = storage.where ? storage.where->holder_name : std::string();
+        row.SetGo(holder.empty() ? T_("none", "None") : SanitizeExternalDisplayText(holder));
+        // Burner's, where an indexer is set up
+        row.OnPress([this] { context().follow(Section::Burner, {Route{"B10"}}); });
+      } else {
+        row.SetTitle(T_("programs_export", "Export"));
+        row.SetNote(ExportLine(storage));
+        row.SetGo();
+        row.SetSelected(openKey() == "export");
+        row.OnPress([this] { Go(Page::Export); });
+      }
+    });
+  }
+
+  static std::string WaitsLine(const Snapshot& storage) {
+    if (storage.export_waits_for_name.empty()) return {};
+    return Format(T_("storage_export_waits", "Waiting for {}"),
+                  InSentence(storage.export_waits_for_name));
+  }
+
+  static std::string ExportLine(const Snapshot& storage) {
+    const std::string state = storage.export_ ? storage.export_->state_id : std::string();
+    if (state == urnet::SidecarStorageExportRunning) {
+      return Format(T_("storage_exporting", "Copying · {}"),
+                    SizeInSentence(storage.export_->byte_count));
+    }
+    if (state == urnet::SidecarStorageExportFailed)
+      return T_("storage_export_stopped", "The export stopped");
+    return WaitsLine(storage);
+  }
+
+  // The page over the first, or none, as the last snapshot has it.
+  void ShowPage() {
+    const bool cap = page_ == Page::Cap;
+    const bool exports = page_ == Page::Export;
+    for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{capUsed_, &sizes_, capEffect_}) {
+      part->set_visible(cap);
+    }
+    exportAbout_->set_visible(exports);
+    for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{exportWaits_, &exportCard_,
+                                                                 &exportStopped_, exportOpen_}) {
+      part->set_visible(false);
+    }
+    if (cap) {
+      ShowCap();
+      OpenInner("cap", T_("storage_cap", "Storage cap"), [this] { Go(Page::Home); });
+    } else if (exports) {
+      ShowExport();
+      OpenInner("export", T_("programs_export", "Export"), [this] { Go(Page::Home); });
+    } else {
+      ShowFoot({});
+      CloseInner();
+    }
+  }
+
+  // ST4: no cap or a size, with what follows from one below what is used.
+  void ShowCap() {
+    const urnet::SidecarStoragePart& part = *shown_->part;
+    if (capWas_ != part.cap_byte_count) {
+      // the choice is of the cap it was made over
+      capWas_ = part.cap_byte_count;
+      chosen_ = part.cap_byte_count;
+    }
+    const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
+    capUsed_->set_text(
+        Format(T_("storage_used_now", "{} used now"), SizeInSentence(part.used_byte_count)));
+    const std::vector<int64_t> choices = CapChoices(part.cap_byte_count, part.disk_byte_count);
+    std::vector<std::string> keys;
+    for (const int64_t size : choices) keys.push_back(std::to_string(size));
+    sizes_.Show(keys, [this, &choices, saving](Row& row, size_t index) {
+      const int64_t size = choices[index];
+      row.SetTitle(size == 0 ? std::string(T_("storage_cap_none", "No cap")) : Size(size));
+      row.SetChoice(size == chosen_);
+      row.OnPress([this, size] {
+        chosen_ = size;
+        ShowPage();
+      });
+      row.set_sensitive(!saving);
+    });
+    const std::string partId = part.id;
+    ShowFoot({{ButtonKind::Primary,
+               {T_("save", "Save"),
+                [this, partId] {
+                  Act([partId, size = chosen_](const Controller& c) { c.saveCap(partId, size); });
+                },
+                false, chosen_ != part.cap_byte_count},
+               saving}});
+    ShowEffect(IsStore(part), {});
+    Ask<std::string>([size = chosen_](const Controller& c) { return c.getCapEffect(size); },
+                     [this, size = chosen_](const std::string& effect) {
+                       if (page_ != Page::Cap || size != chosen_ || !shown_ || !shown_->part)
+                         return;
+                       ShowEffect(IsStore(*shown_->part), effect);
+                     });
+  }
+
+  void ShowEffect(bool store, const std::string& effect) {
+    capEffect_->set_text(effect == urnet::SidecarStorageCapRefuses
+                             ? T_("storage_cap_refuses",
+                                  "That’s less than is used now. New files, mail and history "
+                                  "aren’t saved until there’s room. Nothing is deleted.")
+                         : effect == urnet::SidecarStorageCapLetsGo
+                             ? T_("storage_cap_lets_go",
+                                  "That’s less than is used now, so copies used longest ago leave "
+                                  "this device. What waits to sync or is kept offline stays.")
+                         : store ? T_("storage_cap_store_note",
+                                      "At the cap, new files, mail and history aren’t saved until "
+                                      "there’s room. Reading and deleting still work.")
+                                 : T_("storage_cap_cache_note",
+                                      "Copies used longest ago leave first. What waits to sync or "
+                                      "is kept offline never does."));
+  }
+
+  // ST5: a sealed copy of the store in a folder the person chose.
+  void ShowExport() {
+    const std::string waits = WaitsLine(*shown_);
+    exportWaits_->set_text(waits);
+    exportWaits_->set_visible(!waits.empty());
+    const std::string state = shown_->export_ ? shown_->export_->state_id : std::string();
+    const bool running = state == urnet::SidecarStorageExportRunning;
+    const bool failed = state == urnet::SidecarStorageExportFailed;
+    const bool done = state == urnet::SidecarStorageExportDone;
+    if (running || done) {
+      const std::string size = SizeInSentence(shown_->export_->byte_count);
+      exportCard_.set_visible(true);
+      if (running) {
+        exportProgress_.Show({}, size, T_("storage_export_copying", "Copying"));
+      } else {
+        exportProgress_.Show(ProgressOfCount(1, 0, 1),
+                             Format(T_("storage_export_done", "Exported · {}"), size));
+      }
+    }
+    if (failed) {
+      const std::string& why = shown_->export_->error_text;
+      exportStopped_.Show(why.empty() ? T_("storage_export_stopped", "The export stopped") : why);
+    }
+    exportOpen_->set_visible(running);
+    if (running) {
+      ShowFoot({});
+    } else if (failed) {
+      ShowFoot({{ButtonKind::Primary, {T_("templates_resume", "Resume"), [this] {
+                                         Act([](const Controller& c) { c.resumeExport(); });
+                                       }}}});
+    } else {
+      ShowFoot({{ButtonKind::Primary,
+                 {T_("storage_export_choose", "Choose a folder"), [this] { ChooseFolder(); }, false,
+                  waits.empty()}}});
+    }
+  }
+
+  void ChooseFolder() {
+    auto dialog = Gtk::FileDialog::create();
+    dialog->set_title(T_("storage_export_choose", "Choose a folder"));
+    auto* window = dynamic_cast<Gtk::Window*>(get_root());
+    if (!window) return;
+    dialog->select_folder(
+        *window, [this, dialog, alive = alive()](const Glib::RefPtr<Gio::AsyncResult>& result) {
+          std::string path;
+          try {
+            if (const auto folder = dialog->select_folder_finish(result)) path = folder->get_path();
+          } catch (const Glib::Error&) {
+            return;  // closed without a choice
+          }
+          if (alive.expired() || path.empty()) return;
+          Act([path](const Controller& c) { c.startExport(path); });
+        });
+  }
+
+  std::optional<Snapshot> shown_;
+  Page page_ = Page::Home;
+  int64_t chosen_ = 0;
+  std::optional<int64_t> capWas_;
+
+  MessageCard notice_;
+  Column content_;
+  ReadBox read_;
+  Gtk::Box attention_{Gtk::Orientation::VERTICAL, 0};
+  Glib::ustring attentionTitle_;
+  MessageCard partsUnread_;
+  KeyedGroup where_;
+  MessageCard whereUnread_;
+  Gtk::Box about_{Gtk::Orientation::VERTICAL, kGapTight};
+  std::vector<std::string> aboutShown_;
+  Gtk::Label* partTitle_ = nullptr;
+  KeyedGroup part_;
+  KeyedGroup more_;
+
+  MessageCard innerNotice_;
+  Gtk::Label* capUsed_ = nullptr;
+  KeyedGroup sizes_;
+  Gtk::Label* capEffect_ = nullptr;
+  Gtk::Label* exportAbout_ = nullptr;
+  Gtk::Label* exportWaits_ = nullptr;
+  Group exportCard_;
+  Progress exportProgress_;
+  MessageCard exportStopped_;
+  Gtk::Label* exportOpen_ = nullptr;
+};
+
+#ifdef UR_DEVELOPER_SHELL
+Snapshot Sample(const std::string& where) {
+  Snapshot storage;
+  storage.read = SampleRead<urnet::SidecarReadState>("content");
+  storage.where = urnet::SidecarStorageWhere{};
+  storage.where->id = where;
+  storage.where->holder_name = "nas";
+  storage.part = urnet::SidecarStoragePart{};
+  storage.part->id = urnet::SidecarStoragePartStore;
+  storage.part->used_byte_count = 12'400'000'000;
+  storage.part->cap_byte_count = 50'000'000'000;
+  storage.part->disk_byte_count = 512'000'000'000;
+  storage.part->disk_free_byte_count = 201'000'000'000;
+  storage.can_export = true;
+  storage.can_choose_indexer = true;
+  return storage;
+}
+
+Areas::Factory Inner(Snapshot sample, bool cap) {
+  return [sample = std::move(sample), cap](const ScreenContext& context) -> Screen* {
+    auto* screen = Gtk::make_managed<StorageScreen>(context);
+    screen->ShowSample(sample);
+    screen->OpenSample(cap);
+    return screen;
+  };
+}
+
+void AddPreviews(Areas& areas) {
+  const auto add = [&areas](const std::string& name, Areas::Factory factory) {
+    areas.AddPreview(name, {Section::Account, {}, std::move(factory)});
+  };
+  Snapshot island = Sample(urnet::SidecarStorageWhereIsland);
+  island.can_pair = true;
+  island.paired_count = 2;
+  add("storage", MakesSample<StorageScreen>(island));
+
+  Snapshot indexer = Sample(urnet::SidecarStorageWhereIndexer);
+  indexer.part->id = "cache";
+  indexer.part->cap_byte_count = 0;
+  indexer.sync = urnet::SidecarStorageSync{urnet::SidecarStorageSyncOffline, "nas", 12};
+  indexer.full_holder_name = "nas";
+  indexer.can_export = false;
+  indexer.read = SampleRead<urnet::SidecarReadState>("content", "offline", true);
+  add("storage-indexer", MakesSample<StorageScreen>(indexer));
+
+  Snapshot cloud = Sample(urnet::SidecarStorageWhereCloudVm);
+  cloud.where->account_name = "side-project-4417";
+  cloud.where->cloud_id = urnet::SidecarStorageCloudGoogle;
+  cloud.where->grace_ends_at_millis = 1'799'000'000'000;
+  cloud.full_holder_name = "nas";
+  cloud.notice_id = "refused";
+  cloud.unread_part_ids = urnet::StringList{"cache"};
+  add("storage-cloud", MakesSample<StorageScreen>(cloud));
+
+  Snapshot loading;
+  loading.read = SampleRead<urnet::SidecarReadState>("loading");
+  add("storage-loading", MakesSample<StorageScreen>(loading));
+  Snapshot failed;
+  failed.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
+  add("storage-failed", MakesSample<StorageScreen>(failed));
+
+  add("storage-cap", Inner(island, true));
+  Snapshot running = island;
+  running.export_ = urnet::SidecarStorageExport{};
+  running.export_->state_id = urnet::SidecarStorageExportRunning;
+  running.export_->byte_count = 3'100'000'000;
+  add("storage-export", Inner(running, false));
+  running.export_->state_id = urnet::SidecarStorageExportFailed;
+  add("storage-export-stopped", Inner(running, false));
+}
+#endif
+
+}  // namespace
+
+void AddStorageHome(Areas& areas) {
+  areas.AddScreen("ST3", MakesScreen<StorageScreen>());
+#ifdef UR_DEVELOPER_SHELL
+  AddPreviews(areas);
+#endif
+}
+
+}  // namespace urnw::sidecar::storage

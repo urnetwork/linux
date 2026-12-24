@@ -957,10 +957,20 @@ msgctxt "agent_prefs_digest"
 msgid "Weekly digest of what’s left open"
 msgstr "बचे हुए काम का साप्ताहिक सारांश"
 
+#. Settings › Agents (T72 in DESIGN-UI.md): the label of the day of the week on which the weekly digest is sent, with the day (Monday) as its value.
+msgctxt "agent_prefs_digest_day"
+msgid "Day"
+msgstr "दिन"
+
 #. Android T34, Agents settings for instructions, personal defaults and open work. Only changes since the last digest are included.
 msgctxt "agent_prefs_digest_help"
 msgid "Only changes since the last digest are included."
 msgstr "पिछले सारांश के बाद के बदलाव ही शामिल हैं।"
+
+#. Settings › Agents (T72 in DESIGN-UI.md): the label of the time of day at which the weekly digest is sent, with the time as its value.
+msgctxt "agent_prefs_digest_time"
+msgid "Time"
+msgstr "समय"
 
 #. Android T34, Agents settings for instructions, personal defaults and open work. Your instructions start every run. They and your preferences go to the model named for that run. The agent also reads the repository’s AGENTS.md and trusts it only if it came from your own devices or clean runs.
 msgctxt "agent_prefs_explanation"
@@ -1127,7 +1137,7 @@ msgstr "हमेशा चालू"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. After a mentor's advice helped a check pass: several edits came before the pass, so no single one can be credited.
 msgctxt "amp_ambiguous"
-msgid "Several edits were made before the check passed, so which one fixed it isn't known."
+msgid "Several edits were made before the check passed, so which one fixed it isn’t known."
 msgstr "जाँच सफल होने से पहले कई बदलाव किए गए, इसलिए यह पता नहीं है कि समस्या किससे ठीक हुई।"
 
 #. Bot amplifier controls and checked run results. Attempt.
@@ -1162,7 +1172,7 @@ msgstr "सब मिटाएँ"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The body of the question before all of the bot's memory is erased.
 msgctxt "amp_erase_all_body"
-msgid "Your agents start without it. This can't be undone."
+msgid "Your agents start without it. This can’t be undone."
 msgstr "आपके एजेंट इसके बिना शुरू करेंगे। इसे वापस नहीं किया जा सकता।"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. The title of the question before all of the bot's memory is erased.
@@ -1234,6 +1244,11 @@ msgstr "इसे एक अधिक शक्तिशाली मॉडल �
 msgctxt "amp_no_mentor"
 msgid "No mentor"
 msgstr "कोई मार्गदर्शक नहीं"
+
+#. Settings > Memory (T30 in DESIGN-UI.md): what the member's AI agents remember from checked runs, as a searchable list. The search found nothing. The words that were searched.
+msgctxt "amp_none_found"
+msgid "Nothing remembered matches \"{}\"."
+msgstr "“{}” से मेल खाती कोई याद रखी गई चीज़ नहीं है।"
 
 #. The Bot tab's models page and Settings > Memory (T28 to T31 in DESIGN-UI.md): a stronger mentor model for hard steps, and the notes the bot keeps about the member. Settings > Memory when the bot has saved no notes about the member.
 msgctxt "amp_nothing_remembered"
@@ -1823,6 +1838,11 @@ msgstr "रिकवरी शुरू हुई"
 msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "डिवाइस हटाने के लिए आपका हस्ताक्षर चाहिए"
+
+#. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
+msgctxt "approval_more_below"
+msgid "More below"
+msgstr "नीचे और है"
 
 #. Pending approvals, old browser devices near the network's cap: the title over the devices to remove
 msgctxt "approval_old_devices"
@@ -3357,7 +3377,7 @@ msgstr "एक्सपोर्ट करें"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. A copy of the file could not be saved to the place the member chose.
 msgctxt "bot_file_export_failed"
-msgid "The copy wasn't made."
+msgid "The copy wasn’t made."
 msgstr "कॉपी नहीं बनी।"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. The hint in the field that searches inside a file, with the number of matches.
@@ -3367,7 +3387,7 @@ msgstr "इस फ़ाइल में खोजें ({})"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Searching or opening a file failed because the device that holds it is offline or unreachable.
 msgctxt "bot_file_find_offline"
-msgid "That device can't be reached."
+msgid "That device can’t be reached."
 msgstr "उस डिवाइस तक पहुँचा नहीं जा सकता।"
 
 #. Bot file editor (T43–T46). Keep mine
@@ -3407,7 +3427,7 @@ msgstr "अभी सेव करें"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Saving a file failed because the device that holds it can't be reached. The edits are still in the editor.
 msgctxt "bot_file_save_offline"
-msgid "Not saved: that device can't be reached. Your changes are kept here."
+msgid "Not saved: that device can’t be reached. Your changes are kept here."
 msgstr "सेव नहीं हुआ: उस डिवाइस तक पहुँचा नहीं जा सकता। आपके बदलाव यहाँ रखे गए हैं।"
 
 #. Bot file editor (T43–T46). Take theirs
@@ -3427,7 +3447,7 @@ msgstr "दूसरा संस्करण"
 
 #. The Bot tab's file page (T44 to T46 in DESIGN-UI.md): the member reads and edits a file that an AI agent works on. Two versions of a file look the same because they differ only in invisible characters.
 msgctxt "bot_file_unseen"
-msgid "They differ only in characters you can't see."
+msgid "They differ only in characters you can’t see."
 msgstr "इनमें अंतर सिर्फ़ उन वर्णों का है जो आपको दिखाई नहीं देते।"
 
 #. Bot file editor (T43–T46). Waiting to save
@@ -3572,6 +3592,26 @@ msgctxt "bot_run_answer_failed"
 msgid "Your answer wasn’t taken"
 msgstr "आपका जवाब दर्ज नहीं हुआ"
 
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. More than three can: {first} and {second} are the names of two of them, and the others are not named.
+msgctxt "bot_run_answer_on_more"
+msgid "Answer on {0}, {1} or another of your devices"
+msgstr "{0}, {1} या अपने किसी दूसरे डिवाइस पर जवाब दें"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {device} is the name of the person’s only other device that can.
+msgctxt "bot_run_answer_on_one"
+msgid "Answer on {}"
+msgstr "{} पर जवाब दें"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first}, {second} and {third} are the names of the three devices that can; any one is enough.
+msgctxt "bot_run_answer_on_three"
+msgid "Answer on {0}, {1} or {2}"
+msgstr "{0}, {1} या {2} पर जवाब दें"
+
+#. The Bot tab (T1 and T8 in DESIGN-UI.md): on the card of an approval that an AI agent waits for and that this device may not give: where the person can give it. It must not suggest that those devices are switched on. {first} and {second} are the names of the two devices that can; either is enough.
+msgctxt "bot_run_answer_on_two"
+msgid "Answer on {0} or {1}"
+msgstr "{0} या {1} पर जवाब दें"
+
 #. The Bot’s run (T1): over a request that asks again.
 msgctxt "bot_run_approval_changed"
 msgid "What this does changed, so it asks again."
@@ -3636,6 +3676,11 @@ msgstr "विश्वसनीय प्रदाता"
 msgctxt "bot_run_badge_tee"
 msgid "in a TEE"
 msgstr "TEE में"
+
+#. What protects a secret where it goes or went (T42 and the page of a redacted value under Settings, Privacy, in DESIGN-UI.md), one of the facts in a line such as “Example provider · in a TEE, holder known”. Like bot_run_badge_tee, and also known: which organization physically holds the machine (holder as in models_holder, its opposite). TEE stays as written. Lower case where the language allows it, no full stop.
+msgctxt "bot_run_badge_tee_holder"
+msgid "in a TEE, holder known"
+msgstr "TEE में, धारक ज्ञात"
 
 #. The Bot’s run (T1).
 msgctxt "bot_run_carries_on"
@@ -3752,6 +3797,11 @@ msgctxt "bot_run_gone_invalid"
 msgid "This part can’t be read."
 msgstr "यह भाग पढ़ा नहीं जा सकता।"
 
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent work to do and watches it happen, like a terminal. A quiet line at the top of a run's text on a device that has not received all of it yet: earlier messages exist and are still on their way. "Here" is this device.
+msgctxt "bot_run_incomplete"
+msgid "Earlier messages aren’t here yet"
+msgstr "पहले के संदेश अभी यहाँ नहीं आए हैं"
+
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.
 msgctxt "bot_run_model_failed"
 msgid "The model didn’t change"
@@ -3766,6 +3816,46 @@ msgstr "अभी कोई मॉडल नहीं चुना जा सक
 msgctxt "bot_run_models_title"
 msgid "Model"
 msgstr "मॉडल"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person’s approval, which stands on its own card.
+msgctxt "bot_run_needs_approval"
+msgid "Waits for your approval."
+msgstr "आपकी मंज़ूरी का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a yes or no in a dialog.
+msgctxt "bot_run_needs_confirmation"
+msgid "Waits for your confirmation."
+msgstr "आपकी पुष्टि का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to connect one of their accounts at a service, such as a calendar.
+msgctxt "bot_run_needs_connection"
+msgid "Waits until you connect a service."
+msgstr "आपके कोई सेवा जोड़ने का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has to read a disclosure (a statement of what a service gets to see) and accept it.
+msgctxt "bot_run_needs_disclosure"
+msgid "Waits until you have read a disclosure."
+msgstr "आपके एक सूचना पढ़ने का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: the person has that file open and is editing it. {path} is the file’s path.
+msgctxt "bot_run_needs_file"
+msgid "Waits until you finish editing {}."
+msgstr "{} का संपादन पूरा होने का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person types into a dialog of its own (T42).
+msgctxt "bot_run_needs_private_input"
+msgid "Waits until you enter something private."
+msgstr "आपके कुछ निजी दर्ज करने का इंतज़ार है।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that was not carried out: it needed a secret such as a password from the person, and the device that runs the agent has no protected dialog for it, or no way to check that it is the person (no screen lock, fingerprint or passkey).
+msgctxt "bot_run_needs_private_input_not_here"
+msgid "The agent needed something private from you, and the device it runs on can’t ask for it safely."
+msgstr "एजेंट को आपसे कुछ निजी चाहिए था, और जिस डिवाइस पर वह चलता है, वह उसे सुरक्षित रूप से नहीं माँग सकता।"
+
+#. The Bot tab’s run screen (T1 in DESIGN-UI.md): under one step of an AI agent’s work that has not been carried out yet, while the agent goes on with other work: what the step waits for: a secret such as a password, which the person can type only on the device that runs the agent, and this session is shown on another one. {device} is that device’s name.
+msgctxt "bot_run_needs_private_input_on"
+msgid "Waits until you enter something private on {}."
+msgstr "{} पर आपके कुछ निजी दर्ज करने का इंतज़ार है।"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. The session pill before the person's first message: the next message starts a new session with an agent.
 msgctxt "bot_run_new_session"
@@ -3977,6 +4067,16 @@ msgctxt "bot_runs"
 msgid "Runs"
 msgstr "रन"
 
+#. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. {device} is that device’s name, as the person gave it.
+msgctxt "bot_session_files_elsewhere"
+msgid "The files of this session are on {}. Open them there."
+msgstr "इस सत्र की फ़ाइलें {} पर हैं। उन्हें वहीं खोलें।"
+
+#. The Bot tab’s session page (T9 in DESIGN-UI.md) in a desktop app: the person joined a session that an AI agent runs on another of their devices. Its files, changes and editor are not offered here, because only that device has them. Shown where that device’s name is not known.
+msgctxt "bot_session_files_elsewhere_unnamed"
+msgid "The files of this session are on the other device. Open them there."
+msgstr "इस सत्र की फ़ाइलें दूसरे डिवाइस पर हैं। उन्हें वहीं खोलें।"
+
 #. Android Bot Sessions (T9 in DESIGN-UI.md), opened from the session pill of the Bot's run screen: every session newest first, each naming its agent and where it last ran, with Switch, Compact on the current one and New session. Where a session last ran: one of the person's other devices (the other case reads This device).
 msgctxt "bot_sessions_another_device"
 msgid "Another device"
@@ -4136,6 +4236,11 @@ msgstr "यह डिवाइस इसे इसके आखिरी सं�
 msgctxt "bot_sessions_switch_live"
 msgid "Its agent is still at work, so it can’t be switched into until it stops."
 msgstr "इसका एजेंट अभी भी काम कर रहा है, इसलिए उसके रुकने तक इस पर स्विच नहीं किया जा सकता।"
+
+#. The Bot tab’s sheet before a session that ran on another device goes on here (T10 in DESIGN-UI.md): Switch is off, because the session’s AI agent is at work now on that device. {device} is its name, as the person gave it. Idle means that the agent has finished what it does.
+msgctxt "bot_sessions_switch_live_on"
+msgid "Working on {}. You can switch once it’s idle."
+msgstr "{} पर काम चल रहा है। इसके खाली होते ही आप स्विच कर सकते हैं।"
 
 #. Android Bot Switch (T10 in DESIGN-UI.md): a sheet over Sessions before this device's harness picks up a session that ran elsewhere or earlier. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Switch is refused because whether the session's agent is at work could not be read.
 msgctxt "bot_sessions_switch_live_unknown"
@@ -4660,15 +4765,60 @@ msgctxt "bot_wait_parked"
 msgid "Parked"
 msgstr "रुका हुआ"
 
-#. The Bot tab shows the run's waits on the terminal and plan screens. A wait lasted at least two minutes. The target includes the call identifier.
-msgctxt "bot_wait_waited"
-msgid "Waited {0} on {1}"
-msgstr "{1} के लिए {0} इंतज़ार किया"
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_agent"
+msgid "Waited {} for another agent"
+msgstr "{} दूसरे एजेंट का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for somebody’s approval of an action. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_approval"
+msgid "Waited {} for an approval"
+msgstr "{} मंज़ूरी का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for one of the person’s devices. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_device"
+msgid "Waited {} for a device"
+msgstr "{} एक डिवाइस का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because the computer it should run on is busy. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_host"
+msgid "Waited {} for a busy computer"
+msgstr "{} एक व्यस्त कंप्यूटर का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for a command or a check to end. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_job"
+msgid "Waited {} for a command"
+msgstr "{} एक कमांड का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits because other work changes the same thing. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_key"
+msgid "Waited {} for other work"
+msgstr "{} दूसरे काम का इंतज़ार किया"
 
 #. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits, and this version of the app doesn’t know for what. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
 msgctxt "bot_waited_other"
 msgid "Waited {}"
 msgstr "{} इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the person who reads this: an answer, a choice or a sign-in. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_person"
+msgid "Waited {} for you"
+msgstr "{} आपका इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for an AI model or an online service. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_provider"
+msgid "Waited {} for a model or service"
+msgstr "{} किसी मॉडल या सेवा का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for another session of an AI agent. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_session"
+msgid "Waited {} for another session"
+msgstr "{} दूसरे सत्र का इंतज़ार किया"
+
+#. The Bot tab, a run of an AI agent (T1, T11 and T26 in DESIGN-UI.md): a quiet line that says how long the run waited, or has been waiting so far. It waits for the place where the network’s files are kept. {time} is a finished length of time, such as “4 min”. The sentence has no full stop.
+msgctxt "bot_waited_store"
+msgid "Waited {} for storage"
+msgstr "{} स्टोरेज का इंतज़ार किया"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How many steps the agent added to its plan: on a plan card's title ("1 added") and on the plan screen, where the total grew.
 msgctxt "bot_work_added"
@@ -4693,7 +4843,7 @@ msgstr[1] "{} विफल"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The agent's run ended, but how it ended (done, stopped, failed) isn't known.
 msgctxt "bot_work_final_unknown"
-msgid "How this run ended isn't known"
+msgid "How this run ended isn’t known"
 msgstr "पता नहीं कि यह रन कैसे समाप्त हुआ"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. The bar's guess of the time left past an hour, rounded, always "about": "about 2 h left".
@@ -4799,7 +4949,7 @@ msgstr "करना है"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Where the plan can't be read now.
 msgctxt "bot_work_unavailable"
-msgid "The plan isn't available right now"
+msgid "The plan isn’t available right now"
 msgstr "योजना अभी उपलब्ध नहीं है"
 
 #. The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. Beside the busy dot: the run isn't finished, but it waits (on an approval, a retry, the person).
@@ -4926,6 +5076,11 @@ msgstr "आपका दूसरा डिवाइस"
 msgctxt "bridge_own_only"
 msgid "Only your own devices are listed here."
 msgstr "यहाँ सिर्फ़ आपके अपने डिवाइस हैं।"
+
+#. Bridge, a site’s sign-in (BR5): beside a part of a save, such as its routes, that is not saved. The other parts say Saved.
+msgctxt "bridge_part_unsaved"
+msgid "Not saved"
+msgstr "सेव नहीं हुआ"
 
 #. Account Bridge endpoint and device controls. Port label
 msgctxt "bridge_port_label"
@@ -5495,11 +5650,6 @@ msgstr "{0} आपके डिवाइसों से केवल {1} तक
 msgctxt "burner_choose_from"
 msgid "Choose an address"
 msgstr "कोई पता चुनें"
-
-#. Burner, a product name, is the app's private email and password manager. In a wide window, in the empty column beside Burner's home, while nothing in the home is chosen. A tap on an inbox or a category in the home opens it there.
-msgctxt "burner_choose_place"
-msgid "Choose an inbox or a category"
-msgstr "कोई इनबॉक्स या श्रेणी चुनें"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_approval"
@@ -6967,7 +7117,7 @@ msgstr "इस होस्ट के लिए कमज़ोर मोड क
 
 #. Android mail setup for a verified domain. Weak mode lets URnetwork authorize its own CA account for this host.
 msgctxt "burner_records_policy_disclosure"
-msgid "Weak mode points this host into URnetwork's zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host."
+msgid "Weak mode points this host into URnetwork’s zone by CNAME. CAA discovery follows the CNAME, so URnetwork could publish a CAA record there admitting its own certificate authority account and obtain certificates for this host."
 msgstr "कमज़ोर मोड में यह होस्ट CNAME के ज़रिए URnetwork के ज़ोन की ओर इशारा करता है। CAA की खोज CNAME का अनुसरण करती है। इसलिए URnetwork वहाँ ऐसा CAA रिकॉर्ड प्रकाशित कर सकता है जो प्रमाणपत्र प्राधिकरण में उसके अपने खाते को अनुमति देता है और इस होस्ट के लिए प्रमाणपत्र प्राप्त कर सकता है।"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
@@ -7294,6 +7444,11 @@ msgstr "भेजें"
 msgctxt "burner_send_again"
 msgid "Send again"
 msgstr "फिर से भेजें"
+
+#. Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.
+msgctxt "burner_send_busy"
+msgid "Not sent yet. Try again in a moment."
+msgstr "अभी तक नहीं भेजा गया। थोड़ी देर में फिर से कोशिश करें।"
 
 #. Burner, a product name, is the app's private email and password manager. The name of a switch, off at first, kept on this device: in the menu of the page that writes an email (B12 in DESIGN-UI.md), and beside the button that makes an email address (B2 and B9). Some emails need the person's yes on another device first. With the switch on, that yes sends the email at once; off, the person presses Send again after it.
 msgctxt "burner_send_when_approved"
@@ -7956,7 +8111,7 @@ msgstr "एक कुंजी जो इस ऐप की बनाई ची�
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an enclave where this person's AI agents run (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_agents_enclave"
-msgid "An agents' enclave for you"
+msgid "An agents’ enclave for you"
 msgstr "आपके लिए एजेंट एन्क्लेव"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: an indexer, a standard VM that keeps the network's mail, search and storage (keep the word as in burner_indexer).
@@ -7966,7 +8121,7 @@ msgstr "एक इंडेक्सर"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. A line on a cloud's card naming what it can make here: the network's indexer enclave, a confidential VM doing an indexer's work (keep enclave as in bot_harnesses_enclaves).
 msgctxt "cloud_kind_indexer_enclave"
-msgid "The network's indexer enclave"
+msgid "The network’s indexer enclave"
 msgstr "नेटवर्क का इंडेक्सर एन्क्लेव"
 
 #. An enclave on Google Cloud with AMD SEV-SNP: its label, its holder and what the label means. AP is the label. A disclosure: keep every part.
@@ -8174,9 +8329,14 @@ msgctxt "cloud_setup_entry_line"
 msgid "An indexer or an enclave in your Google Cloud or AWS account, billed there."
 msgstr "आपके Google Cloud या AWS खाते में एक इंडेक्सर या एन्क्लेव, जिसका बिल वहीं आता है।"
 
+#. On ur.io in a browser, where the cloud setup wizard (CL1 in DESIGN-UI.md) can’t run: beside In your own cloud, in place of a button, on the screen that creates a machine for an AI agent (T3) and in Burner’s indexer setup (B10). “Your own cloud” is the person’s own Google Cloud project or AWS account. URnetwork is the product’s name.
+msgctxt "cloud_setup_in_app"
+msgid "Set up your own cloud in the URnetwork app on your phone or computer."
+msgstr "अपना क्लाउड अपने फ़ोन या कंप्यूटर पर URnetwork ऐप में सेट अप करें।"
+
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown, with Try again, when this device's signed-in member cannot read the clouds right now (the app is signed in to another network, or this device's enrollment changed).
 msgctxt "cloud_setup_not_here"
-msgid "Setting up your own cloud isn't available on this device right now."
+msgid "Setting up your own cloud isn’t available on this device right now."
 msgstr "अपना क्लाउड सेट अप करना अभी इस डिवाइस पर उपलब्ध नहीं है।"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The screen's title.
@@ -8186,7 +8346,7 @@ msgstr "क्लाउड चुनें"
 
 #. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown when the app could not read which clouds it can set up, with Try again.
 msgctxt "cloud_setup_unavailable"
-msgid "The clouds couldn't be read."
+msgid "The clouds couldn’t be read."
 msgstr "क्लाउड पढ़े नहीं जा सके।"
 
 #. A cloud machine: the button that lets this device manage it, by signing in to the cloud on this device.
@@ -8304,11 +8464,6 @@ msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
 msgstr "आपका कंप्यूट बैलेंस, और पिछले 30 दिनों में और अब तक यह कहाँ खर्च हुआ।"
 
-#. Account > Connected apps (A5) before it is built: one line, under Coming soon, on what it will show. Revoke as in take back a site's sign-in.
-msgctxt "coming_connected_apps_line"
-msgid "The sites you signed in to with URnetwork, with a way to revoke each one."
-msgstr "वे साइटें जिनमें आपने URnetwork से साइन इन किया, और हर एक की पहुँच रद्द करने का तरीका।"
-
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Before the sdk serves the screen: one line, under Coming soon, on what it will do.
 msgctxt "coming_plans_line"
 msgid "Your own ChatGPT and Grok plans: sign in once, and use their models in the Bot on all your devices."
@@ -8351,7 +8506,7 @@ msgstr "साथी"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_activity_unread"
-msgid "The charges couldn't be read."
+msgid "The charges couldn’t be read."
 msgstr "शुल्क पढ़े नहीं जा सके।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button, and the title of the sheet it opens: buy credit for the balance.
@@ -8378,7 +8533,7 @@ msgstr "{} तक का बैलेंस"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the balance, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_balance_unread"
-msgid "The balance couldn't be read."
+msgid "The balance couldn’t be read."
 msgstr "बैलेंस पढ़ा नहीं जा सका।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.
@@ -8433,13 +8588,38 @@ msgstr "यह जो कुछ बूट करता है, उसे आप�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: which part of the machine their devices can verify, and which part Google vouches for.
 msgctxt "compute_cloud_partly_checked"
-msgid "Your devices check its chip's report and its firmware. Google vouches for the rest of what it boots."
+msgid "Your devices check its chip’s report and its firmware. Google vouches for the rest of what it boots."
 msgstr "आपके डिवाइस इसकी चिप की रिपोर्ट और फ़र्मवेयर जाँचते हैं। यह बाकी जो बूट करता है, उसकी गारंटी Google देता है।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.
 msgctxt "compute_credits_lowered"
 msgid "This coin pays for at most {} at a time."
 msgstr "इस कॉइन से एक बार में ज़्यादा से ज़्यादा {} चुकाए जा सकते हैं।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: enclaves, private servers the network runs for its agents.
+msgctxt "compute_for_enclaves"
+msgid "For enclaves"
+msgstr "एन्क्लेव के लिए"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: AI models.
+msgctxt "compute_for_models"
+msgid "For models"
+msgstr "मॉडल के लिए"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: the enclave by the name the person gave it, such as mail-indexer.
+msgctxt "compute_for_named"
+msgid "For {}"
+msgstr "{} के लिए"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: storage of the network's files.
+msgctxt "compute_for_storage"
+msgid "For storage"
+msgstr "स्टोरेज के लिए"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: what the plan that a member asks an admin for is needed for, under the plan's name: web search.
+msgctxt "compute_for_web_search"
+msgid "For web search"
+msgstr "वेब खोज के लिए"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: money set aside for work that is running now, not yet charged.
 msgctxt "compute_held"
@@ -8473,14 +8653,19 @@ msgid_plural "Local models free · {} remote models"
 msgstr[0] "स्थानीय मॉडल मुफ़्त · {} रिमोट मॉडल"
 msgstr[1] "स्थानीय मॉडल मुफ़्त · {} रिमोट मॉडल"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over the enclaves that run now, above the choices for one more.
+msgctxt "compute_launch_already_running"
+msgid "Already running"
+msgstr "पहले से चल रहे हैं"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) was stopped because the seller's terms are not those shown before.
 msgctxt "compute_launch_changed"
-msgid "The seller's terms changed. Check them, then continue."
+msgid "The seller’s terms changed. Check them, then continue."
 msgstr "विक्रेता की शर्तें बदल गईं। उन्हें देखें, फिर जारी रखें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
-msgid "That didn't go through. Check your enclaves, then try again."
+msgid "That didn’t go through. Check your enclaves, then try again."
 msgstr "यह पूरा नहीं हुआ। अपने एन्क्लेव देखें, फिर दोबारा कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the label of an enclave's machine size, such as cpu-1.
@@ -8528,6 +8713,21 @@ msgctxt "compute_launch_sellers"
 msgid "Seller"
 msgstr "विक्रेता"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown. A verb.
+msgctxt "compute_launch_start"
+msgid "Start"
+msgstr "शुरू करें"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the heading over stopped enclaves of the network, one of which can be started again in place of a new one.
+msgctxt "compute_launch_start_again"
+msgid "Start a stopped one"
+msgstr "रुका हुआ एन्क्लेव चलाएँ"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the button that starts the enclave with the terms shown and sets this amount of the balance aside for it, once. Verbs.
+msgctxt "compute_launch_start_reserve"
+msgid "Start and set aside {}"
+msgstr "शुरू करें और {} अलग रखें"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: an enclave was started. {name} is its name.
 msgctxt "compute_launch_started"
 msgid "{} is starting."
@@ -8535,7 +8735,7 @@ msgstr "{} शुरू हो रहा है।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the prices of the sellers of machines couldn't be read.
 msgctxt "compute_launch_unread"
-msgid "The sellers' prices couldn't be read."
+msgid "The sellers’ prices couldn’t be read."
 msgstr "विक्रेताओं की कीमतें पढ़ी नहीं जा सकीं।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit was refused because the network bought the most it may in a day; {time} is a date and time, already formatted.
@@ -8545,7 +8745,7 @@ msgstr "आप {} से और क्रेडिट जोड़ सकते 
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after an amount of credit that is over a limit was refused; {amount}, such as $40, is the most that works now and is already filled in.
 msgctxt "compute_limit_up_to"
-msgid "That's over this network's limit. You can add up to {} now."
+msgid "That’s over this network’s limit. You can add up to {} now."
 msgstr "यह इस नेटवर्क की सीमा से ज़्यादा है। अभी आप {} तक जोड़ सकते हैं।"
 
 #. Cloud region costs and local compute savings on the device. AP is the platform assurance label.
@@ -8555,7 +8755,7 @@ msgstr "इस डिवाइस पर इंतज़ार से हुई 
 
 #. Compute balance (T7 and T63 in DESIGN-UI.md), after a compute plan is paid for while an older subscription still renews in another store: when the store's page of subscriptions could not be opened.
 msgctxt "compute_manage_failed"
-msgid "That page didn't open. Try again."
+msgid "That page didn’t open. Try again."
 msgstr "वह पेज नहीं खुला। फिर से कोशिश करें।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where the person's role can't buy credit.
@@ -8580,7 +8780,7 @@ msgstr "ur.io पर कार्ड से बिल होता है: इ�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the month's compute credits are used up. {now} is their number, {plan} is the next larger plan's name, such as Compute Pro, and {next} is how many credits it has.
 msgctxt "compute_next_spent"
-msgid "You've used this month's {0} compute credits. {1} has {2} each month."
+msgid "You’ve used this month’s {0} compute credits. {1} has {2} each month."
 msgstr "आपने इस महीने के {0} कंप्यूट क्रेडिट इस्तेमाल कर लिए। {1} में हर महीने {2} मिलते हैं।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the all-time total before anything was ever charged.
@@ -8590,7 +8790,7 @@ msgstr "अभी तक कुछ खर्च नहीं हुआ।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a line for the older plan of another store. {plan} is the older plan's name and {current} the new one's.
 msgctxt "compute_other_off"
-msgid "{0} won't renew. Its paid days are added to {1}."
+msgid "{0} won’t renew. Its paid days are added to {1}."
 msgstr "{0} का नवीनीकरण नहीं होगा। उसके भुगतान किए गए दिन {1} में जोड़े जाते हैं।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a new plan was paid for, a row for the older plan that another store will still bill. {plan} is the older plan's name and {date} the day it bills again, already formatted. The line under it says which store. Tapping opens that store's page.
@@ -8608,14 +8808,49 @@ msgctxt "compute_pay_adding"
 msgid "Paid. Adding it can take a few minutes."
 msgstr "भुगतान हो गया। इसे जुड़ने में कुछ मिनट लग सकते हैं।"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a row under a payment that took money, or may have, and didn't go through: the person chooses to buy a second time. The next screen has the price and asks once more.
+msgctxt "compute_pay_again"
+msgid "Pay again"
+msgstr "फिर से भुगतान करें"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that says we can't tell yet whether the person was charged. Until then the store or the bank may still be sending the first payment, so another can't be made. {time} is a time of the day, already formatted.
+msgctxt "compute_pay_again_from"
+msgid "You can pay again from {}."
+msgstr "आप {} से दोबारा भुगतान कर सकते हैं।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the second line of the Pay again row: paying now takes money a second time, and does not take the first payment back.
+msgctxt "compute_pay_again_note"
+msgid "This is a second payment. It doesn’t undo the first one."
+msgstr "यह दूसरा भुगतान है। इससे पहला रद्द नहीं होता।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a quiet button after a payment that isn't confirmed yet. It only reads whether the payment went through, and never pays.
+msgctxt "compute_pay_check"
+msgid "Check again"
+msgstr "फिर से जाँचें"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, where whether the payment went through could not be read just now. It says nothing of the payment itself.
+msgctxt "compute_pay_check_failed"
+msgid "That couldn’t be checked just now. Try again in a moment."
+msgstr "अभी जाँच नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: under the line that a plan is on or that credit was added, when a payment page that this person opened may still be open. That page can still take money, and the app can’t close it. The person may not have paid yet, so a translation must not say that they are charged again.
+msgctxt "compute_pay_close_page"
+msgid "If a payment page is still open in your browser, close it. Paying there is a separate charge."
+msgstr "अगर आपके ब्राउज़र में भुगतान पेज अब भी खुला है, तो उसे बंद कर दें। वहाँ किए गए भुगतान का शुल्क अलग से लिया जाएगा।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after someone went to pay for credit, the network’s balance shows that credit was added. The balance as it is now stands under it. Another member may have paid for that credit, so a translation must not say that this person’s payment went through.
+msgctxt "compute_pay_credit_came"
+msgid "Credit was added to the balance."
+msgstr "शेष राशि में क्रेडिट जुड़ गया।"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the network reached the most credit it may buy in a day.
 msgctxt "compute_pay_daily_limit"
-msgid "This network can't add more credit today. Try again tomorrow."
+msgid "This network can’t add more credit today. Try again tomorrow."
 msgstr "यह नेटवर्क आज और क्रेडिट नहीं जोड़ सकता। कल फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the payment service gave no usable answer.
 msgctxt "compute_pay_failed"
-msgid "The payment service didn't answer. Try again."
+msgid "The payment service didn’t answer. Try again."
 msgstr "भुगतान सेवा ने जवाब नहीं दिया। फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: to a guest, a network made without an account, beside the button that buys: pressing it asks for a way to sign in first, and the same payment then goes on by itself.
@@ -8625,7 +8860,7 @@ msgstr "साइन इन जोड़ें, ताकि आप जो ख�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: whether the network has a way to sign in couldn't be read.
 msgctxt "compute_pay_guest_unknown"
-msgid "We couldn't check how you sign in. Try again."
+msgid "We couldn’t check how you sign in. Try again."
 msgstr "हम यह जाँच नहीं सके कि आप कैसे साइन इन करते हैं। फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page is open in the browser.
@@ -8637,6 +8872,11 @@ msgstr "अपने ब्राउज़र में भुगतान प�
 msgctxt "compute_pay_no_browser"
 msgid "No browser opened. Copy the link and pay on any device."
 msgstr "कोई ब्राउज़र नहीं खुला। लिंक कॉपी करें और किसी भी डिवाइस पर भुगतान करें।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside Check again, after the person paid: that button only looks, so pressing it takes no more money.
+msgctxt "compute_pay_no_second_charge"
+msgid "You won’t be charged again."
+msgstr "आपसे दोबारा शुल्क नहीं लिया जाएगा।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the first words after a payment that took no money.
 msgctxt "compute_pay_not_charged"
@@ -8650,7 +8890,7 @@ msgstr "कीमत या प्लान बदल गया। इसे द
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the device has no connection.
 msgctxt "compute_pay_offline"
-msgid "You're offline. Connect, then try again."
+msgid "You’re offline. Connect, then try again."
 msgstr "आप ऑफ़लाइन हैं। कनेक्ट करें, फिर दोबारा कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan that was bought is in force. {plan} is its name, such as Compute Pro.
@@ -8665,7 +8905,7 @@ msgstr "भुगतान पेज खोलें"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and its receipt was refused by the server.
 msgctxt "compute_pay_paid_not_accepted"
-msgid "Paid, but the store's receipt wasn't accepted. Contact support to sort it out."
+msgid "Paid, but the store’s receipt wasn’t accepted. Contact support to sort it out."
 msgstr "भुगतान हो गया, लेकिन स्टोर की रसीद स्वीकार नहीं हुई। इसे सुलझाने के लिए सहायता से संपर्क करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the store took the payment, and the purchase was made for another network, which it is added to.
@@ -8675,17 +8915,17 @@ msgstr "भुगतान हो गया। यह खरीदारी क�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.
 msgctxt "compute_pay_store_busy"
-msgid "The store is still finishing an earlier purchase. Try again when it's done."
+msgid "The store is still finishing an earlier purchase. Try again when it’s done."
 msgstr "स्टोर अभी पिछली खरीदारी पूरी कर रहा है। पूरी होने पर फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store (Google Play or the App Store) gave no answer.
 msgctxt "compute_pay_store_failed"
-msgid "The store didn't answer. Try again."
+msgid "The store didn’t answer. Try again."
 msgstr "स्टोर ने जवाब नहीं दिया। फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store doesn't have the plan for the signed-in store account, for example in this country.
 msgctxt "compute_pay_store_missing"
-msgid "The store doesn't offer this plan to your account."
+msgid "The store doesn’t offer this plan to your account."
 msgstr "स्टोर आपके खाते को यह प्लान नहीं देता।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the plan in force was bought with another Google or Apple account.
@@ -8695,7 +8935,7 @@ msgstr "आपका प्लान किसी दूसरे स्टो�
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account already pays for a plan of another network.
 msgctxt "compute_pay_store_other_network"
-msgid "This store account already pays for another network's plan. Switch store accounts, or end that plan first."
+msgid "This store account already pays for another network’s plan. Switch store accounts, or end that plan first."
 msgstr "यह स्टोर खाता पहले से किसी दूसरे नेटवर्क के प्लान का भुगतान कर रहा है। स्टोर खाता बदलें या पहले वह प्लान खत्म करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the Google or Apple account pays for two plans of the same network.
@@ -8705,12 +8945,17 @@ msgstr "यह स्टोर खाता इस नेटवर्क के 
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the answer to a payment was lost, so it isn't known whether money was taken.
 msgctxt "compute_pay_unknown"
-msgid "We can't tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
+msgid "We can’t tell yet whether you were charged. If you were, it shows here by itself, so wait before you pay again."
 msgstr "अभी पता नहीं कि आपसे शुल्क लिया गया या नहीं। लिया गया होगा तो यह यहाँ अपने आप दिखेगा, इसलिए दोबारा भुगतान करने से पहले इंतज़ार करें।"
+
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: some minutes after the answer to a payment was lost: it still isn't known whether money was taken. The person can now pay again, and their own store or bank is the only one that can say.
+msgctxt "compute_pay_unknown_still"
+msgid "We still can’t tell whether you were charged. Check with your store or bank before you pay again."
+msgstr "अब भी पता नहीं कि आपसे शुल्क लिया गया या नहीं। दोबारा भुगतान करने से पहले अपने स्टोर या बैंक में देख लें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the app store hasn't finished the purchase, for example because a parent must approve it.
 msgctxt "compute_pay_waiting_store"
-msgid "The store is still finishing this purchase. It shows here once it's done, so don't buy it again."
+msgid "The store is still finishing this purchase. It shows here once it’s done, so don’t buy it again."
 msgstr "स्टोर अभी यह खरीदारी पूरी कर रहा है। पूरी होने पर यह यहाँ दिखेगी, इसलिए दोबारा न खरीदें।"
 
 #. The compute balance page (T7 in DESIGN-UI.md), under "Pay as you go", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as "$5.00".
@@ -8748,14 +8993,19 @@ msgctxt "compute_plan_month"
 msgid "Cost each month"
 msgstr "हर महीने की लागत"
 
+#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in a plan’s row, in the place of its price a month, when the service couldn’t say the price. The plan isn’t free, and it can’t be bought until there is a price. No period at the end: other facts can stand beside it.
+msgctxt "compute_plan_no_price"
+msgid "Price not available right now"
+msgstr "कीमत अभी उपलब्ध नहीं है"
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: this version of the app has no way to sell the plan.
 msgctxt "compute_plan_not_here"
-msgid "This plan isn't sold on this device."
+msgid "This plan isn’t sold on this device."
 msgstr "यह प्लान इस डिवाइस पर नहीं बिकता।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a store's test version of the app sells nothing.
 msgctxt "compute_plan_test_build"
-msgid "This test build can't sell plans."
+msgid "This test build can’t sell plans."
 msgstr "यह टेस्ट बिल्ड प्लान नहीं बेच सकता।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the plan that the network has now.
@@ -8770,7 +9020,7 @@ msgstr "यह प्लान आपके पास पहले से है
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the list of plans couldn't be read. A Retry button is beside it.
 msgctxt "compute_plans_failed"
-msgid "The plans couldn't be read."
+msgid "The plans couldn’t be read."
 msgstr "प्लान पढ़े नहीं जा सके।"
 
 #. The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.
@@ -8783,10 +9033,10 @@ msgctxt "compute_plans_title"
 msgid "Compute plans"
 msgstr "कंप्यूट प्लान"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Beside an amount: free credit from a promotion code, which can't pay for web search.
-msgctxt "compute_promo"
-msgid "Promotional credit (not for web search)"
-msgstr "प्रचार क्रेडिट (वेब खोज के लिए नहीं)"
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): under the balance's amounts: how much of the balance shown is free credit from a promotion code, which can't pay for web search. It is a part of the balance, not an amount beside it.
+msgctxt "compute_promo_part"
+msgid "Includes {} of promotional credit, not for web search."
+msgstr "इसमें {} का प्रचार क्रेडिट शामिल है, जो वेब खोज के लिए नहीं है।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: the balance is at the most it may hold.
 msgctxt "compute_redeem_balance_cap"
@@ -8800,7 +9050,7 @@ msgstr "कोड रिडीम करें"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: its promotion ended.
 msgctxt "compute_redeem_code_ended"
-msgid "That code's offer has ended."
+msgid "That code’s offer has ended."
 msgstr "इस कोड का ऑफ़र खत्म हो गया है।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: it was used already.
@@ -8810,7 +9060,7 @@ msgstr "यह कोड पहले ही रिडीम हो चुका
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: no such code.
 msgctxt "compute_redeem_code_unknown"
-msgid "That code isn't known."
+msgid "That code isn’t known."
 msgstr "यह कोड मान्य नहीं है।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was refused: too many were used today.
@@ -8820,7 +9070,7 @@ msgstr "आज बहुत सारे कोड हो चुके हैं
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A promotion code was not redeemed for another reason.
 msgctxt "compute_redeem_failed"
-msgid "The code wasn't redeemed. Try again."
+msgid "The code wasn’t redeemed. Try again."
 msgstr "कोड रिडीम नहीं हुआ। फिर से कोशिश करें।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The label of the field where the person types a promotion code.
@@ -8855,12 +9105,12 @@ msgstr "{} रिफ़ंड के बाद"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: for a member who may not buy: who decides, and what they are shown of the request.
 msgctxt "compute_request_body"
-msgid "Your network's Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
+msgid "Your network’s Owners and Billing admins decide on compute. They see your name, what needs it and the plan."
 msgstr "कंप्यूट का फ़ैसला आपके नेटवर्क के स्वामी और बिलिंग एडमिन करते हैं। उन्हें आपका नाम, इसकी ज़रूरत किसे है और प्लान दिखता है।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan failed.
 msgctxt "compute_request_failed"
-msgid "The request wasn't sent. Try again."
+msgid "The request wasn’t sent. Try again."
 msgstr "अनुरोध नहीं भेजा गया। फिर कोशिश करें।"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: in an admin's list of requests. {name} is a member's name, {plan} a plan's name, such as Compute Mini.
@@ -8880,12 +9130,12 @@ msgstr "अनुरोध भेजें"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: asking the network's admins for a plan was sent.
 msgctxt "compute_request_sent"
-msgid "Sent to your network's Owners and Billing admins."
+msgid "Sent to your network’s Owners and Billing admins."
 msgstr "आपके नेटवर्क के स्वामियों और बिलिंग एडमिन को भेजा गया।"
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server): turning on or off that its next 30 days are set aside didn't go through.
 msgctxt "compute_reserve_failed"
-msgid "The change wasn't saved. Try again."
+msgid "The change wasn’t saved. Try again."
 msgstr "बदलाव सेव नहीं हुआ। फिर से कोशिश करें।"
 
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
@@ -8900,7 +9150,7 @@ msgstr "अलग रखा गया"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where no credit is offered for sale now.
 msgctxt "compute_sales_closed"
-msgid "Credit isn't on sale right now."
+msgid "Credit isn’t on sale right now."
 msgstr "क्रेडिट अभी बिक्री के लिए उपलब्ध नहीं है।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button under the clause's whole text: accept it for the network.
@@ -8910,7 +9160,7 @@ msgstr "शर्तें स्वीकार करें"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Where accepting the web search terms didn't take.
 msgctxt "compute_search_accept_failed"
-msgid "The terms weren't accepted. Try again."
+msgid "The terms weren’t accepted. Try again."
 msgstr "शर्तें स्वीकार नहीं हुईं। फिर से कोशिश करें।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the clause: the network accepted it on {date} (the phone's words for a date).
@@ -8987,7 +9237,7 @@ msgstr "{} से"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the month's spending, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_spend_unread"
-msgid "The spending couldn't be read."
+msgid "The spending couldn’t be read."
 msgstr "खर्च पढ़ा नहीं जा सका।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. The spend card's headline: {amount} (as "$40.15") spent in the chosen window.
@@ -8997,7 +9247,7 @@ msgstr "{} खर्च हुए"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the balance once the network was deleted.
 msgctxt "compute_state_closed"
-msgid "This network's compute account is closed."
+msgid "This network’s compute account is closed."
 msgstr "इस नेटवर्क का कंप्यूट खाता बंद है।"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A warning under the balance once it reached zero.
@@ -9027,24 +9277,29 @@ msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "ये फ़ाइलें सिर्फ़ पढ़ी जा सकती हैं। इन्हें स्थानीय स्टोरेज आइलैंड पर ले जाने के लिए अपने कंप्यूटर पर {} चलाएँ।"
 
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
+msgctxt "compute_storage_reserve"
+msgid "Reserved for storage retention"
+msgstr "स्टोरेज को बनाए रखने के लिए आरक्षित"
+
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan is billed through the App Store, which only the person can end. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_app_store"
-msgid "{0}'s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
+msgid "{0}’s days until {1} are added to this plan. After you buy, end its renewal in the App Store."
 msgstr "{1} तक के {0} के दिन इस प्लान में जुड़ जाएँगे। खरीदने के बाद App Store में उसका नवीनीकरण बंद करें।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: above the Continue button, when the network's current plan in another store doesn't renew any more. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_ended"
-msgid "{0}'s days until {1} are added to this plan."
+msgid "{0}’s days until {1} are added to this plan."
 msgstr "{1} तक के {0} के दिन इस प्लान में जुड़ जाएँगे।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed through Google Play and the person buys another plan here. {plan} is the current plan's name, such as Compute Mini, and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_google_play"
-msgid "{0} in Google Play won't renew, and its days until {1} are added to this plan."
+msgid "{0} in Google Play won’t renew, and its days until {1} are added to this plan."
 msgstr "Google Play में {0} का नवीनीकरण नहीं होगा और {1} तक के उसके दिन इस प्लान में जुड़ जाएँगे।"
 
 #. Compute plans, credits and balance (T63, T64, T65 and T7 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: one line above the Continue button, when the network's current plan is billed by card on ur.io and the person buys another plan in a store. {plan} is the current plan's name and {date} the last day it is paid for, already formatted.
 msgctxt "compute_takes_over_stripe"
-msgid "{0}, billed by card on ur.io, won't renew, and its days until {1} are added to this plan."
+msgid "{0}, billed by card on ur.io, won’t renew, and its days until {1} are added to this plan."
 msgstr "ur.io पर कार्ड से बिल होने वाले {0} का नवीनीकरण नहीं होगा और {1} तक के उसके दिन इस प्लान में जुड़ जाएँगे।"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Ask your admin
@@ -9172,10 +9427,10 @@ msgctxt "compute_tier_reserved"
 msgid "Reserved until {0} · {1}"
 msgstr "{0} तक आरक्षित · {1}"
 
-#. Compute plans, balance and storage (T7 and T63–T68). The reserve keeps stored files available for 30 days.
+#. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
-msgid "The reserve keeps stored files available for 30 days."
-msgstr "आरक्षित राशि से फ़ाइलें 30 दिन तक उपलब्ध रहती हैं।"
+msgid "Stored files can stay for up to 30 days after you delete them or your balance runs out. That cost is set aside now, and comes back as you store less."
+msgstr "सहेजी गई फ़ाइलें, उन्हें हटाने या आपका बैलेंस खत्म होने के बाद 30 दिन तक रह सकती हैं। वह लागत अभी अलग रखी जाती है, और कम सहेजने पर वापस आती है।"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
@@ -9226,6 +9481,11 @@ msgstr "पिछले 30 दिन"
 msgctxt "compute_window_week"
 msgid "Last 7 days"
 msgstr "पिछले 7 दिन"
+
+#. On ur.io in a browser: the button that the person presses to confirm with their passkey, so that the browser may send what they just agreed to, an approval that an AI agent asked for (Bot, T1) or something private they typed for it (T42). It comes after the first button, Approve or Send. The browser’s own passkey window opens next. A passkey is the sign-in credential kept by the device or a security key; use the word your language’s browsers use.
+msgctxt "confirm_with_passkey"
+msgid "Confirm with your passkey"
+msgstr "अपनी पासकी से पुष्टि करें"
 
 #. Windows Connect page status when the connection is down and the kill switch is deliberately blocking this computer's traffic.
 msgctxt "conn_blocked_kill_switch"
@@ -9456,6 +9716,11 @@ msgstr "इस साइट का सहेजा हुआ साइन-इन
 msgctxt "connected_apps_month_usage"
 msgid "{0} of paid data in {1}"
 msgstr "{1} में {0} का सशुल्क डेटा"
+
+#. Connected apps (A5). In place of the list, under the search field, when a search matches none of the sites.
+msgctxt "connected_apps_no_matches"
+msgid "No matching sites."
+msgstr "कोई मेल खाती साइट नहीं।"
 
 #. Connected apps (A5). The group of sites whose traffic the person's data balance pays for.
 msgctxt "connected_apps_paying"
@@ -10528,7 +10793,7 @@ msgstr "आपका जवाब पहुँचने से पहले य�
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. On a message or pull request that waits for the member's answer: when it is thrown away without being sent.
 msgctxt "delivery_dropped_at"
-msgid "Dropped if you don't answer by {}"
+msgid "Dropped if you don’t answer by {}"
 msgstr "{} तक जवाब न देने पर छोड़ दिया जाएगा"
 
 #. The Bot tab's outgoing messages (T71 in DESIGN-UI.md): an email or a pull request an AI agent wrote, which waits for the member's approval. A row that opens the full text of the request an agent sent out for approval.
@@ -10553,7 +10818,7 @@ msgstr "क्या जाँचा गया"
 
 #. Deny one delivery held after a failed independent review.
 msgctxt "delivery_review_dont_send"
-msgid "Don't send"
+msgid "Don’t send"
 msgstr "न भेजें"
 
 #. T70 and T71 in DESIGN-UI.md: why the independent reviewer refused what an AI agent wants to send. A short label over the evidence that the finding rests on, such as a file and line, a source, or a command and its output.
@@ -10563,7 +10828,7 @@ msgstr "इसका आधार"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_failed"
-msgid "Didn't pass review"
+msgid "Didn’t pass review"
 msgstr "समीक्षा में असफल"
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
@@ -10588,7 +10853,7 @@ msgstr "डिलीवरी से पहले समीक्षा · स�
 
 #. Independent AI review of a result before delivery, in a private run. The cost line is for one check.
 msgctxt "delivery_review_reading"
-msgid "The reviewer's reading of the result"
+msgid "The reviewer’s reading of the result"
 msgstr "समीक्षक के अनुसार नतीजा"
 
 #. Models settings for the default independent review of unattended deliveries. The reviewer and mentor are different AI models.
@@ -14276,7 +14541,7 @@ msgctxt "hotspot_proxy"
 msgid "Hotspot proxy"
 msgstr "हॉटस्पॉट प्रॉक्सी"
 
-#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.
+#. Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. ur.io: the button on the card that asks to allow a mail host its weak mode. Not tagged apple: there the same source text is the direct_update_allow key.
 msgctxt "hotspot_proxy_allow"
 msgid "Allow"
 msgstr "अनुमति दें"
@@ -15405,7 +15670,7 @@ msgstr "खोलें"
 
 #. The migration bar (ST1 in DESIGN-UI.md) when the app knows only how much content ({size}, such as 1.2 GB) is outside the network's current store, not yet which repos. The bar's button, Move, opens the migration wizard.
 msgctxt "migration_bar_outside"
-msgid "{} isn't in your network's current store yet"
+msgid "{} isn’t in your network’s current store yet"
 msgstr "{} अभी आपके नेटवर्क के मौजूदा स्टोर में नहीं है"
 
 #. The migration bar's button for a skipped repo (ST1 in DESIGN-UI.md): opens what was skipped, to move or delete it.
@@ -15420,8 +15685,8 @@ msgstr "{0} अभी भी सिर्फ़ {1} पर है"
 
 #. The migration bar (ST1 in DESIGN-UI.md), one line above every tab while this device holds content outside its network's current store: {count} repos holding {size} on the device {source} have not moved to the store's holder {destination} yet. The bar's button, Move, opens the migration wizard.
 msgctxt "migration_bar_waiting"
-msgid "{0} repo, {1} on {2} isn't on {3} yet"
-msgid_plural "{0} repos, {1} on {2} aren't on {3} yet"
+msgid "{0} repo, {1} on {2} isn’t on {3} yet"
+msgid_plural "{0} repos, {1} on {2} aren’t on {3} yet"
 msgstr[0] "{0} रिपो, {2} पर {1} अभी {3} पर नहीं है"
 msgstr[1] "{0} रिपो, {2} पर {1} अभी {3} पर नहीं हैं"
 
@@ -15611,7 +15876,7 @@ msgstr "पिछले 30 दिनों में कैश से पढ़�
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
-msgid "The change wasn't saved. Try again."
+msgid "The change wasn’t saved. Try again."
 msgstr "बदलाव सहेजा नहीं गया। फिर से कोशिश करें।"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: after a press that was not carried out, because what the model costs or where it runs had changed since it was shown.
@@ -15681,7 +15946,7 @@ msgstr "{}, आपके नेटवर्क का एक एग्ज़ि�
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under the way in force: the person has not chosen one, so the default holds.
 msgctxt "models_exits_not_chosen"
-msgid "The default, since you haven't chosen"
+msgid "The default, since you haven’t chosen"
 msgstr "डिफ़ॉल्ट, क्योंकि आपने कुछ नहीं चुना है"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork when it cannot be picked: the network's settings offer no automatic exit.
@@ -15696,7 +15961,7 @@ msgstr "ur.io पर नहीं: पेज अपना कोई कनेक
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under a way that cannot be picked: the Team's compute policy does not allow it.
 msgctxt "models_exits_refused_policy"
-msgid "Your Team's policy doesn't allow this"
+msgid "Your Team’s policy doesn’t allow this"
 msgstr "आपकी टीम की नीति इसकी अनुमति नहीं देती"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The row's title: where calls to remote models leave from.
@@ -15706,22 +15971,22 @@ msgstr "यहाँ से निकलता है"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under This device: what the AI company sees. With the phone's VPN on, the call goes through the VPN.
 msgctxt "models_exits_sees_device"
-msgid "The company sees this device's address, through your VPN while it is on"
+msgid "The company sees this device’s address, through your VPN while it is on"
 msgstr "कंपनी इस डिवाइस का पता देखती है, VPN चालू होने पर आपके VPN के ज़रिए"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under an enclave: what the AI company sees.
 msgctxt "models_exits_sees_enclave"
-msgid "The company sees your enclave's address"
+msgid "The company sees your enclave’s address"
 msgstr "कंपनी आपके एन्क्लेव का पता देखती है"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. Under URnetwork or an exit: what the AI company sees.
 msgctxt "models_exits_sees_exit"
-msgid "The company sees an exit's address, not this device's"
+msgid "The company sees an exit’s address, not this device’s"
 msgstr "कंपनी एक एग्ज़िट का पता देखती है, इस डिवाइस का नहीं"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. For a provider whose models run in a TEE: URnetwork's broker calls the provider, so the provider never sees the person's address; the way chosen covers only the path to the broker.
 msgctxt "models_exits_tee"
-msgid "The provider never sees your address: URnetwork's broker calls it"
+msgid "The provider never sees your address: URnetwork’s broker calls it"
 msgstr "प्रदाता आपका पता कभी नहीं देखता: URnetwork का ब्रोकर उसे कॉल करता है"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. The sheet's title.
@@ -15731,7 +15996,7 @@ msgstr "कॉल कहाँ से निकलते हैं"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md), its Leaves from row and sheet (T24): where the phone's calls to a remote AI model leave from, for every remote model or one provider, and what the AI company would see. The ways: This device (its own address, or its VPN's while the VPN is on), URnetwork (the network picks an exit, or one in a country), an exit of the person's network by its name, or one of their enclaves (an isolated machine they run in a cloud) by its name. A way saved by a newer version that this app cannot name.
 msgctxt "models_exits_unknown"
-msgid "A way this app can't show yet"
+msgid "A way this app can’t show yet"
 msgstr "एक रास्ता जिसे यह ऐप अभी नहीं दिखा सकता"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.
@@ -15786,12 +16051,12 @@ msgstr "डाउनलोड रुक गया। फिर से कोश�
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped for lack of storage on the phone.
 msgctxt "models_pull_no_space"
-msgid "There isn't enough space on this phone."
+msgid "There isn’t enough space on this phone."
 msgstr "इस फ़ोन में पर्याप्त जगह नहीं है।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where the sdk refused a download because the model can't run on this phone.
 msgctxt "models_pull_refused"
-msgid "This model can't run on this phone."
+msgid "This model can’t run on this phone."
 msgstr "यह मॉडल इस फ़ोन पर नहीं चल सकता।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A button under a partly downloaded local model.
@@ -15801,12 +16066,12 @@ msgstr "डाउनलोड फिर शुरू करें"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a download stopped because the model's files could not be reached.
 msgctxt "models_pull_unavailable"
-msgid "The model's files can't be reached right now."
+msgid "The model’s files can’t be reached right now."
 msgstr "मॉडल की फ़ाइलें अभी उपलब्ध नहीं हैं।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where removing a local model's files didn't take.
 msgctxt "models_remove_failed"
-msgid "The model wasn't removed. Try again."
+msgid "The model wasn’t removed. Try again."
 msgstr "मॉडल हटाया नहीं गया। फिर से कोशिश करें।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The remove dialog's text.
@@ -15836,7 +16101,7 @@ msgstr "केवल उन मशीनों पर जो किसी ना
 
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_residency_line"
-msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller's own word about where its machines are never counts."
+msgid "Restrictions turn off anonymous holders and providers without a TEE. A seller’s own word about where its machines are never counts."
 msgstr "पाबंदियाँ अज्ञात धारकों और बिना TEE वाले प्रदाताओं को बाहर कर देती हैं। मशीनों की जगह के बारे में सिर्फ़ विक्रेता की बात को कभी सबूत नहीं माना जाता।"
 
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because no company is named as holding the machines. {providers} is one or more company names.
@@ -15846,7 +16111,7 @@ msgstr "{} के मॉडल बंद करता है: उनकी म�
 
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a rule for where models may run: whose models it turns off, because they don't run in a trusted execution environment (TEE). {providers} is one or more company names.
 msgctxt "models_residency_off_tee"
-msgid "Turns off models from {}: they don't run in a TEE."
+msgid "Turns off models from {}: they don’t run in a TEE."
 msgstr "{} के मॉडल बंद करता है: वे TEE में नहीं चलते।"
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
@@ -15875,7 +16140,7 @@ msgstr "आपकी टीम TEE या आपके डिवाइस पर
 
 #. The Team has excluded this harness provider. {name} is the name of a supported product such as Codex.
 msgctxt "models_team_unsupported_harness"
-msgid "Your team doesn't allow {}"
+msgid "Your team doesn’t allow {}"
 msgstr "आपकी टीम {} की अनुमति नहीं देती"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A switch's title: only models in a trusted execution environment (TEE), or on the phone, may run.
@@ -15890,7 +16155,7 @@ msgstr "सिर्फ़ TEE चालू है"
 
 #. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep sidecar and ur as product names.
 msgctxt "models_tee_only_scope"
-msgid "Only models on your devices and in verified hardware read your work through sidecar. Your plans aren't used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
+msgid "Only models on your devices and in verified hardware read your work through sidecar. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
 msgstr "सिर्फ़ आपके डिवाइस और सत्यापित हार्डवेयर पर मौजूद मॉडल ही sidecar के ज़रिए आपका काम पढ़ते हैं। आपके प्लान का इस्तेमाल नहीं होता और आपके कोडिंग टूल को कोई काम नहीं भेजा जाता। उन्हें ur से आपकी फ़ाइलें और ईमेल तभी मिलते हैं जब वे ur के ज़रिए मॉडल को कॉल करते हैं। आपके एजेंट सहायता टीम को लिखने से पहले आपसे पूछते हैं।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
@@ -15900,12 +16165,12 @@ msgstr "मॉडल"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: in place of the list of models, which couldn't be read. A Retry button is beside it.
 msgctxt "models_unread"
-msgid "The models couldn't be read."
+msgid "The models couldn’t be read."
 msgstr "मॉडल पढ़े नहीं जा सके।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A warning at the top: the saved settings could not be read, and the sdk then refuses every model.
 msgctxt "models_unreadable"
-msgid "These settings couldn't be read, so no model is allowed."
+msgid "These settings couldn’t be read, so no model is allowed."
 msgstr "ये सेटिंग पढ़ी नहीं जा सकीं, इसलिए किसी मॉडल की अनुमति नहीं है।"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under a model no signed catalog source vouches for.
@@ -16384,6 +16649,11 @@ msgctxt "none"
 msgid "None"
 msgstr "कोई नहीं"
 
+#. What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).
+msgctxt "not_available_yet"
+msgid "This isn’t available yet."
+msgstr "यह अभी तक उपलब्ध नहीं है।"
+
 #. macOS button that dismisses the prompt to enable the VPN system extension for now. Also the dismiss button of the apps' welcome-back sheet and auto-connect offer.
 msgctxt "not_now"
 msgid "Not now"
@@ -16808,7 +17078,7 @@ msgstr "पिछले 30 दिनों में कोई कॉल बज�
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
-msgid "The calls couldn't be read."
+msgid "The calls couldn’t be read."
 msgstr "कॉल पढ़ी नहीं जा सकीं।"
 
 #. Android Model providers and the charge summary on Compute balance. Device ceiling
@@ -16848,7 +17118,7 @@ msgstr "उपयोग जारी रखें"
 
 #. Asking before a choice about a company that sells answers of AI models (T60 in DESIGN-UI.md): what happens after the network's admin chose to keep using it, or to use it again; {provider} is its name.
 msgctxt "overrun_keep_effect"
-msgid "Your network's calls can go to {}. If one charges past a budget again, you're told."
+msgid "Your network’s calls can go to {}. If one charges past a budget again, you’re told."
 msgstr "आपके नेटवर्क की कॉल {} को जा सकती हैं। अगर कोई फिर से बजट से आगे जाती है, तो आपको बताया जाता है।"
 
 #. Android Model providers and the charge summary on Compute balance. Kept after an overrun
@@ -16938,7 +17208,7 @@ msgstr "{} का उपयोग बंद करें?"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: why there is no Stop button for a provider now: what a stop would do to the network's AI models isn't known.
 msgctxt "overrun_stop_unknown"
-msgid "It can't be stopped from here now: this device can't tell what a stop would change."
+msgid "It can’t be stopped from here now: this device can’t tell what a stop would change."
 msgstr "इसे अभी यहां से रोका नहीं जा सकता: यह डिवाइस नहीं बता सकता कि रोकने से क्या बदलेगा।"
 
 #. Android Model providers and the charge summary on Compute balance. {model} stops {model} is a served model.
@@ -16973,7 +17243,7 @@ msgstr "पिछले 30 दिन · {0} बार अधिक · कुल 
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
 msgctxt "overrun_unread"
-msgid "The providers couldn't be read."
+msgid "The providers couldn’t be read."
 msgstr "प्रदाता पढ़े नहीं जा सके।"
 
 #. The one USDC mention: the Solana subscription payment note.
@@ -17201,10 +17471,10 @@ msgctxt "phantom"
 msgid "Phantom"
 msgstr "Phantom"
 
-#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over other models that can stand in for this one.
+#. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the other companies that run the same model, which its calls may go to too.
 msgctxt "picker_alternates"
-msgid "Other models"
-msgstr "दूसरे मॉडल"
+msgid "Other providers of this model"
+msgstr "इस मॉडल के दूसरे प्रदाता"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_build"
@@ -17218,7 +17488,7 @@ msgstr "बड़ा सॉफ़्टवेयर प्रोजेक्ट 
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: at the end of a type of task's row, for a model that is too weak for it, where others show a number such as 20×.
 msgctxt "picker_cant"
-msgid "Can't do this"
+msgid "Can’t do this"
 msgstr "यह नहीं कर सकता"
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
@@ -17505,7 +17775,7 @@ msgstr "रीसेट होगा: {}"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. In place of the reset time, when ChatGPT or Grok gave none.
 msgctxt "plan_limit_resets_unknown"
-msgid "The company didn't say when it resets"
+msgid "The company didn’t say when it resets"
 msgstr "कंपनी ने नहीं बताया कि यह कब रीसेट होगा"
 
 #. The Bot run's card when the person's ChatGPT or Grok plan reached its limit (T23 in DESIGN-UI.md): the run stopped, and the person picks wait, a local model, or a paid model with its price; nothing runs or is charged until they pick. ChatGPT and Grok are product names. The card's title: the person's plan at {name}, ChatGPT or Grok, reached its limit.
@@ -17627,7 +17897,7 @@ msgstr "कनेक्ट करें"
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: under a plan that this app can't sign in to, because the company's sign-in page can't return to it.
 msgctxt "plans_connect_computer"
-msgid "Connect it on one of your computers. This app can't open its sign-in yet."
+msgid "Connect it on one of your computers. This app can’t open its sign-in yet."
 msgstr "इसे अपने किसी कंप्यूटर पर कनेक्ट करें। यह ऐप अभी इसका साइन इन नहीं खोल सकता।"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The button under the plan's disclosure: go on to the sign-in page of {company} (OpenAI or xAI, company names).
@@ -17662,7 +17932,7 @@ msgstr "साइन इन पूरा होने से पहले {} क
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a person sent something that isn't a code of the kind Google shows after signing in.
 msgctxt "plans_error_code"
-msgid "That isn't a code Google shows. Copy it again."
+msgid "That isn’t a code Google shows. Copy it again."
 msgstr "यह Google का दिखाया कोड नहीं है। इसे फिर से कॉपी करें।"
 
 #. Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT, Grok and Google AI: after a sign-in that was refused on the company's own page. {company} is the company's name, such as OpenAI.
@@ -17692,7 +17962,7 @@ msgstr "यह एन्क्लेव रुका हुआ है।"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. When the plans could not be read; a Retry button follows.
 msgctxt "plans_failed"
-msgid "Your plans couldn't be read."
+msgid "Your plans couldn’t be read."
 msgstr "आपके प्लान पढ़े नहीं जा सके।"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. After that warning (owner decision QD-1770): the calls another app makes through the plan are recorded whole, encrypted, in the person's own vault, the store of their own records.
@@ -17717,7 +17987,7 @@ msgstr "{} यह साइन-इन एक ही ऐप को देती �
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. Shown before anything else when the person connects Grok, in the design's exact words: xAI's sign-in page names xAI's own app, Grok Build, and xAI has not approved URnetwork. Grok, Grok Build, xAI and URnetwork are names.
 msgctxt "plans_grok_notice"
-msgid "xAI's page will say Grok Build, not URnetwork. xAI hasn't approved URnetwork, and may block this or suspend your Grok account."
+msgid "xAI’s page will say Grok Build, not URnetwork. xAI hasn’t approved URnetwork, and may block this or suspend your Grok account."
 msgstr "xAI के पेज पर Grok Build लिखा होगा, URnetwork नहीं। xAI ने URnetwork को मंज़ूरी नहीं दी है, और वह इसे ब्लॉक कर सकती है या आपका Grok खाता निलंबित कर सकती है।"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
@@ -17732,12 +18002,12 @@ msgstr "सीमा पूरी हो गई। {} पर रीसेट ह
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the network's signed policy turned the plan off; its login is kept and unused.
 msgctxt "plans_off"
-msgid "Your network's policy turned this plan off."
+msgid "Your network’s policy turned this plan off."
 msgstr "आपके नेटवर्क की नीति ने यह प्लान बंद कर दिया है।"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. The title of the note when an act on the plan {name} (ChatGPT or Grok) did not take; the reason follows under it in the words the app's core gave.
 msgctxt "plans_refused"
-msgid "{}: that didn't work"
+msgid "{}: that didn’t work"
 msgstr "{}: यह काम नहीं किया"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in once on one of their devices, and the plan's models then work in the app's Bot (a product name) on all their devices. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company no longer accepts the login; Replace (another key) signs in again.
@@ -17891,6 +18161,46 @@ msgctxt "private_add_key_confirm"
 msgid "Add a key on this device to confirm approvals by verifying your identity?"
 msgstr "अपनी पहचान की पुष्टि करके अनुरोध स्वीकार करने के लिए इस डिवाइस पर कुंजी जोड़ें?"
 
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: the connection is not encrypted.
+msgctxt "private_address_http"
+msgid "This address isn’t encrypted. What you type could be read on the way."
+msgstr "यह पता एन्क्रिप्टेड नहीं है। आप जो लिखेंगे, उसे रास्ते में कोई पढ़ सकता है।"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it has letters of another alphabet that can look the same as ordinary ones.
+msgctxt "private_address_letters"
+msgid "This address has letters that can pass for others. Check it letter by letter."
+msgstr "इस पते में ऐसे अक्षर हैं जो दूसरों जैसे दिख सकते हैं। इसे एक-एक अक्षर करके जाँचें।"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is spelled almost like a well-known name, with a digit or another letter in it (paypa1 for paypal).
+msgctxt "private_address_lookalike"
+msgid "This address looks like a well-known name, but it’s spelled differently."
+msgstr "यह पता किसी जाने-माने नाम जैसा दिखता है, लेकिन इसकी वर्तनी अलग है।"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: it is a raw IP address, a number, where a site normally has a name.
+msgctxt "private_address_number"
+msgid "This address is a number, not a name. Make sure you know where it goes."
+msgstr "यह पता एक संख्या है, नाम नहीं। पक्का करें कि आप जानते हैं यह कहाँ जाता है।"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.
+msgctxt "private_address_unreadable"
+msgid "This address can’t be read. Make sure you know where it goes."
+msgstr "यह पता पढ़ा नहीं जा सकता। पक्का करें कि आपको पता है यह कहाँ जाता है।"
+
+#. T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.
+msgctxt "private_already_sent"
+msgid "Already sent to {}"
+msgstr "पहले ही भेजा जा चुका है: {}"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line under the exact command or request that the agent wants to run, when it is too long to be seen whole and scrolls. {count} is how many characters it has, so the person knows there is more to read.
+msgctxt "private_call_length"
+msgid "Characters: {}"
+msgstr "वर्ण: {}"
+
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): shown in place of the field where this device has no way to check that the person is there (no screen lock, fingerprint or passkey). The only button beside it is Cancel.
+msgctxt "private_cannot_answer"
+msgid "This device can’t check that it’s you, so it can’t answer."
+msgstr "यह डिवाइस जाँच नहीं सकता कि यह आप ही हैं, इसलिए जवाब नहीं दे सकता।"
+
 #. Redacting a password, key or other text (T39, Settings > Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.
 msgctxt "private_commits"
 msgid "Commits aren’t changed. If this text is in one, change the password or key."
@@ -17908,8 +18218,8 @@ msgstr "पुरानी कॉपियों और एक्सपोर्
 
 #. Android privacy settings and secure prompts. The counts text.
 msgctxt "private_counts"
-msgid "{0} matches · {1} runs · {2} exports"
-msgstr "{0} मिलान · {1} रन · {2} एक्सपोर्ट"
+msgid "Matches {0} · Runs {1} · Exports {2}"
+msgstr "मिलान {0} · रन {1} · एक्सपोर्ट {2}"
 
 #. Settings > Privacy, one secret: the label before whether it was redacted or kept, and by whom
 msgctxt "private_decision"
@@ -17925,6 +18235,21 @@ msgstr "नेटवर्क सेटिंग खोलें"
 msgctxt "private_dns_strict_notice"
 msgid "Private DNS is set to {}. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic."
 msgstr "निजी DNS {} पर सेट है. Android, URnetwork के बजाय सीधे वहीं लुकअप भेजता है. अगर साइटें लोड होना बंद हो जाएं, तो निजी DNS को Automatic पर सेट करें."
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet directly”. The machine reaches the internet directly, without URnetwork, so the sites it talks to see the machine’s own address. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_direct"
+msgid "reaches the internet directly"
+msgstr "सीधे इंटरनेट से जुड़ता है"
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · reaches the internet through URnetwork”. The machine reaches the internet through URnetwork. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_network"
+msgid "reaches the internet through URnetwork"
+msgstr "URnetwork के ज़रिए इंटरनेट से जुड़ता है"
+
+#. The dialog in which a person types a password that an AI agent asked for (T42 in DESIGN-UI.md), one of the facts about the cloud machine it goes to, in a line such as “Example provider · in a TEE · no internet access”. The machine can’t reach the internet at all, only the person’s own devices. Lower case where the language allows it, no full stop.
+msgctxt "private_egress_none"
+msgid "no internet access"
+msgstr "इंटरनेट की पहुँच नहीं"
 
 #. Secrets found in a run and private input for an agent (T38 to T42): the title over why a private input ended.
 msgctxt "private_ended"
@@ -18016,10 +18341,20 @@ msgctxt "private_local"
 msgid "Only on this device"
 msgstr "केवल इस डिवाइस पर"
 
+#. The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a quiet line at its end while other requests like it wait their turn. {count} is how many wait behind the one that is shown.
+msgctxt "private_more_waiting"
+msgid "{} more waiting"
+msgstr "{} और इंतज़ार में"
+
 #. Network name when privacy is enabled
 msgctxt "private_network"
 msgid "Private Network"
 msgstr "निजी नेटवर्क"
+
+#. Settings > Privacy (T40, T41): the search over a long list of redacted values or of saved secrets finds none.
+msgctxt "private_no_matches"
+msgid "Nothing matches."
+msgstr "कोई मेल नहीं मिला।"
 
 #. Settings > Privacy (T40): the list of secrets found in runs and what was decided on each is empty
 msgctxt "private_none"
@@ -18073,7 +18408,7 @@ msgstr "छिपाई गई जानकारी"
 
 #. A redaction also affects a file name. The repository URL is safe to show. Omit the file name.
 msgctxt "private_repository"
-msgid "Also in a file's name in {}. The name will stay the same."
+msgid "Also in a file’s name in {}. The name will stay the same."
 msgstr "यह {} में एक फ़ाइल के नाम में भी है। नाम नहीं बदलेगा।"
 
 #. An older detector requires a scan of already held entries.
@@ -18444,7 +18779,7 @@ msgstr "एक रिपॉज़िटरी का नाम दें, और
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of the schedule form: the name isn't complete, or has a * pattern, which isn't allowed.
 msgctxt "programs_bad_name"
-msgid "That isn't a full name. Patterns aren't allowed."
+msgid "That isn’t a full name. Patterns aren’t allowed."
 msgstr "यह पूरा नाम नहीं है। पैटर्न की अनुमति नहीं है।"
 
 #. Android Programs T18, standing thread approval. Source branch
@@ -18563,7 +18898,7 @@ msgstr "ईमेल डोमेन"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over tools that a program asks for and will not get.
 msgctxt "programs_dropped_tools"
-msgid "Tools it doesn't get"
+msgid "Tools it doesn’t get"
 msgstr "टूल जो इसे नहीं मिलेंगे"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A switch on the schedule form: whether each run must finish by some time.
@@ -18583,7 +18918,7 @@ msgstr "समय सीमा"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice: the time limit that the program itself sets.
 msgctxt "programs_due_own"
-msgid "The program's own"
+msgid "The program’s own"
 msgstr "प्रोग्राम की अपनी समय सीमा"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a date and time field: the moment is already in the past.
@@ -18648,6 +18983,11 @@ msgctxt "programs_goal"
 msgid "Goal"
 msgstr "लक्ष्य"
 
+#. A program's page on a phone. The button beside "Agents": opens a drawing of the program's agents, a box each, with a line for who starts whom and who sends whom messages.
+msgctxt "programs_graph"
+msgid "Show graph"
+msgstr "आरेख दिखाएँ"
+
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the programs in the list that wait for the member.
 msgctxt "programs_group_needs_you"
 msgid "Needs you"
@@ -18660,8 +19000,8 @@ msgstr "नहीं चल रहे"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A warning in a before and after view, and beside a file: the text holds characters that draw nothing (invisible or control characters), which could hide an instruction.
 msgctxt "programs_hidden_characters"
-msgid "{} character you can't see"
-msgid_plural "{} characters you can't see"
+msgid "{} character you can’t see"
+msgid_plural "{} characters you can’t see"
 msgstr[0] "{} वर्ण जो आपको दिखाई नहीं देता"
 msgstr[1] "{} वर्ण जो आपको दिखाई नहीं देते"
 
@@ -18692,7 +19032,7 @@ msgstr "सिर्फ़ निर्देश आयात करें। �
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.
 msgctxt "programs_import_unreadable"
-msgid "This file isn't a program this version can read."
+msgid "This file isn’t a program this version can read."
 msgstr "यह फ़ाइल ऐसा प्रोग्राम नहीं है जिसे यह संस्करण पढ़ सके।"
 
 #. Android Programs, T13 through T18. Imported
@@ -18712,7 +19052,7 @@ msgstr "तारीख़ 2026-12-31 की तरह दर्ज करें
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Under a field of a program's inputs: the value is of the wrong kind or too long.
 msgctxt "programs_input_unfit"
-msgid "This can't be used."
+msgid "This can’t be used."
 msgstr "इसका इस्तेमाल नहीं किया जा सकता।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over the values a program asks for before it runs, such as a repository or a language.
@@ -18725,10 +19065,10 @@ msgctxt "programs_left_out"
 msgid "Left out"
 msgstr "शामिल नहीं किया गया"
 
-#. Android Programs, T13 through T18. Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link.
+#. The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.
 msgctxt "programs_link_warning"
-msgid "Anyone with the link can read the description. Signed-in viewers can import while a verified device serves the link."
-msgstr "लिंक वाला कोई भी व्यक्ति विवरण पढ़ सकता है। सत्यापित डिवाइस से लिंक उपलब्ध होने पर साइन इन करके आयात किया जा सकता है।"
+msgid "Anyone with the link sees the program’s name, its description and your network’s name. Only members of your network who sign in can see its agents and import it, while a verified device serves the link."
+msgstr "लिंक वाला कोई भी व्यक्ति प्रोग्राम का नाम, उसका विवरण और आपके नेटवर्क का नाम देख सकता है। केवल आपके नेटवर्क के साइन इन किए हुए सदस्य उसके एजेंट देख सकते हैं और उसे आयात कर सकते हैं, जब तक कोई सत्यापित डिवाइस लिंक उपलब्ध कराता है।"
 
 #. Android T18. Confirmed discount for this schedule on this device during the current UTC month. The amount is already formatted as USD.
 msgctxt "programs_local_month_saving"
@@ -18752,7 +19092,7 @@ msgstr "{} निजी प्लान पर चलेगा"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A review's error: the member's rules, or the program's, don't allow this model.
 msgctxt "programs_model_refused"
-msgid "{} isn't allowed here"
+msgid "{} isn’t allowed here"
 msgstr "{} की यहाँ अनुमति नहीं है"
 
 #. Android Programs, T13 through T18. Month
@@ -18802,7 +19142,7 @@ msgstr "{} को संदेश भेजता है"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The search in the list of programs found nothing. The words that were searched.
 msgctxt "programs_none_found"
-msgid "No programs match \"{}\"."
+msgid "No programs match “{}”."
 msgstr "“{}” से मेल खाता कोई प्रोग्राम नहीं है।"
 
 #. A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.
@@ -18887,7 +19227,7 @@ msgstr "अभी"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A run's plan was longer than the app may receive, so some steps are missing from this page.
 msgctxt "programs_plan_omitted"
-msgid "The report was cut to size. Some steps aren't here."
+msgid "The report was cut to size. Some steps aren’t here."
 msgstr "आकार की वजह से रिपोर्ट छोटी की गई। कुछ चरण यहाँ नहीं हैं।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The hint in the field that searches the items a step of a plan works through.
@@ -18932,7 +19272,7 @@ msgstr "पुल अनुरोध अपडेट करें"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Editing a schedule whose present permissions and limits could not be loaded: whatever the member doesn't enter again is switched off.
 msgctxt "programs_reach_unread"
-msgid "What this schedule may use and spend now couldn't be read. What you don't enter again is no longer allowed."
+msgid "What this schedule may use and spend now couldn’t be read. What you don’t enter again is no longer allowed."
 msgstr "यह शेड्यूल अभी क्या इस्तेमाल कर सकता है और कितना खर्च कर सकता है, यह पढ़ा नहीं जा सका। आप जो फिर से दर्ज नहीं करेंगे, उसकी अनुमति अब नहीं रहेगी।"
 
 #. Android Programs, T13 through T18. Recipients
@@ -19064,7 +19404,7 @@ msgstr "प्रति रन USD"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.
 msgctxt "programs_run_untrusted"
-msgid "You haven't trusted it yet, so every outward action asks first."
+msgid "You haven’t trusted it yet, so every outward action asks first."
 msgstr "आपने अभी इस पर भरोसा नहीं किया है, इसलिए हर बाहरी कार्रवाई पहले अनुमति माँगती है।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.
@@ -19074,7 +19414,7 @@ msgstr "काम पूरा होने के बाद हटा दिय
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: it is this phone or tablet, which can't work while the app is closed.
 msgctxt "programs_runner_this"
-msgid "Doesn't run while its app is away"
+msgid "Doesn’t run while its app is away"
 msgstr "इसका ऐप खुला न होने पर नहीं चलता"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. After a program's file was saved, or a change was stored: when.
@@ -19139,7 +19479,7 @@ msgstr "जिसके पास भी लिंक हो"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.
 msgctxt "programs_share_none"
-msgid "No device can serve the link now, so it doesn't answer yet."
+msgid "No device can serve the link now, so it doesn’t answer yet."
 msgstr "अभी कोई डिवाइस लिंक उपलब्ध नहीं करा सकता, इसलिए यह अभी जवाब नहीं देता।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the listed devices are sometimes offline, and the link doesn't work while all of them are.
@@ -19149,7 +19489,7 @@ msgstr "लिंक तभी जवाब देता है जब इनम
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: the device that would answer has not yet proved that its web name belongs to it.
 msgctxt "programs_share_unproved"
-msgid "The name of the device that serves the link isn't proved yet."
+msgid "The name of the device that serves the link isn’t proved yet."
 msgstr "लिंक उपलब्ध कराने वाले डिवाइस का नाम अभी प्रमाणित नहीं हुआ है।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program publicly: today the link answers only while one of the member's devices is online. This says when that ends: once a public list of programs has its own copy.
@@ -19249,7 +19589,7 @@ msgstr "शेड्यूल हटाएँ"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The body of the question before a program's schedule is removed.
 msgctxt "programs_unschedule_body"
-msgid "It won't start by itself any more. Its runs and its files stay."
+msgid "It won’t start by itself any more. Its runs and its files stay."
 msgstr "यह अब अपने आप शुरू नहीं होगा। इसके रन और फ़ाइलें बनी रहेंगी।"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The title of the question before a program's schedule is removed. The name of the program.
@@ -20259,7 +20599,7 @@ msgstr "आपके दूसरे डिवाइस"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown with Retry when the list of the person's other devices couldn't be read.
 msgctxt "remote_harnesses_failed"
-msgid "Couldn't load your other devices."
+msgid "Couldn’t load your other devices."
 msgstr "आपके दूसरे डिवाइस लोड नहीं हो सके।"
 
 #. Android Bot T9 and T2. Direct the person to Sessions to watch a held session.
@@ -20274,7 +20614,7 @@ msgstr "आपके किसी भी दूसरे डिवाइस प�
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Shown with Retry in place of the other devices when this device's verified account doesn't match the signed-in one, or changed while reading.
 msgctxt "remote_harnesses_refused"
-msgid "Your other devices can't be listed for this account right now."
+msgid "Your other devices can’t be listed for this account right now."
 msgstr "इस खाते के लिए अभी आपके दूसरे डिवाइस नहीं दिखाए जा सकते।"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Under another device's name: it didn't answer when checked.
@@ -20400,12 +20740,12 @@ msgstr "क्या आप हमारे ऐप की समीक्षा 
 
 #. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The change was refused because an entered value isn't valid. Nothing was done.
 msgctxt "review_refused"
-msgid "This can't be done as it is. Check what you entered."
+msgid "This can’t be done as it is. Check what you entered."
 msgstr "यह इस रूप में नहीं किया जा सकता। आपने जो दर्ज किया है उसे जाँचें।"
 
 #. A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. A text the member must agree to could not be loaded, so the button to accept it is off.
 msgctxt "review_text_unread"
-msgid "Couldn't load this text. It can't be accepted before you've read it."
+msgid "Couldn’t load this text. It can’t be accepted before you’ve read it."
 msgstr "यह टेक्स्ट लोड नहीं हो सका। जब तक आप इसे पढ़ न लें, इसे स्वीकार नहीं किया जा सकता।"
 
 #. Used in Main/Account/AccountRootView.swift.
@@ -20477,6 +20817,11 @@ msgstr "ऐप्स खोजें"
 msgctxt "search_exit_locations_placeholder"
 msgid "Search countries, regions and cities"
 msgstr "देश, क्षेत्र और शहर खोजें"
+
+#. A search in one of the app's lists found nothing: the member's files, the skills an AI agent can use, or the items of a step of its plan. The words that were searched.
+msgctxt "search_none_found"
+msgid "Nothing matches “{}”."
+msgstr "“{}” से मेल खाता कुछ नहीं मिला।"
 
 #. Locations List
 msgctxt "search_placeholder"
@@ -21399,12 +21744,12 @@ msgstr "URnetwork दिखाएं"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. Joining the network from this device was refused; the service's own message is shown beneath it. "this" is the screen's feature.
 msgctxt "sidecar_state_enroll_refused"
-msgid "Couldn't set this up on this device"
+msgid "Couldn’t set this up on this device"
 msgstr "इसे इस डिवाइस पर सेट अप नहीं किया जा सका"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The device is unlocked but its secure storage would not open the sidecar's keys for the network.
 msgctxt "sidecar_state_keystore_failed"
-msgid "This device's keys for this network can't be opened"
+msgid "This device’s keys for this network can’t be opened"
 msgstr "इस नेटवर्क के लिए इस डिवाइस की कुंजियाँ खोली नहीं जा सकतीं"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The keys this device kept for the network are gone (the device's secure storage lost them), so what it stored for the network cannot be opened.
@@ -21444,7 +21789,7 @@ msgstr "ऑनलाइन"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar could not start on this device; the cause is shown beneath it.
 msgctxt "sidecar_state_open_failed"
-msgid "Couldn't start on this device"
+msgid "Couldn’t start on this device"
 msgstr "इस डिवाइस पर शुरू नहीं हो सका"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The app is in the background, where the sidecar does not run; it starts again when the app is opened.
@@ -21479,7 +21824,7 @@ msgstr "शुरू हो रहा है…"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. A file the sidecar saved on this device is damaged, so it cannot connect; it tries again later.
 msgctxt "sidecar_state_store_failed"
-msgid "Some of what this device saved can't be read. Trying again…"
+msgid "Some of what this device saved can’t be read. Trying again…"
 msgstr "इस डिवाइस ने जो सहेजा है उसका कुछ हिस्सा पढ़ा नहीं जा सकता। फिर से कोशिश की जा रही है…"
 
 #. The app's sidecar host (sidecar/SidecarStatePresentation.kt): one line in a person's words for where the sidecar role stands on this device, drawn by the Burner, Bot and Support tabs' screens in place of their content while the sidecar is not online, and on the Developer screen's sidecar line. The sidecar cannot run here for a reason the app has no other words for.
@@ -21491,6 +21836,36 @@ msgstr "अभी उपलब्ध नहीं है"
 msgctxt "sidecar_state_unenrolled"
 msgid "Not set up on this device"
 msgstr "इस डिवाइस पर सेट अप नहीं है"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_denied"
+msgid "This device may not open sessions on {}."
+msgstr "इस डिवाइस को {} पर सत्र खोलने की अनुमति नहीं है।"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other side has the session no more; what this device has of it is shown below. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_ended"
+msgid "This session has ended on {}."
+msgstr "यह सत्र {} पर समाप्त हो गया है।"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar while the other device or the enclave cannot be reached; Try again stands beside it. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_not_answering"
+msgid "{} isn’t answering."
+msgstr "{} जवाब नहीं दे रहा है।"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the other device runs a version that is too old to show the session. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_older"
+msgid "Update URnetwork on {} to open this session here."
+msgstr "यह सत्र यहाँ खोलने के लिए {} पर URnetwork अपडेट करें।"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the person stopped the enclave. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_stopped"
+msgid "{} is stopped."
+msgstr "{} रुका हुआ है।"
+
+#. A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where the enclave stands still because the network has no compute credit left. {device} is the name of that device or enclave.
+msgctxt "sidecar_thread_link_stopped_credit"
+msgid "{} is stopped until credit is added."
+msgstr "क्रेडिट जुड़ने तक {} रुका रहेगा।"
 
 #. Used in Authenticate/LoginInitial/LoginInitialView.swift.
 msgctxt "sign_in"
@@ -21584,6 +21959,26 @@ msgstr "अपने Apple ID से साइन इन करें और उ
 msgctxt "sign_out"
 msgid "Sign out"
 msgstr "साइन आउट"
+
+#. On ur.io in a browser, after the person chose Also remove this browser while signing out without a connection: what this browser kept is deleted, but the person’s network still shows the browser among their devices. A Sign out button follows.
+msgctxt "sign_out_browser_still_listed"
+msgid "This browser’s data is deleted. Your network couldn’t be told, so this browser stays among your devices until you remove it on another one."
+msgstr "इस ब्राउज़र का डेटा मिटा दिया गया है। आपके नेटवर्क को बताया नहीं जा सका, इसलिए यह ब्राउज़र आपके डिवाइसों में तब तक रहेगा जब तक आप इसे किसी दूसरे डिवाइस से नहीं हटाते।"
+
+#. On ur.io in a browser, in the dialog that Sign out opens. A switch, off at first: signing out also takes this browser off the person’s devices and deletes what it keeps. Short.
+msgctxt "sign_out_remove_browser"
+msgid "Also remove this browser"
+msgstr "इस ब्राउज़र को भी हटाएँ"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, under the switch Also remove this browser. “It” is this browser. What only this browser has is gone for good.
+msgctxt "sign_out_remove_browser_detail"
+msgid "Deletes the email, chats and files it keeps for you. Anything that isn’t on another device yet is lost."
+msgstr "यह आपके लिए रखे ईमेल, चैट और फ़ाइलें मिटा देता है। जो अभी किसी दूसरे डिवाइस पर नहीं है, वह खो जाएगा।"
+
+#. On ur.io in a browser, in the dialog that Sign out opens, when the switch Also remove this browser can’t be used, or removing the browser failed. The person can still sign out without it.
+msgctxt "sign_out_remove_unavailable"
+msgid "This browser can’t be removed right now."
+msgstr "इस ब्राउज़र को अभी नहीं हटाया जा सकता।"
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
@@ -21834,6 +22229,46 @@ msgstr "सीडफ़्रेज़ कॉपी करें"
 msgctxt "site_data_limit_pro"
 msgid "Your Pro data for this cycle is used up. You still get your free daily data each day at 00:00 UTC, your Pro data renews at the start of your next subscription cycle, and a data pack adds more now."
 msgstr "इस चक्र का आपका Pro डेटा खत्म हो गया है। आपको अपना मुफ़्त दैनिक डेटा हर दिन 00:00 UTC पर मिलता रहेगा, आपका Pro डेटा आपके अगले सदस्यता चक्र की शुरुआत में रीफ़्रेश होगा, और डेटा पैक अभी और डेटा जोड़ता है।"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body"
+msgid "The {} app connects your whole computer to URnetwork. The web app connects only this browser."
+msgstr "{} ऐप आपके पूरे कंप्यूटर को URnetwork से कनेक्ट करता है। वेब ऐप सिर्फ़ इस ब्राउज़र को कनेक्ट करता है।"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The text below the heading in a browser that can’t run the URnetwork extension, such as Safari: the web app can’t connect it. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_body_none"
+msgid "The {} app connects your whole computer to URnetwork. The web app can’t connect this browser, but you can manage your account in it."
+msgstr "{} ऐप आपके पूरे कंप्यूटर को URnetwork से कनेक्ट करता है। वेब ऐप इस ब्राउज़र को कनेक्ट नहीं कर सकता, लेकिन आप उसमें अपना खाता मैनेज कर सकते हैं।"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The main button; it leads to the install page of that system. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_get"
+msgid "Get the {} app"
+msgstr "{} ऐप पाएँ"
+
+#. On the page before the web app that suggests the desktop app, on Linux only, below the text about the app: which Linux systems the app is made for. The button beside it leads to the page with every package. Ubuntu, Debian, Fedora, RHEL and Arch are names.
+msgctxt "site_desktop_linux"
+msgid "For Ubuntu 24.04 or later. There are also packages for Debian, Fedora, RHEL and Arch, and an install script for other systems."
+msgstr "Ubuntu 24.04 या उसके बाद के संस्करण के लिए। Debian, Fedora, RHEL और Arch के लिए पैकेज और दूसरे सिस्टम के लिए इंस्टॉल स्क्रिप्ट भी है।"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. A checkbox, off at first: this browser keeps which of the two buttons the person then presses, and doesn’t ask again.
+msgctxt "site_desktop_remember"
+msgid "Remember my choice"
+msgstr "मेरी पसंद याद रखें"
+
+#. ur.io/app › Account › Settings in a browser on a Mac, Windows or Linux computer: a row that opens the page that suggests the desktop app again, with the choice open. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_settings"
+msgid "Web app or {} app"
+msgstr "वेब ऐप या {} ऐप"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. Its heading, four words at most. {system} is Mac, Windows or Linux and is never translated.
+msgctxt "site_desktop_title"
+msgid "URnetwork for {}"
+msgstr "{} के लिए URnetwork"
+
+#. On ur.io/app in a browser on a Mac, Windows or Linux computer, the page before the web app that suggests the desktop app. The second button: goes on to the web app, in this browser.
+msgctxt "site_desktop_web"
+msgid "Use the web app"
+msgstr "वेब ऐप इस्तेमाल करें"
 
 #. Extension status: setup in flight
 msgctxt "site_ext_setting_up"
@@ -22182,7 +22617,7 @@ msgstr "चुनिंदा कौशल"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. Under a field of a skill's setup: the value is of the wrong kind or too long.
 msgctxt "skills_field_unfit"
-msgid "This value can't be used."
+msgid "This value can’t be used."
 msgstr "इस मान का इस्तेमाल नहीं किया जा सकता।"
 
 #. Android personal skill review, folder.
@@ -22222,7 +22657,7 @@ msgstr "आयात करें"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. The list of the member's imported skills could not be loaded.
 msgctxt "skills_imports_failed"
-msgid "Couldn't load your imports."
+msgid "Couldn’t load your imports."
 msgstr "आपके आयात लोड नहीं हो सके।"
 
 #. Android personal skill review, intro.
@@ -22352,7 +22787,7 @@ msgstr "पुल अनुरोध खोलें"
 
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button that lets the member spend more on enclaves this month.
 msgctxt "skills_raise"
-msgid "Raise this month's limit"
+msgid "Raise this month’s limit"
 msgstr "इस महीने की सीमा बढ़ाएँ"
 
 #. Android personal skill review, reach.
@@ -23100,12 +23535,12 @@ msgstr "उस बदलाव का कोई जवाब नहीं आय
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): a change the person made (such as a cap or the backup switch) was refused, and the app gave no words of its own for why.
 msgctxt "storage_act_refused"
-msgid "That change didn't go through."
+msgid "That change didn’t go through."
 msgstr "यह बदलाव लागू नहीं हुआ।"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.
 msgctxt "storage_backup_line"
-msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone's backup carries them."
+msgid "The backup holds sealed copies only, with Google, and the keys go with it only if your phone’s backup carries them."
 msgstr "Google के पास बैकअप में सिर्फ़ सील की गई कॉपियाँ रहती हैं, और कुंजियाँ उसके साथ तभी जाती हैं जब आपके फ़ोन का बैकअप उन्हें रखता है।"
 
 #. Account > Storage, under "Include in this phone's backup" when it is on and the phone's backup does not hold the storage yet
@@ -23115,17 +23550,17 @@ msgstr "अभी इस फ़ोन के बैकअप में नही
 
 #. Account › Storage (ST3 in DESIGN-UI.md): a switch, on by default, for whether the storage this phone holds goes into the phone's own operating-system backup.
 msgctxt "storage_backup_switch"
-msgid "Include in this phone's backup"
+msgid "Include in this phone’s backup"
 msgstr "इस फ़ोन के बैकअप में शामिल करें"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} of its cap {cap} (sizes such as 400 MB and 2 GB).
 msgctxt "storage_cache_cap"
-msgid "This device's cache: {0} of {1}"
+msgid "This device’s cache: {0} of {1}"
 msgstr "इस डिवाइस का कैश: {1} में से {0}"
 
 #. Account › Storage (ST3, ST4 in DESIGN-UI.md): another device holds the network's store; this device keeps a cache of it, {size} (such as 400 MB), with no cap.
 msgctxt "storage_cache_cap_none"
-msgid "This device's cache: {}, with no cap"
+msgid "This device’s cache: {}, with no cap"
 msgstr "इस डिवाइस का कैश: {}, बिना किसी सीमा के"
 
 #. Account > Storage: the title of the page that sets the most this device may hold
@@ -23213,14 +23648,19 @@ msgctxt "storage_clash_skip_means"
 msgid "It stays only on {} until you move or delete it there"
 msgstr "यह सिर्फ़ {} पर रहेगा, जब तक आप इसे वहाँ से न हटाएँ या मिटाएँ"
 
+#. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
+msgctxt "storage_clash_skip_means_here"
+msgid "It stays only on this device until you move or delete it here"
+msgstr "यह सिर्फ़ इस डिवाइस पर रहेगा, जब तक आप इसे यहाँ से न हटाएँ या मिटाएँ"
+
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
-msgid "AWS can read that VM's memory, as any rented server's, while what it stores stays sealed."
+msgid "AWS can read that VM’s memory, as any rented server’s, while what it stores stays sealed."
 msgstr "AWS उस VM की मेमोरी पढ़ सकता है, किसी भी किराए के सर्वर की तरह, जबकि उसमें स्टोर किया गया डेटा सील रहता है।"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's Google Cloud VM that holds their data: what Google Cloud can and cannot see. Google Cloud is a product name.
 msgctxt "storage_cloud_vm_memory_gcp"
-msgid "Google Cloud can read that VM's memory, as any rented server's, while what it stores stays sealed."
+msgid "Google Cloud can read that VM’s memory, as any rented server’s, while what it stores stays sealed."
 msgstr "Google Cloud उस VM की मेमोरी पढ़ सकता है, किसी भी किराए के सर्वर की तरह, जबकि उसमें स्टोर किया गया डेटा सील रहता है।"
 
 #. Account > Storage, when the person's devices each keep their own storage and can be paired
@@ -23230,23 +23670,23 @@ msgstr "आपका हर डिवाइस अपना स्टोरे�
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own AWS account {account}. AWS and Amazon are product and company names.
 msgctxt "storage_enclave_cloud_aws"
-msgid "Your data lives on your confidential VM in AWS account {}. It's sealed: Amazon sees its sizes and timing, never what's in it."
+msgid "Your data lives on your confidential VM in AWS account {}. It’s sealed: Amazon sees its sizes and timing, never what’s in it."
 msgstr "आपका डेटा AWS खाते {} में आपकी गोपनीय VM पर है। यह सील है: Amazon इसका आकार और समय देखता है, अंदर क्या है कभी नहीं।"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on a confidential VM (a sealed machine) in the person's own Google Cloud project {account}. Google Cloud and Google are product and company names.
 msgctxt "storage_enclave_cloud_gcp"
-msgid "Your data lives on your confidential VM in Google Cloud project {}. It's sealed: Google sees its sizes and timing, never what's in it."
+msgid "Your data lives on your confidential VM in Google Cloud project {}. It’s sealed: Google sees its sizes and timing, never what’s in it."
 msgstr "आपका डेटा Google Cloud प्रोजेक्ट {} में आपकी गोपनीय VM पर है। यह सील है: Google इसका आकार और समय देखता है, अंदर क्या है कभी नहीं।"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on an indexer enclave, a sealed confidential machine, rented from the compute provider {provider} (a company name, such as Hippius).
 msgctxt "storage_enclave_provider"
-msgid "Your data lives on your indexer enclave, on its disk at {}. It's sealed: {} sees its sizes and timing, never what's in it."
+msgid "Your data lives on your indexer enclave, on its disk at {}. It’s sealed: {} sees its sizes and timing, never what’s in it."
 msgstr "आपका डेटा आपके इंडेक्सर एन्क्लेव पर है, {} पर उसकी डिस्क में। यह सील है: {} इसका आकार और समय देखता है, अंदर क्या है कभी नहीं।"
 
 #. Account > Storage: when a provider deletes the storage, or a plan's hosted storage ends, unless it was moved before; {date} is a date
 msgctxt "storage_ends_on"
-msgid "This storage ends on {} unless you move it"
-msgstr "यह स्टोरेज {} को खत्म होगा, जब तक आप इसे न ले जाएँ"
+msgid "This storage ends on {} unless you move it."
+msgstr "यह स्टोरेज {} को खत्म होगा, जब तक आप इसे न ले जाएँ।"
 
 #. Account > Storage, Export: what it does
 msgctxt "storage_export_about"
@@ -23388,15 +23828,30 @@ msgctxt "storage_move_done_by"
 msgid "{} does the moving. You can close this."
 msgstr "{} इसे ले जा रहा है। आप इसे बंद कर सकते हैं।"
 
+#. Moving storage, done: {size} is how much moved to the device the app runs on; storage_move_done is the same with a name
+msgctxt "storage_move_done_here"
+msgid "Moved {} to this device"
+msgstr "{} को इस डिवाइस पर ले जाया गया"
+
 #. Moving storage: {name} was checked at its destination and is now being removed from {place}
 msgctxt "storage_move_freeing"
 msgid "Freeing {0} on {1}"
 msgstr "{1} पर {0} खाली हो रहा है"
 
+#. Moving storage: {name} was checked at its destination and is now being removed from the device the app runs on; storage_move_freeing is the same with a name
+msgctxt "storage_move_freeing_here"
+msgid "Freeing {} on this device"
+msgstr "इस डिवाइस पर {} खाली हो रहा है"
+
 #. Moving storage: where it comes from, a folder that Export wrote before
 msgctxt "storage_move_from_export"
 msgid "An export"
 msgstr "एक एक्सपोर्ट"
+
+#. Moving storage: one of several moves, from the device the app runs on; {to} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_from_here"
+msgid "This device to {}"
+msgstr "इस डिवाइस से {}"
 
 #. Moving storage: one of several moves; {from} and {to} are devices or storages
 msgctxt "storage_move_from_to"
@@ -23472,6 +23927,11 @@ msgstr "ले जाना रुक गया। कुछ भी नहीं
 msgctxt "storage_move_title"
 msgid "Move storage"
 msgstr "स्टोरेज ले जाएँ"
+
+#. Moving storage: one of several moves, to the device the app runs on; {from} is a device or storage; storage_move_from_to is the same with two names
+msgctxt "storage_move_to_here"
+msgid "{} to this device"
+msgstr "{} से इस डिवाइस पर"
 
 #. Moving storage: the title over the places it can go to
 msgctxt "storage_move_where"
@@ -23625,7 +24085,7 @@ msgstr "इस डिवाइस पर सहेजा गया"
 
 #. Account › Storage (ST3 in DESIGN-UI.md): part of what the screen shows (such as the migrations or the paired devices) could not be read; the reason follows in the app's own words.
 msgctxt "storage_part_unread"
-msgid "Part of your storage couldn't be read."
+msgid "Part of your storage couldn’t be read."
 msgstr "आपके स्टोरेज का कुछ हिस्सा पढ़ा नहीं जा सका।"
 
 #. Moving storage: this item is at its destination, and its old copy is being removed
@@ -23684,7 +24144,7 @@ msgstr[1] "{0} बदलाव {1} का इंतज़ार कर रहे
 
 #. Account › Storage (ST3 in DESIGN-UI.md): the app could not read where the network's data lives. A Retry button follows.
 msgctxt "storage_unread"
-msgid "Your storage couldn't be read."
+msgid "Your storage couldn’t be read."
 msgstr "आपका स्टोरेज पढ़ा नहीं जा सका।"
 
 #. Account > Storage, storage cap: how much this device's storage uses now
@@ -23694,7 +24154,7 @@ msgstr "अभी {} इस्तेमाल में"
 
 #. Account › Storage (ST3 in DESIGN-UI.md) on the free Community plan with no store indexer: where the network's data lives, in plain words. Apple and Google are company names.
 msgctxt "storage_where_devices"
-msgid "Your data lives on your devices, and in your phone's encrypted backup with Apple or Google if backup is on."
+msgid "Your data lives on your devices, and in your phone’s encrypted backup with Apple or Google if backup is on."
 msgstr "आपका डेटा आपके डिवाइस पर रहता है, और बैकअप चालू हो तो Apple या Google के पास आपके फ़ोन के एन्क्रिप्टेड बैकअप में भी।"
 
 #. Account > Storage, where the data lives when no backup holds it: each device keeps its own
@@ -23872,6 +24332,11 @@ msgstr "यह भेजा नहीं गया। इसका टेक्�
 msgctxt "support_empty_line"
 msgid "Ask anything, report a problem or attach logs. Replies show up here."
 msgstr "कुछ भी पूछें, समस्या बताएँ या लॉग्स जोड़ें। जवाब यहीं दिखेंगे।"
+
+#. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md) on ur.io/app, where nothing can be attached to a message. Support is the support team, not backing. Shown while the person has written nothing yet.
+msgctxt "support_empty_page"
+msgid "Ask anything or report a problem. Replies show up here."
+msgstr "कुछ भी पूछें या समस्या बताएँ। जवाब यहीं दिखेंगे।"
 
 #. The Support tab (S1). The button that erases the person's own record of a deleted item.
 msgctxt "support_erase"
@@ -24471,10 +24936,55 @@ msgctxt "team_identity_provider"
 msgid "Identity provider"
 msgstr "पहचान प्रदाता"
 
-#. Android Team TM2 email invitation method
+#. Team, Add to the team (TM2): makes an invitation for one person’s email address. The app gives the invitation to whoever makes it, who sends it. The app sends no email.
 msgctxt "team_invite_email"
-msgid "Invite by email"
-msgstr "ईमेल से आमंत्रित करें"
+msgid "Invite a person"
+msgstr "किसी व्यक्ति को आमंत्रित करें"
+
+#. Team, inviting someone (TM2), under the form. No email is sent: the app gives the invitation to the person who makes it.
+msgctxt "team_invite_send"
+msgid "You send the invitation yourself. Their first device waits for approval."
+msgstr "निमंत्रण आप खुद भेजते हैं। उनका पहला डिवाइस मंज़ूरी का इंतज़ार करता है।"
+
+#. Team (TM2, A4): the page where an invited person joins a team, and the row that opens it.
+msgctxt "team_join"
+msgid "Join a Team"
+msgstr "किसी टीम में शामिल हों"
+
+#. Join a team (TM2): over the email address the person is signed in with, which the invitation has to be for.
+msgctxt "team_join_as"
+msgid "You join as"
+msgstr "आप इस नाम से शामिल होंगे"
+
+#. Join a team (TM2): once the person has joined. Opening the team signs this device in to it, and there it waits for approval.
+msgctxt "team_join_done"
+msgid "You’re in the team. This device gets access once someone there approves it."
+msgstr "आप टीम में हैं। वहाँ किसी के मंज़ूर करने पर इस डिवाइस को पहुँच मिलेगी।"
+
+#. Join a team (TM2): under the field, for text that holds no invitation.
+msgctxt "team_join_invalid"
+msgid "This isn’t an invitation to a team."
+msgstr "यह किसी टीम का निमंत्रण नहीं है।"
+
+#. Join a team (TM2): the field for the invitation a person was sent, its link or its text.
+msgctxt "team_join_invitation"
+msgid "Invitation"
+msgstr "निमंत्रण"
+
+#. Join a team (TM2): for a sign-in with no email address, such as a wallet or a guest.
+msgctxt "team_join_no_address"
+msgid "An invitation is for an email address, and this sign-in has none. Add one to your account first."
+msgstr "निमंत्रण किसी ईमेल पते के लिए होता है, और इस साइन-इन में कोई ईमेल नहीं है। पहले अपने खाते में एक ईमेल जोड़ें।"
+
+#. Join a team (TM2): goes to the team the person joined, which signs this device in to it.
+msgctxt "team_join_open"
+msgid "Open the team"
+msgstr "टीम खोलें"
+
+#. Join a team (TM2): on the page that an invitation’s link opens on ur.io, for a person who is not signed in. The Sign in button is under it.
+msgctxt "team_join_sign_in"
+msgid "Sign in with the email address your invitation was sent to."
+msgstr "उस ईमेल पते से साइन इन करें जिस पर आपका निमंत्रण भेजा गया था।"
 
 #. Team, auth keys. A key whose devices are removed by themselves when they go offline; the switch's title.
 msgctxt "team_key_ephemeral"
@@ -24740,6 +25250,11 @@ msgstr "इसे अभी कॉपी करें। यह सिर्फ�
 msgctxt "team_standing"
 msgid "This network is a team now. Sign in again to see its people and settings."
 msgstr "यह नेटवर्क अब एक टीम है। इसके लोग और सेटिंग्स देखने के लिए फिर से साइन इन करें।"
+
+#. Team (A3): what going to another of the person’s networks does here. {network} is the name of the one that is open now.
+msgctxt "team_switch_effect"
+msgid "This signs you out of {} on this device. You can switch back."
+msgstr "इससे आप इस डिवाइस पर {} से साइन आउट हो जाएँगे। आप वापस बदल सकते हैं।"
 
 #. Team, identity provider (TM8). The company directory that adds and removes people by itself (SCIM).
 msgctxt "team_sync"
@@ -25043,7 +25558,7 @@ msgstr "इसकी कोई भी जाँच इस रिपॉज़ि�
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. About a new repository or rule: the program has not run its checks yet, so there is no result.
 msgctxt "templates_no_checks_yet"
-msgid "Its checks haven't run yet"
+msgid "Its checks haven’t run yet"
 msgstr "इसकी जाँचें अभी नहीं चली हैं"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member's rules allow no model for the work this program does.
@@ -25108,7 +25623,7 @@ msgstr "सिर्फ़ समीक्षा के लिए"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. The member changed the program after this update was made, so the update can only be read, and not installed over those changes.
 msgctxt "templates_proposal_only"
-msgid "The program was changed since, so this update is a proposal to read. It can't be installed."
+msgid "The program was changed since, so this update is a proposal to read. It can’t be installed."
 msgstr "तब से प्रोग्राम बदल चुका है, इसलिए यह अपडेट पढ़ने के लिए एक प्रस्ताव है। इसे इंस्टॉल नहीं किया जा सकता।"
 
 #. The Bot tab's program templates (T50 to T53 in DESIGN-UI.md): ready made programs, their reviewed start, their updates and their measured results. A program's record: of its last findings, how many were fixed and merged, and how many the member marked as not useful. Three numbers.
@@ -25671,6 +26186,71 @@ msgstr "जब आप अपने रेफ़रल नेटवर्क क�
 msgctxt "unlink_referral_network"
 msgid "Unlink referral network"
 msgstr "रेफ़रल नेटवर्क को अनलिंक करें"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The login's site, account or address was changed while the prompt was open, so it was not the login the person had allowed (UNLOCK_CHANGED).
+msgctxt "unlock_changed"
+msgid "This login changed while you were asked to unlock, so nothing was shown. Try again."
+msgstr "जब आपसे अनलॉक करने को कहा गया, तभी यह लॉगिन बदल गया, इसलिए कुछ नहीं दिखाया गया। फिर से कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt could not open or ended in an error of its own (UNLOCK_FAILED).
+msgctxt "unlock_failed"
+msgid "The system’s unlock prompt failed, so nothing was shown. Try again."
+msgstr "सिस्टम का अनलॉक अनुरोध विफल रहा, इसलिए कुछ नहीं दिखाया गया। फिर से कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. The network that is signed in to the app has lost the keys that open its data on this computer. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST). {network} is that network's name.
+msgctxt "unlock_keys_lost"
+msgid "Passwords can't be shown while “{}” has lost its keys on this computer. Open or start it new first."
+msgstr "जब तक “{}” की कुंजियाँ इस कंप्यूटर पर खोई हुई हैं, पासवर्ड नहीं दिखाए जा सकते। पहले उसे खोलें या नए सिरे से शुरू करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B7, B8). A line under a saved login, in the place of what the person asked to see or to change. Another network than the app's own has lost the keys that open its data on this computer, and its name can't be read without them; the app shows its id in the details. Until the person opens that network again with its recovery code, or starts it new as a new device, URnetwork shows no password, one-time code or notes of any network on this computer (UNLOCK_KEYS_LOST_OTHER).
+msgctxt "unlock_keys_lost_other"
+msgid "Passwords can't be shown while another network on this computer has lost its keys. Open or start it new first."
+msgstr "जब तक इस कंप्यूटर के किसी दूसरे नेटवर्क की कुंजियाँ खोई हुई हैं, पासवर्ड नहीं दिखाए जा सकते। पहले उसे खोलें या नए सिरे से शुरू करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: the computer's own rules say yes to such requests without asking anyone, which proves nothing, so URnetwork refuses (UNLOCK_NEVER_ASKS).
+msgctxt "unlock_never_asks"
+msgid "This computer is set to allow this without asking you, so nothing was shown. Its administrator can change that."
+msgstr "यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ नहीं दिखाया गया। इसका एडमिन इसे बदल सकता है।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: nothing in this desktop session shows the system's password prompts (no polkit agent). The command `ur burner password`, typed in a terminal with the login's name, asks there. Keep the words `ur burner password` as they are (UNLOCK_NO_AGENT).
+msgctxt "unlock_no_agent"
+msgid "Nothing on this desktop can ask for your password. In a terminal, run ur burner password with the login’s name."
+msgstr "इस डेस्कटॉप पर ऐसा कुछ नहीं है जो आपका पासवर्ड पूछ सके। टर्मिनल में लॉगिन के नाम के साथ ur burner password चलाएँ।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).
+msgctxt "unlock_no_display"
+msgid "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+msgstr "यहाँ ऐसी कोई स्क्रीन नहीं है जिस पर आपसे अनलॉक करने को कहा जा सके। कंप्यूटर पर ही साइन इन करें, फिर दोबारा कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Linux: URnetwork came as a plain archive, an AppImage or a flatpak. Only its packages for Debian and Ubuntu, Fedora and Arch install the part that asks for the password (UNLOCK_NOT_INSTALLED).
+msgctxt "unlock_not_installed"
+msgid "Showing this needs the URnetwork package for your system. It installs the part that asks for your password."
+msgstr "इसे दिखाने के लिए आपके सिस्टम का URnetwork पैकेज चाहिए। वह उस हिस्से को इंस्टॉल करता है जो आपका पासवर्ड पूछता है।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).
+msgctxt "unlock_not_set_up"
+msgid "Your account on this computer has no password to unlock with. Set one in the system’s settings, then try again."
+msgstr "इस कंप्यूटर पर आपके खाते में अनलॉक करने के लिए कोई पासवर्ड नहीं है। सिस्टम की सेटिंग में पासवर्ड सेट करें, फिर दोबारा कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Another program on the computer asked for a login at the same moment, so neither got anything (UNLOCK_OTHER_ASKED).
+msgctxt "unlock_other_asked"
+msgid "Another program on this computer asked for a saved login at the same moment, so nothing was shown. Try again."
+msgstr "इसी समय इस कंप्यूटर के किसी दूसरे प्रोग्राम ने सेव किया हुआ लॉगिन माँगा, इसलिए कुछ नहीं दिखाया गया। फिर से कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).
+msgctxt "unlock_still_open"
+msgid "An earlier unlock prompt is still on the screen. Close it, then try again."
+msgstr "अनलॉक करने का पिछला अनुरोध अब भी स्क्रीन पर है। उसे बंद करें, फिर दोबारा कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).
+msgctxt "unlock_too_many"
+msgid "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+msgstr "थोड़े समय में अनलॉक करने के बहुत ज़्यादा अनुरोध आए। कुछ मिनट रुकें, फिर दोबारा कोशिश करें।"
+
+#. Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED).
+msgctxt "unlock_unsupported"
+msgid "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+msgstr "URnetwork इस कंप्यूटर पर अनलॉक करने को नहीं कह सकता, इसलिए इसे यहाँ नहीं दिखा सकता।"
 
 #. Provider status: the data SN25 counted for the account's devices in the newest settled epoch but did not pay, because the device had no payout wallet.
 msgctxt "unpaid_data_provided"

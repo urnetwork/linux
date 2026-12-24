@@ -6,6 +6,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/StateWords.hpp"
 
 namespace urnw::sidecar {
@@ -91,14 +92,17 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   list_.append(bar_);
   SetTitle(title);
 
-  hostLine_.add_css_class("ur-sc-detail");
-  hostLine_.set_xalign(0);
-  hostLine_.set_wrap(true);
-  hostLine_.set_margin_start(16);
-  hostLine_.set_margin_end(16);
-  hostLine_.set_margin_top(12);
-  g_object_set(hostLine_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
-  list_.append(hostLine_);
+  // as wide as the page under it
+  auto* hostClamp = ADW_CLAMP(adw_clamp_new());
+  adw_clamp_set_maximum_size(hostClamp, kReadableWidth - 2 * kFootMargin);
+  adw_clamp_set_tightening_threshold(hostClamp, kReadableWidth - 2 * kFootMargin);
+  hostCard_ = Gtk::make_managed<MessageCard>();
+  hostCard_->set_margin_top(16);
+  adw_clamp_set_child(hostClamp, hostCard_->Gtk::Widget::gobj());
+  auto* hostSlot = Glib::wrap(GTK_WIDGET(hostClamp));
+  hostSlot->set_margin_start(kFootMargin);
+  hostSlot->set_margin_end(kFootMargin);
+  list_.append(*hostSlot);
 
   for (Gtk::Stack* body : {&body_, &innerBody_}) {
     body->set_hhomogeneous(false);
@@ -117,6 +121,14 @@ Screen::Screen(const ScreenContext& context, const Glib::ustring& title)
   adw_clamp_set_tightening_threshold(footClamp, kReadableWidth - 2 * kFootMargin);
   adw_clamp_set_child(footClamp, footSlot_.Gtk::Widget::gobj());
   foot_.append(*Glib::wrap(GTK_WIDGET(footClamp)));
+  footWarning_.add_css_class("ur-sc-warned");
+  footWarning_.set_xalign(0);
+  footWarning_.set_wrap(true);
+  footWarning_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  footWarning_.set_lines(3);
+  footWarning_.set_ellipsize(Pango::EllipsizeMode::END);
+  footWarning_.set_margin_bottom(kFootMargin / 2);
+  footWarning_.set_visible(false);
   list_.append(foot_);
 
   MakeBar(innerBar_, innerBack_, innerTitle_);
@@ -158,6 +170,14 @@ Gtk::ScrolledWindow* Screen::MakeScroller(Column& column) {
   return scroller;
 }
 
+void SetAsPageName(Gtk::Label& title) {
+  g_object_set(title.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
+  title.add_css_class("ur-sc-title");
+  title.set_xalign(0);
+  title.set_hexpand(true);
+  title.set_ellipsize(Pango::EllipsizeMode::END);
+}
+
 // The page's name, after what leads back.
 void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
   bar.add_css_class("ur-sc-bar");
@@ -168,11 +188,7 @@ void Screen::MakeBar(Gtk::Box& bar, Gtk::Button*& back, Gtk::Label& title) {
     if (leave) leave();
   });
   bar.append(*back);
-  g_object_set(title.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
-  title.add_css_class("ur-sc-title");
-  title.set_xalign(0);
-  title.set_hexpand(true);
-  title.set_ellipsize(Pango::EllipsizeMode::END);
+  SetAsPageName(title);
   bar.append(title);
 }
 
@@ -238,7 +254,13 @@ void Screen::OpenInner(const std::string& key, const Glib::ustring& title,
   innerTitle_.set_text(title);
   closeInner_ = std::move(back);
   if (!page) {
-    if (!innerPage_) innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+    if (!innerPage_) {
+      innerBody_.add(*(innerPage_ = MakeScroller(inner_)));
+      // told while the page is laid out, when nothing may change its size
+      innerPage_->get_vadjustment()->signal_changed().connect([this] {
+        Glib::signal_idle().connect_once(sigc::mem_fun(*this, &Screen::ShowFootWarning));
+      });
+    }
     if (another) innerPage_->get_vadjustment()->set_value(0);
     page = innerPage_;
   } else if (page->get_parent() != &innerBody_) {
@@ -285,8 +307,25 @@ void Screen::SetMenu(const std::vector<Action>& actions) {
 
 void Screen::SetFoot(Gtk::Widget* foot) {
   while (auto* child = footSlot_.get_first_child()) footSlot_.remove(*child);
-  if (foot) footSlot_.append(*foot);
+  if (foot) {
+    footSlot_.append(footWarning_);
+    footSlot_.append(*foot);
+  }
   foot_.set_visible(foot != nullptr);
+}
+
+void Screen::SetFootWarning(const Glib::ustring& text) {
+  footWarning_.set_text(text);
+  ShowFootWarning();
+}
+
+void Screen::ShowFootWarning() {
+  bool scrolls = false;
+  if (closeInner_ && innerPage_ && innerBody_.get_visible_child() == innerPage_) {
+    const auto place = innerPage_->get_vadjustment();
+    scrolls = place->get_page_size() < place->get_upper() - place->get_lower();
+  }
+  footWarning_.set_visible(scrolls && !footWarning_.get_text().empty());
 }
 
 void Screen::SetBody(Gtk::Widget& body) {
@@ -308,9 +347,14 @@ void Screen::ShowHostState() {
   const bool attached = context_.host.attached().sidecar != nullptr;
   // Over content only what stands in the way of all of it. A controller says for
   // its own read when it is old or offline, and nothing is said twice.
-  const bool said = state.state == "online" || state.state == "offline" || state.state == "starting";
-  hostLine_.set_text(line);
-  hostLine_.set_visible(needsSidecar_ && attached && !said);
+  const bool said =
+      state.state == "online" || state.state == "offline" || state.state == "starting";
+  std::optional<Action> action;
+  if (const auto act = WordsForAction(state.action)) {
+    action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
+  }
+  const bool over = needsSidecar_ && attached && !said;
+  hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || attached) {
     page_.Show(ReadView{ReadBody::Content, {}, false, Staleness::None, 0});
   } else if (const auto busy = WordsForBusy(state.busy)) {
@@ -321,10 +365,6 @@ void Screen::ShowHostState() {
     Glib::ustring sentence = line;
     if (const auto error = WordsForActionError(state.actionError)) {
       sentence += Glib::ustring("\n") + T_(error->key, error->english);
-    }
-    std::optional<Action> action;
-    if (const auto act = WordsForAction(state.action)) {
-      action = Action{T_(act->key, act->english), [this, id = state.action] { ActOnHost(id); }};
     }
     page_.ShowMessage(sentence, action);
   }

@@ -87,7 +87,7 @@ void Quiet(Gtk::Label& label, const char* style = "ur-sc-detail") {
 
 // ---- the field -----------------------------------------------------------------------
 
-Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
+Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8), scroller_(kFieldMaxHeight) {
   text_.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
   text_.set_accepts_tab(false);
   text_.set_top_margin(kFieldEdge);
@@ -113,9 +113,6 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
       [this](guint key, guint, Gdk::ModifierType state) { return Pressed(key, state); }, false);
   text_.add_controller(keys_);
 
-  scroller_.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller_.set_propagate_natural_height(true);
-  scroller_.set_max_content_height(kFieldMaxHeight);
   scroller_.set_child(text_);
   hint_.add_css_class("ur-sc-body");
   hint_.add_css_class("ur-bot-muted");

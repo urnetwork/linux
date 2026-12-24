@@ -219,6 +219,7 @@ class MainWindow : public Gtk::ApplicationWindow {
   // The sidecar's gate opened or closed: the five sections take the rail's place,
   // or give it back (sidecar/ShellFrame.hpp).
   void ApplySections();
+  void ApplySidecarSettings();
 #ifdef UR_DEVELOPER_SHELL
   void AddDeveloperShellSwitch();
 #endif

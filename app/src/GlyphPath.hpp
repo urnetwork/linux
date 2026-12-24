@@ -18,12 +18,13 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cmath>
 #include <cstddef>
-#include <cstdlib>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 namespace urnw::glyph {
@@ -98,10 +99,12 @@ class PathReader {
       }
       if (exponent > 0) i = k;  // an "e" with no digits is not part of the number
     }
-    const std::string number(text_.substr(start, i - start));
-    char* end = nullptr;
-    out = std::strtod(number.c_str(), &end);
-    if (end != number.c_str() + number.size() || !std::isfinite(out)) return false;
+    // not strtod: that reads by the app's language, and where a decimal is written with
+    // a comma every glyph with a point in it would draw nothing
+    const char* first = text_.data() + start + (text_[start] == '+' ? 1 : 0);
+    const char* last = text_.data() + i;
+    const auto [end, error] = std::from_chars(first, last, out);
+    if (error != std::errc() || end != last || !std::isfinite(out)) return false;
     at_ = i;
     return true;
   }

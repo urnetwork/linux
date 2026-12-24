@@ -15,6 +15,7 @@
 #include <string>
 #include <vector>
 
+#include "DecimalComma.hpp"
 #include "GlyphPath.hpp"
 #include "MdiGlyphs.hpp"
 #include "SsoStack.hpp"
@@ -210,6 +211,28 @@ UR_TEST(GlyphPath_EveryAppGlyphReadsInsideItsBox) {
     // ...and fills a real part of it, not a speck
     UR_EXPECT_TRUE_MSG(std::string(data.mdiName) + " spans the box",
                        box.maxX - box.minX > 8 && box.maxY - box.minY > 8);
+  }
+}
+
+// The app sets the person's language, and a reader that follows it refuses every path
+// with a point in it: blank icons in German, French, Spanish and Russian, and none in
+// English.
+UR_TEST(GlyphPath_ReadsTheSameWithADecimalComma) {
+  const urnw::test::DecimalComma comma;
+  if (!comma.here()) UR_SKIP(urnw::test::kNoDecimalComma);
+  const std::vector<Segment> s = Read("M1.5 +2.25l-.5.5");
+  UR_EXPECT_EQ(2u, s.size());
+  if (s.size() == 2) {
+    UR_EXPECT_TRUE(s[0].x == 1.5 && s[0].y == 2.25);
+    UR_EXPECT_TRUE(s[1].x == 1 && s[1].y == 2.75);
+  }
+}
+
+UR_TEST(GlyphPath_EveryAppGlyphIsTheSameWithADecimalComma) {
+  if (!urnw::test::DecimalComma().here()) UR_SKIP(urnw::test::kNoDecimalComma);
+  for (const urnw::MdiGlyphData& data : urnw::kMdiGlyphs) {
+    const std::string problem = urnw::test::ProblemWithAComma(data.path);
+    UR_EXPECT_TRUE_MSG(std::string(data.mdiName) + " " + problem, problem.empty());
   }
 }
 

@@ -12,6 +12,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/bot/BotParts.hpp"
 
 namespace urnet {
@@ -56,7 +57,7 @@ class Composer : public Gtk::Box {
   bool Pressed(guint key, Gdk::ModifierType state);
 
   Gtk::Overlay field_;
-  Gtk::ScrolledWindow scroller_;
+  GrowingField scroller_;
   Gtk::TextView text_;
   Gtk::Label hint_;
   Gtk::Button* send_ = nullptr;

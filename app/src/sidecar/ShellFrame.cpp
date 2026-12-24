@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/ShellFrame.hpp"
 
+#include <langinfo.h>
+
 #include <algorithm>
 #include <set>
 
@@ -8,6 +10,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "UrMotion.hpp"
+#include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Screen.hpp"
 
@@ -33,6 +36,15 @@ class NoScreen : public Screen {
     column().AddBlock(*message);
   }
 };
+
+// What the bar over a page of today's calls it: the words of its row, for one that does
+// not begin with its own name.
+const char* NameOver(const std::string& tag) {
+  if (tag == "network") return T_("network", "Network");
+  if (tag == "settings") return T_("settings", "Settings");
+  if (tag == "developer") return T_("developer", "Developer");
+  return "";
+}
 
 }  // namespace
 
@@ -76,10 +88,10 @@ class ShellFrame::MigrationLine : public Gtk::Box {
       // a store that names no repo or holder still knows how much
       if (bar.repoCount == 0 || holder.empty() || destination.empty()) {
         return Format(
-            T_("migration_bar_outside", "{} isn't in your network's current store yet"), size);
+            T_("migration_bar_outside", "{} isn’t in your network’s current store yet"), size);
       }
-      return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn't on {3} yet",
-                        "{0} repos, {1} on {2} aren't on {3} yet", bar.repoCount),
+      return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn’t on {3} yet",
+                        "{0} repos, {1} on {2} aren’t on {3} yet", bar.repoCount),
                     bar.repoCount, size, holder, destination);
     }
     if (bar.kind == "moving") {
@@ -95,7 +107,7 @@ class ShellFrame::MigrationLine : public Gtk::Box {
     }
     if (bar.kind == "countdown") {
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
-                    InSentence(LocalDate(bar.endsAtMillis / 1000)));
+                    InSentence(InOwnDigits(LocalDate(bar.endsAtMillis / 1000))));
     }
     return {};
   }
@@ -126,6 +138,10 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         navigator_.Select(section);
         Show();
       }) {
+  ReadsFromRight() = gtk_widget_get_default_direction() == GTK_TEXT_DIR_RTL;
+  // the digits of the person's locale, where they are Arabic or Persian ones
+  const std::string zero = nl_langinfo(_NL_CTYPE_OUTDIGIT0_MB);
+  OwnZero() = ReadsFromRight() && (zero == "\u0660" || zero == "\u06F0") ? zero : "";
   sideTabs_.set_vexpand(true);
   footTabs_.SetForm(SectionBar::Bottom);
 
@@ -144,6 +160,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   // today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");
   appBar_.append(*MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] { Back(); }));
+  SetAsPageName(appName_);
+  appBar_.append(appName_);
   appPages_.append(appBar_);
   appStack_.set_hhomogeneous(false);
   appStack_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
@@ -270,6 +288,9 @@ void ShellFrame::ShowIn(Place& place, const Route& route) {
 void ShellFrame::SetCanGoBack(Place& place, const Route& route, bool can) {
   if (IsAppPage(route.screen) && place.section == Section::Account) {
     appBar_.set_visible(can);
+    const Glib::ustring name = NameOver(route.screen);
+    appName_.set_text(name);
+    appName_.set_visible(!name.empty());
   } else if (auto* screen = dynamic_cast<Screen*>(PageOf(place, route))) {
     screen->SetCanGoBack(can);
   }
@@ -436,7 +457,10 @@ void ShellFrame::ShowState() {
 #ifdef UR_DEVELOPER_SHELL
 bool ShellFrame::ShowPreview(const std::string& name) {
   const Areas::Preview* preview = areas_.FindPreview(name);
-  if (!preview) return false;
+  if (!preview) {
+    g_warning("no preview is called sidecar.%s", name.c_str());
+    return false;
+  }
   host_.ShowPreview(preview->state);
   Place& place = PlaceOf(preview->section);
   const SectionInfo& info = InfoOf(preview->section);
@@ -449,14 +473,24 @@ bool ShellFrame::ShowPreview(const std::string& name) {
       place.screens->add(*first, RouteName({info.first}));
     }
   }
+  if (!preview->detail && !preview->path.empty()) {
+    // the app's own page, opened from the list
+    Follow(preview->section, preview->path);
+    return true;
+  }
   std::vector<Route> routes;
   if (preview->detail) {
-    // under the name of a route that no area has
-    const Route route{"preview", name};
-    place.screens->add(*preview->detail(ContextFor(route)), RouteName(route));
-    routes.push_back(route);
+    routes = preview->path;
+    if (routes.empty()) routes.push_back({"preview", name});
+    place.screens->add(*preview->detail(ContextFor(routes.back())), RouteName(routes.back()));
   }
   Follow(preview->section, std::move(routes));
+  // once the preview has opened its sheets
+  Glib::signal_timeout().connect_once(
+      [this, alive = std::weak_ptr<bool>(alive_)] {
+        if (!alive.expired()) ReportFonts({&sections_, &sideTabs_, &footTabs_});
+      },
+      500);
   return true;
 }
 #endif

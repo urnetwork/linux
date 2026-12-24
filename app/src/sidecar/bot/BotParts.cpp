@@ -11,6 +11,7 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "ThemeHost.hpp"
+#include "sidecar/KitControls.hpp"
 #include "sidecar/KitRules.hpp"
 
 namespace urnw::sidecar::bot {
@@ -90,6 +91,9 @@ calendar.ur-bot-day {
   background-color: $sheetCard; border: none; border-radius: 12px; padding: 8px; color: $text;
   font-family: "PP Neue Montreal"; font-size: 10.5pt;
 }
+/* seven columns in a narrow window: its text grows to one and a half times and no further */
+calendar.ur-bot-day.large { font-size: 7.9pt; }
+calendar.ur-bot-day.larger { font-size: 5.25pt; }
 calendar.ur-bot-day > header { border: none; }
 calendar.ur-bot-day > grid > label.day-number:checked,
 calendar.ur-bot-day > grid > label.day-number:selected {
@@ -475,10 +479,7 @@ AnswerField::AnswerField(const Glib::ustring& name,
   // a word half typed by an input method isn't in the buffer yet
   OnHalfTyped(text_, [this](bool typing) { hint_.set_visible(!typing && told_.empty()); });
 
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_propagate_natural_height(true);
-  scroller->set_max_content_height(kFieldMaxHeight);
+  auto* scroller = Gtk::make_managed<GrowingField>(kFieldMaxHeight);
   scroller->set_child(text_);
   scroller->set_hexpand(true);
 

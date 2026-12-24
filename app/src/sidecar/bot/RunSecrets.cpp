@@ -331,13 +331,13 @@ void RunSecrets::DrawPreview() {
   }
   const auto& now = *reading_->Preview;
   std::vector<std::string> lines = {
-      Format(T_("private_counts", "{0} matches · {1} runs · {2} exports"),
+      Format(T_("private_counts", "Matches {0} · Runs {1} · Exports {2}"),
              CountText(now.PlaceCount), CountText(now.RunCount), CountText(now.ExportCount)),
       // a count that is not whole is never said as one that is
       now.Complete ? "" : T_("private_incomplete", "Only some history could be checked.")};
   for (const std::string& repository : ValuesOf(now.FileRepositories)) {
     lines.push_back(Format(
-        T_("private_repository", "Also in a file's name in {}. The name will stay the same."),
+        T_("private_repository", "Also in a file’s name in {}. The name will stay the same."),
         InSentence(Shown(repository))));
   }
   AddCopies(lines, now.Caveats);

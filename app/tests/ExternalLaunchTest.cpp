@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <regex>
 #include <sstream>
@@ -119,9 +120,24 @@ UR_TEST(ExternalLaunch_NoLaunchGoesAroundTheLauncher) {
   for (const std::string& cpp : std::vector<std::string>(files)) {
     files.push_back(cpp.substr(0, cpp.size() - 4) + ".hpp");
   }
+  // the sidecar's screens, which their own directories' meson.build list: all of them,
+  // so a new area is read from its first file on
+  const std::filesystem::path src(UR_SRC_DIR);
+  size_t screens = 0;
+  std::error_code error;
+  for (std::filesystem::recursive_directory_iterator it(src / "sidecar", error), stop;
+       !error && it != stop; it.increment(error)) {
+    const std::string kind = it->path().extension().string();
+    if (kind != ".cpp" && kind != ".hpp") continue;
+    files.push_back(it->path().lexically_relative(src).generic_string());
+    ++screens;
+  }
+  UR_EXPECT_TRUE(!error);
+  UR_EXPECT_TRUE(screens > 20);
   const std::regex forbidden(
       "g_app_info_launch|launch_default_for_uri|launch_uris|gtk_show_uri|show_uri\\s*\\(|"
       "UriLauncher|uri_launcher|FileLauncher|file_launcher|g_desktop_app_info_launch|"
+      "Gio::AppInfo|DesktopAppInfo|xdg-open|"
       "g_spawn|Glib::spawn|spawn_async|spawn_sync|posix_spawn|GSubprocess|Gio::Subprocess|"
       "g_subprocess|[^A-Za-z0-9_]popen\\s*\\(|[^A-Za-z0-9_.>]system\\s*\\(|"
       "[^A-Za-z0-9_]v?fork\\s*\\(|[^A-Za-z0-9_]exec[lv]p?e?\\s*\\(");
@@ -161,6 +177,7 @@ UR_TEST(ExternalLaunch_TheLaunchSites) {
       {"UpgradeSheet.cpp", "ext_launch::OpenUri(*result->checkout_url)"},
       {"UpgradeSheet.cpp", "ext_launch::OpenUri(uri)"},
       {"HotspotProxySheet.cpp", "ext_launch::RunCommand(command)"},
+      {"sidecar/settings/ConnectionsScreen.cpp", "ext_launch::OpenUri(url)"},
   };
   for (const auto& site : sites) {
     UR_EXPECT_TRUE_MSG(std::string(site.file) + ": " + site.call,

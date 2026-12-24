@@ -1197,6 +1197,9 @@ urnetwork_tests = executable('urnetwork-tests',
              exhaustive_switch_args,
   install : false)
 test('unit', urnetwork_tests, protocol : 'exitcode')
+# by itself, so that a machine without a language that writes "2,8" shows a skip here
+# and not a pass above
+test('unit-decimal-comma', urnetwork_tests, args : ['DecimalComma'], protocol : 'exitcode')
 
 # The location override's real state machine, whose daemon calls run off the
 # main loop, against a writer whose calls hold until the test answers them. It

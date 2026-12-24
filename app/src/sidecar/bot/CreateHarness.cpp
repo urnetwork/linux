@@ -50,7 +50,7 @@ std::string CloudWords(const std::string& line) {
               "boots.");
   if (line == urnet::SidecarComputeCloudPartlyChecked)
     return T_("compute_cloud_partly_checked",
-              "Your devices check its chip's "
+              "Your devices check its chip’s "
               "report and its firmware. "
               "Google vouches for the rest "
               "of what it boots.");
@@ -68,7 +68,7 @@ std::string ErrorWords(const std::string& id) {
               "Check it, then continue.");
   if (id == urnet::SidecarComputeErrorOffline)
     return T_("compute_pay_offline",
-              "You're offline. Connect, then try "
+              "You’re offline. Connect, then try "
               "again.");
   if (id == urnet::SidecarComputeErrorBusy)
     return T_("compute_redeem_rate_limited",
@@ -79,21 +79,21 @@ std::string ErrorWords(const std::string& id) {
               "Only an Owner or a Billing admin "
               "can add credit.");
   if (id == urnet::SidecarComputeErrorSalesClosed)
-    return T_("compute_sales_closed", "Credit isn't on sale right now.");
+    return T_("compute_sales_closed", "Credit isn’t on sale right now.");
   if (id == urnet::SidecarComputeErrorGuest)
     return T_("compute_pay_guest",
               "Add a sign-in so you can get back to "
               "what you buy.");
   if (id == urnet::SidecarComputeErrorGuestUnknown)
     return T_("compute_pay_guest_unknown",
-              "We couldn't check how you sign "
+              "We couldn’t check how you sign "
               "in. Try again.");
   if (id == urnet::SidecarComputeErrorTermsChanged)
     return T_("compute_launch_changed",
-              "The seller's terms changed. "
+              "The seller’s terms changed. "
               "Check them, then continue.");
   return T_("compute_launch_failed",
-            "That didn't go through. Check your enclaves, then try again.");
+            "That didn’t go through. Check your enclaves, then try again.");
 }
 
 // Why the button is off; "" for a reason that the sheet says already.
@@ -104,7 +104,7 @@ std::string ReasonWords(const std::string& reason) {
               "admin can add credit.");
   if (reason == urnet::SidecarComputeReasonSalesClosed ||
       reason == urnet::SidecarComputeReasonNoCredits) {
-    return T_("compute_sales_closed", "Credit isn't on sale right now.");
+    return T_("compute_sales_closed", "Credit isn’t on sale right now.");
   }
   if (reason == urnet::SidecarComputeReasonNameNeeded)
     return T_("compute_launch_name_needed", "Name the enclave first.");
@@ -151,7 +151,7 @@ urnet::SidecarComputePlansViewController OpenPlans(const urnet::Sidecar& sidecar
 
 CreateHarnessSheet::CreateHarnessSheet(Gtk::Widget& over, Actions actions,
                                        std::function<void()> left)
-    : LiveSheet(over, T_("cloud_kind_agents_enclave", "An agents' enclave for you"),
+    : LiveSheet(over, T_("cloud_kind_agents_enclave", "An agents’ enclave for you"),
                 std::move(left)),
       actions_(std::move(actions)) {
   body_.SetUnder(0);
@@ -239,7 +239,7 @@ void CreateHarnessSheet::Show(const urnet::SidecarComputePlansSnapshot& snapshot
   const auto& launch = *snapshot.launch;
   const bool started = launch.state == urnet::SidecarComputeLaunchStarted;
   const bool terms = !started && launch.terms.has_value();
-  const std::string unread = T_("compute_launch_unread", "The sellers' prices couldn't be read.");
+  const std::string unread = T_("compute_launch_unread", "The sellers’ prices couldn’t be read.");
   const ReadView read = ReadViewFor(&launch, ReadWords{unread, unread, unread});
   const bool choice = !started && !terms;
   const bool loading = choice && read.body == ReadBody::Loading;

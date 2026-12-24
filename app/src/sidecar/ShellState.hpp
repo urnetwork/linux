@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+#include "sidecar/KitRules.hpp"
+
 namespace urnw::sidecar {
 
 struct Badge {
@@ -116,7 +118,7 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
 // What a badge shows: "7", "40+" where there are more, and "" for none.
 inline std::string BadgeText(const Badge& badge) {
   if (badge.count <= 0) return "";
-  return std::to_string(badge.count) + (badge.over ? "+" : "");
+  return CountText(badge.count) + (badge.over ? "+" : "");
 }
 
 }  // namespace urnw::sidecar
